@@ -60,6 +60,11 @@ from .size_guard import (
     EditSandbox,
     check_size_delta,
 )
+# Decisions pures de l'organe d'edition par plage de lignes (#26364, tranche
+# T7). Le module est stdlib-only et sans import relatif : il se charge par
+# chemin de fichier comme par le paquet, donc ses tests tournent sur un runner
+# nu (sans agent_framework, sans Lean 4, sans reseau).
+from . import replace_lines_policy
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 
@@ -1778,9 +1783,13 @@ class TacticTools:
         When `build_check=True` (default), runs lake build after writing and
         reverts the file if compilation fails — the prover never operates on
         a broken file.
+
+        La décision (bornes, calcul de la plage, forme des refus et du
+        résultat) vit dans ``replace_lines_policy`` ; cette méthode mesure
+        l'état du monde puis applique la décision (#26364, tranche T7).
         """
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return replace_lines_policy.no_file_configured()
         loop_err = self._check_tool_loop("file_replace_lines", f"{start}:{end}:{new_content[:80]}")
         if loop_err:
             return loop_err
@@ -1790,111 +1799,66 @@ class TacticTools:
 
         # Context boundary: only allow replacing near the target sorry
         if self._sorry_ctx:
-            target = self._sorry_ctx.sorry_line
-            # The range must overlap with [target - boundary, target + boundary]
-            boundary = self._context_boundary * 6  # Wider for range edits (Feature 2: raised from *4)
-            if end < target - boundary or start > target + boundary:
-                return json.dumps({
-                    "error": f"BLOCKED: range {start}-{end} is too far from target sorry at line {target}. "
-                             f"Only modify lines within ±{boundary} of the sorry.",
-                }, ensure_ascii=False)
+            refusal = replace_lines_policy.context_boundary_refusal(
+                start, end, self._sorry_ctx.sorry_line, self._context_boundary)
+            if refusal is not None:
+                return refusal
 
         # Structural boundary guard: prevent replacing across section/end/theorem boundaries
         if not allow_structural:
             try:
                 content_precheck = Path(self._filepath).read_text(encoding="utf-8")
-                lines_precheck = content_precheck.split("\n")
-                _STRUCTURE_KEYWORDS = re.compile(
-                    r'^\s*(theorem|lemma|def|instance|section|end|namespace|open|'
-                    r'variable|abbreviation|structure|class|inductive)\b'
-                )
-                range_size = end - start + 1
-                range_structs = sum(
-                    1 for i in range(start - 1, min(end, len(lines_precheck)))
-                    if _STRUCTURE_KEYWORDS.match(lines_precheck[i])
-                )
-                # Block large ranges crossing structural boundaries
-                if range_structs > 0 and range_size > 3:
-                    struct_lines = [
-                        f"L{i+1}: {lines_precheck[i].strip()[:60]}"
-                        for i in range(start - 1, min(end, len(lines_precheck)))
-                        if _STRUCTURE_KEYWORDS.match(lines_precheck[i])
-                    ]
-                    return json.dumps({
-                        "error": f"BLOCKED: range {start}-{end} contains structural keywords "
-                                 f"(theorem/end/section/def). Use file_replace_sorry() instead "
-                                 f"or set allow_structural=True. Structural lines found:\n"
-                                 + "\n".join(struct_lines),
-                    }, ensure_ascii=False)
+                refusal = replace_lines_policy.structural_boundary_refusal(
+                    content_precheck, start, end)
+                if refusal is not None:
+                    return refusal
             except Exception:
                 pass  # Don't block on pre-check errors
 
         try:
             content = Path(self._filepath).read_text(encoding="utf-8")
-            lines = content.split("\n")
-            old_lines = lines[start - 1:end] if end <= len(lines) else lines[start - 1:]
-            old_text = "\n".join(old_lines)
+            old_lines, old_text = replace_lines_policy.old_range(content, start, end)
 
             # #24545: a range edit that lands on a different sorry than the
             # latched one means the session moved on -- drop the latch so the
             # deadline branch cannot report the previous sorry's proof.
             self.note_edit_target(start)
 
-            new_lines = new_content.split("\n")
-
-            # Comment preservation guard (Cycle 25 ai-01 trace fix):
-            # Detect protected comment markers in old_lines that the agent would
-            # silently strip. Markers indicate human-curated explanations that
-            # must survive proof-block rewrites. If found AND absent from new_content,
-            # prepend them to the replacement to preserve the documentation.
-            _PROTECTED_MARKERS = (
-                "PROOF STRATEGY", "TODO:", "FIXME:", "NOTE:",
-                "KEY LEMMAS", "KEY MATHLIB", "STRATEGY:",
-                "RECOMMENDED SUB-LEMMAS", "CRITICAL ERROR", "CRITICAL RULES",
-            )
-            protected = []
-            for line in old_lines:
-                stripped = line.strip()
-                if not stripped.startswith("--"):
-                    continue
-                for marker in _PROTECTED_MARKERS:
-                    if marker in stripped:
-                        protected.append(line)
-                        break
-            if protected:
-                preserved = [p for p in protected if p.strip() not in new_content]
-                if preserved:
-                    new_lines = preserved + new_lines
-                    if self._trace:
-                        self._trace.log(
-                            agent="TacticTools", role="comment_preservation",
-                            content=f"file_replace_lines: preserved {len(preserved)} protected comment lines "
-                                    f"(markers: PROOF STRATEGY/TODO/FIXME/KEY LEMMAS/...) that the replacement would have stripped",
-                            duration_s=0.0,
-                        )
-
-            lines[start - 1:end if end <= len(lines) else len(lines)] = new_lines
-            new_file_content = "\n".join(lines)
+            # Comment preservation guard (Cycle 25 ai-01 trace fix): the
+            # protected comments of the replaced range are re-inserted at the
+            # head of the replacement when the agent would have stripped them
+            # (human explanations must survive a proof-block rewrite).
+            plan = replace_lines_policy.replacement_plan(
+                content, start, end, new_content, old_lines)
+            new_file_content = plan.new_file_content
+            if plan.preserved:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_preservation",
+                        content=f"file_replace_lines: preserved {len(plan.preserved)} protected comment lines "
+                                f"(markers: PROOF STRATEGY/TODO/FIXME/KEY LEMMAS/...) that the replacement would have stripped",
+                        duration_s=0.0,
+                    )
 
             # File size guard: block full-file rewrites
             size_error = self._check_file_size_guard(new_file_content, "file_replace_lines")
             if size_error:
-                return json.dumps({"error": size_error}, ensure_ascii=False)
+                return replace_lines_policy.size_guard_refusal(size_error)
 
             # Stub guard: reject non-compiling placeholders inside the replacement
             stub_error = self._check_stub_guard(new_content, "file_replace_lines")
             if stub_error:
-                return json.dumps({"error": stub_error,
-                                   "replaced_lines": f"{start}-{end}"},
-                                  ensure_ascii=False)
+                return replace_lines_policy.stub_guard_refusal(stub_error, start, end)
 
             sorry_count = count_real_sorries(new_file_content)
-
-            # Axiom guard: block edits that introduce new `axiom` declarations.
-            # The prover can game sorry_guard by replacing `lemma foo := by sorry`
-            # with `axiom foo` (sorry count drops, build passes, proof lost).
             new_axiom_count = _count_axiom_declarations(new_file_content)
-            if new_axiom_count > self._original_axiom_count:
+
+            # Axiom guard: an edit that introduces a new `axiom` declaration
+            # games the sorry guard (sorry count drops, build passes, proof
+            # lost) -- refuse it.
+            refusal = replace_lines_policy.axiom_guard_refusal(
+                new_axiom_count, self._original_axiom_count, start, end)
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="axiom_guard",
@@ -1902,14 +1866,7 @@ class TacticTools:
                                 f"Replacing sorry with axiom is not a valid proof. REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by axiom guard: {new_axiom_count} axioms > original {self._original_axiom_count}. "
-                             f"Replacing `lemma ... := by sorry` with `axiom ...` is not a valid proof. "
-                             f"Decompose the goal with `have` sub-goals instead.",
-                    "replaced_lines": f"{start}-{end}",
-                    "axiom_count": new_axiom_count,
-                    "original_axiom_count": self._original_axiom_count,
-                }, ensure_ascii=False)
+                return refusal
 
             # Sorry-relocation guard: detect when the prover creates a new
             # lemma/definition containing sorry and calls it to close existing
@@ -1920,9 +1877,10 @@ class TacticTools:
             # 3 existing sorry. 8→6 sorry but 0 real progress.
             if self._original_content and sorry_count < self._original_sorry_count:
                 is_reloc, sorry_defs, called = _check_sorry_relocation(
-                    new_file_content, self._original_content, new_content
-                )
-                if is_reloc:
+                    new_file_content, self._original_content, new_content)
+                refusal = replace_lines_policy.relocation_guard_refusal(
+                    is_reloc, sorry_defs, called, sorry_count, start, end)
+                if refusal is not None:
                     if self._trace:
                         self._trace.log(
                             agent="TacticTools", role="relocation_guard",
@@ -1931,38 +1889,26 @@ class TacticTools:
                                     f"global: {self._original_sorry_count}->{sorry_count}. REVERTING.",
                             duration_s=0.01,
                         )
-                    return json.dumps({
-                        "error": f"BLOCKED by sorry-relocation guard: replacement calls fresh sorry "
-                                 f"definition(s): {called}. These are defined with sorry elsewhere in the file. "
-                                 f"This is sorry relocation, not a proof. "
-                                 f"Prove the sorry inline with real tactics instead of calling another sorry lemma.",
-                        "replaced_lines": f"{start}-{end}",
-                        "global_sorry": sorry_count,
-                        "fresh_sorry_defs": list(sorry_defs),
-                        "called_sorry_defs": list(called),
-                    }, ensure_ascii=False)
+                    return refusal
 
             # Sorry guard: block only if growth EXCEEDS the decomposition
             # budget. Replacing 1 sorry by N sub-sorries that all compile is
             # structural progress (the agent breaks down a hard goal). Block
             # only the runaway case (>budget) which signals the agent is
             # spraying sorries instead of decomposing intentionally.
-            ceiling = self._original_sorry_count + self._decomposition_budget
-            if sorry_count > ceiling:
+            ceiling = replace_lines_policy.sorry_ceiling(
+                self._original_sorry_count, self._decomposition_budget)
+            refusal = replace_lines_policy.sorry_guard_refusal(
+                sorry_count, ceiling, self._original_sorry_count,
+                self._decomposition_budget, start, end)
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="sorry_guard",
                         content=f"BLOCKED file_replace_lines: {sorry_count} > ceiling {ceiling} (orig={self._original_sorry_count}+budget={self._decomposition_budget}). REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by sorry guard: {sorry_count} sorry > ceiling {ceiling}. "
-                             f"You have a {self._decomposition_budget}-sorry decomposition budget on top of the {self._original_sorry_count} originals; you've exhausted it. "
-                             f"Discharge some of the sub-sorries before adding more, or rewrite the replacement to be flatter.",
-                    "replaced_lines": f"{start}-{end}",
-                    "sorry_count": sorry_count,
-                    "ceiling": ceiling,
-                }, ensure_ascii=False)
+                return refusal
             if sorry_count > self._original_sorry_count and self._trace:
                 # Visible signal in the trace that decomposition is happening.
                 self._trace.log(
@@ -1992,8 +1938,7 @@ class TacticTools:
             if build_check:
                 build_err = self._build_check_or_revert(content, "file_replace_lines")
                 if build_err is not None:
-                    build_err["replaced_lines"] = f"{start}-{end}"
-                    return json.dumps(build_err, ensure_ascii=False)
+                    return replace_lines_policy.build_failure_result(build_err, start, end)
 
                 # Build verified — safe to update snapshots.
                 self._last_build_ok_content = new_file_content
@@ -2012,14 +1957,9 @@ class TacticTools:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_file_content
 
-            return json.dumps({
-                "replaced_lines": f"{start}-{end}",
-                "old_text_preview": old_text[:200],
-                "new_sorry_count": sorry_count,
-                "best_sorry_count": self._best_sorry_count,
-                "build_check": "passed" if build_check else "skipped",
-                "snapshot_updated": build_check,
-            }, ensure_ascii=False)
+            return replace_lines_policy.success_result(
+                start, end, old_text, sorry_count, self._best_sorry_count,
+                build_check)
         except Exception as e:
             # Mid-edit exception: revert to the sandbox snapshot so the
             # file is not left in a partial-write state (e.g. sorry count
@@ -2031,7 +1971,7 @@ class TacticTools:
                 self._revert_to_sandbox_if_active(content)
             except Exception:
                 pass
-            return json.dumps({"error": str(e)})
+            return replace_lines_policy.unexpected_failure(str(e))
 
     def file_insert_lines(self, after_line: int, content: str,
                           path: str = "", build_check: bool = True) -> str:
