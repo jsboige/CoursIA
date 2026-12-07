@@ -54,7 +54,7 @@ layout: dense
 # Objectif double : optimiser sa stratégie, concevoir les règles
 
 - **Optimisation de stratégie (design d'agent)** : les règles sont données — quelle est la meilleure stratégie ?
-- **Conception de mécanisme (design de mécanisme)** : on choisit les règles — quelles sont les bonnes règles ?
+- **Conception de mécanisme (mechanism design)** : on choisit les règles — quelles sont les bonnes règles ?
 
 **Pourquoi une théorie ? Trois justifications**
 
@@ -71,7 +71,7 @@ layout: dense
 - Une **solution** = un profil rationnel = une assignation de stratégies.
 - Une stratégie est **pure** (un choix) ou **mixte** (randomisée).
 - **Von Neumann → maximin** : les jeux à somme nulle.
-- **Changer les règles change la séquence** : $U(E,O) \leq U \leq U(O,E)$.
+- **Changer l’ordre des coups change la valeur** : $U(E,O) \leq U \leq U(O,E)$, entre jouer en second et jouer en premier.
 - **Exemple** (Morra) : $p = 7/12$, $U(E) = -1/12$.
 
 ---
@@ -363,7 +363,7 @@ layout: dense
 - **Jeu de la guerre des prix (in/out)**
   - Matrice : voir dominance faible. La différence tient à la menace crédible.
   - (Accept, out) = équilibres.
-- **Équilibre parfait de sous-jeu (SPE)** : dans le sous-jeu « Firm 2 », accepter ; « out » plus en équilibre — question des menaces crédibles.
+- **Équilibre parfait de sous-jeu (SPE)** : dans le sous-jeu « Firm 2 », accepter ; « out » n’est plus un équilibre — c’est la question des menaces crédibles.
 - **Exemple : le jeu de l'escalade à la guerre**
   - On démarre par la fin : les sous-jeux finaux éclairent les premiers.
   - « Accept » stratégie optimale.
@@ -1602,7 +1602,7 @@ layout: dense
 - **Échantillonnage incrémental**
   - Poursuite-évasion : temps terminal $T$, récompense $L(U_e, U_p) - T$.
   - RRT → exploration d'arbre ; convergence avec assez d'échantillons.
-- Pour aller plus loin : détails mathématiques, comme le filtrage particulaire pour l'échantillonnage.
+- Pour aller plus loin : détails mathématiques (échantillonnage, filtrage particulaire).
 
 ---
 layout: default
