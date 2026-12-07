@@ -113,7 +113,7 @@ Le package `ict/` reste à la racine de la série, et les deux voies d'exécutio
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) | **Capstone de la strate 0 — trois faces du témoin, trois statuts épistémiques** : une égalité entre évolutions est **prouvée en Lean** ; la calibration Python est vérifiée séparément, sans être certifiée par cette preuve. L'universalité du Jeu de la Vie est **citée**, non redémontrée ; le carnet mesure aussi le transport d'un glider. Deux collisions de même population initiale, aux offsets 0 et 8, ont des destins différents à l'horizon étudié. Sur un tore 3×3, les partitions par destin et par population donnent deux lectures différentes de l'émergence causale. Ces résultats ne certifient pas les autres substrats de la série. |
+| [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) · [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb) | **Capstone de la strate 0 — trois faces du témoin, trois statuts épistémiques** : une égalité entre évolutions est **prouvée en Lean** ; la calibration Python est vérifiée séparément, sans être certifiée par cette preuve. L'universalité du Jeu de la Vie est **citée**, non redémontrée ; le carnet mesure aussi le transport d'un glider. Deux collisions de même population initiale, aux offsets 0 et 8, ont des destins différents à l'horizon étudié. Sur un tore 3×3, les partitions par destin et par population donnent deux lectures différentes de l'émergence causale. Ces résultats ne certifient pas les autres substrats de la série. |
 
 ### Strate 1 — le tri auto-organisé (transparent et calculable)
 
