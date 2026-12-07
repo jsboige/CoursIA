@@ -12,8 +12,8 @@
 # (les cellules 18/19 lisent SocialChoice/social_choice_core_lean/SocialChoice/ en relatif).
 - name: "GameTheory-21 Capstone Choix Social"
   family: "GameTheory (SocialChoice capstone)"
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Python.ipynb
-  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Rust.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Rust.ipynb
   measures:
     - id: regles_definies
       description: "Ligne de chargement des trois regles de la cellule 4 (litteral)"

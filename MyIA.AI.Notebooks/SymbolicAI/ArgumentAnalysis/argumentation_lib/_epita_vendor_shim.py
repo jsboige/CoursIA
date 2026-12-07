@@ -191,11 +191,25 @@ INFORMAL_RUNTIME_MAP: list[tuple[str, str]] = [
      "argumentation_lib._file_loaders"),
     ("argumentation_analysis.utils.taxonomy_loader",
      "argumentation_lib._taxonomy_loader"),
+    # 1 bis) dependances introduites par le re-vendor #31047 (corps
+    #    `_informal_definitions.py` a 9805fc4d) : `core.fallacy_attribution`
+    #    (module amont neuf, vende ici), `utils.taxonomy_tree` et
+    #    `utils.taxonomy_local_overrides` (deja vendus pour #18391, mais le
+    #    corps #31047 les importe au niveau module et pas seulement le
+    #    plugin de fallacies).
+    ("argumentation_analysis.core.fallacy_attribution",
+     "argumentation_lib._fallacy_attribution"),
+    ("argumentation_analysis.utils.taxonomy_tree",
+     "argumentation_lib._taxonomy_tree"),
+    ("argumentation_analysis.utils.taxonomy_local_overrides",
+     "argumentation_lib._taxonomy_local_overrides"),
     # 2) sibling aliases : resolvent les imports RELATIFS litteraux des
     #    fichiers verbatim (couche 1 + couche 1 bis). prompts avant
     #    informal_definitions (le corps de ce dernier importe .prompts).
     ("argumentation_lib.prompts",
      "argumentation_lib._prompts"),
+    ("argumentation_lib.semantic_setup",
+     "argumentation_lib._semantic_setup"),
     ("argumentation_lib.informal_definitions",
      "argumentation_lib._informal_definitions"),
 ]

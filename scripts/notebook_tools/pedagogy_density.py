@@ -112,6 +112,7 @@ LABEL_UNMEASURED = "pedagogy-density-unmeasured"
 #: a set of hashes. Population derives from `git ls-files` (amendment
 #: 19:40Z), never an rglob -- untracked files would silently skew it.
 BASELINE_FILE = _TOOLS_DIR / "pedagogy_density_baseline.json"
+BASELINE_FRAGMENTS_DIR = BASELINE_FILE.with_name("pedagogy_density_baseline.d")
 
 #: A UNKEYED_FILE is reported for every judged notebook the baseline does not
 #: key, because that is the population the ratchet silently exempts (#16122).
@@ -390,15 +391,76 @@ _BASELINE_COMMENT = (
 )
 
 
-def _read_baseline_payload() -> dict:
-    """The baseline as it stands on disk (``{}`` when absent or unreadable)."""
+class BaselineUnreadable(RuntimeError):
+    """A baseline artifact EXISTS but cannot be read.
+
+    An unreadable baseline is NOT an empty baseline. Reading it as ``{}``
+    made the write path rewrite an amputated baseline (the frozen keys lost,
+    the fragments' keys lost), silently -- the defect the coordinateur's
+    review of #30895 names ("un fragment mal forme vide la baseline au lieu
+    de refuser"). Every caller must REFUSE on this exception.
+    """
+
+
+def _read_frozen_payload() -> dict:
+    """The frozen baseline file ALONE -- no fragment union.
+
+    This is the artifact the organ WRITES: the frozen file holds the set of
+    record and its values, the fragments hold fresher overrides for some of
+    those keys. Mixing them here is what made the frozen file absorb the
+    fragments' entries (#30895, revue du coordinateur).
+    """
     if not BASELINE_FILE.exists():
         return {}
     try:
         data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BaselineUnreadable(
+            f"baseline gelé illisible : {BASELINE_FILE} ({exc})"
+        ) from exc
+    if not isinstance(data, dict) or not isinstance(data.get("notebooks"), dict):
+        raise BaselineUnreadable(f"baseline gelé mal formé : {BASELINE_FILE}")
+    return data
+
+
+def _read_fragment_payloads() -> dict[Path, dict]:
+    """Every fragment of the union, in deterministic (sorted) order."""
+    payloads: dict[Path, dict] = {}
+    if not BASELINE_FRAGMENTS_DIR.is_dir():
+        return payloads
+    for fragment in sorted(BASELINE_FRAGMENTS_DIR.glob("*.json")):
+        try:
+            payload = json.loads(fragment.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise BaselineUnreadable(
+                f"fragment de densite illisible : {fragment} ({exc})"
+            ) from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("notebooks"), dict):
+            raise BaselineUnreadable(f"fragment de densite mal forme : {fragment}")
+        payloads[fragment] = payload
+    return payloads
+
+
+def _read_baseline_payload() -> dict:
+    """The baseline as the organ READS it: the frozen file + the fragment union.
+
+    The fragments WIN over the frozen file (they hold the fresher values).
+
+    Raises :class:`BaselineUnreadable` when an artifact exists but cannot be
+    read. The ABSENT baseline is still ``{}`` -- absence is not corruption --
+    but an unreadable one is a REFUSAL for every caller, not an empty
+    baseline (#30895, revue du coordinateur).
+    """
+    frozen = _read_frozen_payload()
+    fragments = _read_fragment_payloads()
+    if not frozen and not fragments:
         return {}
-    return data if isinstance(data, dict) else {}
+    merged = dict(frozen)
+    notebooks = dict(frozen.get("notebooks") or {})
+    for payload in fragments.values():
+        notebooks.update(payload.get("notebooks") or {})
+    merged["notebooks"] = notebooks
+    return merged
 
 
 def _repo_relative_key(path: str) -> str:
@@ -442,9 +504,38 @@ def _update_baseline(
     Both write the keys in the canonical (sorted) order, so a run that
     changes no value produces a byte-identical file -- an empty diff, not a
     churn of re-ordered lines.
+
+    The write follows the OWNER of each key (#30895, revue du coordinateur):
+    a key the fragments hold is rewritten in ITS fragment, a key the frozen
+    file holds is rewritten in the frozen file. The frozen file therefore
+    never absorbs a fragment's entries -- it stays the frozen baseline of
+    record -- and an artifact whose content does not change is not rewritten
+    at all (its bytes stay untouched).
     """
-    existing_payload = _read_baseline_payload()
-    existing: dict[str, float] = dict(existing_payload.get("notebooks") or {})
+    try:
+        frozen_payload = _read_frozen_payload()
+        fragment_payloads = _read_fragment_payloads()
+    except BaselineUnreadable as exc:
+        # An unreadable artifact is a REFUSAL, never an empty baseline (#30895).
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+
+    frozen_values_old = dict(frozen_payload.get("notebooks") or {})
+    fragment_values_old = {
+        fragment: dict(payload.get("notebooks") or {})
+        for fragment, payload in fragment_payloads.items()
+    }
+    # The OWNER of a key: the last fragment that holds it (the union lets the
+    # fragments win, in sorted order). A key no fragment holds belongs to the
+    # frozen file. The write follows the owner -- the frozen file never
+    # absorbs a fragment's entries.
+    owner: dict[str, Path] = {}
+    for fragment in sorted(fragment_payloads):
+        for key in fragment_values_old[fragment]:
+            owner[key] = fragment
+    existing: dict[str, float] = dict(frozen_values_old)
+    for fragment in sorted(fragment_payloads):
+        existing.update(fragment_values_old[fragment])
     population = _baseline_population()
     population_keys = {str(p).replace("\\", "/"): p for p in population}
 
@@ -498,43 +589,105 @@ def _update_baseline(
                 file=sys.stderr,
             )
             return 2
-        values = dict(existing)
-        values.update(measured)
-        # A named notebook that became unmeasurable keeps its previous value
-        # (the ratchet stays on the last known float) and is reported below.
-        touched = set(targets)
-        unmeasured = [
-            entry
-            for entry in (existing_payload.get("unmeasured") or [])
-            if entry.get("path") not in touched
-        ]
-        unmeasured.extend(fresh_unmeasured)
     else:
-        # Complete: the keys already present are re-measured; the notebooks
-        # the baseline never keyed are admitted only on explicit request.
-        values = {}
-        for key in population_keys:
-            if key not in existing and not admit_unkeyed:
+        unkeyed = []
+
+    # -- the values, per artifact --
+    # Incremental: every key is carried over; only the measured ones move, and
+    # a named notebook that became unmeasurable keeps its previous value (the
+    # ratchet stays on the last known float). Complete: the keys the baseline
+    # already keyed are re-measured, and a key that leaves the population or
+    # cannot be measured leaves the set (it is reported under `unmeasured`).
+    def _values_for(keys: dict[str, float]) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for key, value in keys.items():
+            if only:
+                out[key] = measured.get(key, value)
+                continue
+            if key not in population_keys:
                 continue
             if key in measured:
-                values[key] = measured[key]
-        unmeasured = fresh_unmeasured
+                out[key] = measured[key]
+        return out
 
+    frozen_values = _values_for(frozen_values_old)
+    fragment_values = {
+        fragment: _values_for(values)
+        for fragment, values in fragment_values_old.items()
+    }
+
+    # The admissions: a key no artifact holds. It enters the frozen file --
+    # the set of record -- and never a fragment (a fragment is an override of
+    # keys the baseline already holds).
+    if admit_unkeyed:
+        for key in targets:
+            if key in existing:
+                continue
+            if key in measured:
+                frozen_values[key] = measured[key]
+
+    # -- the unmeasured entries, per artifact --
+    touched = set(targets)
+    if only:
+        frozen_unmeasured = [
+            entry
+            for entry in (frozen_payload.get("unmeasured") or [])
+            if entry.get("path") not in touched
+        ]
+        fragment_unmeasured = {
+            fragment: [
+                entry
+                for entry in (payload.get("unmeasured") or [])
+                if entry.get("path") not in touched
+            ]
+            for fragment, payload in fragment_payloads.items()
+        }
+    else:
+        frozen_unmeasured = []
+        fragment_unmeasured = {fragment: [] for fragment in fragment_payloads}
+    for entry in fresh_unmeasured:
+        fragment = owner.get(entry.get("path"))
+        if fragment is None:
+            frozen_unmeasured.append(entry)
+        else:
+            fragment_unmeasured[fragment].append(entry)
+
+    # -- the write: one artifact, one owner --
+    written: list[Path] = []
     payload = {
         "_comment": _BASELINE_COMMENT,
         "metric": "prose_chars / code_cells",
-        "count": len(values),
-        "notebooks": dict(sorted(values.items())),
+        "count": len(frozen_values),
+        "notebooks": dict(sorted(frozen_values.items())),
     }
-    if unmeasured:
-        payload["unmeasured"] = unmeasured
-    BASELINE_FILE.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Baseline written: {BASELINE_FILE}")
-    print(f"Notebooks recorded : {len(values)}")
-    print(f"Unmeasured (no float): {len(unmeasured)}")
+    if frozen_unmeasured:
+        payload["unmeasured"] = frozen_unmeasured
+    if payload != frozen_payload or not BASELINE_FILE.exists():
+        BASELINE_FILE.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        written.append(BASELINE_FILE)
+    for fragment, values in fragment_values.items():
+        old = fragment_payloads[fragment]
+        new = dict(old)
+        new["notebooks"] = dict(sorted(values.items()))
+        entries = fragment_unmeasured[fragment]
+        if entries:
+            new["unmeasured"] = entries
+        else:
+            new.pop("unmeasured", None)
+        if new != old:
+            fragment.write_text(
+                json.dumps(new, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            written.append(fragment)
+
+    for path in written:
+        print(f"Baseline written: {path}")
+    print(f"Notebooks recorded : {len(frozen_values)}")
+    print(f"Unmeasured (no float): {len(frozen_unmeasured)}")
     return 0
 
 
@@ -820,7 +973,14 @@ def _check_orphans(base_ref: str | None = None) -> int:
     the message names which question failed instead of collapsing distinct
     failures into one count.
     """
-    data = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    try:
+        data = _read_baseline_payload()
+    except BaselineUnreadable as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+    if not data:
+        print(f"REFUS : baseline illisible : {BASELINE_FILE}", file=sys.stderr)
+        return 2
     baseline = data.get("notebooks", {})
     tracked = _tracked_notebook_paths()
     orphans = _baseline_orphan_keys(baseline, tracked)
