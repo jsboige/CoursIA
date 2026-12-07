@@ -103,7 +103,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
 | 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 105 |
-| 03-logique | 40 | 39 | 0 | 1 | PPTX-media 39, nomme 1 | partiel (39/45) | 0 | 66 |
+| 03-logique | 40 | 37 | 0 | 3 | PPTX-media 39, nomme 1 | partiel (39/45) | 0 | 66 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
 | 06-apprentissage | 118 | 116 | 2 | 0 | PPTX-media 118 | certifié | 22 | 150 |
@@ -115,7 +115,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | S3-acculturation | 124 | 118 | 3 | 3 | PPTX-media 120, genere 1, nomme 3 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**598 images référencées** : 578 d'origine non établie, 11 d'origine déclarée sans licence
+**598 images référencées** : 576 d'origine non établie, 11 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
@@ -137,9 +137,9 @@ origine **et** une licence claire.
 
 `img_001.png`, `img_002.png`, `img_003.png`, `img_004.png`, `img_005.png`, `img_006.png`, `img_007.png`, `img_009.png`, `img_010.png`, `img_013.png`, `img_014.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.png`, `img_022.png`, `img_023.png`, `img_024.png`, `img_025.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_032.png`, `img_033.gif`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_040.png`, `img_042.png`, `img_043.png`, `img_043_local_search.png`, `img_044.png`, `img_045.png`, `img_046.png`, `img_047.png`, `img_048.png`, `img_049.png`, `img_050.png`, `img_051.png`, `img_052.png`, `img_053.png`, `img_054.png`, `img_055.png`, `img_056.png`, `img_ga_8queens_solution.png`
 
-### 03-logique — 39 image(s)
+### 03-logique — 37 image(s)
 
-`img_002.png`, `img_003.png`, `img_004.png`, `img_007.png`, `img_008.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.jpg`, `img_022.png`, `img_023.png`, `img_024.png`, `img_026.png`, `img_027.png`, `img_028.png`, `img_029.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_034.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.jpg`, `img_043.png`, `img_044.png`, `img_045.png`
+`img_002.png`, `img_003.png`, `img_004.png`, `img_007.png`, `img_008.png`, `img_010.png`, `img_011.png`, `img_012.png`, `img_013.png`, `img_014.png`, `img_015.png`, `img_016.png`, `img_017.png`, `img_018.png`, `img_019.png`, `img_020.png`, `img_021.jpg`, `img_022.png`, `img_023.png`, `img_024.png`, `img_026.png`, `img_028.png`, `img_029.png`, `img_031.png`, `img_032.png`, `img_033.png`, `img_035.png`, `img_036.png`, `img_037.png`, `img_038.png`, `img_039.png`, `img_040.png`, `img_041.png`, `img_042.jpg`, `img_043.png`, `img_044.png`, `img_045.png`
 
 ### 04-probabilites — 64 image(s)
 
@@ -210,9 +210,11 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 - `images/img_bfs_arbre.png` — figure generee par slides/02-resolution-problemes/images/gen_img_bfs_arbre.py (BFS du carnet Search-02) ; remplaçable : nc
 - `images/img_minimax_arbre.png` — figure generee par slides/02-resolution-problemes/images/gen_img_minimax_arbre.py (arbre Minimax, valeurs d'exemple) ; remplaçable : nc
 
-### 03-logique — 1 image(s)
+### 03-logique — 3 image(s)
 
 - `images/argumentum_qrcode.png` — QR code encodant https://www.argumentum.games/fallacies_fr.html ; remplaçable : nc
+- `images/img_027.png` — sortie de la cellule index 11 de MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.ipynb (execution_count 4) ; remplaçable : non
+- `images/img_034.png` — sortie de la cellule index 31 de MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb (execution_count 12) ; remplaçable : non
 
 ### S1-argumentation — 1 image(s)
 
