@@ -1,0 +1,8 @@
+- name: "Lean-29-Capstone-Langlands C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Edition du 2026-12-05 (myia-po-2025:CoursIA, PR #30518 -- deplacement de la serie Geometry vers SciencesCalcul/Mathematiques/Geometry) : un seul changement par cote, identique ligne a ligne -- le lien vers le capstone Lean-38 prend le prefixe ../../SciencesCalcul/Mathematiques/Geometry/ (le jumeau Rust, hors des cotes declarees de cette paire, porte la meme ligne). Aucune cellule code, aucune sortie, aucun compteur touches. Re-audit firsthand : les deux diffs portent une ligne remplacee, de meme contenu des deux cotes."
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de Lean-29-Capstone-Langlands-Python.ipynb. Execution reelle sur kernel .net-csharp : 9 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

@@ -1,0 +1,573 @@
+"""Jetons de chemin cites hors lien markdown -- tranche **T3** de #26793.
+
+`scripts/check_docs_links.py` voit les **liens** markdown. Il ne voit pas un
+chemin **cite en clair** dans une cellule de carnet, dans un commentaire de
+code, ni dans une table : c'est la raison pour laquelle un renommage de
+serie laisse derriere lui des citations mortes que rien ne signale (constat
+mesure de #26793 : le lien markdown est dans le perimetre ou bien hors
+perimetre, le **token** n'appartient a aucune surface).
+
+Cet organe couvre cette surface. Il ne reimplemente **pas** la resolution :
+il appelle `check_docs_links.check_link`, le meme oracle que les liens, et
+n'ajoute que ce que les liens n'ont pas -- les surfaces, le jeu
+d'extensions et une **politique d'exclusion ecrite**.
+
+Surfaces scannees
+-----------------
+* ``md-prose``     : le texte des ``.md`` / ``.qmd``, **hors lien markdown**
+                     et **hors bloc de code fence** (un chemin dans un bloc de
+                     code est un exemple ou une commande, pas une citation).
+* ``notebook``     : les cellules des ``.ipynb`` (markdown ET code).
+* ``code-comment`` : les commentaires des ``.py`` / ``.lean`` / ``.cs``,
+                     via le lexique de commentaires de l'organe des liens
+                     (un ``#`` dans une chaine n'est pas un commentaire).
+
+La passe de citations **``.md`` dans les commentaires de code** existe deja
+(`check_docs_links.py`, #24410) : elle n'est pas reimplementee ici, l'organe
+des liens reste l'oracle de ce cas. Cet organe ajoute les extensions que
+cette passe ne couvre pas (``.ipynb``, ``.py``, ``.lean``, ...) et les
+surfaces que ni elle ni l'organe des liens ne regardent.
+
+Politique d'exclusion -- chaque famille est NOMMEE
+--------------------------------------------------
+Une exclusion est une decision, pas une regexp large. Chaque famille porte un
+nom, un motif et une raison ; le rapport indique **quelles familles** ont
+excuse chaque jeton, de sorte que la politique est lisible et auditable.
+
+``arbre-tiers``    le premier segment n'est pas une entree de la racine :
+                   c'est un chemin de **lac Lean**, de module ou d'arbre
+                   embarque (``Cohomology/...``, ``lean/lakefile.toml``,
+                   ``ateliers/...``). Il ne designe pas un fichier de NOTRE
+                   arbre, donc il ne se resout pas comme tel.
+``outil-embarque`` l'arbre de la documentation d'un outil tiers livre dans le
+                   depot (``Roo-Code``, ``Claude-Code``, ``Claw-Systems``) :
+                   ses chemins sont ceux de cet outil.
+``arbre-de-test``  une fixture est une valeur, pas une citation.
+``page-generee``   la page porte l'entete de production : elle est regeneree
+                   par le cron du catalogue apres le merge, elle ne se
+                   corrige pas a la main.
+``sortie``         le texte precede le chemin d'un marqueur de sortie
+                   (``--out``, ``>``, ``savefig(...)``, ...) : c'est une
+                   ecriture, pas une reference.
+``sortie-prefixe`` le chemin commence par un repertoire de sortie connu.
+
+Controle positif
+----------------
+``--expect-broken N`` rend ``rc=0`` si et seulement si le nombre de jetons
+non resolus est exactement ``N``. Sans lui, « aucun jeton casse » est
+indiscernable d'un chemin de detection mort (lecon de #26457) : le controle
+positif est ce qui rend la lecture « 0 trouve » signifiante.
+
+Baseline
+--------
+``--write-baseline`` fige l'etat courant (les jetons non resolus connus).
+Sans baseline, l'organe ne signale que les jetons **nouveaux** ; avec, il
+signale ce qui s'ajoute. C'est la mesure que la tranche T4 traitera en lots :
+le nombre est mesure par cet organe, il n'est pas annonce a l'avance.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import check_docs_links as DOCS  # noqa: E402  (import apres le sys.path)
+
+# ---------------------------------------------------------------------------
+# Surface et jetons
+# ---------------------------------------------------------------------------
+
+SURFACE_MD = "md-prose"
+SURFACE_NOTEBOOK = "notebook"
+SURFACE_CODE = "code-comment"
+SURFACES = (SURFACE_MD, SURFACE_NOTEBOOK, SURFACE_CODE)
+
+# Extensions recognisees comme chemin cite. La passe de citations de
+# `check_docs_links.py` ne couvre que `.md` ; l'extension est ici, parce
+# qu'un carnet cite un `.ipynb` aussi souvent qu'une page.
+CITED_EXTENSIONS = (
+    "md", "qmd", "ipynb", "py", "lean", "cs", "json", "yml", "yaml",
+    "sh", "ps1", "txt", "toml", "ini",
+)
+
+# Un jeton est un chemin : au moins un `/`, une extension connue, et des
+# segments qui commencent par une lettre, un chiffre ou un tiret bas. La
+# forme reprend celle de `DOCS_CITATION_PATTERN` de l'organe des liens, dont
+# elle etend seulement l'ensemble des extensions.
+_SEGMENT = r"\.?[A-Za-z0-9_][A-Za-z0-9_.\-]*"
+CITED_PATH_PATTERN = re.compile(
+    rf"(?<![\w./~@-])((?:\.\.?/)*(?:{_SEGMENT}/)+{_SEGMENT}"
+    rf"\.(?:{'|'.join(CITED_EXTENSIONS)}))(?![A-Za-z0-9_])"
+)
+
+# Lien markdown : le lien et sa cible sont retires avant le scan des jetons,
+# sinon le lien serait compte deux fois (une fois par l'organe des liens,
+# une fois par celui-ci).
+_MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\((?!https?://)(?!mailto:)([^)\s#]+)\)")
+
+# Bloc de code fence : son contenu est un exemple, pas une citation.
+_CODE_FENCE = re.compile(r"^\s*(```|~~~)")
+
+# ---------------------------------------------------------------------------
+# Familles d'exclusion
+# ---------------------------------------------------------------------------
+
+EXCL_ARBRE_TIERS = "arbre-tiers"
+EXCL_OUTIL_EMBARQUE = "outil-embarque"
+EXCL_ARBRE_DE_TEST = "arbre-de-test"
+EXCL_PAGE_GENEREE = "page-generee"
+EXCL_SORTIE = "sortie"
+EXCL_SORTIE_PREFIXE = "sortie-prefixe"
+
+# Arbres de la documentation d'un outil tiers livre dans le depot : leurs
+# chemins sont ceux de l'outil, pas les notres.
+OUTIL_EMBARQUE_COMPONENTS = DOCS.REPO_SCOPE_SKIP_COMPONENTS
+
+# Repertoires de sortie : le chemin ne designe pas un fichier existant, il
+# designe ce que le code va ecrire. `.tmp/` est le scratch du depot
+# (gitignore) : un chemin qui y designe une sortie, jamais un fichier livre --
+# mesure : `scripts/ci/heavy_batch.py` et
+# `scripts/notebook_tools/pyodide_browser_run.py` citent tous deux un plan ou
+# un lot qu'ils ecrivent dans ce scratch.
+SORTIE_PREFIXES = (
+    "results/", "resultats/", "outputs/", "output/", "persist/",
+    "tts_output/", "output_analytique/", "artifacts/", "cache/",
+    ".tmp/",
+)
+
+# Familles d'exclusion, dans l'ordre d'application. L'ordre compte : une
+# exclusion plus specifique passe avant une plus generale.
+FAMILLES_EXCLUSION = (
+    EXCL_ARBRE_DE_TEST,
+    EXCL_OUTIL_EMBARQUE,
+    EXCL_PAGE_GENEREE,
+    EXCL_SORTIE,
+    EXCL_SORTIE_PREFIXE,
+    EXCL_ARBRE_TIERS,
+)
+
+
+class InstrumentError(RuntimeError):
+    """L'instrument n'a pas reussi a mesurer.
+
+    Distinct d'un verdict : un exit 2 dit « je n'ai rien mesure », la ou un
+    exit 1 dit « j'ai mesure et j'ai trouvé un defaut ». Confondre les deux
+    fait d'un depot illisible un depot sain.
+    """
+
+
+@dataclass
+class CitedToken:
+    """Un jeton de chemin cite, trouve dans une surface."""
+    source: str
+    surface: str
+    line: int
+    target: str
+    famille: str = ""
+
+    @property
+    def cle(self) -> tuple[str, str]:
+        """Identite stable d'une citation : la source et la cible.
+
+        Le numero de ligne ne fait PAS partie de l'identite : une edition
+        qui décale une ligne ne doit pas faire crier la baseline.
+        """
+        return (self.source, self.target)
+
+
+@dataclass
+class ScanResult:
+    """Resultat d'un scan."""
+    occurrences: int = 0
+    jetons: list[CitedToken] = field(default_factory=list)
+    non_resolus: list[CitedToken] = field(default_factory=list)
+    excuses: dict[str, int] = field(default_factory=dict)
+    fichiers: int = 0
+
+    def par_surface(self) -> dict[str, int]:
+        """Compte des jetons non resolus par surface."""
+        out: dict[str, int] = {}
+        for jeton in self.non_resolus:
+            out[jeton.surface] = out.get(jeton.surface, 0) + 1
+        return out
+
+
+# ---------------------------------------------------------------------------
+# Lecture des surfaces
+# ---------------------------------------------------------------------------
+
+def tracked_files(root: Path) -> list[str]:
+    """Fichiers suivis par git, en posix relative a la racine.
+
+    Suivi par git, et non par un parcours du disque : un scratch de lane
+    (`.tmp/`), un artefact de build (`_site/`) ou une copie de travail ne
+    doivent pas changer le verdict de l'organe.
+
+    Un `git ls-files` qui echoue, ou qui ne rend aucun fichier alors que la
+    racine est un depot, lève `InstrumentError` : un scan qui ne regarde rien
+    est une PANNE de l'instrument, pas un verdict « sain ». Rendre `[]` laissait
+    l'organe conclure « 0 non resolus » sur un depot qu'il n'a pas lu.
+    """
+    out = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if out.returncode != 0:
+        raise InstrumentError(
+            f"git ls-files a echoue dans {root} (rc={out.returncode}) :"
+            f" {out.stderr.strip()[:200]}"
+        )
+    fichiers = [p for p in out.stdout.split("\0") if p]
+    if not fichiers and (root / ".git").exists():
+        raise InstrumentError(
+            f"git ls-files n'a rendu aucun fichier dans {root} :"
+            " le scan serait vide, ce qui est une panne et non un verdict"
+        )
+    return fichiers
+
+
+def md_prose_lines(text: str) -> list[tuple[int, str]]:
+    """Lignes de prose d'un markdown : hors lien, hors bloc de code fence."""
+    lignes: list[tuple[int, str]] = []
+    dans_fence = False
+    for no, line in enumerate(text.splitlines(), 1):
+        if _CODE_FENCE.match(line):
+            dans_fence = not dans_fence
+            continue
+        if dans_fence:
+            continue
+        lignes.append((no, _MARKDOWN_LINK.sub(" ", line)))
+    return lignes
+
+
+def notebook_lines(path: Path) -> list[tuple[int, str]]:
+    """Lignes des cellules d'un carnet (markdown ET code).
+
+    Le numero de ligne est celui de la cellule, pas celui du fichier : un
+    carnet n'a pas de ligne de fichier, et le rapport doit pouvoir pointer
+    la cellule citee.
+    """
+    try:
+        carnet = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return []
+    lignes: list[tuple[int, str]] = []
+    for cellule in carnet.get("cells", []):
+        source = cellule.get("source", [])
+        if isinstance(source, str):
+            source = source.splitlines(True)
+        for ligne in source:
+            lignes.append((len(lignes) + 1, ligne))
+    return lignes
+
+
+def code_comment_lines(suffix: str, content: str) -> list[tuple[int, str]]:
+    """Commentaires d'un fichier de code, via le lexique de l'organe des liens."""
+    return DOCS._comment_spans(suffix, content)
+
+
+# ---------------------------------------------------------------------------
+# Exclusions
+# ---------------------------------------------------------------------------
+
+def _est_arbre_de_test(rel_source: str, root: Path) -> bool:
+    """Une fixture est une valeur, pas une citation."""
+    return DOCS._is_test_tree(root / rel_source)
+
+
+def _est_outil_embarque(rel_source: str) -> bool:
+    """Le fichier vit dans l'arbre d'un outil tiers livre dans le depot."""
+    parts = pathlib.PurePosixPath(rel_source).parts
+    return any(part in OUTIL_EMBARQUE_COMPONENTS for part in parts)
+
+
+def _est_page_generee(rel_source: str, root: Path) -> bool:
+    """La page porte l'entete de production (regeneree apres le merge)."""
+    return DOCS._is_generated_source(root / rel_source)
+
+
+def famille_exclusion(jeton: CitedToken, prefixe: str, root: Path,
+                      top_level: set[str]) -> str:
+    """Famille d'exclusion qui excuse ce jeton, ou la chaine vide.
+
+    L'ordre des tests est celui de `FAMILLES_EXCLUSION` : le plus specifique
+    d'abord, pour que le rapport nomme la bonne raison.
+    """
+    rel = jeton.source
+    target = jeton.target
+    if _est_arbre_de_test(rel, root):
+        return EXCL_ARBRE_DE_TEST
+    if _est_outil_embarque(rel):
+        return EXCL_OUTIL_EMBARQUE
+    if rel.lower().endswith((".md", ".qmd")) and _est_page_generee(rel, root):
+        return EXCL_PAGE_GENEREE
+    if DOCS._is_output_position(prefixe):
+        return EXCL_SORTIE
+    if target.startswith(SORTIE_PREFIXES):
+        return EXCL_SORTIE_PREFIXE
+    if not DOCS._is_scoped_doc_citation(target, top_level):
+        return EXCL_ARBRE_TIERS
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# Resolution
+# ---------------------------------------------------------------------------
+
+def resout(target: str, rel_source: str, root: Path) -> bool:
+    """Le chemin existe-t-il ? Meme oracle que les liens, ancrage etendu.
+
+    Un chemin **explicite** (``./`` ou ``../``) est ancre au fichier qui
+    cite, sans plus : l'auteur a dit ou il allait.
+
+    Un chemin **non ancre** se resout sous l'echelle des ancetres : le
+    dossier du fichier qui cite, puis ses parents, jusqu'a la racine du
+    depot. C'est la convention usuelle des chemins relatifs (`scripts/...`
+    cite depuis une serie designe le `scripts/` de CETTE serie, pas celui de
+    la racine), et c'est ce qui distingue une citation resolue d'une citation
+    morte : sans cette echelle, un chemin cite depuis un paquet Lean comme
+    `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py`
+    serait declare mort alors qu'il existe dans ce paquet.
+
+    L Existence, elle, n'est pas reimplementee : c'est `check_link`, l'oracle
+    des liens, qui repond a chaque ancrage.
+    """
+    if target.startswith(("./", "../")):
+        return DOCS.check_link(target, root / rel_source, root=root)
+    dossier = (root / rel_source).parent
+    for candidat in (dossier, *dossier.parents):
+        if DOCS.check_link(target, candidat / "__root_anchor__", root=root):
+            return True
+        if candidat == root:
+            break
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Scan
+# ---------------------------------------------------------------------------
+
+@contextlib.contextmanager
+def _racine_documents(root: Path):
+    """Lie l'oracle des liens a l'arbre scanne.
+
+    `check_docs_links._is_test_tree` et `check_docs_links._repo_top_level`
+    lisent le global ``REPO_ROOT`` du module des liens. Sans ce lien, un
+    scan sur une racine qui n'est pas celle du module ferait passer
+    **tout** fichier pour un fichier de test : `_is_test_tree` fait
+    `relative_to(REPO_ROOT)`, leve `ValueError` hors racine, et rend
+    `True`. L'organe n'y trouverait alors plus rien -- un chemin de
+    detection mort, qui se lit comme un depot sain.
+
+    Le lien est pose pour la duree du scan, puis rendu.
+    """
+    ancien = DOCS.REPO_ROOT
+    DOCS.REPO_ROOT = root
+    try:
+        yield
+    finally:
+        DOCS.REPO_ROOT = ancien
+
+
+def scan(root: Path) -> ScanResult:
+    """Scanne les surfaces et classe chaque jeton."""
+    resultat = ScanResult()
+    with _racine_documents(root):
+        top_level = DOCS._repo_top_level()
+        return _scan_dans(root, top_level, resultat)
+
+
+def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanResult:
+    """Parcours des fichiers suivis, jeton par jeton."""
+    for rel in tracked_files(root):
+        path = root / rel
+        suffixe = path.suffix.lower()
+        if suffixe not in (".md", ".qmd", ".ipynb", ".py", ".lean", ".cs"):
+            continue
+        if any(part in DOCS.SKIP_DIRS for part in pathlib.PurePosixPath(rel).parts):
+            continue
+        try:
+            texte = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if suffixe in (".md", ".qmd"):
+            spans = [(SURFACE_MD, no, ligne)
+                     for no, ligne in md_prose_lines(texte)]
+        elif suffixe == ".ipynb":
+            spans = [(SURFACE_NOTEBOOK, no, ligne)
+                     for no, ligne in notebook_lines(path)]
+        else:
+            spans = [(SURFACE_CODE, no, ligne)
+                     for no, ligne in code_comment_lines(suffixe, texte)]
+        if not spans:
+            continue
+        resultat.fichiers += 1
+        for surface, no, ligne in spans:
+            for match in CITED_PATH_PATTERN.finditer(ligne):
+                target = match.group(1)
+                resultat.occurrences += 1
+                jeton = CitedToken(source=rel, surface=surface, line=no,
+                                   target=target)
+                famille = famille_exclusion(jeton, ligne[:match.start()], root,
+                                            top_level)
+                if famille:
+                    resultat.excuses[famille] = resultat.excuses.get(famille, 0) + 1
+                    jeton.famille = famille
+                    resultat.jetons.append(jeton)
+                    continue
+                if not resout(target, rel, root):
+                    resultat.non_resolus.append(jeton)
+                resultat.jetons.append(jeton)
+    return resultat
+
+
+# ---------------------------------------------------------------------------
+# Baseline
+# ---------------------------------------------------------------------------
+
+def baseline_path(root: Path) -> Path:
+    """Fichier de baseline de l'organe."""
+    return root / "scripts" / "tests" / "baseline_cited_paths.json"
+
+
+def ecrire_baseline(resultat: ScanResult, chemin: Path) -> None:
+    """Fige l'etat courant des jetons non resolus."""
+    entrees = sorted(
+        ({"source": j.source, "surface": j.surface, "target": j.target}
+         for j in resultat.non_resolus),
+        key=lambda d: (d["source"], d["target"]),
+    )
+    donnees = {
+        "jetons_non_resolus": entrees,
+        "occurrences": resultat.occurrences,
+        "fichiers": resultat.fichiers,
+    }
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    chemin.write_text(json.dumps(donnees, indent=2, ensure_ascii=False) + "\n",
+                      encoding="utf-8")
+
+
+def lire_baseline(chemin: Path) -> set[tuple[str, str]]:
+    """Jetons connus de la baseline ; ensemble vide si la baseline manque."""
+    if not chemin.is_file():
+        return set()
+    try:
+        donnees = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return set()
+    return {(d["source"], d["target"]) for d in donnees.get("jetons_non_resolus", [])}
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def _formater(resultat: ScanResult, nouveaux: list[CitedToken],
+              attendus: int | None) -> str:
+    lignes = [
+        f"jetons cites : {resultat.occurrences} occurrences dans "
+        f"{resultat.fichiers} fichiers",
+    ]
+    if resultat.excuses:
+        detail = ", ".join(f"{nom}={n}" for nom, n in sorted(resultat.excuses.items()))
+        lignes.append(f"exclus par famille : {detail}")
+    lignes.append(f"jetons non resolus : {len(resultat.non_resolus)}"
+                  f" (nouveaux hors baseline : {len(nouveaux)})")
+    par_surface = resultat.par_surface()
+    if par_surface:
+        lignes.append("par surface : " +
+                      ", ".join(f"{k}={v}" for k, v in sorted(par_surface.items())))
+    for jeton in nouveaux[:50]:
+        lignes.append(f"  {jeton.source}:{jeton.line} [{jeton.surface}] {jeton.target}")
+    if len(nouveaux) > 50:
+        lignes.append(f"  ... et {len(nouveaux) - 50} autres")
+    if attendus is not None:
+        lignes.append(f"controle positif --expect-broken {attendus} : "
+                      f"{'conforme' if len(resultat.non_resolus) == attendus else 'NON conforme'}")
+    return "\n".join(lignes)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Jetons de chemin cites hors lien markdown (#26793, T3).")
+    parser.add_argument("--repo-root", default=str(REPO_ROOT),
+                        help="Racine du depot analysee (defaut : la racine du script).")
+    parser.add_argument("--expect-broken", type=int, default=None,
+                        help="Controle positif : rc=0 si et seulement si le nombre "
+                             "de jetons non resolus vaut exactement ce nombre ET "
+                             "qu'aucun jeton nouveau n'est apparu hors baseline.")
+    parser.add_argument("--write-baseline", action="store_true",
+                        help="Ecrit la baseline (l'etat courant) et sort.")
+    parser.add_argument("--baseline", default=None,
+                        help="Chemin de la baseline (defaut : scripts/tests/baseline_cited_paths.json).")
+    parser.add_argument("--json", action="store_true",
+                        help="Sortie machine (JSON).")
+    args = parser.parse_args(argv)
+
+    root = Path(args.repo_root).resolve()
+    try:
+        resultat = scan(root)
+    except InstrumentError as exc:
+        # Un scan qui n'a rien lu n'est pas un verdict « sain » : c'est une
+        # panne de l'instrument, et elle se dit par un exit dedie.
+        print(f"instrument : {exc}", file=sys.stderr)
+        return 2
+
+    chemin_base = Path(args.baseline) if args.baseline else baseline_path(root)
+
+    if args.write_baseline:
+        ecrire_baseline(resultat, chemin_base)
+        if not args.json:
+            print(f"baseline ecrite : {chemin_base} "
+                  f"({len(resultat.non_resolus)} jetons non resolus)")
+        else:
+            print(json.dumps({"baseline": str(chemin_base),
+                              "non_resolus": len(resultat.non_resolus)},
+                             ensure_ascii=False))
+        return 0
+
+    connus = lire_baseline(chemin_base)
+    nouveaux = [j for j in resultat.non_resolus if j.cle not in connus]
+    # Sans baseline, il n'y a rien contre quoi comparer : le compte est
+    # alors la seule preuve, et le controle positif garde son sens. Avec une
+    # baseline, un jeton nouveau est une regression, meme si un jeton
+    # disparu compense le compte.
+    baseline_lu = chemin_base.exists()
+
+    if args.json:
+        print(json.dumps({
+            "occurrences": resultat.occurrences,
+            "fichiers": resultat.fichiers,
+            "non_resolus": len(resultat.non_resolus),
+            "nouveaux": len(nouveaux),
+            "par_surface": resultat.par_surface(),
+            "excusations": resultat.excuses,
+            "jetons": [{"source": j.source, "line": j.line, "surface": j.surface,
+                        "target": j.target} for j in nouveaux],
+        }, indent=2, ensure_ascii=False))
+    else:
+        print(_formater(resultat, nouveaux, args.expect_broken))
+
+    if args.expect_broken is not None:
+        # Le CARDINAL seul n'est pas une preuve : un jeton nouveau compense
+        # un jeton disparu et le compte total reste le meme. Le controle
+        # positif ne vaut donc que si le compte est bon ET qu'aucun jeton
+        # nouveau n'est apparu.
+        if baseline_lu and nouveaux:
+            return 1
+        return 0 if len(resultat.non_resolus) == args.expect_broken else 1
+    return 1 if nouveaux else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

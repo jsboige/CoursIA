@@ -15,9 +15,10 @@ import RepeatedGames.Discounting_en
   detectable). Namespace sibling: `RepeatedGames_en`.
 
   Three prover-panel terrains on existing vocabulary, statements validated
-  by ai-01 beforehand (arbitration 2026-11-05T00:31:43Z). Each carries one
-  anchored `sorry` (`[LEAN-ANCHOR-DECLARED]`): the statement is complete,
-  the `sorry` replaces only the proof.
+  by ai-01 beforehand (arbitration 2026-11-05T00:31:43Z). Each terrain is
+  set with one anchored `sorry` (`[LEAN-ANCHOR-DECLARED]`): the statement is
+  complete, the `sorry` replaces only the proof. P1 and P2 are now proved;
+  only P3 keeps its anchor.
 
   The reference proof routes are NOT written in this file. It is read by
   the prover: writing a route there would hand it the answer. They live in
@@ -52,7 +53,7 @@ the PR #24730 thread (c.6648328912) and is not written here, this file
 being read by the prover. -/
 theorem panel_pd_threshold_half :
     (panelPD.T - panelPD.R) / (panelPD.T - panelPD.P) = 1 / 2 := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  norm_num [panelPD]
 
 /-! ## Terrain P2 — comparative statics of punishment
 
@@ -67,7 +68,10 @@ prover. -/
 theorem panel_harsher_punishment_lowers_threshold
     (T R P₁ P₂ : ℝ) (hTR : R < T) (hP : P₂ ≤ P₁) (hTP : P₁ < T) :
     (T - R) / (T - P₂) ≤ (T - R) / (T - P₁) := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  have hpos1 : 0 < T - P₁ := by linarith
+  have hpos2 : 0 < T - P₂ := by linarith
+  field_simp [hpos1, hpos2]
+  nlinarith [hP, hTR]
 
 /-! ## Terrain P3 — finite-horizon convergence to the perpetuity
 

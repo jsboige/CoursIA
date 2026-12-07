@@ -719,8 +719,11 @@ def test_workflow_diff_filter_catches_renames(tmp_path):
     _git("commit", "-q", "-m", "rename old to new")
 
     # Sanity : --diff-filter=M ne voit PAS le renommage (NOT modified)
+    # `core.quotePath=false` (#28809) : sans lui, un nom accentue sort cite et
+    # le controle de renommage ne compare plus les memes chaines.
     list_m = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=M", "HEAD~1", "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "--diff-filter=M", "HEAD~1", "HEAD"],
         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
         check=False,
     )
@@ -730,7 +733,8 @@ def test_workflow_diff_filter_catches_renames(tmp_path):
 
     # --diff-filter=MR -M50% voit le renommage
     list_mr = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=MR", "-M50%", "HEAD~1", "HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only",
+         "--diff-filter=MR", "-M50%", "HEAD~1", "HEAD"],
         cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
         check=False,
     )
@@ -1111,4 +1115,46 @@ def test_11745_unavailable_signal_message_cites_before_after_counts(tmp_path):
     assert after_count >= 1, (
         f"apres doit etre >= 1 (head a au moins 1 marqueur), "
         f"got after_count={after_count}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# #30598 -- le carnet NEUF ne doit pas casser l'affichage texte
+# ---------------------------------------------------------------------------
+
+
+def test_cli_new_file_text_output_does_not_crash(tmp_path):
+    """#30598 : un carnet absent de la base est exempt, mais l'affichage
+    TEXTE (sans ``--json``) lisait ``st['base_mime_families']``, une cle que
+    la branche « carnet neuf » ne fournissait pas -> KeyError.
+
+    Le replay local documente dans le commentaire sticky du workflow est en
+    mode texte : c'est ce chemin qui doit rester jouable. Le meme chemin est
+    couvert ici en CLI reel (pas d'appel de fonction) : un ``KeyError`` dans
+    l'affichage est un plantage de l'outil, pas une sortie parseable.
+    """
+    nb = {"cells": [_make_cell_with_text_html_bytes(5000, "c1")]}
+    _nb_abs, nb_rel = _init_git_repo_with_nb(tmp_path, nb, nb_name="new.ipynb")
+    result = subprocess.run(
+        [sys.executable, str(TOOL), nb_rel,
+         "--base", "HEAD~1", "--head", "HEAD", "--check"],
+        capture_output=True, text=True, encoding="utf-8",
+        cwd=tmp_path, check=False,
+    )
+    assert "KeyError" not in result.stderr, (
+        f"l'affichage texte ne doit PAS lever KeyError, "
+        f"stderr={result.stderr[:800]}"
+    )
+    assert result.returncode == 0, (
+        f"carnet neuf = exempt, rc attendu 0, got {result.returncode} "
+        f"stderr={result.stderr[:500]}"
+    )
+    assert "[STATS]" in result.stdout, (
+        f"la ligne [STATS] doit etre affichee, got stdout={result.stdout[:500]}"
+    )
+    # La base n'a aucune sortie : la liste des familles de base est vide,
+    # jamais absente.
+    assert "families base=[]" in result.stdout, (
+        f"la branche « carnet neuf » doit afficher une famille de base vide, "
+        f"got stdout={result.stdout[:800]}"
     )
