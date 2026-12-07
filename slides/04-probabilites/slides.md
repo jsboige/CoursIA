@@ -2252,7 +2252,13 @@ U(s) &= \max_a Q(s, a)
 \end{aligned}
 $$
 
-- **Façonnage de la récompense** : $R'(s, a, s') = R(s, a, s') + \gamma\,\Phi(s') - \Phi(s)$ laisse $\pi^*$ inchangée et peut accélérer l’apprentissage.
+- **Récompenses transformées sans changer $\pi^*$** : une transformation affine $R' = mR + b$ ($m > 0$), ou le **façonnage par potentiel** (Ng, Harada et Russell, 1999) :
+
+$$
+R'(s, a, s') = R(s, a, s') + \gamma\,\Phi(s') - \Phi(s)
+$$
+
+Le potentiel $\Phi$ guide l’agent vers le but ; ce qu’il garantit et ce qu’il ne promet pas se mesure plus loin.
 
 ---
 layout: default
@@ -2266,9 +2272,34 @@ $$
 U_{i+1}(s) \leftarrow R(s) + \gamma \max_{a \in A(s)} \sum_{s'} P(s' \mid s, a)\,U_i(s')
 $$
 
-- La mise à jour est une **contraction** de facteur $\gamma$ (norme max) : point fixe unique, convergence géométrique.
+- La mise à jour $B$ est une **contraction** de facteur $\gamma$ en norme max, $\lVert B U_i - U \rVert \le \gamma \lVert U_i - U \rVert$ : point fixe unique, convergence géométrique.
+- **Le rôle de $\gamma$** : l’erreur initiale pèse peu (elle décroît en $\gamma^i$), $\gamma$ beaucoup. Proche de 1, la convergence est lente ; petit, l’agent devient myope.
 - **Arrêt** : si $\lVert U_{i+1} - U_i \rVert < \epsilon (1 - \gamma)/\gamma$, alors $\lVert U_{i+1} - U \rVert < \epsilon$.
-- La politique gloutonne est souvent optimale bien avant que les utilités aient convergé.
+- **Perte de politique** : $\lVert U^{\pi_i} - U \rVert \to 0$, et la politique gloutonne $\pi_i$ est souvent optimale bien avant que les utilités aient convergé.
+
+---
+class: nb-concept nb-k88
+---
+
+# Itération de la valeur : la récompense se propage
+
+<p class="nb-lead">Sur la grille de DecInfer-07, l’itération de la valeur diffuse la récompense du but de proche en proche, une case de plus à chaque balayage, jusqu’au point fixe.</p>
+
+<div class="nb-grid nb-cols-2">
+
+<div class="nb-card"><p class="nb-step">La grille</p><p class="nb-what">Un but à +1, un piège à −1 ; chaque action peut dévier sur le côté.</p></div>
+
+<div class="nb-card"><p class="nb-step">Convergence</p><p class="nb-what">Avec γ = 0,9, la variation maximale passe sous 0,001 en 14 itérations.</p></div>
+
+<div class="nb-card"><p class="nb-step">Lire V*</p><p class="nb-what">≈ 0,80 juste à côté du but, ≈ 0,30 dans le coin opposé : la valeur décroît avec la distance au but.</p></div>
+
+<div class="nb-card"><p class="nb-step">Lire π*</p><p class="nb-what">La politique contourne le piège : sous lui, la flèche s’éloigne du but plutôt que de risquer une déviation fatale.</p></div>
+
+</div>
+
+<p class="nb-foot"><strong>À observer.</strong> Relancez avec γ = 0,5 : combien d’itérations faut-il, et la politique près du piège change-t-elle ?</p>
+
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential.ipynb</a>.</p>
 
 ---
 layout: default
@@ -2276,17 +2307,67 @@ layout: default
 
 # Itération de la politique
 
-Partir d’une politique $\pi_0$ et alterner deux étapes jusqu’à ce que la politique ne change plus.
+Partir d’une politique $\pi_0$ arbitraire et alterner deux étapes jusqu’à ce que la politique ne change plus.
 
-**Évaluation** : calculer $U_i = U^{\pi_i}$. Sans max, c’est un système linéaire, résolu en $O(n^3)$ pour $n$ états :
+- **Évaluation** : calculer $U_i = U^{\pi_i}$. Sans max, c’est un système linéaire, résolu en $O(n^3)$ pour $n$ états :
 
 $$
 U_i(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi_i(s))\,U_i(s')
 $$
 
-**Amélioration** : $\pi_{i+1}(s) = \arg\max_a \sum_{s'} P(s' \mid s, a)\,U_i(s')$.
+- **Amélioration** : $\pi_{i+1}(s) = \arg\max_a \sum_{s'} P(s' \mid s, a)\,U_i(s')$.
+- **Itération de la politique modifiée** : remplacer la résolution exacte par $k$ mises à jour simplifiées (une itération de la valeur à politique fixée) :
 
-**Itération de la politique modifiée** : remplacer la résolution exacte par $k$ mises à jour simplifiées, $U_{i+1}(s) \leftarrow R(s) + \gamma \sum_{s'} P(s' \mid s, \pi_i(s))\,U_i(s')$.
+$$
+U_{i+1}(s) \leftarrow R(s) + \gamma \sum_{s'} P(s' \mid s, \pi_i(s))\,U_i(s')
+$$
+
+- **Version asynchrone** : on choisit librement les états à mettre à jour, ce qui paie avec une bonne heuristique de choix.
+
+---
+layout: default
+---
+
+# Valeur ou politique : le compromis
+
+| | Itération de la valeur | Itération de la politique |
+|---|---|---|
+| Principe | itérer $U$ jusqu’au point fixe | alterner évaluation et amélioration |
+| Convergence | asymptotique, à $\epsilon$ près | exacte, en peu d’itérations |
+| Coût d’une itération | $O(\lvert S\rvert^2 \lvert A\rvert)$ | $O(\lvert S\rvert^3 + \lvert S\rvert^2 \lvert A\rvert)$ |
+| Itérations typiques | une dizaine à une vingtaine | deux à cinq |
+| Plutôt quand | $\lvert S\rvert$ grand, $\lvert A\rvert$ petit | $\lvert S\rvert$ petit, $\lvert A\rvert$ grand |
+
+- **Mesuré dans DecPyMC-07** (grille 4 × 3, $\gamma = 0{,}9$) : la politique est stable à la **3ᵉ** itération de la politique, contre **14** balayages pour l’itération de la valeur, et les deux politiques sont identiques.
+- **Le raffinement** : moins d’itérations ne veut pas dire moins de calcul. Chaque itération de la politique résout une évaluation complète ; compter les itérations ne compare pas les coûts.
+
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (itération de la politique, comparaison VI / PI).</p>
+
+<style>
+table { margin: 8px 0 14px; }
+</style>
+
+---
+class: nb-concept nb-k86
+---
+
+# Façonnage : ce que garantit le théorème, ce qu’il ne promet pas
+
+<p class="nb-lead">DecPyMC-07 prend Φ = −distance au but et sépare deux affirmations qu’on confond souvent : la politique optimale est préservée, mais l’accélération n’est pas automatique.</p>
+
+<div class="nb-grid nb-cols-2">
+
+<div class="nb-card"><p class="nb-step">Garanti : même π*</p><p class="nb-what">À condition que Φ soit nul sur les états terminaux. Contrôle négatif : un potentiel non nul sur le piège fait basculer la politique en (1,0) ; le potentiel corrigé la préserve, et V<sub>façonnée</sub> + Φ = V à 1,4·10⁻⁴ près.</p></div>
+
+<div class="nb-card"><p class="nb-step">Pas promis : converger plus vite</p><p class="nb-what">Sur la grille, 15 itérations avec façonnage contre 14 sans : le façonnage change l’échelle des valeurs, et le critère d’arrêt absolu en ε le voit.</p></div>
+
+<div class="nb-card"><p class="nb-step">Mesuré : l’aide à budget fini</p><p class="nb-what">Couloir creux de 12 états, budget de 5 balayages : l’action optimale au départ apparaît dès le 1<sup>er</sup> balayage avec façonnage, au 11<sup>e</sup> sans. Rendement au budget : 0,239 contre 0,0017.</p></div>
+
+<div class="nb-card"><p class="nb-step">Ce que ça ne dit pas</p><p class="nb-what">Les politiques finales coïncident : le façonnage aide à profondeur finie, sur ce problème borné. Ce n’est pas une loi générale d’accélération.</p></div>
+
+</div>
+
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (§ façonnage de la récompense).</p>
 
 ---
 layout: default
@@ -2302,15 +2383,39 @@ $$
 
 - **Algorithmes en ligne** : quand le calcul hors ligne est impossible (cf. les jeux).
   - **Expectimax** : arbre de décision avec nœuds de chance ; profondeur bornée (grâce à $\gamma$) et branchement borné (par échantillonnage).
-  - **Programmation dynamique en temps réel (RTDP)** ; décomposition en sous-problèmes (sous-MDP).
+  - **Programmation dynamique en temps réel (RTDP)** : simuler des essais depuis l’état initial et n’appliquer la mise à jour de Bellman qu’aux états visités ; le calcul se concentre sur le sous-MDP atteignable.
+- **Grands espaces** : méthodes de Monte-Carlo, qui échantillonnent au lieu d’énumérer (p. ex. recherche arborescente Monte-Carlo).
 
 ---
 layout: default
 ---
 
-# Méthodes de Monte-Carlo et bandits
+# RTDP : précis là où l’agent passe
 
-- **Grands espaces** : méthodes de Monte-Carlo (p. ex. recherche arborescente Monte-Carlo).
+100 essais de RTDP depuis la case (0,0) de la grille, comparés à l’itération de la valeur (VI) :
+
+| État | $V_\text{RTDP}$ | $V_\text{VI}$ | Écart |
+|---|---|---|---|
+| (0,0), départ | 0,1666 | 0,2960 | 0,1294 |
+| (0,2), hors du chemin | −0,1249 | 0,5094 | 0,6342 |
+| (2,2), sur le chemin | 0,7954 | 0,7954 | 0 |
+| (3,2), but | 1 | 1 | 0 |
+
+- **Exact sur le chemin emprunté, faux ailleurs** : 63,6 % des états seulement sont à moins de 0,1 de la valeur de référence, et l’écart maximal atteint 0,63.
+- **Le raffinement** : RTDP ne cherche pas $V^*$ partout, seulement une bonne action dans les états qu’on rencontre depuis le départ. C’est un atout pour un grand MDP, un défaut si l’agent peut partir de n’importe où.
+
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a> (RTDP, comparaison VI / PI / RTDP).</p>
+
+<style>
+table { margin: 8px 0 14px; }
+</style>
+
+---
+layout: default
+---
+
+# Bandits manchots et indice de Gittins
+
 - **Bandits manchots** : $n$ bras aux probabilités de gain inconnues ; dilemme **exploration / exploitation** (p. ex. essais de traitements contre la covid-19).
 - **Indice de Gittins** : comparer chaque bras seul à une récompense sûre $\lambda$, avec un temps d’arrêt $T$ :
 
@@ -2318,9 +2423,58 @@ $$
 \lambda = \max_{T > 0} \frac{E\left(\sum_{t=0}^{T-1} \gamma^t R_t\right)}{E\left(\sum_{t=0}^{T-1} \gamma^t\right)}
 $$
 
-- Jouer le bras d’indice maximal est optimal. Calcul : MDP à redémarrage (*restart MDP*) dans les cas simples, sinon approximations (MDP tronqué).
+- Jouer le bras d’indice maximal est optimal (récompenses escomptées, loi a priori connue). Calcul : MDP à redémarrage (*restart MDP*) dans les cas simples, sinon approximations (MDP tronqué).
 
 <p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb" target="_blank" rel="noopener">DecInfer-07b-Lean-Gittins</a> (indice de Gittins, preuve Lean) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08-Thompson-Sampling</a> (bandits bayésiens).</p>
+
+---
+layout: default
+---
+
+# Bandits en pratique : quatre stratégies, deux regrets
+
+- **Greedy** joue toujours la meilleure moyenne estimée ; **ε-greedy** explore au hasard une fois sur dix.
+- **UCB1**, politique d’indice comme Gittins mais sans loi a priori ni actualisation : $\hat\mu_i + \sqrt{2 \ln t / n_i}$, l’optimisme face à l’incertitude.
+- **Thompson sampling** tire une valeur dans la loi a posteriori de chaque bras, $\mathrm{Beta}(\alpha_i, \beta_i)$, et joue le meilleur tirage.
+- **Pseudo-regret** $\sum_t (\mu^* - \mu_{a_t})$ : ne mesure que les décisions. **Regret réalisé** $\sum_t (\mu^* - r_t)$ : y ajoute le bruit des tirages, d’écart-type $\sigma\sqrt{T} = 22{,}4$ ici.
+
+| Graine 42, $T = 2000$ | Pseudo-regret | Regret réalisé | Tirages du bras optimal |
+|---|---|---|---|
+| Greedy | 1,5 | −43,6 | 1995 |
+| ε-greedy (ε = 0,1) | 58,9 | 13,8 | 1810 |
+| UCB1 | 81,6 | 36,5 | 1715 |
+| Thompson sampling | 41,3 | −3,8 | 1841 |
+
+<p class="nb-ref">Le regret réalisé négatif de Greedy est de la chance de tirage, pas une meilleure décision. Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits</a>.</p>
+
+<style>
+table { margin: 8px 0 14px; }
+</style>
+
+---
+layout: default
+---
+
+# Une course ne prouve rien, et le monde peut changer
+
+Pseudo-regret moyen ± écart-type sur 20 graines. À droite, les moyennes basculent à $t = 2000$ : le bras optimal passe de 0,7 à 0,2, un autre de 0,5 à 0,9.
+
+| Stratégie | Stationnaire | Non stationnaire | dont après la bascule |
+|---|---|---|---|
+| Greedy | 201,6 ± 288,4 | 1173,0 ± 548,9 | 971,4 |
+| ε-greedy (ε = 0,1) | 60,8 ± 3,3 | 525,5 ± 98,8 | 464,7 |
+| UCB1 | 94,6 ± 12,1 | **105,7 ± 12,6** | **11,1** |
+| Thompson sampling | **29,1 ± 11,5** | 355,1 ± 144,9 | 326,0 |
+
+- **Greedy brillait sur la graine 42 par chance** : son écart-type dépasse sa moyenne, et sa pire course coûte 799. Le « greedy premier » du bandit jouet était un artefact de stationnarité.
+- **Le classement se renverse** : le bonus d’UCB1 rend vite intéressant un bras délaissé, alors que la loi a posteriori de Thompson, concentrée après 2000 tirages, met longtemps à se déloger.
+- **À retenir** : aucune stratégie ne domine dans tous les régimes. Choisir, c’est d’abord se demander si le monde peut changer.
+
+<p class="nb-ref">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b-Bandits</a> (robustesse sur 20 graines, test D4, bandit non stationnaire).</p>
+
+<style>
+table { margin: 8px 0 14px; }
+</style>
 
 ---
 layout: default
@@ -2359,11 +2513,33 @@ b'(s') = \alpha\,P(e \mid s') \sum_s P(s' \mid s, a)\,b(s)
 $$
 
 - **Résolution**
-  - Itération de la valeur sur les plans conditionnels : exacte, mais exponentielle.
+  - Itération de la valeur sur les plans conditionnels : elle découpe l’espace des croyances en régions, une par plan dominant ; exacte, mais exponentielle.
   - Méthodes à points de croyance (PBVI) : n’optimiser que sur un échantillon de croyances.
-  - Recherche en ligne dans l’arbre des croyances, à partir du réseau de décision dynamique.
+  - **Agents en ligne** : recherche dans l’arbre des croyances à partir du réseau de décision dynamique, à la manière d’un expectimax. En grand : filtrage particulaire et simulations Monte-Carlo (POMCP).
 
-<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07-Sequential</a>.</p>
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential</a> (MDP, POMDP, itération de la valeur) · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP</a> (croyances, diagnostics ArviZ).</p>
+
+---
+class: nb-concept nb-center nb-k96
+---
+
+# Le tigre : décider sur une croyance
+
+<p class="nb-lead">Deux portes, un tigre derrière l’une d’elles. Ouvrir la bonne rapporte +10, l’autre −100 ; écouter coûte −1 et le bruit indique le bon côté avec une probabilité de 0,85.</p>
+
+<div class="nb-grid nb-cols-3">
+
+<div class="nb-card"><p class="nb-step">Croyance initiale</p><p class="nb-what">b = P(tigre à gauche) = 0,5 : ouvrir l’une ou l’autre porte vaut −45 en espérance. Aucune ouverture n’est bonne.</p></div>
+
+<div class="nb-card"><p class="nb-step">Trois bruits à gauche</p><p class="nb-what">La règle de Bayes fait passer b à 85,0&nbsp;%, puis 97,0&nbsp;%, puis 99,5&nbsp;%. Ouvrir à droite vaut alors 9,4, contre −99,4 à gauche.</p></div>
+
+<div class="nb-card"><p class="nb-step">Maintenance prédictive</p><p class="nb-what">Même filtre prédiction&#8209;correction sur trois états cachés&nbsp;: un relevé anormal fait passer la décision de « continuer » à « maintenance ».</p></div>
+
+</div>
+
+<p class="nb-foot"><strong>À observer.</strong> Exercice 2 du notebook : à b = 0,5, une écoute suivie de la meilleure ouverture vaut-elle mieux qu’ouvrir tout de suite ? C’est un calcul à horizon limité, pas la politique optimale.</p>
+
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c-POMDP</a> (problème du tigre, maintenance, diagnostics ArviZ).</p>
 
 ---
 class: nb-map nb-k96
@@ -2371,49 +2547,25 @@ class: nb-map nb-k96
 
 # Décision séquentielle : les notebooks
 
-<p class="nb-lead">MDP, bandits et paradoxes de la décision se calculent et se prouvent : itérations en Infer.NET et PyMC, indice de Gittins en Lean, règles de décision face à un prédicteur.</p>
+<p class="nb-lead">MDP, bandits et paradoxes de la décision se calculent et se prouvent : solveurs en Infer.NET et PyMC, indice de Gittins en Lean, règles de décision face à un prédicteur.</p>
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">MDP et POMDP</p><p class="nb-what">Itération de la valeur et de la politique sur une grille, puis croyances partielles.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
+<div class="nb-card"><p class="nb-step">MDP et solveurs</p><p class="nb-what">Itération de la valeur et de la politique, RTDP, façonnage de la récompense mesuré.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb" target="_blank" rel="noopener">DecPyMC-07</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Bandits et Gittins</p><p class="nb-what">L’indice de Gittins et son optimalité, formalisés en Lean.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
+<div class="nb-card"><p class="nb-step">Bandits</p><p class="nb-what">Quatre stratégies sur 20 graines, pseudo-regret, bandit non stationnaire ; Thompson bayésien.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb" target="_blank" rel="noopener">DecPyMC-07b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Thompson sampling</p><p class="nb-what">Explorer en tirant dans la loi a posteriori de chaque bras.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb" target="_blank" rel="noopener">DecInfer-08</a></p></div>
+<div class="nb-card"><p class="nb-step">Gittins en Lean</p><p class="nb-what">L’indice de Gittins et son optimalité, formalisés et prouvés.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb" target="_blank" rel="noopener">DecInfer-07b (Lean)</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Le problème de Newcomb : que décider quand un prédicteur anticipe votre choix ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a></p></div>
+<div class="nb-card"><p class="nb-step">POMDP</p><p class="nb-what">Le tigre, la maintenance prédictive, des croyances vérifiées par ArviZ.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb" target="_blank" rel="noopener">DecPyMC-07c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07 § POMDP</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Règles de décision</p><p class="nb-what">Décision évidentielle, causale et leurs variantes (EDT, CDT, CCDT, UDT) comparées.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
+<div class="nb-card"><p class="nb-step">Face à un prédicteur</p><p class="nb-what">Newcomb, puis les règles de décision évidentielle, causale et leurs variantes (EDT, CDT, CCDT, UDT).</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb" target="_blank" rel="noopener">DecInfer-09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb" target="_blank" rel="noopener">ReglesDeDecision-01</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Capstone actuariel</p><p class="nb-what">Toute la chaîne : modèle bayésien, utilité, décision de souscription.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb" target="_blank" rel="noopener">DecPyMC-08</a></p></div>
 
 </div>
 
 <p class="nb-foot"><strong>À observer.</strong> Dans DecInfer-07, la case voisine du piège pointe à l’opposé du but : pourquoi ce détour est-il optimal ?</p>
-
----
-class: nb-concept nb-center nb-k92
----
-
-# Itération de la valeur : la récompense se propage
-
-<p class="nb-lead">Sur la grille de DecInfer-07, l’itération de la valeur diffuse la récompense du but de proche en proche, une case de plus à chaque balayage, jusqu’au point fixe.</p>
-
-<div class="nb-grid nb-cols-2">
-
-<div class="nb-card"><p class="nb-step">La grille</p><p class="nb-what">Un but à +1, un piège à −1 ; chaque action peut dévier sur le côté.</p></div>
-
-<div class="nb-card"><p class="nb-step">Convergence</p><p class="nb-what">Avec γ = 0,9, la variation maximale passe sous 0,001 en 14 itérations.</p></div>
-
-<div class="nb-card"><p class="nb-step">Lire V*</p><p class="nb-what">≈ 0,80 juste à côté du but, ≈ 0,30 dans le coin opposé : la valeur décroît avec la distance au but.</p></div>
-
-<div class="nb-card"><p class="nb-step">Lire π*</p><p class="nb-what">La politique contourne le piège : sous lui, la flèche s’éloigne du but plutôt que de risquer une déviation fatale.</p></div>
-
-</div>
-
-<p class="nb-foot"><strong>À observer.</strong> Relancez avec γ = 0,5 : combien d’itérations faut-il, et la politique près du piège change-t-elle ?</p>
-
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb" target="_blank" rel="noopener">DecInfer-07-Sequential.ipynb</a>.</p>
 
 ---
 layout: section
