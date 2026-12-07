@@ -150,6 +150,13 @@ if str(_COORDINATION_DIR) not in sys.path:
 
 import debt_ledger_gate as gate  # noqa: E402
 
+# #26364 (T7) : la COUCHE DE DECISION de la PUBLICATION est un module voisin,
+# `scripts/coordination/debt_ledger_publish.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal), dont chaque decision est
+# testee sur des fixtures enregistrees. L'organe garde le git, le disque et
+# le journal ; le module garde ce qui se DECIDE. Meme discipline que la gate.
+import debt_ledger_publish as publish_decision  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # 1. CONTRACT -- schemas, ledgers, vocabulary
 # ---------------------------------------------------------------------------
@@ -2813,9 +2820,9 @@ def _publish_attempt(
         tmp_root = Path(tempfile.mkdtemp(prefix="git-ledger-"))
     worktree = tmp_root / "wt"
     try:
-        base = base_sha if base_sha is not None else "HEAD"
         rc, _, err = _git(
-            ["worktree", "add", "--detach", "--no-checkout", str(worktree), base],
+            ["worktree", "add", "--detach", "--no-checkout", str(worktree),
+             publish_decision.worktree_base(base_sha)],
             cwd=repo,
         )
         if rc != 0:
@@ -2823,10 +2830,7 @@ def _publish_attempt(
         # Index = arbre de la branche (ou vide a la creation de la branche), SANS
         # extraction : le commit ne peut ni perdre les fichiers des autres
         # machines, ni embarquer le contenu du depot principal.
-        if base_sha is not None:
-            rc, _, err = _git(["read-tree", base_sha], cwd=worktree)
-        else:
-            rc, _, err = _git(["read-tree", "--empty"], cwd=worktree)
+        rc, _, err = _git(publish_decision.index_arguments(base_sha), cwd=worktree)
         if rc != 0:
             raise LedgerError("GIT_WORKTREE_FAILED", f"git read-tree : {_git_reason(err)}")
         target = worktree / ledger / f"{canonical}.jsonl"
@@ -2836,16 +2840,14 @@ def _publish_attempt(
         # ecriture dans un arbre git) ; l'etat publie vit sur la branche, jamais
         # dans le depot principal.
         target.parent.mkdir(parents=True, exist_ok=True)
-        text = (
-            _branch_file_text(repo, rel, remote=remote, rev=base_sha)
-            if base_sha is not None
-            else ""
-        )
-        if text and not text.endswith("\n"):
-            text += "\n"
         # Ajout seul : les lignes distantes existantes sont recopiees telles
         # quelles, les nouvelles sont appendues dans l'ordre du spool.
-        text += "".join(envelope_line(obs) + "\n" for obs in to_publish)
+        text = publish_decision.published_text(
+            _branch_file_text(repo, rel, remote=remote, rev=base_sha)
+            if base_sha is not None
+            else "",
+            [envelope_line(obs) for obs in to_publish],
+        )
         with open(target, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(text)
         rc, _, err = _git(["add", "--", rel], cwd=worktree)
@@ -2867,12 +2869,9 @@ def _publish_attempt(
         if rc != 0:
             raise LedgerError("GIT_COMMIT_FAILED", f"git write-tree : {_git_reason(err)}")
         tree = out.strip()
-        commit_args = [
-            "commit-tree", tree,
-            "-m", f"{ledger}: publish {len(to_publish)} observation(s) from {canonical}",
-        ]
-        if base_sha is not None:
-            commit_args += ["-p", base_sha]
+        commit_args = publish_decision.commit_arguments(
+            tree, ledger, canonical, len(to_publish), base_sha
+        )
         rc, out, err = _git(commit_args, cwd=worktree)
         if rc != 0:
             raise LedgerError(
@@ -2894,16 +2893,10 @@ def _publish_attempt(
             raise LedgerError(
                 "GIT_COMMIT_FAILED", f"git diff-tree {sha} : {_git_reason(err)}"
             )
-        touched = [line.strip() for line in out.splitlines() if line.strip()]
-        if touched != [rel]:
-            # Le sha est nomme : l'operateur voit OUV est le commit (il peut
-            # l'inspecter) au lieu d'apprendre qu'une entree a disparu. Rien
-            # n'a ete pousse -- le worktree temporaire est supprime au finally.
-            raise LedgerError(
-                "GIT_PUBLISH_SCOPE",
-                f"commit {sha} publie sur {touched} au lieu de {rel} seule ; "
-                "rien n'a ete pousse, le worktree temporaire a ete supprime",
-            )
+        touched = publish_decision.touched_paths(out)
+        violation = publish_decision.scope_violation(touched, rel, sha)
+        if violation is not None:
+            raise LedgerError("GIT_PUBLISH_SCOPE", violation)
         # INVARIANT d'ajout seul, mesure sur le commit FABRIQUE et non sur ce
         # qu'on croit avoir lu : aucun identifiant porte par le fichier du
         # PARENT reel (`<sha>^`) ne disparait, et chaque observation a
@@ -2915,22 +2908,21 @@ def _publish_attempt(
             _ids_at(repo, f"{sha}^", rel, remote=remote) if base_sha is not None else set()
         )
         new_ids = _ids_at(repo, sha, rel, remote=remote)
-        wanted_ids = {str(obs["observation_id"]) for obs in to_publish}
-        lost = sorted(parent_ids - new_ids)
-        absent = sorted(wanted_ids - new_ids)
-        if lost or absent:
-            raise LedgerError(
-                "GIT_PUBLISH_LOSS",
-                f"commit {sha} sur {rel} : identifiants du parent perdus "
-                f"{lost or '(aucun)'}, observations a publier absentes "
-                f"{absent or '(aucune)'} ; rien n'a ete pousse, le spool est intact",
-            )
+        loss = publish_decision.loss_report(
+            parent_ids,
+            new_ids,
+            publish_decision.wanted_ids(to_publish),
+            sha,
+            rel,
+        )
+        if loss is not None:
+            raise LedgerError("GIT_PUBLISH_LOSS", loss)
         # La verification d'invariant precede le push : rien n'est publie si
         # elle echoue. Le commit fabrique en plumbing ne deplace PAS la HEAD
         # du worktree : la poussee vise donc le SHA explicite, jamais `HEAD`
         # (qui designait encore la tete du depot principal -- la poussee
         # aurait publie autre chose que ce que l'on vient de fabriquer).
-        push_ref = f"{sha}:refs/heads/{GIT_LEDGER_BRANCH}"
+        push_ref = publish_decision.push_reference(sha, GIT_LEDGER_BRANCH)
         # `--no-verify` : le hook `pre-push` du depot hote (git-lfs) est sans
         # objet ici -- un commit de registre ne peut pas porter d'objet LFS
         # -- mais il appelle `git show-ref`, qui prend ~30 s quand le depot
@@ -2940,27 +2932,22 @@ def _publish_attempt(
         if rc != 0:
             # Le refus se distingue par SA NATURE, pas par le retour du
             # compteur de tentatives. Un non-fast-forward (la tete distante a
-            # bouge) se rejoue ; une AUTHENTIFICATION refusee (rc 128,
-            # « Repository not found » sur un depot prive sans jeton) ne se
-            # rejoue JAMAIS : le message « concurrence » et son remede
-            # « relancer » y sont faux, et la fenetre GPU reste fermee pour
-            # une cause qui ne se repare qu'en fournissant des identifiants.
+            # bouge) se rejoue ; une AUTHENTIFICATION refusee (refus fatal du
+            # transport sur un depot prive sans jeton) ne se rejoue JAMAIS : le
+            # message « concurrence » et son remede « relancer » y sont faux,
+            # et la fenetre GPU reste fermee pour une cause qui ne se repare
+            # qu'en fournissant des identifiants.
             #
-            # La discrimination se fait par le CODE DE SORTIE de git, jamais
-            # par le TEXTE de stderr : ce texte est localise (gettext) et un
-            # siege francophone n'y verrait pas les chaines anglaises.
-            # rc 1 = refus de contenu (non-fast-forward) ; rc 128 = erreur
-            # fatale du transport ou des identifiants.
-            if rc == 1:
-                return None  # refus de contenu : UN retry au-dessus
-            raise LedgerError(
-                "GIT_PUSH_FATAL",
-                f"push {remote}/{GIT_LEDGER_BRANCH} echoue (rc={rc}) : "
-                f"{_git_reason(err)} ; ce refus n'est PAS une concurrence -- "
-                "un rejeu ne le reparera pas. Verifier l'identite git du "
-                "depot PRIVE (jeton exporte dans l'environnement du "
-                "processus) ; rien n'a ete pousse, le spool est intact",
+            # La discrimination est celle du module pur, par le CODE DE
+            # SORTIE de git -- jamais par le TEXTE de stderr : ce texte est
+            # localise (gettext) et un siege francophone n'y verrait pas les
+            # chaines anglaises.
+            refusal = publish_decision.push_refusal(
+                rc, remote, GIT_LEDGER_BRANCH, _git_reason(err)
             )
+            if refusal.retryable:
+                return None  # refus de contenu : UN retry au-dessus
+            raise LedgerError("GIT_PUSH_FATAL", refusal.reason)
         # Belt : le ref distant doit porter NOTRE sha. Un push « reussi » qui
         # publierait autre chose est un echec silencieux du point de vue de
         # l'etat de la flotte -- il est donc refuse ici, explicitement.
@@ -2970,19 +2957,13 @@ def _publish_attempt(
         if rc != 0:
             raise LedgerError(
                 "GIT_PUBLISH_UNVERIFIED",
-                f"ls-remote {remote} : {_git_reason(err)} (poussee vers {sha}) ; "
-                "la poussee a pu ATTERRIR : relancer publish --git --emit "
-                "-- si l'observation est deja sur la branche, ce second essai "
-                "la DRAINE (published=false n'est pas une perte)",
+                publish_decision.ls_remote_failure(remote, _git_reason(err), sha),
             )
-        remote_sha = out.split()[0].strip() if out.split() else ""
-        if remote_sha != sha:
-            raise LedgerError(
-                "GIT_PUBLISH_UNVERIFIED",
-                f"le ref distant porte {remote_sha!r} et non {sha!r} "
-                "(la poussee a publie autre chose que l'observation) ; "
-                "relancer publish --git --emit",
-            )
+        mismatch = publish_decision.verification_failure(
+            publish_decision.remote_sha(out), sha
+        )
+        if mismatch is not None:
+            raise LedgerError("GIT_PUBLISH_UNVERIFIED", mismatch)
         return sha
     finally:
         rc_rm, _, err_rm = _git(
