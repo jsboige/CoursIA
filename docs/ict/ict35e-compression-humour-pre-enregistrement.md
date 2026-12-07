@@ -187,3 +187,5 @@ La première exécution donnait `D < 0` dans les deux tokenisations : la chute n
 
 Protocole consommé par : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb`.
 Organe : `ict/humor_compression.py` (nouveau, premier consommateur = ce carnet).
+
+Cadre conceptuel de l'humour posé après ce protocole, et avant toute nouvelle mesure : [`humour-cadre-conceptuel.md`](humour-cadre-conceptuel.md).
