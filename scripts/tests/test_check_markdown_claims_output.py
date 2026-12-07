@@ -3131,3 +3131,152 @@ class TestTimestampToken:
         reported = {c["normalized"] for c in result["findings"]}
         reported |= {c["normalized"] for c in result.get("derived_claims", [])}
         assert "0.73" in reported, result
+
+class TestCompositeNumericToken24289:
+    """#24289 famille E -- un jeton COMPOSITE n'est pas une mesure.
+
+    Mesure de calibration du 2026-12-07 sur le corpus
+    ``MyIA.AI.Notebooks/GameTheory/**`` (246 carnets, hors ``_archive``) :
+    le tokeniseur ``NUMERIC_RE`` accepte un nombre suivi de groupes
+    supplementaires ("1,2,3", "3.1.0", "45,22.5"). Apres normalisation,
+    ces jetons deviennent "1.2.3" / "3.1.0" / "45.22.5" -- des chaines
+    qui ne sont pas des nombres et qui ne peuvent donc JAMAIS figurer
+    dans une sortie : le verdict de fabrication y est decide d'avance.
+
+    Ces jetons designent dans le corpus mesure :
+
+    * une LISTE de labels ou de poids (coalitions, rangs, vecteurs de
+      poids, vecteurs de strategies) ;
+    * un numero de VERSION (pythonnet, QuikGraph, MSI, torch, cmake) ;
+    * un COUPLE de valeurs (profil de production Cournot / Stackelberg).
+
+    Chaque famille a son faux positif donne (le finding qui doit
+    disparaitre) et son faux negatif donne (la valeur perimee qui doit
+    rester signalee).
+    """
+
+    def _scan_tmp(self, tmp_path, cells):
+        nb = _mk_nb(cells)
+        p = tmp_path / "fixture24289composite.ipynb"
+        p.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+        return check_notebook(p)
+
+    # --- faux positif : la liste de labels n'est pas une mesure -----
+
+    def test_liste_de_labels_pas_une_mesure(self, tmp_path):
+        """FP donne (GameTheory-02d-Epistemique c.12) : « la suite des
+        iteres est `{0,1,2} -> {0,1} -> {0}` » -- le tokeniseur lit
+        "0,1,2" comme un seul nombre, alors que la prose designe trois
+        mondes du modele, pas une grandeur."""
+        cells = [
+            _code_cell("build()", [_stream_output("iteres : 3 pas\n")]),
+            _md_cell(
+                "La suite des iteres est `{0,1,2}` : elle se stabilise sur "
+                "l\'ensemble vide en trois pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+        assert not result.get("derived_claims"), result.get("derived_claims")
+
+    def test_numero_de_version_pas_une_mesure(self, tmp_path):
+        """FP donne (GameTheory-06-EvolutionTrust c.44) : « pythonnet
+        3.1.0 (NuGet) » -- un numero de version de paquet, pas une
+        mesure annoncee par la cellule de code."""
+        cells = [
+            _code_cell("setup()", [_stream_output("prerequis installes\n")]),
+            _md_cell(
+                "**Prerequis** : `pip install axelrod` (Python pure, leger) + "
+                "`pythonnet` 3.1.0 (NuGet). Le notebook resout la "
+                "bibliotheque par le chargeur partage."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+
+    # --- faux negatif : la mesure perimee reste signalee ---------------
+
+    def test_mesure_reelle_absente_des_sorties_reste_detectee(self, tmp_path):
+        """Controle negatif : l\'exception ne porte que sur les jetons
+        composites. Une valeur reelle absente des sorties, dans la meme
+        cellule, doit toujours etre signalee -- la liste voisine ne
+        l\'absout pas."""
+        cells = [
+            _code_cell("measure()", [_stream_output("mesure : 12.5\n")]),
+            _md_cell(
+                "Les instances sont `{0,1,2}` et la mesure retenue vaut "
+                "0,73, qui reste a verifier."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    def test_mesure_reelle_avec_suffixe_reste_detectee(self, tmp_path):
+        """Controle negatif : un nombre suivi d\'une unite (0,73 s) reste
+        un claim controle -- le suffixe ne rend pas le jeton composite."""
+        cells = [
+            _code_cell("measure()", [_stream_output("duree : 1.0 s\n")]),
+            _md_cell(
+                "Le temps releve vaut 0,73 s, ce qui reste a expliquer."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    def test_mesure_groupee_par_milliers_reste_detectee(self, tmp_path):
+        """Controle negatif : « 3,145,728 » est un groupement par
+        milliers -- une MESURE, pas un composite. Elle reste signalee si
+        elle est absente des sorties."""
+        cells = [
+            _code_cell("measure()", [_stream_output("total : 100\n")]),
+            _md_cell(
+                "Le corpus compte 3,145,728 elements, valeur a controler."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "3145.728" for f in result["findings"]), result
+
+
+    # --- famille F : un renvoi bibliographique au pluriel --------------
+
+    def test_renvoi_biblio_pluriel_pas_une_mesure(self, tmp_path):
+        """FP donne (Dynamics-08-Institutions-Transparentes c.15) : « Les
+        theoremes 3.4 et 3.7 de l'article » -- la regle #30161 ne
+        reconnaissait que le SINGULIER (« Theoreme 12.1 »), si bien que le
+        pluriel echappait au filtre. Un renvoi a un endroit du document
+        reste un renvoi."""
+        cells = [
+            _code_cell("certify()", [_stream_output("lemmas : 2 verifiees\n")]),
+            _md_cell(
+                "Les theoremes 3.4 et 3.7 de l'article prevvoient "
+                "respectivement `(D, D)` pour le modele borne."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+
+    def test_mesure_apres_un_renvoi_pluriel_reste_detectee(self, tmp_path):
+        """Controle negatif : l'exception porte sur le RENVOI, pas sur la
+        ligne. Une valeur reelle absente des sorties, ecrite apres un
+        renvoi au pluriel, doit toujours etre signalee."""
+        cells = [
+            _code_cell("certify()", [_stream_output("lemmas : 2 verifiees\n")]),
+            _md_cell(
+                "Les theoremes 3.4 et 3.7 sont cites ; le taux d'echec "
+                "mesure vaut 0,73, qui reste a controler."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    # --- predicat isole -----------------------------------------------
+
+    def test_predicat_composite(self):
+        """Le predicat reconnait un composite et laisse passer un
+        nombre unique, y compris groupe par milliers."""
+        for raw in ("1,2,3", "0,1,2", "5,3,2", "3.1.0", "2.5.0", "45,22.5"):
+            assert _cmco._is_composite_numeric_token(raw), raw
+        for raw in ("12", "0,5", "12.5", "0.73", "3,145,728", "19,798.0862",
+                    "0,001", "1,8260"):
+            assert not _cmco._is_composite_numeric_token(raw), raw
+

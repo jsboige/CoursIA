@@ -101,6 +101,30 @@ RELATIONAL_OPERATORS = {"<", "<=", ">", ">=", "==", "!="}
 # is a word character glued to the number by a slug separator (-, /, _).
 _IDENTIFIER_TELL_RE = re.compile(r"[\w][-/_]$")
 
+# #24289 famille E -- jetons COMPOSES : le tokeniseur NUMERIC_RE accepte
+# plusieurs groupes separes par un point ou une virgule (« 1,2,3 »,
+# « 3.1.0 », « 45,22.5 »). La normalisation produit alors « 1.2.3 » ou
+# « 3.1.0 » -- une chaine qui n'est PAS un nombre, et qui ne peut donc
+# jamais etre presente dans une sortie. Le jeton designe soit une LISTE
+# de labels ou de poids (« {1,2,3} », « $[10;5,3,2,1]$ »), soit un
+# numero de VERSION (« pythonnet 3.1.0 », « QuikGraph 2.5.0 »), soit un
+# couple de valeurs (« (45,22.5) »). Aucun de ces usages n'est une mesure.
+#
+# Le tell est STRUCTUREL : un nombre unique s'ecrit soit « 12 », soit
+# « 1,5 » / « 1.5 », soit « 3,145,728 » (groupement par milliers). Un jeton
+# qui porte PLUSIEURS separateurs sans etre un groupement par milliers est
+# un composite. Le groupement par milliers est reconnu explicitement pour
+# ne pas confondre « 3,145,728 » (une mesure) et « 1,2,3 » (une liste).
+_NUMERIC_SUFFIX_RE = re.compile(
+    r"\s*(?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|"
+    r"Md|B|M|G|K|Go|To|tokens?|params?|bits?)\s*$",
+    re.IGNORECASE,
+)
+_SINGLE_NUMBER_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
+_THOUSANDS_GROUPED_RE = re.compile(r"^\d{1,3}(?:,\d{3})+$")
+_THOUSANDS_GROUPED_DECIMAL_RE = re.compile(r"^\d{1,3}(?:,\d{3})+[.,]\d+$")
+_DOT_GROUPED_RE = re.compile(r"^\d{1,3}(?:\.\d{3})+$")
+
 # #24289 famille 3 -- derivation written in plain sight: the prose carries
 # BOTH the operand and the formula that produce the claimed value
 # ("4 683² ≈ 21,9 millions de sommets", GT-20c c.16). When the operand is
@@ -125,7 +149,7 @@ def _normalize_num(token: str) -> str:
     """
     t = token.strip()
     # Strip trailing "% s Md Go etc"
-    t = re.sub(r"\s*(?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|B|M|G|K|Go|To|tokens?|params?|bits?)\s*$", "", t, flags=re.IGNORECASE)
+    t = _NUMERIC_SUFFIX_RE.sub("", t)
     # Strip whitespace
     t = t.replace(" ", "").replace("\xa0", "")
     # Normalize commas. The "1,2 M" decimal-comma case (last group = 1-3 digits,
@@ -357,6 +381,15 @@ _SECTION_REF_PREFIX_RE = re.compile(
     # "exemple"/"example" is deliberately ABSENT: "par exemple 0,5" is an
     # everyday French way to state a VALUE, not a pointer to "Example 0.5"
     # (measured on Coalitions-03: the token swallowed a real quota claim).
+    # #24289 famille F : les formes AU PLURIEL ont ete ajoutees le
+    # 2026-12-07 -- la regle ne reconnaissait que le singulier, alors que la
+    # prose citait couramment « les theoremes 3.4 et 3.7 », « les propositions
+    # 3.1, 3.2 et 5.1 », « les exos 11.1 et 11.2 », « remarques 5.5-5.6 »,
+    # « exercices 5.12-5.14 ». Meme statut structurel que le singulier : un
+    # renvoi a un endroit du document, jamais une valeur mesuree (les 15
+    # findings concernes sur GameTheory/** etaient des faux positifs).
+    # « figures » et « tables » restent ABSENTS au pluriel : en francais
+    # « les figures 3,4 » peut vouloir dire « les nombres 3,4 ».
     r"th[eé]or[eè]me|theorem|thm|th|"
     r"d[ée]finition|definition|def|d[ée]f|"
     r"remarque|remark|rem|"
@@ -367,7 +400,17 @@ _SECTION_REF_PREFIX_RE = re.compile(
     r"[ée]quation|equation|eq|"
     r"exercice|exercise|"
     r"algorithme|algorithm|algo|"
-    r"tableau|table"
+    r"tableau|table|"
+    r"th[eé]or[èe]mes|theorems|thms|"
+    r"d[ée]finitions|definitions|defs|"
+    r"remarques|remarks|"
+    r"propositions|props|"
+    r"corollaires|corollaries|cors|"
+    r"lemmes|lemmas|lems|"
+    r"[ée]quations|equations|eqs|"
+    r"exercices|exercises|exos|"
+    r"algorithmes|algorithms|algos|"
+    r"tableaux"
     r")\b\.?|§)\s*$"
 )
 
@@ -1850,6 +1893,46 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     return bool(_IDENTIFIER_TELL_RE.search(before))
 
 
+def _is_composite_numeric_token(raw: str) -> bool:
+    """#24289 famille E : le jeton n'est PAS un nombre unique.
+
+    Le tokeniseur NUMERIC_RE accepte un nombre suivi de groupes
+    supplementaires ("1,2,3", "3.1.0", "45,22.5"). Apres normalisation,
+    ces jetons deviennent "1.2.3" / "3.1.0" / "45.22.5" -- des chaines
+    qui ne sont pas des nombres et qui ne peuvent donc JAMAIS figurer dans
+    une sortie. La confrontation prose/sortie est alors vide de sens : le
+    verdict "fabrication" est decide d'avance.
+
+    Ces jetons designent dans le corpus GameTheory :
+
+    * une LISTE de labels ou de poids -- le discret {1,2,3,4}, le jeu
+      [10;5,3,2,1], les rangs 1,2,3,4 ;
+    * un numero de VERSION -- pythonnet 3.1.0, QuikGraph 2.5.0,
+      MSI officiel 16.7.0 ;
+    * un COUPLE de valeurs -- de Cournot (30,30) vers Stackelberg (45,22.5).
+
+    Aucun de ces usages n'est une mesure : les nombres y designent des
+    POSITIONS ou des IDENTIFIANTS, pas une grandeur annoncee.
+
+    Le groupement par milliers ("3,145,728", "19,798.0862") reste une
+    mesure et reste donc controle : les formes exclusives ci-dessous
+    distinguent les deux lectures.
+    """
+    core = _NUMERIC_SUFFIX_RE.sub("", raw.strip()).strip()
+    if not core:
+        return False
+    if (
+        _SINGLE_NUMBER_RE.match(core)
+        or _THOUSANDS_GROUPED_RE.match(core)
+        or _THOUSANDS_GROUPED_DECIMAL_RE.match(core)
+        or _DOT_GROUPED_RE.match(core)
+    ):
+        return False
+    # Un composite porte au moins deux separateurs. Un nombre unique n'en
+    # porte qu'un.
+    return core.count(",") + core.count(".") >= 2
+
+
 def _is_cell_index_reference(prose: str, match_pos: int, match_end: int) -> bool:
     """#24289 famille B : le match est l'INDEX d'une ancre de cellule.
 
@@ -2096,6 +2179,12 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             match_pos = m.start()
             match_end = m.end()
             norm = _normalize_num(raw)
+            # #24289 famille E : un jeton composite (liste de labels, numero
+            # de version, couple de valeurs) n'est pas une mesure -- sa
+            # forme normalisee ne peut figurer dans aucune sortie. Le
+            # verdict de fabrication y serait decide d'avance.
+            if _is_composite_numeric_token(raw):
+                continue
             derived_context = bool(_DERIVED_CONTEXT_RE.search(
                 _line_around(prose, match_pos, match_end)
             ))
