@@ -10,6 +10,8 @@ Couvre les invariants de la fonction objectif de memorisabilite :
   3. Fonction objectif : le score est la longueur de description, motif plus
      conclusion ; la table et le JSON rendent les memes regles.
   4. Controle negatif : un symbole hors langage est refuse par le parseur.
+  5. Evidence : chaque recette cite exactement ``[def .. derniere ligne]`` de la
+     methode qui la fonde, ou de son helper partage (issue #30995).
 
 Pas d'erreur volontaire (regle C.1) : les controles negatifs construisent des
 recettes *fausses* a partir du parseur, jamais du code qui leve a l'execution.
@@ -31,6 +33,9 @@ sys.path.insert(0, str(_SUDOKU / "scripts"))
 
 from inference_trace import InferenceSolver  # noqa: E402
 import recipe_language as rl  # noqa: E402
+import recompute_recipe_evidence as recalc  # noqa: E402
+
+_ROOT = _SUDOKU.parents[1]
 
 _RULES = tuple(InferenceSolver.RULE_ORDER)
 
@@ -166,9 +171,28 @@ def test_parameter_is_part_of_the_symbol_not_of_the_cost() -> None:
     assert two.score == three.score == 3
 
 
-def test_every_recipe_cites_its_evidence_in_the_organ() -> None:
-    for recipe in rl.RECIPES.values():
-        assert "inference_trace.py:" in recipe.evidence, recipe.rule
+def test_every_recipe_cites_its_evidence_exactly() -> None:
+    """La plage ``evidence`` est ``[def .. derniere ligne]`` de la methode cible.
+
+    La cible est la methode homonyme, sauf pour les recettes qui enveloppent une
+    implementation partagee : elles citent le helper qui porte l'algorithme
+    (``SHARED_TARGETS`` de l'organe). Une plage decalee, tronquee ou absente
+    fait echouer la suite : c'est la derive que les lots 7 a 10 de #27533 ont
+    produite sans qu'aucun test ne la voie (issue #30995).
+    """
+    expected = recalc.expected_evidence(_ROOT)
+    missing = sorted(set(rl.RECIPES) - set(expected))
+    assert not missing, f"methode cible introuvable dans l'organe pour : {missing}"
+    wrong = {
+        name: {"cite": rl.RECIPES[name].evidence, "attendu": want}
+        for name, want in expected.items()
+        if rl.RECIPES[name].evidence != want
+    }
+    assert not wrong, (
+        "plages evidence perimees ; relancer "
+        "python MyIA.AI.Notebooks/Sudoku/scripts/recompute_recipe_evidence.py --apply "
+        f"puis committer : {wrong}"
+    )
 
 
 # --- CLI ---------------------------------------------------------------------
