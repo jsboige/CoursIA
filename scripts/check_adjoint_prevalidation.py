@@ -137,7 +137,6 @@ du message vit chez l'emetteur -- jamais de copie locale, #15910).
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import importlib.util
 import json
@@ -175,6 +174,21 @@ _COORDINATION_DIR = os.path.join(
 if _COORDINATION_DIR not in sys.path:
     sys.path.insert(0, _COORDINATION_DIR)
 from frozen_campaigns import frozen_umbrella_exclusion  # noqa: E402
+
+# La COUCHE DE DECISION de la file (deduplication des demandes, tri
+# oldest-first, nommage des trous, compte par verdict, projections consomme,
+# forme du payload publie) sort dans
+# ``scripts/ci/adjoint_prevalidation_queue.py`` : l'organe ne doit pas
+# grossir (cliquet de taille ``scripts/ci/script_size_ceilings.json``). Le
+# module ne parle a personne -- ni reseau, ni horloge, ni disque, ni journal :
+# l'organe garde la lecture, le module garde la decision.
+try:
+    import adjoint_prevalidation_queue
+except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci")
+    )
+    import adjoint_prevalidation_queue  # type: ignore[no-redef]
 
 REPO = "jsboige/CoursIA"
 # The adjoint remains the canonical emitter: `--template` renders its lane, and
@@ -2523,13 +2537,12 @@ COORDINATOR_REVIEW_LOGINS = COORDINATOR_IDENTITIES
 
 
 def _parse_ts(value: Any) -> datetime | None:
-    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None."""
-    if not value or not isinstance(value, str):
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None.
+
+    La lecture vit dans le module pur de la file : une seule definition,
+    deux consommateurs -- jamais deux copies qui divergeraient.
+    """
+    return adjoint_prevalidation_queue.parse_ts(value)
 
 
 def _dwell_pending_message(run: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -2870,34 +2883,6 @@ def classify_snapshot(
     )
 
 
-def _summarize_stats(values: list[float]) -> dict[str, Any]:
-    """Min/max/mean/median/count d'un echantillon.
-
-    Vide = ``count: 0`` + ``None`` pour les autres champs, jamais un
-    ``ZeroDivisionError`` ni une cle absente. L'organe de coordination
-    agrege sans etat persistant (#16480 critere 6) ; les champs sont
-    derives des horodatages deja lus, et le contrat d'interface reste
-    stable que l'echantillon soit vide ou non.
-    """
-    if not values:
-        return {"count": 0, "min": None, "max": None, "mean": None, "median": None}
-    ordered = sorted(values)
-    n = len(ordered)
-    total = sum(ordered)
-    median = (
-        ordered[n // 2]
-        if n % 2 == 1
-        else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
-    )
-    return {
-        "count": n,
-        "min": ordered[0],
-        "max": ordered[-1],
-        "mean": total / n,
-        "median": median,
-    }
-
-
 def _consume_metrics(
     entry: QueueEntry | None,
     *,
@@ -2945,43 +2930,18 @@ def _consume_metrics(
 #: pour redescendre sous la concurrence si GitHub sanctionne un client.
 QUEUE_WORKERS_DEFAULT = 12
 
-#: Signatures transitoires pour la relecture d'une PR (#22938). Meme famille
-#: que celle de `check_lane_claim.py` et `pr_gate.py` : ce qui est MOTIF
-#: D'ENVIRONNEMENT (reseau, quota, 5xx) se relit, tout le reste (PR
-#: introuvable, schema casse) echoue aussitot. Une erreur inconnue n'est
-#: PAS transitoire : le defaut reste fatal.
-_TRANSIENT_READ_MARKERS = (
-    "timed out",
-    "timeout",
-    "could not resolve host",
-    "connection",
-    "dial tcp",
-    "temporary failure",
-    "network",
-    "rate limit",
-    "http 429",
-    "http 500",
-    "http 502",
-    "http 503",
-    "http 504",
-    "server error",
-    "unexpected eof",
-    "tls handshake",
-)
-
-#: Relectures consecutives permises pour UNE PR. Trois absorbent un hoquet ;
-#: une panne de quota d'installation ne se franchit pas en quelques
-#: secondes -- la PR reste illisible et la queue la nomme dans `unknown`.
-_TRANSIENT_READ_ATTEMPTS = 3
-_TRANSIENT_READ_BACKOFF = (2.0, 5.0)
+#: Signatures transitoires pour la relecture d'une PR, nombre de tentatives
+#: et reculs : la POLITIQUE de relecture est une decision, elle vit dans le
+#: module pur de la file (une seule definition, deux consommateurs). Les
+#: constantes restent nommees ici pour les lecteurs de l'organe.
+_TRANSIENT_READ_MARKERS = adjoint_prevalidation_queue.TRANSIENT_READ_MARKERS
+_TRANSIENT_READ_ATTEMPTS = adjoint_prevalidation_queue.TRANSIENT_READ_ATTEMPTS
+_TRANSIENT_READ_BACKOFF = adjoint_prevalidation_queue.TRANSIENT_READ_BACKOFF
 
 #: Motif porte par les PRs non lues parce que le budget de temps est epuise.
-BUDGET_EXHAUSTED_MARKER = "budget de temps depasse"
-
-
-def _is_transient_read_error(exc: BaseException) -> bool:
-    text = str(exc).lower()
-    return any(marker in text for marker in _TRANSIENT_READ_MARKERS)
+#: La forme vit dans le module pur de la file : une seule definition, deux
+#: consommateurs -- jamais deux copies qui divergeraient.
+BUDGET_EXHAUSTED_MARKER = adjoint_prevalidation_queue.BUDGET_EXHAUSTED_MARKER
 
 
 def _parallel_map(
@@ -3103,13 +3063,9 @@ def build_queue(
     regle du fichier partiel.
     """
     now = now or datetime.now(timezone.utc)
-    seen: set[int] = set()
-    unique: list[int] = []
-    for pr in prs:
-        if pr in seen:
-            continue
-        seen.add(pr)
-        unique.append(pr)
+    # La deduplication des demandes est une DECISION : elle vit dans le
+    # module pur, qui preserve l'ordre de la demande.
+    unique = adjoint_prevalidation_queue.dedupe_requested(prs)
     started = time.monotonic()
     calls_before = dict(API_USAGE)
 
@@ -3150,13 +3106,13 @@ def build_queue(
             except Exception as exc:
                 # Le motif decide : une erreur permanente est RELANCEE, une
                 # erreur transitoire est reessayee avec un recul.
-                if not _is_transient_read_error(exc):
+                if not adjoint_prevalidation_queue.is_transient_read_error(
+                    exc
+                ):
                     raise
                 last = exc
                 if attempt + 1 < _TRANSIENT_READ_ATTEMPTS:
-                    time.sleep(_TRANSIENT_READ_BACKOFF[
-                        min(attempt, len(_TRANSIENT_READ_BACKOFF) - 1)
-                    ])
+                    time.sleep(adjoint_prevalidation_queue.read_backoff(attempt))
         assert last is not None
         raise last
 
@@ -3174,11 +3130,11 @@ def build_queue(
             unknown.append(error)
         if progress is not None:
             try:
-                progress({
-                    "pr": pr,
-                    "verdict": entry.verdict if entry is not None else None,
-                    "elapsed_seconds": round(time.monotonic() - started, 2),
-                })
+                progress(adjoint_prevalidation_queue.progress_item(
+                    pr,
+                    entry.verdict if entry is not None else None,
+                    round(time.monotonic() - started, 2),
+                ))
             except Exception:  # noqa: BLE001, S110
                 # Le suivi ne doit rien casser : une erreur d'ecriture du
                 # suivi ne doit pas interrompre la queue.
@@ -3214,9 +3170,8 @@ def build_queue(
     attempted = {pr for pr, _entry, _err in results}
     for pr, entry, err in results:
         _record(pr, entry, err)
-    for pr in unique:
-        if pr not in attempted:
-            _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
+    for pr in adjoint_prevalidation_queue.missing_after_budget(unique, attempted):
+        _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
 
     # La construction de l'index pile se termine avant la sortie : elle
     # `fetch` les tetes de PR, et un `git fetch` interrompu peut laisser un
@@ -3225,82 +3180,24 @@ def build_queue(
     if stack_warm is not None:
         stack_warm.join()
 
-    entries.sort(key=lambda item: (
-        _parse_ts(item.created_at) or datetime.max.replace(tzinfo=timezone.utc),
-        item.pr,
-    ))
-    # Les trous sont nommes dans un ordre STABLE (par numero de PR) : la
-    # lecture en parallele les rend dans l'ordre d'arrivee, et deux passages
-    # sur le meme pool doivent produire le meme fichier.
-    unknown.sort(key=lambda item: item.get("pr") or 0)
-    metrics: dict[str, Any] = {}
-    for item in entries:
-        metrics[item.verdict] = metrics.get(item.verdict, 0) + 1
-    # #16480 critere 6 : agregations derivees (consume + timing) -- aucune
-    # nouvelle lecture, tout vient des QueueEntry deja classifies.
-    # Le `reject_cause` de chaque entree est une phrase descriptive unique
-    # (cf. `entry()` en queue), trop fine pour un agregat lisible ; on groupe
-    # par verdict (categorie metier), et la phrase reste par-entree dans
-    # `entry.reject_cause` pour le diagnostic.
-    consume: dict[str, Any] = {
-        "attempts": len(entries),
-        "success": 0,
-        "rejects_by_cause": {},
-    }
-    dossier_ages: list[float] = []
-    merge_delays: list[float] = []
-    for item in entries:
-        if item.verdict == VERDICT_READY:
-            consume["success"] += 1
-        else:
-            bucket = item.verdict or "UNKNOWN"
-            consume["rejects_by_cause"][bucket] = (
-                consume["rejects_by_cause"].get(bucket, 0) + 1
-            )
-        if item.dossier_age_minutes is not None:
-            dossier_ages.append(float(item.dossier_age_minutes))
-        # Le delai dossier->merge se mesure sur l'historique, pas sur le
-        # verdict courant : un PR MERGED dont le gate derive aujourd'hui
-        # un BLOCKED (e.g. live B.0 contredit) reste un PR dont le merge
-        # a ete declenche apres la pose du dossier -- le delta est un fait,
-        # pas une hypothese.
-        if item.merged_at and item.dossier_created_at:
-            merged_ts = _parse_ts(item.merged_at)
-            dossier_ts = _parse_ts(item.dossier_created_at)
-            if merged_ts is not None and dossier_ts is not None:
-                diff_minutes = (merged_ts - dossier_ts).total_seconds() / 60.0
-                if diff_minutes >= 0:
-                    merge_delays.append(diff_minutes)
-    metrics["consume"] = consume
-    metrics["timing"] = {
-        "dossier_age_minutes": _summarize_stats(dossier_ages),
-        "merged_after_dossier_minutes": _summarize_stats(merge_delays),
-    }
-    return {
-        "schema": "1",
-        "stale_after_minutes": stale_after_minutes,
-        "requested": sorted(seen),
-        "queue": [item.to_json() for item in entries],
-        "unknown": unknown,
-        "metrics": metrics,
-        # #22938 : le cout du passage, mesure DANS le passage -- un lecteur
-        # verifie la cible (100 PRs en moins de 60 s) sans repasser la
-        # commande.
-        "run": {
-            "workers": workers,
-            "elapsed_seconds": round(time.monotonic() - started, 2),
-            "time_budget_seconds": time_budget_seconds,
-            "budget_exhausted": any(
-                item.get("error") == BUDGET_EXHAUSTED_MARKER for item in unknown
-            ),
-            "prs_requested": len(unique),
-            "prs_classified": len(entries),
-            "api_calls": {
-                "rest": API_USAGE["rest"] - calls_before["rest"],
-                "graphql": API_USAGE["graphql"] - calls_before["graphql"],
-            },
+    # Le TRI de la file, le nommage des trous, les METRIQUES et la FORME
+    # du payload sont une DECISION : ils vivent dans le module pur. L'organe
+    # garde la lecture (reseau, fils) et l'horloge (budget, chrono) -- il ne
+    # rend plus la file, il la fait rendre.
+    return adjoint_prevalidation_queue.build_queue_payload(
+        requested=unique,
+        entries=[item.to_json() for item in entries],
+        unknown=unknown,
+        stale_after_minutes=stale_after_minutes,
+        workers=workers,
+        time_budget_seconds=time_budget_seconds,
+        elapsed_seconds=round(time.monotonic() - started, 2),
+        api_calls={
+            "rest": API_USAGE["rest"] - calls_before["rest"],
+            "graphql": API_USAGE["graphql"] - calls_before["graphql"],
         },
-    }
+        ready_verdict=VERDICT_READY,
+    )
 
 
 def consume_pr(
