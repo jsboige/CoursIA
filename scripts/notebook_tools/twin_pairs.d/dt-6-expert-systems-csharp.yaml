@@ -1,0 +1,12 @@
+- name: "DecPyMC-06 Systèmes experts (jumeau C#)"
+  family: Probas/DecisionTheory/DecPyMC
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le cote C# n'a ni PyMC, ni ArviZ, ni NUTS : il implémente la bibliothèque standard seule (échantillonneur par tranches de Neal 2003, R-hat scindé, ESS, HDI), reproduit exactement le flux numpy (MT19937 initialisé par init_genrand, tirage par cdf inverse) et retrouve les valeurs du carnet source, y compris contre les solutions conjuguées exactes."
+  known_differences:
+    - "PyMC/ArviZ/NUTS n'existent pas côté .NET : le jumeau écrit l'échantillonneur par tranches et calcule ses propres diagnostics. Mêmes données simulées, mêmes priors, mêmes tailles de chaînes ; les moyennes postérieures suivent la source (CPU 0.802 vs 0.801, RAM 0.882, Disque 0.751 vs 0.750)."
+    - "Les figures matplotlib deviennent des SVG écrites à la main (record PlotSvg + Formatter.Register), rendues par le noyau .net-csharp ; aucune dépendance de tracé."
+    - "Le flux aléatoire de numpy.random.seed(42) est reproduit par une implémentation MT19937 en C# (init_genrand, genrand_res53) pour que les décomptes simulés coïncident : pannes [19, 13, 12, 6], alertes 12/15/15, statistiques suffisantes identiques."
+    - "Les exercices sont des stubs // TODO etudiant compilables et exécutables, sans indice ajouté par rapport à la source."
