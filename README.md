@@ -427,7 +427,7 @@ Comment savoir si un calcul physique représente bien le phénomène annoncé ? 
 
 Une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié apportent des contrôles différents -- apprendre à les distinguer fait partie du cours. Il n'y a pas de séquence unique imposée entre les branches : le public va de la Licence (Numérique, Jauge) à la Recherche (Chaînes), et le pont vers [Probas/Applications](MyIA.AI.Notebooks/Probas/Applications/README.md) -- marches de Pólya et intégrales de Watson -- relie fonctions de Green physiques et probabilistes.
 
-Python | [README détaillé](MyIA.AI.Notebooks/Physique/README.md)
+Python | [README détaillé](MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md)
 
 ### CaseStudies -- Études de cas interdisciplinaires
 
@@ -740,6 +740,33 @@ Les dépendances principales par série (vérifiées contre les `requirements.tx
 | ComfyUI + Stack GenAI (Qwen Image Edit, SD Forge, Video) | GenAI/Image, GenAI/Video | Stack Docker dans `docker-configurations/services/` (Qwen ~29 Go VRAM, ComfyUI Video ~12 Go, SD Forge ~10 Go) |
 | Audio GenAI (Whisper, TTS multi-engine, MusicGen, Demucs) | GenAI/Audio | `TTS>=0.22`, `faster-whisper>=0.10`, `librosa>=0.10`, `transformers>=4.35`, `diffusers>=0.24` ; services `whisper-api` + `tts-api` (Kokoro, FishAudio, autres) |
 | PyPhi | IIT | `pyphi==1.2.0` (épinglé Python ≤3.9 + NumPy<2) dans `requirements.txt` IIT |
+
+---
+
+## Langues
+
+Le curriculum est écrit en français ; sa mise en plusieurs langues n'est pas
+encore produite, et cette section dit ce qui existe plutôt que ce qui est
+promis.
+
+- **Corpus de traduction** : [`translations/`](translations/README.md) porte un
+  CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
+  français cellule par cellule ; les colonnes cibles restent vides tant que le
+  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  travail de traduction, et son [README](translations/README.md) décrit le
+  schéma.
+- **Documents déjà bilingues** : des README de sous-série ou de dossier existent
+  en anglais à côté de leur version française (`README.en.md`), là où un dossier
+  a été traduit — par exemple
+  [`GameTheory/asymmetric_information_lean/`](MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean/README.en.md).
+  Aucune série pédagogique n'a encore son README racine traduit.
+- **Dépôts de langue** : non créés. L'architecture cible — un dépôt de
+  distribution par langue — est décrite dans
+  [#1650](https://github.com/jsboige/CoursIA/issues/1650), avec un index par
+  langue qui n'existe pas encore.
+
+Aucun volume n'est annoncé ici : les décomptes de README et de séries relèvent
+de la régénération du catalogue, pas de cette page.
 
 ---
 

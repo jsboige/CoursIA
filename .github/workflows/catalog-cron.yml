@@ -167,30 +167,77 @@ jobs:
       - name: Regenerate catalog (.json + .md) + README markers
         run: |
           set -euo pipefail
-          # No --json-only here: refresh BOTH root artifacts (.json AND .md).
-          # --git-tracked-only keeps CI output deterministic (ignores untracked).
-          python scripts/notebook_tools/generate_catalog.py --git-tracked-only
-          python scripts/notebook_tools/expand_catalog_markers.py
-          # Health dashboard (#4210 acceptance #4): derive
-          # docs/archive/reference/HEALTH_DASHBOARD.md from the freshly-regenerated
-          # catalog so it never drifts again (See #7422, #9982).
-          python scripts/notebook_tools/generate_health_dashboard.py
-          # Learning paths (parcours, #7422): derive the 5 curriculum pages
-          # under docs/curriculum/ from the freshly-regenerated catalog so
-          # they never drift again (See #7422).
-          python scripts/notebook_tools/generate_parcours.py
-          # `_quarto.yml` `project.render`: same defect class as the catalogue
-          # -- a generated file that drifts on `main` because nothing refreshes
-          # it on a cadence. Owned by THIS automation since #19901 (arbitration
-          # ai-01, review 5469480925): a per-PR guard cannot guarantee
-          # freshness, it reads the PR head tree and never sees the merge, so
-          # it was made advisory instead of mandatory.
-          python scripts/ci/regen_quarto_render.py
-          # Translation golden set (#22216, review 2026-10-26): FR/EN pair
-          # index -- same defect class as the catalogue, drift enters through
-          # any merge that adds or removes a pair. The per-PR guard is
-          # ADVISORY (TRANCHE26), freshness is owned here.
-          python scripts/translation/build_golden_set.py
+          BRANCH="chore/catalog-refresh-pending"
+
+          # Every artifact generator of the delivery in one function: the
+          # re-root loop below may have to run the whole set more than once.
+          regen() {
+            # No --json-only here: refresh BOTH root artifacts (.json AND .md).
+            # --git-tracked-only keeps CI output deterministic (ignores untracked).
+            python scripts/notebook_tools/generate_catalog.py --git-tracked-only
+            python scripts/notebook_tools/expand_catalog_markers.py
+            # Health dashboard (#4210 acceptance #4): derive
+            # docs/archive/reference/HEALTH_DASHBOARD.md from the freshly-regenerated
+            # catalog so it never drifts again (See #7422, #9982).
+            python scripts/notebook_tools/generate_health_dashboard.py
+            # Learning paths (parcours, #7422): derive the 5 curriculum pages
+            # under docs/curriculum/ from the freshly-regenerated catalog so
+            # they never drift again (See #7422).
+            python scripts/notebook_tools/generate_parcours.py
+            # `_quarto.yml` `project.render`: same defect class as the catalogue
+            # -- a generated file that drifts on `main` because nothing refreshes
+            # it on a cadence. Owned by THIS automation since #19901 (arbitration
+            # ai-01, review 5469480925): a per-PR guard cannot guarantee
+            # freshness, it reads the PR head tree and never sees the merge, so
+            # it was made advisory instead of mandatory.
+            python scripts/ci/regen_quarto_render.py
+            # Translation golden set (#22216, review 2026-10-26): FR/EN pair
+            # index -- same defect class as the catalogue, drift enters through
+            # any merge that adds or removes a pair. The per-PR guard is
+            # ADVISORY (TRANCHE26), freshness is owned here.
+            python scripts/translation/build_golden_set.py
+          }
+
+          # Re-root guard (#28962). The job spends tens of minutes between the
+          # Prepare step and the push (runner queue, full checkout, pip). If
+          # `main` advances in that window, the head about to be pushed is a
+          # child of an older main; whenever the advance touched a generated
+          # file (`_quarto.yml`, `docs/curriculum/*.md`, the catalogue, a README
+          # marker) the PR is CONFLICTING the instant it is pushed -- and a
+          # conflicting PR gets NO `pull_request` workflow run, because those
+          # run on the merge ref GitHub cannot build. The required `PR gate`
+          # then does not exist at the head.
+          #
+          # Measured 2026-12-05, delivery PR #30616: head `705e411ec9` pushed
+          # 18:39:47Z from base `7febc74a` (main at 17:03Z) while main already
+          # carried `c8fd01d989` (18:36Z, `_quarto.yml`). Result:
+          # `actions/runs?head_sha=705e411` = 0 run, and the stale-gate sweep
+          # posted `PR gate: FAIL -- platform did not deliver: no always-on
+          # check observed` (#9858). The delivery then waits for a human on a PR
+          # that cannot satisfy its own required check; the freshness organ
+          # (`check_catalog_freshness.py --delivery`) stays rc=1 meanwhile.
+          #
+          # Regenerate on the fresh base instead of rebasing the bot commit
+          # (same reason as #10373: that commit is a materialized view, there is
+          # no curated state to preserve). Bounded to three attempts, then a
+          # NAMED failure: a stable main is the normal case, so exhausting the
+          # bound means something else is wrong and must be read, not retried.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            base="$(git rev-parse origin/main)"
+            git checkout -f -B "$BRANCH" "$base"
+            regen
+            git fetch origin main
+            if [ "$(git rev-parse origin/main)" = "$base" ]; then
+              echo "::notice title=Catalog::regenerated on $base, still current after generation (attempt $attempt/3)"
+              break
+            fi
+            echo "::warning title=Catalog base moved::main advanced from $base to $(git rev-parse origin/main) during regeneration; re-rooting (attempt $attempt/3)"
+            if [ "$attempt" = "3" ]; then
+              echo "::error title=Catalog base unstable::main moved on all three regeneration attempts -- the delivery would be pushed as a conflicting child, which gets no CI run (#28962). Re-run this workflow."
+              exit 1
+            fi
+          done
 
       # Le graphe du cursus est un artefact dérivé du catalogue, validé par
       # SHACL. Étape à part : un export refusé par les formes est nommé dans
@@ -202,8 +249,49 @@ jobs:
       - name: Export the curriculum graph (Turtle, SHACL-validated)
         run: python scripts/notebook_tools/generate_curriculum_rdf.py --output CURRICULUM.generated.ttl --taxonomy-dir docs/curriculum/taxonomy
 
+      # Delivery identity (#29825): the identity of the push and of the PR.
+      #
+      # A push or a pull request made with the repository `GITHUB_TOKEN` does
+      # not start ordinary runs: GitHub creates the `pull_request` runs in
+      # `action_required`, with no job, until someone approves them. Measured
+      # on `chore/catalog-refresh-pending` (actor `github-actions[bot]`): runs
+      # 45625877185 and 46449544638 (PR gate), 46766673624 and 46766673504
+      # (attempt 1). An installation token of a GitHub App is not subject to
+      # that rule: the runs of the delivery are born ordinary.
+      #
+      # Resolved RIGHT BEFORE the push, not at the top of the job: an
+      # installation token expires one hour after it is minted, and this
+      # workflow does not always fit in that hour. Measured on 2026-12-02
+      # (`gh run list --workflow catalog-cron.yml --limit 14`, whole
+      # workflow, queue included): 9 runs of 16 to 38 min, 5 longer ones
+      # (50, 52, 70, 81 and 196 min), the last three beyond the hour.
+      #
+      # Fallback (secret absent, App not installed, key refused): the
+      # composite answers with the job token and the job goes on as before --
+      # the delivery outranks the cause -- but the fallback is NAMED by the
+      # next step. It is never silent.
+      - name: Resolve the delivery token
+        id: delivery-token
+        uses: ./.github/actions/gh-app-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Name the fallback when the App token is not the delivery identity
+        if: steps.delivery-token.outputs.source != 'app'
+        env:
+          DELIVERY_SOURCE: ${{ steps.delivery-token.outputs.source }}
+        run: |
+          echo "::warning title=Catalog delivery token::installation token of the GitHub App absent or refused (source=${DELIVERY_SOURCE}) -- fallback on GITHUB_TOKEN: the pull_request runs of the delivery will be born action_required and depend on the release step (#29825)."
+
       - name: Commit + push to chore/catalog-refresh-pending if the catalog drifted
         id: drift
+        env:
+          # Delivery token and its origin, from the composite above. The
+          # composite fails the job with a named error when it has no token
+          # at all, so both are set here.
+          DELIVERY_TOKEN: ${{ steps.delivery-token.outputs.token }}
+          DELIVERY_SOURCE: ${{ steps.delivery-token.outputs.source }}
         run: |
           set -euo pipefail
           BRANCH="chore/catalog-refresh-pending"
@@ -279,6 +367,14 @@ jobs:
           # delivery PR. A cron that succeeds while main freezes is silent
           # by construction; that organ is what makes it loud.
           #
+          # Cause and remedy at the source (#29825, 2026-12-02): the parking
+          # follows the IDENTITY, not the workflow. Every run born of a push
+          # or a pull request made with the repository `GITHUB_TOKEN` is
+          # created `action_required` (GitHub rule), whatever the workflow's
+          # age. The push and the PR are therefore signed by a GitHub App
+          # installation token (step "Resolve the delivery token" above), and
+          # the parking survives only on the fallback path.
+          #
           # The push MUST be a force-with-lease, and that is not a shortcut:
           # this job re-roots the branch on fresh main every run
           # (`git checkout -B "$BRANCH" origin/main` above), so its HEAD is a
@@ -310,11 +406,48 @@ jobs:
           # so the push refuses if anything pushed to it between that fetch
           # and this push.
           git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
-          if ! git push --force-with-lease origin "HEAD:$BRANCH"; then
-            echo "::error title=Catalog push rejected::Could not push $BRANCH to origin. The lease failed (someone pushed to $BRANCH after this run fetched it) or github-actions[bot] lacks push rights on chore/*. Re-run this workflow; if it repeats, inspect the branch tip."
-            exit 1
+          # Push identity (#29825, see "Resolve the delivery token").
+          #
+          # ONE authorization header must leave. A header added next to the
+          # one the checkout persisted -- by `-c` or by `GIT_CONFIG_*` -- is
+          # sent TWICE and GitHub answers 400 "Duplicate header:
+          # Authorization" (measured on 2026-12-02 with git 2.48.1). The job
+          # header is therefore withdrawn from the scopes holding it for the
+          # time of the push, then put back. The App header is built HERE,
+          # never passed through `env:`: the secret masker knows the token,
+          # not its encoded form.
+          delivery_identity="github-token"
+          if [ "${DELIVERY_SOURCE}" = "app" ]; then
+            header_key="http.https://github.com/.extraheader"
+            job_header="$(git config --get "$header_key" || true)"
+            job_scopes=""
+            for scope in local global system; do
+              git config "--${scope}" --get-all "$header_key" >/dev/null 2>&1 && job_scopes="${job_scopes} ${scope}"
+            done
+            for scope in ${job_scopes}; do
+              git config "--${scope}" --unset-all "$header_key" || true
+            done
+            git config --local "$header_key" "AUTHORIZATION: basic $(printf 'x-access-token:%s' "${DELIVERY_TOKEN}" | base64 --wrap=0)"
+            if git push --force-with-lease origin "HEAD:$BRANCH"; then
+              delivery_identity="app"
+            else
+              echo "::warning title=Catalog delivery token::push refused with the GitHub App installation token (read the refusal above: most often a write right missing on this repository) -- fallback on the job identity; the delivery runs will be born action_required (#29825)."
+            fi
+            git config --local --unset-all "$header_key" || true
+            if [ -n "${job_header}" ]; then
+              for scope in ${job_scopes}; do
+                git config "--${scope}" "$header_key" "${job_header}" || true
+              done
+            fi
           fi
-          echo "::notice title=Catalog::$BRANCH pushed; PR open/update follows in next step."
+          if [ "${delivery_identity}" != "app" ]; then
+            if ! git push --force-with-lease origin "HEAD:$BRANCH"; then
+              echo "::error title=Catalog push rejected::Could not push $BRANCH to origin. The lease failed (someone pushed to $BRANCH after this run fetched it) or the delivery identity lacks push rights on chore/*. Re-run this workflow; if it repeats, inspect the branch tip."
+              exit 1
+            fi
+          fi
+          echo "delivery_identity=${delivery_identity}" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Catalog::$BRANCH pushed (identity: ${delivery_identity}); PR open/update follows in next step."
 
       # Open the refresh PR if it does not exist yet; otherwise, ping a
       # maintainer comment on the existing PR to signal a new push is ready.
@@ -364,13 +497,31 @@ jobs:
               'Grain: MED/refactor -- lane myia-ai-01:CoursIA',
             ].join('\n');
 
+            // Identity of the writes below (#29825): the GitHub App
+            // installation token when the push went under it, else the job
+            // token. A write refused with the App token is NAMED with its
+            // usual cause -- the push is already done, and the branch is up
+            // to date; only this step is missing. DELIVERY_IDENTITY comes
+            // from the `env:` of the step: it is not an input of the action.
+            const appIdentity = process.env.DELIVERY_IDENTITY === 'app';
+            async function named(what, call) {
+              try {
+                return await call();
+              } catch (error) {
+                const identity = appIdentity
+                  ? 'the GitHub App installation token (most often a write right missing on this repository for the App)'
+                  : 'the job token';
+                throw new Error(`${what} refused with ${identity}: ${error.message}`);
+              }
+            }
+
             // Look for an existing open PR on this branch (HEAD_REF exact).
             const existing = await github.paginate(github.rest.pulls.list, {
               owner, repo, state: 'open', head: `${owner}:${branch}`, per_page: 1,
             });
             if (existing.length > 0) {
               const pr = existing[0];
-              await github.rest.issues.createComment({
+              await named('The comment on the existing catalog PR', () => github.rest.issues.createComment({
                 owner, repo,
                 issue_number: pr.number,
                 body: [
@@ -378,26 +529,45 @@ jobs:
                   `Last commit SHA: \`${context.sha.slice(0, 12)}\`.`,
                   'Catalog drift detected; the bot has nothing else to do here. Maintainer: please review + merge when convenient.',
                 ].join('\n'),
-              });
+              }));
               core.info(`Updated existing PR #${pr.number} (${pr.html_url})`);
               return;
             }
 
             // Otherwise create the PR targeting main.
-            const created = await github.rest.pulls.create({
+            const created = await named('The creation of the catalog PR', () => github.rest.pulls.create({
               owner, repo,
               title: prTitle,
               head: branch,
               base: 'main',
               body: prBody,
               maintainer_can_modify: true,
-            });
-            await github.rest.issues.addLabels({
-              owner, repo,
-              issue_number: created.data.number,
-              labels: ['catalog-refresh', 'automation'],
-            });
+            }));
+            // The labels are read by no organ (only this workflow and its
+            // siblings set them): a refusal is written, not fatal.
+            try {
+              await github.rest.issues.addLabels({
+                owner, repo,
+                issue_number: created.data.number,
+                labels: ['catalog-refresh', 'automation'],
+              });
+            } catch (error) {
+              core.warning(`Labels of the catalog PR #${created.data.number} not added: ${error.message}`);
+            }
             core.info(`Opened new PR #${created.data.number} (${created.data.html_url})`);
+          # Same identity as the push (#29825): a pull request opened with the
+          # repository GITHUB_TOKEN parks its own `pull_request` runs.
+          # `github-token` is the input through which the action builds its
+          # client; it follows the script so that the `with:` -> `script:`
+          # adjacency read by scripts/tests/test_workflow_branch_pattern.py is
+          # preserved.
+          github-token: ${{ steps.drift.outputs.delivery_identity == 'app' && steps.delivery-token.outputs.token || github.token }}
+        # DELIVERY_IDENTITY is not an input of the action: it travels in the
+        # `env:` of the step. That `env:` closes the step, after `with:`, for
+        # the same textual reason: the same test reads `uses:` directly
+        # followed by `with:`, then `script:`.
+        env:
+          DELIVERY_IDENTITY: ${{ steps.drift.outputs.delivery_identity }}
 
       # Release the runs this push just parked.
       #
@@ -415,6 +585,11 @@ jobs:
       # so and does NOT fail the job: the catalog refresh itself succeeded,
       # and `check_catalog_freshness.py --delivery` is the organ that will
       # keep the unfinished delivery visible rather than silent.
+      #
+      # Since #29825: with the GitHub App installation token nothing is
+      # parked -- the delivery runs are born ordinary -- and this step finds
+      # nothing to release. It remains the net of the fallback path (job
+      # token), where the parking recurs unchanged.
       - name: Release the parked runs on the delivery branch
         if: steps.drift.outputs.drift_detected == 'true'
         continue-on-error: true

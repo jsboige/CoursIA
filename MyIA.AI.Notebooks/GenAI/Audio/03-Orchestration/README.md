@@ -6,7 +6,7 @@ Cette sous-série apprend à assembler plusieurs modèles audio dans une même a
 
 Dans le fil rouge podcast de la série Audio — section « Fil rouge » du [README de la série](../README.md) — c'est l'étape où les briques des niveaux précédents deviennent un système : les carnets comparent les moteurs, assemblent la chaîne voix, texte, voix, puis mesurent ce que chaque assemblage coûte en temps, en argent et en ressources.
 
-Elle s'adresse à un lecteur qui a déjà fait tourner une transcription et une synthèse locales — les carnets [01-4](../01-Foundation/01-4-Whisper-Local.ipynb) (Whisper local) et [01-5](../01-Foundation/01-5-TTS-Local-ONNX.ipynb) (TTS local sous ONNX) — et qui veut apprendre à les combiner. Les carnets 1 et 2 demandent un GPU NVIDIA ; les carnets 3, 4 et 5 tournent sur un CPU, avec ou sans clé d'API.
+Elle s'adresse à un lecteur qui a déjà fait tourner une transcription et une synthèse locales — les carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) (Whisper local) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) (TTS local sous ONNX) — et qui veut apprendre à les combiner. Les carnets 1 et 2 demandent un GPU NVIDIA ; les carnets 3, 4 et 5 tournent sur un CPU, avec ou sans clé d'API.
 
 ## Comment lire ce README
 
@@ -93,7 +93,7 @@ Trois mesures, chacune avec sa limite :
 
 Le temps de bout en bout est très supérieur au temps de l'outil : à cette échelle, c'est le modèle de langage qui domine le temps, pas le moteur audio — d'où l'intérêt de mesurer les deux séparément. Le carnet termine par trois exercices : un routeur qui associe une consigne à un outil, un calcul de taux de bon choix avec son intervalle de confiance, et un enchaînement de deux outils qui transcrit puis résume un audio.
 
-Prérequis annoncés par le carnet : les carnets [01-4](../01-Foundation/01-4-Whisper-Local.ipynb) et [01-5](../01-Foundation/01-5-TTS-Local-ONNX.ipynb) — les moteurs sont réutilisés, pas réécrits — un moteur de chat compatible OpenAI avec appel d'outils (le carnet utilise le vLLM local du cluster, avec la variable `VLLM_API_KEY` dans `GenAI/.env`), aucun GPU, et `pip install mcp faster-whisper kokoro-onnx openai`.
+Prérequis annoncés par le carnet : les carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) — les moteurs sont réutilisés, pas réécrits — un moteur de chat compatible OpenAI avec appel d'outils (le carnet utilise le vLLM local du cluster, avec la variable `VLLM_API_KEY` dans `GenAI/.env`), aucun GPU, et `pip install mcp faster-whisper kokoro-onnx openai`.
 
 ## Installation
 
@@ -107,8 +107,8 @@ Pour préparer une machine complète — environnement Python, services Docker, 
 
 ## Pour aller plus loin
 
-- [Audio-02-5-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface : la même logique que le carnet 5, appliquée au seul TTS.
-- [Audio-04-1-Educational-Audio-Content-Python](../04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb) produit du contenu éducatif audio de façon automatisée.
+- [Audio-02-05-Multi-Model-TTS-Gateway-Python](../02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb) expose plusieurs moteurs de synthèse derrière une même interface : la même logique que le carnet 5, appliquée au seul TTS.
+- [Audio-04-01-Educational-Audio-Content-Python](../04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb) produit du contenu éducatif audio de façon automatisée.
 - La section « Recette : construire un podcast automatisé » du [README de la série](../README.md) assemble les briques de la série en un podcast complet.
 - Le carnet [03-3](Audio-03-3-Realtime-Voice-API-Python.ipynb) nomme sa propre suite : la session temps réel est à porter vers l'API générale `v1/realtime`, et la structure du code à adapter aux événements de cette API.
 

@@ -73,6 +73,17 @@ RANG = {JAMAIS: 0, PASSAGE: 1, NON_MESURABLE: 2, GRAIN: 3}
 #: en ouvre une neuve (#27338) -- vit dans `coordination/tapis_seance.py`.
 SEANCE_H = 24
 
+#: La pseudo-lane des visites **sans lane nommee** (#30978). Une lecture
+#: d'issue (`VISITE-INFO`) est une visite meme quand son auteur n'est pas
+#: nomme ; un **marqueur de grain** sans lane reste ecarte (personne n'en
+#: est responsable). La doctrine « un marqueur sans lane n'est pas un grain »
+#: vise les grains, pas les visites.
+#:
+#: Mesure (#30978, lecture cachee du 07/12 05:55Z, 733 issues ouvertes) :
+#: 310 lectures sans lane, dont 244 de la forme `[INFO] Visite -- triage
+#: <date> -- ...` ; **43 issues sur 60** a zero visite en profitent.
+LANE_SANS_LANE = "?"
+
 
 def seances(instants: list[datetime], depuis: datetime | None = None) -> int:
     """Le nombre de seances : un ecart de plus de SEANCE_H en ouvre une neuve."""
@@ -149,11 +160,18 @@ def compter_grains(evts: list[Evt],
     lu est `VISITE` : une lecture d'une lane y compte aussi (#27590). Les
     seances suivent la regle des marqueurs (`tapis_seance.par_lane`) : une
     livraison en ouvre une neuve (#27338).
+
+    Une lecture **sans lane** y compte aussi (#30978) : c'est une lecture de
+    l'issue, meme quand son auteur n'est pas nomme. Un **marqueur de grain**
+    sans lane, non : personne n'en est responsable.
     """
     par_lane: dict[str, list[Evt]] = {}
     for ev in evts:
-        if ev.lane and (ev.marque in VISITE or ev.marque in FERME):
-            par_lane.setdefault(ev.lane, []).append(ev)
+        if ev.marque not in VISITE and ev.marque not in FERME:
+            continue
+        lane = ev.lane or (LANE_SANS_LANE if ev.marque == "VISITE-INFO" else None)
+        if lane:
+            par_lane.setdefault(lane, []).append(ev)
     tous = [ev.quand for evs in par_lane.values() for ev in evs
             if ev.marque in VISITE]
     return ((_iso(max(tous)) if tous else None),

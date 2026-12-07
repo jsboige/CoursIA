@@ -1,0 +1,14 @@
+- name: "Lean-15-Lean-Grothendieck-Visuel C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Figures : matplotlib ne fait pas partie du pont de calcul -- les deux carnets calculent les memes valeurs en IEEE 754 double et les asserte contre les memes references (racine de 163, pi*sqrt(163), e^(pi*sqrt(163)) a 50 chiffres, Lagrange 1..100, cribles et familles). Le C# restitue les memes figures par un moteur SVG ecrit a la main (PlanVue), memes toiles et memes libelles : la parite porte sur les calculs et sur la composition, pas sur la bibliotheque de dessin."
+  known_differences:
+    - "Edition du 2026-12-05 (myia-po-2025:CoursIA, PR #30518 -- deplacement de la serie Geometry vers SciencesCalcul/Mathematiques/Geometry) : un seul changement par cote, identique ligne a ligne -- dans le tableau des quatre mouvements, les liens Geometry-01 et Geo-02 prennent le prefixe ../../SciencesCalcul/Mathematiques/Geometry/. Aucune cellule code, aucune sortie, aucun compteur touches. Re-audit firsthand : les deux diffs portent une ligne remplacee, de meme contenu des deux cotes."
+    - "Semantique : memes sections, memes figures, memes valeurs tracees. Les dix figures Python (matplotlib) sont redessinees en C# par un moteur SVG ecrit a la main (`PlanVue` + `Figures.Rendre`, formateur `image/svg+xml`) -- aucune bibliotheque graphique, aucun paquet NuGet. Memes toiles (viewBox identique a la taille des PNG de reference), meme palette, memes libelles."
+    - "Chaque valeur tracee est recalculee, imprimee et assertee cote C# contre la meme reference que Python : racine de 163, pi*racine (7 halvings, 46 termes de Taylor), e^(pi*sqrt(163)) a 50 chiffres, decomposition de Lagrange 1..100, cribles fermes, familles compatibles, points decouverts."
+    - "Le prototype decimal de la section V3 est reecrit en BigInteger (echelle 10^80, arrondi demi-pair sur 50 chiffres significatifs, Newton pour la racine) : Python compare au module `decimal`, C# asserte les trois chaines de reference a 50 chiffres."
+    - "Trois exercices (crible ferme, famille compatible, points decouverts) sont des stubs C.1 compilables a TODO etudiant des deux cotes ; la cellule solution de chacun suit, comme en Python."
+    - "BCL seulement cote C# (System, System.Collections.Generic, System.Globalization, System.Text) ; aucun appel reseau, aucun lake Lean, aucun kernel Lean. Execution reelle sur kernel .net-csharp : 17 cellules code, 0 erreur, 10 sorties image/svg+xml."

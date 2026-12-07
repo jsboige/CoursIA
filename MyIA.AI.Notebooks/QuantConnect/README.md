@@ -4,9 +4,9 @@ pagetitle: "QuantConnect AI Trading - Série Éducative CoursIA"
 
 <!-- CATALOG-STATUS
 series: QuantConnect
-pedagogical_count: 126
-breakdown: Python=66, projects=49, kelly_lean=6, ML-Training-Pipeline=4, CSharp=1
-maturity: BETA=85, DRAFT=33, ALPHA=7, TEMPLATE=1
+pedagogical_count: 136
+breakdown: Python=72, projects=49, kelly_lean=9, ML-Training-Pipeline=4, CSharp=2
+maturity: BETA=93, DRAFT=35, ALPHA=7, TEMPLATE=1
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
@@ -51,7 +51,7 @@ La séquence 01 à 28 se lit dans l'ordre : chaque palier suppose le précédent
 | 19 | [QC-Py-19-ML-Supervised-Classification](Python/QC-Py-19-ML-Supervised-Classification.ipynb) | 75 min | Random Forest, XGBoost, prédiction de direction, walk-forward | |
 | 20 | [QC-Py-20-ML-Regression-Prediction](Python/QC-Py-20-ML-Regression-Prediction.ipynb) | 75 min | Régression linéaire, SVR, prédiction de cible de prix | [20b — Signal de trading](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb), [20c — Ancrage canonique](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) |
 | 21 | [QC-Py-21-Portfolio-Optimization-ML](Python/QC-Py-21-Portfolio-Optimization-ML.ipynb) | 90 min | Markowitz augmenté ML, estimation de covariance par ML | |
-| 22 | [QC-Py-22-Deep-Learning-LSTM](Python/QC-Py-22-Deep-Learning-LSTM.ipynb) | 90 min | LSTM pour séries temporelles, TensorFlow/Keras, design CPU-first | |
+| 22 | [QC-Py-22-Deep-Learning-LSTM](Python/QC-Py-22-Deep-Learning-LSTM.ipynb) | 90 min | Architectures de séries temporelles (LSTM, Transformers, DLinear), fenêtres glissantes, baseline DLinear en PyTorch | [22b — TimeMixer et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb), [22c — Substrats de régime](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) |
 | 23 | [QC-Py-23-State-Space-Models](Python/QC-Py-23-State-Space-Models.ipynb) | 90 min | State Space Models (S4, Mamba) pour séries temporelles | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) |
 | 24 | [QC-Py-24-Autoencoders-Anomaly](Python/QC-Py-24-Autoencoders-Anomaly.ipynb) | 75 min | Autoencodeurs pour détection d'anomalies et changement de régime | |
 | 25 | [QC-Py-25-Reinforcement-Learning](Python/QC-Py-25-Reinforcement-Learning.ipynb) | 90 min | Agents PPO/DQN, Stable-Baselines3, environnement Gym custom | |
@@ -93,6 +93,8 @@ Ces carnets approfondissent un palier du parcours principal. Ils se lisent aprè
 | [14b — Liquidité et coûts d'exécution](Python/QC-Py-14b-Liquidity-Execution-Costs.ipynb) | Palier 14 | Impact de la liquidité sur l'exécution, modélisation des coûts |
 | [20b — De la prédiction au signal](Python/QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Palier 20 | Seuil de signal, rendement brut et net de coûts, cadran de régime, stratégie QuantConnect de référence |
 | [20c — Ancrage canonique, mesuré](Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | Palier 20 | Linéaire, arbres et réseau sous walk-forward, multi-graines et Diebold-Mariano, contrôle négatif, net de coûts, confrontés à Gu, Kelly et Xiu |
+| [22b — TimeMixer, comparaison et déploiement](Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb) | Palier 22 | TimeMixer face à DLinear sur le même protocole, contrôle CPU contre GPU, intégration QuantConnect (ObjectStore, alpha model) |
+| [22c — Le classement dépend-il du substrat ?](Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | Palier 22 | Cadran de régime, trois substrats et quatre graines face à la prévision naïve, régime à cible directement prévisible |
 | [23b — PatchTST et iTransformer](Python/QC-Py-23b-PatchTST-iTransformer.ipynb) | Palier 23 | Patching de PatchTST, axes inversés d'iTransformer, prévision financière |
 | [23c — TimesFM foundation models](Python/QC-Py-23c-TimesFM-Foundation-Models.ipynb) | Palier 23 | Modèle de fondation zéro-shot (TimesFM), univarié/multivarié/covariables, quantiles |
 | [28b — Macro et cycles](Python/QC-Py-28b-Macro-Cycle-Regimes.ipynb) | Palier 28 | Diagnostic composite borné, des indicateurs macro vers un budget de risque |

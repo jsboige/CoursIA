@@ -268,6 +268,17 @@ jobs:
       # derive_always_on_jobs et derive_advisory_jobs globent (canari regle 8).
       - uses: actions/checkout@v4
         with:
+          # #26739 -- the gate is a STABLE INSTRUMENT and must run from the
+          # BASE ref, never the PR head. On a pull_request event the default
+          # checkout is the merge ref (base + PR head), so a PR that edits
+          # scripts/pr_gate.py would run the gate with ITS OWN copy -- a PR
+          # could alter the very gate that decides whether it is mergeable.
+          # Pinning the checkout to the base closes that hole and makes the
+          # rule-8 delivery canary read the trusted base workflow set (a PR
+          # can no longer define its own delivery expectation). The gate
+          # still AGGREGATES the PR head SHA (the --sha below); only the
+          # instrument itself is base-pinned.
+          ref: ${{ github.base_ref || github.ref_name }}
           sparse-checkout: |
             scripts
             .github/workflows
@@ -297,6 +308,9 @@ jobs:
           # without ever polling, keeping the "verdict on every PR" invariant.
           IS_FORK: ${{ github.event.pull_request.head.repo.fork }}
         run: |
+          # #26739 -- name the ref the gate instrument runs from (base-pinned
+          # above) so the job log records which pr_gate.py version decided.
+          echo "[pr-gate] gate source ref: ${{ github.base_ref || github.ref_name }} (base)"
           # Pass --is-fork only when IS_FORK is the literal string "true".
           # GitHub serialises booleans as "true"/"false" (always set), so the
           # `:+` default-expansion is not enough; we test the value explicitly.

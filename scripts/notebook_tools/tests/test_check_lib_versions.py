@@ -228,30 +228,52 @@ def test_le_cas_corpus_de_l_archive_est_repare_sur_main():
 
 
 
+# Les six carnets que l'allowlist exemptait pour IKVM 8.14.0 et IKVM.Image
+# 8.14.0, jusqu'a la convergence du dernier d'entre eux (#27787).
+_ANCIENS_CARNETS_ALLOWLISTES = (
+    "Tweety-03-Advanced-Logics-CSharp.ipynb",
+    "Tweety-03-Conditional-Logics-CSharp.ipynb",
+    "Tweety-03-ModalLogic-CSharp.ipynb",
+    "Tweety-03-QBF-CSharp.ipynb",
+    "Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
+    "Tweety-10-MLN-CSharp.ipynb",
+)
+
+
 def test_positive_control_ikvm_814_is_red():
     """Un carnet en IKVM 8.14.0 s'ecarte de la canonique 8.15.0.
 
-    L'ecart 8.14.0 est **justifie** (les six carnets Tweety chargent une DLL
-    ombree compilee en 8.14.0) : le constat reste visible et porte son motif
-    pour tout carnet qui n'est pas dans l'allowlist -- il ne disparait pas.
+    L'ecart 8.14.0 n'est plus declare au manifeste depuis #27787 : il se lit
+    comme un recul, **sans motif**. Le constat ne disparait pas avec l'entree
+    de manifeste -- il change de forme.
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
+    assert "8.14.0" not in manifest.libraries["IKVM"].divergences, (
+        "l'ecart 8.14.0 est de nouveau declare au manifeste : la forme attendue "
+        "du constat (recul sans motif) est a reecrire"
+    )
     payload = _notebook(['#r "nuget:IKVM,8.14.0"'])
     findings = clv.state_findings("x.ipynb", clv.pins_from_payload(payload, manifest), manifest, canonicals)
-    assert any(f["kind"] == "divergence" and f["version"] == "8.14.0" for f in findings)
-    assert any(f["reason"].strip() for f in findings if f["version"] == "8.14.0")
+    assert [(f["kind"], f["reason"]) for f in findings] == [("downgrade", "")]
 
 
-def test_les_six_carnets_tweety_sont_allowlistes():
-    """Le motif d'allowlist porte les six carnets dont l'artefact est lie a 8.14.0."""
+def test_aucun_carnet_n_est_allowliste_pour_ikvm_814():
+    """Les six carnets de l'ancienne allowlist ne sont plus exempts (#27787).
+
+    L'exemption s'est eteinte avec son motif : un epinglage 8.14.0 est un
+    constat pour n'importe quel carnet, sur IKVM comme sur IKVM.Image.
+    """
     manifest = clv.load_manifest(MANIFEST_PATH)
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
-    payload = _notebook(['#r "nuget:IKVM,8.14.0"'])
+    payload = _notebook(['#r "nuget: IKVM, 8.14.0"', '#r "nuget: IKVM.Image, 8.14.0"'])
     pins = clv.pins_from_payload(payload, manifest)
-    for name in ("Tweety-10-MLN-CSharp.ipynb", "Tweety-03-QBF-CSharp.ipynb"):
-        assert clv.state_findings(name, pins, manifest, canonicals) == []
-    assert clv.state_findings("Autre-Carnet.ipynb", pins, manifest, canonicals) != []
+    assert sorted(pin.library for pin in pins) == ["IKVM", "IKVM.Image"]
+    for name in _ANCIENS_CARNETS_ALLOWLISTES:
+        for bibliotheque in ("IKVM", "IKVM.Image"):
+            assert clv._allowlisted(manifest, bibliotheque, "8.14.0", name) is None
+        kinds = [f["kind"] for f in clv.state_findings(name, pins, manifest, canonicals)]
+        assert kinds == ["downgrade", "downgrade"], (name, kinds)
 
 
 def test_negative_control_aligned_notebook_is_green():
@@ -331,9 +353,10 @@ def test_delta_compare_les_multiplicites_pas_les_ensembles():
     """
     manifest = clv.load_manifest(MANIFEST_PATH)
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
-    # pythonnet, PAS IKVM : IKVM 8.14.0 est sur l'allowlist du manifeste
-    # livre, donc il ne peut structurellement pas produire de downgrade --
-    # un controle positif ecrit dessus passerait pour la mauvaise raison.
+    # pythonnet, pas IKVM : le controle ne doit rien a l'etat courant du
+    # manifeste livre (IKVM 8.14.0 y etait exempte d'allowlist jusqu'a
+    # #27787) -- un controle positif ecrit sur un etat qui change passe ou
+    # tombe pour la mauvaise raison.
     deux_versions = ['#r "nuget:pythonnet,3.0.5"', '#r "nuget:pythonnet,3.1.0"']
 
     base = clv.pins_from_payload(_notebook(deux_versions), manifest)
@@ -409,27 +432,67 @@ def test_allowlist_suppresses_the_finding_for_the_named_notebook(tmp_path):
 # Recensement
 # --------------------------------------------------------------------------
 def test_census_returns_rc_zero_and_reports_the_dispersion():
+    """Le recensement range chaque version epinglee sous son classement.
+
+    Deux constats sur le corpus livre : IKVM est converge (une seule version,
+    la canonique) depuis #27787 ; CsvHelper porte encore un ecart declare
+    « a converger », avec son motif -- c'est lui qui garde la mesure de la
+    dispersion capable d'echouer.
+    """
     manifest = clv.load_manifest(MANIFEST_PATH)
     report = clv.run_census(REPO_ROOT, manifest)
     assert report["mode"] == "census"
     assert not report["errors"]
     by_library = {lib["library"]: lib for lib in report["libraries"]}
     ikvm = by_library["IKVM"]
-    assert ikvm["multiple_versions"] is True
-    versions = {row["version"]: row for row in ikvm["versions"]}
-    assert "8.14.0" in versions and "8.15.0" in versions
-    assert versions["8.14.0"]["decision"] == "justified"
-    assert versions["8.15.0"]["decision"] == "canonique"
+    assert ikvm["multiple_versions"] is False
+    assert [(row["version"], row["decision"]) for row in ikvm["versions"]] == [
+        ("8.15.0", "canonique")
+    ]
+    csvhelper = by_library["CsvHelper"]
+    assert csvhelper["multiple_versions"] is True, (
+        "CsvHelper a converge : ce controle est a reposer sur une bibliotheque "
+        "encore divergente"
+    )
+    versions = {row["version"]: row for row in csvhelper["versions"]}
+    assert "27.1.1" in versions and "33.0.1" in versions
+    assert versions["27.1.1"]["decision"] == "to_converge"
     # le classement porte un motif ecrit
-    assert versions["8.14.0"]["reason"].strip()
+    assert versions["27.1.1"]["reason"].strip()
+    assert versions["33.0.1"]["decision"] == "canonique"
 
 
-def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger():
-    """Un ecart justifie ne doit pas apparaitre dans la liste « a converger »."""
+def _liste_a_converger(manifest, bibliotheque):
+    """Lignes « - **version** : carnets » de la liste a converger d'une bibliotheque."""
+    rendu = clv.render_census(clv.run_census(REPO_ROOT, manifest))
+    section = rendu.split(f"## {bibliotheque} ")[1].split("\n## ")[0]
+    corps = section.split("Versions **chargeees**")[0]
+    return [ligne for ligne in corps.splitlines() if ligne.startswith("- **")]
+
+
+def test_le_recensement_ne_classe_pas_un_ecart_justifie_comme_a_converger(
+    tmp_path, monkeypatch
+):
+    """Un ecart justifie ne doit pas apparaitre dans la liste « a converger ».
+
+    Le manifeste livre n'a plus d'ecart justifie (IKVM 8.14.0 a converge,
+    #27787) : le controle declare donc lui-meme l'ecart justifie, en partant de
+    la seule divergence que le manifeste porte encore, et garde son controle
+    oppose sur la declaration livree.
+    """
     manifest = clv.load_manifest(MANIFEST_PATH)
-    rendered = clv.render_census(clv.run_census(REPO_ROOT, manifest))
-    section = rendered.split("## IKVM ")[1].split("## ")[0]
-    assert "**8.14.0**" not in section
+    declaration = manifest.libraries["CsvHelper"].divergences["27.1.1"]
+    assert declaration["decision"] == "to_converge"
+    carnet = _write_notebook(tmp_path, "Classe.ipynb", ['#r "nuget: CsvHelper, 27.1.1"'])
+    monkeypatch.setattr(clv, "tracked_notebooks", lambda root: [carnet])
+
+    # Declaration livree : l'ecart est a converger, il est liste.
+    assert _liste_a_converger(manifest, "CsvHelper") == [
+        f"- **27.1.1** : {carnet.as_posix()}"
+    ]
+
+    declaration.update(decision="justified", reason="ecart justifie par le fixture")
+    assert _liste_a_converger(manifest, "CsvHelper") == []
 
 
 def test_census_cli_exits_zero():
@@ -616,38 +679,43 @@ def test_la_ligne_depinglage_n_est_pas_une_mention(tmp_path):
     assert clv.mention_findings("x.ipynb", payload, manifest, canonicals) == []
 
 
-def test_les_lignes_depinglage_de_deux_bibliotheques_ne_sont_pas_des_mentions():
+def test_les_lignes_depinglage_de_deux_bibliotheques_ne_sont_pas_des_mentions(tmp_path):
     """Point 1 (relecture #23079) : l'exclusion des lignes d'epinglage est
     library-agnostique.
 
-    Deux epinglages voisins dans la meme cellule (`IKVM` et `IKVM.Image` en
-    8.14.0, hors allowlist) faisaient deux constats `mention_residuelle` qui
-    etaient precisement les deux lignes d'epinglage : le jeton de version de
-    l'une etait attribue a l'autre.
+    Mesure a l'origine du point : deux epinglages voisins dans la meme
+    cellule (`IKVM` et `IKVM.Image` en 8.14.0, alors declares) faisaient
+    deux constats `mention_residuelle` qui etaient precisement les deux
+    lignes d'epinglage -- le jeton de version de l'une etait attribue a
+    l'autre. IKVM a converge depuis (#27787) : le fixture porte l'ecart.
     """
-    manifest = clv.load_manifest(MANIFEST_PATH)
+    manifest = _manifest_with(tmp_path, _LIB_PYTHONNET_AVEC_ECART)
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
     payload = _notebook_with([
-        _code('#r "nuget: IKVM, 8.14.0"\n#r "nuget: IKVM.Image, 8.14.0"'),
+        _code('#r "nuget: pythonnet, 3.0.5"\n#r "nuget: dotNetRDF, 3.0.5"'),
     ])
     findings = clv.mention_findings("x.ipynb", payload, manifest, canonicals)
     assert findings == [], findings
 
 
-def test_une_mention_en_prose_reste_relevee_apres_le_correction_des_lignes_depinglage():
+def test_une_mention_en_prose_reste_relevee_apres_le_correction_des_lignes_depinglage(
+    tmp_path,
+):
     """Controle positif : l'exclusion elargie ne doit pas eteindre la prose.
 
     La meme cellule epingle deux bibliotheques, et une cellule markdown
     annonce la version perimee : le constat de prose doit rester.
     """
-    manifest = clv.load_manifest(MANIFEST_PATH)
+    manifest = _manifest_with(tmp_path, _LIB_PYTHONNET_AVEC_ECART)
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
     payload = _notebook_with([
-        _code('#r "nuget: IKVM, 8.14.0"\n#r "nuget: IKVM.Image, 8.14.0"'),
-        _markdown("Note : l'artefact ombre est compile contre IKVM 8.14.0 (version figee)."),
+        _code('#r "nuget: pythonnet, 3.0.5"\n#r "nuget: dotNetRDF, 3.0.5"'),
+        _markdown("Note : l'artefact ombre est compile contre pythonnet 3.0.5 (version figee)."),
     ])
     findings = clv.mention_findings("x.ipynb", payload, manifest, canonicals)
-    assert any(f["kind"] == "mention_residuelle" for f in findings), findings
+    assert [(f["kind"], f["library"], f["version"], f["cell"]) for f in findings] == [
+        ("mention_residuelle", "pythonnet", "3.0.5", 1)
+    ], findings
 
 
 def test_une_sortie_affichant_une_version_perimee_est_relevee(tmp_path):
@@ -710,16 +778,38 @@ def test_le_delta_releve_une_mention_introduite_par_la_pr(tmp_path):
     assert any(f["kind"] == "mention_residuelle" for f in findings)
 
 
-def test_une_mention_autorisee_est_supprimee():
-    """L'allowlist porte aussi les mentions : le motif vaut pour la prose."""
-    manifest = clv.load_manifest(MANIFEST_PATH)
+def test_une_mention_autorisee_est_supprimee(tmp_path):
+    """L'allowlist porte aussi les mentions : le motif vaut pour la prose.
+
+    Le manifeste livre n'a plus d'allowlist (IKVM 8.14.0 a converge, #27787) :
+    le fixture declare l'exemption, et son controle oppose -- un carnet hors
+    de l'exemption garde son constat.
+    """
+    manifest = _manifest_with(
+        tmp_path,
+        _LIB_PYTHONNET_AVEC_ECART,
+        allowlist=[
+            {
+                "library": "pythonnet",
+                "version": "3.0.5",
+                "notebooks": ["serie/legacy.ipynb"],
+                "reason": "artefact ombre compile en 3.0.5",
+            }
+        ],
+    )
     canonicals, _errors = clv.resolve_canonicals(manifest, REPO_ROOT)
+    # La version n'est pas en fin de phrase : suivie d'un point, elle n'est
+    # pas lue comme un jeton de version (garde numerique de `_version_mentions`).
     payload = _notebook_with([
-        _code('#r "nuget: IKVM, 8.15.0"'),
-        _markdown("Historique : ce carnet a utilise IKVM 8.14.0."),
+        _code('#r "nuget: pythonnet, 3.1.0"'),
+        _markdown("Historique : ce carnet a utilise pythonnet 3.0.5 avant sa convergence."),
     ])
-    findings = clv.mention_findings("x.ipynb", payload, manifest, canonicals)
-    assert all(f["version"] != "8.14.0" for f in findings)
+    exempt = clv.mention_findings("serie/legacy.ipynb", payload, manifest, canonicals)
+    assert exempt == [], exempt
+    autres = clv.mention_findings("serie/autre.ipynb", payload, manifest, canonicals)
+    assert [(f["kind"], f["version"]) for f in autres] == [
+        ("mention_residuelle", "3.0.5")
+    ], autres
 
 
 # --------------------------------------------------------------------------

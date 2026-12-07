@@ -743,7 +743,12 @@ class TestAccretionOnRealHistory(unittest.TestCase):
     """
 
     def _findings(self, sha):
+        # `--no-reservations` : ces temoins rejouent l'HISTOIRE. La table publiee
+        # (`slot_reservations.json`) est une declaration vivante, pas une propriete
+        # du commit rejoue : une `pending_table` posee aujourd'hui sur ICT ne doit
+        # pas rendre sale un reclassement fait il y a deux mois.
         r = subprocess.run([sys.executable, str(_SCRIPT), "--offline", "--json",
+                            "--no-reservations",
                             "--base", sha + "^", "--head", sha],
                            cwd=str(_REPO_ROOT), capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
@@ -1507,6 +1512,276 @@ class TestPapermillOutputIsNotAnItem(unittest.TestCase):
                              "deux sources du meme slot doivent toujours rougir\n"
                              + r.stdout + r.stderr)
             self.assertIn("duplicate_within_revision", r.stdout)
+
+
+# ------------------------------------------- series a numerotation sur deux niveaux
+
+AUD = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced"
+
+
+class TestTwoLevelSeriesSlots(unittest.TestCase):
+    """Le quatrieme faux refus : `Audio-02-N-...` etait lu comme le slot `Audio-02`.
+
+    Mesure fondatrice : #29328 (02/12/2026), huit renommages de titre dans
+    `Audio/02-Advanced`, aucun numero deplace -- retenue en
+    `duplicate_within_revision` par `merge_ready` (etape 5bis.bis,
+    `slot-collision-on-merge`). La cle `_scan_slot` rangeait les ONZE carnets
+    `Audio-02-N-...-Python` de la categorie sous une seule position
+    `Audio-02` : chaque paire d'indices distincts etait un « doublon », et
+    `--scan-main` declarait cinq collisions Audio sur `main` sans indice
+    dedouble.
+
+    La lecture attendue est celle du canon (`naming_canon`) : le numero de
+    serie est la categorie, l'index qui le suit est la position du carnet
+    (`Audio-04-1-...` = « index a deux niveaux (categorie.item) »). Les
+    controles positifs prouvent que la vigie reste armee sur la position :
+    deux sujets au meme indice, un item neuf pose sur l'indice d'un carnet
+    deja livre, une reservation ouverte ou declaree.
+    """
+
+    def _nb(self, stem: str) -> str:
+        """Un carnet dont le contenu depend du nom : deux fichiers ne sont
+        jamais byte-identiques, donc Git apparie chaque renommage a son
+        propre ancien chemin."""
+        return json.dumps({"cells": [], "metadata": {"tag": stem},
+                           "nbformat": 4, "nbformat_minor": 5}, indent=1) + "\n"
+
+    # Les huit renommages de #29328, puis ce que la PR laissait sur place.
+    _RENAMES = (
+        ("Audio-02-1-Chatterbox-TTS-Python",
+         "Audio-02-01-TTS-Expressif-Controle-Emotion-Python"),
+        ("Audio-02-7-YuE2-Song-Generation-Python",
+         "Audio-02-07-Generation-Chanson-Complete-Python"),
+        ("Audio-02-9-AceStep-Music-Generation-Python",
+         "Audio-02-09-Text-to-Song-Multilingue-Python"),
+        ("Audio-02-10-Effets-Sonores-AudioLDM2-Python",
+         "Audio-02-10-Effets-Sonores-Diffusion-Latente-Python"),
+        ("Audio-02-12-SVS-Singing-Voice-RVC-Python",
+         "Audio-02-12-Conversion-Voix-Chantee-Python"),
+        ("Audio-02-13-Audio-LLM-Omni-Modal-Qwen2Audio-Python",
+         "Audio-02-13-Dialogue-Audio-LLM-Python"),
+        ("Audio-02-14-Transcription-Audio-Qwen3-Python",
+         "Audio-02-14-Transcription-Audio-ASR-Python"),
+        ("Audio-02-15-Omni-Modal-Qwen3-Python",
+         "Audio-02-15-Comprehension-Audio-Omni-Modale-Python"),
+    )
+    _UNTOUCHED = (
+        "Audio-02-05-Multi-Model-TTS-Gateway-Python",
+        "Audio-02-06-MIDI-Generation-Python",
+        "Audio-02-11-Text-to-Audio-Bruitages-Python",
+        "02-2-XTTS-Voice-Cloning", "02-3-MusicGen-Generation",
+        "02-4-Demucs-Source-Separation", "02-8-Expressive-TTS",
+    )
+
+    def _replay_29328(self, repo: Path) -> str:
+        """L'etat de `main`, puis les huit renommages de la PR ; rend la base."""
+        stems = [old for old, _ in self._RENAMES] + list(self._UNTOUCHED)
+        _init_repo(repo, [AUD + "/" + stems[0] + ".ipynb"])
+        for stem in stems:
+            _write(repo, AUD + "/" + stem + ".ipynb", self._nb(stem))
+        _commit(repo, "etat de main")
+        base = _git(repo, "rev-parse", "HEAD").strip()
+        for old, new in self._RENAMES:
+            _git(repo, "mv", AUD + "/" + old + ".ipynb", AUD + "/" + new + ".ipynb")
+        _commit(repo, "huit renommages de titre")
+        return base
+
+    def test_scan_slot_reads_the_index_as_the_position(self):
+        self.assertEqual(
+            csr._scan_slot(AUD + "/Audio-02-1-TTS-Expressif-Python.ipynb"), (AUD, "2.1"))
+        self.assertEqual(
+            csr._scan_slot(AUD + "/Audio-02-15-Comprehension-Audio-Python.ipynb"),
+            (AUD, "2.15"))
+        self.assertNotEqual(
+            csr._scan_slot(AUD + "/Audio-02-1-A-Python.ipynb"),
+            csr._scan_slot(AUD + "/Audio-02-10-B-Python.ipynb"))
+
+    def test_the_series_prefix_does_not_move_a_notebook(self):
+        """`02-1-X` et `Audio-02-1-X-Python` designent la meme position."""
+        self.assertEqual(csr._scan_slot(AUD + "/02-1-X.ipynb"),
+                         csr._scan_slot(AUD + "/Audio-02-1-X-Python.ipynb"))
+
+    def test_single_level_series_keep_their_reading(self):
+        """Non-regression : une serie a un seul niveau garde `<series>-<number>`."""
+        sl = "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+        ict = "MyIA.AI.Notebooks/IIT/ICT-Series"
+        self.assertEqual(
+            csr._scan_slot(sl + "/SL-12b-PavlovDLS-Reproduction-Python.ipynb"),
+            (sl, "SL-12b"))
+        self.assertEqual(
+            csr._scan_slot(Z3 + "/Z3-19-Machine-de-Goedel-Python.ipynb"), (Z3, "Z3-19"))
+        self.assertEqual(
+            csr._scan_slot(ict + "/ICT-48-Onset9B-Aggregate-Python.ipynb"),
+            (ict, "ICT-48"))
+        self.assertEqual(
+            csr._scan_slot(GT + "/GameTheory-04c-NashExistence-Python.ipynb"),
+            (GT, "GameTheory-04c"))
+
+    def test_an_accretion_letter_at_the_second_level_is_part_of_the_position(self):
+        self.assertEqual(csr._scan_slot(AUD + "/Audio-02-16a-Variante-Python.ipynb"),
+                         (AUD, "2.16a"))
+        self.assertNotEqual(
+            csr._scan_slot(AUD + "/Audio-02-16a-Variante-Python.ipynb"),
+            csr._scan_slot(AUD + "/Audio-02-16-Sujet-Python.ipynb"))
+
+    def test_the_29328_renames_do_not_collide_with_each_other(self):
+        """Le defaut rejoue : huit indices distincts ne sont pas un doublon."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = self._replay_29328(repo)
+
+            # Controle de la condition : sans renommages detectes, le test ne
+            # reproduirait plus le cas et passerait au vert a vide.
+            status = _git(repo, "diff", "--name-status", "%s...HEAD" % base)
+            self.assertEqual(sum(1 for line in status.splitlines()
+                                 if line.startswith("R")), len(self._RENAMES),
+                             "Git doit classer les huit changements en renommages : %r"
+                             % status)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0,
+                             "huit indices distincts ne sont pas un doublon\n"
+                             + r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["targets_examined"], len(self._RENAMES), r.stdout)
+            self.assertEqual(doc["states"], {"free": len(self._RENAMES)}, r.stdout)
+            self.assertEqual(doc["conflicts"], 0, r.stdout)
+
+    def test_two_subjects_of_one_category_at_the_same_index_redden(self):
+        """Controle positif : l'indice est deja pris sur la base."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [AUD + "/Audio-02-1-Sujet-A-Python.ipynb"])
+            _write(repo, AUD + "/Audio-02-1-Sujet-B-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["states"], {"taken_on_base": 1}, r.stdout)
+
+    def test_a_new_item_at_the_index_of_an_unprefixed_notebook_reddens(self):
+        """Controle positif : le prefixe de serie ne fabrique pas un numero neuf."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            held = AUD + "/02-3-MusicGen-Generation.ipynb"
+            base = _init_repo(repo, [held])
+            _write(repo, AUD + "/Audio-02-3-Autre-Sujet-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            doc = json.loads(r.stdout)
+            self.assertEqual(doc["states"], {"taken_on_base": 1}, r.stdout)
+            self.assertEqual(doc["verdicts"][0]["conflicts"][0]["path"], held, r.stdout)
+
+    def test_two_additions_at_the_same_index_redden(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [AUD + "/Audio-02-2-Sujet-C-Python.ipynb"])
+            _write(repo, AUD + "/Audio-02-1-Sujet-A-Python.ipynb")
+            _write(repo, AUD + "/Audio-02-1-Sujet-B-Python.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base)
+            self.assertEqual(r.returncode, 1,
+                             "deux ajouts du meme indice doivent rougir\n"
+                             + r.stdout + r.stderr)
+            self.assertEqual(r.stdout.count("duplicate_within_revision"), 2, r.stdout)
+
+    def test_posing_the_series_prefix_does_not_move_a_notebook(self):
+        """#28434 : poser le prefixe de serie sur un carnet deja livre n'est
+        pas une prise de numero."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            old = AUD + "/02-2-XTTS-Voice-Cloning.ipynb"
+            new = AUD + "/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb"
+            base = _init_repo(repo, [old])
+            _git(repo, "mv", old, new)
+            _commit(repo, "prefixe de serie pose")
+
+            status = _git(repo, "diff", "--name-status", "%s...HEAD" % base).strip()
+            self.assertTrue(status.startswith("R"), status)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)["states"], {"free": 1}, r.stdout)
+
+    def test_language_siblings_stay_green(self):
+        """Controle negatif : deux rendus du meme item restent non concurrents."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [AUD + "/Audio-02-1-Sujet-A-Python.ipynb"])
+            _write(repo, AUD + "/Audio-02-1-Sujet-A-Python_en.ipynb")
+            _commit(repo)
+
+            r = _run(repo, base, "--json")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)["states"], {"exempt_sibling": 1},
+                             r.stdout)
+
+    def test_an_index_held_by_an_open_pr_reserves_it(self):
+        """Controle positif : la source `open_prs` voit l'indice, pas la categorie."""
+        claims = csr.pr_claims([{"number": 28434, "files": [
+            {"path": AUD + "/Audio-02-1-Sujet-A-Python.ipynb",
+             "additions": 4, "deletions": 0}]}])
+        self.assertIn((AUD, "2.1"), claims)
+        self.assertNotIn((AUD, "2.7"), claims,
+                         "un autre indice de la categorie n'est pas reserve")
+        self.assertNotIn((AUD, "Audio-02"), claims,
+                         "la categorie entiere n'est plus la position")
+
+    def test_a_declared_reservation_names_the_index(self):
+        """Controle positif : la table DECLAREE reserve la position, ecrite
+        selon la convention de `index_key` (`2.1`, zero-pad resorbe)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo, [AUD + "/Audio-02-2-Sujet-C-Python.ipynb"])
+            _commit(repo, "vide")
+            cfg = repo / "reservations.test.json"
+            cfg.write_text(json.dumps({"reserved": [
+                {"dir": AUD, "index": "2.1", "holder": "lane X",
+                 "note": "item reserve", "since": "2026-12-02"}]}), encoding="utf-8")
+
+            r = _run(repo, base, "--target",
+                     AUD + "/Audio-02-1-TTS-Expressif-Python.ipynb",
+                     "--json", reservations=str(cfg))
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)["states"], {"declared_reserved": 1},
+                             r.stdout)
+
+    # Etat fige de `Audio/02-Advanced` sur `main` au 02/12/2026 (07c179d02a) :
+    # quinze carnets, onze au prefixe de serie, quinze indices distincts.
+    _FROZEN_02 = "\n".join([AUD + "/" + stem + ".ipynb" for stem in (
+        "02-2-XTTS-Voice-Cloning", "02-3-MusicGen-Generation",
+        "02-4-Demucs-Source-Separation", "02-8-Expressive-TTS",
+        "Audio-02-1-Chatterbox-TTS-Python",
+        "Audio-02-05-Multi-Model-TTS-Gateway-Python",
+        "Audio-02-06-MIDI-Generation-Python",
+        "Audio-02-7-YuE2-Song-Generation-Python",
+        "Audio-02-9-AceStep-Music-Generation-Python",
+        "Audio-02-10-Effets-Sonores-AudioLDM2-Python",
+        "Audio-02-11-Text-to-Audio-Bruitages-Python",
+        "Audio-02-12-SVS-Singing-Voice-RVC-Python",
+        "Audio-02-13-Audio-LLM-Omni-Modal-Qwen2Audio-Python",
+        "Audio-02-14-Transcription-Audio-Qwen3-Python",
+        "Audio-02-15-Omni-Modal-Qwen3-Python",
+    )]) + "\n"
+
+    def _scan(self, tree: str):
+        with mock.patch.object(csr, "_git", lambda args: tree):
+            return csr.scan_main_collisions("frozen-tree")
+
+    def test_scan_main_sees_fifteen_positions_in_the_frozen_category(self):
+        self.assertEqual(self._scan(self._FROZEN_02), [])
+
+    def test_scan_main_still_reports_two_subjects_at_one_index(self):
+        tree = self._FROZEN_02 + AUD + "/Audio-02-1-Autre-Sujet-Python.ipynb\n"
+        collisions = self._scan(tree)
+        self.assertEqual([(c["dir"], c["slot"]) for c in collisions], [(AUD, "2.1")])
+        self.assertEqual(sorted(collisions[0]["paths"]), sorted([
+            AUD + "/Audio-02-1-Chatterbox-TTS-Python.ipynb",
+            AUD + "/Audio-02-1-Autre-Sujet-Python.ipynb"]))
 
 
 if __name__ == "__main__":

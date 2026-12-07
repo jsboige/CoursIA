@@ -161,6 +161,7 @@ import datetime as _dt
 import errno
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -187,6 +188,7 @@ import twin_parity_attest  # noqa: E402
 import twin_parity_base  # noqa: E402
 import twin_parity_census  # noqa: E402
 import twin_parity_cli  # noqa: E402
+import twin_parity_fingerprint  # noqa: E402
 
 # --- pression de fork (#16111) ----------------------------------------------
 # Un `BlockingIOError` (EAGAIN, errno 11) au fork/clone n'est pas une erreur de
@@ -232,24 +234,29 @@ class GitTimeoutError(RuntimeError):
 
 
 def _run_git(args: list[str], *, cwd=None, text: bool = True,
-             timeout: float | None = None) -> subprocess.CompletedProcess:
+             timeout: float | None = None,
+             extra_env: dict | None = None) -> subprocess.CompletedProcess:
     """`subprocess.run` de git, avec repli borne sur la pression de fork.
 
     Seul `EAGAIN` est retente ; toute autre `OSError` remonte inchangee, pour
     qu'une panne reelle reste visible au lieu d'etre diluee en trois essais.
     Un appel qui depasse sa borne (`timeout`, `_GIT_TIMEOUT_S` par defaut) leve
     `GitTimeoutError` (jamais avale, jamais retente : un remote lent ne se
-    repare pas en relancant).
+    repare pas en relancant). `extra_env` s'ajoute a l'environnement courant.
     """
     borne = _GIT_TIMEOUT_S if timeout is None else timeout
     last_exc = None
+    env = None
+    if extra_env:
+        env = dict(os.environ)
+        env.update(extra_env)
     for attempt in range(_EAGAIN_ATTEMPTS):
         if attempt:
             time.sleep(_EAGAIN_BACKOFF[attempt - 1])
         options = {"encoding": "utf-8", "errors": "replace"} if text else {}
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=text,
-                                  timeout=borne, **options)
+                                  timeout=borne, env=env, **options)
         except subprocess.TimeoutExpired as exc:
             raise GitTimeoutError(
                 f"mesure interrompue : `{' '.join(args)}` n'a pas repondu en "
@@ -493,7 +500,7 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
 
     Les `*_output.ipynb` (artefacts d'execution) sont exclus des deux cotes.
     """
-    r = _run_git(["git", "ls-files", "--", "*.ipynb"], cwd=repo_root)
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-files", "--", "*.ipynb"], cwd=repo_root)
     if r.returncode != 0:
         raise SystemExit("Erreur : `git ls-files` a echoue (depot inaccessible ?).")
 
@@ -532,7 +539,7 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
     """
-    r = _run_git(["git", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
     # format : "<mode> <type> <blob_sha>\t<path>"
@@ -633,6 +640,163 @@ def _git_show_file(repo_root: Path, git_ref: str, rel_path: str) -> str | None:
     if r.returncode != 0:
         return None
     return r.stdout.decode("utf-8", errors="replace")
+
+
+# Clone partiel (`filter: blob:none` dans les workflows) : `git cat-file` sur
+# un blob absent declenche UN fetch paresseux par objet -- la pathologie que
+# `_blob_ancestor_in` contourne avec `--missing=print`. Ici le blob manque
+# rarement et l'on prefere un echec immediate, classe `indetermine`, a une
+# attente indeterminee par blob. Sans effet sur un clone complet.
+_NO_LAZY_FETCH = {"GIT_NO_LAZY_FETCH": "1"}
+
+
+def _fingerprint_of_blob(repo_root: Path, blob_sha: str | None) -> dict | None:
+    """Empreinte structurelle du carnet au blob historique donne.
+
+    None si le blob n'est plus dans le depot (objet prune, ou absent d'un
+    clone partiel) ou n'est pas un carnet : l'empreinte d'AVANT est alors
+    indisponible, et la classification est `indetermine` -- prudente, jamais
+    presumee symetrique.
+    """
+    # Un blob git est exactement 40 caracteres hexadecimaux (SHA-1). La seule
+    # longueur validait n'importe quelle chaine de 40 caracteres, y compris un
+    # `content_<side>_sha` de 40 caracteres ou une ligne tronquee : elle
+    # rendait alors None sans dire pourquoi (review NanoClaw du 2026-12-04 sur
+    # #30340, R2).
+    if not blob_sha or not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
+        return None
+    r = _run_git(["git", "cat-file", "-p", blob_sha], cwd=str(repo_root), text=False,
+                 extra_env=_NO_LAZY_FETCH)
+    if r.returncode != 0:
+        return None
+    try:
+        nb = json.loads(r.stdout.decode("utf-8", errors="replace"))
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def _fingerprint_of_ref(repo_root: Path, git_ref: str, rel_path: str) -> dict | None:
+    """Empreinte structurelle du carnet a un ref donne (HEAD par defaut)."""
+    content = _git_show_file(repo_root, git_ref, rel_path)
+    if content is None:
+        return None
+    try:
+        nb = json.loads(content)
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def classify_pair_drift(repo_root: Path, pair: dict) -> dict:
+    """Classifie ce qui a bouge sur une paire depuis son dernier audit (#22267).
+
+    Le registre atteste « lu a parite le <date> » mais ne dit pas si les cotes
+    ont bouge ensemble. Cette fonction mesure l'etat de chaque cote DECLARE
+    depuis le dernier audit (empreinte de contenu enregistree contre empreinte
+    de contenu a HEAD) et, quand les deux different, le DELTA structurel du
+    cote (empreinte d'avant, prise au blob enregistre ; empreinte d'apres, au
+    HEAD). Elle rend une classification :
+
+    - `ok` : aucun cote n'a bouge ;
+    - `non-structurel` : tous les cotes ont bouge, aucun structurellement
+      (deux re-executions, deux reecritures de prose) ;
+    - `indetermine` : le MOUVEMENT d'au moins un cote est impossible a
+      mesurer -- carnet illisible a HEAD, ou aucune reference enregistree
+      pour ce cote au dernier audit ; la classification ne pretend pas
+      comparer, et `--update` refuse d'ecrire ;
+    - `non-comparable` : le mouvement de chaque cote EST mesure, mais la
+      comparaison structurelle est impossible (blob d'avant absent de
+      l'historique, ou clone partiel) -- l'asymetrie est ecartee par le
+      mouvement lui-meme, l'ecriture porte la raison qui le dit ;
+    - `symetrique` : TOUS les cotes ont bouge, de facon equivalente -- la
+      parite structurelle est plausible ;
+    - `divergent` : tous les cotes ont bouge, mais differemment -- deux
+      editions distinctes ; la parite ne se presume pas ;
+    - `asymetrique` : au moins un cote a bouge et un autre n'a pas suivi --
+      c'est la forme d'une RUPTURE de parite, QUEL QUE SOIT le delta du cote
+      qui a bouge : l'empreinte ne voit ni la valeur d'une sortie ni le texte
+      d'une cellule. Elle exige la lecture de TOUS les carnets et bloque le
+      re-stamp automatique (`--reason … --audit-kind manual` reste
+      l'echappement).
+
+    Les 19 triplets du registre (python + csharp + rust) sont mesures sur
+    LEURS trois cotes : un triplet dont le cote rust n'a pas suivi est
+    asymetrique, au meme titre qu'une paire.
+
+    La classification se lit EN DEUX TEMPS : le MOUVEMENT de chaque cote
+    (empreinte de contenu enregistree contre empreinte a HEAD -- toujours
+    disponible), puis la COMPARAISON structurelle (delta d'avant / d'apres --
+    qui exige l'empreinte d'avant). Une asymetrie se lit sur le mouvement
+    seul : elle reste donc detectable meme quand le blob enregistre a
+    disparu du depot (objet prune, clone partiel) -- c'est precisement le
+    cas que #22267 veut voir passer en premier.
+    """
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
+    latest = _latest_audit(pair) or {}
+    # Une paire jamais auditee n'a rien a comparer : sa premiere attestation
+    # n'est pas un re-stamp, et l'organe l'ecrit sans raison mesuree.
+    premiere = not latest
+    sides: list[dict] = []
+    for label, rel, rec_c, rec_b in (
+        ("python", py, "content_python_sha", "python_sha"),
+        ("csharp", cs, "content_csharp_sha", "csharp_sha"),
+        ("rust", ru, "content_rust_sha", "rust_sha"),
+    ):
+        if not rel:
+            continue
+        cur_content = _content_sha(repo_root, rel)
+        cur_blob = _git_blob_sha(repo_root, rel)
+        rec_content = latest.get(rec_c)
+        rec_blob = latest.get(rec_b)
+        # `changed` vaut None quand la mesure est impossible : on ne la
+        # confond jamais avec « inchange », qui est un fait etabli.
+        illisible: str | None = None
+        if not (rec_content or rec_blob):
+            changed = None
+            illisible = ("aucun audit enregistre pour cette paire" if premiere
+                         else "aucune empreinte enregistree pour ce cote au dernier audit")
+        elif cur_content is None:
+            changed = None
+            illisible = "carnet illisible a HEAD (absent, non commis, ou lance depuis le mauvais arbre)"
+        elif rec_content:
+            changed = cur_content != rec_content
+        else:
+            changed = bool(cur_blob and cur_blob != rec_blob)
+        before_fp = _fingerprint_of_blob(repo_root, rec_blob)
+        after_fp = _fingerprint_of_ref(repo_root, "HEAD", rel)
+        d = (twin_parity_fingerprint.delta(before_fp, after_fp)
+             if before_fp is not None and after_fp is not None else None)
+        if changed and d is None and illisible is None:
+            illisible = (f"blob d'avant {(rec_blob or '?')[:12]} illisible "
+                         "(objet absent de l'historique, ou clone partiel)")
+        sides.append({
+            "side": label,
+            "path": rel,
+            "changed": changed,
+            "status": twin_parity_fingerprint.side_status(changed, d),
+            "unreadable": illisible,
+            "rec_content_sha": (rec_content or "")[:12],
+            "cur_content_sha": (cur_content or "")[:12],
+            "rec_blob_sha": (rec_blob or "")[:12],
+            "cur_blob_sha": (cur_blob or "")[:12],
+            "before_fingerprint_available": before_fp is not None,
+            "delta": d,
+        })
+    classification = twin_parity_fingerprint.classify(
+        *[(s["changed"], s["delta"]) for s in sides])
+    return {
+        "name": pair.get("name", "?"),
+        "family": pair.get("family", ""),
+        "parity_level": pair.get("parity_level", ""),
+        "bridge_verdict": pair.get("bridge_verdict", ""),
+        "last_audit_date": (latest.get("date") or ""),
+        "last_audit_by": (latest.get("by") or ""),
+        "last_audit_has_reason": bool(str(latest.get("reason") or "").strip()),
+        "first_audit": premiere,
+        "classification": classification,
+        "sides": sides,
+    }
 
 
 def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
@@ -2467,6 +2631,10 @@ def _main(argv=None) -> int:
     # --- Mode --per-pair : comparaison HEAD vs base-ref ---
     if args.per_pair:
         return twin_parity_census.run_per_pair(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
+
+    # --- Mode --fingerprint (#22267) : ce qui a bouge, cote par cote ---
+    if args.fingerprint:
+        return twin_parity_census.run_fingerprint(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
     # --- Mode historique (fleet-wide) ---
     pairs = load_registry(reg_path)

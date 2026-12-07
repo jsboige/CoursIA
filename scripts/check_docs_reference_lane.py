@@ -69,7 +69,8 @@ The organ runs in TWO modes (review of #22527, squash-merge convention):
   coverage    (both modes) a monotone ratchet over the whole perennial set: the
               number of documents carrying the header must not drop below
               ``--baseline`` (default = ``DEFAULT_BASELINE``, the coverage
-              measured on the tree -- 113 at the 2026-11-16, after wave 5).
+              measured on the tree -- 162 of 377 at the 2026-12-05, after
+              wave 8).
               Coverage may only grow; it is deliberately NOT required to be
               100% on day one, so the lane is adopted wave by wave and the
               floor is raised as waves land.
@@ -113,12 +114,43 @@ ARCHIVE_REL = Path("docs") / "archive"
 #   wave 4  docs/reference/           72
 #   wave 5  docs/ci/ 3 + docs/translation/ 2 + docs/coordination/ 3 = 8
 #   vague 5 docs/ict (#14623)        20
+#   vague 6 docs/reference/ 12 (docs nouveaux depuis la vague 4 ; les 4 pages
+#   a proprietaire -- pyodide-eligibilite.md, lean-theorem-duplicates.md,
+#   lean-material-map.md, slides-image-provenance.md -- sont hors vague : leur
+#   generateur reecrit le fichier entier, la balise doit y etre portee par le
+#   generateur, pas a la main)
+#   vague 7 docs/harness/ 1 + docs/probas/ 1 + docs/cadrage/ 1 = 3 (index et
+#   lecture croisee qui s'auto-declarent references durables)
+#   vague 8 docs/reference/ 2 (canon-fichiers-plats.md, un canon qui se revise ;
+#   twin-alignment-organ.md, la reference de l'organe d'alignement des jumeaux.
+#   Les deux autres candidats qu'aucune PR ouverte ne touchait ont ete lus et
+#   NON marques : renvois-video-vignettes.md dit encore « rien n'en est sur
+#   main » alors que #29770 y est mergee depuis le 2026-12-04, et son sujet est
+#   vivant (#29781) ; lean-theorem-duplicates.md est une page a generateur)
+#   vague 9 docs/reference/ 4 (cited-paths-scanner.md, la reference du scanner
+#   de chemins cites, dont les tables suivent l'arbre ; rename-ledger.d/
+#   README.md, le format du registre des renommages ; les deux documents de
+#   l'Epic #29530 -- localized-repos-generation-plan.md, dont le §6 porte des
+#   mesures datees a refaire, et localized-repos-contribution-circuit.md, la
+#   spec du circuit de contribution. scripts-reference.md, quatrieme candidat,
+#   reste a la PR #29850 ouverte qui l'edite)
+#   somme annoncee par les vagues                 154
+# The floor is NOT that sum: it is the MEASUREMENT on the tree. Twelve more
+# perennial documents carry the header without belonging to a wave's PR --
+# 154 + 12 = 166, measured at the 2026-12-07 on `docs/` outside `archive/`
+# and `transients/`, as the excess of each directory over the waves above:
+#   docs/reference/ 6, docs/ict/ 1, docs/genai/ 1, docs/translation/ 1,
+#   docs/audit/ 1, docs/lean/ 1, docs/ledgers/ 1
+# Directory totals on that measurement (they sum to 166): reference 96,
+# ict 21, genai 17, notebook-metadata 9, qc 8, ci 3, coordination 3,
+# translation 3, audit 1, cadrage 1, harness 1, lean 1, ledgers 1, probas 1.
 # The count is the measurement, not a claim about which PR marked what: a
 # wave's PR is one contribution among several (the permanent index #25274 and
 # #25439 also carry headers). The nit ai-01 of the 2026-11-11 asked for the
-# comment to stop carrying a stale count -- it is now the measured one.
+# comment to stop carrying a stale count -- the count and its difference from
+# the waves are now both the measured ones.
 # Raise it as perenne waves land; it is a monotone floor, never a target.
-DEFAULT_BASELINE = 133  # 113 (main) + 20 docs/ict -- a ajuster sur la mesure
+DEFAULT_BASELINE = 166  # mesure de l'arbre apres la vague 9 (162 + 4)
 
 # "> REFERENCE — vivante — dernière révision 2026-10-31"
 # (marker, then "vivante", then "derniere revision" with its trailing date --
@@ -310,9 +342,9 @@ def _changed_docs(root: Path, base: str) -> set[str] | None:
     """Docs under docs/ changed between ``base`` and HEAD (repo-relative,
     forward slashes), or None when git cannot answer (fail-closed).
 
-    Kept for the callers that need the DIFF; the date check itself no longer
-    reads it -- the PR's own commits are the only thing that decides which
-    docs the PR is answerable for (see ``_pr_own_commits``).
+    The PR's own commits decide WHEN a doc was revised (see
+    ``_pr_own_commits``); this net diff only removes the docs those commits
+    touched and then restored to the base content.
     """
     try:
         out = _git(root, "diff", "--name-only", f"{base}...HEAD", "--", "docs/")
@@ -363,6 +395,14 @@ def scan_perenne(
                     if name not in date_of:
                         date_of[name] = commit_date
                     touched.add(name)
+            # A doc the PR's commits touched and then restored to the base
+            # content is not a revision of the PR: its net diff is empty, so
+            # nothing in it is the PR's to date (#27838, a revert of
+            # docs/reference/cluster-agents.md reddened a PR that no longer
+            # modified it). When git cannot answer, keep every touched doc.
+            net = _changed_docs(root, base)
+            if net is not None:
+                touched &= net
 
     for path in docs:
         rel = path.relative_to(root)
@@ -458,8 +498,8 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_BASELINE,
         help=(
             "plancher de couverture : nombre minimal de docs perennes balises "
-            "(defaut {} = premiere vague)".format(DEFAULT_BASELINE)
-        ),
+            "(defaut {} = couverture mesuree sur l'arbre, vague 8 comprise)"
+        ).format(DEFAULT_BASELINE),
     )
     parser.add_argument(
         "--base",

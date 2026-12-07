@@ -154,6 +154,37 @@ guards:
     needs_base: true
     diff_bounded: true
     absorbed: true
+  # ADVISORY (non bloquant) -- deficit de BARRE de navigation par dossier
+  # (issue 24224, acceptance 4 : le cablage CI n'est pas fait dans la PR d'organe :
+  # scripts/ci/fast_lane_registry.py est touche par trois PRs ouvertes ;
+  # cablage dans une PR de suivi, une fois ces trois-la mergees).
+  # Precondition LEVEE : #24203 est mergee depuis le 2026-11-02T12:51:48Z,
+  # et les deux autres (#24201, #24210) sont CLOSED sans merge.
+  #
+  # Pourquoi `blocking: false` : l'acceptance 2 de #24224 demande un regime
+  # ADVISORY adosse a une baseline -- 746 carnets en deficit sur les 45
+  # dossiers qui exhibent la convention (mesure de l'issue). Un rouge
+  # bloquant sur ce stock interdirait toute PR touchant un carnet ; le
+  # cliquet se resserre par serie servie (quatre fournees mergees : #24837,
+  # #25192, #25922, #26907).
+  #
+  # Le verdict est un DELTA par construction, sans `--diff-base` : l'organe
+  # compare le deficit courant a la baseline -- qui porte l'ENSEMBLE des
+  # carnets en deficit, pas un compte -- et ne sort en erreur que sur un
+  # carnet qui ENTRE dans le deficit. Une PR qui n'aggrave aucun dossier ne
+  # peut donc pas le faire rougir, et une PR qui RESOUT un carnet ne peut pas
+  # le faire rougir non plus (le cliquet ne se resserre que).
+  # `diff_bounded: true` est donc declare explicitement : le verdict est
+  # bien un delta imputable au diff, jamais un heritage de `main`.
+  -
+    name: "check-nav-coverage (advisory, #24224)"
+    argv: ["python", "scripts/notebook_tools/check_notebook_nav_coverage.py", "--check", "--quiet", "--diff-base", "{base_ref}"]
+    source: "notebook-nav-coverage-advisory.yml"
+    paths: ["$notebook_globs", "scripts/notebook_tools/check_notebook_nav_coverage.py", "scripts/tests/baseline_nb_nav_coverage.json", ".github/workflows/notebook-nav-coverage-advisory.yml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
   # Parite de couverture avec le declencheur `pull_request` retire a
   # l'absorption (#12856 etape 3) : les cinq derniers motifs viennent de
   # ce declencheur et ne sont pas couverts par son `push` residuel --
@@ -216,7 +247,7 @@ guards:
     name: "self-hosted-runner-policy"
     argv: ["python", "scripts/ci/check_self_hosted_runner_policy.py", "--check"]
     source: "fast-lane-shadow.yml"
-    paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/ci/check_self_hosted_runner_policy.py", "scripts/tests/test_check_self_hosted_runner_policy.py", "scripts/ci/fast_lane_registry.py"]
+    paths: [".github/workflows/*.yml", ".github/workflows/*.yaml", "scripts/ci/check_self_hosted_runner_policy.py", "scripts/tests/test_check_self_hosted_runner_policy.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     shadow_reason: "$pilot_shadow_sans_emetteur"
   # Grammaire partagee (#15489) : une modification du canon change le
@@ -355,7 +386,7 @@ guards:
     name: "rename-ledger integrity (union merge guard)"
     argv: ["python", "scripts/notebook_tools/check_rename_ledger.py"]
     source: "native"
-    paths: ["docs/reference/rename-ledger.tsv", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
+    paths: ["docs/reference/rename-ledger.tsv", "docs/reference/rename-ledger.d/**", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/rename_ledger_io.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/tests/test_rename_ledger_io.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
     blocking: true
     needs_base: false
     absorbed: true

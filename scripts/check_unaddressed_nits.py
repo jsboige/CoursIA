@@ -148,6 +148,16 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import nit_why_alive
 
+# #30594 -- la detection STRUCTURELLE des rubriques de reserves (rubrique
+# `## Reserves`, items `R1`/`Reserve n`) est extraite dans
+# `scripts/ci/nit_reserve_rubric.py` : l'organe ne doit pas grossir (cliquet
+# de taille `script_size_ceilings.json`).
+try:
+    import nit_reserve_rubric
+except ImportError:  # meme shim que nit_markers (tests hors scripts/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import nit_reserve_rubric
+
 REPO = "jsboige/CoursIA"
 
 # Les deux orthographes d'un meme bot : la lecture normalisee (voir
@@ -961,6 +971,61 @@ _QUOTED_RANGES = re.compile(
 def _strip_quoted(body: str) -> str:
     """Retire les segments cites (guillemets typo, backtick, bloc code)."""
     return _QUOTED_RANGES.sub(" ", body)
+
+
+# #29890 — les lignes de citation Markdown (`> ...`) sont du TEXTE CITE, au
+# meme titre que les guillemets, le backtick ou le bloc de code que
+# `_QUOTED_RANGES` retire deja de la surface. Elles ne portaient aucune
+# neutralisation : l'organe lisait donc le PREFIXE DE ROLE d'un lift sur la
+# premiere ligne citee.
+# Cas fondateur : le mainteneur leve sa reserve sur #29824 (commentaire
+# 7330100622, 2026-12-02T00:04:04Z) en CITANT d'abord la reponse de l'auteur
+# (`> [ACTION] Redensification poussee ...`) puis en ecrivant « Je leve ma
+# reserve » en voix nue : le prefixe cite `[ACTION]` etait lu comme un role
+# et la levee etait refusee (motif ROLE, #14850) — une levee reelle du
+# mainteneur bloquait une PR prete.
+# La regle est unique : un texte cite ne porte NI prefixe de role, NI phrase
+# de levee.
+_BLOCKQUOTE_LINE_RE = re.compile(r"(?m)^[ \t]*>[^\n]*")
+
+
+def _blockquote_is_decor(body: str) -> bool:
+    """#29890 — un bloc cite qui porte un ARBITRAGE NOMME est-il un decor ?
+
+    #10906 (non-regression `test_override_pose_apres_decor_leve`) : le
+    coordinateur ecrit
+
+        > [OVERRIDE] lane myia-po-2026:CoursIA
+        > Levee de la reserve Hermes, reportee sur #11058.
+
+    Le `>` y est un **decor** : l'acte est pose par celui qui ecrit, et le
+    decor ne doit pas annuler la levee. La discrimination ne porte donc pas
+    sur le `>` mais sur le TEXTE CITE : un bloc qui porte un marqueur
+    d'arbitrage explicite (`[OVERRIDE] lane <machine>`, pose en tete, fail-
+    CLOSED #13030) est un acte pose ; un bloc sans ce marqueur est une
+    citation, et son contenu ne vaut pas voix de celui qui cite.
+    """
+    for line in body.splitlines():
+        if line.lstrip().startswith(">") and OVERRIDE_LANE.search(line):
+            return True
+    return False
+
+
+def _neutralize_blockquotes(body: str) -> str:
+    """Neutralise les lignes de citation Markdown, EN ISO-LONGUEUR.
+
+    Les offsets consommes en aval (ordre concern/lift #12908, proximite SHA
+    #13083) sont ceux de la chaine d'origine : le remplacement se fait donc
+    par des espaces, comme `_QUOTED_RANGES` dans `_live_lift_positions`.
+
+    Exception : un bloc cite qui porte un arbitrage nomme est un DECOR
+    (#10906) — il n'est pas neutralise, sinon la levee qu'il contient
+    cesserait d'etre comptee.
+    """
+    if _blockquote_is_decor(body):
+        return body
+    return _BLOCKQUOTE_LINE_RE.sub(
+        lambda m: " " * (m.end() - m.start()), body)
 
 
 def _lift_cancelled(stripped: str) -> bool:
@@ -2325,7 +2390,7 @@ def _review_explicit_non_blocking(body: str) -> bool:
 # review. On retire donc les occurrences de COMMENT_WITH_CONCERNS de la surface
 # nettoyee (sans quoi le marqueur « CONCERNS » qu'il contient se compterait
 # lui-meme) et on exige qu'il ne reste AUCUN concern vivant.
-def _sole_live_concern_is_comment_prefix(body: str) -> bool:
+def _sole_live_concern_is_comment_prefix(body: str, persona: bool = True) -> bool:
     """Hors le prefixe CWC, le corps porte-t-il encore un concern VIVANT ?
 
     Retourne ``True`` quand le prefixe est le seul concern emis (l'exemption
@@ -2336,7 +2401,10 @@ def _sole_live_concern_is_comment_prefix(body: str) -> bool:
         return False
     surface = _strip_mentioned_verdicts(_strip_quoted(body))
     residuel = re.sub("COMMENT_WITH_CONCERNS", " ", surface, flags=re.IGNORECASE)
-    return not has_live_marker(residuel, CONCERN_MARKERS)
+    # #30594 -- une enumeration de reserves n'est pas absorbable par le
+    # prefixe « comment only » : elle est une reserve a part entiere.
+    return not (has_live_marker(residuel, CONCERN_MARKERS)
+                or (persona and nit_reserve_rubric.enumerates_reserves(body)))
 
 
 def _excerpt(body: str) -> str:
@@ -2800,7 +2868,8 @@ def _live_lift_positions(normalised: str) -> list[int]:
     #       aucune forme fléchie française ne PRÉFIXE « levée » — la
     #       tolérance préfixe ne vit qu'à droite.
     scanned = _QUOTED_RANGES.sub(
-        lambda q: " " * (q.end() - q.start()), normalised)
+        lambda q: " " * (q.end() - q.start()),
+        _neutralize_blockquotes(normalised))
     negation_zones: list[tuple[int, int]] = []
     for neg in _SCOPE_NEGATION_RE.finditer(scanned):
         ends = [j for j in (scanned.find(c, neg.end()) for c in ".!?\n")
@@ -4925,7 +4994,30 @@ def _opens_on_lift(body: str) -> bool:
 # centrée « nit/reserve »). Les posts CLI Windows — multi-lignes status,
 # chemins, SHAs, « All tests green » — n'ont aucune de ces structures et
 # retournent False, donc le CRLF proxy les laisse passer (None).
-_UI_WEB_NIT_BULLET_RE = re.compile(r"\r\n\s*(?:[-*]\s|\d+\.\s)\S")
+_UI_WEB_NIT_BULLET_RE = re.compile(
+    r"\r\n[ \t]*(?:[-*]|\d+\.)[ \t]+(?P<item>[^\r\n]*)")
+# #19810 (2e instance, 2026-12-04) — une puce n'est une structure de plainte
+# que si elle porte de la PROSE. Mesure fondatrice : les tranches T1 de #21490
+# postent le marqueur que le translation-guard reclame lui-meme (« no override
+# label ... no comment marker '[TRANSLATION-OVERRIDE] <motif>' ») sous forme
+# d'une LISTE DE CHEMINS en puces ; le transport CLI Windows fournit le CRLF,
+# la puce fournissait le HUMAN, et l'organe bloquait chaque PR sur le
+# commentaire de sa propre lane (PR #30422, #30429, #30433 : live_concern
+# False, phrase-repere plainte absente, seule la puce matchait). Un inventaire
+# de chemins ou d'identifiants n'est pas une reserve ; le corpus USER_NIT
+# (« - il va falloir splitter ») reste HUMAN.
+_INLINE_CODE_RE = re.compile(r"`[^`\r\n]*`")
+_PATHLIKE_RE = re.compile(
+    r"\S*[/\\]\S*"
+    r"|[\w.-]+\.(?:csv|tsv|py|json|ipynb|lean|cs|md|txt|ya?ml)\b")
+
+
+def _bullet_carries_prose(item: str) -> bool:
+    """La puce porte-t-elle de la prose, une fois code inline et chemins otes ?"""
+    txt = _PATHLIKE_RE.sub(" ", _INLINE_CODE_RE.sub(" ", item))
+    return len(re.findall(r"[^\W\d_]{2,}", txt)) >= 2
+
+
 _UI_WEB_NIT_PHRASE_RE = re.compile(
     r"\b(?:attention|heads[- ]?up|warning|please|merci[,\s]|"
     r"il (?:va falloir|reste|y a|n'?y a pas)|pourrais[- ]tu|"
@@ -4950,8 +5042,15 @@ def _looks_like_ui_web_nit(body: str) -> bool:
 
     Windows CLI : multi-lignes status (chemins absolus, SHAs 728146a78e,
     « All tests green », « CI passing »). Aucun marqueur de plainte → False.
+
+    #30473 — la puce n'est une plainte que si elle porte de la PROSE
+    (`_bullet_carries_prose`) : une liste de chemins ou d'identifiants est un
+    inventaire. Sans ce resserrement, le marqueur `[TRANSLATION-OVERRIDE]`
+    que le translation-guard reclame bloque sa propre PR (mesure : 6 des 9
+    tranches T1 de #21490).
     """
-    if _UI_WEB_NIT_BULLET_RE.search(body):
+    if any(_bullet_carries_prose(m.group("item"))
+           for m in _UI_WEB_NIT_BULLET_RE.finditer(body)):
         return True
     if _UI_WEB_NIT_PHRASE_RE.search(body):
         return True
@@ -4966,6 +5065,16 @@ def classify(author: str, body: str) -> str | None:
     if not body.strip():
         return None  # attestation pure : le gate en lit le verdict, pas l'organe
     stripped = body.lstrip()
+    # #30594 -- la detection des rubriques de reserves ne vise que les REVUES
+    # de persona (Hermes / NanoClaw) : une enumeration dans le commentaire
+    # d'une lane reste un compte-rendu de travail, pas une reserve (une lane
+    # ne doit pas pouvoir se bloquer elle-meme par ses propres constats), et
+    # la revue du COORDINATEUR qui leve les reserves R1..R4 en les nommant
+    # (mesure : PR #30350, `[OVERRIDE] lane myia-ai-01:CoursIA`) n'est pas
+    # une enumeration de reserves.
+    persona = (author in PERSONA_ALIAS_LOGINS
+               or (author == "jsboige"
+                   and bool(_PERSONA_MARKERS_RE.search(_strip_quoted(body)))))
     # #12143 — Hermes severity glyphes (subordonne LIFT_MARKERS, fix concomitant
     # du PR #12148 fondateur) : un glyphe est une EMISSION, et une emission
     # ne se laisse pas eteindre par un mot de levee (LGTM, Merged, etc.) pose
@@ -5005,6 +5114,12 @@ def classify(author: str, body: str) -> str | None:
     if (has_live_lift(_strip_mentioned_verdicts(_strip_quoted(body)))
             and not _lift_cancelled(_strip_quoted(body))
             and not has_live_marker(_strip_quoted(body), SEVERITY_GLYPHS)
+            # #30594 -- une revue qui ENUMERE une reserve vivante ne se leve
+            # pas elle-meme : l'etage lift est deja refuse par
+            # `_formal_concern_precedes_lift` quand un verdict formel precede
+            # la levee ; l'enumeration est l'equivalent structurel (mesure :
+            # #30478, dont la levee narrative absorbait R1 « a nommer »).
+            and not (persona and nit_reserve_rubric.enumerates_reserves(body))
             # #12836 / #12798 : une revalidation COMMENT_WITH_CONCERNS peut
             # narrer la levee anterieure qu'elle REFUTE. Seul un verdict Hermes
             # formel place AVANT le mot de levee garde la reserve vivante ; les
@@ -5059,6 +5174,11 @@ def classify(author: str, body: str) -> str | None:
     # de reserve. Uniquement pour CONCERN_MARKERS et l'etage lift (symetrie
     # #13083 ci-dessus) : VERDICT_POSITIVE garde le body brut.
     live_concern = has_live_marker(_strip_mentioned_verdicts(_strip_quoted(body)), CONCERN_MARKERS)
+    # #30594 -- une revue qui ENUMERE ses reserves (rubrique `## Reserves`,
+    # items `R1`/`Reserve n`) est une reserve, quelle que soit sa
+    # formulation : le filet de marqueurs ne voit pas une enumeration.
+    live_concern = live_concern or (
+        persona and nit_reserve_rubric.enumerates_reserves(body))
     # #13938 — exemption de « comment-only Hermes » : quand un reviewer pose
     # `[Hermes] COMMENT_WITH_CONCERNS` (verdict de pure emission, force a
     # state:COMMENTED par #12311) ET que le corps declare explicitement
@@ -5076,7 +5196,7 @@ def classify(author: str, body: str) -> str | None:
         # marqueur de prose (« avant merge ») ni un glyphe (🟡) emis dans la
         # MEME review. L'exemption ne tient que si le prefixe CWC est le SEUL
         # concern vivant du corps.
-        and _sole_live_concern_is_comment_prefix(body)
+        and _sole_live_concern_is_comment_prefix(body, persona)
     ):
         return None
     if not live_concern and _HUMAN_VERDICT_RE.search(body):
@@ -5574,7 +5694,20 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             #   * Lift `[OVERRIDE] lane <machine>` par coordinateur leve
             #     tout (autorite coordinateur). La voie
             #     override reste ouverte comme echappatoire nommee.
-            stripped_lift = _strip_quoted(lift_body or "")
+            # #29890 — la SURFACE DE PORTEE du lift ignore les lignes de
+            # citation Markdown : un prefixe de role cite (`> [ACTION] ...`)
+            # ne porte plus la portee. La phrase de levee citee ne leve plus
+            # rien non plus (`_live_lift_positions` neutralise les memes
+            # lignes). La regle est unique : le texte cite n'est pas la voix
+            # de celui qui cite.
+            #
+            # UNE exception, et une seule : un bloc cite qui porte un
+            # ARBITRAGE NOMME (`[OVERRIDE] lane <machine>`) est un DECOR —
+            # l'acte est pose par celui qui ecrit (#10906, non-regression
+            # `test_override_pose_apres_decor_leve`). Ce qui distingue les
+            # deux cas n'est pas le `>` : c'est le TEXTE CITE.
+            stripped_lift = _strip_quoted(_neutralize_blockquotes(lift_body or ""))
+            lift_role_surface = stripped_lift
             stripped_nit = _strip_quoted(nit_body or "")
             # Voie 0 -- override coordinateur. Meme login
             # ou pas, l'arbitre tiers nomme par `[OVERRIDE] lane <machine>`
@@ -5614,7 +5747,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # lane tierce et reserve user voix nue restent hors scope
             # (pas de return False ici : la chute vers les voies 2/3
             # garde leur fail-closed).
-            lift_role_m = _ROLE_PREFIX_RE.search(stripped_lift)
+            lift_role_m = _ROLE_PREFIX_RE.search(lift_role_surface)
             nit_role_m = _ROLE_PREFIX_RE.search(stripped_nit)
             if lift_role_m and nit_role_m:
                 if (_bracket_token(lift_role_m)
@@ -5715,7 +5848,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # `[Hermes]` en voix nue "Mon concern est traite et ferme").
             # Sans cette exception, voie 3 deviendrait incapable de
             # fermer une review persona posee par le self-bot lui-meme.
-            stripped_lift_role = stripped_lift
+            stripped_lift_role = lift_role_surface
             lift_has_role = bool(_ROLE_PREFIX_RE.search(stripped_lift_role))
             lift_self_closes_persona = bool(
                 re.search(r"(?i)\b(?:mon concern|ma reserve|ma review|mon review)\b",
@@ -6371,6 +6504,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             "at": c.get("createdAt"),
             "after_last_commit": bool(last_commit and when > last_commit),
             "body": body,
+            "diff_files": nit_rapport.diff_payload_files(body),
         })
     # Ce qui suit le dernier commit est le plus a risque (rien ne peut
     # pretendre l'avoir traite) ; s'y ajoute la queue -- exactement les
@@ -6395,6 +6529,19 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
     after_lc = [u for u in unevaluated if u["after_last_commit"]]
     before_lc = [u for u in unevaluated if not u["after_last_commit"]]
     to_read = sorted(after_lc + before_lc[-3:], key=lambda u: u["at"] or "")
+
+    # #30341/#30346 -- un diff colle n'est pas une phrase de levee. L'organe
+    # ne l'evalue pas (`classify` lit des marqueurs) et rendait rc=0 ; le
+    # coordinateur ne fusionne pas une phrase que la sortie commitee contredit.
+    # Avertissement SEUL : ni `blocked`, ni le rc. Il porte sur TOUS les non
+    # evalues, pas seulement sur `to_read` -- un diff colle dans un commentaire
+    # omis de l'affichage doit quand meme etre signale (`unevaluated_total`
+    # compte deja le total ; ceci en nomme le sous-ensemble le plus dangereux).
+    diff_payload_warnings = [
+        {"author": u["author"], "at": u["at"],
+         "after_last_commit": u["after_last_commit"], "files": u["diff_files"]}
+        for u in unevaluated if u["diff_files"]
+    ]
 
     # #15511 (P1) -- boucle de diagnostic sans action : > 3 [DIAG]
     # consecutifs sans [ACTION] intercale. Ne lit QUE les commentaires
@@ -6423,6 +6570,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
         "rewind_artifacts": rewind_artifacts,
         "unevaluated": to_read,
         "unevaluated_total": len(unevaluated),
+        "diff_payload_warnings": diff_payload_warnings,
         "diag_loop": diag_loop,
     }
 
@@ -6446,6 +6594,11 @@ def _ok_line(pr: int, result: dict) -> str:
 def _print_unevaluated(result: dict) -> None:
     """Delegate a `scripts/ci/nit_rapport.py` (#27874, extraction T5)."""
     nit_rapport.print_unevaluated(result)
+
+
+def _print_diff_warnings(result: dict) -> None:
+    """Delegate a `scripts/ci/nit_rapport.py` (#30341/#30346, avertissement seul)."""
+    nit_rapport.print_diff_warnings(result)
 
 
 def _print_sha_notes(result: dict) -> None:
@@ -6539,6 +6692,7 @@ def gate(pr: int, as_json: bool) -> int:
         print(_ok_line(pr, result))
         _print_sha_notes(result)
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     else:
         print(f"BLOCKED  PR #{pr} — {len(result['blocking'])} nit(s) non leve(s) :\n")
         for b in result["blocking"]:
@@ -6556,6 +6710,7 @@ def gate(pr: int, as_json: bool) -> int:
         print("Lever chaque nit (reponse explicite, thread inline resolu, ou issue de suivi nommee)")
         print("avant `gh pr merge`. Cf CLAUDE.md section B.0.")
         _print_unevaluated(result)
+        _print_diff_warnings(result)
     return 1 if result["blocked"] else 0
 
 

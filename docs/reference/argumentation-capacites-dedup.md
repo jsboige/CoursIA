@@ -1,5 +1,7 @@
 # Argumentation EPITA 2025 — deduplication et exposition licence
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 **Mesuré** sur `jsboigeEpita/2025-Epita-Intelligence-Symbolique` @ `e52042303d3a` (2026-11-14) via l'organe `scripts/research/argumentation_capacity_dedup.py dedup`.
 
 Ce rapport est **reproductible** : il est calculé depuis le manifeste de capacités (`docs/reference/argumentation-capacities.json`) croisé à l'arbre réel du repo étudiant.
