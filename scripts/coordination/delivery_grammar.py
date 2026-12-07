@@ -222,7 +222,7 @@ def closure_dossier_verdict(body: str) -> str | None:
     n'applique pas de filtre d'age aux marqueurs de livraison : un dossier
     KEEP y ecarte l'issue sans expirer. C'est une divergence mesuree entre
     les deux organes, suivie par une issue dediee ; elle ne se pretend pas
-    implementee ici (revue Hermes, reserve C1).
+    implementee ici.
 
     L'organe canonique est `scripts/check_closure_dossier.py` : on l'IMPORTE,
     on n'en recopie pas la grammaire. Un dossier qui ne parse pas n'est PAS un

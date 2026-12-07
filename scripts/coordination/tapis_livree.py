@@ -43,8 +43,8 @@ MOTS = {
 
 #: Les deux mots d'un DOSSIER de cloture : le VERDICT decide du sens.
 #: Un dossier de verdict KEEP ne dit PAS « la livraison est acquise » -- la
-#: cloture est EN COURS (revue Hermes, reserve C1 : le mot affiche a la lane
-#: etait faux sur KEEP). La formule KEEP est celle de
+#: cloture est EN COURS : le mot affiche suit le verdict lu dans le corps du
+#: dossier. La formule KEEP est celle de
 #: `delivery_grammar.delivery_motif`, qui en est la source unique.
 MOTS_DOSSIER = {
     "CLOSE": MOTS[delivery_grammar.FORME_DOSSIER],
@@ -79,7 +79,7 @@ def mot_evenement(comments: list[dict]) -> str:
     La FORME ne suffit pas : un DOSSIER de cloture porte deux verdicts de sens
     opposes -- `CLOSE` (la livraison est acquise) et `KEEP` (la cloture est en
     cours). Le mot dit le verdict lu dans le corps du dossier, jamais un mot
-    unique applique aux deux (revue Hermes, reserve C1).
+    unique applique aux deux.
     """
     bodies = [c.get("body") or "" for c in comments]
     index, forme_evenement = delivery_grammar.delivery_event(bodies, dossier=True)

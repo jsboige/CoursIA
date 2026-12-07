@@ -349,8 +349,8 @@ def _dossier_ferme(verdict: str) -> str:
 
 
 def test_le_mot_du_dossier_suit_le_verdict_lu():
-    """Reserve C1 (revue Hermes) : un dossier de verdict KEEP ne doit pas
-    dire « la livraison est acquise ».
+    """Un dossier de verdict KEEP ne doit pas dire « la livraison est acquise » :
+    le mot affiche suit le verdict lu dans le corps du dossier.
 
     Les deux verdicts ecarte l'issue du tapis, mais ils ne disent pas la meme
     chose : CLOSE = la cloture est acquise, KEEP = elle est EN COURS. Le mot
@@ -368,11 +368,10 @@ def test_le_mot_du_dossier_suit_le_verdict_lu():
 
 
 def test_une_attestation_neglee_arme_ni_le_tapis_ni_le_label():
-    """Reserve N (revue Hermes) : le lookbehind anti-negation porte par
-    `DELIVERED_MARKER_RE` et `ATTESTATION_MARKER_RE` touche aussi
-    `delivery_state`, que le POSEUR DE LABEL lit (`lane_marker=False`,
-    `dossier=False`). Seule la voie du tapis etait testee : le chemin du
-    label a son temoin, sur la MEME grammaire.
+    """Le lookbehind anti-negation porte par `DELIVERED_MARKER_RE` et
+    `ATTESTATION_MARKER_RE` touche aussi `delivery_state`, que le POSEUR DE
+    LABEL lit (`lane_marker=False`, `dossier=False`). Seule la voie du tapis
+    etait testee : le chemin du label a son temoin, sur la MEME grammaire.
     """
     from coordination import delivery_grammar
     nie = "[INFO] signal x:y -- not candidate-delivered"
@@ -383,11 +382,10 @@ def test_une_attestation_neglee_arme_ni_le_tapis_ni_le_label():
 
 
 def test_un_corps_coupe_ne_se_lit_pas_comme_une_absence_etablie():
-    """Reserve C2 (revue Hermes) : la troncature d'un corps rend le fil
-    INCOMPLET. L'absence d'un `Grain:` dans la fenetre est alors NON
-    MESURABLE, pas etablie. C'est la fenetre qui le sait
-    (`tapis_fenetre.suffit` : elle tient compte de la troncature), pas le
-    seul compte de commentaires.
+    """La troncature d'un corps rend le fil INCOMPLET. L'absence d'un `Grain:`
+    dans la fenetre est alors NON MESURABLE, pas etablie. C'est la fenetre
+    qui le sait (`tapis_fenetre.suffit` : elle tient compte de la troncature),
+    pas le seul compte de commentaires.
     """
     from coordination import tapis_dernier_grain as tdg
     coupe = {"created_at": _h(10), "author": "jsboige",
