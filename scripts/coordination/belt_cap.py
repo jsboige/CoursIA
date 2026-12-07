@@ -3,9 +3,11 @@
 
 ``belt_queues.record`` valide la repartition decidee par le coordinateur et
 portait deja deux refus : un grain ``delivered`` dans une file worker, un grain
-deja porte par une PR ouverte d'une autre lane. Celui-ci est le troisieme, au
-meme endroit -- la boucle sur ``assignment["lanes"]`` est le seul point de la
-chaine ou << la charge de qui ? >> a une reponse juste.
+deja porte par une PR ouverte d'une autre lane. Celui-ci n'en est PAS un : le
+mandat user du 30/11 n'autorise que deux exclusions, par label, et un
+desequilibre se corrige par une decision datee (revue du 07/12). Ce module
+MESURE la charge et rend un AVERTISSEMENT, que ``record`` ecrit a cote de la
+repartition sans jamais la refuser.
 
 Rien n'est reecrit (organ-first) : la charge en vol vient de
 ``tapis_cap_livraisons.charge_en_vol``, la decision de
@@ -99,10 +101,16 @@ def charge_de_lane(lane: str, maintenant: datetime,
     return charge, (ETAT_MESUREE if prs_ouvertes is not None else ETAT_PARTIELLE)
 
 
-def refus_cap(charge: dict[int, int] | None, lane: str, item: dict,
-              cap_item: int = cap.EPIC_LANE_DELIVERY_CAP_DEFAULT,
-              cap_famille: int = cap.EPIC_FAMILY_DELIVERY_CAP_DEFAULT) -> str | None:
-    """Le motif du refus, ou ``None`` -- la decision appartient a l'organe."""
+def avertissement_cap(charge: dict[int, int] | None, lane: str, item: dict,
+                      cap_item: int = cap.EPIC_LANE_DELIVERY_CAP_DEFAULT,
+                      cap_famille: int = cap.EPIC_FAMILY_DELIVERY_CAP_DEFAULT) -> str | None:
+    """Le motif de l'avertissement, ou ``None`` -- la decision reste a l'organe.
+
+    Le motif est rendu tel quel par ``pick_idle_grain.epic_lane_delivery_cause`` :
+    il dit le nombre de LIVRAISONS FUSIONNEES sur sept jours (« en vol » etait
+    ambigu, revue du 07/12), et il n'interdit rien. ``record`` l'ecrit sous
+    ``avertissements_cap``.
+    """
     if charge is None:
         return None
     return pig.epic_lane_delivery_cause(item, charge, cap_item, lane,

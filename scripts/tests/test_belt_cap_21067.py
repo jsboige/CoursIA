@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Le cap par lane cible dans ``belt_queues.record`` (#21067).
 
-Le troisieme refus de la repartition : un grain dont la charge en vol pour la
-lane servie atteint le cap (K = 2 sur l'item, K = 4 sur la famille) n'entre
-pas dans la file. Les quatre temoins portent chacun un piege mesure le 04/12,
-celui qui ne se voit pas a la lecture :
+**Un avertissement, jamais un troisieme refus** (revue du 07/12) : un grain dont
+la charge de la lane atteint le cap (K = 2 sur l'item, K = 4 sur la famille)
+n'entre pas moins -- il entre, et la repartition le dit sous
+``avertissements_cap``. Le mandat user du 30/11 n'autorise que deux exclusions,
+par label ; un desequilibre se corrige par une decision datee.
+
+Les quatre temoins portent chacun un piege mesure le 04/12, celui qui ne se
+voit pas a la lecture :
 
 1. un grain **hors tirage** n'a pas d'entree dans le belt -- l'item doit etre
    bati sur le numero de la FILE, sinon la cle << item >> s'eteint en silence
@@ -17,6 +21,12 @@ celui qui ne se voit pas a la lecture :
 4. l'**etat** de la mesure est ecrit (``mesuree`` / ``partielle`` /
    ``non mesuree``) : le cap est fail-OPEN, un cap inactif ne doit pas se lire
    comme un cap respecte.
+
+Deux temoins de plus portent la revue du 07/12 : le grain plafonne **reste**
+dans la file et l'ecart n'emporte pas les autres lanes (le refus tout-ou-rien
+disparait) ; et la cle de FAMILLE lit ``parent``, que
+``normaliser_grains_tapis`` recopie (sans quoi elle s'eteignait en silence sur
+la source du tapis rapide).
 
 Aucun test n'appelle ``gh`` : ``charge_en_vol`` est remplace, et le fetteur
 memoise est exerce sur un faux fetcheur.
@@ -42,14 +52,57 @@ def _assignment(lanes: dict[str, list[int]]) -> dict:
     return {"lanes": {lane: {"arc": "a", "queue": list(q)} for lane, q in lanes.items()}}
 
 
-def test_un_grain_hors_tirage_mord_au_cap(monkeypatch):
-    """Piege 1 : le grain n'est pas dans le belt, et le cap mord quand meme."""
+def test_un_grain_hors_tirage_avertit_sans_etre_refuse(monkeypatch):
+    """Piege 1 : le grain n'est pas dans le belt, le cap mord et AVERTIT.
+
+    Le grain reste dans la file (le mandat user du 30/11 n'autorise que deux
+    exclusions, par label), et le depassement est ecrit sous
+    ``avertissements_cap`` -- c'est ce qui rend la mesure visible au
+    coordinateur sans la transformer en filtre.
+    """
     monkeypatch.setattr(bc.cap, "charge_en_vol",
                         lambda lane, now, prs, run=None, **k: {42: 5})
     belt = {"picks": []}  # #42 n'a AUCUNE entree dans le tirage
-    with pytest.raises(ValueError) as exc:
-        bq.record(_assignment({LANE: [42]}), belt, NOW, open_prs=None, avec_cap=True)
-    assert "#42" in str(exc.value) or "42" in str(exc.value)
+    r = bq.record(_assignment({LANE: [42]}), belt, NOW, open_prs=None, avec_cap=True)
+    assert [q["number"] for q in r["lanes"][LANE]["queue"]] == [42]
+    av = r["avertissements_cap"]
+    assert len(av) == 1 and av[0]["lane"] == LANE and av[0]["number"] == 42
+    assert "42" in av[0]["motif"]
+
+
+def test_un_depassement_n_emporte_pas_les_autres_lanes(monkeypatch):
+    """Le refus tout-ou-rien disparait : la repartition entiere est enregistree."""
+    monkeypatch.setattr(bc.cap, "charge_en_vol",
+                        lambda lane, now, prs, run=None, **k: {42: 5})
+    r = bq.record(_assignment({LANE: [42], "autre:lane": [1]}), {"picks": []},
+                  NOW, open_prs=None, avec_cap=True)
+    assert [q["number"] for q in r["lanes"][LANE]["queue"]] == [42]
+    assert [q["number"] for q in r["lanes"]["autre:lane"]["queue"]] == [1]
+    assert [a["lane"] for a in r["avertissements_cap"]] == [LANE]
+
+
+def test_le_tableau_montre_la_charge_en_ligne_d_avertissement(monkeypatch):
+    """La sortie de `board` porte la charge de la lane, et le dit sans refuser."""
+    monkeypatch.setattr(bc.cap, "charge_en_vol",
+                        lambda lane, now, prs, run=None, **k: {42: 5})
+    monkeypatch.setattr(bq, "gh_open_prs", lambda: [])
+    r = bq.board({"picks": []}, [LANE], None, NOW, recette=lambda lane: {},
+                 open_prs=[], avec_cap=True)
+    assert r["lanes"][LANE]["cap"] == {"etat": bc.ETAT_MESUREE, "livraisons_7j": 5}
+    texte = bq.render_board(r)
+    assert "cap : 5 livraison(s) fusionnee(s) sur 7 j" in texte
+    assert "avertissement, jamais un refus" in texte
+
+
+def test_normaliser_grains_tapis_recopie_le_parent(monkeypatch):
+    """La cle de FAMILLE du cap lit `parent`, absent du tapis rapide sans copie."""
+    monkeypatch.setattr(bc.cap, "charge_en_vol",
+                        lambda lane, now, prs, run=None, **k: {7: 9})
+    belt = {"grains": [{"numero": 7, "titre": "fille", "parent": 40,
+                        "famille": 40}]}
+    assert bq.grains_du_belt(belt)[0]["parent"] == 40
+    r = bq.record(_assignment({LANE: [7]}), belt, NOW, open_prs=None, avec_cap=True)
+    assert [q["number"] for q in r["lanes"][LANE]["queue"]] == [7]
 
 
 def test_un_epic_de_consolidation_est_exempte(monkeypatch):
