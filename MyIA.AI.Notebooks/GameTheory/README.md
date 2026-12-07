@@ -452,7 +452,7 @@ Le dossier [Metajeux/](Metajeux/README.md) descend des extensions 18-20c de la r
 
 ### Extensions restées en racine
 
-Leur numéro nu reste un héritage de leur livraison, pas une étape du parcours ; leur rattachement aux paliers est à l'étude avec la gradation de la série (#15615).
+Leur numéro nu reste un héritage de leur livraison, pas une étape du parcours. Leur gradation passe désormais par les blocs « Prérequis » et les liens de navigation — sans permutation ni renommage de fichiers (décision du coordinateur, #15615) ; les tranches posent ces blocs carnet par carnet (18c et 11f par cette passe).
 
 | # | Notebook | Ce qu'on y apprend | Noyau | Public |
 |---|----------|--------------------|-------|--------|
