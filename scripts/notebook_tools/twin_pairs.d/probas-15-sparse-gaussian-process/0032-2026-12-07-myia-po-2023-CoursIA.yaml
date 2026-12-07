@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: f44067051f17b91627b61c05abb3730695a27d43
+csharp_sha: 8c3846b4129a11fcc0770408310618924532bc01
+content_python_sha: 7f5f95d4ab0fab39e3fcddb85bafc8676159852fd86fa35a8b95a02da6854a7d
+content_csharp_sha: efe096f43c41b3cae4bfcc18b610b33e52ed4f5edc33bc1d8eade54e7ae5d704
+reason: 'Drift markdown unilateral cote Python : une ligne en cellule 0 (lien Version
+  C# vers le portage BCL, grain #30969). 19 cellules de code, sources, sorties et
+  execution_count identiques a main ; 31 cellules markdown, 0 finding de detect_md_content_loss.'
+audit_kind: manual
