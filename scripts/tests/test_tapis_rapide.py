@@ -933,7 +933,16 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # fenetre coupee se lisait comme une absence ETABLIE (JAMAIS) au lieu de NON
 # MESURABLE ; le correctif tient en une ligne de code, le reste est le
 # commentaire qui le dit). Releve mesure sur l'arbre de la PR.
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 497),
+#
+# 07/12 (#31094) : tapis_rapide.py passe de 497 a 500 lignes (+3 : l'INSTANT
+# de la decision descend jusqu'a la regle LIVREE -- le dossier de cloture
+# VIVANT (verdict KEEP) expire apres 48 h, comme dans le PICKER ; le
+# parametre `maintenant` de `_livree` et la phrase de docstring qui le dit).
+# Rien a extraire : la regle tient dans l'appel a la couture `tapis_livree`,
+# qui est deja le SEAM de la grammaire des livraisons ; la mesurer ici
+# disperserait la couture en deux modules pour gagner trois lignes.
+# Releve mesure sur l'arbre de la PR.
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 500),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),

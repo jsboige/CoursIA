@@ -24,6 +24,8 @@ ne les importe pas (pas de cycle).
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 from coordination import delivery_grammar
 from coordination.tapis_marqueurs import _JAMAIS, Evt, _dt, _rouverte
 
@@ -102,18 +104,44 @@ def atteste_sans_pr(comments: list[dict]) -> bool:
     return forme(comments) in FORMES_SANS_PR
 
 
-def motif(comments: list[dict], evts: list[Evt]) -> str | None:
+def dossier_vivant_expire(quand: datetime | None,
+                          maintenant: datetime | None) -> bool:
+    """Le dossier de cloture VIVANT a-t-il expire ?
+
+    Un dossier de verdict KEEP (la cloture EN COURS) retient l'issue
+    pendant 48 h, puis n'expire plus : la regle du PICKER (#22500), portee
+    ici pour que les deux organes disent la meme chose (#31094). Un
+    dossier CLOSE est TERMINAL et n'expire jamais -- seule la regle du
+    KEEP est portee.
+
+    Fail-CLOSED : une date INCONNUE ne vaut pas « expire » -- un dossier
+    dont on ne sait pas quand il a ete pose retient encore l'issue.
+    """
+    if quand is None or maintenant is None:
+        return False
+    age = maintenant - quand
+    return age >= timedelta(hours=delivery_grammar.EXPIRATION_DOSSIER_VIVANT_H)
+
+
+def motif(comments: list[dict], evts: list[Evt],
+          maintenant: datetime | None = None) -> str | None:
     """L'ecart LIVREE du fil, ou None si le fil n'atteste aucune livraison.
 
     Une reprise posterieure rouvre l'issue : l'evenement de livraison est
     date, et `_rouverte` dit si le fil a ete repris apres lui.
+
+    `maintenant` est l'instant de la decision : il sert a la regle
+    d'expiration du dossier VIVANT (KEEP), qui expire apres 48 h comme
+    dans le PICKER (#31094). Sans `maintenant`, aucune expiration n'est
+    appliquee : le module ne presume pas d'heure.
     """
     bodies = [c.get("body") or "" for c in comments]
     index, forme_evenement = delivery_grammar.delivery_event(bodies, dossier=True)
     if forme_evenement in (delivery_grammar.FORME_AUCUNE,
                            delivery_grammar.FORME_REVOKED):
         return None
-    quand = _dt(comments[index].get("created_at")) or _JAMAIS
+    date_evenement = _dt(comments[index].get("created_at"))
+    quand = date_evenement or _JAMAIS
     if _rouverte(evts, quand):
         return None
     # Le mot dit le VERDICT du dossier lu dans le corps (CLOSE ou KEEP) :
@@ -121,4 +149,8 @@ def motif(comments: list[dict], evts: list[Evt]) -> str | None:
     verdict = None
     if forme_evenement == delivery_grammar.FORME_DOSSIER:
         verdict = delivery_grammar.closure_dossier_verdict(bodies[index])
+        # Un dossier VIVANT expire : au-dela de 48 h, il ne retient plus
+        # l'issue, exactement comme dans le PICKER (#31094).
+        if verdict == "KEEP" and dossier_vivant_expire(date_evenement, maintenant):
+            return None
     return mot_forme(forme_evenement, verdict)
