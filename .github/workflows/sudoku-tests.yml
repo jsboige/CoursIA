@@ -119,7 +119,7 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (299 collected)
+    name: Sudoku DLX certificates pytest (319 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -154,14 +154,16 @@ jobs:
       #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
       # locale du 2026-12-07 (pytest 9.1.1, Windows) sur les NEUF cibles,
-      # 17 + 105 + 46 + 7 + 40 + 5 + 15 + 40 + 24 = 299. Deux comptes du milieu
-      # ont monte sur main depuis la mesure du 2026-12-04
-      # (test_inference_trace.py 102 -> 105, test_path_profile.py 45 -> 46) : le
-      # plancher de 216 ne les avait pas suivis, il ne garde que les BAISSES.
-      # Les deux cotes de la fusion qui a produit cette liste avaient mesure
-      # 235 (sept cibles) et 284 (huit cibles) le meme jour ; la collecte des
-      # neuf cibles rend 299, ce qui reconcilie les deux sans ecart.
-      SUDOKU_DLX_TEST_FLOOR: 299
+      # 17 + 118 + 46 + 7 + 40 + 5 + 22 + 40 + 24 = 319. La mesure precedente
+      # (299, meme jour) reconciliait 235 (sept cibles) et 284 (huit cibles),
+      # les deux cotes d'une fusion de main ; depuis, deux comptes ont monte :
+      # test_inference_trace.py 105 -> 118 (#30964, fusionne sur main) et
+      # test_rule_purity.py 15 -> 22 (sept tests du critere principal, reponse
+      # au Concern du mainteneur sur la PR du volet 3). Les comptes sont
+      # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
+      # le compte CI a chaque run. Si des tests sont retires
+      # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
+      SUDOKU_DLX_TEST_FLOOR: 319
 
     steps:
       - uses: actions/checkout@v4

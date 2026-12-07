@@ -43,6 +43,22 @@ boucles, le second par ``combinations``. La frontiere publiee est donc celle de
 ce predicat ; elargir la mesure (boucles imbriquees sur les candidats) est un
 autre grain, et changer de predicat change les comptes.
 
+Ordre des criteres (mainteneur, 04/12 puis 07/12)
+-------------------------------------------------
+Cette qualification ne dit **pas** qu'une regle existante vaudrait une regle
+neuve, ni que les deux seraient egalement acceptables. Le critere principal de
+l'epic #26242 est celui de la **recette courte** : la longueur de description
+de la regle, c'est-a-dire la facilite de l'expliquer et de la retenir
+(complexite de Kolmogorov). Il vit dans ``recipe_language.Recipe.score``, fige
+avant toute mesure, et ce module le **consomme** sans le modifier.
+
+La frontiere de l'inference pure est donc un axe **secondaire**, et la table
+rend les regles dans l'ordre du critere principal. Les deux axes ne se
+compensent pas : un score court ne rend pas une regle pure, une regle pure
+n'est pas plus acceptable qu'une regle enumerative. Un lecteur qui veut un
+verdict de memorisabilite lit la premiere colonne ; la classe ne vient
+qu'ensuite.
+
 Usage :
 
     python scripts/rule_purity.py --markdown
@@ -68,9 +84,15 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
         sys.path.insert(0, _p)
 
 from inference_trace import InferenceSolver  # noqa: E402
+import recipe_language as rl  # noqa: E402
 
 FORMAT = "coursia.sudoku.purity"
 VERSION = 1
+
+#: Critere principal de la qualification (mainteneur #26242, 04/12 puis 07/12) :
+#: la longueur de description de la recette, avant toute lecture de la classe
+#: de purete.
+PRIMARY_CRITERION = "recipe_length"
 
 CLASS_PURE = "pure"
 CLASS_ENUMERATIVE = "enumerative"
@@ -324,17 +346,40 @@ def check_table(table: Dict[str, RulePurity], source: str,
 # ---------------------------------------------------------------------------
 
 
+def recipe_scores(source: Optional[Dict[str, int]] = None,
+                  rules: Optional[Iterable[str]] = None) -> Dict[str, int]:
+    """Score de description de chaque regle -- le critere principal.
+
+    Le score vient de ``recipe_language`` et n'est jamais recalcule ici : la
+    recette et sa regle de cout sont figees avant la mesure. ``rules`` est
+    l'ensemble a couvrir (par defaut ``RULE_ORDER``) ; une regle sans recette
+    fait lever : une regle muette sur sa memorisabilite ne peut pas etre
+    qualifiee, et un score par defaut la ferait passer pour courte.
+    """
+    scores = dict(source if source is not None else rl.scores())
+    required = InferenceSolver.RULE_ORDER if rules is None else list(rules)
+    missing = [rule for rule in required if rule not in scores]
+    if missing:
+        raise ValueError(f"purity : regles sans recette : {missing}")
+    return scores
+
+
 def purity_report(rule_counts: Dict[str, int],
                   table: Optional[Dict[str, RulePurity]] = None,
-                  source: Optional[str] = None) -> Dict:
+                  source: Optional[str] = None,
+                  scores: Optional[Dict[str, int]] = None) -> Dict:
     """Classe des pas comptes par regle ; leve si une regle est hors table.
 
-    ``rule_counts`` vient d'une trace ou d'un document verifie (par exemple
-    ``coverage_entry(...).rules_used``). Une regle non classifiee fait lever :
-    un pas ne disparait jamais du total parce que sa classe est inconnue.
+    ``rule_counts`` vient d'une trace ou d'une ligne de mesure verifiee
+    (``CoverageRow.rules_used``, rendu par ``measure_coverage``). Une regle non
+    classifiee fait lever : un pas ne disparait jamais du total parce que sa
+    classe est inconnue. Les regles sont rendues dans l'ordre du critere
+    principal (score de recette), la classe n'etant qu'un attribut secondaire
+    de chaque ligne.
     """
     table = table if table is not None else rule_table(
         source if source is not None else SOURCE_DEFAULT.read_text(encoding="utf-8"))
+    scores = recipe_scores(scores, table)
     unknown = sorted(set(rule_counts) - set(table))
     if unknown:
         raise ValueError(f"purity : regles hors de la table : {unknown}")
@@ -351,38 +396,52 @@ def purity_report(rule_counts: Dict[str, int],
         klass = table[rule].klass
         count = rule_counts[rule]
         by_class[klass] += count
-        steps_by_rule[rule] = {"klass": klass, "steps": count}
+        steps_by_rule[rule] = {
+            "klass": klass,
+            "steps": count,
+            "recipe_score": scores[rule],
+        }
 
     total = sum(by_class.values())
+    ordered = sorted(steps_by_rule, key=lambda rule: (scores[rule], rule))
     return {
         "format": FORMAT,
         "version": VERSION,
+        "primary_criterion": PRIMARY_CRITERION,
         "search": "none",
         "steps": total,
         "by_class": by_class,
         "pure_only": by_class[CLASS_ENUMERATIVE] == 0
                      and by_class[CLASS_UNIQUENESS] == 0,
-        "rules": steps_by_rule,
+        "rules": {rule: steps_by_rule[rule] for rule in ordered},
     }
 
 
-def render_table(table: Dict[str, RulePurity], search: str) -> str:
-    """Rend la frontiere en markdown : une ligne par regle, dans RULE_ORDER."""
+def render_table(table: Dict[str, RulePurity], search: str,
+                 scores: Optional[Dict[str, int]] = None) -> str:
+    """Rend la frontiere en markdown, dans l'ordre du critere principal."""
+    scores = recipe_scores(scores, table)
     lines = [
         "# Frontiere de l'inference pure (EPIC #26242, volet 3)",
         "",
         f"Est-ce sans gomme : **{search}** (aucun appel `_backtrack` dans la classe "
         f"`{SOLVER_CLASS}`).",
         "",
-        "| Regle | Classe | Combinaisons | Unicite | Methode |",
-        "|---|---|---|---|---|",
+        "Critere **principal** : longueur de description de la recette "
+        "(`recipe_language`), de la plus courte a la plus longue. La classe de "
+        "purete est un attribut **secondaire** -- elle ne dit pas quelles regles "
+        "accepter.",
+        "",
+        "| Score | Regle | Classe | Combinaisons | Unicite | Methode |",
+        "|---:|---|---|---|---|---|",
     ]
-    for rule in InferenceSolver.RULE_ORDER:
+    ordered = sorted(table, key=lambda rule: (scores[rule], rule))
+    for rule in ordered:
         entry = table[rule]
         combos = (", ".join(f"L{n}" for n in entry.combination_lines)
                   if entry.combination_lines else "-")
         lines.append(
-            f"| `{rule}` | {entry.klass} | {combos} | "
+            f"| {scores[rule]} | `{rule}` | {entry.klass} | {combos} | "
             f"{'oui' if entry.uses_uniqueness else 'non'} | `{entry.entry_method}` |")
     counts = {klass: sum(1 for e in table.values() if e.klass == klass)
               for klass in CLASSES}
@@ -404,11 +463,12 @@ def render_report(report: Dict) -> str:
     ]
     for klass in CLASSES:
         lines.append(f"| {klass} | {report['by_class'][klass]} |")
-    used = [(rule, v) for rule, v in report["rules"].items()]
+    used = list(report["rules"].items())  # ordre du critere principal
     if used:
-        lines += ["", "| Regle | Classe | Pas |", "|---|---|---:|"]
+        lines += ["", "| Score | Regle | Classe | Pas |", "|---:|---|---|---:|"]
         for rule, entry in used:
-            lines.append(f"| `{rule}` | {entry['klass']} | {entry['steps']} |")
+            lines.append(f"| {entry['recipe_score']} | `{rule}` | "
+                         f"{entry['klass']} | {entry['steps']} |")
     return "\n".join(lines)
 
 
@@ -435,19 +495,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     source = path.read_text(encoding="utf-8")
     table = rule_table(source)
     search = search_verdict(source)
+    # Critere principal : les scores de recette de l'organe importe. Une regle
+    # classifiee sans recette fait echouer le CLI (sortie 2), jamais une ligne
+    # sans score.
+    try:
+        scores = recipe_scores(rules=table)
+    except ValueError as exc:
+        print(f"purity : {exc}", file=sys.stderr)
+        return 2
 
     if args.json:
         payload = {
             "format": FORMAT,
             "version": VERSION,
+            "primary_criterion": PRIMARY_CRITERION,
             "search": search,
-            "rules": [table[rule].as_dict() for rule in InferenceSolver.RULE_ORDER],
+            "rules": [dict(table[rule].as_dict(), recipe_score=scores[rule])
+                      for rule in sorted(InferenceSolver.RULE_ORDER,
+                                         key=lambda rule: (scores[rule], rule))],
         }
         Path(args.json).write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8")
     if args.markdown or not args.json:
-        print(render_table(table, search))
+        print(render_table(table, search, scores))
     return 0
 
 

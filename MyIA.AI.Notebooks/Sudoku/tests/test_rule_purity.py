@@ -15,9 +15,16 @@ chose :
   5. Le predicat d'enumeration est celui qui est nomme, avec sa limite publiee
      (``naked_pair`` pure contre ``naked_triple`` enumerative) : le test fige
      l'ecart pour qu'un changement futur se voie.
+  6. Le critere **principal** de la qualification est la longueur de
+     description de la recette (``recipe_language``, mandat user 07/12) ; la
+     classe de purete est secondaire. La table et le rapport rendent les regles
+     dans l'ordre du score, une regle sans recette fait lever (fail-closed), et
+     un score court ne change jamais la classe mesuree.
 """
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,6 +35,7 @@ for _p in (str(_SUDOKU), str(_SUDOKU / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import recipe_language as rl  # noqa: E402
 import rule_purity as rp  # noqa: E402
 from inference_trace import InferenceSolver  # noqa: E402
 
@@ -213,6 +221,89 @@ def test_purity_report_is_fail_closed() -> None:
         rp.purity_report({"inventee": 1}, table=table)
     with pytest.raises(ValueError, match="comptes invalides"):
         rp.purity_report({"naked_single": -1}, table=table)
+
+
+def test_recipe_scores_come_from_recipe_language_and_cover_every_rule() -> None:
+    scores = rp.recipe_scores()
+    assert rp.PRIMARY_CRITERION == "recipe_length"
+    assert set(InferenceSolver.RULE_ORDER) <= set(scores) == set(rl.RECIPES)
+    # un symbole par element de motif, plus la conclusion : jamais recalcule ici
+    for rule in InferenceSolver.RULE_ORDER:
+        assert scores[rule] == rl.RECIPES[rule].score
+        assert scores[rule] == len(rl.RECIPES[rule].motif) + 1
+
+
+def test_a_short_recipe_does_not_depend_on_the_class() -> None:
+    """Les deux axes ne se compensent pas : une enumerative courte est courte."""
+    table = rp.rule_table(_SOURCE)
+    scores = rp.recipe_scores()
+    assert table["hidden_pair"].klass == rp.CLASS_ENUMERATIVE
+    assert table["w_wing"].klass == rp.CLASS_PURE
+    assert scores["hidden_pair"] < scores["w_wing"]
+
+
+def test_recipe_scores_fail_closed_on_a_rule_without_recipe() -> None:
+    partial = {rule: n for rule, n in rp.recipe_scores().items() if rule != "w_wing"}
+    with pytest.raises(ValueError, match="sans recette.*w_wing"):
+        rp.recipe_scores(partial)
+    with pytest.raises(ValueError, match="sans recette"):
+        rp.purity_report({"naked_single": 1}, table=rp.rule_table(_SOURCE),
+                         scores=partial)
+    # la couverture exigee est celle de l'ensemble nomme
+    assert rp.recipe_scores(partial, rules=("naked_single",))["naked_single"] == 3
+
+
+def test_table_is_ordered_by_the_primary_criterion() -> None:
+    table = rp.rule_table(_SOURCE)
+    rendered = rp.render_table(table, rp.search_verdict(_SOURCE))
+    rows = re.findall(r"^\| (\d+) \| `(\w+)` \| (\w+) \|", rendered, flags=re.M)
+    assert len(rows) == len(InferenceSolver.RULE_ORDER)
+    scores = rp.recipe_scores()
+    assert [(int(score), rule) for score, rule, _ in rows] == sorted(
+        (scores[rule], rule) for rule in InferenceSolver.RULE_ORDER)
+    # la premiere colonne est le critere principal, la classe vient ensuite
+    assert "| Score | Regle | Classe |" in rendered
+    assert "Critere **principal**" in rendered
+    assert "**secondaire**" in rendered
+
+
+def test_report_orders_rules_by_score_not_by_application_order() -> None:
+    table = rp.rule_table(_SOURCE)
+    scores = rp.recipe_scores()
+    # RULE_ORDER les rendrait naked_triple, hidden_pair, w_wing
+    report = rp.purity_report(
+        {"w_wing": 1, "hidden_pair": 1, "naked_triple": 1}, table=table)
+    assert report["primary_criterion"] == "recipe_length"
+    assert list(report["rules"]) == ["hidden_pair", "naked_triple", "w_wing"]
+    for rule, entry in report["rules"].items():
+        assert entry["recipe_score"] == scores[rule]
+    assert report["by_class"] == {
+        rp.CLASS_PURE: 1, rp.CLASS_ENUMERATIVE: 2, rp.CLASS_UNIQUENESS: 0}
+    assert "| 5 | `hidden_pair` | enumerative | 1 |" in rp.render_report(report)
+
+
+def test_synthetic_table_is_rendered_with_the_given_scores() -> None:
+    table = rp.rule_table(_SYNTHETIC, rule_order=("alpha", "beta", "gamma"))
+    rendered = rp.render_table(
+        table, "none", scores={"gamma": 1, "alpha": 2, "beta": 2})
+    order = [rendered.index(f"`{rule}`") for rule in ("gamma", "alpha", "beta")]
+    assert order == sorted(order)
+    with pytest.raises(ValueError, match="sans recette"):
+        rp.render_table(table, "none", scores={"alpha": 2, "beta": 2})
+
+
+def test_cli_json_carries_the_primary_criterion(tmp_path: Path) -> None:
+    out = tmp_path / "table.json"
+    source = str(Path(_SUDOKU) / "scripts" / "inference_trace.py")
+    assert rp.main(["--source", source, "--json", str(out)]) == 0
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    scores = rp.recipe_scores()
+    assert payload["primary_criterion"] == "recipe_length"
+    assert [entry["rule"] for entry in payload["rules"]] == sorted(
+        InferenceSolver.RULE_ORDER, key=lambda rule: (scores[rule], rule))
+    assert all(entry["recipe_score"] == scores[entry["rule"]]
+               for entry in payload["rules"])
+    assert {entry["klass"] for entry in payload["rules"]} <= set(rp.CLASSES)
 
 
 def test_renders_name_every_rule_once() -> None:
