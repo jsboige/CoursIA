@@ -99,9 +99,21 @@ def test_le_motif_neperd_aucune_declaration_de_l_ancien_motif():
     ne perd **aucune** declaration que l'ancien reconnaissait, et il en
     reconnait une de plus : l'attribut colle au mot `axiom` sans blanc,
     que l'ancien refusait par accident de l'ambiguite du blanc partage.
+
+    L'ancien motif est ici ecrit dans une forme SANS backtracking
+    exponentiel. Ce n'est pas le motif historique qui est designe par
+    l'alerte `py/redos` (alerte 166 du 07/12), c'est l'ambiguite du blanc
+    PARTAGE : dans la forme historique, le `\\s*` de l'attribut precedait le
+    `\\s+` du groupe dans la meme iteration, et le groupe repete rendait
+    l'analyse exponentielle. Le blanc qui suit l'attribut est ici porte par
+    le seul `\\s+` commun au groupe ; la langue reconnue est INCHANGEE (la
+    forme historique exigeait de toute facon au moins un blanc apres
+    l'attribut, son `\\s*` etant suivi d'un `\\s+` qui en reprenait au moins
+    un), et la propriete qui distingue l'ancien motif du nouveau -- le
+    refus de l'attribut colle -- est verifiee explicitement plus bas.
     """
     ancien = re.compile(
-        r"\s*(?:(?:@\[[^\]]*\]\s*|private|protected|noncomputable|partial|unsafe)\s+)*"
+        r"\s*(?:(?:@\[[^\]]*\]|private|protected|noncomputable|partial|unsafe)\s+)*"
         r"axiom\s+([A-Za-z0-9_.]+)"
     )
     attributs = ("", "@[simp] ", "@[simp]", "@[simp]  ", "@[nolint foo] ", "@[a][b] ")
@@ -126,6 +138,12 @@ def test_le_motif_neperd_aucune_declaration_de_l_ancien_motif():
     # La seule forme gagnee est l'attribut COLLE au token qui suit
     # (aucun blanc entre `]` et le token).
     assert all(re.search(r"\][^\s]", ligne) for ligne in perdus), perdus
+    # La forme SANS backtracking reste bien l'ancien motif et pas un
+    # motif plus permissif : elle refuse la forme collee, elle accepte
+    # la forme espacee, et elle reconnait le nom declare.
+    assert ancien.match("@[simp]axiom foo") is None
+    assert ancien.match("@[simp] axiom foo").group(1) == "foo"
+    assert ancien.match("  private axiom bar").group(1) == "bar"
 
 
 def test_chaque_source_archivee_declare_son_empreinte():
