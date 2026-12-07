@@ -396,7 +396,7 @@ def gitlink_drift(sub: dict, ref: str, run: Runner = _run, opener=None) -> dict:
     champ ne conclue pas « pas de derive » sur un depot muet.
     """
     remote_ref = f"refs/heads/{sub['branch']}" if sub.get("branch") else "HEAD"
-    tree = run(["git", "ls-tree", ref, sub["path"]])
+    tree = run(["git", "-c", "core.quotePath=false", "ls-tree", ref, sub["path"]])
     local = tree.stdout.split()[2] if tree.returncode == 0 and len(tree.stdout.split()) >= 3 else None
     remote_out = run(["git", "ls-remote", sub["url"], remote_ref])
     remote = remote_out.stdout.split()[0] if remote_out.returncode == 0 and remote_out.stdout.strip() else None
