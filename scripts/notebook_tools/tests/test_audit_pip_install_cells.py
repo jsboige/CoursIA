@@ -15,6 +15,8 @@ Run:
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -194,3 +196,38 @@ def test_cli_check_exits_0_on_clean_repo(tmp_path: Path, monkeypatch, capsys):
     captured = capsys.readouterr()
     assert exit_code == 0
     assert "No `!pip install` occurrences found" in captured.out
+
+
+# --- encodage de la sortie ------------------------------------------------
+
+
+def test_cli_emits_utf8_even_when_pipe_is_cp1252(tmp_path: Path):
+    """U+2713 dans un apercu de cellule : la CLI rend son verdict, pas un crash.
+
+    Mesure du 2026-12-03 (fast lane locale, po-2028, PR #30179) : sous un tube
+    cp1252, ``print(json.dumps(..., ensure_ascii=False))`` levait
+    ``UnicodeEncodeError`` et le garde sortait en exit 1 -- lu comme un defaut
+    de contenu alors que le delta valait zero. Le ``--json`` redirige vers un
+    fichier etait de plus ecrit dans la page locale, donc illisible par
+    ``pip_leak_delta.py``, qui l'ouvre en UTF-8.
+
+    ``_force_utf8_stdio`` vit dans le bloc ``__main__`` : le temoin passe par un
+    vrai processus. La page cp1252 est forcee par l'environnement pour mordre
+    sur toute plateforme, pas seulement sur les sieges Windows
+    (``PYTHONUTF8=0`` annule le mode UTF-8 d'un siege qui l'aurait active).
+    """
+    cells = [
+        {"cell_type": "code",
+         "source": ["!pip install pandas  # ✓ installe\n"],
+         "metadata": {}, "outputs": [], "execution_count": 1},
+    ]
+    path = _write_nb(tmp_path, cells)
+    env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+    for extra in ([], ["--json"]):
+        r = subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "audit_pip_install_cells.py"),
+             "--scan", str(path), *extra],
+            capture_output=True, env=env)
+        assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+        brut = r.stdout.decode("utf-8")  # strict : la sortie doit etre de l'UTF-8
+        assert "✓" in brut

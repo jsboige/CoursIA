@@ -210,6 +210,35 @@ TEST_SUMMARY_MARKER = "short test summary"
 # limite pour ne pas charger un log aberrant en memoire.
 LOG_CAP_BYTES = 8_000_000
 
+#: Drapeau `gh api` qui autorise les sequences d'echappement ANSI dans la
+#: sortie (#19095). Les gh qui refusent de les sortir le font sans ce
+#: drapeau ; les gh anterieurs ne le connaissent pas et le rejettent.
+JOB_LOG_ESCAPE_FLAG = "--allow-escape-sequences"
+
+
+def job_log_api_commands(job_id: int | str) -> list[list[str]]:
+    """Les tentatives de lecture du log d'un job, dans l'ordre.
+
+    ARGV de `gh api`, sans le binaire : la premiere tentative porte le
+    drapeau `--allow-escape-sequences` (les gh qui refusent les sequences
+    ANSI sans lui -- #19095, la panne qui tuait le census a chaque tir
+    depuis le 22/09), la seconde ne le porte pas (les gh anterieurs
+    rejettent le drapeau inconnu).
+
+    La POLITIQUE est ici, pas chez celui qui execute : la sentinelle main-red
+    (#30734) lit le meme log par SON runner -- pour que ses tests n'aient
+    aucun appel GitHub -- et doit donc partager ces deux tentatives plutot
+    que d'en ecrire une copie qui divergerait en silence et rendrait le
+    geste inerte sur les `gh` qui refusent les sequences ANSI.
+    """
+    url = f"repos/{REPO_SLUG}/actions/jobs/{job_id}/logs"
+    return [["api", JOB_LOG_ESCAPE_FLAG, url], ["api", url]]
+
+
+def is_unknown_flag_error(stderr: str) -> bool:
+    """Le `gh` a-t-il refuse le drapeau inconnu ? (declenche le repli)"""
+    return "unknown flag" in (stderr or "")
+
 
 def gh_api(path: str, params: str = "") -> dict | list:
     """GET un chemin de l'API GitHub via gh, echoue bruyamment."""
@@ -287,23 +316,26 @@ def fetch_job_log(job_id: int) -> str:
     une erreur -- mais tout autre echec doit remonter bruyamment, sinon
     l'instrument perdrait precisement la cause qu'il doit nommer.
     """
-    url = f"repos/{REPO_SLUG}/actions/jobs/{job_id}/logs"
     # `--allow-escape-sequences` : les logs de job contiennent regulierement
     # des sequences d'echappement ANSI (couleurs de steps), et les gh >= 2.63
     # refusent de les sortir sans ce drapeau — c'est la panne qui tuait le
     # census a chaque tir depuis le 22/09 (#19095, run 37202480910). Le repli
     # couvre les gh anterieurs au garde-fou, qui sortaient le log sans rien
     # demander et rejetteraient le drapeau inconnu.
+    # La POLITIQUE (drapeau + repli) est dans `job_log_api_commands` : elle
+    # est partagee avec la sentinelle main-red (#30734), qui lit le meme log.
+    commands = job_log_api_commands(job_id)
+    url = commands[0][-1]
     result = subprocess.run(
-        ["gh", "api", "--allow-escape-sequences", url],
+        ["gh", *commands[0]],
         capture_output=True,
         timeout=120,
         encoding="utf-8",
         errors="replace",
     )
-    if result.returncode != 0 and "unknown flag" in (result.stderr or ""):
+    if result.returncode != 0 and is_unknown_flag_error(result.stderr):
         result = subprocess.run(
-            ["gh", "api", url],
+            ["gh", *commands[1]],
             capture_output=True,
             timeout=120,
             encoding="utf-8",

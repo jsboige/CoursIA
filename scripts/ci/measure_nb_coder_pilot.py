@@ -772,7 +772,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     markdown = formater(rapport)
-    print(markdown)
+    # Les fichiers s'écrivent AVANT l'affichage (cp1252 Windows lève sur la
+    # flèche de la colonne 4 : 05/12, 181 PR lues, exit 1, zéro fichier), et
+    # l'écran ne fait pas d'un échec d'encodage un échec de mesure : la
+    # commande rend 0 quand les sorties existent, la version remplacée sinon.
     if arguments.out:
         with open(arguments.out, "w", encoding="utf-8", newline="\n") as flux:
             flux.write(markdown + "\n")
@@ -780,6 +783,11 @@ def main(argv: list[str] | None = None) -> int:
         with open(arguments.json_sortie, "w", encoding="utf-8", newline="\n") as flux:
             json.dump(rapport, flux, ensure_ascii=False, indent=2, sort_keys=True)
             flux.write("\n")
+    try:
+        print(markdown)
+    except UnicodeEncodeError:
+        encodage = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(markdown.encode(encodage, "replace").decode(encodage))
     return 0
 
 

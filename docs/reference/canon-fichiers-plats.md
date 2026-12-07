@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-05
+
 # Canon des répertoires à fichiers plats
 
 **Issues :** #30186 (Epic), #30203 (T0, l'organe de mesure), #30370 (T1, ce document).

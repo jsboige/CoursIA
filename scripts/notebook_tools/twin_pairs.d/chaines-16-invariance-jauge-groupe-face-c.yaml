@@ -1,7 +1,7 @@
 - name: "Chaines-16-Invariance-Jauge-Groupe-Face C#"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-po-2028:CoursIA, harnais nb_coder stages 0-5) : portage C# de Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb. Execution reelle sur kernel .net-csharp : 14 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

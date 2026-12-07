@@ -52,6 +52,16 @@ Le ratchet (spec point 2), bloquant, borne au diff comme ses freres
     rouge -- c'est la dette du plan de remediation (§I de #26782), pas celle
     de la PR. Un carnet qui retombe sous 40 lignes de code n'est pas juge.
 
+Une base sans noyau n'est pas toujours remesurable : la remesure sous la
+langue de la tete exige une tete MONO-LANGUE. Ce qui a ete mesure est donc
+publie par carnet dans ``base_remeasure`` (JSON et sortie texte) :
+``{"status": "measured", "language": ...}``, ``{"status": "partial", ...}``
+(une partie des cellules de la base reste sans langue connue : la densite de
+base est une mesure PARTIELLE), ou ``{"status": "skipped", "reason": "tete
+polyglotte"}``. Dans ce dernier cas le verdict reste RED, par prudence
+(fail-closed) : le motif dit « remesure impossible », il n'affirme plus
+« base sans code » alors que la base en porte (#30625).
+
 Second axe « difficile a lire » (spec point 3), ADVISORY (mesurer avant de
 bloquer), calcule sur les carnets changes :
 
@@ -739,8 +749,14 @@ def read_notebook_at(ref, path, cwd=None):
 # Verdicts.
 # ---------------------------------------------------------------------------
 
-def verdict(base_stats: dict | None, head_stats: dict) -> dict:
-    """Rouge ssi apport/regression de la PR (spec #26782 point 2)."""
+def verdict(base_stats: dict | None, head_stats: dict,
+            base_remeasure: dict | None = None) -> dict:
+    """Rouge ssi apport/regression de la PR (spec #26782 point 2).
+
+    ``base_remeasure`` porte l'etat publie de la remesure d'une base sans
+    noyau (#30625) : le motif du refus distingue une base VRAIMENT sans code
+    d'une base qu'une tete polyglotte empeche de remesurer.
+    """
     head_lines = head_stats["code_lines"]
     head_dens = head_stats["density"]
     if head_lines < MIN_CODE_LINES:
@@ -758,11 +774,17 @@ def verdict(base_stats: dict | None, head_stats: dict) -> dict:
                 "density": head_dens, "code_lines": head_lines}
     base_dens = base_stats["density"]
     if base_dens is None:
-        # Base SANS ligne de code (carnet de prose, ou cellule code vide) :
-        # c'est la PR qui introduit le code mesure. Rouge, et surtout pas
-        # un formatage de None (TypeError -> exit 1 sans JSON).
+        # Base sans ligne de code MESURABLE : carnet de prose, cellules code
+        # vides, ou base sans langue qu'une tete polyglotte empeche de
+        # remesurer (#30625 R1). Le verdict reste RED (fail-closed), mais le
+        # motif ne pretend plus que la PR introduit le code quand la base n'a
+        # simplement pas pu etre mesuree.
+        reason = "code introduit sous le seuil (base sans code)"
+        if base_remeasure and base_remeasure.get("status") == "skipped":
+            reason = ("remesure de la base impossible (tete polyglotte) : "
+                      "verdict RED par prudence (fail-closed)")
         return {"verdict": "RED",
-                "reason": "code introduit sous le seuil (base sans code)",
+                "reason": reason,
                 "density": head_dens, "base_density": None,
                 "code_lines": head_lines}
     if base_dens < MIN_DENSITY:
@@ -798,13 +820,39 @@ def compare(base_ref, head_ref, paths, cwd=None):
         # reste « sans code » : le hint ne s'applique qu'aux cellules non
         # resolues.
         base_hint = None
-        if (base_stats is not None and base_stats["code_lines"] == 0
-                and base_stats["unknown_language_cells"] > 0):
-            langs = set(head_stats["per_language"])
-            if len(langs) == 1:
-                base_hint = next(iter(langs))
-                base_stats = notebook_stats(base_nb, forced_lang=base_hint)
-        v = verdict(base_stats, head_stats)
+        base_remeasure = None
+        if base_stats is not None and base_stats["unknown_language_cells"] > 0:
+            unknown = base_stats["unknown_language_cells"]
+            if base_stats["code_lines"] == 0:
+                langs = sorted(head_stats["per_language"])
+                if len(langs) == 1:
+                    base_hint = langs[0]
+                    base_stats = notebook_stats(base_nb, forced_lang=base_hint)
+                    left = base_stats["unknown_language_cells"]
+                    base_remeasure = {
+                        "status": "partial" if left else "measured",
+                        "language": base_hint,
+                        "unknown_language_cells": left,
+                    }
+                else:
+                    # Tete polyglotte : aucune langue unique sous laquelle
+                    # remesurer. L'absence de remesure se PUBLIE (#30625 R1).
+                    base_remeasure = {
+                        "status": "skipped",
+                        "reason": "tete polyglotte",
+                        "head_languages": langs,
+                        "unknown_language_cells": unknown,
+                    }
+            else:
+                # Base partiellement resolue : la densite publiee ne porte que
+                # sur le sous-ensemble dont la langue est connue (#30625 R2).
+                base_remeasure = {
+                    "status": "partial",
+                    "reason": "base partiellement resolue",
+                    "measured_languages": sorted(base_stats["per_language"]),
+                    "unknown_language_cells": unknown,
+                }
+        v = verdict(base_stats, head_stats, base_remeasure)
         rows.append({
             "notebook": path,
             "added": base_nb is None,
@@ -814,6 +862,10 @@ def compare(base_ref, head_ref, paths, cwd=None):
             # Langue sous laquelle une base sans noyau a ete remesuree : le
             # JSON le dit, la sortie texte aussi (mesure declaree, pas cachee).
             "base_measured_with": base_hint,
+            # Etat de la remesure, y compris son ABSENCE (#30625) : une tete
+            # polyglotte ou une base partiellement resolue ne se lisent plus
+            # comme « base sans code ».
+            "base_remeasure": base_remeasure,
             "head": {k: head_stats[k] for k in
                      ("code_lines", "comment_lines", "density")},
             # Cellules Python mesurees par le repli : visible en JSON comme
@@ -963,6 +1015,20 @@ def self_test() -> int:
     check("dette heritee sous le seuil -> ALREADY_BELOW (advisory)",
           verdict(base_below, head_below)["verdict"] == "ALREADY_BELOW")
 
+    # Base sans code mesurable : le motif distingue « la PR l'introduit » d'une
+    # remesure IMPOSSIBLE (tete polyglotte, #30625 R1).
+    base_none = {"code_lines": 0, "comment_lines": 0, "density": None}
+    check("base sans code, sans remesure -> motif d'apport",
+          verdict(base_none, head_below)["reason"]
+          == "code introduit sous le seuil (base sans code)",
+          verdict(base_none, head_below)["reason"])
+    v_poly = verdict(base_none, head_below,
+                     {"status": "skipped", "reason": "tete polyglotte"})
+    check("base sans code + tete polyglotte -> motif de remesure impossible",
+          v_poly["verdict"] == "RED"
+          and "remesure de la base impossible" in v_poly["reason"],
+          str(v_poly))
+
     # --- Axe lisibilite -------------------------------------------------
     long_src = "x = 1  # " + "a" * 130 + "\n"
     stats = notebook_stats(_nb([("py", long_src)]))
@@ -1096,6 +1162,12 @@ def main(argv=None) -> int:
             if r.get("base_measured_with"):
                 line += ("  -- base sans noyau : mesuree sous la langue de la "
                          "tete (" + r["base_measured_with"] + ")")
+            remeasure = r.get("base_remeasure") or {}
+            if remeasure.get("status") == "partial":
+                line += ("  -- mesure de base PARTIELLE ("
+                         + str(remeasure.get("reason") or "partielle") + " ; "
+                         + str(remeasure.get("unknown_language_cells", "?"))
+                         + " cellule(s) sans langue)")
             if r.get("reason"):
                 line += "  -- " + r["reason"]
             print(line)

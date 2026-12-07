@@ -119,7 +119,7 @@ SCAN_SCOPES = [
     # entry points above, so a move that breaks a link in one becomes a finding.
     "MyIA.AI.Notebooks/index.qmd",
     "MyIA.AI.Notebooks/GameTheory/index.qmd",
-    "MyIA.AI.Notebooks/Physique/index.qmd",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/index.qmd",
     "MyIA.AI.Notebooks/Probas/index.qmd",
     "MyIA.AI.Notebooks/Search/index.qmd",
     "MyIA.AI.Notebooks/Sudoku/index.qmd",
@@ -170,6 +170,13 @@ SKIP_DIRS = {
     ".mypy_cache", ".pytest_cache", ".ruff_cache",
     "custom_nodes",  # Third-party ComfyUI plugins, not ours to fix
     "_site",  # Quarto build artifact -- gitignored, not source
+    # Mathlib store (#30653): full Mathlib checkouts Lake junctions point at
+    # (docs/lean/junctions-apply-*.md), gitignored, 0 tracked file. Same class
+    # as `.lake/`: not source. Measured 2026-12-05 on the po-2026 seat -- the
+    # README sweep collected 108 READMEs from it, against 0 tracked; their
+    # links are Mathlib's, and their presence made the local verdict differ
+    # from CI's, which never checks the directory out.
+    ".mathlib-cache",
     # Agent scratch (fleet rule: throwaway artefacts live in the workspace's
     # gitignored `.tmp/`). Same defect class as `_site`: not source, gitignored,
     # hence never checked out in CI. Measured on 2026-11-03 -- the README sweep
@@ -361,6 +368,79 @@ def find_deck_files() -> list[Path]:
     return decks
 
 
+def _git_readme_files() -> list[Path] | None:
+    """The READMEs git sees as repository content, or None when git is silent.
+
+    ``-co --exclude-standard`` is exactly the scope this organ means: the
+    TRACKED pages plus what the working tree adds as candidate content (a lane
+    writing a series README before committing it), and nothing git ignores --
+    build caches, virtualenvs, generated outputs, third-party checkouts. A
+    machine-state directory can neither redden nor green the local verdict
+    against CI's.
+    """
+    proc = subprocess.run(
+        ["git", "ls-files", "-co", "--exclude-standard", "-z"],
+        cwd=REPO_ROOT, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return None
+    return [
+        REPO_ROOT / path for path in proc.stdout.split("\0")
+        if path == "README.md" or path.endswith("/README.md")
+    ]
+
+
+def find_readme_files() -> list[Path]:
+    """Every ``README.md`` the repository carries, in path order (#30653).
+
+    The scope is what git tracks plus the untracked-but-not-ignored pages (see
+    ``_git_readme_files``). The former ``REPO_ROOT.rglob("README.md")``
+    answered a different question -- *what this machine happens to hold* -- and
+    the gap is not academic: measured 2026-12-05 on a Windows seat, the sweep
+    also collected 108 READMEs of the gitignored ``.mathlib-cache/`` (Mathlib's
+    own links) and 36 more from ``.venv-*``, ``outputs/`` and ``foundry-lib/``,
+    none of which CI ever checks out. And ``rglob`` descends into ``SKIP_DIRS``
+    before ``_should_skip`` sees a path: ``game_theory_lean/.lake/packages``
+    holds a package junction whose target is gone (the tree moved between
+    drives), the ``stat`` of the README it advertises raises ``OSError
+    [WinError 1920]``, and the organ died with exit 2 instead of a verdict --
+    three ``TestSelfCheck`` tests red on that seat, green in CI.
+
+    Without git the pruned walk takes over, at DIRECTORY level as
+    ``find_code_files`` does. An unlistable directory is not silently dropped
+    there: it is reported as a warning, because what it hides was not measured.
+
+    The name is matched case-sensitively, as on the Linux runner: a Windows
+    ``rglob`` also took ``readme.md``. No tracked page of the repository moves
+    side because of it -- the only one of that shape
+    (``docs/archive/genai/ecosystem-readme.md``) sits under a ``SKIP_DIRS``
+    entry.
+    """
+    from_git = _git_readme_files()
+    if from_git is not None:
+        return sorted(from_git)
+
+    readmes: list[Path] = []
+    unreadable: list[str] = []
+
+    def _record(error: OSError) -> None:
+        unreadable.append(str(getattr(error, "filename", None) or error))
+
+    for dirpath, dirnames, filenames in os.walk(REPO_ROOT, onerror=_record):
+        dirnames[:] = sorted(name for name in dirnames if name not in SKIP_DIRS)
+        if "README.md" in filenames:
+            readmes.append(Path(dirpath) / "README.md")
+
+    if unreadable:
+        warnings.warn(
+            "check_docs_links: {} directory(ies) unreadable and therefore NOT "
+            "measured: {}".format(len(unreadable), ", ".join(unreadable[:5])),
+            stacklevel=2,
+        )
+    return sorted(readmes)
+
+
 def find_scan_files() -> list[Path]:
     """Collect all files to scan for links."""
     files = []
@@ -382,8 +462,9 @@ def find_scan_files() -> list[Path]:
                 if not _should_skip(f):
                     files.append(f)
 
-    # Add all README.md files (excluding skipped dirs)
-    for readme in sorted(REPO_ROOT.rglob("README.md")):
+    # Add all README.md files (excluding skipped dirs -- pruned at directory
+    # level by find_readme_files, see its docstring)
+    for readme in find_readme_files():
         if not _should_skip(readme):
             if readme not in files:
                 files.append(readme)

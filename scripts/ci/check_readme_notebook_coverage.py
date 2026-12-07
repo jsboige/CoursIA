@@ -240,9 +240,11 @@ def added_notebooks(repo_root: Path, diff_base: str,
 
     # `encoding=` est obligatoire : un chemin accentue (le corpus en porte)
     # ferait lever un UnicodeDecodeError sous la locale cp1252 de Windows.
+    # `core.quotePath=false` (#28809) : un chemin cite ne matche aucun prefixe
+    # et le perimetre se viderait en silence.
     proc = subprocess.run(
-        ["git", "-C", str(repo_root), "diff", "--diff-filter=A",
-         "--name-only", f"{diff_base}...HEAD"],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root), "diff",
+         "--diff-filter=A", "--name-only", f"{diff_base}...HEAD"],
         capture_output=True, text=True, encoding="utf-8",
         errors="surrogateescape",
     )

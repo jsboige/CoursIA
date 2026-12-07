@@ -225,9 +225,15 @@ class InstrumentFailure(Exception):
 
 
 def git(*args: str) -> str:
-    """git en mode texte ; toute panne leve (rc=2 en amont)."""
+    """git en mode texte ; toute panne leve (rc=2 en amont).
+
+    `core.quotePath=false` (#28809) : le drapeau est ici pour toute la
+    famille d'appels, y compris ceux qui emettent des chemins -- un chemin
+    accentue sortirait cite, ne correspondrait a aucun consommateur, et la
+    garde rendrait un vert muet.
+    """
     r = subprocess.run(
-        ["git", "-C", REPO_ROOT, *args],
+        ["git", "-c", "core.quotePath=false", "-C", REPO_ROOT, *args],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode != 0:
@@ -307,7 +313,7 @@ def is_historical_record(path: str) -> bool:
     a un chemin retire ne sont pas des liens morts. Les signaler bloquerait
     tout deplacement (le ledger existe precisement pour garder la trace du
     deplace) -- faux positif mesure en re-jouant la garde sur la tete reparee
-    de #27119 : `rename-ledger.tsv` et le snapshot `list_closed_unmerged_prs`.
+    de #27119 : `rename-ledger.tsv` (et `rename-ledger.d/`, #30717) et le snapshot `list_closed_unmerged_prs`.
     Les exclure ne falsifie rien : on ne reecrit pas l'historique pour apaiser
     un linter, on declare qu'un registre n'est pas un consommateur.
 
@@ -322,7 +328,7 @@ def is_historical_record(path: str) -> bool:
     leur motif.
     """
     name = posixpath.basename(path)
-    if "rename-ledger" in name:
+    if "rename-ledger" in name or path.startswith("docs/reference/rename-ledger.d/"):
         return True
     if path in REALLOCATION_PLANS:
         return True
@@ -640,8 +646,8 @@ def self_test() -> int:
     if is_derived("docs/reference/genai-services.md"):
         failures.append("exclusion du census debordee sur docs/reference/")
     # registres d'historique : pas des consommateurs vivants
-    if not is_historical_record("docs/reference/rename-ledger.tsv"):
-        failures.append("rename-ledger non exclu (historique)")
+    if not all(is_historical_record(f"docs/reference/rename-ledger{s}") for s in (".tsv", ".d/x.tsv")):
+        failures.append("rename-ledger (gele ou .d/, #30717) non exclu (historique)")
     if not is_historical_record(
             "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json"):
         failures.append("snapshot fixtures non exclu (historique)")

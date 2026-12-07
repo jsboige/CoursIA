@@ -485,3 +485,85 @@ def test_kernelless_head_is_not_judged(tmp_path):
     assert rows[0]["verdict"] == "NOT_JUDGED", rows[0]
     assert rows[0]["base_measured_with"] is None, rows[0]
 
+
+# ---------------------------------------------------------------------------
+# #30625 (R1/R2 de la revue NanoClaw de #30503) : l'etat de la remesure se
+# publie, y compris son absence.
+# ---------------------------------------------------------------------------
+
+def _polyglot_head():
+    """Tete a DEUX langues : 22 lignes Python et 22 lignes C#, sans commentaire."""
+    py = "\n".join(f"v{i} = {i} + 1" for i in range(22)) + "\n"
+    cs = "\n".join(f"var v{i} = {i} + 1;" for i in range(22)) + "\n"
+    return _nb(["#!python\n" + py, "#!csharp\n" + cs], kernel=".net-polyglot")
+
+
+def test_polyglot_head_publishes_skipped_remeasure(tmp_path):
+    """R1 (#30625) : base sans noyau + tete polyglotte.
+
+    La remesure exige une tete mono-langue ; sur une tete polyglotte elle n'a
+    pas lieu, et le JSON doit le DIRE (`base_remeasure.status == "skipped"`)
+    au lieu de laisser lire « base sans code » -- motif faux quand la base
+    porte du code. Le verdict reste RED (fail-closed), avec un motif de
+    remesure impossible et jamais « code introduit ».
+    """
+    src = _py_45_uncommented()
+    _git(tmp_path, "init", "-q")
+    _write_raw(tmp_path / "carnet.ipynb", _kernelless(src))
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base sans noyau")
+    _write_raw(tmp_path / "carnet.ipynb", _polyglot_head())
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "tete polyglotte")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows, "aucun carnet vu par le garde"
+    row = rows[0]
+    assert row["verdict"] == "RED", row
+    assert row["base_remeasure"]["status"] == "skipped", row
+    assert row["base_remeasure"]["reason"] == "tete polyglotte", row
+    assert row["base_remeasure"]["head_languages"] == ["csharp", "python"], row
+    assert "remesure de la base impossible" in row["reason"], row
+    assert "base sans code" not in row["reason"], row
+
+
+def test_partially_resolved_base_publishes_partial(tmp_path):
+    """R2 (#30625) : base a moitie resolue -> la mesure partielle se declare.
+
+    Une base dont une seule cellule code porte `metadata.language` est mesuree
+    sur ce sous-ensemble ; la densite de base affichee est donc PARTIELLE et
+    le JSON le publie (`base_remeasure.status == "partial"`, nombre de
+    cellules sans langue).
+    """
+    src = _py_45_uncommented()
+    other = "\n".join(f"w{i} = {i} * 2" for i in range(5)) + "\n"
+    base_nb = _nb([src, other])
+    base_nb["metadata"]["kernelspec"] = {"name": "", "display_name": ""}
+    base_nb["cells"][0]["metadata"] = {"language": "python"}
+    # La seconde cellule reste sans langue : noyau vide, pas de metadata.
+    head_nb = _nb([src, other])
+
+    _git(tmp_path, "init", "-q")
+    _write_raw(tmp_path / "carnet.ipynb", base_nb)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "base partiellement resolue")
+    _write_raw(tmp_path / "carnet.ipynb", head_nb)
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-qm", "noyau pose")
+
+    base = resolve_base("HEAD~1", cwd=tmp_path)
+    pairs = diff_notebooks(base, "HEAD", cwd=tmp_path)
+    rows = compare(base, None, pairs, cwd=tmp_path)
+    assert rows, "aucun carnet vu par le garde"
+    row = rows[0]
+    assert row["base_remeasure"]["status"] == "partial", row
+    assert row["base_remeasure"]["unknown_language_cells"] == 1, row
+    assert row["base_remeasure"]["measured_languages"] == ["python"], row
+    # La densite publiee ne porte que sur la cellule resolue (45 lignes),
+    # alors que la tete en mesure 50 (45 + 5).
+    assert row["base"]["code_lines"] == 45, row
+    assert row["head"]["code_lines"] == 50, row
+
+

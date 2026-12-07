@@ -204,7 +204,7 @@ def _resolve_sidecar(path: str, nb_file: Path, repo: Path) -> str | None:
         rel = c.relative_to(repo).as_posix()
         try:
             proc = subprocess.run(
-                ["git", "ls-files", "--error-unmatch", "--", rel],
+                ["git", "-c", "core.quotePath=false", "ls-files", "--error-unmatch", "--", rel],
                 cwd=repo,
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
@@ -272,7 +272,7 @@ def discover_tracked_notebooks(repo: Path) -> list[Path]:
     Fallback sur le glob disque si git est indisponible."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), "ls-files"],
             capture_output=True, text=True, encoding="utf-8", timeout=30,
         )
     except (subprocess.SubprocessError, OSError):

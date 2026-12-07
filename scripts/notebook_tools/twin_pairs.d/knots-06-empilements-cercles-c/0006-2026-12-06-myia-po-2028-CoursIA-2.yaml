@@ -1,0 +1,16 @@
+date: '2026-12-06'
+by: myia-po-2028:CoursIA-2
+python_sha: 34991d0fcaa5945d617cbaac8e33b8f2154ddf62
+csharp_sha: 7bd81ead1b68b8400c4081b2a4f95c0f1cb0c2c5
+content_python_sha: 2991a388eefaa2445d631fac23f43c7d3cf6580104579e4af22fff696c975245
+content_csharp_sha: c747da970684a755a15f7e712af3691f4db0d5e8506e36f0099b18433146fe5b
+reason: 'Head PR #29366 = python blob 34991d0f (contenu 2991a388, attestee en 0004)
+  + csharp blob 7bd81ead (contenu c747da97, atteste en 0005) : melange jamais couvert
+  par un enregistrement. Parite semantique verifiee de premiere main : 7 sections
+  + 5 sous-sections 5.1-5.5 alignees des deux cotes, 45 methodes C# en correspondance
+  bijective avec les 57 fonctions Python (FSc/FScInv/FScPrime, AngleLignes/AngleAuCentre/AngleBord,
+  PsiR08/PsiCarnet/PsiCayley, SimpsonBord/Echelle/Puissance, SommeFleur, ExcentriciteImage,
+  Similitude, Mobius, AutreVoisin, Duplication, Portee, Lab, Cycle), memes 3 exercices
+  (tangentes exactes / pente log-log / coin F). Le DRIFT signale etait une trace d''attestation
+  (0005 portait l''ancien contenu python 12d3687c), pas un ecart de contenu.'
+audit_kind: manual

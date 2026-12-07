@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-ai-01:CoursIA-2
+python_sha: 81775c04dbf6d64a4da48e4090d44ee6d3e60117
+csharp_sha: 4c91e3e17d3dceaea87a07dd4cb80841ee9aed42
+content_python_sha: fc72a38d670196cecf0ef64bb2f58c67cd8661d74bfe6a8176fa02804a4c2c32
+content_csharp_sha: ca7c6fa2a814e4165a06845ef952d58494fe3a1160340b5f4d31acc1903ffff1
+reason: 'Delta mesure sur le jumeau Python contre origin/main : une seule ligne, la
+  barre de navigation qui gagne le lien vers le carnet 04c (codage arithmetique, Python
+  seul), plus le saut de ligne final que la re-execution du 04/12 sur main ecrit.
+  Le cote C# est inchange et ne porte pas ce lien : la difference est declaree dans
+  known_differences de la paire. Cellules, sorties et corps des deux carnets relus.'
+audit_kind: manual

@@ -624,7 +624,7 @@ def _repo_basenames(repo_root: Path) -> set[str]:
     proteger -- c'est pourquoi la resolution se fait par nom de fichier.
     """
     proc = subprocess.run(
-        ["git", "-C", str(repo_root), "ls-files"],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo_root), "ls-files"],
         capture_output=True, text=True, encoding="utf-8",
     )
     if proc.returncode == 0:

@@ -223,7 +223,7 @@ def test_fleet_pin_is_a_tag_the_repo_lakes_actually_use():
     root = repo_root()
     try:
         completed = subprocess.run(
-            ["git", "ls-files", "*lean-toolchain"],
+            ["git", "-c", "core.quotePath=false", "ls-files", "*lean-toolchain"],
             cwd=str(root), capture_output=True, text=True,
             encoding="utf-8", errors="replace", check=True,
         )

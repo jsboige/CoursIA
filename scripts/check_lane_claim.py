@@ -137,9 +137,19 @@ from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
 # Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
 from lift_grammar import est_levee_b0
+# Predicat du plafond hebdomadaire des EPICs (#30488) -- partage avec le
+# tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
+# deux organes ; l'import est dans la forme que la fermeture statique voit.
+from coordination import plafond_epic
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
+
+# Registre des renommages : lecteur partage (#30717), gele + `rename-ledger.d/`.
+_NB_TOOLS = str(Path(__file__).resolve().parent / "notebook_tools")
+if _NB_TOOLS not in sys.path:
+    sys.path.insert(0, _NB_TOOLS)
+import rename_ledger_io  # noqa: E402
 
 # --- Couche de lecture : deux seaux, separes site par site (#17437) --------
 #
@@ -510,7 +520,10 @@ def _mask_fenced_blocks(body: str) -> str:
 # replaces the previous scope with EPIC-WIDE (legacy unscoped semantics) --
 # deliberate, fail-CLOSED: an amendment that names no scope is not permissive.
 _OPEN = {"CLAIMED", "CLAIMED-AMEND"}
-_CLOSE = {"RELEASED", "CANCELLED", "ABANDONED", "DONE", "DELIVERED"}
+# Le vocabulaire de CLOTURE est celui de l'organe du plafond (#30488) : une
+# seule definition, verifiee par `scripts/tests/test_plafond_epic.py` (le
+# predicat du plafond est partage avec le tirage -- `scripts/coordination/plafond_epic.py`).
+_CLOSE = plafond_epic.CLOSE
 # #20128 -- vocabulaire de RECONNAISSANCE, distinct de `_CLOSE` ci-dessus (celui
 # que le reduceur LIT). Il sert au seul AVERTISSEMENT (#12624/#15982) : reconnaitre
 # qu'un token veut LEVER, synonymes compris, pour le DIRE a son auteur.
@@ -1339,7 +1352,7 @@ def _claim_live_paths(ev: ClaimEvent) -> list[str] | None:
 # l'appelant et injectes (`pr_files`), comme `pr_states`. Sans injection,
 # l'univers est l'arbre local -- aucun verdict ne change.
 
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 _RENAME_LEDGER_CACHE: dict[str, dict[str, str]] = {}
 
 
@@ -1353,7 +1366,8 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     lisait un scope renomme comme MORT. Le registre est le seul temoin
     cense du deplacement : sans lui, un glob mort n'a pas de resolution.
 
-    TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`, avec une ligne d'en-tete.
+    Lecteur PARTAGE `notebook_tools/rename_ledger_io.py` (#30717) : fichier
+    gele puis `rename-ledger.d/*.tsv`, TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`.
     Lecture best-effort : registre absent ou illisible -> dict VIDE (aucune
     resolution, donc le fail-CLOSED reste).
     """
@@ -1363,17 +1377,10 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
         return cached
     mapping: dict[str, str] = {}
     try:
-        with open(os.path.join(root, LEDGER_RELPATH), "r",
-                  encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                cols = line.rstrip("\n").split("\t")
-                if len(cols) < 2:
-                    continue
-                old, new = cols[0].strip(), cols[1].strip()
-                if not old or not new or old == new or old == "ancien":
-                    continue
-                mapping[old] = new
-    except OSError:
+        for row in rename_ledger_io.iter_rows(root):
+            if row.ancien and row.nouveau and row.ancien != row.nouveau:
+                mapping[row.ancien] = row.nouveau
+    except (OSError, ValueError):
         mapping = {}
     _RENAME_LEDGER_CACHE[root] = mapping
     return mapping
@@ -4233,7 +4240,7 @@ def _scope_zero_coverage_warning(
         repo_root = os.getcwd()
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -4413,7 +4420,7 @@ def _git_tracked_files(repo_root: str | None = None) -> list[str] | None:
         return memo
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -5466,34 +5473,6 @@ def _epic_cap_pool() -> tuple[list[dict], str | None]:
     return pool, read_error
 
 
-def _without_in_progress_visit(events: list, lane: str) -> list:
-    """Retire de `events` la visite EN COURS de `lane`.
-
-    Une visite est **close** par un marqueur de cloture -- `_CLOSE` du module
-    (`[DELIVERED]`, `[RELEASED]`, `[CANCELLED]`, `[ABANDONED]`, `[DONE]`) :
-    c'est le vocabulaire que l'organe des claims lit deja pour reduire une
-    prise en une absence de prise.
-
-    Ce qui est retire : les evenements de `lane` posterieurs a son dernier
-    marqueur de cloture -- le `[CLAIMED]` de la minute, l'`[OVERRIDE]` que le
-    coordinateur vient de lui rendre. Ce qui reste : tout ce qui precede ou
-    coincide avec la cloture, y compris la cloture elle-meme -- une visite
-    passee et close continue d'armer le plafond, datee par son marqueur.
-
-    Sans marqueur de cloture, toute la visite de la lane est en cours : rien
-    n'est retire pour elle, et le filtre n'a plus rien a dire.
-    """
-    closes = [ev.created_at for ev in events
-              if ev.lane == lane
-              and (ev.get("marker") or "").upper() in _CLOSE]
-    if not closes:
-        # Pas de cloture : toute la visite de la lane est en cours.
-        return [ev for ev in events if ev.lane != lane]
-    last_close = max(closes)
-    return [ev for ev in events
-            if not (ev.lane == lane and ev.created_at > last_close)]
-
-
 def _claim_visit_excluding(comments: list[dict],
                             exclude_lane: str | None,
                             ) -> tuple[str | None, str | None]:
@@ -5538,16 +5517,28 @@ def _claim_visit_excluding(comments: list[dict],
     sortent du MEME evenement : la cause nomme ce que la lane a fait (prise,
     rendu de main, livraison...) au lieu d'appeler « claim » un `[RELEASED]`
     (#22687 constat 1).
+
+    #30488 : le FILTRE (retirer la visite en cours) et le CHOIX de la visite
+    qui arme le plafond sont dans `scripts/coordination/plafond_epic.py` -- le module que
+    le tirage (`scripts/coordination/tapis_rapide.py`) appelle aussi. Les deux
+    organes lisaient la regle dans leur propre copie, et le tirage lisait la
+    tranche 1 de #25443 : il servait un EPIC que ce controle refusait.
     """
     events = [ev for ev in _sort_events(
         {"comments": [c for c in comments if isinstance(c, dict)]})
         if ev.lane and ev.created_at]
-    if exclude_lane:
-        events = _without_in_progress_visit(events, exclude_lane)
-    if not events:
+    visites = [plafond_epic.Visite(ev.created_at,
+                                   (ev.get("marker") or "").upper() or "",
+                                   ev.lane)
+               for ev in events]
+    # `armants=None` : le controle lit TOUS les marqueurs du fil (une
+    # `[OVERRIDE]`, un `[FROZEN]` y comptent). Le tirage, lui, ne lit que
+    # `plafond_epic.ARMANT` -- declaration du 21/11 (#27590) : une remise de
+    # main n'est pas une visite.
+    visite = plafond_epic.visite_armee(visites, exclude_lane, armants=None)
+    if visite is None:
         return None, None
-    ev = max(events, key=lambda e: e.created_at)
-    return ev.created_at, ((ev.get("marker") or "").upper() or None)
+    return visite.quand, (visite.marque or None)
 
 
 # --- #22500 point 3 -- exemption du grain DISPATCHE par le coordinateur ---

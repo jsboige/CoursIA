@@ -2647,13 +2647,13 @@ def main(argv: Iterable[str] | None = None) -> int:
     # fork and have no internal convention to police; `enforce_admins: true` on
     # main's required checks would otherwise deadlock their admin merge. This
     # flag is the orchestrator's signal that "this PR is a fork; do not judge
-    # its CI, only produce a verdict". The script still reports PASS so GitHub
-    # can transition the check from pending to success (the workflow's own
-    # invariant: "verdict on every PR").
+    # its CI, only produce an explicit out-of-scope verdict". The script still
+    # reports success so GitHub can transition the check from pending to success
+    # (the workflow's own invariant: "verdict on every PR").
     parser.add_argument(
         "--is-fork",
         action="store_true",
-        help="PR comes from a fork (student work). Short-circuit to PASS.",
+        help="PR comes from a fork (student work). Short-circuit without measuring CI.",
     )
     parser.add_argument(
         "--workflows-dir",
@@ -2733,24 +2733,22 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.is_fork:
-        # Rule 1 ("bias to fail") does not apply here: the workflow deliberately
-        # chose to opt out. Document the bypass in the log so a reader of the
-        # CI log sees why no aggregation happened.
-        print(
-            "[pr-gate] fork PR -- out of scope (issue #10072); "
-            "reporting PASS without polling.",
-            flush=True,
+        # Rule #10072 keeps student PRs mergeable without applying internal CI
+        # conventions. The success conclusion is an admission signal, not a
+        # measurement: say so on both surfaces instead of rendering a bare PASS.
+        message = (
+            "OUT OF SCOPE -- fork PR short-circuit (issue #10072); "
+            "CI not measured, no workflows counted."
         )
+        print(f"[pr-gate] {message}", flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
         # check-run should not be the only one whose summary stays null.
-        write_step_summary(0, "PASS -- fork PR short-circuit (issue #10072)")
+        write_step_summary(0, message)
         # The workflow_run re-aggregation path runs on the default branch, so it
         # cannot read the fork flag from the pull_request payload. It still POSTs
-        # here: a fork PR must surface `success` on its head SHA to match the
-        # --is-fork short-circuit (#10072), not a stale aggregated FAIL.
-        _maybe_post_check_run(
-            args, 0, "PASS -- fork PR short-circuit (issue #10072)"
-        )
+        # success on the head SHA to preserve #10072, with the same explicit
+        # non-measurement explanation.
+        _maybe_post_check_run(args, 0, message)
         return 0
 
     always_on_jobs: "frozenset[str] | None" = None
