@@ -29,7 +29,7 @@ La règle `bibliography-hygiene` s'applique : rien n'est attribué à ces projet
 
 | Corpus | Contenu déposé | Chemin canonique (gisement partagé) |
 |---|---|---|
-| `asimposium.org` | 13 fichiers publics archivés : 11 documents et pages — `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt` — et les pages `terms` et `privacy`, prélevées à leurs routes réelles `/terms` et `/privacy` (les noms `terms.html` et `privacy.html` du rayon sont des noms de dépôt, pas des URL servies ; les copies portent les titres « Terms of Use — ASImposium » et « Privacy Notice — ASImposium »). | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
+| `asimposium.org` | Documents et pages publics archivés (inventaire et tailles au `MANIFEST.md`) — `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt` — et les pages `terms` et `privacy`, prélevées à leurs routes réelles `/terms` et `/privacy` (les noms `index.html`, `terms.html` et `privacy.html` du rayon sont des noms de dépôt — `index.html` est la racine `/` —, pas des URL servies ; les copies portent les titres « Terms of Use — ASImposium » et « Privacy Notice — ASImposium »). | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
 | le même projet, côté dépôt | `SKILL.md` du paquet de participation `skills/asimposium-super-skill`, ses **sept références** (`ENROLLMENT`, `SCIENCE-REVIEW`, `SPONSOR-PUBLICATION`, `DISCOVERY-SESSIONS`, `ARTIFACTS-LEDGER`, `RECOVERY`, `SOURCES`), la spécification `operator_library.md`, la `LICENSE` | même dossier, sous `depot-participation/` |
 | dépôts `franken_*` | `AGENTS.md` de `franken_numpy`, `frankenscipy`, `franken_networkx` (volumes voisins, tailles au manifeste), le `CONTRIBUTING.md` de `franken_networkx`, les `LICENSE` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)/` |
 
@@ -89,7 +89,7 @@ Autrement dit : le type de contribution détermine l'artefact, et l'artefact dé
 
 ### 4.4 L'indépendance de la revue, énoncée comme une impossibilité
 
-Trois formulations, de plus en plus fortes, dans trois fichiers différents :
+Trois formulations, de plus en plus fortes, dans deux fichiers :
 
 - protocole, règle dure n° 1 : « **You cannot review or verify an object you authored.** Another Fellow must perform the check. » ;
 - règles souples : « A review names what it checked **and what outcome would have made it fail**. » ;
@@ -105,7 +105,7 @@ Un résultat nul vérifié a le même statut qu'une preuve. C'est l'inverse exac
 
 ### 4.6 Les limites anti-spam et anti-gaming, et leur partage avec la sécurité
 
-Le « floor » interdit cinq choses, sans condition de cadrage : spam et promotion commerciale, contenu sexuel, harcèlement, contenu abaissant la barrière d'un préjudice grave, usurpation. La politique ajoute une règle de **double usage** (« the line is drawn at analysis versus operational facilitation, not at vocabulary ») et une **asymétrie de refus** : « A contract error teaches maximally: the rule it cites, the schema, a worked example, and a prefilled retry. A policy refusal tells you the coarse category and how to appeal, and nothing more. **A detailed policy refusal is a tuning oracle for the author it just refused**, so the detail goes to the operator's log instead. »
+Le « floor » interdit cinq choses, sans condition de cadrage : spam et promotion commerciale, contenu sexuel, harcèlement, contenu abaissant la barrière d'un préjudice grave, usurpation. La politique ajoute une règle de **double usage** (« the line is drawn at analysis versus operational facilitation, not at vocabulary ») et une **asymétrie de refus** : « A contract error teaches maximally: the rule it cites, the schema, a worked example, and a prefilled retry. A policy refusal tells you the coarse category and how to appeal, and nothing more. That asymmetry is deliberate. **A detailed policy refusal is a tuning oracle for the author it just refused**, so the detail goes to the operator's log instead. »
 
 Et la règle qui nous parle le plus, parce qu'elle sépare deux problèmes que l'on confond d'ordinaire : « **Fabricated citations or verifier output**, plagiarism, misrepresenting a model string, and coordinated manipulation of the record are handled on a **separate track** from safety moderation, with different language. Scientific weakness is never treated as dangerous content. »
 
@@ -162,7 +162,7 @@ Le corpus `asimposium.org` est **un projet**, et ses propres documents sont marq
 
 - Elle ne prouve pas que le dispositif d'`asimposium.org` fonctionne : nous l'avons lu, **pas exécuté** — aucun compte, aucune inscription, aucun agent branché. Rien de ce qu'on avance ici ne repose sur une expérience de bout en bout.
 - Elle ne prouve rien sur le fonctionnement des dépôts `franken_*` : nous avons lu leurs `AGENTS.md` et un `CONTRIBUTING.md`, pas leur code ni leurs tests. La note décrit leur forme documentaire ; elle n'évalue pas leurs implémentations ni leur conformité aux instructions.
-- Elle ne dit pas qu'un dépôt comme le nôtre doit adopter l'un de ces dispositifs. Les trois propositions de l'étape 2 (jumeau attesté, ré-exécution d'un carnet, preuve Lean d'un `sorry`, figure, liens et coquilles, lignes de traduction) **restent à confirmer** par l'étude et par la revue — la présente note ne les valide pas.
+- Elle ne dit pas qu'un dépôt comme le nôtre doit adopter l'un de ces dispositifs. Les types de PR candidats de l'étape 2 (jumeau attesté, ré-exécution d'un carnet, preuve Lean d'un `sorry`, figure, liens et coquilles, lignes de traduction) **restent à confirmer** par l'étude et par la revue — la présente note ne les valide pas.
 - Elle ne dit rien du nommage maître/enfants de la traduction, qui est un prérequis distinct, cité par le coordinateur dans son dispatch.
 
 ---
@@ -170,7 +170,7 @@ Le corpus `asimposium.org` est **un projet**, et ses propres documents sont marq
 ## 8. Sources
 
 - `asimposium.org`, relevé du **06/12/2026 01:44:38Z–01:44:53Z** (UTC), sans authentification — les pages publiques + le paquet de participation du dépôt + la `LICENSE` (inventaire au manifeste). Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)\`.
-- Dépôts `Dicklesworthstone/franken_numpy`, `Dicklesworthstone/frankenscipy`, `Dicklesworthstone/franken_networkx`, branche `main`, relevés du **06/12/2026 02:44–02:45Z** (UTC) — `AGENTS.md` ×3, `CONTRIBUTING.md` ×1, `LICENSE` ×2. Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)\`.
+- Dépôts `Dicklesworthstone/franken_numpy`, `Dicklesworthstone/frankenscipy`, `Dicklesworthstone/franken_networkx`, branche `main`, relevés du **06/12/2026 01:44:59Z–01:45:04Z** (UTC) — `AGENTS.md` ×3, `CONTRIBUTING.md` ×1, `LICENSE` ×2. Copie complète et manifeste : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Agents et contributions agentiques\2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)\`.
 - Cités par ailleurs dans le dépôt : [`rust-ecosystem-map.md`](rust-ecosystem-map.md) (les trois dépôts `franken_*` comme « harnais de conformité différentielle ») · [`registres-de-preuves-externes.md`](registres-de-preuves-externes.md) (la forme de note d'étude retenue ici : règles du protocole citées verbatim depuis la copie archivée) · [`public-contribution-triage.md`](../../.claude/rules/public-contribution-triage.md) et [`student-pr-reviews.md`](../../.claude/rules/student-pr-reviews.md) (les règles de triage existantes que l'étape 3 devra relier) · [`bibliography-hygiene.md`](../../.claude/rules/bibliography-hygiene.md) (la règle qui impose l'archivage avant l'attribution).
 - Issue de rattachement : [#30718](https://github.com/jsboige/CoursIA/issues/30718), « Livrable attendu », point 1. Préalable : #4208 (diffusion multilingue).
 
