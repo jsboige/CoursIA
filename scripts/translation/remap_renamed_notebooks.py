@@ -184,6 +184,13 @@ def remap_rows(
 
     Renvoie (lignes, nombre de lignes reecrites). Seule la colonne 0 est
     touchee : les autres colonnes (textes, hashes) restent intactes.
+
+    Dedoublonnage des cles (#30716, garde `check_duplicate_keys`) : si le
+    re-mappage d'une ligne `ancien` -> `nouveau` produirait une cle
+    `(notebook, cell_id)` deja presente dans le fichier, la ligne redondante
+    n'est pas emise -- son contenu non vide est fusionne dans la ligne deja
+    presente. On ne duplique jamais une cle, et on ne perd aucune traduction
+    (une cellule renommee ne garde qu'une ligne, la plus complete).
     """
     if not rows:
         return rows, 0
@@ -192,7 +199,13 @@ def remap_rows(
         nb_index = header.index("notebook")
     except ValueError as exc:
         raise RemapError("colonne `notebook` absente du CSV") from exc
+    cid_index = header.index("cell_id") if "cell_id" in header else None
+    # Colonnes de contenu fusionnables : toutes sauf les cles notebook/cell_id.
+    content_cols = [
+        i for i, h in enumerate(header) if h not in ("notebook", "cell_id")
+    ]
     out: list[list[str]] = [header]
+    key_to_idx: dict[tuple[str, str], int] = {}
     changed = 0
     for row in rows[1:]:
         if len(row) <= nb_index:
@@ -200,12 +213,29 @@ def remap_rows(
             continue
         new_path = mapping.get(row[nb_index])
         if new_path is None:
-            out.append(row)
-            continue
-        row = list(row)
-        row[nb_index] = new_path
+            final_nb = row[nb_index]
+            row = list(row)
+        else:
+            final_nb = new_path
+            row = list(row)
+            row[nb_index] = new_path
+            changed += 1
+        if cid_index is not None and len(row) > cid_index:
+            key = (final_nb, row[cid_index])
+            if key in key_to_idx:
+                # Cle deja presente : fusionner le contenu non vide, pas de doublon.
+                kept = out[key_to_idx[key]]
+                for ci in content_cols:
+                    if (
+                        ci < len(kept)
+                        and not kept[ci].strip()
+                        and ci < len(row)
+                        and row[ci].strip()
+                    ):
+                        kept[ci] = row[ci]
+                continue
+            key_to_idx[key] = len(out)
         out.append(row)
-        changed += 1
     return out, changed
 
 

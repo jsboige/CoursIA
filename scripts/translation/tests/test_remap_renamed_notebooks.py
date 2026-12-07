@@ -375,3 +375,38 @@ def test_repair_refuse_renommage_historique_avec_ids_partiels(tmp_path):
     assert report["remaining_rows"] == 3
     assert "decoupe" in report["unattached"][0]["cause"]
     assert csv_path.read_text(encoding="utf-8").count("nb/Book.ipynb") == 3
+
+
+# ------------------------------------------------------- dedoublonnage des cles
+
+
+def test_remap_rows_ne_duplique_pas_une_cle_deja_presente():
+    """Le re-mappage d'un orphelin vers un chemin deja porte par la meme
+    cell_id ne doit pas creer de doublon (garde `check_duplicate_keys`) :
+    une seule ligne par cle `(notebook, cell_id)`, la deja presente gagne."""
+    rows = [
+        HEADER,
+        ["nb/Tome.ipynb", "c1", "code", "fr", "h-nouveau"],  # deja au nouveau chemin
+        ["nb/Book.ipynb", "c1", "code", "fr", "h-ancien"],   # orphelin a re-mapper
+    ]
+    out, changed = remap.remap_rows(rows, {"nb/Book.ipynb": "nb/Tome.ipynb"})
+    data = out[1:]
+    assert [(r[0], r[1]) for r in data] == [("nb/Tome.ipynb", "c1")]
+    assert changed == 1
+    # Le contenu de la ligne deja presente est conserve.
+    assert data[0][4] == "h-nouveau"
+
+
+def test_remap_rows_fusionne_le_contenu_non_vide():
+    """Si la ligne presente a un champ de contenu vide et la ligne re-mappee
+    le remplit, la fusion conserve la valeur : aucune traduction perdue."""
+    header = ["notebook", "cell_id", "text_fr"]
+    rows = [
+        header,
+        ["nb/Tome.ipynb", "c1", ""],          # presente, text_fr vide
+        ["nb/Book.ipynb", "c1", "bonjour"],   # orphelin, text_fr rempli
+    ]
+    out, _ = remap.remap_rows(rows, {"nb/Book.ipynb": "nb/Tome.ipynb"})
+    data = out[1:]
+    assert [(r[0], r[1]) for r in data] == [("nb/Tome.ipynb", "c1")]
+    assert data[0][2] == "bonjour"  # le vide est rempli par la fusion
