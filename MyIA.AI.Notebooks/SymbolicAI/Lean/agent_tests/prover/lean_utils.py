@@ -156,15 +156,18 @@ def sweep_execution_leftovers(target, keep_sandboxes: bool = False) -> list:
     return removed
 
 
-def strip_lean_comments(content: str) -> str:
-    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+def _scan_without_comments(content: str, *, keep_newlines: bool) -> str:
+    """The one comment scanner behind ``strip_lean_comments`` and
+    ``find_real_sorry_lines``.
 
-    Character-level scan: handles nested block comments (Lean allows them).
-    No string-literal awareness — Lean proofs virtually never contain the
-    token ``sorry`` inside a string literal, and over-stripping there cannot
-    create a false token.
+    ``keep_newlines=False`` compacts a block comment away entirely (the
+    historical output of ``strip_lean_comments``). ``keep_newlines=True``
+    keeps every newline of the input, so the result has the same line
+    numbers as the source: that is what lets a line-addressed caller find
+    real ``sorry`` tokens without re-deriving the nested-comment state
+    machine (two copies would drift the way the two error parsers of #6790
+    did).
     """
-    content = _require_str("content", content, allow_empty=True)
     out = []
     i, n, depth = 0, len(content), 0
     while i < n:
@@ -184,8 +187,47 @@ def strip_lean_comments(content: str) -> str:
             continue
         if depth == 0:
             out.append(content[i])
+        elif keep_newlines and content[i] == "\n":
+            out.append("\n")
         i += 1
     return "".join(out)
+
+
+def strip_lean_comments(content: str) -> str:
+    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+
+    Character-level scan: handles nested block comments (Lean allows them).
+    No string-literal awareness — Lean proofs virtually never contain the
+    token ``sorry`` inside a string literal, and over-stripping there cannot
+    create a false token.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    return _scan_without_comments(content, keep_newlines=False)
+
+
+def find_real_sorry_lines(content: str) -> list[int]:
+    """1-based numbers of the lines holding at least one REAL ``sorry`` token.
+
+    Line-addressed twin of ``count_real_sorries`` (#1453, passe 30, defaut
+    D10): same comment scanner, same word-bounded token, so what an agent is
+    pointed at and what the success gates count cannot disagree.
+
+    ``TacticTools.file_find_sorry_lines`` used to test the bare substring
+    ``"sorry" in line``: on ``RepeatedGames/Panel.lean`` it reported 3 sorry
+    lines for 1 real token, two of them docstring prose, and the agent aimed
+    ``file_replace_sorry`` at prose.
+
+    A line comment or a block comment mentioning ``sorry`` is never a match;
+    ``exact sorry``, ``:= sorry``, a bare ``sorry`` and ``sorry -- note``
+    are. Two tokens on one line give one entry.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    code = _scan_without_comments(content, keep_newlines=True)
+    return [
+        number
+        for number, line in enumerate(code.split("\n"), start=1)
+        if _SORRY_TOKEN_RE.search(line)
+    ]
 
 
 def count_real_sorries(content: str) -> int:
@@ -201,7 +243,8 @@ def count_real_sorries(content: str) -> int:
     Used everywhere a sorry tally is needed (FX-7, #1453): success gates,
     snapshot counters in tools.py, and run_prover_bg reporting all call this
     so their deltas stay consistent — the legacy substring counter was retired
-    repo-wide in one pass to avoid mixed-counter drift.
+    repo-wide in one pass to avoid mixed-counter drift. The line-addressed
+    twin is ``find_real_sorry_lines``.
     """
     content = _require_str("content", content, allow_empty=True)
     return len(_SORRY_TOKEN_RE.findall(strip_lean_comments(content)))
