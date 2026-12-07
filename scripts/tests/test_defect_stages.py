@@ -1,9 +1,17 @@
+"""Tests de `coordination/defect_stages.py`, les etages de defaut (#30907).
+
+Le test vit dans `scripts/tests/` -- le dossier joue par la CI
+(`scripts-tests.yml`) -- et non dans `scripts/coordination/tests/` : un
+dossier de tests que la CI ne collecte pas est un test mort, et la garde
+`testpaths vs CI coverage` le refuse (dossier non trie, fichier non
+collecte, absents de la baseline d'inventaire).
+"""
 from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
 
-MODULE = Path(__file__).resolve().parents[1] / "defect_stages.py"
+MODULE = Path(__file__).resolve().parents[1] / "coordination" / "defect_stages.py"
 SPEC = importlib.util.spec_from_file_location("defect_stages", MODULE)
 assert SPEC and SPEC.loader
 subject = importlib.util.module_from_spec(SPEC)
