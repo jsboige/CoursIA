@@ -331,6 +331,73 @@ def test_livree_info_avec_lane_avant_le_mot():
     assert etat(lec, 3).ecart is None  # le mot n'est pas sur la ligne du tag
 
 
+def _dossier_ferme(verdict: str) -> str:
+    """Un dossier `[CLOSURE PREFLIGHT]` minimal, avec son verdict."""
+    return "\n".join([
+        "[CLOSURE PREFLIGHT]",
+        "schema: 1",
+        "lane: myia-po-2025:CoursIA-2",
+        "issue: 17900",
+        f"verdict: {verdict}",
+        "acceptance:",
+        "  - critere A -> PR #17901",
+        "residue: none",
+        "open-prs: 0",
+        "comments-reviewed: 0",
+        "[/CLOSURE PREFLIGHT]",
+    ])
+
+
+def test_le_mot_du_dossier_suit_le_verdict_lu():
+    """Reserve C1 (revue Hermes) : un dossier de verdict KEEP ne doit pas
+    dire « la livraison est acquise ».
+
+    Les deux verdicts ecarte l'issue du tapis, mais ils ne disent pas la meme
+    chose : CLOSE = la cloture est acquise, KEEP = elle est EN COURS. Le mot
+    affiche a la lane portait le mot CLOSE sur les deux -- le dossier KEEP
+    etait lu par le tapis rapide comme une livraison acquise.
+    """
+    lec = lecture([issue(1, comments=[com(10, _dossier_ferme("CLOSE"))]),
+                   issue(2, comments=[com(10, _dossier_ferme("KEEP"))])])
+    e_close, e_keep = etat(lec, 1), etat(lec, 2)
+    assert e_close.ecart == "LIVREE" and e_keep.ecart == "LIVREE"
+    assert "verdict CLOSE" in e_close.motif
+    assert "KEEP" in e_keep.motif
+    assert "verdict CLOSE" not in e_keep.motif
+    assert "VIVANT" in e_keep.motif
+
+
+def test_une_attestation_neglee_arme_ni_le_tapis_ni_le_label():
+    """Reserve N (revue Hermes) : le lookbehind anti-negation porte par
+    `DELIVERED_MARKER_RE` et `ATTESTATION_MARKER_RE` touche aussi
+    `delivery_state`, que le POSEUR DE LABEL lit (`lane_marker=False`,
+    `dossier=False`). Seule la voie du tapis etait testee : le chemin du
+    label a son temoin, sur la MEME grammaire.
+    """
+    from coordination import delivery_grammar
+    nie = "[INFO] signal x:y -- not candidate-delivered"
+    assert delivery_grammar.delivery_state([nie], lane_marker=False,
+                                           dossier=False) == "none"
+    assert delivery_grammar.delivery_state([nie]) == "none"
+    assert delivery_grammar.delivery_state(["[INFO] candidate-delivered"]) == "attested"
+
+
+def test_un_corps_coupe_ne_se_lit_pas_comme_une_absence_etablie():
+    """Reserve C2 (revue Hermes) : la troncature d'un corps rend le fil
+    INCOMPLET. L'absence d'un `Grain:` dans la fenetre est alors NON
+    MESURABLE, pas etablie. C'est la fenetre qui le sait
+    (`tapis_fenetre.suffit` : elle tient compte de la troncature), pas le
+    seul compte de commentaires.
+    """
+    from coordination import tapis_dernier_grain as tdg
+    coupe = {"created_at": _h(10), "author": "jsboige",
+             "body": "[INFO] visite", "tronque": True}
+    lec = lecture([issue(1, comments=[coupe]),
+                   issue(2, comments=[com(10, "[INFO] visite")])])
+    assert etat(lec, 1).etat_grain == tdg.NON_MESURABLE
+    assert etat(lec, 2).etat_grain == tdg.JAMAIS
+
+
 def test_plafond_epic_visite_par_une_autre_lane():
     """Le tapis ne sert pas un EPIC que le gate L898 refuserait (#22500) :
     visite d'une AUTRE lane de moins de 7 jours -- ici perimee pour RECLAMEE
@@ -861,7 +928,14 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # `tapis_compte.compter` comptait deja ces lectures). Rien a extraire : le
 # comportement tient dans le compteur, et l'extraire le disperserait entre
 # deux modules pour gagner huit lignes.
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 495),
+#
+# 07/12 (#30742) : tapis_rapide.py passe de 494 a 497 lignes (+3 : le fil
+# complet se lit desormais par la FENETRE, `tapis_fenetre.suffit`, qui tient
+# compte de la TRONCATURE d'un corps -- l'absence d'un `Grain:` dans une
+# fenetre coupee se lisait comme une absence ETABLIE (JAMAIS) au lieu de NON
+# MESURABLE ; le correctif tient en une ligne de code, le reste est le
+# commentaire qui le dit). Releve mesure sur l'arbre de la PR.
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 497),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),

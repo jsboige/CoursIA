@@ -24,9 +24,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
-                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_nature,
-                         tapis_origami, tapis_attente, tapis_borne, tapis_cle, tapis_sature,
-                         tapis_service, tapis_voie_leger, tapis_livree)
+                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_fenetre,
+                         tapis_nature, tapis_origami, tapis_attente, tapis_borne, tapis_cle,
+                         tapis_sature, tapis_service, tapis_voie_leger, tapis_livree)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
     _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
@@ -272,9 +272,12 @@ def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
         # Raccord du classement (c3274) : une prise en charge nominative est
         # une visite, une citation Git n'en est pas une ; l'etat de grain
         # distingue l'absence ETABLIE de l'absence NON MESURABLE (fil partiel).
+        # Le fil complet se lit par la FENETRE (`tapis_fenetre.suffit`), qui
+        # tient compte de la TRONCATURE : sans elle, l'absence d'un `Grain:`
+        # dans une fenetre coupee se lirait comme une absence ETABLIE.
         e.etat_grain = tapis_dernier_grain.depuis_evenements(
-            evts, lecture.citations.get(n, []), numero=n, fil_complet=(total <= lus),
-            depuis=depuis).etat
+            evts, lecture.citations.get(n, []), numero=n,
+            fil_complet=tapis_fenetre.suffit(it), depuis=depuis).etat
         e.derniere_visite, e.visites_total, e.visites = tapis_dernier_grain.compter_grains(evts, depuis)
         _decider(e, it, evts, ancetres, ctx)
         if e.ecart is None and total > lus:

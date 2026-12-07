@@ -134,7 +134,7 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
             if tapis_livree.atteste_sans_pr(comments):
                 # Le fil atteste l'issue ENTIERE et ne designe aucune PR : le
                 # diff n'a rien a verifier, donc rien a retirer (#30742).
-                e.motif = tapis_livree.mot_forme(tapis_livree.forme(comments))
+                e.motif = tapis_livree.mot_evenement(comments)
                 return "LIVREE"
             e.ecart, e.motif = None, ""
             if any(x.marque == "DELIVERED" for x in evts):

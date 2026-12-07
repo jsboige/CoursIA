@@ -41,9 +41,29 @@ MOTS = {
         "livraison epic-wide ([DELIVERED] sans paths:) : l'issue est livree",
 }
 
+#: Les deux mots d'un DOSSIER de cloture : le VERDICT decide du sens.
+#: Un dossier de verdict KEEP ne dit PAS « la livraison est acquise » -- la
+#: cloture est EN COURS (revue Hermes, reserve C1 : le mot affiche a la lane
+#: etait faux sur KEEP). La formule KEEP est celle de
+#: `delivery_grammar.delivery_motif`, qui en est la source unique.
+MOTS_DOSSIER = {
+    "CLOSE": MOTS[delivery_grammar.FORME_DOSSIER],
+    "KEEP": ("dossier `[CLOSURE PREFLIGHT]` VIVANT (verdict KEEP) : la cloture "
+             "est en cours, l'issue n'est pas un grain de production"),
+}
 
-def mot_forme(forme: str) -> str:
-    """Le mot d'une forme de livraison -- le meme, partout ou il est dit."""
+
+def mot_forme(forme: str, verdict: str | None = None) -> str:
+    """Le mot d'une forme de livraison -- le meme, partout ou il est dit.
+
+    `verdict` est le verdict du dossier de cloture (`CLOSE` ou `KEEP`) : il
+    n'a de sens que pour la forme `dossier`, et c'est lui qui choisit le mot.
+    Un evenement de dossier n'existe que lorsque le verdict a PARSE (les
+    deux seuls sont `CLOSE` et `KEEP`, cf `delivery_grammar._events`) : le
+    repli sur le mot CLOSE n'est donc pas un cas vivant.
+    """
+    if forme == delivery_grammar.FORME_DOSSIER:
+        return MOTS_DOSSIER.get(verdict or "", MOTS_DOSSIER["CLOSE"])
     return MOTS.get(forme, "livraison attestee par le fil : l'issue est livree")
 
 
@@ -51,6 +71,22 @@ def forme(comments: list[dict]) -> str:
     """La FORME du dernier evenement de livraison du fil."""
     return delivery_grammar.delivery_event(
         [c.get("body") or "" for c in comments], dossier=True)[1]
+
+
+def mot_evenement(comments: list[dict]) -> str:
+    """Le MOT du DERNIER evenement de livraison du fil.
+
+    La FORME ne suffit pas : un DOSSIER de cloture porte deux verdicts de sens
+    opposes -- `CLOSE` (la livraison est acquise) et `KEEP` (la cloture est en
+    cours). Le mot dit le verdict lu dans le corps du dossier, jamais un mot
+    unique applique aux deux (revue Hermes, reserve C1).
+    """
+    bodies = [c.get("body") or "" for c in comments]
+    index, forme_evenement = delivery_grammar.delivery_event(bodies, dossier=True)
+    verdict = None
+    if forme_evenement == delivery_grammar.FORME_DOSSIER and index is not None:
+        verdict = delivery_grammar.closure_dossier_verdict(bodies[index])
+    return mot_forme(forme_evenement, verdict)
 
 
 def atteste_sans_pr(comments: list[dict]) -> bool:
@@ -80,4 +116,9 @@ def motif(comments: list[dict], evts: list[Evt]) -> str | None:
     quand = _dt(comments[index].get("created_at")) or _JAMAIS
     if _rouverte(evts, quand):
         return None
-    return mot_forme(forme_evenement)
+    # Le mot dit le VERDICT du dossier lu dans le corps (CLOSE ou KEEP) :
+    # un dossier KEEP ne dit pas « la livraison est acquise ».
+    verdict = None
+    if forme_evenement == delivery_grammar.FORME_DOSSIER:
+        verdict = delivery_grammar.closure_dossier_verdict(bodies[index])
+    return mot_forme(forme_evenement, verdict)

@@ -213,8 +213,16 @@ def closure_dossier_verdict(body: str) -> str | None:
       `stamp=None`) ;
     - **KEEP** : la cloture est EN COURS, l'issue n'est pas un grain de
       production (decision #24461 (c), point 2). Le dossier est VIVANT : il
-      expire comme un marqueur de livraison (48 h, #22500), pour qu'un
-      dossier oublie ne bloque pas l'urne indefiniment.
+      se comporte comme un marqueur de livraison, donc EXPPIRABLE (48 h,
+      #22500) pour qu'un dossier oublie ne bloque pas l'urne indefiniment.
+
+    Qui applique l'expiration : le PICKER (`scripts/pick_idle_grain.py`)
+    horodate le dossier KEEP (`stamp = created`) et lui applique la regle
+    des 48 h (`marker_expired`). Le TAPIS RAPIDE (`scripts/coordination/`)
+    n'applique pas de filtre d'age aux marqueurs de livraison : un dossier
+    KEEP y ecarte l'issue sans expirer. C'est une divergence mesuree entre
+    les deux organes, suivie par une issue dediee ; elle ne se pretend pas
+    implementee ici (revue Hermes, reserve C1).
 
     L'organe canonique est `scripts/check_closure_dossier.py` : on l'IMPORTE,
     on n'en recopie pas la grammaire. Un dossier qui ne parse pas n'est PAS un
@@ -497,8 +505,10 @@ def _events(bodies: list[str], lane_marker: bool, dossier: bool) -> list[tuple[i
             evs.append((i, forme))
         elif dossier and closure_dossier_verdict(text) in ("CLOSE", "KEEP"):
             # Un dossier VIVANT (KEEP) ecarte l'issue comme un dossier CLOSE,
-            # mais il EXPIRE (48 h, #22500) : la cloture est en cours, elle
-            # n'est pas acquise.
+            # mais sa cloture est EN COURS, elle n'est pas acquise. Son
+            # expiration (48 h, #22500) est appliquee par le PICKER, qui
+            # l'horodate -- le tapis rapide n'applique pas de filtre d'age aux
+            # marqueurs de livraison (cf `closure_dossier_verdict`).
             evs.append((i, FORME_DOSSIER))
         elif _released_covers_acceptance(text):
             evs.append((i, FORME_ATTESTATION))
