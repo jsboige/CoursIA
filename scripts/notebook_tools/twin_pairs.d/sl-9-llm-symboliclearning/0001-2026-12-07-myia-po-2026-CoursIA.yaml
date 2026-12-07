@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA
+python_sha: 9f9b1016544704ed61b6b9a346b7feb8e4f07b14
+csharp_sha: d36a42ea8f8796f5ffa0745d38a584b30496b666
+content_python_sha: ea609a59d46d79f7f312d60a98fdb4ca48a5b77ddead88a7b9fccb254b333738
+content_csharp_sha: 2bef63ed6564ca305cb31fea22773e653408a354f810e1396bf7a05911898efd
+reason: 'Creation de la paire (issue #30970) : jumeau C# ecrit cellule par cellule
+  face au Python (56 cellules, 24 code des deux cotes), execution integrale .net-csharp
+  24/24 sans erreur, les 20 cellules de calcul assertent les valeurs du repli deterministe,
+  les 4 exercices sont des stubs. Lecture des deux carnets ; aucune valeur de run
+  LLM reel n''est presentee comme recalculee.'
+audit_kind: manual
