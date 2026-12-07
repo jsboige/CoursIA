@@ -8,8 +8,8 @@ savait rien dire de deux barrieres de **FOND**, mesurees sur le fil lui-meme :
 1. **EPAISSE** -- le fil DECLARE que la part deleguable de l'item est
    epuisee. Cas #18258 : deux `[RELEASED]` successifs ecrivent « le reste de
    l'issue est expressement reserve au coordinateur, la part deleguable est
-   epuisee », puis le tapis ressert l'EPIC a chaque lane (la regle `RELACHEE`
-   ne tient que 3 jours). Le fil est ici l'autorite : c'est lui qui dit ce
+   epuisee », puis le tapis ressert l'EPIC a chaque lane (le gel par remise
+   de main a ete retire le 30/11, #27726). Le fil est ici l'autorite : c'est lui qui dit ce
    qu'il reste a faire dedans. La forme mesuree n'est PAS limitee aux
    conteneurs : #18258 n'en est pas un, et c'est pourtant le cas vise.
 
@@ -34,6 +34,9 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# #13737 tranche 4 : `delivery_grammar` et `released_covers` sont reloges
+# dans ce repertoire.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from delivery_grammar import container_delivery_state  # noqa: E402
 

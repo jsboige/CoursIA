@@ -3359,7 +3359,7 @@ def test_13610_symbol_predicate_unit_pair():
 # The two propres are deliberately NOT scripts/check_pr_perimeter.py, so the
 # #12201 self-hosting exemption (skip equality on a PR that edits the guard)
 # never fires -- here we exercise the ordinary subtraction path.
-_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-7-TTS-Voice-Benchmark.ipynb"
+_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb"
 _FILES_13637 = [
     {"path": _CARRIED_13637, "additions": 2708, "deletions": 2708},
     {"path": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
@@ -3410,7 +3410,7 @@ def test_13637_report_renders_carried_note_and_stale_signal():
     lines = format_report(report, None).splitlines()
     assert any("Périmètre effectif : 2 fichier(s)" in l for l in lines)
     assert any("dont 1 charrié(s)" in l for l in lines)
-    assert any("04-7-TTS-Voice-Benchmark.ipynb" in l for l in lines)
+    assert any("Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l for l in lines)
     assert any("STALE-BASE" in l for l in lines)
     assert any("2 j" in l for l in lines), "48 h must render as ~2 j (days bound)"
 
@@ -3437,9 +3437,9 @@ def test_13637_report_omits_age_when_unresolvable():
     # merged -- the displaced defect #13637 step 1+3 exists to close.
     cardinal = [l for l in lines if l.lstrip().startswith("— dont")]
     assert len(cardinal) == 1
-    assert "04-7-TTS-Voice-Benchmark.ipynb" not in cardinal[0]
+    assert "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" not in cardinal[0]
     assert any(
-        "04-7-TTS-Voice-Benchmark.ipynb" in l
+        "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l
         and l.lstrip().startswith("— charrié(s) de main")
         for l in lines
     ), "carried paths must be enumerated on the dedicated line"
@@ -3882,6 +3882,63 @@ def test_pr_diff_text_size_cap_is_narrow(monkeypatch):
     monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
     with pytest.raises(SystemExit):
         cpp._pr_diff_text(101)
+
+
+# ---------------------------------------------------------------------------
+# #28874 — `gh pr diff` refuse de CALCULER le diff (HTTP 422).
+# ---------------------------------------------------------------------------
+def test_pr_diff_text_falls_back_empty_on_computation_cap(monkeypatch, capsys):
+    """#28874: GitHub renonce a calculer le diff (`HTTP 422: this diff is
+    taking too long to generate`, `PullRequest.diff not_available`) alors que
+    `/pulls/N/files` repond en 0,9 s. Le garde rendait "PERIMETRE NON
+    MESURABLE" sur une PR dont il lisait le perimetre parfaitement : il perdait
+    la seule detection des mouvements de seuils, qui est consultative.
+    Mesure : #28393, 97 fichiers, trois tentatives, deux tetes."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", (
+            "gh error: HTTP 422: Server Error: Sorry, this diff is taking too "
+            "long to generate (https://api.github.com/graphql); "
+            "PullRequest.diff not_available"
+        )
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    assert cpp._pr_diff_text(28393) == ""
+    err = capsys.readouterr().err
+    assert "CALCULER" in err, err
+    # l'avertissement doit dire CE QUI n'a pas ete vu (les baseline-moves) ET
+    # par ou le perimetre est lu, pas laisser croire qu'il est inconnu.
+    assert "baseline-moves" in err, err
+    assert "/pulls/28393/files" in err, err
+
+
+def test_pr_diff_text_computation_cap_is_narrow(monkeypatch):
+    """Le filet du refus de CALCUL reste etroit, et ne reconnait PAS
+    l'orthographe de transport (`stream error ... CANCEL; received from peer`) :
+    elle nomme le flux qui s'est ferme, pas la panne qui l'a ferme, et peut
+    porter n'importe quel autre refus."""
+    import check_pr_perimeter as cpp
+
+    def fake_rc(args):
+        return 1, "", (
+            "gh error: HTTP 422: Validation Failed: something else entirely"
+        )
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_rc)
+    with pytest.raises(SystemExit) as exc:
+        cpp._pr_diff_text(101)
+    # fail-closed = exit 2, pas l'exit 0 du verdict UNKNOWN : la difference
+    # compte, un refus inconnu n'a pas le droit de degrader en silence.
+    assert exc.value.code == 2, exc.value.code
+
+    def fake_transport_rc(args):
+        return 1, "", "stream error: stream ID 3; CANCEL; received from peer"
+
+    monkeypatch.setattr(cpp, "_run_gh_rc", fake_transport_rc)
+    with pytest.raises(SystemExit) as exc:
+        cpp._pr_diff_text(101)
+    assert exc.value.code == 2, exc.value.code
 
 
 # --- #16085 : cardinal anaphorique delimite + provenance relayee en SHA ------

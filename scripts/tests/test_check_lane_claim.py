@@ -3586,7 +3586,7 @@ def test_run_check_paren_annotation_does_not_fabricate_block(capsys):
     # #10958 mirror returns all others unfiltered.
     rc = clc._run_check(
         p, "myia-po-2026:CoursIA-2",
-        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/01-1-OpenAI-TTS-Intro.ipynb"],
+        my_paths=["MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb"],
     )
     captured = capsys.readouterr()
     # CLEAR, not BLOCKED: the truncation yielded a single glob
@@ -4887,14 +4887,14 @@ def test_lint_epic_wide_marker_with_inferred_path_echoes_expected_shape(capsys):
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- tranche 04-7\n"
         "\n"
-        "Path : MyIA.AI.Notebooks/GenAI/Audio/04-7-TTS-Voice-Benchmark.ipynb\n"
+        "Path : MyIA.AI.Notebooks/GenAI/Audio/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb\n"
     )
     events = clc._parse_claim_events(comment(body, "2026-08-18T00:00:00Z"))
     clc._lint_claim_events(events, issue_number=11112)
     captured = capsys.readouterr()
     assert "INFO: marqueur CLAIMED epic-wide" in captured.err
     assert (
-        "MyIA.AI.Notebooks/GenAI/Audio/04-7-TTS-Voice-Benchmark.ipynb"
+        "MyIA.AI.Notebooks/GenAI/Audio/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb"
         in captured.err
     ), (
         "The inferred `Path:` MUST appear on stderr so the lane learns at "
@@ -5169,7 +5169,7 @@ def test_lint_warns_off_marker_scope_on_epic_wide(capsys):
     body = (
         "[CLAIMED] lane myia-po-2024:CoursIA-2 -- tranche 04-7\n"
         "\n"
-        "Paths: MyIA.AI.Notebooks/GenAI/Audio/04-7-TTS-Voice-Benchmark.ipynb\n"
+        "Paths: MyIA.AI.Notebooks/GenAI/Audio/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb\n"
     )
     events = clc._parse_claim_events(comment(body, "2026-08-20T12:00:00Z"))
     clc._lint_claim_events(events, issue_number=12072)
@@ -5177,7 +5177,7 @@ def test_lint_warns_off_marker_scope_on_epic_wide(capsys):
     assert "scope declare hors ligne de marqueur" in captured.err, (
         "le WARN doit nommer explicitement le defaut (#12072)"
     )
-    assert "04-7-TTS-Voice-Benchmark.ipynb" in captured.err, (
+    assert "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in captured.err, (
         "la ligne fautive doit etre exposee verbatim"
     )
     assert "paths: <g1>, <g2>" in captured.err, (
@@ -5212,7 +5212,7 @@ def test_run_check_summary_exposes_scope_declared_off_marker(capsys):
         comment(
             "[CLAIMED] lane myia-po-2024:CoursIA-2 -- tranche 04-7\n"
             "\n"
-            "Paths: MyIA.AI.Notebooks/GenAI/Audio/04-7-TTS-Voice-Benchmark.ipynb\n",
+            "Paths: MyIA.AI.Notebooks/GenAI/Audio/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb\n",
             "2026-08-20T12:00:00Z",
         ),
     )
@@ -5220,7 +5220,7 @@ def test_run_check_summary_exposes_scope_declared_off_marker(capsys):
     assert rc == 2  # #12322 NOT_SCOPED (epic-wide + caller has no scope)
     out = capsys.readouterr().out
     assert '"scope_declared_off_marker"' in out
-    assert "04-7-TTS-Voice-Benchmark.ipynb" in out
+    assert "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in out
     # Le claim n'est PAS re-scope : `paths` reste null dans le JSON.
     assert '"paths": null' in out
     assert '"query_scope": "EPIC_WIDE_NO_PATHS_DECLARED"' in out
@@ -6641,9 +6641,22 @@ def _no_open_prs(monkeypatch):
     happened the day this leg was first wired (#16451, #16306, #16102 all
     touched `check_unaddressed_nits.py`). A guard test must not depend on the
     fleet's live plateau.
+
+    #28869 -- the leg has TWO seams, and neutralising one left the other live:
+    `_compute_open_pr_collisions` (the `--paths` intersection) AND
+    `_find_open_prs_referencing_issue` (the IMPLICIT leg of #14300, which
+    resolves the repo through `GH_REPO`/`gh repo view`). Since #28869 an
+    IMPLICIT leg that was REQUESTED and could not run returns `exit 2` instead
+    of printing a CLEAR nobody measured -- correct, but it made these three
+    tests fail on any surface whose `GH_REPO` is unset or unusable, the CI
+    included, with `assert 2 == 0` and no claim of theirs in the way. Both
+    seams are patched here: the leg runs, measures nothing, and CLEAR is
+    earned rather than assumed.
     """
     monkeypatch.setattr(clc, "_compute_open_pr_collisions",
                         lambda paths, my_lane, prs=None: ([], []))
+    monkeypatch.setattr(clc, "_find_open_prs_referencing_issue",
+                        lambda issue_number, my_lane, prs=None, threshold=None: [])
 
 
 def _write_mixed_paths_payload(tmp_path):
@@ -6724,6 +6737,93 @@ def _collision_pr(number, lane, files, title="t"):
             "body": body, "files": [{"path": p} for p in files]}
 
 
+def _catalogue_pr(files=("MyIA.AI.Notebooks/GenAI/README.md",),
+                  depot="jsboige/CoursIA"):
+    """La PR du catalogue au long cours (#27771), regeneree par le workflow.
+
+    `depot` est la PROVENANCE de la tete (`headRepository`) : l'exemption
+    identifie la branche du depot amont, pas seulement son nom (#28347).
+    `depot=None` simule une PR dont la provenance n'a pas ete lue.
+    """
+    pr = {"number": 27771, "title": "chore(catalog): scheduled auto-regenerate",
+          "headRefName": "chore/catalog-refresh-pending",
+          "body": "Grain: MED/refactor -- lane myia-ai-01:CoursIA",
+          "files": [{"path": p} for p in files]}
+    if depot is not None:
+        pr["headRepository"] = depot
+    return pr
+
+
+def test_la_pr_du_catalogue_n_occupe_aucun_chemin():
+    """#27771 -- la PR du catalogue au long cours n'occupe aucun chemin.
+
+    Elle est regeneree par `catalog-cron.yml` et touche les README de
+    TOUTES les series : comptee comme occupant, elle bloque le claim de
+    chaque serie. Le CONTROLE POSITIF (une PR de travail reel sur le meme
+    chemin) reste entier.
+    """
+    chemin = "MyIA.AI.Notebooks/GenAI/README.md"
+    prs = [_catalogue_pr([chemin]),
+           _collision_pr(42, "other:CoursIA", [chemin])]
+    cols, own = clc._compute_open_pr_collisions([chemin], "me:CoursIA", prs=prs)
+    assert [c.number for c in cols] == [42], "seule la PR de travail reel occupe"
+    assert own == [], "la PR du catalogue n'est pas meme un chevauchement"
+
+
+def test_le_mode_paths_ignore_la_pr_du_catalogue():
+    """Le mode `--paths` rend 0 quand le seul occupant est la PR catalogue."""
+    rc = clc._run_check_paths(["MyIA.AI.Notebooks/GenAI/README.md"],
+                               "me:CoursIA", prs=[_catalogue_pr()])
+    assert rc == 0, "la PR du catalogue ne bloque pas le chemin"
+
+
+def test_une_branche_homonyme_dans_un_fork_occupe_le_chemin():
+    """#28347 -- une branche homonyme venue d'un fork est du TRAVAIL REEL.
+
+    L'exemption porte sur la branche **du depot amont** : comparee au seul
+    nom de la branche, elle ecarterait une PR de travail qui occupe les
+    README de toutes les series.
+    """
+    chemin = "MyIA.AI.Notebooks/GenAI/README.md"
+    prs = [_catalogue_pr([chemin], depot="un-fork/CoursIA")]
+    cols, own = clc._compute_open_pr_collisions([chemin], "me:CoursIA", prs=prs)
+    assert [c.number for c in cols] == [27771], (
+        "la branche homonyme d'un fork occupe le chemin")
+    assert own == [], "elle n'est pas un chevauchement de ma propre lane"
+
+
+def test_une_pr_sans_provenance_n_est_pas_exemptee():
+    """#28347 -- sans provenance lue, rien ne prouve l'origine du workflow.
+
+    Fail-CLOSED : l'absence de depot de tete vaut collision, pas exemption.
+    """
+    chemin = "MyIA.AI.Notebooks/GenAI/README.md"
+    prs = [_catalogue_pr([chemin], depot=None)]
+    cols, _own = clc._compute_open_pr_collisions([chemin], "me:CoursIA", prs=prs)
+    assert [c.number for c in cols] == [27771], (
+        "une PR sans provenance n'est pas exemptee")
+
+
+def test_le_cache_qui_neporte_pas_la_provenance_est_ignore(tmp_path, monkeypatch):
+    """#28347 -- un cache ecrit avant la provenance est traite comme absent.
+
+    Sans `headRepository`, l'exemption s'appuierait sur le seul nom de la
+    branche : le cache ancien est donc ecarte, et le fetch complet le
+    reecrit au format courant.
+    """
+    cache = tmp_path / "open-prs.json"
+    cache.write_text(json.dumps({
+        "format": "open-prs-v3",
+        "complete": True,
+        "count": 1,
+        "prs": [{"number": 1, "headRefName": "chore/catalog-refresh-pending",
+                 "files": [{"path": "MyIA.AI.Notebooks/GenAI/README.md"}]}],
+    }), encoding="utf-8")
+    monkeypatch.setattr(clc, "_OPEN_PRS_CACHE_PATH", str(cache))
+    assert clc._read_open_prs_cache() is None, (
+        "un cache sans provenance ne vaut pas preuve")
+
+
 def test_issue_mode_blocks_on_other_lane_open_pr(monkeypatch, tmp_path, capsys):
     """CONTROLE POSITIF #16570 -- le cas de l'incident.
 
@@ -6763,8 +6863,7 @@ def test_issue_mode_clear_when_pr_is_own_lane(monkeypatch, tmp_path, capsys):
     source = _write_payload(payload(comment(
         "[RELEASED] lane other:CoursIA", "2026-08-15T00:00:00Z",
     ), number=16176), tmp_path)
-    monkeypatch.setattr(clc, "_compute_open_pr_collisions",
-                        lambda paths, my_lane, prs=None: ([], []))
+    _no_open_prs(monkeypatch)
     rc = clc.main([
         "16176", "--lane", "myia-po-2024:CoursIA", "--from-json", source,
         "--no-stale", "--paths", "scripts/notebook_tools/wsl_papermill.py",
@@ -6787,7 +6886,8 @@ def test_issue_mode_degrades_to_warn_when_gh_fails(monkeypatch, tmp_path, capsys
     def _boom(paths, my_lane, prs=None):
         raise RuntimeError("gh pr list --state open failed (exit 1)")
 
-    monkeypatch.setattr(clc, "_compute_open_pr_collisions", _boom)
+    _no_open_prs(monkeypatch)       # the IMPLICIT leg runs and measures nothing
+    monkeypatch.setattr(clc, "_compute_open_pr_collisions", _boom)   # this one dies
     rc = clc.main([
         "16176", "--lane", "myia-po-2024:CoursIA", "--from-json", source,
         "--no-stale", "--paths", "scripts/notebook_tools/wsl_papermill.py",
@@ -7023,15 +7123,132 @@ def test_25082_les_paths_de_l_appel_restent_confrontes(monkeypatch, capsys):
 
 
 def test_25082_perimetre_de_la_jambe_table_de_verite():
-    """`_open_pr_leg_scope` -- les quatre cas, sans transport."""
+    """`_open_pr_leg_scope` -- les quatre cas, sans transport.
+
+    Le cas `[_SUIVANT] + ouvert` a changé au #29837 : un `--paths` EXPLICITE
+    restreint la jambe a lui-meme (intention immediate de la tranche) au lieu
+    de s'unir a la clause `paths:` du claim actif. Le perimetre large reste
+    disponible via `_open_pr_leg_wide_scope`, pour un conflit NOMME.
+    """
     ouvert = clc.ClaimEvent({"paths": [_LIVRE]})
     livre = clc.ClaimEvent({"paths": [_LIVRE], "locked": True})
     assert clc._open_pr_leg_scope(None, None) is None
     assert clc._open_pr_leg_scope([_SUIVANT], None) == [_SUIVANT]
     assert clc._open_pr_leg_scope(None, ouvert) == [_LIVRE]
-    assert clc._open_pr_leg_scope([_SUIVANT], ouvert) == [_SUIVANT, _LIVRE]
+    assert clc._open_pr_leg_scope([_SUIVANT], ouvert) == [_SUIVANT]
     assert clc._open_pr_leg_scope(None, livre) is None
     assert clc._open_pr_leg_scope([_SUIVANT], livre) == [_SUIVANT]
+
+
+# --- #29837 : un `--paths` etroit n'est pas elargi par le claim actif --------
+
+
+def _claim_actif_large(delivered: bool = False, pr: int = 29501):
+    """Payload d'un claim actif dont la clause `paths:` est LARGE.
+
+    `delivered=True` ajoute un `[DELIVERED]` dont la PR reste OUVERTE : le
+    marqueur n'est pas `locked`, son perimetre reste une intention (#25082).
+    """
+    events = [comment(f"[CLAIMED] lane {_PORTEUSE} -- paths: {_LIVRE}, {_SUIVANT}",
+                      "2026-11-08T20:00:00Z")]
+    if delivered:
+        events.append(comment(f"[DELIVERED] lane {_PORTEUSE} -- PR #{pr} "
+                              f"-- paths: {_LIVRE}, {_SUIVANT}",
+                              "2026-11-09T02:22:17Z"))
+    return payload(*events, number=29608)
+
+
+def test_29837_un_paths_etroit_nest_pas_elargi_par_le_claim_actif(
+        monkeypatch, capsys):
+    """CONTROLE POSITIF -- le cas mesure sur #29608 (issue #29837).
+
+    Claim actif LARGE, `--paths` ETROIT, et une PR ouverte d'une autre lane
+    qui touche un fichier DU CLAIM mais HORS `--paths` : le chemin demande
+    est libre, le verdict n'est pas `BLOCKED`.
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(29539, "myia-po-2027:CoursIA-2", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    captured = capsys.readouterr()
+    out = _json_out(captured)
+    assert rc == 0, captured.err
+    assert out["open_pr_collisions"] == []
+    assert out["open_pr_scope"] == [_SUIVANT]
+    # le conflit LARGE est NOMME, pas perdu
+    assert out["open_pr_wide_scope"] == [_LIVRE]
+    assert [c["number"] for c in out["open_pr_wide_collisions"]] == [29539]
+    assert "#29539" in captured.err
+    assert "HORS des `--paths`" in captured.err
+
+
+def test_29837_un_paths_etroit_reste_bloquant_sur_un_conflit_dedans(
+        monkeypatch, capsys):
+    """CONTROLE NEGATIF -- la restriction ne laisse rien passer.
+
+    La PR d'une autre lane touche un fichier qui EST dans les `--paths` :
+    le verdict reste `BLOCKED` (rc 2).
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26181, "myia-po-2027:CoursIA", [_SUIVANT]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    out = _json_out(capsys.readouterr())
+    assert rc == 2
+    assert [c["number"] for c in out["open_pr_collisions"]] == [26181]
+    assert out["open_pr_scope"] == [_SUIVANT]
+
+
+def test_29837_sans_paths_le_claim_actif_nourrit_encore_la_jambe(
+        monkeypatch, capsys):
+    """CONTROLE NEGATIF -- #18341 reste entier.
+
+    SANS `--paths`, la jambe porte sur la clause `paths:` du claim actif :
+    une PR d'une autre lane qui la touche bloque toujours.
+    """
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26051, "myia-po-2023:CoursIA", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(), _PORTEUSE,
+                        check_open_pr_paths=True)
+    out = _json_out(capsys.readouterr())
+    assert rc == 2
+    assert out["open_pr_scope"] == [_LIVRE, _SUIVANT]
+    assert [c["number"] for c in out["open_pr_collisions"]] == [26051]
+    # pas de perimetre large a nommer : la jambe n'a pas ete restreinte
+    assert out["open_pr_wide_scope"] is None
+
+
+def test_29837_une_livraison_a_pr_ouverte_nourrit_le_perimetre_large(
+        monkeypatch, capsys):
+    """#25082 reste entier -- un `[DELIVERED]` dont la PR est OUVERTE n'est
+    pas `locked` : son perimetre reste une intention, et le conflit hors
+    `--paths` est nomme."""
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [
+        _collision_pr(26051, "myia-po-2023:CoursIA", [_LIVRE]),
+    ])
+    rc = clc._run_check(_claim_actif_large(delivered=True), _PORTEUSE,
+                        pr_states=_pr_states(29501, "OPEN"),
+                        my_paths=[_SUIVANT], check_open_pr_paths=True)
+    captured = capsys.readouterr()
+    out = _json_out(captured)
+    assert rc == 0, captured.err
+    assert out["active_claims"][_PORTEUSE]["locked"] is False
+    assert out["open_pr_wide_scope"] == [_LIVRE]
+    assert "#26051" in captured.err
+
+
+def test_29837_perimetre_large_sans_paths_explicite_vide():
+    """`_open_pr_leg_wide_scope` -- sans `--paths`, rien a nommer."""
+    ouvert = clc.ClaimEvent({"paths": [_LIVRE]})
+    livre = clc.ClaimEvent({"paths": [_LIVRE], "locked": True})
+    assert clc._open_pr_leg_wide_scope(None, ouvert) is None
+    assert clc._open_pr_leg_wide_scope(None, livre) is None
+    assert clc._open_pr_leg_wide_scope([_LIVRE], ouvert) is None
+    assert clc._open_pr_leg_wide_scope([_SUIVANT], ouvert) == [_LIVRE]
+    assert clc._open_pr_leg_wide_scope([_SUIVANT], livre) is None
 
 
 # --- #12811 : gh/git émettent de l'UTF-8, l'encodage doit être épinglé --------
@@ -7867,20 +8084,40 @@ def test_implicit_absent_when_no_pr_references(monkeypatch, capsys):
     assert "CLEAR" in captured.out
 
 
-def test_implicit_undatable_pr_does_not_flip_the_caller_verdict(monkeypatch, capsys):
-    # #26751 -- la jambe IMPLICIT tourne DESORMAIS pour la lane appelante
-    # (elle ne tournait que si `mine is None`). L'invariant de la review
-    # 5429946072 est preserve par le FILTRE CHRONOLOGIQUE : une PR
-    # ANTERIEURE au claim signale que le claim a recouvre une livraison
-    # (verdict IMPLICIT), une PR POSTERIEURE reste subsumee par le claim
-    # (verdict CLEAR) -- les deux cas sont pintest dans
-    # scripts/tests/test_check_lane_claim_implicit.py.
+def test_implicit_undatable_tagged_pr_still_occupies(monkeypatch, capsys):
+    # #28787 -- la date de creation n'est demandee que pour une PR SANS tag de
+    # lane lisible. Ici la lane tierce est LISIBLE (`myia-po-2026:CoursIA`,
+    # distincte de l'appelante) : elle occupe le grain meme sans date, puisque
+    # `_find_open_prs_referencing_issue` exclut deja les PR de l'appelante.
     #
-    # Ici la PR n'a pas de date de creation : l'ORDRE ne peut pas etre
-    # etabli, donc la jambe ne fabrique pas de verdict (fail-open + WARN,
-    # meme posture que sur un `gh` mort). Le verdict de la lane reste
-    # CLEAR -- c'est le comportement d'avant #26751, preserve.
+    # Avant #28787 ce cas rendait CLEAR avec un WARN (l'ORDRE ne pouvait pas
+    # etre etabli) -- la meme classe de faux CLEAR que la mesure du 25/11 sur
+    # #28250, ou la date seule suffisait a blanchir une occupation tierce.
     monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [_PR_14293])
+    p = payload(comment("[CLAIMED] lane myia-po-2024:CoursIA -- supervise",
+                        "2026-09-02T10:00:00Z"),
+                number=14259)
+    rc = clc._run_check(p, "myia-po-2024:CoursIA",
+                        check_open_pr_paths=True)
+    assert rc == 3
+    captured = capsys.readouterr()
+    assert "IMPLICIT:" in captured.out
+    assert "#14293" in captured.out
+    brace = captured.out.find("{")
+    data, _ = json.JSONDecoder().raw_decode(captured.out[brace:])
+    assert data["my_active_claim"] is True
+    assert [f["number"] for f in data["implicit_occupation"]] == [14293]
+
+
+def test_implicit_undatable_untagged_pr_does_not_flip_the_caller_verdict(
+        monkeypatch, capsys):
+    # #26751 / #28787 -- une PR SANS tag de lane lisible ET sans date reste la
+    # seule ou l'ordre ne peut pas etre etabli : elle peut etre la livraison de
+    # l'appelante elle-meme, donc la jambe ne fabrique pas de verdict
+    # (fail-open + WARN, meme posture que sur un `gh` mort). Le verdict de la
+    # lane reste CLEAR -- comportement d'avant #26751, preserve.
+    untagged = dict(_PR_14293, body="See #14259")
+    monkeypatch.setattr(clc, "_gh_open_prs_with_files", lambda: [untagged])
     p = payload(comment("[CLAIMED] lane myia-po-2024:CoursIA -- supervise",
                         "2026-09-02T10:00:00Z"),
                 number=14259)
@@ -7921,19 +8158,25 @@ def test_implicit_leg_is_opt_in_at_the_run_check_level(monkeypatch, capsys):
     assert "IMPLICIT" not in capsys.readouterr().out
 
 
-def test_implicit_gh_failure_degrades_to_clear_with_warn(monkeypatch, capsys):
-    # Fail-open SIGNALE (#16570, meme posture) : une jambe qui ne peut pas
-    # mesurer ne fabrique pas de verdict -- WARN + CLEAR, jamais un 3 muet.
+def test_implicit_gh_failure_is_exit_2_unmeasured_never_clear(monkeypatch, capsys):
+    # #28869 (relecture ai-01 sur #28870, 27/11) -- ce contrat REMPLACE
+    # « WARN + CLEAR » (#16570) pour la jambe IMPLICIT : une jambe DEMANDEE
+    # qui ne peut pas mesurer ne rend pas CLEAR. Le code de retour etait lu
+    # comme une autorisation d'editer sur un perimetre que l'organe n'avait
+    # pas lu (#28097 : un tirage reporte sur un faux CLEAR). Elle rend
+    # `exit 2` (famille io/gh-error) : l'appelant branche, et le WARN nomme
+    # la cause. Toujours pas de 3 muet -- aucune lane n'est accusee.
     def _boom():
         raise RuntimeError("gh pr list --state open failed (exit 1): rate limit")
     monkeypatch.setattr(clc, "_gh_open_prs_with_files", _boom)
     p = payload(number=14259)
     rc = clc._run_check(p, "myia-po-2024:CoursIA",
                         check_open_pr_paths=True)
-    assert rc == 0
+    assert rc == 2
     captured = capsys.readouterr()
     assert "WARN" in captured.err and "IMPLICIT" in captured.err
-    assert "CLEAR" in captured.out
+    assert "IMPLICIT_UNMEASURED" in captured.err
+    assert "CLEAR:" not in captured.out
 
 
 def test_implicit_skipped_when_a_claim_blocks(monkeypatch, capsys):
@@ -8177,7 +8420,7 @@ _CLEAR_19796 = (
     " MyIA.AI.Notebooks/ICT/ICT-18b-WolframClasses-ThermoSignature-Python.ipynb"
     "\n\nGrain: DEEP/research-code -- prev: DEEP/research-code c.1159 #19843"
     " (Gorard Lean-34, MED re-qualifié)\n\nPris en releve du pool tapis (picker"
-    " hung Tell c.19246, fallback manuel). Plan : carnet ICT-18b confrontant les"
+    " hung (fallback manuel). Plan : carnet ICT-18b confrontant les"
     " 4 classes Wolfram (I/II/III/IV) à la signature thermodynamique via"
     " `ict.wolfram_step` (organe pli 2 #19793) et `ict.time_arrow` (organe"
     " ICT-18). 4 exercices : génération trajectoires-types, discrimination"
@@ -8427,6 +8670,10 @@ def test_gh_open_prs_cache_path_via_env(monkeypatch, tmp_path):
     """
     cached_prs = [{"number": 1, "title": "cached", "body": "",
                    "headRefName": "x", "files": [], "renames": [],
+                   # #28347 -- la provenance de la tete : sans elle, le cache
+                   # est traite comme absent (l'exemption de la PR du
+                   # catalogue s'appuierait sur le seul nom de la branche).
+                   "headRepository": "jsboige/CoursIA",
                    # #26751 -- la date de creation serveur de la PR : sans
                    # elle, le cache est traite comme absent (le filtre
                    # chronologique de la jambe IMPLICIT ne doit pas fonder un
@@ -8857,6 +9104,10 @@ def test_open_prs_cache_accepte_les_deux_graphies_de_date(monkeypatch,
             "count": 1,
             "prs": [{"number": 1, "title": "cache-courant", "headRefName": "b",
                      "body": "", "files": [], "renames": [],
+                     # #28347 -- la provenance de la tete fait partie du
+                     # format courant (elle est ce qui distingue la branche
+                     # du workflow d'une branche homonyme d'un fork).
+                     "headRepository": "jsboige/CoursIA",
                      key: "2026-11-14T10:00:00Z"}],
         }), encoding="utf-8")
         monkeypatch.setattr(clc, "_OPEN_PRS_CACHE_PATH", str(cache))
@@ -8987,6 +9238,9 @@ def test_open_prs_v2_complete_cache_is_trusted(monkeypatch, tmp_path,
     conservee)."""
     cached = [{"number": 5, "title": "cached-v2", "headRefName": "b",
                "body": "", "files": [], "renames": [],
+               # #28347 -- provenance de la tete : un cache du format
+               # courant la porte.
+               "headRepository": "jsboige/CoursIA",
                # #26751 -- date de creation serveur : un cache qui ne la
                # porte pas est traite comme absent (le fetch complet la
                # reecrit).
@@ -9457,3 +9711,130 @@ def test_backticked_scope_is_not_read_as_epic_wide():
 def test_lane_reference_index_deduplicates_repeated_issue():
     prs = [{"number": 9, "body": "[CLAIMED] lane myia-a:CoursIA -- #45\nVoir #45"}]
     assert clc._lane_open_prs_referencing(45, "myia-a:CoursIA", prs) == [9]
+
+
+# --- #28097 -- le depot des PRs ouvertes est celui de l'ISSUE --------------
+# Mesure du 2026-11-27 : `gh repo view` ne lit PAS `GH_REPO` (il resout le
+# remote du repertoire COURANT) alors que `gh issue view` / `gh api` de la
+# jambe ISSUE l'honorent. Lance depuis un autre checkout avec
+# `GH_REPO=jsboige/CoursIA`, l'organe lisait l'issue dans CoursIA et les PRs
+# ouvertes dans le depot du cwd : aucune PR ne citait plus le grain, d'ou
+# `implicit_occupation: []` AVEC `implicit_occupation_measured: true` -- un
+# CLEAR qui ne prouve rien (CoursIA#28097 : un tirage reporte, 0 token).
+
+
+def test_repo_des_prs_suit_gh_repo_sans_appeler_gh(monkeypatch):
+    monkeypatch.setenv("GH_REPO", "jsboige/CoursIA")
+
+    def _gh_interdit(*args, **kwargs):
+        raise AssertionError(
+            "gh repo view ne doit pas etre appele quand GH_REPO est pose")
+
+    monkeypatch.setattr(clc, "_run_bounded", _gh_interdit)
+    assert clc._gh_repo_name_with_owner() == "jsboige/CoursIA"
+
+
+def test_gh_repo_mal_forme_est_refuse_avec_sa_valeur(monkeypatch):
+    # La chaine part dans une requete GraphQL : une forme inattendue se refuse
+    # (la jambe devient NON MESUREE, bruyante) au lieu d'etre propagee.
+    monkeypatch.setenv("GH_REPO", "pas/un/slug")
+    monkeypatch.setattr(
+        clc, "_run_bounded",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("transport appele pour un GH_REPO invalide")))
+    with pytest.raises(RuntimeError) as excinfo:
+        clc._gh_repo_name_with_owner()
+    assert "pas/un/slug" in str(excinfo.value)
+
+
+def test_gh_repo_absent_garde_la_resolution_par_le_cwd(monkeypatch):
+    # Sans GH_REPO, rien ne change : `gh repo view` resout le depot courant.
+    monkeypatch.delenv("GH_REPO", raising=False)
+
+    class _Proc:
+        returncode = 0
+        stdout = "jsboige/CoursIA\n"
+        stderr = ""
+
+    monkeypatch.setattr(clc, "_run_bounded", lambda *a, **k: _Proc())
+    assert clc._gh_repo_name_with_owner() == "jsboige/CoursIA"
+
+
+# --- #28869 -- une jambe IMPLICIT DEMANDEE qui n'a pas tourne n'est pas CLEAR
+# Relecture ai-01 sur #28870 (27/11) : un `GH_REPO` mal forme fait lever la
+# jambe, rattrapee en `implicit_occupation_measured: false` + WARN -- puis
+# l'organe imprimait `CLEAR` a `exit 0`. Le code de retour disait a
+# l'appelant qu'il pouvait editer sur un perimetre que l'organe n'avait pas
+# lu (#28097 : un tirage reporte, 0 token, sur ce faux CLEAR).
+
+
+def test_implicit_leg_requested_but_unmeasured_is_exit_2_never_clear(
+        monkeypatch, capsys):
+    monkeypatch.setattr(clc, "_OPEN_PRS_MEMO", None)
+    monkeypatch.delenv("CHECK_LANE_CLAIM_OPEN_PRS_JSON", raising=False)
+    monkeypatch.setenv("GH_REPO", "pas/un/slug")
+
+    def _transport_interdit(*args, **kwargs):
+        raise AssertionError(
+            "aucun transport ne doit etre paye pour un GH_REPO invalide")
+
+    monkeypatch.setattr(clc, "_run_bounded", _transport_interdit)
+    p = payload(comment(
+        "[CLAIMED] lane myia-po-2024:CoursIA -- build the guard",
+        "2026-08-06T22:43:31Z",
+    ))
+    rc = clc._run_check(p, "myia-po-2024:CoursIA", check_open_pr_paths=True)
+    captured = capsys.readouterr()
+    assert rc == 2
+    # Le coeur du defaut : plus AUCUN CLEAR quand la mesure n'a pas eu lieu.
+    assert "CLEAR:" not in captured.out
+    assert "IMPLICIT_UNMEASURED" in captured.err
+    # La cause voyage avec le verdict : l'appelant corrige sans relire l'organe.
+    assert "pas/un/slug" in captured.err
+
+
+def test_implicit_leg_not_requested_keeps_clear_at_exit_0(
+        monkeypatch, capsys):
+    # Controle : sans demande de la jambe (lazy by outcome), l'absence de
+    # mesure n'est pas un verdict -- le CLEAR d'avant #28869 reste le
+    # comportement attendu, meme avec un GH_REPO invalide dans l'environnement.
+    monkeypatch.setattr(clc, "_OPEN_PRS_MEMO", None)
+    monkeypatch.setenv("GH_REPO", "pas/un/slug")
+    p = payload(comment(
+        "[CLAIMED] lane myia-po-2024:CoursIA -- build the guard",
+        "2026-08-06T22:43:31Z",
+    ))
+    rc = clc._run_check(p, "myia-po-2024:CoursIA")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "CLEAR:" in out
+
+
+# --- #21436 -- le jeu de repertoires suit la liste suivie ---------------------
+
+
+def test_tracked_dirs_is_memoised_per_tracked_list_and_follows_its_mutations():
+    # La phase de claims du tapis lourd reconstruisait cet ensemble 2 235 fois
+    # pour un resultat identique. Les deux appelants (`_resolve_dead_scope`,
+    # `_scope_is_creation`) ne font que tester l'appartenance : l'ensemble
+    # memoise est servi tel quel, et une mutation de la liste l'invalide.
+    tracked = clc._TrackedFiles(["a/b/c.txt", "a/d.txt", "top.txt"])
+    first = clc._tracked_dirs(tracked)
+    assert first == {"a", "a/b"}
+    assert clc._tracked_dirs(tracked) is first
+
+    tracked.append("a/b/e/f.txt")
+    assert clc._tracked_dirs(tracked) == {"a", "a/b", "a/b/e"}
+    tracked[0] = "x/y.txt"
+    # `a/b` reste : il est encore l'ancetre de `a/b/e/f.txt`.
+    assert clc._tracked_dirs(tracked) == {"a", "a/b", "a/b/e", "x"}
+
+    # Une liste brute n'est jamais memoisee (contrat du module) : le resultat
+    # reste juste, il est seulement recalcule.
+    plain = ["a/b/c.txt", "a/d.txt", "top.txt"]
+    once = clc._tracked_dirs(plain)
+    assert once == {"a", "a/b"}
+    assert clc._tracked_dirs(plain) is not once
+
+    assert clc._tracked_dirs(None) == set()
+    assert clc._tracked_dirs([]) == set()

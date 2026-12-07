@@ -28,6 +28,7 @@ le sleeve crypto seul sur Coinbase, sleeve IBKR en backtest parallèle.
 | `orchestrator.py` (`run_cycle` : un cycle de rééquilibrage, dry-run par défaut) | cœur livré, testé contre un courtier factice |
 | `ibkr_broker.py` (adaptateur IBKR de `Broker` : lignes UCITS, comptabilité de poche) | livré (2026-10-03), testé contre un faux client IB ; cycle à blanc validé en lecture seule sur IB Gateway paper |
 | `ibkr_cycle.py` (un cycle en ligne de commande, à blanc par défaut) | livré (2026-10-03) |
+| `breaker.py` (lire ou lever le disjoncteur d'une poche, sans connexion) | livré, testé (`tests/test_breaker.py`) |
 | `coinbase_sleeve.py` (wrapper coinbase-advanced-py, **MiCA**) | livré, **SOTA-OK code** (API vérifiée firsthand) |
 | `smoke_test_coinbase.py` (validation read-only) | livré, exit 2 = USER-HAND sans creds |
 | `binance_sleeve.py` (wrapper python-binance testnet, **legacy**) | livré, SOTA-OK (pré-MiCA) |
@@ -57,6 +58,12 @@ le sleeve crypto seul sur Coinbase, sleeve IBKR en backtest parallèle.
   passe la date UTC du cycle, et la fenêtre avance seule quand la date change. Une baisse
   lente étalée sur plusieurs séances relève donc du seuil de baisse depuis le pic, pas de
   celui-ci. Le blocage, lui, reste en place d'une séance à l'autre jusqu'à `clear_halt`.
+  `python -m paper_harness.breaker status --state-dir <dir>` lit l'état sans se connecter
+  (drapeaux, motif, baisse depuis le pic en pourcentage, aucun montant ; sortie 1 si la poche
+  est bloquée). `python -m paper_harness.breaker clear --state-dir <dir>` est à blanc ; avec
+  `--yes`, il sauvegarde `risk.json` sous un nom horodaté, appelle `clear_halt` et ajoute une
+  ligne d'audit à `breaker.jsonl`. Lever une liquidation fait repartir la mesure de la baisse
+  d'un nouveau pic, pris à la marque suivante.
 - Aucun secret n'est imprimé ; les credentials vivent uniquement dans le `.env` gitigné.
 
 ## SOTA-OK (Prong A)
@@ -126,6 +133,13 @@ appellera avant tout ordre :
   proportion, en parts entières. Sans cette contrainte, l'adaptateur du courtier refusait
   l'achat après l'envoi des ventes. La mesure sur 2005-2026 et le choix de cet ordre sont
   dans #19113.
+- Les achats sont dimensionnés sur le **pire cas** de chaque ordre quand l'adaptateur le
+  fournit (`worst_cash_need` : prix limite et commission ; une vente compte au plus bas de
+  son collier, commission déduite), c'est-à-dire sur ce que son propre contrôle mesure. Une
+  commission minimale ne se réduit pas avec la quantité : si la réduction proportionnelle
+  laisse encore les achats au-dessus du budget, le plus gros perd une part à la fois. Avant
+  ce correctif, le plan était dimensionné au prix de référence et le dernier achat d'un
+  premier cycle depuis les liquidités dépassait la trésorerie de la poche (#29755).
 
 `RiskGate.save` / `RiskGate.load` conservent le pic d'équité, l'équité d'ouverture, la date
 et l'équité de la dernière marque datée et un éventuel arrêt dans un fichier JSON, écrit de
@@ -182,7 +196,11 @@ arrondissent mieux une petite poche). Quatre choix le structurent :
   lève une erreur plutôt que de planifier à l'aveugle ; `price_sources` dit lequel a servi.
 - **Ordres.** Ordres limites avec un collier (`collar=0.005` : un achat au plus 0,5 %
   au-dessus du prix de référence), refusés si le compte n'est pas un compte paper (préfixe
-  `D`) ou si la connexion est en lecture seule. `place` attend les exécutions et les
+  `D`) ou si la connexion est en lecture seule. Un achat est aussi refusé quand son **pire
+  cas** dépasse les liquidités de la poche : exécution au prix limite, plus la commission
+  bornée par la grille publique du courtier (`max(3 EUR, 0,05 %)` en tarification fixe,
+  paramètres `commission_min` et `commission_rate`), que le compte paper applique aussi.
+  `place` attend les exécutions et les
   enregistre avant de rendre la main, pour que les ventes d'un cycle financent ses achats.
 
 `ibkr_cycle` enchaîne un cycle complet depuis la ligne de commande, **à blanc par défaut**
@@ -197,6 +215,9 @@ python -m paper_harness.ibkr_cycle --small-lines --max-position-pct 0.5
 # envoyer les ordres paper (« Read-Only API » décoché sur la passerelle)
 python -m paper_harness.ibkr_cycle --small-lines --max-position-pct 0.5 --send
 ```
+
+`--cash-reserve` règle la part de la poche laissée en liquidités, hors des cibles
+(0,002 par défaut, comme `CycleConfig`).
 
 Codes de sortie : 0 cycle fait, 2 refus (compte non paper, configuration incohérente),
 3 échec de connexion. `--max-position-pct` doit couvrir le plafond par ligne de la

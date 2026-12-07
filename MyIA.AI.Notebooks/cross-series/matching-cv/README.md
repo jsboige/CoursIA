@@ -17,6 +17,7 @@ L'objectif principal est de fournir un outil robuste, testable et performant pou
 -   **Pour une vue d'ensemble complète, commencez par le [document d'introduction](docs/INTRODUCTION.md).**
 -   Pour comprendre le fonctionnement interne, consultez l'[**architecture technique**](docs/ARCHITECTURE.md).
 -   Pour lancer l'application, suivez le [**guide de démarrage**](docs/GETTING_STARTED.md).
+-   Pour mesurer ce que le matcher retient **par sous-groupe** (séniorité, localisation), lisez l'[**audit d'équité**](docs/FAIRNESS.md) et lancez son rapport exécutable : `python scripts/fairness_report.py`.
 
 ## Lancement Rapide
 
@@ -92,7 +93,7 @@ Cette application illustre des concepts abordés dans plusieurs séries du cursu
 
 | Série | Concept | Connexion |
 |-------|---------|------------|
-| **GameTheory** | Gale-Shapley / Hospital-Resident | L'algorithme Stable utilise la variante Hospital-Resident de Gale-Shapley pour un appariement stable. Cf. `game_theory_lean/SocialChoice/` et les notebooks GameTheory-15x. |
+| **GameTheory** | Gale-Shapley / Hospital-Resident | L'algorithme Stable utilise la variante Hospital-Resident de Gale-Shapley pour un appariement stable. Cf. `GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/` et les notebooks GameTheory-15x. |
 | **GenAI** | Embeddings sémantiques + RAG | Les algorithmes sémantiques utilisent OpenAI `text-embedding-3-small` via Semantic Kernel, avec persistance ChromaDB (vector store). |
 | **ML** | Classification / Matching | Le matching par mots-clés est une baseline de classification supervisée. |
 

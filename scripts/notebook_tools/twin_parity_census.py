@@ -12,15 +12,30 @@ import json
 import sys
 
 
+def _garde_schema(organ, pairs) -> list:
+    """Schema COMPLET d'un registre lu par un mode de recensement.
+
+    DEUX gardes, pas une : les champs structures (`bridge_verdict`,
+    `parity_level`) et les COTES declares (#27098). Un mode de recensement
+    qui lit un registre corrompu doit le dire en SCHEMA ERROR (rc 2), jamais
+    le resumer ni le recenser en silence -- c'est le point 3 de la revue
+    Hermes 6102244835 : `--summary-by-verdict` et `--coverage` lisaient le
+    registre SANS la garde que les modes check/update ont.
+    """
+    errs = [e for pp in pairs for e in organ.validate_pair_fields(pp)]
+    errs += [e for pp in pairs for e in organ.twin_parity_base.erreurs_cotes(pp)]
+    return errs
+
+
 def run_summary_by_verdict(args, organ, reg_path):
     """Mode --summary-by-verdict, extrait verbatim (T7, #26364)."""
     load_registry = organ.load_registry
-    validate_pair_fields = organ.validate_pair_fields
     pairs = load_registry(reg_path)
-    # Fail-loud sur un bridge_verdict invalide avant de resumer : un resume
-    # qui ignore silencieusement une valeur hors enum est le defaut meme
-    # que #10439 vient corriger.
-    schema_errs = [e for pp in pairs for e in validate_pair_fields(pp)]
+    # Fail-loud sur un bridge_verdict invalide ET sur un cote non declare
+    # avant de resumer : un resume qui ignore silencieusement une valeur hors
+    # enum est le defaut meme que #10439 vient corriger ; un resume qui
+    # compte une entree sans second cote en cache le defaut de #27098.
+    schema_errs = _garde_schema(organ, pairs)
     if schema_errs:
         for e in schema_errs:
             print(f"SCHEMA ERROR: {e}", file=sys.stderr)
@@ -54,11 +69,108 @@ def run_summary_by_verdict(args, organ, reg_path):
     return 0
 
 
+def run_fingerprint(args, organ, reg_path, repo_root):
+    """Mode --fingerprint (#22267) : ce qui a bouge depuis le dernier audit.
+
+    Le registre atteste qu'une paire a ete relue « a parite », sans dire si
+    les cotes ont bouge ensemble. Ce mode mesure le delta structurel de
+    chaque cote declare (empreinte d'avant au blob enregistre, empreinte
+    d'apres au HEAD) et classe le drift :
+
+    - `ok` : rien n'a bouge ;
+    - `non-structurel` : tous les cotes ont bouge, aucun structurellement
+      (deux re-executions, deux reecritures de prose) ;
+    - `indetermine` : le MOUVEMENT d'au moins un cote est impossible a
+      mesurer -- carnet illisible a HEAD, ou aucune reference enregistree
+      pour ce cote au dernier audit ;
+    - `non-comparable` : le mouvement de chaque cote est mesure, mais la
+      comparaison structurelle est impossible (blob d'avant absent de
+      l'historique, ou clone partiel) -- l'asymetrie est ecartee par le
+      mouvement lui-meme ;
+    - `symetrique` : tous les cotes ont bouge, de facon equivalente ;
+    - `divergent` : tous les cotes ont bouge, mais differemment ;
+    - `asymetrique` : au moins un cote a bouge sans que les autres suivent --
+      la forme d'une rupture de parite, QUEL QUE SOIT le delta du cote qui a
+      bouge (l'empreinte ne voit ni la valeur d'une sortie ni le texte d'une
+      cellule), qui exige la lecture humaine de tous les carnets.
+
+    Le critere `--check` rend 1 des qu'une paire est `asymetrique` ou
+    `divergent` : ce sont les deux formes d'une parite qui ne tient plus.
+    `indetermine` et `non-comparable` sont des mesures incompletes, pas des
+    constats : ils s'affichent sans faire rougir le controle. Le mode reste
+    read-only.
+    """
+    load_registry = organ.load_registry
+    classify_pair_drift = organ.classify_pair_drift
+    pairs = load_registry(reg_path)
+    schema_errs = _garde_schema(organ, pairs)
+    if schema_errs:
+        for e in schema_errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
+    if args.family:
+        pairs = [pp for pp in pairs if pp.get("family") == args.family]
+    if args.pair is not None:
+        pairs = [pp for pp in pairs if pp.get("name") == args.pair]
+    results = [classify_pair_drift(repo_root, pp) for pp in pairs]
+    counts: dict[str, int] = {}
+    for r in results:
+        counts[r["classification"]] = counts.get(r["classification"], 0) + 1
+    n_asym = counts.get("asymetrique", 0)
+    n_div = counts.get("divergent", 0)
+    if args.json:
+        print(json.dumps({
+            "registry": str(reg_path),
+            "total": len(results),
+            "classification_counts": counts,
+            "asymmetric": n_asym,
+            "divergent": n_div,
+            "check_failed": bool(args.check and (n_asym or n_div)),
+            "pairs": results,
+        }, ensure_ascii=False, indent=2))
+    else:
+        for r in results:
+            tag = r["classification"].upper()
+            print(f"[{tag}] {r['name']} ({r['family']}, {r['parity_level']})")
+            if r["classification"] != "ok":
+                for s in r["sides"]:
+                    d = s.get("delta")
+                    ch = s.get("changed")
+                    etat = {True: "bouge", False: "inchange"}.get(ch, "illisible")
+                    if d is None:
+                        detail = (s.get("unreadable")
+                                  or "empreinte d'avant indisponible")
+                    else:
+                        moved = ", ".join(
+                            f"{k} {v:+d}" for k, v in sorted(d.items())
+                            if k not in ("headings_added", "headings_removed") and v
+                        )
+                        detail = moved or "aucun compteur bouge"
+                    print(f"       - {s['side']} : {etat}"
+                          f" ; {s.get('status', '?')} ; {detail}")
+                if not r["last_audit_has_reason"]:
+                    print("       (le dernier audit ne porte aucune raison : attestation sans preuve de lecture)")
+        print(f"\nTotal : {len(results)} paire(s) | " + " | ".join(
+            f"{k}={v}" for k, v in sorted(counts.items())))
+        if n_asym or n_div:
+            print(f"CONTROLE : {n_asym} paire(s) asymetrique(s), {n_div} divergente(s)"
+                  " -- parite a relire sur ces paires.")
+    return 1 if (args.check and (n_asym or n_div)) else 0
+
+
 def run_coverage(args, organ, reg_path, repo_root):
     """Mode --coverage, extrait verbatim (T7, #26364)."""
     load_registry = organ.load_registry
     scan_coverage = organ.scan_coverage
-    cov = scan_coverage(repo_root, load_registry(reg_path))
+    pairs = load_registry(reg_path)
+    # Meme garde de schema que les autres modes (Hermes 6102244835, point 3) :
+    # un registre corrompu ne se recense pas en silence.
+    schema_errs = _garde_schema(organ, pairs)
+    if schema_errs:
+        for e in schema_errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
+    cov = scan_coverage(repo_root, pairs)
     n_unreg, n_only = len(cov["unregistered"]), len(cov["csharp_only"])
     if args.json:
         print(json.dumps(cov, ensure_ascii=False, indent=2))
@@ -98,6 +210,14 @@ def run_per_pair(args, organ, reg_path, repo_root):
     # #8542) -> _load_registry_at_ref essaie le repertoire puis retombe sur
     # le fichier legacy.
     pairs_head = load_registry(reg_path)
+
+    # Meme garde partagee que les modes fleet-wide : valide les champs
+    # structurels et les cotes declares avant toute classification.
+    schema_errs = _garde_schema(organ, pairs_head)
+    if schema_errs:
+        for e in schema_errs:
+            print(f"SCHEMA ERROR: {e}", file=sys.stderr)
+        return 2
 
     # Application stricte des selecteurs (#21281, reliquat #20578) :
     # un nom ou une famille inconnue -> rc 2 avec la liste des noms
@@ -329,6 +449,7 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         "n_missing_csharp": 0,
         "n_no_audit": 0,              # paire sans audits ni last_audit
         "n_numbering_drift": 0,       # numeros de base distincts (#12933)
+        "n_drift_rust": 0,            # cote rust en anomaly, seul en cause (#27098)
     }
     ci_results = []
     for pp, r in zip(pairs, results):
@@ -342,13 +463,28 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         cur_cpy = r["current_content_python_sha"]
         cur_ccs = r["current_content_csharp_sha"]
 
+        # Cote rust declare (#27098) : le breakdown python / C# ci-dessous ne
+        # le lit pas. Un troisieme jumeau en drift, manquant, sans attestation
+        # ou illisible est dit par `status`, mais tombait dans un seau « ok ».
+        # Meme regle que dans check_pair : l'anomalie rust est evaluee quand
+        # le cote est DECLARE, jamais quand il est absent.
+        rec_ru = audit.get("rust_sha")
+        rec_cru = audit.get("content_rust_sha")
+        ru_anomaly = bool(pp.get("rust")) and (
+            "rust" in (r.get("drift_sides") or [])
+            or (rec_ru is None and rec_cru is None)
+            or (rec_cru is not None and r["current_content_rust_sha"] is None))
+
         entry_ci = {
             "name": r["name"],
             "family": r["family"],
             "parity_level": r["parity_level"],
             "status": r["status"],
             "details": list(r["details"]),
-            "has_content_sha_audit": bool(rec_cpy and rec_ccs),
+            # Paire Python+Rust (#27098) : sans cote C# declare, l'attestation
+            # de contenu est complete des qu'elle porte le cote python.
+            "has_content_sha_audit": bool(rec_cpy and (rec_ccs is not None
+                                                       or rec_cs is None)),
         }
 
         # NUMBERING-DRIFT (#12933) : compte dans SA categorie, sans
@@ -368,7 +504,11 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
             continue
 
         py_missing = (cur_py is None)
-        cs_missing = (cur_cs is None)
+        # Un cote C# non declare (#27098) n'est pas un carnet manquant.
+        cs_missing = (bool(pp.get("csharp")) and cur_cs is None)
+        # Deja comptee bloquante par un seau python / C# : l'anomalie rust ne
+        # la compterait pas une seconde fois (cf NUMBERING-DRIFT ci-dessus).
+        deja_bloquante = py_missing or cs_missing
         if py_missing:
             cat["n_missing_python"] += 1
         if cs_missing:
@@ -382,6 +522,7 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
         if entry_ci["has_content_sha_audit"]:
             if content_py_drift or content_cs_drift:
                 cat["n_drift_content"] += 1
+                deja_bloquante = True
             elif blob_py_drift or blob_cs_drift:
                 # Churn metadata-only carnet : INFORMATIF, jamais bloquant.
                 # `_content_sha` hache les cellules ET leurs outputs, en
@@ -408,13 +549,17 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
                     "content_sha) ; re-tamponner le blob SHA exigerait --force et "
                     "n'apporterait aucune information nouvelle (cf #9399 critere 2)."
                 )
-            else:
+            elif not ru_anomaly:  # une paire rouge sur le rust n'est pas « ok »
                 cat["n_ok_content"] += 1
         else:
             if blob_py_drift or blob_cs_drift:
                 cat["n_drift_blob"] += 1
-            else:
+                deja_bloquante = True
+            elif not ru_anomaly:
                 cat["n_ok_legacy"] += 1
+        if ru_anomaly and not deja_bloquante:
+            cat["n_drift_rust"] += 1
+            entry_ci["rust_anomaly"] = True
 
         ci_results.append(entry_ci)
 
@@ -425,7 +570,8 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
     # les anomalies, pour le reporting.
     n_blocking_drift = (cat["n_drift_blob"] + cat["n_drift_content"]
                         + cat["n_missing_python"] + cat["n_missing_csharp"]
-                        + cat["n_no_audit"] + cat["n_numbering_drift"])
+                        + cat["n_no_audit"] + cat["n_numbering_drift"]
+                        + cat["n_drift_rust"])
     n_total_drift = n_blocking_drift + cat["n_drift_legacy_after_content"]
 
     if args.json:
@@ -448,7 +594,8 @@ def run_ci_strict(args, organ, results, pairs, reg_path, n_ok, n_drift, n_missin
               f"drift_blob={cat['n_drift_blob']} drift_content={cat['n_drift_content']} "
               f"drift_legacy_after_content={cat['n_drift_legacy_after_content']} "
               f"missing_py={cat['n_missing_python']} missing_cs={cat['n_missing_csharp']} "
-              f"no_audit={cat['n_no_audit']} numbering_drift={cat['n_numbering_drift']}")
+              f"no_audit={cat['n_no_audit']} numbering_drift={cat['n_numbering_drift']} "
+              f"drift_rust={cat['n_drift_rust']}")
         for r in ci_results:
             if r["status"] != "OK":
                 print(f"  [{r['status']}] {r['name']} ({r['family']}, {r['parity_level']})")

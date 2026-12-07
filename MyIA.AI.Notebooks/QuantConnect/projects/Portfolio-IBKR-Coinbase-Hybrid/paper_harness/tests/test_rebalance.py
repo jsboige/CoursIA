@@ -94,6 +94,53 @@ def test_a_zero_target_sells_the_whole_holding_whatever_its_size():
     assert [(o.symbol, o.quantity) for o in orders] == [("B", -2)]
 
 
+def test_an_entry_under_the_band_is_bought():
+    # A line not held whose whole target (2 % of equity) is under a 3 % band:
+    # a rebalance would skip it, an entry must not (#30751).
+    orders = plan_orders({"A": 0.02, "B": 0.98}, {}, {"A": 100.0, "B": 100.0}, 100_000.0, band=3e-2)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", 20), ("B", 980)]
+    # A position recorded at zero is an entry too.
+    orders = plan_orders({"A": 0.02}, {"A": 0}, {"A": 100.0}, 100_000.0, band=3e-2)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", 20)]
+
+
+def test_an_entry_below_the_minimum_notional_is_still_skipped():
+    # Two shares = 200, under the 500 a broker would accept: the band exemption
+    # does not lift the minimum notional.
+    assert plan_orders({"A": 0.02}, {}, {"A": 100.0}, 10_000.0, band=3e-2, min_notional=500.0) == []
+
+
+def test_the_relative_band_scales_with_the_line():
+    # A 5 % line: target 50 shares of 10.0 out of 10 000. A 30 % relative band
+    # skips a trade under 150 and lets a larger one through, both ways.
+    kw = dict(prices={"A": 10.0}, equity=10_000.0)
+    assert plan_orders({"A": 0.05}, {"A": 45}, band_relative=0.3, **kw) == []
+    assert [o.quantity for o in plan_orders({"A": 0.05}, {"A": 30}, band_relative=0.3, **kw)] == [20]
+    assert plan_orders({"A": 0.05}, {"A": 60}, band_relative=0.3, **kw) == []
+    assert [o.quantity for o in plan_orders({"A": 0.05}, {"A": 65}, band_relative=0.3, **kw)] == [-15]
+    # The absolute 3 % band (300 here) is 60 % of this line: it skips the large gap too.
+    assert plan_orders({"A": 0.05}, {"A": 30}, band=3e-2, **kw) == []
+    # With both bands given, the larger threshold applies.
+    assert plan_orders({"A": 0.05}, {"A": 30}, band=3e-2, band_relative=0.3, **kw) == []
+
+
+def test_a_sell_inside_the_relative_band_can_still_fund_the_buys():
+    # Equity 10 000 = 600 in A + 5 000 in B + 4 400 cash. A is held 10 shares
+    # above its target (100 < 150 of a 30 % band on a 500 line): skipped by the
+    # band. Buying the 450 missing shares of B costs 4 500, 100 more than the
+    # cash, so the skipped sell of A is released to fund it.
+    args = ({"A": 0.05, "B": 0.95}, {"A": 60, "B": 500}, {"A": 10.0, "B": 10.0}, 10_000.0)
+    assert [(o.symbol, o.quantity) for o in plan_orders(*args, band_relative=0.3)] == [("B", 450)]
+    orders = plan_orders(*args, band_relative=0.3, cash=4_400.0)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", -10), ("B", 450)]
+
+
+@pytest.mark.parametrize("bad", [-0.1, float("nan"), float("inf")])
+def test_a_negative_or_non_finite_relative_band_is_refused(bad):
+    with pytest.raises(ValueError, match="band_relative"):
+        plan_orders({"A": 0.5}, {}, {"A": 10.0}, 1000.0, band_relative=bad)
+
+
 def test_plan_keeps_a_cash_reserve_for_fees():
     orders = plan_orders({"A": 1.0}, {}, {"A": 10.0}, equity=1000.0, cash_reserve=0.01)
     assert orders[0].quantity == 99
@@ -164,3 +211,33 @@ def test_scaled_buys_are_rounded_down_and_tiny_ones_dropped():
 def test_no_cash_left_keeps_the_sells_and_drops_every_buy():
     orders = plan_orders(**OVER, band=0.0, cash_reserve=0.002, cash=-3_000.0)
     assert all(o.quantity < 0 for o in orders)
+
+
+def _worst_case(symbol, quantity, price):
+    # fill at 0.5 % against us, commission max(3, 0.05 %): what a collared limit costs
+    value = abs(quantity) * price * (1.005 if quantity > 0 else 0.995)
+    commission = max(3.0, 0.0005 * value)
+    return value + commission if quantity > 0 else -(value - commission)
+
+
+def test_scaled_buys_fit_the_worst_case_including_a_minimum_commission():
+    from paper_harness.rebalance import OrderIntent
+    buys = [OrderIntent("A", 1_000, 1.0, 0.0, 0.5), OrderIntent("B", 1_000, 1.0, 0.0, 0.5)]
+    # Worst case 1 008 per buy, 2 016 in all, for 1 008 available: the factor 0.5
+    # gives 500 + 500, whose worst case is 1 011 -- the two 3-unit minimums do not
+    # scale. The largest buy then loses one share at a time (#29755).
+    kept = fit_to_cash(buys, available=1_008.0, cash_need=_worst_case)
+    assert [(o.symbol, o.quantity) for o in kept] == [("A", 499), ("B", 498)]
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in kept) <= 1_008.0
+    # without a cash need, the value at the reference: 504 + 504 = 1 008 fits
+    assert [o.quantity for o in fit_to_cash(buys, available=1_008.0)] == [504, 504]
+
+
+def test_plan_orders_sizes_on_the_cash_need_it_is_given():
+    kw = dict(target_weights={"A": 0.5, "B": 0.5}, positions={}, prices={"A": 1.0, "B": 1.0},
+              equity=2_000.0, cash_reserve=0.002, cash=2_000.0)
+    at_reference = plan_orders(**kw)
+    worst = plan_orders(**kw, cash_need=_worst_case)
+    assert sum(o.notional for o in at_reference) == pytest.approx(1_996.0)
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in worst) <= 2_000.0 - 4.0
+    assert sum(_worst_case(o.symbol, o.quantity, o.price) for o in at_reference) > 2_000.0

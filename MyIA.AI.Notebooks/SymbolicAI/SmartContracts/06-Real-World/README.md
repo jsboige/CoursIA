@@ -33,7 +33,7 @@ Le décompte des carnets de cette sous-série est tenu par le [catalogue des cou
 
 ## Comment lire ce README (Licence)
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par les sous-séries et la section « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Vous passez en production** : suivez la table du parcours principal, de haut en bas — testnet systématiquement avant mainnet.
 - **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-licence)) ; les paliers lettrés vivent en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md).
@@ -43,7 +43,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 23 | [SC-23-Cross-Chain-Python](SC-23-Cross-Chain-Python.ipynb) · [jumeau Rust](SC-23-Cross-Chain-Rust.ipynb) | Pourquoi déplacer un actif ou un message d'une chaîne à l'autre, comment Chainlink CCIP fait transiter des données on-chain de manière vérifiable, et où se cachent les attaques cross-chain (reentrancy de bridge, message spoofing) — contrats CCIP lus comme texte pédagogique | Licence | — |
+| 23 | [SC-23-Cross-Chain-Python](SC-23-Cross-Chain-Python.ipynb) · [jumeau Rust](SC-23-Cross-Chain-Rust.ipynb) · [jumeau C#](SC-23-Cross-Chain-CSharp.ipynb) | Pourquoi déplacer un actif ou un message d'une chaîne à l'autre, comment Chainlink CCIP fait transiter des données on-chain de manière vérifiable, et où se cachent les attaques cross-chain (reentrancy de bridge, message spoofing) — contrats CCIP lus comme texte pédagogique | Licence | — |
 | 24 | [SC-24-Testnet-Deploy-Python](SC-24-Testnet-Deploy-Python.ipynb) | Le déploiement public sur Sepolia via Alchemy/Infura (faucet, broadcast, interaction) et les transactions sur le XRP Testnet via `xrpl-py` — le cycle complet : connexion RPC, wallet, gas, vérification | Licence | — |
 | 25 | [SC-25-Mainnet-Deploy-Python](SC-25-Mainnet-Deploy-Python.ipynb) | Le choix d'un mainnet L2 (Base/Polygon/Arbitrum), l'estimation de coût, le déploiement réel, la checklist sécurité et la vérification du source sur l'explorateur (Basescan/Polygonscan) | Licence | — |
 | 26 | [SC-26-Final-Project-Python](SC-26-Final-Project-Python.ipynb) | Le capstone : DApp de vote complète assemblant gouvernance (SC-9), chiffrement Paillier des bulletins (SC-16/17), preuve ZKP de validité (SC-15), déploiement anvil puis testnet (SC-24) et tests Foundry (SC-12/14) | Licence | — |

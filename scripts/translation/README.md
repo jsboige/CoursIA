@@ -90,7 +90,31 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 ## CI
 
+**Sens retour dépôt de langue → hub** (`sync_csv_from_twin.py`, mode « PR entière », Epic #29530) : `--twin-root <CoursIA-<lang>> --pivot-root <hub> [jumeaux | --changed liste] [--apply]` parcourt les jumeaux `_<lang>.ipynb` modifiés, retrouve leur pivot (suffixe retiré) et le CSV qui les référence (`translations/**/*.csv`, colonne `notebook`, chemin complet). Verdicts par cellule : `ALIGNED` (markdown corrigé, pivot inchangé), `PIVOT_DRIFT` (pivot modifié depuis la génération, rien écrit, décision humaine), `CODE_DIFF` (code jamais recopié, portage manuel), `TWIN_ONLY_CELL` ; par carnet : `NO_CSV`. Sec par défaut ; `--apply` écrit les CSV du lot en tout-ou-rien (un round-trip non byte-identique refuse tout). Le mode un couple (`--csv/--pivot/--twin`) est inchangé.
+
 Le workflow `.github/workflows/translation-drift.yml` tourne sur les PR touchant les notebooks ou `translations/` : il exécute `check_translation_sync.py --check` et surface le drift sous forme d'annotation `notice` (non-bloquant, read-only — même philosophie que `catalog-drift.yml`). La resync elle-même (T3) n'est JAMAIS auto-commitée en CI : elle est proposée par la détection et exécutée manuellement par un agent (moteur Argumentum, #4957 §3).
+
+## generate_localized_repo.py (dépôts localisés, Epic #29530)
+
+Construit l'arbre d'un dépôt de langue `CoursIA-<lang>` **hors du hub**, en rendant chaque notebook du périmètre par T4 (`render_notebook.render`, importé) et en copiant les ressources non traduites (`MyIA.AI.Notebooks/` hors `.ipynb`, `docker-configurations/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`). Le harnais (`.claude/`, scripts de coordination, CSV) n'y entre pas. Plan complet : `docs/reference/localized-repos-generation-plan.md` (livré par une PR séparée de l'Epic).
+
+```bash
+# Dry-run (défaut) : rapport de couverture par série et coût d'une génération complète
+python scripts/translation/generate_localized_repo.py --lang en
+
+# Écriture réelle, cible HORS du hub ; rapport JSON dans un fichier
+python scripts/translation/generate_localized_repo.py --lang en --out D:/tmp/CoursIA-en --report rapport.json
+```
+
+Règles :
+
+- **Il ne traduit pas.** Un notebook dont une cellule markdown n'a pas de `text_<lang>` est sauté avec le motif `missing_translation` et ses cellules manquantes sont comptées (seuil 100 %, même borne que `--min-coverage 1.0` de T4). Traduire est le travail de T3.
+- **Refus (exit 2, rien n'est écrit)** : `--out` ou `--report` à l'intérieur du hub, langue hors `TARGET_LANGS` ou sans colonne `text_<lang>` dans aucun CSV, contrôle `check_perimeter.py` en échec.
+- **Jamais** de réseau, de moteur LLM, de `git init`, ni d'écriture dans le hub.
+- Motifs de saut : `lang_out_of_perimeter`, `source_missing`, `missing_translation`, `orphan_rows` (T4 refuse le rendu), `source_is_twin`, `render_error`.
+- Le rapport (JSON sur stdout avec `--json`, ou dans `--report`) porte par série : carnets référencés, dans le périmètre, rendus, sautés par motif, cellules sans traduction ; et globalement : nombre d'exécutions de rendu, fichiers à copier, temps écoulé.
+
+**Gabarits contributeur** (fille 7 de l'Epic, circuit décrit dans [`docs/reference/localized-repos-contribution-circuit.md`](../../docs/reference/localized-repos-contribution-circuit.md)) : l'organe émet `CONTRIBUTING.md` et `AGENTS.md` à la racine du dépôt de langue, copiés depuis `scripts/translation/templates/child-repo/`. Ils disent au contributeur — et à son assistant — que la prose se corrige dans l'édition, que le code se corrige au pivot français, et qu'un nouveau carnet s'adopte au hub avant d'être traduit. Un gabarit absent **refuse** la génération en mode écriture (`--out` : exit 2, rien n'est écrit) ; en dry-run, il est annoncé dans le rapport (champ `templates_missing`, ligne `gabarits absents (non emis)`) sans interrompre l'exécution. Le rapport les annonce séparément du décompte des fichiers copiés (champ `templates`).
 
 ## Voir aussi
 

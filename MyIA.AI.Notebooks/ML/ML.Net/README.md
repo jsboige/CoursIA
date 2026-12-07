@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: ML-ML.Net
-pedagogical_count: 29
-breakdown: ML.Net=29
-maturity: BETA=29
+pedagogical_count: 30
+breakdown: ML.Net=30
+maturity: BETA=29, DRAFT=1
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
@@ -16,6 +16,14 @@ ML.NET — la bibliothèque open-source de Microsoft — apporte le machine lear
 Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : préparation des données et feature engineering (ML-02), entraînement et AutoML (ML-03), évaluation rigoureuse par cross-validation et importance des variables (ML-04), que prolonge la validité statistique d'une comparaison entre modèles (ML-04b, complément Python et C#), puis les fonctionnalités avancées — prévision de séries temporelles par SSA (ML-05), interopérabilité ONNX (ML-06), systèmes de recommandation (ML-07), clustering non-supervisé par K-Means (ML-08) et détection d'anomalies par Randomized PCA (ML-09), puis l'introspection critique des benchmarks de détection d'anomalies (ML-09b), et enfin le Matrix Profile multidimensionnel, qui détecte sans rien apprendre (ML-09c) — avant un TP capstone qui marie ML.NET et la régression bayésienne d'Infer.NET.
 
 > **À qui s'adresse cette série** : développeurs C#/.NET découvrant le Machine Learning, équipes enterprise souhaitant intégrer du ML sans sortir de leur stack .NET, ou data scientists souhaitant servir des modèles en production dans des applications C#. Aucun prérequis en statistiques avancées — les concepts sont introduits progressivement dans chaque notebook.
+
+## Comment lire ce README
+
+Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pour tout le dépôt dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+
+- **Vous découvrez ML.NET** : suivez les deux tables du parcours — [fondamentaux](#fondamentaux-ml-01-à-ml-04) (ML-01 à ML-04), puis [fonctionnalités avancées](#fonctionnalités-avancées-ml-05-à-ml-09) (ML-05 à ML-09) — sans ouvrir les approfondissements.
+- **Vous creusez un palier** : ouvrez la section [Approfondissements](#approfondissements) de la marche qui vous intéresse — `04b`, `05b`, `07b`, `07c`, `09b`, `09c`.
+- **Vous cherchez un contrepoint Python** : la colonne des jumeaux signale le carnet scikit-learn ou statsmodels qui traite le même concept, et les carnets Python seuls vivent dans les approfondissements.
 
 ## Objectifs d'apprentissage
 
@@ -31,7 +39,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 ### Fondamentaux (ML-01 à ML-04)
 
-| # | Notebook | Contenu | Durée | Pour approfondir |
+| # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|---------|-------|------------------|
 | 01 | [ML-01-Introduction-CSharp](ML-01-Introduction-CSharp.ipynb) | Hello ML.NET World, pipeline de base · *jumeau [Python](ML-01-Introduction-Python.ipynb)* | 30-40 min | — |
 | 02 | [ML-02-Data-Features-CSharp](ML-02-Data-Features-CSharp.ipynb) | IDataView, TextLoader, encodage · *jumeau [Python](ML-02-Data-Features-Python.ipynb)* | 40-50 min | — |
@@ -40,7 +48,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 ### Fonctionnalités avancées (ML-05 à ML-09)
 
-| # | Notebook | Contenu | Jumeau Python (scikit-learn / statsmodels) | Durée | Pour approfondir |
+| # | Notebook | Ce qu'on y apprend | Jumeau Python (scikit-learn / statsmodels) | Durée | Pour approfondir |
 |---|----------|---------|---------------------------------------------|-------|------------------|
 | 05 | [ML-05-TimeSeries-CSharp](ML-05-TimeSeries-CSharp.ipynb) | **Time Series Forecasting** avec ForecastBySsa (SSA) | [ML-05-Python](ML-05-TimeSeries-Python.ipynb) — STL + SARIMA | 45-60 min | [05b](#approfondissement-05-series-temporelles) |
 | 06 | [ML-06-ONNX-CSharp](ML-06-ONNX-CSharp.ipynb) | **ONNX Integration** : modèles Python/PyTorch dans .NET | [ML-06-Python](ML-06-ONNX-Python.ipynb) — skl2onnx + onnxruntime (export côté Python du pont inter-langage) | 45-60 min | — |
@@ -54,7 +62,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 #### Autour de 04 — Évaluation
 
-| # | Notebook | Contenu | Écosystème | Durée |
+| # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 04b | [ML-04b-ModelComparison-Validity](ML-04b-ModelComparison-Validity-Python.ipynb) | Validité statistique des comparaisons de modèles : variance d'un split, bootstrap, t-test corrigé (Nadeau-Bengio), Bonferroni | [Python](ML-04b-ModelComparison-Validity-Python.ipynb) / [C#](ML-04b-ModelComparison-Validity-CSharp.ipynb) | 45-60 min |
 
@@ -62,7 +70,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 #### Autour de 05 — Séries temporelles
 
-| # | Notebook | Contenu | Écosystème | Durée |
+| # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 05b | [ML-05b-Series-Temporelles-Classiques](ML-05b-Series-Temporelles-Classiques-Python.ipynb) | **Socle statistique des séries temporelles** : ADF (stationnarité), ACF/PACF (ordres p/q), ARIMA/SARIMA, lissage exponentiel, backtest glissant | *standalone Python (statsmodels — le socle que ML-05 suppose)* | 60-75 min |
 
@@ -70,23 +78,23 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 #### Autour de 07 — Recommandation
 
-| # | Notebook | Contenu | Écosystème | Durée |
+| # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 07b | [ML-07b-SemanticIDs-Recommandation](ML-07b-SemanticIDs-Recommandation-Python.ipynb) | **Identifiants sémantiques** : tokeniser un item en codes quantifiés (le dispositif des recommandateurs génératifs), mesurer ce que cela vaut au démarrage à froid contre populaires, collaboratif et contenu, et tester les écarts au bruit (McNemar, bootstrap) | *standalone Python (scikit-learn, scipy — la limite froide de la factorisation matricielle, mesurée)* | 45-60 min |
-| 07c | [ML-07c-Sona-Recommandeur-Generatif](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | **Recommandeur génératif mono-modèle** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-15, RAG-02, stack Qwen-Omni) | *standalone Python (numpy — le paradigme et le vocabulaire, aucune valeur du papier)* | 45-60 min |
+| 07c | [ML-07c-Sona-Recommandeur-Generatif](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | **Recommandeur génératif mono-modèle** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-14, RAG-02, stack Qwen-Omni) | *standalone Python (numpy — le paradigme et le vocabulaire, aucune valeur du papier)* | 45-60 min |
 
 <a id="approfondissement-09-detection-anomalies"></a>
 
 #### Autour de 09 — Détection d'anomalies
 
-| # | Notebook | Contenu | Écosystème | Durée |
+| # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 09b | [ML-09b Python](ML-09b-TSAD-Benchmark-Flaws-Python.ipynb) · [C#](ML-09b-TSAD-Benchmark-Flaws-CSharp.ipynb) | **Évaluer des détecteurs** : SPC, vrai MLP de prévision, AUC/seuil/densité/annotations/position sur cinq séries UCR | Python.NET + scikit-learn ; mêmes données et budgets | 90 min |
 | 09c | [ML-09c-MatrixProfile-Multidim](ML-09c-MatrixProfile-Multidim-Python.ipynb) | **Matrix Profile multidimensionnel** : détection sans apprentissage (`stumpy`), condensation `min`/`max`, mSTAMP, l'anomalie répétée que `k=1` cesse de voir | *Python + C# (STUMPY via Python.NET)* | 45-60 min |
 
 ### TP Pratique
 
-| # | Notebook | Contenu | Durée |
+| # | Notebook | Ce qu'on y apprend | Durée |
 |---|----------|---------|-------|
 | TP | [TP-Prevision-Ventes-CSharp](TP-Prevision-Ventes-CSharp.ipynb) | Régression avec ML.NET + Infer.NET bayésien | 45-60 min |
 
@@ -96,7 +104,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 Le parcours débute par le notebook 1 qui présente l'écosystème ML.NET et construit votre premier pipeline en C# — un modèle de régression pour prédire le temps de trajet de taxis, suivi d'un classificateur pour détecter des transactions suspectes. Vous comprenez ainsi la structure de base : `MLContext` comme point d'entrée, le chargement de données, la définition du pipeline, et la prédiction.
 
-Le notebook 2 plonge dans la préparation des données — l'étape la plus chronophage en pratique. Vous apprendrez à manipuler `IDataView`, la structure colonnaire performante de ML.NET, à charger des fichiers CSV, à encoder des variables catégorielles, à gérer les valeurs manquantes, et à concaténer des features. Ce notebook utilise le dataset taxi-fare pour un exercice concret de prédiction de prix immobiliers.
+Le notebook 2 plonge dans la préparation des données — l'étape la plus chronophage en pratique. Vous apprendrez à manipuler `IDataView`, la structure colonnaire performante de ML.NET, à charger des fichiers CSV, à encoder des variables catégorielles, à gérer les valeurs manquantes, et à concaténer des features. Le notebook C# utilise le dataset taxi-fare pour préparer des données de prix de trajets ; son jumeau Python construit des données synthétiques en mémoire.
 
 ![Régression linéaire : prix d'une maison selon sa taille — droite apprise sur 4 points d'entraînement (cercles bleus) avec 15 points test (carrés orange), évaluation par hold-out et prédiction unique (étoile rouge, 2.5 kpi → 2.76)](assets/readme/ml-regression.png)
 *Figure extraite du jumeau Python ML-01-Introduction-Python (cellule 17, output 0). La relation linéaire entre la taille (en milliers de pieds carrés) et le prix (en centaines de milliers de dollars) est apprise sur un split entraînement/test explicite ; l'étoile rouge matérialise une prédiction ponctuelle (2.5 kpi → 2.76). Le pipeline ML.NET `IDataView` → `EstimatorChain` produit la même droite côté C# — limitation illustrative assumée : la figure documente le concept de régression linéaire et la mécanique split/prédiction, pas le code ML.NET lui-même (voir cellules 9-22 de `ML-01-Introduction-CSharp.ipynb`).*
@@ -286,7 +294,7 @@ Avoir une intuition de ces concepts aidera, mais ils sont **expliqués dans les 
 | Section | Contenu |
 |---------|---------|
 | Objet | Digérer l'architecture de production du recommandeur génératif Sona (Yandex Music) : un seul transformer sur l'historique chronologique, décodeur auto-régressif de Semantic IDs + module de ranking sur mémoire d'encodeur partagée, tokeniseur Qwen2.5-Omni figé |
-| Résonances cross-séries | Quatre fils du dépôt : ML-07/07b (génération de candidats par Semantic IDs), Infer-15 (versant probabiliste explicite), RAG-02 (retrieve → rerank), stack Qwen-Omni locale (même famille que le tokeniseur) |
+| Résonances cross-séries | Quatre fils du dépôt : ML-07/07b (génération de candidats par Semantic IDs), Infer-14 (versant probabiliste explicite), RAG-02 (retrieve → rerank), stack Qwen-Omni locale (même famille que le tokeniseur) |
 | Cellules auto-contenues | Quatre démos numpy : encodeur partagé à deux têtes, RQ → tuple de Semantic IDs, retrieve-then-rerank, contrastif génératif (rang) vs. probabiliste (crédibilité) |
 | Provenance | Aucune valeur numérique du rapport : le paradigme et le vocabulaire, écrits depuis la copie archivée au gisement |
 
@@ -341,7 +349,7 @@ Le [jumeau C#](ML-09c-MatrixProfile-Multidim-CSharp.ipynb) construit les signaux
 
 | Fichier          | Description                                                  |
 |------------------|--------------------------------------------------------------|
-| `taxi-fare.csv`  | Données courses taxi NYC (fourni localement, exclu du dépôt) |
+| `taxi-fare.csv` | Courses de taxi NYC pour ML-02 et ML-04 **C#** ; téléchargé si absent, non suivi dans CoursIA. Les jumeaux Python utilisent des données synthétiques en mémoire. |
 
 ## Installation
 
@@ -469,17 +477,25 @@ Certains trainers (LightGBM, SymSGD) nécessitent des packages NuGet supplément
 
 Vérifier dans ML-03 que tous les packages `#r "nuget:..."` du début du notebook sont bien exécutés avant d'appeler le trainer.
 
-### Le dataset taxi-fare.csv est introuvable
+### Accéder à `taxi-fare.csv` (ML-02 et ML-04 C#)
 
-Le dataset doit se trouver dans le même répertoire que le notebook. Vérifier :
+Les deux carnets C# cherchent le fichier relativement au **répertoire de travail du noyau**, pas nécessairement au dossier où se trouve le carnet. Pour le connaître, exécutez `System.IO.Directory.GetCurrentDirectory()` dans une cellule C#. La recherche essaie dans cet ordre :
 
-```csharp
-// En début de notebook, vérifier le chemin
-if (!File.Exists("taxi-fare.csv"))
-    Console.WriteLine("taxi-fare.csv non trouvé. Placer le fichier à côté du notebook.");
+1. `<répertoire courant>/data/taxi-fare.csv` ;
+2. `<répertoire courant>/taxi-fare.csv` ;
+3. si aucun des deux n'existe, téléchargement depuis [`dotnet/csharp-notebooks`](https://github.com/dotnet/csharp-notebooks/blob/main/machine-learning/data/taxi-fare.csv) vers **`<répertoire courant>/taxi-fare.csv`**. Le message affiché mentionne le dossier du notebook, mais c'est bien le répertoire courant qui détermine le chemin. Celui-ci doit être accessible en écriture et le réseau disponible.
+
+Sans réseau, copiez à l'avance le CSV dans l'un des deux emplacements depuis un support local. Si les deux existent, celui de `data/` est prioritaire. Le fichier est exclu du dépôt CoursIA : un clone ne le contient pas. Les notebooks Python ML-02 et ML-04 créent, eux, des données synthétiques en mémoire et ne lisent pas ce CSV.
+
+L'URL automatique vise `main`, une branche mobile : une exécution ultérieure peut recevoir une autre version. Pour conserver un exemplaire identifié, on peut télécharger la version ci-dessous **dans le répertoire de travail du noyau**, puis vérifier son empreinte avant de l'utiliser hors ligne :
+
+```bash
+# Depuis le répertoire de travail indiqué par Directory.GetCurrentDirectory()
+curl -fL 'https://raw.githubusercontent.com/dotnet/csharp-notebooks/7203f0e9cf6d36325f51a72190acd1386cc914db/machine-learning/data/taxi-fare.csv' -o taxi-fare.csv
+printf '%s  %s\n' '7945053060b903642a2ca5484a7edd0457ab4c01b4c9ac8f7d9df18d7bfd1b5c' 'taxi-fare.csv' | sha256sum -c -
 ```
 
-Le fichier `taxi-fare.csv` est fourni localement (exclu du dépôt via `.gitignore`). Placer le fichier dans le même répertoire que les notebooks.
+Cette référence fixe le commit amont `7203f0e9cf6d36325f51a72190acd1386cc914db` ; le fichier vérifié contient 25 143 609 octets. Conservez l'empreinte avec l'exemplaire si vous le déplacez ou partagez. S'il existe déjà un fichier dans `data/`, comparez aussi son empreinte ou retirez-le de ce chemin : il primerait sur le fichier téléchargé à la racine du répertoire courant.
 
 ### Les métriques de ML-04 semblent aberrantes (R² négatif, MAE très élevé)
 

@@ -53,7 +53,7 @@ qu'il ne fait pas).
 
 **Voie 3 B.0** : voie du retrait consenti d'une voix tierce tenue
 (bibliography-hygiene §2, audit-cross-source-distillation §3.1,
-02-2-XTTS-Voice-Cloning l.2018). Aucune voix clonee, aucun verbatim,
+Audio-02-02-XTTS-Voice-Cloning-Python l.2018). Aucune voix clonee, aucun verbatim,
 aucune archive media dans le depot. La methode (narration + composition
 + capture + mixage) est copiee ; le contenu ne l'est pas.
 """
@@ -677,13 +677,16 @@ def compose_narration_llm(
         f"environ {n_target} segments. Nomme les voix, synthés et effets "
         f"réellement présents dans le script ci-dessus."
     )
+    # #14755 : la generation 5.6 n'accepte que la temperature par defaut (1) ;
+    # un temperature=0.8 herite de la generation 4 est refuse en HTTP 400
+    # ("only the default (1) value is supported"). On n'en passe donc aucune :
+    # la sortie reste tenue par le prompt systeme et par validate_narration.
     response = client.chat.completions.create(
         model=model,
         messages=[
             {"role": "system", "content": NARRATION_SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
-        temperature=0.8,
     )
     raw = response.choices[0].message.content or ""
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip())

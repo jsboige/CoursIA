@@ -205,11 +205,14 @@ jobs:
         fi
         echo "OK: sorry count matches baseline exactly ($SORRY_TOTAL == $BASELINE)."
 
-    - name: Install elan
-      run: |
-        curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
-        ./elan-init -y --default-toolchain none
-        echo "$HOME/.elan/bin" >> $GITHUB_PATH
+    # #29945 : elan + la toolchain du lake passent par l'organe dedie
+    # `.github/actions/lean-elan` (meme cle de cache, memes reprises que le
+    # composite `.github/actions/lean-build` -- un seul organe, pas trois
+    # copies divergentes).
+    - name: Install elan and Lean toolchain
+      uses: ./.github/actions/lean-elan
+      with:
+        project-path: ${{ inputs.project-path }}
 
     # #27727 tranche 2 : cache PARTAGE de la SOURCE Mathlib — jumeau du pas
     # homonyme du composite .github/actions/lean-build (meme cle, meme staging
@@ -272,6 +275,11 @@ jobs:
            && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" = "true" ] \
            && [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ] \
            && [ "$(git -C "${RUNNER_TEMP}/mathlib-src" rev-parse HEAD 2>/dev/null)" = "$WANT_REV" ]; then
+          # Sans cache de lac, `.lake/packages` n'existe pas encore : `ln`
+          # refuse de creer un lien dont le parent est absent (run 45497650138,
+          # job 138849963264). Le cache du lac ne se rechauffe que si le build
+          # passe -- sans ce `mkdir`, un lac froid est bloque a jamais.
+          mkdir -p .lake/packages
           rm -rf .lake/packages/mathlib
           ln -sfn "$RUNNER_TEMP/mathlib-src" .lake/packages/mathlib
           echo "Mathlib source: shared cache (symlinked into .lake/packages, rev $WANT_REV verified)."
@@ -415,9 +423,12 @@ jobs:
         # deja retire les oleans du staging A TRAVERS le lien). Sinon (miss
         # partage = copie d'origine) : sur main, un premier peuplement du
         # staging a lieu, puis la source est ecartee de l'archive per-lake.
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
         if [ -L .lake/packages/mathlib ]; then
           rm .lake/packages/mathlib
-        else
+        elif [ -d .lake/packages/mathlib ]; then
           if [ "${{ github.ref }}" = "refs/heads/main" ] \
              && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" != "true" ]; then
             mkdir -p "${RUNNER_TEMP}/mathlib-src"
@@ -508,6 +519,13 @@ jobs:
         # d'ubuntu-latest, exit 143) -- la migrer sans le cap, c'est rougir
         # chaque build du lake sans avoir touche une preuve.
         build-jobs: ${{ matrix.build-threads || '' }}
+        # #27727 (politique de quota) : la cle `lake-cache` du manifeste passe
+        # telle quelle -- "true" pour un lac dont l'archive est maintenue, vide
+        # pour les autres, qui ne lisent ni n'ecrivent le quota Actions.
+        # `|| ''` : une cle absente du manifeste s'interpole en chaine vide,
+        # jamais en la chaine "null" -- et le composite ne restaure que sur
+        # la valeur exacte "true".
+        lake-cache: ${{ matrix.lake-cache || '' }}
     # Proof integrity (B.3) sur le chemin matriciel (#17336, template de
     # l'EPIC #17287) : opt-in par cle du manifeste -- une entree SANS
     # `axiom-target-modules` s'interpole en '' et le step est saute (les 19
@@ -584,9 +602,12 @@ jobs:
         # staging a lieu, puis la source est ecartee de l'archive per-lake.
         # Le HIT/KEY proviennent du composite (l'id vit dans
         # .github/actions/lean-build, expose en outputs du step `build`).
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
         if [ -L .lake/packages/mathlib ]; then
           rm .lake/packages/mathlib
-        else
+        elif [ -d .lake/packages/mathlib ]; then
           if [ "${{ github.ref }}" = "refs/heads/main" ] \
              && [ "${{ steps.build.outputs.mathlib-src-cache-hit }}" != "true" ]; then
             mkdir -p "${RUNNER_TEMP}/mathlib-src"
@@ -622,8 +643,12 @@ jobs:
     # n'ecrivent plus : une PR qui manque la cle repart du cache de main via
     # `restore-keys` (prefixe), au lieu d'ajouter sa propre copie de ~650 Mo.
     # Place APRES `Drop Mathlib oleans` : c'est l'etat allege qui doit partir.
+    # #27727 : `matrix.lake-cache == 'true'` garde aussi ce pas pour un lac
+    # sans cache. Sa restauration etant sautee, `lake-cache-hit` y est vide :
+    # sans cette clause `'' != 'true'` suffirait a ecrire l'archive qu'on
+    # vient de decider de ne pas maintenir.
     - name: Save Lake build artifacts (main only)
-      if: github.ref == 'refs/heads/main' && steps.build.outputs.lake-cache-hit != 'true'
+      if: github.ref == 'refs/heads/main' && matrix.lake-cache == 'true' && steps.build.outputs.lake-cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ${{ matrix.project-path }}/.lake

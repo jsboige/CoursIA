@@ -156,15 +156,18 @@ def sweep_execution_leftovers(target, keep_sandboxes: bool = False) -> list:
     return removed
 
 
-def strip_lean_comments(content: str) -> str:
-    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+def _scan_without_comments(content: str, *, keep_newlines: bool) -> str:
+    """The one comment scanner behind ``strip_lean_comments`` and
+    ``find_real_sorry_lines``.
 
-    Character-level scan: handles nested block comments (Lean allows them).
-    No string-literal awareness — Lean proofs virtually never contain the
-    token ``sorry`` inside a string literal, and over-stripping there cannot
-    create a false token.
+    ``keep_newlines=False`` compacts a block comment away entirely (the
+    historical output of ``strip_lean_comments``). ``keep_newlines=True``
+    keeps every newline of the input, so the result has the same line
+    numbers as the source: that is what lets a line-addressed caller find
+    real ``sorry`` tokens without re-deriving the nested-comment state
+    machine (two copies would drift the way the two error parsers of #6790
+    did).
     """
-    content = _require_str("content", content, allow_empty=True)
     out = []
     i, n, depth = 0, len(content), 0
     while i < n:
@@ -184,8 +187,47 @@ def strip_lean_comments(content: str) -> str:
             continue
         if depth == 0:
             out.append(content[i])
+        elif keep_newlines and content[i] == "\n":
+            out.append("\n")
         i += 1
     return "".join(out)
+
+
+def strip_lean_comments(content: str) -> str:
+    """Strip Lean line comments (``--``) and nested block comments (``/- -/``).
+
+    Character-level scan: handles nested block comments (Lean allows them).
+    No string-literal awareness — Lean proofs virtually never contain the
+    token ``sorry`` inside a string literal, and over-stripping there cannot
+    create a false token.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    return _scan_without_comments(content, keep_newlines=False)
+
+
+def find_real_sorry_lines(content: str) -> list[int]:
+    """1-based numbers of the lines holding at least one REAL ``sorry`` token.
+
+    Line-addressed twin of ``count_real_sorries`` (#1453, passe 30, defaut
+    D10): same comment scanner, same word-bounded token, so what an agent is
+    pointed at and what the success gates count cannot disagree.
+
+    ``TacticTools.file_find_sorry_lines`` used to test the bare substring
+    ``"sorry" in line``: on ``RepeatedGames/Panel.lean`` it reported 3 sorry
+    lines for 1 real token, two of them docstring prose, and the agent aimed
+    ``file_replace_sorry`` at prose.
+
+    A line comment or a block comment mentioning ``sorry`` is never a match;
+    ``exact sorry``, ``:= sorry``, a bare ``sorry`` and ``sorry -- note``
+    are. Two tokens on one line give one entry.
+    """
+    content = _require_str("content", content, allow_empty=True)
+    code = _scan_without_comments(content, keep_newlines=True)
+    return [
+        number
+        for number, line in enumerate(code.split("\n"), start=1)
+        if _SORRY_TOKEN_RE.search(line)
+    ]
 
 
 def count_real_sorries(content: str) -> int:
@@ -201,7 +243,8 @@ def count_real_sorries(content: str) -> int:
     Used everywhere a sorry tally is needed (FX-7, #1453): success gates,
     snapshot counters in tools.py, and run_prover_bg reporting all call this
     so their deltas stay consistent — the legacy substring counter was retired
-    repo-wide in one pass to avoid mixed-counter drift.
+    repo-wide in one pass to avoid mixed-counter drift. The line-addressed
+    twin is ``find_real_sorry_lines``.
     """
     content = _require_str("content", content, allow_empty=True)
     return len(_SORRY_TOKEN_RE.findall(strip_lean_comments(content)))
@@ -664,6 +707,69 @@ _UNPOSITIONED_ERROR_LINE_RE = re.compile(r"^\s*error:")
 # FX-5d: any `error:` token, positioned or not — its absence from a failed
 # build means the failure is not an elaboration verdict.
 _ANY_ERROR_RE = re.compile(r"\berror:")
+
+# --- Analyse des diagnostics Lean (D17, #1453 ; extraction #30914) ----
+# Le bloc ci-dessous vient de ``tools.py`` : bornes des corps de
+# diagnostic, fins de corps, et lecture d'une en-tete d'erreur.
+# Canonical Lean/Lake error marker (#8694) -- kept byte-identical to
+# ``LeanVerifier._ERROR_TOKEN`` (``agent_tests/lean_server.py``). Lean 4 spells
+# a diagnostic either bare (``error:``) or tagged with a diagnostic class
+# (``error(lean.unknownIdentifier):``); matching the SHAPE rather than the
+# literals we happened to have seen is what stops a new Lean spelling from
+# silently reopening the #6790 false negative. The two modules cannot share an
+# import (``lean_server.py`` lives one directory up and is spec-loaded by
+# ``prover/verifier.py``), so the agreement the docstrings claim is pinned by
+# ``tests/test_error_marker_contract.py`` instead of left to prose.
+_ERROR_TOKEN = r"error(?:\([^)]*\))?"
+
+# D17 (#1453, passe 30). A Lean diagnostic continues on the lines that follow
+# its header, and nothing in that body is optional for the agent: `unsolved
+# goals` carries the goals, `Type mismatch` the two types, a `rewrite`
+# failure the pattern, the target and the whole context -- after a BLANK line
+# (measured on `lean` 4.36.0, see tests/test_error_marker_contract.py). The
+# body ends at the next diagnostic of ANY severity, at a Lake status line
+# (progress glyph, ``Build failed.``), or at the end of the output. It is
+# bounded: one failed `aesop` can print every goal of its search tree.
+_ERROR_BODY_MAX_LINES = 20
+_ERROR_BODY_MAX_CHARS = 1500
+# ``warning:``/``info:`` diagnostics in either positional shape. Not errors
+# (they are never returned as entries), but each one ENDS the body of the
+# error printed before it.
+_OTHER_DIAGNOSTIC_RE = re.compile(
+    r"\d+:\d+:\s*(?:warning|info)(?:\([^)]*\))?:"
+    r"|^(?:warning|info)(?:\([^)]*\))?:"
+)
+# Lake's own status lines: job progress glyphs and the build verdict.
+_LAKE_STATUS_RE = re.compile(
+    r"^[✔✖⚠ℹ↳➔]\s|^Build (?:completed|failed)\b|^trace: "
+)
+
+
+def _match_lean_error_header(line: str) -> Optional[tuple]:
+    """The error diagnostic starting on ``line``, else ``None``.
+
+    Returns ``(line_number_or_None, text_after_the_marker)`` for the four
+    shapes ``_parse_lean_errors`` has always recognised, in their historical
+    order. Extracted so the continuation scan can ask "does this line START
+    a diagnostic?" from the same patterns instead of a second copy of them.
+    """
+    # Standard positional: <file>:<line>:<col>: error: <msg>
+    m = re.search(r"(\d+):(\d+): " + _ERROR_TOKEN + r": (.*)", line)
+    if m:
+        return int(m.group(1)), m.group(3)
+    # Lake-prefix positional: error: <file>:<line>:<col>: <msg>  (grain a-2)
+    m = re.search(_ERROR_TOKEN + r": .*?(\d+):(\d+): (.*)", line)
+    if m:
+        return int(m.group(1)), m.group(3)
+    # Non-positional, substring form: <file>: error: <msg> (module-level)
+    m = re.search(r":\s*" + _ERROR_TOKEN + r":", line)
+    if m:
+        return None, line[m.end():].strip()
+    # Non-positional, line-start form: error: <msg> (message-only / lake-prefix no-col)
+    m = re.match(_ERROR_TOKEN + r":", line.lstrip())
+    if m:
+        return None, line.lstrip()[m.end():].strip()
+    return None
 
 
 def _probe_replaced_lines(
@@ -1473,6 +1579,57 @@ def build_def_type_warnings(filepath: str, goal_state: str) -> str:
 # proof itself (smoke ``zero_add_smoke``, 2026-11-03).
 _INLINE_BY_SORRY_RE = re.compile(r"^(?P<prefix>.*\bby)\s+sorry\s*(?:--.*)?$")
 
+# #1453 (pass 29, forensic of RepeatedGames/Panel.lean:67): the splice wrote
+# every replacement line at the sorry's column, so the body of a nested block
+# (``have h : T := by`` and the lines under it) landed OUTSIDE the ``by`` and
+# the verify probe answered ``unsolved goals`` for a harness reason, not a
+# model one. The other splicer of the repo (``file_replace_sorry``) preserves
+# the relative indentation. The rule below stays additive: a line more
+# indented than the one before it is a block body only when that line opens a
+# block; any other extra indentation is cosmetic and the line stays a sibling,
+# as before.
+_BLOCK_OPENER_TAIL_RE = re.compile(r"(?:\b(?:by|in|with|then|else|do)|=>|:=)\s*$")
+_BLOCK_OPENER_HEAD_RE = re.compile(r"^(?:calc|conv)\b")
+_BULLET_ONLY_RE = re.compile(r"^·$")
+_TRAILING_COMMENT_RE = re.compile(r"--.*$")
+_NEST_STEP = 2
+
+
+def _opens_indented_block(stripped_line: str) -> bool:
+    """True when an indented line that follows is the BODY of a block."""
+    code = _TRAILING_COMMENT_RE.sub("", stripped_line).rstrip()
+    return bool(_BULLET_ONLY_RE.match(code)
+                or _BLOCK_OPENER_TAIL_RE.search(code)
+                or _BLOCK_OPENER_HEAD_RE.match(code))
+
+
+def _replacement_lines(replacement: str, indent: int) -> List[str]:
+    """Replacement lines at the sorry's column, block bodies one step deeper.
+
+    The first non-empty line sets the base column; a line more indented than
+    the previous one goes ``_NEST_STEP`` deeper when that line opens a block.
+    """
+    out: List[str] = []
+    # Stack of (column in ``replacement``, indent relative to the first line).
+    stack: List[Tuple[int, int]] = []
+    opens_block = False
+    for raw in replacement.split("\n"):
+        if not raw.strip():
+            continue
+        stripped = raw.strip()
+        width = len(raw) - len(raw.lstrip())
+        if not stack:
+            stack.append((width, 0))
+        else:
+            while len(stack) > 1 and width < stack[-1][0]:
+                stack.pop()
+            top_width, top_rel = stack[-1]
+            if width > top_width and opens_block:
+                stack.append((width, top_rel + _NEST_STEP))
+        out.append(" " * (indent + stack[-1][1]) + stripped)
+        opens_block = _opens_indented_block(stripped)
+    return out
+
 
 def splice_sorry_replacement(lines: List[str], sorry_line: int,
                              replacement: str) -> Tuple[List[str], int, int]:
@@ -1485,6 +1642,10 @@ def splice_sorry_replacement(lines: List[str], sorry_line: int,
     - A line ending in ``... by sorry`` keeps its prefix (the declaration
       signature); the replacement goes on the following lines, indented two
       columns under that line.
+    - Inside the replacement, the line after a block opener (``by``, ``=>``,
+      ``with``, ``calc``, a bare ``·``...) keeps its nesting: it goes two
+      columns deeper than the opener. Extra indentation that follows no
+      opener is cosmetic and is dropped.
 
     Returns ``(new_lines, n_replacement_lines, line_shift)`` where
     ``line_shift`` is how many lines the region after the sorry moved down.
@@ -1497,13 +1658,80 @@ def splice_sorry_replacement(lines: List[str], sorry_line: int,
         if m:
             prefix_lines = [m.group("prefix")]
             indent += 2
-    indent_str = " " * indent
-    replacement_lines = [indent_str + ln.strip()
-                         for ln in replacement.strip().split("\n") if ln.strip()]
+    replacement_lines = _replacement_lines(replacement, indent)
     new_lines = (lines[:sorry_line - 1] + prefix_lines + replacement_lines
                  + lines[sorry_line:])
     line_shift = len(prefix_lines) + max(0, len(replacement_lines) - 1)
     return new_lines, len(replacement_lines), line_shift
+
+
+def build_verdict_absence(result: dict) -> Tuple[Optional[str], str]:
+    """Rend la raison pour laquelle ``result`` ne porte AUCUN verdict de build.
+
+    Le build passe par l'organe confine (``scripts/lean/lean_exec.py``,
+    #15666), qui peut le REFUSER -- ``organ_refused`` (admission saturee, lake
+    sans backend epingle, rc -2) -- ou le tuer a son budget horloge
+    (``wall_clock_timeout``). Sa sortie est alors vide ou tronquee : aucun
+    ``error:`` n'y est parsable, et une decision prise sur la seule sortie lit
+    « zero erreur » comme « compile ». Mesure fondatrice (banc #24581, passe
+    c6d du 29/11, DEMO 55) : sonde dite compilante sur la tactique
+    ``exact hb.core_nonempty`` alors qu'aucun build n'avait tourne.
+
+    Returns:
+        ``(None, "")`` quand le build a produit un verdict, sinon
+        ``(kind, detail)`` avec ``kind`` parmi ``organ_refused``,
+        ``wall_clock_timeout`` et ``no_verdict`` (echec declare sans sortie :
+        absence de verdict, jamais preuve d'echec).
+    """
+    if result.get("organ_refused"):
+        return ("organ_refused",
+                str(result.get("organ_refused_reason") or "(no reason given)"))
+    if result.get("wall_clock_timeout"):
+        return ("wall_clock_timeout",
+                f"wall-clock budget exhausted (timeout_s={result.get('timeout_s')})")
+    if result.get("success") is False and not str(
+            result.get("raw_output", "") or "").strip():
+        return ("no_verdict", "build reported failure with an empty output")
+    return (None, "")
+
+
+def _absent_verdict_result(stage: str, absence: str, detail: str,
+                           source: dict, sorry_line: int) -> dict:
+    """Payload uniforme d'une absence de verdict (sonde ou rebuild reel).
+
+    ``stage`` vaut ``probe`` ou ``persist`` ; ``error_type`` devient
+    ``<stage>_<absence>``. Le contrat est le meme que celui d'un echec
+    ordinaire -- plus ``verdict_absent`` et les champs d'organe -- pour que
+    l'appelant n'ait pas a distinguer deux formes.
+    """
+    where = "isolated probe build" if stage == "probe" else "real-module rebuild"
+    refused = absence == "organ_refused"
+    error_msg = (
+        f"NO COMPILE VERDICT: the {where} did not run to a verdict "
+        f"({absence}: {detail}). The tactic is neither confirmed nor "
+        f"refuted -- this is NOT a tactic failure. See #15666."
+    )
+    return {
+        "success": False,
+        "errors": error_msg,
+        "raw_error": error_msg[:500],
+        "error_type": f"{stage}_{absence}",
+        "residual_goals": [],
+        "distant_errors": [],
+        "all_errors": source.get("errors", ""),
+        "time_s": source.get("time_s", 0),
+        "backend": source.get("backend", ""),
+        "persisted": False,
+        "real_build_ok": False if stage == "persist" else None,
+        "resolved_sorry_line": sorry_line,
+        "statement_sorry_defs": [],
+        "axiom_probe": None,
+        "verdict_absent": absence,
+        "organ_refused": refused,
+        "organ_refused_reason": (
+            str(source.get("organ_refused_reason") or "") or None
+            if refused else None),
+    }
 
 
 def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
@@ -1530,6 +1758,13 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
         ``persisted`` (bool: the real file now holds the replacement) and
         ``real_build_ok`` (bool|None: real-module rebuild verdict, None if not
         attempted).
+
+    Fail closed: when either build returns NO verdict (organ refusal, wall-clock
+    kill, failure with an empty output) the result is ``success=False`` with
+    ``error_type`` ``<stage>_<organ_refused|wall_clock_timeout|no_verdict>``,
+    ``verdict_absent`` naming the cause and ``organ_refused``/``
+    organ_refused_reason`` mirrored -- the tactic is neither confirmed nor
+    refuted, and the real file is restored untouched (#24581).
     """
     filepath = _require_str("filepath", filepath)
     replacement = _require_str("replacement", replacement, allow_empty=True)
@@ -1541,37 +1776,50 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     if sorry_line < 1 or sorry_line > len(lines):
         return {"success": False, "errors": f"Line {sorry_line} out of range"}
 
-    # P5 fix (2026-05-23): if the target line doesn't contain sorry, search
-    # nearby for the actual sorry. Line numbers shift as the file is edited.
-    # P1 fix (2026-05-26): bounded search + same-proof-block validation to
-    # prevent target-mismatch (picking a sorry from a different theorem).
-    MAX_RELOCATION_RANGE = 30  # hard cap on relocation distance
+    # P5: relocate only within the declaration containing the requested anchor.
+    MAX_RELOCATION_RANGE = 30
     sorry_text = lines[sorry_line - 1]
-    if "sorry" not in sorry_text:
-        # Search within bounded range for the nearest sorry
+    if not _SORRY_TOKEN_RE.search(strip_lean_comments(sorry_text)):
+        target_decl, _, target_header_line, _ = find_enclosing_declaration(
+            lines, sorry_line)
         candidates = []
         for i, line in enumerate(lines):
-            if "sorry" in line:
-                dist = abs(i + 1 - sorry_line)
-                if dist <= MAX_RELOCATION_RANGE:
-                    candidates.append((dist, i + 1))
-        if candidates:
-            candidates.sort()
-            # Validate: relocated sorry must be in the same proof block
-            # (same or closer indentation than the target, not inside a
-            # nested theorem/lemma/def)
-            actual_line = candidates[0][1]
-            actual_indent = len(lines[actual_line - 1]) - len(lines[actual_line - 1].lstrip())
-            target_indent = len(sorry_text) - len(sorry_text.lstrip())
-            if actual_line != sorry_line and actual_indent <= target_indent + 2:
-                print(f"  P5: sorry_line {sorry_line} has no sorry, "
-                      f"using nearest at {actual_line} (relocated, "
-                      f"indent {actual_indent}<={target_indent+2})")
-                sorry_line = actual_line
-                sorry_text = lines[sorry_line - 1]
-            elif actual_indent > target_indent + 2:
-                print(f"  P5: nearest sorry at {actual_line} rejected: "
-                      f"indent {actual_indent} too deep vs target {target_indent}")
+            if not _SORRY_TOKEN_RE.search(strip_lean_comments(line)):
+                continue
+            candidate_line = i + 1
+            if abs(candidate_line - sorry_line) > MAX_RELOCATION_RANGE:
+                continue
+            candidate_decl, _, candidate_header_line, _ = (
+                find_enclosing_declaration(lines, candidate_line))
+            if (target_header_line is not None
+                    and candidate_header_line == target_header_line
+                    and candidate_decl == target_decl):
+                candidates.append((abs(candidate_line - sorry_line), candidate_line))
+        if not candidates:
+            return {
+                "success": False,
+                "errors": (f"P5 anchor moved: no sorry remains in the "
+                           f"declaration at line {sorry_line}"),
+                "error_type": "p5_anchor_moved",
+                "resolved_sorry_line": sorry_line,
+                "persisted": False,
+                "real_build_ok": None,
+            }
+        candidates.sort()
+        actual_line = candidates[0][1]
+        print(f"  P5: sorry_line {sorry_line} relocated within its "
+              f"declaration to {actual_line}")
+        sorry_line = actual_line
+        sorry_text = lines[sorry_line - 1]
+    elif find_enclosing_declaration(lines, sorry_line)[2] is None:
+        return {
+            "success": False,
+            "errors": f"P5 anchor moved: no declaration at line {sorry_line}",
+            "error_type": "p5_anchor_moved",
+            "resolved_sorry_line": sorry_line,
+            "persisted": False,
+            "real_build_ok": None,
+        }
     new_lines, n_replacement_lines, line_shift = splice_sorry_replacement(
         lines, sorry_line, replacement)
     new_content = "\n".join(new_lines)
@@ -1599,6 +1847,15 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     # Filter errors to only those near the target sorry line
     # (``line_shift`` comes from splice_sorry_replacement above).
     raw_output = result.get("raw_output", "")
+
+    # Fail closed when the build produced NO verdict (#24581, banc c6d du
+    # 29/11): an organ refusal or a wall-clock kill leaves an empty output,
+    # whose absence of ``error:`` lines the parsing below would read as
+    # "compiles". The probe file is already removed at this point.
+    absence, absence_detail = build_verdict_absence(result)
+    if absence:
+        return _absent_verdict_result("probe", absence, absence_detail,
+                                      result, sorry_line)
 
     # Collect ALL error locations first
     all_error_lines = []
@@ -1788,6 +2045,10 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     # broken or with a regressed proof.
     persisted = False
     real_build_ok = None
+    # Champs d'absence de verdict (None / False quand un verdict a eu lieu).
+    verdict_absent = None
+    organ_refused = False
+    organ_refused_reason = None
     if is_success and persist_on_success:
         original_content = content
         try:
@@ -1800,6 +2061,16 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
                              .relative_to(Path(project_dir).resolve()).as_posix())
             Path(filepath).write_text(new_content, encoding="utf-8", newline="")
             real_result = verifier.verify_project_file(real_relative, force=True)
+            # #1453 (passe 27) : un REFUS d'admission de l'organe (rc == -2)
+            # ne veut pas dire « le module compile » — AUCUN build n'a tourne.
+            # La sortie brute est alors vide (ou sans diagnostic Lean), donc
+            # les trois tests ci-dessous (real_has_error / implicit_sorry /
+            # sorry_dropped) passeraient tous, et la substitution serait
+            # persistee comme verifiee alors que rien n'a ete compile. Le
+            # re-verify finale traite deja ce cas comme un refus
+            # (_ReverifyUnknown("organ_refused"), provers.py) : le chemin de
+            # persistance doit rendre la meme decision.
+            organ_refused = bool(real_result.get("organ_refused"))
             real_output = real_result.get("raw_output", "") or ""
             # Real module must be error-free, carry no implicit-sorry warning,
             # and the textual sorry count must strictly drop (the replacement
@@ -1813,7 +2084,36 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
             implicit_sorry = count_implicit_sorries(real_output) > 0
             sorry_dropped = (count_real_sorries(new_content)
                              < count_real_sorries(original_content))
-            if real_has_error or implicit_sorry or not sorry_dropped:
+            # Fail closed on a rebuild that produced NO verdict (#24581):
+            # the three checks above read an empty output as "clean" -- an
+            # organ refusal would otherwise be written back as a proven
+            # replacement. Restore the original and report the cause.
+            real_absence, real_detail = build_verdict_absence(real_result)
+            if real_absence:
+                Path(filepath).write_text(original_content, encoding="utf-8", newline="")
+                is_success = False
+                real_build_ok = False
+                error_type = f"persist_{real_absence}"
+                if organ_refused:
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        "rebuild was REFUSED by the organ (no build ran): "
+                        f"{real_result.get('organ_refused_reason') or '(no reason)'}. "
+                        "Original restored — an absent build is not a clean build."
+                    )
+                    if real_output:
+                        error_msg += "\n" + real_output[:400]
+                else:
+                    error_msg = (
+                        "Replacement compiled in isolation but the real module "
+                        f"rebuild produced NO VERDICT ({real_absence}: "
+                        f"{real_detail}). Original restored."
+                    )
+                verdict_absent = real_absence
+                organ_refused_reason = (
+                    str(real_result.get("organ_refused_reason") or "") or None
+                    if organ_refused else None)
+            elif real_has_error or implicit_sorry or not sorry_dropped:
                 Path(filepath).write_text(original_content, encoding="utf-8", newline="")
                 is_success = False
                 real_build_ok = False
@@ -1872,6 +2172,10 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
         # axiom probe) evidence, for caller-side reporting/telemetry.
         "statement_sorry_defs": statement_sorry_defs,
         "axiom_probe": axiom_probe_note or None,
+        # #24581: absence de verdict (sonde OU rebuild reel) et cause d'organe.
+        "verdict_absent": verdict_absent,
+        "organ_refused": organ_refused,
+        "organ_refused_reason": organ_refused_reason,
     }
 
 

@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: QuantConnect-kelly_lean
-pedagogical_count: 6
-breakdown: kelly_lean=6
-maturity: BETA=6
+pedagogical_count: 9
+breakdown: kelly_lean=9
+maturity: BETA=9
 -->
 
 # kelly_lean — optimalité du critère de Kelly (log-croissance)
@@ -42,6 +42,22 @@ flowchart TD
     G -->|"condition du 1er ordre g'(f*) = 0"| STAR
     STAR --> OPT -.-> UNIQ
 ```
+
+## Comment lire ce README
+
+- **Vous voulez le résultat** : la section des théorèmes prouvés donne les deux énoncés phares —
+  `kelly_optimal` (majoration) et `kelly_unique` (unicité du maximiseur) — et leurs lemmes supports.
+- **Vous voulez la preuve** : [Stratégie de preuve](#stratégie-de-preuve) montre comment `log t ≤ t − 1`
+  remplace toute concavité abstraite ; [Modules](#modules) donne le fichier et le rôle de chaque brique.
+- **Vous voulez le reconstruire** : [Build](#build) porte la commande `lake build` et ce qui l'accompagne
+  en CI.
+- **Vous voulez l'enseigner** : [Notebooks compagnons](#notebooks-compagnons) ordonne les carnets — le
+  volet Python, puis le jumeau à kernel Lean, puis les quatre extensions numérotées.
+- **Vous cherchez ce qui n'est pas fait** : [Jalon ouvert](#jalon-ouvert-non-sorry-backed) et
+  [Approfondissements](#approfondissements) nomment les pistes écartées et les généralisations hors
+  périmètre.
+- Les comptes (`sorry`, jobs de build) se lisent dans le [Build](#build) et la CI, pas dans la prose
+  de cette page.
 
 ## Stratégie de preuve
 
@@ -126,14 +142,15 @@ périmètre du cadre canonique de Kelly (pari de Bernoulli).
 Le lake est le livrable formel (`lake build` = preuve d'exécution, convention des
 lakes frères) ; les notebooks compagnons le rendent pédagogique :
 
-| Notebook | Rôle |
+| Notebook | Ce qu'on y apprend |
 |---|---|
-| [`Kelly_companion-Python.ipynb`](Kelly_companion-Python.ipynb) | **Volet numérique (Python)** : montre, côte à côte avec les théorèmes prouvés, pourquoi `f*` maximise le taux de croissance espéré `g(f)` et pourquoi tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) est strictement sous-optimal — narration économique, figures et lien trading. |
+| [`Kelly_companion-Python.ipynb`](Kelly_companion-Python.ipynb) · [jumeau C#](Kelly_companion-CSharp.ipynb) | **Volet numérique (Python)** : montre, côte à côte avec les théorèmes prouvés, pourquoi `f*` maximise le taux de croissance espéré `g(f)` et pourquoi tout sur-pari (`f > f*`) ou sous-pari (`f < f*`) est strictement sous-optimal — narration économique, figures et lien trading. |
 | [`Kelly_companion-Lean.ipynb`](Kelly_companion-Lean.ipynb) | **Jumeau à kernel Lean 4** : chaque énoncé du lake est importé et vérifié par le noyau Lean lui-même (`#check`, `#print axioms`, exemples re-prouvés en cellule) — les énoncés qui compilent, pas la prose recopiée. |
 | [`Kelly_companion-Fractional-Python.ipynb`](Kelly_companion-Fractional-Python.ipynb) | **Carnet 1 — fraction de Kelly** : mesure le compromis que le module [`Kelly/Fractional.lean`](Kelly/Fractional.lean) prouve (`growth(c*f*) ≤ growth(f*)`, egalite seulement pour `c = 1`) — la fraction `c*f*` perd de la log-croissance esperee par rapport a `f*`, mais elle reduit fortement la variance du log-capital realise. C'est la reponse chiffree au « pourquoi demi-Kelly ». |
+| [`Kelly_companion-Fractional-CSharp.ipynb`](Kelly_companion-Fractional-CSharp.ipynb) | **Jumeau C# du carnet 1** : le meme compromis croissance/variance rejoue en .NET (BCL seule, aucun NuGet, aucun reseau) — memes entrees (`p = 0.55`, `b = 1`, `T = 2000`), memes seuils, memes tolerances ; les colonnes deterministes (`g·T`, `std`) sont identiques a la source Python, les quantites stochastiques sont les resultats reels du jumeau (generateur xorshift64* a la place du PCG64 de NumPy). |
 | [`Kelly_companion-Optimist-Bias-Python.ipynb`](Kelly_companion-Optimist-Bias-Python.ipynb) | **Carnet 2 — biais de l'optimiste** : quand `p` est estime, le praticien applique `kellyFrac(p_hat)` a un `p_hat ~ N(p, sigma)` au lieu du `p` reel ; le carnet mesure la surexposition moyenne produite par cette erreur d'estimation. |
 | [`Kelly_companion-Multi-Issue-Python.ipynb`](Kelly_companion-Multi-Issue-Python.ipynb) | **Carnet 3 — multi-issue** : etend le critere a deux paris independants et verifie que l'allocation optimale `(f_1, f_2)` maximise la somme des log-croissances individuelles, en regard du module [`Kelly/MultiIssue.lean`](Kelly/MultiIssue.lean). |
-| [`Kelly_companion-Cotes-Dynamiques-Python.ipynb`](Kelly_companion-Cotes-Dynamiques-Python.ipynb) | **Carnet 4 — cotes dynamiques** : quand la cote nette `b_t` varie dans le temps, compare le re-equilibrage a chaque pas au re-equilibrage paresseux. Volet hors lake, sans module Lean en regard. |
+| [`Kelly_companion-Cotes-Dynamiques-Python.ipynb`](Kelly_companion-Cotes-Dynamiques-Python.ipynb) · [jumeau C#](Kelly_companion-Cotes-Dynamiques-CSharp.ipynb) | **Carnet 4 — cotes dynamiques** : quand la cote nette `b_t` varie dans le temps, compare le re-equilibrage a chaque pas au re-equilibrage paresseux. Volet hors lake, sans module Lean en regard. |
 
 Les quatre carnets numerotes sont **livres et executes** : ils correspondent aux
 quatre etapes du plan de croissance trace dans l'issue
@@ -141,3 +158,13 @@ quatre etapes du plan de croissance trace dans l'issue
 [#16231](https://github.com/jsboige/CoursIA/issues/16231)). Les modules Lean
 `Fractional` et `MultiIssue` accompagnent les carnets 1 et 3 ; les carnets 2 et 4
 sont purement numeriques.
+
+## Approfondissements
+
+| Fil | Où continuer | Ce qu'on y apprend |
+|---|---|---|
+| La preuve par la concavité | [Jalon ouvert](#jalon-ouvert-non-sorry-backed), `Kelly/Growth.lean` | la voie écartée — `StrictConcaveOn` puis le maximiseur unique de Mathlib — et pourquoi la tangente du log atteint le même résultat plus élémentairement |
+| Au-delà du pari de Bernoulli | [Jalon ouvert](#jalon-ouvert-non-sorry-backed), module [`Kelly/Bet.lean`](Kelly/Bet.lean) | ce que le cadre canonique suppose (deux issues, cote connue) et ce qu'une distribution continue ou multi-issues demanderait en plus |
+| Le position sizing en pratique | [`Kelly_companion-Fractional-Python.ipynb`](Kelly_companion-Fractional-Python.ipynb), [`Kelly_companion-Optimist-Bias-Python.ipynb`](Kelly_companion-Optimist-Bias-Python.ipynb) | pourquoi on joue une fraction de `f*` plutôt que `f*`, et pourquoi un `p` estimé surexpose même quand la formule est juste |
+| La référence et la feuille de route | Kelly (1956), *A New Interpretation of Information Rate*, BSTJ ; [#4052](https://github.com/jsboige/CoursIA/issues/4052), [#4038](https://github.com/jsboige/CoursIA/issues/4038) | l'article d'origine, et la place de ce lake dans la roadmap Lean du dépôt (Tier 2) |
+| La série qui consomme ce théorème | [QuantConnect](../README.md) | comment le position sizing démontré ici innerve les stratégies de la série trading, du sizing d'un pari au vol-targeting |

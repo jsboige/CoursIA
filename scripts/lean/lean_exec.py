@@ -150,6 +150,7 @@ import subprocess
 import sys
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 EXIT_OK = 0
@@ -1584,6 +1585,169 @@ def effective_granted(granted: int, budget: int) -> int:
     return max(0, min(granted, budget))
 
 
+def cap_memoire(avail_mb: int, mem_per_job_mb: int) -> int:
+    """Nombre de compilations Lean que la memoire restante peut heberger.
+
+    Le cap machine-wide compte des PROCESSUS ; la memoire se paie par
+    COMPILATION. La grandeur qui doit tenir est donc le **produit**
+    ``places x mem_per_job_mb``, pas le seul nombre de processus : a
+    6144 Mo libres et 2048 Mo par compilation, trois compilations tiennent,
+    quel que soit le cap de processus (#28840).
+    """
+    return max(0, int(avail_mb) // max(1, int(mem_per_job_mb)))
+
+
+def raison_depassement_memoire(
+    engaged: int, avail_mb: int, mem_per_job_mb: int
+) -> str | None:
+    """Raison nommee quand ``engaged`` compilations engagees depassent la
+    borne memoire, ou ``None``.
+
+    ``engaged`` est le produit des places demandees par la memoire d'une
+    compilation : c'est lui qui doit tenir, jamais le compte de processus.
+    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
+    toolchain -- le temoin du defaut #28840.
+    """
+    borne = cap_memoire(avail_mb, mem_per_job_mb)
+    if engaged <= borne:
+        return None
+    return (
+        f"concurrence effective {engaged} compilations > borne memoire "
+        f"{borne} ({avail_mb} Mo disponibles / {mem_per_job_mb} Mo par "
+        f"compilation)"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Admission machine-wide (T2 #15666, decoupee de `run_command` en tranche T7
+# de #26364) — la decision est pure, les effets restent dans `_attempt`.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AdmissionVerdict:
+    """Verdict nomme d'un passage d'admission.
+
+    ``kind`` vaut ``ok``, ou le nom du refus que ``_attempt`` renvoie :
+    ``telemetry`` (mesure impossible, fail-closed), ``insufficient`` (budget
+    nul), ``cap`` (cap machine-wide sur l'une des deux populations),
+    ``memory`` (borne memoire).
+    """
+    kind: str
+    reason: str | None = None
+    granted: int = 0
+    budgets: dict | None = None
+    population: int = 0
+    memory_transient: bool = False
+
+
+def evaluer_admission(
+    *,
+    native_pop: int,
+    population_source: str,
+    resources: dict,
+    registered: int,
+    jobs: int,
+    budget: int,
+    cap: int,
+    mem_per_job_mb: int,
+) -> AdmissionVerdict:
+    """Tranche l'admission machine-wide sur des mesures DEJA faites.
+
+    L'ordre des paliers est celui de l'organe depuis #15666 : comptage de
+    population (fail-closed), telemetrie (fail-closed), budget accorde, cap
+    sur la population native, cap sur les budgets enregistres, borne memoire
+    sur les deux populations. Le premier palier qui refuse gagne — l'ordre
+    est donc une regle, pas un detail : une telemetrie absente se nomme meme
+    quand le budget serait aussi insuffisant.
+
+    Les textes de refus sont ceux de l'ancien bloc inline, au caractere pres :
+    ce sont eux que lisent les runs refuses et leurs journaux, et
+    ``test_lean_exec_admission`` les epingle.
+
+    Fonction **pure** (aucune sonde, aucun verrou, aucune ecriture) : les
+    mesures sont fournies par l'appelant, qui garde les effets — verrou,
+    lease d'arbre, spawn, enregistrement. ``registered`` vient de
+    ``live_registered_budgets()``, une lecture seule.
+    """
+    if native_pop < 0:
+        # Fail-closed : impossible de compter = impossible de plafonner.
+        return AdmissionVerdict(
+            "telemetry", f"population unmeasurable ({population_source})")
+    missing = sorted(k for k, v in resources.items() if not v.get("ok"))
+    if missing:
+        return AdmissionVerdict(
+            "telemetry",
+            (
+                f"telemetry unavailable: {', '.join(missing)} "
+                f"(fail-closed, spec #15666 §2)"
+            ),
+            population=native_pop,
+        )
+    granted, budgets = compute_granted(jobs, resources, native_pop)
+    # Le cap machine-wide compte des PROCESSUS (`native_pop + budget <= cap`) :
+    # le budget est donc le nombre de compilations que ce run peut heberger.
+    # Une parallelisme accordee superieure au budget produirait un run CONCU
+    # pour violer son propre budget (#26480) : on aligne les deux grandeurs.
+    granted = effective_granted(granted, budget)
+    if granted < 1:
+        return AdmissionVerdict(
+            "insufficient",
+            (
+                f"insufficient budget (binding="
+                f"{budgets.get('binding')}): "
+                f"cpu={budgets['cpu']} ram={budgets['ram']} "
+                f"commit={budgets['commit']} "
+                f"disk_free={budgets['disk_free_gb']}GB"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if native_pop + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: native population "
+                f"{native_pop} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if registered + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: live registered budgets "
+                f"{registered} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    # La borne memoire se paie par COMPILATION : le produit
+    # `places engagees x mem_per_job_mb` doit tenir dans la memoire
+    # disponible ; sans cette regle, un run isole calcule sa propre borne RAM
+    # contre la memoire ENTIERE et chaque place simultanee la suppose libre
+    # (#28840).
+    avail_mb = int(resources["ram"].get("avail_mb") or 0)
+    for pop_name, pop in (("native population", native_pop),
+                          ("live registered budgets", registered)):
+        raison_memoire = raison_depassement_memoire(
+            pop + budget, avail_mb, mem_per_job_mb)
+        if raison_memoire is not None:
+            # Retentable seulement si la contention peut se liberer : le run
+            # tient dans la borne a lui seul, les autres runs occupent la
+            # memoire. Si son budget depasse la borne a lui seul, attendre ne
+            # changerait rien (refus structurel).
+            return AdmissionVerdict(
+                "memory",
+                (
+                    f"memory bound: {pop_name} {pop} + requested "
+                    f"budget {budget} -> {raison_memoire}"
+                ),
+                granted=granted, budgets=budgets, population=native_pop,
+                memory_transient=(
+                    budget <= cap_memoire(avail_mb, mem_per_job_mb)),
+            )
+    return AdmissionVerdict(
+        "ok", granted=granted, budgets=budgets, population=native_pop)
+
+
 def kill_pids(pids: list[int]) -> None:
     if os.name == "nt":
         k32 = ctypes.windll.kernel32
@@ -1705,6 +1869,30 @@ def _emit(result: dict, as_json: bool) -> int:
     return result["exit_code"]
 
 
+def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
+                        confined: bool) -> list[int]:
+    """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
+    if os.name == "nt":
+        if confined and job is not None and job.handle:
+            job.terminate()
+            time.sleep(1.0)
+        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+    orphans = []
+    for _ in range(4):
+        time.sleep(1.5)
+        orphans = find_orphans(proc.pid, job if confined else None)
+        if not orphans:
+            break
+        kill_pids(orphans)
+    return orphans
+
+
 def run_command(
     cmd: list[str],
     timeout_s: float | None = None,
@@ -1787,10 +1975,10 @@ def run_command(
     # --- Admission machine-wide sous verrou (ferme count->spawn TOCTOU) ---
     def _attempt() -> str:
         """Un passage d'admission complet sous verrou : sweep, telemetrie,
-        budget, cap, backend epingle, lease d'arbre, spawn confine,
-        enregistrement. Rend 'ok', ou le kind du refus ('telemetry' |
-        'insufficient' | 'cap' | 'backend' | 'tree' | 'spawn' | 'internal')
-        pose dans result['reason']."""
+        budget, cap, borne memoire, backend epingle, lease d'arbre, spawn
+        confine, enregistrement. Rend 'ok', ou le kind du refus ('telemetry'
+        | 'insufficient' | 'cap' | 'memory' | 'backend' | 'tree' | 'spawn'
+        | 'internal') pose dans result['reason']."""
         nonlocal proc, job, confined, tree_lease, granted, budgets
         nonlocal child_out_fh, child_err_fh, child_in_fh
         with AdmissionLock():
@@ -1800,74 +1988,40 @@ def run_command(
             # TREE_LEASE_BROKEN (semantique tree_lock.py:148-150) ; un sweep
             # premature avalerait ce signal.
             native_pop, native_src = scan_native_population()
-            if native_pop < 0:
-                # Fail-closed : impossible de compter = impossible de plafonner.
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"population unmeasurable ({native_src})",
-                )
-                return "telemetry"
-            resources = measure_resources()
-            missing = sorted(
-                k for k, v in resources.items() if not v.get("ok")
+            # Les sondes de ressources et le registre ne se paient que si le
+            # comptage de population a abouti : le refus fail-closed de
+            # population reste rendu sans elles.
+            resources = measure_resources() if native_pop >= 0 else {}
+            registered = 0
+            if native_pop >= 0:
+                registered, _live = live_registered_budgets()
+            verdict = evaluer_admission(
+                native_pop=native_pop,
+                population_source=native_src,
+                resources=resources,
+                registered=registered,
+                jobs=cfg["jobs"],
+                budget=budget,
+                cap=cap,
+                mem_per_job_mb=cfg["mem_per_job_mb"],
             )
-            if missing:
+            if verdict.kind != "ok":
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"telemetry unavailable: {', '.join(missing)} "
-                        f"(fail-closed, spec #15666 §2)"
-                    ),
-                    population_before={"native": native_pop},
+                    reason=verdict.reason,
                 )
-                return "telemetry"
-            granted, budgets = compute_granted(
-                cfg["jobs"], resources, native_pop)
-            # Le cap machine-wide compte des PROCESSUS (`native_pop + budget
-            # <= cap`) : le budget est donc le nombre de compilations que ce
-            # run peut heberger. Si la parallélisme accordee le depasse, le
-            # run est CONCU pour violer son propre budget -- et la
-            # supervision le tue des qu'il l'atteint (mesure #26480 :
-            # `7 lean/lake descendants > budget 3` pour `granted_jobs=6`).
-            # On aligne donc la parallélisme accordee sur les places
-            # reservees : les deux grandeurs ne doivent jamais se contredire.
-            granted = effective_granted(granted, budget)
+                if verdict.budgets is not None:
+                    result["granted_jobs"] = verdict.granted
+                    result["budgets"] = verdict.budgets
+                if verdict.kind == "memory":
+                    result["memory_transient"] = verdict.memory_transient
+                if native_pop >= 0:
+                    result["population_before"] = {"native": native_pop}
+                return verdict.kind
+            granted = verdict.granted
+            budgets = verdict.budgets or {}
             result["granted_jobs"] = granted
             result["budgets"] = budgets
-            if granted < 1:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"insufficient budget (binding="
-                        f"{budgets.get('binding')}): "
-                        f"cpu={budgets['cpu']} ram={budgets['ram']} "
-                        f"commit={budgets['commit']} "
-                        f"disk_free={budgets['disk_free_gb']}GB"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "insufficient"
-            registered, _live = live_registered_budgets()
-            if native_pop + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: native population "
-                        f"{native_pop} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
-            if registered + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: live registered budgets "
-                        f"{registered} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
             lean_backend, backend_detail = resolve_backend(
                 lake_root, requested=backend, repin=repin,
                 available=available)
@@ -2036,7 +2190,8 @@ def run_command(
             break
         if kind in ("internal", "spawn", "backend"):
             return _emit(result, as_json)
-        retryable = kind in ("cap", "tree")
+        retryable = kind in ("cap", "tree") or (
+            kind == "memory" and bool(result.get("memory_transient")))
         if wait_deadline is None or not retryable:
             queue_remove(queue_file)
             queue_file = None
@@ -2071,29 +2226,18 @@ def run_command(
             return _emit(result, as_json)
         time.sleep(0.5)
 
-    # --- Supervision : timeout / interruption / violation de budget ---
-    def terminate_tree() -> list[int]:
-        """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
-        if os.name == "nt":
-            if confined and job is not None and job.handle:
-                job.terminate()
-                time.sleep(1.0)
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        else:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except OSError:
-                pass
-            kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-        orphans = []
-        for _ in range(4):  # grace ~6 s, re-sonde
-            time.sleep(1.5)
-            orphans = find_orphans(proc.pid, job if confined else None)
-            if not orphans:
-                break
-            kill_pids(orphans)
-        return orphans
+    return _supervise_run(proc, job, confined, granted, budget, timeout_s,
+                          started, result, child_out_fh, child_err_fh,
+                          child_in_fh, tree_lease, run_id, as_json)
 
+
+def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
+                   confined: bool, granted: int, budget: int,
+                   timeout_s: float | None, started: float, result: dict,
+                   child_out_fh, child_err_fh, child_in_fh, tree_lease,
+                   run_id: str, as_json: bool) -> int:
+    """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
+    # --- Supervision : timeout / interruption / violation de budget ---
     status = "ok"
     child_exit = None
     killed = False
@@ -2107,7 +2251,7 @@ def run_command(
                 if timeout_s is not None and time.time() - started > timeout_s:
                     status = "timeout"
                     killed = True
-                    orphans = terminate_tree()
+                    orphans = _terminate_run_tree(proc, job, confined)
                     break
                 # Budget supervise : ce run ne doit jamais heberger plus de
                 # COMPILATIONS lean vivantes que la parallélisme accordee
@@ -2121,12 +2265,12 @@ def run_command(
                         result["budget_violation"] = reason
                         status = "timeout"
                         killed = True
-                        orphans = terminate_tree()
+                        orphans = _terminate_run_tree(proc, job, confined)
                         break
     except KeyboardInterrupt:
         status = "interrupted"
         killed = True
-        orphans = terminate_tree()
+        orphans = _terminate_run_tree(proc, job, confined)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:

@@ -31,25 +31,27 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from coordination import gh_bulk, gh_selection, tapis_citations, tapis_equilibre, tapis_labels, tapis_rapide
+# Bootstrap canonique pour l'execution directe, avant l'import du paquet local.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from coordination import gh_bulk, gh_selection, tapis_citations, tapis_equilibre, tapis_labels, tapis_nature, tapis_rapide
 from coordination.tapis_rapide import Etat, graine_defaut, ordonner
 # Le rapport a son propre fichier (extraction pour tenir le plafond de lignes
-# de ce module, comme `tapis_leger_texte` pour `tapis_leger`) ; l'alias garde
-# les appelants intacts (`tapis_universel.rapport`, tests).
-from coordination.tapis_universel_rapport import rapport
+# de ce module) ; l'alias garde les appelants intacts.
+from coordination.tapis_universel_rapport import METADONNEES, rapport
+
+#: La provenance de CETTE entree : elle lit les metadonnees, les citations et
+#: les PRs -- **pas le fil** (reserve du coordinateur du 25/11 sur #28345).
+PROVENANCE = METADONNEES
 
 
 def _parent_de_titre(titre: str) -> int | None:
-    """La racine d'EPIC portee par le TITRE (le corps n'est pas lu ici).
+    """La racine de famille portee par le TITRE (le corps n'est pas lu ici).
 
-    Mêmes motifs que le tirage complet : `[EPIC] ... #12345` et `[#12345] ...`.
+    Delegue a `tapis_nature.parent_de_titre`, qui lit tout crochet de tete
+    portant un numero (`[ICT #20298] G4`, `[Audit #17073] ...`) -- et pas
+    seulement `[EPIC #N]` et `[#N]`.
     """
-    for motif in (r"^\s*\[\s*epic\b[^\]]{0,40}?#(\d+)", r"^\s*\[#(\d+)\b"):
-        import re
-        m = re.match(motif, titre or "", re.IGNORECASE)
-        if m:
-            return int(m.group(1))
-    return None
+    return tapis_nature.parent_de_titre(titre)
 
 
 def etats_leger(metas: list[dict], citations: dict[int, list[dict]],
@@ -70,6 +72,7 @@ def etats_leger(metas: list[dict], citations: dict[int, list[dict]],
     ecarteront un grain en pause. Le rapport les PUBLIE
     (`tapis_labels.ecartees`) : une exclusion n'est jamais silencieuse."""
     etats = []
+    racines = tapis_nature.racines_declarees(metas)
     for it in metas:
         n = int(it["number"])
         labels = list(it.get("labels") or [])
@@ -88,7 +91,8 @@ def etats_leger(metas: list[dict], citations: dict[int, list[dict]],
         titre = it.get("title") or ""
         parent = _parent_de_titre(titre)
         e = Etat(n, titre, labels, it.get("created_at") or "",
-                 parent, parent or n, tapis_rapide._conteneur_de(titre, labels),
+                 parent, parent or n,
+                 tapis_nature.est_parapluie(titre, labels, n, racines),
                  any(lab.strip().lower() == "consolidation" for lab in labels))
         cites = citations.get(n, []) + (citations_ouvertes or {}).get(n, [])
         e.derniere_visite, e.visites_total, e.visites = tapis_equilibre.compter(
@@ -143,7 +147,8 @@ def main(argv: list[str] | None = None, run: gh_bulk.Run = gh_bulk.run_defaut,
                                 graine_defaut(args.lane, maintenant))
     r = rapport(etats_, file, args.lane, maintenant,
                 {"issues": len(metas), "secondes": duree, "budget_s": args.budget_s},
-                ecartees=tapis_labels.ecartees(metas))
+                ecartees=tapis_labels.ecartees(metas),
+                provenance=PROVENANCE)
     out = json.dumps(r, ensure_ascii=False, indent=1) if args.json else "\n".join(
         f"#{g['numero']} {g['titre'][:70]} -- {g['action']}" for g in r["grains"])
     sys.stdout.buffer.write((out + "\n").encode("utf-8"))

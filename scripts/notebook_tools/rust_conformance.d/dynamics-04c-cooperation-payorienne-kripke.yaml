@@ -8,15 +8,25 @@
 # triees, comme `sorted(dict)` sur des entiers) ; l'exception `Contradiction`
 # devient une valeur propagee par `Result`.
 #
-# Les trois cotes ont la MEME structure de cellules (27 cellules, 9 code aux
-# memes index) : la correspondance des cellules est donc directe.
+# Les trois cotes ont la MEME structure de code (9 cellules de code, aux memes
+# index jusqu'a la cellule 16) : la correspondance des cellules est directe.
+# Les index ci-dessous sont ceux du carnet courant. Deux insertions markdown
+# les ont decales par rapport aux jumeaux :
+#
+# 1. la cellule markdown 5 (le renvoi court au module Lean `ProgramGames.Payor`,
+#    #29739) a decale d'un cran toutes les cellules qui la suivent ;
+# 2. la cellule markdown 19 (`### Le compagnon formel — ProgramGames/Payor.lean`,
+#    section detaillee du meme module) decale encore d'un cran les cellules
+#    Python a partir de 19 : le carnet Python porte 29 cellules la ou les
+#    jumeaux en portent 28. Les trois cellules d'exercice y sont donc en 23,
+#    25 et 27 cote Python, et restent en 22, 24 et 26 cote Rust et C#.
 #
 # Ecarts de forme DECLARES :
 #
-# - la colonne « borne » du tableau de la cellule 10 : le jumeau C# laisse la
+# - la colonne « borne » du tableau de la cellule 11 : le jumeau C# laisse la
 #   colonne VIDE quand la borne est absente, la ou Python et Rust ecrivent
 #   `None` (`str(None) == "None"`, `Option<usize>` n'implemente pas `Display`) ;
-# - la liste des formules du monde 1 (cellule 10) : le jumeau C# l'imprime
+# - la liste des formules du monde 1 (cellule 11) : le jumeau C# l'imprime
 #   sans guillemets (la `ToString` d'une collection C#), la ou Python et Rust
 #   impriment la repr Python `['…', '…']` ;
 # - les libelles des exercices : le jumeau C# ecrit `RefuteBranche` et
@@ -24,7 +34,7 @@
 #   `refute_branche` et `compte_mondes` ;
 # - le jumeau C# ajoute des lignes que la source n'a pas (diagonale du
 #   tournoi, ligne de revalidation des premisses) et ne reprend pas la
-#   formule finale de la cellule 12 : ces cotes sont declares ABSENTS avec
+#   formule finale de la cellule 13 : ces cotes sont declares ABSENTS avec
 #   leur motif.
 - name: "Dynamics-04c Cooperation Payorienne Kripke"
   family: GameTheory/Dynamics
@@ -115,20 +125,20 @@
           cell: 2
           pattern: "D     D     (\\d+)"
           transform: int
-    # --- cellule 5 : le moteur de forcing ---------------------------------
+    # --- cellule 6 : le moteur de forcing ---------------------------------
     - id: verdict_p_en_0
       description: "Verdict de l'atome P au monde 0"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "P en 0         : (vrai|faux)"
         rust:
-          cell: 5
+          cell: 6
           pattern: "P en 0         : (vrai|faux)"
         csharp:
-          cell: 5
+          cell: 6
           pattern: "P en 0         : (vrai|faux)"
     - id: verdict_box_p_en_0
       description: "Verdict de []P au monde 0 (monde mort : vacuite)"
@@ -136,13 +146,13 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P en 0       : (vrai|faux)"
         rust:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P en 0       : (vrai|faux)"
         csharp:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P en 0       : (vrai|faux)"
     - id: verdict_box_p_impl_p_en_0
       description: "Verdict de []P -> P au monde 0"
@@ -150,13 +160,13 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P -> P en 0  : (vrai|faux)"
         rust:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P -> P en 0  : (vrai|faux)"
         csharp:
-          cell: 5
+          cell: 6
           pattern: "\\[\\]P -> P en 0  : (vrai|faux)"
     - id: verdict_diam_p_en_1
       description: "Verdict de <>P au monde 1 (aucun successeur)"
@@ -164,13 +174,13 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "<>P en 1       : (vrai|faux)"
         rust:
-          cell: 5
+          cell: 6
           pattern: "<>P en 1       : (vrai|faux)"
         csharp:
-          cell: 5
+          cell: 6
           pattern: "<>P en 1       : (vrai|faux)"
     - id: phrase_moteur_operationnel
       description: "La phrase qui rappelle la vacuite de la boite"
@@ -178,15 +188,15 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "(Moteur operationnel : au monde mort \\(1 sans successeur\\), \\[\\]P est vacuement vrai\\.)"
         rust:
-          cell: 5
+          cell: 6
           pattern: "(Moteur operationnel : au monde mort \\(1 sans successeur\\), \\[\\]P est vacuement vrai\\.)"
         csharp:
-          cell: 5
+          cell: 6
           pattern: "(Moteur operationnel : au monde mort \\(1 sans successeur\\), \\[\\]P est vacuement vrai\\.)"
-    # --- cellule 8 : le derouleur -----------------------------------------
+    # --- cellule 9 : le derouleur -----------------------------------------
     - id: signature_deriveur
       description: "Signature annoncee du derouleur (casse ignoree : refute / Refute)"
       tolerance: 0
@@ -194,13 +204,13 @@
       case_insensitive: true
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "Derouleur defini : (\\w+)\\(premisses\\)"
         rust:
-          cell: 8
+          cell: 9
           pattern: "Derouleur defini : (\\w+)\\(premisses\\)"
         csharp:
-          cell: 8
+          cell: 9
           pattern: "Derouleur defini : (\\w+)\\(premisses\\)"
     - id: statuts_deriveur
       description: "Les trois statuts du derouleur"
@@ -208,28 +218,28 @@
       reference: python
       sides:
         python:
-          cell: 8
+          cell: 9
           pattern: "(Statuts : unsat \\(contradiction, info = monde\\), sat \\(modele fini\\), incomplet \\(borne\\)\\.)"
         rust:
-          cell: 8
+          cell: 9
           pattern: "(Statuts : unsat \\(contradiction, info = monde\\), sat \\(modele fini\\), incomplet \\(borne\\)\\.)"
         csharp:
-          cell: 8
+          cell: 9
           pattern: "(Statuts : unsat \\(contradiction, info = monde\\), sat \\(modele fini\\), incomplet \\(borne\\)\\.)"
-    # --- cellule 10 : le tableau des quatre jeux de premisses --------------
+    # --- cellule 11 : le tableau des quatre jeux de premisses --------------
     - id: ligne_cooperatebot
       description: "Ligne du tableau : P contre CooperateBot (unsat en 1 monde)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "P vs CooperateBot    (unsat      1       contradiction en 1 : Q)"
         rust:
-          cell: 10
+          cell: 11
           pattern: "P vs CooperateBot    (unsat      1       contradiction en 1 : Q)"
         csharp:
-          cell: 10
+          cell: 11
           pattern: "P vs CooperateBot    (unsat      1       contradiction en 1 : Q)"
     - id: ligne_payorian_q
       description: "Ligne du tableau : P contre un Payorien Q (unsat en 2 mondes)"
@@ -237,13 +247,13 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "P vs Payorian Q      (unsat      2       contradiction en 2 : P)"
         rust:
-          cell: 10
+          cell: 11
           pattern: "P vs Payorian Q      (unsat      2       contradiction en 2 : P)"
         csharp:
-          cell: 10
+          cell: 11
           pattern: "P vs Payorian Q      (unsat      2       contradiction en 2 : P)"
     - id: ligne_defectbot
       description: "Ligne du tableau : P contre DefectBot (sat, modele a 2 mondes)"
@@ -251,13 +261,13 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "P vs DefectBot       (sat        1       modele a 2 mondes)"
         rust:
-          cell: 10
+          cell: 11
           pattern: "P vs DefectBot       (sat        1       modele a 2 mondes)"
         csharp:
-          cell: 10
+          cell: 11
           pattern: "P vs DefectBot       (sat        1       modele a 2 mondes)"
     - id: ligne_lob
       description: "Ligne du tableau : le cas lobien (incomplet, borne absente)"
@@ -265,10 +275,10 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "Lob : H <-> \\[\\]H      (incomplet  None    borne atteinte, obligation ouverte)"
         rust:
-          cell: 10
+          cell: 11
           pattern: "Lob : H <-> \\[\\]H      (incomplet  None    borne atteinte, obligation ouverte)"
         csharp:
           absent: >-
@@ -282,10 +292,10 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "monde 1 = (\\[.*\\])"
         rust:
-          cell: 10
+          cell: 11
           pattern: "monde 1 = (\\[.*\\])"
         csharp:
           absent: >-
@@ -299,28 +309,28 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "(Controles passes : 1 monde, 2 mondes, sat a 2 mondes, incomplet\\.)"
         rust:
-          cell: 10
+          cell: 11
           pattern: "(Controles passes : 1 monde, 2 mondes, sat a 2 mondes, incomplet\\.)"
         csharp:
-          cell: 10
+          cell: 11
           pattern: "(Controles passes : 1 monde, 2 mondes, sat a 2 mondes, incomplet\\.)"
-    # --- cellule 12 : la revalidation du sat -------------------------------
+    # --- cellule 13 : la revalidation du sat -------------------------------
     - id: verdict_premisse_biconditionnelle
       description: "Premisse 1 : la biconditionnelle de Payor tient en w0"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
         rust:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
     - id: verdict_premisse_box_biconditionnelle
       description: "Premisse 2 : la biconditionnelle sous boite tient en w0"
@@ -328,13 +338,13 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
         rust:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]\\(\\(P -> \\[\\]\\(\\[\\]P -> Q\\)\\) et \\(\\[\\]\\(\\[\\]P -> Q\\) -> P\\)\\))"
     - id: verdict_premisse_defect
       description: "Premisse 3 : []non Q tient en w0"
@@ -342,13 +352,13 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]non Q)"
         rust:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]non Q)"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (\\[\\]non Q)"
     - id: verdict_premisse_non_p
       description: "Premisse 4 : non P tient en w0"
@@ -356,13 +366,13 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (non P)"
         rust:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (non P)"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "  vrai  (non P)"
     - id: phrase_modele_valide
       description: "La phrase de revalidation du modele"
@@ -370,13 +380,13 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(Modele valide : les quatre premisses tiennent en w0\\.)"
         rust:
-          cell: 12
+          cell: 13
           pattern: "(Modele valide : les quatre premisses tiennent en w0\\.)"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "(Modele valide : les quatre premisses tiennent en w0\\.)"
     - id: phrase_p_vrai_en_w1
       description: "La phrase qui attribue la verite de P a la biconditionnelle"
@@ -384,13 +394,13 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(P est vrai en w1 par la biconditionnelle, pas par propagation de \\[\\]P :)"
         rust:
-          cell: 12
+          cell: 13
           pattern: "(P est vrai en w1 par la biconditionnelle, pas par propagation de \\[\\]P :)"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "(P est vrai en w1 par la biconditionnelle, pas par propagation de \\[\\]P :)"
     - id: phrase_monde_terminal
       description: "La phrase sur le monde terminal"
@@ -398,28 +408,28 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "(le monde 1 est terminal, donc \\[\\]P n'y contraint aucun successeur\\.)"
         rust:
-          cell: 12
+          cell: 13
           pattern: "(le monde 1 est terminal, donc \\[\\]P n'y contraint aucun successeur\\.)"
         csharp:
-          cell: 12
+          cell: 13
           pattern: "(le monde 1 est terminal, donc \\[\\]P n'y contraint aucun successeur\\.)"
-    # --- cellule 15 : le tournoi de jouets ---------------------------------
+    # --- cellule 16 : le tournoi de jouets ---------------------------------
     - id: entete_matrice
       description: "L'en-tete de la matrice des gains"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "( +cooperatebot +defectbot +fairbot_payorien)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "( +cooperatebot +defectbot +fairbot_payorien)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "( +cooperatebot +defectbot +fairbot_payorien)"
     - id: ligne_matrice_cooperatebot
       description: "Ligne du tournoi : le CooperateBot"
@@ -427,13 +437,13 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "cooperatebot                   (C/C 3             C/D 0             C/C 3)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "cooperatebot                   (C/C 3             C/D 0             C/C 3)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "cooperatebot                   (C/C 3             C/D 0             C/C 3)"
     - id: ligne_matrice_defectbot
       description: "Ligne du tournoi : le DefectBot"
@@ -441,13 +451,13 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "defectbot                      (D/C 5             D/D 1             D/D 1)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "defectbot                      (D/C 5             D/D 1             D/D 1)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "defectbot                      (D/C 5             D/D 1             D/D 1)"
     - id: ligne_matrice_fairbot
       description: "Ligne du tournoi : le FairBot payorien"
@@ -455,13 +465,13 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "fairbot_payorien               (C/C 3             D/D 1             C/C 3)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "fairbot_payorien               (C/C 3             D/D 1             C/C 3)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "fairbot_payorien               (C/C 3             D/D 1             C/C 3)"
     - id: jouet_contre_defectbot
       description: "La case instructive : le FairBot contre le DefectBot"
@@ -469,13 +479,13 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "P vs DefectBot \\(jouet\\) : (D/D -> gain 1)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "P vs DefectBot \\(jouet\\) : (D/D -> gain 1)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "P vs DefectBot \\(jouet\\) : (D/D -> gain 1)"
     - id: phrase_sat_du_jouet
       description: "La phrase qui rappelle que le jouet choisit"
@@ -483,13 +493,13 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(L'analyse de la section 3 rend 'sat' ici : le jouet choisit,)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "(L'analyse de la section 3 rend 'sat' ici : le jouet choisit,)"
         csharp:
-          cell: 15
+          cell: 16
           pattern: "(L'analyse de la section 3 rend 'sat' ici : le jouet choisit,)"
     - id: phrase_portee_des_assertions
       description: "La phrase finale sur la portee des assertions"
@@ -497,10 +507,10 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: "(il ne derive pas\\. Les deux assertions ci-dessus, elles, sont contraintes\\.)"
         rust:
-          cell: 15
+          cell: 16
           pattern: "(il ne derive pas\\. Les deux assertions ci-dessus, elles, sont contraintes\\.)"
         csharp:
           absent: >-
@@ -515,10 +525,10 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "Exercice 1 — (refute_branche reste a completer\\.)"
         rust:
-          cell: 21
+          cell: 22
           pattern: "Exercice 1 — (refute_branche reste a completer\\.)"
         csharp:
           absent: >-
@@ -531,13 +541,13 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "(Controle attendu une fois complete : les quatre cas de la section 3)"
         rust:
-          cell: 21
+          cell: 22
           pattern: "(Controle attendu une fois complete : les quatre cas de la section 3)"
         csharp:
-          cell: 21
+          cell: 22
           pattern: "(Controle attendu une fois complete : les quatre cas de la section 3)"
     - id: exercice_1_fin
       description: "La fin de la consigne de controle de l'Exercice 1"
@@ -545,13 +555,13 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "(doivent rendre exactement les memes \\(statut, borne\\) que le tableau\\.)"
         rust:
-          cell: 21
+          cell: 22
           pattern: "(doivent rendre exactement les memes \\(statut, borne\\) que le tableau\\.)"
         csharp:
-          cell: 21
+          cell: 22
           pattern: "(doivent rendre exactement les memes \\(statut, borne\\) que le tableau\\.)"
     - id: exercice_2_titre
       description: "L'Exercice 2 reste un stub"
@@ -559,13 +569,13 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "Exercice 2 — (COND_PRUDENT et les deux refutations restent a completer\\.)"
         rust:
-          cell: 23
+          cell: 24
           pattern: "Exercice 2 — (COND_PRUDENT et les deux refutations restent a completer\\.)"
         csharp:
-          cell: 23
+          cell: 24
           pattern: "Exercice 2 — (COND_PRUDENT et les deux refutations restent a completer\\.)"
     - id: exercice_2_rappel
       description: "Le rappel sur la negation de ~P"
@@ -573,10 +583,10 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(Rappel : la negation de ~P developpe deux branches, \\[\\]P et ~Q d'une part,)"
         rust:
-          cell: 23
+          cell: 24
           pattern: "(Rappel : la negation de ~P developpe deux branches, \\[\\]P et ~Q d'une part,)"
         csharp:
           absent: >-
@@ -590,10 +600,10 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(\\[\\]~P et Q de l'autre\\.)"
         rust:
-          cell: 23
+          cell: 24
           pattern: "(\\[\\]~P et Q de l'autre\\.)"
         csharp:
           absent: >-
@@ -605,10 +615,10 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 27
           pattern: "Exercice 3 — (compte_mondes et le releve restent a completer\\.)"
         rust:
-          cell: 25
+          cell: 26
           pattern: "Exercice 3 — (compte_mondes et le releve restent a completer\\.)"
         csharp:
           absent: >-

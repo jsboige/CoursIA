@@ -1,5 +1,7 @@
 # Cadrage — index des documents épistémiques
 
+> REFERENCE — vivante — dernière révision 2026-12-04
+
 > Issue [#17525](https://github.com/jsboige/CoursIA/issues/17525) · règle d'agrégation par **communauté interlocutrice**, pas par texte externe. Le nom du document porte sa **relation** (`-lens`, `-dialogue`, `-position`, `-self-audit`, `-armature`).
 
 Ce répertoire rassemble les documents qui positionnent le dépôt face à un texte externe (déclarations, manifestes, consensus) ou face à un courant de pensée qui irrigue plusieurs séries. Chaque document entre comme **section** du document de sa communauté ; il gagne un fichier propre seulement s'il change une pratique ou un gate que le document de communauté ne peut pas porter.
@@ -17,6 +19,7 @@ Une **veille** (texte connu et non traité) figure dans le tableau comme une lig
 | Recherche en sûreté de l'IA — veille | — | veille | *Towards Guaranteed Safe AI* | non traité (#16761) |
 | Science ouverte et évaluation | — (section de Leiden tant qu'il n'y a pas de pratique propre) | section | UNESCO Open Science, FAIR, DORA | traité (section du document Leiden) |
 | Fondateurs de la discipline | [`aima-armature.md`](aima-armature.md) | armature | AIMA 4e, textes de position des auteurs, position « benchmark-driven AI » (ICML 2026) | traité (#17541) |
+| Recherche et politiques éducatives | [Quand un dépôt devient-il un curriculum ?](curriculum-unesco-self-audit.md) | self-audit | *Dix clés pour repenser le curriculum* (Opertti, BIE-UNESCO) et présentation institutionnelle du curriculum (UNESCO) | traité ; mise à l’épreuve en séance proposée |
 | Lecture interne transversale | [`grothendieckian-lens.md`](grothendieckian-lens.md) | lens | — | traité (clé de lecture) |
 
 ## Règles d'agrégation

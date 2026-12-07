@@ -24,51 +24,46 @@ INTELLIGENCE ARTIFICIELLE -- V
 layout: section
 ---
 
-# Plan du cours
+# Du cours aux notebooks
 
 ---
 layout: default
 ---
 
-# Sommaire
+# La série GameTheory : quatre façons de changer la question
 
-- I. Introduction
-- II. Resolution de problemes
-- III. Bases de connaissances et logique
-- IV. Incertitude et modèles probabilistes
-- **V. Théorie des jeux**
-- VI. Apprentissage
-- VII. Traitement du langage naturel
-- VIII. Presentation projets
+| Si l’on change… | La question devient… | Porte d’entrée |
+| --- | --- | --- |
+| **la représentation** | Quelles propriétés survivent à une abstraction ou à la composition de deux jeux ? | [Métajeux · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb) |
+| **le temps ou les agents** | La coopération tient-elle si l’on rejoue, si l’on voit le code adverse ou si raisonner coûte ? | [Dynamiques · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) |
+| **l’unité de décision** | Que peut obtenir un groupe en se formant, et comment répartir le surplus ? | [Coalitions · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-Python.ipynb) |
+| **la règle collective** | Comment voter ou apparier sans effacer les préférences ni créer de mauvaises incitations ? | [Choix social · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Python.ipynb) |
+
+On commence par les décisions individuelles, puis on change une hypothèse à la fois. Les synthèses font le lien avec les expériences et les preuves ; le [guide de la série](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/README.md) détaille les parcours et leurs prérequis.
 
 ---
 layout: dense
 ---
 
-# Théorie des jeux
+# Quand un problème devient-il stratégique ?
 
-## Environnement multi-agent
+- **Un décideur, plusieurs effecteurs.** Il faut coordonner ou synchroniser leurs actions. La planification peut être centralisée (état commun) ou distribuée.
+- **Plusieurs décideurs.** Chacun choisit à partir des informations dont il dispose. Le résultat dépend des choix de tous, que leurs objectifs coïncident ou non.
+- **Pour modéliser un tour**, nommer les joueurs, leurs actions et leurs gains. Pour modéliser plusieurs tours, préciser aussi qui observe quoi, et quand.
 
-- Un seul Decideur
-  - Planification / Synchronisation
-  - Multi-Effecteurs / Multi-corps (decouplage)
-    - Centralise (state = pool) vs decentralise
-- Decideurs multiples -> théorie des jeux
-  - But commun / buts propres, adversite et/ou collaboratif
-  - Information parfaite / imparfaite
-  - A un tour: Joueurs, actions, recompenses
+Deux questions traversent le cours : **comment jouer sous des règles données ?** et **quelles règles adopter pour obtenir un meilleur résultat ?**
 
-## Études des interdependances stratégiques
+---
+layout: image-overlay
+---
 
-- Objectif double
-  - Design d'agent: Quelle est la meilleure stratégie?
-  - Design de mécanisme: Quelles sont les bonnes règles?
-- Optimisation de stratégies: pure / mixte (randomisee)
-- Von Neumann -> Maximin: Jeux a somme nulle
+# Morra : que garantit une stratégie ?
 
-<img src="./images/img_001.png" alt="Environnement multi-agent : plusieurs decideurs en interaction, exemple du jeu de Morra" style="display:block; margin:4px auto 0; max-height:88px; width:auto; max-width:100%; object-fit:contain;">
+Chaque joueur montre un ou deux doigts ; l’un veut un total pair, l’autre un total impair. Si l’adversaire sait à l’avance quel nombre vous allez montrer, il peut choisir le total qui lui convient.
 
-*Notebook : [GameTheory-01-Setup-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) — environnement multi-agent, jeu de Morra.*
+<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:285px; width:auto; max-width:100%; object-fit:contain;">
+
+**Le maximin** choisit le mélange qui maximise le gain garanti contre la pire réponse. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
 
 ---
 layout: section
@@ -77,43 +72,109 @@ layout: section
 # Analyse stratégique
 
 ---
-layout: dense
+layout: default
+class: gt-matrix
 ---
 
-# Analyse stratégique
+# Dilemme du prisonnier : stable, mais pour qui ?
 
-## Jeux simultanes
+Les deux prisonniers décident sans connaître le choix de l’autre. Chaque case donne les gains **(ligne, colonne)** ; un nombre plus grand correspond à une peine plus courte.
 
-- Matrice de gains
-- Dilemme du prisonnier: Parler ou se taire
-  - Stratégie pure strictement dominante (stable)
-  - Mais Pareto dominee (global mais instable)
+| Joueur ligne ↓ / Joueur colonne → | Se taire | Avouer |
+| --- | ---: | ---: |
+| **Se taire** | (−1, −1) | (−12, 0) |
+| **Avouer** | (0, −12) | (−8, −8) |
 
-## IESDS
+<v-click>
 
-- Elimination iterative des stratégies strictement dominees
-- Reduction progressive de la matrice
+**Avouer domine strictement se taire** : contre le silence, 0 vaut mieux que −1 ; contre un aveu, −8 vaut mieux que −12. Le même calcul vaut pour l’autre joueur.
 
-## Equilibre de Nash
+</v-click>
 
-- Optimum local dans l'espace des politiques
-- Aucun agent n'a de motivation a changer de stratégie
-  - = Une loi que personne n'enfreint sans la police
-- Garanti d'exister / importance de la Coordination
+<v-click>
 
-## Meilleure reponse
+**Stable ne veut pas dire efficace.** Aucun joueur ne gagne à se taire seul en (−8, −8), mais les deux préfèrent (−1, −1) : l’issue des aveux est Pareto-dominée.
 
-- Etant donnée les autres choix
-- Equilibre de Nash = meilleure reponse pour tous
+</v-click>
 
-<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; align-items:center;">
-<img src="./images/img_002.png" alt="Matrice de gains du dilemme du prisonnier" style="width:100%; height:28px; object-fit:contain;">
-<img src="./images/img_003.png" alt="Elimination iterative des strategies strictement dominees (IESDS)" style="width:100%; height:28px; object-fit:contain;">
-<img src="./images/img_004.png" alt="Equilibre de Nash dans la matrice de gains" style="width:100%; height:28px; object-fit:contain;">
-<img src="./images/img_005.png" alt="Meilleure reponse aux strategies des autres joueurs" style="width:100%; height:28px; object-fit:contain;">
-</div>
+*À refaire : [Matrice, dominance et dilemme](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb).*
 
-*Notebooks : [GameTheory-02-NormalForm-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb) (matrices, dilemme du prisonnier, IESDS) · [GameTheory-04-NashEquilibrium-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb) (Nash, meilleure reponse) · [GameTheory-02b-Lean-Definitions-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb) (definitions formelles en Lean).*
+---
+layout: default
+class: gt-matrix
+---
+
+# Éliminer une stratégie change le jeu restant
+
+**IESDS** — élimination itérée des stratégies strictement dominées. Pour le joueur colonne, comparer les **seconds** gains : quelle colonne peut-on rayer d’emblée ?
+
+| Ligne ↓ / Colonne → | Gauche | Centre | Droite |
+| --- | ---: | ---: | ---: |
+| **Haut** | (13, 3) | (1, 4) | (7, 3) |
+| **Milieu** | (4, 1) | (3, 3) | (6, 2) |
+| **Bas** | (−1, 9) | (2, 8) | (8, −1) |
+
+<v-click>
+
+1. **Centre** élimine Droite : 4 > 3, 3 > 2, 8 > −1.
+2. Sans Droite, **Milieu** élimine Bas pour le joueur ligne : 4 > −1 et 3 > 2.
+3. Sans Bas, **Centre** élimine Gauche ; **Milieu** élimine alors Haut. Il reste **(Milieu, Centre)**.
+
+</v-click>
+
+*À explorer : [Rationalisation et IESDS](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Python.ipynb) · [Définitions en Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-02b-Lean-Definitions-Lean.ipynb).*
+
+---
+layout: default
+---
+
+# Dominance stricte
+
+> **Énoncé.** Une action strictement dominée ne peut recevoir de poids positif à un équilibre de Nash.
+
+## Stratégie de preuve
+
+À stratégie adverse fixée, transférer sa probabilité à la stratégie dominante améliore strictement le gain.
+
+---
+layout: default
+class: gt-matrix
+---
+
+# Chasse au cerf : être prévisible ne suffit pas
+
+Une **meilleure réponse** maximise mon gain *contre un choix adverse donné*. Une stratégie dominante, elle, est meilleure *quel que soit* ce choix.
+
+| Ligne ↓ / Colonne → | Cerf | Lièvre |
+| --- | ---: | ---: |
+| **Cerf** | (3, 3) | (0, 2) |
+| **Lièvre** | (2, 0) | (1, 1) |
+
+<v-click>
+
+Contre Cerf, mieux vaut Cerf ; contre Lièvre, mieux vaut Lièvre. **Aucune action ne domine**. Les deux diagonales sont des équilibres de Nash purs : en chacune, dévier seul ne paie pas.
+
+</v-click>
+
+<v-click>
+
+**Le problème est de se coordonner.** Les deux joueurs préfèrent chasser le cerf ensemble, mais chasser le lièvre rapporte davantage si l’autre ne coopère pas.
+
+</v-click>
+
+*À calculer : [Meilleures réponses et équilibres de Nash](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb).*
+
+---
+layout: image-overlay
+---
+
+# Repérer Nash dans une matrice à quatre actions
+
+Dans chaque colonne, marquer tous les maxima du **premier** gain ; dans chaque ligne, tous ceux du **second**. Une case doublement marquée est un Nash pur. Garder les ex æquo.
+
+<img src="./images/img_004.png" alt="Matrice Pass, One, Two, Three : les doubles étoiles sont aux quatre cases où les deux joueurs choisissent Pass ou Three" style="display:block; margin:12px auto; height:265px; width:auto; max-width:100%; object-fit:contain;">
+
+Les quatre combinaisons où chacun choisit **Pass** ou **Three** sont des équilibres purs. L’absence de double marque dans un autre jeu n’exclurait pas un équilibre mixte.
 
 ---
 layout: dense
@@ -121,30 +182,22 @@ layout: dense
 
 # Stratégies mixtes
 
-## Occurrences
+Au penalty, annoncer son côté favori aide le gardien. Comment choisir des probabilités plutôt qu’une direction fixe ?
 
-- Ex: Penalty, pile ou face -- Jeux a somme nulle
-- Distribution probabiliste de stratégies pures
-- Theoreme de Nash: 1 equilibre doit exister
-
-## Algorithme de stratégie mixte
-
-- Utilites esperees -> equations pour l'indifference a l'equilibre
-  - `EU_L = sigma_u(-3) + (1-sigma_u)(1) = EU_R = sigma_u(2) + (1-sigma_u)(0)` -> `sigma_u = 1/6`
-  - `EU_U = sigma_L(3) + (1-sigma_L)(-2) = EU_D = sigma_L(-1) + (1-sigma_L)(0)` -> `sigma_L = 1/3`
-
-## Calcul des gains esperes
-
-- Somme ponderee par les probabilités individuelles
-- Ex: Bataille des sexes (boxe vs ballet): 2 equilibres purs + mixte 1/3 vs 2/3 -> gain 2/3
-
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:center;">
-<img src="./images/img_006.png" alt="Distribution probabiliste de strategies pures : exemple du penalty" style="width:100%; height:130px; object-fit:contain;">
-<img src="./images/img_007.png" alt="Algorithme de strategie mixte : equations d'indifference a l'equilibre" style="width:100%; height:130px; object-fit:contain;">
-<img src="./images/img_008.png" alt="Calcul des gains esperes : bataille des sexes" style="width:100%; height:130px; object-fit:contain;">
+<div v-click="1" class="gt-projection-step">
+  <div><h2>1 · Mélanger</h2><p>Une stratégie mixte est une loi sur les actions pures. À pile ou face, on connaît la loi, pas le résultat du tirage.</p><p>Tout jeu fini possède un équilibre de Nash en stratégies mixtes, éventuellement pures.</p></div>
+  <img src="./images/img_006.png" alt="Pile ou face : les deux joueurs mélangent à parts égales">
+</div>
+<div v-click="2" class="gt-projection-step">
+  <div><h2>2 · Rendre indifférent</h2><p>Si les deux actions sont jouées à l’équilibre, elles doivent rapporter autant. On cherche la probabilité de l’<em>autre</em> joueur qui égalise leurs gains.</p><p>Colonne : 1 − 4u = 2u, donc u = 1/6.<br>Ligne : 5ℓ − 2 = −ℓ, donc ℓ = 1/3.</p></div>
+  <img src="./images/img_007.png" alt="Matrice utilisée pour égaliser les gains espérés">
+</div>
+<div v-click="3" class="gt-projection-step">
+  <div><h2>3 · Calculer le gain</h2><p>Dans la bataille des sexes, boxe et ballet donnent deux équilibres purs. Au mélange (1/3, 2/3), pondérer chaque case par sa probabilité donne un gain espéré de 2/3 à chacun.</p></div>
+  <img src="./images/img_008.png" alt="Bataille des sexes : gains associés aux choix boxe ou ballet">
 </div>
 
-*Notebooks : [GameTheory-05-ZeroSum-Minimax-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb) (support mixte, somme nulle) · [GameTheory-04c-NashExistence-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Python.ipynb) (existence calculee).*
+*Notebooks : [GameTheory-05-ZeroSum-Minimax-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb) (support mixte, somme nulle) · [GameTheory-04c-NashExistence-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Python.ipynb) (existence calculee).*
 
 ---
 layout: dense
@@ -152,56 +205,87 @@ layout: dense
 
 # Preuves formelles : Nash et minimax en Lean
 
-## Le corpus formel du cours
+> **Nash.** Tout jeu fini à ensembles d’actions non vides possède un équilibre en stratégies mixtes.
 
-- 9 lakes Lean dedies a la theorie des jeux, ~360 theoremes
-- Un seul `sorry` reel subsiste sur l'ensemble (folk theorem a escompte, stretch)
-  - Mesure : `count_code_sorry.py --json`, jamais un grep naif
+**Idée de preuve.** Une application continue sur le produit des simplexes corrige les déviations profitables. À un point fixe, aucune ne subsiste.
 
-## Existence de Nash
-
-- [GameTheory-04b-Lean-NashExistence-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04b-Lean-NashExistence-Lean.ipynb)
+- [GameTheory-04b-Lean-NashExistence-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04b-Lean-NashExistence-Lean.ipynb)
   - Simplexe standard (compact, convexe) -> point fixe -> equilibre mixte
 
-## Von Neumann / minimax
+> **Von Neumann.** Dans un jeu fini à deux joueurs à somme nulle, le maximum du gain garanti égale le minimum que peut imposer l’adversaire.
 
-- [GameTheory-05b-Lean-Minimax-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb)
-  - Point de selle via le theoreme de Sion (Mathlib), zero `sorry`
+**Idée de preuve.** Le gain espéré est bilinéaire sur deux simplexes compacts : appliquer le théorème de minimax.
+
+- [GameTheory-05b-Lean-Minimax-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb)
+  - Point de selle via le théorème de Sion.
 
 ---
 layout: dense
 ---
 
-# Equilibres de stratégie mixte
+# Équilibres mixtes : dominance stricte et dominance faible
 
-## Stratégie mixte dominant strictement une pure
+<div class="gt-projection-step">
+<div>
 
-- Ex: trois lignes, milieu dominee, calcul des probas
+## Un mélange peut dominer une stratégie pure
 
-## Dominance faible
+Ni Up ni Down ne domine Middle. Mais jouer Up avec 3/5 et Down avec 2/5 rapporte $7/5$ contre Left et $1/5$ contre Right, contre 0 pour Middle : ce mélange domine strictement Middle, qui ne reçoit aucun poids à l’équilibre. Dans le jeu 2×2 restant, la colonne joue Left à 3/7 et Right à 4/7.
 
-- Domine ou indifferente (>=)
-- Elimination iterative, mais reste autres equilibres
+</div>
+<img src="./images/img_009.png" alt="Matrice Up, Middle, Down contre Left, Right : le mélange 3/5 Up, 2/5 Down domine Middle">
+</div>
 
-## Equilibres infinis
+<div v-click="1" class="gt-projection-step">
+<div>
 
-- Ex: equilibres partiellement mixtes
+## Dominance faible : au moins aussi bien partout
+
+Pour la colonne, Left fait au moins aussi bien que Right : 1 contre 0 face à Up, 2 contre 2 face à Down. Retirer Right ne laisse que (Up, Left) ; pourtant (Down, Right) était aussi un équilibre. Éliminer une stratégie faiblement dominée peut faire perdre des équilibres.
+
+</div>
+<img src="./images/img_010.png" alt="Matrice Up, Down contre Left, Right : deux équilibres purs, (Up, Left) et (Down, Right)">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-03-Topology2x2-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) (dominance faible, règle impaire) · [Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) · [Metajeux-05-Temoins-Impossibilite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb).*
+
+</div>
+
+---
+layout: dense
+---
+
+# Équilibres mixtes — multiplicité et parité
+
+<div class="gt-projection-step">
+<div>
+
+## Une infinité d’équilibres
+
+Contre Left, le joueur ligne gagne 3 avec Up comme avec Down : il est indifférent. Tout mélange $p$ qui laisse Left meilleure réponse pour la colonne est un équilibre, d’où un continuum d’équilibres partiellement mixtes. Face à ce mélange, Left rapporte à la colonne $p-2(1-p)$, soit $3p-2$.
+
+</div>
+<img src="./images/img_011.png" alt="Colonne Left : Up (p) rapporte (3, 1), Down (1−p) rapporte (3, −2)">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
 
 ## Règle impaire
 
-- Presque tous les jeux ont un nombre impair d'equilibres
-- Nombre infini ou pair généralement lie a la dominance faible
-  - Ex nombre pair: l'argent gratuit
-  - Sinon verifier si on n'a pas oublie une mixte
+Presque tous les jeux finis ont un nombre **impair** d’équilibres. Un nombre pair ou infini signale en général une dominance faible ou des gains égaux. Dans « l’argent gratuit », (Yes, Yes) et (No, No) sont les deux seuls équilibres : No est faiblement dominé. Sinon, chercher l’équilibre mixte oublié.
 
-<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; align-items:center;">
-<img src="./images/img_009.png" alt="Strategie mixte dominant strictement une strategie pure : calcul des probabilites" style="width:100%; height:120px; object-fit:contain;">
-<img src="./images/img_010.png" alt="Dominance faible : elimination iterative" style="width:100%; height:120px; object-fit:contain;">
-<img src="./images/img_011.png" alt="Equilibres infinis : equilibres partiellement mixtes" style="width:100%; height:120px; object-fit:contain;">
-<img src="./images/img_012.png" alt="Regle impaire : nombre d'equilibres d'un jeu" style="width:100%; height:120px; object-fit:contain;">
+</div>
+<img src="./images/img_012.png" alt="L’argent gratuit : (1, 1) si les deux disent Yes, (0, 0) sinon">
 </div>
 
-*Notebooks : [GameTheory-03-Topology2x2-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) (dominance faible, regle impaire) · [Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) · [Metajeux-05-Temoins-Impossibilite-Python](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb).*
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-03-Topology2x2-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) (dominance faible, règle impaire) · [Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) · [Metajeux-05-Temoins-Impossibilite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb).*
+
+</div>
 
 ---
 layout: dense
@@ -209,208 +293,386 @@ layout: dense
 
 # Jeux séquentiels
 
-## Jeux a tours successifs
+Une menace de guerre des prix suffit-elle à décourager un concurrent d’entrer sur le marché ?
 
-- Conflits, negociations etc.
-- Jeu de la guerre des prix (in/out)
-  - Accept, out = equilibres
-  - Différence = menace credible?
-- Equilibre parfait de sous-jeu (SPE)
-  - Sous-jeu Firm 2 -> accept
-  - "out" plus en equilibre -> question des menaces credibles
-
-## Induction arriere
-
-- Ex: Jeu de l'escalade a la guerre
-- On demarre par la fin
-  - Les sous-jeux finaux eclairent les premiers
-
-## Equilibres parfaits de sous-jeu
-
-- Importance de reperer tous les chemins / noeuds de decision
-- Equilibres de sous-jeu parfaits multiples (rare)
-
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:center;">
-<img src="./images/img_013.png" alt="Jeu de la guerre des prix : arbre a tours successifs" style="width:100%; height:72px; object-fit:contain;">
-<img src="./images/img_014.png" alt="Induction arriere : jeu de l'escalade a la guerre" style="width:100%; height:72px; object-fit:contain;">
-<img src="./images/img_015.png" alt="Equilibre parfait de sous-jeu (SPE) : menaces credibles" style="width:100%; height:72px; object-fit:contain;">
+<div v-click="1" class="gt-projection-step">
+<div><h2>1 · Suivre les décisions</h2><p>L’entrant choisit entre rester dehors et entrer. Ce n’est qu’après une entrée que la firme en place décide d’accepter la concurrence ou de livrer une guerre des prix.</p></div>
+<img src="./images/img_013.png" alt="Arbre de décision de l’entrant et de la firme en place">
 </div>
 
-*Notebooks : [GameTheory-07-ExtensiveForm-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb) (arbres, tours successifs) · [GameTheory-09-BackwardInduction-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb) (mille-pattes) · [GameTheory-10-ForwardInduction-SPE-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb).*
+<div v-click="2" class="gt-projection-step">
+<div><h2>2 · Remonter depuis les feuilles</h2><p>Dans cet arbre d’escalade, partez de la dernière décision. Comparez les gains du joueur qui décide, retenez sa meilleure réponse, puis remontez d’un nœud.</p></div>
+<img src="./images/img_014.png" alt="Arbre du jeu d’escalade à lire des feuilles vers la racine">
+</div>
+
+<div v-click="3" class="gt-projection-step">
+<div><h2>3 · Pourquoi plusieurs équilibres ?</h2><p>Le pointillé relie deux nœuds : le joueur 1 ne sait pas si le joueur 2 a choisi <em>Left</em> ou <em>Right</em>. Il ne peut donc pas adapter son choix à cette action.</p><p>Le mélange indiqué rapporte −1/3 au joueur 1 après <em>Go</em>, autant que <em>Stay</em>. À la racine, toute probabilité <em>p</em> est alors optimale.</p></div>
+<img src="./images/img_015.png" alt="Le pointillé relie les deux nœuds indiscernables du joueur 1">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-07-ExtensiveForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb) (arbres, tours successifs) · [GameTheory-09-BackwardInduction-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb) (mille-pattes) · [GameTheory-10-ForwardInduction-SPE-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb).*
+
+</div>
 
 ---
 layout: dense
 ---
 
-# Jeux a étapes
+# Jeux à étapes
 
-## Plusieurs manches
+## Plusieurs manches d’un jeu simultané
 
-- Sous-jeux simultanes, Gains independants, connaissance du passe
-- Difficile a dessiner (exponentiel)
-- Theoremes:
-  - Dernière étape -> Equilibre de Nash (passe non modifiable)
-  - Autres: jouer equilibres de Nash = 1 equilibre de sous-jeu
-  - Mais autres equilibres de sous-jeu possibles (cooperation)
+- À chaque manche, les joueurs jouent simultanément un sous-jeu. Les gains d’une manche ne dépendent que des actions de cette manche, et chacun connaît les manches passées.
+- L’arbre complet grossit exponentiellement avec le nombre de manches : on raisonne manche par manche plutôt que de le dessiner.
 
-*Notebook : [GameTheory-10-ForwardInduction-SPE-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb) (equilibres de sous-jeu, induction sur plusieurs manches).*
+## Ce que l’on peut affirmer
+
+- **À la dernière manche**, le passé ne peut plus être modifié : on y joue nécessairement un équilibre de Nash du sous-jeu.
+- **Jouer un équilibre de Nash à chaque manche**, quel que soit le passé, donne un équilibre parfait en sous-jeux.
+- **Ce n’est pas le seul.** Si la dernière manche a plusieurs équilibres, choisir lequel jouer selon le passé permet de récompenser ou de punir, et donc de soutenir la coopération plus tôt.
+
+*Notebook : [GameTheory-10-ForwardInduction-SPE-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb) (équilibres de sous-jeu, induction sur plusieurs manches).*
 
 ---
 layout: dense
 ---
 
-# Menaces credibles -- punition et engagement
+# Menaces crédibles : punition et engagement
 
-## Stratégies de punition
+<div class="gt-projection-step">
+<div>
 
-- Ex: Prisonnier puis Argent gratuit -> equilibre faible (0,0) = menace de punition
-- Menaces "credibles" importantes
+## Que change la destruction du pont ?
 
-<img src="./images/img_016.png" alt="Strategies de punition : jeu du prisonnier puis argent gratuit" style="display:block; margin:6px auto 2px; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
+Le pays 1 occupe l’île. Tant que son pont reste intact, il peut se retirer si le pays 2 envahit. Brûler son propre pont ne change pas les préférences du pays 1 : cela retire une action possible.
+
+</div>
+<img src="./images/img_016.png" alt="Île entre deux pays, reliée à chaque rive par un pont">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
 
 ## Se lier les mains
 
-- Ex: bruler le pont derriere soi -> Rend la menace credible
+Pont intact : envahi, le pays 1 se retire (0 > −1), donc le pays 2 envahit et le pays 1 obtient 0. Pont brûlé : la retraite est impossible, une invasion mène à (−1, −1), et le pays 2 préfère céder. Renoncer à une option rapporte 1 au lieu de 0.
 
-<img src="./images/img_017.png" alt="Se lier les mains : bruler le pont rend la menace credible" style="display:block; margin:6px auto 2px; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
-
-*Notebooks : [GameTheory-09b-Commitment-Stackelberg-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-09b-Commitment-Stackelberg-Python.ipynb) (se lier les mains, menace credible) · [Dynamics-01-Jeux-Repetes-Folk-Theorem-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) (strategies de punition).*
-
----
-layout: dense
----
-
-# Jeux a étapes -- induction arriere et repetition
-
-## Problemes de l'induction arriere
-
-- Ex: le millepattes -- equilibre pessimiste, pas constate en pratique
-- Hypotheses -> Maths -> conclusions (problème: rationalite limitee)
-- Induction avant = passe rationnel (supprime un equilibre)
-
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center;">
-<img src="./images/img_018.png" alt="Jeu du mille-pattes : equilibre pessimiste de l'induction arriere" style="width:100%; height:90px; object-fit:contain;">
-<img src="./images/img_019.png" alt="Induction arriere : les sous-jeux finaux eclairent les premiers" style="width:100%; height:90px; object-fit:contain;">
+</div>
+<img src="./images/img_017.png" alt="Arbre Burn / Not Burn : brûler le pont rend la défense crédible et conduit le pays 2 à céder">
 </div>
 
-## Dilemmes repetes
+<div class="gt-projection-links">
 
-- Punition perpetuelle, oeil pour oeil etc. -- Evolution de la confiance
+*Notebooks : [GameTheory-09b-Commitment-Stackelberg-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09b-Commitment-Stackelberg-Python.ipynb) (se lier les mains, menace crédible) · [Dynamics-01-Jeux-Repetes-Folk-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) (stratégies de punition).*
 
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center;">
-<img src="./images/img_020.png" alt="Dilemmes repetes : arbre de jeu multi-manches" style="width:100%; height:90px; object-fit:contain;">
-<img src="./images/img_021.png" alt="Jeux repetes : punition perpetuelle et evolution de la confiance" style="width:100%; height:90px; object-fit:contain;">
 </div>
 
-*Notebooks : [Dynamics-01-Jeux-Repetes-Folk-Theorem-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) (folk theorem) · [GameTheory-06-EvolutionTrust-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb) (evolution de la confiance).*
+---
+layout: dense
+---
+
+# Jeux à étapes : induction arrière et répétition
+
+<div class="gt-projection-step">
+<div>
+
+## La fouille : anticiper la réponse
+
+Le garde préfère une fouille complète (3 plutôt que 2). En l’anticipant, le premier joueur préfère attendre le chien (2 plutôt que 1). Promettre une fouille rapide ne suffit pas.
+
+</div>
+<img src="./images/img_018.png" alt="Arbre de la fouille : attendre le chien ou laisser le garde choisir la fouille">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Récompenser ou punir à la seconde manche
+
+Dans la matrice de droite, récompenser ensemble rapporte (3, 3). Punir ensemble rapporte (0, 0), mais aucun joueur ne gagne à changer seul. Ces deux équilibres permettent de conditionner la seconde manche à la coopération dans la première.
+
+</div>
+<img src="./images/img_019.png" alt="Deux matrices : dilemme du prisonnier puis choix de récompense ou punition">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [Dynamics-01-Jeux-Repetes-Folk-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) (folk theorem) · [GameTheory-06-EvolutionTrust-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb) (évolution de la confiance).*
+
+</div>
 
 ---
 layout: dense
 ---
 
-# Preuve formelle : jeux repetes en Lean
+# Jeux à étapes — du pub au mille-pattes
 
-## Grim trigger certifie
+<div class="gt-projection-step">
+<div>
 
-- [Dynamics-02-Jeux-Repetes-Lean-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb) : compagnon formel du 06c
-  - Jeu de stage, flux actualises, `grim_trigger_is_NE`
-  - Seuil de credibilite `delta >= (T-R)/(T-P)` certifie, zero `sorry`
+## Induction vers l’avant : pourquoi renoncer au pub ?
 
-## Ce qui reste ouvert
+Le pub garantit 2,5 au premier joueur. Le lapin ne lui rapporte jamais plus de 2. Si le second joueur interprète le refus du pub comme un choix rationnel, il a une raison de miser sur le cerf plutôt que sur le lapin.
 
-- Folk theorem a escompte : l'unique `sorry` STRETCH du corpus (issue #4880)
-  - Le 0-sorry n'y est exige que sur le theoreme-phare
+</div>
+<img src="./images/img_020.png" alt="Pub Hunt : option certaine à 2,5 ou chasse au cerf et au lapin">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Le mille-pattes : remonter jusqu’au début
+
+Au dernier nœud, le joueur 2 préfère 101 à 100. Le joueur 1 l’anticipe au nœud précédent et préfère 100 à 99. En remontant ainsi, le modèle prédit un arrêt immédiat, même si continuer profiterait aux deux. Cette prédiction dépend de ce que chacun suppose de la rationalité des autres.
+
+Pour comparer : dans un dilemme répété, une punition perpétuelle ou un « œil pour œil » fait dépendre la réponse du passé.
+
+</div>
+<img src="./images/img_021.png" alt="Mille-pattes : alternance des décisions, du premier nœud aux gains finaux">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [Dynamics-01-Jeux-Repetes-Folk-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) (folk theorem) · [GameTheory-06-EvolutionTrust-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb) (évolution de la confiance).*
+
+</div>
 
 ---
 layout: dense
 ---
 
-# Jeux combinatoires -- Grundy et les nimbers
+# Jeux répétés : du seuil au théorème folk
+
+## Ce que Lean établit pour le dilemme du prisonnier
+
+- [`grim_trigger_sustains_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/GrimTrigger.lean) compare le flux coopératif au flux après défection.
+- [`grim_isSPE_iff`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Perfect.lean) établit l’équivalence entre le même seuil et l’équilibre parfait en sous-jeux du profil grim trigger.
+
+## Au-delà du dilemme : le résultat général
+
+> **Théorème folk (version à surveillance parfaite).** Dans un jeu fini répété, sous l’hypothèse de pleine dimension des gains réalisables, tout gain réalisable strictement au-dessus des niveaux minimax individuels peut être soutenu en équilibre parfait en sous-jeux pour des joueurs suffisamment patients.
+
+**Exemple.** Avec $(T,R,P,S)=(5,3,1,0)$, la moyenne de $(3,3)$ et $(5,0)$ est $(4,\,1{,}5)$ : même la part la plus faible dépasse le minimax de 1.
+
+**Stratégie.** Réaliser le gain sur le chemin d’équilibre, puis rendre les sanctions crédibles pour ceux qui les appliquent.
+
+<!--
+La moyenne illustre la faisabilité, pas la preuve qu’une alternance réalise exactement cette cible pour tout facteur d’actualisation. Dans RepeatedGames/Folk.lean, folk_theorem_discounted a encore un sorry pour la réalisation d’une cible par une trajectoire du dilemme à deux joueurs. Ce n’est pas une formalisation du résultat général, qui exige aussi les incitations après tout historique.
+-->
+
+---
+layout: dense
+---
+
+# Punition permanente : un équilibre dans chaque sous-jeu
+
+
+> **Énoncé.** Dans le dilemme du prisonnier infiniment répété ($T>R>P>S$, $0\leq\delta<1$), le profil grim trigger — coopérer tant que personne n’a fait défection, puis faire défection pour toujours — est un équilibre parfait en sous-jeux **si et seulement si** $\delta\geq(T-R)/(T-P)$.
+
+## Stratégie de preuve
+
+1. **Avant une défection**, trahir rapporte $T-R$ aujourd’hui, mais coûte $\delta(R-P)/(1-\delta)$ sur les tours futurs.
+2. **Après une défection**, la punition est crédible : face à une défection, trahir rapporte $P$ et coopérer seulement $S$.
+3. **À tout historique**, le principe de déviation en un coup suffit : avec des gains bornés, le poids de la fin du flux tend vers zéro.
+
+**Au seuil.** Avec $(T,R,P,S)=(5,3,1,0)$ et $\delta=1/2$, la perte future $2(1/2+1/4+\cdots)=2$ compense exactement le gain immédiat de 2.
+
+
+**Le raffinement : le seuil dépend de la punition.** Avec les mêmes gains, *tit-for-tat* (une punition, puis le pardon) demande $\delta\geq2/3$ au lieu de $1/2$. Dans l’autre sens, `Panel.lean` démontre qu’une punition plus dure ($P$ plus bas) abaisse le seuil.
+
+*Notebook : [Dynamics-02 — Jeux répétés en Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb).*
+
+---
+layout: dense
+---
+
+# Jeux combinatoires : Grundy et les nimbers
 
 ## Sprague-Grundy
 
-- Classe : information parfaite, sans hasard, somme nulle, fini (Nim)
-  - Théorème de Sprague-Grundy : chaque position vaut un nimber, la somme disjointe vaut le XOR
-  - Position perdante (P-position) ssi Grundy = 0 -- l'induction arrière devient un calcul
-- Compagnons formels du corpus : port Lean « from scratch », puis lake natif dédié
+- **Jeu impartial fini sans cycle** : mêmes coups pour les deux joueurs ; sans coup disponible, on perd (convention normale).
+- **P ou N ?** Une feuille est perdante (P). En remontant, une position est gagnante (N) dès qu’un coup mène à P.
+- **Pourquoi un entier ?** Un tas de 1 et un tas de 2 sont tous deux gagnants seuls. En leur ajoutant le même tas de 1, $(1,1)$ perd mais $(2,1)$ gagne. Le verdict P/N ne suffit pas pour composer les jeux.
 
-*Notebooks : [GameTheory-08-CombinatorialGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb) (Nim, Grundy) · [GameTheory-08b-Lean-CombinatorialGames-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb) (port Lean from scratch) · [GameTheory-08c-CombinatorialGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-08c-CombinatorialGames-Python.ipynb) · [GameTheory-08d-Lean-CGT-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb) (lake `conway_cgt_lean`).*
+*Notebooks : [GameTheory-08-CombinatorialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb) (Nim, Grundy) · [GameTheory-08b-Lean-CombinatorialGames-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb) (portage Lean depuis zéro) · [GameTheory-08c-CombinatorialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08c-CombinatorialGames-Python.ipynb) · [GameTheory-08d-Lean-CGT-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-08d-Lean-CGT-Lean.ipynb) (lake `conway_cgt_lean`).*
+
+---
+layout: default
+---
+
+# Sprague–Grundy
+
+> **Énoncé.** En convention normale, la valeur d’une somme disjointe de jeux impartiaux finis sans cycle est le XOR de leurs nimbers.
+
+## Stratégie de preuve
+
+**Calcul local.** En retirant 1 ou 2 jetons, les tailles 0 à 4 valent $0,1,2,0,1$. Depuis 4, on atteint les valeurs 2 et 0 : leur plus petit entier absent (*mex*) est 1.
+
+**Somme.** Un coup change un seul nimber : le XOR $X$ ne peut donc pas rester identique. On peut en revanche atteindre tout $k<X$ ; le mex de la somme est donc exactement $X$. Viser $k=0$ donne un coup gagnant si $X\ne 0$.
+
+<!--
+Au bit de poids fort qui distingue X et k, X porte un 1 et k un 0. Au moins une composante g porte ce bit. La remplacer par g′ = g XOR X XOR k donne un nimber plus petit, donc accessible par définition du mex. Le XOR de la somme devient k. L’induction s’applique aux sommes accessibles en un coup.
+-->
 
 ---
 layout: dense
 ---
 
-# Formes stratégiques avancees
+# Formes stratégiques avancées
 
-## Raisonner avec des variables
+<div class="gt-projection-step">
+<div>
 
-- Ex: bataille des sexes, A>B>C, algorithme de stratégie mixte
-  - `sigma_u = (b-c)/(a+b-2c)` et `0 < sigma_u < 1`
-- Ex: Topologie complete 2x2
+## Bataille des sexes : faire varier les gains
 
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:center;">
-<img src="./images/img_022.png" alt="Bataille des sexes avec variables A>B>C" style="width:100%; height:100px; object-fit:contain;">
-<img src="./images/img_023.png" alt="Topologie complete des jeux 2x2" style="width:100%; height:100px; object-fit:contain;">
-<img src="./images/img_024.png" alt="Algorithme de strategie mixte avec variables" style="width:100%; height:100px; object-fit:contain;">
+Pour $A>B>C$, l’indifférence de la colonne détermine la probabilité de jouer Ballet en ligne : $\sigma_u=(b-c)/(a+b-2c)$. Elle est strictement entre 0 et 1 si $a>b>c$.
+
+</div>
+<table class="gt-payoff" aria-label="Matrice de la bataille des sexes">
+<thead><tr><th scope="col">Ligne / Colonne</th><th scope="col">Ballet</th><th scope="col">Boxe</th></tr></thead>
+<tbody><tr><th scope="row">Ballet</th><td>(B, a)</td><td>(C, c)</td></tr><tr><th scope="row">Boxe</th><td>(C, c)</td><td>(A, b)</td></tr></tbody>
+</table>
 </div>
 
-## Equilibre de lame de couteau
+<div v-click="1" class="gt-projection-step">
+<div>
 
-- X>0 -> Up, Left vs x<0 -> down, right, x=0 -> tous
-- Instable autour de x=0, probabilité faible -> ignore
+## Équilibre de lame de couteau
 
-<img src="./images/img_025.png" alt="Equilibre de lame de couteau : instabilite autour de x=0" style="display:block; margin:4px auto; width:100%; max-height:36px; object-fit:contain;">
+Si $X>0$, (Haut, Gauche) est l’unique équilibre ; si $X<0$, c’est (Bas, Droite). À $X=0$, tous les profils sont des équilibres : un écart aussi petit soit-il suffit à changer le résultat.
 
-*Notebook : [GameTheory-03-Topology2x2-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) — topologie complete des jeux 2x2, cf slide suivante.*
-
----
-layout: dense
----
-
-# Formes stratégiques avancees -- causalite et cycles
-
-## Modèles causaux
-
-- Proprietes causales des inputs -> Statiques comparees
-  - Calcul des gradients aux equilibres
-- Ex: Football penalty: `sigma_KL = 1/(1+x)`, `sigma'_KL = -1/(1+x^2) < 0`
-  - -> il tire davantage son cote faible (compense)
-
-<img src="./images/img_026.png" alt="Modele causal du penalty au football : gradients aux equilibres" style="display:block; margin:6px auto 2px; max-height:95px; width:auto; max-width:100%; object-fit:contain;">
-
-## Pierre, papier, ciseaux
-
-- Pas de stratégie pure -> cycle
-- Support des stratégies mixtes, EU egales dans le support
-- Theoreme: 2 joueurs, symetrique a somme nulle -> EU = 0
-- Resolution: indifference `sigma_L = 1/4` (ciseaux pour compenser)
-
-<div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; align-items:center;">
-<img src="./images/img_027.png" alt="Pierre-papier-ciseaux : matrice de gains a somme nulle" style="width:100%; height:100px; object-fit:contain;">
-<img src="./images/img_028.png" alt="Resolution de pierre-papier-ciseaux : support des strategies mixtes" style="width:100%; height:100px; object-fit:contain;">
+</div>
+<table class="gt-payoff" aria-label="Matrice de l’équilibre de lame de couteau">
+<thead><tr><th scope="col">Ligne / Colonne</th><th scope="col">Gauche</th><th scope="col">Droite</th></tr></thead>
+<tbody><tr><th scope="row">Haut</th><td>(X, X)</td><td>(0, 0)</td></tr><tr><th scope="row">Bas</th><td>(0, 0)</td><td>(−X, −X)</td></tr></tbody>
+</table>
 </div>
 
-*Notebooks : [Dynamics-09-Biens-Publics-N-Personnes-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) (déformation, pierre-papier-ciseaux) · [GameTheory-05-ZeroSum-Minimax-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb) (somme nulle, EU = 0).*
+<div class="gt-projection-links">
+
+*Notebook : [GameTheory-03-Topology2x2-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) — topologie des jeux 2×2.*
+
+</div>
 
 ---
 layout: dense
 ---
 
-# Topologie des jeux 2x2 : l'arc des notebooks
+# Formes stratégiques avancées — statique comparée
+
+<div class="gt-projection-step">
+<div>
+
+## Changer une entrée du modèle
+
+On fixe les joueurs, l’information et les actions, puis on fait varier un gain. Le modèle prédit comment les stratégies d’équilibre et les issues changent.
+
+</div>
+<img src="./images/img_025.png" alt="Du modèle (joueurs, information, actions, gains) aux stratégies et aux issues">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Au penalty : compenser un côté faible
+
+Pour $X>0$, l’indifférence du gardien donne $\sigma_{KL}(X)=1/(1+X)$ et $\sigma'_{KL}(X)=-1/(1+X)^2$. Quand le tir à gauche devient plus efficace s’il surprend le gardien, le tireur l’utilise moins souvent à l’équilibre.
+
+</div>
+<table class="gt-payoff" aria-label="Gains du tireur et du gardien au penalty">
+<thead><tr><th scope="col">Tir / Plongeon</th><th scope="col">Gauche</th><th scope="col">Droite</th></tr></thead>
+<tbody><tr><th scope="row">Gauche</th><td>(0, 0)</td><td>(X, −X)</td></tr><tr><th scope="row">Droite</th><td>(1, −1)</td><td>(0, 0)</td></tr></tbody>
+</table>
+</div>
+
+<div v-click="2" class="gt-projection-step">
+<div>
+
+## Un changement peut être discontinu
+
+Dans le schéma, un coût élevé conduit à la paix, un coût faible à la guerre. Contrairement aux probabilités du penalty pour $X>0$, l’issue représentée bascule plutôt qu’elle ne varie graduellement.
+
+</div>
+<img src="./images/img_026.png" alt="Coût élevé : paix ; coût faible : guerre">
+</div>
+
+---
+layout: dense
+---
+
+# Pierre, papier, ciseaux — cycles et mélange
+
+<div class="gt-projection-step">
+<div>
+
+## Le cycle empêche un équilibre pur
+
+Chaque choix a une meilleure réponse adverse. Dans le jeu usuel, le mélange uniforme rend toutes les actions de l’adversaire indifférentes. Le gain d’équilibre est nul : le jeu est symétrique et à somme nulle.
+
+</div>
+<img src="./images/img_027.png" alt="Pierre, papier, ciseaux : trois probabilités égales à un tiers">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Doubler l’enjeu d’un duel déforme le mélange
+
+Si papier contre pierre rapporte 2 au lieu de 1, l’indifférence impose des poids de $1/4$ pour pierre et papier et $1/2$ pour ciseaux. La symétrie du jeu entre les joueurs et la somme nulle sont préservées.
+
+</div>
+<img src="./images/img_028.png" alt="Pierre et papier à un quart chacun, ciseaux à une moitié">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [Dynamics-09-Biens-Publics-N-Personnes-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) (déformation, pierre-papier-ciseaux) · [GameTheory-05-ZeroSum-Minimax-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb) (somme nulle).*
+
+</div>
+
+---
+layout: dense
+---
+
+# Topologie des jeux 2×2 : l’arc des notebooks
 
 ## De la matrice au paysage ordinal
 
-- [GameTheory-03b-Chambres-Murs-Chemins-Lean-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-Python.ipynb) : partitionner l'espace des jeux 2x2 en chambres et murs, puis mesurer la distance qui separe deux chambres
+- [GameTheory-03b-Chambres-Murs-Chemins-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03b-Chambres-Murs-Chemins-Lean-Python.ipynb) : partitionner l’espace des jeux 2×2 en chambres et en murs, puis mesurer la distance qui sépare deux chambres.
 
-## Deformations et quotient
+## Déformations et quotient
 
-- [Dynamics-09-Biens-Publics-N-Personnes-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) : chemins continus entre classes
-- [GameTheory-03-Topology2x2-Python (§9)](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) : deriver la structure quotient (absorbé depuis l'ex-03g)
+- [Dynamics-09-Biens-Publics-N-Personnes-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) : chemins continus entre classes de jeux.
+- [GameTheory-03-Topology2x2-Python (§9)](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Python.ipynb) : dériver la structure quotient (576, 144 puis 78 classes).
 
 ## Parcours et extensions
 
-- [GameTheory-03e-Meta-Actions-Tarifees-Python (§4-8)](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03e-Meta-Actions-Tarifees-Python.ipynb) : versant d'integration (absorbé depuis l'ex-03f)
-  - [GameTheory-03e-Meta-Actions-Tarifees-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03e-Meta-Actions-Tarifees-Python.ipynb) · [GameTheory-03d-Deux-Especes-de-Fleches-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-Python.ipynb) · [Dynamics-10-Joueur-LLM-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb)
+- [GameTheory-03e-Meta-Actions-Tarifees-Python (§4-8)](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03e-Meta-Actions-Tarifees-Python.ipynb) : un joueur paie pour transformer le jeu.
+- [GameTheory-03d-Deux-Especes-de-Fleches-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-Python.ipynb) · [Dynamics-10-Joueur-LLM-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb) : deux espèces de flèches entre jeux, puis un modèle de langage comme joueur.
+
+---
+layout: default
+---
+
+# Invariance dans une chambre
+
+> **Énoncé.** Le long d’un chemin continu de matrices sans égalité de gains pour un joueur, son classement des issues ne change pas.
+
+## Stratégie de preuve
+
+Un point représente une **matrice entière**. Pour chaque joueur et chaque paire d’issues, suivre la différence de gains : changer son signe oblige à passer par zéro, sur un mur. On peut aussi toucher le mur et repartir du même côté.
+
+**Exemple.** Avec une prime $b$ à la coopération mutuelle, $R=3+b$ et $T=5$. De $b=0$ à $b=1$, aucun classement ne change, mais le seuil de grim trigger passe de $1/2$ à $1/4$.
+
+**Compter les chambres.** $576$ jeux étiquetés, $144$ à renommage des actions près, $78$ si l’on peut aussi échanger les joueurs. La distance avant quotient compte les inversions de rang des deux joueurs.
+
+<!--
+À b = 2, les deux joueurs ont simultanément R = T ; au-delà, coopérer mutuellement est un équilibre strict. Deux comparaisons de rangs voisins s’inversent : distance 2 entre les chambres de part et d’autre, même si les deux murs sont franchis au même instant. La distance minimale est la somme des nombres d’inversions pour les deux classements.
+
+Pour le quotient : (4!)² = 576 couples de classements stricts étiquetés. Les quatre renommages de lignes et colonnes agissent librement, d’où 144 classes. L’échange des joueurs fixe 12 de ces classes ; les 132 autres s’apparient, d’où 78. Voir la dérivation dans le notebook de topologie, §9.
+-->
 
 ---
 layout: default
@@ -418,200 +680,325 @@ layout: default
 
 # Espaces de stratégies infinis
 
-## Jeux sans equilibre
+<div class="gt-projection-step">
+<div>
 
-- Nombre fini de stratégies pures -> Matrices + theoremes de Nash
-- Certains jeux ont une infinite de stratégies pures
-  - Pas de matrice, pas forcement d'equilibre de Nash
+## Des jeux sans équilibre
 
-<img src="./images/img_029.png" alt="Jeu sans equilibre de Nash en strategies pures" style="display:block; margin:4px auto; width:100%; max-height:32px; object-fit:contain;">
+Avec un nombre fini de stratégies pures, on écrit une matrice et le théorème de Nash garantit un équilibre. Avec une infinité de stratégies, plus de matrice, et plus de garantie. Exemple : chaque joueur choisit un nombre, $x>0$ ou $y>0$, et tous deux gagnent $xy$. Toute valeur est battue par une plus grande : sans meilleure réponse, pas d’équilibre.
 
-## Duels
+</div>
+</div>
 
-- 100 m, 2 balles, precisions différentes (0% a 100m, 100% a 0m)
-- Equilibre = même distance (preuve par contradiction)
-- Ex: date de sortie de produits concurrents
+<div v-click="1" class="gt-projection-step">
+<div>
 
-<img src="./images/img_030.png" alt="Duel : equilibre a meme distance" style="display:block; margin:4px auto; width:100%; max-height:28px; object-fit:contain;">
+## Duels : quand tirer ?
 
-*Notebook : [GameTheory-04c-NashExistence-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Python.ipynb) (existence d'un equilibre hors matrice finie).*
+Deux duellistes s’approchent sur 100 m, une balle chacun. Leur précision passe de 0 % à 100 m à 100 % à 0 m, à des rythmes différents. À l’équilibre, ils tirent **à la même distance** : celui qui prévoirait de tirer le premier gagnerait à attendre un peu, en tirant toujours le premier avec une meilleure précision. Même logique pour la date de sortie de produits concurrents.
+
+</div>
+</div>
+
+<div class="gt-projection-links">
+
+*Notebook : [GameTheory-04c-NashExistence-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-Python.ipynb) (existence d’un équilibre hors matrice finie).*
+
+</div>
 
 ---
 layout: default
 ---
 
-# Loi de Hotelling et l'electeur median
+# Loi de Hotelling et électeur médian
 
+Deux vendeurs de glaces choisissent où s’installer. À prix égal, chaque client va au plus proche.
 
-- 2 vendeurs de glace sur la plage, choix de l'emplacement
-  - Equilibre = les deux au milieu
-- Principe important en politique: theoreme de l'electeur median
-  - Vainqueur de Condorcet (cf Choix social)
+<div v-click="1" class="gt-projection-step"><div><h2>1 · Où passe la frontière ?</h2><p>La frontière est à mi-distance des stands. Si le rouge se rapproche du bleu sans le dépasser, la frontière avance vers la droite : le rouge gagne des clients.</p></div><img src="./images/img_029.png" alt="Deux vendeurs sur la plage et frontière à mi-distance"></div>
+<div v-click="2" class="gt-projection-step"><div><h2>2 · Pourquoi au milieu ?</h2><p>Les positions distinctes du schéma ne sont pas stables. Avec des clients uniformément répartis, deux stands au centre servent chacun la moitié de la plage. S’écarter seul laisse plus de la moitié des clients à son rival.</p></div><img src="./images/img_031.png" alt="Axe gradué de 0 à 100 : les deux vendeurs occupent ici des positions distinctes"></div>
+<div v-click="3" class="gt-projection-step"><div><h2>3 · Du client à l’électeur</h2><p>Avec un nombre impair de votants aux préférences strictes à sommet unique, le sommet médian bat toute autre proposition : les votants de son côté, médiane comprise, forment une majorité.</p></div><img src="./images/img_030.png" alt="Deux positions voisines sur un axe politique, de libéral à conservateur"></div>
 
-<img src="./images/img_031.png" alt="Loi de Hotelling : les deux vendeurs se placent au milieu" style="display:block; margin:4px auto; width:100%; max-height:28px; object-fit:contain;">
+*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (électeur médian) ; preuve Lean `median_voter_theorem` dans SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean. Loi de Hotelling : pas de notebook dédié.*
 
-*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (electeur median) ; preuve Lean `median_voter_theorem` dans game_theory_lean/SocialChoice/Voting.lean. Loi de Hotelling : pas de notebook dedie.*
+---
+layout: default
+---
+
+# Électeur médian
+
+> **Énoncé.** Pour un nombre impair de votants aux préférences strictes à sommet unique sur un axe commun, le sommet médian bat toute autre option en duel.
+
+## Stratégie de preuve
+
+Face à une option à gauche du sommet médian, tous les sommets situés à droite, médiane comprise, préfèrent la médiane. Raisonner symétriquement à gauche.
 
 ---
 layout: section
 ---
 
-# Jeux Bayesiens
+# Jeux bayésiens
 
 ---
 layout: dense
 ---
 
-# Jeux Bayesiens
+# Jeux bayésiens
 
-## Information incomplete
+<div class="gt-projection-step">
+<div>
 
-- Sur les autres joueurs (ex: recompenses)
-- Representation = Distribution de probabilité sur les types de joueurs
-  - Information imparfaite -> Analyse probabiliste
+## Information incomplète
+
+On ignore une caractéristique des autres joueurs, par exemple leurs gains. On la représente par un **type**, tiré selon une loi de probabilité : l’incertitude sur l’adversaire devient une incertitude sur un tirage, que l’on traite comme de l’information imparfaite.
+
+</div>
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
 
 ## Formalisation
 
-`G = <N, Omega, <A_i, u_i, T_i, tau_i, p_i, C_i>>`
+- $N$ joueurs, $\Omega$ états de la nature, $A_i$ actions du joueur $i$ ;
+- $T_i$ ses types possibles, $u_i$ ses gains, $p_i$ sa loi sur les types ;
+- $S_i=\{s_i:T_i\to A_i\}$ : une stratégie pure associe une action à chaque type.
 
-- N joueurs, Omega etats de la nature, A_i actions du joueur i
-- T_i type du joueur i, U_i recompense, p_i distribution des types
-- Stratégies pures: `S_i = {s_i: T_i -> A_i}`
+</div>
+<img src="./images/img_032.png" alt="G = ⟨N, Ω, (A_i, u_i, T_i, τ_i, p_i, C_i)⟩ : joueurs, états, types et croyances">
+</div>
 
-<img src="./images/img_032.png" alt="Formalisation Bayesienne : joueurs, etats, types et croyances" style="display:block; margin:4px auto; max-height:30px; width:auto; max-width:100%; object-fit:contain;">
+<div class="gt-projection-links">
 
-*Notebook : [GameTheory-11-BayesianGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb) (types, croyances, formalisation).*
+*Notebook : [GameTheory-11-BayesianGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb) (types, croyances, formalisation).*
 
----
-layout: dense
----
-
-# Jeux Bayesiens -- equilibres et dilemme du Sheriff
-
-## Equilibres de Nash Bayesien
-
-- Objectif = maximisation de la recompense esperee
-- De nombreux equilibres sans restrictions supplementaires
-
-<img src="./images/img_033.png" alt="Equilibre de Nash Bayesien : maximisation de la recompense esperee" style="display:block; margin:4px auto; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
-
-## Ex: Dilemme du Sheriff
-
-- Criminel (p) vs civil (1-p), tirer ou pas
-- Stratégies dominantes: tirer pour criminel, pas pour civil
-- Pour le Sheriff: `E(tirer) = p-1`, `E(pas) = -2p`
-  - p>1/3 = tirer
-
-<img src="./images/img_034.png" alt="Dilemme du Sheriff : seuil p>1/3 pour tirer" style="display:block; margin:4px auto; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
-
-*Notebooks : [GameTheory-11-BayesianGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb) (types, Nash bayesien) · [GameTheory-11b-Lean-BayesianGamesExt-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb) (extension Lean).*
+</div>
 
 ---
 layout: dense
 ---
 
-# Equilibres Bayesiens parfaits (PBE)
+# Jeux bayésiens : équilibre et dilemme du shérif
 
-## Jeux séquentiels
+<div class="gt-projection-step">
+<div>
 
-- Rappel SPE -> equilibres non plausibles (menaces non credibles)
-- Systèmes de croyance: assignations de probabilités sur les types
-  - "Consistant" -> Probabilités par application des stratégies (Bayes)
-- Rationalite séquentielle: recompense esperee maximale
+## Équilibre de Nash bayésien
 
-<img src="./images/img_035.png" alt="Jeu de signalisation : arbre avec systeme de croyances" style="display:block; margin:4px auto; max-height:70px; width:auto; max-width:100%; object-fit:contain;">
+Chaque type de chaque joueur maximise son gain **espéré**, compte tenu de sa croyance sur les types des autres et de leurs stratégies. Sans restriction supplémentaire, ces équilibres sont souvent nombreux.
 
-## Definition PBE
+</div>
+<img src="./images/img_033.png" alt="Équilibre de Nash bayésien : maximisation du gain espéré">
+</div>
 
-- Profile stratégique et système de croyance consistant tels que les stratégies sont sequentiellement rationnelles
+<div v-click="1" class="gt-projection-step">
+<div>
 
-*Notebook : [GameTheory-17b-Asymmetric-Information-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) — croyances consistantes et rationalite sequentielle.*
+## Le dilemme du shérif
+
+Le suspect est un criminel avec probabilité $p$, un civil sinon. Tirer est dominant pour le criminel, ne pas tirer pour le civil. Le shérif attend alors $p-1$ s’il tire et $-2p$ s’il s’abstient : il tire dès que $p>1/3$.
+
+</div>
+<img src="./images/img_034.png" alt="Dilemme du shérif : tirer au-delà du seuil de probabilité 1/3">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-11-BayesianGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb) (types, Nash bayésien) · [GameTheory-11b-Lean-BayesianGamesExt-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-11b-Lean-BayesianGamesExt-Lean.ipynb) (extension Lean).*
+
+</div>
+
+---
+layout: default
+---
+
+# Meilleure réponse par type
+
+> **Énoncé.** Dans un jeu bayésien fini, un profil est un équilibre si chaque type de probabilité positive maximise son utilité espérée conditionnelle.
+
+## Stratégie de preuve
+
+Le gain d’une déviation est la moyenne des gains conditionnels, pondérée par la probabilité de chaque type. Sans amélioration locale, cette moyenne ne peut pas être positive.
+
+**Exemple.** Si un type de probabilité $1/5$ peut gagner 3 en changeant seul son action, ne modifier que cette ligne du plan rapporte $3/5$ avant de connaître son type.
 
 ---
 layout: dense
 ---
 
-# Jeux de signalisation -- pooling, separating, semi-separation
+# Équilibres bayésiens parfaits (PBE)
 
-## Trois categories de PBE
+<div class="gt-projection-step">
+<div>
 
-- Emetteur S (connait son type) -> message m, Recepteur R -> action a
-- 3 catégories de PBE:
-  - **Pooling**: emetteurs choisissent le même message (pas de signal)
-  - **Separating**: messages toujours différents -> croyance déterministe
-  - **Semi-separation** (partial-pooling): mixte
+## Jeux séquentiels à types cachés
 
-<img src="./images/img_036.png" alt="Arbre extensive d'un jeu de signalisation" style="display:block; margin:4px auto; max-height:100px; width:auto; max-width:100%; object-fit:contain;">
+- L’équilibre parfait en sous-jeux écarte les menaces non crédibles. Mais un jeu à information cachée a peu de sous-jeux propres : des équilibres peu plausibles subsistent.
+- **Système de croyances** : à chaque ensemble d’information, une probabilité sur les nœuds, donc sur les types. Il est **cohérent** s’il découle des stratégies par la règle de Bayes, partout où elle s’applique.
+- **Rationalité séquentielle** : à chaque ensemble d’information, l’action choisie maximise le gain espéré compte tenu des croyances.
+
+</div>
+<img src="./images/img_035.png" alt="Jeu de réputation : types Sane et Crazy de l’émetteur, réponses Stay et Exit du récepteur">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Définition
+
+Un PBE est un profil de stratégies accompagné d’un système de croyances cohérent, tel que les stratégies sont séquentiellement rationnelles.
+
+</div>
+</div>
+
+<div class="gt-projection-links">
+
+*Notebook : [GameTheory-17b-Asymmetric-Information-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) — croyances consistantes et rationalite sequentielle.*
+
+</div>
+
+---
+layout: dense
+---
+
+# Jeux de signalisation : mélange, séparation, semi-séparation
+
+<div class="gt-projection-step">
+<div>
+
+## Trois catégories de PBE
+
+L’émetteur connaît son type et envoie un message $m$ ; le récepteur observe $m$, puis choisit une action $a$.
+
+- **Mélange** (*pooling*) : tous les types envoient le même message, le récepteur n’apprend rien.
+- **Séparation** (*separating*) : chaque type envoie un message différent, la croyance devient certaine.
+- **Semi-séparation** (*partial pooling*) : certains types mélangent leurs messages.
+
+</div>
+<img src="./images/img_036.png" alt="Arbre en forme extensive d’un jeu de signalisation">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
 
 ## Exemples
 
-- Jeu de reputation (guerre des prix): pooling ou separating
-- Jeu d'education: doue ou pas, diplome ou pas (signal) -> PBE de separation
-- Biere-quiche: P=0.9 -> pooling, P=0.2 -> stratégies mixtes
+- **Réputation** (guerre des prix) : équilibre de mélange ou de séparation selon les gains.
+- **Éducation** : doué ou non, diplômé ou non ; le diplôme sert de signal dans un PBE séparateur.
+- **Bière ou quiche** : avec $P=0{,}9$, équilibre de mélange ; avec $P=0{,}2$, stratégies mixtes.
 
-<img src="./images/img_037.png" alt="Exemples de PBE : pooling, separating et semi-separation" style="display:block; margin:4px auto; max-height:90px; width:auto; max-width:100%; object-fit:contain;">
+</div>
+<img src="./images/img_037.png" alt="Jeu bière ou quiche : le type de l’émetteur est tiré avec probabilités 0,1 et 0,9">
+</div>
 
-*Notebooks : [GameTheory-12-ReputationGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb) (pooling/separating) · [GameTheory-17d-Lean-Screening-Signaling-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) (screening formalise).*
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-12-ReputationGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb) (pooling/separating) · [GameTheory-17d-Lean-Screening-Signaling-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) (screening formalise).*
+
+</div>
+
+---
+layout: default
+---
+
+# Séparation et incitations
+
+> **Énoncé.** Dans un équilibre séparateur, chaque type préfère son propre signal à celui d’un autre type, compte tenu de la réponse du destinataire.
+
+## Stratégie de preuve
+
+**Exemple.** Le diplôme donne accès à une prime de 4. Son coût vaut 2 pour le premier type et 6 pour le second : le premier gagne $4-2=2$ à se diplômer, le second perdrait $6-4=2$ en l’imitant.
+
+**Vérification.** Ces deux incitations ne suffisent pas : il faut que l’employeur tire les bonnes conclusions du signal et que sa décision soit optimale compte tenu de ses croyances.
+
+<!--
+Si les deux types ont une probabilité positive et choisissent chacun un signal différent, Bayes identifie le type après chacun de ces signaux. Le salaire supposé dans le calcul doit alors être justifié par les gains de l’employeur. S’il existe d’autres signaux hors du chemin, il faut aussi préciser les croyances et les réponses correspondantes, puis vérifier les déviations vers ces signaux.
+-->
 
 ---
 layout: dense
 ---
 
-# Information imparfaite -- le regret contraposé (CFR)
+# Information imparfaite : minimiser le regret contrefactuel (CFR)
 
-## Poker et apprentissage auto-centré
+## Poker et apprentissage par auto-jeu
 
-- Théorème de Kuhn : à rappel parfait, stratégies comportementales = mixtes
-  - L'information set porte la croyance qui pilote la meilleure réponse
-- CFR (Counterfactual Regret Minimization) : minimiser le regret contraposé
-  - Convergence vers l'équilibre de Nash -- la famille qui a révolutionné la résolution du poker
-  - Safe subgame solving : recoller une sous-partie sans supposer les croyances (le mauvais recollement produit un témoin adversarial)
+- **Théorème de Kuhn** : avec rappel parfait, stratégies comportementales et stratégies mixtes sont équivalentes. On peut donc raisonner localement : chaque ensemble d’information porte la croyance qui guide la meilleure réponse.
+- **CFR** (*Counterfactual Regret Minimization*) : à chaque ensemble d’information, minimiser le regret contrefactuel. Dans un jeu à deux joueurs à somme nulle, la stratégie **moyenne** converge vers un équilibre de Nash ; cette famille d’algorithmes a permis de résoudre le poker.
+- **Résolution sûre de sous-jeux** (*safe subgame solving*) : recalculer une partie du jeu sans supposer les croyances adverses. Un mauvais recollement produit un contre-exemple exploitable.
 
-*Notebooks : [GameTheory-13-ImperfectInfo-CFR-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb) (CFR, Kuhn) · [GameTheory-13b-Safe-Subgame-Solving-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb) · [GameTheory-13b-Safe-Subgame-Solving-CSharp](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-CSharp.ipynb) (jumeau C#) · [GameTheory-13d-Optimistic-CFR-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb).*
+*Notebooks : [GameTheory-13-ImperfectInfo-CFR-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb) (CFR, Kuhn) · [GameTheory-13b-Safe-Subgame-Solving-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb) · [GameTheory-13b-Safe-Subgame-Solving-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-CSharp.ipynb) (jumeau C#) · [GameTheory-13d-Optimistic-CFR-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-13d-Optimistic-CFR-Python.ipynb).*
+
+---
+layout: default
+---
+
+# Kuhn
+
+> **Énoncé.** Dans un jeu extensif fini à rappel parfait, stratégies mixtes et comportementales sont équivalentes en réalisation, pas nécessairement comme distributions sur les plans.
+
+## Stratégie de preuve
+
+**Du plan aux tirages locaux.** À chaque ensemble d’information, conditionner le plan tiré sur les actions passées du joueur. Le rappel parfait garantit que ce passé est le même partout dans cet ensemble.
+
+**Des tirages locaux au plan.** Tirer à l’avance, indépendamment, une action pour chaque ensemble d’information. Contre toute stratégie adverse, les deux constructions reproduisent les probabilités des issues.
 
 ---
 layout: section
 ---
 
-# Questions?
+# Questions ?
 
 ---
 layout: section
 ---
 
-# Jeux cooperatifs
+# Jeux coopératifs
+
+---
+layout: default
+---
+
+# Jeux d’assistance : coopérer sans connaître le but
+
+## Deux joueurs, une seule récompense
+
+- L’humain connaît la récompense $\theta$ ; l’assistant la partage, mais l’ignore. Les deux joueurs ont le même intérêt : le jeu est coopératif, l’information ne l’est pas.
+- **Le jeu du trombone** : l’humain fabrique d’abord des trombones ou des agrafes, puis l’assistant en produit en masse. On trouve l’équilibre de Nash par meilleures réponses successives, en partant d’un humain myope ; à l’équilibre, les choix de l’humain servent aussi à informer l’assistant.
+- **Cas général** : pour l’assistant, c’est un POMDP dont l’état caché contient $\theta$. Il doit apprendre ce que veut l’humain en agissant.
 
 ---
 layout: dense
 ---
 
-# Jeux cooperatifs
+# Jeux coopératifs : imputation, noyau, Shapley
 
-## Jeux d'assistance
+## Utilité transférable
 
-- 2 joueurs, recompense theta incertaine pour l'assistant
-- Ex: Jeu du trombone
-  - Nash -> meilleure reponse myope incrementale
-- Cas general similaire a un POMDP + theta
+- Un jeu coalitionnel $G=(N,v)$ associe à chaque coalition $C$ la valeur $v(C)\geq0$ qu’elle peut obtenir seule et partager librement. Une partition des joueurs en coalitions est une **structure de coalitions**.
+- **Imputation** : un partage $x$ de toute la valeur, $\sum_i x_i=v(N)$, avec $x_i\geq v(\{i\})$ : chacun reçoit au moins ce qu’il obtiendrait seul.
+- **Noyau** : les imputations qu’aucune coalition n’a intérêt à quitter, $\sum_{i\in C}x_i\geq v(C)$ pour toute $C$. Le noyau peut être vide.
+- **Valeur de Shapley** : $\phi_i(v)=\frac1{n!}\sum_{\pi}\mathrm{mc}_i(\pi)$, la contribution marginale de $i$ moyennée sur tous les ordres d’arrivée des joueurs. C’est l’unique partage efficace, symétrique, nul pour un joueur nul et additif.
 
-## Théorie des jeux cooperatifs
+## Calculer
 
-- Utilite transferable de coalition: `G = {N, v}`, `V(C) >= 0`
-- Partitions = Structures de Coalitions CS(N)
-- **Imputation**: `sum x_i = v(N)`, `x_i > v({i})`
-- **Noyau**: imputations x telles que `x(C) > v(C)` pour tout C
-- **Valeur de Shapley**: contribution marginale moyennee sur toutes les permutations
-  - `phi_i(G) = 1/n! * sum mc_i(p_i)`
-  - Axiomes: Efficace, joueur nul, symetrie, additivite -> unique
+- **Réseaux de contribution marginale** : une représentation compacte où chaque règle vaut $x_C$ pour une coalition $C$. On partage alors chaque règle à parts égales : $\phi_i=\sum_{C\ni i} x_C/\lvert C\rvert$.
+- **Structure de coalitions optimale** : le problème est NP-difficile, mais l’exploration du graphe des structures donne de bons résultats en pratique.
 
-## Calculs
+*Notebooks : [GameTheory-15-CooperativeGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) (Shapley, noyau) · [GameTheory-15b-Lean-CooperativeGames-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) (axiomes de Shapley prouvés en Lean) · [SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb).*
 
-- Reseaux de contribution marginale (representation compacte)
-  - `phi_i(R) = sum x/|C|` pour les coalitions contenant i
-- Structures de coalition optimales: NP-Hard
-  - Bons résultats avec exploration du graphe de structure
+---
+layout: default
+---
 
-*Notebooks : [GameTheory-15-CooperativeGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb) (Shapley, noyau) · [GameTheory-15b-Lean-CooperativeGames-Lean](../../MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) (axiomes de Shapley prouves en Lean) · [SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb).*
+# Caractérisation de Shapley
+
+> **Énoncé.** Sur les jeux finis à utilité transférable normalisés, efficacité, symétrie, joueur nul et additivité caractérisent une unique valeur.
+
+## Stratégie de preuve
+
+**Exemple.** Une coalition gagne 12 si et seulement si elle réunit trois membres indispensables. Les autres sont des joueurs nuls ; la symétrie et l’efficacité donnent $12/3=4$ à chacun des trois.
+
+**Pourquoi cela suffit.** Les jeux d’unanimité forment une base : décomposer le jeu en tels jeux, puis additionner les partages. La moyenne des contributions marginales satisfait les quatre axiomes ; elle donne donc la valeur cherchée.
 
 ---
 layout: section
@@ -625,59 +1012,99 @@ layout: dense
 
 # Conception de mécanismes
 
-## Théorie des jeux inverse
+## Une théorie des jeux à l’envers
 
-- Si les agents sont rationnels, quelles sont les bonnes règles?
-- Dans le cadre Bayesien d'information imparfaite
-  - Le "principal" souhaite inciter a reveler la vraie utilite
+- Au lieu d’analyser un jeu donné, on choisit les règles : si les agents sont rationnels, quelles règles produisent le résultat voulu ?
+- Le cadre est bayésien : chacun connaît seul son type. Le **principal** veut que les agents révèlent leur vraie utilité.
 
 ## Formalisme
 
-- Le principal choisit la structure de recompense `y()`
-- Les agents declarent `theta_hat` (et peuvent mentir)
-- Fonction de choix social `f(theta)` a implementer par `y(theta_hat)`
+- Le principal choisit la règle de résultat et de paiement $y$.
+- Chaque agent déclare un type $\hat\theta$, qui peut être faux.
+- Le but : réaliser une fonction de choix social $f(\theta)$ grâce à $y(\hat\theta)$, alors que seuls les types déclarés sont connus.
 
-## Principe de revelation
+## Principe de révélation
 
-- Mécanisme incitatif verace (IC): non manipulable, revelateur
-  - `theta_hat(theta) = theta`
-- S'il existe un mécanisme y implementant f, alors il existe une version IC
-- 2 versions:
-  - **DSIC**: Implementation en stratégies dominantes
-  - **BNIC**: Equilibre de Nash Bayesien (plus faible)
+- Un mécanisme est **incitatif** (IC) si dire la vérité, $\hat\theta(\theta)=\theta$, est optimal pour chacun.
+- Si un mécanisme réalise $f$, alors un mécanisme direct et incitatif la réalise aussi : on peut se limiter à ceux-là.
+- Deux niveaux d’exigence : **DSIC**, la vérité est une stratégie dominante ; **BNIC**, elle forme un équilibre de Nash bayésien, ce qui est plus faible.
 
-*Notebooks : [GameTheory-16-MechanismDesign-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (revelation, DSIC/BNIC) · [GameTheory-16b-Automated-Mechanism-Design-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) (AMD) ; `amd_star_DSIC/IR` prouves en Lean.*
+*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (révélation, DSIC/BNIC) · [GameTheory-16b-Automated-Mechanism-Design-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16b-Automated-Mechanism-Design-Python.ipynb) (AMD) ; `amd_star_DSIC/IR` prouvés en Lean.*
+
+---
+layout: default
+---
+
+# Principe de révélation
+
+> **Énoncé.** Si un résultat est implémenté en équilibre, un mécanisme direct peut le reproduire par des déclarations véraces, pour le même concept d’équilibre.
+
+## Stratégie de preuve
+
+**Construction.** Le mécanisme direct exécute, pour chaque type annoncé, la stratégie prévue par l’équilibre initial. Se déclarer de type $t'$ revient à imiter sa stratégie : c’était déjà une déviation possible dans le jeu initial.
+
+**Portée.** Le principe construit un mécanisme à partir d’un équilibre donné. Le certificat Lean du mécanisme AMD démontre les incitations et la participation pour ce mécanisme particulier.
 
 ---
 layout: dense
 ---
 
-# Allocation de ressources par les encheres
+# Allocation de ressources par les enchères
 
-## Encheres individuelles
+<div class="gt-projection-step">
+<div>
 
-- Valeur privee v_i de l'objet par l'individu i
-- Enchere anglaise (ascendante): Efficace mais risque de collusion
-- Enchere de Vickrey (second prix)
-  - Equilibre DSIC = chacun declare la valeur "honnete"
-  - Très repandu: eBay, AdWords etc.
-- Theoreme d'equivalence de revenue
+## Enchères pour un objet
 
-## Bien commun
+- Chaque enchérisseur $i$ attribue à l’objet une valeur privée $v_i$.
+- **Enchère anglaise** (ascendante) : efficace, mais exposée à la collusion.
+- **Enchère de Vickrey** (au second prix) : déclarer sa vraie valeur est une stratégie dominante (DSIC). Variantes répandues : eBay, AdWords.
+- **Équivalence du revenu** : sous des hypothèses standard, ces formats rapportent en moyenne le même revenu au vendeur.
 
-- Tragedie des communs (ex: pollution)
-  - Stratégie de pollution dominante mais pas optimale (Pareto)
-  - Necessite d'expliciter les externalites (ex: taxe carbone)
+</div>
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Biens communs
+
+La **tragédie des communs** (pollution) : polluer est dominant pour chacun, mais l’issue n’est pas optimale au sens de Pareto. Il faut rendre l’externalité explicite, par exemple avec une taxe carbone.
+
+</div>
+</div>
+
+<div v-click="2" class="gt-projection-step">
+<div>
 
 ## Mécanisme de Vickrey-Clarke-Groves (VCG)
 
-- N Encherisseurs declarent utilite de M ressources
-- Allocation maximisant la somme des utilites
-- Taxe: `T_i = U_max(sans i) - U_max(sans i, sans ressource j)`
+- $N$ enchérisseurs déclarent leur utilité pour $M$ ressources ; on choisit l’allocation $a^*$ qui maximise la somme des utilités.
+- Chacun paie le tort qu’il cause aux autres : $T_i=\max_a\sum_{k\ne i}v_k(a)-\sum_{k\ne i}v_k(a^*)$, soit ce que les autres obtiendraient sans lui, moins ce qu’ils obtiennent avec lui.
 
-<img src="./images/img_038.png" alt="Taxe VCG : T_i = U_max(sans i) - U_max(sans i, sans ressource j)" style="display:block; margin:6px auto 2px; max-height:68px; width:auto; max-width:100%; object-fit:contain;">
+</div>
+</div>
 
-*Notebooks : [GameTheory-16-MechanismDesign-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (Vickrey, VCG, equivalence de revenu) · [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) ; `vickrey_truthful` prouve en Lean. Bien commun : pas de notebook dedie.*
+
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-16-MechanismDesign-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb) (Vickrey, VCG, équivalence du revenu) · [GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) ; `vickrey_truthful_bidder0/1` (deux enchérisseurs, valeurs naturelles). Bien commun : pas de notebook dédié.*
+
+</div>
+
+---
+layout: default
+---
+
+# Second prix : véracité
+
+> **Énoncé.** Avec valeurs privées et utilité quasi linéaire, enchérir sa valeur est faiblement dominant dans une enchère au second prix.
+
+## Stratégie de preuve
+
+Fixer la meilleure offre adverse : c’est le prix payé si l’on gagne. Enchérir sa valeur fait gagner quand le gain est positif, et perdre quand il serait négatif. À égalité, les deux issues rapportent zéro.
+
+**Exemple.** Pour un objet qui vaut 70 €, gagner à 60 € rapporte 10 €. Face à une offre de 80 €, gagner ferait perdre 10 € : mieux vaut ne pas emporter l’objet.
 
 ---
 layout: dense
@@ -687,250 +1114,318 @@ layout: dense
 
 ## Théorie du choix social
 
-- Préférences individuelles rationnelles -> Ordre de préférence social
-- Proprietes d'une bonne fonction de choix social:
-  1. Condition de Pareto / critere d'unanimite
-  2. Indépendance des alternatives non pertinentes
-  3. Pas de dictature
+À partir des préférences individuelles, construire un ordre de préférence collectif. Trois propriétés semblent naturelles :
 
-## Résultats negatifs
+- **Pareto** (unanimité) : si tous préfèrent A à B, la société aussi.
+- **Indépendance des options non pertinentes** : le classement de A et B ne dépend que des avis sur A et B.
+- **Absence de dictateur**.
 
-- **Paradoxe de Condorcet**: A,B,C -> 2/3 de mecontents
-- **Theoreme de Arrow**: Impossible de satisfaire 1, 2 et 3 simultanement (>= 3 options)
-- **Theoreme de Gibbard-Satterthwaite**: Toute FCS déterministe avec Pareto et >2 choix est manipulable ou dictatoriale
+## Résultats négatifs
 
-*Notebooks : [SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) (Arrow) · [SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb) · [SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) (verification SAT/Z3) ; `arrow` prouve en Lean (game_theory_lean), Gibbard-Satterthwaite dans social_choice_lean_peters.*
+- **Paradoxe de Condorcet** : la majorité peut préférer A à B, B à C et C à A.
+- **Théorème d’Arrow** : avec au moins trois options, aucune règle ne satisfait les trois propriétés à la fois.
+- **Théorème de Gibbard-Satterthwaite** : avec plus de deux options, une règle déterministe qui permet à chacune de gagner est manipulable ou dictatoriale.
 
----
-layout: dense
----
-
-# Critere de Condorcet
-
-## Condition du vainqueur de Condorcet
-
-- La meilleure aux autres options prises paire a paire
-  - Ex: Uninominal a 2 tours: Bayrou vainqueur de Condorcet mais pas au 2e tour
-- **Indifference aux petits candidats**: vainqueur stable aux changements
-- Paradoxe de Condorcet: pas de garantie d'existence
-
-<img src="./images/img_039.png" alt="Comparaisons par paires : recherche du vainqueur de Condorcet" style="display:block; margin:4px auto; max-height:85px; width:auto; max-width:100%; object-fit:contain;">
-
-## Theoremes de l'electeur median
-
-- 1er theoreme: Gauche-droite -> existence du vainqueur -> electeur median
-- 2e theoreme: Gauche-droite + valeur intrinseque
-
-<img src="./images/img_040.png" alt="Theoremes de l'electeur median : resultats de vote" style="display:block; margin:4px auto; max-height:80px; width:auto; max-width:100%; object-fit:contain;">
-
-*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, electeur median).*
-
----
-layout: dense
----
-
-# En l'absence de vainqueur de Condorcet
-
-
-- Méthode **Minimax**: celui qui fait le mieux au pire
-  - Mais très stratégique (ex: anarchistes)
-- Méthode de **Schulze**: elimination iterative des derniers du peloton de tete
-  - Robuste a la manipulation (electeurs raisonnables)
-
-<img src="./images/img_041.png" alt="Methodes Minimax et Schulze en l'absence de vainqueur de Condorcet" style="display:block; margin:4px auto; width:100%; max-height:36px; object-fit:contain;">
-
-*Notebooks : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, Minimax, Schulze) ; `median_voter_theorem` prouve en Lean (game_theory_lean/SocialChoice/Voting.lean) ; tour Peters : Schulze, Split Cycle, Borda, IRV (0 sorry).*
-
----
-layout: dense
----
-
-# Procedures de votes connues
-
-- **Referendum**: 2 options -> méthode de la majorite robuste (la seule)
-- **Vote pluraliste uninominal** (n candidats): critique (vote utile)
-- **Vote a second-tour instantane**: Préférences, elimination du dernier
-  - Pas de critere de Condorcet
-- **Méthode de Condorcet**: comparaisons paires a paires -> Schulze
-
-## Méthodes utilitaristes
-
-- **Compte de Borda**: préférences, score = ordre (manipulable)
-- **Vote par assentiment**: elimination, majorite d'approbation
-  - Theoreme de robustesse au mensonge
-- **Scrutin au jugement majoritaire**: mediane des scores
-  - Seule procedure avec majorite d'une même note validee + monotonie
-
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:center;">
-<img src="./images/img_042.png" alt="Compte de Borda : score selon l'ordre des preferences" style="width:100%; height:90px; object-fit:contain;">
-<img src="./images/img_043.png" alt="Vote par assentiment : majorite d'approbation" style="width:100%; height:90px; object-fit:contain;">
-<img src="./images/img_044.png" alt="Scrutin au jugement majoritaire : mediane des scores" style="width:100%; height:90px; object-fit:contain;">
-</div>
-
-*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire).*
-
----
-layout: dense
----
-
-# Scrutins stochastiques
-
-
-- **Scrutin Stochocratique**: option preferee puis tirage au sort
-  - Theoreme d'Hylland: seule méthode avec unanimite non stratégique
-- **Condorcet randomisee**: loterie ponderee dans le peloton de tete
-  - Ponderation selon equilibre de Nash -- critere de Condorcet + non stratégique
-
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; align-items:center;">
-<img src="./images/img_045.png" alt="Scrutin Stochocratique : option preferee puis tirage au sort" style="width:100%; height:80px; object-fit:contain;">
-<img src="./images/img_046.png" alt="Theoreme d'Hylland : unanimite non strategique" style="width:100%; height:80px; object-fit:contain;">
-<img src="./images/img_047.png" alt="Condorcet randomisee : loterie ponderee dans le peloton de tete" style="width:100%; height:80px; object-fit:contain;">
-</div>
-
-*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire). Scrutins stochastiques : pas de notebook dedie.*
+*Notebooks : [SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) (Arrow) · [SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb) · [SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb) (verification SAT/Z3) ; `arrow` prouve en Lean (game_theory_lean), Gibbard-Satterthwaite dans social_choice_lean_peters.*
 
 ---
 layout: default
 ---
 
-# Allocation par la negociation
+# Arrow : produire un classement
 
-## Modèle des offres alternees
+> **Énoncé.** Sur le domaine de tous les classements stricts d’au moins trois options, une règle donnant un classement social strict et transitif, respectant l’unanimité et l’indépendance des options non pertinentes, est dictatoriale.
 
-- Si pas d'accord: Accord de conflit -> fenêtre de negociation
-- Nombre de manches:
-  - 1 manche: Ultimatum (J1 a tout le pouvoir)
-  - 2 manches: J2 a tout le pouvoir
-  - N manches: JN a le pouvoir
-- Agents impatients: facteurs de discompte `0 <= gamma_i < 1`
-  - Offre a l'equilibre: `A_1 = (1-gamma_2)/(1-gamma_1*gamma_2)`
+**Stratégie.** Partir des électeurs tous ensemble, puis chercher une coalition décisive minimale. Une troisième option permet, par transitivité, de transférer le pouvoir de trancher d’une paire à l’autre et de réduire la coalition à un seul électeur.
 
-<img src="./images/img_048.png" alt="Negociation a offres alternees : fenetre d'accord et partage a l'equilibre" style="display:block; margin:10px auto; max-height:200px; width:auto; max-width:100%; object-fit:contain;">
+---
+layout: default
+---
 
-*Notebooks : [GameTheory-04d-Marchandage-Asymetrique-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) (offres alternees, discompte) · [GameTheory-07-ExtensiveForm-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb) (ultimatum).*
+# Gibbard–Satterthwaite : choisir un vainqueur
+
+> **Énoncé.** Sur le même domaine, une règle déterministe qui choisit un vainqueur et permet à chaque option de gagner est manipulable ou dictatoriale.
+
+**Stratégie.** Si mentir ne paie jamais, remonter un vainqueur dans les bulletins ne peut pas le faire perdre. En modifiant les bulletins un par un, isoler un électeur pivot ; utiliser la liberté des classements et une troisième option pour étendre son pouvoir à tous les choix.
 
 ---
 layout: dense
 ---
 
-# Negociation -- protocoles et concession
+# Critère de Condorcet
 
-## Domaines orientes tâches
+<div class="gt-projection-step">
+<div>
 
-- Offres (T1, T2) de repartitions de tâches parmi T
-- Protocole de concession monotone
+## Le vainqueur de Condorcet
+
+- C’est l’option qui bat chacune des autres en duel majoritaire. Exemple souvent cité : en 2007, les sondages donnaient François Bayrou gagnant de chaque duel, mais le scrutin à deux tours l’a éliminé dès le premier.
+- **Indifférence aux petits candidats** : le vainqueur ne change pas quand on ajoute ou retire une option perdante.
+- Le paradoxe de Condorcet montre qu’il n’existe pas toujours.
+
+</div>
+<img src="./images/img_039.png" alt="Comparaisons par paires : recherche du vainqueur de Condorcet">
+</div>
+
+<div v-click="1" class="gt-projection-step">
+<div>
+
+## Théorèmes de l’électeur médian
+
+- **Premier théorème** : si les préférences s’ordonnent sur un axe gauche-droite, un vainqueur de Condorcet existe : la position de l’électeur médian.
+- **Second théorème** : le résultat tient encore quand les candidats ont aussi une valeur intrinsèque, en plus de leur position sur l’axe.
+
+</div>
+<img src="./images/img_040.png" alt="Théorèmes de l’électeur médian : résultats de vote">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, électeur médian).*
+
+</div>
+
+---
+layout: dense
+---
+
+# En l’absence de vainqueur de Condorcet
+
+<div class="gt-projection-step"><div><h2>Un axe peut éviter les cycles</h2><p>La figure place les options sur une ligne : c’est le cas structuré du théorème de l’électeur médian. Sans préférences à sommet unique sur un axe commun, la majorité peut préférer A à B, B à C et C à A.</p></div><img src="./images/img_041.png" alt="Positions des options M, H, B, S et L sur un axe"></div>
+
+<div v-click="1" class="gt-projection-step"><div><h2>Minimax : limiter sa pire défaite</h2><p>Supposons que A batte B de 3 voix, B batte C de 5 voix et C batte A d’une voix. Les pires défaites de A, B et C ont pour marges 1, 3 et 5. Minimax, dans sa version par marges, choisit A.</p></div></div>
+
+<div v-click="2" class="gt-projection-step"><div><h2>Schulze : comparer les chemins</h2><p>La force d’un chemin est celle de son duel le plus faible. En prenant les marges positives, A → B → C a pour force 3, contre 1 pour C → A. Le duel direct ne suffit donc pas à classer C devant A.</p></div></div>
+
+*Notebooks : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, Minimax, Schulze) ; `median_voter_theorem` prouve en Lean (SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean) ; tour Peters : Schulze, Split Cycle, Borda, IRV.*
+
+---
+layout: dense
+---
+
+# Procédures de vote : que mesure le dépouillement ?
+
+<div class="gt-projection-step"><div><h2>Une voix ou un classement ?</h2><p>Avec deux options, un référendum compare directement les voix. Avec plusieurs candidats, le scrutin uninominal ne compte que les premiers choix : c’est une incitation au vote utile.</p><p>Un classement permet soit d’éliminer le dernier et de transférer les voix (vote alternatif), soit d’attribuer des points à chaque rang (Borda). Ni l’un ni l’autre ne garantit le choix du vainqueur de Condorcet.</p></div></div>
+
+<div v-click="1" class="gt-projection-step"><div><h2>Compter les approbations</h2><p>Chaque personne peut soutenir plusieurs options. Comptez les traits, pas les rangs : TRUC est en tête avec neuf approbations sur quinze. La règle retient le plus grand total, sans exiger de majorité absolue.</p></div><img src="./images/img_042.png" alt="Dépouillement par assentiment : neuf voix pour TRUC"></div>
+
+*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire).*
+
+---
+layout: dense
+---
+
+# Procédures de vote — notes et duels
+
+<div class="gt-projection-step"><div><h2>Prendre la médiane</h2><p>Chaque personne évalue chaque option sur la même échelle. Ici, les notes sont rangées : c’est la note du milieu qui compte, pas la moyenne. BIDULE arrive en tête avec une médiane de 11.</p></div><img src="./images/img_043.png" alt="Notes ordonnées et médiane de chaque option"></div>
+
+<div v-click="1" class="gt-projection-step"><div><h2>Comparer deux options à la fois</h2><p>Chaque colonne correspond à un adversaire. SCHMILBLICK bat chacun des autres en duel : c’est le vainqueur de Condorcet. En l’absence d’un tel vainqueur, une méthode comme celle de Schulze départage les options.</p></div><img src="./images/img_044.png" alt="Table des duels majoritaires remportés par SCHMILBLICK"></div>
+
+*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire).*
+
+---
+layout: dense
+---
+
+# Du bulletin à la loterie
+
+<div class="gt-projection-step"><div><h2>Trois bulletins, trois informations</h2><p>On peut approuver, noter ou classer. Que devient le résultat si, au lieu de compter les voix, on tire un bulletin au hasard ? Le bulletin ne détermine pas à lui seul la règle de dépouillement.</p></div></div>
+
+<div v-click="1" class="gt-projection-step"><div><h2>Approuver ou noter</h2><p>Ce bulletin approuve à la fois BIDULE et CHOSE ; les notes les distinguent, 14 contre 18. Ne pas confondre le nombre d’approbations et la médiane des notes.</p></div><div class="gt-projection-figures"><img src="./images/img_045.png" alt="Bulletin pour ou contre"><img src="./images/img_046.png" alt="Bulletin noté sur vingt"></div></div>
+
+<div v-click="2" class="gt-projection-step"><div><h2>Tirer un bulletin au hasard</h2><p>Si ce bulletin est tiré, son premier choix, CHOSE, gagne. Chaque option a donc pour probabilité de victoire sa part de premières places. Dans cette règle, placer son véritable favori en tête est optimal.</p></div><img src="./images/img_047.png" alt="Bulletin classé : CHOSE première, BIDULE deuxième"></div>
+
+<div v-click="3" class="gt-projection-step"><div><h2>Randomiser à partir des duels</h2><p>Une loterie maximale utilise plutôt les marges de majorité : on cherche une stratégie mixte d’équilibre du jeu à somme nulle entre options. Si un vainqueur strict de Condorcet existe, il reçoit toute la probabilité.</p></div></div>
+
+*Notebook : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Borda, assentiment, jugement majoritaire). Scrutins stochastiques : pas de notebook dedie.*
+
+---
+layout: default
+---
+
+# Allocation par la négociation
+
+<div class="gt-projection-step">
+<div>
+
+## Modèle des offres alternées
+
+- Sans accord, chacun reçoit son gain de conflit : la négociation se joue dans la fenêtre des accords meilleurs pour les deux.
+- Le nombre de manches donne le pouvoir à celui qui fait la dernière offre : avec une manche, c’est l’ultimatum et J1 a tout le pouvoir ; avec deux manches, J2 ; avec $N$ manches, celui qui joue en dernier.
+- Avec des agents impatients (facteurs d’escompte $\gamma_i<1$), l’horizon infini a un équilibre unique. J1 y obtient la part :
+
+$$A_1=\frac{1-\gamma_2}{1-\gamma_1\gamma_2}$$
+
+</div>
+<img src="./images/img_048.png" alt="Négociation à offres alternées : fenêtre d’accord et partage à l’équilibre">
+</div>
+
+<div class="gt-projection-links">
+
+*Notebooks : [GameTheory-04d-Marchandage-Asymetrique-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04d-Marchandage-Asymetrique-Python.ipynb) (offres alternées, escompte) · [GameTheory-07-ExtensiveForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb) (ultimatum).*
+
+</div>
+
+---
+layout: dense
+---
+
+# Négociation : protocoles et concession
+
+## Domaines orientés tâches
+
+- Deux agents se répartissent un ensemble de tâches $T$ : une offre est un partage $(T_1, T_2)$.
+- **Concession monotone** : à chaque tour, chacun maintient son offre ou concède ; aucune offre ne peut revenir en arrière. La négociation s’arrête sur un accord, ou sur le conflit si personne ne concède.
 
 ## Stratégie de Zeuthen
 
-- Mesure de l'aversion au risque de conflit
-- Le risque plus faible concede, sinon tirage au sort
+- Chaque agent mesure sa **disposition à risquer le conflit** : ce qu’il perdrait en acceptant l’offre adverse, rapporté à ce qu’il perdrait en cas de conflit.
+- Celui dont le risque est le plus faible concède ; à égalité, on tire au sort.
 
-*Zeuthen et la concession monotone : pas de notebook dedie dans la serie — la mesure d'aversion au risque reste traitee en cours.*
+*Zeuthen et la concession monotone : pas de notebook dédié dans la série ; la mesure du risque de conflit est traitée en cours.*
 
 ---
 layout: default
 ---
 
-# Théorie de la negociation
+# Théorie de la négociation
 
-## Demarche
+## Démarche
 
-- Hypotheses -> Modèles de jeux -> Equilibres et pouvoirs de negociation
+Des hypothèses sur les agents, on tire un modèle de jeu ; de ses équilibres, on lit qui détient le pouvoir de négociation.
 
-## Sources du pouvoir de negociation
+## Sources du pouvoir de négociation
 
-- Pouvoir de proposition
-- Patience
-- Options alternatives
-- Connaissance de l'autre utilite
-- Monopole
-- Reputation
-- Engagement credible
-- Signalement couteux
+<div class="grid grid-cols-2 gap-x-8">
+<div>
+
+- Le pouvoir de proposer
+- La patience
+- De bonnes options de repli
+- Connaître l’utilité de l’autre
+
+</div>
+<div>
+
+- Une position de monopole
+- La réputation
+- Un engagement crédible
+- Un signal coûteux
+
+</div>
+</div>
 
 ---
 layout: section
 ---
 
-# Questions?
+# Questions ?
 
 ---
 layout: section
 ---
 
-# Jeux differentiels
+# Jeux différentiels
 
 ---
 layout: dense
 ---
 
-# Jeux differentiels
+# Jeux différentiels
 
-## Théorie des jeux + théorie du contrôle
+## Théorie des jeux et théorie du contrôle
 
-- Interdependance: agents economiques, pollution, marches
-- Dynamique: habitudes, technologies, accumulations, traffic
-- Comportement stratégique: buts antagonistes, choix
+Plusieurs agents interdépendants (entreprises, pollueurs, marchés) agissent sur un système qui évolue dans le temps (habitudes, technologies, stocks accumulés, trafic), avec des buts au moins en partie opposés.
 
-## Definitions
+## Définitions
 
-- Joueurs M={1,...,m}, Vecteur de contrôle `u_j(t)`
-- Vecteur d'etat `x(t)`, equation d'etat: `x'(t) = f(x(t), u(t), t)`
-- Fonction de gain: `J_j = S_j(x(T)) - integral g_j dt` -> Minimisation de L
+- Joueurs $M=\{1,\dots,m\}$ ; chacun choisit une commande $u_j(t)$, en temps discret ou continu.
+- L’état $x(t)$ suit l’équation $\dot x(t)=f(x(t),u(t),t)$, à partir de $x(t^0)=x^0$.
+- Le gain du joueur $j$ : $J_j=S_j(x(T))-\int_{t^0}^T g_j(x,u,t)\,dt$, une valeur finale moins un coût accumulé, la perte $L$ ; le joueur cherche à maximiser $J_j$.
+- Hypothèses usuelles : $f$, $g_j$, $S_j$ dérivables ; une trajectoire unique pour chaque profil de stratégies ; un horizon $T$ fini ou infini, fixé ou endogène (poursuite-évasion).
 
-## Structure de l'information
+## Structure de l’information
 
-- **Boucle ouverte**: conditions initiales + temps: `u_j(t) = mu_j(x_0, t)`
-- **Markovienne**: `u_j(t) = sigma_j(t, x(t))` (lineaire, quadratique, seuil)
-- Non Markovienne: utilisation de l'historique
-- **Hiérarchique**: le leader annonce sa stratégie
+- **Boucle ouverte** : la commande ne dépend que de l’état initial et du temps, $u_j(t)=\mu_j(x^0,t)$.
+- **Markovienne** : elle dépend de l’état courant, $u_j(t)=\sigma_j(t,x(t))$, par exemple linéaire ou à seuil. Une stratégie non markovienne utilise tout l’historique.
+- **Hiérarchique** : un leader annonce sa stratégie, les autres y répondent.
 
 ---
 layout: dense
 ---
 
-# Equilibres differentiels
+# Équilibres différentiels
 
-## Equilibres de Nash pour jeux a somme nulle
+<div class="gt-projection-step">
+<div>
 
-- `J_1 + J_2 = 0`, equilibres de point de selle
-- P1 maximise, P2 minimise -> equilibre ssi point de selle existe
+## Somme nulle : un point de selle
 
-<img src="./images/img_049.png" alt="Point de selle d'un jeu differentiel a somme nulle" style="display:block; margin:4px auto; width:100%; max-height:26px; object-fit:contain;">
+Si $J_1+J_2=0$, le premier joueur maximise ce que le second minimise. Un équilibre existe si et seulement si la valeur admet un point de selle : aucun des deux n’a intérêt à dévier.
 
-## Equilibres de Stackelberg
+</div>
+<img src="./images/img_051.png" alt="Surface en forme de selle : maximum dans une direction, minimum dans l’autre">
+</div>
 
-- Le "leader" annonce en tenant compte des reponses des autres
-- Ex: croissance economique (taxe sur le capital + consommation)
+<div v-click="1" class="gt-projection-step">
+<div>
 
-## Jeux cooperatifs/competitifs
+## Stackelberg : un leader annonce
 
-- Possibilite de dialogue -> maximisation commune
-- Division en partie cooperative et partie competitive (valeur co-co)
+Le leader choisit sa stratégie en anticipant la réponse des autres. Exemple de croissance : l’État fixe une taxe sur le capital $u_1$, les ménages leur consommation $u_2$ ; l’équation ci-contre décrit l’évolution du capital $x$.
 
-*Notebook : [GameTheory-14-DifferentialGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (point de selle, Stackelberg differentiel).*
+
+</div>
+<img src="./images/img_052.png" alt="Équation du capital : dérivée de x égale à a·x moins u1·x moins u2">
+</div>
+
+<div v-click="2" class="gt-projection-step">
+<div>
+
+## Coopératif et compétitif
+
+Quand les joueurs peuvent se parler, ils maximisent d’abord ensemble. La **valeur co-co** découpe le jeu en deux : une partie d’équipe, la moyenne des gains, que l’on maximise en commun ; une partie à somme nulle, leur différence, réglée par le minimax.
+
+</div>
+</div>
+
+<div class="gt-projection-links">
+
+*Notebook : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (point de selle, Stackelberg différentiel).*
+
+</div>
 
 ---
 layout: dense
 ---
 
-# Equilibres differentiels -- boucle ouverte et Markoviens
+# Équilibres différentiels : boucle ouverte et stratégies markoviennes
 
-## Equilibres en boucle ouverte
+<div class="gt-projection-step">
+<div>
 
-- u* est un equilibre de Nash ssi aucun joueur ne peut ameliorer seul
-- Resolution: 2 optimisations -> conditions necessaires
+## Boucle ouverte
 
-<img src="./images/img_050.png" alt="Equilibres en boucle ouverte : conditions necessaires" style="display:block; margin:4px auto; width:100%; max-height:26px; object-fit:contain;">
+Les commandes ne dépendent que de $x^0$ et du temps. $\underline u^*$ est un équilibre de Nash si aucun joueur ne gagne à changer seul sa commande. On le calcule en résolvant un problème de contrôle optimal par joueur, les autres commandes étant fixées : on en tire des conditions nécessaires.
 
-## Equilibres Markoviens
+</div>
+<img src="./images/img_049.png" alt="Condition de Nash en boucle ouverte : J_j(u*) au moins égal à J_j(u_j, u*_-j) pour tout u_j">
+</div>
 
-- Resolution d'equations differentielles
-- Jeux lineaires quadratiques -> solution analytique
+<div v-click="1" class="gt-projection-step">
+<div>
 
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:center;">
-<img src="./images/img_051.png" alt="Equilibres Markoviens : jeux lineaires quadratiques" style="width:100%; height:75px; object-fit:contain;">
-<img src="./images/img_052.png" alt="Solution analytique des jeux lineaires quadratiques" style="width:100%; height:75px; object-fit:contain;">
+## Stratégies markoviennes
+
+Les commandes réagissent à l’état courant : $u_j=\sigma_j(t,x(t))$. Même condition de Nash, mais sur les stratégies ; on résout des équations aux dérivées partielles couplées, de type Hamilton-Jacobi-Bellman. Dans les jeux **linéaires-quadratiques**, ces équations se ramènent à des équations de Riccati : les stratégies d’équilibre sont linéaires en l’état.
+
+</div>
+<img src="./images/img_050.png" alt="Condition de Nash markovienne : J_j(σ*) au moins égal à J_j(σ_j, σ*_-j) pour tout σ_j"></div>
+
+<div class="gt-projection-links">
+
+*Notebook : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (boucle ouverte, feedback, jeux LQ et Riccati).*
+
 </div>
 
 ---
@@ -939,84 +1434,214 @@ layout: default
 
 # Méthodes calculatoires
 
-## Méthodes directes
+<p>Comment poursuivre une cible qui se déplace ?</p>
 
-- Formulation du programme mathematique et resolution
+<div v-click="1" class="gt-projection-step"><div><h2>Modéliser les mouvements</h2><p>Chaque équation décrit une vitesse : l’indice e désigne le fuyard, p le poursuivant. Chaque joueur agit sur sa trajectoire par sa commande u.</p></div><img src="./images/img_053.png" alt="Équations du mouvement du fuyard et du poursuivant"></div>
 
-## Méthodes indirectes
+<div v-click="2" class="gt-projection-step"><div><h2>Calculer une trajectoire ou une politique</h2><p>Une méthode directe discrétise et optimise les commandes sous les contraintes du mouvement. La programmation dynamique cherche plutôt la valeur en chaque état, via une équation aux dérivées partielles.</p></div></div>
 
-- Utilisation d'equations differentielles partielles
+<div v-click="3" class="gt-projection-step"><div><h2>Explorer par échantillonnage</h2><p>Comparez les quatre cartes : les obstacles ne bougent pas, mais l’arbre RRT s’étend au fil des tirages. Les branches sont des mouvements réalisables, pas des particules qui estiment une position cachée.</p><p>Davantage d’échantillons enrichit l’exploration ; ces images ne prouvent pas l’optimalité du trajet.</p></div><img src="./images/img_054.png" alt="Quatre cartes du même terrain avec un arbre de trajectoires de plus en plus développé"></div>
 
-## Méthode d'echantillonnage incremental
-
-- Ex: poursuite evasion
-- RRT -> exploration d'arbre
-  - Convergence avec nombre d'echantillons suffisant
-  - Similaire au filtrage particulaire
-
-<img src="./images/img_053.png" alt="Echantillonnage incremental : convergence avec le nombre d'echantillons" style="display:block; margin:2px auto 0; max-height:20px; width:auto; max-width:100%; object-fit:contain;">
-<img src="./images/img_054.png" alt="Poursuite-evasion : exploration par arbre RRT, similaire au filtrage particulaire" style="display:block; margin:4px auto; max-height:28px; width:auto; max-width:100%; object-fit:contain;">
-
-## Pour aller plus loin
-
-- Details mathematiques dans les references du cours
-
-*Notebooks : [GameTheory-14-DifferentialGames-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (equilibres, LQ) · [GameTheory-09c-Stackelberg-SecurityGame-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) (Stackelberg). Poursuite-evasion par RRT : pas de notebook dedie.*
+*Notebooks : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (équilibres, LQ) · [GameTheory-09c-Stackelberg-SecurityGame-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) (Stackelberg). Poursuite-évasion par RRT : pas de notebook dédié.*
 
 ---
 layout: dense
 ---
 
-# Apprentissage multi-agents -- self-play, NFSP, PSRO
+# Apprentissage multi-agents : auto-jeu, NFSP, PSRO
 
-## Quand l'equilibre s'apprend au lieu de se calculer
+## Quand l’équilibre s’apprend au lieu de se calculer
 
-- Self-play : l'agent devient son propre adversaire -- la population des strategies passees tient lieu d'opposant
-  - Fictitious Play : meilleure reponse a la frequence empirique des coups adverses
-  - NFSP : un reseau apprend la meilleure reponse, un autre la politique moyenne -- l'equilibre emerge de leur melange
-  - PSRO (Policy-Space Response Oracles) : population de meilleures reponses imbriquees, l'echelle ou FP s'essouffle
-- La serie se decline en jumeau C# pour les TP .NET
+- **Auto-jeu** (*self-play*) : l’agent devient son propre adversaire ; la population de ses stratégies passées tient lieu d’opposant.
+  - **Fictitious Play** : jouer la meilleure réponse à la fréquence observée des coups adverses.
+  - **NFSP** : un réseau apprend la meilleure réponse, un autre la politique moyenne ; l’équilibre émerge de leur mélange.
+  - **PSRO** (*Policy-Space Response Oracles*) : une population de meilleures réponses successives, pour les jeux trop grands pour Fictitious Play.
+- La série a un jumeau C# pour les TP .NET.
 
-*Notebooks : [GameTheory-17-MultiAgent-RL-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb) (self-play, FP, NFSP, PSRO) · [GameTheory-17-MultiAgent-RL-CSharp](../../MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb) (jumeau C#).*
-
----
-layout: dense
----
-
-# Rationalite bornee -- agents-programmes a budget
-
-## Le cout du raisonnement entre dans le modele
-
-- Agent-programme : code public + budget de raisonnement fini (Barasz et al. 2014, Critch 2016)
-  - Interprete total : budget nul = action immediate, budget epuise = arret -- la terminaison est structurelle, pas esperee
-  - Simuler l'adversaire coute des steps : chaque borne `MAX_DEPTH` / `STEP_BUDGET` deplace l'equilibre atteignable
-- Equilibre de programmes par simulation : deux adversaires au comportement identique sont traites pareil -- l'inspection syntaxique, elle, se trompe
-- Compagnon formel : module `ProgramGames.Bounded` du lake `game_theory_lean` -- code public, budget, interprete `act`
-- Oracles reflexifs (Fallenstein, Taylor, Christiano 2015) : decider sur sa propre decision sans paradoxe
-
-*Notebooks : [Dynamics-04-Open-Source-Game-Theory-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb) · [Dynamics-05-Agents-Bornes-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb) · [Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) (preuves bornees) · [Dynamics-05-Agents-Bornes-Lean](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Lean.ipynb) · [Dynamics-07-Equilibres-par-Simulation-Python](../../MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb) · [GameTheory-04e-Reflective-Oracles-Python](../../MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb).*
+*Notebooks : [GameTheory-17-MultiAgent-RL-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb) (self-play, FP, NFSP, PSRO) · [GameTheory-17-MultiAgent-RL-CSharp](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb) (jumeau C#).*
 
 ---
 layout: dense
 ---
 
-# Jeux ouverts et lentilles -- composer les jeux
+# Jeux de programmes : FairBot et DUPOC
 
-## La theorie des jeux compositionnelle
+## Même dilemme, autre objet de décision
 
-- Open game : un jeu a frontieres -- entrees, sorties, couts, strategies locales
-  - Lentille (get/set) : le regard qui lit l'etat global et reecrit localement -- composer les jeux, c'est composer les lentilles
-  - Propriete de Hedges : la meilleure reponse de la composition est la composition des meilleures reponses -- quand elle tient
-- Casser la composition : deux surfaces d'attaque ou la meilleure reponse composee cesse d'etre l'equilibre du jeu compose
-- Abstraction a dette mesurable (Kroer & Sandholm) : resoudre le jeu abstrait puis retransporter la strategie -- avec une borne sur ce que le detour coute au pire cas
+**DUPOC** : faire défection sauf si l’on prouve la coopération adverse. **FairBot** applique cette règle au code de son vis-à-vis. Le choix porte sur un programme, pas sur un chemin entre matrices.
 
-*Notebooks : [Metajeux-01-Open-Games-Lentilles-Python](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) (lentilles, Hedges) · [Metajeux-02-Casser-la-Composition-Python](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) (attaques) · [Metajeux-03-Abstraction-a-Dette-Python](../../MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) (bornes d'abstraction).*
+- **Agent-programme** : un code public et un budget de raisonnement fini (Barasz et al. 2014, Critch 2016).
+  - L’interprète est total : budget nul, action immédiate ; budget épuisé, arrêt. La terminaison est garantie par construction.
+  - Simuler l’adversaire coûte des pas de calcul : chaque borne `MAX_DEPTH` ou `STEP_BUDGET` déplace l’équilibre atteignable.
+- **Équilibre par simulation** : deux adversaires au comportement identique sont traités de la même façon ; l’inspection syntaxique du code, elle, se trompe.
+- **Compagnon formel** : le module `ProgramGames.Bounded` du projet Lean `game_theory_lean` (code public, budget, interprète `act`).
+- **Oracles réflexifs** (Fallenstein, Taylor, Christiano 2015) : décider en raisonnant sur sa propre décision, sans paradoxe.
+
+*Notebooks : [Dynamics-04-Open-Source-Game-Theory-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python.ipynb) · [Dynamics-05-Agents-Bornes-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Python.ipynb) · [Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) (preuves bornées) · [Dynamics-05-Agents-Bornes-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-Lean.ipynb) · [Dynamics-07-Equilibres-par-Simulation-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-07-Equilibres-par-Simulation-Python.ipynb) · [GameTheory-04e-Reflective-Oracles-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb).*
+
+---
+layout: default
+---
+
+# Pourquoi deux FairBot peuvent coopérer
+
+> **Énoncé.** Pour la version non bornée dans une théorie de preuve adaptée, FairBot face à sa copie coopère. Ce n’est pas une garantie pour tout budget fini.
+
+## Stratégie de preuve
+
+Notons $C$ la proposition « FairBot coopère face à sa copie » et $\Box C$ « la théorie peut démontrer $C$ ». Par définition du programme idéalisé, la théorie établit $\Box C\Rightarrow C$. Le théorème de Löb permet alors de démontrer $C$.
+
+**Limite.** Trouver la preuve dans un budget donné est une autre question. Deux agents qui s’arrêtent trop tôt peuvent tous deux faire défection.
+
+---
+layout: default
+---
+
+# Le raffinement : coopérer sans le théorème de Löb
+
+**Une autre règle.** Le FairBot löbien coopère si la coopération adverse est prouvable : $P\Leftrightarrow\Box Q$. Le FairBot **payorien** coopère si la théorie prouve « si ma coopération est prouvable, l’autre coopère » :
+
+$$P\Leftrightarrow\Box(\Box P\Rightarrow Q)$$
+
+**Une preuve mécanique.** On suppose qu’il fait défection et l’on cherche une contradiction sur un cadre de Kripke. Elle arrive en un pas face à CooperateBot, en deux pas face à un autre FairBot payorien. Face à DefectBot, aucune contradiction : un modèle à deux mondes montre que rien ne l’oblige à coopérer.
+
+
+**Ce qui est démontré.** Le module Lean `ProgramGames.Payor` démontre ces deux coopérations sur les cadres de Kripke. Il ne démontre pas le lemme arithmétique de Payor lui-même.
+
+*Notebook : [Dynamics-04c — coopération payorienne sur cadres de Kripke](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb).*
+
+
+---
+layout: dense
+---
+
+# Jeux ouverts et lentilles : composer les jeux
+
+## La théorie des jeux compositionnelle
+
+- **Jeu ouvert** (*open game*) : un jeu avec des frontières, c’est-à-dire des entrées, des sorties, des coûts et des stratégies locales.
+  - **Lentille** (*get/set*) : elle lit l’état global et le réécrit localement. Composer des jeux revient à composer des lentilles.
+  - **Propriété de Hedges** : la meilleure réponse du jeu composé est la composition des meilleures réponses, quand cette propriété tient.
+- **Casser la composition** : deux surfaces d’attaque où la meilleure réponse composée cesse d’être un équilibre du jeu composé.
+- **Abstraction à dette mesurable** (Kroer et Sandholm) : résoudre un jeu abstrait, puis ramener la stratégie dans le jeu réel, avec une borne sur ce que ce détour coûte au pire.
+
+*Notebooks : [Metajeux-01-Open-Games-Lentilles-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) (lentilles, Hedges) · [Metajeux-02-Casser-la-Composition-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) (attaques) · [Metajeux-03-Abstraction-a-Dette-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) (bornes d’abstraction).*
 
 ---
 layout: section
 ---
 
-# Questions?
+# Changer les règles, le jeu ou les agents
+
+---
+layout: default
+---
+
+# Métajeux : qui peut changer le jeu ?
+
+**Composer.** Deux décisions s’enchaînent : le choix en amont modifie ce que l’agent en aval peut faire. Vérifier les meilleures réponses séparément ne dispense pas de vérifier les interfaces.
+
+**Abstraire.** Résoudre un jeu réduit est utile si l’on peut mesurer ce que perd la stratégie une fois ramenée dans le jeu initial.
+
+**Transformer.** Dans la topologie $2\times2$, un observateur fait varier les gains. Cela devient une **méta-action** si un joueur peut choisir la transformation : préciser son coût et son moment.
+
+**Le raffinement : concevoir le corps de l’agent.** Un leader choisit une morphologie, un suiveur PPO apprend à s’en servir. Dans un environnement jouet, avec une seule graine, la morphologie fixe $(1,1,1)$ atteint $x=0{,}34$ et la version bi-niveau SPPO $1{,}70$ ; mais l’optimisation mono-niveau fait mieux, $2{,}39$. Le gain annoncé par l’article n’est pas reproduit ici.
+
+[Composer des jeux ouverts](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) · [Mesurer la dette d’abstraction](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) · [Explorer les chemins entre jeux](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) · [Co-concevoir en bi-niveau](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-03b-Bilevel-PPO-Python.ipynb)
+
+---
+layout: default
+---
+
+# Trois mécanismes distincts de coopération
+
+| Situation | Ce qui peut soutenir la coopération |
+| --- | --- |
+| **On se revoit.** | Un gain immédiat peut coûter une relation profitable : comparer les gains actualisés de la coopération et d’une déviation. |
+| **On peut lire le programme adverse.** | Un agent peut conditionner son action à ce qu’il arrive à établir sur l’autre. Un budget de preuve ou de simulation limite ce qu’il voit. |
+| **On contribue à plusieurs.** | Dans un bien public, on peut bénéficier de l’effort des autres sans contribuer. Observer les contributions individuelles et le résultat collectif. |
+
+**Le raffinement : un seuil de départ.** Dans le modèle de biens publics à $N$ joueurs, la coopération ne survit que si assez de joueurs coopèrent au départ. Sur une grille de paramètres, 91 cases sur 192 ont deux issues possibles ; il y faut entre 1 % et 78 % de coopérateurs initiaux, 31 % en moyenne, pour échapper à la défection et atteindre une coexistence.
+
+[Jeux répétés](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb) · [Coût du raisonnement](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb) · [Biens publics](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09-Biens-Publics-N-Personnes-Python.ipynb) · [Joueur LLM](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb)
+
+---
+layout: default
+---
+
+# Coalitions : former un groupe, puis partager
+
+- **Pouvoir.** Dans un vote pondéré, le poids seul ne suffit pas : un membre compte lorsqu’il fait passer une coalition de perdante à gagnante.
+- **Surplus.** La valeur de Shapley répartit la valeur créée en moyennant les contributions marginales sur les ordres d’arrivée. Ce n’est pas un test de stabilité : le cœur demande qu’aucun groupe ne préfère partir.
+- **Allocation.** Pour un échange de reins, les compatibilités imposent des échanges réalisables ; une affectation de coût minimal et un échange par cycles ne résolvent pas en général le même problème.
+- **Le raffinement : des valeurs mesurées.** Le modèle de coalition de gauche aux législatives 2024 part maintenant des résultats officiels des 577 circonscriptions. Entre les deux tours, le transfert net du bloc NFP est estimé à −1,75 point (intervalle de confiance à 95 % : −2,36 à −1,04). Le modèle retrouve 179 des 180 sièges : le dernier revient à une liste régionale alliée, dont les voix ne sont pas identifiables comme NFP. Cette inférence écologique ne dit rien des reports individuels.
+
+[Calculer le pouvoir avec SMT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb) · [Échange de reins et Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) · [Certifier une affectation](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) · [Coalition de gauche 2024](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15f-CoalitionGauche2024-Python.ipynb)
+
+---
+layout: default
+---
+
+# Choix social : élire, apparier, composer un comité
+
+| Problème | Ce qu’il faut vérifier |
+| --- | --- |
+| **Classer des options.** | Les préférences individuelles peuvent être transitives alors que les majorités par paires forment un cycle. Le score et la règle par paires ne répondent pas à la même question. |
+| **Apparier des personnes.** | Une paire absente de l’appariement peut-elle l’améliorer pour les deux personnes ? Si oui, l’appariement n’est pas stable. |
+| **Élire plusieurs représentants.** | Un comité ne se juge pas seulement par la popularité de ses membres : qui représente-t-il, et peut-on modifier le résultat en votant stratégiquement ? |
+| **Répartir des sièges.** | *Le raffinement :* la règle de D’Hondt avec seuil de 5 % retrouve exactement les 81 sièges français de 2024. Pour $N$ sièges répartis entre les 100 départements, la règle de Hare fait perdre un siège à un département quand $N$ augmente dans 32 cas entre 380 et 700 sièges (paradoxe d’Alabama), D’Hondt dans aucun. |
+
+[Comparer les scrutins](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) · [Tester la stabilité](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) · [Manipulation en scrutin à plusieurs sièges](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb) · [Sièges européens 2024](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb)
+
+---
+layout: default
+---
+
+# Information privée : révéler, filtrer ou informer ?
+
+- **Signaler.** Une personne déjà informée choisit un message ou une action observable. Le destinataire doit en déduire ce que l’émetteur sait.
+- **Filtrer.** Le côté non informé conçoit un menu. Les choix des participants révèlent de l’information si les incitations les conduisent à se trier.
+- **Persuader.** L’émetteur s’engage à l’avance sur une règle de divulgation. La question n’est plus seulement « que dire ? », mais « quelle expérience rendre publique ? ».
+
+[Marché des citrons](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [Filtrer par un menu de loyers](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [Persuasion bayésienne](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17e-Bayesian-Persuasion-Python.ipynb)
+
+---
+layout: default
+---
+
+# Deux prolongements : transitions et règles exécutables
+
+**Jeux stochastiques.** Deux joueurs ne choisissent pas seulement un gain immédiat : leurs actions modifient les probabilités du prochain état. À chaque état, le jeu de Shapley combine récompense du tour et valeur de continuation.
+
+[Calculer la valeur par itération de Shapley](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb)
+
+**Failles légales.** Un ensemble de règles autorise des opérations une à une ; leur enchaînement peut pourtant produire une issue que le mécanisme n’avait pas prévue. Le carnet sépare la recherche d’un chemin admissible de la preuve d’optimalité dans son modèle.
+
+[Chercher le témoin avec Python, le vérifier avec Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb)
+
+---
+layout: default
+---
+
+# Valeur actualisée
+
+> **Énoncé.** Dans un jeu stochastique fini à deux joueurs à somme nulle, avec facteur d’actualisation strictement inférieur à un, l’opérateur de Shapley admet une unique valeur fixe.
+
+## Stratégie de preuve
+
+**Stratégie.** Si deux vecteurs de continuation diffèrent d’au plus $\varepsilon$ dans chaque état, chaque gain de la matrice change d’au plus $\delta\varepsilon$. Prendre le minimax conserve cette borne. Comme $\delta<1$, l’itération converge vers un unique point fixe.
+
+**Exemple.** Avec $\delta=0{,}9$ et une erreur initiale d’au plus 10, l’erreur après $n$ itérations est au plus $10(0{,}9)^n$.
+
+<!--
+La borne vaut pour deux vecteurs arbitraires : une moyenne selon les probabilités de transition ne peut pas amplifier l’écart maximal. Dans le carnet sur les failles légales, le certificat Lean porte au contraire sur les étapes d’un chemin donné ; il ne prouve pas une contraction.
+-->
+
+---
+layout: section
+---
+
+# Questions ?
 
 ---
 layout: section
@@ -1045,15 +1670,16 @@ layout: dense
 
 # Projets de groupe
 
-1. Moteur de recherche augmente par le raisonnement et le langage naturel
-2. Conception de bots de services sur reseaux sociaux
-3. Conception d'un modèle d'inference pour l'analyse de sentiment
+1. Moteur de recherche augmenté par le raisonnement et le langage naturel
+2. Conception de bots de services sur réseaux sociaux
+3. Conception d'un modèle d'inférence pour l'analyse de sentiment
 4. Création d'une plateforme sémantique LDP
-5. Resolution de Captchas par deep learning
-6. Entrainement de stratégies de trading algorithmiques sur crypto monnaies
-7. Amelioration par l'apprentissage d'un agent joueur de Go simple
-8. Evolution de vaisseaux spatiaux par algorithmes génétiques dans le jeu de la vie
-9. Pilotage d'un cluster de cache distribue pour le portage d'applications dans le Cloud
+5. Résolution de Captchas par deep learning
+6. Entraînement de stratégies de trading algorithmiques sur crypto monnaies
+7. Amélioration par l'apprentissage d'un agent joueur de Go simple
+8. Évolution de vaisseaux spatiaux par algorithmes génétiques dans le jeu de la vie
+9. Pilotage d'un cluster de cache distribué pour
+ le portage d'applications dans le Cloud
 
 ---
 layout: end

@@ -141,7 +141,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3.ipynb",
+          "path": "GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
           "title": "OpenAI DALL-E 3 - Generation d'Images",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -155,7 +155,7 @@
         },
         {
           "path": "GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
-          "title": "GPT-5 Multimodal - Analyse et Génération d'Images",
+          "title": "Génération et analyse d'images par API multimodale",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -167,7 +167,7 @@
           }
         },
         {
-          "path": "GenAI/Image/01-Foundation/01-4-Forge-SD-XL-Turbo.ipynb",
+          "path": "GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
           "title": "Stable Diffusion Forge - SD XL Turbo",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -193,7 +193,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/01-1-OpenAI-TTS-Intro.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
           "title": "OpenAI TTS - Synthese Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -206,7 +206,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/01-2-OpenAI-Whisper-STT.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
           "title": "OpenAI Whisper STT - Reconnaissance Vocale par API",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -219,7 +219,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/01-4-Whisper-Local.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
           "title": "Whisper Local - Transcription GPU avec faster-whisper",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -232,7 +232,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/01-Foundation/01-5-TTS-Local-ONNX.ipynb",
+          "path": "GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb",
           "title": "Kokoro TTS Local - Synthèse vocale légère",
           "duration_minutes": 60,
           "kernel": "Python 3",
@@ -306,7 +306,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/03-Orchestration/03-1-Multi-Model-Audio-Comparison.ipynb",
+          "path": "GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
           "title": "Comparaison Multi-Modèles Audio",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -319,7 +319,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/03-Orchestration/03-2-Audio-Pipeline-Orchestration.ipynb",
+          "path": "GenAI/Audio/03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb",
           "title": "Orchestration de Pipelines Audio",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -894,7 +894,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Image/02-Advanced/02-2-FLUX-1-Advanced-Generation.ipynb",
+          "path": "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
           "title": "FLUX.1 - Génération d'Images Avancée",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -920,7 +920,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/02-2-XTTS-Voice-Cloning.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
           "title": "XTTS v2 - Clonage Vocal Zero-Shot",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -933,7 +933,7 @@
           }
         },
         {
-          "path": "GenAI/Audio/02-Advanced/02-9-AceStep-Music-Generation.ipynb",
+          "path": "GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb",
           "title": "Ace-Step v1.5 - Generation Musicale avec Paroles",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -959,7 +959,7 @@
           }
         },
         {
-          "path": "GenAI/Video/02-Advanced/02-4-SVD-Image-to-Video.ipynb",
+          "path": "GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb",
           "title": "SVD - Stable Video Diffusion (Image-to-Video)",
           "duration_minutes": 45,
           "kernel": "Python 3",

@@ -95,7 +95,7 @@ Lecture directe de l'amont, sans téléchargement du dépôt (2,2 Go) : `NOTICE`
 
 ### 3.2 Recommandation
 
-**Option B** : rattachement à `MyIA.AI.Notebooks/SymbolicAI/Lean/` à côté des lakes existants (`knot_lean/`, `geometry_lean/`, `percolation_lean/`). La mention de `game_theory_lean/SocialChoice/` désigne un **module de la série GameTheory** (`MyIA.AI.Notebooks/GameTheory/game_theory_lean/SocialChoice/`), où vit aujourd'hui le contenu SocialChoice — ce n'est pas un lake rattaché à `SymbolicAI/Lean/` ; la coquille `social_choice_lean/` reste une coquille documentaire sans source.
+**Option B** : rattachement à `MyIA.AI.Notebooks/SymbolicAI/Lean/` à côté des lakes existants (`knot_lean/`, `geometry_lean/`, `percolation_lean/`). La mention de `SocialChoice/social_choice_core_lean/SocialChoice/` désigne un **module de la série GameTheory** (`MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/`), où vit aujourd'hui le contenu SocialChoice — ce n'est pas un lake rattaché à `SymbolicAI/Lean/` ; la coquille `social_choice_lean/` reste une coquille documentaire sans source.
 
 ### 3.3 Justification
 
@@ -144,7 +144,7 @@ Voir section 2.1 bis (six arbres, provenance + droits + SHA de blob). En amont, 
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/percolation_lean/` — convention `_lean` suffix
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/geometry_lean/` — convention `_lean` suffix (tranche 2 livrée 2026-10-03 po-2027)
 - `.claude/rules/notebook-accretion-numbering.md` — règle de numérotation
-- `docs/transients/2026-07-04-lean-i18n-inventory-cycle-38.md` — inventaire i18n Pattern A sibling pair (lane transiente, tranche 3b #14623)
+- `docs/lean/i18n-inventory-cycle-38.md` — inventaire i18n Pattern A sibling pair
 
 ## 7. Mesure firsthand et conformité
 

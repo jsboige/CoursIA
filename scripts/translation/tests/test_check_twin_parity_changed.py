@@ -274,6 +274,96 @@ def _git_ok(tmp_path, *args):
     return r.stdout.strip()
 
 
+def _git_init_with_base(tmp_path, quote_path=None):
+    _git_ok(tmp_path, "init", "-q")
+    _git_ok(tmp_path, "config", "user.email", "t@example.invalid")
+    _git_ok(tmp_path, "config", "user.name", "t")
+    if quote_path is not None:
+        _git_ok(tmp_path, "config", "core.quotePath", quote_path)
+    _git_ok(tmp_path, "commit", "--allow-empty", "-qm", "base")
+
+
+def test_changed_notebooks_git_reports_rename_destination(tmp_path):
+    _git_init_with_base(tmp_path)
+    (tmp_path / "before.ipynb").write_text("{}", encoding="utf-8")
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "base")
+    _git_ok(tmp_path, "mv", "before.ipynb", "after.ipynb")
+    _git_ok(tmp_path, "commit", "-qm", "rename")
+
+    assert t.changed_notebooks(tmp_path, "HEAD~1...HEAD") == ["after.ipynb"]
+
+
+@pytest.mark.parametrize("quote_path", ["true", "false"])
+def test_main_real_git_diff_blocks_drift_for_special_path(
+        tmp_path, quote_path, capsys):
+    _git_init_with_base(tmp_path, quote_path)
+    stem = " café résultat "
+    _write_nb(tmp_path / f"{stem}.ipynb", SRC_CELLS)
+    _write_nb(tmp_path / f"{stem}_en.ipynb", TRD_CELLS_OK)
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "base pair")
+    _write_nb(tmp_path / f"{stem}_en.ipynb", TRD_CELLS_DRIFTED)
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "introduce code drift")
+
+    rc = t.main(["--repo-root", str(tmp_path), "--diff", "HEAD~1...HEAD"])
+
+    assert rc == 1
+    assert "CODE_DRIFT" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="POSIX autorise LF et guillemets dans les noms")
+@pytest.mark.parametrize("quote_path", ["true", "false"])
+def test_main_real_git_diff_blocks_drift_for_posix_lf_quote_name(
+        tmp_path, quote_path, capsys):
+    _git_init_with_base(tmp_path, quote_path)
+    stem = 'demo "quote"\nnewline'
+    _write_nb(tmp_path / f"{stem}.ipynb", SRC_CELLS)
+    _write_nb(tmp_path / f"{stem}_en.ipynb", TRD_CELLS_OK)
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "base pair")
+    _write_nb(tmp_path / f"{stem}_en.ipynb", TRD_CELLS_DRIFTED)
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "introduce code drift")
+
+    rc = t.main(["--repo-root", str(tmp_path), "--diff", "HEAD~1...HEAD"])
+
+    assert rc == 1
+    assert "CODE_DRIFT" in capsys.readouterr().out
+
+
+def test_main_real_git_diff_accepts_valid_pair_update(tmp_path, capsys):
+    _git_init_with_base(tmp_path)
+    _write_nb(tmp_path / "demo.ipynb", SRC_CELLS)
+    _write_nb(tmp_path / "demo_en.ipynb", TRD_CELLS_OK)
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "base pair")
+    updated_code = _code_cell("c2", "x = 2\nprint(x)")
+    _write_nb(tmp_path / "demo.ipynb", [_md_cell("c1", "# Titre\n\nParagraphe."),
+                                         updated_code])
+    _write_nb(tmp_path / "demo_en.ipynb", [_md_cell("c1", "# Title\n\nParagraph."),
+                                            updated_code])
+    _git_ok(tmp_path, "add", "-A")
+    _git_ok(tmp_path, "commit", "-qm", "update both sides")
+
+    rc = t.main(["--repo-root", str(tmp_path), "--diff", "HEAD~1...HEAD"])
+
+    assert rc == 0
+    assert "verdict : PASS" in capsys.readouterr().out
+
+
+def test_main_returns_two_for_invalid_git_diff_base(tmp_path, capsys):
+    _git_init_with_base(tmp_path)
+
+    rc = t.main(["--repo-root", str(tmp_path),
+                 "--diff", "missing-ref...HEAD"])
+
+    assert rc == 2
+    assert "git diff illisible" in capsys.readouterr().err
+
+
 def _seal(reg_dir, py_sha, cs_sha):
     """Ecrit l'entree de paire avec l'attestation scellee aux SHAs donnes."""
     reg_dir.mkdir(parents=True, exist_ok=True)
@@ -334,6 +424,53 @@ def test_24911_unit_derive_registry_pairs_match_par_membre(tmp_path):
     # normalisation des separateurs : un chemin Windows matche aussi
     matches, incident = t.derive_registry_pairs(reg, ["NB\\A-Python.ipynb"])
     assert incident is None and len(matches) == 1
+
+
+def test_27098_unit_derive_match_le_cote_rust_sans_csharp(tmp_path):
+    """`rust:` est un membre comme les autres : une paire Python+Rust (sans
+    `csharp:`) se detecte par une modification de SON carnet Rust (#27098)."""
+    reg = tmp_path / "reg"
+    reg.mkdir()
+    (reg / "pr.yaml").write_text(
+        '- name: "PR-10"\n'
+        '  family: T\n'
+        '  python: NB/A-Python.ipynb\n'
+        '  rust: NB/A-Rust.ipynb\n'
+        '  parity_level: native-both\n',
+        encoding="utf-8")
+    matches, incident = t.derive_registry_pairs(reg, ["NB/A-Rust.ipynb"])
+    assert incident is None
+    assert [m["name"] for m in matches] == ["PR-10"]
+    # un chemin qui n'est membre d'aucune paire ne declenche rien
+    matches, incident = t.derive_registry_pairs(reg, ["NB/solo.ipynb"])
+    assert matches == [] and incident is None
+
+
+@pytest.mark.parametrize("cote", [
+    "  rust: null\n",      # null EXPLICITE : `str(None)` valait "None"
+    "",                    # cle absente : `pair.get(k, "")` valait ""
+    '  rust: ""\n',         # chaine vide : cote non declare
+])
+def test_27098_unit_derive_un_cote_non_declare_n_est_membre_de_rien(tmp_path, cote):
+    """Un cote non declare (absent, `null` ou vide) ne matche JAMAIS une
+    modification (Hermes 6102244835, point 2) : avant, `changed=[""]` ou
+    `["None"]` designait la paire a tort."""
+    reg = tmp_path / "reg"
+    reg.mkdir()
+    (reg / "pr.yaml").write_text(
+        '- name: "PR-10"\n'
+        '  family: T\n'
+        '  python: NB/A-Python.ipynb\n'
+        + cote +
+        '  parity_level: native-both\n',
+        encoding="utf-8")
+    for chemin in ("", "None", "null"):
+        matches, incident = t.derive_registry_pairs(reg, [chemin])
+        assert matches == [] and incident is None, chemin
+    # Le seul cote declare, lui, matche toujours.
+    matches, incident = t.derive_registry_pairs(reg, ["NB/A-Python.ipynb"])
+    assert incident is None
+    assert [m["name"] for m in matches] == ["PR-10"]
 
 
 def test_24911_unit_registre_absent_ne_change_rien(tmp_path):

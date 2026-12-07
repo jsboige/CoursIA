@@ -50,6 +50,8 @@ from fast_lane_registry import TRANCHE51  # noqa: E402
 from fast_lane_registry import TOPLEVEL_SERIES_GUARDS  # noqa: E402
 from fast_lane_registry import TRANCHE52  # noqa: E402  # #27231, meme motif
 from fast_lane_registry import TRANCHE54  # noqa: E402  # #27611, meme motif
+from fast_lane_registry import CURRICULUM_PREREQ_GUARDS  # noqa: E402  # #27657, meme motif
+from fast_lane_registry import TRANCHE60  # noqa: E402  # #13902, meme motif (renumeree : 55-59 pris sur main)
 
 from fast_lane_registry import (  # noqa: E402
     PILOT, TRANCHE1, TRANCHE2, TRANCHE3, TRANCHE4, TRANCHE5, TRANCHE6,
@@ -74,6 +76,32 @@ from fast_lane_registry import TRANCHE53  # noqa: E402
 # en vol, et une ligne isolee fusionne sans conflit. Renumerotee le 22/11 :
 # TRANCHE54 est pris par #27611 sur origin/main.
 from fast_lane_registry import TRANCHE55  # noqa: E402
+# #27132 : tranche 57 (conformite differentielle des carnets Rust), isolee
+# comme les 53 et 55 -- meme raison : les tranches voisines sont modifiees par
+# d'autres PRs en vol, et une ligne isolee fusionne sans conflit. 57 et non 56,
+# pris par #27676 (cliquet de longueur de chemin) sur origin/main le 23/11.
+from fast_lane_registry import TRANCHE57  # noqa: E402
+
+# #27676 : la tranche 56 (cliquet de longueur de chemin) est importee par une
+# ligne a part, eloignee du bloc d'import et de la chaine d'agregation -- les
+# tranches voisines sont modifiees par d'autres PRs en vol, et une ligne
+# isolee fusionne sans conflit. Renumerotee le 23/11 : la 54 est prise par
+# #27611 et la 55 par #27544 sur `main` ; sans renumerotation, cet import
+# masquait celui de #27544 et son garde sortait de la chaine.
+from fast_lane_registry import TRANCHE56  # noqa: E402
+
+# #22209 : tranche 58 (absorption du ratchet source-output), isolee comme les
+# 53, 55 et 56 -- meme raison : les tranches voisines sont modifiees par
+# d'autres PRs en vol, et une ligne isolee fusionne sans conflit. 58 et non 57,
+# pris par #27132 sur origin/main le 27/11.
+from fast_lane_registry import TRANCHE58  # noqa: E402
+# #29036 : tranche 58 (census des carnets compliques, garde advisory), isolee
+# comme les 53, 55, 56 et 57 -- meme raison : les tranches voisines sont
+# modifiees par d'autres PRs en vol, et une ligne isolee fusionne sans conflit.
+# La 59 et non une autre : 58 est pris par #29593 (source-output-ratchet,
+# ouverte avant cette PR) et les 54 a 57 sur origin/main (#27611, #27544,
+# #27676, #27132).
+from fast_lane_registry import TRANCHE59  # noqa: E402
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -139,8 +167,12 @@ def guard_applies(guard: Guard, changed: list[str]) -> bool:
 
 
 def _run_diff(base_ref: str) -> subprocess.CompletedProcess:
+    # `core.quotePath=false` : sans lui, un chemin non ASCII sort cite
+    # (`Cr\303\251ateur...ipynb`) et l'aiguillage des gardes ne reconnait plus
+    # le fichier -- un CI plus vert et plus rapide, exactement le faux negatif
+    # que le depot a deja paye (#28809).
     return subprocess.run(
-        ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+        ["git", "-c", "core.quotePath=false", "diff", "--name-only", f"{base_ref}...HEAD"],
         cwd=REPO_ROOT, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
@@ -219,7 +251,12 @@ def substitute(argv: list[str], ctx: dict[str, str]) -> list[str]:
         for key, value in ctx.items():
             token = token.replace("{" + key + "}", value)
         out.append(token)
-    return out
+    # Un placeholder peut designer une valeur ABSENTE (pas de corps de PR
+    # dans ce job, pas de `base_sha` hors CI) : `--body-file ""` ferait
+    # echouer le detecteur sur une valeur vide. La compaction retire le
+    # jeton vide ET son drapeau precedent -- c'est ce que fait deja le
+    # workflow d'origine, qui construit sa ligne de commande en deux temps.
+    return drop_empty_pairs(out)
 
 
 def run_argv(argv: list[str], ctx: dict[str, str]) -> tuple[int, str]:
@@ -304,7 +341,10 @@ def payload_of(log: str) -> str:
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=REPO_ROOT,
+    # Le drapeau est ici, pour la famille entiere : `git("diff", "--name-only",
+    # ...)` et `git("diff", "--name-status", ...)` emettent des chemins, et un
+    # chemin cite n'existe pas sur le disque (#28809).
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=REPO_ROOT,
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
@@ -923,6 +963,26 @@ def main(argv: list[str] | None = None) -> int:
               # PRs en vol).
               + TRANCHE55
               + TRANCHE54
+              # #27676 : tranche 56 (cliquet de longueur de chemin) -- meme
+              # motif que la 53, ligne isolee de la chaine ci-dessous.
+              # Renumerotee le 23/11 : TRANCHE55 est pris par #27544 sur main.
+              + TRANCHE56
+              # #27132 : tranche 57 (conformite differentielle des carnets
+              # Rust) -- renumerotee le 27/11, TRANCHE56 etant pris par #27676
+              # sur main ; ligne isolee, meme motif que les 53 a 56.
+              + TRANCHE57
+              # #22209 : tranche 58 (absorption du ratchet source-output) --
+              # ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE58
+              # #29036 : tranche 59 (census des carnets compliques, garde
+              # advisory) -- renumerotee, TRANCHE58 etant pris par #29593 ;
+              # ligne isolee, meme motif que les 53 a 57.
+              + TRANCHE59
+              # #13902 : tranche 60 (orphelins d'extraction, base vs PR) --
+              # renumerotee au merge du 02/12 : TRANCHE55-59 pris sur main
+              # (#27544, #27676, #27132, #29593, #29036) ; ligne isolee,
+              # meme motif.
+              + TRANCHE60
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
@@ -932,8 +992,9 @@ def main(argv: list[str] | None = None) -> int:
               + TRANCHE31 + TRANCHE32 + TRANCHE33 + TRANCHE34 + TRANCHE35
               + TRANCHE36 + TRANCHE37 + TRANCHE38 + TRANCHE39 + TRANCHE40 + TRANCHE41
               + TRANCHE42 + TRANCHE43 + TRANCHE44 + TRANCHE45 + TRANCHE46 + TRANCHE47
-              + TRANCHE48 + TRANCHE49 + TRANCHE50 + TRANCHE52
+              + TRANCHE48 + TRANCHE49 + TRANCHE50
               + RISK_KERNEL_GUARDS + TOPLEVEL_SERIES_GUARDS
+              + CURRICULUM_PREREQ_GUARDS
               if not args.only or g.name == args.only]
     if args.effects:
         guards = [g for g in guards if g.commenters]
@@ -972,6 +1033,24 @@ def main(argv: list[str] | None = None) -> int:
     tmp.mkdir(parents=True, exist_ok=True)
 
     effect_failures: list[str] = []
+    # Le CORPS de la PR est un canal de la voie rapide (#22209, tranche 58).
+    # Deux sources, un seul etat :
+    #   - `FAST_LANE_PR_BODY` : pose par le job `Always-on commenters` ;
+    #   - `PR_BODY` : exporte par le bootstrap "Body live" du job
+    #     `Always-on guards` (lecture LIVE par API, #15697).
+    # Un garde NON-commentaire doit pouvoir le lire : c'est ce qui permet
+    # d'absorber un workflow dont le detecteur applique des exemptions
+    # par-cellules ecrites dans le corps de la PR (porte d'escape du
+    # ratchet source-output). Le corps est ECRIT DANS UN FICHIER et passe par
+    # chemin : c'est du texte non fiable (du repo), jamais inline dans une
+    # ligne de commande.
+    body_raw = os.environ.get("FAST_LANE_PR_BODY")
+    if body_raw is None:
+        body_raw = os.environ.get("PR_BODY")
+    if body_raw:
+        body_path = tmp / "pr_body.txt"
+        body_path.write_text(body_raw, encoding="utf-8")
+        ctx["pr_body_file"] = str(body_path)
     if args.effects:
         # Contexte des detecteurs a effets de bord, construit UNE fois. La
         # base est le merge-base (ce que les workflows sources utilisent),
@@ -984,11 +1063,6 @@ def main(argv: list[str] | None = None) -> int:
             print("[fast-lane][effets] merge-base introuvable : les "
                   "detecteurs s'abstiennent, aucun verdict n'est fabrique",
                   file=sys.stderr)
-        body_raw = os.environ.get("FAST_LANE_PR_BODY") or ""
-        if body_raw:
-            body_path = tmp / "pr_body.txt"
-            body_path.write_text(body_raw, encoding="utf-8")
-            ctx["pr_body_file"] = str(body_path)
         if args.base_sha:
             ns = git("diff", "-M", "--name-status",
                      f"{args.base_sha}...{args.head_sha or 'HEAD'}",
