@@ -44,13 +44,13 @@ TEST_15_11 = "tests/scripts/test_merge_ready.py::test_une_reprise_de_test"
 
 
 def _check_run(conclusion: str, summary: str = "", started_at: str = "2026-11-15T07:00:00Z",
-               name: str = CHECK) -> str:
+               name: str = CHECK, status: str = "completed") -> str:
     """Une ligne de check-run JSON, au format lu par `_scripts_tests_check`."""
     return json.dumps(
         {
             "name": name,
             "conclusion": conclusion,
-            "status": "completed",
+            "status": status,
             "started_at": started_at,
             "id": 4242,
             "output": {"summary": summary},
@@ -587,6 +587,112 @@ def test_une_legende_de_matrice_annulee_ne_masque_pas_le_rouge():
     assert check is not None
     assert check["conclusion"] == "failure"
 
+
+
+def _check_run_en_cours(started_at: str = "2026-12-06T02:36:00Z",
+                        name: str = CHECK + " (1)") -> str:
+    """Une jambe encore EN COURS : `status` != `completed`, conclusion vide."""
+    return _check_run("", "", started_at=started_at, name=name, status="in_progress")
+
+
+def test_une_jambe_en_cours_sans_rouge_donne_en_cours():
+    """#24828 : jambe verte + jambe en cours, aucune rouge = « en cours »."""
+    lignes = "\n".join([
+        _check_run("success", "", started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+        _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11, strict_in_progress=True)
+
+    assert check is not None
+    assert check["status"] == "in_progress", "la jambe en cours doit gagner"
+    assert check["name"] == CHECK + " (1)"
+    assert check.get("_strict_en_cours") is True
+
+
+def test_sans_contrat_strict_la_jambe_verte_gagne():
+    """Le comportement actuel reste accessible : la jambe verte est lue."""
+    lignes = "\n".join([
+        _check_run("success", "", started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+        _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11)
+
+    assert check["conclusion"] == "success"
+
+
+def test_une_jambe_en_cours_avec_rouge_reste_rouge():
+    """Une jambe rouge et une jambe en cours : le rouge gagne, meme en strict."""
+    lignes = "\n".join([
+        _check_run("failure", "FAILED " + TEST_15_11,
+                   started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+        _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11, strict_in_progress=True)
+
+    assert check["conclusion"] == "failure"
+
+
+def test_le_commit_a_demi_juge_n_est_pas_vert(tmp_path):
+    """Contrat strict : la tete a demi jugee est ecartee, l'ancien commit juge."""
+    tete = "aaaaaaa0000000000000000000000000000000"
+    ancien = "bbbbbbb0000000000000000000000000000000"
+    verdicts = {
+        tete: "\n".join([
+            _check_run("success", "", started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+            _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+        ]),
+        ancien: _check_run("failure", "FAILED " + TEST_15_11,
+                           started_at="2026-12-06T01:00:00Z"),
+    }
+    runner = FakeRunner(history=[tete, ancien], verdicts=verdicts)
+    hold = _hold(tmp_path)
+
+    mr.refresh_main_red_hold(runner, {}, hold)
+
+    lignes = _lignes_sentinelle(hold)
+    assert lignes, "un commit a demi juge ne doit pas produire un vert"
+    assert f"sha={ancien}" in lignes[0], "le verdict doit venir du commit plus ancien"
+
+
+def test_sans_commit_plus_ancien_jugeable_le_comportement_actuel_reste(tmp_path):
+    """Garde : aucun commit plus ancien jugeable -> la tete est jugee verte."""
+    tete = "aaaaaaa0000000000000000000000000000000"
+    verdicts = {
+        tete: "\n".join([
+            _check_run("success", "", started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+            _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+        ]),
+    }
+    runner = FakeRunner(history=[tete], verdicts=verdicts)
+    hold = _hold(tmp_path)
+
+    mr.refresh_main_red_hold(runner, {}, hold)
+
+    assert _lignes_sentinelle(hold) == [], "la garde doit garder le vert actuel"
+
+
+def test_un_commit_plus_ancien_non_jugeable_ne_declenche_pas_le_strict(tmp_path):
+    """Garde : un commit plus ancien SANS check n'est pas jugeable."""
+    tete = "aaaaaaa0000000000000000000000000000000"
+    ancien = "bbbbbbb0000000000000000000000000000000"
+    verdicts = {
+        tete: "\n".join([
+            _check_run("success", "", started_at="2026-12-06T02:16:47Z", name=CHECK + " (2)"),
+            _check_run_en_cours(started_at="2026-12-06T02:36:00Z", name=CHECK + " (1)"),
+        ]),
+    }
+    runner = FakeRunner(history=[tete, ancien], verdicts=verdicts)
+    hold = _hold(tmp_path)
+
+    mr.refresh_main_red_hold(runner, {}, hold)
+
+    assert _lignes_sentinelle(hold) == [], "sans ancien jugeable, le vert actuel reste"
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(pytest.main([__file__, "-v"]))
