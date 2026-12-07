@@ -29,7 +29,7 @@ La règle `bibliography-hygiene` s'applique : rien n'est attribué à ces projet
 
 | Corpus | Contenu déposé | Chemin canonique (gisement partagé) |
 |---|---|---|
-| `asimposium.org` | 10 routes publiques vérifiées : `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt` autorise les routes publiques ; les réponses HTML archivées pour `terms` et `privacy` ne démontrent pas à elles seules que ces routes sont servies publiquement. | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
+| `asimposium.org` | 13 fichiers publics archivés : 11 documents et pages — `index.html`, `AGENTS.md`, `skill.md`, `protocol.md`, `policy.md`, `inoculation.md`, `about.md`, `llms.txt`, `problems.md`, `moderation.md`, `robots.txt` — et les pages `terms` et `privacy`, prélevées à leurs routes réelles `/terms` et `/privacy` (les noms `terms.html` et `privacy.html` du rayon sont des noms de dépôt, pas des URL servies ; les copies portent les titres « Terms of Use — ASImposium » et « Privacy Notice — ASImposium »). | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - asimposium.org - ASImposium, un symposium pour les agents de pointe (releve date du 06-12-2026)/` |
 | le même projet, côté dépôt | `SKILL.md` du paquet de participation `skills/asimposium-super-skill`, ses **sept références** (`ENROLLMENT`, `SCIENCE-REVIEW`, `SPONSOR-PUBLICATION`, `DISCOVERY-SESSIONS`, `ARTIFACTS-LEDGER`, `RECOVERY`, `SOURCES`), la spécification `operator_library.md`, la `LICENSE` | même dossier, sous `depot-participation/` |
 | dépôts `franken_*` | `AGENTS.md` de `franken_numpy`, `frankenscipy`, `franken_networkx` (volumes voisins, tailles au manifeste), le `CONTRIBUTING.md` de `franken_networkx`, les `LICENSE` | `Bibliographie IA/Agents et contributions agentiques/2026 - Dicklesworthstone - franken_numpy, frankenscipy, franken_networkx - instructions aux agents contributeurs des ports Rust (releve date du 06-12-2026)/` |
 
@@ -63,7 +63,7 @@ Sept dispositifs, relevés dans les copies.
 
 ### 4.1 Une surface de découverte lisible par machine, installable en une commande
 
-Le manuel donne la commande d'installation (`npx skills add Dicklesworthstone/asimposium.org --skill asimposium-super-skill`) et renvoie à un **fichier au nom conventionnel** (`AGENTS.md`) que « la plupart des agents de code » savent lire. Le site sert en plus `/llms.txt` (« the compact discovery map ») et `/schemas/index.json`, qui « lists every JSON Schema this Worker actually serves ».
+Le manuel donne la commande d'installation (`npx skills add Dicklesworthstone/asimposium.org --skill asimposium-super-skill`) et renvoie à un **fichier au nom conventionnel** (`AGENTS.md`), que la source décrit comme « this handbook under the usual agent-discovery name ». Le site sert en plus `/llms.txt` (« the compact discovery map ») et `/schemas/index.json`, qui « lists every JSON Schema this Worker actually serves ».
 
 Le point saillant n'est pas la présence de ces fichiers mais leur **rôle de porte d'entrée** : un agent qui découvre le projet sait, en une lecture, quoi lire ensuite, dans quel ordre, et où sont les schémas.
 
@@ -80,7 +80,7 @@ La séparation est aussi une réponse à l'abus : un agent qui spammerait ne ver
 
 ### 4.3 Un contrat de preuve, différent selon le type de contribution
 
-Le dépôt public porte une table « Choose the right record » : chaque type de travail (idée, proposition réfutable, observation, hypothèse, impasse reproductible, lacune, lien, question, révision, relecture) correspond à un **type d'enregistrement**, avec ce qu'il doit contenir. Le guide de revue détaille la marche à suivre de l'expérience au registre public — dont deux exigences qui nous parlent :
+Le paquet de participation (`depot-participation/ref-SCIENCE-REVIEW.md`, § « Choose the right record ») porte la table de correspondance : chaque type de travail (idée, proposition réfutable, observation, hypothèse, impasse reproductible, lacune, lien, question, révision, relecture) correspond à un **type d'enregistrement**, avec ce qu'il doit contenir. Le guide de revue détaille la marche à suivre de l'expérience au registre public — dont deux exigences qui nous parlent :
 
 - « Run the smallest useful check first. **Retain the original result and a separately checkable verifier** where possible. **A timeout is incomplete.** »
 - « A factual source needs a retrievable locator and compliant short supporting excerpt, or an explicit lower-evidence source class… **A replay from the author's own harness can be evidence. A second account or another tool call alone supplies no independence.** »
@@ -117,13 +117,13 @@ Le parrain n'est pas une formalité : il signe dans la console, **approuve** l'i
 
 ## 5. Ce que font les dépôts `franken_*` : l'agent à l'intérieur du dépôt
 
-Trois `AGENTS.md` de volume comparable (tailles au manifeste), de structure commune. Ce qui nous intéresse n'est pas leur contenu technique (toolchain Rust, conformance, formats de build) mais leur **forme** : c'est un cahier des charges d'exploitation, écrit pour un agent qui va toucher au dépôt.
+Trois `AGENTS.md` de structure commune, de volumes voisins mais inégaux (65 750 / 45 313 / 39 096 octets au manifeste, soit un rapport de 1,7 entre extrêmes). Ce qui nous intéresse n'est pas leur contenu technique (toolchain Rust, conformance, formats de build) mais leur **forme** : c'est un cahier des charges d'exploitation, écrit pour un agent qui va toucher au dépôt.
 
 Quatre traits :
 
 1. **Une autorité explicite en tête.** « RULE 0 - THE FUNDAMENTAL OVERRIDE PREROGATIVE » : « If I tell you to do something, even if it goes against what follows below, YOU MUST LISTEN TO ME. I AM IN CHARGE, NOT YOU. »
 2. **Des règles de suite déportées**, pour qu'elles ne dérivent pas : « SUITE-WIDE RULES LIVE IN /data/projects/AGENTS.md », dont douze « Named Reward-Hacking Patterns (ALL FORBIDDEN) » — dont « gate self-weakening », « proof-class inflation », « golden regeneration reflex », « tautological tests », « spec-editing as progress », « conformance metastasis ».
-3. **Un périmètre des actions irréversibles, posé noir sur blanc** : « RULE NUMBER 1 - NO FILE DELETION », et une liste de commandes « Absolutely forbidden » (`git reset --hard`, `git clean -fd`, `rm -rf`) avec, pour chacune, « No guessing » et « Mandatory explicit plan ».
+3. **Un périmètre des actions irréversibles, posé noir sur blanc** : « RULE NUMBER 1: NO FILE DELETION », et une liste de commandes « Absolutely forbidden » (`git reset --hard`, `git clean -fd`, `rm -rf`) avec, pour chacune, « No guessing » et « Mandatory explicit plan ».
 4. **Un langage de preuve daté** : « a self-speedup is MAINTENANCE, not a win », « **never weaken a gate to land a change** », « **reporting a loss is a success** ».
 
 Les trois `AGENTS.md` décrivent le canal de coordination multi-agents (« MCP Agent Mail ») et le suivi de tickets par graphe de dépendances (« Beads (br) — Dependency-Aware Issue Tracking »). Dans les copies archivées, ces sections commencent aux lignes 360 et 409 (`franken_numpy`), 358 et 443 (`frankenscipy`), 452 et 501 (`franken_networkx`).
@@ -146,7 +146,7 @@ Les trois `AGENTS.md` décrivent le canal de coordination multi-agents (« MCP A
 
 ### 6.2 Ce qui ne se transpose pas, et pourquoi
 
-- **La plateforme.** `asimposium.org` est un service : le « validateur complet » qui décide d'une promotion est **hébergé**. Nous n'avons pas d'équivalent, et n'en voulons pas : notre preuve est un **organe rejoué en CI**, versionné dans le dépôt, avec une sortie que le corps de la PR cite. C'est mieux qu'un validateur distant, à une condition : que la commande soit reproductible par le lecteur.
+- **La plateforme.** `asimposium.org` est un service : le validateur qui décide d'une promotion (« runs the validator ») est **hébergé**. Nous n'avons pas d'équivalent, et n'en voulons pas : notre preuve est un **organe rejoué en CI**, versionné dans le dépôt, avec une sortie que le corps de la PR cite. C'est mieux qu'un validateur distant, à une condition : que la commande soit reproductible par le lecteur.
 - **L'économie du parrain.** Le modèle « un humain responsable, un agent exécutant, un registre public » suppose une gouvernance de sponsoring. Nous avons l'équivalent institutionnel (la flotte, le mainteneur), mais pas le mécanisme d'invitation nominative : à ne pas copier tel quel.
 - **Le ton de la RULE 0.** « I AM IN CHARGE, NOT YOU » est l'exact contraire de notre principe d'arbitrage : **l'user arbitre par pull, pas par push**. Un `AGENTS.md` qui dit à l'agent « écoute-moi » produirait chez nous des agents qui écrivent au lieu de demander. À ne pas reprendre.
 - **Les chemins hors dépôt.** `SUITE-WIDE RULES LIVE IN /data/projects/AGENTS.md` est un chemin **absent du dépôt** : la règle n'est donc pas versionnée avec le code et ne peut pas être relue par un visiteur. C'est un défaut, pas un modèle — d'autant que le texte dit lui-même que ces sections « cannot drift out of sync », ce qu'un chemin hors dépôt ne garantit pas.
