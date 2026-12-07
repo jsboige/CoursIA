@@ -12,9 +12,14 @@ chose :
      classe) et non lu dans la prose du module.
   4. Une table declaree se verifie contre le code, fail-closed : pure qui
      enumere, classe inchangee, lignes citees fausses, regle manquante.
-  5. Le predicat d'enumeration est celui qui est nomme, avec sa limite publiee
-     (``naked_pair`` pure contre ``naked_triple`` enumerative) : le test fige
-     l'ecart pour qu'un changement futur se voie.
+  5. Le predicat d'enumeration est celui qui est nomme, avec ses limites
+     publiees et figees par FAMILLE : enumeration en boucles explicites
+     (``naked_pair`` pure contre ``naked_triple`` enumerative), poissons
+     (``x_wing`` pure, ``_fish`` enumerative), chaines (``xy_chain`` pure
+     alors que sa docstring se declare preuve par cas bornee). Le verdict
+     « sans gomme » est un appel nomme : une recursion directe ou un appel par
+     ``getattr`` ne sont pas vus, et le rapport de pas le mesure au lieu de
+     l'ecrire en constante.
   6. Le critere **principal** de la qualification est la longueur de
      description de la recette (``recipe_language``, mandat user 07/12) ; la
      classe de purete est secondaire. La table et le rapport rendent les regles
@@ -23,6 +28,7 @@ chose :
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -76,6 +82,30 @@ class InferenceSolver:
         return self._backtrack()
 '''
 
+# Essai ecrit en recursion directe : aucun appel nomme ``_backtrack``.
+_DIRECT_RECURSION = '''
+class InferenceSolver:
+    def _alpha(self, depth):
+        if depth:
+            return self._alpha(depth - 1)
+        return None
+'''
+
+# Essai atteint indirectement : l'appel est un ``getattr``, pas un attribut.
+_INDIRECT_CALL = '''
+class InferenceSolver:
+    def _backtrack(self):
+        return None
+
+    def _alpha(self):
+        return getattr(self, "_backtrack")()
+'''
+
+
+def _methods(source: str):
+    """Index nom -> methode de la classe du solveur de ``source``."""
+    return rp.method_index(rp.solver_class(rp.parse_source(source)))
+
 
 def test_every_rule_is_classified_once_and_vocabulary_is_closed() -> None:
     table = rp.rule_table(_SOURCE)
@@ -121,6 +151,36 @@ def test_enumeration_predicate_limit_is_measured_not_silent() -> None:
     assert table["naked_triple"].klass == rp.CLASS_ENUMERATIVE
 
 
+def test_enumeration_predicate_limit_fish_family() -> None:
+    """Poissons : le X-Wing enumere par boucles, ``_fish`` par combinations."""
+    table = rp.rule_table(_SOURCE)
+    x_wing = table["x_wing"]
+    assert "_x_wing_base" in x_wing.closure
+    assert x_wing.combination_lines == ()
+    assert x_wing.klass == rp.CLASS_PURE
+    # l'organe dit lui-meme que les deux motifs sont de meme famille
+    assert "couvre le fish n=2" in (ast.get_docstring(_methods(_SOURCE)["_fish"]) or "")
+    for rule in ("swordfish", "jellyfish"):
+        assert "_fish" in table[rule].closure
+        assert table[rule].klass == rp.CLASS_ENUMERATIVE
+
+
+def test_enumeration_predicate_limit_chain_family() -> None:
+    """Chaines : ``xy_chain`` se declare preuve par cas bornee et sort pure."""
+    table = rp.rule_table(_SOURCE)
+    chain = table["xy_chain"]
+    assert "_xy_chain_from" in chain.closure
+    assert chain.combination_lines == ()
+    assert chain.klass == rp.CLASS_PURE
+    doc = ast.get_docstring(_methods(_SOURCE)["_xy_chain"]) or ""
+    assert "preuve par cas bornee" in doc
+    # l'organe la dit de meme nature que ``xy_wing``, qui sort enumerative
+    assert "de meme nature que ``xy_wing``" in doc
+    assert table["xy_wing"].klass == rp.CLASS_ENUMERATIVE
+    for rule in ("remote_pairs", "x_chain", "simple_coloring"):
+        assert table[rule].klass == rp.CLASS_PURE
+
+
 def test_search_verdict_is_none_on_the_real_solver() -> None:
     assert rp.search_verdict(_SOURCE) == "none"
 
@@ -129,6 +189,32 @@ def test_search_verdict_reports_a_value_trial_call() -> None:
     verdict = rp.search_verdict(_SEARCHING)
     assert verdict.startswith("essai-de-valeur:")
     assert verdict.count(":") == 1
+
+
+def test_search_verdict_sees_only_the_named_call() -> None:
+    """Limite figee : recursion directe et ``getattr`` restent invisibles."""
+    assert rp.search_verdict(_SEARCHING).startswith("essai-de-valeur:")
+    assert rp.search_verdict(_DIRECT_RECURSION) == "none"
+    assert rp.search_verdict(_INDIRECT_CALL) == "none"
+
+
+def test_purity_report_measures_the_search_verdict() -> None:
+    """``search`` du rapport est mesure sur la source, jamais une constante."""
+    assert rp.purity_report(
+        {"naked_single": 1}, table=rp.rule_table(_SOURCE))["search"] == "none"
+    # meme organe, plus une methode qui essaie une valeur
+    tree = ast.parse(_SOURCE)
+    rp.solver_class(tree).body.append(
+        ast.parse("def _probe(self):\n    return self._backtrack()\n").body[0])
+    searching = ast.unparse(tree)
+    verdict = rp.search_verdict(searching)
+    assert verdict.startswith("essai-de-valeur:")
+    assert rp.purity_report({"naked_single": 1}, source=searching)["search"] == verdict
+    assert rp.purity_report(
+        {"naked_single": 1}, table=rp.rule_table(searching), source=searching,
+    )["search"] == verdict
+    report = rp.purity_report({"naked_single": 1}, source=searching)
+    assert f"sans gomme : **{verdict}**" in rp.render_report(report)
 
 
 def test_check_table_accepts_the_measured_table() -> None:
@@ -315,6 +401,10 @@ def test_renders_name_every_rule_once() -> None:
     assert "enumerative 9/25" in rendered
     assert "uniqueness 3/25" in rendered
     assert "**none**" in rendered
+    # la table renvoie a ses limites publiees : qui ne lit qu'elle ne croit
+    # pas a une frontiere sans exception
+    assert "predicat **nomme**" in rendered
+    assert "Ce que la mesure ne couvre pas" in rendered
 
     report = rp.purity_report({"naked_single": 1}, table=table)
     listed = rp.render_report(report)

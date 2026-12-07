@@ -21,9 +21,11 @@ ici :
 
 Trois faits sont mesures sur l'organe, pas supposes :
 
-1. **Aucune regle n'essaie une valeur** : la classe ``InferenceSolver`` ne
-   contient aucun appel ``_backtrack``. C'est le critere « sans gomme » de
-   l'epic, verifie par AST et non par la lecture de la prose du module.
+1. **Aucun appel d'essai de valeur** : la classe ``InferenceSolver`` ne
+   contient aucun appel ``_backtrack``, la methode d'essai de valeur du carnet
+   08. C'est le critere « sans gomme » de l'epic, verifie par AST sur l'appel
+   nomme et non par la lecture de la prose du module ; ce que ce predicat ne
+   voit pas est publie plus bas.
 2. **La correspondance regle -> methode est conventionnelle** (``_<regle>``) :
    les 25 noms de ``RULE_ORDER`` ont leur methode, aucune table ecrite a la main
    ne peut deriver du code.
@@ -35,13 +37,42 @@ Trois faits sont mesures sur l'organe, pas supposes :
 Ce que la mesure ne couvre pas
 ------------------------------
 Le predicat d'enumeration est **nomme** : un appel ``itertools.combinations``
-dans la cloture. Une preuve par cas ecrite en boucles imbriquees explicites
-n'est donc **pas** comptee, et la mesure le montre plutot que de le taire :
-``naked_pair`` sort ``pure`` alors que ``naked_triple`` sort ``enumerative``,
-les deux motifs etant pourtant de meme nature -- le premier enumere par deux
-boucles, le second par ``combinations``. La frontiere publiee est donc celle de
-ce predicat ; elargir la mesure (boucles imbriquees sur les candidats) est un
-autre grain, et changer de predicat change les comptes.
+dans la cloture. Il mesure la FORME de l'enumeration, pas la nature du
+raisonnement. Les ecarts se comptent par FAMILLE, et non par le seul couple
+``naked_pair`` / ``naked_triple`` ; ils sont mesures et figes par des tests
+plutot que tus :
+
+1. **Boucles explicites sur les candidats.** Une preuve par cas ecrite en
+   boucles imbriquees n'est pas comptee. ``naked_pair`` sort ``pure`` alors que
+   ``naked_triple`` sort ``enumerative``, deux motifs de meme nature dont le
+   premier enumere par deux boucles, le second par ``combinations``.
+2. **Les poissons.** ``x_wing`` sort ``pure`` : ``_x_wing_base`` enumere les
+   paires d'unites par deux boucles ``for i`` / ``for j in range(i+1, ...)``.
+   ``swordfish`` et ``jellyfish`` sortent ``enumerative`` parce que ``_fish``
+   fait la meme chose par ``itertools.combinations(bases, n)`` ; la docstring de
+   ``_fish`` dit elle-meme que le X-Wing couvre le fish n=2. Meme famille, meme
+   raisonnement, deux classes par la forme de l'enumeration.
+3. **Les chaines et parcours de graphe.** ``remote_pairs``, ``x_chain``,
+   ``simple_coloring`` et ``xy_chain`` sortent ``pure`` alors que leurs
+   docstrings decrivent un parcours en largeur, un coloriage ou une chaine.
+   ``xy_chain`` est l'ecart le plus net : sa docstring se declare « preuve par
+   cas bornee (deux cas pour la premiere case) », « de meme nature que
+   ``xy_wing`` », et ``_xy_chain_from`` cherche la chaine par une fonction
+   interne recursive (``walk``), sous l'hypothese « ``cur`` vaut ``link`` ».
+   Aucun candidat n'est modifie pendant ce parcours -- les eliminations sont
+   appliquees une fois la chaine trouvee -- donc ce n'est pas un essai de
+   valeur ; mais c'est une preuve par cas au sens de l'epic, et la classe dit
+   ``pure``. ``xy_wing``, de meme nature selon l'organe lui-meme, sort
+   ``enumerative`` par sa seule forme d'enumeration.
+4. **Le verdict « sans gomme » est un appel nomme, pas l'absence de
+   recursion.** ``search_verdict()`` ne voit que les appels ``_backtrack`` :
+   une recursion directe (comme le ``walk`` de ``_xy_chain_from``) ou un appel
+   indirect via ``getattr(self, ...)`` n'est pas vu. Le verdict mesure donc
+   l'absence de la gomme du carnet 08, jamais l'absence de toute recursion.
+
+La frontiere publiee est donc celle de ce predicat ; elargir la mesure
+(boucles imbriquees sur les candidats, recursion, appels indirects) est un autre
+grain, et changer de predicat change les comptes.
 
 Ordre des criteres (mainteneur, 04/12 puis 07/12)
 -------------------------------------------------
@@ -288,6 +319,10 @@ def search_verdict(source: str) -> str:
     ``none`` signifie qu'aucun appel ``_backtrack`` n'existe dans la classe. Un
     appel mesure renvoie ``essai-de-valeur:<lignes>`` -- l'epic exige alors que
     la regle concernee ne soit pas presentee comme de l'inference pure.
+
+    Le predicat est nomme : un appel ``_backtrack``. Une recursion directe ou un
+    appel indirect par ``getattr`` ne sont pas vus (cf. « Ce que la mesure ne
+    couvre pas », point 4 du module).
     """
     cls = solver_class(parse_source(source))
     lines = search_calls(cls)
@@ -376,10 +411,17 @@ def purity_report(rule_counts: Dict[str, int],
     classe est inconnue. Les regles sont rendues dans l'ordre du critere
     principal (score de recette), la classe n'etant qu'un attribut secondaire
     de chaque ligne.
+
+    Le champ ``search`` est **mesure** par ``search_verdict`` sur la meme
+    source que la table -- ``source``, sinon l'organe par defaut -- et non
+    ecrit une fois pour toutes : un rapport « sans gomme » qui n'aurait pas
+    regarde le source serait une declaration d'intention. Une table issue
+    d'une autre source se passe donc avec son ``source``.
     """
-    table = table if table is not None else rule_table(
-        source if source is not None else SOURCE_DEFAULT.read_text(encoding="utf-8"))
+    text = source if source is not None else SOURCE_DEFAULT.read_text(encoding="utf-8")
+    table = table if table is not None else rule_table(text)
     scores = recipe_scores(scores, table)
+    search = search_verdict(text)
     unknown = sorted(set(rule_counts) - set(table))
     if unknown:
         raise ValueError(f"purity : regles hors de la table : {unknown}")
@@ -408,7 +450,7 @@ def purity_report(rule_counts: Dict[str, int],
         "format": FORMAT,
         "version": VERSION,
         "primary_criterion": PRIMARY_CRITERION,
-        "search": "none",
+        "search": search,
         "steps": total,
         "by_class": by_class,
         "pure_only": by_class[CLASS_ENUMERATIVE] == 0
@@ -447,6 +489,17 @@ def render_table(table: Dict[str, RulePurity], search: str,
               for klass in CLASSES}
     lines += ["", "Comptes : " + " · ".join(
         f"{klass} {counts[klass]}/{len(table)}" for klass in CLASSES) + "."]
+    # La table seule ferait croire a une frontiere sans exception : elle porte
+    # son predicat et renvoie aux ecarts nommes (aucun nom de regle ici, la
+    # table ne cite chaque regle qu'une fois).
+    lines += [
+        "",
+        "La classe est un predicat **nomme** : `pure` signifie ni appel "
+        "`itertools.combinations` ni declaration d'unicite dans la cloture "
+        "d'appels. Les ecarts connus (enumeration en boucles explicites, "
+        "poissons, chaines et parcours) sont nommes et figes par test dans le "
+        "module -- voir « Ce que la mesure ne couvre pas ».",
+    ]
     return "\n".join(lines)
 
 

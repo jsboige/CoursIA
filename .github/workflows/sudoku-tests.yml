@@ -119,7 +119,7 @@ concurrency:
 
 jobs:
   sudoku-dlx-tests:
-    name: Sudoku DLX certificates pytest (319 collected)
+    name: Sudoku DLX certificates pytest (323 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -146,7 +146,10 @@ jobs:
       #
       # #26242 volet 3 : `test_rule_purity.py` ajoute 15 tests et la frontiere
       # de l'inference pure (`scripts/rule_purity.py`, classification derivee
-      # par AST).
+      # par AST), puis 4 de plus apres la revue Hermes du 2026-12-07 (#30974) :
+      # trois temoins de limite par FAMILLE (boucles explicites, poissons,
+      # chaines) et un temoin qui force ``purity_report`` a mesurer ``search``
+      # au lieu d'une constante. 15 -> 26.
       #
       # #30417 : `test_recipe_kernel.py` et `test_recipe_search.py` (40 + 24
       # tests) quittent `Search/Part4-Metaheuristics` pour `Sudoku/tests/`, avec
@@ -154,16 +157,17 @@ jobs:
       #
       # Le plancher est releve de la MESURE, pas d'une arithmetique : collecte
       # locale du 2026-12-07 (pytest 9.1.1, Windows) sur les NEUF cibles,
-      # 17 + 118 + 46 + 7 + 40 + 5 + 22 + 40 + 24 = 319. La mesure precedente
-      # (299, meme jour) reconciliait 235 (sept cibles) et 284 (huit cibles),
-      # les deux cotes d'une fusion de main ; depuis, deux comptes ont monte :
-      # test_inference_trace.py 105 -> 118 (#30964, fusionne sur main) et
-      # test_rule_purity.py 15 -> 22 (sept tests du critere principal, reponse
-      # au Concern du mainteneur sur la PR du volet 3). Les comptes sont
+      # 17 + 118 + 46 + 7 + 40 + 5 + 26 + 40 + 24 = 323. La mesure precedente
+      # (319, meme jour) portait test_rule_purity.py a 22 ; les quatre tests
+      # ajoutes apres la revue Hermes du 07/12 (#30974) le portent a 26. La
+      # mesure d'avant (299, meme jour) reconciliait 235 (sept cibles) et 284
+      # (huit cibles), les deux cotes d'une fusion de main ; depuis, deux
+      # comptes ont monte : test_inference_trace.py 105 -> 118 (#30964,
+      # fusionne sur main) et test_rule_purity.py 15 -> 26. Les comptes sont
       # STATIQUES : la ligne `OK : N tests collectes` du floor-guard confirme
       # le compte CI a chaque run. Si des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR.
-      SUDOKU_DLX_TEST_FLOOR: 319
+      SUDOKU_DLX_TEST_FLOOR: 323
 
     steps:
       - uses: actions/checkout@v4
@@ -212,10 +216,11 @@ jobs:
       # 164 (cf. env ci-dessus).
       # #26242 etape 2 : test_recipe_budget_curve.py ajoute 5 tests
       # (211 -> 216).
-      # #26242 volet 3 : test_rule_purity.py ajoute 15 tests.
+      # #26242 volet 3 : test_rule_purity.py ajoute 15 tests, puis 4 apres la
+      # revue Hermes du 2026-12-07 (#30974) : 15 -> 26.
       # #30417 : test_recipe_kernel.py et test_recipe_search.py ajoutent 64
       # tests, demenages depuis search-mgs-tsp-tests.yml.
-      - name: Collection floor-guard (299)
+      - name: Collection floor-guard (323)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_language.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
