@@ -1,0 +1,17 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 4c0cd7bcb203786c649efab3b7411ec03e85e37b
+csharp_sha: b1d9158578c9f1d5c741b7943444300b66e237e8
+content_python_sha: 496ebb6a7cf3df45de239e06293050cf043f526ad5542e3aee7a244bae167618
+content_csharp_sha: 5e4a00b9c0d53f2322ec57559088c6f2b5df9d6bda1cf1cd319c9ef9b183882f
+reason: 'Compteur de serie du carnet Python : cellule 0 markdown, (12/20) -> (12/18)
+  (alignement des compteurs de serie, PR #30642) ; 51 cellules de part et d autre,
+  0 cellule de code et 0 sortie touchees (mesure cellule a cellule origin/main ->
+  HEAD), metadonnees de premier niveau inchangees ; jumeau C# Infer-12-Crowdsourcing.ipynb
+  byte-identique a origin/main (blob b1d91585). L audit 0024 de myia-po-2027 decrit
+  le carnet de main (4411d51f / 206ad211) : il decrit l etat de main, pas celui de
+  cette branche ; l audit 0022 de ma lane decrit un etat anterieur du jumeau C# (blob
+  5d7a47b4, etat jusqu au commit 904195b1a79 du 06/12, #30043) : lui aussi un etat
+  qui n est plus celui de l arbre. Les valeurs portees ici sont celles mesurees a
+  HEAD. Parite inchangee : attestation, pas reparation.'
+audit_kind: manual
