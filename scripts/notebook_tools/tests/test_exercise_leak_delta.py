@@ -43,6 +43,8 @@ Run:
 """
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -218,6 +220,35 @@ def test_malformed_schema_exit_2(tmp_path):
     base.write_text("Results: 48 HIGH (leaks), 27 MEDIUM (duplicates), 0 errors\n", encoding="utf-8")
     head.write_text("Results: many HIGH, some MEDIUM, few errors\n", encoding="utf-8")
     assert eld.main([str(base), str(head)]) == 2
+
+
+# --- encodage de la sortie ------------------------------------------------
+
+
+def test_cli_emits_utf8_even_when_pipe_is_cp1252(tmp_path):
+    """Le glyphe du resume (U+0394) sous un tube cp1252 : verdict, pas un crash.
+
+    Mesure du 2026-12-03 (fast lane locale, po-2028, PR #30179) : le ``print``
+    du resume levait ``UnicodeEncodeError`` et le garde sortait en exit 1 --
+    lu comme un delta HIGH alors que base et tete etaient identiques.
+
+    ``_force_utf8_stdio`` vit dans le bloc ``__main__`` : le temoin passe par un
+    vrai processus. La page cp1252 est forcee par l'environnement pour mordre
+    sur toute plateforme, pas seulement sur les sieges Windows
+    (``PYTHONUTF8=0`` annule le mode UTF-8 d'un siege qui l'aurait active).
+    """
+    base = tmp_path / "base.txt"
+    head = tmp_path / "head.txt"
+    base.write_text(_results_line(3, 1, 0), encoding="utf-8")
+    head.write_text(_results_line(3, 1, 0), encoding="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT_DIR / "exercise_leak_delta.py"),
+         str(base), str(head)],
+        capture_output=True, env=env)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    brut = r.stdout.decode("utf-8")  # strict : la sortie doit etre de l'UTF-8
+    assert "Δhigh=+0" in brut
 
 
 if __name__ == "__main__":
