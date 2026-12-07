@@ -64,6 +64,28 @@ from count_code_sorry import scan_lake, strip_lean_comments  # noqa: E402
 
 DEFAULT_GISTEMENT = "G:/Mon Drive/MyIA/IA/Bibliographie IA"
 
+#: La DECLARATION d'un axiome : les modificateurs de l'organe
+#: (`count_code_sorry._DECL_MODIFIERS`) -- `unsafe`, `partial`, `private`,
+#: `protected`, `noncomputable` -- et les attributs `@[...]`.
+#:
+#: Les deux familles ne separement PAS le blanc : l'ATTRIBUT est suivi de son
+#: propre `\s*`, le MOT-CLE de son propre `\s+`. Un seul blanc entre l'attribut
+#: et le mot-cle a deux lectures possibles (le `\s*` de l'attribut ou le `\s+`
+#: commun), et la repetition du groupe rendait l'analyse exponentielle sur une
+#: ligne `@[] @[] @[] ...` -- l'alerte CodeQL « Inefficient regular
+#: expression » sur ce motif. Separe, il n'y a plus qu'une facon de decouper.
+RE_AXIOME = re.compile(
+    r"\s*(?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|partial|unsafe)\s+)*"
+    r"axiom\s+([A-Za-z0-9_.]+)"
+)
+
+
+def axiome_de(ligne: str) -> str | None:
+    """Le nom de l'axiome declare par cette ligne, ou ``None``."""
+    trouve = RE_AXIOME.match(ligne)
+    return trouve.group(1) if trouve else None
+
+
 CRITERES = (
     "C1_rejeu_par_noyau",
     "C2_axiomes",
@@ -180,13 +202,9 @@ def mesure_lac(racine: Path) -> dict[str, Any]:
         # (`count_code_sorry._DECL_MODIFIERS`) : `unsafe`, `partial`, `private`,
         # `protected`, `noncomputable` et les attributs `@[...]`.
         for ligne in strip_lean_comments(texte).splitlines():
-            trouve = re.match(
-                r"\s*(?:(?:@\[[^\]]*\]\s*|private|protected|noncomputable|partial|unsafe)\s+)*"
-                r"axiom\s+([A-Za-z0-9_.]+)",
-                ligne,
-            )
-            if trouve:
-                axiomes.append(trouve.group(1))
+            nom = axiome_de(ligne)
+            if nom:
+                axiomes.append(nom)
     sorry = mesure_sorry.distinct_code_sorry
     return {
         "fichiers": len(fichiers),

@@ -9,7 +9,10 @@ plutot que de produire un rapport vide.
 from __future__ import annotations
 
 import importlib.util
+import itertools
+import re
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -88,8 +91,97 @@ def test_un_repertoire_hors_depot_est_un_incident_entree():
     assert code == 2
 
 
+def test_le_motif_neperd_aucune_declaration_de_l_ancien_motif():
+    """Le correctif de #31018 ne doit rien PERDRE.
+
+    L'ancien motif (avant l'alerte CodeQL) et le nouveau sont compares sur
+    une grille d'attributs, de modificateurs et de separateurs. Le nouveau
+    ne perd **aucune** declaration que l'ancien reconnaissait, et il en
+    reconnait une de plus : l'attribut colle au mot `axiom` sans blanc,
+    que l'ancien refusait par accident de l'ambiguite du blanc partage.
+    """
+    ancien = re.compile(
+        r"\s*(?:(?:@\[[^\]]*\]\s*|private|protected|noncomputable|partial|unsafe)\s+)*"
+        r"axiom\s+([A-Za-z0-9_.]+)"
+    )
+    attributs = ("", "@[simp] ", "@[simp]", "@[simp]  ", "@[nolint foo] ", "@[a][b] ")
+    modificateurs = ("", "private ", "protected ", "noncomputable ", "partial ", "unsafe ")
+    separateurs = ("", "  ", "\t")
+    noms = ("foo", "foo.bar", "Foo_1")
+    perdus = []
+    for attribut, modificateur, separateur, nom in itertools.product(
+        attributs, modificateurs, separateurs, noms
+    ):
+        for prefixe in ("", "  ", "\t"):
+            ligne = f"{prefixe}{attribut}{modificateur}{separateur}axiom {nom}"
+            avant = ancien.match(ligne)
+            apres = module.RE_AXIOME.match(ligne)
+            nom_avant = avant.group(1) if avant else None
+            nom_apres = apres.group(1) if apres else None
+            assert nom_apres is not None or nom_avant is None, ligne
+            if nom_avant is not None:
+                assert nom_apres == nom_avant, ligne
+            if nom_avant is None and nom_apres is not None:
+                perdus.append(ligne)
+    # La seule forme gagnee est l'attribut COLLE au token qui suit
+    # (aucun blanc entre `]` et le token).
+    assert all(re.search(r"\][^\s]", ligne) for ligne in perdus), perdus
+
+
 def test_chaque_source_archivee_declare_son_empreinte():
     for nom, source in module.SOURCES_ARCHIVEES.items():
         assert len(source["sha256"]) == 64, nom
         assert source["octets"] > 0, nom
         assert set(source["marqueurs"]) == set(module.CRITERES), nom
+
+
+def test_un_attribut_et_un_modificateur_ont_un_seul_axe_de_coupe():
+    """Le temoin du correctif de la regex (#31018).
+
+    L'ancien motif partageait le blanc entre l'attribut (`\\s*`) et le
+    mot-cle (`\\s+` commun) : deux lectures possibles pour le meme blanc, et
+    le groupe repete rendait l'analyse exponentielle. Separes, l'attribut
+    et le mot-cle se coupent d'une seule facon.
+    """
+    assert module.axiome_de("@[simp] private axiom foo") == "foo"
+    assert module.axiome_de("  @[simp] axiom bar") == "bar"
+    assert module.axiome_de("private axiom baz") == "baz"
+    assert module.axiome_de("@[simp] @[nolint] unsafe axiom qux") == "qux"
+    assert module.axiome_de("axiom simple") == "simple"
+    assert module.axiome_de("theorem t : True := by sorry") is None
+    assert module.axiome_de("-- axiom dans un commentaire") is None
+
+
+def test_une_ligne_pathologique_ne_declenche_pas_de_backtracking():
+    """Le motif ne doit pas backtracker exponentiellement (alerte CodeQL
+    « Inefficient regular expression », #31018) : 5 000 `@[] ` sur une
+    seule ligne doivent etre traites en moins d'une seconde.
+
+    Le test garde la PROPRIETE observable, il ne demontre pas un
+    ralentissement mesure : l'alerte est STATIQUE (analyse du motif), et
+    sur l'interpreteur de ce poste l'ancien motif etait deja rapide sur
+    les formes mesurees. Le test interdit donc qu'une evolution future
+    reintroduise la lenteur.
+    """
+    ligne = "@[] " * 5000
+    depart = time.perf_counter()
+    resultat = module.axiome_de(ligne)
+    duree = time.perf_counter() - depart
+    assert resultat is None
+    assert duree < 1.0, f"{duree:.3f} s pour 5 000 attributs"
+
+
+def test_l_organe_nomme_l_axiome_attribue(tmp_path):
+    """Le temoin passe par le CHEMIN REEL : la mesure du lac trouve
+    l'axiome d'une declaration attribuee et modifiee."""
+    lac = tmp_path / "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean"
+    lac.mkdir(parents=True)
+    (lac / "Axiomes.lean").write_text(
+        "@[simp] private axiom foo : True\n"
+        "axiom bar : True\n",
+        encoding="utf-8",
+    )
+
+    mesure = module.mesure_lac(tmp_path)
+
+    assert mesure["axiomes"] == ["bar", "foo"]
