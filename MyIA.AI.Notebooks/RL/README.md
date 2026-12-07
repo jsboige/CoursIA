@@ -88,7 +88,7 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée |
 |---|----------|--------|---------|-------|
-| 04b | [RL-04b-Bandits-Terrain-Collectif-Python](RL-04b-Bandits-Terrain-Collectif-Python.ipynb) | python3 | Le troisième facteur, la nature du terrain : permutation du meilleur bras, paliers irréguliers, dérive continue, adversaire réactif borné, et l'inversion de classement qu'ils provoquent ; puis le collectif d'imitateurs (essaim de votants pondérés) confronté à un agent Maynard-Cross Learning, à budget égalisé | 25-30 min |
+| 04b | [RL-04b-Bandits-Terrain-Collectif-Python](RL-04b-Bandits-Terrain-Collectif-Python.ipynb) · [C#](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) | python3 / .net-csharp | Le troisième facteur, la nature du terrain : permutation du meilleur bras, paliers irréguliers, dérive continue, adversaire réactif borné, et l'inversion de classement qu'ils provoquent ; puis le collectif d'imitateurs (essaim de votants pondérés) confronté à un agent Maynard-Cross Learning, à budget égalisé ; jumeau C# en BCL .NET, figures SVG composées à la main | 25-30 min |
 
 #### Autour de 06
 
