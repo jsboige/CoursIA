@@ -88,6 +88,33 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 **Harmonisation taxonomie Argumentum (#6949)** : ce script couvre désormais 4 des 5 classes de drift du fork `multilingual-drift-audit.py` — `MISSING`/`ORPHAN` (MISSING_LANG/ORPHAN_ROW), `WRONG_SCRIPT` (script Unicode attendu absent, c.734 #7714), `FR_CONTAM` (c.738). La 5e classe `COGNATE` (noms propres / faux-amis légitimement répétés, `kind == "name"`, **informationnelle** — hors `total_drift` dans le fork) est **N/A** par construction : notre modèle est cell-based (pas de distinction name/prose).
 
+## remap_renamed_notebooks.py (rattachement des carnets déplacés, #30716)
+
+Les CSV rattachent chaque ligne à un **chemin complet de carnet**. La réorganisation des séries (#29556, #28764) déplace beaucoup de carnets ; les CSV ne suivent pas, et les traductions faites pointent alors vers des chemins disparus.
+
+| Mode | Effet |
+|------|-------|
+| défaut (`--base` / `--head`) | détecte les renommages (`git diff -M --name-status <base>...<head>`), réécrit la colonne `notebook` des lignes concernées, déplace le jumeau `_<lang>.ipynb` resté en place |
+| `--repair-main` | rattache les orphelins **déjà présents** : par renommage trouvé dans l'historique, ou par **preuve par identifiants de cellule** (le `cell_id` est l'identifiant stable nbformat : il survit à un déplacement) |
+
+```bash
+# Mesure seule (rien n'est écrit)
+python scripts/translation/remap_renamed_notebooks.py --repair-main
+
+# Application
+python scripts/translation/remap_renamed_notebooks.py --base origin/main --apply
+```
+
+Règles :
+
+- **Sec par défaut** : `--apply` est requis pour écrire.
+- **Tout ou rien** : un fichier dont le round-trip CSV n'est pas **byte-identique** est refusé, et le refus porte sur l'ensemble — rien n'est écrit.
+- **Rien n'est deviné** : un orphelin n'est rattaché que par une preuve (renommage d'historique, ou identifiants de cellule partagés avec un **unique** carnet courant). Deux carnets se partageant ces identifiants = carnet découpé : l'orphelin est listé avec sa cause, non tranché.
+
+**État mesuré au 06/12/2026** (`origin/main` `5c935270006e`) : les CSV portent des lignes orphelines, réparties sur des carnets et sur des CSV ; **après rattachement, aucune ligne orpheline ne subsiste**. Le compte exact est tenu par l'organe lui-même (`python scripts/translation/remap_renamed_notebooks.py --base origin/main`), dont le rapport donne le détail par carnet et par CSV. Une partie des carnets est rattachée par renommage d'historique, les autres par identifiants de cellule — les renommages de schéma (ex. `App-1-NQueens` → `App-01-NQueens-Python`) ne sont pas des renommages git, l'historique ne les voit pas.
+
+Tests : `scripts/translation/tests/test_remap_renamed_notebooks.py`.
+
 ## CI
 
 **Sens retour dépôt de langue → hub** (`sync_csv_from_twin.py`, mode « PR entière », Epic #29530) : `--twin-root <CoursIA-<lang>> --pivot-root <hub> [jumeaux | --changed liste] [--apply]` parcourt les jumeaux `_<lang>.ipynb` modifiés, retrouve leur pivot (suffixe retiré) et le CSV qui les référence (`translations/**/*.csv`, colonne `notebook`, chemin complet). Verdicts par cellule : `ALIGNED` (markdown corrigé, pivot inchangé), `PIVOT_DRIFT` (pivot modifié depuis la génération, rien écrit, décision humaine), `CODE_DIFF` (code jamais recopié, portage manuel), `TWIN_ONLY_CELL` ; par carnet : `NO_CSV`. Sec par défaut ; `--apply` écrit les CSV du lot en tout-ou-rien (un round-trip non byte-identique refuse tout). Le mode un couple (`--csv/--pivot/--twin`) est inchangé.
