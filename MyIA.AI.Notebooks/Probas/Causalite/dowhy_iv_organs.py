@@ -52,9 +52,9 @@ RandomState LOCAL par fonction, constantes en module documentees.
 References
 ----------
 
-- Notebook consommateur : ``Causalite-06-DoWhy-Instrument-Faible-Python.ipynb``.
+- Notebook consommateur : ``Causalite-07-DoWhy-Instrument-Faible-Python.ipynb``.
 - Precedent IV from-scratch : cellule 40 de
-  ``Causalite-07-Quasi-Experimentales-Python.ipynb`` (2SLS scalaire, instrument fort vs
+  ``Causalite-06-Quasi-Experimentales-Python.ipynb`` (2SLS scalaire, instrument fort vs
   faible, Sargan absent).
 - Regle Staiger-Stock F > 10 : Staiger & Stock (1997), "Instrumental
   Variables Regression with Weak Instruments", Econometrica 65.

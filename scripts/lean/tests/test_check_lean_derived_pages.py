@@ -19,6 +19,9 @@ Les cas couverts :
     2026-11-05 : la page et sa verification partagent la troncature, donc le
     `--check` local s'auto-confirme pendant que la porte CI rougit).
 
+Les temoins « casse contre derive » (#30869) -- sonde `--json` du generateur
+et mode `--generateur-casse` -- vivent dans `test_lean_derived_pages_casse.py`.
+
 Usage :
     python scripts/lean/tests/test_check_lean_derived_pages.py
     python -m pytest scripts/lean/tests/test_check_lean_derived_pages.py -q
@@ -351,6 +354,265 @@ def test_le_mode_humain_propose_le_bon_geste_quand_la_mesure_est_impossible():
     assert err == "", "en mode humain, le verdict reste sur stdout"
     assert "--write" not in out, "ne jamais envoyer la lane regenerer ici"
     assert "NE PAS regenerer" in out
+
+
+# --- le mode detecteur (#30822) : nommer, jamais rougir -----------------------
+#
+# Les pages derivees appartiennent au bot de regeneration. Sur une branche de
+# PR, l'organe ne dit plus « regenere ici » -- c'est precisement ce qui mettait
+# deux PR en conflit sur la meme page -- il nomme le proprietaire et le geste.
+# Chaque test tient un cas reel du scan de #30822.
+
+PAGE_MIXTE = "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"
+LAKE = "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Uniqueness.lean"
+GENERATEUR = "scripts/lean/lean_material_map.py"
+
+
+def _resultat(status: str, page: str = PAGE,
+              drifted: bool | None = None) -> dict:
+    """Une verification synthetique, dans la forme exacte de `_run_check`."""
+    if drifted is None:
+        drifted = status != "conforme" and status != "expiree"
+    return {"generator": GEN, "page": page, "status": status,
+            "drifted": drifted, "rc": None if status != "conforme" else 0,
+            "duration_s": 0.1, "detail": "detail de test"}
+
+
+def _run_advisory(argv, fichiers, results):
+    """Lance `main()` en mode advisory sur des fichiers propres synthetiques.
+
+    Rend `(rc, stdout, stderr, generateurs_interroges)`. Le dernier terme est
+    le temoin du cout : une PR qui n'a rien a mesurer ne doit pas payer les
+    generateurs (`lean_material_map.py --check` depasse les 397 s).
+    """
+    appeles = []
+    saved_check, saved_fichiers = mod.check_all, mod.fichiers_propres
+
+    def _check(timeout=900, repo_root=None):
+        appeles.append(timeout)
+        return results
+
+    mod.check_all = _check
+    mod.fichiers_propres = lambda repo, base: fichiers
+    out, err = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = mod.main(list(argv))
+    finally:
+        mod.check_all, mod.fichiers_propres = saved_check, saved_fichiers
+    return rc, out.getvalue(), err.getvalue(), bool(appeles)
+
+
+def _lignes_annotation(sortie: str) -> list:
+    return [ligne for ligne in sortie.splitlines() if ligne.startswith("::")]
+
+
+def test_advisory_sort_toujours_zero_quelle_que_soit_la_derivee():
+    """Un detecteur advisory ne peut pas rougir : ni la derive causee (qui
+    bloquait avant #30822), ni un statut de machine (qui bloque encore en mode
+    fail-closed, celui du cron) ne rendent un code de sortie non nul."""
+    cas = [
+        [_resultat("conforme")],
+        [_resultat("divergente")],
+        [_resultat("non_mesurable")],
+        [_resultat("mesure_impossible")],
+        [_resultat("illisible")],
+        [_resultat("expiree")],
+    ]
+    for results in cas:
+        rc, out, err, _ = _run_advisory(
+            ["--advisory", "--base", "origin/main"], [GENERATEUR], results)
+        assert rc == 0, (results[0]["status"], rc)
+        assert _lignes_annotation(out), (
+            "un detecteur muet se lirait comme une verification : %s"
+            % results[0]["status"])
+        assert err == ""
+
+
+def test_le_mode_fail_closed_bloque_toujours_une_derivee_causee():
+    """Le contrat du cron ne bouge pas : sans `--advisory`, une derivee causee
+    rend 1. C'est ce mode que `derived-pages-cron.yml` interroge en
+    post-condition, sur l'arbre regenere, avant de pousser."""
+    causee = _resultat("divergente")
+    causee["attribution"] = {"verdict": "causee", "bloquant": True,
+                             "fichiers_entree": [LAKE]}
+    rc, out, err = _run_main([], [causee])
+    assert rc == 1
+    assert "VERDICT: DIVERGENCE" in out
+
+
+def test_une_pr_qui_ecrit_une_page_generee_est_invitee_a_la_retirer():
+    """Le cas qui mettait les PR en conflit : la branche porte la page
+    regeneree. L'organe nomme la page, le proprietaire et le geste -- et
+    n'interroge aucun generateur : la reponse ne depend pas de la mesure."""
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/main"], [PAGE, LAKE], [])
+    assert rc == 0
+    assert interroges is False
+    assert "::warning" in out
+    assert "ecrites par cette PR" in out
+    assert PAGE in out
+    assert "#30822" in out and "derived-pages-cron.yml" in out
+    assert "Retirez-la de la branche" in out
+    assert "--write" not in out, "ne jamais envoyer la branche regenerer ici"
+    # La seconde annonce ne doit pas contredire la premiere : elle dit ce qui
+    # n'a pas ete mesure, pas ce que la PR n'ecrit pas (elle l'ecrit).
+    assert "n'ecrit ni les pages" not in out
+    assert "rien a mesurer" in out
+
+
+def test_une_page_mixte_ne_recoit_pas_l_ordre_de_retirer_la_page():
+    """Le README de la serie Lean est un fichier MIXTE : le generateur n'y
+    reecrit que la table de maturite, le reste est edite a la main -- un carnet
+    neuf y ajoute sa ligne de navigation. « Retirez la page » jetterait cette
+    ligne avec la table."""
+    assert mod.PAGE_MIXTE == PAGE_MIXTE
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/main"], [PAGE_MIXTE], [])
+    assert rc == 0
+    assert interroges is False
+    assert "::warning" in out
+    assert "table regeneree sur la branche" in out
+    assert "MIXTE" in out
+    assert "remettez cette section a l'etat de la base" in out
+    assert "Retirez-la de la branche" not in out
+
+
+def test_une_pr_qui_ne_touche_que_des_entrees_n_est_pas_mesuree():
+    """Le cas le plus frequent de la tour Sudoku : la PR ajoute une preuve.
+    La derive de la carte est attendue par construction, et le bot la repare
+    sur `main` -- l'organe rend une annotation et ne paie pas la mesure."""
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/main"], [LAKE], [])
+    assert rc == 0
+    assert interroges is False, "une PR sans generateur ni page n'a rien a mesurer"
+    annotations = _lignes_annotation(out)
+    assert len(annotations) == 1
+    assert annotations[0].startswith("::notice")
+    assert "rien a faire sur cette branche" in out
+    assert "Ne pas les regenerer sur la branche" in out
+    assert "derived-pages-cron.yml" in out
+    # « non mesure » ne se dit jamais « conforme ».
+    assert "conforme" not in out
+
+
+def test_une_pr_qui_touche_un_generateur_fait_mesurer_les_pages():
+    """Controle du GENERATEUR : une PR qui modifie `lean_*.py` est la seule
+    pour laquelle interroger la page sur la branche apprend quelque chose."""
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/main"],
+        [GENERATEUR, LAKE], [_resultat("divergente")])
+    assert rc == 0
+    assert interroges is True
+    assert "derive causee par cette PR" in out
+    assert "ne pas la regenerer sur la branche" in out
+
+
+def test_une_derivee_heritee_est_nommee_sans_etre_imputee():
+    """Le vocabulaire d'attribution reste couvert : une derive `heritee` rendue
+    par la mesure est nommee pour telle -- la branche n'en est pas accusee.
+    (Sur le chemin de `_advisory`, un generateur touche est une entree, donc
+    la derive y est `causee` ; le cas herite se teste au niveau de la fonction
+    qui fabrique les annotations.)"""
+    heritee = _resultat("divergente")
+    heritee["attribution"] = {"verdict": "heritee", "bloquant": False,
+                              "fichiers_entree": []}
+    annotations = mod.notices_advisory([heritee], [GENERATEUR])
+    assert len(annotations) == 1
+    niveau, titre, corps = annotations[0]
+    assert niveau == "notice"
+    assert "derive heritee" in titre
+    assert "heritee de la base" in corps
+
+
+def test_advisory_sans_base_mesure_et_rend_le_verdict_absolu():
+    """`workflow_dispatch` : pas de base, donc pas d'attribution -- on mesure
+    quand même, et l'annotation dit « non attribuable » au lieu de se taire."""
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory"], None, [_resultat("divergente")])
+    assert rc == 0
+    assert interroges is True
+    assert "derive nommee" in out
+
+
+def test_une_base_illisible_ne_se_lit_pas_comme_rien_a_faire():
+    """`fichiers_propres` rend `None` quand la base n'a pas pu etre lue.
+    Confondre « je n'ai pas pu lire » avec « la PR n'ecrit rien » passerait
+    une page ecrite pour une page saine : l'organe mesure et le dit."""
+    rc, out, err, interroges = _run_advisory(
+        ["--advisory", "--base", "origin/inexistante"], None,
+        [_resultat("conforme")])
+    assert rc == 0
+    assert interroges is True
+    assert "base illisible" in out
+    assert "rien a faire sur cette branche" not in out
+
+
+def test_les_pages_conformes_donnent_une_seule_annotation():
+    rc, out, err, _ = _run_advisory(
+        ["--advisory", "--base", "origin/main"],
+        [GENERATEUR], [_resultat("conforme"), _resultat("conforme")])
+    assert rc == 0
+    annotations = _lignes_annotation(out)
+    assert len(annotations) == 1
+    assert annotations[0].startswith("::notice")
+    assert "2 page(s) derivee(s) conforme(s)" in out
+
+
+def test_une_page_non_mesuree_est_annoncee_pour_telle():
+    """« je n'ai pas pu mesurer » n'est jamais « conforme » : un statut de
+    machine reste une annotation `warning`, meme sans effet de blocage."""
+    for status in ("non_mesurable", "mesure_impossible", "illisible"):
+        rc, out, err, _ = _run_advisory(
+            ["--advisory", "--base", "origin/main"],
+            [GENERATEUR], [_resultat(status)])
+        assert rc == 0
+        assert "::warning" in out, status
+        assert "non mesuree" in out, status
+        assert "conforme" not in out, status
+        assert "post-condition du cron reste, elle, bloquante" in out
+
+
+def test_les_annotations_tiennent_sur_une_ligne_et_sont_echappees():
+    """Un `%` ou un retour ligne dans un detail casserait la commande de
+    workflow : chaque annotation est une ligne, et les caracteres sont codes."""
+    detail = "100 % des lacs\nsur deux lignes"
+    results = [{"generator": GEN, "page": PAGE, "status": "non_mesurable",
+                "drifted": True, "rc": None, "duration_s": 0.1,
+                "detail": detail}]
+    rc, out, err, _ = _run_advisory(
+        ["--advisory", "--base", "origin/main"], [GENERATEUR], results)
+    assert rc == 0
+    annotations = _lignes_annotation(out)
+    assert len(annotations) == 1
+    assert "%25" in annotations[0] and "%0A" in annotations[0]
+    assert "\n" not in annotations[0]
+    assert "100 % des lacs" not in out
+
+
+def test_advisory_et_json_sont_exclusifs():
+    """Le rapport JSON est le mode fail-closed du cron (stdout = un fichier) ;
+    le detecteur parle au runner par stdout. Melanger les deux redonnait le
+    defaut du 2026-11-03 : un rapport casse, un garde vert, une porte rouge."""
+    try:
+        mod.main(["--json", "--advisory"])
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("argparse devait refuser --json avec --advisory")
+
+
+def test_advisory_figure_dans_l_aide_que_le_workflow_sonde():
+    """Le workflow sonde `--help` pour `--advisory` (#30004) : le drapeau doit
+    y paraître, sinon le sondage croit a une tete anterieure et ne mesure
+    jamais rien -- sur toutes les PR."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            mod.main(["--help"])
+        except SystemExit as exc:
+            assert exc.code == 0
+    assert "--advisory" in out.getvalue()
 
 
 def main() -> int:
