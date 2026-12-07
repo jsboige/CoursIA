@@ -49,6 +49,12 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/**'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/**'
+      # #29450 : dossier Lean/tests cable dans le run partage (marqueur
+      # CI-EXCLUDED leve). 32 tests verts, 3,9 s, stdlib + pytest seuls ;
+      # `python -I -m pytest` depuis la racine du depot, cwd-independant
+      # (ancres __file__). La suite veille son parent Lean/ (derivation
+      # parent-dir de changed_scripts_tests.py), d'ou ce filtre paths.
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/tests/**'
       # #11349 native_decide ratchet rewire (mirror of the push paths above).
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
@@ -106,6 +112,12 @@ on:
       # sans ce chemin, une PR qui ne touche que le harness n'executerait
       # jamais sa suite (le motif #10416 du bloc ArgumentAnalysis).
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/**'
+      # #30077 : le module d'equite, son rapport et son test vivent sous
+      # cross-series/ et non sous scripts/** -- sans ces chemins, une PR qui ne
+      # touche qu'eux n'executerait jamais la suite (le motif #10416).
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/app/fairness.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
@@ -141,6 +153,29 @@ concurrency:
 jobs:
   scripts-tests:
     name: Scripts Tests (CPU)
+    # #29389 : la pleine suite (28 986 items, 31 min de mediane sur 44 min de
+    # plafond) est decoupee en DEUX jambes par `strategy.matrix`. La
+    # partition est un hachage stable du chemin du fichier de test
+    # (`scripts/ci/shard_pytest_paths.py`), donc elle ne depend ni du runner
+    # ni de l'ordre de parcours ; les deux jambes se completent exactement
+    # (union = la liste litterale des suites, qui reste la source unique de
+    # `guard_test_root` #18888 et de l'organe de portee #22468).
+    #
+    # `fail-fast: false` : une jambe rouge ne doit pas annuler sa jumelle --
+    # le gate (`PR gate`) doit voir le verdict des DEUX jambes, sinon il
+    # conflaterait un echec de test avec une disparition de constituant.
+    #
+    # Le nom du check-run devient `Scripts Tests (CPU) (1)` et
+    # `Scripts Tests (CPU) (2)` : GitHub suffixe le nom du job par les
+    # valeurs de matrice. Le seul check REQUIS par la protection de branche
+    # est `PR gate` (`required_status_checks.contexts = ["PR gate"]`), donc
+    # le renommage ne bloque rien a la plateforme ; en revanche les organes
+    # qui lisent le PLAFOND DECLARE d'un job par son nom doivent tolerer le
+    # suffixe de matrice (`scripts/ci/matrix_legs.py`).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
     # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
     # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
@@ -532,25 +567,30 @@ jobs:
           python-version: '3.11'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      # #29460 : le telechargement d'un segment est borne a 3 min (defaut
-      # 10). Le 30/11, ~1 Go a 0,7 Mo/s a dure 10 min avant d'etre abandonne
-      # en cache manque ; l'installation pip sans cache prend ~20 s ici.
-      # Un segment abandonne reste un cache manque : la cle primaire est
-      # toujours rendue, l'etape de sauvegarde garde une cle valide.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '3'
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29389 : la restauration du cache pip est RETIREE de ce job.
+      #
+      # Mesure du 03/12 (24 h, 314 jobs `Scripts Tests (CPU)`, grandeur :
+      # mur du job) :
+      #   - `Restore pip cache` : mediane 7,56 min, max 10,47 min
+      #     (n=38 jobs dont les etapes sont lisibles) ;
+      #   - l'entree restauree pese 1 038 188 870 octets, telechargee a
+      #     0,8 Mo/s (soit ~21 min de transfert potentiel) ; dans le job
+      #     143723149505 le restore a ECHOUE apres 10 min 12 s
+      #     (`Server failed to authenticate the request`, 51,7 %) ;
+      #   - elle n'apporte RIEN : 19 logs relus montrent `downloading=0`,
+      #     `install_collected=0` et `Requirement already satisfied` x398
+      #     -- les dependances sont deja dans le toolcache `Python 3.11.18`
+      #     des runners auto-heberges ; `Install dependencies` dure 0,37 min
+      #     (max 0,83) avec ou sans cache ;
+      #   - counterfactual sur 13 coupes mesurees : 10 repasseraient sous
+      #     le mur de 44 min sans cette etape.
+      #
+      # Cout certain, benefice nul : c'est le setup a reduire a sa cause
+      # (demande de #29389). La chaine de plafonds (enfant 44 < porte 59
+      # < plafond Quarto 60) n'est pas touchee. L'entree pip de ~1 Go
+      # reste partagee par les autres workflows (#29919) : c'est leur
+      # decision. La famille `checkout` (#26468) est une autre cause, non
+      # traitee ici.
 
       - name: Isoler le kernelspec du job (#28501)
         # Le kernelspec `python3` est enregistre dans le repertoire
@@ -603,12 +643,11 @@ jobs:
         # modification de l'un doit etre portee dans l'autre.
         run: bash scripts/ci/install_scripts_tests_deps.sh
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29389 : l'enregistrement du cache pip disparait avec la
+      # restauration -- sans restauration, la cle primaire n'est pas rendue
+      # et l'enregistrement echouerait sur une cle vide. Mesure : cette
+      # etape ne depasse pas 0,18 min, elle n'ecrit rien de significatif
+      # (`pip` ne telecharge aucun paquet dans ce job).
 
       - name: Enregistrer et verifier le noyau du job (#28501)
         # L'enregistrement se fait ICI, apres l'installation : `ipykernel`
@@ -814,6 +853,22 @@ jobs:
         # est l'option ini `consider_namespace_packages` (pytest >= 8.0), qui
         # etend la resolution aux paquets-espace de noms et rend les noms de
         # modules uniques par chemin.
+        #
+        # #29389 : le plugin `shard_pytest_paths` (dans `scripts/ci/`, donc
+        # PYTHONPATH) repartit la collecte entre les deux jambes de la
+        # matrice. Il est INERTE si `SHARD_INDEX` / `SHARD_TOTAL` sont
+        # absents : les etapes de plancher de collecte (qui lancent leur
+        # propre pytest) collectent donc toujours l'integralite.
+        #
+        # L'option `-p` est placee APRES les options pytest du bloc litteral
+        # (`PYTEST_BLOCK_RE` s'arrete a `-n `) : le parseur qui alimente la
+        # garde `guard_test_root` (#18888) et l'organe de portee
+        # `changed_scripts_tests.py` (#22468) voit ainsi la liste des suites
+        # inchangee.
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_TOTAL: '2'
+          PYTHONPATH: ${{ github.workspace }}/scripts/ci
         run: |
           mem_max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null \
             || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null \
@@ -868,8 +923,17 @@ jobs:
             xdist_n=2
             echo "xdist workers: plafonne a 2 sur la pleine suite (#27215)"
           fi
+          # #29389 : le code de sortie de pytest est CAPTURE, pas laisse a
+          # `bash -e`. Raison : en portee RESTREINTE, la liste peut ne porter
+          # qu'un seul fichier de test -- une jambe peut alors ne collecter
+          # RIEN, ce que pytest signale par rc=5. Ce rc est legitime
+          # uniquement en portee restreinte ; en PLEINE SUITE il signifie que
+          # la collecte a disparu (plugin casse, PYTHONPATH faux) et doit
+          # rester ROUGE (fail-CLOSED). Les deux cas sont donc distingues
+          # explicitement, plutot que de tolerer rc=5 partout.
+          rc=0
           if [ "$SCOPE_MODE" = "restricted" ]; then
-            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q
+            python scripts/ci/xdist_watchdog.py --idle-limit 480 -- pytest $SUITES -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
           else
             python scripts/ci/xdist_watchdog.py --idle-limit 480 -- \
             pytest \
@@ -890,17 +954,9 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_probe_verdict_absence.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_structural_proof_gate.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py \
+            MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \
@@ -932,7 +988,14 @@ jobs:
             scripts/smartcontracts/tests \
             scripts/sudoku/tests \
             scripts/validation/tests \
-            -n "$xdist_n" --dist loadscope --tb=short -q
+            -n "$xdist_n" --dist loadscope --tb=short -q -p shard_pytest_paths || rc=$?
+          fi
+          if [ "$rc" -eq 5 ] && [ "$SCOPE_MODE" = "restricted" ]; then
+            echo "portee restreinte : aucun test collecte dans cette jambe (rc=5) -- tolere"
+            rc=0
+          fi
+          if [ "$rc" -ne 0 ]; then
+            exit $rc
           fi
         # Chien de garde xdist (#16288) : quand un worker meurt (`[gwN] node
         # down`), le master attend des workers morts SANS qu'aucun test soit en
@@ -1179,28 +1242,22 @@ jobs:
           python-version: '3.11'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29389 : la restauration du cache pip est RETIREE de ce job.
+      #
+      # Mesure du 03/12 (24 h) : `Restore pip cache` occupe 10,57 a 10,75 min
+      # du mur de 15 min, pour une suite qui dure 0,07 min ; 47 jobs
+      # annules sur 24 h. L'entree (1 038 188 870 octets, 0,8 Mo/s) echoue
+      # en 51,7 % des cas et n'apporte rien : 3 logs relus montrent
+      # `downloading=0`, `install_collected=0` et `Requirement already
+      # satisfied` x37 -- le toolcache `Python 3.11.18` porte deja les
+      # dependances (`mcp`, `pytest`, `requests`).
 
       - name: Install dependencies
         run: pip install "mcp==1.30.0" "pytest>=8" "requests>=2.31"
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29389 : l'enregistrement du cache pip disparait avec la
+      # restauration (cle primaire non rendue -> enregistrement sur une
+      # cle vide). Mesure : 0,00 min (max 0,18), rien de significatif.
 
       - name: Run qc-mcp-lite suite
         run: |
@@ -1238,18 +1295,15 @@ jobs:
           python-version: '3.11'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # #29389 : la restauration du cache pip est RETIREE de ce job.
+      #
+      # Mesure du 03/12 (24 h) : `Restore pip cache` occupe 10,28 a 11,13 min
+      # du mur de 15 min, pour 0,05 min d'installation et 0,32 min de tests ;
+      # 46 jobs annules sur 24 h. L'entree (1 038 188 870 octets, 0,8 Mo/s)
+      # echoue en 51,7 % des cas et n'apporte rien : 3 logs relus montrent
+      # `downloading=0`, `install_collected=0` et `Requirement already
+      # satisfied` x81 -- le toolcache `Python 3.11.18` porte deja la chaine
+      # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
         # Exact pin chain of 07-Orchestration-d-Agents/requirements.txt (the verified
@@ -1260,12 +1314,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest "litellm==1.93.2" "openai==2.24.0" "google-adk==2.8.0" "pydantic==2.12.5" pydantic-settings python-dotenv
 
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+      # #29389 : l'enregistrement du cache pip disparait avec la
+      # restauration (cle primaire non rendue -> enregistrement sur une
+      # cle vide). Mesure : 0,00 min (max 0,18), rien de significatif.
 
       - name: Run ADK runtime contracts
         run: |

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -46,22 +47,27 @@ LINK_PATTERN = re.compile(
 
 
 def tracked_files(root: Path) -> set[str] | None:
-    """Posix paths (relative to CWD) of tracked files under ``root``.
+    """Absolute POSIX paths of tracked files under ``root``.
 
     Returns ``None`` on ``git ls-files`` failure — caller falls back to scanning
     everything on disk.
     """
     try:
+        repo = Path(subprocess.run(
+            ["git", "-C", str(root.resolve() if root.is_dir() else root.resolve().parent),
+             "rev-parse", "--show-toplevel"], capture_output=True,
+            text=True, encoding="utf-8", errors="replace", check=True,
+        ).stdout.strip()).resolve()
+        relative = root.resolve().relative_to(repo).as_posix()
         out = subprocess.run(
-            ["git", "ls-files", "--", str(root)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            check=True,
+            ["git", "-C", str(repo), "ls-files", "-z", "--", relative],
+            capture_output=True, text=True, encoding="utf-8", check=True,
         ).stdout
-    except (subprocess.CalledProcessError, OSError) as err:
-        print(f"[!] git ls-files failed ({err}); scanning everything.",
-              file=sys.stderr)
+    except (subprocess.CalledProcessError, OSError, ValueError) as err:
+        print(f"[!] git ls-files failed ({err}); scanning everything.", file=sys.stderr)
         return None
-    return {Path(line).as_posix() for line in out.splitlines() if line}
+    return {(repo / line).resolve().as_posix() for line in out.split("\0") if line}
+
 
 
 def head_commit() -> str:
@@ -91,6 +97,13 @@ def classify_link(target: Path, repo_root: Path) -> str:
     return "BRUT"
 
 
+
+def notebook_links(text: str):
+    """Liens et chemins décodés, communs aux scans disque et Git."""
+    for match in LINK_PATTERN.finditer(text):
+        raw = match.group(1)
+        yield raw, urllib.parse.unquote(raw.split("#", 1)[0].split("?", 1)[0])
+
 def extract_links(readme: Path, repo_root: Path, link_root: Path | None = None) -> list[dict]:
     """Extract ``.ipynb`` markdown links from a single README.
 
@@ -109,11 +122,7 @@ def extract_links(readme: Path, repo_root: Path, link_root: Path | None = None) 
         return [{"error": f"read failed: {err}", "verdict": "PARSE_ERROR"}]
     base = (link_root or readme.parent).resolve()
     records = []
-    for match in LINK_PATTERN.finditer(text):
-        raw = match.group(1)
-        # Strip any URL fragment or query, then percent-decode (markdown links to
-        # accented filenames often embed ``%C3%A9`` etc. — see SemanticKernel README).
-        clean = urllib.parse.unquote(raw.split("#", 1)[0].split("?", 1)[0])
+    for raw, clean in notebook_links(text):
         # Resolve against ``base`` (markdown parent by default; override via link_root).
         candidate = (base / clean).resolve()
         try:
@@ -147,7 +156,7 @@ def scan(target: Path, tracked_only: bool, repo_root: Path,
         posix = readme.as_posix()
         if any(tok in posix for tok in EXCLUDE_TOKENS):
             continue
-        if tracked is not None and posix not in tracked:
+        if tracked is not None and readme.resolve().as_posix() not in tracked:
             continue
         links = extract_links(readme, repo_root, link_root)
         out.append({"readme": posix, "links": links})
@@ -211,6 +220,68 @@ def emit_human(summary: dict, records: list[dict], verbose: bool, head: str) -> 
             print(f"    [{link['verdict']:6s}] {link.get('resolved', link.get('link_text', '?'))}")
 
 
+
+def compare_revisions(base: str, head: str) -> dict:
+    """Mesure les README modifiés et leurs cibles dans chaque arbre Git."""
+    def git(*args: str) -> bytes:
+        return subprocess.run(["git", "-c", "core.quotePath=false", *args], stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, check=True).stdout
+
+    def arbre(ref: str) -> set[str]:
+        return {s.decode("utf-8", "surrogateescape") for s in
+                git("ls-tree", "-r", "-z", "--name-only", ref).split(b"\0") if s}
+
+    changements = git("diff", "--name-status", "-z", "--find-renames", base, head,
+                      "--", "MyIA.AI.Notebooks/**/README.md").split(b"\0")
+    paires = []
+    i = 0
+    while i < len(changements) and changements[i]:
+        statut = changements[i].decode("ascii")
+        ancien = changements[i + 1].decode("utf-8", "surrogateescape")
+        i += 2
+        if statut.startswith(("R", "C")):
+            nouveau = changements[i].decode("utf-8", "surrogateescape")
+            i += 1
+            paires.append((ancien, nouveau))
+        elif statut == "A":
+            paires.append((None, ancien))
+        elif statut == "D":
+            paires.append((ancien, None))
+        else:
+            paires.append((ancien, ancien))
+
+    if not paires:
+        return {"readmes": 0, "base_brut": 0, "head_brut": 0,
+                "base_manque": 0, "head_manque": 0, "scan_errors": 0}
+    base_files, head_files = arbre(base), arbre(head)
+    errors = 0
+    def mesurer(ref: str, fichier: str | None, fichiers: set[str]) -> Counter:
+        nonlocal errors
+        if fichier is None:
+            return Counter()
+        try:
+            texte = git("show", f"{ref}:{fichier}").decode("utf-8", "replace")
+        except (subprocess.CalledProcessError, OSError):
+            errors += 1
+            return Counter()
+        resultat = Counter()
+        for _, brut in notebook_links(texte):
+            cible = posixpath.normpath(posixpath.join(posixpath.dirname(fichier), brut))
+            if cible not in fichiers:
+                resultat["MANQUE"] += 1
+            elif cible[:-6] + ".html" in fichiers:
+                resultat["RENDU"] += 1
+            else:
+                resultat["BRUT"] += 1
+        return resultat
+
+    avant, apres = Counter(), Counter()
+    for ancien, nouveau in paires:
+        avant.update(mesurer(base, ancien, base_files))
+        apres.update(mesurer(head, nouveau, head_files))
+    return {"readmes": len(paires), "base_brut": avant["BRUT"], "head_brut": apres["BRUT"],
+            "base_manque": avant["MANQUE"], "head_manque": apres["MANQUE"], "scan_errors": errors}
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Classify notebook links in series READMEs as RENDU/BRUT/MANQUE.",
@@ -241,7 +312,17 @@ def main() -> int:
              "(default: the README's own parent). Useful in CI when the README "
              "has been dumped to /tmp/ and notebooks live in the real repo.",
     )
+    parser.add_argument("--compare-base", help="révision de base pour le delta des README")
+    parser.add_argument("--compare-head", default="HEAD", help="révision de tête pour le delta")
     args = parser.parse_args()
+    if args.compare_base:
+        try:
+            print(json.dumps(compare_revisions(args.compare_base, args.compare_head)))
+            return 0
+        except (subprocess.CalledProcessError, OSError, ValueError) as err:
+            print(f"[!] comparaison Git impossible : {err}", file=sys.stderr)
+            return 2
+
 
     repo_root = Path.cwd()
     target = Path(args.path)

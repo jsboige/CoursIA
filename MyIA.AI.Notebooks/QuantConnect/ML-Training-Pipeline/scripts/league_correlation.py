@@ -155,16 +155,19 @@ def local_daily_equity(path: Path) -> tuple[list[str], list[float]]:
     return dates, equity
 
 
-def member_returns(root: Path, member: dict) -> dict[str, float]:
-    """Rendements hebdomadaires d'un membre, lus dans `chart.json` de sa trace QC, ou
-    dans son `series.csv` pour un membre `"kind": "local"`."""
-    kind = member.get("kind", "qc")
-    if kind not in KINDS:
-        raise ValueError(f"member {member['id']}: kind must be one of {KINDS}, got {kind!r}")
-    if kind == "local":
-        return weekly_returns(*local_daily_equity(root / member["trace"] / LOCAL_SERIES))
-    chart = json.loads((root / member["trace"] / "chart.json").read_text(encoding="utf-8"))
-    prefix = member.get("series", "e")
+def _qc_segment_returns(root: Path, segment: dict, prefix: str) -> dict[str, float]:
+    """Rendements hebdomadaires d'un segment de trace QC : `trace`, et en option
+    `chart_file` (défaut `chart.json`), `window_start` et `first_week`.
+
+    `first_week` (un vendredi) retire les semaines qui le précèdent : celles où le
+    segment chauffe ses indicateurs en liquide. Comptées, elles seraient des semaines
+    plates que la stratégie n'a pas choisies.
+    """
+    first_week = segment.get("first_week")
+    if first_week is not None and week_key(first_week) != first_week:
+        raise ValueError(f"segment {segment['trace']}: first_week {first_week} is not a Friday")
+    chart_file = segment.get("chart_file", "chart.json")
+    chart = json.loads((root / segment["trace"] / chart_file).read_text(encoding="utf-8"))
     if prefix != "e":
         series = chart.get("series") or {}
         chart = {"series": {f"e{k}": series.get(f"{prefix}{k}") for k in range(5)}}
@@ -173,7 +176,44 @@ def member_returns(root: Path, member: dict) -> dict[str, float]:
     # incremente son compteur de barres AVANT de tracer (`btc-voltarget` :
     # `btc_bars += 1` puis `k = btc_bars % 5` -- cas documente dans
     # `qc_daily_equity`). Sans ce champ, le cycle doit partir de e0 : fail-CLOSED.
-    return weekly_returns(*qc_daily_equity(chart, member.get("window_start")))
+    out = weekly_returns(*qc_daily_equity(chart, segment.get("window_start")))
+    if first_week is not None:
+        out = {w: r for w, r in out.items() if w >= first_week}
+    return out
+
+
+def member_returns(root: Path, member: dict) -> dict[str, float]:
+    """Rendements hebdomadaires d'un membre, lus dans `chart.json` de sa trace QC, ou
+    dans son `series.csv` pour un membre `"kind": "local"`.
+
+    Un membre QC peut porter des `extensions` : des segments qui prolongent sa trace
+    après sa fin (#30852), chacun avec `trace` et en option `chart_file`,
+    `window_start` et `first_week`. C'est le cas des références détenues mesurées en deux fenêtres
+    (2015-2024 puis 2025-2026), par deux runs du même code ou par une passe continue
+    tracée en deux graphiques. Chaque segment est lu seul : sa dernière semaine, que la
+    fin du backtest peut couper, est retirée, et sa première semaine n'a pas de
+    rendement. Aucun rendement n'est donc calculé à travers une couture, qui coûte
+    une semaine quand le segment précédent finit en milieu de semaine (2024-12-31 pour
+    les références détenues), deux quand il finit un vendredi. Un segment qui recouvre
+    ou précède le précédent est refusé.
+    """
+    kind = member.get("kind", "qc")
+    if kind not in KINDS:
+        raise ValueError(f"member {member['id']}: kind must be one of {KINDS}, got {kind!r}")
+    extensions = member.get("extensions", [])
+    if kind == "local":
+        if extensions:
+            raise ValueError(f"member {member['id']}: extensions apply to QC traces only")
+        return weekly_returns(*local_daily_equity(root / member["trace"] / LOCAL_SERIES))
+    prefix = member.get("series", "e")
+    out = _qc_segment_returns(root, member, prefix)
+    for segment in extensions:
+        more = _qc_segment_returns(root, segment, prefix)
+        if out and more and min(more) <= max(out):
+            raise ValueError(f"member {member['id']}: extension {segment['trace']} starts on "
+                             f"week {min(more)}, not after the previous segment ({max(out)})")
+        out.update(more)
+    return out
 
 
 def load_members(path: Path = MEMBERS) -> list[dict]:
@@ -203,7 +243,8 @@ def report(members: list[dict], returns: dict[str, dict[str, float]],
         w = sorted(returns[m["id"]])
         lines.append(f"| `{m['id']}` | {m['role']} | `{m['trace']}`"
                      f"{' (' + m['series'] + ')' if m.get('series', 'e') != 'e' else ''}"
-                     f"{' (local)' if m.get('kind') == 'local' else ''} | "
+                     f"{' (local)' if m.get('kind') == 'local' else ''}"
+                     f"{''.join(' + `' + s['trace'] + '`' for s in m.get('extensions', []))} | "
                      f"{'#' + str(m['issue']) if m.get('issue') else ''} | "
                      f"{'#' + str(m['pr']) if m.get('pr') else ''} | {len(w)} | "
                      f"{active_share(returns[m['id']]):.0%} | {w[0]} | {w[-1]} |")

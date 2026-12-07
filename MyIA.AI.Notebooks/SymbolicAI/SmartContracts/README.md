@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SmartContracts
-pedagogical_count: 37
-breakdown: SmartContracts=37
-maturity: BETA=35, ALPHA=1, DRAFT=1
+pedagogical_count: 38
+breakdown: SmartContracts=38
+maturity: BETA=36, ALPHA=1, DRAFT=1
 -->
 
 **Ce que vous y apprenez.** Des primitives cryptographiques aux contrats déployés, cette série relie construction, tests et preuve. Hachage, signatures et arbres de Merkle introduisent les mécanismes des chaînes ; Solidity donne ensuite les moyens d'écrire des jetons, des marchés et des règles de gouvernance. Tests, fuzzing et vérification formelle posent des questions distinctes sur leur fiabilité. Les preuves à divulgation nulle et le chiffrement homomorphe montrent comment concilier confidentialité et vérifiabilité, notamment pour le vote ; les autres architectures de chaînes, les ponts et les déploiements ouvrent enfin le regard au-delà de l'EVM.

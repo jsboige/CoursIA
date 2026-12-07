@@ -1,7 +1,7 @@
 - name: "Chaines-08 Corollaires Quantique Racines"
-  family: Physique/Chaines
-  python: MyIA.AI.Notebooks/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le carnet rejoue en arithmetique exacte l'equation 73 (48 cartes, 1728 paires de Born), le check CHSH (M^2 = 2I - 2 sy(x)sy, M^4 = 4M^2, (2sqrt(2))^2 = 8) et les comptes du census avec contre-test. Python calcule en entiers natifs, complexes entiers et Fraction ; C# en System.Numerics.BigInteger, entiers gaussiens locaux et rationnel exact reduit. Aucun moteur externe canonique : les deux cotes derivent les memes valeurs a la main."

@@ -208,8 +208,24 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # n'importe hypothesis, et la suite passe depuis la racine dans un
         # venv nu (155 tests, 1,9 s ; ib_insync installe par le job).
         "MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
+        # cross-series/matching-cv : le fichier d'equite seul (#30077), cable
+        # des DEUX cotes qui valent pour une cible fichier (bloc pytest litteral
+        # de ce workflow, ce dict) ; pytest.ini reste inchange, car une cible
+        # fichier ne couvre aucun testpath (cf. lignes qui ne gardent que les
+        # cibles-dossier). Le dossier tests/unit/ entier n'est PAS cable :
+        # quatre de ses modules importent chromadb, absent du pip install de ce
+        # job (4 erreurs de collection mesurees), et trois tests de
+        # test_matching_logics.py echouent deja sur main. Le fichier seul passe
+        # depuis la racine par tests/conftest.py : 27 tests verts en 0,69 s.
+        "MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py",
+        # agent_tests/tests : dossier entier (#25366, 2026-11-30). Le bloc pytest
+        # ne jouait que dix fichiers nommes ; les 41 autres n'etaient collectes
+        # par aucune jambe. Mesure locale (Python 3.13) sur le dossier entier :
+        # 611 tests verts, 4 sautes, 17 s. Resolution de fusion du 2026-12-04 :
+        # les fichiers nommes que main ajoutait de son cote (test_bg_tree_lock,
+        # test_prover_guards, test_prover_forensic_guards, ...) sont tous dans ce
+        # dossier — les garder en plus les collecterait deux fois.
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests",
         # Probas/Causalite/tests (T1-finale #25366) : dernier dossier non
         # trie, cable des trois cotes dans la meme PR (pytest.ini testpaths,
@@ -270,40 +286,20 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # baseline de dette : hermetique (stdlib + pytest, zero reseau,
         # zero appel au proxy), 20 tests verts mesures en local (0,09 s).
         "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py",
-        # agent_tests : le dict declarait deja test_bg_tree_lock.py et
-        # test_prover_forensic_guards.py ; le run joue trois fichiers de plus.
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py",
-        # #29123 : les deux fichiers de temoin du refus d'organe
-        # (test_prover_organ_refused.py, test_prover_reverify_forces_compile.py)
-        # sont des cibles-fichier jouees par le run pytest partage ; le
-        # ratchet inventaire #25366 T4 les signalait « non collectes » tant
-        # qu'ils n'etaient pas dans le bloc pytest litteral du workflow.
-        # Cables des deux cotes (bloc pytest + ce dict), jamais ajoutes a la
-        # baseline de dette : un test ajoute pour prouver un correctif doit
-        # tourner. Hermetiques (tmp_path, monkeypatch, zero reseau) : 5 tests
-        # verts mesures en local (Python 3.13, 1,91 s).
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py",
-        # #1453 (passe 27) : le chemin de PERSISTANCE de
-        # verify_sorry_replacement -- celui qui ecrit la substitution sur le
-        # vrai fichier -- ne traitait pas le refus d'admission de l'organe
-        # comme un refus : la substitution etait persistee comme verifiee
-        # alors qu'aucun build n'avait tourne. Temoin du refus et temoin du
-        # build propre (2 tests), hermetiques (lac factice en tmp_path,
-        # verificateur substitute, zero reseau).
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py",
-        # #29828 (T4) : l'index local des declarations Mathlib apporte son
-        # fichier de temoin. Hors du bloc pytest litteral, le ratchet
-        # inventaire #25366 T4 le signalait « non collecte » — NOUVEAU, donc
-        # rouge — et entrainait avec lui le temoin de meta
-        # `test_cli_ratchet_vert_sur_main_avec_baseline` (il exige rc 0 du
-        # garde sur l'arbre). Cable des deux cotes (bloc pytest partage +
-        # ce dict), jamais ajoute a la baseline de dette : hermetique
-        # (stdlib + pytest, zero reseau, zero appel lake/lean), 15 tests
-        # verts mesures en local (1,01 s).
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py",
+        # agent_tests/tests : dossier entier, déclaré plus haut ; les
+        # cibles-fichier que les PR #29123, #1453 et #29828, puis la passe
+        # T1-B (test_prover_guards, test_lean_utils,
+        # test_provider_gate_18709), avaient ajoutées ici en sont couvertes.
+        # Leur règle tient : un témoin ajouté pour prouver un correctif
+        # tourne, il n'entre pas dans la baseline de dette.
+        # #29450 : marqueur CI-EXCLUDED leve sur SymbolicAI/Lean/tests. Le tri
+        # T1 l'avait range en « hermeticite runner a demontrer » ; mesure du
+        # 03/12 : 32 tests, 3,9 s, stdlib + pytest seuls, cwd-independants
+        # (ancres __file__, sous-processus en -I -S), `python -I -m pytest`
+        # depuis la racine du depot. Cible-dossier cablee dans le bloc pytest
+        # partage et declaree ici : le dossier veille son parent Lean/
+        # (derivation parent-dir de changed_scripts_tests.py).
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/tests",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
@@ -353,20 +349,40 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # (derive declaration <-> reel du meme garde), et `test_path_profile.py`
     # (#27214), que la CI ne collectait pas. Une cible déclarée doit
     # apparaitre VERBATIM dans un bloc `run:` du workflow
-    # (verify_declared_targets) : retirer l'une des trois du pytest rougit.
+    # (verify_declared_targets) : retirer l'une des quatre du pytest rougit.
+    # #27214 (PR #30379) : `test_rule_class_coverage.py` était le cas
+    # suivant de la même dérive — fichier de test présent sur disque depuis
+    # #27214, collecté par aucune jambe, donc signalé NOUVEAU par ce garde.
+    # Il rejoint la jambe sudoku (7 tests, plancher 72 -> 79) plutôt que la
+    # baseline : un test que la CI ne joue jamais est un test mort.
+    # #26242 étape 2 : `test_recipe_budget_curve.py` (5 tests, plancher
+    # 211 -> 216) rejoint la même jambe dans la PR qui l'ajoute ; sa cible
+    # est donc déclarée ici le jour même, pas différée.
+    # #30417 (déménagement) : `test_recipe_kernel.py` et `test_recipe_search.py`
+    # (40 + 24 tests, plancher 216 -> 284) quittent `Search/Part4-Metaheuristics`
+    # pour `Sudoku/tests/`, leurs modules rejoignant `Sudoku/scripts/` : leur
+    # objet et leurs oracles sont propres au Sudoku, et rien de la série
+    # Search ne les importait. Joués jusqu'ici par `search-mgs-tsp-tests.yml`
+    # (cible-dossier, sans entrée ici), ils rejoignent la jambe sudoku et y
+    # sont déclarés dans la PR qui les déplace.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
-    # pont réel real_geometry_bridge.py (tests/test_real_geometry_bridge.py
+    # pont réel real_geometry_bridge.py
+    # (MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py
     # seul fichier), 1.7 s, deps sympy + z3-solver au pip install du job.
     # Avant ce câblage, le dossier n'était ni dans pytest.ini ni collecté
     # par aucune CI : le guard restait vert parce qu'il ne compare que les
     # testpaths DÉCLARÉS (même angle mort que #17248 sur ArgumentAnalysis).
     ".github/workflows/geometry-tests.yml": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests",
     ],
 }
 
@@ -428,7 +444,6 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/tests": "jambe-pr",
     "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/examples/sample_project/tests": "jambe-pr",
     "MyIA.AI.Notebooks/ML/ML.Net/tests": "jambe-pr",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/tests": "jambe-pr",
     "MyIA.AI.Notebooks/SymbolicAI/scripts/tests": "jambe-pr",
     # Volumes lourds ou environnement a part : l'etage quotidien.
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests": "quotidien",
@@ -514,7 +529,14 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # 21 precedents. Marqueurs et fichiers ne bougent pas : 23, 60,
 # 1026 + 12 = 1038 items, re-mesure sur l'arbre fusionne avec main le
 # 30/11 (tete b75045bce69). L'exclusion du dossier reste en place.
-CI_EXCLUDED_BASELINE = {"marqueurs": 23, "fichiers": 60, "items": 1038}
+# #29450 : `SymbolicAI/Lean/tests` quitte la population (marqueur leve,
+# dossier cable dans le bloc pytest partage et dans WORKFLOW_COVERAGE ;
+# 32 tests, 3,9 s, stdlib + pytest seuls, cwd-independants). 22 marqueurs,
+# 60 - 1 = 59 fichiers, 1038 - 21 = 1017 items, re-mesure par cet organe
+# sur l'arbre fusionne avec main le 03/12 (tete dfd42e65b25). Les deux
+# fichiers de test de la PR ne comptent pas dans la population : leur
+# dossier est couvert, donc le cliquet du dossier exclu ne les voit pas.
+CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 59, "items": 1017}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
