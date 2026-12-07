@@ -7,3 +7,4 @@
   bridge_verdict_reason: "L'affectation exacte est résolue par SciPy Jonker–Volgenant côté Python et par le vrai moteur OR-Tools LinearSumAssignment côté C# ; les deux utilisent CP-SAT OR-Tools pour les contraintes de Fux. Aucun des moteurs n'est remplacé par un solveur jouet."
   known_differences:
     - "Les moteurs d'affectation diffèrent ; les deux appliquent ensuite un départage pédagogique par énumération des permutations ex æquo, de coût factoriel. Les figures C# sont des SVG autonomes ; les temps dépendent du runtime. La ligne des quintes emploie des représentants signés, non une distance circulaire."
+    - "2026-12-05 (myia-po-2025:CoursIA, PR #30531) : seule la prose markdown du carnet Python renvoie aux carnets GenAI/Audio renommés (Audio-02-06-MIDI-Generation, Audio-04-03-Music-Composition-Workflow) ; le carnet C# ne porte pas cette phrase et est inchangé. Les 15 + 12 cellules de code sont byte-identiques à la base."
