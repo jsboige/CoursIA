@@ -112,6 +112,35 @@ def test_l_organe_est_appele_en_mode_advisory(texte: str, yaml: object) -> None:
     assert "--base" in run, "l'attribution (#28841) a besoin de la base"
 
 
+def test_le_drapeau_advisory_est_sonde_avant_emploi(texte: str, yaml: object) -> None:
+    """Une tete anterieure a #30004 ne connait pas `--advisory` : le workflow
+    doit sonder la capacite, pas la supposer.
+
+    Pour un `pull_request`, la definition du workflow vient de la BASE (`main`)
+    alors que l'etape checkout la TETE de la PR : une branche ouverte avant que
+    l'organe n'apprenne le drapeau execute l'ANCIEN script, et argparse sortait
+    2 sur un argument inconnu -- un rouge qui ne mesurait rien. Le sondage
+    `--help` + `grep -q -- "--advisory"` rend une annotation et sort 0 sur ces
+    tetes-la, sans jamais retirer `--advisory` du chemin nominal.
+
+    Falsifiable : retirer le sondage ou la branche `else` fait echouer ce test,
+    et ne laisser que l'appel direct le fait echouer aussi (l'assertion sur
+    `::notice` n'a plus de porteur).
+    """
+    job = _job(texte, yaml)
+    run = ""
+    for step in _etapes(job):
+        run += str(step.get("run", "")) + "\n"
+    assert "--help" in run, "le workflow doit sonder la capacite de la tete"
+    assert 'grep -q -- "--advisory"' in run, (
+        "le sondage doit porter sur le drapeau lui-meme"
+    )
+    assert "::notice" in run, (
+        "une tete anterieure doit rendre une annotation, pas un silence"
+    )
+    assert "#30004" in run, "l'annotation doit nommer la PR qui a introduit le drapeau"
+
+
 def test_le_detecteur_declenche_sur_les_carnets(texte: str, yaml: object) -> None:
     """La derive est consecutive a ce que la PR a change : la PR qui l'a
     provoque doit etre prevenue -- donc le detecteur doit y tourner."""

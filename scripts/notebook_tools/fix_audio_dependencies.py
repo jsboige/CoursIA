@@ -23,28 +23,28 @@ GPU_DEPENDENCIES = {
         'optional': True,
         'description': 'Kokoro TTS local (82M params, MIT license)',
     },
-    'Audio/02-Advanced/Audio-02-1-Chatterbox-TTS-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb': {
         'packages': ['chatterbox-tts'],
         'primary': 'chatterbox-tts',
         'install': 'pip install chatterbox-tts',
         'optional': True,
         'description': 'Chatterbox TTS (expressive speech, ~8 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb': {
         'packages': ['TTS'],
         'primary': 'TTS',
         'install': 'pip install TTS',
         'optional': True,
         'description': 'Coqui TTS (XTTS v2 voice cloning, ~6 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb': {
         'packages': ['audiocraft'],
         'primary': 'audiocraft',
         'install': 'pip install audiocraft',
         'optional': True,
         'description': 'AudioCraft (MusicGen, ~10 GB VRAM)',
     },
-    'Audio/02-Advanced/Audio-02-4-Demucs-Source-Separation-Python.ipynb': {
+    'Audio/02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb': {
         'packages': ['demucs', 'torchaudio'],
         'primary': 'demucs',
         'secondary': ['torchaudio'],
