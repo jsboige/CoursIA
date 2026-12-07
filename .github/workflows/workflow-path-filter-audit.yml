@@ -1,0 +1,84 @@
+name: workflow-path-filter-audit
+
+# Advisory (jamais un gate strict) : verifie qu'aucun workflow n'a ete ajoute
+# sans filtre `paths:`/`paths-ignore:` depuis le dernier audit de reference.
+# Issue de reference : #10600.
+#
+# Declenche : schedule quotidien (05:37 UTC, decale de catalog-cron 03:37 UTC)
+#             + workflow_dispatch (audit manuel).
+#
+# Ne check PAS sur `pull_request` : l'audit scanne tous les workflows, ce qui
+# declencherait un cycle de fan-out. Le schedule quotidien suffit pour detecter
+# les regressions en temps utile (les merges mergent dans la journee, l'audit
+# quotidien flag le lendemain matin).
+
+on:
+  schedule:
+    # 05:37 UTC quotidien (apres catalog-cron 03:37)
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+    inputs:
+      check_regression:
+        description: "Compare against previous audit (FAIL on regression)"
+        required: false
+        type: boolean
+        default: true
+      quiet:
+        description: "Minimal console output"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit-workflow-path-filters:
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          # Pas besoin de git history complet pour l'audit
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Run audit
+        id: audit
+        run: |
+          AUDIT_DIR="docs/audit/workflow-path-filters"
+          # Regression ratchet : actif sur workflow_dispatch (input) ET sur
+          # schedule -- inputs.* est VIDE sur les evenements schedule, la
+          # condition precedente n'a donc jamais ete vraie sur le cron
+          # quotidien (ratchet mort depuis l'origine, #15962).
+          if { [ "${{ inputs.check_regression }}" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; } && [ -f "${AUDIT_DIR}/latest.json" ]; then
+            python scripts/notebook_tools/audit_workflow_path_filters.py \
+              --audit-dir "${AUDIT_DIR}" \
+              --check-regression "${AUDIT_DIR}/latest.json" \
+              --quiet
+          else
+            python scripts/notebook_tools/audit_workflow_path_filters.py \
+              --audit-dir "${AUDIT_DIR}" \
+              --quiet
+          fi
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-path-filter-audit
+          path: docs/audit/workflow-path-filters/audit-*.{json,md}
+          if-no-files-found: ignore

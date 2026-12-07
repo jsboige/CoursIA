@@ -1,0 +1,650 @@
+name: ICT-Series Tests
+
+# Organe manquant (#9387) : aucun workflow ne surveillait les tests de
+# ICT-Series/. Ce workflow declenche sur toute modif sous ICT-Series/** et
+# lance les DEUX suites depuis leur rootdir correct (piege d'import #9387) :
+#   - tests/      -> rootdir = ICT-Series/  (pyproject.toml)
+#   - ict/tests/  -> rootdir = ict/tests/   (pytest.ini, mode prepend)
+#
+# DEUX conventions de compte, ne pas confondre (post-#9478) :
+#   - suite-name (matrix) porte le nombre de FICHIERS test_*.py du package :
+#       tests/ = 57, ict/tests/ = 52 -- recopies tels quels du matrix, qui
+#       fait foi (les "55/42" puis "57/50" anterieurs etaient de la prose
+#       heritee qui a derive des comptes reels).
+#   - test-floor compte la COLLECTION parametree (items developpes par
+#     @pytest.mark.parametrize) : tests/ = 1156 items, ict/tests/ = 858 items.
+#     (re-mesures 2026-09-16 : tests/ = jambe main la plus recente ; ict/tests/
+#     = arbre merge #15480, bloc de provenance ci-dessous).
+#     58 != 1156 PAR CONSTRUCTION (une strate se developpe en N items parametres) :
+#     NE PAS "harmoniser" le floor sur le compte de strates, ni inversement. Le
+#     floor garde la collection (1156/858), le label garde les strates (58/52).
+#     Les strates 58 (tests/) et 52 (ict/tests/) sont les MODULES COLLECTES a
+#     la mesure du 2026-09-16 (bloc RE-MESURE ci-dessous) ; le "55/42" des
+#     lignes ci-dessus est la prose d'origine heritee -- le label du matrix
+#     fait foi.
+#
+# Provenance : a l'intro du workflow (59ac5fc10) le header reclamait 34/119
+# tests, mais la CI a TOUJOURS collecte davantage (run d'origine 30896333149) :
+# le 34 etait faux des l'inception. Les floors precedents (746/42, ai-01 @
+# dbfbf73ab) ont DERIVE en silence -- la collecte croissait sans que rien ne
+# le signale (746 -> 1046 / 42 -> 670, #15471). Les floors actuels (1046/670)
+# sont mesures firsthand sur origin/main@5302d974aa (po-2023, venv Python 3.9
+# + pyphi 1.2.0 + numpy 1.26.4, deux collectes consecutives identiques) et
+# confirmes par la CI au run 34307798875 (main@9433e9a09d : 1046/670). Ils
+# sont enforce par la collection floor-guard ci-dessous, pas seulement par ce
+# commentaire -- et depuis #15471 le guard emet aussi un ::warning quand la
+# collecte DEPASSE le floor (drift ascendant = floor a remonter dans la PR qui
+# l'introduit). Quand la collection change, ajuster matrix.test-floor dans la
+# meme PR.
+# RE-MESURE firsthand po-2023 (2026-09-14, arbre MERGE de cette branche avec
+# origin/main@8e96961377 -- python 3.9 + numpy 1.26.4 SANS torch, la forme de
+# l'env CI ; decomposition verifiee par collecte par fichier, les deux arbres
+# mesures separement) :
+#   tests/     = 1148 items sur l'arbre merge (= origin/main pur, cette PR
+#                 n'y apporte rien ; floor conserve tel quel)
+#   ict/tests/ = 811 items sur l'arbre merge = 783 sur origin/main PUR
+#                 (mesure directe au meme env, worktree detache) + 27 du
+#                 POC S-Lens (ict/tests/test_slens.py, 49e fichier test du
+#                 package) + 1 de la jambe causale appariee
+#                 (ict/tests/test_causal_engine.py : 23 cote merge contre 22
+#                 cote main). 783 + 27 + 1 = 811 ferme l'arithmetique.
+# NOTA : le floor de origin/main lui-meme (763, pose par lens_gates #15660)
+# est PERIME de +20 sur le main courant (763 -> 783) -- drift ascendant porté
+# par d'autres PRs ICT ; le garde de main emettra son ::warning jusqu'a son
+# propre rattrapage, hors perimetre de cette PR. Le 811 ci-dessous compte
+# contre le main COURANT, pas contre le 763 perime.
+# DRAINAGE QUEUE 2026-09-14 soir : re-merge de origin/main (44f6c0fd48) ; le floor
+# passe de 811 a 822 (+11 : tranche 4 endpoints #15627, portee par main depuis la
+# mesure du matin qui comptait contre 783). Les deux blocs de provenance ci-dessus
+# restent exacts pour leurs arbres respectifs.
+# RE-MESURE firsthand po-2027 (2026-09-13, arbre REBASE sur origin/main COURANT,
+# python 3.9.25 + numpy 1.26.4 + scipy 1.13.1 + matplotlib 3.9.4 SANS torch --
+# la forme de l'env CI) :
+#   tests/     = 1148 items  (origin/main collecte 1148 : 1107 + 41 test_regards
+#                             portes par main -- aucun apport de cette PR)
+#   ict/tests/ = 763 items   (origin/main : 752 ; cette branche : +11 lens_gates)
+# 752 + 11 = 763 ferme l'arithmetique. Un floor mesure contre un origin/main
+# PERIME est faux quelle que soit la qualite de la mesure locale : c'est la
+# TROISIEME re-mesure de ce commit (739 -> 752-base -> 763), chacune causee
+# par un floor de main qui a bouge sous elle (#8182 case 4 +20 items, puis
+# #15665 +8 items sae_dictionary). La mesure du 2026-09-12 portait sur un main
+# LOCAL PERIME ; celle du 13/09 matin sur un origin/main pre-#15665.
+# RE-MESURE firsthand po-2023 (2026-09-14, tete de cette PR 6fe8c0caf4, venv
+# D:/Dev/venvs/ict-py39 : python 3.9.23 + pyphi 1.2.0 + numpy 1.26.4) -- les
+# DEUX jambes mesurees a la meme seance, l'une sur la branche, l'autre sur
+# origin/main dans un worktree detache :
+#   tests/     = 1148 items (branche) -- identique a main : cette branche n'y
+#                             ajoute aucun fichier de test.
+#   ict/tests/ =  774 items (branche) vs 763 sur origin/main mesure DIRECTEMENT
+#                             au meme moment. 763 + 11 items
+#                             test_lens_endpoints.py = 774 ferme l'arithmetique.
+# Le "752 + 11 = 763" du bloc po-2027 ci-dessus etait mesure contre un
+# origin/main PRE-#15660 : #15660 (lens_gates) est MERGED depuis le
+# 2026-09-13T23:58:58Z et a porte main de 752 a 763. Sous-declarer est
+# silencieux -- le garde directionnel n'emet qu'un ::warning non bloquant --
+# donc une base perimee laisse le cliquet ne plus proteger les 11 nouveaux
+# tests : une suppression future jusqu'a 763 resterait verte.
+# Fichiers test_*.py dans ict/tests/ : 46 sur origin/main, 47 sur cette branche.
+# RE-MESURE firsthand (2026-09-16, arbre MERGE de cette branche avec
+# origin/main@f673ef3d30 -- venv local python 3.9.23 + pyphi 1.2.0 +
+# numpy 1.26.4 + scipy 1.13.1 + matplotlib 3.9.4 + pandas 2.3.3 SANS
+# torch, la forme de l'env CI ; invocation EXACTE du floor-guard, `pytest`
+# et pas `python -m pytest` ; decomposition verifiee par collecte par
+# fichier, les deux jambes mesurees sur le meme arbre) :
+#   tests/     = 1156 items / 58 modules collectes (= origin/main pur :
+#                 cette PR n'apporte aucun test, diff limite au workflow).
+#                 Le floor 1148 de main etait PERIME de +8 : tests/
+#                 test_sae_scales.py (#16026, merge main 2026-09-16)
+#                 porte exactement 8 items -- 1148 + 8 = 1156 ferme
+#                 l'arithmetique. 59 fichiers test_*.py sur disque, 58
+#                 modules collectes : test_sae_traces_layout.py reste
+#                 hors collection sans torch (importorskip module-level).
+#   ict/tests/ = 846 items / 51 modules collectes -- IDENTIQUE au floor
+#                 846 de main (accord de mesure, floor conserve tel quel).
+# Les labels rattrapent le compte de modules collectes a cette meme
+# mesure : 57 -> 58 (tests/, +1 test_sae_scales.py) et 45 -> 51
+# (ict/tests/) -- l'ecart 45 -> 51 cumulait les fichiers portes par
+# main sans bump de label depuis l'epoque S-Lens, ou le label 45
+# coexistait deja avec 50 fichiers sur disque.
+# Un venv local AVEC torch collecte +4 en tests/ (1156 -> 1160) : les 4 items
+# d'ecart sont tests/test_sae_traces_layout.py, `importorskip("torch")` module-level.
+# Imposer un troisieme rootdir depuis la racine reproduirait le ModuleNotFoundError
+# documente dans #9387 (acceptance : une panne d'infra doit se distinguer d'un finding).
+#
+# Python 3.9 requis : pyphi==1.2.0 (pin pyproject.toml) exige collections.Iterable
+# (retire en 3.10) + NumPy < 2.0 (compat pyemd). Cf. memoire pyphi-1-2-0-broken-python313.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/**'
+      - '.github/workflows/ict-tests.yml'
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      - 'MyIA.AI.Notebooks/IIT/ICT-Series/**'
+      - '.github/workflows/ict-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ict-tests-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ict-tests:
+    name: ICT ${{ matrix.suite-name }}
+    # Routage #14283 tranche 3 (decision ai-01 2026-09-02) : jambe Linux
+    # auto-hebergee. Le `if:` ci-dessous est la garde anti-fork exigee par
+    # scripts/ci/check_self_hosted_runner_policy.py ; un `runs-on` STATIQUE la
+    # rend auditable (une expression dynamique leve DYNAMIC_RUNS_ON).
+    # Les PRs de fork sautent le job -- pr_gate.py compte `skipped` comme OK.
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    # Offre GitHub d'abord (#17397, consigne user du 2026-10-25) : le CI local pallie ses limites. Retour = remettre le label.
+    # 2026-10-28 (#23053 b, lane myia-ai-01:CoursIA-2) : forme hybride de
+    # debordement (#22461 phase A) -- PR meme-depot ET vars.CI_OVERFLOW_LOCAL
+    # == 'true' -> jambe Linux locale ; sinon `ubuntu-24.04` (etat du 27/10 ;
+    # pinné le 18/11, #27184 : le rollout d'Ubuntu 26.04 sur ubuntu-latest a
+    # retiré Python 3.9 de l'image -- setup-python échouait avant tout test).
+    # Retour arriere = variable `false` ou supprimee, sans toucher ce fichier.
+    # #21978 (routage par label) : la jambe LOURDE (`coursia-persistent`,
+    # 4 Gio) passe AVANT la jambe de debordement, et n'est atteinte que si
+    # l'operateur pose `CI_HEAVY_PERSISTENT` (ABSENTE PAR DEFAUT) sur une PR
+    # du meme depot. La forme devient une CHAINE de routage auditee jambe par
+    # jambe (`scripts/ci/check_self_hosted_runner_policy.py`).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_HEAVY_PERSISTENT == 'true') && fromJSON('["self-hosted","coursia-persistent","coursia-linux"]') || (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-24.04' }}
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    # Plafond 15 -> 30 (#14598 Option A) -> 60 min. Le passage a 30 avait
+    # DEPLACE le mur, pas mesure sa position : trois PRs de CONTENU sont mortes
+    # dessus le 2026-09-12 (#15657, #15660, #15609 -- 30,5 / 30,4 / 30,4 min,
+    # toutes `cancelled`, aucune `failure`).
+    #
+    # Le 60 est choisi CONTRE une mesure, pas contre une marge de confort.
+    # Sonde hors plafond `ict-tests-profile.yml` (timeout 90 min, MEME commande,
+    # MEME pool de runners), job 103508457858 / run 34676978324, runner
+    # po-2024-linux-docker-2 :
+    #
+    #     1076 passed, 3 skipped, 7 warnings in 890.36s (0:14:50)
+    #     step `Run` = 15,23 min mur
+    #
+    # Run tue (#15609, job 103531764037, runner po-2024-linux-docker-4), compare
+    # sur le PREFIXE STRICTEMENT IDENTIQUE de la suite -- memes deux items
+    # d'ancrage dans les deux logs (test_active_inference.py::
+    # test_belief_pdf_normalized -> test_pregnance_animat.py::
+    # test_behavioral_reversibility_verdict) :
+    #
+    #     prefixe sonde  =  847,22 s        prefixe tue = 1737,00 s
+    #     ratio          =  2,050 x         <- variance RUNNER, pas derive de suite
+    #
+    # Extrapole au total : 30,42 min contre un budget de step de 28,94 min
+    # (30 min de job - 1,06 min d'install). DEFICIT 89 s, soit 5,1 % : le
+    # plafond de 30 etait pose SUR la frontiere, pas au-dessus. Le run tue
+    # progressait normalement, a 58 % de la suite, une seconde avant la coupe.
+    #
+    # 60 min = 3,94 x le nominal mesure (15,23 min) et 1,97 x le pire cas
+    # observe (30,42 min). Ce n'est PAS le correctif de fond -- la suite met
+    # 89 % de son temps dans 25 items sur 6 modules, et `-n --dist loadscope`
+    # ramene le chemin critique a ~4,25 min nominal (mesure #14598). C'est le
+    # plafond qui cesse de tuer du contenu pendant que ce correctif se valide.
+    #
+    # A RELIRE quand la parallelisation atterrit : un plafond dimensionne pour
+    # une suite sequentielle de 30 min n'a plus de sens sur une suite de 9 min.
+    #
+    # Ce qu'un `cancelled` ne dit pas : un kill par `timeout-minutes` rend
+    # conclusion `cancelled`, JAMAIS `failure`. La couleur ne distingue pas
+    # « le code est faux » de « la machine a ete coupee » -- ne pas imputer a
+    # une lane un rouge produit par cette ligne.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # tests/ : 55 strates (34 originales + 21 edge-cases spectral/bistable/
+          # sensitivity consolides depuis ict/tests/, #9478) -> 1046 items collectes
+          # (cf. test-floor : le floor compte la COLLECTION parametree, PAS les
+          # strates ; 55 != 1046 par construction ; compte mesure 2x sur
+          # origin/main@5302d974aa, CI-confirme run 34307798875). Rootdir herite du
+          # pyproject.toml d'ICT-Series/ (pip install -e . rend le package ict/
+          # importable depuis n'importe quel cwd).
+          # Floor 1046 -> 1071 : +25 items hooks torch du moteur causal
+          # (#15479 tranche 2, tests/test_causal_hooks.py -- importorskip
+          # FONCTION-niveau : comptes a la collecte meme sans torch, skips a
+          # l'execution seulement, convention test_jlens_traces.py).
+          # Floor 1071 -> 1107 : +36 de DRIFT MAIN, aucun apport de la branche
+          # qui a mesure ce rattrapage -- origin/main@4793dc31cd1f collectait
+          # 1107 sous py3.9.25 sans torch (mesure firsthand po-2027).
+          # Floor 1107 -> 1148 : +41 items du banc fini de composition
+          # (tests/test_regards.py) portes par MAIN. Mesure locale avec torch :
+          # 1111 -> 1152 ; les 4 items de test_sae_traces_layout.py,
+          # conditionnes par torch, restent hors de l'env CI. Cette branche
+          # (lens_gates) n'apporte RIEN a tests/ : 1148 = le floor de main,
+          # conserve tel quel pour ne pas abaisser le cliquet.
+          # Floor 1148 -> 1156 : +8 items test_sae_scales.py (#16026,
+          # registre CPU des echelles SAE Qwen-Scope) portes par MAIN le
+          # 2026-09-16, APRES la mesure de main -- drift ascendant cote main,
+          # rattrape ici sur l'arbre merge (mesure 2026-09-16 ci-dessus,
+          # header). Cette branche (xdist) n'apporte RIEN a tests/ non plus :
+          # 1156 est la collection mesuree de l'arbre merge, le cliquet suit.
+          # Floor 1156 -> 1177 : +19 de DRIFT MAIN (origin/main@bf212573c0
+          # collecte 1175 -- mesure firsthand du 2026-09-21 sur un worktree
+          # detache a ce sha, pas une inference) + 2 items de CETTE branche
+          # (#16750 : les deux tests du garde de degenerescence inter-jeux,
+          # tests/test_sae_traces.py -- 12 items contre 10 sur main).
+          # Mesure de l'arbre merge : 1177 collectes, 1150 passes + 28 skips.
+          # Le cliquet suit la collection mesuree, jamais l'inverse.
+          #
+          # PARALLELISATION (#14598 levier b) -- cette jambe UNIQUEMENT.
+          # Mesure de concentration sur la sonde `ict-tests-profile.yml`
+          # (run 34676978324, --durations=25 --durations-min=0) : 25 items
+          # = 792,56 s sur 890,36 s, soit 89,0 % du temps ; les 1054 autres
+          # items = 97,80 s (11,0 %). Ces 25 items vivent dans 6 modules :
+          #
+          #   test_basin_landscape2d.py  255,08 s      test_collective_adoption.py  56,63 s
+          #   test_basin_family.py       184,03 s      test_scale_free.py           19,76 s
+          #   test_basin_asym.py         149,48 s      test_inhibited_invention.py   4,85 s
+          #   test_bridge_testing.py     122,73 s
+          #
+          # POURQUOI `loadscope` ET PAS le defaut `load` : les 6 modules
+          # declarent 7 fixtures `scope="module"`. Sous `--dist load` les
+          # tests d'un module s'eparpillent sur les workers et la fixture est
+          # RECONSTRUITE une fois par worker -- la parallelisation paierait
+          # plus cher que le gain. `loadscope` garde un module entier sur un
+          # worker : exactement une construction par module, comme aujourd'hui.
+          #
+          # POURQUOI 4 ET PAS `auto` : sous `loadscope` l'unite est le module
+          # (ces 6 modules ne declarent AUCUNE classe de test -- verifie
+          # firsthand), donc le chemin critique ne peut pas descendre sous le
+          # plus gros module, 255,08 s. Repartition LPT des 7 modules sur 4
+          # workers : [255] [184] [149+57] [123+20+5] -> makespan 255 s. A 8
+          # workers le makespan reste 255 s : AU-DELA DE 4, ZERO GAIN. Et
+          # `auto` lit les CPU de l'HOTE, pas la part du conteneur : plusieurs
+          # conteneurs `coursia-ephemeral` co-locataires demanderaient chacun
+          # N workers sur N coeurs partages -- c'est la sur-souscription qui
+          # est le suspect n°1 de la variance 2,050 x mesuree. Un nombre fixe
+          # et petit capte tout le gain sans ajouter au probleme.
+          #
+          # POURQUOI `$XDIST_N` ET PAS 4 EN DUR (#21802) : le plafond MEMOIRE
+          # du conteneur qui recoit le job prime sur le confort du developpeur.
+          # Le job porte les memes etiquettes que `Scripts Tests (CPU)`, donc
+          # il peut atterrir sur les slots persistants plafonnes a 1,5 Gio, ou
+          # quatre workers ont ete tues par le cgroup (exit 137). `XDIST_N` est
+          # calcule au runtime par `scripts/ci/cgroup_worker_budget.py` a
+          # partir du budget MESURE de cette suite (1 181 MiB/worker :
+          # pic du worker le plus lourd, mesure du 2026-10-21 sur ai-01) :
+          # 1 worker sur les slots a 1,5 Gio (la ou quatre workers etaient
+          # tues), 1 a 2 Gio, 2 a 3 Gio, 3 a 4 Gio, 4 des 6 Gio. Le chemin
+          # critique de la suite est un module unique sous `--dist loadscope`,
+          # donc perdre un worker coute peu de temps de mur.
+          #
+          # SURETE : `tests/` ne porte AUCUN `conftest.py` et AUCUNE fixture
+          # `scope="session"` (verifie firsthand sur origin/main) -- les deux
+          # choses qui rendent une suite hostile a xdist. Les 3 seuls sites
+          # d'ecriture fichier passent par `tmp_path` ou
+          # `tempfile.NamedTemporaryFile` (noms uniques par test). Ni socket,
+          # ni port, ni `os.environ[...] =`, ni `chdir`.
+          - suite-name: "tests/ (58)"
+            test-cwd: MyIA.AI.Notebooks/IIT/ICT-Series
+            test-args: tests
+            test-parallel: "-n $XDIST_N --dist loadscope"
+            test-floor: 1177
+          # ict/tests/ : 42 strates package (85 - 43 consolides dans tests/,
+          # #9478) -> 686 items collectes = 670 (mesure 2x sur
+          # origin/main@5302d974aa, CI-confirme run 34307798875) + 16 tests
+          # case 5 attention-schema #8182 (PR #15547, CI-mesure 686 au run
+          # 34555990972 sur le head 7d737b4f8b -- le "strates == collection"
+          # d'origine est tombe : le parametrize est devenu massif ici aussi).
+          # Rootdir = ict/tests/ pour que le pytest.ini local
+          # (mode prepend, neutralise --import-mode=importlib) s'applique -- sinon
+          # test_reversibility_budget / test_time_arrow n'executent jamais
+          # (sys.path.insert module-level ignore sous importlib).
+          # Floor 670 -> 692 : +22 items coeur numpy du moteur causal
+          # (#15479 tranche 1, ict/tests/test_causal_engine.py).
+          # Floor 692 -> 708 : +16 items case 5 attention-schema #8182
+          # (PR #15547, ict/tests/test_attention_schema.py) -- porte par MAIN.
+          # Floor 708 -> 728 : +20 items case 4 self-model minimal #8182
+          # (ict/tests/test_self_model_minimal.py -- 43e strate package) --
+          # porte par MAIN egalement, posterieurement.
+          # Floor cumulatif : 728 (base commune) -> 744 (+16 bench_factorise
+          # Floor 752 -> 763 (lens_gates #15660, MERGED sur main, floor courant
+          # de main -- lui-meme perime de +20, voir NOTA ci-dessus) -> 822
+          # (cette PR, sur l'arbre merge) : +27 POC S-Lens (test_slens.py,
+          # en trois paliers mesures sur la branche : 23 bancs copy_offset /
+          # variable_binding / oracles / probes / agregation multi-runs,
+          # +4 verrouillage des defauts corriges apres la premiere mesure,
+          # dont la decomposition 23+4=27 est confirme par collecte isolee du
+          # fichier sur l'arbre merge) et +1 jambe causale appariee
+          # (test_causal_engine.py : recodage des classes de valeur sur un
+          # vocabulaire non dense -- le banc qui verrouille ce defaut est le
+          # 23e item du fichier, absent de main).
+          # 783 (main pur, mesure) + 28 = 811 ferme l'arithmetique, et 811
+          # EST la collection mesuree sur l'arbre merge (py3.9.25 +
+          # numpy 1.26.4, SANS torch -- la forme de l'env CI).
+          # Floor 822 -> 846 (main, #8182) : +24 items case 3 confabulation
+          # broadcast #8182 (ict/tests/test_confabulation_broadcast.py) --
+          # 822 main pur + 24 = 846, mesure sur l'arbre MERGE (py3.9-slim,
+          # numpy 1.26.4 + scipy 1.13.1 + matplotlib 3.9.4 + pandas 2.3.3,
+          # SANS torch -- la forme de l'env CI) ; decomposition verifiee
+          # par collecte isolee du fichier (24).
+          # Floor 846 -> 870 (main, RE-mesure post-#15762) : +24 items case
+          # 5bis axes causaux #15798 (ict/tests/test_attention_schema_causal.py)
+          # -- 846 main pur + 24 = 870, collecte pytest --collect-only sur
+          # l'arbre combine exact (D:/Dev/venvs/ict-py39, la forme de l'env CI).
+          # Les deux apports coexistent : test_confabulation_broadcast.py
+          # (main, #15915) ET test_attention_schema_causal.py (main, #15798)
+          # ET test_confabulation_ignition.py (main, #8182 via #16512,
+          # +16 -- le floor de main porte a 886).
+          #
+          # RE-MESURE post-merge (2026-09-19, lane po-2027, 5e conflit du
+          # floor) : l'arbre merge porte 57 fichiers test_*.py et collecte
+          # 936 items (pytest --co -q sur l'arbre merge, env CI : py3.9-slim,
+          # pip install -e . du ICT-Series, 0 erreur de collection, RC=0).
+          # Apports identifies : 886 (floor main actuel) + 12 battery
+          # intervention #15480 (cette PR, run combine 36 passed verifie
+          # 2026-09-16) = 898 ; le surplus jusqu'a 936 vient de tests
+          # arrives sur main sans relevement du floor main (drift ascendant
+          # -- le guard n'y emet qu'un ::warning). La mesure fait foi.
+          #
+          # Reconcile #15762 : la jambe reste SEQUENTIELLE par
+          # choix (test-parallel vide -- elle n'a pas ete mesuree par la
+          # sonde, 6,85-8,35 min en CI, conftest.py + pytest.ini propres
+          # en mode prepend, cf. #9387/#14598).
+          # ET test_confabulation_ignition.py (cette PR, #8182,
+          # +16 -- floor porte a 886, derivation au test-floor ci-dessous).
+          # ET test_factor_geometry.py (cette PR, #15943) : +13 items du
+          # module apparie de l'extraction F-Lens (mesure isolee du
+          # fichier : 13 items).
+          # RE-MESURE au 2e absorb (2026-09-21) : origin/main a avance de
+          # 21dd39bec a f8f34c424 -- arrivee de test_humor_pairs.py sur
+          # main (+11 items, +1 fichier, verifie par collecte isolee).
+          # Le label passe a 59 et le floor a 960 : mesure ls test_*.py |
+          # wc -l (59) et pytest --collect-only -q (960) sur l'arbre MERGE
+          # exact ; decomposition additive verifiee : 936 (main pur
+          # @21dd39bec) + 11 humor_pairs (main) + 13 factor_geometry
+          # (cette PR) = 960.
+          #
+          # Floor 936 -> 972 (arbre EMPILE de #17164, case 17 STV #8182) :
+          # +15 items de ict/tests/test_stv_valence_symmetry.py (collecte
+          # isolee du fichier : 15 -- aucun parametrage, donc independant de
+          # l'interpreteur) sur la base **CI-mesuree 957** de l'arbre de
+          # #17159 (main + case 16), log run 35570193154 :
+          #   "Collected: 957 tests (floor: 936) for ict/tests/ (57 package)"
+          # Les 957 incluent deja les 10 items de case 16
+          # (test_tonic_alertness_gain.py) ET le drift ascendant silencieux
+          # accumule sur main ; 957 + 15 = 972 ferme l'arithmetique. Ce bump
+          # couvre donc les DEUX apports non rattrapes : si #17159 merge sans
+          # son propre relevement (sa PR n'en porte pas), la base #17164
+          # portera le floor correct sur l'arbre final.
+          # Label "(57 package)" -> "(60 package)" : 57 modules sur main au
+          # moment du bump, +1 drift main (58, compte Hermes deux voies API
+          # contents/git trees), +1 case 16 (sur main depuis le squash de
+          # #17159, 2026-09-22) et +1 case 17 (cette PR) = 60 fichiers
+          # test_*.py sur l'arbre final. Le libelle est cosmetique (le guard
+          # ne lit que le floor) et n'est reference nulle part -- "PR gate" est
+          # le seul contexte requis de la protection de main, verifie 2026-09-21.
+          #
+          # RE-MESURE au 3e absorb (2026-09-24, conflit de floor #16291) :
+          # main a encore avance sous le floor declare -- 63 fichiers
+          # test_*.py sur origin/main (arrivees post-972, dont
+          # test_humor_typology.py, sans relevement du floor main -- le guard
+          # n'y emet qu'un ::warning). L'arbre MERGE porte 64 fichiers
+          # (63 main + 1 factor_geometry de cette PR, diff verifie par
+          # comm des ls-tree) et collecte 1039 items : pytest --collect-only
+          # -q sur l'arbre merge exact, env CI (conda ict-py39, py3.9,
+          # pip install -e . du ICT-Series, 0 erreur de collection).
+          # Decomposition : 972 (floor main declare, base CI-mesuree) +
+          # 13 factor_geometry (cette PR, mesure isolee re-verifiee : 13) +
+          # drift ascendant main post-972 (humor_typology et suivants,
+          # non decompose -- la mesure fait foi) = 1039.
+          - suite-name: "ict/tests/ (97 package)"
+            test-cwd: MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests
+            test-args: .
+            test-parallel: ""
+            # Floor 846 -> 870 -> 886 : +24 items case 5bis #15798 (main,
+            # ict/tests/test_attention_schema_causal.py) PUIS +16 items
+            # case 15 confabulation ignition #8182 (cette PR,
+            # ict/tests/test_confabulation_ignition.py) -- 870 main pur
+            # + 16 = 886 ; decomposition verifiee par run isole du fichier
+            # (16 passed, aucun parametrize -- collection == run).
+            # Fichier sans parametrize, imports numpy+stdlib uniquement,
+            # py3.9-safe (typing.Dict, pas de PEP 604 ni walrus).
+            # Floor 886 -> 960 : +13 items extraction F-Lens #15943 (cette
+            # PR) puis +11 items test_humor_pairs.py arrives sur main
+            # (entre 21dd39bec et f8f34c424) -- 936 main pur
+            # (origin/main@21dd39bec) + 13 + 11 = 960, collecte pytest
+            # --collect-only sur l'arbre merge exact (re-mesure 2026-09-21 ;
+            # humor_pairs ne porte qu'un skipif d'execution, la collecte
+            # est independante de l'env).
+            # Floor 960 -> 972 (main, #17164 case 17 STV) puis 972 -> 1039
+            # (ce 3e absorb, 2026-09-24) : drift ascendant main post-972
+            # (dont test_humor_typology.py) + 13 factor_geometry -- la
+            # decomposition complete vit dans le bloc de commentaires
+            # ci-dessus, la mesure merge exacte fait foi.
+            # Floor 1039 -> 1054 : +15 items test_probes.py (cette PR #13564,
+            # organe ict/probes.py -- sondes MM / LR / MM-IID / PCA extraites
+            # d'ICT-43, reserve de #16897). Fichier sans parametrize
+            # (15 tests = 15 items), imports numpy + ict uniquement, py3.9-safe
+            # (annotations en chaine via __future__). Mesure :
+            # pytest --collect-only -q depuis ict/tests/ sur l'arbre de la PR,
+            # 65 fichiers test_*.py, 1054 items (py3.11 local ; le CI py3.9
+            # ne change pas la collection, aucun parametrize ni skip de
+            # collecte dans le fichier).
+            # Floor 1054 -> 1137 (2026-10-10, port S6-B #7742) : +24 items
+            # ict/tests/test_extracts_tiers.py (cette PR -- corpus a tiers :
+            # classification, loaders public/references, round-trip chiffre
+            # .json.gz.enc, gardes vie privee / anti-depot) + rattrapage du
+            # drift ascendant main (1113 items / 68 fichiers mesures sur
+            # origin/main@750184a6, le floor 1054 datait de l'arbre a 65
+            # fichiers). Decomposition : 1113 (main pur @750184a6) + 24
+            # (collecte isolee du fichier, verifiee) = 1137. Mesure :
+            # pytest --collect-only -q depuis ict/tests/, venv ict-py39
+            # (py3.9.23, sans torch -- la forme de l'env CI), 69 fichiers
+            # test_*.py, 1137 items, 0 erreur de collection. Label 65 -> 69.
+            # NOTE dep : cette PR ajoute cryptography>=3.4,<44 aux deps coeur
+            # du pyproject (contrat .json.gz.enc) -- les tests chiffres
+            # s'executent reellement en CI, pas en skip.
+            # Floor 1137 -> 1823 (2026-11-29, bras Cohesion de la triade,
+            # #8182) : +105 items ict/tests/test_adjonction_triade_cohesion.py
+            # (cette PR) + rattrapage du drift ascendant main -- le floor
+            # 1137 datait de l'arbre a 69 fichiers et la jambe ict/tests/ de
+            # la CI affichait Collected: 1718 tests (floor: 1137) sur main.
+            # Decomposition : 1718 (main pur @323929d375f) + 105 (collecte
+            # isolee du fichier, verifiee) = 1823. Mesure : pytest
+            # --collect-only -qq depuis ict/tests/, venv ict-py39 (py3.9,
+            # sans torch -- la forme de l'env CI), 97 modules collectes,
+            # 1823 items, 0 erreur de collection.
+            # Label 69 -> 97 : modules collectes (96 sur main pur + 1). Il y
+            # a 98 fichiers test_*.py sur disque : test_factor_geometry_regimes.py
+            # se saute lui-meme a la collecte sans torch
+            # (pytest.skip allow_module_level), il n'entre pas dans le compte.
+            # Floor 1823 -> 1926 (2026-12-03, #20301) : +102 items de DRIFT
+            # ASCENDANT main, rattrape ici -- la jambe ict/tests/ de la CI
+            # affichait Collected: 1925 tests (floor: 1823) sur le run
+            # 46867731763 (tete 82ae4135f9), soit 1823 + 102 de derive de
+            # main depuis le dernier rattrapage. Decomposition : 1925 (mesure
+            # CI, main + apport de la branche) + 1 (test de forme du
+            # controle d'archivage, ajoute par CETTE PR) = 1926.
+            # Mesure locale, forme de l'env CI : Linux + CPython 3.9.25 +
+            # numpy<2 + sans torch (venv `/tmp/ict39ci`, `pip install -e
+            # ".[iit]"`), `pytest --co -q` depuis ict/tests/ -- le meme
+            # `test-cwd` et le meme `test-args` que la matrice : 1926 items
+            # collectes, 0 erreur de collection. L'accord avec la mesure CI
+            # (1925 = 1926 - 1, le test ajoute) est exact, ce qui etablit que
+            # l'env de mesure reproduit la forme de l'env CI.
+            test-floor: 1926
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.9'
+
+
+      # #27727 tranche 1 : pip cache « main-only save » (pattern
+      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
+      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
+      # quota de 10 Go, dont 5.3 Go de duplication pure) et
+      # evictait les caches lake-* en quelques heures.
+      - name: Restore pip cache
+        id: pip-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('MyIA.AI.Notebooks/IIT/ICT-Series/pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+      - name: Install ict package + deps dans venv per-job (extra [iit] -- pyphi 1.2.0, numpy<2, antropy, #25381)
+        # Fix #14571a : le toolcache `/opt/hostedtoolcache/Python/3.9.x/x64` du runner
+        # self-heberge `coursia-ephemeral` est PERSISTANT entre conteneurs (etiquette
+        # declarative, pas mode --ephemeral). `pip install -e .` y ecrit des fichiers
+        # .pth qu'un job ulterieur tente de desinstaller sur un cache devenu incoherent
+        # -> Errno 2 en ~15 s sur des PRs sans rapport (#14559 a ete mal attribue
+        # d'abord a un probleme de la PR). Le venv `$RUNNER_TEMP` est detruit a la fin
+        # du job par GitHub Actions, donc zero contamination inter-jobs. Acceptance :
+        # 2 runs consecutifs du MEME workflow sur le MEME runner, le 2e doit reussir.
+        # #25381 : les deps pyphi/numpy<2/antropy ont quitte le coeur du pyproject
+        # pour l'extra [iit] -- le coeur est desormais un package leger installable
+        # sur tout Python >= 3.9 pour les consommateurs hors serie. La CI installe
+        # ".[iit]" pour garder l'env d'avant le split, au byte de borne pres.
+        id: install
+        working-directory: MyIA.AI.Notebooks/IIT/ICT-Series
+        env:
+          ICT_VENV: ${{ runner.temp }}/ict-venv
+          # #22502 : l'entrypoint exporte PIP_USER=1 (isolation du toolcache
+          # partage) ; pip refuse un --user DANS un venv. Ce venv $RUNNER_TEMP
+          # est deja isole et detruit avec le job : retour au comportement
+          # nominal du venv pour ses installs.
+          PIP_USER: "0"
+        run: |
+          python -m venv "$ICT_VENV"
+          # shellcheck disable=SC1091
+          source "$ICT_VENV/bin/activate"
+          python -m pip install --upgrade pip
+          pip install -e ".[iit]"
+          pip install pytest pytest-xdist
+          # Garde-fou : verifier que `pip show` rapporte le site-packages du venv,
+          # pas celui du toolcache partage. Un editable install fait pointer
+          # `ict.__file__` vers le source-tree (par design), donc on interroge pip.
+          if ! pip show ict-series 2>/dev/null | grep -q "$ICT_VENV"; then
+            echo "::error title=ICT install hors venv::pip show ict-series ne pointe pas vers \$ICT_VENV -- l'install a ecrit dans le toolcache partage, ce qui reproduit le defaut #14571. Venv: $ICT_VENV"
+            pip show ict-series || true
+            exit 1
+          fi
+          echo "ICT install OK in venv (pip show ict-series -> $ICT_VENV)"
+          python -c "import ict; print('ict import OK, __file__=', ict.__file__)"
+          echo "$ICT_VENV/bin" >> "$GITHUB_PATH"
+
+      - name: Save pip cache (main only)
+        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
+
+      # `matrix.test-parallel` est VIDE sur la jambe ict/tests/ : l'invocation
+      # y reste mot pour mot celle d'avant. Le floor-guard ci-dessous, lui,
+      # n'est JAMAIS parallelise -- il compte une collecte (`--co -q`), et le
+      # resume canonique "N tests collected" qu'il parse n'a pas la meme forme
+      # sous xdist. Il garde donc l'invocation sequentielle, qui reste
+      # identique au step Run de la jambe non parallelisee (piege d'import
+      # #9387 : `pytest`, jamais `python -m pytest`).
+      # Nombre de workers xdist borne par le plafond memoire du conteneur
+      # (#21802, critere 5). La jambe `tests/ (58)` lancait `-n 4` quel que
+      # soit le runner : le job porte les memes etiquettes que `Scripts Tests
+      # (CPU)` (`self-hosted, coursia-ephemeral, coursia-linux`), donc les
+      # memes slots persistants plafonnes a 1,5 Gio, ou quatre workers ont
+      # ete tues par le cgroup (exit 137). Le budget applique est celui MESURE
+      # sur la suite ICT (1 181 MiB par worker, le plus lourd sous
+      # `--dist loadscope`) ; la suite `scripts` est bornee dans son propre
+      # workflow (#21554), les deux suites n'ayant pas le meme profil memoire.
+      # Le calcul est porte par `scripts/ci/cgroup_worker_budget.py` (lecture
+      # de `memory.max` / `memory.limit_in_bytes`, repli sur la valeur
+      # nominale si le plafond est absent ou illimite). Le diagnostic est ecrit
+      # sur stderr -- il apparait dans le log du job.
+      # `XDIST_N` est lu par le shell dans le step Run ci-dessous : la valeur
+      # de matrice porte `-n $XDIST_N`, donc elle reste dans le texte du
+      # script et non dans une expression `${{ }}` (les expressions sont
+      # evaluees a l'expansion de la matrice, avant que l'environnement du
+      # job ne soit construit).
+      - name: Borner les workers xdist au plafond memoire du conteneur
+        run: |
+          xdist_n=$(python scripts/ci/cgroup_worker_budget.py)
+          xdist_n=${xdist_n:-4}
+          echo "xdist workers: $xdist_n"
+          echo "XDIST_N=$xdist_n" >> "$GITHUB_ENV"
+
+      - name: Run ${{ matrix.suite-name }}
+        working-directory: ${{ matrix.test-cwd }}
+        run: pytest ${{ matrix.test-args }} ${{ matrix.test-parallel }} --tb=short -v
+
+      # Collection floor-guard (#9387). Acceptance de l'issue : "une panne
+      # d'infra doit se distinguer d'un finding". pytest exit-code couvre deja
+      # les cas brutaux (code 1 = test en echec, code 2 = collection error,
+      # code 5 = zero test collecte). Ce guard couvre le cas restant, le plus
+      # silencieux : une REGRESSION PARTIELLE ou N tests disparaissent sans
+      # faire tomber la suite (un module entier passe en skip suite a un changement
+      # d'env, un generateur parametrize produit moins de cas, un fichier deplace
+      # hors du glob). pytest reste vert, mais 50 ou 200 tests ont evapore. La
+      # gate reste verte alors que la couverture a chute. Ce step re-collecte
+      # (--co -q, import-only, rapide) et echoue si le compte passe sous le
+      # plancher. Floors = comptes observes sur origin/main@5302d974aa
+      # (1046/670, deux collectes consecutives identiques, po-2023, #15471 ;
+      # CI-confirme run 34307798875 -- suite deterministe). Quand des tests
+      # sont retires INTENTIONNELLEMENT, abaisser matrix.test-floor dans la
+      # meme PR -- le message d'erreur nomme la valeur a ajuster. Symetriquement,
+      # un compte SUPERIEUR au floor emet un ::warning (drift ascendant, #15471)
+      # -- remonter le floor dans la PR qui fait croitre la collection.
+      #
+      # Robustesse : on parse la ligne de resume CANONIQUE de pytest ("N tests
+      # collected"), pas les nodeids via `grep -c '::'`. Le premier essai
+      # comptait les nodeids : cassait sur ict/tests/ (mode prepend du pytest.ini
+      # local -> format nodeid differents sur stdout -> grep trouvait 0) ET sous
+      # le `set -e` par defaut de GHA (bash -eo pipefail) ou un grep a 0 match
+      # (exit 1) + pipefail tuait le script avant l'echo de diagnostic. Le resume
+      # "N tests collected" est le compte officiel de pytest, stable par
+      # rootdir/mode. Les `|| true` neutralisent set -e sur l'extraction pour
+      # qu'un compte 0 produise un message clair plutot qu'un exit muet.
+      #
+      # (a) INVOCATION IDENTIQUE au step Run ci-dessus : `pytest`, pas
+      # `python -m pytest` (qui prefixe le CWD sur sys.path et reintroduit le
+      # piege d'import #9387 que le pytest.ini local en mode prepend neutralise).
+      # (b) ACCEPTANCE #9387 : "une panne d'infra doit se distinguer d'un
+      # finding". Deux messages d'erreur DISTINCTS -- un echec de COLLECTE
+      # (import casse / dep manquante -> panne d'infra) n'est pas une baisse de
+      # COUVERTURE (tests disparus -> finding). Le premier arrete le guard avant
+      # le plancher (on ne peut pas mesurer une couverture quand la collecte
+      # meme plante) ; le second est le verdict de regression que ce guard existe
+      # pour signer. Pas de 2>/dev/null : l'erreur de collecte reste VISIBLE.
+      - name: Collection floor-guard (${{ matrix.suite-name }})
+        if: always() && steps.install.outcome == 'success'
+        working-directory: ${{ matrix.test-cwd }}
+        env:
+          ICT_TEST_FLOOR: ${{ matrix.test-floor }}
+        run: |
+          set -uo pipefail
+          co_out=$(pytest ${{ matrix.test-args }} --co -q 2>&1) || {
+            printf '%s\n' "$co_out"
+            echo "::error title=ICT collection FAILED (${{ matrix.suite-name }})::pytest --co a echoue (exit != 0) -- PANNE D'INFRA (import casse, dep manquante, erreur de syntaxe), PAS une baisse de couverture. La collecte elle-meme a plante ; le plancher n'est pas evalue. Sortie complete de pytest ci-dessus dans le log."
+            exit 1
+          }
+          collected=$(printf '%s\n' "$co_out" | grep -oE '[0-9]+ tests? collected' | tail -1 | grep -oE '[0-9]+' | head -1 || true)
+          collected=${collected:-0}
+          echo "Collected: $collected tests (floor: $ICT_TEST_FLOOR) for ${{ matrix.suite-name }}"
+          if [ "$collected" -lt "$ICT_TEST_FLOOR" ]; then
+            echo "::error title=ICT coverage regression (${{ matrix.suite-name }})::Collected $collected < floor $ICT_TEST_FLOOR -- FINDING : des tests ont disparu silencieusement (module en skip, parametrize casse, fichier hors-glob) alors que la collecte a reussi. Si cette baisse est INTENTIONNELLE (ex. consolidation de doublons), abaissez matrix.test-floor ($ICT_TEST_FLOOR) dans .github/workflows/ict-tests.yml a la meme PR que la suppression qui la justifie. Sinon, c'est une regression de couverture a corriger avant merge."
+            exit 1
+          fi
+          # Ratchet a deux sens (#15471) : le drift ASCENDANT etait silencieux
+          # (746 -> 1046 / 42 -> 670 passes inapercus) -- collected > floor
+          # passait vert sans rien dire. Non bloquant (l'ajout de tests n'est
+          # pas un finding), mais visible en annotation a chaque run tant que
+          # le floor n'est pas rattrape.
+          if [ "$collected" -gt "$ICT_TEST_FLOOR" ]; then
+            echo "::warning title=ICT collection floor stale (${{ matrix.suite-name }})::Collected $collected > floor $ICT_TEST_FLOOR -- DRIFT ASCENDANT : la collecte a grandi depuis le dernier rattrapage (#15471). Remonter matrix.test-floor ($ICT_TEST_FLOOR -> $collected) dans la PR qui introduit ces tests, sinon une suppression future jusqu'a l'ancien floor resterait verte."
+          fi
+          echo "Floor OK ($collected >= $ICT_TEST_FLOOR)."
+

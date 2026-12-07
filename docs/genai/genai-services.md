@@ -1,0 +1,464 @@
+> REFERENCE — vivante — dernière révision 2026-12-02
+
+# GenAI Services - ComfyUI Image Generation
+
+## Services disponibles
+
+| Service | Hôte | Modèle | VRAM | Description |
+|---------|------|--------|------|-------------|
+| **Qwen Image Edit** | po-2023 | qwen_image_edit_2509 | ~29GB | Edition d'images avec prompts multimodaux |
+| **Z-Image/Lumina** | po-2023 | Lumina-Next-SFT | ~10GB | Generation text-to-image haute qualite |
+| **MiniMax H3 (Hailuo 3.0)** | non déployé (licence UE) | MiniMax-H3 (open-weights) | ~24+ GB | **VIDEO omni-modale + audio stereo natif (UE exclue par licence)** — voir [Architecture MiniMax H3](#architecture-minimax-h3-hailuo-30--video-avec-audio-natif) |
+
+## Architecture Qwen (Phase 29)
+
+Workflow ComfyUI pour Qwen Image Edit 2509 :
+
+```
+VAELoader (qwen_image_vae.safetensors, 16 channels)
+    |
+CLIPLoader (qwen_2.5_vl_7b_fp8_scaled.safetensors, type: sd3)
+    |
+UNETLoader (qwen_image_edit_2509_fp8_e4m3fn.safetensors)
+    |
+ModelSamplingAuraFlow (shift=3.0)
+    |
+CFGNorm (strength=1.0)
+    |
+TextEncodeQwenImageEdit (clip, prompt, vae)
+    |
+ConditioningZeroOut (negative)
+    |
+EmptySD3LatentImage (16 channels)
+    |
+KSampler (scheduler=beta, cfg=1.0, sampler=euler)
+    |
+VAEDecode
+```
+
+**Points critiques** :
+- VAE 16 canaux (pas SDXL standard)
+- `scheduler=beta` obligatoire
+- `cfg=1.0` (pas de CFG classique, utilise CFGNorm)
+- `ModelSamplingAuraFlow` avec shift=3.0
+
+## Architecture Z-Image/Lumina
+
+Workflow ComfyUI simplifie avec LuminaDiffusersNode :
+
+```
+LuminaDiffusersNode (Alpha-VLLM/Lumina-Next-SFT-diffusers)
+    |
+VAELoader (sdxl_vae.safetensors)
+    |
+VAEDecode
+    |
+SaveImage
+```
+
+**Paramètres LuminaDiffusersNode** :
+- `model_path`: "Alpha-VLLM/Lumina-Next-SFT-diffusers"
+- `num_inference_steps`: 20-40
+- `guidance_scale`: 3.0-5.0
+- `scaling_watershed`: 0.3
+- `proportional_attn`: true
+- `max_sequence_length`: 256
+
+**Note technique (Janvier 2025)** : Le node utilise `LuminaPipeline` (diffusers 0.34+), ancien nom `LuminaText2ImgPipeline` obsolete.
+
+## Architecture MiniMax H3 (Hailuo 3.0) — VIDEO avec audio natif
+
+**Statut : INTRINSIC pour l'UE (Tâche 2 #10244).** Le modele est open-weights et techniquement auto-hebergeable (ComfyUI workflows publies sur `ai-models-lab/minimax-h3`), mais la licence *MiniMax H3 Community License* (datee 2 aout 2026, deposee sur HuggingFace `MiniMaxAI/MiniMax-H3`) **exclut explicitement l'usage, l'hebergement et l'affichage des Outputs sur le territoire de l'Union Europeenne** (cf. Art. I.3 *Applicable Territory* et Art. I.5 *Excluded Territories*). Ce bloc documente donc l'architecture **a titre de reference** — pour informer la decision de deploiement — et **non** pour inviter au deploiement local.
+
+> **Verdict SOTA pour notre contexte (France / UE, depot public, ecoles partenaires) : INTRINSIC.** La voie pedagogiquement equivalente pour « video + audio natif synchronise » en UE est **LTX-2** (`02-5-Video-Audio-Conjoint`, licence permissive, executable). Le notebook `02-6-Video-Architecture-Licensing` de la serie Video enseigne l'architecture et le raisonnement de conformite (verificateur de juridiction, matrice de decision avec Sora et LTX-2).
+
+### Specifications du modele (verifiees firsthand, source officielle minimax.io + GitHub `MiniMax-AI/MiniMax-H3` + HuggingFace)
+
+| Caracteristique | Valeur |
+|---|---|
+| Modalites d'entree | **Omni-modale unifiee** : texte, image, video, audio |
+| Sortie | Video + **audio stereo natif** (32 kHz, 11 langues) |
+| Resolution | jusqu'a **2K** |
+| Duree | clips de **5 a 15 s** |
+| Fps | 24 fps |
+| Modes de generation | text-to-video · image-to-video · first+last frame · omni-reference (entrees mixtes) |
+| Classement | **#1 Artificial Analysis video editing** au lancement (Elo 1130) |
+| VRAM (selon documentation, execution reelle hors UE) | ~24 GB+ (quantization fp8 / GGUF Q4 envisageable) |
+| Workflows ComfyUI | hub communautaire `ai-models-lab/minimax-h3` (non deploye ici) |
+
+### Architecture du pipeline (telle que publiee par la communaute ComfyUI ; **non deployee sur le cluster**)
+
+```
+MiniMaxH3Loader (checkpoint MultiModal, fp8 ou GGUF Q4)
+    |
+CLIPLoader (H3 text-encoder, ~7B)
+    |
+OmniModalConditioning (text + image + audio refs)
+    |
+MiniMaxH3UNET (denoising + audio decoder couple)
+    |
+AudioVAEDecode (32 kHz stereo, 11 langues)
+    |
+VaeDecode (frames 2K, 24 fps, 5-15 s)
+    |
+SaveVideo + SaveAudio (synchronisation native)
+```
+
+**Points critiques** (selon documentation communautaire, **non valides firsthand** sur le cluster) :
+- **VAE multi-modal** (pas SDXL standard) — couples video frames + audio waveform
+- **CFG 1.0 recommande** pour eviter la degenerescence audio (semblable a Qwen Image Edit)
+- **Scheduler beta** recommande pour la convergence des clips longs
+- **Omni-reference** : permet d'injecter des refs image+audio simultanement (capacite distinctive vs Wan/SVD)
+
+### Comparaison synthetique avec les modeles Video de la serie
+
+| Modele | Format | Audio natif | UE-ok | Open-weights | Notebook |
+|---|---|---|---|---|---|
+| HunyuanVideo | text-to-video | non | oui | oui | 02-1 (~18 GB VRAM) |
+| LTX-Video | text-to-video | non | oui | oui | 02-2 (~8 GB VRAM) |
+| Wan 2.1/2.2 | text-to-video | non | oui | oui | 02-3 (~10 GB VRAM) |
+| SVD | image-to-video | non | oui | oui | 02-4 (~10 GB VRAM) |
+| **LTX-2 (Lightricks 22B)** | text-to-video | **OUI (stereo)** | **oui** | oui | 02-5 (~16-24 GB VRAM) |
+| **MiniMax H3** | omni-modal | **OUI (stereo 11 langues)** | **NON (UE exclue)** | oui (licence geo-restreinte) | 02-6 (descriptif, INTRINSIC) |
+| OpenAI Sora 2 | text-to-video | non | oui (API) | non (API fermee) | 04-3 |
+
+### Etat reversible — ce qui changerait la decision
+
+Le verdict INTRINSIC pour notre contexte n'est pas un mur infranchissable ; il est conditionne a la licence. Trois evenements le feraient basculer :
+
+1. **MiniMax deplace l'Excluded Territory** (ex. retire l'UE de la liste). Surveillance : `MiniMaxAI/MiniMax-H3` releases / `minimax.io/news` (cf. notebook 02-6 §5).
+2. **Licence commerciale UE obtenue** (Art. II dernier § : *« you are welcome to contact us about obtaining a license »*). Demarche *provider-side* dependant de MiniMax.
+3. **Fork communautaire re-licencie** sous licence permissive (hypothese, aucun signal actuel a 2026-08-10).
+
+*Re-verification licence 2026-08-15 (firsthand, LICENSE raw HuggingFace, date 2 aout 2026)* : UE toujours exclue — *"Excluded Territories" means the European Union, the United Kingdom, the Republic of Korea and the United States of America*. Aucun changement. Cote service cloud, la voie video-01 (`/v1/video_generation`) est couverte par le plan (probe 2026-08-10, notebook 04-5b) ; la serie H3 reste plan-gated (400 TokenPlan 2013, notebook 04-5 squelette idempotent).
+
+En attendant, le notebook 02-6 evoluera vers une execution locale reelle des qu'un de ces evenements se materialise — l'architecture ci-dessus est le blueprint ComfyUI a deployer le moment venu.
+
+## Architecture Krea 2 turbo + VLM in-graph (03-4)
+
+Workflow rejoué depuis les métadonnées d'un PNG (notebook `Image/03-Orchestration/03-4`) :
+une boucle de raisonnement **dans le graphe ComfyUI** — un VLM examine une image de
+référence quelconque et rédige lui-même le prompt de character design avant la diffusion.
+
+```
+LoadImage (reference quelconque)
+    |
+ImageScaleToTotalPixels (1.0 MP, lanczos)
+    |
+CLIPLoader (qwen3vl_4b_bf16.safetensors, type: qwen_image)   <- sert AUSSI de VLM
+    |
+TextGenerate (system prompt "visual DNA", 11235 chars, temp 0.7)
+    |  -> PreviewAny (recuperation du texte genere via /history)
+    v
+StringConcatenate (trigger words LoRA + prompt VLM)
+    |
+LoraLoader (banjiesock_Krea2, model + clip)     UNETLoader (krea2_turbo_int8_convrot)
+    |                                                  |
+CLIPTextEncode -> KSampler (er_sde, simple, 8 steps, cfg 1.0)
+                 ConditioningZeroOut (negatif nul, modele distille)
+    |
+VAEDecode (qwen_image_vae.safetensors, 16 canaux) -> SaveImage
+```
+
+**Points critiques** :
+- UNet int8 convrot 13,49 Go + VLM 8,9 Go sur RTX 3090 24 Go : offload séquentiel ComfyUI
+  (le VLM travaille puis laisse la place au UNet) — les deux phases tiennent séparément.
+- `TextGenerate` est un node **natif** (`comfy_extras/nodes_textgen.py`) : il exige un CLIP
+  dont la config expose `stop_tokens` (familles gemma4 / qwen35) ; `qwen_2.5_vl_7b`
+  (type qwen_image) NE le supporte PAS (`AttributeError: stop_tokens`).
+- `cfg=1.0` + 8 steps = modèle distillé (turbo) : négatif via `ConditioningZeroOut`, pas
+  de prompt négatif factice.
+- Le texte généré se récupère via un node `PreviewAny` (output `text` dans `/history`) —
+  sans node terminal texte, `POST /prompt` répond `prompt_no_outputs`.
+- Le workflow original (PNG auteur) utilisait gemma4_12b comme VLM et des custom nodes
+  (LoraManager, ResolutionMaster, rgthree, KJNodes) : substitutions documentées dans le
+  notebook (table custom -> natif).
+- Poids : `Comfy-Org/Krea-2` (HF) pour UNet/encodeurs/VAE, Civitai modèle 2937073 pour le
+  LoRA banjiesock (trigger words : `banjiesock2style, illustration`).
+
+## Approches abandonnees
+
+| Approche | Raison abandon |
+|----------|----------------|
+| Z-Image GGUF | Incompatibilite dimensionnelle (2560 vs 2304) entre RecurrentGemma et Gemma-2 |
+| Qwen GGUF | Non teste, prefer les poids fp8 pour qualite |
+
+## Scripts de gestion (`scripts/genai-stack/`)
+
+**IMPORTANT pour agents** : Utiliser le CLI unifie `genai.py` au lieu de demarrer des kernels MCP directement.
+
+```bash
+# CLI unifie - aide
+python scripts/genai-stack/genai.py --help
+
+# Gestion services Docker
+python scripts/genai-stack/genai.py docker status          # Statut services
+python scripts/genai-stack/genai.py docker start all       # Demarrer tous les services
+python scripts/genai-stack/genai.py docker test --remote   # Tester endpoints (local + remote)
+
+# Validation stack ComfyUI
+python scripts/genai-stack/genai.py validate --full        # Validation complete
+python scripts/genai-stack/genai.py validate --nunchaku    # Test Nunchaku INT4 Lightning
+
+# Validation notebooks
+python scripts/genai-stack/genai.py validate --notebooks   # Syntaxe notebooks GenAI
+python scripts/genai-stack/genai.py notebooks              # Execution Papermill
+
+# GPU et modeles
+python scripts/genai-stack/genai.py gpu                    # Verification VRAM
+python scripts/genai-stack/genai.py models list-nodes      # Custom nodes ComfyUI
+python scripts/genai-stack/genai.py models list-checkpoints # Checkpoints disponibles
+
+# Authentification
+python scripts/genai-stack/genai.py auth audit             # Audit securite tokens
+python scripts/genai-stack/genai.py auth sync              # Synchroniser tokens
+```
+
+## Mapping notebooks GenAI Image -> services
+
+| Notebooks | Service | Prerequis |
+|-----------|---------|-----------|
+| 01-1, 01-3 | OpenAI API (cloud) | OPENAI_API_KEY |
+| 01-4, 02-3 | SD Forge | Service local ou myia.io |
+| 01-5, 02-1 | ComfyUI Qwen | COMFYUI_AUTH_TOKEN, ~29GB VRAM |
+| 02-4 | Z-Image/vLLM | ~10GB VRAM |
+| 03-* | Multi-modèles | Tous les services |
+| 03-4 | ComfyUI Krea 2 (VLM in-graph) | COMFYUI_AUTH_TOKEN, ~23GB VRAM (UNet int8 13,5 Go + VLM 8,9 Go, offload séquentiel) |
+| 04-* | Applications | Variable |
+
+## Mapping notebooks Audio -> services
+
+| Notebooks | Service | Prerequis |
+|-----------|---------|-----------|
+| Audio/01-1, 01-2 | OpenAI API (TTS/STT) | OPENAI_API_KEY |
+| Audio/01-3 | Local (librosa, pydub) | Aucun |
+| Audio/01-4 | Whisper local | GPU ~10 GB |
+| Audio/01-5 | Kokoro TTS | GPU ~2 GB |
+| Audio/02-1 | Chatterbox TTS | GPU ~8 GB |
+| Audio/02-2 | XTTS v2 | GPU ~6 GB |
+| Audio/02-3 | MusicGen | GPU ~10 GB |
+| Audio/02-4 | Demucs v4 | GPU ~4 GB |
+| Audio/03-* | Multi-modèles | Mixed |
+| Audio/04-11 | Kokoro TTS + FishAudio S2-Pro | GPU ~5 GB (FishAudio BnB 4-bit NF4) + ~2 GB (Kokoro) |
+| Audio/04-* | Applications | Mixed |
+
+## Mapping notebooks Video -> services
+
+| Notebooks | Service | Prerequis |
+|-----------|---------|-----------|
+| Video/01-1 | Local (moviepy, FFmpeg) | FFmpeg installe |
+| Video/01-2 | OpenAI GPT-5 | OPENAI_API_KEY |
+| Video/01-3 | Qwen2.5-VL local | GPU ~18 GB |
+| Video/01-4 | Real-ESRGAN/RIFE | GPU ~4 GB |
+| Video/01-5 | AnimateDiff | GPU ~12 GB |
+| Video/02-1 | HunyuanVideo | GPU ~18 GB |
+| Video/02-2 | LTX-Video | GPU ~8 GB |
+| Video/02-3 | Wan 2.1/2.2 | GPU ~10 GB |
+| Video/02-4 | SVD | GPU ~10 GB |
+| Video/02-5 | LTX-2 (Lightricks 22B) | GPU ~16-24 GB (fp8-cast / GGUF Q4) |
+| **Video/02-6** | **MiniMax H3 (analyse architecture)** | **0 VRAM (descriptif, INTRINSIC UE)** |
+| Video/03-1 | Multi-modeles locaux | GPU ~18 GB |
+| Video/03-2 | Pipeline text-to-image-to-video | Mixed |
+| Video/03-3 | ComfyUI Video | Docker, nodes video |
+| Video/04-1 | Pipeline educatif | Mixed |
+| Video/04-2 | Style transfer + music video | Mixed |
+| Video/04-3 | Sora 2 API | OPENAI_API_KEY |
+| Video/04-4 | Pipeline production complet | Mixed |
+
+## Configuration .env GenAI
+
+Fichier : `MyIA.AI.Notebooks/GenAI/.env`
+
+```bash
+# Mode local (Docker) vs remote (myia.io)
+LOCAL_MODE=false
+
+# ComfyUI
+COMFYUI_API_URL=https://qwen-image-edit.myia.io
+# Hébergement : po-2023 (conteneur comfyui-qwen, GPU0 = RTX 3080 Ti 16 GB, port 8188)
+COMFYUI_AUTH_TOKEN=<bearer_token_bcrypt>
+
+# OpenAI via OpenRouter
+OPENAI_API_KEY=sk-or-v1-...
+OPENAI_BASE_URL=https://openrouter.ai/api/v1
+
+# Mode batch pour execution automatisee
+BATCH_MODE=false
+```
+
+## GPU Allocation & Idle Management
+
+### GPU Layout (po-2023)
+
+| GPU | Model | VRAM | Services |
+|-----|-------|------|----------|
+| GPU0 | RTX 3080Ti | 16 GB | comfyui-qwen, tts-api, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
+| GPU1 | RTX 3090 | 24 GB | comfyui-video, whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, forge-turbo, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
+
+**Convention d'index (#28423)** : les composes du banc fixent `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc l'index de `CUDA_VISIBLE_DEVICES` est celui de `nvidia-smi` — GPU0 = RTX 3080 Ti (`0000:01:00.0`), GPU1 = RTX 3090 (`0000:06:00.0`). Sans cette variable, l'ordre CUDA par défaut est l'inverse et un masque `0` désigne la 3090. Mesuré sur ce banc (WSL2, 2026-11-24) : `device_ids` et `NVIDIA_VISIBLE_DEVICES` n'isolent pas ; seul `CUDA_VISIBLE_DEVICES` isole. Les trois champs désignent néanmoins la même carte, sous une seule variable `GPU_PCI_INDEX`, pour que le conteneur ne voie jamais l'autre carte par accident d'ordre.
+
+**Relevé du 2026-11-27** (`docker inspect` sur les conteneurs du banc) : `comfyui-qwen` (masque `1`, sans ordre) et `tts-api` (masque `1`, sans ordre) sur la 3080 Ti ; `whisper-api`, `demucs-api` et `whisper-webui` (masque `0`, sans ordre) sur la 3090 ; `tts-kokoro` et `tts-tada` (masque `1` + `PCI_BUS_ID`) sur la 3090 ; `qwen3_4b_awq_embedding_server` (workspace `vllm`, hors dépôt ; masque `0` + `PCI_BUS_ID`) sur la 3080 Ti ; `comfyui-video` (`0,1` + `PCI_BUS_ID`) voit les deux cartes. `vllm-zimage` et `tts-fishaudio` ne portent pas de masque `CUDA_VISIBLE_DEVICES` : leur carte se lit à leur VRAM résidente, pas à un index. Les services du tableau absents de ce relevé ne tournaient pas à cette date : leur ligne est la carte cible de la décision #28423 §2, pas une mesure.
+
+**Ce relevé du 27/11 mesure la convention telle que les composes la déclarent, pas son effet.** Un conteneur garde l'environnement de sa création : ni `docker restart` ni `docker start` ne relisent le compose ou le `.env`. Les sept conteneurs GPU relevés le 28/11 (`whisper-api`, `demucs-api`, `tts-api`, `comfyui-qwen`, `comfyui-video`, `tts-fishaudio`, `whisper-webui`) avaient été créés entre le 7 et le 20/11 et n'avaient fait que redémarrer le 28/11 à 00:30Z : ils portaient encore l'état d'avant le merge.
+
+**Relevé du 2026-11-28, après re-création service par service** (`docker inspect` et témoin pris *dans* chaque conteneur, même instant 13:33Z) :
+
+| Service | Créé (UTC) | Masque + ordre | Témoin dans le conteneur | Carte |
+|---|---|---|---|---|
+| `whisper-api` | 13:06:04 | `1` + `PCI_BUS_ID` | pas de `torch` dans l'image ; `ctranslate2.get_cuda_device_count()` = 1 | 3090 (masque et ordre ; le lien masque → carte est mesuré sur `demucs-api`, même masque, même ordre) |
+| `demucs-api` | 13:06:30 | `1` + `PCI_BUS_ID` | `torch` : `count=1 \| NVIDIA GeForce RTX 3090` | 3090 |
+| `tts-api` | 13:07:03 | `0` + `PCI_BUS_ID` | `torch` : `count=1 \| NVIDIA GeForce RTX 3080 Ti Laptop GPU` | 3080 Ti |
+| `comfyui-qwen` | 13:09:03 | `0` + `PCI_BUS_ID` | `torch` : `count=1 \| 3080 Ti` ; log du serveur : `Total VRAM 16384 MB`, `Device: cuda:0 NVIDIA GeForce RTX 3080 Ti Laptop GPU` | 3080 Ti |
+| `comfyui-video` | 13:24:54 | `1` + `PCI_BUS_ID` | `torch` : `count=1 \| NVIDIA GeForce RTX 3090` ; log du serveur : `Total VRAM 24576 MB`, `Device: cuda:0 NVIDIA GeForce RTX 3090` | 3090 |
+| `tts-fishaudio` | 13:21:54 | `1` + `PCI_BUS_ID` | `/app/.venv/bin/python` : `count=1 \| NVIDIA GeForce RTX 3090 \| 64ab47ac-…` ; `/v1/health` 200 | 3090 |
+
+Six services sur sept ont été recréés depuis le compose mergé (`up -d --force-recreate`, un service à la fois, témoin dans chacun). Le septième, `whisper-webui`, n'a pas été recréé : le travail d'une autre lane était en cours sur sa configuration montée en lecture-écriture (`max_new_tokens` de `default_parameters.yaml`, modifié à 12:15Z), et recréer le service aurait coupé son essai. Il reste sur son ancien masque `0` sans ordre, qui le place sur la 3090 par l'ordre CUDA par défaut. `tts-tada` et `tts-kokoro` ne sont pas touchés. Le conteneur `tts-fishaudio-idle-monitor`, vestige d'un compose antérieur à la variante int4, est mort depuis trois semaines (`Exited (137)`) et laissé en place.
+
+**Relevé du 2026-11-30** (`torch.cuda.get_device_name` pris dans chaque conteneur, masque lu par `docker inspect`) : la déduction du 28/11 sur `whisper-webui` est désormais une **mesure** — masque `0` **sans** ordre, `torch` rend `1 ['NVIDIA GeForce RTX 3090']`, soit sa carte cible. Le placement des autres services est inchangé depuis le 28/11 : `comfyui-qwen` et `tts-api` (masque `0` + `PCI_BUS_ID`) sur la 3080 Ti ; `comfyui-video`, `demucs-api`, `tts-kokoro`, `tts-tada` et `tts-fishaudio` (masque `1` + `PCI_BUS_ID`) sur la 3090 — pour `tts-fishaudio` le témoin se prend avec `/app/.venv/bin/python`, l'image n'ayant pas de `python` dans son `PATH`. `whisper-api` reste sans `torch` (`ctranslate2.get_cuda_device_count()` = 1). La paire `whisper-webui` (masque `0`, sans ordre → 3090) contre `tts-api` (masque `0` + `PCI_BUS_ID` → 3080 Ti) démontre l'inversion d'ordre sur deux conteneurs vivants, et non plus seulement par les faits du 24/11. Plusieurs services du tableau ne tournaient pas ce jour-là — `tts-qwen` (`Exited (137)`, trois jours avant le relevé), `vllm-zimage` (seul son `idle-monitor`), `sd-forge-main`, `forge-turbo`, `tts-zonos3`, `musicgen-api`, `qwen-asr-api` — et leur ligne reste une carte **cible**. La correction du masque de `whisper-webui` (`0` + `PCI_BUS_ID`) reste différée tant que sa configuration est modifiée dans l'arbre d'une autre lane : la re-création s'annonce avant d'être faite.
+
+**Le témoin doit mesurer l'organe qui choisit la carte, pas seulement le masque.** Sur `comfyui-video`, `torch` rendait bien `RTX 3090` alors que le serveur venait de démarrer sur la 3080 Ti : `ComfyUI/main.py` recopie la valeur de `--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en **remplaçant** le masque du conteneur, avant tout import de `torch`. L'argument attendu est donc l'identifiant `nvidia-smi` — pas une position dans le masque visible. La ligne qui tranche est celle du serveur (`Total VRAM` : `16384 MB` = 3080 Ti, `24576 MB` = 3090). L'entrypoint du service passe désormais cet identifiant tel quel et refuse de démarrer si le masque ne contient pas la carte visée ; le 28/11, avant ce correctif, le banc portait la surcharge `COMFYUI_EXTRA_ARGS="--cuda-device 1"` dans son `.env` local (argparse retient la dernière occurrence).
+
+**Deux faux échecs de santé, même classe.** `comfyui-qwen` (sain à 13:17:54Z, créé à 13:09:03Z, soit près de 9 min pour un budget de 180 s + 5 × 30 s) et `comfyui-video` (sain à 13:32:45Z, créé à 13:24:54Z, près de 8 min pour 300 s + 5 × 30 s) dépassent tous deux `start_period` + `retries` : la sonde les déclare `unhealthy` alors que le serveur ouvre son port peu après, et ils repassent au vert sans intervention. Un `up -d --wait` sur une dépendance `service_healthy` rend donc un échec alors que le service guérit seul ; relancer `up -d` **sans** `--force-recreate` démarre le sidecar idle-monitor resté en attente.
+
+### Éviction pendant une réparation de l'embedder (arbitrage #28423, choix a)
+
+Le placement du 2026-11-24 reste tel quel. Pendant une réparation de l'embedder, la lane `myia-po-2023:vllm` peut arrêter `comfyui-qwen` et `tts-api` pour libérer la VRAM du GPU 0, puis les relancer, sous quatre conditions :
+
+1. **Seulement en panne constatée** : moteur figé ou en échec d'initialisation, avec la mesure de VRAM libre qui montre que le seuil (12 288 MiB) n'est pas atteint. L'éviction n'est jamais préventive.
+2. **Arrêt, jamais suppression** : `docker stop`, puis `docker start` dès que le moteur répond. Aucun changement de compose, aucune re-création.
+3. **Prévenir dans le même cycle** : une ligne sur le dashboard `workspace-CoursIA` (services arrêtés, heure d'arrêt, heure de relance, durée).
+4. **Ne pas évincer pendant un cours annoncé** sur les dashboards CoursIA, où les services GenAI peuvent être en usage.
+
+### Quantization Settings per Service
+
+| Service | Hôte | Model | Quantization | Idle VRAM |
+|---------|------|-------|-------------|-----------|
+| comfyui-qwen | po-2023 | Qwen Image Edit 2509 | fp16 (fp8 checkpoint) | ~6-8 GB |
+| whisper-api | po-2023 | faster-whisper-large-v3-turbo | int8_float16 | ~4-6 GB |
+| demucs-api | po-2023 | htdemucs_ft | fp16 | ~4 GB |
+| vllm-zimage | po-2023 | Z-Image-Turbo | bfloat16 (fp8 opt via `VLLM_QUANTIZATION=fp8`) | ~5-10 GB |
+| sd-forge-main | po-2023 | SD Forge SDXL | xformers fp16 | ~6-10 GB |
+| forge-turbo | po-2023 | SD Forge Turbo | xformers fp16 | ~6-10 GB |
+| tts-fishaudio | po-2023 | FishAudio S2-Pro | fp16 (`--half`) — 20,3 Go de VRAM mesurés ; NF4 : 5,00 Go de **fichiers** via le fork, VRAM non mesurée (voir README du service) | ~20 GB |
+| tts-api | po-2023 | Kokoro (`DEFAULT_TTS_MODEL=kokoro`) | fp32/fp16 par défaut, chargé à la demande (`PRELOAD_MODEL=false`) | 0 au repos |
+| tts-kokoro | po-2023 | Kokoro TTS | fp32/fp16 default | ~1-2 GB |
+| tts-zonos3 | po-2023 | ZONOS3-Mini | Q4_0 (4 bits par poids) pour 85,2 % des éléments du backbone `backbone-ptq.gguf` — unique quant publié par l'éditeur pour ce runtime ; décodeur audio F16/F32 (README du service) | +1,9 Go au chargement, +2,5 Go en charge, et +3,3 Go après deux heures de trafic (VRAM non rendue, 2026-11-27) ; résidente tant que le conteneur tourne, 0 une fois arrêté |
+| musicgen-api | po-2023 | MusicGen-medium | fp16 | ~10 GB |
+| qwen-asr-api | po-2023 | Qwen3-ASR-1.7B | bfloat16 | ~3-4 GB |
+| comfyui-video | po-2023 | HunyuanVideoWrapper | fp16 | varies |
+| whisper-webui | po-2023 | Whisper WebUI | unknown | varies |
+
+### Quantification — mesures du 2026-10-29
+
+Relevé de départ de la RTX 3090 de `po-2023` (24 576 MiB) : **23 419 MiB occupés**, avec `vllm-zimage` en fp8, `tts-fishaudio` en fp16 (`--half`), la pile `tts-multi`, Whisper et un serveur d'embeddings. Chaque ligne du tableau ci-dessus est donc une question de quantification, pas une fatalité.
+
+**Instantané daté, pas le placement actuel** : à la date de ce relevé, un serveur d'embeddings était compté dans l'occupation de la 3090. Le serveur d'embeddings du banc (`qwen3_4b_awq_embedding_server`, workspace `vllm`) porte aujourd'hui `CUDA_VISIBLE_DEVICES=0` + `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc la 3080 Ti (relevé du 2026-11-27, §GPU Layout). Les deux indications ne se contredisent pas : l'une est un instantané du 2026-10-29, l'autre la mesure du jour.
+
+Dérivés quantifiés mesurés pour `fishaudio/s2-pro` (tailles réelles fichier par fichier, `api/models/<repo>?blobs=true`) :
+
+| Dérivé | Total | Remarque |
+|---|---|---|
+| `groxaxo/s2-pro-BnB-4Bits` | **5,00 Go** | NF4 — **exige le fork** `groxaxo/fish-speech-int4-patch` |
+| `scarxity/fish-speech-s2-pro-nf4` | 5,00 Go | NF4 |
+| `baicai1145/s2-pro-w4a16` | 6,13 Go | safetensors |
+| `drbaph/s2-pro-fp8` | 8,05 Go | fp8 |
+
+Écart de référence — **attention, deux grandeurs de nature différente** : le fp16 occupe **20,3 Go de VRAM résidente** au warm-up (mesure du 2026-10-06), tandis que les **5,00 Go du NF4 sont une taille de fichiers** (somme des blobs du dépôt, `?blobs=true`), **pas une mémoire d'exécution**. Le « facteur 4 » est donc un rapport **poids-sur-VRAM contre poids-sur-disque**, pas un rapport VRAM/VRAM : la **VRAM résidente du NF4 n'est mesurée nulle part**, et la model card vise elle-même « 12 GB+ VRAM » pour ce dérivé. Ce qui est établi : le **poids téléchargé** tombe de 20,3 Go à 5,00 Go, et la cible de la model card rend l'hébergement en NF4 envisageable sur une carte de 12 Go et plus — à confirmer par un warm-up NF4 mesuré, qui n'est pas fait à ce jour. Le piège vérifié (ajouter `bitsandbytes` et `accelerate` ne suffit pas : le loader officiel ne lit pas un state dict préquantifié) est détaillé dans [`docker-configurations/services/tts-fishaudio/README.md`](../../docker-configurations/services/tts-fishaudio/README.md).
+
+### Politique d'hébergement — le plus petit quant, et le sleep
+
+Un service s'héberge dans la **plus petite quantification qui tient** ; fp16/bf16 est un dernier recours documenté, jamais le point de départ. Un modèle chargé qui ne sert pas consomme la ressource qu'il prétend économiser : le régime attendu est **chargement à la demande, endormissement ensuite**. Le geste de vérification est `python scripts/genai-stack/genai.py quant summary`, qui confronte la quantification configurée à celle que le service charge réellement.
+
+#### Chercher le quant communautaire avant de conclure qu'un modèle ne rentre pas
+
+L'absence de flag `--quantization` dans une image ne dit rien de ce que la communauté a publié : c'est une limite d'outillage, pas une impossibilité du modèle.
+
+```bash
+# dérivés quantifiés d'un modèle donné
+curl -s "https://huggingface.co/api/models?other=base_model:quantized:<org>/<model>&limit=50"
+# recherche large, puis filtrer int4|int8|awq|gptq|gguf|nf4|w4a16|fp8|bnb
+curl -s "https://huggingface.co/api/models?search=<model>&limit=60"
+# tailles réelles, fichier par fichier — le nom du repo n'est pas une mesure
+curl -s "https://huggingface.co/api/models/<repo>?blobs=true"
+```
+
+- Mesurer la **taille totale** (`siblings[].size`) et retenir le plus petit dérivé qui fait le travail.
+- **Écarter les dérivés MLX** (Apple) : nos machines sont NVIDIA.
+- Distinguer un `.pth`/`.safetensors` BnB d'un **GGUF** (runtime llama.cpp) : deux chemins d'exécution différents.
+- Un checkpoint quantifié peut exiger une dépendance absente de l'image : c'est **une couche à ajouter**, pas un moteur à reconstruire — `docker run --rm --entrypoint /app/.venv/bin/python <image> -c "import bitsandbytes"`.
+
+#### Le piège du loader : un state dict préquantifié n'est pas lu par le loader officiel
+
+Ajouter `bitsandbytes` et `accelerate` ne suffit pas. Sur `fishaudio/s2-pro`, charger le dérivé NF4 avec le loader upstream échoue : le loader reconstruit les poids depuis la configuration d'origine et ignore les tenseurs préquantifiés. Le chemin qui fonctionne est celui du **fork** qui accompagne le dérivé (`groxaxo/fish-speech-int4-patch` pour `groxaxo/s2-pro-BnB-4Bits`). Détail vérifié : [`docker-configurations/services/tts-fishaudio/README.md`](../../docker-configurations/services/tts-fishaudio/README.md).
+
+#### vLLM — trois précautions, pas une
+
+1. **Les endpoints n'existent qu'en mode dev.** `POST /sleep` et `/wake_up` ne sont servis qu'avec `VLLM_SERVER_DEV_MODE=1`, que la [doc vLLM](https://docs.vllm.ai/en/latest/features/sleep_mode.html) qualifie d'endpoints à ne pas exposer aux utilisateurs. Nos services sont publiés derrière des URLs `*.myia.io` : ils se pilotent **derrière le proxy**, jamais exposés.
+2. **Le niveau décide de ce qu'on libère.** **Niveau 1** décharge les poids **en RAM CPU** (la doc demande « enough CPU memory ») ; **niveau 2** les jette.
+3. **Le critère de choix est la RAM hôte, pas la VRAM.** Un sommeil de niveau 1 sur une machine dont la mémoire est déjà tendue **déplace la pression au lieu de la libérer** : il rend la carte et dépose le modèle dans la RAM que les runners ou le moteur voisin réclament.
+
+### Idle Management
+
+**Built-in lazy loading (auto-unload after 5 min idle):**
+- `whisper-api`, `musicgen-api`, `demucs-api`, `qwen-asr-api` — use `shared/lazy_model.py` with `IDLE_TIMEOUT=300`
+
+**External idle monitor sidecars:**
+- `comfyui-qwen`, `comfyui-video` — `comfyui_idle_monitor.py` (calls `/free` to unload models). Fail-safe tri-state : si l'état du serveur est indéterminable (API injoignable / auth échouée), le check est **sauté** — jamais de `/free` à l'aveugle ; et la queue est relue à l'instant du tir (un prompt démarré entre la mesure et le `/free` l'annule). Avant ce garde-fou, un token stale post-restart déclenchait `/free` en boucle toutes les ~67 s, y compris pendant une génération active → crash serveur (exit 0, reboot 7-8 min, incident 2026-08-25).
+- `vllm-zimage`, `tts-fishaudio` — `service_idle_monitor.py` (stops container)
+- `sd-forge-main` — `service_idle_monitor.py` with HTTP Basic Auth (Caddy reverse proxy)
+
+**Wake-on-demand** (`shared/service_wake.py`): a stopped container has no
+listener, so a notebook hitting an idle-stopped service gets HTTP 502 until a
+manual `docker start` + warm-up. `service_wake.py` is the demand-side counterpart
+to `service_idle_monitor.py` — it probes `/health` and, if down, issues
+`docker start <container>` then polls until healthy:
+
+```bash
+python docker-configurations/services/shared/service_wake.py musicgen-api \
+  --health-url http://localhost:8192/health -v
+```
+
+```python
+from service_wake import ensure_service_up
+if ensure_service_up("musicgen-api", "http://localhost:8192/health"):
+    # safe to call POST /v1/generate (transparent warm-up done)
+    ...
+```
+
+**Notebook-side wrapper** (`MyIA.AI.Notebooks/GenAI/shared/helpers/genai_service.py`):
+a drop-in for `requests.get/post` that makes the wake-on-demand **transparent at
+the notebook level** — no need to import `service_wake` or handle 502. It resolves
+a short name from a registry (12 services: ports + health paths verified), wakes
+the container if idle-stopped, waits for warm-up, then issues the HTTP request:
+
+```python
+from helpers.genai_service import call_service
+
+# Drop-in for requests.get("http://localhost:8192/v1/models")
+resp = call_service("musicgen", "/v1/models")
+
+# POST with payload + API key (Bearer derived from MUSICGEN_API_API_KEY)
+resp = call_service("tts-kokoro", "/v1/audio/speech", method="POST",
+                    json={"text": "bonjour"})
+```
+
+The registry maps short names → `(container, port, health_path)`; an unknown name
+raises `KeyError`. For services outside the registry, use `call_service_generic()`
+with explicit `container`/`port`/`health_path`. Unit tests (CI-runnable, Docker
+mocked) lock the wake-then-call contract: `shared/helpers/tests/test_genai_service.py`.
+
+VRAM economy is preserved: the idle monitor still re-stops the service after
+`idle_timeout`. See issue #2982 for the A/B/C/D decision rationale (caller-side
+wake chosen over reverse-proxy / always-on / native-sleep).
+
+**No idle handling (low VRAM or always-on):**
+- `tts-kokoro` (~1-2 GB), `forge-turbo` (~6-10 GB), `whisper-webui` (varies)
+- `tts-zonos3` — aucun sommeil dans le runtime (ggml) : le modèle reste résident tant que le conteneur tourne. Pas de sidecar `service_idle_monitor.py` non plus : son activité se lit au seul corps de la réponse de santé (`check_service_activity`), qui est constant ici (`{"status":"ok"}`), donc il arrêterait le conteneur au milieu d'une synthèse. Arrêt à la main (`docker compose stop`), démarrage à la demande par l'appelant (`service_wake.ensure_service_up`). Détail : [`docker-configurations/services/tts-zonos3/README.md`](../../docker-configurations/services/tts-zonos3/README.md).
+
+**Routage par la passerelle `tts-multi`** : le service est aussi joignable sous la route `/zonos3/*` de la passerelle TTS (port 8196). La passerelle joint `host.docker.internal:1919` — le port publié sur la boucle locale de l'hôte — et non le réseau `zonos3-network` du service : y faire adhérer le service lierait sa résurrection au projet compose `tts-multi`, ce qui ne va pas avec un service `restart: "no"` démarré à la demande. La route présente le jeton `ZONOS3_ACCESS_TOKEN` à la place de la clé de la passerelle (le serveur rend `403` sur toute route dès que ce jeton est armé) et rend au client l'en-tête `X-Seed`, qui porte la graine réellement utilisée. Mesuré depuis le conteneur de la passerelle (2026-11-30) : `GET /v2/health` → 200, `GET /v2/speakers` → 27 voix. Détail : [`docker-configurations/services/tts-multi/README.md`](../../docker-configurations/services/tts-multi/README.md).
+
+## Configuration generale
+
+- **API keys** : `MyIA.AI.Notebooks/GenAI/.env` (template : `.env.example`)
+- **C# settings** : `MyIA.AI.Notebooks/Config/settings.json`
+- **Docker** : `docker-configurations/services/comfyui-qwen/.env`

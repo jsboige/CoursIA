@@ -1,0 +1,14 @@
+- name: "RL-01 Premiers Pas Stable Baselines3"
+  family: RL/.NET-Parity
+  python: MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb
+  csharp: MyIA.AI.Notebooks/RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pont pythonnet exécuté dans le carnet C# commis : cellule d'amorçage `#r \"nuget: pythonnet, 3.1.0\"` + `#load \"../Config/PythonNetLoader.cs\"`, qui appelle PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, \"stable_baselines3\"). Le même moteur que le jumeau Python est atteint depuis C# : stable_baselines3.PPO (learn, predict), gymnasium CartPole-v1 et evaluate_policy, sous Py.GIL(). Aucune réimplémentation de PPO du côté C# ; la boucle d'évaluation, les statistiques et les figures SVG y sont écrites en C#. Parité mesurée dans le carnet : la boucle C# et evaluate_policy rendent le même retour moyen sur 100 épisodes seedés (écart affiché nul) ; un entraînement en cinq tranches de 2 048 pas et un appel unique donnent des tenseurs identiques deux à deux."
+  known_differences:
+    - "Python : stable_baselines3.PPO + evaluate_policy + Monitor/DummyVecEnv + Matplotlib. C# : mêmes objets (stable_baselines3, gymnasium) atteints par le pont pythonnet vers un CPython où ils sont installés ; la boucle d'évaluation, l'écart-type, les tracés et les instantanés sont écrits en C#."
+    - "La vidéo du jumeau Python (VecVideoRecorder sur render_mode rgb_array, 500 pas enregistrés, model.predict(obs) sans deterministic=True, MP4 en base64 dans un lecteur HTML) devient deux tracés SVG et une bande de huit instantanés, pris en politique déterministe sur un seul épisode."
+    - "Abscisse de la courbe : le jumeau Python porte les retours d'exploration sur l'indice de l'épisode (libellé « Pas d'entrainement ») ; le jumeau C# porte ses quatre séries sur le nombre de pas d'entraînement."
+    - "Les figures C# sont des SVG produits par un traçeur écrit pour le carnet (PlotLines), sans Matplotlib : une figure est un texte."
+    - "Les versions exécutées sont affichées dans les sorties du carnet C# ; elles peuvent différer de celles des sorties du carnet Python commis, et cette entrée ne les recopie pas : comparez les deux sorties, c'est là qu'elles se lisent. L'entraînement tourne sur le processeur (device = cpu)."
+    - "Les trois exercices du jumeau C# restent ouverts. Les attentes chiffrées écrites à la main dans le jumeau Python ne sont pas reprises : la prose du carnet C# ne cite que ses propres sorties."

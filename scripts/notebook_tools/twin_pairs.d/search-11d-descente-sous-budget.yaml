@@ -1,0 +1,11 @@
+- name: "Search-11d Descente sous budget"
+  family: Search/Part1-Foundations
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "La descente pedagogique, la borne fractionnaire et la programmation dynamique sont les objets etudies ; Python utilise la bibliotheque standard et C# la BCL, sans solveur externe."
+  known_differences:
+    - "2026-11-30 (myia-ai-01:CoursIA), INTEGRATION RENDU TP (#29617, suivi #28872) : cote Python seul. Les exercices 1 a 3 deviennent des exemples guides credites kaiiine (PR #28245), code etudiant conserve ; les trois stubs C.1 de main restent en place comme exercices de remplacement, avec des enonces recentres sur ce qui les distingue des exemples. Aucun autre code de main ne change : les huit cellules de code de main sont conservees a l'identique et dans l'ordre ; trois cellules code ajoutees. Cote C# byte-identique a main. Carnet Python reexecute integralement (11 cellules code, 0 erreur). Asymetrie de TP volontaire ; attestation, pas reparation."
+    - "Les generateurs aleatoires Python et C# different : les instances et mesures diffèrent, avec les memes tailles, graines et budgets."
+    - "Les deux carnets distinguent les flips acceptes et les evaluations, et certifient le blocage seulement apres un balayage complet."

@@ -1,0 +1,34 @@
+# Manifeste des membres de l'archipel « permanente / affectation ».
+#
+# Organe : scripts/notebook_tools/check_archipelago_edges.py
+# Regle : issue #28329 (demande directe du mainteneur, 2026-11-24) --
+#   « Les ponts se font dans les deux sens [...] Le graphe de liens de
+#     l'archipel se verifie par script, chaque arete dans les deux sens. »
+#
+# Ce manifeste porte les MEMBRES, pas les aretes : une arete existe des
+# qu'un membre pointe vers un autre membre du manifeste ; l'organe signale
+# les aretes dont UNE SEULE direction existe. Un couple sans aucun lien
+# n'est donc pas signale (le manifeste ne prescrit pas de relation).
+#
+# Format : chemin relatif a la racine du depot <TAB> libelle.
+# Les lignes vides et les commentaires (commencant par #) sont ignores.
+#
+# --- Le hub et les membres de la serie Complexity ---
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb	Complexity-05c (hub) -- permanente en circuits arithmetiques, annonce VP != VNP
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb	Complexity-05 (Python) -- compter est plus dur que verifier
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb	Complexity-05 (C#) -- jumeau de 05
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb	Complexity-05b (Python) -- la permanente, frontiere quantique
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb	Complexity-05b (C#) -- jumeau de 05b
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb	Complexity-03d (Python) -- lecture critique des annonces
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb	Complexity-03d (C#) -- jumeau de 03d
+# --- Le pole affectation (GameTheory) ---
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb	Coalitions-04 -- l'algorithme de Kuhn-Munkres
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb	Coalitions-05 -- le lac assignment_lean par son certificat
+MyIA.AI.Notebooks/GameTheory/assignment_lean/README.md	assignment_lean (lac Lean) -- card_eq_permanent
+# --- Le pont formel (SymbolicAI / Lean) ---
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb	ANALYSE-12 -- comptage des couplages parfaits
+# --- Les consommateurs de la formule (Sudoku, Search) ---
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb	Sudoku-15 (Python) -- resolution probabiliste, formule de Ryser
+MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-CSharp.ipynb	Sudoku-15 (C#) -- jumeau de Sudoku-15
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb	App-21 (Python) -- voice leading minimal par affectation
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb	App-21 (C#) -- jumeau de App-21

@@ -1,0 +1,277 @@
+name: Notebook outputs required (H.4 schema)
+
+# C.1084 — ferme l'angle mort remonte par Hermes (PR #15631, Concern
+# 2026-09-11T19:06:00Z) :
+#
+#   'Invalid Notebook / outputs is a required property /
+#    Using nbformat v5.10.4 and nbconvert v7.17.1'
+#
+# Le notebook livre (Dynamics-05-Agents-Bornes-Lean.ipynb) avait 9/9
+# cellules code SANS la cle `outputs` (pas `outputs: []` vide -- la cle etait
+# absente du dict). Papermill a accepte (validator permissif), n'a rien
+# produit en sortie (kernel `lean4-wsl` hang faute de `.lake/`), et la cle
+# n'a jamais ete injectee. Le resultat : un notebook qui s'ouvre dans Jupyter,
+# parse en JSON, passe `execution_count is not None`, et EST pourtant invalide
+# contre le schema nbformat 5.10.4.
+#
+# Ce garde verifie la PRESENCE + le TYPE de `outputs` sur chaque cellule code.
+# Complement sans doublon du garde `notebook-execution-required.yml` (qui
+# verifie `execution_count != null`, zero erreur, C.1) et de
+# `notebook-cell-source-parses.yml` (parse de la cellule). Trois invariants
+# distincts, trois organes distincts -- la separation compte : un garde qui
+# tente de tous les porter devient opaque sur ses verdicts.
+#
+# Mandat Hermes explicite sur la PR #15631 : 'Creer l'organe de CI pour que ca
+# ne se reproduise pas'.
+#
+# Verdict :
+#   exit 0 -> PASS (toute cellule code a `outputs: list`)
+#   exit 1 -> FAIL (au moins une cellule manquante / mal typee)
+#   exit 2 -> erreur (notebook illisible / argument invalide)
+
+on:
+  # ABSORBE PAR LA VOIE RAPIDE sur `pull_request` (#25510, tranche T-A du
+  # 2026-11-12) : ce workflow ne declenche plus sur une PR, c'est
+  # `always-on-guards.yml` (job `always-on-guards`, garde anti-fork conservee)
+  # qui porte le verdict, dans UN checkout partage au lieu de deux. Le job
+  # `validate` a ete renomme byte-identique au nom du garde
+  # ("Notebook outputs required (H.4 schema)") : c'est la condition du
+  # `check_absorbed_check_run_identity.py`, qui VERIFIE au lieu d'exempter.
+  # Le recapitulatif collant (`advisory_sticky --organ
+  # notebook-outputs-required`) est repris par la voie rapide, dans le job
+  # `always-on-commenters` (le seul qui a le droit d'ecrire sur la PR).
+  # Les `paths:` d'origine vivent dans `scripts/ci/fast_lane_registry.py`
+  # (TRANCHE10 pour le verdict, TRANCHE42 pour le recapitulatif).
+  push:
+    branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/**/*.ipynb'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: notebook-outputs-required-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect-changes:
+    name: Detect notebook changes (outputs-required)
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # Garde anti-fork : un PR depuis un fork externe ne doit pas declencher
+    # ce job. Pattern repris de `notebook-execution-required.yml` pour
+    # coherence. Le job est GitHub-hosted (ubuntu-latest) -- le detecteur
+    # est stdlib-only et n'a besoin d'aucune specificite runner (cf.
+    # Hermes CONCERNS PR #15638 review 2026-09-11T20:33:58Z, B2).
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      notebooks: ${{ steps.detect.outputs.notebooks }}
+      has_notebooks: ${{ steps.detect.outputs.has_notebooks }}
+    # #23349 : borne explicite. Mesure du 2026-11-04 sur les 3 derniers
+    # runs verts de ce job : max 0.22 min. Marge large (le defaut
+    # d'Actions est 6 h, et un job fige tient son slot tout ce temps).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Detect changed notebooks
+        id: detect
+        run: |
+          # PR : diff contre la base. push : pas d'inputs -- on scanne HEAD.
+          if [ -n "${{ github.event.inputs.notebook_paths }}" ]; then
+            NOTEBOOKS="${{ github.event.inputs.notebook_paths }}"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            # PR : diff contre la base.
+            # Un carnet RENOMME *et* MODIFIE par la meme PR sort en R<score> ;
+            # l'ancien filtre (A, C et M seuls) ecartait tout statut R, donc le
+            # carnet n'entrait dans aucun perimetre et la verification des
+            # sorties ne le voyait jamais (meme defaut que sur la porte voisine,
+            # elle corrigee par #29423 -- mesure fondatrice #29283). --name-status
+            # + --find-renames lit les renommages ; l'awk garde tout statut sauf
+            # un renommage PUR (R100) : un deplacement pur n'a pas change le
+            # contenu, donc il n'a pas pu gagner un defaut (#24068). Une COPIE
+            # garde sa place : c'est un fichier neuf du depot, meme si son
+            # contenu vient d'un autre, et l'organe la verifie aussi.
+            NOTEBOOKS=$(git -c core.quotePath=false diff --find-renames --name-status \
+              origin/${{ github.base_ref }}...HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' \
+              | awk -F'\t' '$1 ~ /^[ACMR]/ && $1 !~ /^R100$/ { print $NF }' \
+              || true)
+          else
+            # push to main : scan complet via git ls-tree du tree courant.
+            NOTEBOOKS=$(git ls-tree -r --name-only HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' || true)
+          fi
+
+          # Filtrer checkpoints, archives, _output, research (memes exclusions
+          # que dans check_latex_control_chars.py / check_notebook_outputs_required.py).
+          NOTEBOOKS=$(echo "$NOTEBOOKS" | grep -v '/.ipynb_checkpoints/' \
+            | grep -v '/archive/' | grep -v '/_output/' | grep -v '/research/' \
+            || true)
+
+          # grep -c imprime "0" ET exit 1 sur no-match ; "|| echo 0" ajouterait
+          # un second "0", produisant une ligne $GITHUB_OUTPUT invalide.
+          # "|| true" garde le "0" de grep et avale juste l'exit.
+          COUNT=$(echo "$NOTEBOOKS" | grep -c '\.ipynb$' || true)
+          echo "notebooks<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$NOTEBOOKS" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "has_notebooks=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Detected $COUNT notebook(s) changed"
+
+  validate:
+    name: Notebook outputs required (H.4 schema)
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    needs: detect-changes
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && needs.detect-changes.outputs.has_notebooks > 0
+
+    # #23349 : borne explicite. Mesure du 2026-11-04 sur les 3 derniers
+    # runs verts de ce job : max 3.13 min. Marge large (le defaut
+    # d'Actions est 6 h, et un job fige tient son slot tout ce temps).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # Pas de `actions/setup-python` ici : ubuntu-latest fournit deja Python,
+      # et le detecteur utilise UNIQUEMENT la stdlib (json + pathlib +
+      # subprocess). C'est le contraste voulu avec notebook-execution-required
+      # (qui depend de nbformat pour H.1/H.3) : ce garde est volontairement
+      # minimal pour rester rapide et deterministe -- son role est de completer,
+      # pas de dupliquer.
+
+      - name: Run outputs-required check
+        # Pattern miroir de notebook-execution-required.yml :
+        # `tee` au lieu de `>` seul pour preserver stdout visible ;
+        # `set +e` + PIPESTATUS capture pour laisser le rc du detecteur
+        # driver le verdict (sans cela, un bug dans la passe `tee` cacherait
+        # le rc reel).
+        run: |
+          set +e
+          python3 scripts/notebook_tools/check_notebook_outputs_required.py \
+            --pr-diff origin/${{ github.base_ref }} HEAD \
+            --json 2>&1 | tee /tmp/outputs_required.json
+          VALIDATOR_EXIT=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$VALIDATOR_EXIT" -ne 0 ]; then
+            echo ""
+            echo "::error::Notebook outputs-required check failed (exit $VALIDATOR_EXIT)."
+            echo "Cause: at least one code cell is missing or has a non-list 'outputs' key."
+            echo "Fix: re-execute the notebook so Papermill populates 'outputs',"
+            echo "     OR add 'outputs: []' explicitly to the affected cells."
+            echo ""
+            echo "Validator JSON output:"
+            cat /tmp/outputs_required.json
+            exit 1
+          fi
+
+          OCCURRENCES=$(python3 -c "import json; print(json.load(open('/tmp/outputs_required.json'))['occurrences'])")
+          echo "All notebooks pass: $OCCURRENCES defective code-cell(s) found."
+
+      - name: Post validation summary
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = '## Notebook outputs-required (H.4 schema): ';
+            let status = 'SKIPPED';
+            let summary = '';
+            try {
+              const results = JSON.parse(fs.readFileSync('/tmp/outputs_required.json', 'utf8'));
+              const total = results.occurrences || 0;
+              const nbCount = (results.notebooks || []).length;
+              const errCount = (results.errors || []).length;
+              if (total > 0) {
+                status = 'FAIL';
+                body += `**FAIL** (${total} defective cell(s) in ${nbCount} notebook(s))\n\n`;
+                for (const r of (results.notebooks || [])) {
+                  body += `### ${r.notebook}\n\n`;
+                  for (const d of (r.defects || [])) {
+                    body += `- cell#${d.cell_index} id=${d.cell_id}: ${d.reason}\n`;
+                  }
+                  body += `\n`;
+                }
+                body += `### How to fix\n\n`;
+                body += 'A code cell without an `outputs` key violates the nbformat 5.10.4 strict schema:\n\n';
+                body += '```python\n';
+                body += '# Option 1: re-execute the notebook so Papermill fills outputs\n';
+                body += 'python scripts/notebook_tools/notebook_tools.py execute <path>\n\n';
+                body += '# Option 2: add an empty outputs list explicitly (stub cells)\n';
+                body += '# Find cells missing the key in the .ipynb JSON and add:\n';
+                body += '#   "outputs": [],\n';
+                body += '# immediately after the "source" entry.\n';
+                body += '```\n\n';
+                body += 'See Hermes Concern on PR #15631 (2026-09-11T19:06:00Z) for the founding incident.\n';
+              } else if (errCount > 0) {
+                status = 'ERROR';
+                body += `**ERROR** (${errCount} unreadable notebook(s))\n\n`;
+                for (const e of (results.errors || [])) {
+                  body += `- ${e.notebook}: ${e.error}\n`;
+                }
+              } else {
+                status = 'PASS';
+                body += `**PASS** (every code cell carries an \`outputs: list\`)\n`;
+              }
+              summary = body;
+            } catch (e) {
+              summary = body + 'SKIPPED (validator did not produce JSON)\n';
+            }
+            core.info(summary);
+
+            // #15511 -- le SUCCES ne parle plus. Le resume part dans un
+            // FICHIER ; l'etape suivante decide : section ecrite si
+            // l'organe a quelque chose a signaler, section RETIREE (et rien
+            // ecrit si elle n'existe pas) sur un run vert.
+            // L'echec de cette ecriture ne doit JAMAIS rougir la gate (lecon
+            // notebook-execution-required : un step cosmique ne rougit
+            // jamais une execution-verdict step).
+            try {
+              fs.writeFileSync('/tmp/outputs_required_summary.md', summary);
+              fs.writeFileSync(
+                '/tmp/outputs_required_state',
+                (status === 'PASS' ? 'success' : 'advisory'));
+            } catch (e) {
+              core.warning('Could not stage outputs-required summary: ' + e.message);
+            }
+
+      # #15511 -- UN SEUL commentaire collant par PR, une section par
+      # organe (`scripts/ci/advisory_sticky.py`). Le succes ne cree aucun
+      # commentaire : il retire sa section, ou ne fait rien s'il n'y en a
+      # pas. Le signal BLOQUANT reste dans le check-run rouge de l'etape
+      # "Run outputs-required check" : ce commentaire n'en est qu'un
+      # recapitulatif, jamais son canal.
+      - name: Publish (or retract) the outputs-required advisory section
+        if: always() && github.event_name == 'pull_request'
+        # #24441 -- la publication est COSMETIQUE : elle ne porte ni le
+        # verdict outputs (qui reste dans le check-run rouge de l'etape
+        # "Run outputs-required check") ni aucun canal de blocage. Une
+        # erreur d'API ici (quota, 5xx, PR fermee entre-temps) ne doit
+        # donc JAMAIS rougir la gate -- c'est le contrat que le commentaire
+        # :206-208 pose pour l'ecriture du resume, et l'etape qui publie
+        # ce resume portait l'inverse. Motif maison : `continue-on-error`
+        # (cf. always-on-guards.yml, always-on-metadata-guards.yml).
+        # `if: always()` reste : un verdict ROUGE doit toujours pouvoir
+        # publier son recapitulatif.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -e
+          if [ ! -f /tmp/outputs_required_state ]; then
+            echo "::warning::outputs-required: no staged summary (validator did not run)."
+            exit 0
+          fi
+          if [ "$(cat /tmp/outputs_required_state)" = "success" ]; then
+            python3 scripts/ci/advisory_sticky.py --pr "$PR" --organ notebook-outputs-required --clear
+          else
+            python3 scripts/ci/advisory_sticky.py --pr "$PR" --organ notebook-outputs-required --body-file /tmp/outputs_required_summary.md
+          fi

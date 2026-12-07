@@ -1,0 +1,342 @@
+name: Markdown table syntax advisory
+
+# Source-level lint for GFM markdown table syntax defects (#10097, sub-issue of
+# #3966). The scanner (scripts/notebook_tools/scan_md_table_syntax.py) detects
+# seven pathologies that break table rendering: COL_MISMATCH (bare unescaped |
+# in a cell), CODE_SPAN_PIPE and notebook-only MATH_SPAN_PIPE (the notebook
+# renderer does not protect either span), NO_SEP (missing |---| separator),
+# NO_BLANK_BEFORE/AFTER (paragraph glued to the table), and ORPHAN_TABLE_ROW.
+# This workflow makes
+# defects in *.ipynb markdown cells and *.md / README* files VISIBLE on the PR.
+#
+# ADVISORY, never blocking (mirrors exercises-advisory.yml, #8814 acceptance 5):
+# the job ALWAYS exits 0. The actionable payload is the `markdown-table-syntax`
+# LABEL, never the green job conclusion (which is green by construction). A
+# reviewer who reads only "exit 0" as "conforming" has read the wrong signal.
+#
+# Advisory (not blocking) on purpose: the day-1 fleet residual is non-trivial
+# (LaTeX-heavy families carry genuine d-sep / norm-bar cases), and GitHub's
+# renderer is lenient on some NO_BLANK_BEFORE cases. Surfacing for human triage
+# is the right grain; promoting to a blocking gate is a separate decision, to
+# revisit once the residual is at 0 and stable (cf exercises-advisory "Hors
+# scope").
+#
+# Per-PR scope: runs the scan ONLY on the *.ipynb / *.md modified by the PR, not
+# a repo-wide scan on every push (the canon scan_md_table_syntax.py consumes the
+# path list; the workflow does not re-implement detection).
+#
+# Tranche 2 #12817: the per-PR fork guard died with the pull_request trigger
+# (false under schedule -> job SKIPPED, organ extinguished). The nocturne
+# scans the last-24h window of main; labels are PR-only and noop'd at night.
+#
+# #16207 -- the PR-time trigger is BACK, without the cost that killed it.
+# #12817 tranche 1 removed pull_request because each run cloned the full
+# 2.22 Go working tree (stratification user 2026-08-23: "les jobs lourds
+# devraient être payés une fois par fournée"). The founding incident that
+# reopened the question: #16177 -- a CODE_SPAN_PIPE in the intro table
+# merged with NO signal; the first pair of eyes on it was a post-merge
+# human comment. The re-introduction keeps the stratification honest:
+#   - `paths` fires ONLY for the file trees this guard scans (*.ipynb /
+#     *.md / *README*), plus its own wiring and the two scripts it runs;
+#   - the checkout materializes the scan toolbox ONLY (blob:none partial
+#     clone), then the changed files' blobs on demand via
+#     `git sparse-checkout set --no-cone --stdin` (#17306 : `add` est cassé
+#     sur les paths fichier -- option retirée des git récents, sanitize cone
+#     sinon) -- never the full working tree.
+# Marginal cost per PR: one metadata clone + the changed files' blobs + a
+# pure-Python scan, on the self-hosted ephemeral leg. The nocturne is
+# unchanged (it also scans only the last-24h window's changed files).
+# Rejected alternative (arbitrage consigné): re-housing the scan as a leg
+# of always-on-guards.yml (mutualized checkout) -- rejected for blast
+# radius: coupling an advisory labeler into the critical-path gate organs
+# changes their failure surface for a signal that must stay advisory.
+
+# ABSORPTION PARTIELLE PAR LA VOIE RAPIDE (#22209 tranche 1, registre
+# TRANCHE27) : seule la jambe PER-PR est absorbee -- le declencheur
+# `pull_request` est retire ci-dessous et la payload label
+# (`markdown-table-syntax`) demenage dans le CORPS du check-run absorbe
+# (precedent TRANCHE6 deaccent). La jambe NOCTURNE (schedule 03:15, sweep
+# 24 h de main + commentaire marker-garde sur #13660) RESTE ICI : elle est
+# post-merge par nature et n'a pas d'equivalent PR-triggered dans la voie
+# rapide. Le nom de job reste inchanger (contrat d'identite
+# `check_absorbed_check_run_identity.py`) et le `workflow_dispatch` reste
+# pour la re-mesure manuelle. Le bloc `paths:` PR d'origine est conserve en
+# commentaire pour tracabilite :
+#   pull_request:
+#     paths: ['**/*.ipynb', '**/*.md', '**/*README*',
+#             '.github/workflows/markdown-table-guard.yml',
+#             'scripts/notebook_tools/scan_md_table_syntax.py',
+#             'scripts/notebook_tools/md_table_sweep_comment.py']
+
+on:
+  schedule:
+    # Nocturnal sweep -- post-merge main verification.
+    # Tranche 1 #12817 : sortir les advisory lourds de pull_request
+    # (clone 2.22 Go par run). Stratification user 2026-08-23 :
+    # "les jobs lourds devraient être payés une fois par fournée".
+    - cron: '15 03 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Upsert the marker-guarded MD-TABLE-SWEEP comment on the rendezvous issue (default: dry-run). See #13660.'
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  pull-requests: write
+  # Used only to post the marker-guarded sweep comment (#13660); the job stays
+  # advisory (exit 0), it never closes anything nor blocks a merge.
+  issues: write
+
+concurrency:
+  group: markdown-table-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  md-table-syntax-advisory:
+    name: "Markdown table syntax advisory (label, non-blocking)"
+    # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
+    # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
+    # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
+    # fork n'atteint le runner. Retour arriere = revert de la PR.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 15 derniers
+    # runs verts : max 0.5 min. Le defaut d'Actions est 6 h, et un job
+    # fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      # 2026-10-27 (#22722) : la commande qui echoue est le `git checkout --force -B`
+      # final d'actions/checkout, pas son clean/reset interne (run 40476005592 :
+      # clean et reset passent, "HEAD is now at eb8ab03489", puis le checkout
+      # refuse le carnet JEPA "not uptodate; will not remove from working tree").
+      # Ce refus est la verification de retrait du retrecissement sparse
+      # (apply_sparse_checkout, WARNING_SPARSE_NOT_UPTODATE_FILE, git 2.43.0) :
+      # a blob inchange, elle compare le fichier au blob de l'index ; ni --force
+      # ni le reset interne ne la contournent. Mitigation EMPIRIQUE, mecanisme
+      # NON TRANCHE : sur git 2.43.0 tout etat residuel reproduit localement est
+      # deja nettoye par le clean+reset du built-in (ce step rejoue la meme
+      # commande, sans effet ajoute), et l'etat qui a survecu a son reset n'est
+      # pas reproduit (mutation entre reset et checkout ? checkout interrompu ?).
+      - name: Restore the warm work tree before the sparse checkout
+        run: |
+          set -u
+          if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+            if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
+              echo "::warning::[heal-worktree] probe git status muet -- etat de l'arbre inconnu, reset applique quand meme (#22722)"
+              dirty=""
+            fi
+            untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
+            first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
+            if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
+              echo "::warning::[heal-worktree] reset --hard a echoue -- le retrecissement sparse peut refuser (#22722)"
+            elif [ -n "$dirty" ]; then
+              echo "::notice::[heal-worktree] reset --hard effectue -- le job precedent avait laisse un etat sale (${first_dirty}) -- ${untracked} entree(s) non suivie(s) laissee(s) en place -- le retrecissement sparse passe (#22722)"
+            fi
+          fi
+      - name: Checkout PR (metadata + scan toolbox, never the full tree)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          # #16207 : le cout qui a tue le trigger etait l'arbre de travail
+          # complet (2.22 Go). Ici on ne materialise QUE la boite a outils du
+          # scan ; les blobs des fichiers modifies arrivent plus bas, a la
+          # demande, via `git sparse-checkout set --no-cone --stdin` sur
+          # changed.txt (#17306).
+          # fetch-depth: 0 reste requis : le diff 3-points BASE...HEAD lit le
+          # merge-base, et le nocturne resout la fenetre 24 h par rev-list.
+          sparse-checkout: |
+            /scripts/notebook_tools/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Advisory check on modified notebooks / markdown
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          # '' under schedule/dispatch (no PR context) -> nocturne window below.
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          LABEL_DEFECT: markdown-table-syntax
+        run: |
+          set -uo pipefail
+
+          # ---- Nocturne window (#12817 tranche 2) ----
+          # Under schedule/dispatch there is no PR: BASE is empty. Resolve the
+          # last 24 h of main so the sweep measures the day's merged apport.
+          # Labels are PR-only -- noop'd when there is no PR to label.
+          NOCTURNE=0
+          if [ -z "${BASE:-}" ]; then
+            NOCTURNE=1
+            BASE=$(git rev-list -1 --before="24 hours ago" HEAD)
+            [ -n "$BASE" ] || BASE=$(git rev-list --max-parents=0 HEAD | tail -1)
+            HEAD=$(git rev-parse HEAD)
+            PR_NUMBER=""
+            echo "Nocturne window: $(git rev-parse --short "$BASE")..$(git rev-parse --short "$HEAD") (24 h of main)"
+          fi
+
+          # Added/modified *.ipynb + *.md + README* in the PR (deletions
+          # excluded). Skip vendored / archived trees where we do not enforce
+          # this (.lake/ Mathlib, docs/_archives/, node_modules).
+          # 3-point diff (#10403): merge-base...HEAD -- strictly this PR's apport.
+          # CR #16207 : -z (enregistrements NUL-separes) + grep -z partout. Un
+          # split whitespace casserait chaque nom a espaces du depot ('Créateur
+          # de mail personnalisé.ipynb', 'Conférence Tech 2025', 'Correction
+          #  Activités GenAI.md', ...) en argv orphelins -> 0 fichier scannable
+          # -> exit 2 avale -> faux "Clean." (voir controle positif plus bas).
+          git diff -z --name-only --diff-filter=d "$BASE...$HEAD" \
+            -- '*.ipynb' '*.md' '*README*' \
+            | grep -z -v -E '^(\.lake/|docs/_archives/|node_modules/)' \
+            | grep -z -v $'\r$' > changed.txt || true
+          COUNT=$(tr -cd '\0' < changed.txt | wc -c | tr -d ' ')
+          echo "Modified *.ipynb/*.md/README* in scope: $COUNT"
+
+          # Label helpers (idempotent).
+          ensure_label() {
+            # #16207 : pas de 2>/dev/null -- le create a echoue en 422
+            # (description > 100 car.) en silence pendant des semaines parce
+            # que l'echec etait enterre ; stderr reste visible dans le log,
+            # seul l'exit reste non bloquant (|| true, advisory).
+            gh label create "$1" --description "$2" --color "$3" --force || true
+          }
+          set_label()   { gh pr edit "$PR_NUMBER" --add-label "$1" || true; }
+          unset_label() { gh pr edit "$PR_NUMBER" --remove-label "$1" 2>/dev/null || true; }
+          if [ "$NOCTURNE" -eq 1 ]; then
+            # No PR to label at night: the signal stays in the run output.
+            ensure_label() { true; }
+            set_label()   { true; }
+            unset_label() { true; }
+          fi
+
+          # #16207 : description <= 100 caracteres (limite API GitHub -- le
+          # texte long d'origine rendait le create en 422 a chaque run,
+          # silencieusement, et le label n'a jamais existe).
+          ensure_label "$LABEL_DEFECT" "Table syntax defect in changed files (CODE_SPAN_PIPE, NO_SEP, ...). Advisory. See #10097." "d93f0b"
+
+          # ---- Controle positif CR #16207 : nom in-scope avec espaces ----
+          # Tourne a CHAQUE run (meme sans fichier in-scope dans la PR, meme
+          # en nocturne) : il gate la FIABILITE de la mesure, pas le contenu.
+          # Le fichier "md-table controle.md" porte trois lignes pipe sans
+          # separateur (NO_SEP) et doit rendre total >= 1. Un split
+          # whitespace a l'ancienne casserait ce path en argv orphelins ->
+          # exit 2 -> controle rouge. Il ne nourrit jamais le label.
+          SCAN_RC=0
+          CONTROL="$RUNNER_TEMP/md-table controle.md"
+          printf '| a | b |\n| c | d |\n| e | f |\n' > "$CONTROL" || true
+          python scripts/notebook_tools/scan_md_table_syntax.py --json "$CONTROL" > control.json 2>/dev/null
+          CTRL_RC=$?
+          CTRL_TOTAL=0
+          if [ "$CTRL_RC" -eq 0 ]; then
+            CTRL_TOTAL=$(python -c "import json,sys; print(json.load(open('control.json'))['total_findings'])" 2>/dev/null) || true
+          fi
+          if [ "${CTRL_TOTAL:-0}" -lt 1 ]; then
+            echo "::error::positive control failed (rc=$CTRL_RC, total=$CTRL_TOTAL) -- whitespace argv is lossy, measurement unreliable"
+            SCAN_RC=1
+          else
+            echo "Positive control passed (whitespace filename fed to argv: $CTRL_TOTAL NO_SEP finding)"
+          fi
+          rm -f "$CONTROL" control.json
+
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No in-scope files to scan."
+            # CR #16207 : meme sans fichier in-scope, un controle de mesure
+            # echoue (SCAN_RC != 0) interdit l'unset -- le rouge reste.
+            if [ "$SCAN_RC" -eq 0 ]; then
+              unset_label "$LABEL_DEFECT"
+            else
+              echo "::warning::measurement control failed -- leaving '$LABEL_DEFECT' label untouched"
+            fi
+            exit 0
+          fi
+
+          # Advisory: the job ALWAYS exits 0. The actionable signal is the
+          # LABEL decided from the JSON total below.
+          # #16207 : materialiser les cibles du scan -- et elles seules. Le
+          # checkout d'entree est sparse (boite a outils uniquement) ; le diff
+          # --name-only ci-dessus n'a lu que les arbres (blob:none suffit) ;
+          # les blobs des fichiers modifies arrivent ici via le promissor du
+          # clone partiel. #17306 : set (pas add) -- `sparse-checkout add`
+          # n'accepte plus `--no-cone` sur les git recents (rc 129, usage :
+          # add [--skip-checks] (--stdin | <patterns>)) et, sur les git qui
+          # l'acceptent encore, applique le sanity-check "pattern = directory"
+          # du mode cone aux paths FICHIER (fatal "... is not a directory",
+          # exit 128 -- mesure run 35590181655). `set --no-cone --stdin` est
+          # valide sur toutes les generations (2.26+), ecrit des patterns
+          # LITTERAUX en non-cone (un path fichier materialise ce fichier) et
+          # remplace le pattern set entier : on re-nourrit le pattern outils
+          # pose par actions/checkout en tete. Les PATHS restent OCTETS-EXACTS
+          # (mapfile -d '' -> une ligne entiere par pattern, noms a espaces
+          # preserves, CR #16207).
+          mapfile -d '' PATHS < changed.txt
+          { printf '%s\n' '/scripts/notebook_tools/'
+            printf '%s\n' "${PATHS[@]}"
+          } | git sparse-checkout set --no-cone --stdin
+
+          # CR #16207 : le scanner rend exit 2 ("rien a scanner") quand aucun
+          # path argv ne nomme un fichier existant -- ce qui arrivait en
+          # silence apres le split whitespace. RC explicite : un echec du
+          # scanner = PANNE DE MESURE (total illisible), jamais un "Clean.".
+          python scripts/notebook_tools/scan_md_table_syntax.py --json "${PATHS[@]}" > payload.json 2> scan.err
+          SRC=$?
+          if [ "$SRC" -ne 0 ]; then
+            echo "::error::scan_md_table_syntax.py failed (rc=$SRC) -- $LABEL_DEFECT NOT touched"
+            if [ -s scan.err ]; then cat scan.err; fi
+            SCAN_RC=1
+          elif [ "$SCAN_RC" -ne 0 ]; then
+            echo "::error::positive control failed -- total unreliable, $LABEL_DEFECT NOT touched"
+          else
+            cat payload.json
+            TOTAL=$(python -c "import json,sys; print(json.load(open('payload.json'))['total_findings'])" 2>/dev/null) || true
+            echo "Total table-syntax defects in changed files: $TOTAL"
+            # Payload lisible en rc mais total non numerique = panne de
+            # mesure, jamais un "Clean.".
+            case "$TOTAL" in
+              ''|*[!0-9]*) echo "::error::payload unreadable (total='$TOTAL') -- $LABEL_DEFECT NOT touched"; SCAN_RC=1 ;;
+            esac
+          fi
+
+          # Label decision. CR #16207 : jamais d'unset sur un etat non mesure
+          # (SCAN_RC != 0) -- le label pose par un run precedent reste en
+          # place, le rouge vaut mieux qu'un faux "Clean.".
+          if [ "$SCAN_RC" -ne 0 ]; then
+            echo "::warning::table-syntax scan unreliable -- leaving '$LABEL_DEFECT' label untouched"
+          elif [ "$TOTAL" -gt 0 ]; then
+            set_label "$LABEL_DEFECT"
+            if [ "$NOCTURNE" -eq 1 ]; then
+              echo "::warning::Found $TOTAL markdown table syntax defect(s) in the last-24h window on main. See scan_md_table_syntax.py --check locally."
+            else
+              echo "::warning::Found $TOTAL markdown table syntax defect(s) in changed files (label '$LABEL_DEFECT' added). See scan_md_table_syntax.py --check locally."
+            fi
+          else
+            unset_label "$LABEL_DEFECT"
+            echo "Clean."
+          fi
+
+          # ---- Nocturne : upserter le verdict sur une issue de rendez-vous OUVERTE (#13660) ----
+          # Patron GRAIN-ORPHANS-SWEEP (#13086) : un verdict qui tombe dans un log
+          # planifie que personne n'ouvre est un organe muet (le scan trouvait,
+          # personne ne le voyait). On upserte un commentaire marker-garde
+          # (MD-TABLE-SWEEP) sur l'issue de rendez-vous. ADVISORY (exit 0) : pas
+          # de tag, pas de fermeture, pas de blocage de merge -- on route, ai-01
+          # tranche. apply : schedule toujours ; workflow_dispatch seulement si
+          # apply=true (defaut dry-run, le corps s'imprime pour controle).
+          # CR #16207 : pas de sweep sur un payload illisible (SCAN_RC != 0).
+          if [ "$NOCTURNE" -eq 1 ] && [ "$SCAN_RC" -eq 0 ]; then
+            WINDOW_DESC="$(git rev-parse --short "$BASE")..$(git rev-parse --short "$HEAD") (24 h de main)"
+            EXTRA=""
+            if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.apply }}" = "true" ]; then
+              EXTRA="--apply"
+            fi
+            python scripts/notebook_tools/md_table_sweep_comment.py \
+              --payload payload.json --window "$WINDOW_DESC" \
+              --issue 13660 $EXTRA || true
+          fi
+          exit 0

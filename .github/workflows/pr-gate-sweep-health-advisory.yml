@@ -1,0 +1,258 @@
+name: PR gate sweep health advisory
+
+# Form 1 of #11860 / #12588 -- the "last successful sweep run older than 1h"
+# alert. Complement to the dashboard line (form 2, written by ai-01 each
+# /coordinate cycle), which is the floor. See #12588 for the full framing:
+# #12547 removed the event-driven `workflow_run` path of pr-gate-rerun.yml, so
+# pr-gate-stale-sweep.yml is now the ONLY mechanism that re-aggregates a stale
+# `PR gate` verdict. If that sweep's scheduler stops -- saturated runners,
+# accidental disable, plan expiry on a repo inert 60 days -- no rescue remains
+# and nothing says so. This observer exists to say so.
+#
+# Why a DEDICATED schedule and not a job inside pr-gate-stale-sweep.yml: an
+# observer sitting inside the workflow it watches dies with it. The whole
+# point is to detect "the sweep's cron stopped", so this workflow keeps its
+# own cron, offset from the sweep's 7,27,47 so the two never collide. The
+# offset does NOT remove form 1's known limit -- both still share
+# runner-saturation -- which is exactly why #12588 insists form 2 (dashboard,
+# immune to runner failure) is the floor and form 1 is the complement.
+#
+# The workflow name carries "advisory" (ADVISORY_MARKER in scripts/pr_gate.py):
+# the PR gate then treats a red version of this check as non-blocking, so it
+# can rougir to surface the alarm without appearing to block a merge.
+#
+# 2026-09-09 (#15332): the observer itself went silent at 01:13Z WITH the rest
+# -- the last `event=schedule` run of the whole repository -- because its own
+# heartbeat was a `schedule:`. An observer that dies of the cause it reports
+# observes nothing. It now also fires on `push` to main: merges keep flowing
+# while the scheduler is mute, so the alarm still gets a chance to speak during
+# the exact outage it exists to report.
+#
+# Why `push` and not `workflow_run` on a frequent workflow (the first shape
+# #15332 suggested): a self-hosted job gated on `workflow_run` is refused by
+# scripts/ci/check_self_hosted_runner_policy.py (UNSAFE_TRIGGER -- workflow_run
+# can be reached by fork code). `push` is in SAFE_SELF_HOSTED_TRIGGERS and, on
+# `branches: [main]`, only ever runs repository-owned code -- the same property
+# the schedule-only routing relied on.
+#
+# 2026-09-10 repair (ai-01 dispatch): the cadence probe and the sweep-age probe
+# are the two sondes of this advisory. A red first step used to SKIP the second
+# (default Actions short-circuit) -- the observer went half-blind exactly when
+# it was red. Both probes now always run (continue-on-error) and a final
+# aggregate step carries the red: one red probe must not silence the other.
+#
+# 2026-09-28 (#18292): both probes are honest but each carried a false positive
+# on the `push` leg, and together they made this advisory red on 37 of main's
+# 45 commits that day -- an observer red on almost every commit stops being
+# read, which is the same failure as being silent (the docstring of
+# scripts/ci/check_scheduler_liveness.py names it: "a permanently red organ on
+# a chronic condition gets ignored").
+#
+#   - cadence probe: a DEAD of the `schedule` delivery is CHRONIC since
+#     2026-09-09 (#15332 -- 30/60-min crons served every ~4h30). The `push` leg
+#     now passes `--dead-exit warning`: the verdict is unchanged and NO
+#     threshold moves, only the severity printed on that leg (::warning::,
+#     green step). `schedule` and `workflow_dispatch` keep the red -- those are
+#     the legs where a dead delivery is the thing being observed.
+#   - sweep-age probe: on `push`, this job and the sweep start from the SAME
+#     commit, so the probe read the PREVIOUS merge's success while its own
+#     commit's sweep was still running (run 36461754953 vs sweep 36461754984,
+#     same head_sha). It now asks first whether a sweep run carries this
+#     commit and is alive; if so the age has nothing to judge. When no live
+#     run carries it (rc 3) or the probe fails (rc 4), the age criterion below
+#     still decides -- the race guard cannot mask a sweep that is truly dead
+#     for this commit.
+#
+# Both fixes are the same shape: keep the measurement, stop recopying it as a
+# red onto a leg where it is not an incident. Neither weakens a gate.
+
+on:
+  schedule:
+    # Every 30 minutes on off-:00 minutes, offset from the sweep's 7,27,47.
+    - cron: '13,43 * * * *'
+  # Heartbeat independent of the `schedule` event class (#15332).
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read       # gh run list --workflow (Actions API)
+
+concurrency:
+  group: pr-gate-sweep-health-advisory
+  cancel-in-progress: false
+
+jobs:
+  health:
+    name: PR gate sweep health advisory
+    # Q35 etape 2 (#17397) : balayage cron pur-Python, aucun secret ni
+    # toolchain locale -- routage #14283 inverse, retour sur ubuntu-latest
+    # et sortie de SELF_HOSTED_WORKFLOW_ALLOWLIST dans le meme commit.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 5
+    steps:
+      # 2026-10-27 (#22722) : la commande qui echoue est le `git checkout --force -B`
+      # final d'actions/checkout, pas son clean/reset interne (run 40476005592 :
+      # clean et reset passent, "HEAD is now at eb8ab03489", puis le checkout
+      # refuse le carnet JEPA "not uptodate; will not remove from working tree").
+      # Ce refus est la verification de retrait du retrecissement sparse
+      # (apply_sparse_checkout, WARNING_SPARSE_NOT_UPTODATE_FILE, git 2.43.0) :
+      # a blob inchange, elle compare le fichier au blob de l'index ; ni --force
+      # ni le reset interne ne la contournent. Mitigation EMPIRIQUE, mecanisme
+      # NON TRANCHE : sur git 2.43.0 tout etat residuel reproduit localement est
+      # deja nettoye par le clean+reset du built-in (ce step rejoue la meme
+      # commande, sans effet ajoute), et l'etat qui a survecu a son reset n'est
+      # pas reproduit (mutation entre reset et checkout ? checkout interrompu ?).
+      - name: Restore the warm work tree before the sparse checkout
+        run: |
+          set -u
+          if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+            if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
+              echo "::warning::[heal-worktree] probe git status muet -- etat de l'arbre inconnu, reset applique quand meme (#22722)"
+              dirty=""
+            fi
+            untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
+            first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
+            if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
+              echo "::warning::[heal-worktree] reset --hard a echoue -- le retrecissement sparse peut refuser (#22722)"
+            elif [ -n "$dirty" ]; then
+              echo "::notice::[heal-worktree] reset --hard effectue -- le job precedent avait laisse un etat sale (${first_dirty}) -- ${untracked} entree(s) non suivie(s) laissee(s) en place -- le retrecissement sparse passe (#22722)"
+            fi
+          fi
+      - uses: actions/checkout@v4
+        with:
+          # Cone mode (le defaut) n'accepte que des REPERTOIRES : une entree de
+          # fichier fait echouer le checkout (`fatal: ... is not a directory`).
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/ci/check_scheduler_liveness.py
+
+      - name: Measure served cadence of the schedule event class (#15332)
+        id: cadence
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -uo pipefail
+          # Mesure la cadence SERVIE par organe (declaree vs observee) et rougit
+          # quand la livraison de l'evenement 'schedule' est morte. Advisory :
+          # le nom du workflow porte le marqueur, donc un rouge n'est pas
+          # bloquant -- il parle sans bloquer un merge. continue-on-error ici ne
+          # neutralise PAS le rouge : l'exit code est reporte au step final
+          # d'agregation, qui porte le rouge de CE step et de la sonde d'age --
+          # sans cela, un echec ici SKIPPERAIT la sonde d'age (short-circuit
+          # Actions, repare sur dispatch ai-01 2026-09-10).
+          #
+          # 2026-09-28 (#18292) : sur `push`, un DEAD de livraison 'schedule'
+          # est un etat CHRONIQUE (#15332 : crons a 30/60 min servis toutes les
+          # ~4 h 30 depuis le 09/09), pas un incident. Recopie en rouge sur
+          # cette jambe, il a rougi 37 des 45 commits de main du 28/09 sans
+          # qu'aucun ne soit casse -- et un rouge sur presque chaque commit
+          # masque les vrais. La jambe `push` le NOMME donc en avertissement
+          # (::warning::, step vert) ; les jambes `schedule` et
+          # `workflow_dispatch` gardent le rouge. Aucun seuil ne bouge et le
+          # verdict de l'organe est inchange : seule la severite imprimee ici
+          # change.
+          if [ "${EVENT_NAME}" = "push" ]; then
+            python3 scripts/ci/check_scheduler_liveness.py --repo "$REPO" --dead-exit warning
+          else
+            python3 scripts/ci/check_scheduler_liveness.py --repo "$REPO"
+          fi
+
+      - name: Check age of last successful sweep run
+        id: sweep_age
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          STALE_AFTER_MINUTES: "60"
+        run: |
+          set -uo pipefail
+
+          # 2026-09-28 (#18292) : sur `push`, la jambe du sweep part du MEME
+          # commit que celle-ci. Cette sonde cherche le dernier succes TERMINE,
+          # donc tant que le sweep de ce commit tourne elle lit celui du merge
+          # precedent -- et rougit un commit dont le sweep est en cours
+          # (instance : run 36461754953, sweep 36461754984, meme head_sha).
+          # Ce n'est pas une cadence morte, c'est une course : quand un run du
+          # sweep porte ce commit et est vivant (ou vient de conclure
+          # `success`), l'age n'a rien a juger. rc 3 (aucun run vivant) et rc 4
+          # (sonde en echec) retombent sur le critere d'age ci-dessous -- le
+          # mode ne remplace pas la sonde, il lui retire un faux positif ; il ne
+          # peut donc pas masquer un sweep vraiment mort pour ce commit.
+          if [ "${EVENT_NAME}" = "push" ]; then
+            if python3 scripts/ci/check_scheduler_liveness.py --repo "$REPO" --sweep-alive-for-sha "${GITHUB_SHA}"; then
+              echo "[sweep-health] sweep vivant pour ce commit -- age non juge (course, #18292)"
+              exit 0
+            fi
+          fi
+
+          # Most recent *successful* run of the sweep, with its creation time.
+          # Filtering to conclusion=success keeps a transient failure from
+          # tripping the alarm as long as a success happened inside the window.
+          #
+          # Ce filtre ne vaut que parce qu'un sweep qui n'a RIEN balaye ne
+          # conclut plus `success` (fix 2026-09-21, #17230) : le no-op
+          # `[stale-sweep] PR listing failed (upstream)` sortait en 0 et
+          # passait pour un service rendu -- l'age restait sous les 60 min et
+          # cette sonde restait verte pendant que la jambe ne reparait rien.
+          # `success` signifie donc desormais « un passage de reparation a
+          # abouti », et non « le workflow a tourne ».
+          RUN=$(gh run list --workflow pr-gate-stale-sweep.yml --status success --limit 1 \
+                --json createdAt,conclusion 2>/dev/null) \
+            || { echo "[sweep-health] gh run list failed (upstream) -- skip this check"; exit 0; }
+
+          # No successful run at all -> that absence IS the state this exists
+          # to catch (history purged or scheduler dead). Fail visibly but, being
+          # advisory, non-blocking.
+          AGE_S=$(python3 - "$RUN" <<'PY'
+          import json, sys
+          from datetime import datetime, timezone
+          runs = json.loads(sys.argv[1])
+          if not runs:
+              print("NO_SUCCESS_IN_HISTORY", file=sys.stderr)
+              sys.exit(1)
+          created = (runs[0].get("createdAt") or "").replace("Z", "+00:00")
+          if not created:
+              print("NO_CREATED_AT", file=sys.stderr)
+              sys.exit(1)
+          age_s = (datetime.now(timezone.utc) - datetime.fromisoformat(created)).total_seconds()
+          print(int(age_s))
+          PY
+          ) || { echo "::error::[sweep-health] no successful pr-gate-stale-sweep run found -- is its schedule alive? (#11860 / #12588)"; exit 1; }
+
+          if [ "$AGE_S" -gt "$((STALE_AFTER_MINUTES * 60))" ]; then
+            echo "::error::[sweep-health] last successful pr-gate-stale-sweep run is ${AGE_S}s old (> ${STALE_AFTER_MINUTES} min). The PR gate now has NO rescue -- the dashboard line (form 2) is the floor. See #12588."
+            exit 1
+          fi
+
+          echo "[sweep-health] last successful sweep run: ${AGE_S}s ago -- OK"
+
+      - name: Aggregate probe verdicts (a red probe must not silence the other)
+        if: always()
+        run: |
+          set -uo pipefail
+          # Les deux sondes portent continue-on-error : elles s'executent toutes
+          # les deux quelle que soit la couleur de l'autre, et CE step porte le
+          # rouge agrage. Un echec de sonde n'est donc jamais avalé, et aucune
+          # sonde n'est skippée par l'echec de l'autre (dispatch ai-01
+          # 2026-09-10 : "les exécuter toutes deux puis agréger rc rouge").
+          rc=0
+          if [ "${{ steps.cadence.outcome }}" = "failure" ]; then
+            echo "::error::[sweep-health] served-cadence probe RED -- details in its step log above (#15332)"
+            rc=1
+          fi
+          if [ "${{ steps.sweep_age.outcome }}" = "failure" ]; then
+            echo "::error::[sweep-health] sweep-age probe RED -- details in its step log above (#11860 / #12588)"
+            rc=1
+          fi
+          if [ "$rc" -eq 0 ]; then
+            echo "[sweep-health] both probes green (cadence + sweep age)"
+          fi
+          exit $rc

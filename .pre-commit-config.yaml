@@ -1,0 +1,300 @@
+# Pre-commit hooks for CoursIA
+# Install (idempotent, recommended): python scripts/setup_hooks.py
+#   or manually: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+# Machine relevé / parity: python scripts/setup_hooks.py --check | --check-parity
+
+repos:
+  # gitleaks: scans STAGED content before it enters history. Uses the hook's
+  # canonical upstream entry -- since v8.22 that is
+  # `gitleaks git --pre-commit --redact --staged --verbose` (it was
+  # `gitleaks protect ...` at v8.21.2; `protect` still resolves but is no longer
+  # listed as a command). Do NOT override `args` with the old `detect --no-git`
+  # form: that appends to the canonical entry and gitleaks rejects the combined
+  # flags (#9888). `git --staged` scans uncommitted changes (fast, correct for
+  # pre-commit); `detect` would scan full git history (slow).
+  #
+  # `rev` MUST match GITLEAKS_VERSION in .github/workflows/secret-scan.yml --
+  # gated by scripts/check_hooks_parity.py, do not bump one alone. The versions
+  # disagree on real content: on the files that blocked 5 PRs, 8.21.2 reported 0
+  # findings and 8.24.3 reported 2, so pinning 8.21.2 here while CI ran 8.24.3
+  # meant a green pre-commit did not predict CI. See #10139.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.3
+    hooks:
+      - id: gitleaks
+        name: Secret scanner (gitleaks)
+
+  # Local hooks: notebook hygiene + structural integrity. These run on the
+  # worker's machine without external dependencies. See
+  # docs/reference/regles-validation-detail.md for H.3 (execution_count != null)
+  # and the #6309 / #2727 / #2733 probeAddresses banner regression post-mortem.
+  - repo: local
+    hooks:
+      - id: strip-probeaddresses-banner
+        name: Strip .NET probeAddresses banner from staged notebooks
+        description: |
+          Removes the dotnet-interactive probeAddresses HTTP-bootstrap banner
+          (data["text/html"] outputs containing probeAddresses / probingAddresses /
+          loadDotnetInteractiveApi). The banner leaks the worker's network
+          interfaces (LAN IPv4, WSL/Docker bridge, link-local IPv6, public IPv6
+          GUA) at every kernel re-execution. Output-only strip — no source
+          change, execution_count preserved, see #2727/#2733/#6309.
+        entry: python scripts/notebook_tools/strip_probe_banner.py --apply
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: strip-dotnet-nuget-ext
+        name: Strip .NET 'Loading extensions from <NuGet cache>' machine-username leak
+        description: |
+          Removes the dotnet-interactive extension-load message
+          (data["text/plain"] outputs of the form "Loading extensions from
+          `C:\Users\<user>\.nuget\packages\...`") that leaks the worker's
+          machine username via the local NuGet package-cache path. The message
+          is re-injected at every kernel re-execution (category-A kernel-injected
+          leak of rule-6 secrets-hygiene), so the durable fix is this output-only
+          pre-commit strip — no source change, execution_count preserved.
+          See #6529 (4th strip-hook) and #6443.
+        entry: python scripts/notebook_tools/strip_machine_paths.py --apply
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: scrub-papermill-paths
+        name: Scrub absolute papermill input/output paths from staged notebooks
+        description: |
+          Rewrites metadata.papermill.input_path / output_path from an absolute
+          machine-local path (C:\Users\<user>\..., /home/<user>/..., WSL/temp
+          dirs) down to the notebook basename. Papermill records the absolute
+          --output path it was handed into the notebook metadata at EVERY
+          execution, so this machine-path leak is re-injected on each
+          re-execution regardless of the launcher (batch_reexecute, wsl_papermill,
+          or a hand-typed `papermill --output /abs/path`). Hand-patching it per
+          notebook is a treadmill wiped by the next run; this metadata-only
+          pre-commit strip is the durable owner (mirrors the probeAddresses and
+          NuGet-cache strip hooks above). Byte-surgical text edit: source cells,
+          outputs and execution_count are untouched. See #3436.
+        entry: python scripts/notebook_tools/scrub_papermill_paths.py --apply
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: check-encoding-corruption
+        name: Block double-encoding UTF-8/cp1252 artifacts in staged notebooks
+        description: |
+          Detects the UTF-8→cp1252/latin-1 double-encoding artifact family
+          (`é` → `Ã©`, `—` → `â€”`, nbsp → `Â `) in staged notebooks — point 3
+          of #23021, the corruption class that hit RL-05 and TV-03. It is a
+          whole-file rewrite invisible to content-loss organs (volumes
+          unchanged). Full check on staged .ipynb; the CI guard form
+          (--base <ref>) checks added lines only. Block, never auto-fix: the
+          repair is a deterministic per-source-element cp1252 reversion
+          followed by a real re-execution (rule 6), which a hook must not
+          silently perform.
+        entry: python scripts/notebook_tools/check_encoding_corruption.py
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: fix-hr-separator
+        name: Auto-fix decorative '---' cell openers (yaml_block_open_no_close)
+        description: |
+          Auto-converts a decorative `---` opening a markdown cell into `***`
+          (same `<hr>` render, no YAML semantics) on staged notebooks — the
+          fix for the `yaml_block_open_no_close` rule that the
+          markdown-rendering guard below blocks. The density rollouts
+          (#11601/#11271) prefix enriched cells with a decorative `---`,
+          which opened a Pandoc YAML metadata block that never closes: 140
+          occurrences across 14 open PRs at #12075. Declared BEFORE the
+          blocking guard so the pipeline auto-fixes then verifies (same
+          pattern as fix-source-newlines). The tool does not touch code
+          blocks, setext underlines, or a real cell-0 frontmatter; outputs
+          and execution_count are byte-intact (no re-execution, no falsified
+          proof). See #11451 (tool) and #12075 (this wiring). Archived
+          notebooks (`_archive/`, convention `_archive-convention.md`) are
+          EXCLUDED: they are frozen snapshots that may still carry legacy
+          `---` openers on main, and an auto-fix firing at every touch would
+          rewrite bytes that the archive convention holds identical — the
+          workaround SKIP of #20709 commit d05a3f724b becomes structural
+          (#21058).
+        entry: python scripts/notebook_tools/fix_hr_separator.py --apply
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        exclude: '_archive/'
+        stages: [pre-commit]
+
+      - id: markdown-rendering-guard
+        name: Block NEW oversized markdown-rendering defects (frontmatter / setext)
+        description: |
+          Fails the commit if a staged notebook introduces a markdown cell that
+          renders as an oversized, unformatted text block: YAML frontmatter dumped
+          into a rendered cell (`---\ntitle:...\ncost:\n  ...\n---`, promoted to a
+          setext-H2 supersize by markdown-it) or prose accidentally underlined by
+          `---`/`===`. These look fine in a source diff but ugly on first open, and
+          an agent cannot render markdown in its head to catch them. Baselined
+          against ~480 pre-existing violations (scripts/notebook_tools/
+          markdown_rendering_baseline.json) so only NEW error-level defects block;
+          burn the baseline down with --update-baseline after a remediation batch.
+          Whole-tree scan (pass_filenames:false) so cross-cell context is intact.
+          See the cost-frontmatter exemplar #8323 and #8056.
+        entry: python scripts/notebook_tools/detect_markdown_rendering.py --check --baseline scripts/notebook_tools/markdown_rendering_baseline.json
+        language: system
+        pass_filenames: false
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: fix-source-newlines
+        name: Auto-fix source-list-missing-newlines defects in staged notebooks
+        description: |
+          Auto-corrects the ``source_list_missing_newlines`` rule of
+          ``detect_markdown_rendering.py`` on staged notebooks. Two patterns
+          are fixed in place: (a) single-element collapsed cells (heading + body
+          fused into one string with no '\\n', rendering as a giant heading)
+          are split into a two-element list ``[heading + '\\n', body]`` at the
+          first body marker (`: `, `**`, `- `, `1. `, `> `); (b) multi-element
+          lists where some non-last element lacks a trailing '\\n' get one
+          inserted. The fix is text-equivalent on non-whitespace content
+          (only '\\n' is added — no character is removed). Cells where the
+          single-element split cannot find a body marker are reported in
+          --scan mode but NOT modified (manual follow-up). See #11737.
+        entry: python scripts/notebook_tools/fix_source_newlines.py --apply
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: check-null-exec
+        name: H.3 — refuse un-executed notebooks (execution_count=null + outputs=[])
+        description: |
+          Fails the commit if a staged notebook has a code cell with
+          execution_count == null AND empty outputs — a C.2/H.3 violation: a
+          committed notebook must prove it ran. This is the pre-commit half of
+          the CI gate validate_pr_notebooks.py (same tolerance predicates: lean
+          kernels, QC Cloud via _is_qc_cloud, and metadata.pii_no_output). It
+          catches the worker who edits a notebook and forgets to re-execute it
+          BEFORE the push — before a secret or a false output reaches history.
+          See #9888 (inert pre-commit) and regles-validation-detail.md H.3
+          ("verification pre-commit obligatoire"). Repo-wide --check exit 0 on
+          current main (all null-exec notebooks are legitimately tolerated).
+        entry: python scripts/notebook_tools/check_null_exec.py
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: check-subprocess-encoding
+        name: Refuse NEW text=True without encoding= (subprocess, cp1252 crash)
+        description: |
+          Ratchet gate (#13140, generalising the #12813/#12811 fix): a staged
+          .py file must not contain a subprocess call setting text=True (or
+          universal_newlines=True) without encoding= in the same call. On a
+          cp1252 host that raises UnicodeDecodeError on UTF-8 payloads — the
+          exact class that killed the lane-claim guard in production (#12811).
+          Extended to .ipynb in #19475: the defect class lives almost
+          exclusively in code cells (19 sites fixed under the #15629 sweep —
+          Lean-03b, 12, 14, 15, 16a, 16b, 17c, 21c, 34, ...). Code cells are
+          extracted and scanned with the same predicate, reported as
+          ``path:cell_NN:line``. Retroactively-clean-by-design: only files
+          the commit touches are scanned, so the gate is green on main while
+          the historical sweep lands tranche by tranche. No CI workflow
+          counterpart on purpose: #13097 CI famine — the check runs at commit
+          time, zero queue slots.
+        entry: python scripts/check_subprocess_encoding.py
+        language: system
+        pass_filenames: true
+        files: '\.(py|ipynb)$'
+
+      - id: cell-source-parses
+        name: '#13326 — refuse un-compilable cell source (markdown-typed-code or syntax error)'
+        description: |
+          Fails the commit if a staged Python notebook has a code cell whose
+          source does not compile() — the cell cannot have produced the output
+          it carries, falsifying proof of execution (C.2 / H.4). Distinguishes
+          "syntax error" (genuine Python typo, e.g. PR #13287 motif) from
+          "markdown typed code" (a markdown blob typed `code`, e.g.
+          GameTheory-03e-Plan-de-deformation-Python.ipynb cell[7]). Skips IPython
+          magics `!`/`%`; allows top-level `await`. Runtime dependency: the
+          guard's compile() is bound to the worker's interpreter — a 3.10/3.11
+          worker will false-positive on 3.12+ f-string PEP 701 constructs.
+          See #13326 for instance (a)/(b) and acceptance criteria.
+        entry: python scripts/notebook_tools/check_cell_source_parses.py
+        language: system
+        pass_filenames: true
+        files: '\.ipynb$'
+        stages: [pre-commit]
+
+      - id: knots-extracts
+        name: '#21007 — refuse stale Lean-path extractions in KNOTS notebooks (class 1)'
+        description: |
+          Implements the (A) arm of the prevention strategy in #21007 (KNOTS):
+          scans staged KNOTS notebooks for cells that cite a Lean file path
+          (``knot_lean/.../*.lean`` or ``MyIA.AI.Notebooks/.../Noeuds/...``)
+          that does not resolve on disk relative to the notebook directory.
+          Catches the "stale path" class measured in KNOTS-01 (post-#20134 V5.3)
+          where a cell cites a module that has moved, been renamed, or never
+          existed at the claimed location. Pre-commit refuses the commit on
+          any mismatch. Scope is KNOTS-01 only (filter `Lean/Noeuds/`); the
+          classes 2 and 3 of the same issue are carried by the sibling hook
+          `knots-extracts-class23` below. See #21007.
+        entry: python scripts/notebook_tools/check_knots_extracts.py
+        language: system
+        pass_filenames: true
+        files: '^MyIA\.AI\.Notebooks/SymbolicAI/Lean/Noeuds/.*\.ipynb$'
+        stages: [pre-commit]
+
+      - id: vendored-data-consumers
+        name: '#20628 — list notebooks reading a changed vendored taxonomy (advisory)'
+        description: |
+          A vendored data file (Argumentum OWL/CSV taxonomy) can change without
+          any notebook being re-executed: committed outputs then describe the
+          data as it was before, and the prose that comments on them too. The
+          founding case is #20628 (Obs-04 measured: 1513 classes / 7825 IRI
+          annotations on the old blob versus 1536 / 6632 on the current one).
+          This hook runs only when such a file is staged, prints every
+          notebook whose source cites that file, and marks the ones absent
+          from the same change. Advisory on purpose: it consumes no CI queue
+          slot (#13097 famine) and never blocks a legitimate commit; the
+          blocking verdict is available by running the script without
+          ``--advisory`` (a PR reviewer, or the author who wants the check).
+          Acceptance path chosen for #20628: the "organ" one, this hook.
+        entry: python scripts/notebook_tools/list_data_consumers.py --advisory
+        language: system
+        pass_filenames: false
+        files: '^MyIA\.AI\.Notebooks/SymbolicAI/ArgumentAnalysis/(ontologies/.*\.owl|data/.*taxonomy.*\.csv)$'
+        stages: [pre-commit]
+
+      - id: knots-extracts-class23
+        name: '#21007 — refuse stale node identities and stale TODOs in KNOTS notebooks (classes 2, 3)'
+        description: |
+          Implements the (B) arm of #21007 (KNOTS), the two classes the
+          class-1 hook above cannot see: a cell that attributes to a Lean
+          module a node identity that module does not model (class 2,
+          founder instance: KNOTS-01 cell 16 claimed "FigureEight.lean
+          (noeud 8_1)" while the module models 4_1), and a cell that asserts
+          a name is not yet defined while the head defines it (class 3,
+          founder instance: KNOTS-01 cell 23 declared 11n102's PD-code "pas
+          encore entre" while ``knot_11n102_diagram`` exists with
+          ``numEdges := 22``). The organ derives ground truth from the Lean
+          tree itself (declarations and node numbers per module), so it
+          detects the class, not just its two founder instances. Compared
+          against the real tree, the founder claims both fire and the 4
+          KNOTS notebooks are clean; a naive identifier rule would have
+          produced 2 false positives on 2 candidates (``trefoil`` and
+          ``existe`` are ordinary words that are also ``def`` names), hence
+          the underscore discriminant, and cell-scoped node matching would
+          have flagged KNOTS-01 cell 16's architecture tree, hence line
+          scoping. It fires on notebook edits AND on Lean edits, because a
+          module change can stale an untouched notebook. Read-only; run
+          ad hoc with ``python scripts/notebook_tools/scan_knots_extracts.py``.
+          See #21007.
+        entry: python scripts/notebook_tools/scan_knots_extracts.py
+        language: system
+        pass_filenames: false
+        files: '^MyIA\.AI\.Notebooks/SymbolicAI/Lean/Noeuds/.*\.(ipynb|lean)$'
+        stages: [pre-commit]

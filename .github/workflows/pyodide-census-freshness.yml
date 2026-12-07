@@ -1,0 +1,124 @@
+name: pyodide-census-freshness
+
+# Detecteur de derive du census Pyodide (#27617, #28841 tranche 2).
+#
+# Le rapport `docs/reference/pyodide-eligibilite.md` et son fichier de refus
+# `docs/reference/pyodide-refus.tsv` portent l'en-tete « genere par ... ne pas
+# editer a la main ». Depuis #27583 la regeneration est deterministe et hors
+# reseau (lock `pyodide-lock.json` + cache des sondes `pyodide-wheel-cache.json`
+# commites), donc l'ecart entre les fichiers commites et la regeneration est
+# mesurable en ~12 s. L'organe ne modifie rien : il rejoue la regeneration dans
+# un repertoire temporaire et compare les sorties aux fichiers commites.
+#
+# **Qui possede le census.** Depuis #28841 tranche 2, le census n'est plus
+# regenere par les PR de feature : son proprietaire est le bot de regeneration
+# (`derived-pages-cron.yml`, PR de livraison
+# `chore/derived-pages-refresh-pending`), qui regenere sur `main` et verifie
+# l'arbre regenere avec le meme organe AVANT de pousser (post-condition
+# fail-closed). Le modele est celui du catalogue
+# (`catalog-drift.yml` + `catalog-cron.yml`).
+#
+# **Ce que ce job fait, et ne fait plus.** Il *detecte* la derive et la
+# **nomme** (annotation `::notice`, proprietaire nomme, geste indique). Il ne
+# rouge plus la PR : une derive du census n'est plus un defaut de la PR, c'est
+# l'etat de `main`, que le proprietaire repare. Le controle negatif de #28841
+# (« une PR qui ajoute un carnet sans regenerer le census reste rouge ») est
+# donc **retire** : ce serait interdire aux PR de feature ce que le modele
+# leur demande de ne pas faire. Ce qui reste bloquant : la post-condition du
+# cron, fail-closed, sur l'arbre regenere.
+#
+# Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
+# `pr_gate.py` classe par nom (`ADVISORY_MARKER`, regle 6) et ne lit PAS
+# `fast_lane_registry.py`. Sans ce mot, la promesse « non-bloquant » de
+# l'en-tete resterait sans effet sur le gate.
+#
+# Bascule de debordement (identique a docs-reference-guard.yml) :
+# `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo jsboige/CoursIA`.
+# Variable absente ou false -> tout reste sur ubuntu-latest.
+
+on:
+  pull_request:
+    paths:
+      # Les entrees du census : c'est la PR qui les touche qui rend le census
+      # de `main` perime, donc c'est elle qui doit etre prevenuee.
+      - 'MyIA.AI.Notebooks/**/*.ipynb'
+      # Les artefacts du census et son outillage.
+      - 'docs/reference/pyodide-eligibilite.md'
+      - 'docs/reference/pyodide-refus.tsv'
+      - 'docs/reference/pyodide-lock.json'
+      - 'docs/reference/pyodide-wheel-cache.json'
+      - 'scripts/notebook_tools/pyodide_eligibility.py'
+      - 'scripts/ci/check_pyodide_census_fresh.py'
+      - 'scripts/ci/freshness_attribution.py'
+      - 'scripts/tests/test_check_pyodide_census_fresh.py'
+      - 'scripts/tests/test_freshness_attribution.py'
+      - 'scripts/tests/test_pyodide_census_freshness_workflow.py'
+      - '.github/workflows/pyodide-census-freshness.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pyodide-census-freshness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freshness:
+    # Le marqueur `advisory` dans le NOM du job EST le contrat (#15998) :
+    # pr_gate.py classe par nom (`ADVISORY_MARKER`, regle 6). Sans ce mot, un
+    # echec d'infrastructure (runner, pip, generateur) compterait comme un
+    # check bloquant et la PR serait rouge pour une panne du runner.
+    name: "Pyodide census freshness (read-only, advisory)"
+    # Forme hybride de debordement : PR meme-depot ET vars.CI_OVERFLOW_LOCAL
+    # == 'true' -> jambe Linux locale ; tout le reste (variable absente ou
+    # fausse, forks, dispatch) retombe sur ubuntu-latest. La jambe locale
+    # n'est donc atteinte QUE sur un geste d'operateur explicite, ce qui
+    # dispense d'une entree dans SELF_HOSTED_WORKFLOW_ALLOWLIST (cf
+    # scripts/ci/check_self_hosted_runner_policy.py, `operator_gated`).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    # Regeneration mesuree a ~12 s hors reseau ; la marge couvre le checkout
+    # et l'installation de Python.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # ref: la TETE de la branche PR (jamais le merge ref) -- le census
+          # compare est celui de la PR, pas celui d'un commit de fusion.
+          ref: ${{ github.event.pull_request.head.sha }}
+          # Historique complet : l'attribution (#28841) lit les commits PROPRES
+          # de la branche (`git log --no-merges <base>..HEAD`). Sur un clone
+          # superficiel, cette lecture rendrait une liste tronquee -- et une
+          # PR qui ecrit un carnet pourrait passer pour innocente.
+          fetch-depth: 0
+          # Graphe de commits sans les blobs de l'historique : `git log
+          # --name-only` lit les arbres, pas les blobs (politique #26383).
+          filter: blob:none
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Derive du census Pyodide (detection, advisory)
+        # `--advisory` : l'organe NOMME la derive (annotation `::notice`) et
+        # sort toujours 0 -- ce job ne peut donc pas rougir la PR. Le
+        # proprietaire du census (le bot, `derived-pages-cron.yml`) est nomme
+        # dans l'annotation, avec le geste qui reparationne `main`.
+        # `--base` : l'attribution (#28841) dit si la derive est heritee de la
+        # base ou consecutive a ce que la PR a change.
+        #
+        # Sondage de compatibilite (#30004). Pour un `pull_request`, la
+        # definition du workflow vient de la BASE (`main`), mais l'etape
+        # checkout la TETE de la PR : une branche ouverte avant que l'organe
+        # n'apprenne `--advisory` execute donc l'ancien script, et argparse
+        # sortait 2 sur un drapeau inconnu -- un faux rouge qui ne mesurait
+        # rien. On sonde la capacite avant de l'exercer ; une tete anterieure
+        # rend une annotation et sort 0 (ce job est advisory par contrat).
+        run: |
+          if python scripts/ci/check_pyodide_census_fresh.py --help | grep -q -- "--advisory"; then
+            python scripts/ci/check_pyodide_census_fresh.py \
+                --base "origin/${{ github.base_ref || 'main' }}" \
+                --advisory
+          else
+            echo "::notice title=Pyodide census freshness::tete anterieure a #30004 : l'organe de cette branche ne connait pas --advisory, aucune mesure (pas un rouge)."
+          fi

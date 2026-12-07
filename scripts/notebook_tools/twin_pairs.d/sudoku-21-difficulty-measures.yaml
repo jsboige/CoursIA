@@ -1,0 +1,11 @@
+- name: "Sudoku-21 Difficulty Measures"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le Python invoque les organes pedagogiques de scripts/sudoku/core/ (corpus.py, solvers.py) et le kernel Algorithm X a liens dansants de dlx_certificates.py ; le C# les reimplemente en BCL pure, sans NuGet ni moteur externe a omettre, et reproduit les memes compteurs de propagation, de recherche MRV et de certification DLX. Les six corpus, les quatre mesures par corpus et le temoin de desaccord sont communs."
+  known_differences:
+    - "Le jumeau C# reimplemente en BCL les organes Python (corpus.py, solvers.py, dlx_certificates.py) : les empreintes SHA-256 affichees en cellule 3 identifient la version de reference reimplementee, la propagation et la recherche restent semantiquement identiques."
+    - "Les flux stdout du noyau .NET Interactive sont ecrits en CRLF, ceux du noyau Python en LF ; la comparaison de parite normalise les fins de ligne."
+    - "La ligne de temps Python (cellule 9) et la ligne de temps C# (cellule 9) sont mesurees dans deux langages distincts : les durees de chargement different, la structure du tableau est identique."

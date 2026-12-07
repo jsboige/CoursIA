@@ -1,0 +1,133 @@
+name: Notebook Kernel Drift Guard
+
+# c.559 — kernel-drift-guard: detect when a notebook's execution kernel
+# (Python version, kernelspec) or float-output repr differs from the base
+# reference without documentation in the PR body. Motivated by PR #16043
+# (2026-09-14): the PR re-executed Lean-18 Sendov-Complex-Analysis.ipynb
+# under Python 3.13 instead of 3.11, introducing a NumPy 1.x -> 2.x repr
+# drift in cells 12 and 14 ([1.0, 1.0, ...] -> [1.0, 0.9999..., 1.0]).
+# The acceptance of issue #15650 (point 4) requires "cellules non
+# touchées reproduisent leurs sorties - ou l'écart résiduel est expliqué
+# par une section ## Diagnostic dérive (C.4)". This guard enforces that
+# contract mechanically: a textual-shape drift in float-array output
+# without a documented justification fails the run.
+#
+# Two failure classes are surfaced:
+#   - KERNEL: language_info.version or kernelspec.name differs from base.
+#     Requires `## Diagnostic dérive` in the PR body explaining the change.
+#   - SIGNATURE: float-array repr changed on one or more code cells
+#     without a documented justification. A code cell that measures a
+#     non-reproducible quantity declares it in its own source
+#     (`# kernel-drift: machine -- <why>`); only the SHAPE of its signature
+#     is then compared, and the declaration is reported on every run.
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      - '**.ipynb'
+      - 'scripts/notebook_tools/check_kernel_drift.py'
+      - 'scripts/notebook_tools/tests/test_check_kernel_drift.py'
+      - 'scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py'
+      - 'scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py'
+      - 'scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py'
+      - '.github/workflows/notebook-kernel-drift-guard.yml'
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Base ref to check against (default origin/main)'
+        required: false
+        default: 'origin/main'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebook-kernel-drift-guard-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  kernel-drift:
+    name: Kernel drift guard (base vs PR)
+    # Same routing as notebook-papermill-ratchet.yml (#13378 tranche 1):
+    # Linux auto-hosted runner, no GITHUB_TOKEN, fork PRs skipped.
+    # 2026-10-27 (mesure ai-01) : migration vers `ubuntu-latest` par Q35 etape 2
+    # (#17397) -- `scripts/ci/audit_self_hosted_needs.py` certifie ce workflow
+    # comme n'ayant besoin de RIEN qui n'existe que sur le parc local, et le parc
+    # local etait sature PAR SES CHECKOUTS (mesure 00:45Z : 11 des 12 slots
+    # occupes dans `actions/checkout`, 614 runs en file). La garde anti-fork
+    # ci-dessous est CONSERVEE : aucun code de fork ne change de surface.
+    # 2026-10-27 (#22461, phase A) : forme hybride de debordement -- PR
+    # meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ;
+    # tout le reste (variable absente ou fausse, forks, push/schedule/
+    # dispatch) retombe sur ubuntu-latest (l'etat du 27/10). Bascule :
+    # `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo jsboige/CoursIA`.
+    # Retour arriere = variable a `false` ou supprimee : routage 100 %
+    # heberge, sans toucher ce fichier. Limite : runs-on se resout a la
+    # creation du job, les runs deja en file ne bougent pas.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null || github.event.changes.body != null)
+    # 2026-11-02 (#22937) : 5 min annulait le job APRES un verdict vert --
+    # mesure run 41378044015 (PR #24115) : le checkout seul prend 286 s sur
+    # 300 (fetch-depth: 0, depot de 14 911 fichiers, ubuntu-latest), le
+    # controle lui-meme 14 s (exit 0), et l'etape de tests unitaires est
+    # restee skipped : 5 cancellations / 30 derniers runs. La borne doit
+    # couvrir le clone froid heberge, pas seulement le clone chaud du parc
+    # local : 15 min.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Kernel drift check
+        env:
+          BASE_REF: ${{ github.event.inputs.base_ref }}
+          PR_BASE: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BODY_FILE: ${{ runner.temp }}/pr_body
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BASE="${BASE_REF:-origin/${PR_BASE:-main}}"
+          # Write the PR body to a file the script can read (defect 1: exemption check).
+          # PR_BODY env must be set ABOVE (github.event.pull_request.body) for the
+          # '## Diagnostic dérive' exemption to activate in CI -- without it, body_exempts
+          # is False on every run and C.4 acceptance is unreachable.
+          #
+          # Stale-payload fix (2026-09-22, PR #17389): `github.event.pull_request.body`
+          # is the body AT EVENT TIME -- it never moves on rerun, so a body edited to add
+          # the '## Diagnostic dérive' exemption is invisible to every rerun and the
+          # exemption becomes unreachable in CI even with the correct body. Fetch the LIVE
+          # body when the event carries a PR number; fall back to the payload on
+          # workflow_dispatch (no number) or if the API call fails (offline runner).
+          if [ -n "$PR_NUMBER" ]; then
+            LIVE_BODY=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.body' 2>/dev/null) || LIVE_BODY=""
+            if [ -n "$LIVE_BODY" ]; then
+              PR_BODY="$LIVE_BODY"
+            fi
+          fi
+          if [ -n "$PR_BODY" ]; then
+            printf '%s' "$PR_BODY" > "$PR_BODY_FILE"
+          fi
+          # Defect 3: ONE invocation. --json is the source of truth.
+          set +e
+          python scripts/notebook_tools/check_kernel_drift.py "$BASE" --explain --json > kernel-drift.json
+          rc=$?
+          set -e
+          echo "JSON findings:" && cat kernel-drift.json
+          echo "Exit code: ${rc}"
+          exit ${rc}
+
+      - name: Kernel drift unit tests
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/notebook_tools/tests/test_check_kernel_drift.py \
+                           scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py \
+                           scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py \
+                           scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py -q

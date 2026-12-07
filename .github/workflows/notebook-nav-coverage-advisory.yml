@@ -1,0 +1,72 @@
+name: Notebook Nav Coverage Advisory
+
+# ADVISORY (non bloquant) : deficit de barre de navigation par dossier.
+# Checker: check_notebook_nav_coverage.py (PR #24244, issue #24224).
+#
+# Pourquoi advisory : l'acceptance 2 de #24224 demande un regime advisory
+# adosse a une baseline. Le deficit initial porte 87 carnets dans 33 dossiers
+# qui exhibent la convention ; rougir 33 dossiers d'un coup interdirait toute
+# PR touchant un carnet. Le cliquet se resserre par serie servie (quatre
+# fournees mergees : #24837, #25192, #25922, #26907).
+#
+# Le garde est DELTA par construction : l'organe compare le deficit courant a
+# la baseline (l'ENSEMBLE des carnets en deficit, pas un compte) et ne sort
+# en erreur que sur un carnet qui ENTRE dans le deficit. Une PR qui ne
+# touche aucun carnet ne peut donc pas le faire rougir.
+#
+# Portee de blocage, transposable de la decision c.5854935546 (forme des
+# gardes soeurs check-navlinks / check-nav-chain) : un deficit nouveau dans
+# un carnet touche par la PR BLOQUE ; un deficit nouveau HORS diff est
+# signale sans bloquer (il n'est pas imputable a cette PR).
+#
+# L'organe est stdlib-only (aucune dependance) et lit la baseline
+# scripts/tests/baseline_nb_nav_coverage.json.
+#
+# Declencheur `workflow_dispatch` seul, comme les deux gardes nav soeurs
+# (notebook-navlink-check.yml, notebook-nav-chain-guard.yml) : le declencheur
+# `pull_request` a ete retire a l'absorption (#12856 etape 3), la voie rapide
+# executant l'argv du garde elle-meme. Un `pull_request` ici doublerait le
+# passage.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebook-nav-coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-nav-coverage:
+    # Le NOM du job est le nom du check-run rendu. Il doit etre byte-identique
+    # au nom du garde dans le registre (`check_absorbed_check_run_identity.py`
+    # exige l'egalite exacte pour un garde absorbé) : d'ou la declaration
+    # `name:` ci-dessous, qui reprend le nom du registre.
+    name: "check-nav-coverage (advisory, #24224)"
+    # Route vers la jambe Linux auto-hebergee, comme les dix autres gardes de
+    # la tranche 1 (#13378) : garde Python pur, sans secret ni usage du
+    # GITHUB_TOKEN. La garde same-repo ci-dessous saute les PRs de fork
+    # (pr_gate.py compte `skipped` comme OK).
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      # La jambe Linux conteneurisee n'expose pas de `python` systeme (job
+      # 100021313259, exit 127) : l'interprete vient de setup-python.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check notebook nav coverage (advisory)
+        run: |
+          BASE="origin/${{ github.event.pull_request.base.ref || 'main' }}"
+          python scripts/notebook_tools/check_notebook_nav_coverage.py \
+            --check --quiet --diff-base "$BASE"

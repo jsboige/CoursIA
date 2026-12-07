@@ -1,0 +1,12 @@
+- name: "Complexity-03k Part2 Decision, alpha et filtre"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part2-DecisionAlphaFiltre-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part2-DecisionAlphaFiltre-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Aucun moteur externe des deux cotes : le sujet du volet est la COMPLEXITE DE DECISION T*(H), la fonction alpha et le filtre, calcules par minimax et par Union-Find ecrits a la main ; une bibliotheque de graphes masquerait le comptage qui fait l'objet du carnet."
+  known_differences:
+    - "Frontiere de parite : les resultats combinatoires sont identiques case pour case des deux cotes -- tableau T* des neuf topologies, #MSF, bornes lb, comptes d'etats memoises (15, 119, 1402, 23929, 80748, 58612, 16633, 16633, 1), table alpha (alpha <= 4 des que m >= n et n <= 2^65533), certificat du filtre (la regle fausse jette les 3 aretes du triangle, dont les 2 de F) et aretes gardees par le filtre aveugle sur des poids adverses (599) ; la parite ne porte que sur les mesures tirees au sort, ou elle n'est que statistique."
+    - "Les instances aleatoires different : les deux langages n'ont pas le meme generateur -- tirages au-dessus de la borne 710, 794 et 832 cote Python contre 713, 844 et 817 cote C# ; pas de fractionnement de l'Union-find a n = 500 : 1254 -> 1740 contre 1322 -> 1758 ; tri de l'echantillon 4932 et 8694 comparaisons contre 4932 et 8732 ; aretes gardees sur des poids ordinaires 172 contre 205. La lecture est la meme des deux cotes : le rapport moyenne / borne monte vers 1 quand p approche 1/2 (0,586 -> 0,990 contre 0,584 -> 0,991)."
+    - "Les figures sont tracees par matplotlib cote Python et rendues en barres de texte cote C#, un noyau .net-csharp n'ayant pas de bibliotheque de trace."
+    - "La colonne de temps depend du moteur d'execution et de la machine."

@@ -1,0 +1,12 @@
+- name: "Complexity-07d Programmation Lineaire Fortement Polynomiale Smale9"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le simplexe exact, les circuits, les ellipsoides (exact et flottant) et le point selle sont les objets experimentaux du source ; aucun solveur exterieur n'est appele, le manuscrit OpenAI est cite mais non execute."
+  known_differences:
+    - "Navigation : le jumeau C# ajoute une puce « Jumeau C# » et un lien « Version Python » au titre ; la navigation Python recoit un lien « Version C# ». Cellules markdown seules, aucune cellule de code ni sortie du Python touchee."
+    - "Les cellules d'exercice (20, 37, 45) sont des stubs C# conformes a la regle C.1 (aucune erreur volontaire) ; elles produisent un message « Exercice a completer » a la place du calcul Python."
+    - "L'ecriture flottante (cellules 29, 32, 34) passe par System.Math et le format court .NET, qui peut differer de repr() Python sur les derniers chiffres ; les comparaisons structurelles et les valeurs exactes (Rat) sont invariantes."
+    - "Les mesures de temps et d'identifiants de runtime dependent du runtime .NET et de la machine."

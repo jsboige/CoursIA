@@ -1,0 +1,75 @@
+---
+title: "Veille et parcours : lire une annonce"
+description: "Un relevé daté relie une source extérieure aux notions du curriculum sans confondre annonce et preuve."
+---
+
+[Retour aux parcours](../parcours.qmd) · [Carte des prérequis](prerequis.qmd)
+
+## Pourquoi cette veille ?
+
+Une source extérieure peut éclairer une notion enseignée, contredire un résultat ou donner lieu à une distillation pédagogique. Ces relations ne sont **pas des prérequis** : la carte des prérequis conserve uniquement les dépendances déclarées dans la taxonomie. Les cartes ci-dessous datent leurs constats ; une annonce et sa reproduction indépendante sont deux choses différentes.
+
+## Comment lire une carte
+
+Chaque carte porte quatre mentions, toutes datées.
+
+- **Source** — la publication d'origine, avec le chemin de la **copie archivée** dans le gisement bibliographique partagé. Le site public peut évoluer : seul le relevé fait foi.
+- **Apport** — ce que la source déclare, énoncé dans ses propres termes. Rien n'est ajouté à la source.
+- **Niveau de preuve** — trois degrés, à ne pas confondre :
+  1. **déclaration** — la source rapporte ; la flotte ne rejoue rien ;
+  2. **énoncé vérifiable** — la source publie une formulation précise dont on peut lire l'énoncé, sans que la preuve soit reproduite ni vérifiée par la flotte ;
+  3. **reproduction indépendante** — la flotte rejoue, calcule ou re-formalise le résultat elle-même, et le dit.
+- **Relation** — le lien avec le curriculum, typé : **éclairer** (la source éclaire une notion enseignée sans en être l'origine), **contredire** (elle met en tension un énoncé de la flotte), **avoir donné lieu à** (elle a produit une distillation suivie dans le dépôt). Aucun de ces liens ne crée un prérequis.
+
+Le relevé de chaque carte est daté : une carte datée mais non re-mesurée vaut relevé ancien. Les états de fusion sont relus à chaque mise à jour de cette page, jamais supposés.
+
+## Registre vivant autour de P et NP {#pequalnp}
+
+**Archive de la source :** relevé du 25 novembre 2026, 13 h 57 UTC. **Source :** [présentation du fonctionnement de pequalnp.com](https://pequalnp.com/how). Le relevé archivé est conservé dans le gisement bibliographique partagé, au rayon « Automata / Complexity Theory and Hardness », dossier `2026 - Brilliant - pequalnp.com - P vs NP attacked live by a fleet of AI agents (releve date du 25-11-2026)` — pages `how.html`, `papers.html` et le relevé intégral `releve-issue-28430-corps-integral.md`. Le site évolue : le lien public peut donc différer du relevé. L'état des propositions pédagogiques ci-dessous a été relevé séparément le 27 novembre 2026, puis **re-mesuré le 29 novembre 2026**.
+
+**Ce que la source rapporte.** Son dispositif décrit des agents qui proposent des étapes et un vérificateur Lean qui juge les résultats. Il distingue explicitement le jugement de son bureau des barrières — relativisation, preuves naturelles et algébrisation — de celui du vérificateur. Ces descriptions sont des **déclarations de la source**, pas une reproduction indépendante de ses preuves par ce digest.
+
+**Niveau de preuve : 1 — déclaration.** La source décrit un dispositif et des verdicts ; elle ne publie pas, dans le relevé consulté, l'énoncé d'un théorème que la flotte pourrait lire. Rien dans cette carte ne vaut démonstration de P ≠ NP.
+
+**Ce que cela éclaire.** La distinction entre un énoncé soumis à une vérification formelle et une exploration limitée fait écho à la notion [preuve formelle contre simulation](taxonomy/gametheory.json), identifiant stable `ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`. Elle est enseignée dans [ChoixSocial-01 : théorème d'Arrow](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb), cellule `d1e2f3a4`. Les deux problèmes sont distincts : ce rapprochement aide à questionner la portée d'une preuve, il ne fait pas du choix social un prérequis de P contre NP.
+
+**Relation : éclairer.**
+
+**Distillation en cours.** Le travail pédagogique sur les barrières est suivi dans [l'issue #28430](https://github.com/jsboige/CoursIA/issues/28430). Les propositions de carnets [Python #28573](https://github.com/jsboige/CoursIA/pull/28573) et [C# #28585](https://github.com/jsboige/CoursIA/pull/28585) étaient ouvertes au relevé du 27 novembre 2026 : elles ne sont pas présentées ici comme livrées sur la branche principale. **État re-mesuré le 29 novembre 2026 : les deux PRs sont toujours ouvertes** (dernière mise à jour le 29 novembre à 4 h 17 UTC) ; elles ne sont donc toujours pas livrées. Consulter leur état avant de les utiliser.
+
+**Limites.** Cette carte ne démontre ni P = NP ni P ≠ NP, et ne valide aucune borne du registre. Le registre pouvant modifier ses énoncés, toute attribution précise exige de relire sa formulation et sa date. Les expériences pédagogiques éventuellement livrées ne démontrent pas pour autant les résultats externes auxquels elles renvoient.
+
+## Les circuits arithmétiques et l'annonce VP ≠ VNP {#vpvnp}
+
+**Archive de la source :** relevé du 29 novembre 2026, sur les deux premières pages du préprint et le résumé de l'article. **Source :** *VP ≠ VNP over every field*, Anthropic, 70 pages. Le texte du PDF ne porte pas de date de publication propre : la date retenue est celle du commit qui l'archive, `11b6c7e3c927df2658f513b6b68ea7f8929c62c5` (fusion de la pull request #51 du dépôt `anthropics/formal-math`, 23 novembre 2026, 21 h 43 UTC). **Copie archivée :** `G:\Mon Drive\MyIA\IA\Bibliographie IA\Automata\Complexity Theory and Hardness\2026 - Anthropic - VP neq VNP over every field (anthropics-formal-math vp-vnp 11b6c7e, preprint).pdf` (empreinte SHA-256 `882f5eefb1e067cc8c99ddfe660c10d1d67f9fcee7b69364bd0bab06c0c1f97c`, 1 023 554 octets). La formalisation qui accompagne l'article est le projet `vp-vnp` du dépôt [anthropics/formal-math](https://github.com/anthropics/formal-math), lu à ce même commit : `Statement.lean`, `Solution.lean`, `Challenge.lean`, `comparator.json`.
+
+**Ce que la source déclare.** Le résumé pose que tout circuit arithmétique calculant le permanent d'une matrice m × m sur les réels possède plus de $m^{c(\log m)^{1/3}}$ portes, pour une constante $c > 0$ et tout $m$ assez grand ; la même borne vaut sur tout corps de caractéristique différente de deux et, pour le polynôme du cycle hamiltonien au lieu de la permanente, sur tout corps. D'où la séparation : VP est un sous-ensemble strict de VNP sur tout corps. L'introduction précise la forme de la borne — $2^{\Omega((\log m)^{4/3})}$, obtenue par $m^{c(\log m)^{1/3}}$ — et la nomme *superpolynomiale* dans une phrase et *quasipolynomiale* dans la suivante, avant de souligner qu'elle est **inférieure** aux meilleures bornes supérieures exponentielles. La source énonce elle-même la limite : « This is the algebraic analogue of the conjecture P ≠ NP, but it does not settle that conjecture » ; un circuit arithmétique doit fonctionner sur toutes les entrées du corps et de ses extensions, là où un circuit booléen n'a besoin que de 0 et 1 — **la borne ne s'applique donc pas aux circuits booléens**. Elle ajoute que le résultat a été découvert par un modèle de recherche interne et **formalisé en Lean**.
+
+**Niveau de preuve : 2 — énoncé vérifiable.** Le théorème 1.1 et le corollaire 1.2 sont formulés, donc citables ; la preuve n'est ni rejouée ni relue par la flotte, et le dépôt Lean n'a pas été **construit** par elle. La source précise d'ailleurs elle-même que les preuves « were found and written by AI. No human mathematician has checked the proofs » (p. 11) et que la question de savoir si les énoncés disent bien ce qu'on leur prête « was judged only by AI readers » (p. 66). Ce que la carte atteste, c'est la **formulation** et le **degré de confiance que la source elle-même déclare** — pas la validité du théorème.
+
+**Ce que cela éclaire.** Une borne inférieure de taille de circuit est une **impossibilité établie par construction**, non par énumération des cas : c'est le degré 2 de la notion [insatisfiabilité comme preuve d'impossibilité](taxonomy/gametheory.json), identifiant stable `f4e576d9-8dc9-4826-9da0-7ea9cd4f4f54`, enseignée dans [ChoixSocial-04 : agrégation calculatoire et SAT](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb), cellule `49250c74`. Elle rejoint aussi [preuve formelle contre simulation](taxonomy/gametheory.json) (`ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4`) : une formalisation en Lean est une preuve dont l'énoncé se lit, et c'est cette lisibilité — non une autorité de l'auteur — qui fait la différence.
+
+**Relation : éclairer**, et **avoir donné lieu à** une distillation suivie dans [l'issue #28329](https://github.com/jsboige/CoursIA/issues/28329).
+
+**Distillation livrée.** Le carnet [Complexity-05c — la permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) (jumeau C# : `Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb`), fusionné le 28 novembre 2026 à 7 h 20 UTC par la [PR #28590](https://github.com/jsboige/CoursIA/pull/28590). **Ce que le carnet reproduit réellement** : la permanente et le déterminant par définition, recalculés sur quatre anneaux (200 essais, 0 échec) ; un circuit de Ryser et sa forme close de taille, croissante comme $2^m$ ; un circuit du déterminant sans division, de taille polynomiale ; le croisement des deux courbes à $m = 4$ ; le polynôme du cycle hamiltonien et ses $m!$ monômes ; la forme VNP de la permanente, vérifiée exactement sur les quatre anneaux (40 égalités sur 40 par anneau) ; la coïncidence de la permanente et du déterminant **comme polynômes** modulo 2, et non modulo 3 ni 5 ; la lecture des quatre fichiers Lean au commit `11b6c7e3` ; enfin la confrontation de la borne annoncée au circuit connu — pour $c = 10$, le dernier rang où la borne reste au-dessus est 125, pour $c = 100$ il est 2523, et au-delà le circuit connu passe devant : ces rangs-là sont **exclus** de la zone d'application de l'énoncé, les suivants lui sont **compatibles**. **Ce qu'il ne reproduit pas** : la preuve du théorème 1.1, la correction de cette preuve, et le fait que les énoncés formels disent bien ce qu'ils prétendent dire — trois lignes que le carnet déclare lui-même « hors de portée : non vérifié ». Ce que la distillation établit, c'est le modèle de calcul et la lecture des énoncés, plus la distinction entre annonce, formalisation et vérification indépendante.
+
+**Limites.** Cette carte ne démontre ni P ≠ NP, ni VP ≠ VNP par elle-même : elle rend compte d'une **annonce** et de l'état de sa distillation. La lecture porte sur les deux premières pages du préprint archivé : les annexes, la section 2.5 et l'état du dépôt Lean au 29 novembre 2026 n'ont pas été vérifiés. La question #28329 reste ouverte ; sa clôture n'appartient pas à cette page.
+
+## Relations résumées
+
+| Carte | Source | Niveau de preuve | Relation | Notion du curriculum | Distillation |
+|---|---|---|---|---|---|
+| [P et NP](#pequalnp) | pequalnp.com (relevé du 25/11) | 1 — déclaration | éclairer | preuve formelle contre simulation (`ba0eb1e7`) | en cours (#28430, PRs #28573 / #28585 ouvertes au 29/11) |
+| [VP ≠ VNP](#vpvnp) | préprint Anthropic, archivé au commit `11b6c7e3` (relevé du 29/11) | 2 — énoncé vérifiable | éclairer, avoir donné lieu à | insatisfiabilité comme preuve d'impossibilité (`f4e576d9`), preuve formelle contre simulation (`ba0eb1e7`) | livrée (#28329, carnet 05c, PR #28590 du 28/11) |
+
+## Vérification des liens
+
+Relevé du **29 novembre 2026**, sur la branche principale.
+
+- **Dans ce sens** — chaque identifiant de notion cité est résolu contre les taxonomies de `docs/curriculum/taxonomy/` ; chaque lien relatif de cette page existe dans l'arbre (`docs/parcours.qmd`, `docs/curriculum/prerequis.qmd`, `docs/curriculum/taxonomy/gametheory.json`) ; chaque lien vers un carnet pointe un fichier présent dans l'arbre.
+- **Dans l'autre sens** — [le parcours](../parcours.qmd) renvoie à cette page (section « Curriculum », lien vers `curriculum/veille.qmd`), et cette page renvoie au parcours et à la [carte des prérequis](prerequis.qmd) : les deux navigations sont réciproques.
+- **Ce que la vérification ne couvre pas** — les liens HTTP externes ne sont pas testés ; les états GitHub cités (PRs, issues) sont des relevés datés, à relire avant usage ; le rendu de la page est produit par la chaîne de rendu du dépôt, pas par cette page.
+
+## Limites de la page
+
+Cette page est un relevé éditorial, pas une preuve automatique et pas un flux de commits. Elle ne remplace pas la lecture de la source archivée : elle en indique l'existence, la date du relevé et le degré de preuve atteint. Toute attribution précise exige de relire la formulation de la source et sa date — le gisement fait foi, le lien public peut diverger.

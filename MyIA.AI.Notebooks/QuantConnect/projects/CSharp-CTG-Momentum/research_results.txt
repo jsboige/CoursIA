@@ -1,0 +1,110 @@
+======================================================================
+CTG-Momentum : proxy Python de Main.cs (2015-2025)
+======================================================================
+
+Fenetre 2015-01-01 -> 2026-01-01 (borne de fin exclue), chargement des 2014-01-01 pour l'echauffement
+Univers : SPY + 30 grandes capitalisations (proxy OEF)
+SPY : 2766 seances dans la fenetre (2015-01-02 -> 2025-12-31)
+
+======================================================================
+PHASE 1 : regime de marche (SPY contre SMA 200, a la cloture)
+======================================================================
+
+Jours sans SMA(200) dans la fenetre : 0
+  Total jours : 2766
+  Risk-ON  (SPY > SMA200) : 2275 jours (82.2%)
+  Risk-OFF (SPY < SMA200) : 491 jours (17.8%)
+  Transitions : 60
+  Transitions par annee : 2015: 9, 2016: 3, 2017: 0, 2018: 9, 2019: 5, 2020: 6, 2021: 0, 2022: 15, 2023: 9, 2024: 0, 2025: 4
+
+  Periodes Risk-OFF d'au moins 10 seances
+  (variation de SPY entre le premier et le dernier jour de la periode) :
+    2015-08-20 -> 2015-10-21 (44 seances, SPY -0.5%)
+    2015-12-31 -> 2016-03-10 (48 seances, SPY -2.1%)
+    2018-10-23 -> 2018-11-05 (10 seances, SPY -0.1%)
+    2018-11-12 -> 2019-02-01 (52 seances, SPY -0.3%)
+    2020-02-27 -> 2020-05-22 (59 seances, SPY -0.1%)
+    2022-02-11 -> 2022-03-17 (22 seances, SPY +0.1%)
+    2022-04-11 -> 2022-11-29 (160 seances, SPY -9.4%)
+    2022-12-05 -> 2023-01-10 (24 seances, SPY -1.8%)
+    2025-03-10 -> 2025-05-09 (42 seances, SPY +1.0%)
+
+======================================================================
+PHASE 2 : indicateurs par action (classes C# du projet)
+======================================================================
+30 actions avec indicateurs
+
+======================================================================
+PHASE 3 : backtest (jeudi a l'ouverture, indicateurs de la veille)
+======================================================================
+  557 jeudis (2015-01-08 -> 2025-12-18)
+  Titres classes (top 20) : 11140
+  Ecartes par la pente <= 10 : 4123
+  Ecartes par le prix <= EMA(150) : 307
+  Ecartes par le gap >= 0.15 : 363
+  Jeudis sans aucun titre retenu : 9 / 557
+
+======================================================================
+RESULTATS SUR LA FENETRE
+======================================================================
+
+Periode : 2015-01-08 -> 2025-12-18 (10.94 ans)
+
+                         Strategie         SPY
+Rendement total            298.16%     298.13%
+CAGR                        13.46%      13.46%
+Sharpe (hebdo)               0.727       0.876
+Pire baisse                 25.94%      28.64%
+
+Nombre moyen de positions : 1.9 (maximum 3, jeudis sans position : 47)
+
+======================================================================
+STABILITE PAR SEMESTRE
+======================================================================
+Backtest unique decoupe en semestres : aucun parametre n'est re-estime d'un
+semestre a l'autre, ce n'est pas une validation walk-forward.
+
+Semestre              Strategie       SPY     Ecart   Sharpe
+------------------------------------------------------------
+2015-01 -> 2015-07        4.05%     3.83%     0.22%    0.647
+2015-07 -> 2016-01       12.67%    -1.77%    14.44%    1.515
+2016-01 -> 2016-07      -20.66%     3.82%   -24.48%   -2.150
+2016-07 -> 2017-01        8.25%     8.27%    -0.02%    0.971
+2017-01 -> 2017-07       14.74%     8.57%     6.17%    1.360
+2017-07 -> 2018-01       15.07%    12.11%     2.96%    1.338
+2018-01 -> 2018-07       25.59%     1.99%    23.60%    1.994
+2018-07 -> 2019-01       -9.43%    -7.47%    -1.96%   -0.741
+2019-01 -> 2019-07       15.42%    18.60%    -3.18%    2.697
+2019-07 -> 2020-01       15.69%    11.84%     3.84%    2.417
+2020-01 -> 2020-07      -10.19%    -3.85%    -6.34%   -0.441
+2020-07 -> 2021-01       16.56%    22.65%    -6.09%    1.243
+2021-01 -> 2021-07       15.22%    14.45%     0.77%    1.645
+2021-07 -> 2022-01       18.87%    12.76%     6.11%    1.726
+2022-01 -> 2022-07      -15.82%   -20.18%     4.37%   -1.087
+2022-07 -> 2023-01       -1.37%     2.53%    -3.89%   -0.498
+2023-01 -> 2023-07       39.82%    15.12%    24.70%    3.623
+2023-07 -> 2024-01        3.58%     9.63%    -6.05%    0.420
+2024-01 -> 2024-07        7.19%    15.34%    -8.15%    0.945
+2024-07 -> 2025-01        3.17%    10.77%    -7.60%    0.450
+2025-01 -> 2025-07       -7.65%     2.36%   -10.01%   -1.053
+2025-07 -> 2026-01       12.00%    10.86%     1.13%    1.430
+
+Semestres positifs : 16 / 22
+Semestres au-dessus de SPY : 11 / 22
+Ecart moyen a SPY : 0.48 pts
+Pire semestre : 2016-01 -> 2016-07 (-20.66%)
+Meilleur semestre : 2023-01 -> 2023-07 (39.82%)
+
+======================================================================
+SYNTHESE (valeurs calculees ci-dessus)
+======================================================================
+
+Filtre SMA(200) : 82.2% du temps en Risk-ON, 60 transitions.
+Crise COVID (2020-01 -> 2020-07) : strategie -10.19%, SPY -3.85% (en dessous de SPY) ; pire baisse dans le semestre 25.94% contre 28.64% pour SPY.
+Baisse 2022 (2022-01 -> 2022-07) : strategie -15.82%, SPY -20.18% (au-dessus de SPY) ; pire baisse dans le semestre 15.75% contre 21.40% pour SPY.
+Critere Sharpe >= 0.4 : atteint sur le proxy (Sharpe 0.727).
+Sharpe du proxy en dessous de celui de SPY sur la meme fenetre (0.727 contre 0.876).
+
+Limites : univers de 30 titres choisis aujourd'hui (biais de survie), sans frais ni
+glissement, sans le reajustement bimensuel des tailles de Main.cs. Le Sharpe du
+backtest C# sur l'univers OEF se mesure sur QuantConnect, pas dans ce script.

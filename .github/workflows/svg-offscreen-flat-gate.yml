@@ -1,0 +1,172 @@
+name: SVG offscreen-flat gate
+
+# ABSORBE PAR LA VOIE RAPIDE (#12396, tranche 4) : sur `pull_request`, ce
+# garde est desormais rendu par `fast-lane-shadow.yml` (check-run nomme
+# `No offscreen-flat SVG in changed notebooks`, meme nom que ce job,
+# meme verdict -- rc=1 defaut / rc=2 illisible --, un seul checkout pour
+# toute la lane). Ce fichier garde `workflow_dispatch` pour le re-run manuel
+# sur `main` apres une panne CI (#9858). Les `paths:` et l'argv d'origine
+# vivent dans `scripts/ci/fast_lane_registry.py` (TRANCHE4).
+
+# Purpose
+# -------
+# Per-PR gate for the §5b residual of the SVG render-suite: a FLAT inline `<svg>`
+# whose DATA geometry (rect/line/circle) is projected far OFF the viewBox
+# (>15% of its height) while the SVG is non-empty, has positive dimensions, and
+# no fr-FR decimal comma -- so it passes the four sibling gates yet renders as an
+# amputated figure (bars/points drawn outside the visible frame). This is the
+# blind spot that `detect_svg_broken_geometry.py` (#7008) explicitly documented
+# and deferred to periodic vision-QA; this gate makes it mechanical and CI-
+# enforceable for the class where it is detectable without false positives:
+# FLAT SVGs (the `SvgChartHelper.cs` .NET canon, absolute coordinates, no
+# translate/matrix/scale group -- exactly where the logY layout/projection
+# mismatch of #7007 originates).
+#
+# This is the 5th mechanical detector of the SVG/figure render-suite:
+#   - svg-decimal-comma-gate.yml   (#6959  detect_svg_decimal_commas.py)
+#   - svg-empty-display-gate.yml   (#6971  detect_svg_empty_display.py)
+#   - svg-broken-geometry-gate.yml (#7008  detect_svg_broken_geometry.py)  [neg-dim]
+#   - degenerate-figure-gate.yml   (#6918  detect_blank_figures.py)        [raster placeholder]
+#   - svg-offscreen-flat-gate.yml  (this   detect_svg_offscreen_flat.py)   [flat offscreen]
+# Each catches a DISTINCT, non-overlapping failure mode. This one complements the
+# negative-dimension check: a POSITIVE-dimension element thrown off-canvas.
+#
+# Detector: scripts/notebook_tools/detect_svg_offscreen_flat.py, run in --check
+# mode (exit 0 clean, exit 1 on defect) on every notebook changed by the PR.
+# Anti-FP: SVGs with translate/matrix/scale group transforms are SKIPPED
+# (deferred to vision); only flat SVGs are bounds-checked, with a conservative
+# 15%-of-height overshoot margin. ZERO false positives verified across the full
+# 944-notebook tree 2026-07-17 (only gross §5b projection escapes flag).
+#
+# Diff-scoped: the gate only inspects notebooks CHANGED by the PR, so a NEW
+# offscreen-flat regression anywhere is blocked immediately while unrelated PRs
+# are unaffected.
+#
+# See EPIC #3801 (registre axe-2 SOTA / Prong-A), issue #6927 (SVG inline
+# rollout), PR #7007 (founding logY layout/projection-mismatch incident).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svg-offscreen-flat-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  svg-offscreen-flat:
+    name: "No offscreen-flat SVG in changed notebooks"
+    # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
+    # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
+    # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
+    # fork n'atteint le runner. Retour arriere = revert de la PR.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+
+    # #23349 : borne explicite. Mesure du 2026-11-04 sur les 3 derniers
+    # runs verts de ce job : max 1.18 min -- mais ces runs ont tourne sur
+    # `ubuntu-latest`, AVANT le routage auto-heberge (commit 6e906086 du
+    # 2026-09-02). La valeur n'est donc pas une mesure de la jambe
+    # protegee : c'est un plancher de repli, tres large devant les 6 h du
+    # defaut Actions. Il ne peut pas etre resserre sans un run reel sur
+    # la jambe auto-hebergee elle-meme.
+    timeout-minutes: 10
+    steps:
+      # 2026-10-27 (#22722) : la commande qui echoue est le `git checkout --force -B`
+      # final d'actions/checkout, pas son clean/reset interne (run 40476005592 :
+      # clean et reset passent, "HEAD is now at eb8ab03489", puis le checkout
+      # refuse le carnet JEPA "not uptodate; will not remove from working tree").
+      # Ce refus est la verification de retrait du retrecissement sparse
+      # (apply_sparse_checkout, WARNING_SPARSE_NOT_UPTODATE_FILE, git 2.43.0) :
+      # a blob inchange, elle compare le fichier au blob de l'index ; ni --force
+      # ni le reset interne ne la contournent. Mitigation EMPIRIQUE, mecanisme
+      # NON TRANCHE : sur git 2.43.0 tout etat residuel reproduit localement est
+      # deja nettoye par le clean+reset du built-in (ce step rejoue la meme
+      # commande, sans effet ajoute), et l'etat qui a survecu a son reset n'est
+      # pas reproduit (mutation entre reset et checkout ? checkout interrompu ?).
+      - name: Restore the warm work tree before the sparse checkout
+        run: |
+          set -u
+          if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+            if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
+              echo "::warning::[heal-worktree] probe git status muet -- etat de l'arbre inconnu, reset applique quand meme (#22722)"
+              dirty=""
+            fi
+            untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
+            first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
+            if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
+              echo "::warning::[heal-worktree] reset --hard a echoue -- le retrecissement sparse peut refuser (#22722)"
+            elif [ -n "$dirty" ]; then
+              echo "::notice::[heal-worktree] reset --hard effectue -- le job precedent avait laisse un etat sale (${first_dirty}) -- ${untracked} entree(s) non suivie(s) laissee(s) en place -- le retrecissement sparse passe (#22722)"
+            fi
+          fi
+      - name: Checkout
+      # Tranche 2/2 de #12384 (clone partiel, suite c.518 tranche 1/2 #12884
+      # sur regression-guard). Mêmes exigences : graphe complet pour le
+      # `git diff 3-dot` + matérialisation minimale de l'arbre. Filtre
+      # paths: `MyIA.AI.Notebooks/**/*.ipynb` + le détecteur + ce workflow
+      # -> on ne matérialise que `MyIA.AI.Notebooks/` et `scripts/`.
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            MyIA.AI.Notebooks
+            scripts
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gate changed notebooks
+        run: |
+          set -uo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::notice title=SVG offscreen-flat gate::Manual dispatch — nothing to diff."
+            exit 0
+          fi
+
+          BASE="origin/${{ github.base_ref }}"
+          CHANGED=$(git diff --name-only "$BASE"...HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "::notice title=SVG offscreen-flat gate::No notebooks changed — clean."
+            exit 0
+          fi
+
+          echo "## SVG offscreen-flat gate" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          fail=0
+          checked=0
+          while IFS= read -r nb; do
+            [ -z "$nb" ] && continue
+            # Skip notebooks deleted by the PR.
+            [ -f "$nb" ] || continue
+            checked=$((checked + 1))
+            # `&& rc=0 || rc=$?` is load-bearing under `bash -e`: a bare `out=$(cmd)`
+            # that exits non-zero aborts the step before `rc=$?` is read, making the
+            # rc=1/rc=2 branches below dead code and the failure anonymous (#8884 motif).
+            # NOT `|| true` (that makes $? read 0 from `true` and permanently disarms the gate).
+            out=$(python scripts/notebook_tools/detect_svg_offscreen_flat.py --check "$nb" 2>&1) && rc=0 || rc=$?
+            if [ "$rc" -eq 1 ]; then
+              echo "::error title=SVG offscreen-flat::$nb commits a flat SVG whose data geometry is projected off the viewBox (>15%) — figure renders amputated on GitHub/nbviewer."
+              echo "<details><summary><code>$nb</code></summary>" >> "$GITHUB_STEP_SUMMARY"
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              echo "$out" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              echo "</details>" >> "$GITHUB_STEP_SUMMARY"
+              fail=1
+            elif [ "$rc" -eq 2 ]; then
+              echo "::warning title=SVG offscreen-flat gate::$nb could not be read (rc=2); see detector log."
+            fi
+          done <<< "$CHANGED"
+
+          if [ "$fail" -ne 0 ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "FIX (Stop&Repair): rebuild the PlotLayout in the correct space (log10 for logY, cf Overlay(logY:true) #7006) and RE-EXECUTE the .NET kernel. Never scrub/delete the output to hide it (secrets-hygiene rule 6). See PR #7007 / EPIC #6927." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "::notice title=SVG offscreen-flat gate::Checked $checked changed notebook(s); no offscreen-flat SVG."

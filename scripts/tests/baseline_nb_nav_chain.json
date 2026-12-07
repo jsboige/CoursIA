@@ -1,0 +1,513 @@
+{
+  "provenance": {
+    "instrument": "2026-10-23.1",
+    "head": "60911e5eb0ff2f2e0f2fac5861dee55da2bd310b",
+    "branch": "main",
+    "origin_main": "60911e5eb0ff2f2e0f2fac5861dee55da2bd310b",
+    "behind_origin_main": 0,
+    "dirty": false,
+    "written_at": "2026-12-01T19:04:35Z",
+    "non_main": false
+  },
+  "findings": [
+    {
+      "kind": "independent_chain",
+      "notebook": "MyIA.AI.Notebooks/GameTheory",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "independent_chain",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "independent_chain",
+      "notebook": "MyIA.AI.Notebooks/RL",
+      "series": "MyIA.AI.Notebooks/RL"
+    },
+    {
+      "kind": "independent_chain",
+      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Part2-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-04c-NashExistence-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-08c-CombinatorialGames-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/Image"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-2-Generation-Image-API_en.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Generated.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Template.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-kernel-AutoInteractive.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb",
+      "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb",
+      "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb",
+      "series": "MyIA.AI.Notebooks/Probas/PyMC"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-17-Change-Point.ipynb",
+      "series": "MyIA.AI.Notebooks/Probas/PyMC"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
+      "series": "MyIA.AI.Notebooks/Probas/PyMC"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/Python"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/Python"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/Python"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Dataset-Workflow.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/Python"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_commodity_term_structure.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_piotroski_fscore.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_puppies_of_dow.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/research_volatility_regime_ml.ipynb",
+      "series": "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03c-LimitedDiscrepancySearch-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03d-WeightedAstar-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part1-Foundations"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-05-Timetabling-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-06-Minesweeper-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-11-Picross-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-08-OrbitalAssembly-Certificate-Audit-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part5-Frontieres"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-09-RCPSP-Max-Feasibility-Bounds-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/Search/Part5-Frontieres"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/SL-13-Discover-TPR-output-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning"
+    }
+  ],
+  "wrapped": [
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory/Dynamics",
+      "notebooks": 27
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/3D",
+      "notebooks": 10
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced",
+      "notebooks": 15
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/FineTuning",
+      "notebooks": 22
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Image/examples",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire",
+      "notebooks": 11
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/PostTraining",
+      "notebooks": 29
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique",
+      "notebooks": 18
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Texte",
+      "notebooks": 48
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants",
+      "notebooks": 9
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/02-Advanced",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/03-Orchestration",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/04-Applications",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT",
+      "notebooks": 10
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-20-FeatureCatastrophes",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/InformationCalcul/Automata",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/InformationCalcul/SignalProcessing",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning",
+      "notebooks": 32
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
+      "notebooks": 15
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/05-Wavelet-Scattering",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/ML.Net",
+      "notebooks": 30
+    },
+    {
+      "series": "MyIA.AI.Notebooks/NLP",
+      "notebooks": 20
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge",
+      "notebooks": 9
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/Causalite",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/Fondations",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline",
+      "notebooks": 18
+    },
+    {
+      "series": "MyIA.AI.Notebooks/RL/PostTraining",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
+      "notebooks": 28
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
+      "notebooks": 57
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean",
+      "notebooks": 61
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
+      "notebooks": 9
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF",
+      "notebooks": 7
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical",
+      "notebooks": 10
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
+      "notebooks": 55
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
+      "notebooks": 36
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SymPy",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Tweety",
+      "notebooks": 38
+    }
+  ]
+}

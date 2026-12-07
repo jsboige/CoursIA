@@ -1,0 +1,200 @@
+/* CoursIA custom styles */
+
+/* Vignettes de listing : pas de cadre vide.
+   Quarto insere pour toute carte sans image de vignette un
+   `<div class="listing-item-img-placeholder card-img-top" style="height: 150px;">`
+   (fond `rgba(52,58,64,0.25)`) : la carte affiche alors un rectangle gris
+   vide. Mesure sur la page deployee du 21/11 : 32 cartes sur 56 sans
+   vignette, 0 image cassee sur les 24 qui en ont une -- le vide est un
+   defaut de rendu, pas une image manquante.
+   Le placeholder est retire (la CARTE reste) ; la vignette, elle, viendra
+   d'une fournie homogene d'extraction depuis les sorties existantes. */
+.listing-item-img-placeholder {
+  display: none;
+}
+
+/* Navbar */
+.navbar-brand {
+  font-weight: 600;
+}
+
+/* Quarto title banner */
+.quarto-title-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: white;
+  padding: 3rem 1.5rem;
+  border-radius: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.quarto-title-banner h1 {
+  color: white;
+  font-size: 2.5rem;
+}
+
+.quarto-title-banner p.lead {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 1.25rem;
+}
+
+/* Le thème Quarto applique une couleur de lien sombre aux boutons du bandeau. */
+.quarto-title-banner a.btn,
+.quarto-title-banner a.btn:hover,
+.quarto-title-banner a.btn:focus-visible,
+.quarto-title-banner a.btn:active {
+  color: #ffffff;
+}
+
+.quarto-title-banner .btn-primary {
+  --bs-btn-bg: #185abc;
+  --bs-btn-border-color: #185abc;
+  --bs-btn-hover-bg: #12468f;
+  --bs-btn-hover-border-color: #12468f;
+  --bs-btn-active-bg: #12468f;
+  --bs-btn-active-border-color: #12468f;
+}
+
+.quarto-title-banner a.btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Legacy .series-card retained for compatibility with other pages */
+.series-card {
+  border-left: 4px solid #3b82f6;
+  padding: 1rem;
+  margin: 1rem 0;
+  background: #f8fafc;
+  border-radius: 0.25rem;
+}
+
+.series-card h3 {
+  margin-top: 0;
+}
+
+.series-card .badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 0.25rem;
+  font-size: 0.85rem;
+  margin-right: 0.5rem;
+}
+
+/* Parcours cards — #10921
+   3 colonnes égales en desktop (>=768px), empilées en mobile.
+   Bordure colorée à gauche par parcours pour identification visuelle.
+   Theme-aware via prefers-color-scheme + [data-bs-theme=dark].
+*/
+.parcours-card {
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-left-width: 4px;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  background: var(--bs-card-bg, #ffffff);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.parcours-card h3 {
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+  font-size: 1.35rem;
+}
+
+.parcours-card > p > strong:first-child {
+  display: block;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.parcours-card ul {
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.parcours-card ul li {
+  margin-bottom: 0.35rem;
+}
+
+.parcours-card pre {
+  font-size: 0.8rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.parcours-card .parcours-cta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* Bordures gauches distinctives par parcours */
+.parcours-card--local  { border-left-color: #198754; }
+.parcours-card--dotnet { border-left-color: #6f42c1; }
+.parcours-card--genai  { border-left-color: #fd7e14; }
+
+/* Theme-aware : prefers-color-scheme dark */
+@media (prefers-color-scheme: dark) {
+  .parcours-card {
+    background: var(--bs-card-bg, #212529);
+    border-color: var(--bs-border-color, #495057);
+  }
+  .parcours-card pre {
+    background: var(--bs-tertiary-bg, #343a40);
+  }
+}
+
+/* Theme-aware : Quarto toggle [data-bs-theme=dark] */
+[data-bs-theme="dark"] .parcours-card {
+  background: var(--bs-card-bg, #212529);
+  border-color: var(--bs-border-color, #495057);
+}
+
+[data-bs-theme="dark"] .parcours-card pre {
+  background: var(--bs-tertiary-bg, #343a40);
+}
+
+/* Mobile : empiler les cards, padding réduit, CTA pleine largeur */
+@media (max-width: 767.98px) {
+  .parcours-card {
+    padding: 1rem;
+  }
+  .parcours-card h3 {
+    font-size: 1.2rem;
+  }
+  .parcours-cta {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Boutons de lancement des pages de carnet (#27551, pli 2.3 de l'Epic #27543).
+   Le bloc est insere dans le HTML rendu par la passe post-rendu
+   scripts/notebook_tools/launch_buttons.py ; la classe sert d'ancre de
+   style et le marqueur data-coursia-launch-buttons rend la passe idempotente. */
+.coursia-launch-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem 0;
+}
+
+.coursia-launch-label {
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+
+.coursia-launch-button {
+  font-size: 0.9rem;
+  padding: 0.25rem 0.75rem;
+}

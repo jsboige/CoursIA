@@ -1,0 +1,16 @@
+# Environment files with secrets
+.env
+
+# Golly screenshots (accessed via webapp)
+golly_*.png
+
+# Stale output from pre-split Lean-14 (now 14a/14b)
+*_output.ipynb
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# teorth/pfr lake self-clone (7 Go, environnement d'execution du notebook Lean-21)
+pfr_lean/

@@ -1,0 +1,95 @@
+name: lean-elan
+description: >-
+  Installe elan et la toolchain Lean demandee par le lake, en servant la
+  toolchain depuis le cache Actions quand elle est deja peuplee, et en
+  retentant l'installation quand elle ne l'est pas.
+
+inputs:
+  project-path:
+    description: "Chemin du lake ; contient le fichier `lean-toolchain` qui nomme la version demandee."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # L'install d'elan lui-meme vient de github.com/leanprover/elan/releases :
+    # meme hote que les actions, donc joignable dans les memes conditions que
+    # le reste du job. Ce qui n'est PAS joignable de maniere fiable est
+    # releases.lean-lang.org (voir ci-dessous) : c'est la TOOLCHAIN qui est
+    # servie par le cache.
+    - name: Install elan
+      shell: bash
+      run: |
+        curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+        ./elan-init -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+    # #29945 : la version demandee est lue dans le `lean-toolchain` du lake --
+    # c'est elle qui nomme le repertoire d'elan a servir (`elan` echappe le
+    # nom : `leanprover/lean4:v4.33.0` -> `leanprover--lean4---v4.33.0`).
+    # La cle du cache porte la VERSION, pas le chemin du lake : deux lakes
+    # sur la meme version partagent une entree au lieu d'en creer deux.
+    - name: Resolve Lean toolchain
+      id: toolchain
+      shell: bash
+      run: |
+        VERSION=""
+        if [ -f "${{ inputs.project-path }}/lean-toolchain" ]; then
+          VERSION=$(tr -d '\r\n' < "${{ inputs.project-path }}/lean-toolchain")
+        fi
+        SAFE=""
+        if [ -n "$VERSION" ]; then
+          SAFE=$(printf '%s' "$VERSION" | tr -c 'A-Za-z0-9.-' '-')
+        fi
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "safe=$SAFE" >> "$GITHUB_OUTPUT"
+        echo "Lean toolchain demandee : ${VERSION:-<aucune>}"
+
+    # #29945 : RESTAURE SEULE. Le SAVE est un pas explicite conditionne a
+    # `main` (meme discipline que le cache `lake-*` : une entree par version,
+    # pas une entree dupliquee par PR -- le quota Actions est borne a 10 Go et
+    # la toolchain pese ~250 Mo).
+    - name: Restore elan toolchain cache
+      id: toolchain-cache
+      if: steps.toolchain.outputs.safe != ''
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.elan/toolchains
+        key: elan-toolchain-${{ runner.os }}-${{ steps.toolchain.outputs.safe }}
+
+    # #29945 : elan a un delai de CONNEXION de 30 s (erreur curl 28) et ne
+    # retente qu'une fois de lui-meme : sur un cache MISS, une connexion
+    # degradee vers releases.lean-lang.org fait echouer le job au bout de
+    # 60 s (mesure : job 143384954094, run 46810210075, PR #28804, 02/12
+    # 10:23Z -- "Connection timed out after 30001 milliseconds", deux fois).
+    # Ici on retente 5 fois avec un arret croissant (15 + 30 + 45 + 60 s),
+    # soit 2 min 30 de patience au lieu d'un echec sec.
+    # Sur un cache HIT, elan repond "already installed" (rc=0, verifie) : le
+    # telechargement n'a pas lieu.
+    - name: Install Lean toolchain (with retries)
+      if: steps.toolchain.outputs.version != ''
+      shell: bash
+      run: |
+        set -uo pipefail
+        VERSION="${{ steps.toolchain.outputs.version }}"
+        for attempt in 1 2 3 4 5; do
+          if "$HOME/.elan/bin/elan" toolchain install "$VERSION"; then
+            echo "Toolchain Lean $VERSION : disponible (essai $attempt)."
+            exit 0
+          fi
+          if [ "$attempt" -ge 5 ]; then
+            echo "::error::Toolchain Lean $VERSION : installation impossible apres 5 essais."
+            exit 1
+          fi
+          echo "Echec de l'essai $attempt -- nouvelle tentative dans $((attempt * 15)) s."
+          sleep $((attempt * 15))
+        done
+
+    # SAVE explicite, sur `main` seulement : c'est le run sur la branche
+    # principale qui peuple l'entree que tous les jobs Matrix consommeront.
+    - name: Save elan toolchain cache
+      if: steps.toolchain.outputs.safe != '' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@v4
+      with:
+        path: ~/.elan/toolchains
+        key: elan-toolchain-${{ runner.os }}-${{ steps.toolchain.outputs.safe }}

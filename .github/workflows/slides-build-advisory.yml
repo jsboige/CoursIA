@@ -1,0 +1,440 @@
+name: Slides Build Advisory
+
+# The missing ORGAN that let 5 of 16 Slidev decks stay broken for months (#8807).
+# Nothing in CI built the slides -- verified firsthand: `grep -rliE "slidev|slides/"
+# .github/workflows/` returned 0 hits across 57 workflows. Each broken deck was
+# caught only by a human running the build locally, which nobody did. This workflow
+# makes a deck that does not construct VISIBLE on the PR that touches it.
+#
+# TWO LEGS, TWO VERDICTS (#15835).
+#
+# The PR leg BLOCKS: a deck that does not construct is a broken deliverable, not
+# an observation, so the job exits 1 and the check-run goes RED on the very PR
+# that introduced it. The nocturne leg stays ADVISORY (issue #8817 acceptance 5):
+# under `schedule` there is no PR to signal and no merge to gate, exit 0 is the
+# only sane conclusion, and the payload is the build output itself.
+#
+# Why a SCOPE change and not a pendulum. "Advisory, never blocking" was written
+# for a gate whose only consumer was a human reading a label at night. On a PR
+# the same finding has a different consumer -- the merge gate -- and a label is
+# not a signal that gate reads. So #8817's contract is preserved verbatim where
+# it was written (the nocturne) and given teeth only where it was silent (the
+# PR). A reviewer who reads "exit 0" as "the slides build" still reads the wrong
+# signal on the nocturne leg, where the LABEL remains the payload -- the trap
+# that let a non-conforming PR through in #8797, and that #8816 codified for the
+# exercises convention. The job prints its denominator precisely so this
+# confusion is impossible on either leg.
+#
+# Per-PR scope (acceptance 1): builds ONLY the decks impacted by the PR -- either
+# the deck whose directory changed, or ALL decks when shared slides infra changed
+# (theme-ia101, package.json, package-lock -- a theme edit can break every deck).
+#
+# The three traps from #8807, named and guarded here:
+#
+#   1. SILENT-SKIP DENOMINATOR (#8807 trap 1). `slides/` has 16 deck dirs but
+#      S4-trading-algorithmique carries THREE decks (deck-1/2/3.md) and NO
+#      slides.md -- a `[ -f slides.md ]` filter skips it silently (15 OK lines
+#      for 16 dirs, exactly what happened in #8807). The discovery here finds
+#      `deck-*.md` as a fallback AND FAILS LOUDLY (exit 1, a META-FAILURE of the
+#      gate itself, NOT advisory) if any tracked deck dir yields zero targets.
+#      A gate that enumerates zero targets is green and mute (#8680, #8782, #8678).
+#      The denominator is falsifiable in BOTH directions: a dir that does NOT
+#      match the NN/SN convention but DOES carry a deck file is caught too
+#      (renaming 01-introduction to intro-01 would otherwise shrink M silently),
+#      and an EMPTY discovery (M=0, e.g. a mass rename) refuses to assert.
+#
+#   2. FAIL-FAST IS A SAMPLE, NOT AN INVENTORY (#8807 trap 2). On S3 and 06,
+#      Rollup stopped at the markup crash BEFORE reaching asset resolution, so
+#      the 147 broken image refs surfaced only once the markup was lifted. The
+#      gate therefore builds EVERY impacted deck to completion -- the first error
+#      raised does not certify it was the only one.
+#
+#   3. POSITIVE CONTROL AT CABLING (#8807 trap 3). A defect of one of the three
+#      classes closed by #8807 (bare `images/` specifier, missing asset, `<div>`
+#      crossing `::right::`), reintroduced in the fix PR, MUST lift the label.
+#      That control is captured in the PR body, not asserted by the workflow.
+#
+# Tranche 2 #12817: the per-PR fork guard died with the pull_request trigger
+# (false under schedule -> job SKIPPED, organ extinguished). The nocturne
+# builds the decks impacted by the last-24h window of main; the label side is
+# PR-only and skipped at night -- the nocturne payload is the build output.
+#
+# #15835 re-arms that trigger, so the #12817 trap is live again and is answered
+# head-on: the job carries the UNIVERSAL same-repo guard
+# (`head.repo.full_name == null || == github.repository`). It is TRUE under
+# schedule/workflow_dispatch (the field is null) and still FALSE for a fork PR.
+# The DIRECT form would extinguish the nocturne exactly as #12817 measured --
+# scripts/ci/check_self_hosted_runner_policy.py accepts both forms, and only one
+# of them keeps the organ alive. That asymmetry is the reason this paragraph is
+# spelled out instead of left to the guard's default.
+#
+# Promoting the NOCTURNE to blocking remains a separate decision, unchanged.
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+    # #15835 -- the build was cron-only, so a PR could break a deck and stay
+    # green end to end. #15808 wrote it down: "slidev build NOT RUN this cycle
+    # ... the repo CI will replay it (to be confirmed)". The "to be confirmed"
+    # was the honest part, and the answer was NO -- nothing replayed it. The
+    # worker assumed a net that did not exist; that is what a CI is for.
+    #
+    # The `paths` filter is not cosmetic: it is the scope guarantee (acceptance
+    # 3). A PR outside slides/ never wakes this job at all, and the job never
+    # holds a self-hosted slot to prove it had nothing to do.
+    #
+    # The SECOND entry is not part of that scope, it is a consequence of the
+    # job POSING A LABEL. #8822, enforced blocking by label-paths-guard.yml
+    # ("Label-poser workflows self-cover"): a label-poser that is paths-filtered
+    # without covering its own file can never re-run once the matching paths
+    # leave the diff -- so it can never REMOVE the label it added, and the label
+    # outlives the defect it names. Measured: without this line the guard names
+    # this very file. A workflow-only PR therefore fires this job and gets the
+    # "no deck impacted" exit 0 -- cheap, and the price of a label that can be
+    # taken back.
+    paths:
+      - 'slides/**'
+      - '.github/workflows/slides-build-advisory.yml'
+  schedule:
+    # Nocturnal sweep -- post-merge main verification.
+    # Tranche 1 #12817 : sortir les advisory lourds de pull_request
+    # (clone 2.22 Go par run). Stratification user 2026-08-23 :
+    # "les jobs lourds devraient être payés une fois par fournée".
+    #
+    # #15835 nuance cette stratification plutot que de la retourner : le cout
+    # qu'elle visait est celui du CLONE paye a chaque PR. Le job PR ne paye que
+    # les decks du diff (portee ci-dessus) et le cache lockfile, soit la part
+    # fixe du cout -- le nocturne garde le balayage complet, une fois par
+    # fournee. La stratification tient ; c'est son perimetre qui se precise.
+    - cron: '20 03 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: slides-build-advisory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  slides-build-advisory:
+    name: "Slidev build (PR blocking, nocturne advisory)"
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # #15835 ajoute le declencheur pull_request : le profil change (le job
+    # n'est plus cron-only), donc la garde same-repo redevient EXIGEE par
+    # scripts/ci/check_self_hosted_runner_policy.py -- c'est le `if:`
+    # ci-dessous, et c'est la forme UNIVERSELLE (le commentaire d'en-tete
+    # explique pourquoi la forme directe eteindrait le nocturne, #12817).
+    # 2026-10-28 (#23053 famille (c), lane myia-ai-01:CoursIA-2) : forme hybride
+    # de debordement CI (#22937/#22944/#23016). PR meme-depot ET
+    # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; tout le reste
+    # (variable absente ou fausse, forks, nocturne) retombe sur ubuntu-24.04
+    # (pinné le 18/11, #27194 : le rollout d'Ubuntu 26.04 sur ubuntu-latest
+    # casse l'install de playwright-chromium, que ce job installe — même
+    # famille que le retrait de Python 3.9, #27184/#27186).
+    # La garde same-repo vit dans l'expression elle-meme : c'est la forme
+    # hybride acceptee par l'organe, et le `if:` ci-dessous reste inchange.
+    # Bascule : `gh variable set CI_OVERFLOW_LOCAL --body true|false --repo
+    # jsboige/CoursIA`. Retour arriere = variable a `false` ou supprimee.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-24.04' }}
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    # Newly blocking on the PR leg, so it must not be able to hang one: the
+    # worst case is a cold `npm ci` (~12 min, #15835 body) plus one build per
+    # touched deck. 30 min bounds that without ratcheting the normal path.
+    # Borne existante conservee (#23053) : 3 x le maximum mesure du workflow
+    # (85 min) ne remplace pas une borne calibree sur la distribution reelle du
+    # job, elle reste donc a 30 min.
+    timeout-minutes: 30
+    # Heap V8 : le deck volumineux 03-logique depasse le plafond par defaut du
+    # runner (~790 MB) pendant le rendu -- OOM mesure 2x sur #17721 (runs
+    # 36128589323, 36133672078), reproduit en local a --max-old-space-size=790
+    # sur le deck de main ET celui de la PR (defaut herite, pas un diff de
+    # contenu), build propre a 2048 (exit 0). Le bump couvre les deux jambes
+    # (PR bloquante + nocturne) et ne fait que relever un plafond.
+    env:
+      NODE_OPTIONS: "--max-old-space-size=2048"
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # #15835 -- the PR leg diffs `base.sha...head.sha`, so it must check
+          # out and build the PR's OWN head, not the merge ref (the merge ref
+          # would silently build main's version of the deck merged in). Under
+          # schedule there is no PR and `github.sha` is main's HEAD, which is
+          # exactly what the nocturne window resolves against.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Need base..head history for `git diff` of changed slides.
+          fetch-depth: 0
+          filter: blob:none
+
+      # #17407 / #17444 : `python` nu n'est pas expose par les slots natifs du
+      # parc coursia-linux (contrat image seulement). Sans lui l'etape suivante
+      # echoue sur sa propre sonde de controle positif et rapporte "positive
+      # control FAILED" -- message trompeur, qui accuse le detecteur alors que
+      # c'est le PATH qui manque. setup-python aligne ce job sur les workflows
+      # sains du depot. Place ICI et non apres : l'invariant documente
+      # ci-dessous ("Runs BEFORE the Node setup") reste tenu, setup-python
+      # n'etant pas setup-node.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Runs BEFORE the Node setup, deliberately: the two defects it catches are
+      # invisible to `slidev build`, so this step must survive an install failure.
+      #
+      # The orphan `::right::` is the reason this exists. Removing `layout:
+      # two-cols` without removing the paired marker leaves it with no slot;
+      # Slidev BUILDS GREEN and silently drops everything after it. A source grep
+      # cannot see it either -- the text is still in the markdown. Measured on
+      # #11912: `grep -c 'Jeu de dames'` returned 1 on the broken head exactly as
+      # on the sound one. Only a render or a structural parser sees the loss.
+      #
+      # Advisory like the rest of this workflow: `|| true` keeps the step green,
+      # the payload is the inline annotation on the PR diff. The denominator is
+      # printed so a zero can never be read as "nothing to look at" -- the same
+      # silent-skip trap named in this file's header.
+      - name: Slidev structural defects (advisory annotations)
+        run: |
+          set -uo pipefail
+          # Positive control first: a detector whose pattern broke reports
+          # "nothing found", which is indistinguishable from a sound repo --
+          # smaller and cleaner than the truth. Refuse to trust a zero we have
+          # not earned.
+          if ! python scripts/check_slidev_structure.py --selftest; then
+            echo "::error::positive control FAILED -- the detector is not measuring anything"
+            exit 1
+          fi
+          # `--github` makes the SCRIPT emit the annotations: it holds path and
+          # line as separate values, so nothing downstream re-splits a formatted
+          # string. A shell loop doing `${line%%:*}` looked correct and was not --
+          # it truncates any path containing a colon (measured: `C:/Users/...`
+          # became file `C`). The producer has the structured data; it renders it.
+          python scripts/check_slidev_structure.py --all --github || true
+          echo "structural scan done -- the count line above is the denominator"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          # #15835 point 3. The `node_modules` cache below already skips `npm ci`
+          # entirely on a hit; this one caches the npm DOWNLOAD cache, which is
+          # what the miss pays -- and a miss is the normal case on the first PR
+          # that moves the lockfile. `cache-dependency-path` is not optional
+          # here: the lockfile lives in slides/, not at the repo root, so the
+          # default lookup would find nothing and cache nothing, silently.
+          cache: npm
+          cache-dependency-path: slides/package-lock.json
+
+      - name: Cache slides node_modules
+        id: cache-nm
+        uses: actions/cache@v4
+        with:
+          path: slides/node_modules
+          # Slidev install (~676 pkgs) dominates build time; cache it by lockfile
+          # so a cache hit skips the multi-minute `npm ci` (issue #8817 grain note).
+          key: slides-node_modules-${{ runner.os }}-${{ hashFiles('slides/package-lock.json') }}
+
+      - name: Install Slidev deps
+        working-directory: slides
+        run: |
+          if [ "${{ steps.cache-nm.outputs.cache-hit }}" = "true" ] && [ -d node_modules/@slidev ]; then
+            echo "node_modules cache hit -- skipping install"
+          else
+            npm ci --no-audit --no-fund
+          fi
+
+      - name: Discover decks, build impacted, signal via label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Without GH_REPO, `gh pr edit` / `gh label create` cannot infer the
+          # target repo and fail silently (variation-tag-guard, post-#8765).
+          GH_REPO: ${{ github.repository }}
+          # '' under schedule/dispatch (no PR context) -> nocturne window below.
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          LABEL: slides-build-failed
+        run: |
+          set -uo pipefail
+
+          # ---- Nocturne window (#12817 tranche 2) ----
+          # Under schedule/dispatch there is no PR: BASE is empty. Resolve the
+          # last 24 h of main so the sweep builds the decks impacted by the
+          # day's merged apport. Labels are PR-only and skipped at night.
+          NOCTURNE=0
+          if [ -z "${BASE:-}" ]; then
+            NOCTURNE=1
+            BASE=$(git rev-list -1 --before="24 hours ago" HEAD)
+            [ -n "$BASE" ] || BASE=$(git rev-list --max-parents=0 HEAD | tail -1)
+            HEAD=$(git rev-parse HEAD)
+            PR_NUMBER=""
+            echo "Nocturne window: $(git rev-parse --short "$BASE")..$(git rev-parse --short "$HEAD") (24 h of main)"
+          fi
+
+          # ---- Trap 1: discover ALL deck targets, fail loudly on silent skip. ----
+          # Deck dirs follow the NN-name / SN-name convention (01-introduction,
+          # S4-trading-algorithmique, ...). Infra dirs (_assets, _tools, analysis,
+          # theme-ia101, themes, node_modules) do NOT match the pattern and are
+          # skipped -- they are not decks and must not pollute the denominator.
+          # Pattern (not an exclude list): a NEW infra dir does not trip a false
+          # failure, but a conventionally-named deck dir that lost its slides.md
+          # IS caught (zero target -> fail loudly). This is what makes the
+          # denominator check non-tautological.
+          TARGETS=()        # repo-relative deck files (slides/NN/.../*.md)
+          N_DECK_DIRS=0
+          ZERO_TARGET_DIRS=0
+
+          for d in slides/*/; do
+            [ -d "$d" ] || continue
+            base="$(basename "$d")"
+
+            # NAMED fixture exclusion. `slides/_composition-control/` is the
+            # committed positive-control deck of slides-composition-advisory
+            # (#15545) -- a FIXTURE, not a course deck. That organ excludes it
+            # in three places (find `-not -path`, `grep -v`, CTRL_DIR); this one
+            # excluded it nowhere, so the file committed on 2026-09-11 made the
+            # symmetric check below fire on EVERY run: measured red nocturne
+            # 2026-09-12T07:58Z (M=17 N=19, ZERO_TARGET_DIRS=1), with the build
+            # loop never reaching a single deck -- the organ reporting its own
+            # confusion, loudly and correctly, and building nothing.
+            #
+            # Excluded BY NAME on purpose. A blanket `_*` rule reads tidier and
+            # would reopen exactly the hole the symmetric check exists to close:
+            # renaming 01-introduction to _introduction would go silent instead
+            # of loud, which is the #8807 incident one notch down. A new fixture
+            # must be named here -- deliberately, in a diff a reviewer reads.
+            if [ "$base" = "_composition-control" ]; then
+              continue
+            fi
+
+            if ! printf '%s' "$base" | grep -qE '^(S)?[0-9]'; then
+              # SYMMETRIC of trap 1 (ai-01 #8821 review blocage 2): a dir that
+              # does NOT match the convention but DOES carry a deck file is
+              # invisible to discovery. Renaming 01-introduction to intro-01
+              # would silently drop it from M -- 15 OK lines for 16 dirs, the
+              # literal shape of the #8807 incident moved from file-test to
+              # name-test. The denominator must be falsifiable in BOTH
+              # directions, not just the "convention dir with no target" one.
+              # Check existence per-pattern (ls over a non-matching glob passes
+              # the literal and errors on it, masking a real slides.md).
+              has_deck=0
+              [ -f "${d}slides.md" ] && has_deck=1
+              for deck in "${d}"deck-*.md; do [ -f "$deck" ] && has_deck=1; done
+              if [ "$has_deck" -eq 1 ]; then
+                echo "::error::'$d' carries a deck file (slides.md or deck-*.md) but does NOT match the NN/SN convention -- invisible to discovery (#8807 trap 1, symmetrized). Rename the directory to match the convention or move the deck into a convention dir."
+                ZERO_TARGET_DIRS=$((ZERO_TARGET_DIRS + 1))
+              fi
+              continue   # infra dir -- not a deck
+            fi
+            N_DECK_DIRS=$((N_DECK_DIRS + 1))
+            if [ -f "${d}slides.md" ]; then
+              TARGETS+=("${d}slides.md")
+            else
+              # S4-trading-algorithmique pattern: 3 deck-*.md, no slides.md.
+              found=0
+              for deck in "${d}"deck-*.md; do
+                [ -f "$deck" ] || continue
+                TARGETS+=("$deck")
+                found=1
+              done
+              if [ "$found" -eq 0 ]; then
+                echo "::error::Deck dir '$d' matches the naming convention but has no slides.md and no deck-*.md -- silent-skip risk (#8807 trap 1). The gate refuses to assert what it cannot discover."
+                ZERO_TARGET_DIRS=$((ZERO_TARGET_DIRS + 1))
+              fi
+            fi
+          done
+
+          echo "===== DENOMINATOR (discovery sanity) ====="
+          echo "Deck dirs tracked (M): $N_DECK_DIRS"
+          echo "Build targets discovered (N): ${#TARGETS[@]}"
+          printf '  target: %s\n' "${TARGETS[@]}"
+
+          # META-FAILURE (empty discovery, ai-01 #8821 review blocage 2): if
+          # NOTHING matched the convention, the gate measures nothing and must
+          # NOT print "valid" from an empty measure. A mass rename or a
+          # convention change would empty N_DECK_DIRS silently -- the job would
+          # otherwise emit "Discovery sanity above still validates the gate" from
+          # a vacuous inventory (the #8807 defect one notch higher: there the
+          # unmeasured item was one notebook, here it is the whole inventory).
+          if [ "$N_DECK_DIRS" -eq 0 ] || [ "${#TARGETS[@]}" -eq 0 ]; then
+            echo "::error::Discovery empty (M=$N_DECK_DIRS decks, N=${#TARGETS[@]} targets) -- the gate measures nothing. Refusing to assert validity from an empty measure (#8807, #8680)."
+            exit 1
+          fi
+
+          # META-FAILURE: the gate itself is broken (incomplete discovery), NOT a
+          # build failure. This is the one non-advisory exit -- a gate that
+          # enumerates n-1 targets is green for the wrong reason (#8807 trap 1).
+          if [ "$ZERO_TARGET_DIRS" -gt 0 ]; then
+            echo "::error::$ZERO_TARGET_DIRS deck dir(s) yielded zero build targets -- discovery incomplete. Failing loudly rather than asserting a partial build."
+            exit 1
+          fi
+
+          # ---- Filter to decks impacted by THIS PR (acceptance 1). ----
+          # A deck is impacted if any file in its directory changed. PLUS: a change
+          # to shared slides infra (theme / package manifests) impacts ALL decks.
+          TOUCHED=()
+          for t in "${TARGETS[@]}"; do
+            dir="$(dirname "$t")"
+            if git diff --name-only --diff-filter=d "$BASE...$HEAD" -- "$dir/" | grep -q .; then
+              TOUCHED+=("$t")
+            fi
+          done
+          # 3-point diff (#10403): merge-base...HEAD -- strictly this PR's apport.
+          SHARED=$(git diff --name-only --diff-filter=d "$BASE...$HEAD" \
+            -- 'slides/theme-ia101/' 'slides/package.json' 'slides/package-lock.json' \
+            | head -1)
+          if [ -n "$SHARED" ]; then
+            echo "Shared slides infra changed ($SHARED) -- building ALL ${#TARGETS[@]} decks."
+            TOUCHED=("${TARGETS[@]}")
+          fi
+
+          if [ "${#TOUCHED[@]}" -eq 0 ]; then
+            if [ "$NOCTURNE" -eq 1 ]; then
+              echo "No deck impacted by the last-24h window (slides/ changes were in _tools/analysis/etc.). Discovery sanity above still validates the gate."
+            else
+              echo "No deck impacted by this PR (slides/ changes were in _tools/analysis/etc.). Discovery sanity above still validates the gate."
+            fi
+            [ "$NOCTURNE" -eq 0 ] && gh pr edit "$PR_NUMBER" --remove-label "$LABEL" 2>/dev/null || true
+            exit 0
+          fi
+
+          echo "===== BUILDING ${#TOUCHED[@]} impacted deck(s) ====="
+          # Trap 2: build EACH impacted deck to completion; capture failures rather
+          # than aborting at the first (a fail-fast error is a sample, not an
+          # inventory -- #8807 trap 2). The job stays advisory (exit 0 on failure).
+          FAILURES=0
+          FAILED_LIST=""
+          for t in "${TOUCHED[@]}"; do
+            rel="${t#slides/}"
+            echo "----- slidev build: $rel -----"
+            if ( cd slides && npx slidev build "$rel" --out "dist-$(echo "$rel" | tr '/' '_')" ); then
+              echo "OK: $rel"
+            else
+              echo "::warning::BUILD FAILED: $rel"
+              FAILURES=$((FAILURES + 1))
+              FAILED_LIST="${FAILED_LIST}\n  - $rel"
+            fi
+          done
+
+          # ---- Verdict. PR leg: RED. Nocturne leg: advisory + label (#15835). ----
+          if [ "$FAILURES" -gt 0 ]; then
+            gh label create "$LABEL" \
+              --description "A Slidev deck impacted by this PR does not construct (#8807)" \
+              --color "D93F0B" --force || true
+            if [ "$NOCTURNE" -eq 1 ]; then
+              echo "::warning::$FAILURES deck(s) impacted by the last-24h window failed to build. Failed:$FAILED_LIST"
+              exit 0
+            fi
+            # Acceptance 1 of #15835 asks for a RED check-run, and the label is
+            # NOT one: `gh pr edit` succeeding colours nothing. Only the exit
+            # code reddens the check -- so it is the LAST statement, placed
+            # after the annotation and the label, so the failing decks are
+            # named in the log before the job dies.
+            echo "::error::$FAILURES deck(s) touched by this PR failed to build. Failed:$FAILED_LIST"
+            gh pr edit "$PR_NUMBER" --add-label "$LABEL" || true
+            exit 1
+          fi
+          echo "All ${#TOUCHED[@]} impacted deck(s) build cleanly."
+          [ "$NOCTURNE" -eq 0 ] && gh pr edit "$PR_NUMBER" --remove-label "$LABEL" 2>/dev/null || true
+          exit 0

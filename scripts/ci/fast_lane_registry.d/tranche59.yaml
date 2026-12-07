@@ -1,0 +1,35 @@
+# TRANCHE59 -- registre des gardes de la voie rapide (#29036, Epic #18703).
+#
+# TRANCHE 59 -- census des « carnets compliques » (organe #18703, issue #29036).
+#
+# Garde NATIF : aucun workflow d'origine. `check_prose_walls.py` mesure les
+# criteres de l'Epic #18703 : une cellule markdown de plus de 4000 caracteres
+# (un « mur de prose »), hors enonce d'exercice (derogation #17777), hors
+# _archive/_output/points de controle/jumeaux _en ; la position de la premiere
+# image ; et la taille totale. C'est un INVENTAIRE de l'etat du depot, pas un
+# detecteur de faute de la PR.
+#
+# Pourquoi ADVISORY et non bloquant : le census est une mesure d'etat globale
+# (il lit l'integral des carnets suivis), pas un delta de la PR. Un rouge
+# bloquant sur un inventaire obligerait chaque PR qui touche un carnet a
+# justifier l'etat du depot entier. Le garde PUBLIE le census (conclusion
+# 'neutral', jamais 'failure') : les comptes sont lisibles dans le check-run,
+# la consolidation #18703 les consomme pour ouvrir ses tranches.
+#
+# Le nom porte 'advisory' : pr_gate.py range le check dans le seau advisory.
+# blocking=False : conclusion_for renvoie 'neutral' pour tout rc != 0 d'un
+# garde non bloquant -- le verdict reste lisible, il ne bloque pas.
+group: TRANCHE59
+guards:
+  -
+    name: "Prose walls census (advisory, non-blocking)"
+    argv: ["python", "scripts/notebook_tools/check_prose_walls.py", "--all", "--json"]
+    source: "native"
+    paths:
+      - "MyIA.AI.Notebooks/**/*.ipynb"
+      - "scripts/notebook_tools/check_prose_walls.py"
+      - "scripts/notebook_tools/tests/test_check_prose_walls.py"
+      - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/tranche59.yaml"
+    blocking: false
+    absorbed: false

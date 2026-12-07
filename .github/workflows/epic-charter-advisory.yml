@@ -1,0 +1,130 @@
+name: EPIC charter advisory
+
+# La moitie "redaction d'EPIC" du mandat picker (#13420). Le picker regule ce
+# qu'une lane TIRE ; il ne peut rien contre une ombrelle qui n'engendre que de
+# l'expansion -- le desequilibre est deja ecrit dans le corpus d'issues avant
+# qu'aucun tirage n'ait lieu. Cet organe mesure la parite expansion /
+# consolidation des filles DECLAREES de chaque EPIC ouvert.
+#
+# Deux jambes, et une seule fait rougir :
+#   - Jambe A (mesure) : >= 3 filles d'expansion pour ZERO fille de
+#     consolidation -> `PARITE-ABSENTE`. C'est un fait compte, pas un jeu de
+#     motifs : elle porte le code de sortie.
+#   - Jambe B (redaction) : l'EPIC declare-t-il une regle d'arret et son
+#     pendant de consolidation ? Reposant sur des motifs de prose, elle reste
+#     ADVISORY -- un jeu de motifs qui sous-compte ne doit jamais faire rougir
+#     un gate (cf. `handrolled-pattern-set-undercounts-silently`).
+#
+# Mesure du 2026-08-29 sur les 52 EPICs ouverts : 35 mesures, 7 en defaut, 17
+# NON-MESURE (aucune fille ne DECLARE son ascendance) -- et **zero**
+# `PARITE-ABSENTE`. Ce zero est une mesure, pas un angle mort : la jambe A est
+# prouvee detectable par un controle positif synthetique dans
+# `scripts/tests/test_epic_charter.py`, dont la neutralisation fait rougir
+# trois tests.
+#
+# Routage : cette tranche s'arrete au resume de job. L'upsert marker-guarde
+# vers une issue vit dans `pick_idle_grain.upsert_orphans_comment`, dont la
+# generalisation demande d'editer un fichier porteur de deux PRs ouvertes de
+# la meme lane (#13496, #13499) -- un troisieme edit concurrent ne
+# fabriquerait que des conflits. La tranche de routage suit une fois celles-ci
+# mergees ; en dupliquer une seconde implementation ici serait le defaut que
+# l'organe lui-meme documente.
+
+on:
+  schedule:
+    # Hebdomadaire : une charte d'EPIC bouge lentement, un passage quotidien
+    # ne produirait que du bruit identique. Minute off-:00 (anti-stampede),
+    # decalee des balayages 06:17 / 07:23. Lundi 06:41 UTC.
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  # `fetch_series_visits` recense les PRs mergees pour rattacher chaque EPIC a
+  # sa zone. Sans ce droit la zone sort `NON MESUREE` -- l'organe le DIT au
+  # lieu de rendre un zero d'absence de mesure, mais la colonne serait vide
+  # a chaque passage.
+  pull-requests: read
+
+concurrency:
+  group: epic-charter-advisory
+  cancel-in-progress: false
+
+jobs:
+  charter:
+    name: "Parite expansion / consolidation des EPICs ouverts"
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 3.53 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    steps:
+      # 2026-10-27 (#22722) : la commande qui echoue est le `git checkout --force -B`
+      # final d'actions/checkout, pas son clean/reset interne (run 40476005592 :
+      # clean et reset passent, "HEAD is now at eb8ab03489", puis le checkout
+      # refuse le carnet JEPA "not uptodate; will not remove from working tree").
+      # Ce refus est la verification de retrait du retrecissement sparse
+      # (apply_sparse_checkout, WARNING_SPARSE_NOT_UPTODATE_FILE, git 2.43.0) :
+      # a blob inchange, elle compare le fichier au blob de l'index ; ni --force
+      # ni le reset interne ne la contournent. Mitigation EMPIRIQUE, mecanisme
+      # NON TRANCHE : sur git 2.43.0 tout etat residuel reproduit localement est
+      # deja nettoye par le clean+reset du built-in (ce step rejoue la meme
+      # commande, sans effet ajoute), et l'etat qui a survecu a son reset n'est
+      # pas reproduit (mutation entre reset et checkout ? checkout interrompu ?).
+      - name: Restore the warm work tree before the sparse checkout
+        run: |
+          set -u
+          if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+            if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
+              echo "::warning::[heal-worktree] probe git status muet -- etat de l'arbre inconnu, reset applique quand meme (#22722)"
+              dirty=""
+            fi
+            untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
+            first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
+            if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
+              echo "::warning::[heal-worktree] reset --hard a echoue -- le retrecissement sparse peut refuser (#22722)"
+            elif [ -n "$dirty" ]; then
+              echo "::notice::[heal-worktree] reset --hard effectue -- le job precedent avait laisse un etat sale (${first_dirty}) -- ${untracked} entree(s) non suivie(s) laissee(s) en place -- le retrecissement sparse passe (#22722)"
+            fi
+          fi
+      - name: Checkout (sparse, scripts only)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: "Controles positifs de l'organe (avant de croire sa sortie)"
+        run: |
+          python -m pip install --quiet pytest
+          # Un organe dont les controles ne passent pas ne mesure rien de
+          # fiable : on le prouve AVANT de lire son verdict, jamais apres.
+          python -m pytest scripts/tests/test_epic_charter.py -q
+
+      - name: "Audit des chartes (jambe A bloquante, jambe B advisory)"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          # `tee` plutot qu'une redirection : la sortie doit rester lisible
+          # dans le log du job ET atterrir dans le resume. Le code de sortie
+          # est celui de python grace a `pipefail`.
+          {
+            echo '## Chartes d EPIC -- parite expansion / consolidation'
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python scripts/check_epic_charter.py 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit $rc

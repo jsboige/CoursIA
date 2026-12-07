@@ -1,0 +1,43 @@
+# Sudoku - Python Dependencies
+# Install: pip install -r requirements.txt
+#
+# Note: 16 notebooks are C# (.NET Interactive) and don't need Python deps.
+# This file covers the 16 Python notebooks.
+
+# Core Scientific
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+matplotlib>=3.7
+
+# Constraint Solvers
+ortools>=9.8                 # Google OR-Tools CP-SAT (Sudoku-10)
+z3-solver>=4.13              # Microsoft Z3 SMT solver (Sudoku-12)
+
+# Metaheuristics
+pygad>=3.3                   # Genetic algorithms (Sudoku-03)
+simanneal>=0.5               # Simulated annealing (Sudoku-04)
+mealpy>=3.0                  # PSO and other metaheuristics (Sudoku-05)
+
+# Graph
+networkx>=3.1                # Graph coloring (Sudoku-09)
+
+# Automates symboliques (Sudoku-13)
+regex>=2023.0                # Recursion (?&rec) absente du module re
+dd>=0.6                      # Diagrammes de decision binaires (dd.autoref)
+
+# Deep Learning (Sudoku-16)
+torch>=2.0
+
+# Probabilistic Programming (Sudoku-15)
+jax>=0.4
+numpyro>=0.12
+
+# Java Bridge (Sudoku-11 Choco solver)
+jpype1>=1.4
+
+# LLM (Sudoku-17)
+openai>=1.0
+
+# Jupyter
+papermill>=2.4

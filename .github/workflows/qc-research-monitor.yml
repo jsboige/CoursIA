@@ -1,0 +1,251 @@
+name: QC research monitor
+
+# Epic #11698 — detection hebdo des nouveaux articles quantconnect.com/research/
+# et semis des sous-issues labellees quantconnect-research pour lecture analytique.
+# Source : research.posts.sitemap.xml (statique). Bootstrap deja fait a la livraison
+# (144 IDs amortces dans docs/qc/qc-research-seeded.json, 0 issue) : ce cron ne couvre
+# que le flux NOUVEAU, cap 5 issues/run. Les ~143 articles pre-existants restent
+# semables a la demande par ai-01/workers (gh issue create manuel ou --max-issues eleve).
+#
+# Modele de livraison : long-lived PR (pattern #10136, replica de catalog-cron.yml)
+# ------------------------------------------------------------------------------
+# Ce workflow NE pousse JAMAIS directement sur main. Le status check `PR gate`
+# est requis par la protection de branche pour TOUT push sur main, et un
+# declencheur `schedule:` ne le fait jamais tourner (il ne se declenche que sur
+# `pull_request`) : github-actions[bot] est donc rejete GH006 / "Required status
+# check 'PR gate' is expected" a chaque run (#10136, run 31293765051,
+# 2026-08-09T04:03Z ; constate ici-meme sur les runs 32690576863 puis 33357613330
+# — le fix race #13668 corrigeait le non-fast-forward, pas cette barriere, et le
+# bloc retry mal-diagnostiquait GH006 en "main a avance").
+# A la place : commit de l'etat sur la branche longue chore/qc-research-state-pending
+# (re-enracinee sur origin/main a chaque run, force-with-lease, mono-ecrivain bot),
+# puis ouverture/mise a jour d'une PR via github-script — le toggle #10331 option 1
+# ("Allow GitHub Actions to create and approve pull requests") etant actif (PR
+# catalog #14447 ouverte par app/github-actions le 2026-09-03). La PR passe par le
+# PR gate normal ; un mainteneur la merge. Pas de [skip ci] dans le commit : il
+# supprimerait le jeu de checks requis sur la PR longue et la bloquerait BLOCKED
+# indefiniment (#10421).
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"  # lundi 04:23 UTC (off-:00/:30), rythme ~1 article/semaine
+  workflow_dispatch:
+    inputs:
+      max_issues:
+        description: "Cap de sous-issues creees ce run (defaut 5)"
+        required: false
+        default: "5"
+
+permissions:
+  issues: write
+  contents: write
+  pull-requests: write   # ouverture/maj de la PR d'etat via github-script
+  actions: write         # approuver les runs que ce push parke (cf "Release the
+                         # parked runs" plus bas -- sans quoi la PR longue reste
+                         # BLOCKED faute de PR gate sur sa tete, #17532)
+
+concurrency:
+  group: qc-research-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 3.68 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      # Re-enraciner la branche longue sur origin/main (reset, pas rebase) :
+      # le commit d'etat est deterministe et la branche est une vue materialisee
+      # mono-ecrivain bot — l'ancien commit n'a pas d'etat cure a preserver. Le
+      # re-root supprime aussi la race du SHA fige au declenchement (#12834
+      # partie 2) : le travail part toujours d'un main courant. Force-with-lease
+      # honnete : le fetch materialise refs/remotes/origin/$BRANCH juste avant
+      # le push, qui refuse si quelqu'un a pousse entre les deux.
+      - name: Prepare chore/qc-research-state-pending branch
+        run: |
+          set -euo pipefail
+          BRANCH="chore/qc-research-state-pending"
+          git fetch origin main
+          git checkout -B "$BRANCH" origin/main
+          echo "Working on branch: $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Detect new research articles and seed sub-issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          MAX="${{ github.event.inputs.max_issues || '5' }}"
+          python scripts/notebook_tools/qc_research_monitor.py --max-issues "$MAX"
+
+      - name: Commit + push seed state to chore/qc-research-state-pending
+        id: state
+        run: |
+          set -euo pipefail
+          BRANCH="chore/qc-research-state-pending"
+          git add docs/qc/qc-research-seeded.json
+          if git diff --cached --quiet; then
+            echo "::notice title=QC-research::etat semis inchange -- rien a livrer."
+            echo "state_drift=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "state_drift=true" >> "$GITHUB_OUTPUT"
+          echo "Etat semis modifie :"
+          git diff --cached --name-only
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Pas de [skip ci] : cf en-tete (#10421) — il tuerait le jeu de checks
+          # requis sur la PR longue.
+          git commit \
+            -m "chore(qc-research,#11698): etat semis monitor" \
+            -m "Dedup durable des articles semes (le dedup par issues existantes reste la verite terrain au runtime, #12834 partie 1)." \
+            -m "Livraison long-lived PR ; le bot ne pousse jamais sur main (#10136)."
+
+          git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+          if ! git push --force-with-lease origin "HEAD:$BRANCH"; then
+            echo "::error title=QC-research push rejete::push $BRANCH echoue (lease ou droits). Re-executer le workflow ; si cela se repete, inspecter la pointe de branche."
+            exit 1
+          fi
+          echo "::notice title=QC-research::$BRANCH poussee ; ouverture/maj PR a l'etape suivante."
+
+      # Ouvrir la PR d'etat si absente, sinon ping un mainteneur sur l'existante.
+      # La PR est ce qui porte l'etat sur main — le bot ne pousse JAMAIS sur main.
+      - name: Open or update the qc-research state PR
+        if: steps.state.outputs.state_drift == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = 'chore/qc-research-state-pending';
+            const prTitle = 'chore(qc-research): etat semis monitor (long-lived PR)';
+            const prBody = [
+              '## Purpose',
+              '',
+              'Long-lived PR rafraichie par `qc-research-monitor.yml` (schedule lundi 04:23 UTC) pour',
+              'committre sur `main` l\'etat de dedup `docs/qc/qc-research-seeded.json` (IDs des articles',
+              '`quantconnect.com/research/` deja semes en sous-issues, Epic #11698).',
+              '',
+              '**Maintainer review only — pas de push direct sur `main`** (#10136 : GH006, `PR gate`',
+              'requis, jamais execute sur un declencheur `schedule:`). Le bot ouvre ou met a jour cette',
+              'PR ; le merge rafraichit `main` par le PR gate normal.',
+              '',
+              '## What to review',
+              '',
+              '- `docs/qc/qc-research-seeded.json` : uniquement des IDs d\'articles ajoutes au dict `seeded`,',
+              '  un par sous-issue creee ce run (cap 5). Aucun autre fichier ne doit apparaitre.',
+              '- Si le diff touche autre chose, ne pas merger — la branche est bot-owned et re-enracinee',
+              '  sur `origin/main` a chaque run (cf `catalog-pr-hygiene.md` pour la regle generale).',
+              '',
+              '## Close policy',
+              '',
+              'Sans nouvel article semé, le workflow n\'emmet rien (`::notice ... etat semis inchange`)',
+              'et cette PR attend le prochain drift. Fermeture manuelle acceptable si la file gene ;',
+              'le prochain drift la recree sous la meme branche.',
+              '',
+              'See #11698, #10136, #12834.',
+              '',
+              // Third-party prevalidation (check_adjoint_prevalidation.py) resolves the
+              // carrying lane from this tag. Without it the gate answers NO_DOSSIER with
+              // "carrying lane cannot be established" and no lane can prevalidate the PR
+              // (#17532). Meme correctif que #17242 pour le bot catalogue : le tag doit
+              // etre ecrit a la CREATION, car sur une PR existante le body n'est pas
+              // reecrit et le tag pose a la main y survit.
+              'Grain: LIGHT/guard -- lane myia-po-2026:CoursIA',
+            ].join('\n');
+
+            const existing = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', head: `${owner}:${branch}`, per_page: 1,
+            });
+            if (existing.length > 0) {
+              const pr = existing[0];
+              await github.rest.issues.createComment({
+                owner, repo,
+                issue_number: pr.number,
+                body: [
+                  `Nouveau commit pousse sur \`${branch}\` par qc-research-monitor (run \`${context.runId}\`).`,
+                  `Dernier SHA : \`${context.sha.slice(0, 12)}\`.`,
+                  'Etat semis drift ; le bot n\'a rien d\'autre a faire ici. Mainteneur : review + merge quand convenable.',
+                ].join('\n'),
+              });
+              core.info(`PR existante mise a jour #${pr.number} (${pr.html_url})`);
+              return;
+            }
+
+            const created = await github.rest.pulls.create({
+              owner, repo,
+              title: prTitle,
+              head: branch,
+              base: 'main',
+              body: prBody,
+              maintainer_can_modify: true,
+            });
+            await github.rest.issues.addLabels({
+              owner, repo,
+              issue_number: created.data.number,
+              labels: ['automation'],
+            });
+            core.info(`Nouvelle PR ouverte #${created.data.number} (${created.data.html_url})`);
+
+      # Release the runs this push just parked.
+      #
+      # Un commit pousse par github-actions[bot] sur une PR same-repo cree les
+      # runs `pull_request` en `action_required` -- en attente d'une approbation
+      # manuelle qui ne vient pas. Un run parke ne s'execute jamais, donc le
+      # check requis qu'il porte est ABSENT a la tete (pas rouge : absent), et
+      # la PR longue reste BLOCKED avec tous les checks visibles verts (#17532 :
+      # #17177 resta BLOCKED 2 jours, sa tete ne portait que 5 check-runs et
+      # aucun `PR gate` ; meme classe que #10136).
+      #
+      # Le step jumeau de catalog-cron.yml est mesure depuis le 03/09 : la PR
+      # catalog #14447 (ouverte par app/github-actions) porte un `PR gate`
+      # SUCCESS, donc l'approbation avec le jeton par defaut suffit -- aucun
+      # secret supplementaire (ni App ni PAT n'existent sur ce depot : les
+      # secrets presents sont OPENROUTER_API_KEY et RUNNERS_READ_PAT, ce
+      # dernier deliberement read-only).
+      #
+      # Approving them here closes the loop the workflow header promises.
+      # If the token is not allowed to approve its own runs, this step says
+      # so and does NOT fail the job: le semis d'etat lui-meme a reussi, et la
+      # PR longue restera BLOCKED de facon VISIBLE plutot que silencieuse.
+      # Implementation partagee avec catalog-cron.yml : scripts/ci/release_parked_runs.py
+      # (#17668) -- le present step n'avait pas le sondage borne porte par #17634
+      # sur son jumeau, preuve que deux copies du meme correctif divergent.
+      - name: Release the parked runs on the delivery branch
+        if: steps.state.outputs.state_drift == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/qc-research-state-pending
+          # Delai entre deux approbations (meme valeur que catalog-cron, mesure
+          # du 2026-09-21 : 16 runs approuves en rafale sur un pool de runners
+          # deja sature tiennent les checks en `queued` ~19 min, pendant
+          # lesquelles le job "PR gate" sonde l'API jusqu'a epuiser le quota du
+          # jeton d'installation, HTTP 403, et echoue fail-closed).
+          RELEASE_STAGGER_SECONDS: "15"
+          # Soupape, pas un plafond de debit : au-dela, c'est que quelque chose
+          # d'autre est casse (runs qui s'empilent sans jamais s'executer), et
+          # approuver 200 runs n'y repondrait pas. Le depassement est ECRIT.
+          RELEASE_CEILING: "40"
+          # Fenetre de sonde (x 15 s) : laisser GitHub creer les runs du head.
+          # La course mesuree sur le jumeau catalog-cron le 2026-09-24 (#17634) :
+          # push 08:47:03Z, requete unique 08:47:07Z -> "no parked run", runs
+          # crees 08:47:12Z puis gares -> PR de livraison BLOCKED.
+          RELEASE_SETTLE_POLLS: "8"
+        run: python3 scripts/ci/release_parked_runs.py --tag QC-research

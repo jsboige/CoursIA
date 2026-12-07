@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+# opentelemetry-api 1.46.0 (2026-12-04) a rendu version/schema_url keyword-only ;
+# fastapi 0.165.1 (resolu par la plage ci-dessus) les passe en positionnels ->
+# TypeError dans fastapi/telemetry/_asgi.py et un 500 sur chaque requete du service
+# loopback. Mesure du 2026-12-04 : 1.46.0 -> 2 echecs sur 18, 1.45.3 -> 18/18.
+# Retirer le plafond quand fastapi acceptera la nouvelle signature.
+opentelemetry-api<1.46
+httpx>=0.27,<1
+jsonschema>=4.23,<5
+openai>=1.55,<3
+pydantic>=2.7,<3
+uvicorn>=0.30,<1

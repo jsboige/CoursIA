@@ -1,0 +1,233 @@
+---
+title: "Probas — Programmation probabiliste"
+subtitle: "Série pédagogique niveau 2 — Inférence exacte (Infer.NET) vs MCMC (PyMC), théorie de la décision, preuves Lean 4"
+description: "Série Probas du dépôt CoursIA — modèles graphiques, réseaux bayésiens, IRT, TrueSkill, HMM, LDA, Gaussian Processes, MDPs, bandits, indice de Gittins, formalisation Lean 4 de l'utilité espérée et du Gittins index."
+listing:
+  - id: infer-setup
+    contents:
+      - "Infer/Infer-01-Setup.ipynb"
+      - "Infer/Infer-01b-Premiers-Modeles.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: infer-notebooks
+    contents:
+      - "Infer/Infer-0[2-9]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: infer-advanced
+    contents: "Infer/Infer-1[0-4]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: infer-frontiers
+    contents: "Infer/Infer-1[5-9]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: pymc-setup
+    contents: "PyMC/PyMC-01-Setup.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: pymc-notebooks
+    contents: "PyMC/PyMC-0[2-9]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: pymc-advanced
+    contents: "PyMC/PyMC-1[0-4]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: pymc-frontiers
+    contents: "PyMC/PyMC-1[5-9]*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: dt-infer
+    contents: "DecisionTheory/DecInfer/DecInfer-*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: dt-pymc
+    contents: "DecisionTheory/DecPyMC/DecPyMC-*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: dt-actuariat
+    contents: "DecisionTheory/Actuariat/Actuariat-*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: dt-causal-bridges
+    contents: "Causalite/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: standalone-root
+    contents:
+      - "Applications/*.ipynb"
+      - "Applications/Percolation/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+---
+
+::: {.series-banner}
+**L'incertitude n'est pas l'absence d'information, c'est une distribution.** Cette série forme sur deux axes complémentaires : **inférer** des distributions (Infer.NET message passing vs PyMC NUTS, sur les mêmes modèles : Gaussian Mixtures, IRT, TrueSkill, LDA, HMM, Kalman) et **décider** face à l'incertitude (utility espérée, MDPs, bandits, indice de Gittins — avec **preuves formelles Lean 4** pour les identités théoriques). À la fin, vous maîtrisez la boîte à outils probabiliste complète et vous savez **prouver formellement** les résultats clefs.
+:::
+
+## Vue d'ensemble
+
+Deux moteurs d'inférence sont volontairement juxtaposés (Infer.NET C# exact par message passing, PyMC Python MCMC par NUTS) sur les mêmes modèles pour faire valoir leurs compromis. Les deux arcs — bayésien (Infer, PyMC) et décision (DecInfer, DecPyMC, Actuariat) — sont **physiquement séparés** (depuis #4725) tout en préservant le continuum pédagogique ; la sous-série Causalite et les carnets autonomes d'Applications s'y ajoutent. Les comptes de carnets vivent dans le catalogue (`COURSE_CATALOG.generated.md`), ce tableau ne les recopie pas.
+
+| Sous-série | Stack | Focus |
+|------------|-------|-------|
+| **[Infer](Infer/README.md) (C#/.NET Interactive)** | Infer.NET, EP/VMP | Corpus bayésien : fondations, modèles classiques (IRT, TrueSkill, LDA, HMM), frontières (causalité, GP, hiérarchiques, Kalman, change-point, survie) |
+| **[PyMC](PyMC/README.md) (Python)** | PyMC, NUTS | Mêmes modèles qu'Infer, en MCMC : NUTS, diagnostics (R-hat, ESS), posterior predictive checks |
+| **[DecisionTheory/Infer](DecisionTheory/DecInfer/README.md) (C#/.NET)** | Infer.NET + Lean 4 | Utility espérée, EVPI, MDPs, bandits, **preuves formelles Lean** de vNM et de Gittins (lake `decision_theory_lean/`) |
+| **[DecisionTheory/DecPyMC](DecisionTheory/DecPyMC/README.md) (Python)** | PyMC | Mêmes modèles de décision, en sampling |
+| **[DecisionTheory/Actuariat](DecisionTheory/Actuariat/README.md) (Python)** | PyMC | Sous-série actuarielle : tarification, crédibilité, ruine, valeur de l'information |
+| **[Causalite](Causalite/README.md) (Python)** | Python, DoWhy | Quel effet peut-on identifier ? Échelle de Pearl, calcul `do`, estimand et contrefactuel, découverte de structure, sensibilité à un confondeur caché, instrument faible, essai cible émulé, équité causale, effet conditionnel par apprentissage |
+| **[Applications](Applications/README.md) (Python)** | Python, dont Pyro pour le Rational Speech Act | Carnets autonomes, un problème entier chacun : retour d'une marche aléatoire (Pólya, Watson), Rational Speech Act, comparaison de deux observations d'un même phénomène, concentration des mesures log-concaves, et la sous-série [Percolation](Applications/Percolation/README.md) |
+
+**Kernels** : `dotnet-csharp` · `python3` · `lean4` (side tracks Lean via WSL, cf [`decision_theory_lean/install_wsl_kernel.md`](DecisionTheory/decision_theory_lean/README.md)) · **GPU** : non (Infer.NET/PyMC CPU-only) · **Prérequis** : algèbre linéaire, probabilités de base (variables aléatoires, Bayes), Python intermédiaire.
+
+**Parcours** : [Parcours 1 — local sobre](../../docs/parcours.qmd) · niveau 2
+
+## Corpus bayésien — Infer.NET (C#/.NET Interactive)
+
+19 notebooks en `.NET Interactive` : du Setup aux frontières (causalité, GP, hiérarchiques, Kalman). Le moteur Infer.NET utilise **EP/VMP** (expectation propagation / variational message passing), donnant des résultats **déterministes** et rapides sur les modèles compatibles.
+
+::: {#infer-setup}
+:::
+
+::: {#infer-notebooks}
+:::
+
+## Corpus bayésien — Infer.NET — Notebooks avancés (10-14)
+
+Crowdsourcing (vraie vraisemblance distribuée), séquences (HMM), recommanders (matrix factorization + side-info), debugging (inspection de la convergence EP), causal inference (do-calculus). Ces notebooks prolongent le corpus 2-9 vers des **modèles à grande échelle** ou des **structures non-standard**.
+
+::: {#infer-advanced}
+:::
+
+## Corpus bayésien — Infer.NET — Frontières (15-19)
+
+Gaussian Process creux, modèles hiérarchiques, filtre de Kalman, change-point detection, analyse de survie. Ces notebooks montrent qu'Infer.NET **n'est pas cantonné aux modèles factor graphs simples** et explore les **domaines où l'inférence exacte/EP est compétitive**.
+
+::: {#infer-frontiers}
+:::
+
+## Corpus bayésien — PyMC (Python)
+
+14 notebooks en Python `pymc` : mêmes modèles 1-14 qu'Infer, en **MCMC NUTS**. Avantage : s'applique à presque tout modèle ; coût : stochasticité, temps de convergence variable, diagnostic R-hat/ESS nécessaire.
+
+::: {#pymc-setup}
+:::
+
+::: {#pymc-notebooks}
+:::
+
+::: {#pymc-advanced}
+:::
+
+## Théorie de la décision — Infer.NET + Lean 4
+
+Arc **autonome** de **théorie de la décision bayésienne** : axiomes Von Neumann-Morgenstern, utilité espérée, EVPI, réseaux de décision, MDPs (itération valeur/politique), Thompson Sampling. Trois notebooks sont des **companions Lean 4** (kernel WSL + lake `decision_theory_lean`) qui prouvent formellement :
+
+- **DecInfer-01b-Lean-ExpectedUtility** : direction sound du théorème vNM (utilité linéaire sur des loteries).
+- **DecInfer-01c-Lean-Coherence** : cohérence de de Finetti — Dutch Book, caractérisation mono-livret des bornes de probabilité.
+- **DecInfer-07b-Lean-Gittins** : indice de Gittins, SFABP (Single-Family Action-Bandit Processes).
+
+::: {#dt-infer}
+:::
+
+## Théorie de la décision — PyMC (Python)
+
+Mêmes modèles de décision, en sampling PyMC : utilité, valeurs d'information, EVPI, réseaux.
+
+::: {#dt-pymc}
+:::
+
+## Causalité — quel effet peut-on identifier ?
+
+Recevoir un mentorat et progresser vont de pair : cela signifie-t-il qu'attribuer un mentor ferait progresser un élève ? La sous-série [Causalite](Causalite/README.md) part de cet écart entre observation et intervention, puis examine ce qui reste identifiable quand le graphe, le mécanisme ou les mesures sont incertains. Elle ouvre par l'échelle de Pearl et le calcul `do` sur un monde simulé, puis estime avec DoWhy — estimand, contrefactuel individuel, découverte de structure, sensibilité à un confondeur caché, instrument faible — avant d'émuler un essai cible, de mesurer l'équité causale et d'estimer un effet conditionnel par apprentissage. Les carnets sont en Python et s'adressent à la licence avancée comme au master.
+
+::: {#dt-causal-bridges}
+:::
+
+## Applications — carnets autonomes
+
+Des carnets applicatifs autonomes, indépendants des deux arcs, vivent dans [`Applications/`](Applications/README.md). Chacun prend un problème entier autour du hasard, le pose, le calcule et dit ce que le calcul établit : le retour d'une marche aléatoire à son point de départ (Pólya, Watson), le cadre **Rational Speech Act** en Pyro (sémantique pragmatique), la comparaison de deux observations d'un même phénomène, la concentration des mesures log-concaves quand la dimension grandit, et la sous-série [Percolation](Applications/Percolation/README.md).
+
+L'entrée Infer.NET du corpus bayésien est **Infer-1b** (accretion du premier modèle, ex-Infer-101), dans [`Infer/`](Infer/README.md).
+
+::: {#standalone-root}
+:::
+
+## Démarrage rapide
+
+**Pour Infer.NET (C#/.NET Interactive)**
+
+```bash
+dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001
+# Puis dans Jupyter : choisir le kernel ".NET (C#)"
+```
+
+Chaque notebook Infer commence par les déclarations `#r "nuget: ..."` et `using Microsoft.ML.Probabilistic;` — l'environnement se configure à l'exécution.
+
+**Pour PyMC (Python)**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate     # ou .venv\Scripts\activate sous Windows
+pip install pymc arviz numpy pandas matplotlib
+jupyter notebook MyIA.AI.Notebooks/Probas/PyMC/
+```
+
+**Pour les companions Lean 4** (`DecInfer-01b-Lean-ExpectedUtility.ipynb`, `DecInfer-01c-Lean-Coherence.ipynb`, `DecInfer-07b-Lean-Gittins.ipynb`) : WSL + elan toolchain + kernel Lean4 Jupyter. Cf [`decision_theory_lean/install_wsl_kernel.md`](DecisionTheory/decision_theory_lean/README.md). Les preuves sont **déjà validées localement** (lake `decision_theory_lean` build SUCCESS) ; les notebooks servent de vitrine pédagogique.
+
+## Ressources complémentaires
+
+- **Catalogue** : `COURSE_CATALOG.generated.md` — inventaire exhaustif de la série avec statuts READY/DEMO, kernels, GPU.
+- **README de série** : [Probas/README.md](README.md) — vue d'ensemble, progression pédagogique complète, comparaison Infer/PyMC, ramifications vers DecisionTheory.
+- **Lake Lean** : [`decision_theory_lean/`](DecisionTheory/decision_theory_lean/) — preuves formelles des identités d'escompte (Gittins), vNM sound direction.
+- **Séries connexes** :
+  - [GameTheory](../GameTheory/index.qmd) — théorie des jeux bayésienne (jeux bayésiens, jeux de réputation), certaines preuves Lean voisinent celles de `decision_theory_lean/`.
+  - [Search](../Search/index.qmd) — algorithmes de recherche, CSP, MCTS (certains algorithmes probabilistes en bandit).
+  - [ML](../ML/README.md) — machine learning, où les modèles probabilistes (Gaussian Processes, LDA) rejoignent les modèles discriminatifs.
+
+## Note sur le rendu Quarto (.NET + Lean + Python)
+
+Cette page Quarto rend les **notebooks Python natifs** (PyMC + Causalité + Pyro_RSA) ainsi que leurs **`*_output.ipynb`** committés (règle C.2). Les **notebooks .NET C#** (Infer/* principaux + DecisionTheory/DecInfer/*) et les **companions Lean 4** (`*-Lean-*`) ne sont **pas exécutés par Quarto** : leur rendu s'appuie sur les `*_output.ipynb` committés via le mode `freeze: auto` de `_quarto.yml`. Pour une exécution locale : kernel `dotnet-csharp` pour Infer.NET ; kernel Lean4 (WSL + elan) pour les companions. Ce point est la **matière de la tranche 4 #4211 (GH Actions deploy)** — un workflow dédié pourra automatiser exécution et publication, mais le **MVP actuel** se contente de freeze auto sans ré-exécution.
+
+## Pour aller plus loin
+
+Une fois la série Probas maîtrisée, les parcours conseillés sont :
+
+1. **Vers l'inférence causale** : [Causalite](Causalite/) — Do-Calculus, raisonnement causal.
+2. **Vers la théorie des jeux** : [GameTheory](../GameTheory/index.qmd) — équilibres bayésiens, jeux de réputation.
+3. **Vers le machine learning discriminant** : [ML](../ML/README.md) — régression/probabilités conditionnelles, où les modèles probabilistes rejoignent le deep learning.
+4. **Vers la formalisation** : [decision_theory_lean/](DecisionTheory/decision_theory_lean/) — preuves formelles en Lean 4 des identités d'escompte et de Gittins.
+5. **Vers la simulation multi-agent** : [IIT](../IIT/README.md) — PyPhi, integrated information, où la théorie de la décision probabiliste alimente la théorie de l'information intégrée.
+
+<!-- CATALOG-STATUS
+series: Probas
+listing_blocks: 11
+infer_setup: 1
+infer_root: 8 (2-9)
+infer_advanced: 5 (10-14)
+infer_frontiers: 5 (15-19)
+pymc_setup: 1
+pymc_root: 8 (2-9)
+pymc_advanced: 5 (10-14)
+dt_infer: 10 (Lean: 2, 9)
+dt_pymc: 7
+dt_causal_bridges: 1
+standalone_root: 1 (Pyro_RSA)
+listing_pattern: 4-sous-series + setup + standalone (sub-range-split pour corpus long)
+render_local: success
+-->

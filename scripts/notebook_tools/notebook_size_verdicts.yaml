@@ -1,0 +1,50 @@
+# Written dispositions for notebooks classified by notebook_size_census.py.
+# Use one of: garde (reason), decoupe (PR reference), fusion (PR reference), etoffe (PR reference).
+# Décisions de conservation de #29164, étape 3 (commentaire 7288069003).
+verdicts:
+  MyIA.AI.Notebooks/GameTheory/GameTheory-04h-Routing-PriceOfAnarchy-Lean.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb:
+    garde: "Introduction de la série HumorDetection."
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb:
+    garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
+  MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb:
+    garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
+  MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
+  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
+  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
+    garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
+  MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/Lab3-CV-Screening.ipynb:
+    garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03b-RiskParity-Composite.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-09-OptionWheel.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-11-RegimeSwitching.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum.ipynb:
+    garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
+  MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
+  MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
+  MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
+  MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb:
+    garde: "Compagnon de preuve Lean au périmètre borné."
+  MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb:
+    garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."

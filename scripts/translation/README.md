@@ -1,0 +1,122 @@
+# Scripts de synchro traduction (Epic #4957 / #1650)
+
+Infrastructure de synchronisation multilingue pour les notebooks pédagogiques. Trois couches : **T1/T2** (alignement — maintiennent le CSV source de vérité `fr` et détectent le drift) + **T3** (`translate_csv.py`, fork Argumentum `translate_game_rules.py`, moteur de traduction gated). Mapping complet Argumentum → CoursIA : [`docs/translation/argumentum-fork-mapping.md`](../../docs/translation/argumentum-fork-mapping.md).
+
+## Workflow en 3 couches (T1 → T2 → T3)
+
+| Couche | Script | Rôle | Statut |
+|--------|--------|------|--------|
+| **T1** | `extract_cells_to_csv.py` | Extrait les cellules des notebooks vers le CSV (langue pivot `fr`) | Livré |
+| **T2** | `check_translation_sync.py` | Détecte le drift (source modifiée / trad éditée / cellule supprimée) | Livré (non-bloquant, CI) |
+| **T3** | `translate_csv.py` | Traduit les cellules `text_fr` vers les 7 langues cibles (`text_<lang>` + `hash_<lang>`) | Moteur livré ([#6976](https://github.com/jsboige/CoursIA/pull/6976)) + activation **env-controlled** (grain D [#10043](https://github.com/jsboige/CoursIA/issues/10043), umbrella [#10038](https://github.com/jsboige/CoursIA/issues/10038)) : gate `TRANSLATE_ENABLED` (off par défaut) + `--dry-run` défaut + cap `--max-cells`. Premier `--apply` réel = mandat user (clé API env, [#6949](https://github.com/jsboige/CoursIA/issues/6949)) |
+
+## Issue #6949 — Status de clôture (2026-07-22, c.757)
+
+**Issue #6949 — fork Argumentum vers CoursIA (T1/T2 + T3 gated) — CLOSED (livrable court-terme expédié).**
+
+Les deux PRs annoncées dans le scope de l'issue (#6949 § « 2 PRs ») sont MERGED sur `main` :
+
+| PR | Commit merge | Livrable |
+|----|--------------|----------|
+| [#6976](https://github.com/jsboige/CoursIA/pull/6976) | `84ba7ac70` | `scripts/translation/translate_csv.py` — moteur T3 fork Argumentum, **14 tests**, `ENABLED=False` + `--dry-run` (double garde, activation après GO user) |
+| [#6980](https://github.com/jsboige/CoursIA/pull/6980) | `fb9bff827` | `docs/translation/argumentum-fork-mapping.md` + README T3 status — justification fork vs laisser, mapping schéma Argumentum → CoursIA, lessons gpt-5.5 |
+
+Travaux d'harmonisation shipped post-issue (PRs additionnelles non-comptées dans le scope original mais traçables à #6949) :
+
+- [#7615](https://github.com/jsboige/CoursIA/pull/7615) — provider-keys test env-hermetic (secrets hygiene, leçon pool args).
+- [#7714](https://github.com/jsboige/CoursIA/pull/7714) — verdict `WRONG_SCRIPT` (5e classe Argumentum alignée, c.734).
+- [#7731](https://github.com/jsboige/CoursIA/pull/7731) — verdict `FR_CONTAM` (4e classe Argumentum alignée, c.738).
+
+**Hors-scope explicite** (gated) :
+- **Activation T3** — le **mécanisme** (gate `TRANSLATE_ENABLED` env, cap `--max-cells`, dégradation propre, cache `src_hash`) est livré par le grain D [#10043](https://github.com/jsboige/CoursIA/issues/10043) de l'umbrella [#10038](https://github.com/jsboige/CoursIA/issues/10038) ; le moteur reste **gated** (off par défaut). Le **premier run `--apply` réel** = mandat user (clé `OPENAI_API_KEY` env + GO), déclencheur Phase 1 de l'épic [#1650](https://github.com/jsboige/CoursIA/issues/1650) : la pre-flight account (coût API prod, choix LLM prod, stratégie de quota) sort du périmètre d'une PR de code.
+- **T4 — re-import CSV → notebooks traduits** (papermill `--language <lang>`) — travail post-activation, dépendant du retour d'expérience du premier run T3 réel.
+
+Cible de revue cross-doc (à matérialiser au merge de la PR de clôture c.757) : `docs/translation/argumentum-fork-mapping.md` porte la même déclaration de clôture.
+
+## Schéma CSV (ratified #4957 §1)
+
+`translations/<famille>/<série>.csv` — une ligne par cellule de notebook :
+
+```
+notebook, cell_id, cell_type, src_lang, src_hash,
+text_fr, text_en, text_es, text_ar, text_fa, text_zh, text_ru, text_pt,
+hash_fr, hash_en, hash_es, hash_ar, hash_fa, hash_zh, hash_ru, hash_pt
+```
+
+- `cell_id` = id nbformat stable (cellules sans id sont ignorées)
+- `src_hash` = sha256(16) du texte normalisé (rstrip/ligne + strip newline terminal → pas de faux-drift cosmétique)
+- Colonnes pivot (`fr`) remplies à l'extraction T1 ; colonnes cibles remplies par le moteur Argumentum en T3
+- Le couple `(src_hash, hash_<lang>)` détecte le drift dans les **deux sens**
+
+## extract_cells_to_csv.py (T1)
+
+```bash
+# Extraire le CSV initial d'une série (langue pivot fr, #1650 Phase 0.5)
+python scripts/translation/extract_cells_to_csv.py MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/ \
+    -o translations/symbolicai/argumentanalysis.csv
+
+# Un seul notebook (POC / review du schéma)
+python scripts/translation/extract_cells_to_csv.py notebook.ipynb -o poc.csv
+```
+
+Exclut `_output.ipynb` (sorties Papermill) et `_agent.ipynb` (auto-générées). Déterministe (re-extract byte-identique).
+
+## check_translation_sync.py (T2)
+
+Détecte le drift entre les notebooks courants et le CSV. **Non-bloquant** (mode CI `--check` : exit 0 même si drift ; le rapport va sur stderr + JSON stdout). Verdicts :
+
+| Verdict | Sens |
+|---------|------|
+| `IN_SYNC` | src_hash et hash_<lang> matchent les notebooks courants |
+| `SRC_DRIFT` | le notebook source a bougé depuis la dernière synchro → retraduction requise |
+| `TRAD_DRIFT` | une traduction a été éditée à la main sans repercussion sur le CSV |
+| `MISSING_LANG` | le notebook `xxx_<lang>.ipynb` n'existe plus alors qu'un hash était déposé |
+| `ORPHAN_ROW` | la ligne CSV référence un `cell_id` absent du notebook source (cellule supprimée) |
+| `FR_CONTAM` | la traduction `xxx_<lang>.ipynb` est **identique au source fr** (non traduite, français leaké) — Argumentum 5-classes (4e), garde `len>=4` (#6949) |
+
+```bash
+# Vérifier un CSV (exit 1 si drift)
+python scripts/translation/check_translation_sync.py translations/symbolicai/argumentanalysis.csv
+
+# Vérifier tous les CSV (mode CI non-bloquant, exit 0)
+python scripts/translation/check_translation_sync.py translations/ --check
+```
+
+En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que du `SRC_DRIFT` éventuel ; l'absence de traductions déposées n'est pas un drift (c'est l'état attendu pré-T3). Le pivot (`fr`) étant le notebook source lui-même, sa cohérence est couverte par `SRC_DRIFT` — pas de faux `MISSING_LANG` sur le pivot.
+
+**Advisory resync-only** (`scripts/translation/check_resync_only.py`, #6949 second half) : un PR qui ne touche QUE `translations/**/*.csv` ET n'ajoute aucun contenu `text_<lang>`/`hash_<lang>` (lang ∈ {en,es,ar,fa,zh,ru,pt}) est signalé `::notice` non-bloquant (cf [ruling coordinateur 2026-07-28](https://github.com/jsboige/CoursIA/issues/6949#issuecomment-2328497962) — « plus de PR resync-only jusqu'au GO moteur »). Le pivot `text_fr`/`hash_fr` reste autorisé (but légitime du resync).
+
+**Harmonisation taxonomie Argumentum (#6949)** : ce script couvre désormais 4 des 5 classes de drift du fork `multilingual-drift-audit.py` — `MISSING`/`ORPHAN` (MISSING_LANG/ORPHAN_ROW), `WRONG_SCRIPT` (script Unicode attendu absent, c.734 #7714), `FR_CONTAM` (c.738). La 5e classe `COGNATE` (noms propres / faux-amis légitimement répétés, `kind == "name"`, **informationnelle** — hors `total_drift` dans le fork) est **N/A** par construction : notre modèle est cell-based (pas de distinction name/prose).
+
+## CI
+
+**Sens retour dépôt de langue → hub** (`sync_csv_from_twin.py`, mode « PR entière », Epic #29530) : `--twin-root <CoursIA-<lang>> --pivot-root <hub> [jumeaux | --changed liste] [--apply]` parcourt les jumeaux `_<lang>.ipynb` modifiés, retrouve leur pivot (suffixe retiré) et le CSV qui les référence (`translations/**/*.csv`, colonne `notebook`, chemin complet). Verdicts par cellule : `ALIGNED` (markdown corrigé, pivot inchangé), `PIVOT_DRIFT` (pivot modifié depuis la génération, rien écrit, décision humaine), `CODE_DIFF` (code jamais recopié, portage manuel), `TWIN_ONLY_CELL` ; par carnet : `NO_CSV`. Sec par défaut ; `--apply` écrit les CSV du lot en tout-ou-rien (un round-trip non byte-identique refuse tout). Le mode un couple (`--csv/--pivot/--twin`) est inchangé.
+
+Le workflow `.github/workflows/translation-drift.yml` tourne sur les PR touchant les notebooks ou `translations/` : il exécute `check_translation_sync.py --check` et surface le drift sous forme d'annotation `notice` (non-bloquant, read-only — même philosophie que `catalog-drift.yml`). La resync elle-même (T3) n'est JAMAIS auto-commitée en CI : elle est proposée par la détection et exécutée manuellement par un agent (moteur Argumentum, #4957 §3).
+
+## generate_localized_repo.py (dépôts localisés, Epic #29530)
+
+Construit l'arbre d'un dépôt de langue `CoursIA-<lang>` **hors du hub**, en rendant chaque notebook du périmètre par T4 (`render_notebook.render`, importé) et en copiant les ressources non traduites (`MyIA.AI.Notebooks/` hors `.ipynb`, `docker-configurations/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`). Le harnais (`.claude/`, scripts de coordination, CSV) n'y entre pas. Plan complet : `docs/reference/localized-repos-generation-plan.md` (livré par une PR séparée de l'Epic).
+
+```bash
+# Dry-run (défaut) : rapport de couverture par série et coût d'une génération complète
+python scripts/translation/generate_localized_repo.py --lang en
+
+# Écriture réelle, cible HORS du hub ; rapport JSON dans un fichier
+python scripts/translation/generate_localized_repo.py --lang en --out D:/tmp/CoursIA-en --report rapport.json
+```
+
+Règles :
+
+- **Il ne traduit pas.** Un notebook dont une cellule markdown n'a pas de `text_<lang>` est sauté avec le motif `missing_translation` et ses cellules manquantes sont comptées (seuil 100 %, même borne que `--min-coverage 1.0` de T4). Traduire est le travail de T3.
+- **Refus (exit 2, rien n'est écrit)** : `--out` ou `--report` à l'intérieur du hub, langue hors `TARGET_LANGS` ou sans colonne `text_<lang>` dans aucun CSV, contrôle `check_perimeter.py` en échec.
+- **Jamais** de réseau, de moteur LLM, de `git init`, ni d'écriture dans le hub.
+- Motifs de saut : `lang_out_of_perimeter`, `source_missing`, `missing_translation`, `orphan_rows` (T4 refuse le rendu), `source_is_twin`, `render_error`.
+- Le rapport (JSON sur stdout avec `--json`, ou dans `--report`) porte par série : carnets référencés, dans le périmètre, rendus, sautés par motif, cellules sans traduction ; et globalement : nombre d'exécutions de rendu, fichiers à copier, temps écoulé.
+
+**Gabarits contributeur** (fille 7 de l'Epic, circuit décrit dans [`docs/reference/localized-repos-contribution-circuit.md`](../../docs/reference/localized-repos-contribution-circuit.md)) : l'organe émet `CONTRIBUTING.md` et `AGENTS.md` à la racine du dépôt de langue, copiés depuis `scripts/translation/templates/child-repo/`. Ils disent au contributeur — et à son assistant — que la prose se corrige dans l'édition, que le code se corrige au pivot français, et qu'un nouveau carnet s'adopte au hub avant d'être traduit. Un gabarit absent **refuse** la génération en mode écriture (`--out` : exit 2, rien n'est écrit) ; en dry-run, il est annoncé dans le rapport (champ `templates_missing`, ligne `gabarits absents (non emis)`) sans interrompre l'exécution. Le rapport les annonce séparément du décompte des fichiers copiés (champ `templates`).
+
+## Voir aussi
+
+- Issue [#4957](../../../issues/4957) — design de l'infrastructure (schéma, sémantique drift, séquencement T0→T3)
+- Epic [#1650](../../../issues/1650) — traduction multilingue du dépôt

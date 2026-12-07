@@ -1,0 +1,23 @@
+- name: Dynamics-08 Institutions Transparentes
+  family: GameTheory/Dynamics
+  python: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-08-Institutions-Transparentes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-08-Institutions-Transparentes-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: Python exécute sept textes via exec ; C# les compile et appelle
+    réellement via Microsoft.CodeAnalysis.CSharp.Scripting 4.14.0, avec un vérificateur
+    indépendant JSON/rôles.
+  known_differences:
+  - '2026-12-03 (#18874, lane myia-po-2028:CoursIA), campagne des prints statiques, côté
+    Python seul : cellule 19 (-7/+0) sans les deux théorèmes recopiés en dur (3.7 et 3.4)
+    ni leurs commentaires — la cellule markdown 20, ajoutée, les cite depuis la source ;
+    cellule 36 (-8/+0) sans l argumentation figée sur Open Problem 3, déjà portée par la
+    cellule markdown 35. PORTÉE MESURÉE (HEAD~1 -> tete 567e148c8b) : 42 -> 43 cellules
+    (16 code inchangé, 26 -> 27 markdown), 0 sortie d erreur, execution_count 1..16,
+    chemins papermill au basename. DRIFT UNILATÉRAL :
+    Dynamics-08-Institutions-Transparentes-CSharp.ipynb byte-identique à main (absent du
+    diff). --update en DERNIÈRE opération (cf #8957).'
+  - 'Marqueurs # BYLAW en Python et // BYLAW en C# ; mêmes neuf règles, sept rôles,
+    49 paires et contrôles k=0..4.'
+  - La clôture finie ne prouve aucun résultat PBLT ; les dix problèmes restent ouverts
+    et les références sont héritées.

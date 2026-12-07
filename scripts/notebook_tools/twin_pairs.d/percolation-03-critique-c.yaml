@@ -1,0 +1,12 @@
+- name: "Percolation-03-Critique C#"
+  family: Probas/Applications/Percolation
+  python: MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03-Critique-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux carnets mesurent les composantes d'un tore fini sans solveur : networkx et scipy facilitent les calculs Python, tandis que le jumeau C# emploie la bibliothèque standard, un parcours en largeur, une régression et une interpolation explicites, et des figures SVG. Les mêmes tailles, probabilités et graines nominales sont utilisées."
+  known_differences:
+    - "Le générateur xorshift64* du jumeau C# diffère de NumPy PCG64 : les réalisations et statistiques sont distinctes. La moyenne de tau prime vaut 2.2860 en C# contre environ 2.201 en Python ; les deux mesures sont hors bande."
+    - "Les bornes extrêmes des classes logarithmiques C# sont ramenées aux entiers exacts 2 et sMax, contrairement aux valeurs flottantes produites par numpy.logspace : une inclusion en bord peut différer."
+    - "Les figures matplotlib sont remplacées par des SVG affichés via Formatter.Register ; les exercices restent des stubs exécutables."
+    - "Les liens réciproques des jumeaux sont des références ; le jumeau C# contient des contrôles exécutables supplémentaires."

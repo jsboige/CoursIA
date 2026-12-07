@@ -1,0 +1,285 @@
+---
+title: "Carte des prérequis"
+description: "Dépendances entre carnets dérivées de la taxonomie conceptuelle — régénérées avant chaque rendu de déploiement."
+format:
+  html:
+    echo: false
+---
+
+<!-- FICHIER GÉNÉRÉ — ne pas éditer à la main.
+     Source     : docs/curriculum/taxonomy/*.json
+     Générateur : scripts/curriculum/generate_prereq_map.py
+     La CI de déploiement le rejoue avant chaque rendu du site. -->
+
+Cette page ne se dessine jamais à la main : la carte, les tables et les comptes
+sont **générés** depuis la taxonomie conceptuelle du dépôt
+(`docs/curriculum/taxonomy/`, issue #24993), par
+[`scripts/curriculum/generate_prereq_map.py`](https://github.com/jsboige/CoursIA/blob/main/scripts/curriculum/generate_prereq_map.py).
+Une mise à jour de la taxonomie (nouveau carnet, nouvelle notion, nouveau
+prérequis) se propage au prochain rendu du site, sans retouche de cette page.
+
+## Comment lire la carte
+
+- Chaque **nœud** est un carnet de la série ; chaque **flèche** `A -> B` se lit
+  « le carnet A enseigne une notion prérequise par le carnet B » : suivez les
+  flèches pour savoir quoi ouvrir avant.
+- L'arête est **dérivée, pas déclarée** : elle existe parce qu'une notion citée
+  dans B référence comme prérequis une notion citée dans A. Les références non
+  résolues sont comptées sous la carte plutôt que silencieusement ignorées.
+- La série pilote est **Z3-Linq2Z3**. La table « Couverture des séries »,
+  plus bas, mesure chaque série — la pilote comprise — contre l'inventaire
+  réel du disque.
+
+## Carte — Z3-Linq2Z3 (série pilote)
+
+La carte est scindée en une vue d'ensemble puis un détail par plage de carnets :
+les carnets 01 et 02 sont les prérequis de presque tout le catalogue, et un
+diagramme unique de vingt nœuds rendrait chaque étiquette illisible. Les plages
+sont un regroupement de lecture du générateur, pas une donnée de la taxonomie.
+
+### Vue d'ensemble
+
+```{mermaid}
+flowchart TB
+  A["Carnets 01–04<br/>4 carnets"]
+  B["Carnets 05–09<br/>4 carnets"]
+  C["Carnets 10–20<br/>11 carnets"]
+  A -->|1 arête| B
+  A -->|22 arêtes| C
+```
+
+Le nombre porté par une flèche compte les arêtes carnet→carnet entre deux
+plages ; les arêtes internes restent dans les détails (**Carnets 01–04** 5 arête(s) · **Carnets 05–09** 3 arête(s)).
+
+### Détail — Carnets 01–04
+
+```{mermaid}
+flowchart TB
+  subgraph S["Carnets 01–04"]
+    direction TB
+    n01["01 — Introduction à Linq2Z3"]
+    n02["02 — Sudoku : théorème explicite contre tableau implicite"]
+    n03["03 — Sudoku : comparaison des modes de collection"]
+    n04["04 — Théorie des tableaux Z3"]
+  end
+  n01 --> n02
+  n01 --> n03
+  n01 --> n04
+  n02 --> n03
+  n02 --> n04
+  click n01 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.html" "Ouvrir le carnet"
+  click n02 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.html" "Ouvrir le carnet"
+  click n03 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.html" "Ouvrir le carnet"
+  click n04 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.html" "Ouvrir le carnet"
+```
+
+### Détail — Carnets 05–09
+
+```{mermaid}
+flowchart TB
+  subgraph S["Carnets 05–09"]
+    direction TB
+    n01("04 — Théorie des tableaux Z3")
+    n02["05 — Tableaux imbriqués et grilles 2D"]
+    n03["06 — Planificateur de repas : modélisation"]
+    n04["08 — Planificateur de repas : capstone patient"]
+    n05["09 — Planificateur de repas : convergence à l'échelle"]
+  end
+  n01 --> n02
+  n02 --> n03
+  n03 --> n04
+  n04 --> n05
+  click n01 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.html" "Ouvrir le carnet"
+  click n02 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.html" "Ouvrir le carnet"
+  click n03 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.html" "Ouvrir le carnet"
+  click n04 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.html" "Ouvrir le carnet"
+  click n05 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.html" "Ouvrir le carnet"
+```
+
+### Détail — Carnets 10–20
+
+```{mermaid}
+flowchart LR
+  subgraph S["Carnets 10–20"]
+    direction LR
+    n01("01 — Introduction à Linq2Z3")
+    n02("02 — Sudoku : théorème explicite contre tableau implicite")
+    n03["10 — Génération de témoins et automates"]
+    n04["11 — Ordonnancement d'atelier (job shop)"]
+    n05["12 — Coloration de graphe (Petersen)"]
+    n06["13 — Cryptarithmes"]
+    n07["14 — Optimisation et MaxSAT"]
+    n08["15 — Bit-vectors et débordements"]
+    n09["16 — Arithmétique des réels"]
+    n10["17 — Cores UNSAT"]
+    n11["18 — Énigme d'Einstein"]
+    n12["19 — Choix du solveur et tactiques"]
+    n13["20 — Rewriters de théorèmes"]
+  end
+  n01 --> n03
+  n01 --> n04
+  n01 --> n05
+  n01 --> n06
+  n01 --> n07
+  n01 --> n08
+  n01 --> n09
+  n01 --> n10
+  n01 --> n11
+  n01 --> n12
+  n01 --> n13
+  n02 --> n03
+  n02 --> n04
+  n02 --> n05
+  n02 --> n06
+  n02 --> n07
+  n02 --> n08
+  n02 --> n09
+  n02 --> n10
+  n02 --> n11
+  n02 --> n12
+  n02 --> n13
+  click n01 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.html" "Ouvrir le carnet"
+  click n02 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.html" "Ouvrir le carnet"
+  click n03 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.html" "Ouvrir le carnet"
+  click n04 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.html" "Ouvrir le carnet"
+  click n05 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.html" "Ouvrir le carnet"
+  click n06 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.html" "Ouvrir le carnet"
+  click n07 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.html" "Ouvrir le carnet"
+  click n08 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.html" "Ouvrir le carnet"
+  click n09 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.html" "Ouvrir le carnet"
+  click n10 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.html" "Ouvrir le carnet"
+  click n11 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.html" "Ouvrir le carnet"
+  click n12 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.html" "Ouvrir le carnet"
+  click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
+```
+
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1415. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
+comme entrée : sans lui la plage paraîtrait sans prérequis.
+
+## Notions par carnet
+
+| Carnet | Notions enseignées (taxonomie) |
+|---|---|
+| [Introduction à Linq2Z3](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.html) | Programmation déclarative et solveur SMT · Le théorème Z3.Linq : DSL C# déclaratif · Pipeline LINQ vers formule SMT · UNSAT comme preuve · Modélisation par actions alternées · Invariant de sécurité d'une rive · Optimize minimise un objectif · Coût de la preuve d'optimalité · Environnement record positionnel · Routage de la reconstruction · Modélisation des n reines · Borne supérieure de longueur |
+| [Sudoku : théorème explicite contre tableau implicite](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.html) | Le théorème Z3.Linq : DSL C# déclaratif · Quantificateurs bornés (ForAll / Exists) · Théorème explicite à 81 propriétés · Limites du modèle explicite · Modèle implicite indexé · Capture de closure obligatoire · Contrainte globale AllDifferent · Décomposition pairwise d'AllDifferent · Quantificateurs bornés finis · Vacuité des quantificateurs vides · Array C# versus tableau SMT · Ajout d'indices par boucle |
+| [Sudoku : comparaison des modes de collection](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.html) | Modes de collection : Array contre Constants · Grille int[][] imbriquée · Carré latin plutôt que Sudoku · Mode Array : un tableau unique · Mode Constants : un symbole par cellule · Un théorème, deux contextes · L'encodage n'est pas la sémantique · Enum CollectionHandling câblée · Vérification indépendante du résultat · Critère de choix du mode |
+| [Théorie des tableaux Z3](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.html) | Théorie des tableaux : axiomes de McCarthy · Select et Store immuables · Axiomes de McCarthy · Négation et UNSAT pour prouver · Tableau constant const · Axiome d'extensionnalité des tableaux · Switching par double Store · État intermédiaire du swap · Tri par switching · Transitions d'état par Store · Vérification de permutation · int[][] compilé en tableau SMT |
+| [Tableaux imbriqués et grilles 2D](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.html) | Tableaux imbriqués et grilles 2D (Theorem<Grid>) · Encodage d'une grille 2D aplatie ou imbriquée · Lecture d'une cellule par double Select · Préallocation des cellules du type de grille · Carré latin, Distinct sur lignes et colonnes · Capture des indices dans la closure · Contrainte de bloc du Sudoku · Carré magique et somme magique · Choix entre API déclarative et API brute · Mise à jour par Store imbriqué · Théorème comme spécification relationnelle · Insatisfiabilité comme preuve d'impossibilité |
+| [Planificateur de repas : modélisation](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.html) | Modélisation d'un planificateur de repas · Théorème hiérarchique parent-enfant · Contribution conditionnelle par MkITE · Dichotomie sur l'objectif avec Push/Pop · Grille d'index bornée par créneau · Matrice booléenne jours × plats · Cardinalité « exactement un » par catégorie · Variété globale par somme de colonne · Fenêtre nutritionnelle par jour · Glouton sans retour arrière qui se bloque · Contraintes structurelles ou pondérées · CollectionHandling : modes Array ou Constants |
+| [Planificateur de repas : données externes](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.html) | Données réelles : jointure Ciqual × RecipeML · Jointure sans clé commune · Appariement lexical approximatif · Index inversé mot-aliment · Normalisation étagée des noms · Garde sur la tête de nom · Similarité de Jaccard seuillée · Normalisation des quantités en grammes · Agrégation pondérée par la masse · Couverture d'appariement par recette · Gating piloté par la donnée · Cache JSON partagé entre stacks |
+| [Planificateur de repas : capstone patient](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.html) | Capstone : restrictions d'un patient · Squelette structurel en int[][] · Bornes de créneau par index contigu · Montée en gamme par croissance stricte · Distinct cross-row, une contrainte globale · Mode Array explicite et accès cross-row · Explosion du linking à l'échelle · Curation d'un sous-ensemble tractable · Linking de composition par disjonction · Somme nutritionnelle par menu · Restrictions Min/Max strictes du patient · Vérification indépendante hors solveur |
+| [Planificateur de repas : convergence à l'échelle](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.html) | Encodage et tractabilité à l'échelle · Recettes comme contraintes enablantes · Encodage naïf, disjonction par recette · Chaîne de Store symbolique · Exactement une recette par créneau · Variété, au plus une fois par recette · Bande pondérée pseudo-booléenne · Magic methods pseudo-booléennes · Expansion ITE : propagation pseudo-booléenne perdue · Bandes pondérées WeightedAtLeast/AtMost · Partitionnement des recettes par catégorie · Restriction patient en clause unaire |
+| [Génération de témoins et automates](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.html) | Génération de témoins et automates · Reconnaissance contre génération de témoin · Algèbre partagée CharSetSolver et BDD · Intersection & dans la syntaxe regex · Fermeture des langages réguliers · Complément ~ et motif A & ~B · Précédence du tilde et parenthésage · Génération de témoin par marche aléatoire · Garde du solveur croisé et algèbre partagée · Conversion en SMT-LIB re.inter et re.comp · Boucle émettre puis résoudre par str.in_re · Décomposition monadique et limites de re.inter |
+| [Ordonnancement d'atelier (job shop)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.html) | Ordonnancement d'atelier (job shop) · Instance de job shop et itinéraire fixe · Borne inférieure sur Cmax par charge machine · Heuristique gloutonne FIFO · Variables d'instants de début et makespan · Contrainte de précédence entre opérations · Contrainte disjonctive de non-chevauchement · Makespan majorant chaque date de fin · Recherche linéaire ascendante du Cmax · Optimisation directe en un seul appel · Optimize brut contre OrderBy du DSL · Témoin d'une quantité dérivée par Solve(inspect) |
+| [Coloration de graphe (Petersen)](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.html) | Coloration de graphe et nombre chromatique · Problème de coloration de graphe · Construction du graphe de Petersen · Heuristique gloutonne first-fit sans garantie · Une variable entière de couleur par sommet · Inégalité Ci ≠ Cj écrite en disjonction · Brisure de symétrie en fixant C0 · Recherche linéaire du nombre chromatique · Nombre chromatique prouvé par UNSAT · Instance non dégénérée : pourquoi Petersen · Comptage des colorations à permutation près · Réification d'une condition en indicateur 0/1 |
+| [Cryptarithmes](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.html) | Cryptarithmes et arithmétique positionnelle · Cryptarithme ou alphamétique · Combinatoire de l'énumération brute · Contrainte globale Distinct · Contrainte de tête non nulle · Développement positionnel de l'équation · Propagation globale des contraintes · Lecture du benchmark brute force contre Z3 · Réutilisation du schéma de modélisation · Énumération des solutions par blocage du modèle · Cryptarithme multiplicatif |
+| [Optimisation et MaxSAT](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.html) | Optimisation et contraintes molles (MaxSAT) · De la satisfiabilité à l'optimisation · Problème du sac à dos 0/1 · Variable binaire par objet et objectif · Verdict honnête sur une instance jouet · Contraintes dures contre préférences molles · Roulement d'affectation des infirmières · Contraintes de couverture et de capacité · Arbitrage global et optimum garanti · MaxSAT pondéré par l'objectif · SoftWhere : contrainte molle pondérée · Somme variadique Z3Methods.Sum |
+| [Bit-vectors et débordements](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.html) | Bit-vectors et débordement arithmétique · Bit-vector comme entier modulo 2ⁿ · Lectures signée et non signée · Enveloppe modulaire du débordement · Test de débordement par la somme · Preuve par réfutation · Seuil exact du débordement · Preuve d'absence de débordement · Opérations bit-à-bit et extraction de champs · Attribut déclaratif BitVecWidth · Même prédicat, deux théories |
+| [Arithmétique des réels](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.html) | Arithmétique réelle exacte · Réel exact, différent d'un double · Objet racine algébrique · Système linéaire à solution exacte · Irrationnel exact : trouver √2 · Absence de racine réelle prouvée · Inégalité triangulaire sur les réels · Décidabilité des réels (Tarski) · Rational.Of pour une fraction exacte · Piège du double approximatif |
+| [Cores UNSAT](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.html) | Cores UNSAT : expliquer l'insatisfiabilité · Contraintes fournies comme hypothèses · Core minimal de conflit · Contraintes non pertinentes écartées · Débogage d'une spécification surcontrainte · Résolution et clauses apprises · Explain côté DSL · Statuts Sat, Unsat et Unknown distingués · ConstraintRef : index et expression · Trouver, certifier, expliquer |
+| [Énigme d'Einstein](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.html) | Énigme d'Einstein : attributs croisés · Encodage par position · Contrainte de domaine · Distinct par groupe d'attributs · Indice d'identité en égalité · Indice d'ordre en décalage · Adjacence en disjonction · Espace de recherche des permutations · Propagation contre déduction manuelle · Preuve d'unicité par négation · Énumération par blocage itératif |
+| [Choix du solveur et tactiques](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.html) | Choix du solveur et chaîne de tactiques · Le solveur comme configuration de contexte · Trois formes de solveur · Le droit de refuser de résoudre · Refus du solveur sans nom de logique · Tactique inconnue : l'erreur vient de Z3 · La chaîne de tactiques prime · Le fragment est un indice de stratégie · L'échec vient des sorts, pas du fragment · Mesurer le coût complet du chemin |
+| [Rewriters de théorèmes](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html) | Points d'extension de réécriture du DSL · La grammaire fermée du traducteur · Rewriter de prédicat sur une méthode · Rewriter global sur le type d'environnement · Le contrat du rewriter de prédicat · La garde anti-boucle face au rewriter identité · Le rewriter global, transformateur de spécification · La cohérence entre Solve et Explain · Le cœur UNSAT minimal d'une règle · Un type d'environnement par configuration · La garde de formation de l'attribut |
+
+## Couverture des séries
+
+La carte ci-dessus se dessine pour la série pilote ; cette table mesure, pour
+chaque série, la part des carnets **réellement présents sur le disque** que la
+taxonomie cite. Le dénominateur est l'inventaire mesuré (`*.ipynb` sous le
+dossier de la série), jamais la liste que la taxonomie déclare : une série qui
+ne cite qu'une partie de ses carnets reste partielle même si sa liste est courte.
+
+Ce bloc suit l'inventaire du disque : il est régénéré avant chaque rendu du
+site, et la garde de fraîcheur de la PR compare le reste de la page.
+<!-- COVERAGE-INVENTAIRE-DISQUE:BEGIN -->
+
+| Série | Notions citées | Carnets cités / réels | Couverture |
+|---|---|---|---|
+| BioMedecine | 47 / 47 | 3 / 14 | 21 % |
+| Compression | 136 / 136 | 21 / 25 | 84 % |
+| GameTheory | 182 / 182 | 50 / 245 | 20 % |
+| IIT | 62 / 62 | 10 / 143 | 6 % |
+| Planners | 111 / 111 | 26 / 31 | 83 % |
+| Probas | 135 / 135 | 34 / 111 | 30 % |
+| Search | 121 / 121 | 26 / 229 | 11 % |
+| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 41 | 19 % |
+| SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
+| Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
+
+
+Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
+
+<!-- COVERAGE-INVENTAIRE-DISQUE:END -->
+
+## Liens inter-séries
+
+Deux relations franchissent une frontière de série, et la carte publie les
+deux, mesurées à la génération : un **prérequis** dont la notion appartient à
+une autre série (une arête), ou une **notion** enseignée ou alignée de part et
+d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.
+
+### Carte des liens inter-séries
+
+Une flèche pointillée est un prérequis dont la notion appartient à une autre
+série ; un trait plein relie deux séries qui partagent une notion citée ou
+alignée. Les deux se mesurent à la génération, sur la taxonomie seule.
+
+```{mermaid}
+flowchart TB
+    s0["GameTheory"]
+    s1["Probas"]
+    s2["Search"]
+    s3["Z3-Linq2Z3"]
+    s4["Planners"]
+    s0 ---|"3 notions"| s1
+    s0 ---|"Jeu a somme nulle"| s2
+    s0 ---|"Insatisfiabilité comme preuve…"| s3
+    s4 ---|"20 notions"| s2
+    s4 ---|"Ordonnancement d'atelier…"| s3
+    s2 ---|"Ordonnancement d'atelier…"| s3
+```
+
+### Arêtes de prérequis inter-séries
+
+Aucune : sur 1415 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+les prérequis référencés restent tous dans leur série d'origine.
+
+### Notions qui relient les séries
+
+1 pont(s) de notion mesuré(s) à la génération : une notion
+citée dans un carnet d'une autre série.
+
+| Notion | Série de la notion | Série du carnet | Carnet | Cellules |
+|---|---|---|---|---|
+| Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
+
+25 alignement(s) déclaré(s) entre séries :
+
+| Notion | Série | Notion alignée | Série | Alignement |
+|---|---|---|---|---|
+| Prime de risque | GameTheory | Prime de risque | Probas | exact |
+| Insatisfiabilité comme preuve d'impossibilité | GameTheory | Insatisfiabilité comme preuve d'impossibilité | Z3-Linq2Z3 | exact |
+| Admissibilité et consistance des heuristiques | Planners | Admissibilité et consistance des heuristiques | Search | exact |
+| Comparaison de configurations de recherche | Planners | Comparaison de configurations de recherche | Search | close |
+| Problème dégénéré et banc d'essai significatif | Planners | Problème dégénéré et banc d'essai significatif | Search | exact |
+| Recherche A* | Planners | A* Search | Search | exact |
+| Recherche en profondeur (DFS) | Planners | Recherche en profondeur (DFS) | Search | exact |
+| Recherche informée | Planners | Recherche informée | Search | exact |
+| Recherche à coût uniforme (UCS) | Planners | Recherche à coût uniforme (UCS) | Search | exact |
+| Relations d'Allen entre intervalles | Planners | Relations d'Allen entre intervalles | Search | exact |
+| Validation d'une implémentation pédagogique par un moteur de référence | Planners | Validation d'une implémentation pédagogique par un moteur de référence | Search | exact |
+| Ordonnancement d'atelier (Job-Shop) | Planners | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |
+| Aversion au risque | Probas | Aversion au risque | GameTheory | exact |
+| Équivalent certain | Probas | Équivalent certain | GameTheory | exact |
+| Jeu a somme nulle | Search | Jeu à somme nulle | GameTheory | exact |
+| Contraintes globales | Search | Contraintes globales | Planners | exact |
+| Modèle CSP : variables, domaines, contraintes | Search | Modèle CSP : variables, domaines, contraintes | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (Job-Shop) | Planners | exact |
+| Problème des N-Reines | Search | Problème des N-Reines | Planners | exact |
+| Propagation de contraintes et retour arrière | Search | Propagation de contraintes et retour arrière | Planners | exact |
+| Recherche en largeur (BFS) | Search | Recherche en largeur (BFS) | Planners | exact |
+| Recherche gloutonne (Best-First) | Search | Recherche gloutonne (Best-First) | Planners | exact |
+| Recherche non informée | Search | Recherche non informée | Planners | exact |
+| Solveur CP-SAT (OR-Tools) | Search | Solveur CP-SAT (OR-Tools) | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |

@@ -1,0 +1,20 @@
+{
+  "name": "ia101-slides",
+  "private": true,
+  "scripts": {
+    "dev": "slidev",
+    "build": "slidev build",
+    "export": "slidev export"
+  },
+  "dependencies": {
+    "@slidev/cli": "^53.0.0",
+    "@slidev/theme-default": "^0.25.0"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.58.2"
+  },
+  "overrides": {
+    "lz-string": "1.4.4",
+    "katex": "^0.18.2"
+  }
+}

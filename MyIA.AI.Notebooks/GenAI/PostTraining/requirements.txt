@@ -1,0 +1,16 @@
+transformers>=5.15.0
+trl>=1.9.2
+peft>=0.13.0
+accelerate>=1.0.0
+datasets>=3.0.0
+bitsandbytes>=0.44.0
+torch>=2.1.0
+numpy
+pandas
+matplotlib
+ipywidgets
+z3-solver
+sympy
+# rewardspy absent de PyPI ; installer depuis GitHub :
+#   pip install git+https://github.com/AvAdiii/rewardspy.git
+rewardspy

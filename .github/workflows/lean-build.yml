@@ -1,0 +1,644 @@
+name: Lean Build (reusable)
+
+# Reusable Lake-build + sorry-baseline CI for any Lean project in the repo.
+# Extracted from the per-file workflows lean-calibration.yml (#2741),
+# lean-grothendieck.yml (#2743), lean-conway.yml (#2747) per ai-01 DRY
+# decision (option 2: matrix). See Epic "CI Lean lacunaire".
+#
+# Callers invoke this via:
+#   jobs:
+#     ci:
+#       uses: jsboige/CoursIA/.github/workflows/lean-build.yml@main
+#       with:
+#         project-path:      MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean
+#         display-name:      grothendieck_lean
+#         sorry-baseline:    "0"
+#         sorry-filter-mode: prose-header   # raw | prose-header | standalone-tactic
+#
+# Bidirectional gate (anti-regression §D, See #8853/#8856): sorry-baseline must
+# EXACTLY equal the counter's real output. The gate FAILs on above-baseline
+# (regression: a sorry-as-tactic was introduced) AND on below-baseline (stale:
+# a sorry was discharged but the baseline was not decremented — a stale floor
+# hides the next regression). When you discharge a sorry, decrement
+# sorry-baseline in the same PR; when you introduce one intentionally, raise it
+# with justification.
+#
+# Sorry-filter modes (chosen per project's sorry "profile"):
+#   raw               : grep -c "sorry"                          (every mention)
+#   prose-header      : grep "sorry" | grep -viE "sorries|sorry.s"   (excludes prose plural/possessive)
+#   standalone-tactic : sorry as the sole tactic token on a line, INCLUDING the
+#                       Lean case-bullet form `· sorry` (U+00B7), which a bare
+#                       `^\s*sorry\s*$` silently dropped (blind spot, See #2747)
+#   real              : strip Lean comments (-- line + nested /- -/ block) then count
+#                       word-bounded `\bsorry\b`. Mirrors the prover harness
+#                       `count_real_sorries` (FX-6 #1453) — the repo's canonical
+#                       counter. Use when a project's prose/docstrings LEGITIMATELY
+#                       mention "sorry" (e.g. calibration_lean P4 "sorry-increase"
+#                       docstring examples, See #5120) so comment edits do not flip
+#                       the raw count.
+# Use raw only when sorry ALWAYS means tactic (no prose mentions). Use prose-header
+# when the only non-tactic mentions are "sorries"/"sorry's" in header comments.
+# Use standalone-tactic when there are MANY prose mentions of "sorry" mixed with
+# real tactic sorries (e.g. Conway block comments). Use `real` when docstring prose
+# legitimately says "sorry" (the most robust: counts exactly compiled-tactic sorries).
+# Choose the mode whose baseline is robust to editing comments in that project.
+
+on:
+  workflow_call:
+    inputs:
+      project-path:
+        description: "Repo-relative path to the lake project root"
+        type: string
+        required: true
+      display-name:
+        description: "Human-readable project name (for job labels)"
+        type: string
+        required: true
+      sorry-baseline:
+        description: "Current real sorry count (must EXACTLY match the counter; bidirectional gate fails above AND below)"
+        type: string
+        required: true
+      sorry-filter-mode:
+        description: "How to count sorry: raw | prose-header | standalone-tactic | real"
+        type: string
+        required: true
+      lake-set:
+        description: "Mode matrice #13751 : JSON {\"include\": [entrees ci_lakes.json]} rendu par scripts/lean/lake_matrix_dispatch.py. Sentinelle 'none' (defaut) -> seul le job `ci` mono-lake tourne. JSON non vide -> seul `ci-matrix` tourne (les 4 inputs ci-dessus sont alors des valeurs de facade ignorees)."
+        type: string
+        required: false
+        default: 'none'
+      build-threads:
+        description: "Borne de parallelisme d'elaboration, posee en variable d'environnement `LEAN_NUM_THREADS` (See #23247). Vide = comportement historique inchange pour tous les callers qui ne la posent pas. Poser '1' sur un lake dont la SOMME des elaborations paralleles depasse le plafond RAM du runner -- ubuntu-latest = 16 Go pour 4 vCPU. Le `lake` de ce toolchain N'EXPOSE PAS de drapeau -j/--jobs : mesure, « unknown short option '-j' » au run CI 40857014456 et « unknown long option '--jobs' » en local. Le levier disponible est donc la variable, dont la serialisation des elaborations est mesuree en depot (#14821, run 35175031202, lean-knot.yml:148). Distinct du cas #9840 (un SEUL module > plafond, se corrige en decoupant le module) : ici chaque module tient seul, c'est la co-elaboration qui tue."
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  # Mono-lake : comportement historique, inchange pour les ~26 dispatchers
+  # lean-<lake>.yml restants. Le garde `if` n'existe que pour le mode matrice
+  # (les deux jobs ne tournent jamais ensemble). Un job garde par un `if`
+  # faux apparait comme check-run SKIPPED (inactif, jamais bloquant) : un
+  # caller mono-lake verra donc une ligne ci-matrix SKIPPED par run — bruit
+  # cosmétique, pas d'exécution.
+  ci:
+    if: inputs.lake-set == 'none'
+    name: "Lean CI (${{ inputs.display-name }})"
+    runs-on: ubuntu-latest
+    # BACKSTOP DE LIBERATION DE RUNNER -- PAS UN SEUIL DE SANTE (#15698).
+    #
+    # Sans borne, un process Lean enlise retient le runner les 6 h du defaut GH
+    # Actions et le check ne conclut jamais : la PR reste BLOCKED sur un verdict
+    # qui n'atterrit pas. La borne convertit l'enlisement en check ROUGE, que le
+    # merge-gate peut voir.
+    #
+    # 300 et pas 60. Mesure sur 30 runs de `lean-knot.yml` (2026-09-12, durees
+    # calculees depuis started_at/completed_at) : le job `ci` a un maximum
+    # LEGITIME -- conclusion `success` -- de 215 min, et 3 succes depassent
+    # 60 min. La mediane a 7 min est ce qui rend le piege : sur presque tous
+    # les runs, 60 parait genereux. C'est le cache Mathlib froid qui produit la
+    # queue, et il ne se voit pas dans une fenetre de douze runs.
+    #
+    # NE PAS RESSERRER sur l'intuition. Le maximum legitime (215 min) et la
+    # pathologie visee vivent dans la MEME plage de temps de mur : aucun seuil
+    # ne les separe. Cette valeur libere le runner 3 h avant le defaut GH ;
+    # elle ne detecte rien. Resserrer a 60 tuerait 3 succes mesures.
+    timeout-minutes: 300
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Sorry check (${{ inputs.display-name }})
+      working-directory: ${{ inputs.project-path }}
+      run: |
+        set -eu
+        MODE="${{ inputs.sorry-filter-mode }}"
+        BASELINE="${{ inputs.sorry-baseline }}"
+        echo "=== Sorry inventory for ${{ inputs.display-name }} (mode: $MODE, baseline: $BASELINE) ==="
+        SORRY_TOTAL=0
+        # Exclude i18n English siblings `*_en.lean` from the sorry scan: they are
+        # byte-identical mirrors of their FR counterpart (only docstrings/comments
+        # differ, and `real` mode strips comments before counting), so their sorries
+        # are DUPLICATES of the FR file's, not new debt. Counting both double-inflates
+        # the total above baseline (e.g. knot_lean: Reidemeister.lean(2) +
+        # Reidemeister_en.lean(2) => 19 > baseline 17, a false FAIL — C513-L1, #6429).
+        # FR<->EN body divergence is caught separately by the dedicated job
+        # `.github/workflows/lean-i18n-drift.yml` (#10007), which invokes
+        # `scripts/lean/check_i18n_siblings.py --all` and FAILs on real drift /
+        # orphan / non-whitelisted unbuilt. The exemption list lives there,
+        # NAMED (PetersTour_en, #7081 INTRINSIC). This exclusion only ever LOWERS
+        # a count here, never breaks a green lake.
+        for f in $(find . -name '*.lean' ! -name '*_en.lean' -not -path './.lake/*'); do
+          if [ -f "$f" ]; then
+            case "$MODE" in
+              raw)
+                COUNT=$(grep -c "sorry" "$f" || true) ;;
+              prose-header)
+                COUNT=$(grep "sorry" "$f" | grep -viE "sorries|sorry.s" | wc -l || true) ;;
+              standalone-tactic)
+                # Count `sorry` as the sole tactic on a line, INCLUDING the
+                # Lean case-bullet form `· sorry` (U+00B7). The bare
+                # `^\s*sorry\s*$` regex MISSED it, so a bullet-sorry reported
+                # delta 0 and silently passed the anti-regression gate (blind
+                # spot, See #2747). Strip bullet bytes (c2 b7) first so BOTH
+                # forms match in any locale (byte-exact, not UTF-8 dependent).
+                COUNT=$(tr -d '\302\267' < "$f" | grep -cE "^\s*sorry\s*$" || true) ;;
+              real)
+                # Strip Lean line comments (-- ...) and nested block comments
+                # (/- ... -/) then count word-bounded `sorry`. Mirrors the
+                # prover harness `count_real_sorries` (FX-6 #1453), the repo's
+                # canonical counter. Catches every compiled-tactic form
+                # (`exact sorry`, `:= by sorry`, bare `sorry`, `sorry -- c`)
+                # while ignoring prose mentions in docstrings/comments. Use
+                # when docstring prose legitimately says "sorry" so comment
+                # edits do not flip the raw count (See #5120).
+                COUNT=$(awk '
+                  BEGIN { depth=0 }
+                  {
+                    line=$0; out=""; i=1; n=length(line)
+                    while (i<=n) {
+                      two = (i<n) ? substr(line,i,2) : substr(line,i,1)
+                      if (depth==0 && two=="--") { break }
+                      if (two=="/-") { depth++; i+=2; continue }
+                      if (depth>0 && two=="-/") { depth--; i+=2; continue }
+                      if (depth==0) { out = out substr(line,i,1) }
+                      i++
+                    }
+                    if (depth==0) print out
+                  }
+                ' "$f" | grep -oE '\bsorry\b' | wc -l || true) ;;
+              *)
+                echo "ERROR: unknown sorry-filter-mode '$MODE'"; exit 2 ;;
+            esac
+            if [ "${COUNT:-0}" -gt 0 ]; then
+              echo "  $f: $COUNT"
+              SORRY_TOTAL=$((SORRY_TOTAL + COUNT))
+            fi
+          fi
+        done
+        echo ""
+        echo "Real sorry ($MODE): $SORRY_TOTAL"
+        echo "Known baseline: $BASELINE"
+        if [ "$SORRY_TOTAL" -gt "$BASELINE" ]; then
+          echo ""
+          echo "FAIL: sorry count ($SORRY_TOTAL) exceeds baseline ($BASELINE)"
+          echo "A sorry-as-tactic was introduced. If intentional (new intractable/"
+          echo "scaffolding target), raise sorry-baseline in the caller workflow WITH"
+          echo "a documented justification in the PR body."
+          exit 1
+        elif [ "$SORRY_TOTAL" -lt "$BASELINE" ]; then
+          # Bidirectional enforcement (anti-regression §D, See #8853/#8856).
+          # The gate previously only failed on above-baseline regressions; a
+          # discharged sorry (real count drops) left the baseline stale with no
+          # signal, so the NEXT regression above the stale floor passed silently.
+          # A baseline must track the real count exactly. Real < baseline means
+          # the caller workflow's sorry-baseline is stale — decrement it here.
+          echo ""
+          echo "FAIL: sorry count ($SORRY_TOTAL) is BELOW baseline ($BASELINE)."
+          echo "A sorry was discharged (or the counter scope changed) but the"
+          echo "sorry-baseline in the caller workflow was not decremented to match."
+          echo "A stale baseline hides the next regression — the gate only flags"
+          echo "above-baseline. Decrement sorry-baseline to $SORRY_TOTAL in the"
+          echo "caller workflow, in this same PR (anti-regression §D, #8853/#8856)."
+          exit 1
+        fi
+        echo "OK: sorry count matches baseline exactly ($SORRY_TOTAL == $BASELINE)."
+
+    # #29945 : elan + la toolchain du lake passent par l'organe dedie
+    # `.github/actions/lean-elan` (meme cle de cache, memes reprises que le
+    # composite `.github/actions/lean-build` -- un seul organe, pas trois
+    # copies divergentes).
+    - name: Install elan and Lean toolchain
+      uses: ./.github/actions/lean-elan
+      with:
+        project-path: ${{ inputs.project-path }}
+
+    # #27727 tranche 2 : cache PARTAGE de la SOURCE Mathlib — jumeau du pas
+    # homonyme du composite .github/actions/lean-build (meme cle, meme staging
+    # $RUNNER_TEMP/mathlib-src). Une poignee d'entrees `lake-mathlib-src-*`
+    # sert les 31 lakes au lieu de 31 copies de ~600 Mo dans chaque archive
+    # `.lake` (mesure 2026-11-21 : 31/31 misses a 10:12Z, 5/31 a 13:21Z).
+    # CR ai-01 : la cle est la REV Mathlib du manifeste (pas le hash du
+    # lakefile du projet, 43/43 distincts = aucun dedup) ; 6 revs -> 6 entrees.
+    - name: Resolve shared Mathlib rev
+      id: mathlib-rev
+      working-directory: ${{ inputs.project-path }}
+      run: |
+        REV=""
+        if [ -f lake-manifest.json ]; then
+          REV=$(jq -r '(.packages[]? | select(.name=="mathlib") | .rev) // empty' lake-manifest.json 2>/dev/null | head -n1 || true)
+        fi
+        if [ -n "$REV" ]; then
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"
+          echo "Mathlib pin: $REV"
+        else
+          echo "rev=" >> "$GITHUB_OUTPUT"
+          echo "No Mathlib pin in lake-manifest.json -- skipping the shared source cache."
+        fi
+
+    - name: Restore shared Mathlib source
+      id: mathlib-src-cache
+      if: steps.mathlib-rev.outputs.rev != ''
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/mathlib-src
+        key: lake-mathlib-src-${{ runner.os }}-${{ steps.mathlib-rev.outputs.rev }}
+
+    # RESTORE SEUL (restore-only, #19658) : le SAVE est un pas explicite du job,
+    # place APRES son etape `Drop Mathlib oleans` et conditionne a
+    # `github.ref == refs/heads/main`. Avant, `actions/cache@v4` sauvegardait en
+    # post-step sur TOUTE ref qui manquait la cle : mesure du 2026-10-07, la
+    # famille `lake-*` comptait 8 entrees de ~650 Mo, 8/8 sur `refs/pull/*` et
+    # 0 sur `main` -- la meme cle dupliquee par PR, 5,2 Go du quota de 10 Go.
+    - name: Restore Lake build artifacts
+      id: lake-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.project-path }}/.lake
+        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path)) }}
+        restore-keys: lake-${{ inputs.display-name }}-${{ runner.os }}-
+
+    # #27727 tranche 2 : HIT du cache partage = il est le provider de la source
+    # Mathlib ; le symlink remplace la copie que l'archive `.lake` portait
+    # (periode de transition). Miss = comportement exact d'avant (le clone
+    # `lake update` fait la source).
+    - name: Use the shared Mathlib source
+      working-directory: ${{ inputs.project-path }}
+      run: |
+        # CR ai-01 / reserve Hermes : ne brancher le staging QUE si sa tete git
+        # correspond au rev pinne par le manifeste. Une restauration inconnue
+        # (staging incomplet, ou entree d'un autre rev) n'est pas servee : on
+        # retombe sur le clone per-lake `lake update`, qui refete le rev exact.
+        WANT_REV="${{ steps.mathlib-rev.outputs.rev }}"
+        if [ -n "$WANT_REV" ] \
+           && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" = "true" ] \
+           && [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ] \
+           && [ "$(git -C "${RUNNER_TEMP}/mathlib-src" rev-parse HEAD 2>/dev/null)" = "$WANT_REV" ]; then
+          # Sans cache de lac, `.lake/packages` n'existe pas encore : `ln`
+          # refuse de creer un lien dont le parent est absent (run 45497650138,
+          # job 138849963264). Le cache du lac ne se rechauffe que si le build
+          # passe -- sans ce `mkdir`, un lac froid est bloque a jamais.
+          mkdir -p .lake/packages
+          rm -rf .lake/packages/mathlib
+          ln -sfn "$RUNNER_TEMP/mathlib-src" .lake/packages/mathlib
+          echo "Mathlib source: shared cache (symlinked into .lake/packages, rev $WANT_REV verified)."
+        else
+          echo "Mathlib source: per-lake copy (shared cache miss, incomplete staging, or rev mismatch)."
+        fi
+
+    - name: Add swap space
+      # Hosted ubuntu-latest runners have 16 GB RAM. Full (cache-miss) elaboration
+      # of a large local module can exceed that: the VM OOMs and the provisioner
+      # tears the runner down mid-build ("The runner has received a shutdown
+      # signal", exit 143, ~4 min after the Mathlib cache download completes).
+      # Observed 3x on PR #9798 (runs 31139*, 31141*, 31147588612, 2026-08-07)
+      # while the sibling PR #9806 — same lake, cache HIT on the big module —
+      # passed in ~6 min: the discriminant is the actions/cache miss, not the
+      # code. Swap absorbs the elaboration peak; on incremental (cache-hit) runs
+      # this step costs ~5 s and the swap is idle.
+      #
+      # History (2026-08-07): PR #9840 (+756 lines of heartbeat-heavy P4 wall
+      # proofs) pushed the monolithic HashlifeCorrectness.lean past the 16 GB
+      # ceiling — `Add swap space` green but `Lake build` killed ~4 min 50 s after
+      # `Decompressed 8477 file(s)` (run 31161731891), zero error line. At the
+      # time the elaboration peak sat in ONE module, so lowering `lake -j` could
+      # not split it and more swap was the only lever.
+      #
+      # RESOLVED by the split (#9863, PR #9897 + follow-ups, 2026-08-07):
+      # HashlifeCorrectness.lean is now an aggregator (1285 lines) over
+      # Foundation.lean + Walls/{NE,NW,SE,SW}.lean. The peak is distributed across
+      # modules that `lake -j` elaborates in SEPARATE processes, so the runner no
+      # longer OOMs a single address space — conway_lean CI is green on main
+      # (runs of 2026-08-09). This swap step stays as cheap insurance against a
+      # future cache-miss peak; it is no longer the only mitigation. The same
+      # commit elaborates clean on WSL (`lake build` exit 0) — the ceiling was
+      # the runner's 16 GB RAM, not the proof. /mnt sits on /dev/root, so the
+      # swap is sized from its free space, capped at 32 G (2026-11-04).
+      run: |
+        df -h /mnt / || true
+        # Size the swap from the free space really left on its filesystem.
+        # /mnt sits on /dev/root on hosted runners (145G, 84G free measured
+        # 2026-11-04): a fixed 32G fallocate starved runners with less room,
+        # which died "No space left on device" a minute in. Keep 30G for the
+        # toolchain, the Mathlib cache and the build; cap the swap at 32G.
+        avail_g=$(df --output=avail -BG /mnt 2>/dev/null | tail -n 1 | tr -dc '0-9' || true)
+        if [ -z "$avail_g" ]; then
+          echo "::warning title=Lean swap skipped::df could not read the free space on /mnt"
+        else
+          swap_g=$(( avail_g - 30 ))
+          if [ "$swap_g" -gt 32 ]; then swap_g=32; fi
+          if [ "$swap_g" -lt 4 ]; then
+            echo "::warning title=Lean swap skipped::${avail_g}G free on /mnt, under 34G (4G swap + 30G build reserve)"
+          elif sudo fallocate -l "${swap_g}G" /mnt/lean-swap; then
+            sudo chmod 600 /mnt/lean-swap
+            sudo mkswap /mnt/lean-swap
+            sudo swapon /mnt/lean-swap
+          else
+            sudo rm -f /mnt/lean-swap
+            echo "::warning title=Lean swap skipped::fallocate of ${swap_g}G failed on /mnt"
+          fi
+        fi
+        free -h
+
+    - name: Authenticate lake's git clones
+      shell: bash
+      run: |
+        # Anonymous clones of lake deps die under a rafale of concurrent Lean jobs:
+        # GitHub demands credentials and git (no TTY) exits code 128, and the package
+        # that drops is whoever crosses the window (See #14886). Route every
+        # github.com clone through the job token so no clone goes anonymous.
+        git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
+        # Confirm the rewrite is in effect without ever printing the job token.
+        git config --global --get-regexp 'url\..*\.insteadof' | sed -E 's#x-access-token:[^@]+@#x-access-token:***@#g'
+
+    - name: Lake build
+      working-directory: ${{ inputs.project-path }}
+      run: |
+        set -o pipefail   # propagate lake's exit code through the pipeline — without this a
+                          # FAILED lake build reports exit 0 (tail always succeeds), and the
+                          # CI step passes regardless. See incident conway_lean HashlifeCorrectness
+                          # L1058 (rfl fail masked as CI PASS, 2026-06-14).
+        lake exe cache get || true
+        # Heartbeat (#15709): `tail` renders its window only at EOF, so a long
+        # lake build is INVISIBLE from the step log — the wedged knot_lean runs
+        # (3 h 13 and 2 h 10 of total console silence, cache HIT and cache MISS
+        # alike) were cancelled blind at arbitrary durations. While the pipeline
+        # is alive, print elapsed time + the log's last line every 10 min.
+        # Read-only observability: the pipeline runs in a subshell whose exit
+        # status `wait` propagates, so the #8915 failure group and the
+        # 2026-06-14 pipefail invariant below are unchanged.
+        (
+          # `tail` keeps the SUCCESS path terse, but on FAILURE it also truncates the
+          # `File.lean:L:C: error:` line — lake builds in parallel and pushes an early
+          # failure ~8000 lines out of the tail window (See #8915). Tee the full log so
+          # the error lines can be surfaced in a ::group:: on failure. `if cmd;` exempts
+          # the pipeline from errexit, but pipefail still feeds `$?` here — this is what
+          # preserves the 2026-06-14 invariant (FAILED build still exits != 0).
+          # #23247 : borne de parallelisme optionnelle, posee en LEAN_NUM_THREADS.
+          # Sans l'input, THREADS_ENV est vide et la commande est byte-identique a
+          # l'historique -- aucun effet sur les dispatchers qui ne posent pas build-threads.
+          THREADS_ENV=""
+          if [ -n "${{ inputs.build-threads }}" ]; then THREADS_ENV="LEAN_NUM_THREADS=${{ inputs.build-threads }}"; fi
+          if env $THREADS_ENV lake -R build 2>&1 | tee "$RUNNER_TEMP/lake.log" | tail -20; then
+            :
+          else
+            rc=$?
+            echo "::group::Error lines from the full lake log (See #8915)"
+            grep -nE "^error:|\.lean:[0-9]+:[0-9]+: (error|warning)" "$RUNNER_TEMP/lake.log" | head -100 || true
+            echo "::endgroup::"
+            exit "$rc"
+          fi
+        ) &
+        _lake_pipeline=$!
+        _elapsed=0
+        # Poll every 5 s, print every 10 min. A bare `sleep 600` here held the
+        # runner until the next 10-min tick after the build had ended: 102 of
+        # 140 runner-minutes on the 11 Lean jobs of PR #18186 were that sleep.
+        while kill -0 "$_lake_pipeline" 2>/dev/null; do
+          sleep 5
+          _elapsed=$((_elapsed + 5))
+          [ $((_elapsed % 600)) -eq 0 ] || continue
+          kill -0 "$_lake_pipeline" 2>/dev/null || break
+          echo "[lake-heartbeat] still running after $((_elapsed / 60)) min - last line: $(tail -1 "$RUNNER_TEMP/lake.log" 2>/dev/null | cut -c1-160)"
+        done
+        wait "$_lake_pipeline"
+
+    - name: Drop Mathlib oleans before the cache save
+      # actions/cache saves `.lake` in its post step, at the end of this job
+      # (success only). Mathlib's own oleans make up most of that archive:
+      # ~2.4 GB per lake, so three lakes fill the 10 GB repo quota and evict
+      # each other's caches -- the cold knot_lean builds of #18100 (#18185).
+      # `lake exe cache get` in the build step fetches them again from the
+      # Mathlib cache server, outside the quota (37 s in run 36378467990).
+      # The lake's own build and the other packages stay cached.
+      # Keep this step LAST: any later step would find Mathlib unbuilt.
+      working-directory: ${{ inputs.project-path }}
+      run: |
+        rm -rf .lake/packages/mathlib/.lake/build
+        # #27727 tranche 2 : l'archive per-lake ne doit plus porter la SOURCE
+        # Mathlib -- l'entree partagee `lake-mathlib-src-*` en est le provider.
+        # Si .lake/packages/mathlib est le symlink du staging partage, on ne
+        # supprime que le lien (la ligne `rm -rf .../.lake/build` ci-dessus a
+        # deja retire les oleans du staging A TRAVERS le lien). Sinon (miss
+        # partage = copie d'origine) : sur main, un premier peuplement du
+        # staging a lieu, puis la source est ecartee de l'archive per-lake.
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
+        if [ -L .lake/packages/mathlib ]; then
+          rm .lake/packages/mathlib
+        elif [ -d .lake/packages/mathlib ]; then
+          if [ "${{ github.ref }}" = "refs/heads/main" ] \
+             && [ "${{ steps.mathlib-src-cache.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "${RUNNER_TEMP}/mathlib-src"
+            cp -a .lake/packages/mathlib/. "${RUNNER_TEMP}/mathlib-src"/
+          fi
+          rm -rf .lake/packages/mathlib
+        fi
+        du -sh .lake 2>/dev/null || true
+
+    # #27727 tranche 2 : le staging partage ne se sauvegarde que s'il est
+    # PEUPLE (contient Mathlib.lean) -- un `cache/save` sur un repertoire vide
+    # creerait une entree orpheline de ~0 Mo. Sur HIT le peuplement est deja
+    # fait (le restore l'a ramene) donc on ne re-sauve pas.
+    - name: Check shared Mathlib staging is populated
+      id: mathlib-src-check
+      run: |
+        if [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ]; then
+          echo "has-src=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has-src=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Save shared Mathlib source (main only, first population)
+      if: github.ref == 'refs/heads/main'
+        && steps.mathlib-src-cache.outputs.cache-hit != 'true'
+        && steps.mathlib-src-check.outputs.has-src == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/mathlib-src
+        key: ${{ steps.mathlib-src-cache.outputs.cache-primary-key }}
+
+    # SAVE EXPLICITE, main only (#19658). Les refs de PR restaurent mais
+    # n'ecrivent plus : une PR qui manque la cle repart du cache de main via
+    # `restore-keys` (prefixe), au lieu d'ajouter sa propre copie de ~650 Mo.
+    # Place APRES `Drop Mathlib oleans` : c'est l'etat allege qui doit partir.
+    - name: Save Lake build artifacts (main only)
+      if: github.ref == 'refs/heads/main' && steps.lake-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.project-path }}/.lake
+        key: ${{ steps.lake-cache.outputs.cache-primary-key }}
+
+  # Mode matrice #13751 : fan-out par lake, pilote par lean-ci-matrix.yml.
+  # Un job appelant (`uses:`) ne peut PAS porter `strategy:` (limite GitHub
+  # Actions) -- c'est la contrainte qui a produit les 32 dispatchers un
+  # fichier par lake. La matrice vit donc ICI, dans le workflow appele :
+  # le caller passe `lake-set` (JSON du manifeste filtre par les chemins
+  # changes), et ce job l'etale en une entree par lake.
+  # Le corps du build n'est PAS duplique : le composite jumeau
+  # .github/actions/lean-build (meme etapes, meme semantique sorry, memes
+  # cles de cache -- cf son en-tete) porte tout ; ce job n'est que le
+  # checkout prealable (un composite local ne se resout qu'apres que le
+  # depot est materialise) + l'appel parametre.
+  ci-matrix:
+    if: inputs.lake-set != 'none'
+    name: "Lean CI (${{ matrix.display-name }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.lake-set) }}
+    # Concurrency par lake, pas par workflow : une nouvelle poussee qui
+    # touche sudoku doit annuler l'encien run sudoku SANS toucher un run
+    # kelly en cours. Reprend le contrat des anciens dispatchers
+    # (cancel sur PR, jamais sur push main).
+    concurrency:
+      group: lean-matrix-${{ matrix.lake }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build + sorry gate (${{ matrix.display-name }})
+      id: build
+      uses: ./.github/actions/lean-build
+      with:
+        project-path: ${{ matrix.project-path }}
+        display-name: ${{ matrix.display-name }}
+        sorry-baseline: ${{ matrix.sorry-baseline }}
+        sorry-filter-mode: ${{ matrix.sorry-filter-mode }}
+        # #23247 (portage matriciel, conway 2026-11-08) : cap optionnel par
+        # lake, cle `build-threads` du manifeste, passee a l'input composite
+        # `build-jobs` (son nom declare -- un appel sous `build-threads` est
+        # IGNORE avec un simple warning, mesure au run 42475534833 : le cap
+        # "1" de conway ne posait pas LEAN_NUM_THREADS ; ce run s'est arrete
+        # avant le build. Absente = '' -> le composite garde son defaut (tous les
+        # coeurs) : comportement exact des 35 entrees sans la cle. conway_lean
+        # la pose a "1" : depuis le 26/10, chaque run main meurt par OOM
+        # d'elaboration sans -j1 (pics 13,3 GiB > plafond 16 Go
+        # d'ubuntu-latest, exit 143) -- la migrer sans le cap, c'est rougir
+        # chaque build du lake sans avoir touche une preuve.
+        build-jobs: ${{ matrix.build-threads || '' }}
+    # Proof integrity (B.3) sur le chemin matriciel (#17336, template de
+    # l'EPIC #17287) : opt-in par cle du manifeste -- une entree SANS
+    # `axiom-target-modules` s'interpole en '' et le step est saute (les 19
+    # lakes existants gardent leur comportement exact). Le composite tourne
+    # dans le MEME workspace que le build ci-dessus : elan est deja sur PATH
+    # (export GITHUB_PATH du composite lean-build) et le lake est deja
+    # construit -- le pass d'axiomes chevauche le cache du build au lieu de
+    # recompiler sous une seconde cle (le cout du workflow autonome).
+    # `matrix.axiom-*` absent = '' -> valeur par defaut du composite via `||`.
+    - name: Proof integrity (${{ matrix.display-name }})
+      if: matrix.axiom-target-modules != ''
+      uses: ./.github/actions/lean-axiom
+      with:
+        project-path: ${{ matrix.project-path }}
+        display-name: ${{ matrix.display-name }}
+        target-modules: ${{ matrix.axiom-target-modules }}
+        allow-axioms: ${{ matrix.axiom-allow-axioms || '' }}
+        fail-on-sorry: ${{ matrix.axiom-fail-on-sorry || 'true' }}
+        include-i18n-siblings: ${{ matrix.axiom-include-i18n-siblings || 'false' }}
+    # Le wrapper lean-conway.yml portait aussi une seconde jambe, bloquante,
+    # sur les deux modules showcase. Les trois cles restent optionnelles :
+    # hors conway, une valeur matricielle absente interpole en '' et le step
+    # est saute, sans modifier le profil advisory existant.
+    - name: Proof integrity blocking (${{ matrix.display-name }})
+      if: matrix.axiom-blocking-target-modules != ''
+      uses: ./.github/actions/lean-axiom
+      with:
+        project-path: ${{ matrix.project-path }}
+        display-name: ${{ matrix.display-name }} (blocking)
+        target-modules: ${{ matrix.axiom-blocking-target-modules }}
+        allow-axioms: ${{ matrix.axiom-blocking-allow-axioms || '' }}
+        fail-on-sorry: ${{ matrix.axiom-blocking-fail-on-sorry || 'true' }}
+    # Contrat certifie (#17374, herite du wrapper lean-social-choice.yml
+    # supprime) : opt-in par cle `certified-subdir` du manifeste -- une entree
+    # sans la cle saute le step (comportement exact des autres lakes). Porte
+    # par le job ubuntu du build, ce gate textuel coute quelques secondes et
+    # n'ajoute PAS de job : la jambe autonome self-hostee du wrapper
+    # (#14283 tranche 3c) n'a plus de raison d'etre une jambe separee.
+    - name: Certified modules contract (${{ matrix.display-name }})
+      if: matrix.certified-subdir != ''
+      run: |
+        python3 -m pip install --quiet pytest
+        # Rapport honnete lake-wide (advisory) : le lecteur du log voit le
+        # total REEL du lake (dont le stretch sorry de RepeatedGames/Folk.lean,
+        # hors du sous-dossier certifie), pas seulement le zero certifie.
+        python3 "scripts/lean/count_code_sorry.py" \
+          --lake "${{ matrix.project-path }}" --no-vacuous || true
+        python3 "scripts/lean/check_certified_sorry.py" \
+          --repo "$GITHUB_WORKSPACE" \
+          --lake "${{ matrix.project-path }}" \
+          --subdir "${{ matrix.certified-subdir }}"
+        # Controles positifs du gate lui-meme : un lot entier qui passe est
+        # aussi ce que produit un gate de-branche -- la difference se fait sur
+        # les controles positifs, pas sur le vert.
+        python3 -m pytest "scripts/tests/test_check_certified_sorry.py" -q
+    - name: Drop Mathlib oleans before the cache save
+      # actions/cache saves `.lake` in its post step, at the end of this job
+      # (success only). Mathlib's own oleans make up most of that archive:
+      # ~2.4 GB per lake, so three lakes fill the 10 GB repo quota and evict
+      # each other's caches -- the cold knot_lean builds of #18100 (#18185).
+      # `lake exe cache get` in the build step fetches them again from the
+      # Mathlib cache server, outside the quota (37 s in run 36378467990).
+      # The lake's own build and the other packages stay cached.
+      # Keep this step LAST: any later step would find Mathlib unbuilt.
+      working-directory: ${{ matrix.project-path }}
+      run: |
+        rm -rf .lake/packages/mathlib/.lake/build
+        # #27727 tranche 2 : l'archive per-lake ne doit plus porter la SOURCE
+        # Mathlib -- l'entree partagee `lake-mathlib-src-*` en est le provider.
+        # Si .lake/packages/mathlib est le symlink du staging partage, on ne
+        # supprime que le lien (la ligne `rm -rf .../.lake/build` ci-dessus a
+        # deja retire les oleans du staging A TRAVERS le lien). Sinon (miss
+        # partage = copie d'origine) : sur main, un premier peuplement du
+        # staging a lieu, puis la source est ecartee de l'archive per-lake.
+        # Le HIT/KEY proviennent du composite (l'id vit dans
+        # .github/actions/lean-build, expose en outputs du step `build`).
+        # Un lake SANS dependance Mathlib n'a ni source a peupler ni source a
+        # ecarter : le repertoire n'existe pas, le bloc ne fait rien (course
+        # 46202663452 : `cp: cannot stat '.lake/packages/mathlib/.'`).
+        if [ -L .lake/packages/mathlib ]; then
+          rm .lake/packages/mathlib
+        elif [ -d .lake/packages/mathlib ]; then
+          if [ "${{ github.ref }}" = "refs/heads/main" ] \
+             && [ "${{ steps.build.outputs.mathlib-src-cache-hit }}" != "true" ]; then
+            mkdir -p "${RUNNER_TEMP}/mathlib-src"
+            cp -a .lake/packages/mathlib/. "${RUNNER_TEMP}/mathlib-src"/
+          fi
+          rm -rf .lake/packages/mathlib
+        fi
+        du -sh .lake 2>/dev/null || true
+
+    # #27727 tranche 2 : le staging partage ne se sauvegarde que s'il est
+    # PEUPLE (contient Mathlib.lean) -- un `cache/save` sur un repertoire vide
+    # creerait une entree orpheline de ~0 Mo. Sur HIT le peuplement est deja
+    # fait (le restore l'a ramene) donc on ne re-sauve pas.
+    - name: Check shared Mathlib staging is populated
+      id: mathlib-src-check
+      run: |
+        if [ -f "${RUNNER_TEMP}/mathlib-src/Mathlib.lean" ]; then
+          echo "has-src=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has-src=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Save shared Mathlib source (main only, first population)
+      if: github.ref == 'refs/heads/main'
+        && steps.build.outputs.mathlib-src-cache-hit != 'true'
+        && steps.mathlib-src-check.outputs.has-src == 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/mathlib-src
+        key: ${{ steps.build.outputs.mathlib-src-cache-key }}
+
+    # SAVE EXPLICITE, main only (#19658). Les refs de PR restaurent mais
+    # n'ecrivent plus : une PR qui manque la cle repart du cache de main via
+    # `restore-keys` (prefixe), au lieu d'ajouter sa propre copie de ~650 Mo.
+    # Place APRES `Drop Mathlib oleans` : c'est l'etat allege qui doit partir.
+    - name: Save Lake build artifacts (main only)
+      if: github.ref == 'refs/heads/main' && steps.build.outputs.lake-cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ matrix.project-path }}/.lake
+        key: ${{ steps.build.outputs.lake-cache-key }}

@@ -1,0 +1,53 @@
+name: Docs Link Check
+
+# ABSORBE PAR LA VOIE RAPIDE (#12567, tranche 1) : sur `pull_request`, ce
+# garde est desormais rendu par `fast-lane-shadow.yml` (check-run nomme
+# `check-links`, meme nom que ce job, meme verdict, un seul checkout pour
+# toute la lane). Ce fichier garde `workflow_dispatch` pour le re-run manuel
+# sur `main` apres une panne CI (#9858). Les `paths:` d'origine vivent dans
+# `scripts/ci/fast_lane_registry.py` (TRANCHE1).
+#
+# Les deux voies n'excusent PAS les liens casses de la meme facon (#15766) :
+# la garde de PR compare a sa base (`--base {base_ref}`), ou un lien deja
+# casse n'est pas la regression de la branche ; ce dispatch, qui n'a pas de
+# base a comparer, s'en remet seul au fichier de reference fige. C'est
+# volontaire : `--baseline` n'est appele par aucune automatisation, donc ce
+# fichier ne doit rien excuser de plus que ce qu'il contient deja.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-links:
+    # Route vers la jambe Linux auto-hebergee (#13378 tranche 5, decision ai-01
+    # 2026-09-02) : garde Python pur, sans secret. La garde same-repo ci-dessous
+    # saute les PRs de fork (pr_gate.py compte `skipped` comme OK) : aucun code de
+    # fork n'atteint le runner. Retour arriere = revert de la PR.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 0.73 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # #17407 : les slots natifs du parc coursia-linux n'exposent pas `python`
+      # nu (contrat image seulement). setup-python aligne ce job sur les 23
+      # workflows sains du depot et le rend insensible au placement.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check docs/ links
+        # No --quiet: on failure, print each new broken link (source:line -> target)
+        # so the CI log is self-diagnosing. On success the output is a single summary
+        # line, so verbosity costs nothing. --quiet stays available for local/pre-commit use.
+        run: python scripts/check_docs_links.py --check

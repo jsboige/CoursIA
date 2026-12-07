@@ -1,0 +1,10 @@
+- name: "Complexity-03i Exposant Logarithmique Fourier"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-11-30 (myia-po-2023:CoursIA-2, PR CoursIA #29391) : jumeau C# cree depuis le jumeau Python -- le port reprend le plan de la source (reseau radix-2 de la transformee de Walsh-Hadamard, DFT radix-2 avec compte en portes du modele, demonstration du theoreme Morgenstern-Wigderson, verifications exactes sur les matrices) ; le code C# n'utilise que la BCL, aucune dependance NuGet."
+    - "Aleatoires : le Python tire ses entrees avec numpy (PCG64) ; le C# utilise System.Random. Les tirages different par construction ; seules la structure des reseaux et les verifications (matrice = H_N, erreur relative ~1e-15, det(T) = N+1) sont equivalentes entre les deux jumeaux."
+    - "Puissance entiere : le Python s'appuie sur BigInteger ** (exposants Python) ; le C# n'appelle pas BigInteger.Pow (ambigu/absent dans ce contexte .NET Interactive) et calcule base^e par multiplication iteree via l'aide Puissance, resultat exact identique."
+    - "Reference DFT : le Python compare le reseau FFT a numpy.fft.fft ; le C# ne peut invoquer numpy et compare a une DFT directe O(N^2) codee a la main (reference de meme valeur, complexite differente)."

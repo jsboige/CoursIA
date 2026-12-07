@@ -1,0 +1,16 @@
+TARGET=<replay-worktree>/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean:52
+COMMAND=run_prover_bg.py --file Panel.lean --line 52 --mode multi --iterations 2 -- all providers local
+[TREE_LOCK] <replay-worktree>/MyIA.AI.Notebooks/GameTheory/game_theory_lean/.prover.lock
+Target: custom_Panel_L52
+  File: <replay-worktree>/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean (line 52)
+  Mode: multi, Iterations: 2
+  Provider: local, Local: local, Tactic: local, Coordinator: local
+  Initial sorry count: 3
+
+  [OTEL] spans -> <replay-worktree>/MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/baselines/traces/multi_custom_Panel_L52_local_1796184079.spans.jsonl
+
+======================================================================
+MULTI-AGENT PROVER: custom_Panel_L52
+File: <replay-worktree>/MyIA.AI.Notebooks/GameTheory/game_theory_lean/RepeatedGames/Panel.lean:52
+Original sorry count: 3
+======================================================================

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "cree_le_utc": "2026-12-01T02:28:44Z",
+  "bras": "Np",
+  "graine": 42,
+  "etape": 120,
+  "modele": "Qwen/Qwen3.5-0.8B",
+  "couche": "18",
+  "position": "last",
+  "graine_generation": 20261124,
+  "empreinte_batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32",
+  "npz": {
+    "chemin": "ict25a_Np_s42_step120.npz",
+    "sha256": "e8f06ad8475d19088031f28002891e6e435fafc3268d83f807d18096eb00f61d"
+  },
+  "prompts": {
+    "p01": {
+      "sha256": "f7eb1adb4bb1f42ec9424b1f431b8c59a978f2c0f2072b6c75f5c92ff6b34a47",
+      "norme": 4.823388837846747
+    },
+    "p02": {
+      "sha256": "fd007f727b63deaaa385451cf07f3645c982382aa1710851dcec7ff008065da7",
+      "norme": 4.866587506415106
+    },
+    "p03": {
+      "sha256": "b5333dc0771f340782d355700c25e54f63ac9d547c1838cc612335122600deda",
+      "norme": 4.763903097677597
+    },
+    "p04": {
+      "sha256": "3cf9fe280e25a5ffce8c194f55a2d288feacd3458d52331b8118c6607b026cd2",
+      "norme": 4.749518969394894
+    },
+    "p05": {
+      "sha256": "988eddf25a1888870da65d8d2fe4a5d6ab2530c5403a42a760c777b0b0c942c1",
+      "norme": 4.739089425097467
+    }
+  }
+}

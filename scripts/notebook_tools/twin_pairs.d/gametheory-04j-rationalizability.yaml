@@ -1,0 +1,10 @@
+- name: "GameTheory-04j Rationalizability"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Python résout les LP avec SciPy HiGHS ; C# construit et résout les mêmes LP nativement avec OR-Tools GLOP. Les deux carnets invoquent nashpy.Game.support_enumeration pour les contrôles ; Python.NET ne porte que ce solveur."
+  known_differences:
+    - "2026-12-04 (myia-po-2023:CoursIA) : attestation reecrite apres re-audit firsthand de la PR #30480 (liens de fratrie du jumeau C#) -- le cote C# passe de `content_csharp_sha` 74e2ce52 a 09f9d2c2, mais seules deux cellules markdown changent (indices 0 et 26 : etiquettes de liens `-Python.ipynb` -> `-CSharp.ipynb`) ; aucune cellule de code, aucune sortie, aucun `execution_count`, metadonnees de carnet identiques, jumeau Python byte-identique. Les ecarts entre les deux cotes -- 3 nombres du seul cote Python (-0.000000, 0.5, 1.0), 2 du seul cote C# (0.0000, 0.000000), 12 nombres communs, 2 titres de section differants sur 19 -- sont mesures identiques a la base et sur la branche : cette edition ne les change pas. Convention de lecture : nombres = valeurs decimales distinctes lues dans les sorties et comparees comme chaines ; titres = premier titre de chaque cellule markdown (first_title_line). Les epingles de version du source C# (3.1.0, 9.15.6755) ne sont pas des valeurs mesurees : elles ne sont pas lues dans les sorties."
+    - "Les exercices sont ouverts et gardés dans les deux versions. Les représentations des tableaux et les sorties des solveurs peuvent différer par leur format."

@@ -1,0 +1,8 @@
+- name: "Chaines-13-Spin-Helicite-Groupe-Spin-C C#"
+  family: SciencesCalcul/Physique/Chaines
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2023:CoursIA-2) : portage C# de Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb, cellule par cellule, meme numero et meme titre (seul le suffixe Python/CSharp change). Execution reelle sur kernel .net-csharp : 18 cellules, 0 erreur, 25/25 checks finaux. Fraction exacte -> Rat (BigInteger/BigInteger) assertee a l'identique ; complexe -> Cx ; figure 30 en SVG (formateur image/svg+xml enregistre avant tout affichage). Premiere attestation par check_twin_parity --update, en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote)."

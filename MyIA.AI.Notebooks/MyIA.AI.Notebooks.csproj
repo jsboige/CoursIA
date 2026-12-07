@@ -1,0 +1,92 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <!-- <AssemblyName>MyNotebookLib</AssemblyName>
+    <RootNamespace>MyNotebookLib</RootNamespace> -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoGen" Version="0.0.15" />
+    <PackageReference Include="dotNetRdf" Version="3.2.0" />
+    <PackageReference Include="Microsoft.DotNet.Interactive" Version="1.0.0-beta.24568.1" />
+    <PackageReference Include="Microsoft.DotNet.Interactive.AI" Version="1.0.0-beta.23620.4" />
+    <PackageReference Include="Microsoft.DotNet.Interactive.CSharp" Version="1.0.0-beta.24568.1" />
+    <PackageReference Include="Microsoft.DotNet.Interactive.Documents" Version="1.0.0-beta.24568.1" />
+    <PackageReference Include="Microsoft.DotNet.Interactive.Jupyter" Version="1.0.0-beta.24568.1" />
+    <PackageReference Include="Microsoft.DotNet.Interactive.PackageManagement" Version="1.0.0-beta.24568.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0-preview.5.24306.7" />
+    <PackageReference Include="Microsoft.ML.Probabilistic" Version="0.4.2403.801" />
+    <PackageReference Include="Microsoft.SemanticKernel" Version="1.15.0" />
+    <PackageReference Include="Microsoft.SemanticKernel.Agents.Core" Version="1.15.0-alpha" />
+    <PackageReference Include="Microsoft.SemanticKernel.Planners.OpenAI" Version="1.15.0-preview" />
+    <PackageReference Include="SkiaSharp" Version="3.0.0-preview.3.1" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Config\settings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="GenAI\SemanticKernel\Resources\generate_plan.yaml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="GenAI\SemanticKernel\Resources\StepPrompt.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="GenAI\SemanticKernel\Workbook-Template-Python.ipynb">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="GenAI\SemanticKernel\Workbook-Template.ipynb">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="QuantConnect\**\*.cs" />
+    <Compile Remove="ML\ML.Net\Infer.NETCacheHelper.cs" />
+    <!-- Nested standalone sub-projects (own .csproj): excluded from the
+         parent glob so they do not break MyIA.AI.Notebooks.dll (precedent:
+         QuantConnect exclusion above). OwlAdapter/GSheetSync/DatasetUpdater
+         were added in #5167 without this guard. -->
+    <Compile Remove="SymbolicAI\ArgumentAnalysis\CoursIA-*\**\*.cs" />
+    <!-- Same class, never extended since #5167: each directory below holds its
+         own .csproj, so its sources belong to that build unit, not to
+         MyIA.AI.Notebooks.dll. Swept in by the implicit glob they fail the
+         parent build on references the parent does not carry (xunit, Roslyn
+         analyzer SDK, Aspire hosting). -->
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\AgentGuard.Analyzers\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\AgentGuard.Demo\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\AgentGuard.Verifier\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\IntegrationTests\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\StreamingAgent.App\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\CopilotSDK\**\*.cs" />
+    <Compile Remove="GenAI\Vibe-Coding\analyzers\**\*.cs" />
+    <Compile Remove="GenAI\Vibe-Coding\docs\**\*.cs" />
+    <Compile Remove="Probas\DecisionTheory\voi\**\*.cs" />
+    <Compile Remove="SymbolicAI\Tweety\**\*.cs" />
+    <!-- Aspire file-based programs (`#:sdk` directives, run via
+         `dotnet run apphost.cs`, no .csproj of their own): the `#:` directive
+         is only legal under -features:FileBasedProgram, hence CS9298. -->
+    <Compile Remove="**\apphost.cs" />
+    <!-- Same class, other name: eval-pilots probes are file-based programs
+         too (`dotnet run csharp_coverage_probe.cs`), CS9298 since #19827. -->
+    <Compile Remove="GenAI\SemanticKernel\eval-pilots\**\*.cs" />
+    <!-- Standalone sub-projects swept in by the implicit glob, previously
+         masked by the CS9298 parse abort above: each carries its own .csproj
+         and references (Orleans hosting, Aspire AppHost, LLamaSharp bakeoff)
+         the parent does not. -->
+    <Compile Remove="GenAI\Integrations-DotNet\Orleans\**\*.cs" />
+    <Compile Remove="GenAI\Texte\tools\llamasharp-bakeoff\**\*.cs" />
+    <Compile Remove="GenAI\Integrations-DotNet\Aspire\CopilotHarness.App\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="SemanticKernel\Resources\" />
+    <Folder Include="Sudoku\CompiledModels\" />
+  </ItemGroup>
+
+</Project>

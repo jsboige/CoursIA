@@ -1,0 +1,170 @@
+name: CJK Residue Advisory
+
+# Issue #8826. The detector scripts/notebook_tools/detect_cjk_residue.py existed
+# to close #8428 (LLM-translation residue: Chinese words soldered into French/
+# English prose -- 均匀ément, de重建, 可能性が高い), but it was wired to NOTHING and
+# saw only .ipynb. So the reservoir refilled silently: #8823 introduced
+# `«经验 manquante»` in a .py, invisible to the ipynb-only scope and never run.
+#
+# This workflow makes the organ alive. It runs the #8826 discriminating guard
+# (CJK mixed into Latin = leak; pure-CJK = legit) over notebooks AND tracked
+# .py/.md/.cs, and signals residue by a LABEL -- never by the job conclusion.
+#
+# ADVISORY, never blocking (issue #8826 deliverable 3 / #8814 acceptance 5): the
+# job ALWAYS exits 0. The actionable payload is the `cjk-residue` LABEL, NEVER the
+# green conclusion (green by construction). Contrast the BLOCKING label-paths-guard
+# (#8822) which targets a file invariant; this targets a content judgement (is this
+# CJK a corrupted Latin word or a deliberate term?) -- a human/arbiter call, so it
+# signals rather than gates.
+#
+# Self-cover (#8822): a paths-filtered label-poser MUST list its own file under
+# paths:, else it cannot re-run (so cannot remove its label) once the matching
+# paths leave the PR diff. Proven firsthand on exercises-advisory (PR #8820).
+# Enforced structurally by scripts/check_workflow_label_paths.py.
+#
+# Tranche 2 #12817: the per-PR fork guard below died with the pull_request
+# trigger -- `github.event.pull_request.*` is absent under schedule, so the
+# guard evaluated false and the job ran SKIPPED (extinguished organ: 7 nights
+# of "success" without a single scan). The nocturne now resolves a 24 h window
+# on main and measures the day's merged apport; label side-effects are
+# PR-only and skipped when there is no PR context.
+
+on:
+  schedule:
+    # Nocturnal sweep -- post-merge main verification.
+    # Tranche 1 #12817 : sortir les advisory lourds de pull_request
+    # (clone 2.22 Go par run). Stratification user 2026-08-23 :
+    # "les jobs lourds devraient être payés une fois par fournée".
+    - cron: '09 03 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: cjk-residue-advisory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cjk-residue-advisory:
+    name: "CJK residue advisory (label, non-blocking)"
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 0.42 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # Need full history: the 3-point "$BASE...$HEAD" diff below resolves
+          # the merge-base of BASE and HEAD (#10403). fetch-depth 1 would miss
+          # the merge-base and the diff would fail instead of scoping to this
+          # PR's own apport.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Advisory CJK residue scan (notebooks + tracked .py/.md/.cs)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Without GH_REPO, gh pr edit/label create cannot infer the target repo.
+          GH_REPO: ${{ github.repository }}
+          # '' under schedule/dispatch (no PR context) -> nocturne window below.
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          LABEL: cjk-residue
+        run: |
+          set -uo pipefail
+
+          # ---- Nocturne window (#12817 tranche 2) ----
+          # Under schedule/dispatch there is no PR: BASE is empty. Resolve the
+          # last 24 h of main so the sweep measures the day's merged apport
+          # ("attrape la dérive après merge"). The verdict stays state-dependent:
+          # the window's leak count varies with what actually merged.
+          NOCTURNE=0
+          if [ -z "${BASE:-}" ]; then
+            NOCTURNE=1
+            BASE=$(git rev-list -1 --before="24 hours ago" HEAD)
+            [ -n "$BASE" ] || BASE=$(git rev-list --max-parents=0 HEAD | tail -1)
+            HEAD=$(git rev-parse HEAD)
+            PR_NUMBER=""
+            echo "Nocturne window: $(git rev-parse --short "$BASE")..$(git rev-parse --short "$HEAD") (24 h of main)"
+          fi
+
+          # The label is decided on what THIS PR changes (#8829 review), not on
+          # the state of main. A whole-fleet scan would pose `cjk-residue` on
+          # every PR while main carries pre-existing residue in files the PR
+          # never touched -- a label nobody can drop without fixing foreign
+          # files, which is learned-to-be-ignored even faster than #8822's
+          # "label survives its cause". The fleet scan stays (informational
+          # notice below); only the PR's own apport can trigger its label.
+          # 3-point diff (#10403): "$BASE...$HEAD" diffs from the merge-base of
+          # BASE and HEAD, i.e. strictly what THIS branch introduced -- not the
+          # union of both directions that a 2-point "$BASE" "$HEAD" reports.
+          # 3-point diff (#10403): under a PR, diffs from the merge-base of
+          # BASE and HEAD (strictly this branch's apport); under the nocturne,
+          # BASE is an ancestor of HEAD so the range IS the 24 h window.
+          git diff --name-only --diff-filter=d "$BASE...$HEAD" > changed.txt || true
+
+          python scripts/notebook_tools/detect_cjk_residue.py --json --check --stdin \
+            < changed.txt > pr_payload.json 2> pr_scan.log || true
+          cat pr_payload.json
+
+          PR_LEAKS=$(python -c "import json; d=json.load(open('pr_payload.json')); print(d['total_hits'])")
+          echo "CJK leak lines introduced/modified by THIS PR: $PR_LEAKS"
+
+          # Fleet scan -- INFORMATIONAL ONLY. Surfaces pre-existing residue
+          # elsewhere so a maintainer sees it, but NEVER decides the label: a PR
+          # is not blamed for files it did not touch.
+          python scripts/notebook_tools/detect_cjk_residue.py --json \
+            > fleet_payload.json 2> fleet_scan.log || true
+          FLEET_LEAKS=$(python -c "import json; d=json.load(open('fleet_payload.json')); print(d['total_hits'])" 2>/dev/null || echo "")
+          if [ "${FLEET_LEAKS:-}" -gt 0 ] 2>/dev/null; then
+            echo "::notice::Pre-existing CJK residue elsewhere in the repo ($FLEET_LEAKS leak line(s)) -- informational, NOT attributed to this PR. See #8826."
+          fi
+
+          # Integer-guard (#8820 Blocage 3 family): if pr_payload.json is
+          # illisible (check_pr_exercises-style death), the gate measured NOTHING.
+          # Do not claim clean AND do not falsely accuse -- surface ::error::
+          # and leave the label for a human. Never a green claim on a non-measure.
+          if ! [ "${PR_LEAKS:-}" -eq "${PR_LEAKS:-}" ] 2>/dev/null; then
+            echo "::error::CJK PR-diff payload illisible -- the gate measured NOTHING; conformity neither claimed nor denied."
+            exit 0
+          fi
+
+          if [ "$PR_LEAKS" -gt 0 ]; then
+            FILES=$(python -c \
+              "import json; d=json.load(open('pr_payload.json')); \
+               print('\n'.join('- '+r['path'] for r in d['results'] if r['allowed'] is None and r['hits']))")
+            if [ "$NOCTURNE" -eq 1 ]; then
+              echo "::warning::CJK residue in the last-24h window on main ($PR_LEAKS leak line(s)): $FILES (#8826/#8428)."
+            else
+              echo "::notice::CJK residue in THIS PR ($PR_LEAKS leak line(s)): $FILES -- see the '$LABEL' label (#8826/#8428)."
+              gh label create "$LABEL" \
+                --description "CJK residue: a Chinese/Japanese word soldered into Latin prose (#8428/#8826)" \
+                --color "D93F0B" --force || true
+              gh pr edit "$PR_NUMBER" --add-label "$LABEL" || true
+            fi
+          else
+            if [ "$NOCTURNE" -eq 1 ]; then
+              echo "No CJK residue in the last-24h window on main."
+            else
+              echo "No CJK residue introduced by this PR."
+              # A label from an earlier push is now stale -- remove it so the signal
+              # stays trustworthy (self-cover lets this branch run on the fix commit).
+              gh pr edit "$PR_NUMBER" --remove-label "$LABEL" 2>/dev/null || true
+            fi
+          fi
+          exit 0

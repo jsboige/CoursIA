@@ -1,0 +1,25 @@
+{
+  "seed": 20261124,
+  "prompts": [
+    {
+      "id": "p01",
+      "prompt": "Combien font 3+4 ?"
+    },
+    {
+      "id": "p02",
+      "prompt": "Combien font 2+5 ?"
+    },
+    {
+      "id": "p03",
+      "prompt": "Combien font 6+1 ?"
+    },
+    {
+      "id": "p04",
+      "prompt": "Combien font 4+4 ?"
+    },
+    {
+      "id": "p05",
+      "prompt": "Combien font 5+5 ?"
+    }
+  ]
+}

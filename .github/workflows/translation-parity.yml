@@ -1,0 +1,117 @@
+name: Translation parity gate (advisory)
+
+# Epic #10038 grain B — parity gate for xxx_<lang>.ipynb provenance.
+# Cf. issue #10041 acceptance : workflow advisory (label, exit 0 phase 1).
+# Phase 1 promotion criterion (B -> A) : 0 false-positif in 14 j sur PR touchant
+# xxx_<lang>.ipynb. Tant que non promu, ce workflow est advisory et ne bloque
+# PAS la PR (continue-on-error: true, no fail-fast).
+#
+# Reads:
+#   - scripts/translation/check_translation_parity.py
+#   - xxx_<lang>.ipynb pairs on disk
+# Writes:
+#   - workflow run annotations (label-only, exit 0)
+# Promotes to required when the 14-day advisory period reports 0 defects.
+
+on:
+  schedule:
+    # Nocturnal sweep -- post-merge main verification.
+    # Tranche 1 #12817 : sortir les advisory lourds de pull_request
+    # (clone 2.22 Go par run). Stratification user 2026-08-23 :
+    # "les jobs lourds devraient être payés une fois par fournée".
+    - cron: '22 03 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+
+concurrency:
+  group: translation-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    name: parity (advisory)
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    # #23349 : borne explicite. Mesure du 2026-11-04 sur les 3 derniers
+    # runs verts de ce job : max 9.43 min. Marge large (le defaut
+    # d'Actions est 6 h, et un job fige tient son slot tout ce temps).
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compute parity on native pairs (advisory)
+        id: parity
+        continue-on-error: true
+        run: |
+          python scripts/translation/check_translation_parity.py --json-only > parity-report.json
+          cat parity-report.json
+
+      - name: Annote verdict on PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let report = null;
+            try {
+              report = JSON.parse(fs.readFileSync('parity-report.json', 'utf8'));
+            } catch (e) {
+              core.warning('parity-report.json absent ou illisible : ' + e.message);
+              return;
+            }
+            if (!report) return;
+            const verdict = report.verdict;
+            const blocking = report.blocking_count;
+            const advisory = report.advisory_count;
+            const pairs = report.pair_count;
+            const label = verdict === 'OK' ? 'parity-ok'
+              : verdict === 'OK_WITH_ADVISORIES' ? 'parity-advisory'
+              : 'parity-violation';
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: [label],
+              });
+            } catch (e) {
+              core.warning('Label add failed : ' + e.message);
+            }
+            if (verdict !== 'OK') {
+              const lines = report.pairs
+                .filter(p => p.verdict !== 'OK')
+                .slice(0, 10)
+                .map(p => `- \`${p.translation}\` (lang=${p.lang}) — ${p.verdict} (${(p.anomalies || []).length} anomalies)`);
+              const body = [
+                `**Translation parity gate (advisory, grain B Epic #10038)**`,
+                ``,
+                `- verdict: \`${verdict}\``,
+                `- pairs scanned: ${pairs}`,
+                `- blocking: ${blocking}`,
+                `- advisory: ${advisory}`,
+                ``,
+                ...lines,
+                ``,
+                `Re-run with \`python scripts/translation/check_translation_parity.py\` locally.`,
+                `Promotion to blocking planned after 14j advisory post-merge.`,
+              ].join('\n');
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }

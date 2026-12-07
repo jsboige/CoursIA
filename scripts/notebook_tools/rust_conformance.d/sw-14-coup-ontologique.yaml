@@ -1,0 +1,198 @@
+# SW-14 Coup ontologique : etendre un vocabulaire comme diff de graphe.
+#
+#   Python : rdflib + pySHACL + owlrl  |  C# : dotNetRDF (pont Python.NET
+#   pour OWL-RL)  |  Rust : `oxrdf` pour le modele, crate `shacl` pour la
+#   validation, `reasonable` pour la fermeture OWL 2 RL, `oxigraph` pour
+#   SPARQL.
+#
+# Les carnets Python et Rust portent la meme structure (22 cellules, 8 de
+# code, memes rangs) : le carnet Rust est un portage cellule a cellule.
+#
+# Ce que ce registre compare : le graphe et ses gestes, tels qu'ils sont
+# independants du moteur. L'etat initial et l'extension comptent les memes
+# triplets ; le juge SHACL rend les deux verdicts et nomme le meme noeud
+# fautif ; le coup nul est mesure nul ; la provenance ajoute le meme nombre
+# de triplets et la requete rend la meme ligne.
+#
+# Ce qu'il ne compare pas, et pourquoi :
+#
+# - les fermetures OWL-RL : 174 et 196 triplets cote owlrl (delta 22),
+#   contre 32 et 43 cote `reasonable` (delta 11), sur le meme etat initial.
+#   Les deux moteurs n'appliquent pas le meme ensemble de regles : l'ecart
+#   est une difference de MOTEUR, pas de graphe. Il est declare dans
+#   `twin_pairs.d/sw-14-coup-ontologique.yaml`.
+# - le triplet du coup nul : le jumeau Python affirme
+#   `ex:Book rdfs:subClassOf owl:Thing`, que `reasonable` ne derive pas
+#   (mesure dans le carnet Rust). Le carnet Rust affirme un autre triplet
+#   de la fermeture, `ex:Book rdf:type owl:Thing`. Ce qui se compare est la
+#   MESURE (deja presente, delta nul), pas le triplet choisi.
+# - la liste des triplets imprimes : les deux carnets ecrivent les IRIs
+#   differemment (rdflib abrevie `rdfs:`, garde `ex:` en clair ; le carnet
+#   Rust garde l'IRI entiere pour `ex`). Ce n'est pas une grandeur de
+#   parite.
+# - les versions et les durees : dependantes de la machine.
+#
+# Le jumeau C# (SW-14-Coup-Ontologique-CSharp) n'est pas declare ici : il
+# porte OWL-RL par un pont Python.NET et ses fermetures sont comparees sous
+# forme N-Triples textuelle, dans sa propre paire.
+- name: "SW-14 Coup ontologique"
+  family: SemanticWeb
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb
+  measures:
+    - id: etat_initial
+      description: "Etat initial L_t : nombre de triplets du graphe de depart"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "Etat initial L_t : (\\d+) triplets"
+          transform: digits
+        rust:
+          cell: 4
+          pattern: "Etat initial L_t : (\\d+) triplets"
+          transform: digits
+    - id: extension_ajoutee
+      description: "Extension : nombre de triplets effectivement ajoutes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "L'extension ajoute (\\d+) triplets"
+          transform: digits
+        rust:
+          cell: 4
+          pattern: "L'extension ajoute (\\d+) triplets"
+          transform: digits
+    - id: cas_a_conforme
+      description: "SHACL, cas A (extension conforme) : verdict"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "CAS A[^\\n]*\\n=+\\s+conforms\\s*:\\s*(\\w+)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "CAS A[^\\n]*\\n=+\\s+conforms\\s*:\\s*(\\w+)"
+          transform: text
+    - id: cas_b_conforme
+      description: "SHACL, cas B (ebook2 sans format) : verdict"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "CAS B[^\\n]*\\n=+\\s+conforms\\s*:\\s*(\\w+)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "CAS B[^\\n]*\\n=+\\s+conforms\\s*:\\s*(\\w+)"
+          transform: text
+    - id: cas_b_noeud_fautif
+      description: "SHACL, cas B : dernier segment de l'IRI du noeud signale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "violation #1: focusNode=<[^>]*#(\\w+)>"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "violation #1: focusNode=<[^>]*#(\\w+)>"
+          transform: text
+    - id: cas_b_chemin
+      description: "SHACL, cas B : propriete du resultat"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "path=(ex:\\w+)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "path=(ex:\\w+)"
+          transform: text
+    - id: coup_nul_deja_presente
+      description: "Coup nul : l'assertion est deja dans la fermeture de L_t"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "deja presente dans la fermeture de L_t : (\\w+)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "deja presente dans la fermeture de L_t : (\\w+)"
+          transform: text
+    - id: coup_nul_delta
+      description: "Coup nul : consequences nouvelles apportees par l'extension"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "delta d'inferences : (\\d+) triplets"
+          transform: digits
+        rust:
+          cell: 10
+          pattern: "delta d'inferences : (\\d+) triplets"
+          transform: digits
+    - id: provenance_graphe_depart
+      description: "Provenance : triplets du graphe etendu avant reification"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Graphe de depart : (\\d+) triplets"
+          transform: digits
+        rust:
+          cell: 13
+          pattern: "Graphe de depart : (\\d+) triplets"
+          transform: digits
+    - id: provenance_apres
+      description: "Provenance : triplets apres encapsulation et provenance"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Apres encapsulation \\+ provenance : (\\d+) triplets"
+          transform: digits
+        rust:
+          cell: 13
+          pattern: "Apres encapsulation \\+ provenance : (\\d+) triplets"
+          transform: digits
+    - id: sparql_lignes_alice
+      description: "Provenance : lignes rendues par la requete des assertions de ex:alice"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Resultat SPARQL : (\\d+) triplets proposes par ex:alice"
+          transform: digits
+        rust:
+          cell: 13
+          pattern: "Resultat SPARQL : (\\d+) triplets proposes par ex:alice"
+          transform: digits
+    - id: assertion_objet
+      description: "Provenance : dernier segment de l'IRI de l'objet du triplet encapsule"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "objet du triplet encapsule = <[^>]*#(\\w+)>"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "objet du triplet encapsule = ex:(\\w+)"
+          transform: text

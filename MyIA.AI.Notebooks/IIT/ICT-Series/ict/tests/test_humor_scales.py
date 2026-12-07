@@ -1,0 +1,436 @@
+"""Tests du comparateur inter-tailles de la chaine humour (#20299).
+
+Aucun test ne charge de modele : :mod:`ict.humor_scales` est pur, et c'est
+precisement pour cela qu'il existe separement du runner et du serveur.
+
+Les defauts couverts sont ceux que la comparaison peut commettre sans bruit :
+confondre deux experiences de protocoles differents, apparier deux
+populations differentes, confondre un palier absent avec un palier a zero,
+et -- le plus grave -- agreger les paliers entre eux, ce qui effacerait
+exactement l'effet mesure par #20299.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from ict.humor_scales import (
+    PopulationMismatch,
+    ProtocolMismatch,
+    StabilityMismatch,
+    comparer,
+    main,
+    markdown,
+    markdown_variabilite,
+    palier,
+    variabilite,
+    _spearman,
+)
+
+CATEGORIES = [
+    "humour_reussi",
+    "rire_sans_recadrage",
+    "recadrage_sans_rire",
+    "offensif_compris_non_partage",
+    "rien",
+]
+
+
+def _artefact(
+    *,
+    model="qwen3.5-4b",
+    seed=20261116,
+    prompt_version="humor-chain-v2",
+    temperature=0.0,
+    top_p=1.0,
+    max_tokens=2000,
+    items=("a", "b", "c", "d"),
+    kappa=0.4,
+    predicted=None,
+    reference=None,
+    self_banc=1.0,
+    above_chance=True,
+    n_items=None,
+    n_records=None,
+    sources=None,
+):
+    predicted = predicted or {
+        "humour_reussi": 2,
+        "rien": 1,
+        "recadrage_sans_rire": 1,
+    }
+    reference = reference or {
+        "humour_reussi": 2,
+        "rien": 2,
+    }
+    return {
+        "trace": {
+            "model_asked": model,
+            "served_models": [model],
+            "base_url": "http://127.0.0.1:5003/v1",
+            "seed": seed,
+            "prompt_version": prompt_version,
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": max_tokens,
+        },
+        "measures": {
+            "n_items": len(items) if n_items is None else n_items,
+            "n_records": 2 * len(items) if n_records is None else n_records,
+            "predicted_distribution": predicted,
+            "reference_distribution": reference,
+            "vs_reference_banc": {
+                f"vllm:{model}:p1 vs reference": {
+                    "categories": CATEGORIES,
+                    "kappa": kappa,
+                    "n": len(items),
+                    "interpretation": "accord fort",
+                    "items": list(items),
+                }
+            },
+            "self_agreement_banc": {
+                "corpus": "humour_banc",
+                "kappa": self_banc,
+                "n": len(items),
+                "above_chance_p95": above_chance,
+                "chance_band": {"p95": 0.375, "mean": 0.0, "n_draws": 200, "seed": 42},
+            },
+            "self_agreement_cc0": {
+                "corpus": "cc0",
+                "kappa": self_banc,
+                "n": len(items),
+                "above_chance_p95": above_chance,
+                "chance_band": {"p95": 0.375, "mean": 0.0, "n_draws": 200, "seed": 42},
+            },
+            "token_cost": {"mean_total_tokens_per_item": 1000.0, "total_tokens": 4000},
+            "vs_reference_by_source": {
+                "par_source_de_corpus": sources or {},
+            },
+        },
+    }
+
+
+# --- protocole -------------------------------------------------------------
+
+
+def test_protocole_different_leve_au_lieu_de_comparer():
+    tete = _artefact(model="qwen3.6-35b-a3b", seed=1)
+    autre = _artefact(model="qwen3.5-0.8b", seed=2)
+    with pytest.raises(ProtocolMismatch):
+        comparer([("petit", autre), ("tete", tete)])
+
+
+def test_prompt_version_different_leve_egalement():
+    tete = _artefact(model="qwen3.6-35b-a3b", prompt_version="humor-chain-v2")
+    autre = _artefact(model="qwen3.5-0.8b", prompt_version="humor-chain-v3")
+    with pytest.raises(ProtocolMismatch):
+        comparer([("petit", autre), ("tete", tete)])
+
+
+# --- population ------------------------------------------------------------
+
+
+def test_populations_differentes_levent_au_lieu_d_apparier():
+    tete = _artefact(model="qwen3.6-35b-a3b", items=("a", "b", "c", "d"))
+    autre = _artefact(model="qwen3.5-0.8b", items=("a", "b", "e", "f"))
+    with pytest.raises(PopulationMismatch):
+        comparer([("petit", autre), ("tete", tete)])
+
+
+def test_meme_population_dans_un_autre_ordre_ne_leve_pas():
+    tete = _artefact(model="qwen3.6-35b-a3b", items=("a", "b", "c", "d"))
+    autre = _artefact(model="qwen3.5-0.8b", items=("d", "c", "b", "a"))
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    assert [p["etiquette"] for p in rapport["paliers"]] == ["petit", "tete"]
+
+
+def test_bras_de_population_differents_levent():
+    # meme ensemble d'items, mais des bras CC0 / paraphrase dimensionnes
+    # differemment : la mesure de reference porte sur les memes items, mais
+    # l'auto-accord et le cout portent sur des bras differents. Melanger les
+    # deux dans une meme comparaison produirait une lecture qui ne correspond
+    # a aucun protocole.
+    tete = _artefact(model="qwen3.6-35b-a3b", n_items=105, n_records=145)
+    autre = _artefact(model="qwen3.5-0.8b", n_items=95, n_records=125)
+    with pytest.raises(PopulationMismatch):
+        comparer([("petit", autre), ("tete", tete)])
+
+
+# --- nature vs amplitude ---------------------------------------------------
+
+
+def test_palier_qui_echoue_a_discriminer_est_nature():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    autre = _artefact(
+        model="qwen3.5-0.8b",
+        kappa=0.0,
+        predicted={"humour_reussi": 4},
+    )
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    petit = rapport["paliers"][0]
+    assert petit["lecture"] == "NATURE"
+    assert "ne discrimine plus" in petit["motif"]
+
+
+def test_profil_inverse_est_nature():
+    # le modele range l'humour a l'inverse de la reference : le phenomene a
+    # change de nature, il n'a pas change d'amplitude
+    tete = _artefact(
+        model="qwen3.6-35b-a3b",
+        predicted={"humour_reussi": 3, "rien": 1},
+        reference={"humour_reussi": 1, "rien": 3},
+    )
+    autre = _artefact(
+        model="qwen3.5-0.8b",
+        kappa=0.3,
+        predicted={"humour_reussi": 1, "rien": 3},
+        reference={"humour_reussi": 3, "rien": 1},
+    )
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    palier_petit = rapport["paliers"][0]
+    assert palier_petit["rho_profil"] is not None
+    assert palier_petit["rho_profil"] < 0
+    assert palier_petit["lecture"] == "NATURE"
+
+
+def test_profil_conserve_et_kappa_bouge_est_amplitude():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    autre = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    petit = rapport["paliers"][0]
+    assert petit["lecture"] == "AMPLITUDE"
+    assert petit["delta_kappa_vs_tete"] == pytest.approx(-0.35)
+
+
+# --- pas d'agregation entre tailles ----------------------------------------
+
+
+def test_le_rapport_n_agregre_pas_les_paliers():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    autre = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    blob = json.dumps(rapport, ensure_ascii=False)
+    for interdit in ("moyenne", "mean_kappa", "moyenne_kappa", "global_kappa"):
+        assert interdit not in blob
+    # chaque palier garde son propre kappa, non fusionne
+    assert rapport["paliers"][0]["kappa_vs_reference"] == pytest.approx(0.30)
+    assert rapport["paliers"][1]["kappa_vs_reference"] == pytest.approx(0.65)
+
+
+# --- palier absent ---------------------------------------------------------
+
+
+def test_palier_absent_n_est_pas_un_zero(tmp_path):
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    absent = tmp_path / "rung_absent.json"
+    assert not absent.exists()
+    # le CLI signale le palier non atteint et ne le compte pas
+    from ict.humor_scales import main
+
+    rc = main([str(absent), str(tmp_path / "absent2.json")])
+    assert rc == 1
+
+
+def test_spearman_ne_depend_de_l_ordre_des_categories():
+    a = [1.0, 2.0, 3.0, 4.0]
+    b = [1.0, 2.0, 3.0, 4.0]
+    assert _spearman(a, b) == pytest.approx(1.0)
+    assert _spearman(a, list(reversed(b))) == pytest.approx(-1.0)
+
+
+def test_spearman_renvoie_none_sur_suite_constante():
+    assert _spearman([1.0, 1.0, 1.0], [1.0, 2.0, 3.0]) is None
+
+
+def test_markdown_porte_le_palier_de_tete_et_ses_numeros():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    autre = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer([("petit", autre), ("tete", tete)])
+    texte = markdown(rapport)
+    assert "qwen3.6-35b-a3b" in texte
+    assert "0.300" in texte
+    assert "0.650" in texte
+    assert "AMPLITUDE" in texte
+
+
+# --- couverture de l'echelle ------------------------------------------------
+
+
+def test_couverture_lit_la_taille_au_modele_servi_pas_au_nom_de_fichier():
+    """Une etiquette qui nomme un rung absent ne couvre pas ce rung.
+
+    Constat du 05/12 : l'artefact ``humor_llm_chain_20299_27b.json`` sert
+    ``qwen3.6-35b-a3b``. Le rung 27B n'a donc jamais ete mesure, et la
+    couverture doit le dire.
+    """
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    rapport = comparer(
+        [("humor_llm_chain_20299_0p8b", petit), ("humor_llm_chain_20299_27b", tete)]
+    )
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[35.0] == "mesure"
+    assert etats[27.0] == "non atteint"
+    assert etats[2.0] == "non atteint"
+    assert etats[9.0] == "non atteint"
+
+
+def test_markdown_declare_les_rungs_non_atteints():
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
+    texte = markdown(comparer([("petit", petit), ("tete", tete)]))
+    assert "Couverture de l'echelle" in texte
+    assert "| 27B | — | **non atteint** |" in texte
+    assert "| 35B | qwen3.6-35b-a3b (`tete`) | **mesure** |" in texte
+
+
+def test_taille_hors_echelle_est_signalee():
+    autre = _artefact(model="qwen3.5-30b-a3b", kappa=0.4)
+    tete = _artefact(model="qwen3.6-35b-a3b", kappa=0.65)
+    rapport = comparer([("a", autre), ("b", tete)])
+    etats = {ligne["taille_b"]: ligne["etat"] for ligne in rapport["couverture"]}
+    assert etats[30.0] == "hors echelle"
+
+
+# --- stabilite entre deux runs ----------------------------------------------
+
+
+def _source(kappa, items):
+    """Une source de corpus telle que la chaine la publie."""
+    return {"kappa": kappa, "n": len(items), "items": list(items)}
+
+
+def test_stabilite_refuse_un_modele_different():
+    a = _artefact(model="qwen3.5-0.8b")
+    b = _artefact(model="qwen3.5-4b")
+    with pytest.raises(StabilityMismatch):
+        variabilite(a, b)
+
+
+def test_stabilite_refuse_un_protocole_different():
+    a = _artefact(model="qwen3.5-0.8b", prompt_version="humor-chain-v2")
+    b = _artefact(model="qwen3.5-0.8b", prompt_version="humor-chain-v3")
+    with pytest.raises(StabilityMismatch):
+        variabilite(a, b)
+
+
+def test_stabilite_decompose_un_echantillon_different():
+    # La graine de la chaine pilote aussi le tirage de la population
+    # heuristique : deux runs de meme protocole peuvent avoir tire des items
+    # differents. Un ecart sur une telle source ne dit rien de la
+    # reproductibilite -- il melange l'echantillon et le run.
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        seed=20261116,
+        kappa=0.4,
+        items=("m1", "m2", "a1", "a2"),
+        sources={
+            "arg": _source(0.08333333333333331, ["a1", "a2"]),
+            "manuel": _source(0.14102954614681695, ["m1", "m2"]),
+        },
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        kappa=0.2,
+        items=("m1", "m2", "a3", "a4"),
+        sources={
+            "arg": _source(-0.08333333333333334, ["a3", "a4"]),
+            "manuel": _source(0.14102954614681695, ["m1", "m2"]),
+        },
+    )
+    rapport = variabilite(a, b)
+    assert rapport["population"]["identique"] is False
+    assert rapport["population"]["items_communs"] == 2
+    par_source = rapport["par_source_de_corpus"]
+    assert par_source["arg"]["controle"] is False
+    assert par_source["manuel"]["controle"] is True
+    assert rapport["reproductibilite"]["sources_non_controlees"] == ["arg"]
+    assert rapport["reproductibilite"]["sources_controlees"] == ["manuel"]
+    assert (
+        rapport["reproductibilite"]["kappa_identique_sur_les_sources_controlees"]
+        is True
+    )
+
+
+def test_stabilite_signale_un_ecart_sur_une_population_identique():
+    # Meme items de part et d'autre, et pourtant un kappa different : l'ecart
+    # porte sur le run lui-meme, pas sur l'echantillon.
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        kappa=0.4,
+        sources={"manuel": _source(0.4, ["m1", "m2"])},
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        kappa=0.3,
+        sources={"manuel": _source(0.3, ["m1", "m2"])},
+    )
+    rapport = variabilite(a, b)
+    assert rapport["population"]["identique"] is True
+    assert (
+        rapport["reproductibilite"]["kappa_identique_sur_les_sources_controlees"]
+        is False
+    )
+    assert rapport["reproductibilite"]["ecart_max_sur_les_sources_controlees"] == (
+        pytest.approx(0.1)
+    )
+
+
+def test_regime_nomme_le_tirage_nul_a_temperature_0():
+    a = _artefact(model="qwen3.5-0.8b", temperature=0.0)
+    b = _artefact(model="qwen3.5-0.8b", temperature=0.0, seed=2)
+    rapport = variabilite(a, b)
+    assert "tirage nul" in rapport["regime"]
+    assert "graine" in rapport["regime"]
+
+
+def test_regime_nomme_le_tirage_a_temperature_positive():
+    a = _artefact(model="qwen3.5-0.8b", temperature=0.7)
+    b = _artefact(model="qwen3.5-0.8b", temperature=0.7, seed=2)
+    rapport = variabilite(a, b)
+    assert rapport["regime"].startswith("tirage (temperature > 0)")
+
+
+def test_stabilite_ne_agrege_pas_les_runs():
+    a = _artefact(model="qwen3.5-0.8b", kappa=0.4)
+    b = _artefact(model="qwen3.5-0.8b", seed=2, kappa=0.3)
+    rapport = variabilite(a, b)
+    blob = json.dumps(rapport, ensure_ascii=False)
+    for interdit in ("moyenne", "mean_kappa", "moyenne_kappa"):
+        assert interdit not in blob
+
+
+def test_cli_stabilite_refuse_avec_le_code_2(tmp_path):
+    a = tmp_path / "run_a.json"
+    b = tmp_path / "run_b.json"
+    a.write_text(json.dumps(_artefact(model="qwen3.5-0.8b")), encoding="utf-8")
+    b.write_text(json.dumps(_artefact(model="qwen3.5-4b")), encoding="utf-8")
+    assert main(["--stabilite", str(a), str(b)]) == 2
+
+
+def test_markdown_variabilite_distingue_les_sources_controlees():
+    a = _artefact(
+        model="qwen3.5-0.8b",
+        items=("m1", "a1"),
+        sources={
+            "arg": _source(0.08, ["a1"]),
+            "manuel": _source(0.14, ["m1"]),
+        },
+    )
+    b = _artefact(
+        model="qwen3.5-0.8b",
+        seed=2,
+        items=("m1", "a2"),
+        sources={
+            "arg": _source(-0.08, ["a2"]),
+            "manuel": _source(0.14, ["m1"]),
+        },
+    )
+    texte = markdown_variabilite(variabilite(a, b))
+    assert "Reproductibilite" in texte
+    assert "| arg | 1 | **non** | **non** |" in texte
+    assert "| manuel | 1 | oui | oui |" in texte

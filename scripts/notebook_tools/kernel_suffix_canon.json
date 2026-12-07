@@ -1,0 +1,39 @@
+{
+  "_role": "Configuration d'adoption du garde check_kernel_suffix_canon.py (#15489 defaut 3). L'adoption est EXPLICITE et par serie : le garde est en portee delta (il ne juge que les notebooks ajoutes), donc declarer une serie adoptee n'invalide aucun de ses fichiers herites — cela dit seulement qu'a partir d'ici, un nouveau fichier de cette serie porte la casse canonique.",
+  "_canon": "Casse canonique pour les suffixes de noyau : -CSharp (famille csharp), -Python (famille python), -Lean (famille lean) et -Lean-Python (famille python : carnet Python qui pilote Lean). -CSharp et -Python sont nommes par #15489 lui-meme ; -Lean et -Lean-Python par l'arbitrage mainteneur du 25/09 (#17784 / #16231), qui INVERSE l'exclusion mesuree d'avant ('-Lean marque le contenu, pas le moteur') : le suffixe est desormais toujours present et toujours dernier. Aucune famille fsharp n'existe — cf la docstring du garde.",
+  "_how_to_extend": "Ajouter une entree dans 'adopted' avec un 'path_glob' (suffixe '/**' = dossier et descendance) et une 'note' citant la MESURE qui justifie l'adoption. Ne jamais elargir un glob sans re-mesurer : une serie qui n'a pas tranche ne doit pas rougir.",
+  "_no_wide_glob_please": "Ne PAS remplacer les globs ci-dessous par 'MyIA.AI.Notebooks/**'. Contre-exemple mesure : GenAI/CaseStudies/Fort-Boyard et GenAI/SemanticKernel portent 'fort-boyard-python.ipynb' / 'fort-boyard-csharp.ipynb', c'est-a-dire des suffixes de langue EN MINUSCULES, comme convention de nommage assumee de ces notebooks. L'adoption repo-wide les rougirait a tort. Les 71 '-Csharp' herites (GameTheory, Sudoku, Tweety, SymbolicLearning, Planners, cross-series/socle-metadata-driven ; mesure 2026-09-22 apres le renommage Search #13751) sont eux aussi hors perimetre : aucune de ces series n'a tranche.",
+  "adopted": [
+    {
+      "path_glob": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/**",
+      "note": "Serie convergée sur -CSharp : mesure de l'arbre 15 '-CSharp' contre 5 '-Csharp' parmi ses notebooks suffixes d'une langue. 13 des 15 canoniques portent une accretion b/c, c'est-a-dire sont les side-tracks les plus recemment ajoutes (App-1b, -2b, -3b, -4b, -7b, -9b, -10b, -11b, -13b, -15b, -18b, -20b, -14c) alors que les 5 herites (App-6, App-8, App-16, App-19, App-17b) sont majoritairement des notebooks primaires. La convention a donc ete adoptee par les ajouts, ce qui est exactement la portee du garde.",
+      "measured": "2026-09-11, arbre origin/main d14b1ac098"
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/**",
+      "note": "Serie convergee sur -CSharp : 1 '-CSharp' (SW-13-Reasoners-CSharp.ipynb) contre 0 '-Csharp'. Echantillon mince (n=1) — assume : la seule forme presente est la canonique, il n'y a donc aucune divergence a preserver.",
+      "measured": "2026-09-11, arbre origin/main d14b1ac098"
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/Search/Part1-Foundations/**",
+      "note": "Serie convergee par renommage explicite (standardisation nomenclature #13751) : 15 '-Csharp' renommes en '-CSharp' dans cette serie, 0 divergence restante. Le renommage met a jour les navlinks croises ; les occurrences dans des commentaires de cellules code restent a l'ancienne casse (re-execution .NET bloquee par l'env, cf l'issue de suivi dediee) -- seul residu mesurable de la serie.",
+      "measured": "2026-09-22, PR #13751 tranche Search (worktree e8d76767)"
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/Search/Part2-CSP/**",
+      "note": "Serie convergee par renommage explicite (standardisation nomenclature #13751) : 9 '-Csharp' renommes en '-CSharp' dans cette serie, 0 divergence restante. Les occurrences en commentaires de cellules code restent a l'ancienne casse (re-execution .NET bloquee par l'env, cf l'issue de suivi dediee).",
+      "measured": "2026-09-22, PR #13751 tranche Search (worktree e8d76767)"
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/**",
+      "note": "Serie convergee par renommage explicite (graphie canonique du suffixe kernel, #12933 doctrine #5081) : 8 '-Csharp' renommes en '-CSharp' (SL-1,2,3,4,5,6,8,10), 0 divergence restante dans la serie. Mesure prealable : 0 occurrence '-Csharp' en cellule code et 0 en outputs sur les 8 carnets (9 occurrences navlinks markdown seulement) -- aucun residu .NET attendu, contrairement aux precedents #13751/#27155.",
+      "measured": "2026-11-18, PR tranche SymbolicLearning (lane myia-po-2023:CoursIA, base origin/main a18f36f1d18)"
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/cross-series/socle-metadata-driven/**",
+      "note": "Serie socle-metadata-driven convergee sur -CSharp : les 2 carnets de la serie renommes de -Csharp vers -CSharp (PR de renommage de la tranche PR-C, matrice c2044 du 2026-11-18, #12933), avec navlinks croises et references _quarto.yml/READMEs reparées. Adoption ciblee au seul dossier socle-metadata-driven : le reste de cross-series/ porte des suffixes minuscules assumes (Fort-Boyard, cf _no_wide_glob_please).",
+      "measured": "2026-11-21"
+    }
+  ],
+  "exceptions": []
+}

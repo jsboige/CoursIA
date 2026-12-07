@@ -1,0 +1,184 @@
+name: dotnet-nuget-block-advisory
+
+# Advisory organ for issue #10024 Livrable 2.
+#
+# The .NET headless `#r "nuget:"` block is REAL but BOUNDED
+# ([dotnet-headless-nuget-restore-cluster-wide-blocker]): it applies only to
+# notebooks that actually contain a `#r "nuget:"` cell. The block was repeatedly
+# invoked as a BLANKET excuse to skip re-execution or transplant outputs from
+# outside the repo -- on notebooks with ZERO `#r "nuget:"`. PR #10021 is the
+# canonical case (App-13b, 0 nuget, RECOVERABLE-MACHINE + transplanted outputs).
+#
+# This makes the anti-pattern VISIBLE on the PR.
+#
+# ADVISORY, never blocking (issue #10024 acceptance): the job ALWAYS exits 0.
+# The actionable payload is the `dotnet-block-without-nuget` LABEL, NEVER the
+# green conclusion of the job (which is green by construction). A reviewer who
+# reads only "exit 0" as "conforming" has read the wrong signal -- the same trap
+# documented in exercises-advisory.yml (PR #8820).
+#
+# Per-PR scope: runs check_pr_dotnet_nuget_block.py on the *.ipynb modified by
+# the PR + the PR body (fetched via gh). It does NOT re-implement detection
+# (acceptance: the label and the canonical tool must not diverge).
+#
+# Tranche 2 #12817: the per-PR fork guard died with the pull_request trigger
+# (false under schedule -> job SKIPPED, organ extinguished). The nocturne
+# replays the per-PR semantics over the last 24 h of main: each commit is a
+# squash-merged PR whose message carries the PR body, so the body half of the
+# detection survives post-merge. Labels are PR-only and skipped at night.
+#
+# Falsifiability ([gate-must-verify-detector-fp-before-wiring]):
+#   - .NET notebook WITH `#r nuget` + body block -> SILENT (block may be legit)
+#   - .NET notebook WITHOUT nuget + body no block -> SILENT
+#   - non-.NET notebook -> out of scope, SILENT
+# Reference RED case: PR #10021 body on App-13b (0 nuget).
+
+on:
+  schedule:
+    # Nocturnal sweep -- post-merge main verification.
+    # Tranche 1 #12817 : sortir les advisory lourds de pull_request
+    # (clone 2.22 Go par run). Stratification user 2026-08-23 :
+    # "les jobs lourds devraient être payés une fois par fournée".
+    - cron: '11 03 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: dotnet-nuget-block-advisory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet-nuget-block-advisory:
+    name: ".NET exec-block-without-nuget advisory (label, non-blocking)"
+    # Routage #14283 tranche 4 (ai-01 2026-09-02) : balayage cron pur-Python.
+    # Declencheur `schedule` uniquement -- il ne tourne que sur la branche par
+    # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
+    # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
+    # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+
+    # #23349 : borne explicite. Mesure du 2026-11-09 sur les 3 derniers runs
+    # verts de ce job : max 1.12 min. Marge x2 -- le defaut d'Actions est
+    # 6 h, et un job fige tient son slot tout ce temps.
+    timeout-minutes: 10
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # Need base..head history for `git diff` of changed notebooks.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Advisory check on modified notebooks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Without GH_REPO, `gh pr edit` / `gh pr view` cannot infer the target
+          # repo and fail silently (variation-tag-guard documented this trap).
+          GH_REPO: ${{ github.repository }}
+          # '' under schedule/dispatch (no PR context) -> nocturne replay below.
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          LABEL_NAME: dotnet-block-without-nuget
+        run: |
+          set -uo pipefail
+
+          # ---- Nocturne replay (#12817 tranche 2) ----
+          # Under schedule/dispatch there is no PR context, and the detection
+          # needs a PR BODY -- unavailable post-merge -- except that this repo
+          # squash-merges: each main commit's message IS its PR body. Replay
+          # the per-PR semantics commit by commit over the last 24 h.
+          NOCTURNE=0
+          if [ -z "${BASE:-}" ]; then
+            NOCTURNE=1
+            BASE=$(git rev-list -1 --before="24 hours ago" HEAD)
+            [ -n "$BASE" ] || BASE=$(git rev-list --max-parents=0 HEAD | tail -1)
+            HEAD=$(git rev-parse HEAD)
+            PR_NUMBER=""
+            echo "Nocturne window: $(git rev-parse --short "$BASE")..$(git rev-parse --short "$HEAD") (24 h of main, per-commit replay)"
+            NIGHT_FLAGGED=0
+            NIGHT_COMMITS=0
+            for c in $(git rev-list "$BASE..$HEAD"); do
+              NIGHT_COMMITS=$((NIGHT_COMMITS + 1))
+              # Body of the squash-merged PR = commit message.
+              git log -1 --format=%B "$c" > night_body.md 2>/dev/null || true
+              # Files of that commit only (deletions excluded; root commit -> empty).
+              git diff --name-only --diff-filter=d "${c}^" "$c" -- '*.ipynb' \
+                | grep -v $'\r$' > night_changed.txt 2>/dev/null || true
+              N=$(wc -l < night_changed.txt | tr -d ' ')
+              [ "$N" -gt 0 ] || continue
+              python scripts/notebook_tools/check_pr_dotnet_nuget_block.py \
+                --json --stdin --pr-body-file night_body.md \
+                < night_changed.txt > night_payload.json 2>/dev/null || true
+              F=$(python -c "import json; print(json.load(open('night_payload.json'))['summary']['dotnet_block_without_nuget'])" 2>/dev/null || echo "")
+              if ! [ "${F:-}" -eq "${F:-}" ] 2>/dev/null; then
+                echo "::error::night payload illisible at $(git rev-parse --short "$c") -- the gate measured NOTHING there."
+                continue
+              fi
+              if [ "$F" -gt 0 ]; then
+                echo "::warning::$F .NET notebook(s) with 0 #r nuget merged at $(git rev-parse --short "$c") under a body invoking a .NET exec block (#10024):"
+                cat night_changed.txt
+                NIGHT_FLAGGED=$((NIGHT_FLAGGED + F))
+              fi
+            done
+            echo "Commits replayed: $NIGHT_COMMITS"
+            if [ "$NIGHT_FLAGGED" -gt 0 ]; then
+              echo "RESULT: $NIGHT_FLAGGED occurrence(s) of the anti-pattern merged in the last 24 h (see warnings above)."
+            else
+              echo "RESULT: no .NET exec-block-without-nuget anti-pattern merged in the last 24 h (verified, per-commit replay)."
+            fi
+            exit 0
+          fi
+
+          # Added/modified *.ipynb in the PR (deletions excluded).
+          # 3-point diff (#10403): merge-base...HEAD -- strictly this PR's apport.
+          git diff --name-only --diff-filter=d "$BASE...$HEAD" -- '*.ipynb' \
+            | grep -v $'\r$' > changed_ipynb.txt || true
+          COUNT=$(wc -l < changed_ipynb.txt | tr -d ' ')
+          echo "Modified *.ipynb in this PR: $COUNT"
+
+          # Fetch the PR body (the block keywords are detected here).
+          gh pr view "$PR_NUMBER" --json body --jq '.body' > pr_body.md 2>/dev/null || true
+
+          # Helper: ensure a label exists (idempotent), then add/remove it.
+          ensure_label() {
+            gh label create "$1" --description "$2" --color "$3" --force || true
+          }
+          set_label() { gh pr edit "$PR_NUMBER" --add-label "$1" || true; }
+          unset_label() { gh pr edit "$PR_NUMBER" --remove-label "$1" 2>/dev/null || true; }
+
+          ensure_label "$LABEL_NAME" \
+            "Body invokes a .NET exec block on a notebook with 0 #r nuget -- likely RECOVERABLE-LOCAL (#10024)" "F47373"
+
+          # Advisory: ALWAYS exit 0. The job never fails; the signal is the LABEL.
+          python scripts/notebook_tools/check_pr_dotnet_nuget_block.py \
+            --json --stdin --pr-body-file pr_body.md < changed_ipynb.txt > payload.json
+          cat payload.json
+
+          FLAGGED=$(python -c "import json; print(json.load(open('payload.json'))['summary']['dotnet_block_without_nuget'])")
+
+          # Illisible payload -> measure NOTHING, do not claim conformity (cf
+          # exercises-advisory.yml Blocage 3, #8819): stay silent (no label),
+          # emit a loud ::error::, exit 0.
+          if ! [ "${FLAGGED:-}" -eq "${FLAGGED:-}" ] 2>/dev/null; then
+            echo "::error::dotnet-nuget-block payload illisible -- the gate measured NOTHING; neither claimed nor denied."
+            unset_label "$LABEL_NAME"
+            exit 0
+          fi
+
+          if [ "${FLAGGED:-0}" -gt 0 ]; then
+            echo "::warning::$FLAGGED modified .NET notebook(s) with 0 #r nuget but a body invoking a .NET exec block (#10024). See the '$LABEL_NAME' label."
+            set_label "$LABEL_NAME"
+            echo "RESULT: $FLAGGED notebook(s) flagged -- labelled."
+          else
+            unset_label "$LABEL_NAME"
+            echo "RESULT: no .NET exec-block-without-nuget anti-pattern detected (verified)."
+          fi
+          exit 0
