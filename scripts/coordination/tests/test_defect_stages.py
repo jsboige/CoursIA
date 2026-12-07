@@ -69,3 +69,95 @@ def test_measure_refuses_invalid_window_before_network_access(tmp_path: Path):
         assert "entre 1 et 90" in str(exc)
     else:
         raise AssertionError("zero-day measurement must be rejected")
+
+
+def test_une_reserve_levee_ne_reste_pas_vivante():
+    """Une reserve de bot signalee puis levee : signalee, mais plus vivante."""
+    pr = {
+        "number": 4,
+        "title": "sample",
+        "mergedAt": "2026-12-01T10:00:00Z",
+        "reviews": {"nodes": [
+            {"author": {"login": "clustermanager-myia"}, "state": "COMMENTED",
+             "body": "VERDICT: CONCERNS -- R1 non traitee", "submittedAt": "2026-11-30T10:00:00Z"},
+        ]},
+        "comments": {"nodes": [
+            {"author": {"login": "myia-ai-01"}, "body": "[OVERRIDE] lane myia-ai-01:CoursIA -- je leve la reserve R1.",
+             "createdAt": "2026-11-30T12:00:00Z"},
+        ]},
+    }
+    result = subject.classify_pr(pr)
+    assert result["defect_signals_by_stage"] == {"bot": 1}, "la reserve a bien ete signalee"
+    assert result["live_defects_by_stage"] == {}, "la levee annule le signal"
+
+
+def test_une_reserve_re_apres_une_levee_redevient_vivante():
+    pr = {
+        "number": 5,
+        "title": "sample",
+        "mergedAt": "2026-12-01T10:00:00Z",
+        "reviews": {"nodes": [
+            {"author": {"login": "clustermanager-myia"}, "state": "COMMENTED",
+             "body": "VERDICT: CONCERNS -- R1", "submittedAt": "2026-11-30T10:00:00Z"},
+        ]},
+        "comments": {"nodes": [
+            {"author": {"login": "myia-ai-01"}, "body": "[OVERRIDE] lane myia-ai-01:CoursIA -- je leve la reserve R1.",
+             "createdAt": "2026-11-30T12:00:00Z"},
+            {"author": {"login": "clustermanager-myia"}, "body": "VERDICT: CONCERNS -- R1 reapparait",
+             "createdAt": "2026-11-30T13:00:00Z"},
+        ]},
+    }
+    result = subject.classify_pr(pr)
+    assert result["live_defects_by_stage"] == {"bot": 1}
+
+
+def test_la_reserve_de_l_adjoint_est_lue_sur_son_marqueur():
+    """Le login est partage : l'etage se lit sur le marqueur du commentaire."""
+    pr = {
+        "number": 6,
+        "title": "sample",
+        "mergedAt": "2026-12-01T10:00:00Z",
+        "reviews": {"nodes": []},
+        "comments": {"nodes": [
+            {"author": {"login": "jsboige"},
+             "body": "[ADJOINT][ACTION] c0278 -- #30732 R1 : la reserve de bot reste vivante a la tete.",
+             "createdAt": "2026-11-30T10:00:00Z"},
+        ]},
+    }
+    result = subject.classify_pr(pr)
+    assert result["defect_signals_by_stage"] == {"adjoint": 1}
+
+
+def test_un_dossier_refuse_par_l_adjoint_est_une_reserve():
+    pr = {
+        "number": 7,
+        "title": "sample",
+        "mergedAt": "2026-12-01T10:00:00Z",
+        "reviews": {"nodes": []},
+        "comments": {"nodes": [
+            {"author": {"login": "jsboige"},
+             "body": "[CLOSURE PREFLIGHT]\nschema: 1\nverdict: KEEP\nresidue: R1 non traite\n[/CLOSURE PREFLIGHT]",
+             "createdAt": "2026-11-30T10:00:00Z"},
+        ]},
+    }
+    result = subject.classify_pr(pr)
+    assert result["defect_signals_by_stage"] == {"adjoint": 1}
+
+
+def test_le_rouge_de_contenu_compte_a_l_etage_organes():
+    organ, inherited, infra = subject.classify_journal({
+        10: ["combined-tree-red:scripts/tests/test_x.py::test_y"],
+    })
+    assert list(organ) == [10]
+    assert inherited == set()
+    assert infra == 0
+
+
+def test_le_rouge_d_infra_est_exclu_de_l_etage_organes():
+    organ, inherited, infra = subject.classify_journal({
+        11: ["combined-tree-red:scripts/tests/test_x.py::runner-timeout"],
+        12: ["hold:main-red-sentinel sha=abc check=Scripts"],
+    })
+    assert list(organ) == [], "un rouge d'infra n'est pas un defaut de contenu"
+    assert inherited == {12}, "le hold herite de main se compte a part"
+    assert infra == 1

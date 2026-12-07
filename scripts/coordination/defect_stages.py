@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -32,6 +33,28 @@ import check_unaddressed_nits  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR = "myia-ai-01"
+
+#: L'adjoint et le coordinateur postent sous le login PARTAGE (`jsboige`) :
+#: l'etage d'un COMMENTAIRE se lit donc sur son MARQUEUR, pas sur son auteur
+#: (le login ne distingue pas les deux et l'attribution par auteur y serait
+#: structurellement fausse -- un etage toujours a zero).
+ADJOINT_MARKERS = ("[ADJOINT]", "[ADJOINT PREFLIGHT]", "[CLOSURE PREFLIGHT]")
+COORDINATOR_MARKERS = ("[OVERRIDE]",)
+
+#: Un dossier de cloture de verdict KEEP est une RESERVE de l'adjoint : la
+#: cloture a ete refusee, l'issue n'est pas livree.
+_KEEP_DOSSIER_RE = re.compile(r"verdict\s*:\s*KEEP", re.IGNORECASE)
+
+#: Un rouge d'INFRA n'est pas un defaut de contenu : il ne compte pas a
+#: l'etage « organes » (l'issue demande l'exclusion de STARVED/timeout/runner).
+INFRA_TOKENS = ("starved", "timeout", "runner", "cancel", "infrastructure", "no-host")
+
+#: Le prefixe de raison qui porte un rouge de CONTENU vu par merge_ready.
+CONTENT_RED_PREFIX = "combined-tree-red"
+
+#: Les logins des bots de revue : leurs reserves se lisent par le login,
+#: comme les revues.
+BOT_LOGINS = {"copilot-pull-request-reviewer", "clustermanager-myia", "hermes", "nanoclaw"}
 
 
 def _utc(value: str | None) -> datetime | None:
@@ -120,7 +143,7 @@ def fetch_closed_prs(since: str, until: str, env: dict[str, str]) -> list[dict[s
 
 def _stage_for_review(review: dict[str, Any]) -> str | None:
     author = ((review.get("author") or {}).get("login") or "").lower()
-    if author in {"copilot-pull-request-reviewer", "clustermanager-myia", "hermes", "nanoclaw"}:
+    if author in BOT_LOGINS:
         return "bot"
     if author == COORDINATOR:
         return "coordinateur"
@@ -138,34 +161,102 @@ def _has_defect_signal(text: str) -> bool:
     ))
 
 
-def classify_pr(pr: dict[str, Any]) -> dict[str, Any]:
-    """Classify observable defect signals per stage and post-merge follow-up."""
-    stages: Counter[str] = Counter()
-    first_detection: dict[str, str] = {}
-    reviewers: list[tuple[datetime, str, dict[str, Any]]] = []
-    for rv in (pr.get("reviews") or {}).get("nodes") or []:
-        stage = _stage_for_review(rv)
-        when = _utc(rv.get("submittedAt"))
-        if stage and when:
-            reviewers.append((when, stage, rv))
-    for when, stage, rv in sorted(reviewers, key=lambda x: x[0]):
-        state = (rv.get("state") or "").upper()
-        if state == "CHANGES_REQUESTED" or _has_defect_signal(rv.get("body", "")):
-            stages[stage] += 1
-            first_detection.setdefault(stage, when.isoformat())
+def _stage_for_comment(comment: dict[str, Any]) -> str | None:
+    """L'etage d'un COMMENTAIRE, lu sur son marqueur (le login est partage)."""
+    body = comment.get("body") or ""
+    head = body.lstrip()[:200].upper()
+    if any(marker in head for marker in ADJOINT_MARKERS):
+        return "adjoint"
+    if any(marker in head for marker in COORDINATOR_MARKERS):
+        return "coordinateur"
+    author = ((comment.get("author") or {}).get("login") or "").lower()
+    if author in BOT_LOGINS:
+        return "bot"
+    return "coordinateur" if author == COORDINATOR else None
 
+
+def _is_refused_dossier(body: str) -> bool:
+    """Un dossier de cloture de verdict KEEP est une reserve de l'adjoint."""
+    return "[CLOSURE PREFLIGHT]" in (body or "").upper() and _KEEP_DOSSIER_RE.search(body or "") is not None
+
+
+def _is_infra(reason: str) -> bool:
+    """Un rouge d'infra (STARVED, timeout, runner) n'est pas un defaut."""
+    low = (reason or "").lower()
+    return any(token in low for token in INFRA_TOKENS)
+
+
+def classify_journal(reasons_by_pr: dict[int, list[str]]) -> tuple[dict[int, list[str]], set[int], int]:
+    """Les PRs vues en rouge de CONTENU par merge_ready, et les exclusions.
+
+    Le rouge d'infra (STARVED, timeout, runner) n'est pas un defaut de
+    contenu : il est exclu et compte. Le hold herite de `main` n'est pas
+    imputable a la PR : il est compte a part.
+    """
+    organ_reds: dict[int, list[str]] = {}
+    inherited_holds: set[int] = set()
+    infra_excluded = 0
+    for pr, reasons in reasons_by_pr.items():
+        kept = [r for r in reasons
+                if r.startswith(CONTENT_RED_PREFIX) and not _is_infra(r)]
+        infra_excluded += sum(1 for r in reasons
+                              if r.startswith(CONTENT_RED_PREFIX) and _is_infra(r))
+        if kept:
+            organ_reds[pr] = kept
+        if any(r.startswith("hold:main-red-sentinel") for r in reasons):
+            inherited_holds.add(pr)
+    return organ_reds, inherited_holds, infra_excluded
+
+
+def _timeline(pr: dict[str, Any]) -> list[tuple[datetime, str, str | None, str, str]]:
+    """(quand, nature, etage, corps, etat) : revues et commentaires, par temps."""
+    events: list[tuple[datetime, str, str | None, str, str]] = []
+    for rv in (pr.get("reviews") or {}).get("nodes") or []:
+        when = _utc(rv.get("submittedAt"))
+        if when:
+            events.append((when, "review", _stage_for_review(rv), rv.get("body") or "",
+                           (rv.get("state") or "").upper()))
+    for cm in (pr.get("comments") or {}).get("nodes") or []:
+        when = _utc(cm.get("createdAt"))
+        if when:
+            events.append((when, "comment", _stage_for_comment(cm), cm.get("body") or "", ""))
+    events.sort(key=lambda event: event[0])
+    return events
+
+
+def classify_pr(pr: dict[str, Any]) -> dict[str, Any]:
+    """Les defauts SIGNALES et les defauts VIVANTS, par etage.
+
+    Un signal est **leve** si une levee est ecrite apres lui et qu'aucun signal
+    ne la suit : le defaut qui a ete repris n'est plus vivant, mais il a bien
+    ete signale -- les deux comptes sont donc rapportes.
+    """
+    stages: Counter[str] = Counter()
+    live: Counter[str] = Counter()
+    first_detection: dict[str, str] = {}
     merged_at = _utc(pr.get("mergedAt"))
-    followup = False
-    followup_prs: list[int] = []
-    if merged_at:
-        for cm in (pr.get("comments") or {}).get("nodes") or []:
-            when = _utc(cm.get("createdAt"))
-            if when and when > merged_at and _has_defect_signal(cm.get("body", "")):
-                followup = True
+    rework = False
+    for when, kind, stage, body, state in _timeline(pr):
+        signal = stage is not None and (state == "CHANGES_REQUESTED"
+                                        or _has_defect_signal(body)
+                                        or _is_refused_dossier(body))
+        lift = check_unaddressed_nits.has_live_lift(body)
+        if signal and not lift:
+            stages[stage] += 1
+            live[stage] += 1
+            first_detection.setdefault(stage, when.isoformat())
+        elif lift:
+            for key in list(live):
+                live[key] = 0
+        if merged_at and kind == "comment" and when > merged_at:
+            if _has_defect_signal(body) or _is_refused_dossier(body):
+                rework = True
     return {"number": pr.get("number"), "title": pr.get("title", ""),
             "mergedAt": pr.get("mergedAt"),
-            "defect_signals_by_stage": dict(stages), "first_detection_by_stage": first_detection,
-            "post_merge_rework_signal": followup, "post_merge_followup_prs": followup_prs}
+            "defect_signals_by_stage": dict(stages),
+            "live_defects_by_stage": {k: v for k, v in live.items() if v},
+            "first_detection_by_stage": first_detection,
+            "post_merge_rework_signal": rework, "post_merge_followup_prs": []}
 
 
 _CURRENT_ENV: dict[str, str] = {}
@@ -206,6 +297,7 @@ def measure(days: int, journal: Path, now: datetime | None = None) -> dict[str, 
     rate = (reworked / len(results)) if results else None
     journal_rows: Counter[str] = Counter()
     journal_malformed = 0
+    reasons_by_pr: dict[int, list[str]] = {}
     try:
         for line in journal.read_text(encoding="utf-8").splitlines():
             try:
@@ -216,19 +308,43 @@ def measure(days: int, journal: Path, now: datetime | None = None) -> dict[str, 
             when = _utc(entry.get("ts")) if isinstance(entry, dict) else None
             if when and start <= when < end:
                 journal_rows[str(entry.get("verdict") or "unknown")] += 1
+                pr = entry.get("pr")
+                if isinstance(pr, int):
+                    reasons_by_pr.setdefault(pr, []).append(str(entry.get("reason") or ""))
     except FileNotFoundError:
         journal_rows["journal_absent"] += 1
+
+    # L'etage « organes » : le rouge de CONTENU vu par merge_ready. Le rouge
+    # d'infra est exclu, et le hold herite de `main` est compte a part (il
+    # n'est pas imputable a la PR).
+    organ_reds, inherited_holds, infra_excluded = classify_journal(reasons_by_pr)
+    for row in results:
+        row["organ_content_red"] = organ_reds.get(int(row["number"] or 0), [])
+        row["main_red_inherited_hold"] = int(row["number"] or 0) in inherited_holds
+    stages["organes"] = len(organ_reds)
+
+    live_stages: Counter[str] = Counter()
+    for row in results:
+        live_stages.update(row["live_defects_by_stage"])
 
     return {"repo": REPO, "window_utc": {"since": since, "until": until, "days": days},
             "definitions": {
                 "stage_signals": "nombre de reviews/commentaires signalant une réserve; pas une attribution causale ni un dénominateur de défauts",
+                "live_defects": "signaux non levés : une levée écrite après le signal, sans signal ultérieur, l'annule",
+                "stages_attribution": "revues par login ; commentaires par MARQUEUR (le login `jsboige` est partagé et ne distingue pas les sièges)",
+                "organes": "PRs dont le passage merge_ready a vu un rouge de CONTENU (`combined-tree-red`); le rouge d'infra est exclu, le hold hérité de `main` est compté à part",
                 "post_merge_rework": "merged PR avec commentaire après fusion signalant une réserve; proxy strict, sous-compte les corrections portées par une PR distincte",
                 "merge_ready_journal": "comptes des verdicts observés dans le journal local de ce siège; journal non partagé, zéro ne signifie pas zéro évaluation",
                 "current_pool_verdicts": "état actuel du pool ouvert, pas limité à la fenêtre historique",
             },
             "merged_prs": len(results), "stage_signal_counts": dict(stages),
+            "live_defect_counts": dict(live_stages),
+            "organ_content_reds": {str(pr): reasons for pr, reasons in sorted(organ_reds.items())},
+            "organ_infra_excluded": infra_excluded,
+            "main_red_inherited_holds": len(inherited_holds),
             "post_merge_rework": {"count": reworked, "denominator": len(results), "fraction": rate,
-                                  "proxy": "signal post-merge sur la PR fusionnée uniquement"},
+                                  "proxy": "signal post-merge sur la PR fusionnée uniquement",
+                                  "prs": [row["number"] for row in results if row["post_merge_rework_signal"]]},
             "merge_ready_local_journal": {"path": str(journal), "verdicts": dict(journal_rows),
                                           "malformed_lines": journal_malformed},
             "current_open_pool_verdicts": dict(verdict_counts),
@@ -246,9 +362,16 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(f"Fenêtre UTC : {result['window_utc']['since']} → {result['window_utc']['until']}")
-        print(f"PR fusionnées: {result['merged_prs']}; signaux par étage: {result['stage_signal_counts']}")
+        print(f"PR fusionnées: {result['merged_prs']}")
+        print("Signaux par étage (réserves signalées) :")
+        for stage, count in sorted(result['stage_signal_counts'].items(), key=lambda kv: -kv[1]):
+            live = result['live_defect_counts'].get(stage, 0)
+            print(f"  {stage:<14} {count:>5} signal(s)   dont {live} vivant(s) après levée")
         rm = result['post_merge_rework']
         print(f"Reprise post-fusion: {rm['count']}/{rm['denominator']} (proxy strict; fraction={rm['fraction']})")
+        print(f"  PRs: {rm['prs']}")
+        print(f"Rouge d'infra exclu de l'étage organes: {result['organ_infra_excluded']}; "
+              f"holds hérités de `main` comptés à part: {result['main_red_inherited_holds']}")
         print(f"Verdicts du pool ouvert courant: {result['current_open_pool_verdicts']}")
         print("Limites et données détaillées disponibles avec --json.")
     return 0
