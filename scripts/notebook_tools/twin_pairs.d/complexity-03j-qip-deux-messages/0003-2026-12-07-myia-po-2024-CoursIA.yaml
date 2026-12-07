@@ -1,0 +1,19 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA
+python_sha: 1fc74f88f4ea6f69ee55ad53239a84271d4baa04
+csharp_sha: ed377483c11aa544225f5cd5fbf8f18db1d5f642
+content_python_sha: c3491bab1f93c76614666cd8c7784ab8649f07cd0794a1217078e5b72109c6f0
+content_csharp_sha: 5837a0ade41650b83bdc0c7ef7a4f5ce6fee2c54b5bd370e0fd2c0237d680439
+reason: 'Relu integralement les deux carnets apres le portage du 2c, du 3e et du 3f.
+  Le programme lineaire est desormais calcule en BCL seule ; les seize optima sont
+  identiques a ceux de la source et le certificat se ferme a 1e-9. Le 3f reproduit
+  les huit lignes de la source pour l''honnete et l''image reciproque uniforme au
+  huitieme chiffre, et les lignes completees a l''entier. Ecart nomme, non presume
+  : sur la fausse instance a q >= 3, l''ensemble des lois optimales est un polytope,
+  et le sommet rendu par le simplexe dual du jumeau differe de celui de HiGHS ; l''acceptation
+  du prouveur de p* vaut donc 0.99202480 / 0.99198533 / 0.99139798 contre 0.99113987
+  / 0.99083034 / 0.99073603 dans la source, et le nombre de copies 87 / 87 / 81 contre
+  78 / 76 / 75, pour le meme minimum de TV (0.047619 / 0.047000 / 0.043064). Le carnet
+  asserte l''optimum, la borne et la formule du compte de copies, jamais l''egalite
+  des acceptations.'
+audit_kind: manual
