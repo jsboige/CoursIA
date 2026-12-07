@@ -46,7 +46,7 @@ listing:
 
 ## Vue d'ensemble
 
-La série GameTheory comporte **153 notebooks racine + 29 SocialChoice** répartis en **3 phases** thématiques et une **sous-série SocialChoice** dédiée. Chaque notebook principal (Python/.NET) est exécuté et commité avec ses sorties (règle C.2). Les side tracks Lean 4 (`*-Lean-*`) requièrent WSL + elan ; les side tracks Python (`*-Python`) ajoutent des approfondissements.
+La série GameTheory comporte des **notebooks racine** et une **sous-série SocialChoice** dédiée, répartis en **3 phases** thématiques. Chaque notebook principal (Python/.NET) est exécuté et commité avec ses sorties (règle C.2). Les side tracks Lean 4 (`*-Lean-*`) requièrent WSL + elan ; les side tracks Python (`*-Python`) ajoutent des approfondissements.
 
 | Phase | Notebooks | Focus pédagogique |
 |-------|-----------|-------------------|
