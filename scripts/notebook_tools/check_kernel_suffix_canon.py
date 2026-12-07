@@ -134,7 +134,14 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # les autres (`python3`, `python3-wsl`, `python3-coursia2`, ...). Un kernelspec
 # absent de ces regles n'est pas devine : il tombe en `unknown_kernel`, etat
 # VISIBLE, jamais un vert silencieux.
-PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13"}
+# `dia-tts` : environnement python du carnet `Audio-02-08-Expressive-TTS-Python`
+# (kernelspec `{"display_name": "Python (dia-tts)", "language": "python",
+# "name": "dia-tts"}`), arbitrage #31009 (voie 2). Il entre dans la table
+# MIROIR pour que le carnet soit REELLEMENT controle : avant l'entree, ce
+# noyau etait `unknown_kernel` (verdict `info`) et echappait a la garde ;
+# apres, son suffixe `-Python` est verifie contre la famille python.
+PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
+                    "dia-tts"}
 
 # Environnements PYTHON dont le NOM commence par `lean`. Un nom de noyau n'est
 # pas une preuve du moteur qui execute : `leandojo-v2` est un Python 3.12 ou

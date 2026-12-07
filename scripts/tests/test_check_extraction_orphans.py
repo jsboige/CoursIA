@@ -197,10 +197,11 @@ def test_mention_prose_non_signalee(tmp_path, monkeypatch):
 
 
 def test_historique_non_signale(tmp_path, monkeypatch):
-    """Un rename-ledger et un snapshot de PRs fermees portent les anciens
-    chemins PAR NATURE (registre d'historique) : ils ne sont pas des
-    consommateurs vivants et ne doivent pas etre signales. Un consommateur
-    vivant (baseline) sur le meme chemin reste signale dans la meme PR."""
+    """Un rename-ledger, un snapshot et un rapport gele portent l'historique.
+
+    Ils ne sont pas des consommateurs vivants et ne doivent pas etre signales.
+    Un consommateur vivant (baseline) sur le meme chemin reste signale.
+    """
     repo = tmp_path / "r9"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -217,6 +218,10 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     (repo / "scripts" / "ci" / "tests" / "fixtures" /
      "list_closed_unmerged_prs_snapshot.json").write_text(
         '{"x": {"files": [{"path": "serie/A.ipynb"}]}}', encoding="utf-8")
+    (repo / "docs" / "transients").mkdir(parents=True)
+    (repo / "docs" / "transients" /
+     "2026-08-13-10678-interp-positioning-audit.md").write_text(
+        "Rapport fige du scan du 13 aout : serie/A.ipynb", encoding="utf-8")
     _commit_all(repo, "base")
     (repo / "serie" / "new").mkdir()
     _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
@@ -227,6 +232,7 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     assert any(c.endswith("base.json") for c in consumers), out["findings"]
     assert not any("rename-ledger" in c for c in consumers), out["findings"]
     assert not any("snapshot" in c for c in consumers), out["findings"]
+    assert not any("10678-interp-positioning-audit" in c for c in consumers), out["findings"]
 
 
 LEAN = "MyIA.AI.Notebooks/SymbolicAI/Lean"

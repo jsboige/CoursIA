@@ -93,6 +93,7 @@ from check_notebook_navlinks import (  # noqa: E402
 from check_notebook_nav_chain import _git_output, _looks_nav  # noqa: E402
 
 BASELINE_PATH = REPO_ROOT / "scripts" / "tests" / "baseline_nb_nav_coverage.json"
+BASELINE_FRAGMENTS = BASELINE_PATH.with_name("baseline_nb_nav_coverage.d")
 INSTRUMENT_VERSION = "2026-11-02.1"
 
 # Dossiers jamais parcourus quand on scanne une racine arbitraire (`--root`,
@@ -346,8 +347,27 @@ def load_baseline(path=None):
         return None
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, json.JSONDecodeError):
+            baseline = json.load(f)
+        if not isinstance(baseline, dict) or not isinstance(baseline.get("deficit"), dict):
+            return None
+        merged = dict(baseline)
+        deficits = {folder: list(notebooks)
+                    for folder, notebooks in baseline["deficit"].items()}
+        fragments = (BASELINE_FRAGMENTS if path == BASELINE_PATH
+                     else path.with_name("baseline_nb_nav_coverage.d"))
+        if fragments.is_dir():
+            for fragment in sorted(fragments.glob("*.json")):
+                payload = json.loads(fragment.read_text(encoding="utf-8"))
+                additions = payload.get("deficit") if isinstance(payload, dict) else None
+                if not isinstance(additions, dict):
+                    raise ValueError(f"fragment nav mal forme : {fragment}")
+                for folder, notebooks in additions.items():
+                    if not isinstance(notebooks, list):
+                        raise ValueError(f"deficit nav mal forme : {fragment}::{folder}")
+                    deficits[folder] = sorted(set(deficits.get(folder, [])) | set(notebooks))
+        merged["deficit"] = deficits
+        return merged
+    except (OSError, ValueError, json.JSONDecodeError):
         return None
 
 
@@ -428,6 +448,12 @@ def main(argv=None):
     report["errors"] = errors
 
     baseline = load_baseline(args.baseline_path)
+    fragments = (BASELINE_FRAGMENTS if not args.baseline_path
+                 else Path(args.baseline_path).with_name("baseline_nb_nav_coverage.d"))
+    if baseline is None and fragments.is_dir():
+        print(f"error: baseline nav illisible : {args.baseline_path or BASELINE_PATH}",
+              file=sys.stderr)
+        return 2
     new_folders, new_notebooks = _new_deficit(report, baseline)
 
     if args.baseline:
