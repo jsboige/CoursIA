@@ -34,13 +34,12 @@ from pathlib import Path
 
 import pytest
 
-HERE = Path(__file__).resolve().parent
-SUDOKU = HERE.parents[1] / "Sudoku"
-sys.path.insert(0, str(HERE))            # convention des tests voisins du repertoire
-#: Meme discipline que ``test_recipe_kernel.py`` : les chemins de la serie
-#: Sudoku passent en queue, ils ne servent qu'a l'oracle exact.
-sys.path.append(str(SUDOKU))
-sys.path.append(str(SUDOKU / "scripts"))
+#: Convention des tests voisins : ``recipe_kernel``, ``recipe_search`` et
+#: ``inference_trace`` vivent dans ``scripts/``, ``dlx_certificates`` a la racine
+#: de la serie.
+SUDOKU = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SUDOKU))
+sys.path.insert(0, str(SUDOKU / "scripts"))
 
 import recipe_kernel as rk                                    # noqa: E402
 import recipe_search as rs                                    # noqa: E402
