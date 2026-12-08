@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: 02ca0bd9fb6bbc49651b4f6728c43b2d8d73c1e4
+csharp_sha: c1d07a88bb6495d70ecb7e706c8f67c858ea0c79
+content_python_sha: 92ec41c66a3c221dfbeab9f8254332666f4318442cbcdce890099ec525745d8a
+content_csharp_sha: cef48a6addd3a7ee33238435552fa998ed2fac85244932f27211675da2fd78b6
+reason: re-exec C# (13/13 cellules, 0 erreur) poste de reference; sources byte-identiques
+  au jumeau Python; banniere .NET 10.0.14/NumPy 2.5.2; delta = bannieres versions
+  + CRLF, aucune prose touchee; audit NanoClaw 08/12 01:45Z
+audit_kind: manual
