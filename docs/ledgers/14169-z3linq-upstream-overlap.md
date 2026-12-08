@@ -334,3 +334,131 @@ ci-dessus sont les résultats de tests publiés, pas l'affirmation que chaque en
   de bibliothèque, benchmark de performance ou décision de réintégration.
 - Ce grain met à jour uniquement ce ledger. Il ne modifie ni le sous-module ni les notebooks et ne crée
   aucune PR sur `endjin/Z3.Linq`.
+
+---
+
+## Mesure du 2026-12-07 — re-grounding du fork contre `endjin/main` (P3 de #16609)
+
+Section datée, ajoutée sans réécrire les deux mesures ci-dessus. Elle répond à l'étape nommée au triage du
+2026-12-07 de [#16609](https://github.com/jsboige/CoursIA/issues/16609) : « la phase suivante du plan en
+4 phases, à re-grounder contre `endjin/main` qui a merge un lot le 2026-10-28 ».
+
+### La position, mesurée
+
+| Mesure | Valeur au 2026-12-07 | Comment elle a été prise |
+|---|---|---|
+| `MyIntelligenceAgency/Z3.Linq` `main` contre `endjin/Z3.Linq` `main` | **ahead 152, behind 0** | `GET /repos/{fork}/compare/endjin:main...main` |
+| tête de `endjin/main` | `964f17704e38`, **datée du 2026-10-28** | `GET /repos/endjin/Z3.Linq/commits?sha=main` (147 commits au total) |
+| commits `endjin/main` depuis le 2026-11-20 | **0** | idem, filtre sur la date de commit |
+| PRs amont mergées depuis le 2026-11-24 | **0** | `GET /repos/endjin/Z3.Linq/pulls?state=closed`, filtré sur `merged_at` |
+| fichiers encore divergents | **105** | `compare` → `files[]` ; écart de lignes : **+11 011 / −368** |
+
+Le lot amont du 2026-10-28 est donc **intégré** : le fork est en avance, jamais en retard. Et l'amont est
+**statique depuis dix jours** : sa pointe n'a pas bougé depuis la photographie du 2026-11-24.
+
+### Ce qui diverge encore
+
+Les fichiers encore divergents sont **les nôtres** : l'amont n'a rien à quoi se comparer. Les plus gros écarts :
+
+| Fichier | Écart | Nature |
+|---|---|---|
+| `solutions/Z3.Linq/Theorem.cs` | +802 / −84 | capacités de lecture (témoin, PB, solveur) |
+| `solutions/Z3.Linq/ExpressionVisitor.cs` | +754 / −67 | traduction des formes (PB, borne de bits, quantificateurs bornés) |
+| `solutions/Z3.Linq/Z3Context.cs` | +273 / −12 | configuration du solveur |
+| `solutions/pb-bench/Program.cs` | +220 | banc PB |
+| `solutions/Z3.Linq/Rational.cs` | +194 | rationnels exacts (fichier absent de l'amont) |
+| `solutions/Z3.Linq.Tests/WeightedPbTests.cs` | +189 | suite PB pondérée |
+| `solutions/Z3.Linq.Tests/BitVectorTheoryTests.cs` | +181 | suite bit-vectors |
+
+**127 apports propres** du fork (aucun commit de même titre dans `endjin/main`), 0 copie de titre identique.
+*Limite :* le classement par titre peut rater une réécriture amont de même contenu.
+
+### Les PRs amont : 9 ouvertes, 4 à notre tête
+
+| PR | Base | Tête | État |
+|---|---|---|---|
+| #120 | `main` | endjin | ouverte, +4 608 / −3 |
+| #121 | `main` | endjin | ouverte |
+| #122 | `main` | endjin | ouverte |
+| #123 | `test/cross-submission-capture` | endjin | ouverte |
+| #124 | `feature/nested-collection-symbols` | endjin | ouverte |
+| **#126** | `feature/nested-collection-symbols` | **notre fork** | ouverte, mergeable, 0 commentaire, 0 review |
+| **#127** | `main` | **notre fork** | ouverte, mergeable, 0 commentaire, 0 review |
+| **#128** | `main` | **notre fork** | ouverte, mergeable, 0 commentaire, 0 review |
+| **#129** | `main` | **notre fork** | ouverte, mergeable, 0 commentaire, 0 review, maj 2026-11-25 |
+
+Aucune de nos quatre PRs n'a reçu de retour depuis sa mise en ligne (la dernière mise à jour remonte au
+2026-11-25). L'absence de commentaire **n'est pas** un rejet : c'est un silence, pas un verdict.
+
+### Les capacités que l'amont n'a pas (mesure par grep sur le corpus amont)
+
+Tous les `.cs` de `endjin/main` — 57 au total — ont été téléchargés et **`grep`és** — pas de recherche
+approximative, pas de correspondance de titre. Aucune des neuf capacités du fork n'y figure :
+
+| Capacité | Présence dans `endjin/main` | Consommateurs réels dans `SMT/Z3-Linq2Z3/` (19 carnets) |
+|---|---|---|
+| Explication / UNSAT-core (`Explain`, `UnsatCore`, `ConstraintRef`) | **absente** | 5 carnets — `17_UnsatCores` (40), `20_Theorem_Rewriters` (12), `16_RealArithmetic`, `18_Einsteins_Riddle`, `19_Solver_Choice` |
+| Pseudo-Boooléen non pondéré (`ExactlyOne`, `AtMostOne`, `AtLeastOne`) | **absente** | 3 carnets — `06_Meal_Planner_Modelisation` (14), `09_Meal_Planner_Convergence_Scale` (12), `20_Theorem_Rewriters` (12) |
+| Pseudo-Boooléen pondéré (`WeightedAtLeast`, `WeightedAtMost`, `WeightedExactly`) | **absente** | 1 carnet — `09_Meal_Planner_Convergence_Scale` (10) |
+| Choix du solveur (`SolverKind`, `Tactics`) | **absente** | 3 carnets — `19_Solver_Choice_And_Tactics` (24), `20_Theorem_Rewriters` (4), `18_Einsteins_Riddle` (1) |
+| `Sum` variadique | **absente** | 6 carnets — `06_Meal_Planner_Modelisation` (12), `11_Job_Shop_Scheduling` (8), `14_Optimize_MaxSAT` (4), `04_Array_Theory` (3), `05_Nested_Arrays_2D` (2), `09_Meal_Planner_Convergence_Scale` (1) |
+| Rationnels exacts (`Rational.Of`) | **absente** | 1 carnet — `16_RealArithmetic` (12) |
+| Largeur de bit-vector déclarée (`BitVecWidth`) | **absente** | 1 carnet — `15_BitVectors_Overflow` (14) |
+| Quantificateurs bornés (`ForAll`/`Exists` sur `IEnumerable`) | **absente** | 0 carnet |
+| `SoftWhere` (MaxSAT pondéré) | **absente** | 1 carnet — `14_Optimize_MaxSAT` (15) — **déjà proposée en amont par #128** |
+
+`Optimize`, `TryOptimize` et `TheoremUndecidedException` existent en revanche côté amont
+(`Optimization.cs`, `TheoremUndecidedException.cs`) : ne pas les compter comme exclusivités.
+
+### Ce que la mesure décide, et ce qu'elle ne décide pas
+
+**Elle décide** que la divergence restante n'est pas une dette à rattraper : c'est le catalogue de ce que
+le cours consomme et que l'amont n'a pas. La prochaine PR one-concern se choisit donc **dans ce
+catalogue**, et non dans un différend de code à réaligner.
+
+**Candidate nommée : le pseudo-Boooléen** (`ExactlyOne`, `AtMostOne`, `AtLeastOne`, `WeightedAtLeast`,
+`WeightedAtMost`, `WeightedExactly`). Un seul sujet — les bandes de cardinalité et de pondération —, deux
+familles de tests déjà écrites (`UnweightedPbTests.cs`, `WeightedPbTests.cs`), trois carnets
+consommateurs, et aucune PR amont ne la touche : ni celles de Howard (#120 à #124), ni les nôtres
+(#126 à #129).
+
+**File derrière elle, dans le même ordre de consensus** : l'explication / l'UNSAT-core (5 carnets), puis le
+choix du solveur (3 carnets), puis `Sum` variadique (6 carnets mais surface plus large), puis les
+rationnels exacts, puis la largeur de bit-vector.
+
+**Elle ne décide pas** de la fabrication de cette PR : celle-ci exige un **checkout du fork** et un build
+.NET, pour porter le code et le prouver. Il n'y a pas de checkout local du fork (le dossier de
+sous-module est vide, aucun clone ailleurs sur le poste) et la porte de disque de cette machine interdit
+clone et worktree nouveaux. Cette mesure s'arrête donc à la nomination — elle ne consomme pas le plancher
+du cycle.
+
+### Portée de cette mesure
+
+- **Vérifié firsthand** : la position du fork, les fichiers encore divergents et leurs écarts, la liste des PRs
+  amont et leur état, les `.cs` de `endjin/main` (57 au total, téléchargés puis `grep`és), les compteurs de
+  consommation dans les 19 carnets `Z3-Linq2Z3` (recherche sur le dépôt local, pas de citation de mémoire).
+- **Rapporté, non rejoué** : les validations de build et les suites de tests citées dans les sections
+  précédentes.
+- **Non effectué** : relecture ligne à ligne des fichiers encore divergents, build local du fork, toute
+  création de branche ou de PR sur `endjin/Z3.Linq`, toute modification du sous-module.
+- Le `DIVERGENCE_STATUS.md` du fork (photographie du 2026-11-24) reste la source fork-side de cette
+  photographie ; cette section en est la suite côté CoursIA, pas son doublon. Sa mise à jour dans le fork
+  demande un checkout — elle n'est pas faite ici.
+
+### Reproduction
+
+```bash
+gh api repos/MyIntelligenceAgency/Z3.Linq/compare/endjin:main...main
+gh api repos/endjin/Z3.Linq/commits?sha=main --paginate
+gh api repos/endjin/Z3.Linq/pulls?state=open
+gh api repos/endjin/Z3.Linq/pulls/<N>/reviews
+```
+
+Pour la section capacités : `GET /repos/{endjin,fork}/git/trees/main?recursive=1`, puis
+`GET /repos/.../git/blobs/<sha>` sur chaque `.cs`, et `grep` sur le corpus téléchargé.
+
+### Voir aussi
+
+- [#16609](https://github.com/jsboige/CoursIA/issues/16609) — plan en 4 phases ; P3 = « rebaser à la
+  consommation », c'est-à-dire adapter nos apports uniques sur la pointe amont au lieu de réécrire
+  l'historique.

@@ -97,7 +97,8 @@ DELIVERED_MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?\[INFO\s+candidate-delivered(?![-_\w])[^\n\]]*\]"
     r"|"
     r"^\s*(?:#{1,6}\s*)?\[INFO\][^\n]*\b(?:lane\s+\S+:\S+|signal|livr[ée]e?|"
-    r"verification first-hand)[^\n]*\bcandidate-delivered(?![-_\w])"
+    r"verification first-hand)[^\n]*\b(?<!not )(?<!non )(?<!pas )"
+    r"candidate-delivered(?![-_\w])"
     r")",
     re.IGNORECASE | re.MULTILINE,
 )
@@ -145,7 +146,8 @@ ATTESTATION_MARKER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*)?\[INFO\s+candidate-delivered(?![-_\w])[^\n\]]*\]"
     r"|"
     r"^\s*(?:#{1,6}\s*)?\[INFO\][^\n]*\b(?:lane\s+\S+:\S+|signal|livr[ée]e?|"
-    r"verification first-hand)[^\n]*\bcandidate-delivered(?![-_\w])"
+    r"verification first-hand)[^\n]*\b(?<!not )(?<!non )(?<!pas )"
+    r"candidate-delivered(?![-_\w])"
     r")",
     re.IGNORECASE | re.MULTILINE,
 )
@@ -186,6 +188,20 @@ ATTESTED = "attested"   # le fil porte une attestation VIVANTE
 REVOKED = "revoked"     # le fil porte une attestation RETIRACEE (la derniere)
 NONE = "none"           # le fil ne porte aucune attestation
 
+# --- Les FORMES d'evenement de livraison (#30742) ------------------------------
+#
+# L'etat dit SI le fil atteste une livraison ; la FORME dit CE QUI l'atteste.
+# Le tapis en a besoin pour une decision qui n'est pas la meme selon la forme :
+# une ATTESTATION ou un DOSSIER attestent l'issue ENTIERE et n'ont aucune PR
+# a verifier par le diff ; une livraison EPIC (un `[DELIVERED]` de lane sans
+# clause `paths:`) designe une PR que le diff doit confirmer.
+
+FORME_ATTESTATION = "attestation"  # `[INFO] candidate-delivered` : l'issue entiere
+FORME_DOSSIER = "dossier"          # `[CLOSURE PREFLIGHT]` verdict CLOSE/KEEP
+FORME_EPIC = "epic"                # `[DELIVERED] lane X -- PR #N`, sans `paths:`
+FORME_REVOKED = "revoked"          # `[NOT-DELIVERED]` : retraction
+FORME_AUCUNE = ""                  # aucun evenement de livraison
+
 
 def closure_dossier_verdict(body: str) -> str | None:
     """Le VERDICT d'un dossier `[CLOSURE PREFLIGHT]` : "CLOSE", "KEEP" ou None.
@@ -197,8 +213,16 @@ def closure_dossier_verdict(body: str) -> str | None:
       `stamp=None`) ;
     - **KEEP** : la cloture est EN COURS, l'issue n'est pas un grain de
       production (decision #24461 (c), point 2). Le dossier est VIVANT : il
-      expire comme un marqueur de livraison (48 h, #22500), pour qu'un
-      dossier oublie ne bloque pas l'urne indefiniment.
+      se comporte comme un marqueur de livraison, donc EXPPIRABLE (48 h,
+      #22500) pour qu'un dossier oublie ne bloque pas l'urne indefiniment.
+
+    Qui applique l'expiration : le PICKER (`scripts/pick_idle_grain.py`)
+    horodate le dossier KEEP (`stamp = created`) et lui applique la regle
+    des 48 h (`marker_expired`). Le TAPIS RAPIDE (`scripts/coordination/`)
+    n'applique pas de filtre d'age aux marqueurs de livraison : un dossier
+    KEEP y ecarte l'issue sans expirer. C'est une divergence mesuree entre
+    les deux organes, suivie par une issue dediee ; elle ne se pretend pas
+    implementee ici.
 
     L'organe canonique est `scripts/check_closure_dossier.py` : on l'IMPORTE,
     on n'en recopie pas la grammaire. Un dossier qui ne parse pas n'est PAS un
@@ -233,6 +257,30 @@ def closure_dossier_close(body: str) -> bool:
     return closure_dossier_verdict(body) == "CLOSE"
 
 
+def _forme_livraison(body: str) -> str:
+    """La FORME de livraison d'un corps : attestation, epic-wide, ou aucune.
+
+    Les deux formes ne se lisent pas de la meme facon : une ATTESTATION
+    (`[INFO] candidate-delivered`) affirme l'issue ENTIERE et ne designe
+    aucune PR ; une livraison EPIC (`[DELIVERED] lane X -- PR #N` sans clause
+    `paths:`) designe une PR que le diff doit confirmer. `delivery_event`
+    expose cette distinction au tapis (#30742).
+    """
+    if not body:
+        return FORME_AUCUNE
+    attested = False
+    lane_epic = False
+    for line in body.splitlines():
+        if DELIVERED_LANE_MARKER_RE.match(line):
+            lane_epic = lane_epic or not bool(PATHS_CLAUSE_RE.search(line))
+            continue
+        if ATTESTATION_MARKER_RE.match(line):
+            attested = True
+    if attested:
+        return FORME_ATTESTATION
+    return FORME_EPIC if lane_epic else FORME_AUCUNE
+
+
 def delivery_marker_is_epic_wide(body: str) -> bool:
     """Ce corps atteste-t-il la livraison de l'issue ENTIERE ?
 
@@ -257,17 +305,7 @@ def delivery_marker_is_epic_wide(body: str) -> bool:
     ne desarme rien » (#24461 (c), point 3). C'est la meme lecture que
     pour deux corps distincts, ou l'ordre des corps n'y change rien.
     """
-    if not body:
-        return False
-    attested = False
-    lane_epic = False
-    for line in body.splitlines():
-        if DELIVERED_LANE_MARKER_RE.match(line):
-            lane_epic = lane_epic or not bool(PATHS_CLAUSE_RE.search(line))
-            continue
-        if ATTESTATION_MARKER_RE.match(line):
-            attested = True
-    return attested or lane_epic
+    return _forme_livraison(body) != FORME_AUCUNE
 
 
 def is_tranche_marker(body: str) -> bool:
@@ -424,10 +462,28 @@ def delivery_state(bodies: list[str], *, lane_marker: bool = True,
     tapis -- qui, lui, tourne sur le depot complet -- continue de le lire.
     """
     state = NONE
-    for body in bodies or []:
+    for _index, forme in _events(bodies, lane_marker, dossier):
+        state = REVOKED if forme == FORME_REVOKED else ATTESTED
+    return state
+
+
+def _events(bodies: list[str], lane_marker: bool, dossier: bool) -> list[tuple[int, str]]:
+    """Les evenements de livraison du fil, dans l'ordre des corps.
+
+    `(index du corps, forme)`. Un corps ne porte qu'UN evenement : le premier
+    qui s'applique, dans l'ordre de la grammaire (retractation, marqueur de
+    livraison, dossier de cloture, `[RELEASED]` qui couvre l'acceptance). Un
+    corps qui porte un marqueur de livraison **non** epic-wide n'en porte pas
+    d'evenement : il ne livre qu'une tranche, et une tranche n'arme rien.
+
+    Ce pli est le SEUL qui lit les formes : `delivery_state` et
+    `delivery_event` en sont deux lectures, jamais deux grammaires (#30742).
+    """
+    evs: list[tuple[int, str]] = []
+    for i, body in enumerate(bodies or []):
         text = strip_code(body or "")
         if DELIVERED_MARKER_REVOKED_RE.search(text):
-            state = REVOKED
+            evs.append((i, FORME_REVOKED))
         elif DELIVERED_MARKER_RE.search(text):
             # La forme `[DELIVERED] lane ... -- PR #N` : « la lane X a livre
             # SON grain ». #24461 residu (11/11) : elle arme desormais le
@@ -441,17 +497,45 @@ def delivery_state(bodies: list[str], *, lane_marker: bool = True,
             # clause `paths:` ne livre qu'une TRANCHE -- elle n'arme NI le
             # tapis NI le label, et elle ne DESARME pas non plus une
             # livraison entiere anterieure (une tranche ne desarme rien).
-            if (lane_marker or ATTESTATION_MARKER_RE.search(text)) \
-                    and delivery_marker_is_epic_wide(text):
-                state = ATTESTED
+            forme = _forme_livraison(text)
+            if forme == FORME_AUCUNE:
+                continue
+            if not (lane_marker or ATTESTATION_MARKER_RE.search(text)):
+                continue
+            evs.append((i, forme))
         elif dossier and closure_dossier_verdict(text) in ("CLOSE", "KEEP"):
             # Un dossier VIVANT (KEEP) ecarte l'issue comme un dossier CLOSE,
-            # mais il EXPIRE (48 h, #22500) : la cloture est en cours, elle
-            # n'est pas acquise.
-            state = ATTESTED
+            # mais sa cloture est EN COURS, elle n'est pas acquise. Son
+            # expiration (48 h, #22500) est appliquee par le PICKER, qui
+            # l'horodate -- le tapis rapide n'applique pas de filtre d'age aux
+            # marqueurs de livraison (cf `closure_dossier_verdict`).
+            evs.append((i, FORME_DOSSIER))
         elif _released_covers_acceptance(text):
-            state = ATTESTED
-    return state
+            evs.append((i, FORME_ATTESTATION))
+    return evs
+
+
+def delivery_event(bodies: list[str], *, lane_marker: bool = True,
+                   dossier: bool = True) -> tuple[int | None, str]:
+    """Le DERNIER evenement de livraison du fil : (index du corps, forme).
+
+    La FORME dit **ce qui** atteste la livraison :
+
+    - `attestation` -- `[INFO] candidate-delivered` : l'issue ENTIERE est
+      livree, et aucune PR n'est designee : le diff n'a rien a verifier ;
+    - `dossier`     -- un `[CLOSURE PREFLIGHT]` de verdict CLOSE/KEEP : la
+      cloture est acquise (ou en cours) ;
+    - `epic`        -- un `[DELIVERED] lane X -- PR #N` sans clause `paths:` :
+      la livraison designe une PR, que le diff doit confirmer ;
+    - `revoked`     -- une retraction ;
+    - `""`          -- aucun evenement de livraison dans le fil.
+
+    L'index permet a l'appelant de dater l'evenement (une reprise ulterieure
+    rouvre l'issue). Le tapis s'en sert pour ne plus servir une issue livree
+    (#30742) : c'est la MEME grammaire que le poseur de label lit.
+    """
+    evs = _events(bodies, lane_marker, dossier)
+    return evs[-1] if evs else (None, FORME_AUCUNE)
 
 
 def delivered_state(bodies: list[str], *, dossier: bool = True) -> bool:

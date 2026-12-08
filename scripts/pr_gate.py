@@ -184,6 +184,15 @@ try:
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     from matrix_legs import base_leg_name, resolve_declared_limit
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
+    # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    # horloge, epinglees par des tests sur fixtures enregistrees. L'organe
+    # garde le contrat de la CLI et reste le seul a parler au reseau.
+    import pr_gate_wait
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_wait
 import time
 import traceback
 from datetime import datetime
@@ -1304,11 +1313,13 @@ TRANSIENT_API_MARKERS = (
     "server error",
 )
 
-# Consecutive retries, not a total: the counter is reset by a successful read.
-# A single hiccup is what was measured -- all four PRs died on the first error.
-# A run of this many in a row is an exhausted quota rather than a hiccup, and
-# the gate should stop spending its budget on it.
-MAX_CONSECUTIVE_TRANSIENT_RETRIES = 5
+# #26364 (T7) : les bornes de la re-tentative sont DEFINIES dans le module
+# de decision (`scripts/ci/pr_gate_wait.py`), qui les consomme. Elles sont
+# reprises ici sous le nom de l'organe : la chaine et ses tests les lisent
+# par ce nom, et la surface publique de `pr_gate` ne retrecit pas.
+MAX_CONSECUTIVE_TRANSIENT_RETRIES = pr_gate_wait.MAX_CONSECUTIVE_TRANSIENT_RETRIES
+QUOTA_BACKOFF_SEC = pr_gate_wait.QUOTA_BACKOFF_SEC
+QUOTA_MAX_WAIT_SEC = pr_gate_wait.QUOTA_MAX_WAIT_SEC
 
 
 def _is_transient_api_error(exc: BaseException) -> bool:
@@ -1356,11 +1367,6 @@ QUOTA_FAMILY_MARKERS: "tuple[tuple[str, tuple[str, ...]], ...]" = (
     ("installation", INSTALLATION_QUOTA_MARKERS),
     ("user", USER_QUOTA_MARKERS),
 )
-# Who holds the bucket, for the retry log line only (never for a decision).
-_QUOTA_HOLDER = {
-    "installation": "GitHub App quota",
-    "user": "token holder quota",
-}
 # #30383 (revue du 05/12, R1) -- le texte que LIT l'operateur nomme le seau.
 # Le `kind` machine disait deja `quota-user` ; la prose du verdict, du resume
 # et du motif d'auto-annulation disait « installation » dans les deux cas. Une
@@ -1378,20 +1384,6 @@ _QUOTA_CANCEL_REASON = {
     "installation": "installation quota exhausted, check state UNKNOWN -- ",
     "user": "user quota exhausted, check state UNKNOWN -- ",
 }
-# #30383 (revue du 05/12) : ces bornes gouvernent les DEUX seaux (installation
-# et utilisateur) -- le prefixe `INSTALLATION_` serait trompeur pour un
-# lecteur qui croirait a une semantique installation-seule.
-QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
-# #26739 -- the far-reset bound. Sleeping to an ANNOUNCED reset only pays
-# when the reset is close: the sleep holds a runner, and the measured
-# incident (2026-11-15, jobs 132806296573/132806304780) burned 59 min of a
-# runner -- on a starved pool -- for 3 API calls, then rendered the very
-# INCONCLUSIVE it could have rendered at minute one. `pr-gate-stale-sweep`
-# replays that verdict on its own schedule, so the replay, not the sleep,
-# is the cheap path to a green leg. 300 s is the middle stage of the
-# escalating schedule above: a reset within it is a wait the gate already
-# accepts, anything farther is a runner held for a verdict already decided.
-QUOTA_MAX_WAIT_SEC = 300.0
 
 
 def quota_family(exc: BaseException) -> str | None:
@@ -1453,26 +1445,13 @@ def _is_installation_quota_error(exc: BaseException) -> bool:
     return quota_family(exc) == "installation"
 
 
-def _quota_inconclusive_message(
-    exc: BaseException, transient_reads: int, family: str = "installation"
-) -> str:
-    """The bound message of a quota family -- ONE format per family.
-
-    Two exits render this message (#26739): the bound itself (retry cap or
-    deadline reached) and the far-reset early exit in the wait loop. A
-    single builder keeps them byte-identical, so the replay chain (`main`'s
-    INCONCLUSIVE, the stale sweep, the picker) never meets two formats for
-    one state.
-
-    `family` defaults to `"installation"` so every historical caller keeps
-    the exact bytes it used to emit; the user bucket (read back by
-    `parse_inconclusive_message` as `quota-user`, #30383) differs only in the
-    name it carries.
-    """
-    return (
-        f"{exc} -- {transient_reads} {family}-quota read failure(s) "
-        "in a row: the check state stayed unreadable (rule 1)"
-    )
+# #26364 (T7) : le format du message de borne est defini UNE fois, dans le
+# module de decision (`scripts/ci/pr_gate_wait.py`), qui le rend lui-meme.
+# L'alias garde le nom historique -- `pr_gate._quota_inconclusive_message` est
+# lu par la chaine et par ses tests -- et garantit que les deux sorties de
+# la borne (le plafond lui-meme, la sortie sur reset lointain) rendent le
+# MEME texte.
+_quota_inconclusive_message = pr_gate_wait.quota_inconclusive_message
 
 
 def _gh_api_post(path: str, fields: dict[str, str]) -> dict:
@@ -2150,6 +2129,13 @@ def wait_and_decide(
     2026-11-16T02:57:47Z : `announced reset 1794790081s away`) and made the
     "wait for a near reset" branch unreachable: every installation-quota 403
     rendered INCONCLUSIVE at once, even when the reset was seconds away.
+
+    #26364 (T7) : les DECISIONS de cette boucle vivent dans le module voisin
+    `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    horloge. Cette fonction garde ce qui lui appartient : le reseau
+    (`fetch`), l'horloge (`sleep`, `now`, `epoch_now`) et le journal
+    (`print`). Le contrat de la porte -- arguments, codes de sortie,
+    verdicts -- est inchange.
     """
     deadline = now() + timeout_min * 60.0
     quiet_streak = 0
@@ -2158,18 +2144,20 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
-    # #26739 -- cumulative no-reset installation-quota fallback sleep (s).
-    # Capped at QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
-    # a runner through the full escalating backoff (~32 min).
+    # Cumulative no-reset installation-quota fallback sleep (s). Capped at
+    # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
+    # full escalating backoff. A generic hiccup CARRIES it (it does not
+    # reset it): the accumulator is the runner's cumulative spend.
     quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
 
     while True:
+        # -- ETAPE 1 : lire l'etat (RESEAU) ---------------------------
         try:
             checks = fetch(repo, sha)
         except GateError as exc:
-            # #17262 -- a transient hiccup must not cost the gate its remaining
+            # A transient hiccup must not cost the gate its remaining
             # budget. The retry is bounded by the SAME absolute deadline, so
             # `--timeout-min` is never extended, and by a consecutive-attempt
             # cap so a persistent outage cannot spend the whole window on
@@ -2180,146 +2168,68 @@ def wait_and_decide(
                 raise
             transient_reads += 1
             now_ts = now()
-            # #30383 -- one classification for the whole retry: the bucket
-            # named here drives the wait, the message and the print label.
+            # One classification for the whole retry: the bucket named here
+            # drives the wait, the message and the print label.
             family = quota_family(exc)
-            if (
-                transient_reads > MAX_CONSECUTIVE_TRANSIENT_RETRIES
-                or now_ts >= deadline
-            ):
-                # #17681 -- name the family so a quota-exhaustion FAIL is
-                # legible as infrastructure, never read as a check verdict.
-                # The verdict direction is unchanged: rule 1, never a pass.
-                if family:
+            bound = pr_gate_wait.transient_retry_bound(
+                exc, family, transient_reads, now_ts, deadline
+            )
+            if bound is not None:
+                if bound.log:
+                    print(bound.log, flush=True)
+                if bound.kind == "inconclusive":
                     # An exhausted quota is not a content verdict: it is an
                     # unreadable state with a KNOWN replay gesture. `main`
                     # renders it INCONCLUSIVE.
                     raise QuotaInconclusive(
-                        _quota_inconclusive_message(
-                            exc, transient_reads, family
-                        ),
-                        family=family,
+                        bound.raise_message, family=bound.family
                     ) from exc
-                raise GateError(
-                    f"{exc} -- {transient_reads} transient read failure(s) "
-                    "in a row: the check state stayed unreadable (rule 1)"
-                ) from exc
+                raise GateError(bound.raise_message) from exc
             if family:
-                # #17681 -- a shared hourly quota is not crossed by 30 s
-                # retries: escalate the spacing, but never sleep past the
-                # absolute deadline. An unreadable state at the deadline
-                # still ends INCONCLUSIVE (#26542), never a check verdict.
-                stage = min(
-                    transient_reads - 1,
-                    len(QUOTA_BACKOFF_SEC) - 1,
-                )
-                reset_at = getattr(exc, "reset_epoch", None)
-                # #26869 -- the announced reset is an EPOCH instant (the
-                # `x-ratelimit-reset` header, seconds since 1970). It is
-                # compared to the EPOCH clock, never to the monotonic one:
-                # subtracting a monotonic reading from an epoch instant
-                # measured ~1,79e9 s for every reset, which made the
-                # "wait for a near reset" branch below unreachable.
-                epoch_ts = epoch_now()
-                if reset_at is not None and reset_at > epoch_ts:
-                    reset_in = reset_at - epoch_ts
-                    if reset_in > QUOTA_MAX_WAIT_SEC:
-                        # #26739 -- the announced reset is too far to be
-                        # worth the wait: sleeping to it holds a runner for
-                        # a verdict that is already decided. The stale
-                        # sweep replays this leg on its own schedule, after
-                        # the hourly reset -- so render the INCONCLUSIVE
-                        # NOW, through the same exit as the deadline bound.
-                        print(
-                            f"[pr-gate] {family}-quota 403 -- announced "
-                            f"reset {reset_in:.0f}s away "
-                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s): "
-                            "rendering INCONCLUSIVE now and releasing the "
-                            "runner; pr-gate-stale-sweep replays this leg "
-                            "after the hourly reset",
-                            flush=True,
-                        )
-                        raise QuotaInconclusive(
-                            _quota_inconclusive_message(
-                                exc, transient_reads, family
-                            ),
-                            family=family,
-                        ) from exc
-                    # The API told us when the quota resets: sleep until
-                    # then (bounded by the absolute deadline) instead of
-                    # spending the budget on short retries that cannot
-                    # cross an hourly reset. The duration comes from the
-                    # epoch difference; the remaining budget from the
-                    # monotonic clock -- two clocks, never mixed.
-                    wait_sec = min(
-                        reset_in,
-                        max(deadline - now_ts, 0.0),
-                    )
-                else:
-                    wait_sec = min(
-                        QUOTA_BACKOFF_SEC[stage],
-                        max(deadline - now_ts, 0.0),
-                    )
-                    # #26739 -- the no-reset fallback is capped at the SAME
-                    # 300 s cumulative horizon as the far-reset cap above.
-                    # The escalating backoff (30/120/300/600/900) would
-                    # otherwise hold a runner ~32 min on a no-reset
-                    # quota 403 before the retry cap rendered
-                    # INCONCLUSIVE; past the cap the stale sweep replays this
-                    # leg cheaper than a held runner, so stop and release.
-                    if (quota_fallback_sleeped + wait_sec
-                            > QUOTA_MAX_WAIT_SEC):
-                        print(
-                            f"[pr-gate] {family}-quota 403 (no announced "
-                            f"reset) -- cumulative no-reset backoff would "
-                            f"reach {quota_fallback_sleeped + wait_sec:.0f}s "
-                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s cap): "
-                            "rendering INCONCLUSIVE now and releasing the "
-                            "runner; pr-gate-stale-sweep replays this leg",
-                            flush=True,
-                        )
-                        raise QuotaInconclusive(
-                            _quota_inconclusive_message(
-                                exc, transient_reads, family
-                            )
-                            + " -- cumulative no-reset fallback cap reached",
-                            family=family,
-                        ) from exc
-                    quota_fallback_sleeped += wait_sec
-                print(
-                    f"[pr-gate] {family}-quota 403 "
-                    f"({_QUOTA_HOLDER.get(family, family)}, "
-                    "shared, hourly reset -- not a check verdict), backoff "
-                    f"retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in "
-                    f"{wait_sec:.0f}s: {exc}",
-                    flush=True,
+                # A shared hourly quota is not crossed by 30 s retries: the
+                # spacing escalates, but never past the absolute deadline.
+                # The announced reset is an EPOCH instant (the
+                # `x-ratelimit-reset` header, seconds since 1970): it is
+                # compared to the EPOCH clock, never to the monotonic one.
+                retry = pr_gate_wait.quota_retry_timing(
+                    exc, family, transient_reads, now_ts, deadline,
+                    epoch_now(), quota_fallback_sleeped,
                 )
             else:
-                wait_sec = poll_sec
-                print(
-                    f"[pr-gate] transient API error, retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in {poll_sec:.0f}s: {exc}",
-                    flush=True,
+                # The cumulative no-reset fallback sleep is CARRIED through a
+                # generic hiccup: the accumulator measures what the runner
+                # has already spent, and a 503 in the middle of a quota
+                # backoff must not hand the gate a fresh one (that reset
+                # let the cumulative cap be crossed without being reached).
+                retry = pr_gate_wait.generic_retry_timing(
+                    exc, transient_reads, poll_sec, quota_fallback_sleeped
                 )
-            sleep(wait_sec)
+            quota_fallback_sleeped = retry.quota_fallback_sleeped
+            if retry.log:
+                print(retry.log, flush=True)
+            if retry.kind != "retry":
+                raise QuotaInconclusive(
+                    retry.raise_message, family=retry.family
+                ) from exc
+            sleep(retry.wait_sec)
             # Deliberately NOT touching quiet_streak: a failed read is not a
             # quiet poll, and counting it as one would let an outage settle the
             # wait into a PASS -- the one direction rule 1 forbids.
             continue
         transient_reads = 0
-        # #13363: counts successful polls only -- a transient retry that
-        # `continue`d above never reaches here, so it cannot advance the
-        # settle floor the all-queued streak is gated on.
+        # Counts successful polls only -- a transient retry that `continue`d
+        # above never reaches here, so it cannot advance the settle floor the
+        # all-queued streak is gated on.
         polls_seen += 1
         pending, bad, ok, advisory = classify(checks, self_name, adv_jobs)
         if detail is not None:
             detail["advisory"] = list(advisory)
 
+        # -- ETAPE 2 : fail-fast sur un rouge reel --------------------
         if bad:
-            # #17031: the fail-fast premise -- "a failure cannot be undone by
-            # waiting longer" -- holds for a REAL red and fails for a check that
-            # never concluded. A supersession cancel is undone by waiting
+            # The fail-fast premise -- "a failure cannot be undone by
+            # waiting longer" -- holds for a REAL red and fails for a check
+            # that never concluded. A supersession cancel is undone by waiting
             # exactly as long as the replacement run needs to create its
             # check-run, and that is the one case where the successor is
             # provably already on its way (see `mark_inflight_successors`).
@@ -2342,36 +2252,31 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            print(
-                f"[pr-gate] holding: {len(inflight)} cancelled check(s) whose "
-                "replacement run already exists -- waiting for its check-run: "
-                f"{', '.join(inflight[:6])}"
-                f"{' ...' if len(inflight) > 6 else ''}",
-                flush=True,
-            )
+            print(pr_gate_wait.holding_message(inflight), flush=True)
             # Join them to `pending` so the EXISTING settle/deadline machinery
             # treats them as "not yet decided" rather than as a verdict. No new
             # branch is introduced: this reuses the wait path verbatim.
-            pending = sorted(set(pending) | set(inflight))
+            pending = pr_gate_wait.join_pending(pending, inflight)
 
-        if pending:
-            quiet_streak = 0
-        else:
-            quiet_streak += 1
-            if quiet_streak >= settle_polls:
-                # Rule 8 canary: refuse to pass when the platform never
-                # delivered the always-on bouquet (#9858 partial-delivery hole).
-                # `checks` is the raw observation (names, pre-bucket) so advisory
-                # always-on jobs still count as delivered.
-                canary = _canary_verdict(checks, always_on_jobs or frozenset())
-                if canary is not None:
-                    _report_advisory(advisory)
-                    print(f"[pr-gate] {canary[1]}", flush=True)
-                    return canary
+        # -- ETAPE 3 : le silence se stabilise-t-il ? -----------------
+        quiet_streak, settled = pr_gate_wait.advance_quiet_streak(
+            pending, quiet_streak, settle_polls
+        )
+        if settled:
+            # Rule 8 canary: refuse to pass when the platform never
+            # delivered the always-on bouquet (#9858 partial-delivery hole).
+            # `checks` is the raw observation (names, pre-bucket) so advisory
+            # always-on jobs still count as delivered.
+            canary = _canary_verdict(checks, always_on_jobs or frozenset())
+            if canary is not None:
                 _report_advisory(advisory)
-                print(f"[pr-gate] settled: {len(ok)} check(s) green", flush=True)
-                return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
+                print(f"[pr-gate] {canary[1]}", flush=True)
+                return canary
+            _report_advisory(advisory)
+            print(pr_gate_wait.settled_message(len(ok)), flush=True)
+            return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
 
+        # -- ETAPE 4 : le deadline est atteint -----------------------
         if now() >= deadline:
             # Issue #11751 -- phantom FAIL when the deadline fires BETWEEN the
             # last poll and the last constituent's completion. The classic case:
@@ -2393,33 +2298,30 @@ def wait_and_decide(
             )
             if detail is not None:
                 detail["advisory"] = list(final_advisory)
+            canary = None
             if not final_pending and not final_bad:
-                # Everything settled in the gap: treat as a clean settle.
                 # Still consult the delivery canary (rule 8) so an empty
                 # bouquet is not silently flipped to PASS by the timeout itself.
-                final_canary = _canary_verdict(
+                canary = _canary_verdict(
                     final_checks, always_on_jobs or frozenset()
                 )
-                if final_canary is not None:
-                    _report_advisory(final_advisory)
-                    print(f"[pr-gate] {final_canary[1]}", flush=True)
-                    return final_canary
-                _report_advisory(final_advisory)
-                print(
-                    f"[pr-gate] settled at deadline: {len(final_ok)} check(s) "
-                    "green (phantom-FAIL recovered, #11751)",
-                    flush=True,
-                )
+            decision = pr_gate_wait.decide_deadline(
+                final_pending, final_bad, final_ok, canary
+            )
+            _report_advisory(final_advisory)
+            if decision.log:
+                print(decision.log, flush=True)
+            if decision.kind == "canary":
+                return decision.canary
+            if decision.kind == "settled":
+                # Everything settled in the gap: treat as a clean settle.
                 return verdict(
                     final_pending, final_bad, settled=True,
                     declared_timeouts=timeouts,
                 )
-            # Genuine still-pending (or a red we just observed): fail with a
-            # message that names the constituents. Empty list here would mean
-            # the rule-1 invariant broke -- say so explicitly instead of the
-            # former `(none listed)` placeholder that read like a degradation.
-            if final_bad:
-                _report_advisory(final_advisory)
+            if decision.kind == "red":
+                # A red we just observed: fail with a message that names the
+                # constituents.
                 return verdict(
                     final_pending,
                     _annotate_runner_deaths(
@@ -2428,27 +2330,22 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            if not final_pending:
+            if decision.kind == "empty_wait_set":
                 # Defensive: settle_polls path did not fire (timeout) and the
                 # re-read is also empty -- this is unreachable under current
                 # `classify` (an empty set routes to `pending == []`), and we
                 # want a loud diagnostic if it ever stops being unreachable.
-                _report_advisory(final_advisory)
-                print(
-                    "[pr-gate] FAIL -- timed out with empty wait set (gate bug, "
-                    "see #11751): this should be unreachable; the constituent "
-                    "set is empty AND the deadline fired without settle.",
-                    flush=True,
-                )
-                return 1, (
-                    "FAIL -- timed out with empty wait set (gate bug, see #11751)"
-                )
-            _report_advisory(final_advisory)
+                return 1, decision.message
+            # Genuine still-pending: fail with a message that names the
+            # constituents. An empty list here would mean the rule-1 invariant
+            # broke -- the branch above says so explicitly instead of the
+            # former `(none listed)` placeholder that read like a degradation.
             return verdict(
                 final_pending, final_bad, settled=False,
                 declared_timeouts=timeouts,
             )
 
+        # -- ETAPE 5 : la file est-elle saturee ? ---------------------
         # #13363: pool-saturation early exit. A pending constituent at
         # status=queued has NO runner assigned: further polling cannot change
         # what it reports, because it has not started. When every pending
@@ -2456,44 +2353,27 @@ def wait_and_decide(
         # the settle_polls floor, the verdict is already decided by the queue,
         # and burning the remaining hosted budget polling it is the waste this
         # issue measures (waiters burning up to 45 hosted-minutes apiece under
-        # self-hosted saturation). The message deliberately starts with
-        # "STARVED" so `main`'s self-cancel (#13510) and the stale sweep's
-        # cancelled-leg remedy apply unchanged -- the same terminal state as
-        # the deadline STARVED, reached earlier. Fail-closed toward waiting: a
-        # single in_progress constituent (a runner picked the job up) resets
-        # the streak, and so does an empty pending set -- evidence older than
-        # the current poll never triggers the exit.
+        # self-hosted saturation). Fail-closed toward waiting: a single
+        # in_progress constituent (a runner picked the job up) resets the
+        # streak, and so does an empty pending set -- evidence older than the
+        # current poll never triggers the exit.
         if all_queued_polls:
-            if (
-                pending
+            all_queued_streak = pr_gate_wait.advance_all_queued_streak(
+                all_queued_streak,
+                bool(pending)
                 and polls_seen >= settle_polls
-                and pending_all_queued(checks, self_name, adv_jobs)
-            ):
-                all_queued_streak += 1
-            else:
-                all_queued_streak = 0
+                and pending_all_queued(checks, self_name, adv_jobs),
+            )
             if all_queued_streak >= all_queued_polls:
                 _report_advisory(advisory)
                 print(
-                    f"[pr-gate] every pending constituent queued with no "
-                    f"runner for {all_queued_streak} poll(s) -- early "
-                    "STARVED instead of polling a parked queue (#13363)",
+                    pr_gate_wait.starved_pool_message(all_queued_streak),
                     flush=True,
                 )
-                return 1, (
-                    "STARVED -- every pending constituent is queued with "
-                    "no runner (pool saturated): "
-                    + ", ".join(pending)
-                    + " -- waiting cannot change the verdict until a "
-                    "constituent starts; the stale sweep re-drives this "
-                    "gate when runners free up (#13363)"
-                )
+                return 1, pr_gate_wait.starved_pool_verdict(pending)
 
-        print(
-            f"[pr-gate] waiting on {len(pending)} check(s): "
-            f"{', '.join(pending[:6])}{' ...' if len(pending) > 6 else ''}",
-            flush=True,
-        )
+        # -- ETAPE 6 : on attend ------------------------------------
+        print(pr_gate_wait.waiting_message(pending), flush=True)
         sleep(poll_sec)
 
 
