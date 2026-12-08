@@ -102,8 +102,8 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
 
 ### `Grothendieck` — 9 carnets
 
@@ -210,6 +210,11 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 |---|---|---|---|---|---|---|
 | `LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib | `linear_lean` | 5 | #29518 |
 | `LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Applications lineaires : noyau, image, theoreme du rang | `linear_lean` | 5 | #29520 |
+
+> Etat mesure au 2026-12-04 (lane `myia-po-2025:CoursIA`) : la tranche LINEAR est livree --
+> deplacement `git mv` des carnets et du lac (blobs identiques), referents et surfaces de CI
+> reecrits, baseline `distinct_code_sorry` du lac `linear_lean` inchangee (4 avant, 4 apres,
+> `count_code_sorry.py --json`). La PR et sa discussion sont reliees sur #29533.
 
 ### `Noeuds` — 9 carnets
 

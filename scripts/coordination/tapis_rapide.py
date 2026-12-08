@@ -24,12 +24,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
-                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_nature,
-                         tapis_origami, tapis_attente, tapis_borne, tapis_cle, tapis_sature,
-                         tapis_service, tapis_voie_leger)
+                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_fenetre,
+                         tapis_nature, tapis_origami, tapis_attente, tapis_borne, tapis_cle,
+                         tapis_sature, tapis_service, tapis_voie_leger, tapis_livree)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
 from coordination.tapis_marqueurs import (
-    _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
+    _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
 from coordination.tapis_hors_flotte import ecart_hors_flotte
 from coordination.tapis_labels import ecart_label
@@ -120,17 +120,21 @@ def _gel(n: int, body: str, evts: list[Evt], ancetres: list[int]) -> str | None:
     return "en-tete [FROZEN] du fil (degel : [UNFROZEN] d'une lane habilitee)" if gele else None
 
 
-def _livree(it: dict, e: Etat, evts: list[Evt]) -> str | None:
-    dernier = (it.get("comments") or [])[-1:]
-    if dernier and _INFO_LIVRE_RE.search(_FENCE_RE.sub("", dernier[0].get("body") or "")):
-        return "dernier commentaire [INFO] candidate-delivered"
+def _livree(it: dict, e: Etat, evts: list[Evt], maintenant: datetime | None = None) -> str | None:
+    """L'ecart LIVREE, decide par la GRAMMAIRE canonique des livraisons.
+
+    Source UNIQUE : `coordination.delivery_grammar` (#30742), lue par
+    `coordination.tapis_livree` : le parseur etroit ne voyait ni le dossier
+    `[CLOSURE PREFLIGHT]` ni une attestation posee ailleurs que dans le
+    dernier commentaire -- une issue livree pouvait etre servie comme un
+    grain neuf. La reprise posterieure rouvre le fil : elle est cotee la-bas.
+
+    `maintenant` est l'instant de la decision : il porte la regle
+    d'EXPIRATION du dossier VIVANT (KEEP), 48 h, comme le PICKER (#31094).
+    """
     if e.conteneur or e.consolidation:
         return None  # un [DELIVERED] y livre une tranche, pas l'issue
-    livres = [ev for ev in evts if ev.marque == "DELIVERED"]
-    if livres and livres[-1].paths is None and not _rouverte(evts, livres[-1].quand):
-        ev = livres[-1]
-        return f"[DELIVERED] sans paths: de {ev.lane or '?'} le {_iso(ev.quand)[:10]}"
-    return None
+    return tapis_livree.motif(it.get("comments") or [], evts, maintenant)
 
 
 def _mergee(n: int, evts: list[Evt], citations: dict, limite: datetime) -> str | None:
@@ -200,7 +204,7 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("EPAISSE", lambda: tapis_sature.epuise(e, it.get("comments") or [])),
         # LIVREE se tait pendant la REPRISE : la preuve a retire l'ecart, les
         # regles suivantes sont rejouees (`tapis_reprise_livree`, #28114).
-        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts)),
+        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts, ctx["maintenant"])),
         ("MERGEE", lambda: None if e.conteneur or e.consolidation else _mergee(
             e.numero, evts, ctx["citations"], ctx["limite"])),
         # La pause passe AVANT les ecarts de recul (COUVERTE) : une
@@ -271,9 +275,12 @@ def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
         # Raccord du classement (c3274) : une prise en charge nominative est
         # une visite, une citation Git n'en est pas une ; l'etat de grain
         # distingue l'absence ETABLIE de l'absence NON MESURABLE (fil partiel).
+        # Le fil complet se lit par la FENETRE (`tapis_fenetre.suffit`), qui
+        # tient compte de la TRONCATURE : sans elle, l'absence d'un `Grain:`
+        # dans une fenetre coupee se lirait comme une absence ETABLIE.
         e.etat_grain = tapis_dernier_grain.depuis_evenements(
-            evts, lecture.citations.get(n, []), numero=n, fil_complet=(total <= lus),
-            depuis=depuis).etat
+            evts, lecture.citations.get(n, []), numero=n,
+            fil_complet=tapis_fenetre.suffit(it), depuis=depuis).etat
         e.derniere_visite, e.visites_total, e.visites = tapis_dernier_grain.compter_grains(evts, depuis)
         _decider(e, it, evts, ancetres, ctx)
         if e.ecart is None and total > lus:

@@ -29,7 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
@@ -418,8 +418,12 @@ def git_cible_interdite(base: Path) -> dict[str, list[str]]:
     interdit = base / "jsboige" / "coursia"
     interdit.parent.mkdir(parents=True, exist_ok=True)
     _run_git(["git", "init", "-q", "--bare", str(interdit)])
+    # L'URL du remote porte des SEPARATEURS POSIX : le slug du depot s'en
+    # deduit, et sous Windows un chemin a backslashes ne donnerait pas le
+    # meme slug -- la garde ne s'apercevrait pas, et le cas ne testerait rien.
+    interdit_url = str(base).replace("\\", "/") + "/jsboige/coursia"
     _run_git(["git", "-C", str(work), "remote", "set-url",
-              dl.GIT_LEDGER_REMOTE_DEFAULT, str(interdit)])
+              dl.GIT_LEDGER_REMOTE_DEFAULT, interdit_url])
     return {
         "git_cible_interdite_json": _argv(base, source="git", repo=work, extra=("--json",))
     }
@@ -531,16 +535,97 @@ def _canon_sha(match: "re.Match[str]") -> str:
 _SHA_ABBREV = re.compile(r"\b[0-9a-f]{7,40}\b")
 
 
+_ECHAPPEMENT_JSON = re.compile(r'\\(["/bfnrt]|u[0-9a-fA-F]{4})')
+
+
 def _normalize(text: str, base: Path) -> str:
     """Rend la sortie comparable d'un run a l'autre.
 
-    Trois choses varient d'un run a l'autre et ne sont pas du contrat : le
-    chemin du bac a sable, le fragment d'echec de git, et la longueur
-    d'abreviation d'un SHA. Tout le reste est compare octet pour octet.
+    Sur un poste POSIX, la normalisation est exactement celle d'avant #31135 :
+    seule la forme nue du chemin du bac a sable est remplacee. Le temoin a ete
+    enregistre sur un poste POSIX -- le runner CI doit donc verifier les MEMES
+    octets qu'avant le portage, et non des octets voisins.
+
+    Sur un poste Windows, le chemin du bac a sable apparait sous deux formes
+    (la forme nue et la forme echappee du JSON, ou chaque separateur est
+    double) et le separateur lui-meme n'est pas le contrat : il est normalise
+    en `/`. Les echappements JSON qui ne sont PAS un separateur (``\\"``,
+    ``\\n``, ``\\t``, ``\\uXXXX`` ...) sont proteges : une quote n'est pas un
+    separateur, et les convertir changerait la sortie.
+    """
+    base_texte = str(base)
+    if "\\" in base_texte:
+        forme_echappee = json.dumps(base_texte)[1:-1]
+        text = text.replace(forme_echappee, "<BASE>")
+        text = text.replace(base_texte, "<BASE>")
+        masques: dict[str, str] = {}
+
+        def _masque(m: "re.Match[str]") -> str:
+            cle = "\x00%d\x01" % len(masques)
+            masques[cle] = m.group(0)
+            return cle
+
+        text = _ECHAPPEMENT_JSON.sub(_masque, text)
+        text = text.replace("\\\\", "/").replace("\\", "/")
+        for cle, echappement in masques.items():
+            text = text.replace(cle, echappement)
+    else:
+        text = text.replace(base_texte, "<BASE>")
+    text = _GIT_FETCH_FAIL.sub("fatal: <remote ref absent>", text)
+    return _SHA_ABBREV.sub(_canon_sha, text)
+
+
+def _normalize_anterieur(text: str, base: Path) -> str:
+    """La normalisation d'avant #31135 (temoin enregistre sur un poste POSIX).
+
+    Elle ne touchait ni aux separateurs ni aux echappements JSON : elle sert
+    de temoin pour prouver que la nouvelle ne change RIEN sur un poste POSIX.
     """
     text = text.replace(str(base), "<BASE>")
     text = _GIT_FETCH_FAIL.sub("fatal: <remote ref absent>", text)
     return _SHA_ABBREV.sub(_canon_sha, text)
+
+
+def test_la_normalisation_ne_change_rien_sur_un_poste_posix():
+    """La normalisation doit etre un NO-OP sur une sortie deja POSIX.
+
+    Le temoin de contrat a ete enregistre sur un poste POSIX : si la
+    normalisation touchait une sortie POSIX, le runner CI verifierait des
+    octets differents de ceux d'avant le portage -- c'est ce test qui l'exclut
+    (et non un raisonnement). Les entrees couvrent les formes qui
+    pourraient deriver : le chemin nu, les echappements JSON (que la
+    conversion des separateurs ne doit pas confondre avec un separateur) et
+    les chaines que le temoin normalise par ailleurs.
+    """
+    # `PurePosixPath` : sur un poste Windows, `Path("/tmp/...")` se
+    # convertit en backslashes -- le poste POSIX doit etre SIMULE, sinon
+    # le test mesurerait la branche Windows sur les deux cotes.
+    base = PurePosixPath("/tmp/pytest-posix/test_posix0")
+    entrees = [
+        "/tmp/pytest-posix/test_posix0/repo",
+        '{"chemin": "/tmp/pytest-posix/test_posix0/repo"}',
+        '{"message": "ligne\\nsuivante", "quote": "\\"cite\\"", "bs": "c:\\\\d"}',
+        '{"echec": "fatal: could not read from remote repository."}',
+        '{"sha": "b4864906871abc"}',
+    ]
+    for texte in entrees:
+        assert _normalize(texte, base) == _normalize_anterieur(texte, base), texte
+
+
+def test_la_normalisation_pose_des_separateurs_posix_sur_un_poste_windows():
+    """Sur un poste Windows, la sortie doit retrouver les separateurs POSIX.
+
+    Le chemin du bac a sable disparait (<BASE>) et les separateurs qui suivent
+    redeviennent des `/` -- dans les deux formes (nue et echappee du JSON), et
+    sans toucher aux echappements JSON qui ne sont pas des separateurs.
+    """
+    base = Path("C:\\Users\\poste\\AppData\\Local\\Temp\\pytest\\test_x0")
+    echappe = json.dumps(str(base))[1:-1]
+    nu = '{"chemin": "' + echappe + '\\\\state\\\\gpu-reservation\\\\spool"}'
+    obtenu = _normalize(nu, base)
+    assert obtenu == '{"chemin": "<BASE>/state/gpu-reservation/spool"}', obtenu
+    message = 'ligne\\nsuivante et une quote \\"cite\\"'
+    assert _normalize(message, base) == message, message
 
 
 def _run_cli(argv: list[str]) -> tuple[int, str, str]:

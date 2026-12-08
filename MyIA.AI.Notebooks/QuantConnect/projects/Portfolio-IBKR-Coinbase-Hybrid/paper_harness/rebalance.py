@@ -103,6 +103,53 @@ class OrderIntent:
         return "BUY" if self.quantity > 0 else "SELL"
 
 
+def _residual_scale(
+    book: Sequence[tuple[str, float, float, float]],
+    investable: float,
+    equity: float,
+    band: float,
+    band_relative: float,
+    min_notional: float,
+) -> tuple[float, frozenset[str]]:
+    """Scale of the lines that trade when the band's residual goes to them.
+
+    ``book`` lists ``(symbol, price, target weight, quantity held)``. Band
+    membership is decided against the original targets, as
+    :func:`plan_orders` does. A line the band keeps stays where it is; what it
+    leaves of its target (positive below it, negative above) is the residual.
+    The lines that trade -- entries and lines outside the band, with a positive
+    target and an order above ``min_notional`` -- share it pro rata of their
+    targets: each target is multiplied by ``1 + residual / their total``,
+    floored at 0. With equal targets ``1/M`` this is the exact band rule of
+    the league simulation (#30699): each line that trades receives
+    ``(1 - sum of the kept weights) / n``.
+
+    The total target value is kept, so weights summing below 1 (a volatility
+    target, ``exposure_scale``, a breaker) are never raised past their sum.
+    Exits, lines already at their target to the share and lines skipped by
+    ``min_notional`` alone take no part. With no line to trade, the residual
+    stays in cash: the scale is 1 and no line is boosted.
+    """
+    residual = 0.0
+    traded = 0.0
+    boosted: set[str] = set()
+    for symbol, price, target_w, held in book:
+        if target_w == 0.0:
+            continue
+        delta = int(round(math.floor(target_w * investable / price + 1e-9) - held))
+        if delta == 0:
+            continue
+        value = abs(delta) * price
+        if held != 0.0 and value < max(band * equity, band_relative * target_w * investable):
+            residual += target_w * investable - held * price
+        elif value >= min_notional:
+            boosted.add(symbol)
+            traded += target_w * investable
+    if traded <= 0.0:
+        return 1.0, frozenset()
+    return max(0.0, 1.0 + residual / traded), frozenset(boosted)
+
+
 def plan_orders(
     target_weights: Mapping[str, float],
     positions: Mapping[str, float],
@@ -116,6 +163,7 @@ def plan_orders(
     cash: float | None = None,
     release_skipped_sells: bool = True,
     cash_need: CashNeed | None = None,
+    redistribute_residual: bool = False,
 ) -> list[OrderIntent]:
     """Whole-share orders that move ``positions`` toward ``target_weights``.
 
@@ -138,6 +186,9 @@ def plan_orders(
     - ``release_skipped_sells``: how :func:`fit_to_cash` funds a shortfall.
     - ``cash_need``: worst-case cash of each order, passed to
       :func:`fit_to_cash`; the value at the reference price when ``None``.
+    - ``redistribute_residual``: hand the residual of the lines kept by the
+      band to the lines that trade (see :func:`_residual_scale`). Off by
+      default; without an active band it changes nothing.
 
     Target quantities are rounded down, so the planned holdings never exceed
     the targets. Every symbol held but absent from ``target_weights`` has a
@@ -164,14 +215,21 @@ def plan_orders(
     if not (math.isfinite(band_relative) and band_relative >= 0.0):
         raise ValueError("band_relative must be a finite non-negative number")
     investable = equity * (1.0 - cash_reserve)
-    orders: list[OrderIntent] = []
-    skipped_sells: list[OrderIntent] = []
+    book: list[tuple[str, float, float, float]] = []
     for symbol in sorted(set(target_weights) | {s for s, q in positions.items() if q}):
         price = prices.get(symbol)
         if price is None or not math.isfinite(price) or price <= 0:
             raise ValueError(f"no usable price for {symbol}")
         target_w = max(0.0, float(target_weights.get(symbol, 0.0)))
-        held = float(positions.get(symbol, 0.0))
+        book.append((symbol, price, target_w, float(positions.get(symbol, 0.0))))
+    scale, boosted = 1.0, frozenset()
+    if redistribute_residual:
+        scale, boosted = _residual_scale(book, investable, equity, band, band_relative, min_notional)
+    orders: list[OrderIntent] = []
+    skipped_sells: list[OrderIntent] = []
+    for symbol, price, target_w, held in book:
+        if symbol in boosted:
+            target_w *= scale
         wanted = math.floor(target_w * investable / price + 1e-9)
         delta = int(round(wanted - held))
         if delta == 0:
@@ -186,7 +244,9 @@ def plan_orders(
         )
         exit_line = target_w == 0.0
         entry_line = held == 0.0
-        if exit_line or entry_line:
+        # a boosted line was found outside the band at its own target: the
+        # residual it receives does not send it back inside
+        if exit_line or entry_line or symbol in boosted:
             inside_band = False
         else:
             inside_band = value < max(band * equity, band_relative * target_w * investable)
