@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.delivered_issues and args.offline:
         ap.error("--delivered-issues lit les issues : incompatible avec --offline")
 
-    files = subprocess.run(["git", "ls-files", f"{ROOT_DIR}/*.ipynb"], capture_output=True,
+    files = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", f"{ROOT_DIR}/*.ipynb"], capture_output=True,
                            text=True, encoding="utf-8").stdout.split("\n")
     files = [f for f in files if f]
     families = [t.strip() for t in args.families.split(",") if t.strip()]

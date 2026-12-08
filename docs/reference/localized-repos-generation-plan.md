@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Dépôts localisés — plan de génération
 
 > **Statut** : plan (Epic #29530, fille 1). Aucun dépôt n'est généré tant que la structure du hub n'est pas stabilisée (cadrage mainteneur du 30/11). Les organes s'exercent en dry-run, hors de tout dépôt.

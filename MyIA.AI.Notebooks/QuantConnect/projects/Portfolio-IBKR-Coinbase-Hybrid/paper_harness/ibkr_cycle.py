@@ -67,6 +67,9 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--band-relative", type=_relative_band, default=CycleConfig.band_relative,
                     help="skip a held line when the trade is below this fraction of its target value;"
                          " the larger of the two bands applies (default %(default)s)")
+    ap.add_argument("--band-residual", action="store_true",
+                    help="hand the residual of the lines kept by the band to the lines that trade"
+                         " (exact band rule of #30699; off by default)")
     ap.add_argument("--cash-reserve", type=_reserve, default=CycleConfig.cash_reserve,
                     help="fraction of sleeve equity kept in cash, out of the targets (default %(default)s)")
     ap.add_argument("--max-position-pct", type=float, default=None,
@@ -114,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         closes = us_signal_closes(ib, tuple(mapping))
         cycle = CycleConfig(signal_to_line=mapping, budget_per_line=args.budget,
                             max_weight=args.max_weight, band=args.band,
-                            band_relative=args.band_relative, cash_reserve=args.cash_reserve)
+                            band_relative=args.band_relative, band_residual=args.band_residual,
+                            cash_reserve=args.cash_reserve)
         try:
             report = run_cycle(
                 broker, closes, risk, cycle,

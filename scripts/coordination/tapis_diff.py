@@ -50,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination.tapis_lisibles import (derniere, lanes_sans_perimetre, ligne,
                                          perimetre, pr_designee)
+from coordination import tapis_livree
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
 from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh
@@ -119,6 +120,10 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     LIVREE releve de la preuve. Un marqueur de livraison **designe** une PR ;
     l'ecart n'est pose que si le diff couvre le perimetre declare, et il est
     retire sinon -- l'issue reste alors dans la rotation.
+
+    **Une attestation ne designe aucune PR** : elle porte l'issue ENTIERE, et
+    le diff n'a rien a retirer. Elle ne l'emporte que si le diff n'a RIEN a
+    dire -- sinon c'est le diff qui juge (#30742).
     """
     if code not in (None, "LIVREE"):
         return code
@@ -126,6 +131,11 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     ev = derniere(comments)
     if ev is None:
         if code == "LIVREE":
+            if tapis_livree.atteste_sans_pr(comments):
+                # Le fil atteste l'issue ENTIERE et ne designe aucune PR : le
+                # diff n'a rien a verifier, donc rien a retirer (#30742).
+                e.motif = tapis_livree.mot_evenement(comments)
+                return "LIVREE"
             e.ecart, e.motif = None, ""
             if any(x.marque == "DELIVERED" for x in evts):
                 e.notes.append("aucune livraison verifiable (marqueur sans PR "

@@ -74,7 +74,7 @@ Les carnets de ce répertoire sont des **recherches indépendantes (c)** — ana
 | [m15_lstm_rv_research](m15_lstm_rv_research.ipynb) | M15 — mémoire séquentielle pour la variance réalisée | Le paradoxe MSE-Sharpe : gains de Sharpe sans la conjonction §C | NO BEATS (44/84, p=0.372) |
 | [m15_lstm_rv_sc_validation](m15_lstm_rv_sc_validation.ipynb) | M15 — entrée §C du registre | Les trois jambes du protocole §C ; la jambe mse comme vraie mesure de perte de précision | 3/3 BEATS (jambe mse) |
 | [hmm_alpha_research](hmm_alpha_research.ipynb) | HMM gaussien pour alpha trading (Broad Ch6 Ex4) | Générer un signal directionnel par Markov cachés, de 2 à 4 états, validation walk-forward | 9 NO BEATS / 9 |
-| [hmm_alpha_dm_research](hmm_alpha_dm_research.ipynb) | HMM-alpha : validation rigoureuse Ledoit-Wolf DM | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
+| [hmm_alpha_dm_research](hmm_alpha_dm_research.ipynb) | HMM-alpha : validation rigoureuse (test de Diebold-Mariano) | Le stress 50 bps et le test DM face à l'heuristique du carnet d'origine | 2 BEATS, 7 INCONCLUSIVE / 9 |
 | [research_l1_tsmom](research_l1_tsmom.ipynb) | L1 — TSMOM, baseline momentum temporelle | Le sweep des 4 lookbacks (21/63/126/252 j) et le stress coûts ×5 | 4/4 NO BEATS |
 | [research_l2_dual_momentum](research_l2_dual_momentum.ipynb) | L2 — Cross-Sectional + Dual Momentum | Top-5 mensuel, filtre absolu (cash = SHY), sélection par outliers winsorisés | 0/6 NO BEATS |
 | [research_l3_trend](research_l3_trend.ipynb) | L3 — Trend long-horizon (LSTM directionnel) | AUC ≡ hasard, pire que la baseline majority-class | NO BEATS (0/75) |

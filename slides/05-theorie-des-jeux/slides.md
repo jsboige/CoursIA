@@ -21,25 +21,19 @@ INTELLIGENCE ARTIFICIELLE -- V
   - Jeux differentiels
 
 ---
-layout: section
+layout: dense
 ---
 
-# Du cours aux notebooks
+# Environnement multi-agent : d'un seul décideur à plusieurs
 
----
-layout: default
----
-
-# La série GameTheory : quatre façons de changer la question
-
-| Si l’on change… | La question devient… | Porte d’entrée |
-| --- | --- | --- |
-| **la représentation** | Quelles propriétés survivent à une abstraction ou à la composition de deux jeux ? | [Métajeux · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb) |
-| **le temps ou les agents** | La coopération tient-elle si l’on rejoue, si l’on voit le code adverse ou si raisonner coûte ? | [Dynamiques · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) |
-| **l’unité de décision** | Que peut obtenir un groupe en se formant, et comment répartir le surplus ? | [Coalitions · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-20-Capstone-Coalitions-Python.ipynb) |
-| **la règle collective** | Comment voter ou apparier sans effacer les préférences ni créer de mauvaises incitations ? | [Choix social · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Python.ipynb) |
-
-On commence par les décisions individuelles, puis on change une hypothèse à la fois. Les synthèses font le lien avec les expériences et les preuves ; le [guide de la série](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/README.md) détaille les parcours et leurs prérequis.
+- **Un seul décideur** : planification, synchronisation.
+  - Plusieurs effecteurs, plusieurs corps (découplage).
+  - Centralisé (état = pool) ou décentralisé.
+- **Plusieurs décideurs** : théorie des jeux.
+  - But commun ou buts propres : collaboration et/ou adversité.
+  - Information parfaite ou imparfaite.
+- **À un tour** : joueurs, actions, récompenses.
+- **Exemple** : Morra (deux doigts) — étude des interdépendances stratégiques.
 
 ---
 layout: dense
@@ -54,22 +48,51 @@ layout: dense
 Deux questions traversent le cours : **comment jouer sous des règles données ?** et **quelles règles adopter pour obtenir un meilleur résultat ?**
 
 ---
-layout: image-overlay
+layout: dense
 ---
 
-# Morra : que garantit une stratégie ?
+# Objectif double : optimiser sa stratégie, concevoir les règles
 
-Chaque joueur montre un ou deux doigts ; l’un veut un total pair, l’autre un total impair. Si l’adversaire sait à l’avance quel nombre vous allez montrer, il peut choisir le total qui lui convient.
+- **Optimisation de stratégie (design d'agent)** : les règles sont données — quelle est la meilleure stratégie ?
+- **Conception de mécanisme (mechanism design)** : on choisit les règles — quelles sont les bonnes règles ?
 
-<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:285px; width:auto; max-width:100%; object-fit:contain;">
+**Pourquoi une théorie ? Trois justifications**
 
-**Le maximin** choisit le mélange qui maximise le gain garanti contre la pire réponse. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+- Les maths deviennent vite compliquées : la théorie fournit des outils de comptabilité.
+- Identifier les situations analogues et comprendre les schémas habituels.
+- Optimiser des stratégies.
+
+---
+layout: dense
+---
+
+# Une solution : un profil rationnel, c'est-à-dire une stratégie par joueur
+
+- Une **solution** = un profil rationnel = une assignation de stratégies.
+- Une stratégie est **pure** (un choix) ou **mixte** (randomisée).
+- **Von Neumann → maximin** : les jeux à somme nulle.
+- **Changer l’ordre des coups change la valeur** : $U(E,O) \leq U \leq U(O,E)$, entre jouer en second et jouer en premier.
+- **Exemple** (Morra) : $p = 7/12$, $U(E) = -1/12$.
 
 ---
 layout: section
 ---
 
 # Analyse stratégique
+
+---
+layout: dense
+---
+
+# Analyse stratégique : les notions de la section
+
+- **Jeux simultanés** : matrice de gains.
+- **Dilemme du prisonnier** : parler ou se taire — stratégie pure strictement dominante (stable), mais Pareto-dominée (globale mais instable).
+- **IESDS** : élimination itérée des stratégies strictement dominées — réduction progressive de la matrice.
+- **Équilibre de Nash** : optimum local dans l'espace des politiques.
+  - Exemple : chasse au cerf. Aucun agent n'a de motivation à changer de stratégie — « une loi que personne n'enfreint sans la police » (feu rouge).
+  - Garanti d'exister ; importance de la coordination.
+- **Meilleure réponse** : étant donné les choix des autres. **Équilibre de Nash = meilleure réponse pour tous.**
 
 ---
 layout: default
@@ -175,6 +198,20 @@ Dans chaque colonne, marquer tous les maxima du **premier** gain ; dans chaque l
 <img src="./images/img_004.png" alt="Matrice Pass, One, Two, Three : les doubles étoiles sont aux quatre cases où les deux joueurs choisissent Pass ou Three" style="display:block; margin:12px auto; height:265px; width:auto; max-width:100%; object-fit:contain;">
 
 Les quatre combinaisons où chacun choisit **Pass** ou **Three** sont des équilibres purs. L’absence de double marque dans un autre jeu n’exclurait pas un équilibre mixte.
+
+---
+layout: dense
+---
+
+# Repérer Nash : le pas à pas sur cette matrice
+
+**1. Maxima du premier gain, colonne par colonne.** Pass : 0 ; 0 ; 0 ; 0 — quatre ex æquo, tous marqués. One : 0 ; 0 ; 1 ; 1 — Two et Three. Two : 0 ; −1 ; 0 ; 1 — Three seul. Three : 0 ; −1 ; −1 ; 0 — Pass et Three.
+
+**2. Maxima du second gain, ligne par ligne.** Pass : 0 ; 0 ; 0 ; 0 — quatre ex æquo. One : 0 ; 0 ; 1 ; 1 — Two et Three. Two : 0 ; −1 ; 0 ; 1 — Three seul. Three : 0 ; −1 ; −1 ; 0 — Pass et Three.
+
+**3. Doubles marques.** (Pass, Pass), (Pass, Three), (Three, Pass), (Three, Three).
+
+**Pourquoi les ex æquo comptent.** Dans le bloc {Pass, Three}², les quatre cases valent (0, 0) : changer seul ne rapporte rien, d'où quatre équilibres purs. Ailleurs, les ±1 désignent une seule ligne ou une seule colonne, et aucun ex æquo ne survit.
 
 ---
 layout: dense
@@ -315,6 +352,54 @@ Une menace de guerre des prix suffit-elle à décourager un concurrent d’entre
 *Notebooks : [GameTheory-07-ExtensiveForm-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb) (arbres, tours successifs) · [GameTheory-09-BackwardInduction-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb) (mille-pattes) · [GameTheory-10-ForwardInduction-SPE-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb).*
 
 </div>
+
+---
+layout: dense
+---
+
+# Jeux séquentiels : tours successifs, menaces crédibles
+
+- **Jeux à tours successifs** : conflits, négociations, etc.
+- **Jeu de la guerre des prix (in/out)**
+  - Matrice : voir dominance faible. La différence tient à la menace crédible.
+  - (Accept, out) = équilibres.
+- **Équilibre parfait de sous-jeu (SPE)** : dans le sous-jeu « Firm 2 », accepter ; « out » n’est plus un équilibre — c’est la question des menaces crédibles.
+- **Exemple : le jeu de l'escalade à la guerre**
+  - On démarre par la fin : les sous-jeux finaux éclairent les premiers.
+  - « Accept » stratégie optimale.
+- Repérer tous les chemins, tous les nœuds de décision : (Accept, War), (Escalade).
+- **Équilibres parfaits de sous-jeu multiples** (rare) : sous-jeu du bas → voir le jeu simultané, mixte → $EU(1) = -1/3$ → mixte infini.
+
+---
+layout: dense
+---
+
+# Jeux à étapes : la dernière étape décide du reste
+
+- Sous-jeux simultanés, gains indépendants, connaissance du passé : difficile à dessiner (exponentiel).
+- **Dernière étape → équilibre de Nash** (le passé n'est pas modifiable).
+  - Autres étapes : jouer les équilibres de Nash = un équilibre de sous-jeu.
+  - Mais d'autres équilibres de sous-jeu possibles (coopération).
+- **Exemple** : prisonnier, puis argent gratuit.
+  - → équilibre faible (0, 0) = menace de punition ; → meilleur équilibre.
+  - → menaces « crédibles » importantes.
+
+---
+layout: dense
+---
+
+# Menaces crédibles, engagement, induction arrière
+
+- **Exemple** : brûler le pont derrière soi.
+  - → pas de possibilité de retraite → rend la menace crédible.
+- **Problèmes d'engagement** : pas d'engagement crédible.
+- **Exemple** : fouille — superficielle, complète, chien. Induction arrière → K9 ; l'ordre est important.
+- **Problèmes de l'induction arrière**
+  - Équilibre pessimiste, pas constaté dans la pratique.
+  - Hypothèses → maths → conclusions. Le problème est ici dans les hypothèses : rationalité limitée.
+- **Induction arrière = futur rationnel ; induction avant = passé rationnel.**
+- **Exemple** : « pub hunt » → supprime un équilibre ; mais parfois solutions controversées.
+- Version sociétale : dilemmes répétés — punition perpétuelle, œil pour œil, etc.
 
 ---
 layout: dense
@@ -675,6 +760,19 @@ Pour le quotient : (4!)² = 576 couples de classements stricts étiquetés. Les 
 -->
 
 ---
+layout: dense
+---
+
+# Une infinité de stratégies pures : plus de matrice
+
+- Jusqu'ici : nombre fini de stratégies pures → matrices et théorèmes de Nash.
+- Certains jeux ont une infinité de stratégies pures → pas de matrice, et pas forcément d'équilibre de Nash.
+  - Exemple : joueur 1 choisit $x > 0$, joueur 2 choisit $y > 0$, gain $xy$ pour les deux.
+- **Exemple** : à 100 m, deux balles ; on se rapproche et l'on peut tirer à tout moment. Précisions différentes, mais 0 % à 100 m et 100 % à 0 m → équilibre = même distance (preuve par contradiction).
+- **Exemple** : deux vendeurs de glace sur la plage choisissent leur emplacement → équilibre = les deux au milieu.
+- Principe important en politique : théorèmes de l'électeur médian → vainqueur de Condorcet (voir choix social).
+
+---
 layout: default
 ---
 
@@ -852,7 +950,7 @@ Un PBE est un profil de stratégies accompagné d’un système de croyances coh
 
 <div class="gt-projection-links">
 
-*Notebook : [GameTheory-17b-Asymmetric-Information-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) — croyances consistantes et rationalite sequentielle.*
+*Notebook : [GameTheory-17b-Asymmetric-Information-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) — croyances consistantes et rationalite sequentielle.*
 
 </div>
 
@@ -892,7 +990,7 @@ L’émetteur connaît son type et envoie un message $m$ ; le récepteur observe
 
 <div class="gt-projection-links">
 
-*Notebooks : [GameTheory-12-ReputationGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb) (pooling/separating) · [GameTheory-17d-Lean-Screening-Signaling-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) (screening formalise).*
+*Notebooks : [GameTheory-12-ReputationGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb) (pooling/separating) · [GameTheory-17d-Lean-Screening-Signaling-Lean](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb) (screening formalise).*
 
 </div>
 
@@ -1152,6 +1250,22 @@ layout: default
 layout: dense
 ---
 
+# Vainqueur de Condorcet : condition, existence, méthodes
+
+- **Condition du vainqueur de Condorcet** : la meilleure option contre chacune des autres, prises paire à paire.
+- **Exemple** : uninominal à deux tours — Bayrou vainqueur de Condorcet, mais pas au second tour.
+- **Théorème (indifférence aux petits candidats)** : le vainqueur de Condorcet est stable aux changements.
+- **Si pas de vainqueur de Condorcet** : paradoxe de Condorcet, pas de garantie d'existence.
+  - 1er théorème : gauche–droite → existence du vainqueur → électeur médian.
+  - 2e théorème : gauche–droite + valeur intrinsèque.
+- **Méthodes de Condorcet** → résolution si pas de vainqueur ; une ou deux méthodes.
+  - Exemple à une méthode : minimax — celui qui fait le mieux au pire ; mais très stratégique (exemple : anarchistes).
+  - Méthode de Schulze : élimination itérative des derniers du peloton de tête ; robuste à la manipulation (électeurs raisonnables).
+
+---
+layout: dense
+---
+
 # Critère de Condorcet
 
 <div class="gt-projection-step">
@@ -1198,6 +1312,33 @@ layout: dense
 <div v-click="2" class="gt-projection-step"><div><h2>Schulze : comparer les chemins</h2><p>La force d’un chemin est celle de son duel le plus faible. En prenant les marges positives, A → B → C a pour force 3, contre 1 pour C → A. Le duel direct ne suffit donc pas à classer C devant A.</p></div></div>
 
 *Notebooks : [SocialChoice/ChoixSocial-03-Voting-Methods-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb) (Condorcet, Minimax, Schulze) ; `median_voter_theorem` prouve en Lean (SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean) ; tour Peters : Schulze, Split Cycle, Borda, IRV.*
+
+---
+layout: dense
+---
+
+# Procédures de vote : majoritaires et de Condorcet
+
+- **Deux options** → méthode de la majorité : robuste à la manipulation, et c'est la seule.
+- **Vote pluraliste uninominal** ($n$ candidats) → critiqué : vote utile, pas de préférences.
+- **Vote à second tour instantané** : préférences ; si pas de majorité, élimination du dernier et second tour → pas de critère de Condorcet.
+- **Méthode de Condorcet** : vote à la règle de la vraie majorité — préférences complètes, puis comparaisons paires à paires → bons résultats, mais ne marche pas tout le temps (paradoxe de Condorcet) → méthodes de Condorcet → Schulze.
+
+---
+layout: dense
+---
+
+# Procédures de vote : utilitaristes, par jugement, aléatoires
+
+- **Méthodes utilitaristes**
+  - Compte de Borda → préférences, score = ordre.
+  - Vote par assentiment → élimination, majorité d'approbation.
+- **Théorème de robustesse au mensonge** : suffrage sincère = stratégique.
+- **Scrutin au jugement majoritaire** : médiane des scores — seule procédure vérifiant majorité d'une même note validée et monotonie au changement individuel.
+- Option préférée, puis tirage au sort.
+- **Théorème d'Hylland de « la dictature aléatoire »** : seule méthode avec critère d'unanimité non stratégique.
+- **Méthode de Condorcet randomisée** : loterie pondérée dans le peloton de tête, pondération selon l'équilibre de Nash — critère de Condorcet et non stratégique (seule).
+- Comparaison détaillée : articles et démonstrations.
 
 ---
 layout: dense
@@ -1354,6 +1495,28 @@ Plusieurs agents interdépendants (entreprises, pollueurs, marchés) agissent su
 layout: dense
 ---
 
+# Jeux différentiels : trois familles d'équilibres
+
+- **Jeux à somme nulle** : équilibres de Nash, $J_1(u_1, u_2) + J_2(u_1, u_2) = 0$.
+  - Équilibres de point de selle : J1 maximise, J2 minimise → équilibre si et seulement si un point de selle existe.
+- **Équilibres de Stackelberg** : en tenant compte du fait que les autres maximisent leur réponse.
+- **Jeux coopératifs et compétitifs** : possibilité de dialogue → maximisation commune ; division en partie coopérative et partie compétitive — valeur co-co.
+
+---
+layout: dense
+---
+
+# Boucle ouverte, markovien : comment ça se calcule
+
+- **Équilibres en boucle ouverte** : $u^*$ est un équilibre si et seulement si $J_1$ et $J_2$ donnent deux optimisations → conditions d'existence et de calcul (+ équilibre de Stackelberg : conditions d'existence et de calcul).
+  - Exemple : croissance économique, avec $u_1$ = taxe sur le capital et $u_2$ = consommation ; équilibre de Stackelberg avec gouvernement leader.
+- **Équilibres markoviens** : $\sigma^*$ est un équilibre si et seulement si — résolution d'équations aux dérivées partielles.
+  - Cas général → solutions non hyperboliques ; jeux à somme nulle ou de dimension 1 → système hyperbolique ; dynamique linéaire et récompense quadratique → solution.
+
+---
+layout: dense
+---
+
 # Équilibres différentiels
 
 <div class="gt-projection-step">
@@ -1427,6 +1590,19 @@ Les commandes réagissent à l’état courant : $u_j=\sigma_j(t,x(t))$. Même c
 *Notebook : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (boucle ouverte, feedback, jeux LQ et Riccati).*
 
 </div>
+
+---
+layout: dense
+---
+
+# Méthodes calculatoires : trois façons de résoudre
+
+- **Méthodes directes** : formuler le programme mathématique et le résoudre.
+- **Méthodes indirectes** : passer par des équations aux dérivées partielles.
+- **Échantillonnage incrémental**
+  - Poursuite-évasion : temps terminal $T$, récompense $L(U_e, U_p) - T$.
+  - RRT → exploration d'arbre ; convergence avec assez d'échantillons.
+- Pour aller plus loin : détails mathématiques (échantillonnage, filtrage particulaire).
 
 ---
 layout: default
@@ -1531,6 +1707,39 @@ layout: dense
 layout: section
 ---
 
+# Du cours aux notebooks
+
+---
+layout: default
+---
+
+# La série GameTheory : quatre façons de changer la question
+
+| Si l’on change… | La question devient… | Porte d’entrée |
+| --- | --- | --- |
+| **la représentation** | Quelles propriétés survivent à une abstraction ou à la composition de deux jeux ? | [Métajeux · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb) |
+| **le temps ou les agents** | La coopération tient-elle si l’on rejoue, si l’on voit le code adverse ou si raisonner coûte ? | [Dynamiques · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) |
+| **l’unité de décision** | Que peut obtenir un groupe en se formant, et comment répartir le surplus ? | [Coalitions · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) |
+| **la règle collective** | Comment voter ou apparier sans effacer les préférences ni créer de mauvaises incitations ? | [Choix social · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) |
+
+On commence par les décisions individuelles, puis on change une hypothèse à la fois. Les synthèses font le lien avec les expériences et les preuves ; le [guide de la série](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/README.md) détaille les parcours et leurs prérequis.
+
+---
+layout: image-overlay
+---
+
+# Morra : que garantit une stratégie ?
+
+Chaque joueur montre un ou deux doigts ; l’un veut un total pair, l’autre un total impair. Si l’adversaire sait à l’avance quel nombre vous allez montrer, il peut choisir le total qui lui convient.
+
+<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:285px; width:auto; max-width:100%; object-fit:contain;">
+
+**Le maximin** choisit le mélange qui maximise le gain garanti contre la pire réponse. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+
+---
+layout: section
+---
+
 # Changer les règles, le jeu ou les agents
 
 ---
@@ -1603,7 +1812,7 @@ layout: default
 - **Filtrer.** Le côté non informé conçoit un menu. Les choix des participants révèlent de l’information si les incitations les conduisent à se trier.
 - **Persuader.** L’émetteur s’engage à l’avance sur une règle de divulgation. La question n’est plus seulement « que dire ? », mais « quelle expérience rendre publique ? ».
 
-[Marché des citrons](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [Filtrer par un menu de loyers](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [Persuasion bayésienne](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17e-Bayesian-Persuasion-Python.ipynb)
+[Marché des citrons](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) · [Filtrer par un menu de loyers](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-Python.ipynb) · [Persuasion bayésienne](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17e-Bayesian-Persuasion-Python.ipynb)
 
 ---
 layout: default

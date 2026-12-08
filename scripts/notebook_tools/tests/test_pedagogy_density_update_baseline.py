@@ -30,6 +30,7 @@ import pytest
 
 A_KEY = "MyIA.AI.Notebooks/Foo/A.ipynb"
 B_KEY = "MyIA.AI.Notebooks/Foo/B.ipynb"
+C_KEY = "MyIA.AI.Notebooks/Foo/C.ipynb"
 
 
 def _notebook(markdown: str, code: str = "print(1)") -> str:
@@ -61,6 +62,8 @@ def baseline_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     target = tmp_path / "pedagogy_density_baseline.json"
     monkeypatch.setattr(pd, "BASELINE_FILE", target)
+    monkeypatch.setattr(pd, "BASELINE_FRAGMENTS_DIR",
+                        target.with_name("pedagogy_density_baseline.d"))
     return target
 
 
@@ -80,6 +83,56 @@ def _payload(baseline_file: Path) -> dict:
 
 class TestFullRun:
     """The complete run: the keys already present are re-measured."""
+
+    def test_fragment_unionne_sans_modifier_le_baseline_gele(
+        self, baseline_file
+    ):
+        baseline_file.write_text(json.dumps({
+            "metric": "prose_chars / code_cells",
+            "count": 1,
+            "notebooks": {A_KEY: 10.0, B_KEY: 20.0},
+        }), encoding="utf-8")
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir()
+        (fragments / "lane-a.json").write_text(json.dumps({
+            "notebooks": {B_KEY: 22.0, "MyIA.AI.Notebooks/Foo/C.ipynb": 30.0},
+        }), encoding="utf-8")
+        (fragments / "lane-b.json").write_text(json.dumps({
+            "notebooks": {"MyIA.AI.Notebooks/Foo/D.ipynb": 40.0},
+        }), encoding="utf-8")
+
+        merged = pd._read_baseline_payload()
+
+        assert merged["notebooks"] == {
+            A_KEY: 10.0, B_KEY: 22.0,
+            "MyIA.AI.Notebooks/Foo/C.ipynb": 30.0,
+            "MyIA.AI.Notebooks/Foo/D.ipynb": 40.0,
+        }
+        assert json.loads(baseline_file.read_text(encoding="utf-8"))["notebooks"] == {
+            A_KEY: 10.0, B_KEY: 20.0}
+
+    def test_fragment_malforme_echoue_ferme(self, baseline_file):
+        # #30895 (revue du coordinateur) : un fragment mal forme est un
+        # REFUS, pas une baseline vide. Rendre `{}` faisait lire l'organe
+        # comme une baseline sans cle -- et l'ecriture reecrivait alors une
+        # baseline amputee.
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir()
+        (fragments / "broken.json").write_text("{}", encoding="utf-8")
+
+        with pytest.raises(pd.BaselineUnreadable):
+            pd._read_baseline_payload()
+
+    def test_le_controle_d_orphelins_refuse_un_fragment_malforme(self, baseline_file):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir()
+        (fragments / "broken.json").write_text("{}", encoding="utf-8")
+
+        assert pd._check_orphans() == 2
 
     def test_une_execution_sans_changement_de_valeur_rend_un_diff_nul(
         self, tmp_path, baseline_file, population
@@ -215,6 +268,80 @@ class TestIncrementalRun:
         payload = _payload(baseline_file)
         assert payload["notebooks"][A_KEY] == old_a
         assert any(e["path"] == A_KEY for e in payload.get("unmeasured", []))
+
+
+class TestFragmentWritePath:
+    """#30895 (revue du coordinateur) : le chemin d'ecriture.
+
+    Deux defauts, deux tests :
+
+    * le fichier gele absorbait les fragments -- au premier fragment existant,
+      le ``--update-baseline --only`` copiait les entrees du fragment dans le
+      fichier gele, qui perdait son statut de gele ;
+    * un fragment mal forme vidait la baseline au lieu de la faire refuser :
+      ``--only X --admit-unkeyed`` reecrivait alors une baseline amputee des
+      cles gelees.
+    """
+
+    def _fragment(self, payload: dict) -> Path:
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir(exist_ok=True)
+        path = fragments / "lane-a.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    def test_le_fichier_gele_ne_boit_pas_les_fragments(
+        self, tmp_path, baseline_file, population
+    ):
+        _write(tmp_path, A_KEY, "# Titre\n")
+        population([A_KEY])
+        assert pd._update_baseline(admit_unkeyed=True) == 0
+        frozen_before = baseline_file.read_bytes()
+
+        self._fragment({"notebooks": {C_KEY: 30.0}})
+
+        # La valeur de A ne bouge pas : l'ecriture ne doit pas toucher le
+        # fichier gele -- et surtout pas y faire entrer la cle du fragment.
+        assert pd._update_baseline(only=[A_KEY]) == 0
+
+        assert baseline_file.read_bytes() == frozen_before
+        assert C_KEY not in _payload(baseline_file)["notebooks"]
+        # et le fragment est toujours la, dans l'union
+        assert C_KEY in pd._read_baseline_payload()["notebooks"]
+
+    def test_la_valeur_d_une_cle_de_fragment_ecrit_dans_son_fragment(
+        self, tmp_path, baseline_file, population
+    ):
+        _write(tmp_path, A_KEY, "# Titre\n")
+        population([A_KEY])
+        assert pd._update_baseline(admit_unkeyed=True) == 0
+
+        fragment = self._fragment({"notebooks": {C_KEY: 10.0}})
+        _write(tmp_path, C_KEY, "# C\n\nUn paragraphe de plus.\n")
+        population([A_KEY, C_KEY])
+
+        assert pd._update_baseline(only=[C_KEY]) == 0
+
+        expected = round(len("# C\n\nUn paragraphe de plus.\n") / 1, 3)
+        written = json.loads(fragment.read_text(encoding="utf-8"))
+        assert written["notebooks"][C_KEY] == expected
+        # la cle du fragment n'est pas entree dans le fichier gele
+        assert C_KEY not in _payload(baseline_file)["notebooks"]
+
+    def test_un_fragment_malforme_refuse_la_mise_a_jour(
+        self, tmp_path, baseline_file, population
+    ):
+        _write(tmp_path, A_KEY, "# Titre\n")
+        population([A_KEY])
+        assert pd._update_baseline(admit_unkeyed=True) == 0
+        before = baseline_file.read_bytes()
+
+        self._fragment({})
+        _write(tmp_path, A_KEY, "# Titre\n\nUn paragraphe de plus.\n")
+
+        # Le refus vaut pour TOUS les appelants : rien n'est ecrit.
+        assert pd._update_baseline(only=[A_KEY]) == 2
+        assert baseline_file.read_bytes() == before
 
 
 class TestCanonicalOrder:

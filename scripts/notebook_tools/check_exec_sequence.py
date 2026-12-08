@@ -253,7 +253,7 @@ def tracked_files(root):
     """Set of tracked file paths under root, as posix strings relative to CWD."""
     try:
         out = subprocess.run(
-            ["git", "ls-files", "--", str(root)],
+            ["git", "-c", "core.quotePath=false", "ls-files", "--", str(root)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
         ).stdout
     except (subprocess.CalledProcessError, OSError) as err:
