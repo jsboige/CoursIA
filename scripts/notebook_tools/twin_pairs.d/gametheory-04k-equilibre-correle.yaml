@@ -1,0 +1,9 @@
+- name: "GameTheory-04k Equilibre-Correle"
+  family: GameTheory/.NET-Parity
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-CSharp.ipynb
+  parity_level: native-both
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand (Python 28 cellules dont 10 de code, C# 25 dont 9 ; 0 cellule non executee, 0 erreur des deux cotes ; exercices 1 a 3 de part et d'autre)."
+    - "Moteurs nommes : Python resout le programme lineaire du mediateur avec `scipy.optimize.linprog` ; C# avec `Google.OrTools.LinearSolver`, l'algebre associee passant par `MathNet.Numerics.LinearAlgebra`. Deux solveurs de production, deux API idiomatiques : le resultat est compare par les deux carnets, pas produit par le meme code."
+    - "Divergence de structure, declaree et non corrigee dans cette tranche : le carnet Python porte en fin de parcours deux sections que le carnet C# ne reprend pas — « ## 6. La forme exacte du polytope — la question du carnet, répondue », avec sa sous-section « ### La méthode — un sommet est un point où trois contraintes sont *actives* » et « ### Lecture du résultat — cinq sommets, et un médiateur qui n'en est pas un ». Mesure : 3 titres et 3 cellules de plus cote Python, 0 cote C#. Le champ est declaratif : il rend la divergence visible au lieu de la laisser muette, et il n'enonce aucun verdict de parite sur ce point — le carnet C# s'arrete a la question posee en §5, le carnet Python la resout."

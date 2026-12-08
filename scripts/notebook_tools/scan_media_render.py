@@ -176,14 +176,19 @@ def _count_outputs(nb: dict) -> tuple[dict[str, int], dict[str, int]]:
     for cell in nb.get("cells", []):
         for out in cell.get("outputs", []):
             data = out.get("data", {}) or {}
+            output_data_uris: set[str] = set()
             for mime, payload in data.items():
                 if MIME_SEPARATED_RE.match(mime):
                     mimes[mime] = mimes.get(mime, 0) + 1
+                if mime.lower() == "text/plain":
+                    continue
                 p = "".join(payload) if isinstance(payload, list) else str(payload)
-                for m in DATA_URI_RE.finditer(p):
-                    media_type = _verify_media_payload(m.group(2))
+                for match in DATA_URI_RE.finditer(p):
+                    media_type = _verify_media_payload(match.group(2))
                     if media_type:
-                        data_uris[media_type] = data_uris.get(media_type, 0) + 1
+                        output_data_uris.add(media_type)
+            for media_type in output_data_uris:
+                data_uris[media_type] = data_uris.get(media_type, 0) + 1
     return data_uris, mimes
 
 
