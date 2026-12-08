@@ -1,7 +1,7 @@
 """Controles des motifs des listings Quarto (#25680).
 
 Ce fichier couvre l'UNIQUE organe de la classe,
-`scripts/check_quarto_listings.py` : celui de #25944 (sources `git ls-files`,
+`scripts/ci/check_quarto_listings.py` : celui de #25944 (sources `git ls-files`,
 negations fail-closed), etendu par #26172 (formes dict, URLs, sortie `--json`,
 rc 2 pour une panne de l'instrument, controle positif sur l'arbre reel).
 
@@ -29,10 +29,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.check_quarto_listings import check_document, scan
+from scripts.ci.check_quarto_listings import check_document, scan
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ORGAN = REPO_ROOT / "scripts" / "check_quarto_listings.py"
+ORGAN = REPO_ROOT / "scripts" / "ci" / "check_quarto_listings.py"
 
 
 def _write_index(directory: Path, body: str) -> Path:

@@ -132,6 +132,81 @@ Traces : `G:\\Mon Drive\\MyIA\\IA\\QC-traces\\20006-bitcoin-settled\\run2`
 (plans, identifiants, empreintes, séries, ordres, `results_settled.json`,
 `execution_audit.json`).
 
+## Chance du jour de revue #31049 — mesure du 2026-12-07
+
+La porte relit son régime une fois par semaine, le premier jour de bourse. Rien dans la
+règle ne désigne ce jour plutôt qu'un autre. Trois paramètres, tous neutres par défaut
+(le code publié et ses ordres sont inchangés quand ils sont absents) :
+
+- `review_day` (0 à 4) décale la revue hebdomadaire au j-ième jour de bourse de la semaine ;
+- `exit_daily=1` ajoute, chaque jour à 8 h 01 ET, une **sortie seule** vers SHY quand le
+  régime passe à risque nul en cours de semaine. Elle ne fait jamais entrer dans QQQ, ne
+  double pas la revue du même jour et attend la fin des ordres ouverts ;
+- `frequency=daily` relit le régime chaque jour de bourse.
+
+Onze backtests QC Cloud pré-inscrits dans #31049 avant tout lancement, même compilation
+(projet 40610653), exécution `base`, frais du modèle de courtage QC, sur 2016-01-04 → 2026-06-30 :
+2 636 rendements communs, aucune troncature. Les tranches sont la moyenne des cinq courbes
+normalisées, c'est-à-dire cinq parts égales au départ, chacune revue un jour différent,
+sans rééquilibrage entre parts. Sharpe à taux sans risque nul, CAGR et pire baisse viennent
+de `strategy_metrics` ; analyse : `ML-Training-Pipeline/scripts/gate_review_day.py`.
+
+| Bras | Sharpe sans taux sans risque | CAGR | Pire baisse | Bascules / an | Frais cumulés / capital de départ |
+|---|---|---|---|---|---|
+| `w0` lundi (publié) | 1,314 | 16,53 % | −15,21 % | 12,8 | 2,42 % |
+| `w1` mardi | 1,121 | 14,84 % | −19,59 % | 12,5 | 1,86 % |
+| `w2` mercredi | 1,118 | 14,10 % | −31,90 % | 13,1 | 2,06 % |
+| `w3` jeudi | 1,323 | 17,12 % | −14,82 % | 11,6 | 2,10 % |
+| `w4` vendredi | 1,427 | 18,10 % | −16,15 % | 11,5 | 2,25 % |
+| `x0` lundi + sortie quotidienne | 1,206 | 13,49 % | −16,10 % | 16,0 | 2,55 % |
+| `x1` mardi + sortie | 1,183 | 14,08 % | −20,15 % | 17,0 | 2,70 % |
+| `x2` mercredi + sortie | 1,133 | 13,14 % | −20,68 % | 17,0 | 2,59 % |
+| `x3` jeudi + sortie | 1,215 | 13,87 % | −15,04 % | 17,0 | 2,68 % |
+| `x4` vendredi + sortie | 1,238 | 13,98 % | −13,70 % | 15,8 | 2,66 % |
+| `d` revue quotidienne | 1,330 | 17,08 % | −15,24 % | 23,2 | 4,38 % |
+| Tranches `w0`-`w4` | 1,358 | 16,23 % | −13,90 % | — | — |
+| Tranches `x0`-`x4` | 1,237 | 13,72 % | −16,48 % | — | — |
+
+**Témoin de reproduction.** `w0` rend Sharpe 1,3138, CAGR 16,535 %, pire baisse −15,21 %
+et 134 bascules, contre 1,3139 / 16,54 % / −15,21 % / 134 dans #19929. Les frais
+cumulés s'écartent légèrement (2,420 % du capital de départ contre 2,408 %) : dérive de
+rejeu, rapportée sans correction.
+
+**Lecture selon la grille pré-inscrite** (descriptive, aucune p-valeur) :
+
+- **H1 — CHANCE DU JOUR SENSIBLE.** Le CAGR des cinq jours s'étend de 14,10 % (mercredi)
+  à 18,10 % (vendredi), soit 3,99 points (écart-type 1,64), au-dessus du seuil de
+  2 points. Le Sharpe s'étend sur 0,310, la pire baisse sur 17,08 points. Une seule année
+  porte l'essentiel de l'écart de baisse : en 2022, le mercredi perd 27,6 % quand le lundi
+  perd 1,1 % et le vendredi gagne 5,9 %. L'écart ne vient pas seulement de 2022 : en 2019
+  les jours vont de +9,6 % à +22,4 %, en 2025 de +16,9 % à +35,0 %. Corrélation minimale
+  des rendements journaliers entre jours : 0,771 (mardi, jeudi).
+- **H2 — SORTIE QUOTIDIENNE RESSERRE**, au prix du niveau. L'écart de CAGR tombe à
+  0,94 point (écart-type 0,39) et la pire baisse la plus profonde passe de −31,90 % à
+  −20,68 %. Mais la médiane du CAGR recule de 16,53 % à 13,87 %, celle du Sharpe de 1,314
+  à 1,206 : la sortie coupe les rechutes, puis attend la revue suivante pour revenir, et
+  manque les reprises de milieu de semaine (53 à 72 sorties quotidiennes par bras).
+- **H3 — TRANCHES A LA MEDIANE.** Les tranches hebdomadaires rendent 16,23 % (0,31 point
+  sous la médiane), et une pire baisse de −13,90 %, meilleure que celle de chacun des cinq
+  jours. Leur Sharpe (1,358) dépasse la médiane des jours (1,314).
+
+La revue quotidienne `d` arrive au même endroit que les tranches (Sharpe 1,330, pire
+baisse −15,24 %) avec deux fois plus de bascules et 4,38 % de frais cumulés, contre
+2,1 % environ pour un jour unique.
+
+**Biais et limites.** Une seule fenêtre, déjà observée par #19929 et #20006 : ces
+chiffres décrivent ce passé, ils ne valident rien de prospectif. Les cinq jours partagent
+le signal ; ce ne sont pas cinq échantillons indépendants. Les tranches sont synthétisées
+à partir des courbes complètes : cinq parts cinq fois plus petites paieraient, sous une
+commission minimale par ordre, plus de frais par dollar, ce qui n'est pas mesuré ici. La
+lecture « pire baisse du pire jour » de H2 est prise comme la plus profonde des cinq
+pires baisses de chaque famille. Le mode `base` garde ses achats refusés (voir les
+réserves d'exécution ci-dessus) ; les onze bras les partagent. Le lundi publié reste le
+défaut ; aucun jour n'est choisi d'après ce tableau.
+
+Traces : `G:\\Mon Drive\\MyIA\\IA\\QC-traces\\31049-gate-review-day` (plans,
+identifiants, séries, statistiques brutes, `measure.json`).
+
 ## Claims de l'article confrontés — mesures du dépôt (QC Cloud, 2026-09-30)
 
 | Claim auteur (2014-2026) | Valeur |

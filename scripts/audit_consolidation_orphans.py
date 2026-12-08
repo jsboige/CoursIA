@@ -45,9 +45,9 @@ the markdown carries a warning line, so growth beyond the cap is VISIBLE
 instead of silently shrinking the scan (reserve written in the Epic #16473
 body, 2026-10-17: "599 issues ouvertes" against a 400 cap).
 
-ADVISORY by default (same posture as orphan_branch_scan.py): exit 0 whatever
-the orphan count; the payload is the report. ``--fail-on-orphans`` exists for
-a future ratchet wire, NOT for this delivery.
+ADVISORY by default (same posture as scripts/ci/orphan_branch_scan.py): exit 0
+whatever the orphan count; the payload is the report. ``--fail-on-orphans``
+exists for a future ratchet wire, NOT for this delivery.
 
 Usage::
 

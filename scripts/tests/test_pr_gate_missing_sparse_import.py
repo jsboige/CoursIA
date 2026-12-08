@@ -36,8 +36,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github" / "workflows" / "pr-gate-stale-sweep.yml"
-DETECTOR = "scripts/pr_gate_missing.py"
-TEXTS = "scripts/pr_gate_missing_texts.py"
+DETECTOR = "scripts/ci/pr_gate_missing.py"
+TEXTS = "scripts/ci/pr_gate_missing_texts.py"
 TIR = "scripts/ci/pr_gate_stale_sweep_tir.py"
 
 # Temoin comportamental : un verdict vert POSTe (cree par l'API Checks) se
@@ -107,7 +107,7 @@ def test_l_organe_demarre_depuis_le_seul_sparse_checkout() -> None:
         root = Path(tmp)
         files = _materialise(root)
         # Mode script : seul le dossier du script entre sur sys.path, comme
-        # sous ``python3 scripts/pr_gate_missing.py`` dans le workflow.
+        # sous ``python3 scripts/ci/pr_gate_missing.py`` dans le workflow.
         proc = _run(["-E", "-s", "-B", str(root / DETECTOR), "--help"], tmp)
     assert len([f for f in files if f.endswith(".py")]) == 3, files
     assert proc.returncode == 0, proc.stderr[-600:]
@@ -121,7 +121,7 @@ def test_le_verdict_poste_se_classe_depuis_le_seul_sparse_checkout() -> None:
         _materialise(root)
         # Mode isole : ni PYTHONPATH, ni site utilisateur, ni repertoire
         # courant -- seul le chemin passe en argument est importable.
-        proc = _run(["-I", "-B", "-c", PROBE, str(root / "scripts")], tmp)
+        proc = _run(["-I", "-B", "-c", PROBE, str(root / "scripts" / "ci")], tmp)
         origin = Path(proc.stdout.strip()).resolve() if proc.returncode == 0 else None
         resolved_root = root.resolve()
     assert proc.returncode == 0, proc.stderr[-600:]

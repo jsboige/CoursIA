@@ -1,0 +1,25 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 2e1c72908bd5573430530db16e7238bf782f2b8d
+csharp_sha: 1568e851e5d39fbf55030287a73670c3e69d920a
+content_python_sha: c995871604caf8eaa705cc513966303a491484c59496c2500bb10dd5897733f1
+content_csharp_sha: e6427569b2cb98d2e6dc90d45631ec56f46e28c81225c429c9622074b3641020
+reason: '2026-12-08 (myia-po-2023:CoursIA, PR #31101) : scellement de la tete 0877e28fbdd,
+  en DERNIERE operation. L''attestation 0020 scellait le blob Python f829a997fa12
+  (commit f209bf30947) ; le commit 0877e28fbdd a ensuite modifie le carnet, markdown
+  seul, sans re-sceller. Relu les deux cotes a cette tete. Python DecPyMC-06 : 70
+  cellules, dont 25 cellules de code (execution_count 1 a 25, 0 sortie d''erreur)
+  et 45 cellules markdown. Contre l''etat scelle par 0020 : une cellule markdown retiree
+  (nb-note-ad812c7f, lecture MCMC qui dupliquait celle de la cellule b0adf07f), sa
+  sous-section de reproductibilite est desormais portee par b0adf07f ; 70 cellules
+  communes dans le meme ordre, aucune source de code, aucune sortie ni execution_count
+  modifie. Contre la base (origin/main) : 61 cellules communes dans le meme ordre,
+  9 ajoutees (trois exemples guides credites, trois en-tetes d''exercice, trois stubs),
+  trois stubs d''exercice remplaces, cinq sources markdown reecrites (trois en-tetes,
+  b0adf07f, une ligne du tableau final) ; sur les 19 cellules de code de source inchangee,
+  14 gardent des sorties identiques, les sorties des cinq autres changent avec la
+  re-execution (durees d''echantillonnage 18 s -> 8 s et 21 s -> 9 s, resume et trace
+  plots, R-hat et ESS, une figure). C# DecInfer-06 : byte-identique a main (blob 1568e851e5d3),
+  ses trois exercices propres restent intacts. Parite semantique inchangee : attestation,
+  pas reparation.'
+audit_kind: manual

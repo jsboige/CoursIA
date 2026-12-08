@@ -2352,8 +2352,8 @@ def validate_dossier(dossier: Dossier, snapshot: dict[str, Any]) -> list[str]:
             errors.append("READY requires zero unresolved threads")
         # A pull request that changes zero files has nothing to squash, whatever
         # its genre, domain or author. This is not a judgement on smallness --
-        # `check_trivial_diff.py` owns that, and deliberately lets a two-line
-        # critical fix through (#15740). It is the absence of a deliverable.
+        # `scripts/ci/check_trivial_diff.py` owns that, and deliberately lets a
+        # two-line critical fix through (#15740). It is the absence of a deliverable.
         # Measured on #16975/#16976 (2026-09-22): both carried an INTACT dossier
         # declaring `diff-files: 0` and `verdict: READY`, so the gate returned 0
         # and authorised a merge that would have closed a grain having delivered
