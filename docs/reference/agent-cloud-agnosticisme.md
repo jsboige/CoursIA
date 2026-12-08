@@ -1,6 +1,6 @@
 # Session cloud d'agnosticisme — rôle, circulation et protocole des contributions cloud
 
-> REFERENCE — vivante — dernière révision 2026-11-13
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Mandat du mainteneur (2026-09-26) : officialiser le rôle de la session Claude Code qu'il ouvre dans son environnement cloud pour rendre le dépôt **agnostique du type de visiteur**.
 
