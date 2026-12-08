@@ -1,0 +1,11 @@
+- name: "Compression-10-Tait-PlusCourtProgramme C#"
+  family: InformationCalcul/Compression
+  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-10-Tait-PlusCourtProgramme-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Portage C# BCL seule (spec issue #30808) : aucune asymetrie de machinerie a corriger, les deux cotes sont solver-free par conception. Chaque mesure porteuse (table regeniee, 9 coefficients, couts de structure, horloges) est verifiee par une assertion executable des deux cotes."
+  known_differences:
+    - "Les generateurs aleatoires sont propres a chaque runtime : System.Random (C#) et numpy.random.default_rng (Python) ne produisent pas la meme suite pour une meme graine. La table bruitee de la section 4 est donc mesuree de chaque cote ; les invariants declares (aucun p exact, p retenu 0, table publiee regeneree, residu a l'impression croissant) sont controles par assertions, pas l'identite des suites."
+    - "Les couts du generateur (formule compacte, source litteral, source compresse) sont mesures sur le source du generateur de chaque runtime ; le compresseur est zlib des deux cotes (ZLibStream vs zlib)."
+    - "L'ajustement quadratique de la section 2 n'invoque aucun polyfit : la BCL le fait par equations normales 3x3 avec elimination de Gauss a pivot partiel. Meme contenu mathematique, valeurs identiques a la precision flottante."
