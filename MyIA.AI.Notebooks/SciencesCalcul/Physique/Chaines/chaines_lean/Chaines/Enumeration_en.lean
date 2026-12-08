@@ -5,19 +5,27 @@ Pedagogical port of the upstream `ChainAlpha.lean` file by A. D. Wissner-Gross
 (repository physical-superintelligence/chain-theory, revision a28db899). The
 repository declares Apache-2.0 and CC-BY-4.0; which licence covers this file
 is not established by the archive, so both are named and attribution is kept.
-The port is checked under Lean v4.33.0. The upstream file is kept in the
-bibliography store and is not imported here. The numbers 169 and 172 are not
-read from a notebook output: the kernel recomputes them from the slot, basis
-and product definitions.
+Upstream pins Lean v4.35.0; this port is checked under the repository
+toolchain, v4.33.0. The upstream file is kept in the bibliography store and is
+not imported here. The numbers 169 and 172 are not read from a notebook
+output: the kernel recomputes them from the slot, basis and product
+definitions.
 
-This module is limited to the enumeration; Parts 2, 5 and 6 of the upstream
-file (link algebra, selection, further facts) are not reproduced.
+This module draws on Parts 0, 1 and 3 of the upstream file (exact arithmetic,
+definitions, records and their sectors) without reproducing them in full.
+Parts 2 (the algebra of the link), 4 (the value), 5 (selection), 6 (further
+facts) and 7 (the main theorem and the axiom report) are not reproduced, nor
+is section 1.9 of Part 1 (definitions used only to select the link). The value
+and the main theorem await a later grain: looking for them here would be in
+vain. The section numbering below is this module's own and does not follow the
+upstream's. The only addition to the upstream content is `sector_total`,
+computed by the kernel.
 -/
 set_option autoImplicit false
 
 namespace Chaines_en
 
--- Partie 1. Outils exacts
+-- Section 1. Exact tools
 def neZ (x : Int) : Bool := decide (x ≠ 0)
 def eqZ (x y : Int) : Bool := decide (x = y)
 /-- Every element satisfies `q`, and every pair of distinct positions satisfies `p`. -/
@@ -84,7 +92,7 @@ def commG (a b : Mat GI) : Mat GI := subG (mulG a b) (mulG b a)
 def isZeroG (a : Mat GI) : Bool := a.all (·.all (· == GI.zero))
 end Mat
 
--- Partie 2. Les deux points et les slots
+-- Section 2. The two points and the slots
 structure TwoPoint where
   center : Nat
   read1  : Nat × Nat
@@ -105,7 +113,7 @@ def slotEnd (s : Nat) : Nat := s % 2
 def slotDim (dA dB s : Nat) : Nat := if slotEnd s = 0 then dA else dB
 def slotBasis (dA dB s : Nat) : List (Mat Int) := tracelessBasis (slotDim dA dB s)
 
--- Partie 3. Assignations, produits et enregistrements
+-- Section 3. Assignments, products and records
 /-- The exchange of the two reads, on slots. -/
 def exch (s : Nat) : Nat := (s + 2) % 4
 
@@ -221,7 +229,7 @@ def recs (dA dB : Nat) : List Rec :=
 /-- The records as formal combinations. -/
 def records (dA dB : Nat) : List Formal := (recs dA dB).map Rec.form
 
--- Partie 4. Les deux echanges
+-- Section 4. The two exchanges
 /-- The qudit at slot s of a two-point configuration: the read end of both reads is the shared center
 (slot end 0; the end rule makes the center the read end); the far end of read r is the far qudit of
 its link. -/
@@ -261,14 +269,14 @@ def sigY (t : TwoPoint) (r : Rec) : Int :=
   if survives r (if moved t r.form then some (r.form.map (fun u => (u.1, exchAssign u.2))) else none)
   then -1 else 1
 
--- Partie 5. L'objet qutrit-qubit
+-- Section 5. The qutrit-qubit object
 def objectTwoPoint : TwoPoint where
   center := 0
   read1 := (0, 1)
   read2 := (0, 2)
   state := (0, 3)
 
--- Partie 6. Comptage et secteurs
+-- Section 6. Counting and sectors
 theorem basis_sizes : (tracelessBasis 3).length = 8 ∧ (tracelessBasis 2).length = 3 := by decide +kernel
 def orthogonalBasis (d : Nat) : Bool :=
   let b := tracelessBasis d
@@ -307,7 +315,7 @@ theorem sectors :
     sectorCount objectTwoPoint (recs 3 2) (-1) 1 = 42 ∧ sectorCount objectTwoPoint (recs 3 2) (-1) (-1) = 3 := by
   decide +kernel
 
-/-- La somme des quatre secteurs vaut le nombre total d'enregistrements. -/
+/-- The four sectors sum to the total number of records. -/
 theorem sector_total :
     sectorCount objectTwoPoint (recs 3 2) 1 1 + sectorCount objectTwoPoint (recs 3 2) 1 (-1) +
       sectorCount objectTwoPoint (recs 3 2) (-1) 1 + sectorCount objectTwoPoint (recs 3 2) (-1) (-1) = 172 := by

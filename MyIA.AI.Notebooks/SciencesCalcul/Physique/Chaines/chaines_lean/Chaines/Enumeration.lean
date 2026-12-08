@@ -5,19 +5,27 @@ Portage pedagogique du fichier amont `ChainAlpha.lean` de A. D. Wissner-Gross
 (depot physical-superintelligence/chain-theory, revision a28db899). Le depot
 declare Apache-2.0 et CC-BY-4.0 ; la licence qui couvre ce fichier n'est pas
 etablie par l'archive, donc les deux sont nommees et l'attribution est
-conservee. Le portage est verifie sous Lean v4.33.0. Le fichier amont est
-conserve au gisement bibliographique ; il n'est pas importe ici. Les nombres
-169 et 172 ne sont pas lus dans une sortie : ils sont recalcules par le noyau
-a partir des definitions de slots, de bases et de produits.
+conservee. L'amont epingle Lean v4.35.0 ; ce portage est verifie sous la
+toolchain du depot, v4.33.0. Le fichier amont est conserve au gisement
+bibliographique ; il n'est pas importe ici. Les nombres 169 et 172 ne sont pas
+lus dans une sortie : ils sont recalcules par le noyau a partir des
+definitions de slots, de bases et de produits.
 
-Le module se limite a l'enumeration : les parties 2, 5 et 6 de l'amont
-(algebre du lien, selection, faits complementaires) ne sont pas reprises.
+Le module puise dans les parties 0, 1 et 3 de l'amont (arithmetique exacte,
+definitions, enregistrements et leurs secteurs), sans les reprendre en entier.
+Les parties 2 (algebre du lien), 4 (la valeur), 5 (selection), 6 (faits
+complementaires) et 7 (theoreme principal et rapport d'axiomes) ne sont pas
+reprises, non plus que le paragraphe 1.9 de la partie 1 (definitions servant
+seulement a la selection). La valeur et le theoreme principal attendent un
+grain suivant : les chercher ici serait vain. La numerotation des sections
+ci-dessous est celle de ce module ; elle ne suit pas celle de l'amont. Le seul
+ajout au contenu amont est `sector_total`, calcule par le noyau.
 -/
 set_option autoImplicit false
 
 namespace Chaines
 
--- Partie 1. Outils exacts
+-- Section 1. Outils exacts
 def neZ (x : Int) : Bool := decide (x ≠ 0)
 def eqZ (x y : Int) : Bool := decide (x = y)
 /-- Chaque element satisfait `q`, et chaque paire de positions distinctes satisfait `p`. -/
@@ -84,7 +92,7 @@ def commG (a b : Mat GI) : Mat GI := subG (mulG a b) (mulG b a)
 def isZeroG (a : Mat GI) : Bool := a.all (·.all (· == GI.zero))
 end Mat
 
--- Partie 2. Les deux points et les slots
+-- Section 2. Les deux points et les slots
 structure TwoPoint where
   center : Nat
   read1  : Nat × Nat
@@ -105,7 +113,7 @@ def slotEnd (s : Nat) : Nat := s % 2
 def slotDim (dA dB s : Nat) : Nat := if slotEnd s = 0 then dA else dB
 def slotBasis (dA dB s : Nat) : List (Mat Int) := tracelessBasis (slotDim dA dB s)
 
--- Partie 3. Assignations, produits et enregistrements
+-- Section 3. Assignations, produits et enregistrements
 /-- Echange des deux lectures, sur les slots. -/
 def exch (s : Nat) : Nat := (s + 2) % 4
 
@@ -227,7 +235,7 @@ def recs (dA dB : Nat) : List Rec :=
 /-- Enregistrements sous forme de combinaisons formelles. -/
 def records (dA dB : Nat) : List Formal := (recs dA dB).map Rec.form
 
--- Partie 4. Les deux echanges
+-- Section 4. Les deux echanges
 /-- Qudit du slot s d'une configuration a deux points : l'extremite lue des deux lectures est le
 centre partage (slot d'extremite 0 ; la regle d'extremite fait du centre l'extremite lue) ;
 l'extremite eloignee de la lecture r est le qudit eloigne de son lien. -/
@@ -268,14 +276,14 @@ def sigY (t : TwoPoint) (r : Rec) : Int :=
   if survives r (if moved t r.form then some (r.form.map (fun u => (u.1, exchAssign u.2))) else none)
   then -1 else 1
 
--- Partie 5. L'objet qutrit-qubit
+-- Section 5. L'objet qutrit-qubit
 def objectTwoPoint : TwoPoint where
   center := 0
   read1 := (0, 1)
   read2 := (0, 2)
   state := (0, 3)
 
--- Partie 6. Comptage et secteurs
+-- Section 6. Comptage et secteurs
 theorem basis_sizes : (tracelessBasis 3).length = 8 ∧ (tracelessBasis 2).length = 3 := by decide +kernel
 def orthogonalBasis (d : Nat) : Bool :=
   let b := tracelessBasis d
