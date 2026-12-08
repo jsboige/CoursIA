@@ -32,9 +32,9 @@ issue-register), NEVER the green conclusion.
 
 Usage::
 
-    python scripts/orphan_branch_scan.py --dry-run      # log only, no comment
-    python scripts/orphan_branch_scan.py                # upsert report (CI)
-    python scripts/orphan_branch_scan.py --limit 200    # merged PRs to scan
+    python scripts/ci/orphan_branch_scan.py --dry-run      # log only, no comment
+    python scripts/ci/orphan_branch_scan.py                # upsert report (CI)
+    python scripts/ci/orphan_branch_scan.py --limit 200    # merged PRs to scan
 
 Exit code is always 0 (advisory).
 """

@@ -90,7 +90,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from grain_tag import parse_grain_tag  # noqa: E402
 from variation_light_cap import LIGHT_GENRES  # noqa: E402

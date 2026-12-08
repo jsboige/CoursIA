@@ -3,9 +3,9 @@
 
 A PR whose base is NOT ``main`` delivers its content onto a branch. If that
 branch is never wired to main afterwards, the deliverable is orphaned (see
-orphan_branch_scan.py, part (b)). This tool signals the risk AT PR TIME: it
-labels the PR ``base-not-main`` and posts an advisory comment telling the
-reader whether the base currently has an open PR towards main.
+scripts/ci/orphan_branch_scan.py, part (b)). This tool signals the risk AT PR
+TIME: it labels the PR ``base-not-main`` and posts an advisory comment telling
+the reader whether the base currently has an open PR towards main.
 
 The count of open PRs on the base is what makes the warning useful:
 

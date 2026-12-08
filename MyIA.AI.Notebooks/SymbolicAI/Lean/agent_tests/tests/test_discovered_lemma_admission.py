@@ -55,7 +55,7 @@ class _FakeIndex:
 
 
 def _search_tools(tmp_path, monkeypatch, index_names=None,
-                  declare_local: str = ""):
+                  declare_local: str = "", oracle=None):
     target_dir = tmp_path / "GameTheory"
     target_dir.mkdir(exist_ok=True)
     target = target_dir / "Fake.lean"
@@ -63,6 +63,11 @@ def _search_tools(tmp_path, monkeypatch, index_names=None,
     if declare_local:
         body += declare_local + "\n"
     target.write_text(body, encoding="utf-8")
+
+    # Hermetic by default: no exact oracle unless a test supplies one, so a
+    # real dump on the machine never leaks into these assertions.
+    monkeypatch.setattr(admission, "environment_index_or_none",
+                        lambda lake_root=None: oracle)
 
     if index_names is None:
         monkeypatch.setattr(admission, "mathlib_index_or_none",
@@ -389,3 +394,89 @@ def test_declaration_of_underscored_folder_is_not_lake_confirmed(tmp_path,
     assert "The project declares" not in out
     assert state.discovered_lemmas[0].startswith("coopValue:")
     assert "[unconfirmed name" in state.discovered_lemmas[0]
+
+
+# ── the exact oracle: Lean's own environment authorises a refusal (#31082) ──
+
+class _FakeOracle:
+    """Stand-in for ``lean_environment_index.EnvironmentIndex``."""
+
+    key = "leanprover-lean4-v4.33.0__aaaaaaaaaaaa"
+
+    def __init__(self, names):
+        self.names = set(names)
+
+    def contains(self, name):
+        return name in self.names
+
+    def __len__(self):
+        return len(self.names)
+
+
+def test_exact_oracle_confirms_a_name_the_static_index_misses(tmp_path,
+                                                              monkeypatch):
+    """``Nat.add_zero`` is in Lean's environment and not in the static index:
+    the oracle confirms it, so the name enters without the label."""
+    oracle = _FakeOracle({"Nat.add_zero"})
+    st, state = _search_tools(tmp_path, monkeypatch, index_names={"mem_univ"},
+                              oracle=oracle)
+    out = st.add_discovered_lemma("Nat.add_zero", "n + 0 = n", "Nat")
+    assert out == "Added lemma: Nat.add_zero"
+    assert "[unconfirmed name" not in state.discovered_lemmas[0]
+
+
+def test_exact_oracle_refuses_an_absent_name_with_a_json_error(tmp_path,
+                                                               monkeypatch):
+    """The one source that may refute is Lean's environment: a name it does
+    not hold is refused, and the state is not mutated."""
+    oracle = _FakeOracle({"Nat.add_zero", "Eq.refl"})
+    st, state = _search_tools(tmp_path, monkeypatch,
+                              index_names={"geom_sum_range"}, oracle=oracle)
+    out = st.add_discovered_lemma("Mathlib.geom_sum_range_fake", "statement",
+                                  "Mathlib")
+    payload = json.loads(out)
+    assert payload["admitted"] is False
+    assert payload["reason"] == "not_in_environment"
+    assert "exact oracle" in payload["error"]
+    assert payload["suggestions"] == []
+    assert state.discovered_lemmas == []
+
+
+def test_exact_oracle_short_name_suggestion_reaches_the_refusal(tmp_path,
+                                                               monkeypatch):
+    """A refusal still carries what the project declares, so the agent can
+    correct itself in one turn (the suggestion shares the short name)."""
+    oracle = _FakeOracle({"Nat.add_zero"})
+    st, state = _search_tools(
+        tmp_path, monkeypatch, index_names={"mem_univ"},
+        declare_local="theorem coopValue : True := trivial", oracle=oracle)
+    payload = json.loads(st.add_discovered_lemma("Finset.coopValue", "s", "GT"))
+    assert payload["reason"] == "not_in_environment"
+    assert payload["suggestions"] == ["coopValue"]
+    assert state.discovered_lemmas == []
+
+
+def test_no_oracle_keeps_the_unconfirmed_label_on_a_real_name(tmp_path,
+                                                              monkeypatch):
+    """Oracle absent (absent, empty or stale all land here): the measured
+    false refusals stay impossible -- a true name is stored, labelled."""
+    st, state = _search_tools(tmp_path, monkeypatch, index_names={"mem_univ"},
+                              oracle=None)
+    out = st.add_discovered_lemma("Nat.add_zero", "n + 0 = n", "Nat")
+    assert out.startswith("Added lemma (UNCONFIRMED): Nat.add_zero")
+    assert "No consulted source declares this exact name" in out
+    assert "[unconfirmed name" in state.discovered_lemmas[0]
+
+
+def test_local_declaration_wins_before_the_oracle(tmp_path, monkeypatch):
+    """A name the project declares is confirmed by the sources even when the
+    oracle does not hold it (a freshly written declaration is not in a dump
+    built before it)."""
+    oracle = _FakeOracle({"Nat.add_zero"})
+    st, state = _search_tools(
+        tmp_path, monkeypatch, index_names={"mem_univ"},
+        declare_local="noncomputable def coopValue (R d : ℝ) : ℝ := R / (1 - d)",
+        oracle=oracle)
+    out = st.add_discovered_lemma("coopValue", "cooperative value", "local")
+    assert out == "Added lemma: coopValue"
+    assert state.discovered_lemmas[0].startswith("coopValue:")
