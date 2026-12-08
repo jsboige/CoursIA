@@ -1,9 +1,10 @@
 - name: "GameTheory-18 Capstone-Metajeux"
   family: GameTheory/.NET-Parity
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 27 cellules de chaque cote dont 9 de code, 25 titres markdown, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."
     - "Le seul titre qui differe est le titre de niveau 1 : le carnet C# porte la mention « (twin C# / .NET) ». Les 24 autres titres sont identiques au caractere pres et dans le meme ordre."
     - "Implementation independante : Python avec `numpy`/`random`/`collections`, C# en BCL seule (`System`, `System.Linq`, `System.Diagnostics` pour la mesure de temps). Aucun moteur externe d'un cote ni de l'autre."
+    - "2026-12-08 (myia-po-2023:CoursIA, #31145) : les deux carnets sont renommes 18 -> 03c (capstone du groupe 17). Les deux chemins de cette declaration suivent ; le nom de la paire est laisse tel quel (cle de registre, le sujet du capstone ne change pas)."
