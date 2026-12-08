@@ -1,0 +1,13 @@
+- name: "ICT-03c-ChimericArraysKinAggregation C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pair solver-free by design on both sides: the local sorting dynamics (SelfSortingArray, KinSortingArray) and the aggregation/sortedness metrics are hand-written on both sides (Python ict package, C# BCL-only). The C# twin is a DECLARED pedagogical copy: .NET Interactive cannot import the Python ict/ package, so it natively reimplements the dynamics and the metrics (organ-first rule, declared escape hatch)."
+  known_differences:
+    - "Portage C# (.NET Interactive) du jumeau Python. Copie pedagogique DECLAREE dans le body de la PR et en en-tete du carnet : le jumeau C# est auto-suffisant (BCL pure, aucun paquet NuGet), il reimplente natively la dynamique de tri locale et les metriques du package ict/ Python."
+    - "Le generateur pseudo-alatoire est porte bit a bit : la classe Mt19937 rejoue le MT19937 de CPython (init_genrand + init_by_array + getrandbits avec rejet + randbelow + shuffle Fisher-Yates a rebours). Tout tirage conduit par random.Random(seed) dans le jumeau Python rejoue chiffre a chiffre (cellules 12, 14, 17 et gates G1, G3, G4 : valeurs attendues identiques)."
+    - "Les permutations initiales (cellules 04, 07, 09 et gate G2) sont TIREES DECLARE : le jumeau Python tire np.random.default_rng(seed).permutation (NumPy PCG64) ; le jumeau C# re-tire au MT19937 porte (Ict03c.Perm). Meme loi uniforme, echantilleur different -- precedent ICT-04b G3. Les resultats structurels (40/40 non tries, zero exact) sont robustes au tirage ; les moyennes quantitatives sont lues dans les sorties reelles du carnet, jamais copiees du jumeau Python."
+    - "Les figures sont en caracteres (rampe 4 niveaux . :=#, valeurs normalisees) : convention des jumeaux C# de la serie, a la place des figures matplotlib du jumeau Python."
+    - "Fin de ligne : les sorties du kernel .NET sont terminees par CRLF, celles du kernel Python par LF. La parite est mesuree sur le contenu de code, pas sur les sorties de rendu."
