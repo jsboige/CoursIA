@@ -47,7 +47,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-18 |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/IIT/iit_lean` | 3 | 1 | declare | couverte | ok (4) | - | 2026-10-24 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | hors matrice | non consomme | - | 2026-12-08 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-12-08 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean` | 3 | 2 | declare | couverte | ok (1) | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | 3 | 2 | declare | couverte | non consomme | - | 2026-10-07 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-06-15 |
