@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 41339edd6a08947b9ef2d506e4ec0c26a5603441
+csharp_sha: 9e0511b1979bfd1b728fa6aed0f2d3da42b0763e
+content_python_sha: 38c6ad32fa75f3e3feabaa8fda0e34c0a7d490345cb0b1fe8162d2c69b8b74e2
+content_csharp_sha: 03344c0bd763df6fd40b37a4b2a910b6d1cc993bff3ac7594f8d4a643c71ae91
+reason: Rescellement apres le retrait de la banniere discovery .NET Interactive du
+  carnet C# (outil canonique strip_probe_banner.py --variant discovery), effectue
+  avant ce --update comme l'impose l'ordre de la revue Hermes du 07/12 ; le blob C#
+  a deplace, les quatre empreintes sont rescelees sur le contenu de la tete courante.
+audit_kind: manual

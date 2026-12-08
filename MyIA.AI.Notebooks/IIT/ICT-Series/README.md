@@ -130,7 +130,7 @@ Le point de départ de l'escalier : une grille qui se trie elle-même, et les co
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-03-SelfSortingMorphogenesis-Python](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | **Tête de la sous-série** — Le tri auto-organisé comme morphogenèse : trajectoire dans le morphospace, robustesse aux cellules défectueuses, délai de gratification, auto-réparation, impasses chimériques |
+| [ICT-03-SelfSortingMorphogenesis-Python](ICT-03-SelfSortingMorphogenesis-Python.ipynb) · [jumeau C#](ICT-03-SelfSortingMorphogenesis-CSharp.ipynb) | **Tête de la sous-série** — Le tri auto-organisé comme morphogenèse : trajectoire dans le morphospace, robustesse aux cellules défectueuses, délai de gratification, auto-réparation, impasses chimériques. Le **jumeau C#** réécrit le moteur en BCL pure (aucun paquet NuGet), reprend les tirages `numpy` de la source en tableaux littéraux et porte le planificateur **bit à bit** (MT19937 de CPython) : même trajectoire, mêmes mesures, mêmes conclusions |
 
 ![Métriques d'auto-réparation : gauche « Inversions (désordre global) » 60→0 en ~220 pas, droite « Sortedness vs erreur de monotonie » (sortedness 0.5→1.0 croissante, erreur locale qui décroît)](assets/readme/ict2-selfsorting.png)
 
