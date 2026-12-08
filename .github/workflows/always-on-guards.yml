@@ -263,7 +263,7 @@ jobs:
         run: pip install --quiet pyyaml Pillow pytest
 
       - name: "Vérifier les motifs des listings Quarto (#25680)"
-        run: python scripts/check_quarto_listings.py
+        run: python scripts/ci/check_quarto_listings.py
 
       # -----------------------------------------------------------------
       # BODY LIVE (#15697) : les organes qui lisent le corps (tag Grain:,
@@ -713,7 +713,7 @@ jobs:
       # lever un warning par sa trivialite (en contre-exemple, une correction
       # de 2 lignes d'un bug critique serait acceptable) ». Le contre-exemple
       # interdit la taille comme critere PRINCIPAL -> croisement de trois
-      # signaux dans scripts/check_trivial_diff.py : genre META (light-genre
+      # signaux dans scripts/ci/check_trivial_diff.py : genre META (light-genre
       # G-VAR-2) ET volume sous le bar ancre ET aucune exception ecrite
       # (forme #15719). Le fix 2-lignes d'un bug reel echappe par la jambe
       # GENRE (tooling/notebook-*/qc/lean ne sont pas META) -- sans exception.
@@ -760,7 +760,7 @@ jobs:
           json.dump(result, open('/tmp/campaign_prs.json', 'w', encoding='utf-8'))
           PY
 
-          python3 scripts/check_trivial_diff.py --pr-json /tmp/pr_full.json \
+          python3 scripts/ci/check_trivial_diff.py --pr-json /tmp/pr_full.json \
             --campaign-prs-file /tmp/campaign_prs.json > /tmp/trivial.json 2>/tmp/trivial.err || true
 
           echo "--- detector output ---"
