@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from check_i18n_siblings import (  # noqa: E402
     _drift_detail,
+    _in_scratch,
     check_en_built,
     check_pair,
     enclosing_lake,
@@ -446,6 +447,72 @@ def test_find_en_files_skips_excluded(tmp_path):
     found = {p.name for p in find_en_files([tmp_path])}
     assert "Good_en.lean" in found
     assert "Vendored_en.lean" not in found
+
+
+def test_repo_wide_scan_skips_agent_scratch(tmp_path):
+    # #24143: a stray `*_en.lean` copy in the gitignored scratch tree counted as
+    # an ORPHAN and flipped `--all` to exit 1 on a healthy checkout. Only the
+    # repo-wide scan skips it; the default call keeps the path literal.
+    good = tmp_path / "Good_en.lean"
+    good.write_text("x", encoding="utf-8")
+    scratch = tmp_path / ".tmp" / "probe" / "Foo_en.lean"
+    scratch.parent.mkdir(parents=True)
+    scratch.write_text("x", encoding="utf-8")
+    assert {p.name for p in find_en_files([tmp_path])} == {"Good_en.lean", "Foo_en.lean"}
+    assert {p.name for p in find_en_files([tmp_path], repo_wide=True)} == {"Good_en.lean"}
+
+
+def test_scratch_counts_only_below_the_scanned_root(tmp_path):
+    # A checkout stored under a `.tmp` component is not scratch: scanning it
+    # repo-wide must not skip everything (a silent "nothing to check" exit 0).
+    # Only a scratch directory INSIDE the scanned root is skipped.
+    checkout = tmp_path / ".tmp" / "clone"
+    inner = checkout / ".tmp" / "before"
+    inner.mkdir(parents=True)
+    tracked = checkout / "Baz_en.lean"
+    tracked.write_text("x", encoding="utf-8")
+    (inner / "Qux_en.lean").write_text("x", encoding="utf-8")
+    assert {p.name for p in find_en_files([checkout], repo_wide=True)} == {"Baz_en.lean"}
+    # The scanned root itself is never scratch, whatever its name.
+    root_named_tmp = tmp_path / "elsewhere" / ".tmp"
+    root_named_tmp.mkdir(parents=True)
+    (root_named_tmp / "Top_en.lean").write_text("x", encoding="utf-8")
+    assert {p.name for p in find_en_files([root_named_tmp], repo_wide=True)} == {"Top_en.lean"}
+
+
+def test_path_outside_the_root_is_not_scratch(tmp_path):
+    # Documented contract: a path that cannot be made relative to the scanned
+    # root stays in scope — the gate errs strict (a possible ORPHAN), never lax.
+    root = tmp_path / "checkout"
+    root.mkdir()
+    outside = tmp_path / ".tmp" / "elsewhere" / "Loose_en.lean"
+    assert _in_scratch(outside, root) is False
+    inside = root / ".tmp" / "before" / "Kept_en.lean"
+    assert _in_scratch(inside, root) is True
+
+
+def test_main_all_scan_skips_scratch_but_an_explicit_path_does_not(
+        tmp_path, capsys, monkeypatch):
+    # The wiring matters as much as the helper: `--all` is the only caller that
+    # scans repo-wide, and it derives the root from this file's own location.
+    (tmp_path / "Mod.lean").write_text("namespace Fixture.Mod\ndef x := 1\n", encoding="utf-8")
+    (tmp_path / "Mod_en.lean").write_text(
+        "namespace Fixture.Mod_en\ndef x := 1\n", encoding="utf-8")
+    scratch = tmp_path / ".tmp" / "probe" / "Foo_en.lean"
+    scratch.parent.mkdir(parents=True)
+    scratch.write_text("theorem foo : True := trivial\n", encoding="utf-8")
+    monkeypatch.setattr(
+        "check_i18n_siblings.__file__",
+        str(tmp_path / "scripts" / "lean" / "check_i18n_siblings.py"),
+    )
+
+    assert main(["--all"]) == 0
+    out = capsys.readouterr().out
+    assert "ORPHAN" not in out and "0 orphan" in out
+
+    # Without --all the very same tree is an explicit PATH: scratch stays literal.
+    assert main([str(tmp_path)]) == 1
+    assert "ORPHAN" in capsys.readouterr().out
 
 
 def test_real_conway_pairs_are_byte_identical():

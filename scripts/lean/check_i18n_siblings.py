@@ -99,6 +99,15 @@ EXCLUDE_PARTS = frozenset(
      "node_modules", "foundry-lib"}
 )
 
+# Agent scratch (``<repo>/.tmp/``, gitignored by ``*.tmp``): never tracked, so
+# never part of the repository that ``--all`` measures (#24143). A stray
+# ``*_en.lean`` copy there counted as an ORPHAN and flipped ``--all`` to exit 1
+# on a healthy ``main`` checkout. Skipped by the repo-wide scan ONLY, and only
+# BELOW the scanned root: an explicit PATH argument stays literal (a scratch
+# copy can still be measured on purpose), and a checkout itself stored under a
+# ``.tmp`` component is not scratch.
+SCRATCH_PARTS = frozenset({".tmp"})
+
 # Lines that legitimately differ between an FR canonical and its EN mirror.
 _STRUCTURAL_LINE = re.compile(r"^\s*(import|open|namespace|end)\b")
 
@@ -588,13 +597,28 @@ def check_pair(fr_path: Path, en_path: Path) -> tuple[str, str]:
     return "DRIFT", _drift_detail(fr_blocks, en_blocks, fr_path, en_path)
 
 
-def _excluded(path: Path) -> bool:
-    return any(part in EXCLUDE_PARTS for part in path.parts)
+def _in_scratch(path: Path, root: Path) -> bool:
+    """``path`` sits under a scratch directory INSIDE ``root``. Only the
+    components below ``root`` count; a path that cannot be made relative to
+    ``root`` is NOT scratch (the file stays in scope, i.e. the gate errs
+    strict, never lax)."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return False
+    return any(part in SCRATCH_PARTS for part in rel.parts)
 
 
-def find_en_files(paths: list[Path]) -> list[Path]:
+def _excluded(path: Path, repo_wide: bool = False, root: Path | None = None) -> bool:
+    if any(part in EXCLUDE_PARTS for part in path.parts):
+        return True
+    return repo_wide and root is not None and _in_scratch(path, root)
+
+
+def find_en_files(paths: list[Path], repo_wide: bool = False) -> list[Path]:
     """Collect ``*_en.lean`` files from the given files/directories, skipping
-    out-of-scope trees and de-duplicating."""
+    out-of-scope trees and de-duplicating. ``repo_wide`` (the ``--all`` scan)
+    additionally skips agent scratch, which git never tracks."""
     found: list[Path] = []
     seen: set[Path] = set()
     for raw in paths:
@@ -609,7 +633,7 @@ def find_en_files(paths: list[Path]) -> list[Path]:
             candidates = []
         for f in candidates:
             rf = f.resolve()
-            if _excluded(f) or rf in seen:
+            if _excluded(f, repo_wide, p) or rf in seen:
                 continue
             seen.add(rf)
             found.append(f)
@@ -706,7 +730,7 @@ def main(argv: list[str] | None = None) -> int:
         norm = str(Path(raw)).replace("\\", "/")
         allow_unbuilt.add(norm)
 
-    en_files = find_en_files(scan_paths)
+    en_files = find_en_files(scan_paths, repo_wide=args.all)
     if not en_files:
         print("No *_en.lean sibling files found — nothing to check.")
         return 0
