@@ -31,11 +31,57 @@ Un `--basetemp` passe en ligne de commande reste **prioritaire** : c'est lui
 qui fait foi quand une execution a besoin d'un scratch particulier (xdist
 derive deja le sien par worker : `basetemp/<worker>`,
 `xdist/workermanage.py`).
+
+## Restauration des repertoires de bibliotheques (#30138)
+
+Un import tiers peut retirer `site-packages` de `sys.path` sans jamais le
+remettre. Le cas mesure : la distribution `quantconnect-stubs` (declaree en
+`MyIA.AI.Notebooks/QuantConnect/requirements.txt` pour l'autocompletion IDE)
+pose `venv/Lib/site-packages/QuantConnect/__init__.py`, qui fait
+`sys.path.remove(<site-packages>)` puis `from clr import AddReference`. Sans
+`pythonnet`, l'import leve `ModuleNotFoundError` **avant** la ligne qui
+restaure `sys.path` : l'entree reste perdue pour tout le processus, et tout
+module importe ensuite perd ses bibliotheques tierces.
+
+Ce paquet est importe pendant la collecte parce que `pytest.ini` porte
+`consider_namespace_packages = true` (requis par #22735) : la resolution
+derive le nom `QuantConnect.scripts.tests.<module>` et `is_importable`
+appelle `importlib.util.find_spec`, qui importe le paquet. L'echec est avale
+par `_pytest/pathlib.py` (`except ImportError: return False`), donc pytest
+poursuit avec un `sys.path` casse.
+
+Le garde ci-dessous remet les repertoires de bibliotheques du Python courant
+des qu'ils manquent, avant chaque collecte et avant chaque test. Il a
+d'abord vecu en parade locale dans `cross-series/matching-cv/conftest.py`
+(#30078) ; il est ici pour toute suite, et la parade locale a ete retiree.
 """
 
 import os
 import shutil
+import sys
+import sysconfig
 from pathlib import Path
+
+
+def _site_dirs() -> tuple[str, ...]:
+    """Repertoires de bibliotheques du Python courant, existants et uniques."""
+    paths = sysconfig.get_paths()
+    found: list[str] = []
+    for key in ("purelib", "platlib"):
+        path = paths.get(key)
+        if path and os.path.isdir(path) and path not in found:
+            found.append(path)
+    return tuple(found)
+
+
+_SITE_DIRS = _site_dirs()
+
+
+def _restore_sys_path() -> None:
+    """Remet les repertoires de bibliotheques qu'un import tiers a retires."""
+    for path in _SITE_DIRS:
+        if path not in sys.path:
+            sys.path.append(path)
 
 
 def _scratch_base(rootpath: Path) -> Path:
@@ -57,6 +103,19 @@ def pytest_configure(config):
     session.parent.mkdir(parents=True, exist_ok=True)
     config.option.basetemp = str(session)
     config._coursia_scratch = session
+
+
+def pytest_collectstart(collector):
+    """L'import d'un module de test peut casser `sys.path` (#30138)."""
+    _restore_sys_path()
+
+
+def pytest_collection_modifyitems(session, config, items):
+    _restore_sys_path()
+
+
+def pytest_runtest_setup(item):
+    _restore_sys_path()
 
 
 def pytest_sessionfinish(session, exitstatus):
