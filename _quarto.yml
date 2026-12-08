@@ -527,6 +527,7 @@ project:
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/README.md"
+    - "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/examples/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean/README.md"

@@ -31646,7 +31646,7 @@ L'Epic Terry Tao 2026 est complète au sens de notre serie : on a digeste les **
 - PR #10761 (Phase 1 Sendov corps, MERGEABLE).
 - Carnet courant (Phase 2 Analysis, ANALYSE-02).
 - Lean-12 Sensitivity (Huang), Lean-13 Kochen-Specker, Lean-15b Grothendieck, Lean-17 Knots, A* Optimalite (Search-03e), ANALYSE-01 Sendov.",,,,,,,,32f8550a6b55a3fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,e4e4eee03c2349f5,"# GALOIS-01 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,e4e4eee03c2349f5,"# GALOIS-01 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
 
 **Série** : SymbolicAI / Lean — Théorie des groupes sporadiques et problème inverse de Galois
 
@@ -31670,7 +31670,7 @@ La confusion entre ces deux énoncés serait la même que celle entre « ce grou
 et « ce groupe apparaît comme groupe de symétries d'une équation polynomiale à coefficients rationnels ».
 Le premier est un fait de théorie des groupes finis ; le second est un fait de théorie des nombres
 algébriques — et il a résisté quarante ans de plus.",,,,,,,,e4e4eee03c2349f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
 
 Le **problème inverse de Galois**, posé dans l'ère Hilbert (1890s), demande : *tout groupe fini
 est-il le groupe de Galois d'une extension de ℚ ?* Hilbert lui-même contribue l'irréductibilité
@@ -31694,7 +31694,7 @@ sporadiques est complet.
 M₂₃ lui-même naît plus tôt : c'est le **groupe d'automorphismes du système de Steiner
 S(4,7,23)** — le **design de Witt** — découvert par Ernst Witt (1938) via la construction
 de Leech. C'est par ce système combinatoire que la preuve Lean ci-dessous l'attrape.",,,,,,,,20d8590e2dc77b9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,5ac94148,markdown,fr,a356c652bf47a1e2,"## 2. Attributions — qui a prouvé quoi, et sous quelle licence
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,5ac94148,markdown,fr,a356c652bf47a1e2,"## 2. Attributions — qui a prouvé quoi, et sous quelle licence
 
 Ce notebook assemble trois couches de travail, chacune crédité à sa source, et un témoin croisé externe (annexes C-D) :
 
@@ -31709,7 +31709,7 @@ Ce notebook assemble trois couches de travail, chacune crédité à sa source, e
 aucun `axiom` déclaré — la preuve repose uniquement sur les axiomes standard de Mathlib
 (`propext`, `Classical.choice`, `Quot.sound`). L'en-tête amont mentionne une assistance
 « Claude Code (Fable 5, 1M context) » dans le développement — conservée telle quelle.",,,,,,,,a356c652bf47a1e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,21fed7ef,code,fr,d27f545f0af4e509,"import sys, re, time
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,21fed7ef,code,fr,d27f545f0af4e509,"import sys, re, time
 from pathlib import Path
 
 # Pattern de la serie : utilitaires Lean cross-plateforme (Epic #2314)
@@ -31739,14 +31739,14 @@ print('  sorry en position de preuve :', n_sorry_term,
 print('  native_decide :', len(re.findall('native_decide', code_only)), '; axiom declares :', len(re.findall('^axiom [A-Za-z]', code_only, re.M)))
 print(""En-tete licence  :"", src.splitlines()[1][:75])
 ",,,,,,,,d27f545f0af4e509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,6f81858e,markdown,fr,b40fe600819f677d,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,6f81858e,markdown,fr,b40fe600819f677d,"### Interprétation
 
 Le lake `galois_lean` (toolchain v4.33.0, Mathlib épinglé) porte la preuve amont **vendored** :
 le fichier `M23Lean4Web.lean` contient toute la couche M₂₂ dont dépend M₂₃,
 la construction de M₂₃ comme sous-groupe de Perm(23), sa cardinalité et sa simplicité.
 Le compteur d'import confirme la politique d'axiomes annoncée : aucune
 preuve trouée, aucune décision déléguée au noyau natif sans preuve.",,,,,,,,b40fe600819f677d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,62d7b786,markdown,fr,302e12cf8506ef3c,"## 3. M₂₃ exécuté — le groupe prouvé à l'écran
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,62d7b786,markdown,fr,302e12cf8506ef3c,"## 3. M₂₃ exécuté — le groupe prouvé à l'écran
 
 L'énoncé 1 n'est pas raconté : il est **exécuté**. La cellule suivante fait trois choses :
 
@@ -31755,7 +31755,7 @@ L'énoncé 1 n'est pas raconté : il est **exécuté**. La cellule suivante fait
 3. `#print axioms` — la liste exhaustive des axiomes sur lesquels repose la preuve.
    C'est l'audit d'intégrité : **tout ce qui n'est pas dans la liste blanche standard
    (`propext`, `Classical.choice`, `Quot.sound`) viderait le théorème** (règle §B du dépôt).",,,,,,,,302e12cf8506ef3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,a7ca4c6a,code,fr,b803b16e82cf3250,"import time
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,a7ca4c6a,code,fr,b803b16e82cf3250,"import time
 t0 = time.time()
 rc_build, out_build, err_build = run_lake(GALOIS_WSL, 'build', timeout=1200)
 combined = (out_build or '') + (err_build or '')
@@ -31763,7 +31763,7 @@ tail = combined.strip().splitlines()[-4:] if combined.strip() else ['(aucune sor
 print(f""lake build rc={rc_build}"")
 print('\n'.join(tail))
 print(f""[lake build en {time.time()-t0:.1f}s]"")",,,,,,,,b803b16e82cf3250,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e08f55f6,code,fr,6254fb48d57f8e92,"snippet = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e08f55f6,code,fr,6254fb48d57f8e92,"snippet = """"""
 import Galois.M23Lean4Web
 
 -- Les deux theoremes, enonces par Lean lui-meme
@@ -31785,7 +31785,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet, timeout=900, snippet_id='m23_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,6254fb48d57f8e92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,1374a2ba,markdown,fr,7a1dc4f1be105895,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,1374a2ba,markdown,fr,7a1dc4f1be105895,"### Interprétation
 
 - **`Sporadic.card_M23 : Nat.card M23 = 10200960`** — l'ordre du groupe, calculé par une
   **chaîne de stabilisateurs Schreier–Sims matérialisée** dans la preuve : c'est du comptage
@@ -31800,7 +31800,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   du design de Witt S(4,7,23), et le fait que la liste en contient exactement 253.
   `PreservesHeptads` définit le sous-groupe de Perm(23) qui préserve le système — c'est la
   **définition combinatoire de M₂₃** — avec sa structure de groupe (`one`, `mul`).",,,,,,,,7a1dc4f1be105895,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,6bdfa409,markdown,fr,2a7386c7e472017e,"## 4. Le design de Witt S(4,7,23) — l'objet combinatoire
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,6bdfa409,markdown,fr,2a7386c7e472017e,"## 4. Le design de Witt S(4,7,23) — l'objet combinatoire
 
 M₂₃ se définit comme groupe d'automorphismes du **système de Steiner S(4,7,23)** : 23 points,
 des blocs de 7 points (les **heptades**), tels que **tout sous-ensemble de 4 points est contenu
@@ -31809,7 +31809,7 @@ C(23,4)/C(7,4) = 8855/35 = **253** — exactement ce que `heptadList_length` én
 
 Extrayons les 253 heptades du fichier Lean et vérifions la propriété définaire **indépendamment**
 (en Python, sans Lean) — deux sources de vérité qui se recoupent.",,,,,,,,2a7386c7e472017e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2e4ecf38,code,fr,24b14acc7157c726,"import itertools
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2e4ecf38,code,fr,24b14acc7157c726,"import itertools
 
 # Extraction des heptades depuis la source Lean (notation zero-based {a, b, ..., f, g})
 blocks_src = re.findall(r'\{(\d+(?:,\s*\d+){6})\}', src)
@@ -31831,7 +31831,7 @@ print(f""\n253 attendu (heptadList_length) <-> {n_heptads} extraits : ""
 print(f""Arithmetique du design : C(23,4)/C(7,4) = {len(list(itertools.combinations(range(23),4)))}""
       f""//{len(list(itertools.combinations(range(7),4)))} = ""
       f""{len(list(itertools.combinations(range(23),4)))//len(list(itertools.combinations(range(7),4)))}"")",,,,,,,,24b14acc7157c726,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e51728d5,code,fr,0cd2877c076745ff,"# Propriete definatoire (verification partielle, sous-ensemble des 4-subsets)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e51728d5,code,fr,0cd2877c076745ff,"# Propriete definatoire (verification partielle, sous-ensemble des 4-subsets)
 # La verification COMPLETE (8855 quadruplets) est l'Exercice 2.
 heptad_sets = [frozenset(h) for h in heptads_uniq]
 quads = list(itertools.combinations(range(23), 4))
@@ -31847,7 +31847,7 @@ for q in sample_quads:
         print(f""  ANOMALIE : {q} contenu dans {containing} heptades"")
 print(f""Echantillon de 200 quadruplets : {200 - bad}/200 dans exactement 1 heptade""
       + ("" -- PROPRIETE S(4,7,23) VERIFIEE SUR L'ECHANTILLON"" if bad == 0 else "" -- DEFAUT""))",,,,,,,,0cd2877c076745ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,dd8f4507,markdown,fr,35383936afa54507,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,dd8f4507,markdown,fr,35383936afa54507,"### Interprétation
 
 - L'extraction rend **253 heptades distinctes**, chacune de taille 7 sur les points {0..22} —
   concordant avec `heptadList_length` prouvé en Lean.
@@ -31859,7 +31859,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   `blockMap` en est l'action sur les blocs. La théorie des groupes finis rencontre la
   combinatoire des designs : c'est par ce chemin que Witt a construit M₂₃ en 1938, bien avant
   l'ordinateur.",,,,,,,,35383936afa54507,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,0971b5e7,markdown,fr,45c6a06f675f59ba,"## 5. La réalisation galoisienne — citée, pas formalisée
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,0971b5e7,markdown,fr,45c6a06f675f59ba,"## 5. La réalisation galoisienne — citée, pas formalisée
 
 L'énoncé 2 (M₂₃ groupe de Galois sur ℚ) repose sur une chaîne théorique que ce dépôt **ne
 formalise pas**. Elle est citée ici pour être honnête sur la frontière entre prouvé et rapporté :
@@ -31880,7 +31880,7 @@ cohomologie — mais **pas** le π₁ étale ni l'existence de Riemann. La phras
 noir sur blanc : **« M₂₃ est un groupe de Galois sur ℚ » n'est PAS formalisé dans ce dépôt** —
 il est prouvé dans le préprint, et vérifié computationnellement ci-dessous au niveau du
 polynôme, pas au niveau du groupe de Galois.",,,,,,,,45c6a06f675f59ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,57ef6cf8,code,fr,8ab48d9bf179842f,"# Le socle grothendieckien du depot : ce qui existe deja cote formel
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,57ef6cf8,code,fr,8ab48d9bf179842f,"# Le socle grothendieckien du depot : ce qui existe deja cote formel
 # (modules reels : la convention i18n #4980 adjoint un sibling _en a chaque
 #  module - exclu du denombrement pour que le compte reste celui des modules)
 gro = find_lean_project('grothendieck_lean')
@@ -31891,7 +31891,7 @@ for m in gro_modules[:14]:
 print(""  ..."" if len(gro_modules) > 14 else """")
 print(""\nChainon MANQUANT pour l'enonce 2 : pi1 etale / existence de Riemann -> non formalise"")
 ",,,,,,,,8ab48d9bf179842f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e1cbf1d6,markdown,fr,4fb737190eeeceed,"## 6. Le polynôme f₁ — manipulé pour de vrai
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e1cbf1d6,markdown,fr,4fb737190eeeceed,"## 6. Le polynôme f₁ — manipulé pour de vrai
 
 Le préprint produit un polynôme **explicite** de degré 23 à coefficients entiers dont le corps
 de décomposition sur ℚ a pour groupe de Galois M₂₃. Le dépôt compagnon
@@ -31903,7 +31903,7 @@ au total, 14 chiffres pour le plus grand, contenu 1, et `f1(3) mod (2^61−1) = 
 **Nous chargeons les coefficients ci-dessous et recalculons l'empreinte de toutes pièces.**
 C'est la vérification d'intégrité de la transcription : une seule erreur de chiffre casse
 l'empreinte.",,,,,,,,4fb737190eeeceed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,0d5598ec,code,fr,3b23c70058840807,"# Coefficients de f1, transcrits de polynomial_f1.gp (shaowuz/m23isgalois)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,0d5598ec,code,fr,3b23c70058840807,"# Coefficients de f1, transcrits de polynomial_f1.gp (shaowuz/m23isgalois)
 # coeff_f1[i] = coefficient de x^i ; l'entree x^22 est absente du fichier (coefficient 0)
 coeff_f1 = [
     -3150159884154, 19169943578802, -46185312415788, 53599151839311,
@@ -31928,7 +31928,7 @@ expected    = [23, 23, 219, 14, 1, 92254275456192]  # f1_expect de polynomial_f1
 print(""empreinte calculee :"", fingerprint)
 print(""empreinte attendue :"", expected)
 print(""TRANSCRIPTION INTEGRE"" if fingerprint == expected else ""ECART -- retranscrire !"")",,,,,,,,3b23c70058840807,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,63f67d15,code,fr,38bd8219045e21c7,"from sympy import Poly, symbols, factor_list, discriminant, GF
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,63f67d15,code,fr,38bd8219045e21c7,"from sympy import Poly, symbols, factor_list, discriminant, GF
 x = symbols('x')
 f1 = sum(c * x**i for i, c in enumerate(coeff_f1))
 poly = Poly(f1, x)
@@ -31944,7 +31944,7 @@ print(f""factorisation sur Q    : {n_factors} facteur(s) -> ""
 disc = discriminant(f1, x)
 print(f""discriminant           : {len(str(abs(disc)))} chiffres, signe {'+' if disc > 0 else '-'}"")
 print(f""  (non nul -> f1 separable : 23 racines complexes distinctes)"")",,,,,,,,38bd8219045e21c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,cad28d50,code,fr,21830481ab13921b,"# 4. Factorisations modulo quelques premiers -- les cycles de Frobenius
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cad28d50,code,fr,21830481ab13921b,"# 4. Factorisations modulo quelques premiers -- les cycles de Frobenius
 # factor_list(modulus=...) declenche en interne (sympy >= 1.13) une comparaison
 # d'entiers modulaires depreciee ; le warning associe imprime le chemin
 # site-packages de la machine d'execution. On le filtre : la comparaison vit
@@ -31958,7 +31958,7 @@ for p in (2, 3, 5, 7, 11):
     flp = factor_list(f1, modulus=p)
     degs = sorted(int(Poly(g, x, domain=GF(p)).degree()) * int(m) for g, m in flp[1])
     print(f""{p:>4} | {str(degs):<28} | {sum(degs)}"")",,,,,,,,21830481ab13921b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,4c33fd85,markdown,fr,5c9b423a56c42c0c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,4c33fd85,markdown,fr,5c9b423a56c42c0c,"### Interprétation
 
 - **Irréductible sur ℚ** : f₁ n'a aucun facteur rationnel — le corps ℚ(α) engendré par une
   racine est de degré 23, et le groupe de Galois (du corps de décomposition) agit
@@ -31975,8 +31975,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
   `GaloisGroup` + `GaloisProof` certifiant) et n'est **pas reproduite ici**. Notre chaîne
   sympy établit : degré 23 ✓, irréductible ✓, séparable ✓, Frobenius pairs ✓ — le socle
   computationnel, pas le théorème.",,,,,,,,5c9b423a56c42c0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f6e7da43,markdown,fr,2edb7813f4129e60,## 7. Exercices,,,,,,,,2edb7813f4129e60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,5abcf042,code,fr,0cf28ef1a3befec7,"# EXERCICE 1 : l'arithmetique de l'ordre de M23.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f6e7da43,markdown,fr,2edb7813f4129e60,## 7. Exercices,,,,,,,,2edb7813f4129e60,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,5abcf042,code,fr,0cf28ef1a3befec7,"# EXERCICE 1 : l'arithmetique de l'ordre de M23.
 # Objectif : verifier la decomposition multiplicative 10200960 = 253 * 40320
 # et la factorisation premiere |M23| = 2^7 * 3^2 * 5 * 7 * 11 * 23, puis expliquer
 # pourquoi 253 et 40320 apparaissent chacun naturellement dans le design de Witt.
@@ -31988,7 +31988,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : verifier |M23| / 23 == 443520 et chercher a quoi correspond ce nombre pour M22
 result = None  # TODO etudiant
 print(""Exercice 1 a completer : arithmetique de |M23|"")",,,,,,,,0cf28ef1a3befec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,b3127f64,code,fr,6156b39a2a928488,"# EXERCICE 2 : la propriete definatoire S(4,7,23) -- verification EXHAUSTIVE.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b3127f64,code,fr,6156b39a2a928488,"# EXERCICE 2 : la propriete definatoire S(4,7,23) -- verification EXHAUSTIVE.
 # Objectif : verifier que CHACUN des C(23,4) = 8855 quadruplets de points est contenu
 # dans exactement une heptade (la section 4 ne l'a fait que sur un echantillon de 200).
 # Indice : construire un index heptade -> frozenset, puis pour chaque quadruplet
@@ -31998,7 +31998,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : assert sur la totalite, et afficher le compte de quadruplets verifies
 result = None  # TODO etudiant
 print(""Exercice 2 a completer : verification exhaustive S(4,7,23)"")",,,,,,,,6156b39a2a928488,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,c414bd6e,code,fr,26c72377e4600c02,"# EXERCICE 3 : le second polynome f2 du depot compagnon.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,c414bd6e,code,fr,26c72377e4600c02,"# EXERCICE 3 : le second polynome f2 du depot compagnon.
 # Objectif : recuperer polynomial_f2.gp depuis https://github.com/shaowuz/m23isgalois,
 # transcrire les coefficients de f2, puis reproduire sur f2 les memes verifications
 # que la section 6 (empreinte, degre, irreductibilite sur Q, discriminant, factorisation
@@ -32011,7 +32011,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.i
 # Etape 3 : degre / irreductibilite / discriminant / factorisation mod p, meme format
 result = None  # TODO etudiant
 print(""Exercice 3 a completer : empreinte et verifications de f2"")",,,,,,,,26c72377e4600c02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,23a28e3b,markdown,fr,e7d06c0ae14d708a,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,23a28e3b,markdown,fr,e7d06c0ae14d708a,"## Conclusion
 
 | | Ce notebook a établi | Méthode | Statut |
 |---|---|---|---|
@@ -35303,14 +35303,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb,e16
 
 Les deux `#print axioms` renvoient `'doubler_step_3' does not depend on any axioms` : zéro axiome, zéro `sorry`. Autrement dit, ces énoncés ne reposent que sur l'évaluation du noyau — la preuve `by decide` *est* un calcul vérifié terme à terme. C'est le même standard de transparence que pour le Game of Life (GOL-03, section 9) : le lecteur peut auditer ce qui est prouvé, et la section suivante dira honnêtement ce qui ne l'est **pas** — la Turing-complétude de FRACTRAN est un résultat mathématique classique, pas un théorème de ce notebook.",,,,,,,,d66f75e0c0edd10a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb,e16-attendus,markdown,fr,26691664aa501b9a,"**Attendus et anti-pièges (exercices 1 à 3).** *Exercice 1* : le `#eval` doit renvoyer `[1, 3, 9, 27]` — la fraction unique est $3/1$, et le piège est d'écrire $(9, 3)$ : équivalente mathématiquement, elle donnerait le même résultat ici, mais la convention du générateur de nombres premiers de Conway (section 5) exige de raisonner en fractions *réduites*. *Exercice 2* : `doubler_step_5` par `decide` — si `decide` dépasse le budget, `native_decide` est l'aveu que l'évaluation littérale coûte, pas une tricherie. *Exercice 3* : `stepsToHalt halver 8 10` doit renvoyer `3` — piège du décompte : `8 → 4 → 2 → 1` comporte trois *transitions*, mais si vous comptez les éléments de la trajectoire `[8, 4, 2, 1]` vous obtiendrez 4 ; récursivez sur le carburant en décrémentant à chaque `some`, et testez aussi `stepsToHalt doubler 1 10` : attendu `10` (le carburant, car `doubler` ne s'arrête jamais).",,,,,,,,26691664aa501b9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,07bf3a5c,markdown,fr,55506b61bd2c0e85,"## Annexe A — La complétion adique : approcher un anneau local par ses troncatures
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,07bf3a5c,markdown,fr,55506b61bd2c0e85,"## Annexe A — La complétion adique : approcher un anneau local par ses troncatures
 
 Le problème inverse de Galois vit dans les **extensions locales** : pour comprendre un groupe de Galois global, on le regarde une prime à la fois, dans la complétion. Le module `Galois.AdicCompletionLocalRing` (portage pédagogique du dépôt `anthropics/fermats-last-theorem`, commit `aa2d8b34`, Apache-2.0) pose la première couche de cette arithmétique locale : **la complétion adique d'un anneau local `A` par son idéal maximal**.
 
 L'idée tient en une image. Un anneau local `A` d'idéal `I` est un monde qu'on ne voit jamais en entier — on n'en observe que des **troncatures** : le quotient `A ⧸ I^n`, « `A` vu modulo la puissance n-ième de l'idéal ». La complétion adique `AdicCompletion I A` est l'objet qui est **compatible avec toutes les troncatures à la fois** : un élément de la complétion, c'est une famille cohérente de classes modulo `I^n` pour chaque `n`. L'évaluation `evalₐ I n` projette la complétion sur sa troncature de degré `n`.
 
 Le module établit quatre briques : **Kernel** (le noyau de `evalₐ I n` est exactement l'image de `I^n` — la caractérisation « noyau d'évaluation = puissance de l'idéal »), **Exemple** (la troncature 2-adique de `ℤ`), **Local** (pour `A` local noethérien, l'idéal maximal de la complétion est le noyau de l'évaluation en degré 1, et les quotients par ses puissances s'identifient à ceux de `A`), **Transport** (ces identités survivent aux isomorphismes de complétions).",,,,,,,,55506b61bd2c0e85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2ac6c7f6,code,fr,f05e5daa91282735,"snippet_adic = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2ac6c7f6,code,fr,f05e5daa91282735,"snippet_adic = """"""
 import Galois.AdicCompletionLocalRing
 
 -- Kernel : troncature, noyau, unites (6 declarations)
@@ -35357,7 +35357,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet_adic, timeout=900, snippet_id='adic_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,f05e5daa91282735,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,33c56f41,code,fr,1f83f42317d4a916,"# La troncature 2-adique de Z, jouee en Python : eval_3(20) = classe de 4 dans Z/8
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,33c56f41,code,fr,1f83f42317d4a916,"# La troncature 2-adique de Z, jouee en Python : eval_3(20) = classe de 4 dans Z/8
 # (l'example de la section Exemple du module, rejouee hors Lean)
 print(""eval_3(20) ="", 20 % 8, ""  (classe de 4 dans Z/2^3 = Z/8, comme dans le module)"")
 print(""eval_3(8)  ="", 8 % 8, ""   (8 est multiple de 2^3 : image de I^3, dans le noyau)"")
@@ -35376,12 +35376,12 @@ for n in [3, 5, 8, 12]:
 print(""\nChaque troncature ETEND la precedente en poids faibles : la suite est"")
 print(""coherente pour le systeme projectif Z/2^n -> Z/2^{n-1}. La complétion Z_2"")
 print(""est exactement la limite de ce systeme -- c'est elle que le module formalise."")",,,,,,,,1f83f42317d4a916,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,58a7db93,markdown,fr,604c82b149d36876,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,58a7db93,markdown,fr,604c82b149d36876,"### Interprétation
 
 Les `#check` rendent les **signatures vivantes** : `ker_evalₐ_eq_map_pow` dit que le noyau de la troncature de degré `n` est l'image de `I^n` — la phrase « noyau d'évaluation = puissance de l'idéal » devient un énoncé Lean imprimé par Lean. Les trois `#print axioms` ne listent que `propext`, `Classical.choice`, `Quot.sound` : **aucun `sorry`**, aucune tricherie — la couche est close.
 
 La démo Python porte le même contenu dans ℤ : `evalₐ (2) 3` envoie 20 sur sa classe mod 8, l'inverse de 3 se stabilise chiffre après chiffre. C'est le pont entre le formalisme (une limite de systèmes projectifs) et le geste de tous les jours en calcul modulaire. Et `isUnit_one_add_of_mem_map_maximalIdeal` est le **germe de Hensel** : dans un anneau local, tout `1 + x` avec `x` dans l'idéal maximal de la complétion est inversible — la lemme qui fait converger Newton p-adiquement, et qui rend possible la suite de la théorie locale.",,,,,,,,604c82b149d36876,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,df47cf61,markdown,fr,681fdb935b70724b,"## Annexe B — Groupes de ramification inférieure : la tour qui mesure l'inertie
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,df47cf61,markdown,fr,681fdb935b70724b,"## Annexe B — Groupes de ramification inférieure : la tour qui mesure l'inertie
 
 Quand un groupe `G` agit sur un anneau local `R`, tout ne se passe pas « près du point » au même degré. Le module `Galois.LowerRamificationGroup` (même provenance : portage `anthropics/fermats-last-theorem`, Apache-2.0) construit l'objet qui **gradue** cette action : les groupes de ramification inférieure de Serre (*Local Fields*, ch. IV).
 
@@ -35392,7 +35392,7 @@ Trois étages s'emboîtent :
 3. **Ramification inférieure** — la tour `lowerRamificationGroup R G i` : les `σ ∈ G` qui fixent `R` **modulo `𝔪^(i+1)`**. On obtient `G ⊇ LRG(0) ⊇ LRG(1) ⊇ ⋯`, **antitone** (`lowerRamificationGroup_antitone`), dont le niveau 0 est exactement l'inertie (`lowerRamificationGroup_zero_eq_inertia`) et dont l'intersection est triviale (`iInf_lowerRamificationGroup_eq_bot`).
 
 Le lien avec l'annexe A est structurel : **la tour `LRG(i)` est définie par l'action sur les niveaux de la tour de troncatures que la complétion adique construit**. `LRG(i)` = les automorphismes invisibles au degré `i` de résolution.",,,,,,,,681fdb935b70724b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,72ce43e0,code,fr,8c5fc06feded48ca,"snippet_ram = """"""
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,72ce43e0,code,fr,8c5fc06feded48ca,"snippet_ram = """"""
 import Galois.LowerRamificationGroup
 
 -- Inertie : monotonie, cas trivial, normalite (6 declarations)
@@ -35431,7 +35431,7 @@ t0 = time.time()
 out = run_lean_snippet(GALOIS_WSL, snippet_ram, timeout=900, snippet_id='ramif_thms')
 print(out)
 print(f""[lean: {time.time()-t0:.1f}s]"")",,,,,,,,8c5fc06feded48ca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,75ae5a04,code,fr,c20eb585fa365394,"# Les niveaux que fixe la tour : dans Z, l'ideal maximal (2) et ses puissances.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,75ae5a04,code,fr,c20eb585fa365394,"# Les niveaux que fixe la tour : dans Z, l'ideal maximal (2) et ses puissances.
 # LRG(i) agit trivialement sur Z/2^{i+1} -- chaque groupe de la tour est ""invisible""
 # a un etage de la tour de troncatures de l'annexe A.
 print(""Etage | quotient | ce que LRG(i) respecte"")
@@ -35448,7 +35448,7 @@ print(f""  niveau  5 : {x % 2**5}"")
 print(""Projeter d'un etage au suivant = oublier les chiffres 2-adiques de poids fort :"")
 print(""c'est le systeme projectif dont la completion est la limite, et la tour LRG(i)"")
 print(""gradue les automorphismes selon le niveau ou ils cessent d'etre visibles."")",,,,,,,,c20eb585fa365394,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d834025a,markdown,fr,fe5b6921f7122c57,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d834025a,markdown,fr,fe5b6921f7122c57,"### Interprétation
 
 La signature de `lowerRamificationGroup_antitone` imprimée par Lean dit l'essentiel : `Antitone (lowerRamificationGroup R G)` — **plus on monte dans la tour, plus le groupe rétrécit**. Et `lowerRamificationGroup_zero_eq_inertia` ancre le pied de la tour : le niveau 0 EST l'inertie, la ramification inférieure est son raffinement quantitatif. Enfin `iInf_lowerRamificationGroup_eq_bot` ferme la tour : un automorphisme invisible à **tous** les niveaux est l'identité — la filtration sépare les points de `G`.
 
@@ -73954,19 +73954,19 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.i
 Trois garanties structurelles : `allDiagrams_bounded` (tout diagramme de l'énumération a au plus `n` croisements — l'univers est borné par construction), `allDiagrams_wf` (on n'y décide que des diagrammes légitimes), `boundedClassConnects_sound` (la soundness héritée de `verifyMoves_sound` de `ReidemeisterCombinatorial`). Deux exemples exécutables — `demo_unknot_mem` et `demo_verifier_sound` — scellent des preuves authentiques par calcul : le verdict du vérificateur devient un `ReidemeisterEquiv`.
 
 Le résidu est **nommé dans le header du module** : la complétude de l'énumération (« tout diagramme bien formé à au plus `n` croisements appartient à `allDiagrams n` ») n'est pas prouvée — c'est la dette déclarée de l'étape 4 de #18611. Le comptage ci-dessus reste un **constat lexical** : le fragment `complete` n'apparaît dans aucun nom de déclaration du module, ce qui ne prouve pas qu'aucun théorème ne porte un énoncé de complétude formulé sous un autre nom.",,,,,,,,6f5e62d44b1b682c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,373980f5,markdown,fr,3da67e96e2c876cd,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,373980f5,markdown,fr,3da67e96e2c876cd,"### Interprétation
 
 La sortie rend `lake build rc=0` avec « Build completed successfully (2479 jobs) » et « [lake build en 38.8s] » : le lake `galois_lean` compile intégralement sous notre épingle. Le warning affiché (« proof irrelevance », linter `haveILetI`) porte sur le style, pas sur une preuve — la buildabilité elle-même est exécutée ici, pas supposée.
 ",,,,,,,,3da67e96e2c876cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,8153e2f0,markdown,fr,eab46d92bb228e6c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,8153e2f0,markdown,fr,eab46d92bb228e6c,"### Interprétation
 
 La sortie affiche « grothendieck_lean : ... modules reels (siblings i18n _en exclus) sous Grothendieck/ » — le chiffre exact vit dans la sortie ci-dessus — puis la ligne décisive : « Chainon MANQUANT pour l'enonce 2 : pi1 etale / existence de Riemann -> non formalise ». Le socle géométrique est compté — voir la sortie ci-dessus — et la frontière est dite noir sur blanc : le π₁ étale et l'existence de Riemann n'existent pas dans ce dépôt.
 ",,,,,,,,eab46d92bb228e6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2a67eac6,markdown,fr,48741c56dfe69019,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2a67eac6,markdown,fr,48741c56dfe69019,"### Interprétation
 
 « empreinte calculee : [23, 23, 219, 14, 1, 92254275456192] » et « empreinte attendue : [23, 23, 219, 14, 1, 92254275456192] » rendent la même liste à six champs, et la sortie conclut « TRANSCRIPTION INTEGRE » : les 23 coefficients recopiés de `polynomial_f1.gp` passent l'auto-contrôle du dépôt compagnon.
 ",,,,,,,,48741c56dfe69019,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d17223ce,markdown,fr,7161cf4044675522,"## Annexe C — Recouper M₂₃ avec le corpus AxiomMath/CFSG
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d17223ce,markdown,fr,7161cf4044675522,"## Annexe C — Recouper M₂₃ avec le corpus AxiomMath/CFSG
 
 Le 26 octobre 2026, Axiom Math a annoncé une formalisation complète de la classification des
 groupes finis simples en Lean — environ 43 millions de lignes en 24 jours, publiée le lendemain
@@ -73979,7 +73979,7 @@ Le recoupement ci-dessous lit notre fichier vendored et deux fichiers du corpus,
 épinglé** (`69cb972f587a3ecc035e092253167ff2e303c962`, relevé le 2026-11-01) : les énoncés sont
 extraits par expression régulière depuis les sources, sans intermédiaire, et la lecture est
 reproductible — elle ne flotte pas avec l'avancement du corpus.",,,,,,,,7161cf4044675522,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,7b839b68,code,fr,51cbc24ecf81c105,"import re
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,7b839b68,code,fr,51cbc24ecf81c105,"import re
 import urllib.request
 from pathlib import Path
 
@@ -74053,7 +74053,7 @@ print('  ordre 10 200 960 chez nous        :', '10200960' in ours_card)
 print()
 print('Toolchains : notre lake =', (lake / 'lean-toolchain').read_text().strip(),
       '| corpus =', fetch_corpus('lean-toolchain').strip())",,,,,,,,51cbc24ecf81c105,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,92551104,markdown,fr,c60c662b1d213cbe,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,92551104,markdown,fr,c60c662b1d213cbe,"### Interprétation
 
 Les deux formalisations **convergent** : l'ordre 10 200 960 et la simplicité de M₂₃ sont énoncés
 des deux côtés, dans deux fichiers, deux toolchains (v4.33.0 chez nous, v4.35.0-rc3 chez eux),
@@ -74063,7 +74063,7 @@ les groupes finis simples. Ce que la convergence achète : si l'un des deux éno
 arithmétique ou une définition différente du groupe visé, l'autre le rendrait visible — la
 coïncidence des deux nombres n'ajoute pas une preuve au théorème (le noyau Lean la donne déjà),
 c'est un **témoin croisé** sur la fidélité des énoncés aux groupes qu'ils visent.",,,,,,,,c60c662b1d213cbe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,fcb7ab43,markdown,fr,2279d2aa481d6bf8,"### Un deuxième groupe sporadique ? Le coût d'importation, mesuré
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,fcb7ab43,markdown,fr,2279d2aa481d6bf8,"### Un deuxième groupe sporadique ? Le coût d'importation, mesuré
 
 La question naturelle : puisque le corpus classifie les 26 sporadiques, pourquoi ne pas en
 importer un deuxième (M₁₁, M₁₂, M₂₂…) dans notre lake ? Réponse : on mesure au lieu de
@@ -74071,7 +74071,7 @@ deviner. Un fichier `.lean` n'est pas autonome — la fermeture de ses `import` 
 qu'il faudrait réellement embarquer. La cellule suivante **mesure cette fermeture** sur le
 corpus au commit épinglé : elle suit récursivement les imports internes (`CFSG.*`,
 `Certificates.*`) depuis la déclaration de chaque groupe candidat.",,,,,,,,2279d2aa481d6bf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f4528fec,code,fr,f5f724ccba991a43,"import re
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f4528fec,code,fr,f5f724ccba991a43,"import re
 import time
 import urllib.parse
 import urllib.request
@@ -74130,7 +74130,7 @@ for size, path in biggest:
     print(f""  {size:>9,d} o  {path}"")
 print()
 print(f""[mesure a {CFSG_SHA[:12]} : {time.time() - t0:.1f}s]"")",,,,,,,,f5f724ccba991a43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,e7c6fa3e,markdown,fr,5b9103b2c30bda7c,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,e7c6fa3e,markdown,fr,5b9103b2c30bda7c,"### Interprétation
 
 Même le plus petit des trois, M₁₁, tire du Lean derrière lui — dont le socle `Certificates/`
 (certificats de chaînes de stabilisateurs), qui n'est pas le nôtre. M₁₂ et M₂₂ en tirent
@@ -74139,7 +74139,7 @@ corpus, v4.33.0 chez nous) : importer, c'est soit rebaser notre lake sur une too
 récence inégale, soit vendorer un framework étranger pour un seul énoncé de simplicité. La
 décision mesurée : **recouper, pas vendorer** — l'annexe C donne le témoin croisé sans transfert
 de code, et notre lake garde son autonomie.",,,,,,,,5b9103b2c30bda7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,2e34c01a,markdown,fr,c6b4568b7bebf05f,"## Annexe D — Le cas errata : ce que vaut une preuve vérifiée par un noyau
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,2e34c01a,markdown,fr,c6b4568b7bebf05f,"## Annexe D — Le cas errata : ce que vaut une preuve vérifiée par un noyau
 
 Le 28 octobre 2026, Axiom Math a publié [*Selected Departures from Published Arguments*]
 (https://cfsg.axiommath.ai/CFSG_errata.pdf) — 57 pages qui recensent où sa formalisation a dû
@@ -74165,7 +74165,7 @@ jugements de l'errata sont justes. Ce que l'épisode montre de première main : 
 peut **trouver** des contre-exemples dans la littérature publiée, le dire, et poser une route
 de remplacement — à l'échelle de ce carnet, l'audit `#print axioms` de la section 3 joue le
 même rôle de transparence, sur un seul groupe.",,,,,,,,c6b4568b7bebf05f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,f081403d,code,fr,4ee86cf55171d614,"import hashlib
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,f081403d,code,fr,4ee86cf55171d614,"import hashlib
 import io
 import re
 import urllib.request
@@ -74202,7 +74202,7 @@ print(""Phrase-cadre 'do not call the classification into question' :"",
       'presente' if 'do not call the classification into question' in text else 'ABSENTE')
 print(""Mention AxiomProver (auteur des corrections) :"",
       'presente' if 'AxiomProver' in text else 'ABSENTE')",,,,,,,,4ee86cf55171d614,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,annexe-d-cas-imprimes,code,fr,6501db170c655eef,"# Les deux entrees que l annexe D cite, relevees dans le document lui-meme
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,annexe-d-cas-imprimes,code,fr,6501db170c655eef,"# Les deux entrees que l annexe D cite, relevees dans le document lui-meme
 def extrait_case(n, cap=2500):
     """"""Case N. jusqu au prochain 'Case <numero>' ou cap caracteres.""""""
     m = re.search(rf'Case {n}\.', text)
@@ -74220,7 +74220,7 @@ print('Case 1 (extrait)   :', c1[:140])
 print('  marqueurs cites  : Unbalanced Group Theorem', 'Unbalanced Group Theorem' in c1,
       '| Walter', 'Walter' in c1,
       '| Gilman-Solomon', bool(re.search(r'Gilman.Solomon', c1)))",,,,,,,,6501db170c655eef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb,d2b0a511,markdown,fr,0e669a85048a113b,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,d2b0a511,markdown,fr,0e669a85048a113b,"### Interprétation
 
 Les 96 entrées comptées dans le document téléchargé correspondent aux 34 + 62 **lues dans
 son annonce** (extraites à la regex, plus recopiées) — la structure de l'errata est ce qu'elle
@@ -84405,7 +84405,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-
 # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,b8b5e0154a855e00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,620bbfae8ba0361e,"# GALOIS-01 : le lake `galois_lean` par ses énoncés — compagnon formel natif
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-00,markdown,fr,620bbfae8ba0361e,"# GALOIS-01 : le lake `galois_lean` par ses énoncés — compagnon formel natif
 
 **Navigation** : [Index](README.md) | [<< GALOIS-01 (jumeau Python)](GALOIS-01-Probleme-Inverse-M23-Python.ipynb) | [Lean-23 (ERC-20) >>](../VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb)
 
@@ -84419,7 +84419,7 @@ Compagnon **natif** du notebook Python [GALOIS-01](GALOIS-01-Probleme-Inverse-M2
 4. Groupes de ramification inférieure — la tour, sa monotonie, sa normalité.
 5. Exercices.
 ",,,,,,,,620bbfae8ba0361e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-01,markdown,fr,3461f75ab8703053,"## 1. Le lake et ses trois modules
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-01,markdown,fr,3461f75ab8703053,"## 1. Le lake et ses trois modules
 
 `galois_lean` tient en trois modules d'origines différentes, et c'est cette hétérogénéité qu'un kernel natif rend lisible : chacun est importé, donc chacun expose ses énoncés au même interpréteur.
 
@@ -84431,7 +84431,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 
 Le module M₂₃ est le *bundle* Lean4Web d'un développement amont : un fichier, huit imports Mathlib, une chaîne de stabilisateurs Schreier–Sims matérialisée, et — l'en-tête le revendique et la section 2 le vérifie — ni axiome de décision native, ni `sorry`. Les deux modules d'arithmétique locale, eux, n'importent de Mathlib que ce qu'ils utilisent : pas de `import Mathlib` global.
 ",,,,,,,,3461f75ab8703053,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-02,code,fr,a0b1091f2bb5e95a,"-- Le lake s'importe module par module ; cette cellule charge les oléans de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-02,code,fr,a0b1091f2bb5e95a,"-- Le lake s'importe module par module ; cette cellule charge les oléans de
 -- Mathlib et des dépendances, c'est la plus lente du carnet.
 import Galois.AdicCompletionLocalRing
 import Galois.LowerRamificationGroup
@@ -84441,7 +84441,7 @@ import Galois.M23Lean4Web
 #check @AdicCompletion.ker_evalₐ_eq_map_pow
 #check @IsLocalRing.lowerRamificationGroup
 #check @Sporadic.card_M23",,,,,,,,a0b1091f2bb5e95a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-03,markdown,fr,7934987f06fb915a,"## 2. M₂₃ dans le noyau
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-03,markdown,fr,7934987f06fb915a,"## 2. M₂₃ dans le noyau
 
 Deux énoncés cohabitent autour de M₂₃, de nature très différente, et tout ce carnet repose sur leur distinction :
 
@@ -84452,7 +84452,7 @@ Deux énoncés cohabitent autour de M₂₃, de nature très différente, et tou
 
 La seconde ligne n'est pas dans Lean, et ce carnet ne prétend pas le contraire. La première, oui : M₂₃ y est le sous-groupe de `Perm23` engendré par trois permutations explicites.
 ",,,,,,,,7934987f06fb915a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-04,code,fr,cde7465c0b47434a,"-- La définition : le sous-groupe de Perm23 engendré par trois candidats.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-04,code,fr,cde7465c0b47434a,"-- La définition : le sous-groupe de Perm23 engendré par trois candidats.
 #check @Sporadic.M23Subgroup
 #check @Sporadic.m23a_mem_M23Subgroup
 #check @Sporadic.m23b_mem_M23Subgroup
@@ -84461,21 +84461,21 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Les deux théorèmes publics, énoncés par Lean lui-même.
 #check @Sporadic.card_M23
 #check @Sporadic.simple_M23",,,,,,,,cde7465c0b47434a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-05,markdown,fr,705b38ba45a45fe0,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-05,markdown,fr,705b38ba45a45fe0,"### Interprétation
 
 - `Sporadic.M23Subgroup : Subgroup Perm23` — la définition : l'engendrement par trois permutations, `m23a`, `m23b`, `m23c`. Les trois lemmes `…_mem_M23Subgroup` disent que chaque générateur appartient au groupe engendré, ce qui est le minimum attendu d'une définition par clôture.
 - `Sporadic.card_M23 : Nat.card M23 = 10200960` — un **ordre**, en clair. Le module l'établit par une chaîne de stabilisateurs et des certificats de blocs `S(4,7,23)` (espaces de noms `M23Certificates.StabilizerChain`, `…SteinerSystem`).
 - `Sporadic.simple_M23 : IsSimpleGroup M23` — une **propriété structurelle**. Le module la prouve par la route du stabilisateur ponctuel : le stabilisateur du dernier point est un M₂₂ embarqué, simple par `simple_M22`, et le sous-groupe normal régulier d'ordre 23 est exclu par un certificat de conjugaison.
 ",,,,,,,,705b38ba45a45fe0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-06,code,fr,425f23bc16b196c5,"-- Audit d'intégrité : sur quels axiomes reposent les deux preuves ?
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-06,code,fr,425f23bc16b196c5,"-- Audit d'intégrité : sur quels axiomes reposent les deux preuves ?
 -- Une preuve close n'affiche que les trois axiomes standard de Lean
 -- (propext, Classical.choice, Quot.sound) : ni sorryAx (un énoncé admis),
 -- ni axiome de décision native (une décision déléguée au compilateur).
 #print axioms Sporadic.card_M23
 #print axioms Sporadic.simple_M23",,,,,,,,425f23bc16b196c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-07,markdown,fr,36a339f47fc2492b,"La sortie doit nommer exactement `propext`, `Classical.choice` et `Quot.sound` pour les deux théorèmes — c'est la liste blanche que l'en-tête du module revendique, et celle que le module de ramification vérifie lui-même par `#guard_msgs`. Un `sorryAx` signalerait un énoncé admis ; un axiome de décision native signalerait une décision déléguée au compilateur. Ni l'un ni l'autre n'apparaît : la preuve est close au sens mécanique.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-07,markdown,fr,36a339f47fc2492b,"La sortie doit nommer exactement `propext`, `Classical.choice` et `Quot.sound` pour les deux théorèmes — c'est la liste blanche que l'en-tête du module revendique, et celle que le module de ramification vérifie lui-même par `#guard_msgs`. Un `sorryAx` signalerait un énoncé admis ; un axiome de décision native signalerait une décision déléguée au compilateur. Ni l'un ni l'autre n'apparaît : la preuve est close au sens mécanique.
 ",,,,,,,,36a339f47fc2492b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-08,code,fr,b7cd7785b91af151,"-- L'ordre énoncé, recalculé par le noyau à partir de sa factorisation :
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-08,code,fr,b7cd7785b91af151,"-- L'ordre énoncé, recalculé par le noyau à partir de sa factorisation :
 -- 10200960 = 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23.
 #eval 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23
 
@@ -84484,13 +84484,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @Sporadic.M23PointStabilizer.card_M23_eq_23_mul_stabLast
 #check @Sporadic.card_M22
 #eval 10200960 / 23",,,,,,,,b7cd7785b91af151,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-09,markdown,fr,23b28bafe792aeae,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-09,markdown,fr,23b28bafe792aeae,"### Interprétation
 
 - La factorisation redonne **10 200 960** : l'ordre n'est pas une constante posée à côté du groupe, il se recalcule.
 - `card_M23_eq_23_mul_stabLast : Nat.card M23 = 23 * Nat.card StabLast` — la formule orbite-stabilisateur pour le point 22, et `10200960 / 23 = 443520` : l'ordre du stabilisateur.
 - `Sporadic.card_M22 : Nat.card M22 = 443520` — le stabilisateur d'un point de M₂₃ est un M₂₂, et le lac énonce les deux ordres séparément. C'est exactement la brique que `simple_M23` réutilise.
 ",,,,,,,,23b28bafe792aeae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-10,code,fr,47cf228c74e36eb5,"-- Le design de Witt S(4,7,23) : les heptades que M23 préserve, et leur nombre.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-10,code,fr,47cf228c74e36eb5,"-- Le design de Witt S(4,7,23) : les heptades que M23 préserve, et leur nombre.
 #check @Sporadic.M23Certificates.SteinerSystem.heptadList_length
 #check @Sporadic.M23Certificates.SteinerSystem.PreservesHeptads
 #check @Sporadic.M23Certificates.SteinerSystem.M23_preserves_heptads
@@ -84499,13 +84499,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- quadruples, chacun appartient à une seule heptade, donc le nombre de
 -- blocs est C(23,4) / C(7,4).
 #eval (Nat.choose 23 4, Nat.choose 7 4, Nat.choose 23 4 / Nat.choose 7 4)",,,,,,,,47cf228c74e36eb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-11,markdown,fr,550f8abf5fe497ef,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-11,markdown,fr,550f8abf5fe497ef,"### Interprétation
 
 - `heptadList_length : heptadList.length = 253` — le compte des blocs, énoncé comme l'égalité d'une longueur de liste : c'est du comptage matérialisé, pas une table consultée.
 - `PreservesHeptads (g : Perm23) : Prop` — le prédicat « cette permutation préserve l'ensemble des heptades ». `M23_preserves_heptads` prouve que tout élément de M₂₃ le satisfait : c'est la définition combinatoire de M₂₃, et le pont avec le design.
 - La sortie `(8855, 35, 253)` ferme l'arithmétique : 8 855 quadruples, 35 par heptade, 253 heptades — la même valeur que `heptadList.length`, obtenue par un chemin indépendant.
 ",,,,,,,,550f8abf5fe497ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-12,markdown,fr,175e246b0bf6233a,"## 3. Complétion adique — le noyau de la troncature
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-12,markdown,fr,175e246b0bf6233a,"## 3. Complétion adique — le noyau de la troncature
 
 Un anneau local ne se voit jamais en entier : on n'en observe que des troncatures, les quotients `A ⧸ I ^ n`. La complétion `I`-adique `AdicCompletion I A` est l'objet compatible avec toutes ces troncatures à la fois ; l'évaluation `evalₐ I n` projette la complétion sur son niveau `n`.
 
@@ -84513,7 +84513,7 @@ Le module `Galois.AdicCompletionLocalRing` s'articule en quatre sections, dans c
 
 Les deux `example` de la section Exemple sont repris aux cellules 15–18 : l'un calcule une troncature, l'autre fait s'évanouir un élément du noyau d'une évaluation. Les théorèmes nommés sont interrogés ici un par un, section par section.
 ",,,,,,,,175e246b0bf6233a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-13,code,fr,974fa11c1d196078,"-- Couche « Kernel » : pour un idéal I, evalₐ I n projette la complétion sur
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-13,code,fr,974fa11c1d196078,"-- Couche « Kernel » : pour un idéal I, evalₐ I n projette la complétion sur
 -- A ⧸ I ^ n. Le noyau de cette projection est l'image de I ^ n dès que I est
 -- de type fini, et 1 + x est inversible quand x vient d'un tel idéal.
 #check @AdicCompletion.evalₐ_algebraMap
@@ -84522,7 +84522,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.exists_eq_algebraMap_add
 #check @AdicCompletion.isUnit_one_add_of_mem_map
 #check @AdicCompletion.isUnit_add_of_mem_map",,,,,,,,974fa11c1d196078,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-14,markdown,fr,3b3384e8c4e4fe47,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-14,markdown,fr,3b3384e8c4e4fe47,"### Interprétation
 
 Les six signatures racontent une même chaîne :
 
@@ -84532,7 +84532,7 @@ Les six signatures racontent une même chaîne :
 - `exists_eq_algebraMap_add` : tout élément de la complétion s'écrit « une constante plus un élément de l'image de `I ^ n` » — la décomposition qui sert partout ensuite.
 - `isUnit_one_add_of_mem_map` puis `isUnit_add_of_mem_map` : l'inversibilité, d'abord pour `1 + x` avec `x` dans l'image de `I`, puis pour `u + x` avec `u` inversible. C'est le lemme qui rend la complétion locale.
 ",,,,,,,,3b3384e8c4e4fe47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-15,code,fr,7a9a8a0f7a98662f,"-- Exemple 1 (repris du module) : la troncature 2-adique de ℤ.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-15,code,fr,7a9a8a0f7a98662f,"-- Exemple 1 (repris du module) : la troncature 2-adique de ℤ.
 -- Évaluer en degré 3, c'est réduire modulo 2 ^ 3 = 8 ; l'image de 20 tombe
 -- sur la classe de 4, car 20 = 2 * 8 + 4.
 -- Dans le module, cet exemple vit sous `namespace AdicCompletion` ; ici, à la
@@ -84549,13 +84549,13 @@ example :
 -- Le même calcul, côté entier : les restes modulo 8.
 #eval (20 % 8, 8 % 8, 28 % 8)
 ",,,,,,,,7a9a8a0f7a98662f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-16,markdown,fr,7c1091a8f8471c4d,"### Lecture de l'exemple 1
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-16,markdown,fr,7c1091a8f8471c4d,"### Lecture de l'exemple 1
 
 L'`example` ne compile que si Lean accepte l'égalité dans `ℤ ⧸ (2) ^ 3` : la classe de 20 y est la classe de 4, parce que leur différence, 16, est un multiple de 8. La preuve le dit dans cet ordre — on remplace l'évaluation d'une constante par sa classe (`evalₐ_algebraMap`), on ramène l'égalité de classes à une appartenance (`Ideal.Quotient.eq`), puis on exhibe le multiple (`⟨2, by norm_num⟩`).
 
 Le `#eval` voisin donne la même arithmétique sans Lean : 20 et 28 sont congrus modulo 8, et 8 s'y annule.
 ",,,,,,,,7c1091a8f8471c4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-17,code,fr,59f3bff7968b5be8,"-- Exemple 2 (repris du module) : le noyau de la troncature en degré 3 est
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-17,code,fr,59f3bff7968b5be8,"-- Exemple 2 (repris du module) : le noyau de la troncature en degré 3 est
 -- l'image de I ^ 3. L'image de 8, multiple de 2 ^ 3, s'y évanouit.
 example :
     algebraMap ℤ (AdicCompletion (Ideal.span {2} : Ideal ℤ) ℤ) 8
@@ -84567,11 +84567,11 @@ example :
 -- Les huit premiers multiples de 8, tous nuls modulo 8.
 #eval (List.range 8).map (fun k => (8 * k) % 8)
 ",,,,,,,,59f3bff7968b5be8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-18,markdown,fr,fcb7e31515904c7f,"### Lecture de l'exemple 2
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-18,markdown,fr,fcb7e31515904c7f,"### Lecture de l'exemple 2
 
 Ici la preuve ne calcule pas de classe : elle **réécrit le noyau** par `ker_evalₐ_eq_map_pow` — c'est là que l'hypothèse de type fini est consommée, fournie par `Submodule.fg_span_singleton 2` — puis reconnaît `2 ^ 3 = 8` et conclut que 8 appartient à l'idéal engendré par 8. Le `#eval` montre le même fait du côté entier : les huit premiers multiples de 8 sont tous nuls modulo 8.
 ",,,,,,,,fcb7e31515904c7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-19,code,fr,64716736befc4be1,"-- Couche « Local » : quand A est local noethérien, l'idéal maximal de la
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-19,code,fr,64716736befc4be1,"-- Couche « Local » : quand A est local noethérien, l'idéal maximal de la
 -- complétion est le noyau de l'évaluation en degré 1, et ses puissances sont
 -- les noyaux des troncatures.
 #check @AdicCompletion.isUnit_of_isUnit_algebraMap
@@ -84581,7 +84581,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.maximalIdeal_pow_eq_ker_evalₐ
 #check @AdicCompletion.maximalIdeal_eq_ker_evalₐ_one
 #check @AdicCompletion.mem_maximalIdeal_iff",,,,,,,,64716736befc4be1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-20,markdown,fr,35cea6692efcb5da,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-20,markdown,fr,35cea6692efcb5da,"### Interprétation
 
 - `isUnit_of_isUnit_algebraMap` : l'inversibilité se transporte par la complétion — si l'image d'un élément est inversible dans la complétion, l'élément l'était.
 - `maximalIdeal_fg : (maximalIdeal A).FG` — le noethérianisme fournit l'hypothèse de type fini que la couche Kernel exigeait. C'est le raccord entre les deux sections du module.
@@ -84589,7 +84589,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 - `maximalIdeal_pow_eq_ker_evalₐ : maximalIdeal (AdicCompletion (maximalIdeal A) A) ^ n = RingHom.ker (evalₐ (maximalIdeal A) n)` — l'identité qui aligne la filtration de la complétion sur celle des troncatures : les puissances de l'idéal maximal *sont* les noyaux.
 - `mem_maximalIdeal_iff` en donne la forme utilisateur : appartenir à l'idéal maximal, c'est s'évanouir au niveau 1.
 ",,,,,,,,35cea6692efcb5da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-21,code,fr,6adca31b0171e450,"-- Couche « Scalars » : les quotients de la complétion par les puissances de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-21,code,fr,6adca31b0171e450,"-- Couche « Scalars » : les quotients de la complétion par les puissances de
 -- son idéal maximal s'identifient à ceux de A — la complétion ne change pas
 -- l'arithmétique modulo 𝔪 ^ n.
 #check @AdicCompletion.quotientMaximalIdealPowAlgHom
@@ -84598,11 +84598,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk_algebraMap",,,,,,,,6adca31b0171e450,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-22,markdown,fr,8233c9ffefab5eb6,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-22,markdown,fr,8233c9ffefab5eb6,"### Interprétation
 
 La couche s'organise en trois temps, et les noms le disent : un **morphisme** d'algèbres `quotientMaximalIdealPowAlgHom`, sa **bijectivité**, puis l'**équivalence** `quotientMaximalIdealPowAlgEquiv` que la bijectivité autorise. Les deux dernières signatures sont les lemmes de calcul — comment le morphisme agit sur une classe, comment il agit sur l'image d'une constante. Ce sont eux qui rendent l'équivalence utilisable dans une preuve, et pas seulement énonçable.
 ",,,,,,,,8233c9ffefab5eb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-23,code,fr,d1ae0f759cb65112,"-- Couche « Transport » : tout ce qui précède survit à un isomorphisme de
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-23,code,fr,d1ae0f759cb65112,"-- Couche « Transport » : tout ce qui précède survit à un isomorphisme de
 -- complétions Φ : AdicCompletion 𝔪 A ≃ₐ[k] B.
 #check @AdicCompletion.isUnit_algEquiv_iff
 #check @AdicCompletion.comap_maximalIdeal_algEquiv
@@ -84612,17 +84612,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @AdicCompletion.algEquiv_algebraMap_mem_maximalIdeal
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquivOfAlgEquiv
 #check @AdicCompletion.quotientMaximalIdealPowAlgEquivOfAlgEquiv_mk",,,,,,,,d1ae0f759cb65112,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-24,markdown,fr,08f98efb969dad3e,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-24,markdown,fr,08f98efb969dad3e,"### Interprétation
 
 Deux familles se lisent dans ces signatures. D'abord le **transport de l'idéal maximal** : `comap_maximalIdeal_algEquiv`, `map_maximalIdeal_algEquiv`, puis `maximalIdeal_eq_map_algEquiv` et sa version en puissances — l'idéal maximal de l'image est l'image de l'idéal maximal, à tout ordre. Ensuite le **transport des quotients** : `quotientMaximalIdealPowAlgEquivOfAlgEquiv` refabrique l'équivalence de la couche Scalars de l'autre côté, et son lemme `_mk` dit comment elle agit. Entre les deux, `algEquiv_algebraMap_mem_maximalIdeal` et `isUnit_algEquiv_iff` : ce qui est inversible se transporte, et l'image d'une constante reste dans l'idéal maximal quand elle y était. C'est ce qui permet d'énoncer une propriété dans la complétion la plus commode et de la lire dans l'autre.
 ",,,,,,,,08f98efb969dad3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-25,code,fr,156364e1d5ee1aad,"-- Audit d'intégrité sur trois preuves représentatives des quatre couches.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-25,code,fr,156364e1d5ee1aad,"-- Audit d'intégrité sur trois preuves représentatives des quatre couches.
 #print axioms AdicCompletion.ker_evalₐ_eq_map_pow
 #print axioms AdicCompletion.quotientMaximalIdealPowAlgEquiv_mk
 #print axioms AdicCompletion.isUnit_algEquiv_iff",,,,,,,,156364e1d5ee1aad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-26,markdown,fr,bab626f421f1f004,"Trois preuves, trois couches — l'identité du noyau, le lemme de calcul de l'équivalence, le transport de l'inversibilité. Les trois rendent la même liste d'axiomes : `propext`, `Classical.choice`, `Quot.sound`. Le module ne s'en remet pas à une décision native ; il raisonne.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-26,markdown,fr,bab626f421f1f004,"Trois preuves, trois couches — l'identité du noyau, le lemme de calcul de l'équivalence, le transport de l'inversibilité. Les trois rendent la même liste d'axiomes : `propext`, `Classical.choice`, `Quot.sound`. Le module ne s'en remet pas à une décision native ; il raisonne.
 ",,,,,,,,bab626f421f1f004,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-27,markdown,fr,1dc6b0acc84e2ffc,"## 4. Groupes de ramification inférieure — la tour qui gradue l'inertie
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-27,markdown,fr,1dc6b0acc84e2ffc,"## 4. Groupes de ramification inférieure — la tour qui gradue l'inertie
 
 Quand un groupe `G` agit sur un anneau local `R`, tous ses éléments ne sont pas « également loin » du point. Le module `Galois.LowerRamificationGroup` gradue cette action en trois étages :
 
@@ -84632,7 +84632,7 @@ Quand un groupe `G` agit sur un anneau local `R`, tous ses éléments ne sont pa
 
 Le troisième étage est une tour décroissante dont le niveau 0 est exactement l'inertie. C'est la distinction décomposition / inertie / ramification — celle que Serre rend quantitative dans *Local Fields*, chapitre IV.
 ",,,,,,,,1dc6b0acc84e2ffc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-28,code,fr,874fa4f766fbbe11,"-- Étages 1 et 2 : l'inertie d'un idéal, sa monotonie, son cas trivial, sa
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-28,code,fr,874fa4f766fbbe11,"-- Étages 1 et 2 : l'inertie d'un idéal, sa monotonie, son cas trivial, sa
 -- normalité dès que l'idéal est stable sous l'action.
 #check @AddSubgroup.inertia_mono
 #check @Ideal.inertia_mono
@@ -84643,13 +84643,13 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- qui autorise la définition de la tour.
 #check @IsLocalRing.pointwise_smul_maximalIdeal
 #check @IsLocalRing.pointwise_smul_maximalIdeal_pow",,,,,,,,874fa4f766fbbe11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-29,markdown,fr,6e89bcc46f51fda0,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-29,markdown,fr,6e89bcc46f51fda0,"### Interprétation
 
 - `AddSubgroup.inertia_mono` puis `Ideal.inertia_mono` : l'inertie croît avec l'idéal — plus l'objet à fixer est gros, plus il y a d'éléments pour le fixer. `inertia_top` en donne le cas extrême : l'inertie de l'idéal trivial est le groupe entier.
 - `inertia_normal_of_forall_smul_eq` : dès que l'idéal est stable sous l'action, son inertie est distinguée. C'est ce qui fera de chaque étage de la tour un sous-groupe normal.
 - `pointwise_smul_maximalIdeal` et sa version en puissances établissent que l'idéal maximal d'un anneau local et ses puissances sont stables sous l'action. Dans `Galois/LowerRamificationGroup.lean`, `lowerRamificationGroup` est défini comme l'inertie de `(maximalIdeal R) ^ (i + 1)` ; les lemmes de stabilité servent ensuite à établir la normalité de chaque étage.
 ",,,,,,,,6e89bcc46f51fda0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-30,code,fr,b30f6d821b3b1a58,"-- Étage 3 : la tour. G_i est l'inertie de 𝔪 ^ (i + 1) ; un élément y est
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-30,code,fr,b30f6d821b3b1a58,"-- Étage 3 : la tour. G_i est l'inertie de 𝔪 ^ (i + 1) ; un élément y est
 -- quand σ • x - x appartient à 𝔪 ^ (i + 1) pour tout x.
 #check @IsLocalRing.lowerRamificationGroup
 #check @IsLocalRing.mem_lowerRamificationGroup
@@ -84663,7 +84663,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 
 -- La définition dépliée, telle que Lean la stocke.
 #print IsLocalRing.lowerRamificationGroup",,,,,,,,b30f6d821b3b1a58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-31,markdown,fr,b9daab2218be9415,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-31,markdown,fr,b9daab2218be9415,"### Interprétation
 
 La définition est une ligne — `lowerRamificationGroup R G i = ((maximalIdeal R) ^ (i + 1)).inertia G` — et `#print` la rend telle quelle : la tour n'est rien d'autre que la suite des inerties des puissances de l'idéal maximal. Tout le reste en découle :
 
@@ -84672,7 +84672,7 @@ La définition est une ligne — `lowerRamificationGroup R G i = ((maximalIdeal 
 - `lowerRamificationGroup_zero_eq_ker` et `_zero_eq_inertia` : le niveau 0 est le noyau de l'action sur le corps résiduel, c'est-à-dire l'inertie. C'est le raccord avec l'étage 2.
 - `iInf_lowerRamificationGroup_le_ker_toRingAut` puis `iInf_lowerRamificationGroup_eq_bot` : l'intersection de la tour est triviale — sous l'hypothèse de séparation `⨅ n, 𝔪 ^ n = ⊥`, et avec une action fidèle. Un élément qui agit trivialement à tous les ordres agit trivialement.
 ",,,,,,,,b9daab2218be9415,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-32,code,fr,04e81493550caaad,"-- Le cas d'un anneau de valuation A d'un corps L : la même tour, vue dans
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-32,code,fr,04e81493550caaad,"-- Le cas d'un anneau de valuation A d'un corps L : la même tour, vue dans
 -- le sous-groupe de décomposition de A sur K.
 #check @ValuationSubring.lowerRamificationGroup
 #check @ValuationSubring.mem_lowerRamificationGroup
@@ -84680,11 +84680,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 #check @ValuationSubring.lowerRamificationGroup_normal
 #check @ValuationSubring.lowerRamificationGroup_zero
 #check @ValuationSubring.lowerRamificationGroup_le_inertiaSubgroup",,,,,,,,04e81493550caaad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-33,markdown,fr,1bde61199af5633d,"### Interprétation
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-33,markdown,fr,1bde61199af5633d,"### Interprétation
 
 C'est un **enveloppement**, et il est court : six signatures qui renvoient toutes à la couche `IsLocalRing` — `ValuationSubring.lowerRamificationGroup K A i` est un sous-groupe du sous-groupe de décomposition, et son antitonie, sa normalité, son niveau 0 et son inclusion dans l'inertie sont chaque fois un lemme de la couche locale appliqué au cas valué. Deux choses valent d'être notées : `lowerRamificationGroup_zero : lowerRamificationGroup K A 0 = A.inertiaSubgroup K` — le niveau 0 *est* l'inertie du corps valué, sans détour par un noyau ; et `lowerRamificationGroup_le_inertiaSubgroup` — toute la tour est contenue dans l'inertie, ce que l'antitonie et le niveau 0 laissaient déjà prévoir.
 ",,,,,,,,1bde61199af5633d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-34,code,fr,405ea0c4ad7797a3,"-- Exemple 3 (repris du module) : la tour décroît — G_1 ⊆ G_0. La preuve
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-34,code,fr,405ea0c4ad7797a3,"-- Exemple 3 (repris du module) : la tour décroît — G_1 ⊆ G_0. La preuve
 -- tient en l'antitonie, appliquée à l'inégalité 0 ≤ 1.
 example {R : Type*} [CommRing R] [IsLocalRing R]
     {G : Type*} [Group G] [MulSemiringAction G R] :
@@ -84696,13 +84696,13 @@ example {R : Type*} [CommRing R] [IsLocalRing R]
 #print axioms IsLocalRing.lowerRamificationGroup_antitone
 #print axioms IsLocalRing.lowerRamificationGroup_zero_eq_ker
 #print axioms IsLocalRing.iInf_lowerRamificationGroup_eq_bot",,,,,,,,405ea0c4ad7797a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-35,markdown,fr,19aeb8d888869838,"### Lecture de l'exemple 3
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-35,markdown,fr,19aeb8d888869838,"### Lecture de l'exemple 3
 
 Deux lignes, et elles disent l'essentiel de la tour : `lowerRamificationGroup_antitone` est un `Antitone`, donc une implication entre deux niveaux, et `by omega` fournit l'ordre des indices. Rien à calculer : la décroissance de la filtration est une propriété de l'inclusion des puissances d'idéal, déjà absorbée par le lemme.
 
 Les trois `#print axioms` ferment la section : la même liste blanche qu'aux sections 2 et 3, y compris pour `iInf_lowerRamificationGroup_eq_bot`, le résultat le plus structuré du module.
 ",,,,,,,,19aeb8d888869838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-36,markdown,fr,4b438f099ecf012b,"## 5. Exercices
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-36,markdown,fr,4b438f099ecf012b,"## 5. Exercices
 
 Trois exercices, tous exécutables dans ce kernel. Les énoncés sont donnés en commentaire : à vous de les dé-commenter, de les compléter, puis de ré-exécuter la cellule — l'`#eval` de fin reste en place tant que l'exercice n'est pas résolu, pour que la cellule compile à tout moment.
 
@@ -84710,7 +84710,7 @@ Trois exercices, tous exécutables dans ce kernel. Les énoncés sont donnés en
 
 Prouver que la troncature 2-adique de 20 en degré **4** tombe encore sur la classe de 4. L'indice est arithmétique : `20 = 16 + 4`.
 ",,,,,,,,4b438f099ecf012b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-37,code,fr,b339428f82efaca1,"-- Exercice 1 : objectif (à dé-commenter, puis à compléter)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-37,code,fr,b339428f82efaca1,"-- Exercice 1 : objectif (à dé-commenter, puis à compléter)
 -- example :
 --     AdicCompletion.evalₐ (Ideal.span {2} : Ideal ℤ) 4
 --         (algebraMap ℤ (AdicCompletion (Ideal.span {2} : Ideal ℤ) ℤ) 20)
@@ -84722,11 +84722,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Contrôle entier de l'énoncé : les restes de 20 et de 16 modulo 16.
 #eval (20 % 16, 16 % 16)
 ",,,,,,,,b339428f82efaca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-38,markdown,fr,0263c3ab416b65f7,"### Exercice 2 — un étage de plus dans la tour
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-38,markdown,fr,0263c3ab416b65f7,"### Exercice 2 — un étage de plus dans la tour
 
 Prouver `G_2 ≤ G_0` pour un anneau local et un groupe agissant dessus. L'antitonie de la section 4 suffit ; il reste à lui fournir le bon ordre sur les indices.
 ",,,,,,,,0263c3ab416b65f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-39,code,fr,2b113eeb81172d0c,"-- Exercice 2 : objectif (à dé-commenter, puis à compléter)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-39,code,fr,2b113eeb81172d0c,"-- Exercice 2 : objectif (à dé-commenter, puis à compléter)
 -- example {R : Type*} [CommRing R] [IsLocalRing R]
 --     {G : Type*} [Group G] [MulSemiringAction G R] :
 --     IsLocalRing.lowerRamificationGroup R G 2 ≤
@@ -84735,17 +84735,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipy
 -- Indice : le lemme attend un argument d'ordre sur les indices, pas une
 -- tactic complète. Le niveau 2 est plus petit que le niveau 0.
 #eval (2 : Nat) ≥ 0",,,,,,,,2b113eeb81172d0c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-40,markdown,fr,f5cd87f2b48d1435,"### Exercice 3 — auditer le voisin
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-40,markdown,fr,f5cd87f2b48d1435,"### Exercice 3 — auditer le voisin
 
 M₂₂ est le stabilisateur d'un point de M₂₃ (section 2). Auditer ses deux théorèmes publics comme la section 2 a audité ceux de M₂₃ : `Sporadic.card_M22` et `Sporadic.simple_M22`, puis comparer la liste d'axiomes obtenue.
 ",,,,,,,,f5cd87f2b48d1435,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-41,code,fr,8bf1a52ddcc1e567,"-- Exercice 3 : objectif (dé-commenter les deux lignes)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-41,code,fr,8bf1a52ddcc1e567,"-- Exercice 3 : objectif (dé-commenter les deux lignes)
 -- #print axioms Sporadic.card_M22
 -- #print axioms Sporadic.simple_M22
 
 -- En attendant, le noyau confirme l'ordre de M22, que card_M22 énonce.
 #eval 443520 = 10200960 / 23",,,,,,,,8bf1a52ddcc1e567,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb,galois-native-42,markdown,fr,5651c28170815e2e,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb,galois-native-42,markdown,fr,5651c28170815e2e,"## Conclusion
 
 | | Ce que ce carnet établit | Comment |
 |---|---|---|
@@ -105444,7 +105444,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.
 - Registre Palomar : `PALOMAR-2026-10-04-000003`
 - Série : [Complexity-08d — Indépendance prouvée, Busy Beaver et coverings](../../InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb)
 - Issue de série : #27477 (jalon 3 — Greffe B)",,,,,,,,2698cc4fcdfa6704,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-00,markdown,fr,64ef704e0b532097,"# LINEAR-01 — Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-00,markdown,fr,64ef704e0b532097,"# LINEAR-01 — Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib
 
 Sous-serie **LINEAR** (11e sous-serie, schema canonique #17545) - Fille 3.2 de l'Epic Origami #24838 :
 ce carnet transpose en prose pedagogique la **marche 1** du lac `linear_lean` (chapitres 1-2 d'Axler),
@@ -105454,9 +105454,9 @@ n'affirme rien que le type-checker ne confirme cellule par cellule.
 La sous-serie suit l'ordre d'Axler (*Linear Algebra Done Right*, 4e ed.) : espaces et dimension ici,
 applications lineaires en LINEAR-02, puis polynomes, valeurs propres, produits scalaires, operateurs,
 formes canoniques, et la trace et le determinant en dernier (LINEAR-09) - le choix assumé d'Axler.",,,,,,,,64ef704e0b532097,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-01,markdown,fr,bfdbc2e216af64ff,"**Navigation** : [Serie Lean](../README.md) - [Sous-serie LINEAR](README.md) - **LINEAR-01** -
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-01,markdown,fr,bfdbc2e216af64ff,"**Navigation** : [Serie Lean](../README.md) - [Sous-serie LINEAR](README.md) - **LINEAR-01** -
 [LINEAR-02 Applications lineaires ->](LINEAR-02-Applications-Lineaires-Lean.ipynb)",,,,,,,,bfdbc2e216af64ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-02,markdown,fr,5251d7d63f578728,"## Sources et licence
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-02,markdown,fr,5251d7d63f578728,"## Sources et licence
 
 - **Source unique du fond mathematique** : Sheldon Axler, *Linear Algebra Done Right*, 4e ed., Springer 2024,
   **CC BY-NC 4.0** (version du 30 octobre 2026). Copie archivee au gisement partage
@@ -105468,15 +105468,15 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb
   sont portees par les organes natifs de Mathlib, declares et cites.
 - Le lac distille **l'ordre** d'Axler, pas son texte : `Submodule` (Mathlib) joue les sous-espaces,
   `Basis` les bases, `finrank` la dimension.",,,,,,,,5251d7d63f578728,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-03,code,fr,5c91f61e9bd9c4eb,"import Linear.EspacesVectoriels
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-03,code,fr,5c91f61e9bd9c4eb,"import Linear.EspacesVectoriels
 import Linear.DimensionFinie
 
 open Linear",,,,,,,,5c91f61e9bd9c4eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,g56s13b000,markdown,fr,7bc13298f03ea7a9,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,g56s13b000,markdown,fr,7bc13298f03ea7a9,"### Lecture du resultat
 
 Aucun message d'erreur : le kernel a valide l'import de `Linear.EspacesVectoriels` et de `Linear.DimensionFinie`, et `open Linear` rend leurs enonces accessibles sans prefixe.
 C'est le point de depart de toutes les cellules `#check` qui suivent.",,,,,,,,7bc13298f03ea7a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-04,markdown,fr,b38cb1ffd876bdb6,"## 0. Statut epistemique
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-04,markdown,fr,b38cb1ffd876bdb6,"## 0. Statut epistemique
 
 Tous les theoremes du texte (Axler 1.31 a 2.43) sont **notre** marche 1 : prouves dans le lac `linear_lean`,
 sur les structures natives de Mathlib (`Field`, `AddCommGroup`, `Module`, `Submodule`, `Basis`, `finrank`),
@@ -105485,33 +105485,33 @@ Les **exercices** d'Axler relevent d'un statut distinct : quatre sorry-cibles do
 2026-11-03) - enonces charges sous numero Axler, preuves laissees au prouveur, comptees dans la baseline
 CI du lac (4). Ce carnet affiche l'empreinte honnete des deux : axiomes standards sur les theoremes,
 `sorryAx` sur la cible 1B.3.",,,,,,,,b38cb1ffd876bdb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-05,markdown,fr,408362e121a2be74,"## 1. Chapitre 1 : l'algebre des scalaires et des sous-espaces
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-05,markdown,fr,408362e121a2be74,"## 1. Chapitre 1 : l'algebre des scalaires et des sous-espaces
 
 Le premier chapitre d'Axler installe la mecanique : que font zero et -1 sur un vecteur, comment se
 comportent les sommes de sous-espaces, et quand une somme est-elle directe. Notre marche encode ces
 gestes en quatre theoremes et trois exercices.",,,,,,,,408362e121a2be74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-06,markdown,fr,44f8d7e964592af5,"### 1.1 Scalaires et vecteur nul (Axler 1.31-1.32)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-06,markdown,fr,44f8d7e964592af5,"### 1.1 Scalaires et vecteur nul (Axler 1.31-1.32)
 
 Dans une algebre lineaire sur un corps, deux identites paraissent evidentes et se demontrent en une
 ligne chacune : multiplier le vecteur nul par un scalaire donne le vecteur nul, et multiplier par -1
 donne l'oppose. Mathlib les attend sur la structure `Module K V` la plus generale.",,,,,,,,44f8d7e964592af5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-07,code,fr,5eec249e578f6950,"#check scalaire_fois_zero
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-07,code,fr,5eec249e578f6950,"#check scalaire_fois_zero
 #check moins_un_fois_vecteur",,,,,,,,5eec249e578f6950,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-08,markdown,fr,a4338d3bc9fe8986,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-08,markdown,fr,a4338d3bc9fe8986,"### Lecture du resultat
 
 `scalaire_fois_zero (a : K) : a • (0 : V) = 0` et `moins_un_fois_vecteur (v : V) : (-1 : K) • v = -v` :
 les hypotheses de type (`[Field K] [AddCommGroup V] [Module K V]`) sont exactement la structure de
 module sur un corps - ni plus, ni moins. Chacune delegue a son organe Mathlib (`smul_zero`,
 `neg_one_smul`) : la marche n'ecrit que l'enonce sous son numero d'Axler. C'est la premiere lecon de la
 marche : **ecrire l'enonce minimal, deleguer la preuve a l'organe**.",,,,,,,,a4338d3bc9fe8986,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-09,markdown,fr,e36ceae3154bdcc3,"### 1.2 Sommes de sous-espaces (Axler 1.44-1.45)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-09,markdown,fr,e36ceae3154bdcc3,"### 1.2 Sommes de sous-espaces (Axler 1.44-1.45)
 
 La somme `U + W` de deux sous-espaces est le plus petit sous-espace les contenant. Deux questions
 naturelles : qui appartient a la somme, et quand la decomposition est-elle unique ? La reponse a la
 seconde definit la somme directe.",,,,,,,,e36ceae3154bdcc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-10,code,fr,6260ef53541689e6,"#check mem_somme
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-10,code,fr,6260ef53541689e6,"#check mem_somme
 #check decomposition_unique_somme_directe",,,,,,,,6260ef53541689e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-11,markdown,fr,5029c882dde67978,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-11,markdown,fr,5029c882dde67978,"### Lecture du resultat
 
 `mem_somme` dit que `x ∈ U ⊔ W` ssi `x` s'ecrit `u + w` avec `u ∈ U`, `w ∈ W` - c'est le pont entre
 l'existence d'une decomposition et l'appartenance (organe : `Submodule.mem_sup`).
@@ -105519,7 +105519,7 @@ l'existence d'une decomposition et l'appartenance (organe : `Submodule.mem_sup`)
 1.45 `U ⊓ W = ⊥` est porte par la structure Mathlib) et produit le `∃!` : chaque vecteur de `V` a
 exactement une paire `(u, w)`. C'est l'une des rares preuves ecrites a la main dans la marche (de
 `mem_sup` jusqu'a `inf_eq_bot`) ; l'essentiel du reste du lac delegue.",,,,,,,,5029c882dde67978,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-12,markdown,fr,a413d671ab84b588,"### 1.3 Les exercices 1B d'Axler : deux echauffements resolus, une sorry-cible
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-12,markdown,fr,a413d671ab84b588,"### 1.3 Les exercices 1B d'Axler : deux echauffements resolus, une sorry-cible
 
 Le chapitre 1B accompagne la marche de trois exercices. Les deux premiers sont des echauffements que
 l'organe Mathlib disperse en une ligne - la marche les montre resolus pour exhiber le geste. Le
@@ -105528,10 +105528,10 @@ troisieme est une **sorry-cible documentee** : l'enonce est charge, la preuve es
 1. **1B.1** (resolu) - l'oppose de l'oppose : `-(-v) = v`, organe `neg_neg`.
 2. **1B.2** (resolu) - annulation : si `a • v = 0` alors `a = 0` ou `v = 0`, organe `smul_eq_zero`.
 3. **1B.3** (sorry-cible) - existence et unicite de la solution de `v + 3 • x = w`, sous `[CharZero K]`.",,,,,,,,a413d671ab84b588,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-13,code,fr,b2b274766f38b3b5,"#check exercice_1B_1
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-13,code,fr,b2b274766f38b3b5,"#check exercice_1B_1
 #check exercice_1B_2
 #check exercice_1B_3",,,,,,,,b2b274766f38b3b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-14,markdown,fr,7d2513db010c62e1,"### Lecture des trois exercices
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-14,markdown,fr,7d2513db010c62e1,"### Lecture des trois exercices
 
 1B.1 est l'involution de l'oppose ; 1B.2 utilise que `K` est un `Field` (pas d'anneau a diviseurs de
 zero). 1B.3 produit un `∃!` qui prepare le critere de somme directe de la section 1.2 ; son hypothese
@@ -105540,20 +105540,20 @@ l'enonce devient faux (`v + 3 • x = v` pour tout `x`, l'unicite exigerait `v =
 `3` inversible, fidele au cadre d'Axler (R ou C). La preuve reste a ecrire - cible prover `easy` :
 construire `x = (3 : K)⁻¹ • (w - v)`, puis l'unicite par difference. Le `#check` confirme l'enonce ;
 il ne certifie pas la preuve.",,,,,,,,7d2513db010c62e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-15,markdown,fr,1f9d5791f627731c,"## 2. Chapitre 2 : la dimension comme invariant
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-15,markdown,fr,1f9d5791f627731c,"## 2. Chapitre 2 : la dimension comme invariant
 
 Le chapitre 2 d'Axler remplace le calcul par un invariant : la **dimension**. Notre marche en donne
 deux volets - la theorie des familles (libres, couvrantes, bases), puis les theoremes de la bonne
 taille, dont Grassmann est le pivot.",,,,,,,,1f9d5791f627731c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-16,markdown,fr,0c5dfd765f05bbbf,"### 2.1 Familles libres et lemme de dependance (Axler 2.19, 2.22)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-16,markdown,fr,0c5dfd765f05bbbf,"### 2.1 Familles libres et lemme de dependance (Axler 2.19, 2.22)
 
 Une famille libre ne contient pas de combinaison non triviale qui s'annule ; une famille couvrante
 engendre tout l'espace. Le lemme de dependance 2.19 dit qu'une famille finie dependante admet une
 combinaison non triviale nulle ; 2.22 en tire qu'une famille libre n'est jamais plus longue qu'une
 famille couvrante - c'est ce qui rend la dimension bien definie.",,,,,,,,0c5dfd765f05bbbf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-17,code,fr,e2f4a1685ae3c121,"#check combinaison_non_triviale
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-17,code,fr,e2f4a1685ae3c121,"#check combinaison_non_triviale
 #check longueur_libre_le_couverte",,,,,,,,e2f4a1685ae3c121,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-18,markdown,fr,fed0c840c36ac3c3,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-18,markdown,fr,fed0c840c36ac3c3,"### Lecture du resultat
 
 `combinaison_non_triviale` : une famille finie **dependante** admet une combinaison lineaire non
 triviale egale a zero - la forme existence du lemme 2.19 (l'indice minimal du livre est la technique
@@ -105561,15 +105561,15 @@ de preuve ; l'organe est `Fintype.linearIndependent_iff`). `longueur_libre_le_co
 `m ≤ n` : la preuve est le premier calcul de dimension de la marche - `finrank_span_eq_card`
 (l'envergement d'une famille libre de `m` vecteurs a dimension `m`), puis
 `finrank_le_of_span_eq_top`, puis `omega`. Tout le reste du chapitre en est consequence formelle.",,,,,,,,fed0c840c36ac3c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-19,markdown,fr,96d78cbe4d432d8e,"### 2.2 Bases : critere, complement, dimension (Axler 2.28, 2.33, 2.35)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-19,markdown,fr,96d78cbe4d432d8e,"### 2.2 Bases : critere, complement, dimension (Axler 2.28, 2.33, 2.35)
 
 Trois visages de la meme notion : une famille qui est libre ET couvrante est une base ; tout
 sous-espace admet un complement ; et la longueur d'une base ne depend pas de la base choisie -
 c'est la dimension.",,,,,,,,96d78cbe4d432d8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-20,code,fr,351be3f1474e4bdc,"#check critere_base
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-20,code,fr,351be3f1474e4bdc,"#check critere_base
 #check complement_existe
 #check dimension_base",,,,,,,,351be3f1474e4bdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-21,markdown,fr,c8e21266ba94d7bf,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-21,markdown,fr,c8e21266ba94d7bf,"### Lecture du resultat
 
 `critere_base` : `x` appartient a l'envergement de la famille `v` si et seulement si `x` est
 combinaison lineaire des `v i` - la lecture coefficients de la definition 2.26, portee par
@@ -105577,16 +105577,16 @@ combinaison lineaire des `v i` - la lecture coefficients de la definition 2.26, 
 delegue a `Submodule.exists_isCompl` - sans meme exiger la dimension finie. `dimension_base` fixe
 la definition : `finrank K V = Fintype.card ι` pour toute base `b : Basis ι K V` - le fait que
 toutes les bases ont meme longueur (2.36) est porte par l'organe `finrank_eq_card_basis`.",,,,,,,,c8e21266ba94d7bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-22,markdown,fr,f112cbe81a8faf83,"### 2.3 La bonne taille suffit (Axler 2.37-2.42)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-22,markdown,fr,f112cbe81a8faf83,"### 2.3 La bonne taille suffit (Axler 2.37-2.42)
 
 Dans un espace de dimension `n`, une famille libre de `n` vecteurs est une base ; une famille
 couvrante de `n` vecteurs est une base ; un sous-espace de dimension `n` est tout l'espace. La
 dimension ne pardonne pas : la bonne taille transforme une moitie d'hypothese en conclusion entiere.",,,,,,,,f112cbe81a8faf83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-23,code,fr,c851fe6f381d4b86,"#check famille_libre_bonne_taille_est_base
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-23,code,fr,c851fe6f381d4b86,"#check famille_libre_bonne_taille_est_base
 #check famille_couvante_bonne_taille_est_base
 #check sous_espace_pleine_dimension
 #check dim_sous_espace_le",,,,,,,,c851fe6f381d4b86,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-24,markdown,fr,a48677b441ff2312,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-24,markdown,fr,a48677b441ff2312,"### Lecture du resultat
 
 Les quatre enonces forment un carre. `dim_sous_espace_le` donne l'inegalite (2.37) ; les deux
 criteres de bonne taille tournent l'inegalite en conclusion entiere par chaque cote : libre de `n`
@@ -105594,20 +105594,20 @@ vecteurs, l'envergement est ⊤ (2.38, par `eq_top_of_finrank_eq`) ; couvrante d
 famille est libre (2.42) ; `sous_espace_pleine_dimension` ferme le carre (2.39). Une exception de
 methode a noter : 2.42 est prouve par l'argument d'application lineaire (rang + noyau) qui annonce
 le chapitre 3 - signale dans sa docstring, c'est le pont vers LINEAR-02.",,,,,,,,a48677b441ff2312,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-25,markdown,fr,69850ed6693a4146,"### 2.4 Grassmann (Axler 2.43) - le pivot de la marche 1
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-25,markdown,fr,69850ed6693a4146,"### 2.4 Grassmann (Axler 2.43) - le pivot de la marche 1
 
 `dim (U ∩ W) + dim (U + W) = dim U + dim W` : la formule de Grassmann est le theoreme-pivot du
 chapitre 2. Elle relie l'intersection a la somme, et prepares les calculs de dimension des
 exercices 2C comme le theoreme du rang de LINEAR-02.",,,,,,,,69850ed6693a4146,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-26,code,fr,dbbc013e773d9099,#check grassmann,,,,,,,,dbbc013e773d9099,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-27,markdown,fr,3f63b34703926440,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-26,code,fr,dbbc013e773d9099,#check grassmann,,,,,,,,dbbc013e773d9099,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-27,markdown,fr,3f63b34703926440,"### Lecture du resultat
 
 `grassmann [Module.Finite K V] (U W : Submodule K V) :
 finrank K ↥(U ⊔ W) + finrank K ↥(U ⊓ W) = finrank K ↥U + finrank K ↥W` - la forme additive de la
 formule 2.43 (Axler l'ecrit `dim (U + W) = dim U + dim W − dim (U ∩ W)`). La marche delegue a
 l'organe `Submodule.finrank_sup_add_finrank_inf_eq` : la preuve complete vit dans Mathlib, la marche
 n'en porte que le numero d'Axler et l'ordre.",,,,,,,,3f63b34703926440,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-28,markdown,fr,4c7977c12df213fa,"### 2.5 Les exercices 2A et 2C d'Axler : trois sorry-cibles documentees
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-28,markdown,fr,4c7977c12df213fa,"### 2.5 Les exercices 2A et 2C d'Axler : trois sorry-cibles documentees
 
 Trois exercices accompagnent le chapitre 2. Tous trois sont des **sorry-cibles** (mandat user
 2026-11-03) : l'enonce est charge sous numero Axler, la preuve est laisse au prouveur, et la cible
@@ -105619,10 +105619,10 @@ l'enonce ; il ne certifie pas la preuve.
 2. **2C.12** - en dimension 8, des sous-espaces de dimensions 3 et 5 dont la somme est l'espace
    entier sont supplementaires (`IsCompl`).
 3. **2C.13** - en dimension 9, deux sous-espaces de dimension 5 ont une intersection non nulle.",,,,,,,,4c7977c12df213fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-29,code,fr,f3981900d0633178,"#check exercice_2A_13
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-29,code,fr,f3981900d0633178,"#check exercice_2A_13
 #check exercice_2C_12
 #check exercice_2C_13",,,,,,,,f3981900d0633178,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-30,markdown,fr,b1fa92c2290db17a,"### Lecture des trois cibles
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-30,markdown,fr,b1fa92c2290db17a,"### Lecture des trois cibles
 
 2A.13 (cible medium) : contraposee sur une relation de dependance `∑ g i • (v i + w) = 0`,
 distinguer `∑ g i = 0` (donne une dependance sur `v`, contradiction) de `∑ g i ≠ 0` (isole `w`).
@@ -105630,15 +105630,15 @@ distinguer `∑ g i = 0` (donne une dependance sur `v`, contradiction) de `∑ g
 conclure `IsCompl`. 2C.13 (easy-medium) : par l'absurde, `U ⊓ W = ⊥` forcerait
 `finrank (U ⊔ W) = 10 > 9`. Ces trois enonces sont comptes dans la baseline CI du lac (4 avec 1B.3) :
 les prouver est un gain mesurable, pas une surprise.",,,,,,,,b1fa92c2290db17a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-31,markdown,fr,cb7d116b339f36bb,"## 3. Empreinte des axiomes et conclusion de la marche 1
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-31,markdown,fr,cb7d116b339f36bb,"## 3. Empreinte des axiomes et conclusion de la marche 1
 
 Les theoremes du texte reposent sur les axiomes standards de Mathlib (`propext`, `Classical.choice`,
 `Quot.sound`). A cote, l'empreinte de la sorry-cible 1B.3 : `sorryAx` - la signature honnete d'une
 preuve non ecrite, celle que la baseline CI du lac compte :",,,,,,,,cb7d116b339f36bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-32,code,fr,837bf70c532d92ba,"#print axioms grassmann
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-32,code,fr,837bf70c532d92ba,"#print axioms grassmann
 #print axioms decomposition_unique_somme_directe
 #print axioms exercice_1B_3",,,,,,,,837bf70c532d92ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-33,markdown,fr,d2a897d825552bfd,"### Ce que la marche 1 installe pour la suite
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-33,markdown,fr,d2a897d825552bfd,"### Ce que la marche 1 installe pour la suite
 
 Avec le chapitre 2, la dimension est un invariant utilisable : la marche 2 (LINEAR-02) y greffera
 les applications lineaires - noyau, image, theoreme du rang - et la marche 3 les polynomes. Le
@@ -105647,15 +105647,15 @@ exactement ces deux marches.
 
 **Navigation** : [LINEAR-02 Applications lineaires ->](LINEAR-02-Applications-Lineaires-Lean.ipynb) -
 [Sous-serie LINEAR](README.md) - [Serie Lean](../README.md)",,,,,,,,d2a897d825552bfd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-00,markdown,fr,f8535ae41158f1b0,"# LINEAR-02 — Applications lineaires : noyau, image, theoreme du rang
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-00,markdown,fr,f8535ae41158f1b0,"# LINEAR-02 — Applications lineaires : noyau, image, theoreme du rang
 
 Sous-serie **LINEAR** (11e sous-serie, schema canonique #17545) - Fille 3.2 de l'Epic Origami #24838 :
 ce carnet transpose en prose pedagogique la **marche 2** du lac `linear_lean` (chapitre 3 d'Axler),
 ecrite en `.lean` dans la PR #26949. La marche 1 (LINEAR-01) a installe la dimension ; celle-ci la met
 au travail sur les applications lineaires. Chaque enonce est verifie dans le kernel Lean.",,,,,,,,f8535ae41158f1b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-01,markdown,fr,e2c3bd4e4576ac5d,"**Navigation** : [Serie Lean](../README.md) - [Sous-serie LINEAR](README.md) -
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-01,markdown,fr,e2c3bd4e4576ac5d,"**Navigation** : [Serie Lean](../README.md) - [Sous-serie LINEAR](README.md) -
 [<- LINEAR-01 Espaces vectoriels](LINEAR-01-Espaces-Vectoriels-Lean.ipynb) - **LINEAR-02**",,,,,,,,e2c3bd4e4576ac5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-02,markdown,fr,bb3ae3743fcdecfe,"## Sources et licence
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-02,markdown,fr,bb3ae3743fcdecfe,"## Sources et licence
 
 - **Source unique du fond mathematique** : Sheldon Axler, *Linear Algebra Done Right*, 4e ed., Springer 2024,
   **CC BY-NC 4.0** (version du 30 octobre 2026). Copie archivee au gisement partage
@@ -105664,28 +105664,28 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.i
   dans chaque carnet consommateur a partir de LINEAR-03) et `blanketism/Axler-Solutions` ont ete consultes
   uniquement pour comparer les progressions, jamais vendus. Les applications lineaires vivent chez Mathlib
   dans `V →ₗ[K] W` (`LinearMap`), le noyau et l'image dans `LinearMap.ker` et `LinearMap.range`.",,,,,,,,bb3ae3743fcdecfe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-03,code,fr,e59d88fd631ee931,"import Linear.ApplicationsLineaires
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-03,code,fr,e59d88fd631ee931,"import Linear.ApplicationsLineaires
 
 open Linear",,,,,,,,e59d88fd631ee931,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,g82l001,markdown,fr,73f0e53308ef822c,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,g82l001,markdown,fr,73f0e53308ef822c,"### Lecture du resultat
 
 Aucun message d'erreur : le kernel a valide l'import de `Linear.ApplicationsLineaires` et `open Linear` rend les enonces de la marche 2 accessibles sans prefixe.
 C'est le point de depart de toutes les cellules `#check` qui suivent.",,,,,,,,73f0e53308ef822c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-04,markdown,fr,13afc33ae6d79198,"## 0. Statut epistemique
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-04,markdown,fr,13afc33ae6d79198,"## 0. Statut epistemique
 
 Tous les enonces de ce carnet sont **notre** marche 2 : prouves dans le lac `linear_lean` sur les
 organes natifs de Mathlib (`LinearMap`, `Submodule`, `Module.Finite`). Aucun `sorry`, aucun
 `native_decide` - l'empreinte exacte des axiomes est affichee en fin de carnet.",,,,,,,,13afc33ae6d79198,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-05,markdown,fr,a1441ec83911462d,"## 1. L'espace des applications lineaires
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-05,markdown,fr,a1441ec83911462d,"## 1. L'espace des applications lineaires
 
 Une application lineaire `T : V →ₗ[K] W` respecte additions et scalaires. Ces applications forment
 elles-memes un espace vectoriel : on les additionne point par point, on les multiplie par un scalaire
 point par point - et la premiere chose qu'elles font toutes, c'est envoyer le vecteur nul sur le
 vecteur nul (Axler 3.10).",,,,,,,,a1441ec83911462d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-06,code,fr,616cfd1372c3f528,"#check somme_point_par_point
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-06,code,fr,616cfd1372c3f528,"#check somme_point_par_point
 #check scalaire_point_par_point
 #check zero_vers_zero",,,,,,,,616cfd1372c3f528,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-07,markdown,fr,b894f943c12bd674,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-07,markdown,fr,b894f943c12bd674,"### Lecture du resultat
 
 `somme_point_par_point (S T : V →ₗ[K] W) (v : V) : (S + T) v = S v + T v` et son pendant scalaire :
 l'addition et la multiplication de `LinearMap` sont definies ponctuellement - Mathlib en fait une
@@ -105693,51 +105693,51 @@ instance de `Module K (V →ₗ[K] W)` (Axler 3.6) que la marche n'a pas a redef
 `zero_vers_zero (T : V →ₗ[K] W) : T 0 = 0` est le theoreme 3.10 d'Axler, delegate a
 `LinearMap.map_zero` : toute application lineaire fixe le vecteur nul. C'est le premier geste
 d'Axler au chapitre 3 : parler des applications lineaires AVANT de parler des matrices.",,,,,,,,b894f943c12bd674,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-08,markdown,fr,048b400b0ae77a3c,"## 2. La composition, associative et neutre
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-08,markdown,fr,048b400b0ae77a3c,"## 2. La composition, associative et neutre
 
 Composer des applications lineaires reste lineaire. La composition est associative, les identites
 agissent comme neutres a gauche et a droite, et elle commute aux scalaires au sens ou
 `(a • S) ∘ T = a • (S ∘ T)`.",,,,,,,,048b400b0ae77a3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-09,code,fr,2677910e4d20c992,"#check associativite_composition
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-09,code,fr,2677910e4d20c992,"#check associativite_composition
 #check composition_identite_gauche
 #check composition_identite_droite
 #check scalaire_composition",,,,,,,,2677910e4d20c992,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-10,markdown,fr,c29aa9dca0fcdcd4,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-10,markdown,fr,c29aa9dca0fcdcd4,"### Lecture du resultat
 
 Ces quatre enonces disent que les endomorphismes `V →ₗ[K] V` forment une **algebre** : un espace
 vectoriel muni d'une multiplication associative et unifere. Chaque identite delegue a son organe
 Mathlib (`comp_assoc`, `id_comp`, `comp_id`, `smul_comp`) - la structure porte la preuve. C'est
 exactement la machinerie que le capstone
 escalier (`Lean-11c`) consommera quand il parlera d'algebre d'operateurs.",,,,,,,,c29aa9dca0fcdcd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-11,markdown,fr,cb8d0e571f070f42,"## 3. Noyau et image : les deux invariants d'une application lineaire
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-11,markdown,fr,cb8d0e571f070f42,"## 3. Noyau et image : les deux invariants d'une application lineaire
 
 Le noyau mesure ce que `T` ecrase ; l'image mesure ce qu'elle atteint. Chacun donne une
 caracterisation complete d'une propriete : noyau nul si et seulement si injective, image pleine si
 et seulement si surjective.",,,,,,,,cb8d0e571f070f42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-12,code,fr,f637c4ccca1f43a1,"#check membre_noyau
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-12,code,fr,f637c4ccca1f43a1,"#check membre_noyau
 #check injectif_ssi_noyau_nul
 #check membre_image
 #check surjectif_ssi_image_pleine",,,,,,,,f637c4ccca1f43a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-13,markdown,fr,2a9a6ec25a1082e5,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-13,markdown,fr,2a9a6ec25a1082e5,"### Lecture du resultat
 
 `membre_noyau` et `membre_image` traduisent l'appartenance en equation (`T v = 0`, `T v = w`) - ce
 sont les ponts entre la theorie des ensembles et le calcul. Les deux ssi transforment une propriete
 fonctionnelle (injective, surjective) en propriete d'un sous-espace (noyau nul, image pleine) :
 c'est ce retournement qui rend possible le theoreme du rang, qui suit.",,,,,,,,2a9a6ec25a1082e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-14,markdown,fr,eef7fca2e897e73a,"## 4. Le theoreme fondamental de la dimension (Axler 3.21 : theoreme du rang)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-14,markdown,fr,eef7fca2e897e73a,"## 4. Le theoreme fondamental de la dimension (Axler 3.21 : theoreme du rang)
 
 Pour `T : V →ₗ[K] W` avec `V` de dimension finie : `dim V = dim ker T + dim range T`. Axler en fait
 le theoreme central du chapitre 3 - notre marche le nomme `theoreme_fondamental`, delegue a
 `LinearMap.finrank_range_add_finrank_ker` (qui somme dans l'autre ordre ; `omega` realigne).",,,,,,,,eef7fca2e897e73a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-15,code,fr,390ff451eaa932a2,#check theoreme_fondamental,,,,,,,,390ff451eaa932a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-16,markdown,fr,d794536ee15e9288,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-15,code,fr,390ff451eaa932a2,#check theoreme_fondamental,,,,,,,,390ff451eaa932a2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-16,markdown,fr,d794536ee15e9288,"### Lecture du resultat
 
 `theoreme_fondamental [Module.Finite K V] (T : V →ₗ[K] W)` : la dimension de l'espace de depart se
 coupe exactement entre ce qui est tue et ce qui est atteint. Tout le reste du chapitre en est
 corollaire - et la marche en donne deux immediatement :",,,,,,,,d794536ee15e9288,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-17,code,fr,f2945c8edfd5c5ae,"#check vers_dimension_inferieure_non_injectif
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-17,code,fr,f2945c8edfd5c5ae,"#check vers_dimension_inferieure_non_injectif
 #check vers_dimension_superieure_non_surjectif",,,,,,,,f2945c8edfd5c5ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-18,markdown,fr,cc806d03f6b999fb,"### Lecture des deux corollaires
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-18,markdown,fr,cc806d03f6b999fb,"### Lecture des deux corollaires
 
 - **Vers une dimension strictement inferieure** : pas d'application lineaire injective - l'egalite
   du theoreme fondamental forcerait `dim range T > dim W`, impossible.
@@ -105747,40 +105747,40 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.i
 Ce sont les deux intuitions fondamentales du chapitre 3 d'Axler : on ne compresse pas sans perte, on
 ne couvre pas plus grand que soi. La marche les prouve chacune en quelques lignes depuis
 `theoreme_fondamental` et `dim_sous_espace_le` (marche 1), le tout clos par `omega`.",,,,,,,,cc806d03f6b999fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-19,markdown,fr,55cb23529759de87,"## 5. Inversibilite : trois caracterisations equivalentes
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-19,markdown,fr,55cb23529759de87,"## 5. Inversibilite : trois caracterisations equivalentes
 
 Quand `dim V = dim W` finies, injectif, surjectif et bijectif s'equivalent ; et sur un espace de
 dimension finie, un inverse a gauche suffit, un inverse a droite suffit. Le corollaire final donne
 la caracterisation des espaces isomorphes.",,,,,,,,55cb23529759de87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-20,code,fr,bb86b98fa65222dc,"#check bilaterne_ssi_bijectif
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-20,code,fr,bb86b98fa65222dc,"#check bilaterne_ssi_bijectif
 #check injectif_ssi_surjectif_meme_dimension
 #check bilaterne_a_droite_ssi_a_gauche",,,,,,,,bb86b98fa65222dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-21,markdown,fr,27197bd5ebe13f4c,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-21,markdown,fr,27197bd5ebe13f4c,"### Lecture du resultat
 
 - `bilaterne_ssi_bijectif` : avoir un inverse bilateral equivaut a la bijectivite.
 - `injectif_ssi_surjectif_meme_dimension` : a dimensions egales, la moitie suffit - la premiere
   moitie du theoreme fondamental disparait quand `dim ker` et `dim range` se disputent le meme total.
 - `bilaterne_a_droite_ssi_a_gauche` : en dimension finie, un inverse unilatéral se complète tout
   seul - consequence directe du ssi precedent.",,,,,,,,27197bd5ebe13f4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-22,code,fr,3d01deef148214df,#check isomorphe_ssi_meme_dimension,,,,,,,,3d01deef148214df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-23,markdown,fr,d4f2f072fa8b416a,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-22,code,fr,3d01deef148214df,#check isomorphe_ssi_meme_dimension,,,,,,,,3d01deef148214df,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-23,markdown,fr,d4f2f072fa8b416a,"### Lecture du resultat
 
 Le bouquet final de la marche 2 : deux espaces de dimension finie sur `K` sont isomorphes si et
 seulement si ils ont meme dimension. La classification complete des espaces vectoriels de dimension
 finie tient dans cette ligne - c'est elle que le capstone escalier utilisera pour transporter les
 resultats spectraux d'un espace a l'autre.",,,,,,,,d4f2f072fa8b416a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-24,markdown,fr,baf0a3db62691e09,"## 6. Empreinte des axiomes et conclusion de la marche 2
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-24,markdown,fr,baf0a3db62691e09,"## 6. Empreinte des axiomes et conclusion de la marche 2
 
 La marche 2 repose sur les axiomes standards de Mathlib (`propext`, `Classical.choice`, `Quot.sound`),
 sans `sorry` ni `native_decide` :",,,,,,,,baf0a3db62691e09,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-25,code,fr,be3220cfcf82b49c,"#print axioms theoreme_fondamental
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-25,code,fr,be3220cfcf82b49c,"#print axioms theoreme_fondamental
 #print axioms isomorphe_ssi_meme_dimension
 #print axioms injectif_ssi_surjectif_meme_dimension",,,,,,,,be3220cfcf82b49c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,g57l001,markdown,fr,ec18cbfe04401a35,"### Lecture du resultat
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,g57l001,markdown,fr,ec18cbfe04401a35,"### Lecture du resultat
 
 Les trois empreintes ne listent que `propext`, `Classical.choice` et `Quot.sound` : les trois theoremes interroges reposent sur les seuls axiomes standards de Mathlib.
 Un `sorry` laisserait `sorryAx` dans la liste et un `native_decide` y ajouterait `Lean.ofReduceBool` : leur absence confirme l'annonce de la section pour ces trois enonces.",,,,,,,,ec18cbfe04401a35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-26,markdown,fr,42c8475c33b08408,"### Ce que la marche 2 installe pour la suite
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb,linear02-26,markdown,fr,42c8475c33b08408,"### Ce que la marche 2 installe pour la suite
 
 Avec noyau, image et theoreme du rang, l'outillage dimensionnel est complet. La marche 3
 (LINEAR-03, polynomes) ouvrira le versant spectral : valeurs propres, diagonalisation, puis le

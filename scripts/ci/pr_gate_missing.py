@@ -38,9 +38,9 @@ Labels and remediation texts live in ``pr_gate_missing_texts.py``.
 
 Usage::
 
-    python scripts/pr_gate_missing.py --dry-run        # log only, no labels
-    python scripts/pr_gate_missing.py                  # apply (CI cron)
-    python scripts/pr_gate_missing.py --label NAME     # override label name
+    python scripts/ci/pr_gate_missing.py --dry-run        # log only, no labels
+    python scripts/ci/pr_gate_missing.py                  # apply (CI cron)
+    python scripts/ci/pr_gate_missing.py --label NAME     # override label name
 
 Exit code is always 0 (advisory). The actionable payload is the set of labeled
 PRs and their comments, NEVER the green conclusion.
