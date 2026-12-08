@@ -1313,10 +1313,13 @@ TRANSIENT_API_MARKERS = (
     "server error",
 )
 
-# #26364 (T7) : la borne du re-tentatif est DEFINIE dans le module de
-# decision (`scripts/ci/pr_gate_wait.py`), qui la consomme. Elle est reprise
-# ici sous le nom de l'organe : la chaine et ses tests la lisent par ce nom.
+# #26364 (T7) : les bornes de la re-tentative sont DEFINIES dans le module
+# de decision (`scripts/ci/pr_gate_wait.py`), qui les consomme. Elles sont
+# reprises ici sous le nom de l'organe : la chaine et ses tests les lisent
+# par ce nom, et la surface publique de `pr_gate` ne retrecit pas.
 MAX_CONSECUTIVE_TRANSIENT_RETRIES = pr_gate_wait.MAX_CONSECUTIVE_TRANSIENT_RETRIES
+QUOTA_BACKOFF_SEC = pr_gate_wait.QUOTA_BACKOFF_SEC
+QUOTA_MAX_WAIT_SEC = pr_gate_wait.QUOTA_MAX_WAIT_SEC
 
 
 def _is_transient_api_error(exc: BaseException) -> bool:
