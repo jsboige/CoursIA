@@ -1,6 +1,6 @@
 # Porte de fusion — la couche de décision de l'attente
 
-> REFERENCE — vivante — dernière révision 2026-12-06
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 **Tranche T7 de l'issue [#26364](https://github.com/jsboige/CoursIA/issues/26364)** (second rang :
 les douze autres scripts du tableau, un par PR, en commençant par les plus longues
