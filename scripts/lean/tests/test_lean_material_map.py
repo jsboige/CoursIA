@@ -116,7 +116,7 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     # cette PR (#27477, SURF-02) et le lac `gkdim_lean` ajoute par la PR de la
     # fusion (#27589, GROTH-07). Le nombre sort de la page regeneree par
     # `lean_material_map.py --write`, pas d'une addition a la main.
-    assert len(page) == 47, f"la page porte {len(page)} lacs, attendu 47"
+    assert len(page) == 48, f"la page porte {len(page)} lacs, attendu 48"
     
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
