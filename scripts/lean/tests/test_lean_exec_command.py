@@ -415,13 +415,19 @@ def test_le_module_pur_ne_parle_a_personne():
     """
     src = (_HERE.parent / "lean_exec_command.py").read_text(encoding="utf-8")
     imports = _imports_de_premier_niveau(src)
-    for interdit in ("subprocess", "os", "socket", "requests",
-                      "urllib.request", "datetime", "time", "pathlib"):
-        assert interdit not in imports, interdit
+    # Liste BLANCHE : le module pur n'a le droit d'importer QUE ces deux
+    # modules (le futur, les dataclasses). Une liste NOIRE laissait passer
+    # un `import os` qui sortait des imports inspectes — reserve R1 de la
+    # revue Hermes du 08/12. Comme `pathlib` est hors liste, la lecture
+    # d'un fichier (`Path(...).read_text()`) ne peut pas apparaitre non
+    # plus : le garde sur `open(` n'est plus qu'une ceinture de plus.
+    assert set(imports) <= {"__future__", "dataclasses"}, imports
     assert "open(" not in src
     # Temoin negatif : le detecteur doit VOIR un hote de trop.
     temoin = "import subprocess\nimport socket\n"
     assert _imports_de_premier_niveau(temoin) == ["subprocess", "socket"]
+    assert not set(_imports_de_premier_niveau(temoin)) <= {"__future__",
+                                                           "dataclasses"}
 
 
 def test_l_organe_appelle_bien_le_module_pur():
