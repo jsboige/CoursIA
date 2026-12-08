@@ -44,8 +44,13 @@ entrée `differential_poincare`), avec sa jambe **suspendue jusqu'au cache du re
 #29362 n'est pas livrée :
 
 - une PR qui ne touche pas ce lac ne déclenche pas sa construction ;
-- une PR qui touche `differential_poincare_lean/**` ou son `lakefile.lean` garde sa jambe,
-  qui construit depuis les sources et dépasse le plafond de la matrice.
+- une PR qui touche `differential_poincare_lean/**` ou son `lakefile.lean` ne la
+  déclenche pas non plus (décision du coordinateur du 08/12 sur #29362) : le
+  dispatcher saute la jambe et l'écrit au résumé de la matrice, avec son tracker
+  (#29465). Tant que ce cache n'existe pas, `Poincare.lean` n'est compilé nulle
+  part dans la matrice ; ce trou porte le nom et l'échéance de #29465. Une
+  suspension sans tracker est refusée par le dispatcher (fail-CLOSED) ; jamais de
+  `continue-on-error`. Construire le lac = la recette ci-dessous, ou #29465.
 
 ## Construire
 
