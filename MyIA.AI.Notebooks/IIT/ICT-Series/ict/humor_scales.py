@@ -43,11 +43,17 @@ profil se conserve et que seul le niveau d'accord bouge. Les paliers
 atteints sont compares au palier de tete ; le module ne compare pas deux
 paliers entre eux sans passer par la tete.
 
-La **taille d'un palier se lit au modele servi** (``trace.model_asked``), jamais
-au nom de son fichier : une etiquette de fichier peut nommer un rung que la
-campagne n'a pas mesure (constat du 05/12 : un artefact ``..._27b.json`` dont la
-trace sert ``qwen3.6-35b-a3b``). Le rapport porte donc une table de couverture
-de l'echelle, ou chaque rung sans artefact sort ``non atteint``.
+La **taille d'un palier se lit au modele servi** (``trace.served_models``),
+jamais au nom de son fichier : une etiquette de fichier peut nommer un rung que
+la campagne n'a pas mesure (constat du 05/12 : un artefact ``..._27b.json`` dont
+la trace sert ``qwen3.6-35b-a3b``). ``trace.model_asked`` est le modele
+**demande**, pas le modele servi : quand il n'appartient pas a la liste servie,
+l'artefact ne dit plus de quel modele il parle et le comparateur refuse
+(``ProvenanceMismatch``) au lieu d'attribuer la mesure au modele demande
+(#31142). Une trace sans liste servie porte une provenance ``non etablie``, et
+le rapport le dit. Le rapport porte donc une table de couverture de l'echelle,
+ou chaque rung sans artefact sort ``non atteint`` **avec sa raison** et figure
+aussi dans ``non_atteints``.
 
 Usage (le palier de tete en dernier ; la variante de graine ``_seed2`` ne doit
 pas entrer dans la comparaison, son protocole different la fait refuser) :
@@ -124,6 +130,15 @@ class StabilityMismatch(RuntimeError):
     """Deux runs ne sont pas comparables pour une mesure de stabilite."""
 
 
+class ProvenanceMismatch(RuntimeError):
+    """Le modele demande n'appartient pas aux modeles que le service a servis.
+
+    La taille d'un palier se lit au modele **servi** : quand la trace sert une
+    autre liste que le modele demande, l'artefact ne dit plus de quel modele il
+    parle, et la mesure ne s'attribue a aucun rung (#31142).
+    """
+
+
 def _load(path: str | Path) -> dict:
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
@@ -176,6 +191,76 @@ def _entry(measure: Mapping[str, Any] | None, suffix: str) -> dict | None:
     return None
 
 
+def _p_exact_diagonale(
+    confusion: Mapping[str, Mapping[str, int]] | None,
+    categories: Sequence[str] | None,
+) -> dict | None:
+    """La queue exacte de la diagonale sous le nul par permutation, sans tirage.
+
+    Sous ce nul, le bras B est redistribue au hasard sur les items et les deux
+    marges restent fixees. A marges fixees, le kappa est une fonction monotone
+    de la diagonale : la queue exacte de la diagonale **est** la queue exacte
+    du kappa. Le compte est obtenu par programmation dynamique sur les
+    etiquettes, donc sans bruit de Monte-Carlo : c'est la mesure qui manquait
+    a un simple franchissement du p95 d'une bande de 200 tirages (#31142).
+
+    Le nombre d'affectations rendu (``n_affectations``) vaut ``n!`` : les
+    items sont traites comme distincts, ce qui ne change pas le rapport.
+    """
+    if not confusion or not categories:
+        return None
+    cats = list(categories)
+    lignes = [sum(int((confusion.get(a) or {}).get(b, 0)) for b in cats) for a in cats]
+    colonnes = [sum(int((confusion.get(a) or {}).get(b, 0)) for a in cats) for b in cats]
+    observee = sum(int((confusion.get(a) or {}).get(a, 0)) for a in cats)
+    n = sum(lignes)
+    if n == 0 or sum(colonnes) != n:
+        return None
+
+    # etat : (creneaux restants par groupe d'etiquette A[, diagonale atteinte])
+    etats: dict[tuple[tuple[int, ...], int], int] = {(tuple(lignes), 0): 1}
+    for colonne, effectif in enumerate(colonnes):
+        if effectif == 0:
+            continue
+        suivant: dict[tuple[tuple[int, ...], int], int] = {}
+        for (reste, diagonale), poids in etats.items():
+            pile = [(0, reste, 0, 1, diagonale)]
+            while pile:
+                groupe, courants, places, multiplicateur, diag = pile.pop()
+                if groupe == len(cats):
+                    if places == effectif:
+                        cle = (tuple(courants), diag)
+                        suivant[cle] = (
+                            suivant.get(cle, 0) + poids * multiplicateur * math.factorial(effectif)
+                        )
+                    continue
+                for pris in range(min(courants[groupe], effectif - places) + 1):
+                    modifies = courants[:groupe] + (courants[groupe] - pris,) + courants[groupe + 1 :]
+                    pile.append(
+                        (
+                            groupe + 1,
+                            modifies,
+                            places + pris,
+                            multiplicateur * math.comb(courants[groupe], pris),
+                            diag + (pris if groupe == colonne else 0),
+                        )
+                    )
+        etats = suivant
+
+    total = sum(etats.values())
+    if not total:
+        return None
+    queue = sum(p for (_reste, diag), p in etats.items() if diag >= observee)
+    return {
+        "n": n,
+        "diagonale_observee": observee,
+        "queue": queue,
+        "n_affectations": total,
+        "p_exact": queue / total,
+        "methode": "permutation a marges fixees, enumeration exacte (sans tirage)",
+    }
+
+
 def palier(artifact: Mapping[str, Any]) -> dict:
     """Les grandeurs d'un palier, lues dans son artefact de chaine.
 
@@ -211,9 +296,20 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         ys = [reference.get(label, 0) for label in support]
         rho = _spearman(xs, ys)
 
+    servis = [m for m in (trace.get("served_models") or []) if isinstance(m, str)]
+    demandes = trace.get("model_asked")
+    # La provenance est **servie** quand la trace nomme ce que le service a
+    # reellement servi ; elle est **non etablie** quand la trace ne le nomme
+    # pas. Dans le second cas la taille se lit au modele demande, et le rapport
+    # doit le dire au lieu de l'appeler « servi » (#31142).
+    provenance = "servie" if servis else "non etablie"
+
     return {
-        "model": trace.get("model_asked"),
-        "served_models": trace.get("served_models") or [],
+        "model": demandes,
+        "served_models": servis,
+        "served_model": servis[0] if len(set(servis)) == 1 else None,
+        "provenance": provenance,
+        "provenance_coherente": (not servis) or (demandes in servis),
         "base_url": trace.get("base_url"),
         "protocole": {champ: trace.get(champ) for champ in PROTOCOL_FIELDS},
         "n_items": measures.get("n_items"),
@@ -226,6 +322,11 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         "n_self_banc": self_banc.get("n"),
         "chance_p95_banc": (self_banc.get("chance_band") or {}).get("p95"),
         "above_chance_banc": self_banc.get("above_chance_p95"),
+        # La bande nulle n'est qu'un echantillon de 200 tirages : la queue
+        # exacte se calcule depuis la matrice de confusion, sans tirage.
+        "banc_exact": _p_exact_diagonale(
+            self_banc.get("confusion"), self_banc.get("categories")
+        ),
         "kappa_self_cc0": self_cc0.get("kappa"),
         "n_self_cc0": self_cc0.get("n"),
         "chance_p95_cc0": (self_cc0.get("chance_band") or {}).get("p95"),
@@ -247,6 +348,25 @@ def _check_protocole(tete: Mapping[str, Any], autre: Mapping[str, Any]) -> None:
             raise ProtocolMismatch(
                 f"protocole different sur {champ!r} : tete={a!r} vs {autre['model']!r}={b!r}"
             )
+
+
+def _check_provenance(etiquette: str, palier_lu: Mapping[str, Any]) -> None:
+    """Refuse un palier dont le modele demande n'est pas un modele servi.
+
+    C'est le mutant de #31142 : `served_models` remplace par une autre taille,
+    `model_asked` inchange. Le rapport continuait d'attribuer la mesure au
+    modele demande tout en publiant la liste servie, c'est-a-dire en
+    s'auto-contredisant sans bruit. La liste servie fait foi ; un desaccord
+    n'est pas une reserve a afficher, c'est une provenance inconnue.
+    """
+    if palier_lu.get("provenance_coherente", True):
+        return
+    raise ProvenanceMismatch(
+        f"provenance incoherente pour {etiquette!r} : modele demande "
+        f"{palier_lu.get('model')!r}, modeles servis {list(palier_lu.get('served_models') or [])!r}"
+        " -- la taille d'un palier se lit au modele servi, la mesure n'est"
+        " attribuable a aucun rung"
+    )
 
 
 def _check_population(tete: Mapping[str, Any], autre: Mapping[str, Any]) -> None:
@@ -285,6 +405,7 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
     lignes = []
     for etiquette, artifact in artifacts:
         courant = palier(artifact)
+        _check_provenance(etiquette, courant)
         ligne = {"etiquette": etiquette, **courant}
         if etiquette != tete_etiquette:
             _check_protocole(tete, courant)
@@ -329,11 +450,32 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
             "comparaison_de_protocole": "refus si graine, version de prompt, temperature, "
             "top_p ou budget de tokens different",
             "appariement": "refus si les ensembles d'items different",
-            "palier_absent": "liste en non_atteints avec sa raison, jamais un zero",
-            "taille_d_un_palier": "lue au modele servi (trace.model_asked), jamais au nom du fichier",
+            "palier_absent": "un rung sans artefact mesure sort dans non_atteints "
+            "avec sa raison, jamais un zero",
+            "taille_d_un_palier": "lue au modele servi (trace.served_models), jamais au nom "
+            "du fichier ; un modele demande absent de la liste servie est refuse",
+            "provenance_non_etablie": "un artefact sans trace.served_models porte "
+            "provenance='non etablie' : sa taille se lit alors au modele demande, et le "
+            "rapport le dit",
+            "above_chance": "le franchissement du p95 d'une bande de 200 tirages est un "
+            "seuil, pas une probabilite ; la queue exacte du kappa sous le nul par "
+            "permutation est publiee par palier (banc_exact)",
         },
     }
     rapport["couverture"] = couverture(rapport)
+    rapport["non_atteints"] = [
+        {"taille_b": ligne["taille_b"], "raison": ligne["raison"]}
+        for ligne in rapport["couverture"]
+        if ligne["etat"] == "non atteint"
+    ]
+    rapport["provenances"] = {
+        pal["etiquette"]: {
+            "provenance": pal["provenance"],
+            "served_model": pal["served_model"],
+        }
+        for pal in lignes
+        if pal["provenance"] != "servie" or pal["served_model"] is None
+    }
     return rapport
 
 
@@ -343,6 +485,27 @@ def _fmt(valeur: Any, digits: int = 3) -> str:
     if isinstance(valeur, float):
         return f"{valeur:.{digits}f}"
     return str(valeur)
+
+
+def _fmt_p(valeur: float | None) -> str:
+    """Une probabilite, en notation scientifique quand elle est petite.
+
+    ``0.0000`` se lirait comme un zero mesure alors qu'une queue exacte n'est
+    jamais nulle : la valeur petite se rend en puissance de dix.
+    """
+    if valeur is None:
+        return "—"
+    if valeur < 1e-3:
+        return f"{valeur:.2e}"
+    return f"{valeur:.4f}"
+
+
+def _fmt_affectations(exact: Mapping[str, Any]) -> str:
+    """Les affectations enumerees : ``n!`` quand le total en est une."""
+    total, n = exact.get("n_affectations"), exact.get("n")
+    if isinstance(total, int) and isinstance(n, int) and total == math.factorial(n):
+        return f"{n}! = {total}"
+    return str(total)
 
 
 def _taille_b(modele: Any) -> float | None:
@@ -358,26 +521,48 @@ def couverture(rapport: Mapping[str, Any]) -> list[dict]:
 
     La correspondance se fait sur le **modele servi** : un fichier dont
     l'etiquette nomme un rung absent ne couvre ce rung que si sa trace sert un
-    modele de cette taille. Un rung sans artefact sort ``non atteint``, jamais
-    un zero -- meme regle que pour un palier absent.
+    modele de cette taille. Un rung sans artefact sort ``non atteint`` avec sa
+    raison, jamais un zero -- meme regle que pour un palier absent.
+
+    Quand une trace ne nomme pas ses modeles servis, la provenance n'est pas
+    etablie : la taille est alors lue au modele **demande**, et la ligne le
+    declare au lieu de l'appeler « mesure » sans nuance (#31142).
     """
-    mesurees: dict[float, str] = {}
+    mesurees: dict[float, tuple[str, str]] = {}
     for pal in rapport.get("paliers") or []:
-        taille = _taille_b(pal.get("model"))
+        nom = pal.get("served_model") or pal.get("model")
+        provenance = "servie" if pal.get("served_model") else "non etablie"
+        taille = _taille_b(nom)
         if taille is not None and taille not in mesurees:
-            mesurees[taille] = f"{pal.get('model')} (`{pal.get('etiquette')}`)"
+            mesurees[taille] = (f"{nom} (`{pal.get('etiquette')}`)", provenance)
     lignes = []
     for rung in LADDER_B:
+        modele, provenance = mesurees.get(rung, (None, "non etablie"))
         lignes.append(
             {
                 "taille_b": rung,
-                "modele": mesurees.get(rung),
-                "etat": "mesure" if rung in mesurees else "non atteint",
+                "modele": modele,
+                "provenance": provenance if modele else None,
+                "etat": "mesure" if modele else "non atteint",
+                "raison": (
+                    None
+                    if modele
+                    else "aucun artefact ne sert un modele de cette taille sur l'echelle"
+                ),
             }
         )
     hors_echelle = sorted(t for t in mesurees if t not in LADDER_B)
     for taille in hors_echelle:
-        lignes.append({"taille_b": taille, "modele": mesurees[taille], "etat": "hors echelle"})
+        modele, provenance = mesurees[taille]
+        lignes.append(
+            {
+                "taille_b": taille,
+                "modele": modele,
+                "provenance": provenance,
+                "etat": "hors echelle",
+                "raison": "servi par un artefact, mais absent de l'echelle #20299",
+            }
+        )
     return lignes
 
 
@@ -873,21 +1058,41 @@ def markdown(rapport: Mapping[str, Any]) -> str:
         if pal.get("delta_kappa_vs_tete") is not None:
             lignes.append(f"- ecart d'accord avec la tete : {pal['delta_kappa_vs_tete']:+.3f}")
         lignes.append(f"- bande du hasard (auto-accord banc) : p95 = {_fmt(pal.get('chance_p95_banc'))}")
+        lignes.append(
+            f"- modele servi : `{pal.get('served_model') or '—'}`"
+            f" (provenance **{pal.get('provenance')}**"
+            + ("" if pal.get("served_model") else " -- liste servie absente, la taille se lit au modele demande")
+            + ")"
+        )
+        exact = pal.get("banc_exact") or {}
+        if exact.get("p_exact") is not None:
+            lignes.append(
+                f"- queue exacte du kappa (banc) : p = {_fmt_p(exact['p_exact'])} "
+                f"(diagonale {exact['diagonale_observee']}/{exact['n']} ; "
+                f"{_fmt_affectations(exact)} affectations enumerees, sans tirage)"
+            )
+        else:
+            lignes.append("- queue exacte du kappa (banc) : — (matrice de confusion absente)")
         lignes.append("")
     lignes.append("## Couverture de l'echelle (#20299)")
     lignes.append("")
     lignes.append(
-        "La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais au nom "
+        "La taille d'un palier se lit au **modele servi** (`trace.served_models`), jamais au nom "
         "de son fichier : une etiquette peut nommer un rung que la campagne n'a pas mesure. "
-        "Un rung sans artefact est `non atteint`, jamais un zero."
+        "Un modele demande absent de la liste servie fait refuser la comparaison ; une trace "
+        "sans liste servie porte une provenance `non etablie`. Un rung sans artefact est "
+        "`non atteint` avec sa raison, jamais un zero."
     )
     lignes.append("")
-    lignes.append("| taille | modele mesure | etat |")
-    lignes.append("|---|---|---|")
+    lignes.append("| taille | modele mesure | provenance | etat |")
+    lignes.append("|---|---|---|---|")
     for ligne in couverture(rapport):
         lignes.append(
-            "| {taille} | {modele} | **{etat}** |".format(
-                taille=f"{ligne['taille_b']:g}B", modele=ligne["modele"] or "—", etat=ligne["etat"]
+            "| {taille} | {modele} | {provenance} | **{etat}** |".format(
+                taille=f"{ligne['taille_b']:g}B",
+                modele=ligne["modele"] or "—",
+                provenance=ligne["provenance"] or "—",
+                etat=ligne["etat"],
             )
         )
     lignes.append("")
@@ -926,7 +1131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         rapport = comparer(artifacts)
-    except (ProtocolMismatch, PopulationMismatch) as exc:
+    except (ProtocolMismatch, PopulationMismatch, ProvenanceMismatch) as exc:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
 

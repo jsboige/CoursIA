@@ -353,6 +353,12 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
+      # chaines_lean (lac dedie du fil Chain Theory #31052 -- enumeration
+      # d'enregistrements revérifiée par le noyau, sans dependance Mathlib)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lake-manifest.json'
       # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
@@ -677,6 +683,12 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json'
+      # chaines_lean (lac dedie du fil Chain Theory #31052 -- enumeration
+      # d'enregistrements revérifiée par le noyau, sans dependance Mathlib)
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/lake-manifest.json'
       # Self-cover allow-list (#8712, dette du wrapper : lean-conway.yml ne
       # la listait pas) : la liste EST la regle du gate axiom de ce lake --
       # un nom ajoute/retire doit rejouer le gate qui l'applique.
