@@ -553,7 +553,7 @@ def controler(serie: str, part: str | None) -> Rapport:
     if manquants_imports:
         rapport.ajouter(
             "MANQUE", "Imports tiers declares et introuvables",
-            f"{len(manquants_imports)} module(s) : "
+            f"{len(manquants_imports)} dependances : "
             + ", ".join(f"{m} ({d})" for m, d in manquants_imports),
             "pip install " + " ".join(d for _, d in manquants_imports)
             + " — ou le requirements de la serie",
@@ -561,7 +561,7 @@ def controler(serie: str, part: str | None) -> Rapport:
     if a_verifier_imports:
         rapport.ajouter(
             "A VERIFIER", "Imports introuvables, non declares",
-            f"{len(a_verifier_imports)} module(s) : " + ", ".join(a_verifier_imports),
+            f"{len(a_verifier_imports)} dependances : " + ", ".join(a_verifier_imports),
             "dependance optionnelle ou dependance hors requirements : "
             "verifiez le carnet qui l'utilise avant de l'installer",
         )

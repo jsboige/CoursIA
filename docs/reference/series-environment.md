@@ -54,7 +54,7 @@ Chaque ligne porte son remède. Exemple de sortie réelle (poste `ai-01`,
              automata-lib, cvxpy, deap, graphviz, ipywidgets, mealpy, optuna, pulp,
              pymoo, python-constraint, python-sat, rustuna
              -> pip install -r MyIA.AI.Notebooks\Search\requirements.txt
-[ MANQUE  ] Imports tiers declares et introuvables — 11 module(s) : deap (deap),
+[ MANQUE  ] Imports tiers declares et introuvables — 11 dependances : deap (deap),
              constraint (python-constraint), mealpy (mealpy), optuna (optuna),
              pulp (pulp), cvxpy (cvxpy), pysat (python-sat), rustuna (rustuna),
              graphviz (graphviz), ipywidgets (ipywidgets), pymoo (pymoo)
@@ -227,11 +227,11 @@ dans un `venv` vierge, série `Search` :
              pymoo, python-constraint, python-sat, rustuna, scikit-learn, scipy,
              z3-solver
              -> pip install -r MyIA.AI.Notebooks\Search\requirements.txt
-[ MANQUE  ] Imports tiers declares et introuvables — 20 module(s) : ...
+[ MANQUE  ] Imports tiers declares et introuvables — 20 dependances : ...
 ```
 
 Le rapport est **complet et exact** : les 22 distributions déclarées et les
-20 modules tiers réellement importés par les carnets Python, rien de plus.
+20 dépendances tierces réellement importées par les carnets Python, rien de plus.
 
 ---
 
