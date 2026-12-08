@@ -162,8 +162,62 @@ def test_creation_inconnue_le_pid_vivant_reste_rouge(tmp_path):
     """Sans heure de creation (POSIX, ou sonde eloignee), la vivance seule tranche."""
     _poser_verrou(tmp_path, LANE, pid=500, debut_proc=None)
     checks = session_hygiene.check_lane_lock(
-        tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({500: (True, None)}))
+        tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({500: (True, None)}),
+        table_proc=lambda: {500: (1, "svchost.exe")})
     assert checks[0].level == session_hygiene.RED
+
+
+def test_pid_recycle_par_un_autre_nom_sans_heure_de_creation_reprend(tmp_path):
+    """#31193 : le handle du PID vivant est refuse (erreur 5, processus SYSTEM),
+    donc l'heure de creation est illisible -- mais la table des processus lit son
+    nom d'image. Un nom different de celui du porteur = le porteur est mort."""
+    _poser_verrou(tmp_path, LANE, pid=600, debut_proc=1796681324.78)
+    path = tmp_path / VERROU
+    verrous = json.loads(path.read_text(encoding="utf-8"))
+    verrous[LANE]["proc"] = "claude.exe"
+    path.write_text(json.dumps(verrous), encoding="utf-8")
+    checks = session_hygiene.check_lane_lock(
+        tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({600: (True, None)}),
+        table_proc=lambda: {600: (1896, "svchost.exe")})
+    assert checks[0].level == session_hygiene.GREEN
+    assert "repris" in checks[0].detail and "svchost.exe" in checks[0].detail
+    assert "claude.exe" in checks[0].detail
+    entree = json.loads(path.read_text(encoding="utf-8"))[LANE]
+    assert entree["pid"] == 100, "le verrou du porteur mort est repris"
+
+
+def test_pid_non_sondable_de_meme_nom_reste_rouge(tmp_path):
+    """Fail-closed conserve : heure illisible et MEME nom d'image (un second
+    harnais de la lane a pris le numero, ou le porteur vit vraiment) -> ROUGE,
+    et le verrou du porteur n'est pas repris."""
+    _poser_verrou(tmp_path, LANE, pid=700, debut_proc=1796681324.78)
+    path = tmp_path / VERROU
+    verrous = json.loads(path.read_text(encoding="utf-8"))
+    verrous[LANE]["proc"] = "claude.exe"
+    path.write_text(json.dumps(verrous), encoding="utf-8")
+    checks = session_hygiene.check_lane_lock(
+        tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({700: (True, None)}),
+        table_proc=lambda: {700: (43972, "CLAUDE.exe")})
+    assert checks[0].level == session_hygiene.RED
+    assert "SECONDE session" in checks[0].detail
+    entree = json.loads(path.read_text(encoding="utf-8"))[LANE]
+    assert entree["pid"] == 700
+
+
+def test_pid_non_sondable_sans_nom_lisible_reste_rouge(tmp_path):
+    """Fail-closed conserve : heure illisible et nom absent de la table -> le
+    discriminateur ne sait rien, la vivance seule tranche."""
+    _poser_verrou(tmp_path, LANE, pid=800, debut_proc=1796681324.78)
+    path = tmp_path / VERROU
+    verrous = json.loads(path.read_text(encoding="utf-8"))
+    verrous[LANE]["proc"] = "claude.exe"
+    path.write_text(json.dumps(verrous), encoding="utf-8")
+    checks = session_hygiene.check_lane_lock(
+        tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({800: (True, None)}),
+        table_proc=lambda: {})
+    assert checks[0].level == session_hygiene.RED
+    entree = json.loads(path.read_text(encoding="utf-8"))[LANE]
+    assert entree["pid"] == 800
 
 
 @pytest.mark.skipif(os.name != "nt", reason="semantique des handles de processus Windows")
