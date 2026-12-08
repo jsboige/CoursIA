@@ -52,6 +52,10 @@ on:
         description: "When `target-modules: \"*\"`, whether the runtime derivation keeps `_en` i18n siblings (any path segment -- dir or stem -- ending in `_en`). Default 'false' excludes them, matching the FR-only measurement of #10889; a caller that wants the full bilingual surface opts in. Ignored when target-modules is an explicit list."
         type: string
         default: "false"
+      declarations:
+        description: "Comma-separated namespace-qualified declarations pinned by the caller (manifest key `axiom-declarations` on the matrix path). Each module probes, ON TOP OF its enumeration, the pinned names its OWN source names by a live `#print axioms <decl>` command: this is how a build-witness lake gets its witness commands executed and gated -- the enumeration only sees what a module declares, so a command is never run, and a witness file (imports plus commands) enumerates to nothing. Nothing enumerated is dropped. A pin no target module carries fails the run (dead configuration). Default \"\" = the historical enumeration alone."
+        type: string
+        default: ""
       allow-axioms:
         description: "Comma-separated additional axioms to whitelist beyond the defaults (propext, funext, Classical.choice, Quot.lift, Quot.mk, Quot.sound). Use sparingly — adding an axiom to this list is an explicit acknowledgement that the project's proofs may depend on it."
         type: string
@@ -384,6 +388,7 @@ jobs:
         PROJECT_PATH: ${{ inputs.project-path }}
         FAIL_ON_SORRY: ${{ inputs.fail-on-sorry }}
         INCLUDE_I18N_SIBLINGS: ${{ inputs.include-i18n-siblings }}
+        AXIOM_DECLARATIONS: ${{ inputs.declarations }}
       run: |
         set -eu
         # The check body lives in scripts/lean/axiom_check_step.py since
