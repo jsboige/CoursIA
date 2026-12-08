@@ -4738,3 +4738,28 @@ def test_30267_lignes_cr_preservent_indice():
     from check_pr_perimeter import _extract_line_candidates
     texte = "## Hors périmètre\r2114 fichiers exclus.\r## Périmètre\r4 fichiers modifiés."
     assert _extract_line_candidates(texte) == [(3, "4 fichiers modifiés.")]
+
+
+def test_30267_commentaire_multiligne_avant_rubrique_exclue():
+    # #30267: le commentaire multiligne precede le titre « Hors périmètre ».
+    # Avant la fermeture correcte, le garde restait « dans le commentaire »
+    # jusqu'en fin de body : aucune rubrique n'etait detectee, le compte
+    # exclus (2114) n'etait pas masque, et deux erreurs s'affichaient.
+    body = ('<!--\nnote de bas de page\n-->\n'
+            '## Hors périmètre\n2114 fichiers exclus.\n\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_multiligne_dans_rubrique_exclue():
+    # #30267: le commentaire multiligne est dans la rubrique « Hors périmètre
+    # », avant le retour à « Périmètre ». Avant la fermeture correcte, le
+    # retour à « Périmètre » n'etait pas detecte, la rubrique exclue restait
+    # active et le compte de 4 fichiers etait masque (code 0, aucune assertion).
+    body = ('## Hors périmètre\n<!--\ncommentaire dans la rubrique exclue\n-->\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
