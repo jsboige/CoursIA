@@ -283,6 +283,14 @@ python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesu
 python scripts/league_persistence.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+### Roulement par variété
+
+`scripts/league_variety.py` garde la règle `enveloppe` de la relégation (sorties au critère de risque, ancienneté minimale, frais) et ne change que le choix des entrantes : à chaque sortie, la remplaçante est prise sur le banc pour sa plus faible corrélation moyenne avec les poches présentes, lue sur les 104 dernières semaines connues à la décision. Il compare cette règle à l'entrée au score et à un témoin qui tire les entrantes au hasard, puis rend, en descriptif, la corrélation moyenne du panier, les remplacements par an, l'écart avec `tout` et `fixe`, et une variante qui construit aussi le panier initial par variété. Les crochets `entry` et `initial` de `league_relegation.simulate` portent la règle ; sans eux, la relégation reste celle de #30403. Protocole et grille pré-inscrits dans #31253 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_variety.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.
