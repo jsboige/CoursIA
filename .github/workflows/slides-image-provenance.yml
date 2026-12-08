@@ -15,20 +15,22 @@ name: Slides image provenance
 # parc qu'elle protege (#17397 -- l'incident est ne d'une saturation du pool
 # local). Aucun secret, quelques secondes de travail.
 #
+# Filtre etendu a `slides/**` (revue ai-01, c0296) : l'organe recense tout
+# `slides/` -- images non referencees, `deck-*.md`, pptx compris -- donc toute
+# modification sous `slides/` peut faire deriver la table.
+#
 # Fichier harnais -- revue et fusion par le coordinateur ai-01.
 
 on:
   push:
     branches: [main]
     paths:
-      - 'slides/**/slides.md'
-      - 'slides/_tools/image_provenance*'
+      - 'slides/**'
       - 'docs/reference/slides-image-provenance.*'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - 'slides/**/slides.md'
-      - 'slides/_tools/image_provenance*'
+      - 'slides/**'
       - 'docs/reference/slides-image-provenance.*'
 
 permissions:
