@@ -18,7 +18,26 @@ SELF_TEST = "Detector self-test (positive + negative control)"
 UNIT_STEP = "Tests unitaires de l'organe"
 CENSUS = "Census des repertoires a fichiers plats"
 RATCHET = "Cliquet base-vs-PR (advisory)"
-pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="workflow shell requires bash")
+
+
+def _bash():
+    """Return a bash that receives the child environment.
+
+    On Windows, ``bash`` on PATH is WSL's launcher, which drops custom
+    environment variables at the interop boundary (measured: ``BASE_REF``
+    vanishes). Git Bash passes them through, so prefer it explicitly.
+    """
+    if sys.platform == "win32":
+        for candidate in (Path(os.environ.get("ProgramFiles", "")),
+                          Path(os.environ.get("ProgramFiles(x86)", ""))):
+            executable = candidate / "Git" / "bin" / "bash.exe"
+            if executable.is_file():
+                return str(executable)
+    return shutil.which("bash")
+
+
+BASH = _bash()
+pytestmark = pytest.mark.skipif(BASH is None, reason="workflow shell requires bash")
 
 
 def _steps():
@@ -28,9 +47,9 @@ def _steps():
 
 
 def _run(command, cwd, env, *, check=True):
-    return subprocess.run(command, cwd=cwd, env=env, text=True,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          check=check)
+    return subprocess.run(command, cwd=cwd, env=env, text=True, encoding="utf-8",
+                          errors="replace", stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, check=check)
 
 
 def _git(repo, *args):
@@ -77,7 +96,7 @@ def _run_step(repo, name, env, *, check=True):
         # Pytest is already installed in the test environment; avoid workflow pip install.
         command = "\n".join(line for line in command.splitlines()
                             if "pip install" not in line)
-    return _run(["bash", "-e", "-o", "pipefail", "-c", command], repo, env,
+    return _run([BASH, "-e", "-o", "pipefail", "-c", command], repo, env,
                 check=check)
 
 
