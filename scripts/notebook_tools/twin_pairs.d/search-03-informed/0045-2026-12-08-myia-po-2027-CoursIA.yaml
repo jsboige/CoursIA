@@ -1,0 +1,18 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 37394097a13071bc188535cb08964cde9677c407
+csharp_sha: 5b5b1c5f5223668bee8b5bbf75e0d5be52304f7e
+content_python_sha: 619b0c96a95d91e74aa973eededcca16bda38d03eb454c638a4f0d015bd6ca1f
+content_csharp_sha: 20ba8536a810f46fe5239bf07fc8129a95adecb7517dad456254260b7ca1498e
+reason: 'Reserves R1-R4 de la revue Hermes (PR #31128) traitees dans la section de
+  mesure cote PYTHON SEUL. R1 : l''etiquette de la valeur maximale est derivee des
+  donnees (Marseille, latitude la plus basse) au lieu d''un litteral (Nice), et la
+  prose attribue a Marseille les 81,04 km/deg et la sous-estimation de 1,3 pour cent.
+  R2 : la section 3 imprime et cite les 66 paires non ordonnees qu''elle mesure, au
+  lieu de 132. R3 : la paire la plus sous-estimee (Marseille-Toulouse, -2,87 km) et
+  l''ecart des coordonnees rapporte a la plus courte arete (2,5 pour cent) sont desormais
+  imprimes, ce qui ancre les deux phrases correspondantes. R4 : la prose du plafond
+  du taquin 15 cite la duree mesuree (1,69 annee) au lieu de moins d''un an. Carnet
+  re-execute de bout en bout (37 cellules de code, 0 erreur, sorties commitees). Le
+  jumeau C# est byte-identique a main ; aucune ligne du socle commun n''est touchee.'
+audit_kind: manual

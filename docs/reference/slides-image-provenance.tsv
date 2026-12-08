@@ -91,7 +91,6 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 02-resolution-problemes	images/img_minimax_arbre.png	genere	59		figure generee par slides/02-resolution-problemes/images/gen_img_minimax_arbre.py (arbre Minimax, valeurs d'exemple)	oui	nc	hors-EPIC	generateur voisin gen_img_minimax_arbre.py ; declaration : #28906 (T3 de #28828) : arbre MAX/MIN a profondeur deux, valeurs terminales illustratives ; remplace img_039.png (origine non etablie, census #28877)
 03-logique	images/argumentum_qrcode.png	nomme	143		QR code encodant https://www.argumentum.games/fallacies_fr.html	oui	nc	hors-EPIC	nom pose a la main (voie d'entree non etablie) ; declaration : decode au cv2.QRCodeDetector ; ajoute en 4d4937c8e0a (#1244)
 03-logique	images/img_002.png	PPTX-media	6		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
-03-logique	images/img_003.png	PPTX-media	8		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_004.png	PPTX-media	9		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_007.png	PPTX-media	10		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_008.png	PPTX-media	15		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
@@ -129,6 +128,7 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 03-logique	images/img_043.png	PPTX-media	98		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_044.png	PPTX-media	99		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
 03-logique	images/img_045.png	PPTX-media	104		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 1 (39 presents pour 45 a l'inventaire)
+03-logique	images/wumpus_world_ours.png	nomme	8		figure generee par slides/03-logique/images/gen_wumpus_world.py : monde decrit (puits en 3-1, 3-3 et 4-4 ; wumpus en 1-3 ; or en 2-3 ; depart en 1-1), percepts derives de l'adjacence, grille tracee par matplotlib	oui	non	hors-EPIC	nom pose a la main (voie d'entree non etablie) ; declaration : sha256 ff88a0dcc6ec3373 : sortie du generateur, reproductible ; remplace la figure recopiee img_003.png (chapitre 7 d'AIMA) dans la diapositive « Exemple: le monde du Wumpus » (#28828, tranche T4)
 04-probabilites	images/img_001.png	PPTX-media	10	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 04-probabilites	images/img_002.png	PPTX-media	12	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
 04-probabilites	images/img_003.png	PPTX-media	12	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule
@@ -193,53 +193,53 @@ deck	image	porteur	diapositive_slidev	diapositive_pptx	origine	licence_etablie	r
 04-probabilites	images/img_098.png	PPTX-media	109		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
 04-probabilites	images/img_108.png	PPTX-media	121		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
 04-probabilites	images/img_109.png	PPTX-media	121		-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; reconstitution arretee au rang 21 (64 presents pour 110 a l'inventaire)
-05-theorie-des-jeux	images/img_001.png	PPTX-media	5	3	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_004.png	PPTX-media	11	4	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_006.png	PPTX-media	12	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_007.png	PPTX-media	12	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_008.png	PPTX-media	12	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_009.png	PPTX-media	14	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_010.png	PPTX-media	14	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_011.png	PPTX-media	15	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_012.png	PPTX-media	15	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_013.png	PPTX-media	16	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_014.png	PPTX-media	16	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_015.png	PPTX-media	16	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_016.png	PPTX-media	18	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_017.png	PPTX-media	18	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_018.png	PPTX-media	19	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_019.png	PPTX-media	19	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_020.png	PPTX-media	20	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_021.png	PPTX-media	20	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_025.png	PPTX-media	26	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_026.png	PPTX-media	26	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_027.png	PPTX-media	27	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_028.png	PPTX-media	27	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_029.png	PPTX-media	31	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_030.png	PPTX-media	31	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_031.png	PPTX-media	31	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_032.png	PPTX-media	34	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_033.png	PPTX-media	35	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_034.png	PPTX-media	35	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_035.png	PPTX-media	37	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_036.png	PPTX-media	38	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_037.png	PPTX-media	38	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_039.png	PPTX-media	55	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_040.png	PPTX-media	55	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_041.png	PPTX-media	56	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_042.png	PPTX-media	57	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_043.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_044.png	PPTX-media	58	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_045.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_046.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_047.png	PPTX-media	59	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_048.png	PPTX-media	60	20	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_049.png	PPTX-media	67	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_050.png	PPTX-media	67	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_051.png	PPTX-media	66	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_052.png	PPTX-media	66	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_053.png	PPTX-media	68	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
-05-theorie-des-jeux	images/img_054.png	PPTX-media	68	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_001.png	PPTX-media	88	3	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_004.png	PPTX-media	12	4	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_006.png	PPTX-media	14	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_007.png	PPTX-media	14	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_008.png	PPTX-media	14	5	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_009.png	PPTX-media	16	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_010.png	PPTX-media	16	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_011.png	PPTX-media	17	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_012.png	PPTX-media	17	6	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_013.png	PPTX-media	18	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_014.png	PPTX-media	18	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_015.png	PPTX-media	18	7	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_016.png	PPTX-media	23	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_017.png	PPTX-media	23	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_018.png	PPTX-media	24	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_019.png	PPTX-media	24	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_020.png	PPTX-media	25	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_021.png	PPTX-media	25	8	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_025.png	PPTX-media	31	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_026.png	PPTX-media	31	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_027.png	PPTX-media	32	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_028.png	PPTX-media	32	9	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_029.png	PPTX-media	37	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_030.png	PPTX-media	37	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_031.png	PPTX-media	37	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_032.png	PPTX-media	40	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_033.png	PPTX-media	41	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_034.png	PPTX-media	41	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_035.png	PPTX-media	43	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_036.png	PPTX-media	44	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_037.png	PPTX-media	44	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_039.png	PPTX-media	62	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_040.png	PPTX-media	62	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_041.png	PPTX-media	63	18	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_042.png	PPTX-media	66	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_043.png	PPTX-media	67	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_044.png	PPTX-media	67	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_045.png	PPTX-media	68	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_046.png	PPTX-media	68	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_047.png	PPTX-media	68	19	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_048.png	PPTX-media	69	20	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_049.png	PPTX-media	78	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_050.png	PPTX-media	78	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_051.png	PPTX-media	77	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_052.png	PPTX-media	77	24	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_053.png	PPTX-media	80	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
+05-theorie-des-jeux	images/img_054.png	PPTX-media	80	25	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_004.png	PPTX-media	10	10	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_005.png	PPTX-media	11	11	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
 06-apprentissage	images/img_006.png	PPTX-media	12	12	-	non	nc	origine-non-etablie	renomme par pptx_to_marp.py (baseline 29531827cf9) ; inventaire cumule, certifie
