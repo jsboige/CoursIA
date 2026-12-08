@@ -85,9 +85,9 @@ RECENT = "2026-11-29T08:00:00+00:00"
     ("Lean-13b-CHSH-Tsirelson-Native.ipynb", "Lean-13"),
     ("Lean-13c-CHSH-Landau-Saturation.ipynb", "Lean-13"),
     ("Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb", "Lean-13"),
-    ("ICT-12-ValenceFieldsAndAnimats-Python.ipynb", "ICT-12"),
-    ("ICT-12b-LearnedValence-Python.ipynb", "ICT-12"),
-    ("ICT-12e-Value-of-Information-Animat-Python.ipynb", "ICT-12"),
+    ("ICT-08a-ValenceFieldsAndAnimats-Python.ipynb", "ICT-12"),
+    ("ICT-08b-LearnedValence-Python.ipynb", "ICT-12"),
+    ("ICT-08e-Value-of-Information-Animat-Python.ipynb", "ICT-12"),
     ("Complexity-03g-Barrieres.ipynb", "Complexity-03"),
 ])
 def test_la_famille_reunit_le_prefixe_et_le_numero(nom, attendu):
@@ -104,7 +104,7 @@ def test_le_prefixe_de_serie_prime_sur_le_dossier():
     """
     famille = census.family_of(
         Path("IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/"
-             "ICT-12b-LearnedValence-Python.ipynb"))
+             "ICT-08b-LearnedValence-Python.ipynb"))
     assert famille.label == "ICT-12"
 
 
@@ -228,8 +228,8 @@ def test_les_jumeaux_font_un_seul_concept():
 
 
 def test_les_concepts_distincts_ne_sont_pas_apparies():
-    assert (census.concept_of(Path("ICT-12-ValenceFieldsAndAnimats-Python.ipynb"))
-            != census.concept_of(Path("ICT-12b-LearnedValence-Python.ipynb")))
+    assert (census.concept_of(Path("ICT-08a-ValenceFieldsAndAnimats-Python.ipynb"))
+            != census.concept_of(Path("ICT-08b-LearnedValence-Python.ipynb")))
 
 
 # --------------------------------------------------------------------------
