@@ -16873,9 +16873,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb,df1e8110,c
 // relancer FP. La convergence tient-elle ? ( conjecture : oui pour somme nulle 2-j ).
 object exo3Result = null;  // TODO etudiant : string/bool verdict attendu
 Console.WriteLine(exo3Result == null ? ""Exercice a completer"" : exo3Result);",,,,,,,,55727ef26722298e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,168974efb726f2aa,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,01937e7cda683d0c,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
 
-**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Capstone 18 >>](GameTheory-18-Capstone-Metajeux-Python.ipynb)
+**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Piste 17b >>](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) | [Capstone 18 >>](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
 
 ## Self-Play, NFSP et PSRO
 
@@ -16894,7 +16894,7 @@ Ce notebook explore l'intersection entre la théorie des jeux et l'apprentissage
 
 ### Duree estimee : 55 minutes
 
-***",,,,,,,,168974efb726f2aa,,,,,,,,,,,,,,,
+***",,,,,,,,01937e7cda683d0c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,eb2cd592,markdown,fr,96a148a55e98c514,"## 1. Defis du Multi-Agent RL
 
 ### 1.1 Pourquoi le MARL est difficile
@@ -156830,11 +156830,11 @@ capital réglementaire (T4), EVPI/EVSI d'un questionnaire de souscription (T5),
 et la cohérence d'un barème de primes prouvée en Lean (T6) : un barème qui
 viole l'inclusion–exclusion expose l'assureur à un arbitrage de tarification,
 une perte stricte et sûre.",,,,,,,,9abe006bc5706ad0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-000,markdown,fr,f73da95c9879b6fb,"# GameTheory-18 : Capstone — ce qui survit au changement de representation (twin C# / .NET)
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-000,markdown,fr,02e33f3e02d7c6ca,"# GameTheory-03c : Capstone — ce qui survit au changement de representation (twin C# / .NET)
 
-**Navigation** : [<< 17-MultiAgent-RL (twin C#)](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | [Twin Python](GameTheory-18-Capstone-Metajeux-Python.ipynb) | [Index](README.md) | [Capstone 19 >>](GameTheory-19-Capstone-Dynamics-Python.ipynb) · sous-série [Metajeux](Metajeux/README.md)
+**Navigation** : [<< 17-MultiAgent-RL (twin C#)](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | [Twin Python](GameTheory-03c-Capstone-Metajeux-Python.ipynb) | [Index](README.md) | [Capstone 06l >>](GameTheory-06l-Capstone-Dynamics-Python.ipynb) · sous-série [Metajeux](Metajeux/README.md)
 
-**Kernel** : .NET (C#) -- parité .NET ⇄ Python (twin de `GameTheory-18-Capstone-Metajeux-Python.ipynb`).
+**Kernel** : .NET (C#) -- parité .NET ⇄ Python (twin de `GameTheory-03c-Capstone-Metajeux-Python.ipynb`).
 
 Ce jumeau C# rejoue les **memes protocoles** que le twin Python, mais avec la BCL .NET : l'algebre lineaire, les parcours BFS et les enumerations sont reecrits from-scratch en C# (0 NuGet), et l'equivalent du role de `numpy` dans le source est tenu par la BCL (`System.Linq`, `System.Collections.Generic`). Aucun chiffre n'est recopie : tous sont REJOUES par le code de ce carnet.
 
@@ -156874,7 +156874,7 @@ DONNEES citees du carnet source, la graine Python n'etant pas reproductible d'un
 l'autre), mais des extraits plus courts. Quand un carnet source
 execute un recensement exhaustif sur 518 400 paires, ce carnet en rejoue le **resultat** et
 en **refait** une partie ; le detail reste dans le carnet source, cite a chaque fois.
-",,,,,,,,f73da95c9879b6fb,,,,,,,,,,,,,,,
+",,,,,,,,02e33f3e02d7c6ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-001,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
 
 1. **Relier** les six carnets de la sous-serie autour d'une seule question, et nommer ce qui
@@ -157964,7 +157964,7 @@ Console.WriteLine($""  - Experience 2 : v(G) = {MetaJeuxExp2.VALUE_G.ToString(""
 Console.WriteLine($""  - Experience 3a : structure produit EXACTE sur {MetaJeuxExp3a.NombreChambres} chambres ; {n_impossible} IMPOSSIBLE, {n_possible} POSSIBLE ; bascule a k={MetaJeuxExp3a.Seuil}"");
 Console.WriteLine($""  - Experience 3b : {MetaJeuxExp3b.Raccourcis4} raccourci sur {MetaJeuxExp3b.Paires4} paires (2x2) ; {MetaJeuxExp3b.Raccourcis6} sur {MetaJeuxExp3b.Paires6} (3x2, {(100.0 * MetaJeuxExp3b.Raccourcis6 / MetaJeuxExp3b.Paires6).ToString(""F1"", CultureInfo.InvariantCulture)} %)"");
 Console.WriteLine(""  - Conclusion : la methode survit au changement de representation, pas les mesures."");",,,,,,,,9e4b85eb12517724,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-026,markdown,fr,383356bb97def48e,"## References
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-026,markdown,fr,1fb286969c0d0549,"## References
 
 **Ghani, N., Hedges, J., Winschel, V. & Zahn, P. (2018)** — *Compositional Game Theory*,
 LICS '18, arXiv:1603.04641. -> l'ancrage de [Metajeux-01](Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) :
@@ -157990,14 +157990,14 @@ le modele au substrat 3x2 ordinal.
 ***
 
 **Jumelage** : ce carnet est le jumeau C# (.NET) de
-`GameTheory-18-Capstone-Metajeux-Python.ipynb` — meme numero, meme titre, meme fil
+`GameTheory-03c-Capstone-Metajeux-Python.ipynb` — meme numero, meme titre, meme fil
 pedagogique, memes protocoles rejoues avec la BCL .NET (0 NuGet, aucun appel reseau).
 Les chiffres announces ici sont ceux **produits par l'execution reelle** de ce carnet,
 jamais recopies du twin Python. Le twin Python reste l'autorite pedagogique ; le present
-carnet en est la relecture .NET.",,,,,,,,383356bb97def48e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,8d062e87,markdown,fr,8b5071d54b13c4d8,"# GameTheory-18 : Capstone — ce qui survit au changement de representation
+carnet en est la relecture .NET.",,,,,,,,1fb286969c0d0549,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,8d062e87,markdown,fr,c230a885585a4368,"# GameTheory-03c : Capstone — ce qui survit au changement de representation
 
-**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 19 >>](GameTheory-19-Capstone-Dynamics-Python.ipynb) · [Version C#](GameTheory-18-Capstone-Metajeux-CSharp.ipynb) · sous-série [Metajeux](Metajeux/README.md)
+**Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 06l >>](GameTheory-06l-Capstone-Dynamics-Python.ipynb) · [Version C#](GameTheory-03c-Capstone-Metajeux-CSharp.ipynb) · sous-série [Metajeux](Metajeux/README.md) · [18c — Banc humour](GameTheory-18c-Humour-Banc-Python.ipynb)
 
 **Kernel** : Python 3 (cpu)
 
@@ -158035,7 +158035,7 @@ Les experiences 1 a 3 rejouent des **protocoles condenses** des carnets sources 
 instances, memes formules, memes seeds, mais des extraits plus courts. Quand un carnet source
 execute un recensement exhaustif sur 518 400 paires, ce carnet en rejoue le **resultat** et
 en **refait** une partie ; le detail reste dans le carnet source, cite a chaque fois.
-",,,,,,,,8b5071d54b13c4d8,,,,,,,,,,,,,,,
+",,,,,,,,c230a885585a4368,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,68dbd2f6,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
 
 1. **Relier** les six carnets de la sous-serie autour d'une seule question, et nommer ce qui
@@ -158819,8 +158819,8 @@ l'exploitabilite d'une abstraction. Le carnet source signale explicitement qu'el
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb)), dont le
 carnet [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) etend
 le modele au substrat 3x2 ordinal.",,,,,,,,239d84f9bb5e3d13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,f9a487a0,markdown,fr,5b031993f60b199f,"# GameTheory-18c : Banc de calibration — humour, forme partagée vs stimulus
-**Navigation** : [<< Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) | [Index](README.md)
+MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,f9a487a0,markdown,fr,0a14252d53064cc4,"# GameTheory-18c : Banc de calibration — humour, forme partagée vs stimulus
+**Navigation** : [<< Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) | [Index](README.md) | [Capstone 18](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
 
 
 Le « troisième voyage » du dépôt suit un schéma commun :
@@ -158843,7 +158843,7 @@ la distinction « forme partagée » vs « stimulus efficace ».
 > **Bornes** : CPU seul, aucune inférence d'état mental attribué à une personne
 > réelle. On étudie des **représentations** et des **ratés de coordination**,
 > jamais « ce que quelqu'un a voulu dire ».
-",,,,,,,,5b031993f60b199f,,,,,,,,,,,,,,,
+",,,,,,,,0a14252d53064cc4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,52d5d143,markdown,fr,b3a9056814f2bd0a,"## Objectifs
 
 1. Définir la **matrice de confusion** du partage de forme (2 axes : rire, recadrage).
@@ -203134,3 +203134,7 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb,51e18b4f,markdown,fr,b39de235b7925760,"***
 
 **Navigation** : [<< ChoixSocial-11 — vote par approbation](ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) | [Index de la série](README.md)",,,,,,,,b39de235b7925760,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,8c31b428,markdown,fr,2de0412e5a8c0232,"## Prérequis
+
+- [Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) — le carnet précédent du « troisième voyage » : comment une forme partagée modifie le cadre de jeu
+- Lecture d'une **matrice de confusion** (précision, rappel, F1) : l'outil de mesure central que ce banc construit sur un corpus minimal",,,,,,,,2de0412e5a8c0232,,,,,,,,,,,,,,,
