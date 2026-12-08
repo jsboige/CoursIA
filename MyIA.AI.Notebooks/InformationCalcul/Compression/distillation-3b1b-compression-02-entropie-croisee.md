@@ -53,7 +53,7 @@ La partie 1 construisait l'entropie comme le nom d'un calcul de compression déj
 
 ## Vérification de l'article de 2002 (copie archivée)
 
-L'article n'était pas au gisement. Il a été récupéré depuis arXiv, archivé dans `G:\Mon Drive\MyIA\IA\Bibliographie IA\InformationTheory\` sous le nom `2002 - Benedetto Caglioti Loreto - Language Trees and Zipping (PhysRevLett 88 048702, arXiv cond-mat_0108530v2).pdf`, puis lu avant d'être cité.
+L'article n'était pas au gisement. Il a été récupéré depuis arXiv, archivé dans le gisement partagé `Bibliographie IA/InformationTheory/` sous le nom `2002 - Benedetto Caglioti Loreto - Language Trees and Zipping (PhysRevLett 88 048702, arXiv cond-mat_0108530v2).pdf`, puis lu avant d'être cité.
 
 **Identité.** *Language Trees and Zipping*, Dario Benedetto, Emanuele Caglioti et Vittorio Loreto, arXiv `cond-mat/0108530v2` (déposé le 31 août 2001, révisé le 19 décembre 2001), publié dans *Physical Review Letters* 88, 048702 (2002), DOI `10.1103/PhysRevLett.88.048702`. La vidéo dit « a paper from 2002 » : c'est la date de publication, pas celle du dépôt.
 
@@ -101,4 +101,4 @@ Le pli P3 de l'Epic (#29605) demande un exercice qui éprouve la distance entre 
 
 ## Transcripts
 
-Les quatre transcripts horodatés (parties 1 à 3, conférence de Sutskever) sont conservés hors dépôt, avec leur provenance, dans le gisement partagé : `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-01-transcripts-3b1b-compression\`. Aucun transcript intégral n'entre dans le dépôt.
+Les quatre transcripts horodatés (parties 1 à 3, conférence de Sutskever) sont conservés hors dépôt, avec leur provenance, dans le gisement partagé : `Bibliographie-travaux/2026-12-01-transcripts-3b1b-compression/`. Aucun transcript intégral n'entre dans le dépôt.
