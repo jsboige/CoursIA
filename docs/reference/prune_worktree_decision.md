@@ -106,6 +106,6 @@ porte encore des fonctions longues, et `diagnose_worktree` comme
 `quarantine_worktree_modules` ont déjà été décomposées par d'autres tranches. Chaque tranche
 suivante vise une fonction longue, dans l'ordre de grandeur décroissante.
 
-Le plafond de taille du fichier est dans `scripts/ci/script_size_ceilings.json` : il ne fait que
+Le plafond de taille du fichier est dans `scripts/ci/script_size_ceilings.d/` : il ne fait que
 **retrecir**. Le module extrait porte son propre plafond, pour que la décision puisse grossir
 sans faire grossir l'organe.

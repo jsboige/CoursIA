@@ -7,7 +7,7 @@ d'approbation) et le predicte qui applique la separation FORMELLE/PROSE aux
 commentaires de signalement.
 
 Il est extrait de l'organe pour ne pas le faire grossir : le cliquet de
-taille (`scripts/ci/script_size_ceilings.json`) epingle l'organe et son
+taille (`scripts/ci/script_size_ceilings.d/`) epingle l'organe et son
 module, et une baisse de l'un doit abaisser le plafond de l'autre. Une
 extraction qui laisse l'organe au-dessus de son plafond ne rembourse rien.
 
