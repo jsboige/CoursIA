@@ -275,6 +275,14 @@ Il confronte ensuite « courir sous plafond » (β = ∞, κ = 2) à la bande bo
 python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+### Persistance des scores
+
+`scripts/league_persistence.py` pose la question qui précède toute relégation au score : le classement passé des poches prédit-il leur trimestre suivant ? À chaque fin de trimestre, il calcule la corrélation de rang (IC de Spearman) entre le Sharpe des h dernières semaines (h = 13, 26, 52, 104, 156) et le Sharpe des 13 semaines suivantes, sur toutes les poches du pool, puis teste la moyenne des IC par un test t (un IC par décision), avec Holm sur les horizons dans chaque sens. Il rend un verdict parmi PERSISTANCE, ANTI-PERSISTANCE, MIXTE et SANS PERSISTANCE MESUREE, puis, en descriptif, l'IC à 52 semaines d'avenir, l'IC sur le rendement cumulé et l'écart entre tiers supérieur et inférieur. Les tests vérifient la calibration de la grille sur du bruit pur. Protocole, amendement de l'inférence et grille pré-inscrits dans #31210 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_persistence.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.

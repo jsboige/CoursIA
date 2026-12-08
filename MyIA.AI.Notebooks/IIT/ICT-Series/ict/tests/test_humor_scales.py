@@ -19,15 +19,22 @@ import pytest
 from ict.humor_scales import (
     PopulationMismatch,
     ProtocolMismatch,
+    ProvenanceMismatch,
     StabilityMismatch,
     comparer,
+    couverture,
     main,
     markdown,
     markdown_variabilite,
     palier,
     variabilite,
+    _p_exact_diagonale,
     _spearman,
 )
+
+#: Sentinelle : ``served=None`` signifie « la fixture sert le modele demande »,
+#: ``served=[]`` signifie « la trace ne nomme aucun modele servi ».
+_DEFAUT = object()
 
 CATEGORIES = [
     "humour_reussi",
@@ -55,6 +62,8 @@ def _artefact(
     n_items=None,
     n_records=None,
     sources=None,
+    served=_DEFAUT,
+    confusion=None,
 ):
     predicted = predicted or {
         "humour_reussi": 2,
@@ -65,10 +74,11 @@ def _artefact(
         "humour_reussi": 2,
         "rien": 2,
     }
+    servis = [model] if served is _DEFAUT else list(served)
     return {
         "trace": {
             "model_asked": model,
-            "served_models": [model],
+            "served_models": servis,
             "base_url": "http://127.0.0.1:5003/v1",
             "seed": seed,
             "prompt_version": prompt_version,
@@ -282,8 +292,121 @@ def test_markdown_declare_les_rungs_non_atteints():
     petit = _artefact(model="qwen3.5-0.8b", kappa=0.30)
     texte = markdown(comparer([("petit", petit), ("tete", tete)]))
     assert "Couverture de l'echelle" in texte
-    assert "| 27B | — | **non atteint** |" in texte
-    assert "| 35B | qwen3.6-35b-a3b (`tete`) | **mesure** |" in texte
+    assert "| 27B | — | — | **non atteint** |" in texte
+    assert "| 35B | qwen3.6-35b-a3b (`tete`) | servie | **mesure** |" in texte
+
+
+# --- provenance servie contre provenance demandee (#31142) ------------------
+
+
+def test_mutant_served_models_falsifie_est_refuse(tmp_path):
+    """Le mutant de #31142, garde comme temoin negatif.
+
+    ``served_models`` remplace par une autre taille, ``model_asked`` inchange :
+    avant le correctif le comparateur rendait 0, publiait la liste servie et
+    attribuait pourtant la mesure au modele demande. La liste servie fait foi,
+    donc les deux versions doivent diverger -- et le CLI doit le dire.
+    """
+    mutant = _artefact(model="qwen3.5-2b", served=["qwen3.5-0.8b"])
+    tete = _artefact(model="qwen3.6-35b-a3b")
+    with pytest.raises(ProvenanceMismatch):
+        comparer([("mutant", mutant), ("tete", tete)])
+    chemin_mutant = tmp_path / "mutant.json"
+    chemin_mutant.write_text(json.dumps(mutant), encoding="utf-8")
+    chemin_tete = tmp_path / "tete.json"
+    chemin_tete.write_text(json.dumps(tete), encoding="utf-8")
+    assert main([str(chemin_mutant), str(chemin_tete)]) == 2
+
+
+def test_served_models_absent_rend_la_provenance_non_etablie():
+    tete = _artefact(model="qwen3.6-35b-a3b")
+    sans = _artefact(model="qwen3.5-0.8b", served=[])
+    rapport = comparer([("sans", sans), ("tete", tete)])
+    ligne = rapport["paliers"][0]
+    assert ligne["provenance"] == "non etablie"
+    assert ligne["served_model"] is None
+    assert rapport["provenances"]["sans"]["provenance"] == "non etablie"
+    couverture_par_taille = {l["taille_b"]: l for l in couverture(rapport)}
+    assert couverture_par_taille[0.8]["etat"] == "mesure"
+    assert couverture_par_taille[0.8]["provenance"] == "non etablie"
+    # le rapport doit le dire, pas l'appeler « servi »
+    assert "non etablie" in markdown(rapport)
+
+
+def test_non_atteints_est_emis_avec_sa_raison():
+    """Constat 2 de #31142 : la regle promettait une cle que rien n'emettait."""
+    rapport = comparer([("tete", _artefact(model="qwen3.6-35b-a3b"))])
+    tailles = {ligne["taille_b"] for ligne in rapport["non_atteints"]}
+    assert 27.0 in tailles
+    assert 9.0 in tailles
+    for ligne in rapport["non_atteints"]:
+        assert ligne["raison"]
+
+
+def test_couverture_declare_la_provenance_de_chaque_rung():
+    rapport = comparer([("tete", _artefact(model="qwen3.6-35b-a3b"))])
+    par_taille = {ligne["taille_b"]: ligne for ligne in rapport["couverture"]}
+    assert par_taille[35.0]["provenance"] == "servie"
+    assert par_taille[27.0]["provenance"] is None
+    assert "non atteint" == par_taille[27.0]["etat"]
+
+
+# --- queue exacte du kappa (constat 3 de #31142) ----------------------------
+
+_CONFUSION_EXACTE = {
+    "a": {"a": 2, "b": 0, "c": 0},
+    "b": {"a": 1, "b": 1, "c": 0},
+    "c": {"a": 0, "b": 0, "c": 2},
+}
+
+
+def test_p_exact_concorde_avec_l_enumeration_exhaustive():
+    """La programmation dynamique se valide contre une enumeration, pas contre elle-meme."""
+    import itertools
+
+    cats = list(_CONFUSION_EXACTE)
+    exact = _p_exact_diagonale(_CONFUSION_EXACTE, cats)
+    n = exact["n"]
+    assert n == 6
+    assert exact["diagonale_observee"] == 5
+    # enumeration de toutes les affectations du bras B, marges fixees
+    attendues = tuple(
+        sum(int(_CONFUSION_EXACTE[a].get(b, 0)) for a in cats) for b in cats
+    )
+    a_place = [a for a in cats for _ in range(sum(_CONFUSION_EXACTE[a].values()))]
+    total = queue = 0
+    for combo in itertools.product(cats, repeat=n):
+        if tuple(sum(1 for x in combo if x == b) for b in cats) != attendues:
+            continue
+        total += 1
+        if sum(1 for x, y in zip(a_place, combo) if x == y) >= exact["diagonale_observee"]:
+            queue += 1
+    assert exact["p_exact"] == pytest.approx(queue / total)
+
+
+def test_palier_publie_la_queue_exacte_du_banc():
+    art = _artefact()
+    banc = art["measures"]["self_agreement_banc"]
+    banc["categories"] = list(_CONFUSION_EXACTE)
+    banc["confusion"] = _CONFUSION_EXACTE
+    exact = palier(art)["banc_exact"]
+    assert exact["p_exact"] is not None
+    assert exact["queue"] <= exact["n_affectations"]
+    assert "enumeration exacte" in exact["methode"]
+
+
+def test_palier_sans_matrice_ne_publie_pas_de_queue_exacte():
+    assert palier(_artefact())["banc_exact"] is None
+
+
+def test_markdown_porte_la_queue_exacte_et_la_provenance():
+    art = _artefact(model="qwen3.6-35b-a3b")
+    banc = art["measures"]["self_agreement_banc"]
+    banc["categories"] = list(_CONFUSION_EXACTE)
+    banc["confusion"] = _CONFUSION_EXACTE
+    texte = markdown(comparer([("tete", art)]))
+    assert "queue exacte du kappa" in texte
+    assert "modele servi" in texte
 
 
 def test_taille_hors_echelle_est_signalee():
