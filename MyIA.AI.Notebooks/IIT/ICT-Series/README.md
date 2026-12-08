@@ -138,7 +138,7 @@ Le point de départ de l'escalier : une grille qui se trie elle-même, et les co
 
 | Document | Contenu |
 |----------|---------|
-| [ICT-03b-RobustnessDelayedGratification-Python](ICT-03b-RobustnessDelayedGratification-Python.ipynb) | **Étude quantitative de la tête** — Robustesse & délai de gratification, étude quantitative : dégradation gracieuse face aux cellules défectueuses, distributions de récupération, comptage du délai de gratification |
+| [ICT-03b-RobustnessDelayedGratification-Python](ICT-03b-RobustnessDelayedGratification-Python.ipynb) · [jumeau C#](ICT-03b-RobustnessDelayedGratification-CSharp.ipynb) | **Étude quantitative de la tête** — Robustesse & délai de gratification, étude quantitative : dégradation gracieuse face aux cellules défectueuses, distributions de récupération, comptage du délai de gratification. Le **jumeau C#** reprend le moteur du jumeau d'ICT-03 (BCL pure, aucun paquet NuGet) et reproduit `random.Random(seed)` **bit à bit** — MT19937 porté, `choice`, `shuffle` et `sample` dans ses deux branches — d'où mêmes entrées et mêmes trajectoires : les valeurs sont réellement comparables et chaque cellule d'étude asserte les siennes |
 | [ICT-03c-ChimericArraysKinAggregation-Python](ICT-03c-ChimericArraysKinAggregation-Python.ipynb) | **Fermeture de la marche** — Tableaux chimériques & agrégation émergente : réparation bidirectionnelle (guérit l'impasse d'ICT-2) puis affinité « kin », mesurée honnêtement (sans degrés de liberté, pas d'agrégation) |
 
 D'abord quantifier l'émergence causale (information effective, causal emergence sur TPM), puis le chemin qui y mène (du tri auto-organisé vers la matrice TPM), enfin la signature scale-free et son témoin négatif : ce que l'émergence n'est pas.
