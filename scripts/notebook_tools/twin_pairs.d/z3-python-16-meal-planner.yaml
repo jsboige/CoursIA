@@ -1,0 +1,9 @@
+- name: "Z3-Python-16 Meal-Planner"
+  family: SMT/Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb
+  parity_level: native-both
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 30 cellules de chaque cote dont 11 de code, 19 titres, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."
+    - "Moteurs nommes : Python appelle le solveur par le paquet `z3` ; C# par `Microsoft.Z3`. Le meme moteur SMT est donc invoque des deux cotes, chacun par sa liaison idiomatique."
+    - "Trois titres different par l'API et non par le plan : le titre de niveau 1 (« ... visualise » cote Python, « ... (C# / Microsoft.Z3 natif) » cote C#), « Interprétation 3 » (`If(bool, val, 0)` contre `MkITE(bool, val, 0)`) et « Interprétation 4 » (`minimize` contre `MkMinimize`). Ce sont les noms des memes primitives dans les deux liaisons : ecart d'idiome, pas de contenu."

@@ -1,0 +1,9 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 74709e820e76f5a68c329f6eebf0a7ea02f598f6
+csharp_sha: 8c6e90cf2db30ad62fa8b843d5c573d7574056af
+content_python_sha: d702c199406c4b7e3dfc550be79d71930c3aea00b71b740be693c1a48e1bc705
+content_csharp_sha: a5ada84d131a09b7a859d53f443a3f222aea444e325298f8fafb7478af9c8682
+reason: En-tete du tableau aligne (virgule d'alignement) + ; manquant restaure ; re-execution
+  .net-csharp 13/13, 0 erreur, 0 avertissement
+audit_kind: measured

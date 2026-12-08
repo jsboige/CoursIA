@@ -1,0 +1,15 @@
+- name: "ICT-04c-ScaleFreeSignatures C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: 'Pair solver-free by design on both sides: the scale-free diagnostic (ict.scale_free), the self-sorting model (ict.self_sorting) and the goodness-of-fit bootstrap are hand-written on each side (local ict package in Python, BCL-only C#); the Clauset-Shalizi-Newman method has no production engine to branch on, and the source external numerical dependencies (numpy, matplotlib, statistics) have BCL equivalents on the C# side.'
+  known_differences:
+    - 'Portage C# de ICT-04c-ScaleFreeSignatures-Python.ipynb (myia-ai-01:CoursIA-2, #30327). Execution reelle sur kernel .net-csharp : 23 cellules dont 11 cellules code, 0 erreur, 0 avertissement. Le carnet C# rejoue la chaine complete, cellule par cellule : les 11 cellules code de la source correspondent aux 11 cellules code du jumeau.'
+    - 'Le generateur pseudo-aleatoire est porte bit a bit : la classe Mt19937 rejoue le MT19937 de CPython (init_by_array, getrandbits avec la meme decoupe 32 bits plus reste, randbelow avec rejet, choice, sample par la methode pool). Toute la chaine deterministe est identique chiffre a chiffre : echantillons loi de puissance et exponentielle, avalanches de branchement, deplacements du tri auto-organise, exposant, KS, rapport R, p-valeur de bootstrap, effectifs et bornes des trois tailles de tri, taux des quatre portes de degenerescence. Chaque valeur affichee par la source est reprise par une assertion executable du jumeau, avec une tolerance d une unite du dernier chiffre imprime.'
+    - 'La somme de CPython : le portage implemente la compensation de Neumaier introduite dans sum() en Python 3.12 ; sans elle les derniers chiffres des sommes de logarithmes divergeraient.'
+    - 'Les cellules de figure sont restituees en SVG, produites par le formateur de la serie (image/svg+xml enregistre avant le premier affichage, jamais un SVG echappe dans une sortie texte) ; les valeurs tracees sont imprimees et assertees. Le carnet Python trace avec matplotlib.'
+    - 'Les cellules de figure portent une limite de densite de marqueurs (au plus 300 par serie) pour que le SVG reste lisible et le carnet lisible ; la courbe tracee est la CCDF complete, dont les extremites sont assertees.'
+    - 'Les exercices (cellules 15 et 19 du jumeau) restent des stubs // TODO etudiant, comme dans la source. Le carnet C# ajoute dans la cellule de l exercice 2 une empreinte de l echantillon mystere (71688418), mesuree par la meme loi que la source (AS241, comme statistics.NormalDist de CPython) : elle prouve que l echantillon du jumeau est celui de la source.'
+    - 'Fin de ligne : les sorties du kernel .NET sont terminees par CRLF, celles du kernel Python par LF. La comparaison se fait apres normalisation.'
