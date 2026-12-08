@@ -1,5 +1,5 @@
 {
-  "_comment": "Manifeste des lakes pilotes de la matrice lean-ci (#13751 sous-item workflows). Source unique de verite pour le dispatcher lean-ci-matrix.yml : chemins de declenchement + parametres par lake. Le sorry-baseline est le MEME contrat bidirectionnel que lean-build.yml (echoue au-dessus ET en-dessous) : decharger un sorry = decrementer ici dans la meme PR. Un lake migre ici seulement apres suppression de son dispatcher lean-<lake>.yml (jamais les deux declencheurs a la fois). Garde anti-drift : scripts/ci/check_lake_matrix_paths.py verifie que chaque chemin du manifeste figure dans le on.paths du dispatcher. Cle `ci-leg: suspended-until-cached` (#28095, tracker #29362) : la jambe CI de ce lac n'est pas declenchee par le self-cover du gate (un changement du gate ne lance plus ce lac) ; une PR qui touche le lac garde sa jambe, et le lac reste declare ici. La cle `ci-leg-tracker` (obligatoire des que `ci-leg` est pose) nomme l'issue qui porte la levee de la suspension : le dispatcher refuse (exit 2) une suspension sans tracker. Cle `lake-cache` (#27727) : ce lac demande son archive `.lake` au cache Actions (lecture sur toute ref, ecriture sur main) ; sans la cle, le lac ne la demande ni ne l'ecrit et se reconstruit a froid. Le quota Actions (10 Go) est reserve aux lacs dont un rate coute cher : mesure du 2026-12-06, 4 lacs portent 87 % du temps perdu sur les rates. Le dispatcher refuse (exit 2) toute valeur autre que la chaine 'true'.",
+  "_comment": "Manifeste des lakes pilotes de la matrice lean-ci (#13751 sous-item workflows). Source unique de verite pour le dispatcher lean-ci-matrix.yml : chemins de declenchement + parametres par lake. Le sorry-baseline est le MEME contrat bidirectionnel que lean-build.yml (echoue au-dessus ET en-dessous) : decharger un sorry = decrementer ici dans la meme PR. Un lake migre ici seulement apres suppression de son dispatcher lean-<lake>.yml (jamais les deux declencheurs a la fois). Garde anti-drift : scripts/ci/check_lake_matrix_paths.py verifie que chaque chemin du manifeste figure dans le on.paths du dispatcher. Cle `ci-leg: suspended-until-cached` (#28095, tracker #29362) : la jambe CI de ce lac n'est pas declenchee par le self-cover du gate (un changement du gate ne lance plus ce lac) ; une PR qui touche le lac garde sa jambe, et le lac reste declare ici. La cle `ci-leg-tracker` (obligatoire des que `ci-leg` est pose) nomme l'issue qui porte la levee de la suspension : le dispatcher refuse (exit 2) une suspension sans tracker. La cle `axiom-declarations` (#29362) epingle les commandes `#print axioms` d'un lac temoin : le step sonde, pour chaque module cible, les noms que SA propre source nomme par une commande vivante, EN PLUS de son enumeration (jamais a sa place) ; une pin portee par aucun module fait echouer la jambe, et une pin absente laisse la regle historique (enumeration seule). Cle `lake-cache` (#27727) : ce lac demande son archive `.lake` au cache Actions (lecture sur toute ref, ecriture sur main) ; sans la cle, le lac ne la demande ni ne l'ecrit et se reconstruit a froid. Le quota Actions (10 Go) est reserve aux lacs dont un rate coute cher : mesure du 2026-12-06, 4 lacs portent 87 % du temps perdu sur les rates. Le dispatcher refuse (exit 2) toute valeur autre que la chaine 'true'.",
   "lakes": [
     {
       "lake": "sudoku",
@@ -684,15 +684,32 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "DifferentialGeometry.Topology.Morse.exists_quadratic_chart_of_isLocalMin,DifferentialGeometry.DifferentialForm.pullbackCohomologyMap_id,DifferentialGeometry.Geometry.Riemannian.BonnetMyers.bonnet_myers_diameter_le_of_complete_metric",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/**.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json"
       ],
+      "axiom-include-i18n-siblings": "true"
+    },
+    {
+      "lake": "differential_poincare",
+      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean",
+      "display-name": "differential_poincare_lean",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "axiom-declarations": "DifferentialGeometry.Topology.poincare_conjecture",
+      "paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json"
+      ],
       "axiom-include-i18n-siblings": "true",
       "ci-leg": "suspended-until-cached",
-      "ci-leg-tracker": "#29362"
+      "ci-leg-tracker": "#29465"
     },
     {
       "lake": "torchlean",
