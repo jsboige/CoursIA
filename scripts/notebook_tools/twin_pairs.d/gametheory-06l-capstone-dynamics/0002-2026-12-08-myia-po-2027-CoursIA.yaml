@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: e9223a0e64b2a0543587ef6292ec7886d6c45d16
+csharp_sha: 2b9146a52f825b1c0b07f3e290f35e9b6078af22
+content_python_sha: a2911330ccf77e4ddd487eb29ddaf30efbc6448933f5878d39a5ddc9e62d27bd
+content_csharp_sha: c9e8d035d66843f116629871db442b006b671174528c8d90c6de6e095b1ebc02
+reason: 'Renommage des capstones 20 et 21 vers 15g et 16l sur main (PR #30682, 2026-12-07)
+  : la passe de referents a reecrit deux lignes de navigation DANS CHAQUE carnet de
+  la paire, symetriquement -- ''Capstone 20 -> GameTheory-15g-Capstone-Coalitions-Python.ipynb''
+  et ''Capstone 21 -> GameTheory-16l-Capstone-Choix-Social-Python.ipynb''. Verifie
+  par diff des deux notebooks contre leur etat anterieur : deux cellules markdown
+  par carnet, aucune cellule de code, aucune sortie, aucun execution_count, aucun
+  autre changement. Les deux cibles existent sur main. La lecture firsthand du 2026-12-07
+  (structure des deux carnets, moteurs invoques, exercices) reste valable : son objet
+  n''a pas bouge, seule la cible des liens de navigation a change des deux cotes a
+  la fois.'
+audit_kind: manual

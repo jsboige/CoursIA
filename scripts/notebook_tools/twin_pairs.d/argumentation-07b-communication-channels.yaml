@@ -5,3 +5,4 @@
   parity_level: semantic
   known_differences:
     - "Port C# BCL du contrat local, sans threads ni réseau ; les UUIDv4 sont aléatoires et la FAQ du carnet Python qui prétend des identifiants identiques est erronée."
+    - "2026-12-08 (myia-ai-01:CoursIA-2, #31158) : identifiants explicites dans les démonstrations. Les deux côtés passent désormais un identifiant fourni (`message_id` / `id:`) dans les cellules qui AFFICHENT un id — les sorties sont donc reproductibles d'une exécution à l'autre (mesure : deux passes successives, sorties identiques). Le comportement par DÉFAUT du contrat est inchangé : id dérivé du type et d'un UUIDv4, donc unique et non reproductible — c'est ce défaut que la FAQ du carnet Python décrivait à tort ; elle est corrigée. La divergence entre les deux ports (le C# garde un UUIDv4 là où le Python dérive d'un `uuid4.hex[:8]`) porte sur le SUFFIXE de l'id, pas sur son contrat."
