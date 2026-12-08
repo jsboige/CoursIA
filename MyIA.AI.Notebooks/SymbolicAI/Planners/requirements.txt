@@ -12,7 +12,7 @@ up-pyperplan>=1.1             # pyperplan engine for unified-planning (Planners-
 up-aries>=0.5                 # aries engine, HTN planning (Planners-9, Python and C# twins)
 
 # Graph & Visualization
-networkx>=3.1                 # State space graphs (Planners-3)
+networkx>=3.3                 # State space graphs (Planners-3) ; 3.3 = plancher mesure : connectionstyle sur draw_networkx_edge_labels (#31037)
 matplotlib>=3.7               # Visualization
 
 # Scientific
