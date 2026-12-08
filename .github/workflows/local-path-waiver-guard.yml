@@ -95,7 +95,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .github/workflows/local-path-waiver-guard.yml
-            scripts/check_local_path_waivers.py
+            scripts/ci/check_local_path_waivers.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -111,4 +111,4 @@ jobs:
         # the path comes from a miswritten command on another machine; failing
         # the victim PR's check punishes the innocent and erases nothing.
         # The blocking side of #16780 lives in the B.0 organ (can_lift).
-        run: python scripts/check_local_path_waivers.py "${{ steps.pr.outputs.number }}" --report-only
+        run: python scripts/ci/check_local_path_waivers.py "${{ steps.pr.outputs.number }}" --report-only
