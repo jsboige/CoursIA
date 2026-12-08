@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "coordination"))
 import tapis_simple as ts
 
 MAINTENANT = "2026-11-30T08:00:00Z"
+AVANT = "2026-11-01T08:00:00Z"  # le meme pool, vu d'un mois plus tot (propriete D.4)
 
 
 def issue(n: int, cree: str, titre: str = "", labels=()) -> dict:
@@ -220,23 +221,53 @@ def test_d4_aucune_non_echue_tant_qu_il_reste_une_echue_servable():
         assert ordre(conteneurs) == attendu
 
 
+def _retenue_attendue(decision: dict, fusion: str | None, maintenant: str) -> bool:
+    """L'oracle de la retenue : la regle de D.2 (``retenue``), ecrite sur les
+    dates du pool -- ``prochain`` pose, ni rattrape par une PR effective ni par
+    ``maintenant``. N'appelle pas ``ts.echeance`` : un oracle qui appellerait la
+    fonction qu'il juge prouverait sa coherence avec elle, jamais sa justesse."""
+    prochain = decision.get("prochain")
+    if not prochain:
+        return False
+    reprise = date.fromisoformat(str(prochain)[:10])
+    if fusion is not None and date.fromisoformat(fusion[:10]) >= reprise:
+        return False
+    return reprise > date.fromisoformat(maintenant[:10])
+
+
+def _echeance_attendue(decision: dict, cree: str, fusion: str | None) -> date:
+    """L'oracle de l'echeance : la formule de D.2 sur les dates du pool --
+    ``max(prochain, base + cadence)``, la base etant la derniere PR effective,
+    sinon la creation ; la cadence celle du tampon, sinon 7. N'appelle ni
+    ``ts.attente`` ni ``ts.echeance_de``."""
+    e = date.fromisoformat((fusion or cree)[:10]) + timedelta(days=int(decision.get("cadence") or 7))
+    if decision.get("prochain"):
+        e = max(e, date.fromisoformat(str(decision["prochain"])[:10]))
+    return e
+
+
 def test_d4_propriete_sur_un_pool_arbitraire():
     """Sur un pool arbitraire (graine fixe) et pour toute taille de liste : une
     issue non echue servie n'a laisse aucune echue de sa liste dehors ; chaque
-    liste suit l'echeance croissante ; une retenue n'est jamais servie."""
+    liste suit l'echeance croissante ; une retenue n'est jamais servie. Retenue
+    et echeance sont attendues par les deux oracles ci-dessus, qui ne passent
+    pas par les fonctions qu'ils jugent ; le pool est vu de deux jours."""
     alea = random.Random(29540)
     jour = timedelta(days=1)
     fin = date(2026, 11, 30)
     for _ in range(150):
         issues, prs, decisions = [], [], {}
+        creees, fusiones = {}, {}
         for k in range(30):
             numero = 5000 + k
             cree = date(2026, 1, 1) + alea.randrange(330) * jour
-            issues.append(issue(numero, cree.strftime("%Y-%m-%dT00:00:00Z"),
+            creees[numero] = cree.strftime("%Y-%m-%dT00:00:00Z")
+            issues.append(issue(numero, creees[numero],
                                 titre="[EPIC] t" if alea.random() < 0.2 else ""))
             if alea.random() < 0.6:
                 fusion = cree + alea.randrange((fin - cree).days + 1) * jour
-                prs.append(pr(6000 + k, fusion.strftime("%Y-%m-%dT00:00:00Z"),
+                fusiones[numero] = fusion.strftime("%Y-%m-%dT00:00:00Z")
+                prs.append(pr(6000 + k, fusiones[numero],
                               titre=f"Add(x,#{numero}): p"))
             decision = decisions.setdefault(numero, {})
             if alea.random() < 0.4:
@@ -249,33 +280,46 @@ def test_d4_propriete_sur_un_pool_arbitraire():
         decisions = {n: d for n, d in decisions.items() if d}
         alea.shuffle(issues)
         par_issue = historique(*prs)["par_issue"]
-        for n, n_conteneurs in ((0, 0), (1, 1), (3, 2), (10, 15)):
-            servis, conteneurs, retenues = ts.ordonner(issues, par_issue, n, n_conteneurs,
-                                                       decisions, MAINTENANT)
-            presentes = {False: {g["numero"] for g in servis},
-                         True: {g["numero"] for g in conteneurs}}
-            dehors, non_echues_servies = {False: set(), True: set()}, set()
-            for it in issues:
-                num = it["number"]
-                depuis, fusion = ts.attente(it, par_issue)
-                retenu = ts.echeance(decisions.get(num), depuis if fusion is not None else None)
-                if retenu is not None and retenu > MAINTENANT:
-                    assert num in retenues
-                    continue
-                assert num not in retenues
-                liste = ts.est_conteneur(it)
-                echue = ts.echeance_de(it, par_issue, None, decisions.get(num)) <= MAINTENANT
-                if echue and num not in presentes[liste]:
-                    dehors[liste].add(num)
-                elif not echue and num in presentes[liste]:
-                    non_echues_servies.add(liste)
-            for liste in non_echues_servies:
-                assert not dehors[liste], (n, n_conteneurs, sorted(dehors[liste]))
-            assert len(servis) <= n and len(conteneurs) <= n_conteneurs
-            for liste in (servis, conteneurs):
-                assert [g["echeance"] for g in liste] == sorted(g["echeance"] for g in liste)
-                assert [g["echue"] for g in liste] == sorted((g["echue"] for g in liste),
-                                                             reverse=True)
+        # Le meme pool, vu du jour meme puis d'un jour plus ancien : dans le
+        # second cas, des PR fusionnees APRES ``maintenant`` peuplent l'historique
+        # et peuvent rattraper une date ``prochain`` encore devant -- la clause
+        # « rattrapee » de la retenue n'y est atteignable que dans ce second cas.
+        for maintenant in (MAINTENANT, AVANT):
+            aujourdhui = date.fromisoformat(maintenant[:10])
+            for n, n_conteneurs in ((0, 0), (1, 1), (3, 2), (10, 15)):
+                servis, conteneurs, retenues = ts.ordonner(issues, par_issue, n, n_conteneurs,
+                                                           decisions, maintenant)
+                servies = {False: {g["numero"]: g for g in servis},
+                           True: {g["numero"]: g for g in conteneurs}}
+                dehors, non_echues_servies = {False: set(), True: set()}, set()
+                for it in issues:
+                    num = it["number"]
+                    d = decisions.get(num) or {}
+                    liste = it["title"].startswith("[EPIC]")
+                    if _retenue_attendue(d, fusiones.get(num), maintenant):
+                        assert num in retenues, (num, "retenue attendue, absente")
+                        assert num not in servies[False] and num not in servies[True]
+                        continue
+                    assert num not in retenues, (num, "retenue non attendue")
+                    attendue = _echeance_attendue(d, creees[num], fusiones.get(num))
+                    echue = attendue <= aujourdhui
+                    if num in servies[liste]:
+                        assert (servies[liste][num]["echeance"]
+                                == attendue.strftime("%Y-%m-%dT00:00:00Z"))
+                        assert servies[liste][num]["echue"] is echue
+                    else:
+                        assert num not in servies[not liste], (num, "servie dans l'autre liste")
+                        if echue:
+                            dehors[liste].add(num)
+                    if not echue and num in servies[liste]:
+                        non_echues_servies.add(liste)
+                for liste in non_echues_servies:
+                    assert not dehors[liste], (maintenant, n, n_conteneurs, sorted(dehors[liste]))
+                assert len(servis) <= n and len(conteneurs) <= n_conteneurs
+                for liste in (servis, conteneurs):
+                    assert [g["echeance"] for g in liste] == sorted(g["echeance"] for g in liste)
+                    assert [g["echue"] for g in liste] == sorted((g["echue"] for g in liste),
+                                                                 reverse=True)
 
 
 def test_les_epics_ne_prennent_pas_les_places_des_grains():

@@ -335,11 +335,14 @@ def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
     """Date avant laquelle le tampon retient l'issue, ou ``None`` (D.2, ``retenue``).
 
     Seule la date de reprise retient : ``prochain:`` encore devant la derniere PR
-    effective, ou ``attend:``, qui pose la sentinelle. Une date ``prochain`` que
-    une PR effective a rattrapee ne retient plus. La ``cadence`` ne retient
-    jamais : elle deplace l'echeance (``echeance_de``) -- une issue avancee dans
-    sa cadence reste servable, apres toutes les echues (D.4). Le tampon ne donne
-    aucune priorite : echue, l'issue reprend sa place.
+    effective, ou ``attend:``, qui pose la sentinelle -- ``attend:`` n'est pas lu
+    ici : ``tapis_tampon.decision`` le traduit en ``prochain: JAMAIS`` tant que sa
+    condition est ouverte, et ne pose aucun ``prochain`` quand elle est levee ;
+    il arrive donc dans le champ ``prochain``, le seul que cette fonction lise.
+    Une date ``prochain`` qu'une PR effective a rattrapee ne retient plus. La
+    ``cadence`` ne retient jamais : elle deplace l'echeance (``echeance_de``) --
+    une issue avancee dans sa cadence reste servable, apres toutes les echues
+    (D.4). Le tampon ne donne aucune priorite : echue, l'issue reprend sa place.
     """
     if not decision:
         return None
