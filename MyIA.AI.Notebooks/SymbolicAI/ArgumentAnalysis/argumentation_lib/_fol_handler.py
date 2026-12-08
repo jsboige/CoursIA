@@ -1,9 +1,9 @@
 # =============================================================================
 # Verbatim port from EPITA-IS (2025-Epita-Intelligence-Symbolique)
 # Source file: argumentation_analysis/agents/core/logic/fol_handler.py
-# Upstream commit: a8025f60 (2026-07-02)
+# Upstream commit: 9805fc4d (2026-12-07, re-vendor #31047 -- supersede a8025f60)
 # Source LICENSE: MIT (Copyright (c) 2025 jsboigeEpita)
-# Verbatim integrity: body SHA1=f8a70e45b70ece23dd13e680c9d5e9fd54e983f4
+# Verbatim integrity: body SHA1=9250be2fb969be90205990c581cc08d429f81d05
 #
 # CoursIA NOTICE: see ../../../../SymbolicAI/ArgumentAnalysis/argumentation_lib/NOTICE-EPITA
 #                 section "Volet B etape 4 sub-tranche C186b (pl_handler + fol_handler)".
@@ -30,11 +30,19 @@ import time
 # La configuration du logging (appel à setup_logging()) est supposée être faite globalement.
 from argumentation_analysis.core.utils.logging_utils import setup_logging
 from .tweety_initializer import TweetyInitializer
-from argumentation_analysis.core.prover9_runner import run_prover9
+from argumentation_analysis.core.prover9_runner import (
+    PROVER9_EXECUTABLE,
+    SolverInputDefect,
+    run_prover9,
+)
 from argumentation_analysis.core.mace4_runner import (
     MACE4_EXECUTABLE,
     interpret_mace4_output,
     run_mace4,
+)
+from argumentation_analysis.core.eprover_runner import (  # noqa: F401 (re-exported)
+    EProverInputRejected,
+    run_eprover,
 )
 from argumentation_analysis.core.config import settings, SolverChoice
 
@@ -56,6 +64,53 @@ def _get_eprover_path() -> "str | None":
         return EXTERNAL_TOOL_PATHS.get("eprover")
     except Exception:  # pragma: no cover - import guard
         return None
+
+
+# #1441: bare-constant boolean sanitization for FOL formulas. Tweety's FOL BNF
+# (``tweety_fol_bnf.md``, firsthand-confirmed vs FolParser.java) uses ``+``/``-``
+# for Top/Bottom — a bare ``T``/``F`` emitted by an LLM is an undeclared atom and
+# raises ``ParserException: Unrecognized formula type 'T'`` (ATT-3 corpus C
+# firsthand finding). The map targets standalone uppercase ``T``/``F`` tokens only
+# (word boundaries), so ``Table``, ``T1``, and lowercase ``t`` survive untouched.
+_FOL_BOOL_CONSTANT_RE = re.compile(r"(?<![A-Za-z0-9_])([TF])(?![A-Za-z0-9_])")
+_FOL_BOOL_MAP = {"T": "+", "F": "-"}
+
+
+def _sanitize_fol_bool_constants(formula: str) -> str:
+    """Map bare ``T``/``F`` to Tweety Top/Bottom ``+``/``-`` (#1441).
+
+    Idempotent and conservative: only standalone uppercase tokens are mapped,
+    so identifiers (``Table``, ``T1``) and lowercase (``t``) pass through.
+    """
+    if "T" not in formula and "F" not in formula:
+        return formula
+    return _FOL_BOOL_CONSTANT_RE.sub(
+        lambda m: _FOL_BOOL_MAP.get(m.group(1), m.group(1)), formula
+    )
+
+
+class _EProverReasoner:
+    """The reasoner of every EProver site (#2516): Tweety's ``TPTPWriter``
+    writes the problem, and ``run_eprover`` runs E and reads its answer.
+
+    It replaces Tweety's ``EFOLReasoner``, whose ``query`` returns ``false``
+    on every outcome other than a proof. An input E refuses, a run without a
+    verdict and a shell failure all read "consistent" or "not entailed".
+    Here a refusal raises ``EProverInputRejected`` and a run without a verdict
+    raises ``RuntimeError``.
+    """
+
+    def __init__(self, eprover_path: str):
+        self._eprover_path = str(eprover_path)
+
+    def query(self, belief_set, formula) -> bool:
+        """``True`` iff E proves that ``belief_set`` entails ``formula``."""
+        text = jpype.JClass("java.io.StringWriter")()
+        writer = jpype.JClass("org.tweetyproject.logics.fol.writer.TPTPWriter")(text)
+        writer.printBase(belief_set)
+        writer.printQuery(formula)
+        writer.close()
+        return run_eprover(str(text.toString()), self._eprover_path)
 
 
 # Cache: eprover binary path -> bool (delivery contract verified on this platform).
@@ -80,6 +135,10 @@ def _eprover_delivery_is_reliable(reasoner, eprover_path: str) -> bool:
     detected, the delivery is broken here and eprover must not be trusted — the
     caller raises so ``fol_check_consistency`` falls back to the in-JVM Tweety
     reasoner instead of serving a fabricated answer. Result cached per path.
+
+    #2516: every site now runs E through ``_EProverReasoner`` (an argument
+    list, no ``NativeShell``); the sentinel still checks the whole chain once
+    per binary.
 
     Returns True iff the sentinel is correctly reported inconsistent.
     """
@@ -119,59 +178,73 @@ def _eprover_delivery_is_reliable(reasoner, eprover_path: str) -> bool:
 # (sound), complementing EProver/Prover9's refutation (which proves inconsistent).
 # --------------------------------------------------------------------------- #
 
-# Operator map Tweety-FOL formula-toString -> LADR (Prover9/Mace4 share LADR).
-# Longest tokens first so ``<=>`` is rewritten before ``=>``. Tweety already
-# renders negation as ``-`` (LADR's symbol) in its toString, but a parsed formula
-# may surface ``!`` — map both.
-_TWEETY_TO_LADR_OPS = [
-    ("<=>", "<->"),
-    ("=>", "->"),
-    ("&&", "&"),
-    ("||", "|"),
-    ("forall ", "all "),
-    ("!", "-"),
-]
-
-
-def _tweety_fol_to_ladr(formula_str: str) -> str:
-    """Translate ONE Tweety FOL formula ``toString()`` into LADR syntax.
-
-    Operates on an INDIVIDUAL formula (e.g. ``Mortal(socrate)`` or
-    ``forall X: (Human(X) => Mortal(X))``), never the whole belief set — the
-    belief set's ``toString()`` is set notation ``{ f1, f2 }`` which LADR cannot
-    parse ("Set parsing is not available"). Anything still un-parseable surfaces
-    as a Mace4 ``Fatal error`` (RuntimeError) → honest fallback, never a
-    fabricated verdict (#1019).
-    """
-    s = formula_str
-    for src, dst in _TWEETY_TO_LADR_OPS:
-        s = s.replace(src, dst)
-    # Tweety renders quantifiers as ``all X:`` / ``exists X:``; LADR wants no
-    # colon (``all X ...``). Drop the colon after the bound variable.
-    s = re.sub(r"\b(all|exists)\s+(\w+)\s*:", r"\1 \2", s)
-    return s
-
 
 def _belief_set_to_ladr_assumptions(belief_set) -> str:
     """Build a LADR ``formulas(assumptions). … end_of_list.`` block from a Tweety
     ``FolBeliefSet``.
 
     Iterates the belief set's INDIVIDUAL formulas (a ``FolBeliefSet`` is a Java
-    ``Collection``) and translates each to a LADR clause terminated by ``.``.
+    ``Collection``) and writes each from its structure (``_ladr_text``) as a
+    LADR clause terminated by ``.``.
     This deliberately avoids ``belief_set.toString()`` — that renders the set as
     ``{ f1, f2 }`` (brace + comma), which Mace4/Prover9 reject as "Set parsing is
     not available" (the reason the legacy Prover9 path never genuinely decided
     and always fell back). Mace4 searches for a model of these assumptions.
     """
-    clauses = []
-    iterator = belief_set.iterator()
-    while iterator.hasNext():
-        formula = iterator.next()
-        ladr = _tweety_fol_to_ladr(str(formula.toString())).strip()
-        if ladr:
-            clauses.append(ladr.rstrip(".") + ".")
-    body = "\n".join(clauses)
-    return f"formulas(assumptions).\n{body}\nend_of_list.\n"
+    body = "\n".join(_ladr_text(formula) + "." for formula in belief_set)
+    # #2482: LADR reads a free symbol starting with ``u``-``z`` as a variable,
+    # so the constant in ``Red(zone)`` meant "everything is red" and a
+    # consistent KB had no model. Prolog style is Tweety's own convention
+    # (constants start lowercase or with a digit, variables uppercase).
+    return (
+        "set(prolog_style_variables).\n"
+        f"formulas(assumptions).\n{body}\nend_of_list.\n"
+    )
+
+
+def _prover9_input(belief_set, goal=None) -> str:
+    """Prover9 input for a Tweety ``FolBeliefSet`` (#2482).
+
+    The one builder every Prover9 caller uses: the belief set's formulas as
+    LADR assumptions (the text Mace4 reads), and one goal, a parsed Tweety
+    formula written the same way. Without a goal it is ``$F``: a
+    proof of falsehood from the assumptions means they are inconsistent.
+    """
+    if goal is None:
+        goal_ladr = "$F"
+    else:
+        goal_ladr = _ladr_text(goal)
+    return (
+        f"{_belief_set_to_ladr_assumptions(belief_set)}"
+        f"formulas(goals).\n{goal_ladr}.\nend_of_list.\n"
+    )
+
+
+# Prover9's last lines: how many proofs it found, and why it stopped.
+_PROVER9_PROOFS_RE = re.compile(r"^Exiting with (\d+) proofs?\.", re.MULTILINE)
+_PROVER9_EXIT_RE = re.compile(r"^Process \d+ exit \((\w+)\)", re.MULTILINE)
+
+
+def _prover9_proved(output: str) -> "bool | None":
+    """``True`` when Prover9 proved its goal, ``False`` when its search ran out
+    of clauses without a proof, ``None`` when it stopped on neither (a resource
+    limit): Prover9 then decided nothing.
+
+    Read from the proof count and the exit reason (#2506). ``THEOREM PROVED``
+    is printed only when the count reaches ``max_proofs``, which
+    ``auto_denials`` can raise to 2 (measured with a negative clause of two
+    literals beside the goal's denial): the one proof is found, the search for
+    a second runs out, and the output ends on ``SEARCH FAILED``. That marker
+    is printed on every exit short of ``max_proofs``, a resource limit
+    included.
+    """
+    proofs = _PROVER9_PROOFS_RE.search(output)
+    if proofs is not None and int(proofs.group(1)) > 0:
+        return True
+    exit_reason = _PROVER9_EXIT_RE.search(output)
+    if exit_reason is not None and exit_reason.group(1) == "sos_empty":
+        return False
+    return None
 
 
 # Cache: Mace4 binary path -> bool (delivery contract verified on this platform).
@@ -213,6 +286,431 @@ def _mace4_delivery_is_reliable() -> bool:
     return reliable
 
 
+# #2494: above this many ground atoms the in-JVM reasoner's enumeration of every
+# Herbrand interpretation (2^atoms) is not attempted with witnesses (#1192).
+# Measured on myia-ai-01: 18 atoms 9 s, 20 atoms 56 s.
+_IN_JVM_MAX_ATOMS = 16
+
+
+def _fol_class(name: str):
+    return jpype.JClass("org.tweetyproject.logics.fol.syntax." + name)
+
+
+def _commons_class(name: str):
+    return jpype.JClass("org.tweetyproject.logics.commons.syntax." + name)
+
+
+def _positive_existentials(java_belief_set) -> "tuple[list, bool]":
+    """The sorts of the variables quantified existentially in effect, and
+    whether an inconsistency found over one witness per variable is exact
+    (#2494).
+
+    A quantifier's effect is read from its polarity, counted here rather than
+    taken from Tweety's ``toNnf()``, which leaves a negation over an
+    implication. An ``exists`` under an even number of negations (a premise
+    counts as one), or a ``forall`` under an odd number, needs a witness; a
+    side of an equivalence is read in both polarities. The witnesses are the
+    Skolem constants of those under no universal in effect; one under a
+    universal needs a Skolem function, which a finite set of constants does not
+    replace. Equality, or a node this walk does not know, makes the answer
+    inexact.
+    """
+    exists_cls = _fol_class("ExistsQuantifiedFormula")
+    forall_cls = _fol_class("ForallQuantifiedFormula")
+    junction_cls = (_fol_class("Conjunction"), _fol_class("Disjunction"))
+    negation_cls = _fol_class("Negation")
+    implication_cls = _fol_class("Implication")
+    equivalence_cls = _fol_class("Equivalence")
+    atom_cls = _fol_class("FolAtom")
+    special_cls = (_fol_class("Tautology"), _fol_class("Contradiction"))
+    sorts: list = []
+    exact = [True]
+
+    def walk(formula, positive: bool, under_forall: bool) -> None:
+        if isinstance(formula, (exists_cls, forall_cls)):
+            existential = isinstance(formula, exists_cls) == positive
+            if existential:
+                for variable in formula.getQuantifierVariables():
+                    sorts.append(variable.getSort())
+                if under_forall:
+                    exact[0] = False
+            walk(formula.getFormula(), positive, under_forall or not existential)
+        elif isinstance(formula, junction_cls):
+            for sub in formula.getFormulas():
+                walk(sub, positive, under_forall)
+        elif isinstance(formula, negation_cls):
+            walk(formula.getFormula(), not positive, under_forall)
+        elif isinstance(formula, implication_cls):
+            pair = formula.getFormulas()
+            walk(pair.getFirst(), not positive, under_forall)
+            walk(pair.getSecond(), positive, under_forall)
+        elif isinstance(formula, equivalence_cls):
+            pair = formula.getFormulas()
+            for side in (pair.getFirst(), pair.getSecond()):
+                walk(side, True, under_forall)
+                walk(side, False, under_forall)
+        elif isinstance(formula, atom_cls):
+            if not str(formula.getPredicate().getName())[:1].isalpha():
+                exact[0] = False  # equality and other built-ins
+        elif not isinstance(formula, special_cls):
+            exact[0] = False
+
+    for formula in java_belief_set:
+        walk(formula, True, False)
+    return sorts, exact[0]
+
+
+class UnwritableFormula(SolverInputDefect):
+    """The writer has no text for a node of the formula (#2504). The parser
+    gives none of these (an uppercase name parses as a variable, and equality
+    is refused), so the formula was built in code: a defect of our input, like
+    one Prover9 refuses."""
+
+
+def _ladr_term(term) -> str:
+    """``term`` in LADR, which reads a symbol by its first letter under
+    Prolog-style variables (#2482). Tweety refuses a variable that does not
+    start uppercase. A constant built in code may start uppercase, and LADR
+    would read it as a variable, so it is refused."""
+    name = str(term)
+    first = name[:1]
+    if isinstance(term, _commons_class("Variable")):
+        return name
+    if isinstance(term, _commons_class("Constant")) and (
+        first.islower() or first.isdigit()
+    ):
+        return name
+    raise UnwritableFormula(f"no LADR text for the term {name}")
+
+
+# The two syntaxes a formula is written in (#2494, #2504): the Tweety parser's,
+# and LADR's, which Prover9 and Mace4 read. LADR has no exclusive disjunction,
+# and it reads a symbol that starts uppercase in a formula's place as a
+# variable (``Bad`` alone was refused), so its predicates carry a prefix.
+_TWEETY_SYNTAX = {
+    "not": "!",
+    "and": " && ",
+    "or": " || ",
+    "xor": " ^^ ",
+    "implies": " => ",
+    "iff": " <=> ",
+    "forall": "forall {}: ({})",
+    "exists": "exists {}: ({})",
+    "true": "+",
+    "false": "-",
+    "predicate": "{}",
+    "term": str,
+}
+_LADR_SYNTAX = {
+    "not": "-",
+    "and": " & ",
+    "or": " | ",
+    "xor": None,
+    "implies": " -> ",
+    "iff": " <-> ",
+    "forall": "all {} ({})",
+    "exists": "exists {} ({})",
+    "true": "$T",
+    "false": "$F",
+    "predicate": "p_{}",
+    "term": _ladr_term,
+}
+
+
+def _formula_text(formula, syntax: dict) -> str:
+    """``formula`` written from its structure in ``syntax``, every sub-formula
+    parenthesised (#2494, #2504).
+
+    ``str()`` drops the parentheses a negation needs: ``!(Man(a) && Man(b))``
+    prints as ``!Man(a)&&Man(b)``, which the Tweety parser and LADR both read
+    as another formula, and a negated quantifier prints as text the parser
+    refuses. A node this writer does not know raises ``ValueError``.
+    """
+    if isinstance(formula, _fol_class("Negation")):
+        return f"{syntax['not']}({_formula_text(formula.getFormula(), syntax)})"
+    for name, key in (
+        ("Conjunction", "and"),
+        ("Disjunction", "or"),
+        ("ExclusiveDisjunction", "xor"),
+    ):
+        if isinstance(formula, _fol_class(name)):
+            parts = [_formula_text(sub, syntax) for sub in formula.getFormulas()]
+            if syntax[key] is None:
+                # Tweety's exclusive disjunction holds when an odd number of
+                # its operands do, which a chain of non-equivalences writes.
+                text = parts[0]
+                for part in parts[1:]:
+                    text = f"{syntax['not']}(({text}){syntax['iff']}({part}))"
+                return text
+            return "(" + syntax[key].join(f"({part})" for part in parts) + ")"
+    for name, key in (("Implication", "implies"), ("Equivalence", "iff")):
+        if isinstance(formula, _fol_class(name)):
+            pair = formula.getFormulas()
+            first = _formula_text(pair.getFirst(), syntax)
+            second = _formula_text(pair.getSecond(), syntax)
+            return f"(({first}){syntax[key]}({second}))"
+    for name, key in (
+        ("ExistsQuantifiedFormula", "exists"),
+        ("ForallQuantifiedFormula", "forall"),
+    ):
+        if isinstance(formula, _fol_class(name)):
+            text = _formula_text(formula.getFormula(), syntax)
+            for variable in formula.getQuantifierVariables():
+                text = syntax[key].format(syntax["term"](variable), text)
+            return text
+    if isinstance(formula, _fol_class("FolAtom")):
+        name = str(formula.getPredicate().getName())
+        if not name[:1].isalpha():
+            raise UnwritableFormula(f"no text for the built-in predicate {name}")
+        args = [syntax["term"](term) for term in formula.getArguments()]
+        name = syntax["predicate"].format(name)
+        return f"{name}({', '.join(args)})" if args else name
+    if isinstance(formula, _fol_class("Tautology")):
+        return syntax["true"]
+    if isinstance(formula, _fol_class("Contradiction")):
+        return syntax["false"]
+    raise UnwritableFormula(f"no text for {formula.getClass().getName()}")
+
+
+def _tweety_text(formula) -> str:
+    """``formula`` in the syntax the Tweety parser reads (#2494)."""
+    return _formula_text(formula, _TWEETY_SYNTAX)
+
+
+def _ladr_text(formula) -> str:
+    """``formula`` in LADR, the input of Prover9 and Mace4 (#2504)."""
+    return _formula_text(formula, _LADR_SYNTAX)
+
+
+def _declared_signature(java_belief_set) -> "tuple[dict, list]":
+    """The belief set's declared sorts, each with its constants (sorted), and
+    its declared predicates, each with its argument sorts. Equality and the
+    other built-ins are not declared (#2494, #2514)."""
+    constant_cls = jpype.JClass("org.tweetyproject.logics.commons.syntax.Constant")
+    signature = java_belief_set.getSignature()
+    sort_constants: "dict[str, list[str]]" = {}
+    for sort in signature.getSorts():
+        sort_constants[str(sort.getName())] = sorted(
+            str(c.get()) for c in sort.getTerms(constant_cls)
+        )
+    predicates: "list[tuple[str, list[str]]]" = []
+    for predicate in signature.getPredicates():
+        name = str(predicate.getName())
+        if not name[:1].isalpha():
+            continue  # equality and other built-ins are not declared
+        predicates.append(
+            (name, [str(s.getName()) for s in predicate.getArgumentTypes()])
+        )
+    return sort_constants, predicates
+
+
+def _atoms_naming(sort_constants, predicates, constants) -> "list[str]":
+    """One ground atom for each constant of ``constants`` that a declared
+    predicate can take, so that a formula built from the atoms names them
+    (#2494, #2514). A constant of a sort no predicate takes gets none."""
+    atoms: "list[str]" = []
+    covered: "set[str]" = set()
+    for name, arg_sorts in predicates:
+        pools = [sort_constants.get(s, []) for s in arg_sorts]
+        if not arg_sorts or any(not pool for pool in pools):
+            continue
+        for position, pool in enumerate(pools):
+            for constant in pool:
+                if constant in covered or constant not in constants:
+                    continue
+                args = [p[0] for p in pools]
+                args[position] = constant
+                atoms.append(f"{name}({', '.join(args)})")
+                covered.add(constant)
+    return atoms
+
+
+def _rebuilt_belief_set(sort_constants, predicates, formula_lines):
+    """A belief set parsed from our own text: ``sort_constants`` and
+    ``predicates`` declared, then ``formula_lines`` in Tweety syntax (#2494,
+    #2514). Returns it with the parser's signature."""
+    parser_cls = jpype.JClass("org.tweetyproject.logics.fol.parser.FolParser")
+    string_reader = jpype.JClass("java.io.StringReader")
+    lines = [
+        f"{sort} = {{{', '.join(names)}}}" for sort, names in sort_constants.items()
+    ]
+    lines += [
+        f"type({name}({', '.join(arg_sorts)}))" if arg_sorts else f"type({name})"
+        for name, arg_sorts in predicates
+    ]
+    parser = parser_cls()
+    rebuilt = parser.parseBeliefBase(string_reader("\n".join(lines + formula_lines)))
+    rebuilt.setSignature(parser.getSignature())
+    return rebuilt, parser.getSignature()
+
+
+def _eprover_belief_set(java_belief_set):
+    """The belief set EProver receives: ``java_belief_set``, with every
+    declared constant in its sort (#2514).
+
+    Tweety's ``TPTPWriter`` relativises each quantifier to its sort
+    (``! [X]: (thing(X) => Man(X))``) and asserts ``thing(c)`` only for the
+    constants the base's formulas name. A sort whose constants no formula
+    names could be empty, so a contradiction between universals read
+    consistent; a constant named only in the query was outside every sort,
+    so a universal did not reach it.
+
+    So each declared constant no formula names gets the tautology
+    ``P(c) || !P(c)`` over a predicate that takes its sort, in a copy of the
+    set; Tweety then writes its membership, and a tautology adds no
+    constraint. A set whose formulas name all its declared constants is
+    returned as is. A copy that cannot be written or parsed is a defect of our
+    input and raises (``SolverInputDefect``); it is not an unavailable
+    EProver.
+    """
+    sort_constants, predicates = _declared_signature(java_belief_set)
+    named = {str(c.get()) for c in java_belief_set.getMinimalSignature().getConstants()}
+    unnamed = {c for names in sort_constants.values() for c in names} - named
+    atoms = _atoms_naming(sort_constants, predicates, unnamed)
+    if not atoms:
+        return java_belief_set
+    formula_lines = [_tweety_text(formula) for formula in java_belief_set]
+    formula_lines += [f"{atom} || !{atom}" for atom in atoms]
+    try:
+        rebuilt, _signature = _rebuilt_belief_set(
+            sort_constants, predicates, formula_lines
+        )
+    except Exception as e:
+        raise SolverInputDefect(
+            f"#2514: the copy of the belief set for EProver does not parse: {e}"
+        ) from e
+    return rebuilt
+
+
+def _in_jvm_consistency(reasoner, java_belief_set) -> "tuple[bool | None, str]":
+    """``SimpleFolReasoner``'s consistency verdict, read for what it decides
+    (#2494).
+
+    The reasoner's quantifiers range over the declared sorts, but its Herbrand
+    base holds only the constants that appear in a formula or in the query: an
+    atom over any other declared constant is always false. And its domain is
+    closed: a set that needs an individual nobody named reads inconsistent.
+
+    So the check runs on a copy of the set whose sorts carry one fresh witness
+    per positive existential variable, against a contradiction that names every
+    constant, which puts them all in the Herbrand base. "Consistent" is then a
+    finite model, so it is sound. "Inconsistent" is exact when no positive
+    existential sits under a universal (the witnesses are its Skolem
+    constants); otherwise it reads ``None``. Nothing is fabricated: a copy that
+    cannot be built, or would exceed ``_IN_JVM_MAX_ATOMS``, leaves the plain
+    check, whose "inconsistent" also reads ``None``.
+    """
+    parser_cls = jpype.JClass("org.tweetyproject.logics.fol.parser.FolParser")
+    witness_sorts, exact = _positive_existentials(java_belief_set)
+    sort_constants, predicates = _declared_signature(java_belief_set)
+    taken = {c for names in sort_constants.values() for c in names}
+    formula_constants = {
+        str(c.get()) for c in java_belief_set.getMinimalSignature().getConstants()
+    }
+    declared_only = taken - formula_constants
+    witnesses = 0
+    for sort in witness_sorts:
+        index = 1
+        while f"witness{index}" in taken:
+            index += 1
+        taken.add(f"witness{index}")
+        sort_constants.setdefault(str(sort.getName()), []).append(f"witness{index}")
+        witnesses += 1
+
+    # One atom per constant, so that the contradiction's signature, which the
+    # reasoner adds to the Herbrand base, names every constant (#2494).
+    atoms = _atoms_naming(sort_constants, predicates, taken)
+    ground_atoms = 0
+    for _name, arg_sorts in predicates:
+        count = 1
+        for s in arg_sorts:
+            count *= len(sort_constants.get(s, []))
+        ground_atoms += count
+
+    def plain() -> "tuple[bool | None, str]":
+        contradiction = parser_cls()
+        contradiction.setSignature(java_belief_set.getMinimalSignature())
+        inconsistent = bool(
+            reasoner.query(java_belief_set, contradiction.parseFormula("-"))
+        )
+        if not inconsistent:
+            return True, "consistent (a model over the declared constants)"
+        if exact and not witnesses and not declared_only:
+            # No positive existential, and every declared constant is in the
+            # Herbrand base: the set is universal over its own constants.
+            return False, "inconsistent (no model over the declared constants)"
+        return None, (
+            "no model over the formulas' constants alone; a witness or a "
+            "declared-only constant is missing from that domain, so this does "
+            "not decide inconsistency"
+        )
+
+    if not witnesses and not declared_only:
+        # The plain check already covers the whole domain, at its usual cost.
+        return plain()
+    if ground_atoms > _IN_JVM_MAX_ATOMS or any(
+        not names for names in sort_constants.values()
+    ):
+        return plain()
+
+    try:
+        widened, widened_signature = _rebuilt_belief_set(
+            sort_constants,
+            predicates,
+            [_tweety_text(formula) for formula in java_belief_set],
+        )
+        query_parser = parser_cls()
+        query_parser.setSignature(widened_signature)
+        query = query_parser.parseFormula(
+            " || ".join(f"({a} && !{a})" for a in atoms) if atoms else "-"
+        )
+    except Exception as e:  # the copy is ours: say so, then read the plain check
+        logger.warning(
+            f"#2494: the witnessed copy of the belief set could not be built ({e}); "
+            "the plain in-JVM check answers, and its 'inconsistent' reads None."
+        )
+        return plain()
+
+    inconsistent = bool(reasoner.query(widened, query))
+    domain = f"the declared constants and {witnesses} witness(es)"
+    if not inconsistent:
+        return True, f"consistent (a model over {domain})"
+    if exact:
+        return False, f"inconsistent (no model over {domain}, which is exact here)"
+    return None, (
+        f"no model over {domain}, but an existential under a universal (or "
+        "equality) makes that domain insufficient; no verdict"
+    )
+
+
+def _in_jvm_entailment(
+    reasoner, java_belief_set, query_formula
+) -> "tuple[bool | None, str]":
+    """Whether ``java_belief_set`` entails ``query_formula``, read through
+    ``_in_jvm_consistency`` (#2502).
+
+    Asked directly, ``SimpleFolReasoner`` answers over the same split, closed
+    domain as its consistency check (#2494), so "entailed" was not sound:
+    ``Man(s)`` entailed ``forall X: (Man(X))``. Entailment is the
+    inconsistency of the set plus the query's negation, and that check already
+    says what its domain decides: a model of it is a real countermodel ("not
+    entailed"), an exact inconsistency is "entailed", anything else reads
+    ``None``.
+    """
+    syntax = "org.tweetyproject.logics.fol.syntax."
+    refutation = jpype.JClass(syntax + "FolBeliefSet")()
+    for formula in java_belief_set:
+        refutation.add(formula)
+    refutation.add(jpype.JClass(syntax + "Negation")(query_formula))
+    consistent, note = _in_jvm_consistency(reasoner, refutation)
+    # The verdict word ends the message, as it did before (#2447 readers).
+    if consistent is True:
+        return False, f"the set and the query's negation are {note}, so not entailed"
+    if consistent is False:
+        return True, f"the set and the query's negation are {note}, so entailed"
+    return None, f"{note}; no verdict on entailment"
+
+
 class FOLHandler:
     """
     Handles First-Order Logic (FOL) operations using either TweetyProject or Prover9,
@@ -249,6 +747,26 @@ class FOLHandler:
         """
         if not isinstance(formula_str, str):
             raise TypeError("Input formula must be a string.")
+
+        # #1441: sanitize LLM-emitted boolean constants BEFORE parsing. Tweety's
+        # FOL grammar (firsthand-confirmed BNF, ``tweety_fol_bnf.md``) uses
+        # ``+``/``-`` for Top/Bottom, NOT ``T``/``F`` — so a formula like
+        # ``forall X: (P(X) => T)`` raises ``ParserException`` and the formula is
+        # lost (ATT-3 firsthand finding, corpus C). Mapping bare ``T``/``F``
+        # tokens (word-boundary, uppercase only) to ``+``/``-`` recovers them.
+        # ``Table``/``T1``/lowercase ``t`` are untouched. Applied to the formula
+        # string only (predicate declarations go through the Java ``Predicate``
+        # API, unaffected), and the substitution is logged when it fires
+        # (visible, not silent — anti-théâtre #1019 fail-loud).
+        sanitized = _sanitize_fol_bool_constants(formula_str)
+        if sanitized != formula_str:
+            logger.warning(
+                "FOL formula boolean constants sanitized (T->+, F->-) "
+                "#1441: %r -> %r",
+                formula_str,
+                sanitized,
+            )
+        formula_str = sanitized
 
         parser_to_use = custom_parser if custom_parser else self._fol_parser
 
@@ -298,6 +816,11 @@ class FOLHandler:
             local_parser = FolParser()
             reader = StringReader(tweety_syntax)
             belief_set = local_parser.parseBeliefBase(reader)
+            # The parsed belief set's signature holds only the symbols its
+            # formulas use: a constant declared in a sort and used in no formula
+            # is dropped, so a later query on it fails to parse (#2447). The
+            # parser's signature is the declared one.
+            belief_set.setSignature(local_parser.getSignature())
             logger.info(
                 f"Parsing réussi avec un parser local. {belief_set.size()} formules chargées."
             )
@@ -471,6 +994,10 @@ class FOLHandler:
         if settings.solver == SolverChoice.PROVER9:
             try:
                 return await self._fol_check_consistency_with_prover9(belief_set)
+            except SolverInputDefect:
+                # #2489: a refused input is the builder's defect, not an
+                # unavailable solver.
+                raise
             except RuntimeError as e:
                 self.logger.warning(
                     f"Prover9 unavailable ({e}), falling back to Tweety FOL reasoner"
@@ -481,6 +1008,10 @@ class FOLHandler:
         elif settings.solver == SolverChoice.EPROVER:
             try:
                 return await self._fol_check_consistency_with_eprover(belief_set)
+            except SolverInputDefect:
+                # #2514: the copy we built for EProver; not an unavailable
+                # EProver, so no fallback.
+                raise
             except RuntimeError as e:
                 self.logger.warning(
                     f"EProver unavailable ({e}), falling back to Tweety FOL reasoner"
@@ -491,6 +1022,10 @@ class FOLHandler:
         elif settings.solver == SolverChoice.MACE4:
             try:
                 return await self._fol_check_consistency_with_mace4(belief_set)
+            except SolverInputDefect:
+                # #2504, #2508: an input the writer could not write, or that
+                # Mace4 refused, likewise.
+                raise
             except RuntimeError as e:
                 self.logger.warning(
                     f"Mace4 unavailable ({e}), falling back to Tweety FOL reasoner"
@@ -524,24 +1059,29 @@ class FOLHandler:
             f"Checking FOL consistency for belief set of size {belief_set.size()} via external Prover9"
         )
         try:
-            formulas_str = belief_set.toString().replace(";", ".\n")
-            # FP-8: correct Prover9 syntax — goals must be wrapped in
-            # ``formulas(goals).`` (the bare ``goals.`` list header is rejected
-            # by Prover9 2009-11A with "Fatal error: Unrecognized command"). A
-            # consistency check asks whether the KB entails falsehood ($F): a
-            # proof of $F = inconsistent.
-            prover9_input = f"formulas(assumptions).\n{formulas_str}\nend_of_list.\n\nformulas(goals).\n$F.\nend_of_list."
+            # #2482: one LADR clause per formula of the belief set. Its
+            # ``toString()`` is set notation, which Prover9 rejects ("Set
+            # parsing is not available"): this path had never decided.
+            prover9_input = _prover9_input(belief_set)
             logger.debug(f"Prover9 input for consistency check:\n{prover9_input}")
             prover9_output = await asyncio.to_thread(run_prover9, prover9_input)
-            # FP-8: the real proof-found marker emitted by Prover9 2009-11A is
-            # "THEOREM PROVED" (the previous code looked for "END OF PROOF" in
-            # the wrong case — it never matched, so an inconsistent KB was
-            # reported as consistent = théâtre). Proof found (KB entails $F) ⇒
-            # inconsistent.
-            is_consistent = "THEOREM PROVED" not in prover9_output
-            msg = f"Consistency check result: {is_consistent}"
+            # A proof of $F from the KB means the KB is inconsistent. A run
+            # that ends on neither marker decided nothing: no verdict, rather
+            # than "consistent" because no proof was printed.
+            proved = _prover9_proved(prover9_output)
+            if proved is None:
+                msg = (
+                    "Degraded (Prover9): no proof and no exhausted search; no verdict."
+                )
+                logger.warning(msg)
+                return None, msg
+            is_consistent = not proved
+            msg = f"Prover9-based consistency check result: {is_consistent}"
             logger.info(msg)
             return is_consistent, msg
+        except SolverInputDefect:
+            # #2489: a refused input is the builder's defect; it keeps its type.
+            raise
         except Exception as e:
             logger.error(
                 f"Error during external FOL consistency check: {e}", exc_info=True
@@ -568,19 +1108,12 @@ class FOLHandler:
             # the external-solver FALLBACK and a comparison backend, FP-19 #1243 —
             # would spuriously fail). This mirrors the robust sync ``check_consistency``
             # and ``_fol_check_consistency_with_eprover`` paths.
-            local_parser = jpype.JClass(
-                "org.tweetyproject.logics.fol.parser.FolParser"
-            )()
-            local_parser.setSignature(belief_set.getMinimalSignature())
-            contradiction = local_parser.parseFormula("-")
-
+            # #2494: the in-JVM reasoner's domain is read for what it decides.
             SimpleFolReasoner = self._initializer_instance.get_reasoner(
                 "SimpleFolReasoner"
             )
-            inconsistent = SimpleFolReasoner.query(belief_set, contradiction)
-
-            is_consistent = not bool(inconsistent)
-            msg = f"Tweety-based consistency check result: {is_consistent}"
+            is_consistent, note = _in_jvm_consistency(SimpleFolReasoner, belief_set)
+            msg = f"Tweety-based consistency check result: {is_consistent} ({note})"
             logger.info(msg)
             return is_consistent, msg
 
@@ -593,7 +1126,8 @@ class FOLHandler:
             ) from e
 
     async def _fol_check_consistency_with_eprover(self, belief_set):
-        """Checks FOL consistency using Tweety's EFOLReasoner (backed by EProver binary).
+        """Checks FOL consistency with the EProver binary, through
+        ``_EProverReasoner`` (Tweety's ``EFOLReasoner`` before #2516).
 
         #1196: the EProver binary path is read from the module-level
         ``EXTERNAL_TOOL_PATHS`` registry populated by ``jvm_setup._configure_external_tools``.
@@ -612,11 +1146,7 @@ class FOLHandler:
                 "cannot run the 'eprover' solver path."
             )
         try:
-            JString = jpype.JClass("java.lang.String")
-            EFOLReasoner = jpype.JClass(
-                "org.tweetyproject.logics.fol.reasoner.EFOLReasoner"
-            )
-            reasoner = EFOLReasoner(JString(eprover_path))
+            reasoner = _EProverReasoner(eprover_path)  # #2516
 
             # #1204 anti-théâtre guard: verify the Tweety->E delivery contract
             # actually carries the problem to the binary on this platform before
@@ -635,12 +1165,19 @@ class FOLHandler:
             )()
             local_parser.setSignature(belief_set.getMinimalSignature())
             contradiction = local_parser.parseFormula("-")
-            inconsistent = reasoner.query(belief_set, contradiction)
+            # #2514: every declared constant in its sort.
+            inconsistent = reasoner.query(
+                _eprover_belief_set(belief_set), contradiction
+            )
 
             is_consistent = not bool(inconsistent)
             msg = f"EProver-based consistency check result: {is_consistent}"
             logger.info(msg)
             return is_consistent, msg
+        except SolverInputDefect:
+            # #2514: the copy we built for EProver; #2516: an input E refused.
+            # Neither is an unavailable EProver.
+            raise
         except Exception as e:
             logger.error(
                 f"Error during EProver FOL consistency check: {e}", exc_info=True
@@ -704,8 +1241,9 @@ class FOLHandler:
 
         When the external solver is unavailable (binary absent, RuntimeError),
         falls back to the in-JVM Tweety reasoner.  Returns a tuple
-        ``(entailed: bool, solver_fallback: bool)`` so callers can track
-        degradation.
+        ``(entailed: bool | None, solver_fallback: bool)`` so callers can track
+        degradation. The in-JVM reasoner answers ``None`` when its domain does
+        not decide the query (#2502).
         """
         logger.debug(f"Performing FOL query with solver: {settings.solver.value}")
 
@@ -715,6 +1253,10 @@ class FOLHandler:
                     self._fol_query_with_prover9(belief_set, query_formula_str),
                     False,
                 )
+            except SolverInputDefect:
+                # #2489: Prover9 refused the input we built. The in-JVM
+                # reasoner would answer, and the defect would stay invisible.
+                raise
             except RuntimeError as e:
                 logger.warning(
                     f"Prover9 unavailable ({e}), falling back to Tweety FOL query"
@@ -726,6 +1268,9 @@ class FOLHandler:
                     self._fol_query_with_eprover(belief_set, query_formula_str),
                     False,
                 )
+            except SolverInputDefect:
+                # #2514: likewise for a query.
+                raise
             except RuntimeError as e:
                 logger.warning(
                     f"EProver unavailable ({e}), falling back to Tweety FOL query"
@@ -733,6 +1278,19 @@ class FOLHandler:
                 return self._fol_query_with_tweety(belief_set, query_formula_str), True
         else:
             return self._fol_query_with_tweety(belief_set, query_formula_str), False
+
+    def _parse_query(self, belief_set, query_str: str):
+        """Parse a query against the belief set's declared signature.
+
+        ``self._fol_parser`` is built only under the TWEETY solver, and it
+        carries no KB's signature: ``fol_query`` raised under every solver
+        (#2482). The declared signature, not the minimal one, because a
+        constant declared only in a sort is absent from the minimal one (#2447).
+        """
+        FolParser = jpype.JClass("org.tweetyproject.logics.fol.parser.FolParser")
+        query_parser = FolParser()
+        query_parser.setSignature(belief_set.getSignature())
+        return self.parse_fol_formula(query_str, custom_parser=query_parser)
 
     def _fol_query_with_prover9(self, belief_set, query_formula_str: str) -> bool:
         """
@@ -743,35 +1301,36 @@ class FOLHandler:
             f"Performing FOL query via external Prover9. Query: '{query_formula_str}'"
         )
         try:
-            # Convert belief set and query to Prover9 input format
-            formulas_str = belief_set.toString().replace(";", ".\n")
-            prover9_goal = query_formula_str.rstrip(".")
-            # FP-8: correct Prover9 syntax — ``formulas(goals).`` not bare
-            # ``goals.`` (see consistency check above). Validated empirically
-            # against Prover9 2009-11A.
-            prover9_input = f"formulas(assumptions).\n{formulas_str}\nend_of_list.\n\nformulas(goals).\n{prover9_goal}.\nend_of_list."
-
+            # #2482: the goal is parsed against the KB's signature, then
+            # translated like the KB's formulas. The Tweety string used to go
+            # to Prover9 as is, after the belief set's set notation.
+            goal = self._parse_query(belief_set, query_formula_str)
+            prover9_input = _prover9_input(belief_set, goal)
             logger.debug(f"Prover9 input for query:\n{prover9_input}")
-
-            # Run Prover9 externally
             prover9_output = run_prover9(prover9_input)
 
-            # FP-8: the real proof-found marker is "THEOREM PROVED" (Prover9
-            # 2009-11A). "END OF PROOF" never matched (wrong case) so every
-            # entailment query returned False even when the goal was proven.
-            entails = "THEOREM PROVED" in prover9_output
+            entails = _prover9_proved(prover9_output)
+            if entails is None:
+                raise RuntimeError(
+                    "Prover9 decided nothing: no proof and no exhausted search."
+                )
 
             logger.info(f"FOL Query: KB entails '{query_formula_str}'? {entails}")
             return entails
+        except SolverInputDefect:
+            raise
         except Exception as e:
             logger.error(f"Error during external FOL query: {e}", exc_info=True)
             raise RuntimeError(
                 f"FOL query failed. Details: {getattr(e, 'stderr', str(e))}"
             ) from e
 
-    def _fol_query_with_tweety(self, belief_set, query_formula_str: str) -> bool:
+    def _fol_query_with_tweety(
+        self, belief_set, query_formula_str: str
+    ) -> "bool | None":
         """
-        Logique d'interrogation via Tweety/JPype.
+        Logique d'interrogation via Tweety/JPype. ``None`` when the in-JVM
+        reasoner's domain does not decide the query (#2502).
         """
         logger.debug(f"Performing FOL query via Tweety. Query: '{query_formula_str}'")
         if not self._initializer_instance:
@@ -779,17 +1338,19 @@ class FOLHandler:
                 "TweetyInitializer instance is required for the 'tweety' solver path."
             )
         try:
-            query_formula = self.parse_fol_formula(query_formula_str)
+            query_formula = self._parse_query(belief_set, query_formula_str)
             reasoner = self._initializer_instance.get_reasoner("SimpleFolReasoner")
-            entails = reasoner.query(belief_set, query_formula)
-            return bool(entails)
+            entails, note = _in_jvm_entailment(reasoner, belief_set, query_formula)
+            logger.info(f"FOL query '{query_formula_str}' (in-JVM): {note}")
+            return entails
         except Exception as e:
             logger.error(f"Error during Tweety FOL query: {e}", exc_info=True)
             raise
 
     def _fol_query_with_eprover(self, belief_set, query_formula_str: str) -> bool:
         """
-        FOL query via Tweety's EFOLReasoner (backed by EProver binary).
+        FOL query with the EProver binary, through ``_EProverReasoner``
+        (Tweety's ``EFOLReasoner`` before #2516).
         Uses the same Tweety parsing as the default path but delegates
         reasoning to the EProver theorem prover.
         """
@@ -799,18 +1360,15 @@ class FOLHandler:
                 "TweetyInitializer instance is required for the 'eprover' solver path."
             )
         try:
-            query_formula = self.parse_fol_formula(query_formula_str)
+            query_formula = self._parse_query(belief_set, query_formula_str)
             eprover_path = _get_eprover_path()
             if eprover_path is None:
                 raise RuntimeError(
                     "EProver binary not detected (EXTERNAL_TOOL_PATHS['eprover'] unset)."
                 )
-            JString = jpype.JClass("java.lang.String")
-            EFOLReasoner = jpype.JClass(
-                "org.tweetyproject.logics.fol.reasoner.EFOLReasoner"
-            )
-            reasoner = EFOLReasoner(JString(eprover_path))
-            entails = reasoner.query(belief_set, query_formula)
+            reasoner = _EProverReasoner(eprover_path)  # #2516
+            # #2514: every declared constant in its sort, the query's included.
+            entails = reasoner.query(_eprover_belief_set(belief_set), query_formula)
             logger.info(
                 f"EProver query: KB entails '{query_formula_str}'? {bool(entails)}"
             )
@@ -820,8 +1378,13 @@ class FOLHandler:
             raise
 
     def check_consistency(self, belief_set_input) -> tuple:
+        """``(is_consistent, message)``: ``check_consistency_by`` without the
+        name of the solver."""
+        return self.check_consistency_by(belief_set_input)[:2]
+
+    def check_consistency_by(self, belief_set_input, solver=None) -> tuple:
         """
-        Check consistency of a FOL belief set.
+        Check consistency of a FOL belief set, and say which solver decided.
 
         Accepts either a Tweety-syntax string (parsed via local FolParser)
         or a pre-built Java FolBeliefSet object.
@@ -834,12 +1397,20 @@ class FOLHandler:
         downstream consumers cannot mistake "could not check" for "is
         consistent". Only a Tweety reasoner query determines consistency.
 
+        ``solver`` overrides ``settings.solver`` for this call: the external
+        FOL phase passes the solver its context asks for (#2482).
+
         Returns:
-            Tuple[Optional[bool], str]: ``(is_consistent, message)`` where
-            ``is_consistent`` is ``True``/``False`` when the reasoner decided,
-            or ``None`` when the check is degraded (reasoner unavailable or
-            raised). An empty belief set is trivially consistent (``True``).
+            Tuple[Optional[bool], str, Optional[str]]:
+            ``(is_consistent, message, solver)``. ``is_consistent`` is
+            ``True``/``False`` when a reasoner decided, or ``None`` when the
+            check is degraded (reasoner unavailable or raised). ``solver`` is
+            the reasoner the answer comes from: ``"eprover"``, ``"prover9"``,
+            ``"mace4"`` or ``"tweety"`` (``SimpleFolReasoner``); ``None`` when
+            no reasoner was reached. An empty belief set is trivially
+            consistent (``True``, no solver).
         """
+        choice = settings.solver if solver is None else SolverChoice(solver)
         try:
             # If it's a string, parse it into a Java belief set first
             if isinstance(belief_set_input, str):
@@ -851,35 +1422,80 @@ class FOLHandler:
                 java_belief_set = belief_set_input
 
             if java_belief_set is None or java_belief_set.size() == 0:
-                return True, "Empty belief set is trivially consistent."
+                return True, "Empty belief set is trivially consistent.", None
 
             # MACE4 path (FP-19 #1243): the model-finder runs as a subprocess
             # (no in-JVM reasoner), so it is dispatched before the EProver/Tweety
             # reasoner selection. Same anti-théâtre discipline: degraded => None.
-            if settings.solver == SolverChoice.MACE4 and MACE4_EXECUTABLE.is_file():
+            if choice == SolverChoice.MACE4 and MACE4_EXECUTABLE.is_file():
                 if not _mace4_delivery_is_reliable():
                     return (
                         None,
                         "Degraded: Mace4 delivery contract broken (sentinel "
                         "{ptest(a)} found no model, #1204); no consistency verdict.",
+                        "mace4",
                     )
                 try:
                     ladr_input = _belief_set_to_ladr_assumptions(java_belief_set)
                     mace4_output = run_mace4(ladr_input)
                     is_consistent, note = interpret_mace4_output(mace4_output)
                     if is_consistent is None:
-                        return None, f"Degraded (Mace4): {note}"
+                        return None, f"Degraded (Mace4): {note}", "mace4"
                     verdict = "consistent" if is_consistent else "inconsistent"
                     return (
                         is_consistent,
                         f"FOL consistency check (Mace4): {verdict}. {note}",
+                        "mace4",
                     )
+                except SolverInputDefect:
+                    # #2504, #2508: the writer could not write our input, or
+                    # Mace4 refused it; not an unavailable Mace4.
+                    raise
                 except Exception as e:
                     self.logger.warning(
                         f"Mace4 consistency check failed: {e}. Returning degraded "
                         "(None) — no fabricated verdict (#1019)."
                     )
-                    return None, f"Degraded: Mace4 unavailable ({e}); no verdict."
+                    return (
+                        None,
+                        f"Degraded: Mace4 unavailable ({e}); no verdict.",
+                        "mace4",
+                    )
+
+            # #2482: this check, the one the FOL phase calls, ran
+            # SimpleFolReasoner when PROVER9 was configured. Prover9 refutes: a
+            # proof of $F from the KB means it is inconsistent. When it decides
+            # nothing (binary absent, timeout, resource limit), the in-JVM
+            # reasoner below decides, and the message says why.
+            # #2489: an input Prover9 refuses is not one of those. We built
+            # it, so the refusal raises with the binary's text; the fallback
+            # used to answer instead, and a builder defect stayed invisible.
+            fallback_note = ""
+            if choice == SolverChoice.PROVER9:
+                proved = None
+                if not PROVER9_EXECUTABLE.is_file():
+                    fallback_note = "Prover9 binary absent; "
+                else:
+                    try:
+                        proved = _prover9_proved(
+                            run_prover9(_prover9_input(java_belief_set))
+                        )
+                        fallback_note = "Prover9 decided nothing; "
+                    except SolverInputDefect:
+                        raise
+                    except Exception as e:
+                        first_line = (str(e).splitlines() or [""])[0]
+                        fallback_note = f"Prover9 failed ({first_line}); "
+                if proved is not None:
+                    verdict = "inconsistent" if proved else "consistent"
+                    return (
+                        not proved,
+                        f"FOL consistency check (Prover9): {verdict}",
+                        "prover9",
+                    )
+                self.logger.warning(
+                    f"{fallback_note}the in-JVM reasoner decides instead."
+                )
 
             # Select the reasoner: the configured external solver (EProver) when
             # its binary is wired, otherwise Tweety's SimpleFolReasoner (#1196).
@@ -888,22 +1504,16 @@ class FOLHandler:
             # used the in-JVM reasoner (and OOM'd on large KBs), masking the
             # EProver integration as "active" when it never ran.
             eprover_path = _get_eprover_path()
-            use_eprover = (
-                settings.solver == SolverChoice.EPROVER and eprover_path is not None
-            )
+            use_eprover = choice == SolverChoice.EPROVER and eprover_path is not None
 
             # Use the configured reasoner if available via initializer / registry
             if use_eprover or self._initializer_instance:
                 try:
                     if use_eprover:
-                        JString = jpype.JClass("java.lang.String")
-                        EFOLReasoner = jpype.JClass(
-                            "org.tweetyproject.logics.fol.reasoner.EFOLReasoner"
-                        )
                         # use_eprover already implies eprover_path is not None
                         # (set above); narrow for the typed sentinel call below.
                         assert eprover_path is not None
-                        reasoner = EFOLReasoner(JString(eprover_path))
+                        reasoner = _EProverReasoner(eprover_path)  # #2516
                         solver_name = "EProver"
                         # #1204/#1232: this SYNC path is what
                         # ``TweetyBridge.check_consistency`` and the #1210 real-
@@ -930,12 +1540,22 @@ class FOLHandler:
                                     "Degraded: EProver delivery contract broken "
                                     "(#1204) and no in-JVM reasoner available; "
                                     "no consistency verdict.",
+                                    "eprover",
                                 )
                     else:
                         reasoner = self._initializer_instance.get_reasoner(
                             "SimpleFolReasoner"
                         )
                         solver_name = "SimpleFolReasoner"
+                    if solver_name == "SimpleFolReasoner":
+                        # #2494: the in-JVM reasoner's domain is read for what
+                        # it decides; an "inconsistent" it cannot make exact
+                        # reads None.
+                        is_consistent, note = _in_jvm_consistency(
+                            reasoner, java_belief_set
+                        )
+                        msg = f"{fallback_note}FOL consistency check (SimpleFolReasoner): {note}"
+                        return is_consistent, msg, "tweety"
                     # Check if KB entails a contradiction
                     # Use "-" (Tweety's built-in contradiction/bottom symbol)
                     # which doesn't require any predicates in the signature
@@ -944,10 +1564,18 @@ class FOLHandler:
                     )()
                     local_parser.setSignature(java_belief_set.getMinimalSignature())
                     contradiction = local_parser.parseFormula("-")
-                    inconsistent = reasoner.query(java_belief_set, contradiction)
+                    # #2514: every declared constant in its sort.
+                    inconsistent = reasoner.query(
+                        _eprover_belief_set(java_belief_set), contradiction
+                    )
                     is_consistent = not bool(inconsistent)
-                    msg = f"FOL consistency check ({solver_name}): {'consistent' if is_consistent else 'inconsistent'}"
-                    return is_consistent, msg
+                    msg = f"{fallback_note}FOL consistency check ({solver_name}): {'consistent' if is_consistent else 'inconsistent'}"
+                    label = "eprover" if solver_name == "EProver" else "tweety"
+                    return is_consistent, msg, label
+                except SolverInputDefect:
+                    # #2514: the copy we built for EProver; #2516: an input E
+                    # refused.
+                    raise
                 except Exception as e:
                     # Fail-loud (anti-theater): parsing succeeded but the
                     # reasoner could not decide. Do NOT fabricate a consistent
@@ -960,12 +1588,20 @@ class FOLHandler:
                     return (
                         None,
                         "Degraded: reasoner unavailable; no consistency verdict (parse-only).",
+                        None,
                     )
             else:
                 # No initializer — cannot reason about consistency.
                 # Fail-loud: degraded, not "consistent".
-                return None, "Degraded: no Tweety initializer; no consistency verdict."
+                return (
+                    None,
+                    "Degraded: no Tweety initializer; no consistency verdict.",
+                    None,
+                )
 
+        except SolverInputDefect:
+            # #2489: not a check that could not run, a defect in our input.
+            raise
         except Exception as e:
             # #1290 (anti-theater #1019/#1278): an exception here means the
             # check could NOT run — most often a Tweety parse failure
@@ -981,6 +1617,7 @@ class FOLHandler:
             return (
                 None,
                 f"Degraded: FOL consistency check error ({error_msg}); no verdict.",
+                None,
             )
 
     async def compare_fol_backends(self, belief_set_input) -> dict:
@@ -991,6 +1628,12 @@ class FOLHandler:
         Mace4) is run INDEPENDENTLY on the same KB; verdicts are cross-validated.
         DISAGREEMENT is surfaced explicitly and NEVER silently reconciled — the
         comparison is the point (#1019).
+
+        A backend that cannot run (absent binary, timeout, broken delivery) is
+        reported ``available: False``. A ``SolverInputDefect`` is not that: the
+        input our code built was refused or could not be written, so the
+        comparison raises it (#2491). Read as "unavailable", it marked both
+        LADR backends missing and left the other two to agree.
 
         Soundness asymmetry (made explicit in the disagreement note):
         * EProver / Prover9 are sound on the **INCONSISTENT** side (refutation).
@@ -1046,6 +1689,9 @@ class FOLHandler:
                     "elapsed_ms": round(elapsed, 1),
                     "available": True,
                 }
+            except SolverInputDefect:
+                # #2491: a defect of our builder, not an unavailable backend.
+                raise
             except Exception as e:
                 elapsed = (time.perf_counter() - start) * 1000.0
                 backends[name] = {
@@ -1103,7 +1749,9 @@ class FOLHandler:
             "disagreement": disagreement,
         }
 
-    def execute_fol_query(self, belief_set_input, query_str: str) -> tuple:
+    def execute_fol_query(
+        self, belief_set_input, query_str: str
+    ) -> tuple[bool | None, str]:
         """
         Execute a FOL query (entailment check) against a belief set.
 
@@ -1111,8 +1759,13 @@ class FOLHandler:
         for the belief set.
 
         Returns:
-            Tuple[bool, str]: (entailed, message)
+            Tuple[Optional[bool], str]: (entailed, message). ``True``/``False``
+            only when the reasoner answered; ``None`` when no check ran (no
+            initializer, no belief set, a parse or reasoner error), so that
+            "could not check" never reads as "not entailed" (#2447).
         """
+        if not self._initializer_instance:
+            return None, "Degraded: no Tweety initializer; no query verdict."
         try:
             # Parse belief set if string
             if isinstance(belief_set_input, str):
@@ -1123,29 +1776,21 @@ class FOLHandler:
                 java_belief_set = belief_set_input
 
             if java_belief_set is None:
-                return False, "Failed to create belief set."
+                return None, "Degraded: no belief set was built; no query verdict."
 
-            # Parse query formula with the belief set's signature
-            FolParser = jpype.JClass("org.tweetyproject.logics.fol.parser.FolParser")
-            query_parser = FolParser()
-            query_parser.setSignature(java_belief_set.getMinimalSignature())
-            query_formula = query_parser.parseFormula(query_str)
+            query_formula = self._parse_query(java_belief_set, query_str)
 
-            # Use reasoner if available
-            if self._initializer_instance:
-                reasoner = self._initializer_instance.get_reasoner("SimpleFolReasoner")
-                entailed = bool(reasoner.query(java_belief_set, query_formula))
-                msg = (
-                    f"Query '{query_str}': {'entailed' if entailed else 'not entailed'}"
-                )
-                return entailed, msg
-            else:
-                return False, "No Tweety initializer available for query."
+            reasoner = self._initializer_instance.get_reasoner("SimpleFolReasoner")
+            # #2502: the in-JVM domain is read for what it decides.
+            entailed, note = _in_jvm_entailment(
+                reasoner, java_belief_set, query_formula
+            )
+            return entailed, f"Query '{query_str}': {note}"
 
-        except (ValueError, Exception) as e:
+        except Exception as e:
             error_msg = str(e)
             self.logger.error(f"FOL query failed: {error_msg}")
-            return False, f"FOL query error: {error_msg}"
+            return None, f"Degraded: FOL query error ({error_msg}); no verdict."
 
     def validate_formula_with_signature(
         self, signature, formula_str: str

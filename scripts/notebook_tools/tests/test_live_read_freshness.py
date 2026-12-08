@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from check_live_read_freshness import (  # noqa: E402
     REGISTRY,
     REPO_ROOT,
+    load_registry,
     audit_cell,
     cell_output_text,
     citation_matches,
@@ -392,12 +393,45 @@ def test_run_desactive_l_axe_sur_demande(tmp_path, monkeypatch):
 
 
 def test_registry_is_well_formed():
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = load_registry(REGISTRY)
     assert reg["cells"], "le registre est vide : l'organe ne verifie rien"
 
 
+def test_registry_fragments_are_unioned_and_deduplicated(tmp_path):
+    frozen = tmp_path / "live_read_registry.json"
+    frozen.write_text(json.dumps({"version": 1, "cells": [
+        {"notebook": "N.ipynb", "cell_id": "same", "source": "a.lean"},
+    ]}), encoding="utf-8")
+    directory = tmp_path / "live_read_registry.d"
+    directory.mkdir()
+    (directory / "2026-12-06-a.json").write_text(json.dumps({"cells": [
+        {"notebook": "N.ipynb", "cell_id": "same", "source": "a.lean"},
+        {"notebook": "N.ipynb", "cell_id": "new", "source": "b.lean"},
+    ]}), encoding="utf-8")
+    (directory / "2026-12-06-b.json").write_text(json.dumps({"cells": [
+        {"notebook": "N.ipynb", "cell_id": "last", "source": "c.lean"},
+    ]}), encoding="utf-8")
+
+    merged = load_registry(frozen)
+
+    assert [(cell["cell_id"], cell["source"]) for cell in merged["cells"]] == [
+        ("same", "a.lean"), ("new", "b.lean"), ("last", "c.lean")]
+    assert json.loads(frozen.read_text(encoding="utf-8"))["cells"] == [
+        {"notebook": "N.ipynb", "cell_id": "same", "source": "a.lean"}]
+
+
+def test_registry_fragment_malforme_echoue_ferme(tmp_path):
+    frozen = tmp_path / "live_read_registry.json"
+    frozen.write_text(json.dumps({"version": 1, "cells": []}), encoding="utf-8")
+    directory = tmp_path / "live_read_registry.d"
+    directory.mkdir()
+    (directory / "2026-12-06-bad.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="fragment live-read mal forme"):
+        load_registry(frozen)
+
+
 def test_registry_entries_resolve_to_real_artifacts():
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = load_registry(REGISTRY)
     for entry in reg["cells"]:
         nb = REPO_ROOT / entry["notebook"]
         # Le carnet et la cellule sont TOUJOURS reels, quelle que soit la

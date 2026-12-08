@@ -189,18 +189,33 @@ def test_lazy_accessor_agrees():
 
 @requires_jpype
 def test_bridge_handler_is_the_delivered_pl_handler():
-    """The class the bridge imported IS the delivered C186b class.
+    """The class the bridge LOADS IS the delivered C186b class.
 
-    The verbatim body does `from .pl_handler import PLHandler as
-    PropositionalLogicHandler` at module level: the alias layer must have
-    resolved that dotted name to the DELIVERED underscore module BEFORE the
-    bridge loaded. Identity of the bound class is the proof.
+    Upstream 9805fc4d moved the twelve handler imports under ``TYPE_CHECKING``
+    and behind lazy properties: no handler class sits at bridge module level
+    any more, so ``_tweety_bridge.PropositionalLogicHandler`` no longer exists
+    BY DESIGN. What still has to hold is the property's own contract -- the
+    dotted name it imports at first use must resolve to the DELIVERED
+    underscore module. Read the property's source (the exact import statement,
+    not a paraphrase), resolve that dotted name through the alias layer, and
+    prove the class physically lives in ``_pl_handler.py``.
     """
+    import importlib
+    import inspect
+
     from argumentation_lib import _tweety_bridge
 
+    source = inspect.getsource(_tweety_bridge.TweetyBridge.pl_handler.fget)
     assert (
-        _tweety_bridge.PropositionalLogicHandler
-        is sys.modules["argumentation_lib._pl_handler"].PLHandler
+        "from .pl_handler import PLHandler as PropositionalLogicHandler"
+        in source
+    ), "the pl_handler property no longer imports the dotted alias"
+    target = importlib.import_module("argumentation_lib.pl_handler")
+    assert target is sys.modules["argumentation_lib._pl_handler"], (
+        "the dotted name the property imports is not the delivered module"
+    )
+    assert Path(inspect.getfile(target.PLHandler)).name == "_pl_handler.py", (
+        "the class the property yields does not live in the delivered file"
     )
 
 
