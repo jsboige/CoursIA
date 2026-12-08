@@ -11,9 +11,14 @@ name: Slides image provenance
 # tombe sur la tete de la PR et devient donc automatiquement constituant
 # du PR gate (pr_gate.py agrege l'union de tous les check-runs d'une tete).
 #
-# `runs-on: ubuntu-latest` deliberement : une garde ne doit pas dependre du
-# parc qu'elle protege (#17397 -- l'incident est ne d'une saturation du pool
-# local). Aucun secret, quelques secondes de travail.
+# `runs-on` en forme hybride de debordement (#22461, cf
+# always-on-guards-body.yml:99) : PR meme-depot ET vars.CI_OVERFLOW_LOCAL ==
+# 'true' -> jambe Linux locale ; tout le reste retombe sur ubuntu-latest.
+# La jambe reste hebergee PAR DEFaut -- une garde ne doit pas dependre du
+# parc qu'elle protege (#17397), le debordement local n'etant qu'une bascule
+# d'operateur explicite. C'est aussi la forme qui leve le rouge #23053 (un
+# `ubuntu-latest` nu dans un workflow declenche par pull_request est refuse
+# par le cliquet self-hosted-runner-policy).
 #
 # Filtre etendu a `slides/**` (revue ai-01, c0296) : l'organe recense tout
 # `slides/` -- images non referencees, `deck-*.md`, pptx compris -- donc toute
@@ -43,7 +48,7 @@ concurrency:
 jobs:
   slides-image-provenance:
     name: Slides image provenance
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - name: Checkout
