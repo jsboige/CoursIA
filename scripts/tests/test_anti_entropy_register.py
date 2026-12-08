@@ -446,8 +446,8 @@ def test_la_reference_du_padding_est_celle_de_l_issue():
     `comparables`), et c'est ce qui produisait le verdict « AVANCE »
     fabrique sur l'entree « padding et nommage »."""
     e = entree("padding-nommage")
-    assert e.reference.source.startswith("issue #30854")
-    assert e.reference.mesure_le == "2026-12-06"
+    assert e.reference.source.startswith("issue #23175")
+    assert e.reference.mesure_le == "2026-12-08"
     assert e.reference.valeur == PADDING_REFERENCE_REBASE
     # Le 4e, le 6e, le 8e, le 9e, le 10e et le 11e rebasages changent la
     # grandeur : les points d'avant chaque correctif restent dans la serie,

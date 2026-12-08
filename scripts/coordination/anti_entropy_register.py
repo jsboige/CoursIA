@@ -428,15 +428,17 @@ REGISTRE: tuple[Entree, ...] = (
         # qui permet de lire la serie de l'instrument d'avant #23193 —
         # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
         historique=(
-            Reference(1.0, "2026-12-06",
-                      "issue #30854 (canon #5081), visite du 2026-12-06 -- "
-                      "re-mesure sur l'arbre aligne origin/main = 9668b55a88 "
-                      "(l'instrument d'avant rend 2 sur le meme arbre), "
-                      "instrument corrige (deux familles de noyaux mesurees "
-                      "dans la table : arviz110, ml313-cuda)",
+            Reference(1.0, "2026-12-07",
+                      "issue #30854 (canon #5081), reference rebassee "
+                      "precedente (mesuree le 2026-12-06 sur la branche du "
+                      "correctif afb4284158, arbre aligne 9668b55a88, ou "
+                      "l'instrument d'avant rend 2 ; instrument corrige : deux "
+                      "familles de noyaux dans la table, arviz110 et "
+                      "ml313-cuda ; identite resoluble = squash aa8d64af5e de "
+                      "#30887, meme sujet, pose sur main le 2026-12-07)",
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
-                                  "@afb428415852d52659a9a54421369366d5baa5bd"),
+                                  "@aa8d64af5e14e6d157cf46b07d64cdb83888c793"),
                       empreinte=("b9dbf5321136b261ce68f7ce6be24f4b347e94cc"
                                  "db0474c81bd8e71e88cfe89c")),
             Reference(776.0, "2026-10-21",
