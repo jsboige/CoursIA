@@ -1,0 +1,79 @@
+{
+ "graine": 1000,
+ "paliers": {
+  "pre_entrainement": [
+   {
+    "pas": 400,
+    "val": 0.236111,
+    "test": 0.243056
+   },
+   {
+    "pas": 800,
+    "val": 0.253472,
+    "test": 0.263889
+   },
+   {
+    "pas": 1600,
+    "val": 0.236111,
+    "test": 0.298611
+   }
+  ],
+  "veille": [],
+  "sommeil": []
+ },
+ "interpretable": false,
+ "cause": "pre_entrainement",
+ "protocole_sha256": "fb56bd15eed27e9798941fb6c226755b15cfe2eda545619e1c5ff4981d7f467d",
+ "scellements": {
+  "v1": "37a6d65b33",
+  "v1.1": "39590dcad2",
+  "v1.2": "3f63555754"
+ },
+ "torch": "2.13.0+cpu",
+ "fils": 4,
+ "cuda": false,
+ "config": {
+  "d_model": 64,
+  "n_layers": 2,
+  "n_heads": 4,
+  "d_ff": 128,
+  "max_len": 48,
+  "rank_fast": 16,
+  "rank_slow": 16,
+  "n_experts": 3,
+  "n_tasks": 3,
+  "entities_pre": 48,
+  "entities_task": 24,
+  "lr_pre": 0.003,
+  "lr_wake": 0.003,
+  "batch_pre": 64,
+  "batch_wake": 32,
+  "batch_sleep": 32,
+  "alpha": 0.5,
+  "lam": 0.5,
+  "dreams": 16,
+  "dream_top_k": 8,
+  "dream_random": 4,
+  "dream_isolated_steps": 5,
+  "dream_restem_steps": 20,
+  "lr_dream": 0.003,
+  "steps_pre": 0,
+  "steps_wake": 0,
+  "steps_sleep": 0,
+  "lr_sleep": 0.0
+ },
+ "parametres": {
+  "base": 83200,
+  "rapide": 4096,
+  "expert": 4096,
+  "experts": 12288
+ },
+ "memoire_crete_mio": 312.5,
+ "argv": [
+  "calibrate",
+  "--out",
+  "scripts/results/pt16-sleep-poids-2026-12-08",
+  "--threads",
+  "4"
+ ]
+}
