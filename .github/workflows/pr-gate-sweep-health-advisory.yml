@@ -65,6 +65,15 @@ name: PR gate sweep health advisory
 #
 # Both fixes are the same shape: keep the measurement, stop recopying it as a
 # red onto a leg where it is not an incident. Neither weakens a gate.
+#
+# #30633: this workflow fires on `push` to main, so its red version paints the
+# main commit RED (the 37-of-45 measurement of #18292). An advisory,
+# non-blocking by definition, must not paint a commit red: a negative probe
+# now publishes a check-run with `conclusion: neutral` via
+# scripts/ci/publish_neutral_advisory.py -- the signal stays on the commit
+# page and in the step log, the combined commit status does not move (both
+# internal readers, pr_gate.CONCLUSION_OK and merge_ready._rank, already
+# count `neutral` as green).
 
 on:
   schedule:
@@ -78,6 +87,7 @@ on:
 permissions:
   contents: read
   actions: read       # gh run list --workflow (Actions API)
+  checks: write       # #30633 : publication du check NEUTRE (signal advisory)
 
 concurrency:
   group: pr-gate-sweep-health-advisory
@@ -128,6 +138,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             scripts/ci/check_scheduler_liveness.py
+            scripts/ci/publish_neutral_advisory.py
 
       - name: Measure served cadence of the schedule event class (#15332)
         id: cadence
@@ -254,5 +265,18 @@ jobs:
           fi
           if [ "$rc" -eq 0 ]; then
             echo "[sweep-health] both probes green (cadence + sweep age)"
+            exit 0
           fi
-          exit $rc
+          # #30633 : le step agrège n'est plus le porteur du ROUGE -- une
+          # advisory ne peint pas le commit de main en rouge. Le signal part
+          # en check-run NEUTRE : le verdict reste lisible sur la page du
+          # commit, le statut combine ne bouge pas.
+          {
+            echo "PR gate sweep health advisory : au moins une sonde rouge."
+            [ "${{ steps.cadence.outcome }}" = "failure" ] && \
+              echo "- served-cadence probe RED -- details in its step log (#15332)"
+            [ "${{ steps.sweep_age.outcome }}" = "failure" ] && \
+              echo "- sweep-age probe RED -- details in its step log (#11860 / #12588)"
+          } | python3 scripts/ci/publish_neutral_advisory.py \
+            --name "PR gate sweep health advisory (signal)"
+          exit 0
