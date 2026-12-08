@@ -1,6 +1,6 @@
 # Le tapis : analyse de tout l'historique et proposition de consolidation
 
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Rédigé le 2026-11-30 par un sous-agent Opus de `myia-ai-01:CoursIA`, sur mandat du mainteneur du 30/11 (08:27Z). Mise en œuvre suivie par l'issue #29540.
 

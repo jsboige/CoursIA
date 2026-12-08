@@ -1,6 +1,6 @@
 # Renvois vidéo : une vignette choisie sur mosaïque accompagne chaque renvoi horodaté
 
-> REFERENCE — vivante — dernière révision 2026-12-05
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 **Le geste, en une ligne** : chaque renvoi horodaté vers une vidéo externe porte une vignette — la frame qui montre l'objet du paragraphe, choisie sur une mosaïque d'une vingtaine de frames parmi quatre ou cinq candidates, légendée et créditée.
 

@@ -1,6 +1,6 @@
 # Theoremes en double entre lacs Lean
 
-> REFERENCE — vivante — dernière révision 2026-12-02
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Page regeneree par `scripts/lean/lean_theorem_duplicates.py` (`--write` pour la reecrire, `--check` pour verifier qu'elle suit l'arbre). Ne pas l'editer a la main.
 
