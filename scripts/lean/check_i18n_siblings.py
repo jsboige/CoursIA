@@ -92,21 +92,16 @@ from pathlib import Path
 
 from lake_selectors import LakefileError, lake_selectors, selected
 
-# Trees out of scope for the #4980 convention (vendored Mathlib, external lakes,
-# third-party fixtures) — cf lean-i18n.md §Lean i18n "Hors scope".
-EXCLUDE_PARTS = frozenset(
-    {".lake", "_peters", "reference_docs", "agent_tests", ".git", ".claude",
-     "node_modules", "foundry-lib"}
+# Perimetre du scan : arbres hors scope (#4980, cf lean-i18n.md §Lean i18n
+# "Hors scope") et scratch d'agent (#24143). La politique vit dans son module
+# frere -- cette garde portait 817 lignes, au-dela du plafond de 800 des scripts
+# neufs, et le filtre s'y teste seul. Les alias conservent les noms d'appel.
+from i18n_scope import (  # noqa: E402  (meme directoire, apres les stdlib)
+    EXCLUDE_PARTS,
+    SCRATCH_PARTS,
+    in_scratch as _in_scratch,
+    is_excluded as _excluded,
 )
-
-# Agent scratch (``<repo>/.tmp/``, gitignored by ``*.tmp``): never tracked, so
-# never part of the repository that ``--all`` measures (#24143). A stray
-# ``*_en.lean`` copy there counted as an ORPHAN and flipped ``--all`` to exit 1
-# on a healthy ``main`` checkout. Skipped by the repo-wide scan ONLY, and only
-# BELOW the scanned root: an explicit PATH argument stays literal (a scratch
-# copy can still be measured on purpose), and a checkout itself stored under a
-# ``.tmp`` component is not scratch.
-SCRATCH_PARTS = frozenset({".tmp"})
 
 # Lines that legitimately differ between an FR canonical and its EN mirror.
 _STRUCTURAL_LINE = re.compile(r"^\s*(import|open|namespace|end)\b")
@@ -595,24 +590,6 @@ def check_pair(fr_path: Path, en_path: Path) -> tuple[str, str]:
             f"consumer pattern, but {len(unmatched)} EN block(s) have no FR "
             f"counterpart:\n{preview}")
     return "DRIFT", _drift_detail(fr_blocks, en_blocks, fr_path, en_path)
-
-
-def _in_scratch(path: Path, root: Path) -> bool:
-    """``path`` sits under a scratch directory INSIDE ``root``. Only the
-    components below ``root`` count; a path that cannot be made relative to
-    ``root`` is NOT scratch (the file stays in scope, i.e. the gate errs
-    strict, never lax)."""
-    try:
-        rel = path.relative_to(root)
-    except ValueError:
-        return False
-    return any(part in SCRATCH_PARTS for part in rel.parts)
-
-
-def _excluded(path: Path, repo_wide: bool = False, root: Path | None = None) -> bool:
-    if any(part in EXCLUDE_PARTS for part in path.parts):
-        return True
-    return repo_wide and root is not None and _in_scratch(path, root)
 
 
 def find_en_files(paths: list[Path], repo_wide: bool = False) -> list[Path]:
