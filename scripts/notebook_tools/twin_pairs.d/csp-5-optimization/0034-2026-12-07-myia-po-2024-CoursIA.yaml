@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA
+python_sha: 2b28377e560f1e407ad597602240f6e9b2f6d032
+csharp_sha: 6b7c663d937d42a723fbfed8e24c639ab7bc2e6d
+content_python_sha: 7188e71131d1beea21b8ffa8f2965ede8074a7863ccf6dfcf65a7a15d4ee8e0b
+content_csharp_sha: 5efd3c01c38e6f3522d811f6575e2be0bd55f675d27fc9c11d5eda9213612ee1
+reason: 'Cote Python relu apres la reparation #30253 : exemple conflits a entrees
+  propres, verifier_placement avant le message de succes, sorties 2 et 3 bacs ; cote
+  C# relu (24 cellules, 11 de code, toutes executees) : la seule mention de conflits
+  y est l EXERCICE 2, non resolu, et aucun affichage None bins ; asymetrie de couverture
+  deja declaree dans known_differences, aucune cellule C# touchee.'
+audit_kind: manual
