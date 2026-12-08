@@ -1,7 +1,9 @@
-"""Tests du tapis simple : attente depuis la derniere PR effective, retenue par le tampon seul."""
+"""Tests du tapis simple : cle d'echeance (D.2), tirage conservatif (D.4), retenue par le tampon seul."""
 from __future__ import annotations
 
+import random
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -135,20 +137,144 @@ def test_le_tampon_retient_et_ne_donne_aucune_priorite():
     assert ordre(servis) == [1, 2] and retenues == [3]
 
 
-def test_une_cadence_retient_apres_la_derniere_pr_effective():
+def test_une_cadence_ne_retient_pas_elle_deplace_l_echeance():
+    # D.2 de #29540 : « echeance = max(tampon.prochain, base + cadence) », et la
+    # retenue n'a que trois causes -- prochain a venir, label pause, attend. Un
+    # tampon `cadence:` seul ne retient donc pas : l'issue avancee dans sa cadence
+    # est servie, apres les echues (D.4). Jusqu'a T3 (08/12), la cadence la
+    # retenait jusqu'a base + cadence.
     issues = [issue(11, "2026-08-01T00:00:00Z"), issue(12, "2026-08-02T00:00:00Z")]
     etat = historique(pr(900, "2026-11-25T00:00:00Z", titre="Add(x,#11): a"))
     servis, _, retenues = ts.ordonner(issues, etat["par_issue"], n=2,
                                       decisions={11: {"cadence": 14}}, maintenant=MAINTENANT)
-    assert ordre(servis) == [12] and retenues == [11]
+    assert ordre(servis) == [12, 11] and retenues == []
+    assert servis[1]["echeance"] == "2026-12-09T00:00:00Z" and servis[1]["echue"] is False
+    assert servis[0]["echue"] is True
 
 
 def test_une_decision_est_consommee_par_une_pr_posterieure():
     assert ts.echeance({"prochain": "2026-11-20"}, "2026-11-21T08:00:00Z") is None
     assert ts.echeance({"prochain": "2026-11-20"}, "2026-11-10T08:00:00Z") == "2026-11-20T00:00:00Z"
+    # la cadence ne prend pas le relais : elle ne retient jamais (D.2, T3)
     assert ts.echeance({"prochain": "2026-11-20", "cadence": 14},
-                       "2026-11-21T08:00:00Z") == "2026-12-05T00:00:00Z"
+                       "2026-11-21T08:00:00Z") is None
     assert ts.echeance(None, "2026-11-21T08:00:00Z") is None
+
+
+# --- D.2 et D.4 (#29540, T3) : la cle est l'echeance, le tirage est conservatif ---
+
+def test_d2_l_echeance_est_max_de_prochain_et_de_base_plus_cadence():
+    servie = issue(31, "2026-09-01T00:00:00Z")
+    par_issue = historique(pr(931, "2026-11-10T00:00:00Z", titre="Add(x,#31): a"))["par_issue"]
+    assert ts.echeance_de(servie, par_issue) == "2026-11-17T00:00:00Z"
+    assert ts.echeance_de(servie, par_issue, None, {"cadence": 21}) == "2026-12-01T00:00:00Z"
+    assert ts.echeance_de(servie, par_issue, None,
+                         {"cadence": 21, "prochain": "2026-12-10"}) == "2026-12-10T00:00:00Z"
+    assert ts.echeance_de(servie, par_issue, None,
+                         {"cadence": 21, "prochain": "2026-11-15"}) == "2026-12-01T00:00:00Z"
+    # sans PR effective, la base est la creation : la formule vaut aussi la
+    jamais_servie = issue(32, "2026-11-25T00:00:00Z")
+    assert ts.echeance_de(jamais_servie, {}) == "2026-12-02T00:00:00Z"
+    assert ts.echeance_de(jamais_servie, {}, None, {"cadence": 14}) == "2026-12-09T00:00:00Z"
+
+
+def test_d2_une_cadence_longue_ne_passe_pas_devant_une_issue_en_souffrance():
+    # Deux issues de base egale : la lente (cadence 21) n'est pas echue, l'autre
+    # l'est. La lente recule d'autant, sans etre retenue.
+    lente, chaude = issue(61, "2026-09-01T00:00:00Z"), issue(62, "2026-09-01T00:00:00Z")
+    par_issue = historique(pr(961, "2026-11-22T00:00:00Z", titre="Add(x,#61): lente"),
+                           pr(962, "2026-11-22T00:00:00Z", titre="Add(x,#62): chaude"))["par_issue"]
+    sans = ts.ordonner([lente, chaude], par_issue, 2, maintenant=MAINTENANT)[0]
+    avec = ts.ordonner([lente, chaude], par_issue, 2, decisions={61: {"cadence": 21}},
+                       maintenant=MAINTENANT)[0]
+    # meme base, meme jour : le plus petit numero (l'ordre de #29509 v3)
+    assert ordre(sans) == [61, 62]
+    assert ordre(avec) == [62, 61]
+
+
+def test_d4_aucune_non_echue_tant_qu_il_reste_une_echue_servable():
+    # « une issue avancee dans sa cadence n'est tiree que s'il ne reste plus
+    # aucune issue echue servable » (D.4, point 2) -- le « une fois avant deux »
+    # du 16/11, sans poids.
+    lente = issue(41, "2026-09-01T00:00:00Z")           # servie le 10/11, cadence 21 : 01/12
+    chaude = issue(42, "2026-09-01T00:00:00Z")          # servie le 22/11 : 29/11, echue
+    etat = historique(pr(941, "2026-11-10T00:00:00Z", titre="Add(x,#41): a"),
+                      pr(942, "2026-11-22T00:00:00Z", titre="Add(x,#42): b"))
+    decisions = {41: {"cadence": 21}}
+    for n, attendu in ((1, [42]), (2, [42, 41])):
+        servis, _, retenues = ts.ordonner([lente, chaude], etat["par_issue"], n,
+                                          decisions=decisions, maintenant=MAINTENANT)
+        assert ordre(servis) == attendu and retenues == []
+        assert [g["numero"] for g in servis if not g["echue"]] == ([41] if n == 2 else [])
+
+    # La regle vaut par liste : un conteneur non echue n'entre qu'apres les
+    # conteneurs echus, quand bien meme des grains echus resteraient a servir.
+    epique_lent = issue(43, "2026-08-01T00:00:00Z", titre="[EPIC] lent")
+    epique_du = issue(44, "2026-08-01T00:00:00Z", titre="[EPIC] du")
+    decisions[43] = {"cadence": 150}
+    for borne, attendu in ((1, [44]), (2, [44, 43])):
+        _, conteneurs, _ = ts.ordonner([lente, epique_lent, epique_du], etat["par_issue"], 1,
+                                       n_conteneurs=borne, decisions=decisions,
+                                       maintenant=MAINTENANT)
+        assert ordre(conteneurs) == attendu
+
+
+def test_d4_propriete_sur_un_pool_arbitraire():
+    """Sur un pool arbitraire (graine fixe) et pour toute taille de liste : une
+    issue non echue servie n'a laisse aucune echue de sa liste dehors ; chaque
+    liste suit l'echeance croissante ; une retenue n'est jamais servie."""
+    alea = random.Random(29540)
+    jour = timedelta(days=1)
+    fin = date(2026, 11, 30)
+    for _ in range(150):
+        issues, prs, decisions = [], [], {}
+        for k in range(30):
+            numero = 5000 + k
+            cree = date(2026, 1, 1) + alea.randrange(330) * jour
+            issues.append(issue(numero, cree.strftime("%Y-%m-%dT00:00:00Z"),
+                                titre="[EPIC] t" if alea.random() < 0.2 else ""))
+            if alea.random() < 0.6:
+                fusion = cree + alea.randrange((fin - cree).days + 1) * jour
+                prs.append(pr(6000 + k, fusion.strftime("%Y-%m-%dT00:00:00Z"),
+                              titre=f"Add(x,#{numero}): p"))
+            decision = decisions.setdefault(numero, {})
+            if alea.random() < 0.4:
+                decision["cadence"] = alea.choice([2, 7, 14, 21, 30])
+            if alea.random() < 0.15:
+                reprise = date(2026, 11, 1) + alea.randrange(60) * jour
+                decision["prochain"] = reprise.strftime("%Y-%m-%d")
+            elif alea.random() < 0.05:
+                decision["prochain"] = ts.JAMAIS
+        decisions = {n: d for n, d in decisions.items() if d}
+        alea.shuffle(issues)
+        par_issue = historique(*prs)["par_issue"]
+        for n, n_conteneurs in ((0, 0), (1, 1), (3, 2), (10, 15)):
+            servis, conteneurs, retenues = ts.ordonner(issues, par_issue, n, n_conteneurs,
+                                                       decisions, MAINTENANT)
+            presentes = {False: {g["numero"] for g in servis},
+                         True: {g["numero"] for g in conteneurs}}
+            dehors, non_echues_servies = {False: set(), True: set()}, set()
+            for it in issues:
+                num = it["number"]
+                depuis, fusion = ts.attente(it, par_issue)
+                retenu = ts.echeance(decisions.get(num), depuis if fusion is not None else None)
+                if retenu is not None and retenu > MAINTENANT:
+                    assert num in retenues
+                    continue
+                assert num not in retenues
+                liste = ts.est_conteneur(it)
+                echue = ts.echeance_de(it, par_issue, None, decisions.get(num)) <= MAINTENANT
+                if echue and num not in presentes[liste]:
+                    dehors[liste].add(num)
+                elif not echue and num in presentes[liste]:
+                    non_echues_servies.add(liste)
+            for liste in non_echues_servies:
+                assert not dehors[liste], (n, n_conteneurs, sorted(dehors[liste]))
+            assert len(servis) <= n and len(conteneurs) <= n_conteneurs
+            for liste in (servis, conteneurs):
+                assert [g["echeance"] for g in liste] == sorted(g["echeance"] for g in liste)
+                assert [g["echue"] for g in liste] == sorted((g["echue"] for g in liste),
+                                                             reverse=True)
 
 
 def test_les_epics_ne_prennent_pas_les_places_des_grains():
@@ -379,6 +505,18 @@ def test_le_texte_se_rend(tmp_path):
     t = ts.texte(r)
     assert "1 issues sans PR effective" in t and "[consolidation]" in t
     assert "Historique : complet" in t
+
+
+def test_le_texte_marque_une_issue_servie_non_echue(tmp_path):
+    # Une non echue servie faute d'echue se voit dans le tirage : elle n'y entre
+    # pas sans que la ligne le dise.
+    issues = [issue(1, "2026-07-01T00:00:00Z"), issue(2, "2026-07-02T00:00:00Z")]
+    r = ts.tirer(2, issues, tmp_path, faux_lecteur([]), decisions={1: {"cadence": 300}},
+                 maintenant=MAINTENANT)
+    assert r["non_echues"] == 1 and ordre(r["grains"]) == [2, 1]
+    t = ts.texte(r)
+    assert "non echues servies : 1" in t
+    assert f"[non echue, echeance {ts.plus_jours('2026-07-01T00:00:00Z', 300)[:10]}]" in t
 
 
 # --- le tampon (Project des decisions) ------------------------------------------
