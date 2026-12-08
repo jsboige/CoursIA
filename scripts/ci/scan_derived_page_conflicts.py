@@ -25,9 +25,21 @@ pour une liste de chemins : ``main`` renomme un fichier surveille pendant
 qu'une PR le modifie, et git -- qui suit les renommages par defaut --
 rapporte le conflit au nouveau chemin, hors de la liste ; sans suivi, c'est
 un conflit modification/suppression sur le chemin surveille. Mesure du 08/12
-(74 PR ouvertes) : les deux options rendent le meme verdict sur les sept
-agregats et ne different que par les chemins nommes d'une PR.
+(74 PR ouvertes, git 2.51) : les deux options rendent le meme verdict sur les
+sept agregats et ne different que par les chemins nommes d'une PR.
 ``--detect-renames`` rejoue le comportement par defaut de git.
+
+L'option n'est honoree qu'a partir de git 2.50.0. Avant, la strategie ``ort``
+de ``merge-tree`` accepte ``-X no-renames`` sans en tenir compte et suit les
+renommages quand meme (``merge-ort.c``, de 2.43 a 2.49 : ``detect_renames``
+est un champ ignore ; le test de ``detect_renames`` apparait en 2.50). Le
+conflit du fichier surveille renomme part alors a son nouveau chemin, et le
+scan le declarerait hors agregats : un vert sur une mesure autre que celle
+demandee. L'organe lit donc la version de git avant de mesurer. En dessous du
+seuil, ou devant une version illisible, le scan sans ``--detect-renames`` est
+non concluant (code 2) et nomme la cause ; avec ``--detect-renames``, la
+mesure est celle du comportement par defaut de git, identique sur toutes les
+versions.
 
 Contre quelle base
 ------------------
@@ -50,7 +62,9 @@ Le texte liste, pour chaque fichier surveille, les PR en conflit dessus.
     2  la mesure n'est pas concluante : aucune PR lue, liste tronquee par
        ``--limit``, ou au moins une PR n'a pas pu etre mesuree (tete absente
        apres fetch, ``merge-tree`` muet, ou -- sous ``--server-state`` --
-       serveur en conflit la ou le scan local n'en trouve pas)
+       serveur en conflit la ou le scan local n'en trouve pas) ; sans
+       ``--detect-renames``, aussi, un git anterieur a 2.50.0, qui ignore
+       ``-X no-renames``
 
 Un conflit sur un fichier surveille l'emporte toujours sur l'illisible : un
 rouge certain ne devient pas « a revoir » parce qu'un voisin n'a pas pu etre
@@ -95,6 +109,9 @@ FETCH_BATCH = 40
 GIT_TIMEOUT_S = 900.0
 TAIL_MAX_CHARS = 300
 PROGRESS_EVERY = 25
+#: Premiere version de git dont la strategie ``ort`` honore ``detect_renames`` -- donc
+#: ``-X no-renames``. En dessous, ``merge-tree`` accepte l'option et suit les renommages.
+SEUIL_NO_RENAMES_HONORE = (2, 50, 0)
 
 #: Les sept agregats derives de #30822 (table du corps de l'issue, mesure du 06/12).
 WATCHED_AGGREGATES: tuple[str, ...] = (
@@ -111,6 +128,8 @@ WATCHED_AGGREGATES: tuple[str, ...] = (
 Runner = Callable[..., tuple[int, str, str]]
 
 _SHA_RE = re.compile(r"[0-9a-f]{40,64}")
+#: ``git --version`` : ``git version 2.43.0``, ``2.51.0.windows.1``, ``2.39.5 (Apple Git-154)``.
+_VERSION_RE = re.compile(r"git version (\d+)\.(\d+)\.(\d+)")
 #: Nom de branche sans caractere qu'un refspec ou une option de git lirait autrement.
 _BRANCH_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")
 
@@ -118,7 +137,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class ScanError(RuntimeError):
-    """L'instrument n'a pas produit de mesure (enumeration ou base illisible)."""
+    """L'instrument n'a pas produit de mesure (enumeration, base ou git inutilisable)."""
 
 
 def run_subprocess(cmd: Sequence[str], timeout: float | None = None) -> tuple[int, str, str]:
@@ -274,6 +293,15 @@ class Report:
             "notes": self.notes,
             "prs": [r.to_dict(self.watched) for r in self.results],
         }
+
+
+def git_version(runner: Runner, repo: Path) -> tuple[int, int, int] | None:
+    """Version du git qui mesure, ou ``None`` si ``git --version`` est muet ou illisible."""
+    rc, out, _ = _git(runner, repo, "--version")
+    found = _VERSION_RE.search(out or "")
+    if rc != 0 or not found:
+        return None
+    return int(found[1]), int(found[2]), int(found[3])
 
 
 def resolve_commit(runner: Runner, repo: Path, ref: str) -> str | None:
@@ -454,6 +482,22 @@ def collect(runner: Runner, repo: Path, *, slug: str = DEFAULT_SLUG,
             pr_filter: Sequence[int] = (), limit: int = DEFAULT_LIMIT, fetch: bool = True,
             log: Callable[[str], None] = lambda _message: None) -> Report:
     """Enumere, rapatrie, mesure ; rend le rapport, ou leve ``ScanError``."""
+    if not detect_renames:
+        version = git_version(runner, repo)
+        if version is None:
+            # On ne sait pas si ce git honore l'option : pas de vert sur une mesure incertaine.
+            raise ScanError(
+                "version de git illisible (`git --version`) : sans --detect-renames, le scan exige "
+                "un git qui honore `-X no-renames` dans `merge-tree` (2.50.0 et apres) ; mesurer "
+                "avec --detect-renames, qui suit les renommages comme le fait git par defaut")
+        if version < SEUIL_NO_RENAMES_HONORE:
+            # git suit alors les renommages malgre -X no-renames : la mesure ne serait pas
+            # celle demandee. On s'arrete avant toute lecture plutot que de rendre un vert.
+            raise ScanError(
+                f"git ({'.'.join(str(chiffre) for chiffre in version)}) ignore `-X no-renames` "
+                f"dans `merge-tree` : la mesure sans suivi des renommages est impossible "
+                f"(option honoree a partir de git 2.50.0) ; mettre a jour git, ou mesurer "
+                f"avec --detect-renames, qui suit les renommages comme le fait git par defaut")
     rows = list_open_prs(runner, slug, limit, server_state)
     prs = [row_to_pr(row, server_state) for row in rows]
     report = Report(
@@ -569,7 +613,8 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
                         help="plafond de PR lues ; un plafond atteint rend la mesure non "
                              "concluante (defaut : %(default)s)")
     parser.add_argument("--detect-renames", action="store_true",
-                        help="laisse git suivre les renommages (son defaut local)")
+                        help="laisse git suivre les renommages (son defaut) ; sans cette option, "
+                             "un git anterieur a 2.50.0 rend la mesure non concluante")
     parser.add_argument("--server-state", action="store_true",
                         help="lit aussi le verdict de GitHub ; un serveur en conflit la ou "
                              "le scan local n'en trouve pas rend la PR illisible")

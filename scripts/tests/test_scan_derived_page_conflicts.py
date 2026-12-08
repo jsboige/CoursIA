@@ -12,6 +12,12 @@ tête absente, une base illisible, une liste vide ou tronquée, un serveur en
 conflit là où le scan local n'en trouve pas -- chacun doit empêcher le
 verdict CLEAN. La base mesuree est celle que ``origin`` sert au moment du
 scan, jamais une ref locale qui aurait vieilli.
+
+Le binaire, lui, change d'une machine a l'autre : ``merge-tree`` n'honore
+``-X no-renames`` qu'a partir de git 2.50.0. Les tests de la mesure declarent
+donc un git qui l'honore (``un_git_qui_honore_loption``) ; la porte de version
+et le renommage ont leurs tests dans
+``test_scan_derived_page_conflicts_git_version.py``.
 """
 from __future__ import annotations
 
@@ -175,12 +181,11 @@ def scenario_sans_conflit_surveille(depot: dict) -> None:
     depot["rows"] = depot["rows"][1:]
 
 
-#: Scénarios nommés : chacun donne au scan par défaut un verdict connu.
+#: Scénarios nommés : chacun donne au scan par défaut un verdict connu, quel que soit le git.
 SCENARIOS: dict[str, Callable[[dict], None]] = {
     "conflits": scenario_conflits,
     "hors_agregat": scenario_hors_agregat,
     "empilee": scenario_empilee,
-    "renommage": scenario_renommage,
     "serveur": scenario_serveur_en_conflit,
     "sans_conflit_surveille": scenario_sans_conflit_surveille,
 }
@@ -264,6 +269,17 @@ def cli(monkeypatch, capsys, depot: dict, *args: str) -> tuple[int, dict, FakeGh
     monkeypatch.setattr(scan, "run_subprocess", fake)
     code = scan.main(["--checkout", str(depot["work"]), "--quiet", "--json", *args])
     return code, json.loads(capsys.readouterr().out), fake
+
+
+@pytest.fixture(autouse=True)
+def un_git_qui_honore_loption(monkeypatch):
+    """Chaque test de la mesure declare un git qui honore ``-X no-renames``.
+
+    La porte de version de l'organe ne depend alors pas du git de la machine ; elle a
+    ses propres tests (``test_scan_derived_page_conflicts_git_version.py``), qui
+    declarent une autre version ou retablissent la lecture reelle.
+    """
+    monkeypatch.setattr(scan, "git_version", lambda runner, repo: scan.SEUIL_NO_RENAMES_HONORE)
 
 
 # --- liste surveillée et lecture de merge-tree ---------------------------------
@@ -504,7 +520,6 @@ def test_repo_est_transmis_a_gh(depot, monkeypatch, capsys):
     ("conflits", ("--pr", "99"), 2, 1),
     ("hors_agregat", ("--watch", OTHER), 1, 0),
     ("empilee", ("--against", "declared"), 0, 1),
-    ("renommage", ("--detect-renames",), 0, 1),
     ("serveur", ("--server-state",), 2, 0),
     ("sans_conflit_surveille", ("--limit", "2"), 2, 0),
 ])
@@ -692,15 +707,3 @@ def test_la_concordance_avec_le_serveur_est_comptee(depot):
     report, _ = measure(depot, server_state=True)
     assert any("GitHub declare #2 fusionnable" in n for n in report.notes)
     assert any("3 PR comparee(s), 2 concordante(s), 0 ecartee(s)" in n for n in report.notes)
-
-
-# --- renommage : l'option -X no-renames a un effet mesurable -------------------
-
-
-@needs_git
-def test_le_suivi_des_renommages_change_la_mesure(depot):
-    scenario_renommage(depot)
-    sans, _ = measure(depot)
-    assert (sans.verdict, sans.results[0].conflicted) == ("CONFLICTS", [WATCHED])
-    avec, _ = measure(depot, detect_renames=True)
-    assert (avec.verdict, avec.results[0].conflicted) == ("CLEAN", ["deplace.md"])
