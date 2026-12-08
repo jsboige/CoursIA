@@ -2,7 +2,7 @@
 
 **Statut** : protocole bloquant pour l'EPIC #13303 (Observatoire des formes relationnelles — témoins externes pour humour, désir, attachement). Ce grain **ne mesure rien**. Il écrit le contrat que toute mesure ultérieure sous #13303 doit respecter pour être réfutable.
 
-**Outillage de référence** (livré, ne pas reconstruire) : [`Causalite-07-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb) — différence-en-différences, contrôle synthétique, régression sur discontinuité, variables instrumentales (série renommée Causal-Bridges -> Causalite, #26392).
+**Outillage de référence** (livré, ne pas reconstruire) : [`Causalite-06-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) — différence-en-différences, contrôle synthétique, régression sur discontinuité, variables instrumentales (série renommée Causal-Bridges -> Causalite, #26392).
 
 **Sister issues** : #13303 (EPIC parent), #12680 (humour), #12682 (désir), #12683 (attachement).
 
@@ -104,7 +104,7 @@ Sans pré-inscription, **toute mesure post hoc peut être racontée**. Le cas su
 
 L'outillage méthodologique est déjà livré dans :
 
-[`Causalite-07-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb)
+[`Causalite-06-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb)
 
 Ce notebook porte : différence-en-différences, contrôle synthétique (SyntheticDiD), régression sur discontinuité (RDD), variables instrumentales (IV/2SLS). **Le protocole y renvoie ; il ne réimplémente rien.** Si une méthode manque pour un cas ultérieur, c'est une issue sur ce notebook, pas ici.
 
@@ -116,7 +116,7 @@ Ce notebook porte : différence-en-différences, contrôle synthétique (Synthet
 2. [ ] Au moins un exemple de **refus** (un cas qui ne passe pas la pré-inscription, et pourquoi) est documenté.
 3. [ ] Le document nomme au moins un cas candidat **et le laisse non mesuré** : la sélection des 2-3 cas datables est un grain séparé, qui citera celui-ci.
 4. [ ] **Aucune donnée n'est collectée dans ce grain.** Un livrable contenant des mesures est hors scope, même s'il est bon.
-5. [ ] Le renvoi vers le carnet de quasi-expérimentation est un **lien vérifiable** (chemin correct, fichier présent), pas une mention : [`Causalite-07-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb), depuis la sortie de la série vers [`Probas/Causalite/`](../../Probas/Causalite/README.md).
+5. [ ] Le renvoi vers le carnet de quasi-expérimentation est un **lien vérifiable** (chemin correct, fichier présent), pas une mention : [`Causalite-06-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb), depuis la sortie de la série vers [`Probas/Causalite/`](../../Probas/Causalite/README.md).
 
 ---
 
@@ -134,4 +134,4 @@ Ce notebook porte : différence-en-différences, contrôle synthétique (Synthet
 - #12680 — humour (cas 1)
 - #12682 — désir (cas 2)
 - #12683 — attachement (cas 3)
-- #12445 — livraison de l'outillage (`CausalBridges-07-Quasi-Experimental.ipynb`, MERGED ; carnet devenu `Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb`)
+- #12445 — livraison de l'outillage (`CausalBridges-07-Quasi-Experimental.ipynb`, MERGED) ; le carnet a changé de nom deux fois : la série Causal-Bridges est devenue `Probas/Causalite/` (#26392), puis l'inversion des carnets 06 et 07 lui a donné son numéro actuel (#29627). Emplacement actuel : [`Causalite-06-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb)

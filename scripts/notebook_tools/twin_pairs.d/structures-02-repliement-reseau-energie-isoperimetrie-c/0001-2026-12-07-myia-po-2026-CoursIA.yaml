@@ -1,0 +1,25 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA
+python_sha: dab1cdda0801a51cb490fe059f0441eb39416272
+csharp_sha: 8e5735b190c759565948b305af3b5c6f2504727b
+content_python_sha: 19e40bf98f9887b116fb8e81fe7aa2e52e0f5d70a5402a18279fc222da3c9700
+content_csharp_sha: 4355f232d1c060bc07d117a67c49787d143e6aea644903e09cebcd508c810a1e
+reason: 'Attestation de la paire apres correction, lecture de premiere main des deux cotes (myia-po-2026:CoursIA,
+  issue #30971). Cote Python : source lue cellule par cellule et executee hors depot sans cle, 53 cellules
+  sur 53 sans erreur, sorties prises comme oracle ; ses 21 cellules de code correspondent, au meme indice,
+  aux 21 cellules du jumeau. Cote C# : jumeau BCL .NET seule, execute sur .net-csharp, 21 cellules sur
+  21 sans erreur, execution_count 1 a 21, aucun flux d''erreur ; cinq executions completes, trois par
+  le portage et deux par la verification ; entre la derniere execution du portage et la derniere de verification,
+  seules les sorties des deux cellules corrigees different. Les 242 assertions executees ont ete recomptees
+  dans les sorties : 242 CONFORME, 176 portant une valeur attendue, 0 ECART. Releve mecanique des 277
+  jetons numeriques non triviaux imprimes par la source : 247 retrouves dans les sorties du jumeau, 19
+  tirages aleatoires cites en prose sur 19, 5 residus a l''echelle de l''arrondi juges par borne 1e-9
+  et non par valeur, 6 dimensions de figures, 2 numeros de version de bibliotheque. Generateurs differents
+  : PCG64 cote Python, xorshift64 seme par des constantes litterales cote C# ; les deux cellules aleatoires
+  sont jugees sur invariants declares, jamais sur des valeurs ponctuelles. Figures : cinq SVG rendus par
+  le formateur image/svg+xml (cellules 13, 16, 27 et 40), servis en local, captures dans un navigateur
+  et relus ; ce controle a montre que le panneau logarithmique de la cellule 27 n''avait pas de graduations
+  en abscisse, elles ont ete ajoutees (-4.0 a 0.0, comme dans la source) et le carnet re-execute. La cellule
+  42 porte #nullable enable : CS8632 a disparu des sorties. Cet audit n''etablit ni l''egalite des tirages
+  aleatoires ni celle des residus d''arrondi.'
+audit_kind: manual

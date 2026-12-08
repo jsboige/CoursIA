@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA-2
+python_sha: 4378a15d128940792bbc1c894f37b996cf04735a
+csharp_sha: 5b5b1c5f5223668bee8b5bbf75e0d5be52304f7e
+content_python_sha: c9eb0ae8b2c715cbba6e6da9410fdfcd4d61c377763d63b818f0e64164811f94
+content_csharp_sha: 20ba8536a810f46fe5239bf07fc8129a95adecb7517dad456254260b7ca1498e
+reason: 'Relu les notebooks Python et C# : le correctif restaure les deux commandes
+  LaTeX f_text et h(initial) dans la conclusion Python; le C# garde déjà les formes
+  équivalentes. La divergence de prose est le changement intentionnel et minimal livré
+  par #30362.'
+audit_kind: manual

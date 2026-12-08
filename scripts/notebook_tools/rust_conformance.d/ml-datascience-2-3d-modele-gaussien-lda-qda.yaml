@@ -1,0 +1,507 @@
+# Paire ML 2.3d : modele gaussien LDA / QDA (issue #27134, Lot 6 de l'Epic
+# Origami #26510).
+#
+# Les trois carnets ont exactement la meme structure de 34 cellules (memes
+# indices que la source Python) : les cotes se correspondent par index.
+# Cote Rust = evcxr, AUCUNE crate, AUCUN pont Python (le jumeau C#, lui, appelle
+# scikit-learn par pythonnet).
+#
+# Ce qui est comparable, et pourquoi :
+#
+# 1. Les accuracies (cellule 12) et les Briers (cellule 24) dependent du
+#    tirage. Le cote Python tire avec le PCG64 de NumPy, le cote Rust avec un
+#    xorshift64* a graine explicite : les valeurs sont PROCHES mais pas
+#    identiques. La tolerance declaree (0.05 sur les accuracies des regimes A
+#    et B, 0.08 sur le regime C ou 5 points par classe suffisent, 0.10 sur les
+#    accuracies de calibration) est une MESURE de cet ecart, pas une convention :
+#    l'ecart maximal mesure sur les 12 accuracies du regime A/B comparees est
+#    de 0.004 ; il atteint 0.062 sur le regime C et 0.063 sur la calibration
+#    (split different : train_test_split(random_state=0) en Python, melange
+#    xorshift en Rust).
+# 2. Les parametres estimes (cellule 28) sont des FORMULES : ils sont
+#    identiques au bit pres sur les trois cotes (tolerance 0).
+# 3. Le nombre de parametres et la singularite de la covariance de classe
+#    sont des faits de structure, pas de tirage : ils se comparent a 0.
+# 4. Les cartes ASCII (cellule 17) sont des RENDUS : elles ne figurement pas
+#    dans le registre (le carnet Python produit une figure matplotlib, le
+#    carnet Rust une carte de caracteres). Elles sont comparees qualitativement
+#    dans le body de la PR.
+# 5. Les exercices (cellules 9, 15, 21) sont des stubs : le texte de sortie
+#    est identique sur les trois cotes, il se compare a l'egalite stricte.
+#
+# La variance selon x2 du jeu "cigar" (cellule 18) est la seule grandeur dont
+# l'ecart entre cotes depasse 0.05 : la vraie variance est 10, l'estimation
+# d'echantillon vaut 9.73 (NumPy) et 11.45 (xorshift) sur 600 points. La
+# tolerance 2.0 couvre ce bruit d'echantillon, et la variance selon x1 (0.35
+# sur les deux cotes, a 0.01 pres) reste un controle serré.
+- name: "ML 2.3d Modele gaussien LDA / QDA"
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA-Rust.ipynb
+  measures:
+    - id: controle_cellule_6_accuracy
+      description: "Accuracy du LDA from-scratch sur les 400 observations du regime A"
+      tolerance: 0.02
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(accuracy from-scratch [0-9.]+)"
+          transform: float
+        csharp:
+          cell: 6
+          pattern: "(Accuracy native=[0-9.]+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "(accuracy from-scratch [0-9.]+)"
+          transform: float
+    - id: controle_cellule_6_identiques
+      description: "Les deux voies Rust (score developpe / fonction lda_scores) donnent les memes predictions"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 6
+          pattern: "identiques: (True|False)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "prédictions identiques=(True|False)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "identiques: (true|false)"
+          transform: text
+    - id: controle_cellule_6_cosinus
+      description: "Cosinus entre la direction par inverse de Sigma et la direction par resolution directe"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "cos\\(w_my, w_sk\\) = ([0-9.]+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "cos\\(w_inv, w_direct\\) = ([0-9.]+)"
+          transform: float
+    - id: exercice_1_stub
+      description: "L'exercice 1 (QDA de zero) est un stub : meme texte sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(Exercice 1 à compléter\\.)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(Exercice 1 à compléter\\.)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(Exercice 1 à compléter\\.)"
+          transform: text
+    - id: regime_a_entete
+      description: "Entete du regime A (covariance partagee)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(=== Regime A : covariance PARTAGEE, n=200/classe \\(hypothese LDA vraie\\) ===)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(=== Regime A : covariance PARTAGEE, n=200/classe \\(hypothese LDA vraie\\) ===)"
+          transform: text
+    - id: regime_b_entete
+      description: "Entete du regime B (covariances propres)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(=== Regime B : covariances PROPRES, n=200/classe \\(hypothese LDA fausse\\) ===)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(=== Regime B : covariances PROPRES, n=200/classe \\(hypothese LDA fausse\\) ===)"
+          transform: text
+    - id: regime_c_entete
+      description: "Entete du regime C (petit echantillon)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(=== Regime C : covariances PROPRES, n=5/classe \\(petit echantillon\\) ===)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(=== Regime C : covariances PROPRES, n=5/classe \\(petit echantillon\\) ===)"
+          transform: text
+    - id: regime_a_lda
+      description: "Accuracy moyenne de LDA sur le regime A (20 graines)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  LDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  LDA +([0-9.]+)"
+          transform: float
+    - id: regime_a_qda
+      description: "Accuracy moyenne de QDA sur le regime A (20 graines)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  QDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  QDA +([0-9.]+)"
+          transform: float
+    - id: regime_a_logistique
+      description: "Accuracy moyenne de la regression logistique sur le regime A"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  logistique +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  logistique +([0-9.]+)"
+          transform: float
+    - id: regime_a_naivebayes
+      description: "Accuracy moyenne de Naive Bayes sur le regime A"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  NaiveBayes +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA vraie.*?  NaiveBayes +([0-9.]+)"
+          transform: float
+    - id: regime_b_lda
+      description: "Accuracy moyenne de LDA sur le regime B (covariances propres)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  LDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  LDA +([0-9.]+)"
+          transform: float
+    - id: regime_b_qda
+      description: "Accuracy moyenne de QDA sur le regime B : QDA doit devancer LDA"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  QDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  QDA +([0-9.]+)"
+          transform: float
+    - id: regime_b_logistique
+      description: "Accuracy moyenne de la regression logistique sur le regime B"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  logistique +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  logistique +([0-9.]+)"
+          transform: float
+    - id: regime_b_naivebayes
+      description: "Accuracy moyenne de Naive Bayes sur le regime B"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  NaiveBayes +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "hypothese LDA fausse.*?  NaiveBayes +([0-9.]+)"
+          transform: float
+    - id: regime_c_lda
+      description: "Accuracy moyenne de LDA sur le regime C (5 points par classe)"
+      tolerance: 0.08
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "petit echantillon.*?  LDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "petit echantillon.*?  LDA +([0-9.]+)"
+          transform: float
+    - id: regime_c_qda
+      description: "Accuracy moyenne de QDA sur le regime C"
+      tolerance: 0.08
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "petit echantillon.*?  QDA +([0-9.]+)"
+          transform: float
+        rust:
+          cell: 12
+          pattern: "petit echantillon.*?  QDA +([0-9.]+)"
+          transform: float
+    - id: exercice_2_stub
+      description: "L'exercice 2 (taille d'entrainement) est un stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(Exercice 2 à compléter\\.)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(Exercice 2 à compléter\\.)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(Exercice 2 à compléter\\.)"
+          transform: text
+    - id: projection_cosinus
+      description: "Cosinus entre l'axe discriminant (LDA) et l'axe de variance maximale (PC1) sur le jeu cigar"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "cos\\(w_LDA, w_PC1\\) = (-?[0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "cos\\(w_LDA,w_PC1\\)=(-?[0-9.]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "cos\\(w_LDA, w_PC1\\) = (-?[0-9.]+)"
+          transform: float
+    - id: projection_variance_x1
+      description: "Variance empirique selon x1 sur le jeu cigar (0.35 des deux cotes)"
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "variance selon x1 = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "variance x1=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "variance selon x1 = ([0-9.]+)"
+          transform: float
+    - id: projection_variance_x2
+      description: "Variance empirique selon x2 sur le jeu cigar (vraie valeur 10, bruit d'echantillon)"
+      tolerance: 2.0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "variance selon x2 = ([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 18
+          pattern: "x2=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "variance selon x2 = ([0-9.]+)"
+          transform: float
+    - id: exercice_3_stub
+      description: "L'exercice 3 (reconnaissance des regimes) est un stub"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(Exercice 3 à compléter\\.)"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "(Exercice 3 à compléter\\.)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(Exercice 3 à compléter\\.)"
+          transform: text
+    - id: calibration_brier_lda
+      description: "Score de Brier de LDA sur le split commun du regime B"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "LDA +([0-9.]+) +[0-9.]+"
+          transform: float
+        csharp:
+          cell: 24
+          pattern: "LDA +Brier=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "LDA +([0-9.]+) +[0-9.]+"
+          transform: float
+    - id: calibration_accuracy_lda
+      description: "Accuracy de LDA sur le split commun du regime B"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "LDA +[0-9.]+ +([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 24
+          pattern: "LDA +Brier=[0-9.]+, accuracy=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "LDA +[0-9.]+ +([0-9.]+)"
+          transform: float
+    - id: calibration_brier_qda
+      description: "Score de Brier de QDA sur le split commun du regime B"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "QDA +([0-9.]+) +[0-9.]+"
+          transform: float
+        csharp:
+          cell: 24
+          pattern: "QDA +Brier=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "QDA +([0-9.]+) +[0-9.]+"
+          transform: float
+    - id: calibration_accuracy_qda
+      description: "Accuracy de QDA sur le split commun du regime B"
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "QDA +[0-9.]+ +([0-9.]+)"
+          transform: float
+        csharp:
+          cell: 24
+          pattern: "QDA +Brier=[0-9.]+, accuracy=([0-9.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "QDA +[0-9.]+ +([0-9.]+)"
+          transform: float
+    - id: dimension_params_lda
+      description: "Nombre de parametres estimes par LDA en dimension 20 (formule, identique sur les trois cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "20 \\| 30 \\| +([0-9]+)"
+          transform: int
+        csharp:
+          cell: 28
+          pattern: "20 \\| +([0-9]+) \\| +[0-9]+ \\| +[0-9]+"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "20 \\| 30 \\| +([0-9]+)"
+          transform: int
+    - id: dimension_params_qda
+      description: "Nombre de parametres estimes par QDA en dimension 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "20 \\| 30 \\| +[0-9]+ \\| +([0-9]+)"
+          transform: int
+        csharp:
+          cell: 28
+          pattern: "20 \\| +[0-9]+ \\| +([0-9]+) \\| +[0-9]+"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "20 \\| 30 \\| +[0-9]+ \\| +([0-9]+)"
+          transform: int
+    - id: dimension_params_nb
+      description: "Nombre de parametres estimes par Naive Bayes en dimension 20"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "20 \\| 30 \\| +[0-9]+ \\| +[0-9]+ \\| +([0-9]+)"
+          transform: int
+        csharp:
+          cell: 28
+          pattern: "20 \\| +[0-9]+ \\| +[0-9]+ \\| +([0-9]+)"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "20 \\| 30 \\| +[0-9]+ \\| +[0-9]+ \\| +([0-9]+)"
+          transform: int
+    - id: dimension_qda_singulier
+      description: "En dimension 30 avec 30 points par classe, la covariance propre de QDA est singuliere : l'ajustement ECHOUE"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 28
+          pattern: "30 \\| 30 \\| +526 \\| +991 \\| +121 \\| [0-9.]+ \\| nan \\| [0-9.]+ \\| (True)"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "30 \\| 30 \\| 526 \\| 991 \\| 121 \\| [0-9.]+ \\| NaN \\| [0-9.]+ \\| (True)"
+          transform: text
+    - id: dimension_params_lda_30
+      description: "Nombre de parametres estimes par LDA en dimension 30"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "30 \\| 30 \\| +([0-9]+)"
+          transform: int
+        rust:
+          cell: 28
+          pattern: "30 \\| 30 \\| ([0-9]+)"
+          transform: int

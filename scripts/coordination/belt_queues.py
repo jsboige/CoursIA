@@ -67,6 +67,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # #13737 tranche 2 : gh_identity est reloge dans scripts/ci/.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 
+import belt_cap as bc  # noqa: E402
 import belt_equite as be  # noqa: E402
 import belt_occupation as bo  # noqa: E402
 import check_lane_claim as clc  # noqa: E402
@@ -110,12 +111,18 @@ def normaliser_grains_tapis(belt: dict) -> list[dict]:
     Ce qui n'y est pas : le corps. La detection des contraintes (``vision``,
     ``vllm-local``) ne lit donc que le titre sur cette source : elle est plus
     aveugle ici que sur le tapis lourd, ou elle lisait titre + corps.
+
+    ``parent`` est recopie (#21067, revue du 07/12) : la cle de FAMILLE du cap
+    le lit sur l'item, et sans lui elle s'eteignait en silence sur cette
+    source -- un avertissement de depassement par famille n'aurait jamais pu
+    se declencher.
     """
     grains = []
     for g in belt.get("grains") or []:
         famille = g.get("famille")
         grains.append({
             "number": int(g["numero"]),
+            "parent": g.get("parent"),
             "title": g.get("titre") or "",
             "body": "",
             "labels": [],
@@ -486,7 +493,7 @@ def gh_issue_state(number: int) -> dict:
 
 def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
           fetch_issue=None, recette=None, open_prs=None, belt_draws=None,
-          adherence_measured: bool = True) -> dict:
+          adherence_measured: bool = True, avec_cap: bool = False) -> dict:
     # `fetch_issue` est resolu a l'appel (et non a la definition) pour que le
     # defaut reste le vrai lecteur `gh` tout en restant substituable en test.
     fetch_issue = fetch_issue or gh_issue_state
@@ -522,6 +529,15 @@ def board(belt: dict, lanes: list[str], previous: dict | None, now: datetime,
             "recette": rec,
             "adherence": adherence["lanes"].get(lane),
         }
+        if avec_cap:
+            # #21067 (revue du 07/12) : la charge par lane est une LIGNE
+            # D'AVERTISSEMENT, pas un filtre -- le tableau la montre pour que
+            # le coordinateur decide, il ne refuse rien.
+            charge, etat = bc.charge_de_lane(lane, now, open_prs)
+            out_lanes[lane]["cap"] = {
+                "etat": etat,
+                "charge": sum(charge.values()) if charge else None,
+            }
     # #24373 : les EPICs Origami dont le pli suivant n'est pas deplie ne sont
     # pas servis aux lanes. Le tableau les montre : c'est la que le
     # coordinateur voit ce qui attend SON geste.
@@ -588,6 +604,19 @@ def render_board(b: dict) -> str:
                 f"(= {pct_txt} sur {adh.get('total')} PR(s))")
         elif adh and not adh.get("measured"):
             lines.append("      adherence : NON MESUREE")
+        # #21067 (revue du 07/12) -- le cap est une LIGNE D'AVERTISSEMENT : le
+        # coordinateur voit la charge de la lane et decide d'une decision datee
+        # s'il y a desequilibre. Rien n'est filtre, rien n'est refuse.
+        cap_info = info.get("cap") or {}
+        if cap_info:
+            n = cap_info.get("charge")
+            if cap_info.get("etat") == "mesuree" and n is not None:
+                cap_txt = f"{n} ({bc.PORTEE_MESUREE})"
+            elif cap_info.get("etat") == "partielle":
+                cap_txt = f"{n} ({bc.PORTEE_PARTIELLE})"
+            else:
+                cap_txt = "NON MESUREE"
+            lines.append(f"      cap : {cap_txt} -- avertissement, jamais un refus")
     # L'equite du pool : les issues jamais servies d'abord (19/11).
     equite = b.get("equite_pool") or {}
     if equite.get("mesure") == "visites":
@@ -640,8 +669,34 @@ def equite_dispatch(assignment: dict, belt: dict | None,
 
 def record(assignment: dict, belt: dict | None, now: datetime,
            previous: dict | None = None,
-           open_prs: list[dict] | None = None) -> dict:
+           open_prs: list[dict] | None = None,
+           run=None, avec_cap: bool = False) -> dict:
     """Valide et horodate la repartition decidee par le coordinateur.
+
+    **Un AVERTISSEMENT, jamais un troisieme refus** (#21067, revu le 07/12).
+    La greffe du 07/12 refusait un grain dont la charge en vol de la lane
+    atteignait le cap (K = 2 sur l'item, K = 4 sur la famille) ; le mandat user
+    du 30/11 interdit une exclusion de plus dans le tirage -- deux seulement,
+    par label (``candidate-delivered``, ``pause``), et un desequilibre se
+    corrige par une decision datee, pas par un filtre. Le cap reste donc
+    MESURE et il AVERTIT : la charge est ecrite sous ``charge`` et chaque
+    depassement sous ``avertissements_cap`` (lane, numero, motif), la
+    repartition n'echoue jamais pour un cap. La decision appartient au
+    coordinateur.
+
+    Conséquence directe : le refus tout-ou-rien disparait. Un seul grain
+    plafonne faisait auparavant echouer l'enregistrement de TOUTE la
+    repartition (exit 1, aucun fichier de tirage) -- mesure du 07/12 : la lane
+    ``myia-po-2025:CoursIA`` etait refusee alors que ``main`` l'accepte.
+
+    Le cablage vit dans ``belt_cap`` : item bati sur le numero de la FILE (un
+    grain hors tirage n'a pas d'entree et doit avertir), labels traduits
+    (l'exemption de consolidation n'est pas aveugle), une seule passe reseau
+    pour toutes les lanes, et l'etat de la mesure ecrit sous ``charge``
+    (``mesuree`` / ``partielle`` / ``non mesuree``) : le cap est fail-OPEN, un
+    cap inactif ne doit pas se lire comme respecte.
+    ``avec_cap`` est la boucle du CLI (toujours vrai) ; les appels unitaires
+    gardent le comportement d'avant, sans reseau.
 
     **Un grain ``delivered`` (label ``candidate-delivered``) n'entre pas dans la
     file d'une lane worker** (mesure du 2026-11-14 : 34 des 40 grains du tirage
@@ -664,7 +719,15 @@ def record(assignment: dict, belt: dict | None, now: datetime,
              if open_prs is not None else None)
     seen: dict[int, str] = {}
     lanes = {}
+    charges: dict[str, str] = {}
+    avertissements: list[dict] = []
+    fetteur = run if run is not None else bc.fetteur_memoise()
     for lane, info in assignment["lanes"].items():
+        if avec_cap:
+            charge, etat = bc.charge_de_lane(lane, now, open_prs, run=fetteur)
+        else:
+            charge, etat = None, bc.ETAT_NON_MESUREE
+        charges[lane] = etat
         queue = []
         for n in info["queue"]:
             n = int(n)
@@ -681,11 +744,21 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                 motif = bo.refus(n, lane, p, index)
                 if motif:
                     raise ValueError(motif)
+            motif_cap = bc.avertissement_cap(charge, lane, bc.item_du_belt(p, n),
+                                             etat=etat)
+            if motif_cap:
+                # Jamais un refus : la repartition est enregistree, l'avertit.
+                avertissements.append({"lane": lane, "number": n,
+                                       "motif": motif_cap})
             queue.append({"number": n, "title": p.get("title"), "family": family_of(p) if p else None})
         lanes[lane] = {"arc": info.get("arc"), "queue": queue}
-    return {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
-            "occupation": "mesuree" if index is not None else "non mesuree",
-            "equite": equite_dispatch(assignment, belt, previous)}
+    result = {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
+              "occupation": "mesuree" if index is not None else "non mesuree",
+              "equite": equite_dispatch(assignment, belt, previous)}
+    if avec_cap:
+        result["charge"] = charges
+        result["avertissements_cap"] = avertissements
+    return result
 
 
 def _load_previous(arg: str | None) -> dict | None:
@@ -735,7 +808,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"{error_label(exc)})", file=sys.stderr)
         try:
             result = record(_read_json(args.assignment), _read_json(args.belt_json),
-                            now, _load_previous(args.previous), open_prs=open_prs)
+                            now, _load_previous(args.previous), open_prs=open_prs,
+                            avec_cap=True)
         except (ValueError, KeyError) as exc:
             print(f"REFUS: {exc}")
             return 1
@@ -743,6 +817,10 @@ def main(argv: list[str] | None = None) -> int:
         out = store_dir() / f"draw-{result['assigned_at'].replace(':', '')}.json"
         out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"repartition enregistree : {out} ({sum(len(v['queue']) for v in result['lanes'].values())} issues)")
+        # Jamais un refus : le cap AVERTIT, et l'avertissement le dit a l'ecran
+        # et dans le fichier de tirage (#21067, revue du 07/12).
+        for av in result.get("avertissements_cap") or []:
+            print(f"AVERTISSEMENT cap : {av['lane']} #{av['number']} -- {av['motif']}")
         return 0
 
     lanes = [x.strip() for x in args.lanes.split(",") if x.strip()]
@@ -776,7 +854,7 @@ def main(argv: list[str] | None = None) -> int:
         belt_draws = {lane: belt_draw_numbers(lane) for lane in lanes}
         result = board(_read_json(args.belt_json), lanes, _load_previous(args.previous), now, recette=recette,
                        open_prs=open_prs, belt_draws=belt_draws,
-                       adherence_measured=adherence_measured)
+                       adherence_measured=adherence_measured, avec_cap=True)
     except (subprocess.CalledProcessError, FileNotFoundError, json.JSONDecodeError) as exc:
         print(f"UNKNOWN: belt_queues injoignable ({type(exc).__name__}) — {error_label(exc)}")
         return 2
