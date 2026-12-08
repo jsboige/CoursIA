@@ -51,7 +51,7 @@ L'arc d'apprentissage de Lean, dans l'ordre :
 10. [Lean-09-SK-Multi-Agents-Lean-Python](../SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 11. [Lean-10-LeanDojo](../SymbolicAI/Lean/Lean-10-LeanDojo.ipynb)
 12. [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](../SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb)
-13. [VERIF-01-Confiance-Preuves-Native](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Native.ipynb)
+13. [VERIF-01-Confiance-Preuves-Lean](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb)
 
 ### Apprendre un sujet avec Lean
 
@@ -80,7 +80,7 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100](../SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Native-Companion](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
 ## Carte des théories
 
