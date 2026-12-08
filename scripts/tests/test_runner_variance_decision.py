@@ -249,6 +249,63 @@ def test_le_runner_qui_retombe_pperd_son_etat():
     assert verdict["log_document"]  # le log vieilli reste ecrit
 
 
+def test_la_croissance_du_compte_commente_sans_ouvrir_d_issue():
+    """2 -> 3 -> 4 : UNE ouverture, puis DEUX commentaires.
+
+    Le contrat de #31033 : une issue NEUVE a chaque croissance du compte
+    remplissait l'urne (un runner lent qui passe de 2 a 3 puis a 4 instances
+    ouvrait trois issues). L'issue s'ouvre a la PREMIERE traversee du seuil
+    pour ce runner ; ensuite, la croissance se dit en COMMENTAIRE sur l'issue
+    ouverte de meme titre -- dont le titre est stable (le runner et son
+    hote).
+    """
+    lent = _fenetre("pool-1")
+    # Passage 1 : une entree ancienne + la fenetre courante -> 2 hits.
+    log1 = merge_log([], find_slow_instances([lent]), NOW - timedelta(hours=2),
+                     _host_of)
+    v1 = decide([lent], _document(log1, {}), NOW, _host_of)
+    assert len(v1["issues"]) == 1
+    assert v1["comments"] == []
+    assert v1["issues"][0]["hit_count"] == 2
+
+    # Passage 2 : le compte croit (2 -> 3) -> un commentaire, PAS d'issue.
+    v2 = decide([lent], v1["log_document"], NOW + timedelta(hours=1), _host_of)
+    assert v2["issues"] == []
+    assert len(v2["comments"]) == 1
+    assert v2["comments"][0]["hit_count"] == 3
+    assert v2["comments"][0]["previous_count"] == 2
+    # Le commentaire porte le MEME titre que l'issue : c'est lui qui permet
+    # de retrouver l'issue ouverte a commenter.
+    assert v2["comments"][0]["title"] == v1["issues"][0]["title"]
+    assert "CROISSANCE pool-1" in v2["comments"][0]["body"]
+
+    # Passage 3 : 3 -> 4 -> un commentaire de plus, toujours pas d'issue.
+    v3 = decide([lent], v2["log_document"], NOW + timedelta(hours=2), _host_of)
+    assert v3["issues"] == []
+    assert len(v3["comments"]) == 1
+    assert v3["comments"][0]["hit_count"] == 4
+    assert v3["comments"][0]["previous_count"] == 3
+
+
+def test_le_compte_inchange_ne_commente_pas():
+    """Le filtre par COMPTE tient : un compte stable ne dit rien de neuf.
+
+    Ni issue, ni commentaire -- le journal de l'issue de signal ne recoit
+    pas un message identique a chaque passage.
+    """
+    lent = _fenetre("pool-1")
+    log = merge_log([], find_slow_instances([lent]), NOW - timedelta(hours=2),
+                    _host_of)
+    v1 = decide([lent], _document(log, {}), NOW, _host_of)
+    # Un passage sans instance lente : le compte ne bouge pas.
+    entries, signaled = parse_log_document(v1["log_document"])
+    log_constant = merge_log(entries, {}, NOW + timedelta(minutes=30), _host_of)
+    v2 = decide([], _document(log_constant, signaled),
+                NOW + timedelta(minutes=30), _host_of)
+    assert v2["issues"] == []
+    assert v2["comments"] == []
+
+
 # --- Le chemin « pas de signal, rien a creer » ------------------------------
 
 

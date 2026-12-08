@@ -48,7 +48,7 @@ name: Runner variance guard (#15574)
 #
 # ADVISORY PAR CONSTRUCTION : schedule + workflow_dispatch seulement, jamais
 # pull_request ni push -- un run ne peut jamais bloquer une PR. Le job
-# tourne sur ubuntu-latest (jamais self-hosted : l'observateur ne consume
+# tourne sur ubuntu-latest (jamais self-hosted : l'observateur ne consomme
 # pas ce qu'il observe).
 
 on:
@@ -108,31 +108,54 @@ jobs:
           set -euo pipefail
           python3 scripts/ci/check_runner_variance.py \
             --window-minutes "$WINDOW" --log-file log.json --json > decision.json
-          jq '{runs_measured, window_slow_runners, log_entries, signals: (.signals | length), issues: (.issues | length)}' decision.json
+          jq '{runs_measured, window_slow_runners, log_entries, signals: (.signals | length), issues: (.issues | length), comments: (.comments | length)}' decision.json
 
-      - name: Open one issue per signal (advisory -- names runner and host)
+      - name: Apply the decision (one issue per first crossing, one comment per growth)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ "$(jq -r '.measured // true' decision.json)" = "false" ]; then
-            echo "verdict degrade (measured=false) -- aucune issue"
+            echo "verdict degrade (measured=false) -- aucune issue, aucun commentaire"
             exit 0
           fi
-          COUNT=$(jq '.issues | length' decision.json)
+          COUNT=$(jq '(.issues | length) + (.comments | length)' decision.json)
           if [ "$COUNT" = "0" ]; then
-            echo "aucun signal nouveau -- aucune issue ouverte"
+            echo "aucun signal nouveau -- aucune issue ouverte, aucun commentaire"
             exit 0
           fi
+          # UNE issue NEUVE a la premiere traversee du seuil pour un runner,
+          # puis un COMMENTAIRE sur l'issue deja ouverte quand son compte
+          # croit : une issue neuve par croissance remplissait l'urne, dans
+          # une semaine ou le pool d'issues est deja en inflation (le motif
+          # de #31033). Le TITRE de l'issue de signal est stable (le runner
+          # et son hote) : c'est lui qui permet de retrouver l'issue a
+          # commenter.
+          #
           # Les issues sont ouvertes AVANT l'ecriture du log : si l'ouverture
           # echoue, le log n'est pas ecrit et le signal sera rejoue au
           # passage suivant -- un signal perdu ne se voit pas, un doublon se
           # voit.
-          jq -c '.issues[]' decision.json | while read -r issue; do
-            printf '%s' "$issue" | jq -r '.title' > issue_title.txt
-            printf '%s' "$issue" | jq -r '.body' > issue_body.md
-            gh issue create --title "$(cat issue_title.txt)" --body-file issue_body.md --label ci \
-              || gh issue create --title "$(cat issue_title.txt)" --body-file issue_body.md
+          jq -c '(.issues[] | . + {"action": "issue"}), (.comments[] | . + {"action": "comment"})' decision.json | while read -r entry; do
+            TITLE=$(printf '%s' "$entry" | jq -r '.title')
+            RUNNER=$(printf '%s' "$entry" | jq -r '.runner')
+            printf '%s' "$entry" | jq -r '.body' > issue_body.md
+            # L'issue ouverte de MEME TITRE : la croissance se commente
+            # dessus. La recherche se fait sur le runner (le titre porte
+            # aussi « #15574 », que le moteur de recherche interpreterait
+            # comme une reference d'issue).
+            EXISTING=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open \
+              --search "in:title \"${RUNNER}\"" --json number,title --limit 20 \
+              | jq -r --arg t "$TITLE" '.[] | select(.title == $t) | .number' | head -1)
+            if [ -n "$EXISTING" ]; then
+              gh issue comment "$EXISTING" --repo "${GITHUB_REPOSITORY}" --body-file issue_body.md \
+                || echo "commentaire NON pose sur l issue #${EXISTING}"
+              echo "croissance commentée sur l issue #${EXISTING} : ${TITLE}"
+            else
+              gh issue create --title "$TITLE" --body-file issue_body.md --label ci \
+                || gh issue create --title "$TITLE" --body-file issue_body.md
+              echo "issue ouverte : ${TITLE}"
+            fi
           done
 
       - name: Write the aged log to the data branch

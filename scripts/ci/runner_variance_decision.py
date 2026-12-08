@@ -216,6 +216,40 @@ def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[
     return signals
 
 
+def classify_new_signals(
+    signals: list[dict], signaled: dict[str, int]
+) -> tuple[list[dict], list[dict]]:
+    """Separe les signaux neufs en deux familles : OUVERTURE et CROISSANCE.
+
+    Une issue NEUVE a chaque croissance du compte remplissait l'urne : un
+    runner lent qui passe de 2 a 3 puis a 4 instances dans la journee
+    ouvrait trois issues -- dans une semaine ou le pool d'issues est deja en
+    inflation. C'est l'inverse du motif meme de #31033.
+
+    Le contrat retenu :
+    - **ouverture** : le runner n'a jamais ete signale (`signaled` ne porte
+      aucun compte pour lui, ou porte 0) -- UNE issue, a la premiere
+      traversee du seuil pour ce runner ;
+    - **croissance** : le runner a deja ete signale et son compte AUGMENTE --
+      l'issue de signal est deja ouverte, le fait se dit DEDANS, en
+      commentaire sur elle.
+
+    Le filtre par COMPTE reste le contrat de l'arbitrage : un runner dont le
+    compte ne bouge pas n'est ni re-signal ni re-commente.
+    """
+    ouverture: list[dict] = []
+    croissance: list[dict] = []
+    for signal in signals:
+        deja = signaled.get(signal["runner"], 0)
+        if signal["hit_count"] <= deja:
+            continue
+        if deja == 0:
+            ouverture.append(signal)
+        else:
+            croissance.append(signal)
+    return ouverture, croissance
+
+
 def select_new_signals(signals: list[dict], signaled: dict[str, int]) -> list[dict]:
     """Filtre les signaux dont le compte a CHANGE depuis le dernier passage.
 
@@ -226,8 +260,13 @@ def select_new_signals(signals: list[dict], signaled: dict[str, int]) -> list[di
     l'arbitrage -- et un runner qui tombe sous le seuil perd son etat
     (absent des signaux courants, il ne reste pas dans l'etat ecrit) : une
     re-accumulation le re-signale.
+
+    C'est l'UNION des deux familles d'`classify_new_signals` (ouverture +
+    croissance) : le filtre ne change pas, seule la REPARTITION entre
+    « ouvrir une issue » et « commenter l'issue ouverte » est nouvelle.
     """
-    return [s for s in signals if s["hit_count"] > signaled.get(s["runner"], 0)]
+    ouverture, croissance = classify_new_signals(signals, signaled)
+    return ouverture + croissance
 
 
 def next_signaled(signals: list[dict]) -> dict[str, int]:
@@ -284,6 +323,38 @@ def render_issue_body(signal: dict) -> str:
     return "\n".join(lines)
 
 
+def render_comment_body(signal: dict, previous_count: int) -> str:
+    """Rend le commentaire de CROISSANCE : le compte a bouge, l'issue reste.
+
+    L'issue de signal porte un TITRE STABLE (le runner et son hote) : la
+    croissance du compte se dit DEDANS, en commentaire, pas dans une issue
+    neuve -- une issue neuve par croissance remplissait l'urne (#31033).
+    """
+    lines = [
+        f"## CROISSANCE {signal['runner']} (hote {signal['host']})",
+        "",
+        f"Le compte passe de {previous_count} a {signal['hit_count']} instances "
+        f">= 3x la mediane du pool sur 24 h.",
+        "",
+    ]
+    for hit in signal.get("hits", []):
+        lines.append(
+            f"- {hit.get('ts')} -- {hit.get('job')} : "
+            f"{hit.get('duration_minutes')} min vs mediane "
+            f"{hit.get('pool_median_minutes')} min "
+            f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+        )
+    lines += [
+        "",
+        "Le signal est deja ouvert : cette croissance se dit ici, elle n'ouvre "
+        "pas une issue neuve (le pool d'issues ne doit pas gonfler -- #31033).",
+        "",
+        f"Log glissant : branche `{DATA_BRANCH}`, fichier "
+        f"`{LOG_FILE_NAME}` (fenetre de 24 h).",
+    ]
+    return "\n".join(lines)
+
+
 def decide(
     runs: list[dict],
     prior_log_text: str,
@@ -298,9 +369,14 @@ def decide(
     """Rend la decision du moniteur pour une fenetre mesuree et un log lu.
 
     Le verdict porte ce que l'organe doit ecrire (le log vielli) et ce que
-    le workflow doit faire (les issues de signal). Sans signal nouveau, la
-    liste des issues est VIDE : rien n'est a ouvrir, et le log n'est ecrit
-    que pour vieillir.
+    le workflow doit faire (les issues de signal ET les commentaires de
+    croissance). Sans signal nouveau, les deux listes sont VIDES : rien
+    n'est a ouvrir, rien n'est a commenter, et le log n'est ecrit que pour
+    vieillir.
+
+    Deux familles, deux gestes : une issue NEUVE a la premiere traversee du
+    seuil pour un runner, puis un COMMENTAIRE sur l'issue deja ouverte quand
+    son compte croit (une issue neuve par croissance remplissait l'urne).
     """
     entries, signaled = parse_log_document(prior_log_text or "")
     window_slow = find_slow_instances(
@@ -309,12 +385,12 @@ def decide(
     )
     log = merge_log(entries, window_slow, now, host_of, window_hours=window_hours)
     all_signals = evaluate_signals(log, min_hits=min_hits)
-    new_signals = select_new_signals(all_signals, signaled)
+    ouverture, croissance = classify_new_signals(all_signals, signaled)
     return {
         "runs_measured": len(runs),
         "window_slow_runners": sorted(window_slow),
         "log_entries": len(log),
-        "signals": new_signals,
+        "signals": ouverture + croissance,
         "all_signals": all_signals,
         "log_document": render_log_document(log, next_signaled(all_signals)),
         "issues": [
@@ -325,7 +401,19 @@ def decide(
                 "title": issue_title(signal),
                 "body": render_issue_body(signal),
             }
-            for signal in new_signals
+            for signal in ouverture
+        ],
+        "comments": [
+            {
+                "runner": signal["runner"],
+                "host": signal["host"],
+                "hit_count": signal["hit_count"],
+                "previous_count": signaled.get(signal["runner"], 0),
+                "title": issue_title(signal),
+                "body": render_comment_body(
+                    signal, signaled.get(signal["runner"], 0)),
+            }
+            for signal in croissance
         ],
         "advisory": True,
     }

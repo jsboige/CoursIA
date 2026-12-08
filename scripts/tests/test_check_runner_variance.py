@@ -164,17 +164,27 @@ def test_chaque_step_du_workflow_passe_bash_n():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def test_le_workflow_ne_cherche_plus_issue_par_titre():
-    """La garde ne lit ni n'ecrit dans une issue : le log vit dans la branche.
+def test_le_workflow_ne_modifie_pas_l_issue_de_suivi():
+    """La garde ne MODIFIE pas une issue de suivi : le log vit dans la branche.
 
     C'est le coeur de #31033 : une issue de suivi ne peut jamais etre fermee
-    sans perdre l'etat du garde, et elle encombre l'urne.
+    sans perdre l'etat du garde, et elle encombre l'urne. Le workflow n'edite
+    donc le corps d'aucune issue (`gh issue edit`), et il n'atteint pas la
+    cible par l'API de recherche brute (`search/issues`).
+
+    Ce qui a change le 08/12 (demande du coordinateur, review 6232257039) :
+    la CROISSANCE du compte se dit en COMMENTAIRE sur l'issue de SIGNAL que
+    la garde elle-meme a ouverte -- pas sur l'issue de suivi, et pas dans une
+    issue neuve (une issue neuve par croissance remplissait l'urne). Le
+    TITRE de l'issue de signal est stable (le runner et son hote) : c'est lui
+    qui sert de cle, et la correspondance est EXACTE.
     """
     texte = WORKFLOW.read_text(encoding="utf-8")
     assert "search/issues" not in texte
-    assert "in:title" not in texte
-    assert "gh issue comment" not in texte
     assert "gh issue edit" not in texte
+    # Le commentaire vise l'issue de SIGNAL, trouvee par son titre exact.
+    assert "gh issue comment" in texte
+    assert "select(.title == $t)" in texte
 
 
 def test_le_workflow_ouvre_une_issue_seulement_sur_signal():
