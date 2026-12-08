@@ -545,6 +545,12 @@ jobs:
         allow-axioms: ${{ matrix.axiom-allow-axioms || '' }}
         fail-on-sorry: ${{ matrix.axiom-fail-on-sorry || 'true' }}
         include-i18n-siblings: ${{ matrix.axiom-include-i18n-siblings || 'false' }}
+        # Declarations epinglees (cle `axiom-declarations` du manifeste,
+        # opt-in) : chaque module sonde EN PLUS de son enumeration les noms
+        # que SA propre source nomme par une commande `#print axioms` vivante
+        # -- c'est ce qui execute la commande d'un lac temoin, que
+        # l'enumeration ne voit jamais. Absente = '' -> enumeration seule.
+        declarations: ${{ matrix.axiom-declarations || '' }}
     # Le wrapper lean-conway.yml portait aussi une seconde jambe, bloquante,
     # sur les deux modules showcase. Les trois cles restent optionnelles :
     # hors conway, une valeur matricielle absente interpole en '' et le step

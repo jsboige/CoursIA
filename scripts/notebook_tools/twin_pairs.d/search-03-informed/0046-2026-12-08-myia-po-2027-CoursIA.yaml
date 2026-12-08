@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 31df1d76aadcf6c8c9869577c207f9eec495df49
+csharp_sha: 5b5b1c5f5223668bee8b5bbf75e0d5be52304f7e
+content_python_sha: 4b890b49b18b9f744623fdf4fffbf8872eb3f4fdd15170a6193f3e7dd3a4d9eb
+content_csharp_sha: 20ba8536a810f46fe5239bf07fc8129a95adecb7517dad456254260b7ca1498e
+reason: 'Cellule 13 : la paire nommee pour le maximum relatif est celle du maximum
+  relatif (Paris -> Strasbourg, 9,0 %), plus celle du maximum en km (Rennes -> Strasbourg,
+  +57,9 km). Carnet re-execute, 37 cellules, 0 erreur.'
+audit_kind: manual
