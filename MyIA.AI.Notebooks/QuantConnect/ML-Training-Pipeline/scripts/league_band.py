@@ -26,7 +26,7 @@ import argparse
 import json
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -64,12 +64,17 @@ class Step:
     fallback: bool
     max_skipped_drift: float
     max_receiver_gap: float
+    capped: int = 0
 
 
 def execute(drifted: np.ndarray, target: np.ndarray, beta: float | None,
-            skip: np.ndarray | None = None) -> Step:
+            skip: np.ndarray | None = None, cap: float = math.inf) -> Step:
     """Exécute une décision sous bande relative `beta`, ou avec un masque `skip` imposé
-    (témoin aléatoire) : les lignes tenues du masque ne sont pas ajustées."""
+    (témoin aléatoire) : les lignes tenues du masque ne sont pas ajustées.
+
+    `cap` (κ, #31105) : plafond de position en multiples de 1/M. Une ligne tenue dont le
+    poids dérivé dépasse κ/M revient à 1/M même si elle est dans la bande ; κ = ∞ (défaut)
+    redonne la bande seule. Le plafond ne s'applique pas sous un masque `skip`."""
     w = np.asarray(drifted, dtype=float)
     t = np.asarray(target, dtype=float)
     m = int(np.count_nonzero(t > EPS))
@@ -77,10 +82,15 @@ def execute(drifted: np.ndarray, target: np.ndarray, beta: float | None,
         raise ValueError("target holds no line")
     held = (w > EPS) & (t > EPS)
     drift = np.abs(w - t) * m  # écart relatif à 1/M sur les lignes tenues
+    capped = np.zeros_like(held)
     if skip is None:
         if beta is None or beta < 0:
             raise ValueError(f"beta must be >= 0, got {beta}")
+        if not cap >= 1.0:
+            raise ValueError(f"cap must be >= 1, got {cap}")
         keep = held & (drift <= beta)
+        capped = keep & (w * m > cap)
+        keep = keep & ~capped
     else:
         keep = held & np.asarray(skip, dtype=bool)
     new = t.copy()
@@ -102,7 +112,8 @@ def execute(drifted: np.ndarray, target: np.ndarray, beta: float | None,
     gap = np.abs(new[receivers] - 1.0 / m) * m if receivers.any() else np.zeros(0)
     return Step(new, delta[delta > EPS], int(held.sum()), int(keep.sum()), fallback,
                 float(drift[keep].max()) if keep.any() else 0.0,
-                float(gap.max()) if gap.size else 0.0)
+                float(gap.max()) if gap.size else 0.0,
+                0 if fallback else int(capped.sum()))
 
 
 @dataclass
@@ -117,15 +128,17 @@ class BandRun:
     max_skipped_drift: float
     max_receiver_gap: float
     max_weight: float
+    capped: list[int] = field(default_factory=list)
 
 
 def run_band(ctx: lr.Context, base: lr.Run, beta: float | None,
              rng: np.random.Generator | None = None,
-             skip_counts: list[int] | None = None) -> BandRun:
+             skip_counts: list[int] | None = None, cap: float = math.inf) -> BandRun:
     """Rejoue la suite des cibles de `base` (un passage de `simulate`) sous bande `beta`.
 
     Avec `rng` et `skip_counts`, témoin négatif : à chaque décision, `skip_counts[q]`
     lignes tenues tirées au hasard ne sont pas ajustées, au lieu des plus petits écarts.
+    `cap` : plafond de position κ de `execute` (#31105), ignoré par le témoin.
     """
     if len(base.rebalances) != len(ctx.decisions):
         raise ValueError("base run must carry one rebalance per decision")
@@ -135,7 +148,7 @@ def run_band(ctx: lr.Context, base: lr.Run, beta: float | None,
     values = panel.returns
     weights = np.zeros(len(panel.ids))
     last = len(panel.weeks) - 1
-    net, orders, held, skipped = [], [], [], []
+    net, orders, held, skipped, capped = [], [], [], [], []
     fallbacks = 0
     drift_max = gap_max = weight_max = 0.0
     for q, d in enumerate(decisions):
@@ -148,10 +161,11 @@ def run_band(ctx: lr.Context, base: lr.Run, beta: float | None,
                 mask[rng.choice(eligible, size=n, replace=False)] = True
             step = execute(weights, target, None, skip=mask)
         else:
-            step = execute(weights, target, beta)
+            step = execute(weights, target, beta, cap=cap)
         orders.append(step.orders)
         held.append(step.held)
         skipped.append(step.skipped)
+        capped.append(step.capped)
         fallbacks += int(step.fallback)
         drift_max = max(drift_max, step.max_skipped_drift)
         gap_max = max(gap_max, step.max_receiver_gap)
@@ -164,7 +178,7 @@ def run_band(ctx: lr.Context, base: lr.Run, beta: float | None,
             weights = weights * (1.0 + r) / (1.0 + gross)
             weight_max = max(weight_max, float(weights.max()))
     return BandRun(np.asarray(net), orders, held, skipped, fallbacks, drift_max, gap_max,
-                   weight_max)
+                   weight_max, capped)
 
 
 def net(run: BandRun, ctx: lr.Context, ratio: float, tau: float) -> np.ndarray:

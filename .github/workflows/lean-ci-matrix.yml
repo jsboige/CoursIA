@@ -24,11 +24,17 @@ name: Lean CI Matrix
 # GATE_SELF_COVER.
 #
 # SUSPENSION D'UNE JAMBE (#28095, tracker #29362) : une entree de
-# manifeste peut porter la cle `ci-leg: suspended-until-cached` -- ce lac
-# n'est alors pas declenche par le self-cover du gate. Le lac reste
-# DECLARE (ses `paths` restent dans l'union ci-dessous) : une PR qui
-# touche le lac ou son lakefile garde sa jambe, et le red que le lac
-# produit alors reste un red honnete.
+# manifeste peut porter la cle `ci-leg: suspended-until-cached` -- la
+# jambe n'est alors JAMAIS dispatchee (decision du coordinateur du
+# 08/12) : ni par le self-cover du gate, ni par une PR qui touche le lac
+# ou son lakefile. Le dispatcher la saute en l'ecrivant au resume du
+# job, avec son tracker (output `suspended-legs` + annotation
+# `::warning::` + resume d'etape) ; une jambe suspendue sans
+# `ci-leg-tracker` reste REFUSEE (sortie 2). Jamais de
+# `continue-on-error`. Le lac reste DECLARE (ses `paths` restent dans
+# l'union ci-dessous) : la garde de declaration le voit toujours. Tant
+# que le cache du rev epingle n'existe pas, ce lac n'est compile nulle
+# part dans la matrice -- le trou porte le nom de son tracker (#29465).
 #
 # Un lake migre ici en DEUX temps dans la MEME PR : suppression de son
 # dispatcher lean-<lake>.yml + entree dans ci_lakes.json + chemin dans
@@ -297,10 +303,10 @@ on:
       # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
       # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
       # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lake-manifest.json'
       # Self-cover B.3 herite du wrapper lean-serre.yml supprime (#17336) :
       # le moteur d'axiomes change -> le gate axiom de serre100 rejoue.
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
@@ -339,6 +345,10 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
@@ -617,10 +627,10 @@ on:
       # linear_lean (LINEAR, marche 1 de la Fille 3.1 -- Epic Origami #24838,
       # socle chapitres 1-2 d'Axler en marches .lean, Mathlib v4.33.0).
       # Baseline "4" = sorry-cibles d'exercices documentees (mandat 2026-11-03).
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/linear_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lake-manifest.json'
       # Self-cover B.3 herite du wrapper lean-serre.yml supprime (#17336) :
       # le moteur d'axiomes change -> le gate axiom de serre100 rejoue.
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
@@ -659,6 +669,10 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lean-toolchain'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/lake-manifest.json'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lakefile.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lean-toolchain'
@@ -726,6 +740,10 @@ jobs:
     outputs:
       any: ${{ steps.dispatch.outputs.any }}
       lake-set: ${{ steps.dispatch.outputs.lake-set }}
+      # Jambes suspendues que le dispatcher a sautees (decision du 08/12
+      # sur #29362) : chacune avec son tracker -- l'ecriture au resume du
+      # job est faite par le dispatcher lui-meme, ci-dessous.
+      suspended-legs: ${{ steps.dispatch.outputs.suspended-legs }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -760,10 +778,18 @@ jobs:
           cat "$RUNNER_TEMP/changed.txt"
       - name: Dispatch lakes from manifest
         id: dispatch
+        # Une jambe `ci-leg: suspended-until-cached` n'est JAMAIS
+        # dispatchee, y compris sur une PR qui touche le lac (decision du
+        # 08/12 sur #29362) : le dispatcher la saute en l'ecrivant au
+        # resume de cette etape avec son tracker (annotation
+        # `::warning::` + resume Markdown) et a l'output
+        # `suspended-legs`. Un build qui n'a pas eu lieu ne se lit pas
+        # comme un fait (lecon #21999).
         run: |
           python3 scripts/lean/lake_matrix_dispatch.py \
             --changed-file "$RUNNER_TEMP/changed.txt" \
-            --outputs-file "$GITHUB_OUTPUT"
+            --outputs-file "$GITHUB_OUTPUT" \
+            --summary-file "$GITHUB_STEP_SUMMARY"
           echo "--- lake-set ---"
           cat "$GITHUB_OUTPUT"
 

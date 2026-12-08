@@ -133,6 +133,16 @@ appellera avant tout ordre :
   proportion, en parts entières. Sans cette contrainte, l'adaptateur du courtier refusait
   l'achat après l'envoi des ventes. La mesure sur 2005-2026 et le choix de cet ordre sont
   dans #19113.
+- Par défaut, l'écart des lignes que la bande garde reste en caisse. L'option
+  `redistribute_residual` (`--band-residual` dans le cycle, désactivée par défaut) le répartit
+  entre les lignes qui traitent, au prorata de leur cible : c'est la règle de bande exacte de
+  la simulation de ligue (#30699). L'exposition cible totale est conservée. Mesurée sur #31107 :
+  elle supprime la caisse dormante, mais elle concentre le résidu sur les rares lignes qui
+  traitent (poids maximal et nombre d'ordres en hausse). L'option `bound_residual`
+  (`--band-residual-bound`, désactivée par défaut, seulement avec la précédente) plafonne
+  chaque ligne servie au bord de sa propre bande ; ce qui dépasse reste en caisse. Mesurée
+  sur #31150 : le poids maximal reste dans la promesse de la bande, mais selon la largeur
+  de bande elle place trop peu de caisse ou ajoute trop d'ordres ; elle reste désactivée.
 - Les achats sont dimensionnés sur le **pire cas** de chaque ordre quand l'adaptateur le
   fournit (`worst_cash_need` : prix limite et commission ; une vente compte au plus bas de
   son collier, commission déduite), c'est-à-dire sur ce que son propre contrôle mesure. Une
