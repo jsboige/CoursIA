@@ -359,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
             "resout au moins un fichier."
         )
     )
-    default_root = Path(__file__).resolve().parents[1]
+    default_root = Path(__file__).resolve().parents[2]
     parser.add_argument(
         "--root",
         type=Path,

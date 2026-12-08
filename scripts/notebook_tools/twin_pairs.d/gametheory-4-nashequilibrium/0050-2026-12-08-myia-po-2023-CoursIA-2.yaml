@@ -1,0 +1,26 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 65cb7847f6543b897dc4ccaf9708e54471c9556a
+csharp_sha: e83ab896d390942ef61dd6583ca81f3e7de773a0
+content_python_sha: e6642becdd7e7934391c7906187339c8001d25582563330ad45cc0acff868628
+content_csharp_sha: 2618cb61e8f441778a3cb9a16043dc0b1a0b3982a4fa25d167ddfe694d109f7d
+reason: 'Audit manuel des deux cotes, lus en entier : le segment d equilibres du jeu
+  asymetrique 3x2 est porte des deux cotes avec les MEMES formes exactes -- famille
+  (3/4 - t, 1/4, t) x (1/2, 1/2) pour t dans [0, 3/4], gain de Col 5/2 - t, point
+  interieur t = 3/8 (gains (2, 17/8)), extremites (2, 5/2) et (2, 7/4) -- et la meme
+  conclusion de portee : nashpy 0.0.43 parcourt 21 couples de supports non vides dont
+  (3,2), dont le systeme d indifference est singulier, et la routine renvoie les deux
+  extremites sans la famille entiere. Cote Python : 4 cellules Markdown ajoutees en
+  section 7 (temoign exact et lecture du resultat). Cote C# : 7 cellules Markdown
+  ajoutees ou reecrites (sections 4, 6.1, 6.2, 6.3 et conclusion). Aucune cellule
+  de code, aucune sortie, aucun execution_count modifie de part et d autre : 0 ligne
+  du diff contre origin/main ne touche execution_count, outputs, cell_type ni metadata,
+  donc aucune re-execution due (C.3). Variation symetrique de fait (les deux cotes
+  portent le meme segment) mais asymetrique de decoupage (le Python porte le temoign
+  exact table, le C# porte la lecture en 6.1) : le classement divergent de l outil
+  est ecarte par la lecture humaine des deux cotes. Verification exacte en fractions
+  : gains des trois lignes de Row contre tau = (1/2, 1/2), chaine des meilleures reponses
+  en q, condition d indifference de Col en s1, famille balayee sur six valeurs de
+  t, nashpy 0.0.43 renvoyant 2 points. Attestation posee en DERNIERE operation (cf
+  #8957), apres le commit de contenu.'
+audit_kind: manual
