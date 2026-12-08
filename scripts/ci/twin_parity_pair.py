@@ -270,7 +270,12 @@ def verdict_paire(
         rec_cpy, rec_ccs = _cmp_pair_shas(audit)
         if use_content:
             py_drift = (cur_cpy is not None and cur_cpy != rec_cpy)
-            cs_drift = (cur_ccs is not None and cur_ccs != rec_ccs)
+            # #31112 : un cote NON DECLARE n'est jamais evalue (cf. le bloc
+            # MISSING ci-dessus). Une empreinte d'audit residuelle sur ce cote
+            # ne fabrique donc pas de drift : sans cette porte, `cur_ccs`
+            # valait None et le message ci-dessous levait un TypeError.
+            cs_drift = (cs is not None and cur_ccs is not None
+                        and cur_ccs != rec_ccs)
             no_baseline = (cur_cpy is None or (cs is not None and cur_ccs is None))
             if py_drift:
                 details.append(f"Python a drift (content) : {str(rec_cpy)[:8]} -> {cur_cpy[:8]}")
@@ -278,7 +283,13 @@ def verdict_paire(
                 details.append(f"C# a drift (content) : {str(rec_ccs)[:8]} -> {cur_ccs[:8]}")
         else:
             py_drift = (rec_py is not None and cur_py != rec_py)
-            cs_drift = (rec_cs is not None and cur_cs != rec_cs)
+            # #31112 : meme porte que la branche contenu. Le cas mesure par la
+            # revue de #30940 : paire Python+Rust sans C# declare, dont l'audit
+            # (anterieur au mode contenu) porte encore un `csharp_sha`. Sans la
+            # porte `cs is not None`, `cs_drift` devenait vrai pour un cote
+            # absent et `cur_cs[:8]` levait `TypeError: 'NoneType' ...`.
+            cs_drift = (cs is not None and rec_cs is not None
+                        and cur_cs is not None and cur_cs != rec_cs)
             no_baseline = (rec_py is None or (cs is not None and rec_cs is None))
             if py_drift:
                 details.append(f"Python a drift : {rec_py[:8]} -> {cur_py[:8]}")
