@@ -16,14 +16,21 @@ What the admission does, and what it deliberately does not:
 * A name declared by a source the harness can read without running Lean
   (the project's own ``.lean`` files, then the local Mathlib index built by
   ``scripts/lean/mathlib_decl_index.py``) is CONFIRMED and enters as is.
-* A name none of them declares is NOT refused. It enters LABELLED
-  ``[unconfirmed name ...]``. Those sources are an under-approximation of
-  what Lean knows: the index stores short names only -- no namespace, no
-  Lean core, no constructors, no structure projections -- so it confirmed
-  4 of 22 real names sampled on 07/12 and a refusal on its silence refused
-  ``Nat.add_zero`` and ``Eq.refl``. A static source can confirm a name, it
-  cannot refute one; refusing needs Lean's own environment (#31082).
-* Only a name that is not a single Lean identifier is refused.
+* When the exact oracle is present -- the ``env.constants`` dump written by
+  ``scripts/lean/lean_environment_index.py`` for this lake's
+  ``(toolchain, Mathlib revision)`` key -- it decides: a name it holds is
+  CONFIRMED (``lean-environment``), a name it does not hold is REFUSED
+  (``not_in_environment``). Lean's environment is the only complete source;
+  it is what authorises a refusal (#31082).
+* A name none of them declares is NOT refused when there is no oracle. It
+  enters LABELLED ``[unconfirmed name ...]``. The readable sources are an
+  under-approximation of what Lean knows: the index stores short names only
+  -- no namespace, no Lean core, no constructors, no structure projections
+  -- so it confirmed 4 of 22 real names sampled on 07/12 and a refusal on its
+  silence refused ``Nat.add_zero`` and ``Eq.refl``. A static source can
+  confirm a name, it cannot refute one. An oracle that is absent, empty or
+  of another key (stale) is the same named state: no refusal.
+* Only a name that is not a single Lean identifier is refused otherwise.
 """
 
 import os
@@ -49,6 +56,9 @@ NAMESPACE_END_RE = re.compile(r"^end(?:\s+(\S+))?\s*$")
 
 MATHLIB_INDEX_STATE: Dict[str, object] = {
     "loaded": False, "index": None, "error": None,
+}
+ENVIRONMENT_INDEX_STATE: Dict[str, object] = {
+    "loaded": False, "index": None, "error": None, "lake_root": None,
 }
 COMMENT_TOKEN_RE = re.compile(r"(?=-/|/-|--)")
 
@@ -194,6 +204,30 @@ def mathlib_index_or_none():
     return MATHLIB_INDEX_STATE["index"]
 
 
+def environment_index_or_none(lake_root=None):
+    """The exact ``env.constants`` oracle for a lake, or None with the reason.
+
+    The oracle is consulted only for the lake that wrote it: the consumer
+    refuses an index whose ``(toolchain, Mathlib revision)`` key differs from
+    the lake's, so a stale dump is never a refusal (``lean_environment_index``
+    raises and the reason lands in ``ENVIRONMENT_INDEX_STATE["error"]``).
+    Absent, empty, unreadable and stale all land in the same state: no oracle,
+    therefore no refusal (absence of verdict, #24581).
+    """
+    if ENVIRONMENT_INDEX_STATE["loaded"] and \
+            ENVIRONMENT_INDEX_STATE["lake_root"] == str(lake_root or ""):
+        return ENVIRONMENT_INDEX_STATE["index"]
+    ENVIRONMENT_INDEX_STATE.update(
+        {"loaded": True, "index": None, "error": None,
+         "lake_root": str(lake_root or "")})
+    try:
+        from .lean_environment_index import load_index
+        ENVIRONMENT_INDEX_STATE["index"] = load_index(lake_root)
+    except Exception as exc:  # absent / empty / stale: a named state, no crash
+        ENVIRONMENT_INDEX_STATE["error"] = f"{type(exc).__name__}: {exc}"
+    return ENVIRONMENT_INDEX_STATE["index"]
+
+
 def lake_name_suggestions(raw: str, local: set, limit: int = 5) -> List[str]:
     """Exact lake names sharing the short name of ``raw``, shortest first."""
     short = raw.rsplit(".", 1)[-1]
@@ -206,13 +240,15 @@ def lake_name_suggestions(raw: str, local: set, limit: int = 5) -> List[str]:
 def admit_discovered_lemma(name: str, filepath: str) -> Dict:
     """Decide on what evidence a discovered-lemma name enters the state.
 
-    ``admitted`` is False only for a name that is not a single Lean
-    identifier. Otherwise ``source`` says what declares the name:
-    ``"lake"`` or ``"mathlib-index"`` (confirmed), or ``"unconfirmed"`` --
-    declared by none of the consulted sources, which ``consulted`` names.
-    A refusal would need those sources to be complete, and they are not: the
-    index records declaration names without their namespace and holds no
-    Lean core, no constructor and no projection.
+    ``admitted`` is False for a name that is not a single Lean identifier,
+    and -- when the exact oracle is present for this lake -- for a name Lean's
+    own environment does not hold. Otherwise ``source`` says what declares the
+    name: ``"lake"``, ``"lean-environment"`` or ``"mathlib-index"``
+    (confirmed), or ``"unconfirmed"`` -- declared by none of the consulted
+    sources, which ``consulted`` names. Without the oracle, a refusal would
+    need those sources to be complete, and they are not: the index records
+    declaration names without their namespace and holds no Lean core, no
+    constructor and no projection.
     """
     raw = (name or "").strip()
     if not raw:
@@ -222,6 +258,7 @@ def admit_discovered_lemma(name: str, filepath: str) -> Dict:
 
     consulted: List[str] = []
     local: set = set()
+    lake_root = None
     if filepath:
         try:
             lake_root, _module = resolve_lake_module(filepath)
@@ -231,6 +268,17 @@ def admit_discovered_lemma(name: str, filepath: str) -> Dict:
             local = set()
     if raw in local:
         return {"admitted": True, "source": "lake", "name": raw}
+
+    oracle = environment_index_or_none(lake_root)
+    if oracle is not None:
+        consulted.append("Lean's own environment (env.constants)")
+        if oracle.contains(raw):
+            return {"admitted": True, "source": "lean-environment", "name": raw,
+                    "oracle": oracle.key}
+        # Only a complete source authorises a refusal; the environment is one.
+        return {"admitted": False, "reason": "not_in_environment", "name": raw,
+                "oracle": oracle.key,
+                "suggestions": lake_name_suggestions(raw, local)}
 
     index = mathlib_index_or_none()
     short = raw.rsplit(".", 1)[-1]
@@ -251,6 +299,34 @@ def admit_discovered_lemma(name: str, filepath: str) -> Dict:
             "suggestions": lake_name_suggestions(raw, local),
             "short_name_declared": short_declared,
             "index_error": index_error}
+
+
+def refusal_payload(decision: Dict) -> Dict:
+    """The JSON an agent receives when a discovered-lemma name is refused.
+
+    Pure: the caller logs and returns. Kept here, next to the evidence that
+    authorises each refusal, rather than in the tool that relays it.
+    """
+    reason = decision.get("reason")
+    name = decision.get("name")
+    if reason == "invalid_identifier":
+        message = (
+            f"Lemma {name!r} was not admitted: it is not a single Lean "
+            f"declaration name. Pass one name per call -- dots are "
+            f"allowed, spaces, commas and slashes are not "
+            f"(example: 'Nat.add_zero')."
+        )
+    elif reason == "not_in_environment":
+        message = (
+            f"Lemma {name!r} was not admitted: Lean's own environment "
+            f"does not hold this name (exact oracle "
+            f"{decision.get('oracle')!r}). Get the exact name from "
+            f"search_mathlib or search_via_lsp before adding it."
+        )
+    else:
+        message = "Lemma name is empty; nothing was admitted."
+    return {"error": message, "admitted": False, "reason": reason,
+            "suggestions": decision.get("suggestions") or []}
 
 
 def unconfirmed_notes(decision: Dict) -> List[str]:
