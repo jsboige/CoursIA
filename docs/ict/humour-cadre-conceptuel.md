@@ -1,4 +1,4 @@
-> REFERENCE — vivante — première rédaction 2026-12-08
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 # Cadre conceptuel de l'humour — posé avant toute nouvelle mesure
 
@@ -68,6 +68,18 @@ Deux précautions, et elles sont décisives :
 
 Le cas du mainteneur est instructif et il le dit lui-même : cette blague est « une prouesse de compression pure », sans charge affective ni portée cathartique. C'est le cas **le plus favorable** à un instrument textuel — et l'instrument a échoué dessus. Les paliers 5 et 6, où vit l'humour qu'il préfère, sont plus loin encore.
 
+**Confrontation à la phrase du Concern de septembre.** Le mainteneur écrit, le 03/09 : « Le lexical, c'est le niveau "pipi caca" de l'humour ». La phrase dit deux choses à cette grille.
+
+- **Un jugement sur les instruments**, que ce document partage : un instrument qui ne lit que des mots ne voit qu'une seule classe de régularité, et il la voit sans l'observateur qui la possède. Le mainteneur demande, dans le même commentaire, des étapes intermédiaires entre « la mouche du lexical et le bazooka des représentations internes des LLMs » : « un peu de narration, d'empathie, de sémantique ». La grille en nomme deux — la narration au palier 2, la sémantique au palier 3. L'empathie n'y a pas de palier : elle est du côté de la relation définie au §3, dont le §5 dit qu'elle n'est pas une propriété du texte seul ; le §6 en tire la conséquence pour la mesure (niveau 5).
+- **Un rang dans la chronologie**, si la phrase en est une : le lexical serait tout en **bas**, à l'origine de la chronologie que le mainteneur demande ensuite de poursuivre (« ce qu'un enfant trouve successivement drôle et plus drôle au cours des étapes de sa vie »). Or la grille le place au palier 3, après le perceptif et le scénario, et range « les tabous » au palier 5, presque en haut.
+
+Deux lectures rendent compte de l'écart. **Ce document n'en choisit aucune** tant que la littérature développementale n'est pas archivée (§7) :
+
+- *La grille se lit par la classe de régularité, non par la forme du mot.* Le « pipi caca » est lexical par la forme seulement. La régularité en jeu n'y est pas un double sens : c'est qu'un mot soit interdit dans l'entourage, et qu'on le dise. Si cette régularité est bien la première acquise, alors la grille a deux défauts : elle n'a pas de ligne pour elle, et sa ligne 5 en mélange deux — la transgression d'une interdiction, et la moquerie de soi ou du groupe sans rompre le lien. Le palier 3, lui, ne décrit que le double sens : la « mouche du lexical ».
+- *La phrase est une image, non une datation.* « Pipi caca » qualifierait alors l'instrument lexical par ce qu'il y a de plus grossier à sa portée, sans rien affirmer sur l'âge où cela fait rire : il n'y a pas d'écart à expliquer.
+
+Un constat ne dépend d'aucune des deux lectures : **la ligne 5 range sous un même palier deux régularités différentes**, « les tabous » et « le second degré », que rien dans ce document ne permet de dater ensemble. La correction à apporter dépend de la datation : partager la ligne 5, lui ajouter un palier pour la transgression, ou déplacer le lexical. Elle se décidera sur les âges publiés pour trois régularités — les mots tabous, le renversement narratif, le double sens. D'ici là, la ligne 5 se lit comme deux lignes en attente, et l'ordre des paliers 3 à 5 comme non établi.
+
 ## 5. Les dimensions en jeu, et ce qu'un instrument textuel peut en voir
 
 | Dimension | Ce qu'elle est | Visible d'un texte seul ? |
@@ -93,7 +105,7 @@ Le prochain pré-enregistrement doit viser le **niveau 3**, avec un observateur 
 
 ## 7. Ce qui manque, et qui est demandé au registre
 
-La boussole du §4 a besoin de la littérature développementale sur l'humour (ce qu'un enfant trouve drôle, dans quel ordre, à quel âge). **Aucune copie de cette littérature n'est au gisement** : une recherche par auteur et par titre dans `G:\Mon Drive\MyIA\IA\Bibliographie IA` ne rend rien sur les stades de développement de l'humour. Conformément à la règle bibliographique du dépôt, aucun palier ne reçoit d'attribution tant que la copie n'est pas archivée et lue.
+La boussole du §4 a besoin de la littérature développementale sur l'humour (ce qu'un enfant trouve drôle, dans quel ordre, à quel âge). **Aucune copie de cette littérature n'est au gisement** : une recherche par auteur et par titre dans `G:\Mon Drive\MyIA\IA\Bibliographie IA` ne rend rien sur les stades de développement de l'humour. Conformément à la règle bibliographique du dépôt, aucun palier ne reçoit d'attribution tant que la copie n'est pas archivée et lue. La confrontation du §4 dit ce que cette lecture devra dater en premier : les trois régularités — mots tabous, renversement narratif, double sens — dont l'ordre relatif décide du partage de la ligne 5.
 
 Une demande de dépôt est portée au registre des questions user. En attendant, le §4 reste une grille de lecture déclarée comme telle — pas une taxonomie attribuée.
 
@@ -110,6 +122,7 @@ Une demande de dépôt est portée au registre des questions user. En attendant,
 - Il n'ajoute aucune mesure et ne déplace aucun seuil.
 - Il ne remplace pas le cadre par un indicateur : le refus d'un score composite ou d'un compte de branches reste entier.
 - Il n'attribue aucune source non archivée ; les deux références citées sont lues dans leur copie du gisement.
+- Il ne tranche pas l'ordre des paliers : confrontée à la phrase du Concern de septembre (§4), la grille garde ses deux lectures ouvertes jusqu'à la littérature archivée.
 
 ## Sources lues pour ce document
 
