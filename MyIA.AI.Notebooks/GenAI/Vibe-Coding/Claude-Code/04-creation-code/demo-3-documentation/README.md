@@ -105,7 +105,7 @@ pip install -e .
 ```
 
 ## Quick Start
-Exemple minimal fonctionnel en 5 lignes max.
+Exemple minimal fonctionnel en quelques lignes max.
 
 ## Usage
 Exemples plus détaillés pour chaque fonctionnalité.
