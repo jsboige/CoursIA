@@ -207,6 +207,10 @@
     "scripts/notebook_tools/check_python_orphans.py": {
       "lines": 826,
       "note": "Orphelins Python des carnets : epingle au passage du plafond des scripts neufs (800). Releve du 05/12 dans cette PR (#30523, #29128) : +51 lignes -- 775 -> 826. Les deux regles manquantes tiennent en deux constantes regex commentees (`_IDIOMES_CHARGEMENT_HORS_PYTHON`, `_LITTERAL_PY_TEXTE`), en deux raccords (la cellule non-Python dans `_chargements_de_sources`, le repertoire `data/` traite comme support dans `analyser`) et en les deux blocs de docstring qui les documentent. Epinglage plutot que scission dans la PR qui livre l'instrument : la scission sortirait le moteur de resolution du module, ce qui n'est pas une tranche de ce correctif et ferait diverger l'instrument livre de l'instrument mesure. La taille mesuree est epinglee, le plafond ne fait que retrecir."
+    },
+    "scripts/coordination/tapis_simple.py": {
+      "lines": 826,
+      "note": "T3-a de #29540 (08/12) : la cle du tirage devient l'echeance de D.2 et le tirage est conservatif (D.4, point 2) -- le module passe de 784 a 826 lignes, +42 en net : echeance_de (la formule max(tampon.prochain, base + cadence)) et la cadence par defaut, la cle de tri a quatre parametres, les champs echeance et echue de chaque entree servie, le compte des non echues et leur marque dans le texte, et les docstrings des trois contrats modifies. Aucune ligne de recit : le recit tient dans le body de la PR. Epingle au passage du plafond des scripts neufs, pour que le cliquet suive les tranches suivantes de #29540 (flux declares, alarme de concentration)."
     }
   },
   "known_large": [
