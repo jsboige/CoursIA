@@ -3420,8 +3420,8 @@
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/Poincare.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/Poincare_en.lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/Poincare.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/Poincare_en.lean",
    "sha1_fr": "6b5c81bd377641ad7179cf4429fa3a8abf66fa87",
    "sha1_en": "50c36c8aa361de4edd30b99bf43f251e3c76f6df"
   },
