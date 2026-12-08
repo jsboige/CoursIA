@@ -1593,6 +1593,54 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "check_twin_alignment.py sur chaque declaration concrete."
         ),
     ),
+    # Inventaires externes de l'issue #18220, figés au 2026-12-07. Chaque
+    # motif est borné à des formulations du rapport visé : ces nombres sont les
+    # mesures du relevé épinglé, pas des compteurs vivants du dépôt CoursIA.
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-100-days-ai-engineer.md",
+        motif=re.compile(r"git ls-files.*132 fichiers suivis|102 fichiers|100 fichiers|93 fichiers|14 fichiers|13 fichiers|8 fichiers|7 fichiers|227 lignes|385 lignes|318 lignes|86 lignes|Week 14-15"),
+        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : comptes de fichiers et de lignes à la révision examinée, conservés comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
+        motif=re.compile(r"L404: # Fan out, one Haiku worker per 10 files|recense les titres ATX des 107 fichiers|10 fichiers non-Markdown suivis|`git ls-files` : 117 fichiers suivis|588 lignes\)|680 lignes\)|1002 lignes\)|sous ~200 lignes"),
+        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : nombres du commit externe cité, conservés comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-couverture-independante.md",
+        motif=re.compile(r"lecture de l’index complet.*14 fichiers|contrôle ciblé des 14 fichiers"),
+        raison="Mesure bornée du contrôle indépendant au 2026-12-07 : fichiers examinés dans la série nommée, preuve de méthode du relevé figé.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-generative-ai.md",
+        motif=re.compile(r"43 fichiers suivis|618 lignes|5 notebooks|3 cellules sans exécution|316 lignes|406 lignes|184 lignes|7 lignes de la table|18 fichiers image|8 fichiers \(7 PDF"),
+        raison="Mesures du dépôt externe Generative-AI- épinglé dans le relevé #18220 du 2026-12-07, conservées comme preuve historique de cette révision.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
+        motif=re.compile(r"64 carnets|2 cellules|1 cellule|206 cellules|4 notebooks|31 cellules|30 cellules|33 cellules|29 cellules|32 cellules|35 fichiers|3 lignes|0 cellule|2 fichiers|14 modules"),
+        raison="Mesures d'inventaire du dépôt externe ML & AI Engineering Cookbook, épinglées au relevé #18220 du 2026-12-07 comme preuves de cette passe.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-robot-learning-from-scratch.md",
+        motif=re.compile(r"7 lignes\)|16 fichiers|170 fichiers|les 170 fichiers"),
+        raison="Mesures du dépôt externe Robot Learning from Scratch dans le relevé #18220 figé au 2026-12-07, conservées comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
+        motif=re.compile(r"plan annonce 4 parties / 17 notebooks|Volume mesuré : \*\*486 cellules markdown.*`RandomState`\\)|309 cellules\\)|27 cellules contiennent un appel".replace(r"\\)", r"\)")),
+        raison="Mesures des notebooks du dépôt externe Self-Improving Agent, révision citée dans le rapport #18220 figé au 2026-12-07.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-start-ai-engineering.md",
+        motif=re.compile(r"883 lignes|887 lignes"),
+        raison="Comptage des lignes du README externe à la révision examinée, consigné comme mesure historique du relevé #18220 au 2026-12-07.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-zero-to-ai.md",
+        motif=re.compile(r"2 478 notebooks|4 523 blobs|1 277 fichiers|4 523 fichiers|97 notebooks|998 notebooks|996 sont identiques|484 notebooks|608 des 1 478 notebooks|1 480 notebooks|0 notebook|15 lignes|1 notebook"),
+        raison="Mesures de l'arbre externe zero-to-ai à la révision épinglée, conservées comme preuve du relevé #18220 du 2026-12-07 et non comme état courant de CoursIA.",
+    ),
 )
 
 # ----------------------------------------------------------------------------

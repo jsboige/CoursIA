@@ -8,6 +8,7 @@ une avancee : `avancee()` reste inchangee.
 """
 from __future__ import annotations
 
+import importlib.util
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,6 +33,17 @@ def _comment(body: str) -> list[dict]:
 def _visites(body: str):
     """Les evenements de visite d'un commentaire (ceux que le tapis compte)."""
     return evenements_info(_comment(body))
+
+
+def _module_decision():
+    """Le module pur qui rend le corps de l'issue de signal (#31033)."""
+    chemin = (Path(__file__).resolve().parents[2] / "scripts" / "ci"
+              / "runner_variance_decision.py")
+    spec = importlib.util.spec_from_file_location("runner_variance_decision",
+                                                  chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_la_forme_du_secretariat_vaut_une_visite():
@@ -269,15 +281,20 @@ def test_une_visite_annulee_au_double_tag_ne_compte_pas():
 def test_un_signal_automatique_n_est_pas_une_visite():
     """Controle negatif : `## SIGNAL` est un bot, pas une lane.
 
-    Corps reel du step « Post signal comments » de
-    runner-variance-guard.yml (`scripts/ci/runner_variance_signal.jq`).
+    Corps reel de l'issue de signal, rendu par le module pur
+    `scripts/ci/runner_variance_decision.py` (#31033).
     """
-    signal = ("## SIGNAL coursia-busy-7 (hote po-2025)\n\n"
-              "3 instances >= 3x la mediane du pool sur 24 h :\n"
-              "- 2026-11-30T10:00:00Z -- Scripts Tests (CPU) (1) : 41 min vs "
-              "mediane 9 min (x4.5, conclusion: success)\n\n"
-              "Garde advisory (#15574 item 4) : aucun retrait automatique -- "
-              "le retrait reste au proprietaire de lhote.")
+    signal = _module_decision().render_issue_body({
+        "runner": "coursia-busy-7",
+        "host": "po-2025",
+        "hit_count": 3,
+        "hits": [
+            {"ts": "2026-11-30T10:00:00Z", "job": "Scripts Tests (CPU) (1)",
+             "duration_minutes": 41.0, "pool_median_minutes": 9.0,
+             "ratio": 4.5, "conclusion": "success"},
+        ],
+    })
+    assert "## SIGNAL" in signal
     assert _visites(signal) == []
 
 
