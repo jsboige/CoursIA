@@ -16873,9 +16873,9 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb,df1e8110,c
 // relancer FP. La convergence tient-elle ? ( conjecture : oui pour somme nulle 2-j ).
 object exo3Result = null;  // TODO etudiant : string/bool verdict attendu
 Console.WriteLine(exo3Result == null ? ""Exercice a completer"" : exo3Result);",,,,,,,,55727ef26722298e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,01937e7cda683d0c,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,aa392110,markdown,fr,340871566aaec7a2,"# GameTheory-17 : Apprentissage par Renforcement Multi-Agent
 
-**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Piste 17b >>](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) | [Capstone 18 >>](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
+**Navigation** : [<< 16-MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | [Index](README.md) | [Piste 17b >>](GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb) | [Capstone 03c >>](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
 
 ## Self-Play, NFSP et PSRO
 
@@ -16894,7 +16894,7 @@ Ce notebook explore l'intersection entre la théorie des jeux et l'apprentissage
 
 ### Duree estimee : 55 minutes
 
-***",,,,,,,,01937e7cda683d0c,,,,,,,,,,,,,,,
+***",,,,,,,,340871566aaec7a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb,eb2cd592,markdown,fr,96a148a55e98c514,"## 1. Defis du Multi-Agent RL
 
 ### 1.1 Pourquoi le MARL est difficile
@@ -158819,8 +158819,8 @@ l'exploitabilite d'une abstraction. Le carnet source signale explicitement qu'el
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb)), dont le
 carnet [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) etend
 le modele au substrat 3x2 ordinal.",,,,,,,,239d84f9bb5e3d13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,f9a487a0,markdown,fr,0a14252d53064cc4,"# GameTheory-18c : Banc de calibration — humour, forme partagée vs stimulus
-**Navigation** : [<< Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) | [Index](README.md) | [Capstone 18](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
+MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,f9a487a0,markdown,fr,1e691e4b41f5fb95,"# GameTheory-18c : Banc de calibration — humour, forme partagée vs stimulus
+**Navigation** : [<< Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) | [Index](README.md) | [Capstone 03c](GameTheory-03c-Capstone-Metajeux-Python.ipynb)
 
 
 Le « troisième voyage » du dépôt suit un schéma commun :
@@ -158843,7 +158843,7 @@ la distinction « forme partagée » vs « stimulus efficace ».
 > **Bornes** : CPU seul, aucune inférence d'état mental attribué à une personne
 > réelle. On étudie des **représentations** et des **ratés de coordination**,
 > jamais « ce que quelqu'un a voulu dire ».
-",,,,,,,,0a14252d53064cc4,,,,,,,,,,,,,,,
+",,,,,,,,1e691e4b41f5fb95,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,52d5d143,markdown,fr,b3a9056814f2bd0a,"## Objectifs
 
 1. Définir la **matrice de confusion** du partage de forme (2 axes : rire, recadrage).
