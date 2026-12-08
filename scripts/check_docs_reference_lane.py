@@ -150,7 +150,12 @@ ARCHIVE_REL = Path("docs") / "archive"
 # comment to stop carrying a stale count -- the count and its difference from
 # the waves are now both the measured ones.
 # Raise it as perenne waves land; it is a monotone floor, never a target.
-DEFAULT_BASELINE = 166  # mesure de l'arbre apres la vague 9 (162 + 4)
+# Vague 10 (2026-12-08): 167 -> 171. Four hand-written references of
+# `docs/reference/` (`lean-theorem-duplicates`, `renvois-video-vignettes`,
+# `scripts-reference`, `tapis-historique`) carry the header; the four generated
+# docs of the same directory are deliberately left out -- a header written by
+# hand into a generated page is erased by the next run of its generator.
+DEFAULT_BASELINE = 171  # mesure de l'arbre apres la vague 10 (167 + 4)
 
 # "> REFERENCE — vivante — dernière révision 2026-10-31"
 # (marker, then "vivante", then "derniere revision" with its trailing date --

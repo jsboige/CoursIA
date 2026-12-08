@@ -1,5 +1,7 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
 Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des one-offs **historiques** (corrections ponctuelles déjà appliquées) — ne pas les réutiliser comme outils génériques.
