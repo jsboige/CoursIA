@@ -14,7 +14,7 @@ L'exclusivité des réservations vit **dans un classeur** : onglet caché « Lis
 |---|---|
 | Code d'exercice `EX-…` | Frappé séquentiellement à chaque rafraîchissement du catalogue (`build.py` : `next_ex = max(...) + 1`) ; 9 codes « partagés » désignent un autre exercice. |
 | Numéro d'exercice | Sur 700 titres du catalogue, **93** portent un numéro différent de l'ordinal du catalogue : la numérotation diverge d'un carnet à l'autre, et d'une classe à l'autre. |
-| Chemin du carnet | **70 des 269** chemins du catalogue ne sont plus dans l'arbre (`3D-01-NeRF-From-Scratch.ipynb` → `3D-01-NeRF-Depuis-Zero-Python.ipynb`) ; le registre des renommages (1036 lignes) porte la correspondance. |
+| Chemin du carnet | **70 des 269** chemins du catalogue ne sont plus dans l'arbre (`3D-01-NeRF-From-Scratch.ipynb` → `3D-01-NeRF-Depuis-Zero-Python.ipynb`) ; le registre des renommages porte la correspondance. |
 | Identifiant stable `metadata.coursia.id` | Stable par construction (organe [`notebook_ids.py`](../../scripts/notebook_tools/notebook_ids.py)), mais **aucun des 199** carnets de cohorte présents en porte : la frappe est la migration à faire. |
 
 C'est aussi pourquoi le contrôle de rendu (`verifier_rendu.py`, outil de cohorte) compare aujourd'hui `(chemin, numéro)` avec un repli sur le nom de fichier seul : il produit le faux positif documenté (EX-0626/EX-0627 renumérotés depuis).
@@ -61,7 +61,7 @@ Codes de sortie : `0` rien à signaler · `1` constats · `2` lecture impossible
 
 **Résolution d'une réservation** : le code d'abord (seul lien fiable vers l'exercice du catalogue), le chemin et le rang à défaut, et **rien** si rien ne résout — une correspondance silencieuse vaut moins qu'un verdict absent. C'est cette règle qui fait disparaître le faux positif EX-0626/EX-0627.
 
-**État mesuré sur le catalogue de cohorte du 08/12** (lecture seule, 849 lignes) : **0 collision d'ancre** (la clé est injective sur les 849 exercices), 791 lignes sans identifiant stable, 58 lignes dont le chemin est périmé et non résoluble par le registre — celles-là attendent un rafraîchissement du catalogue.
+**État mesuré sur le catalogue de cohorte du 08/12** (lecture seule) : **0 collision d'ancre** — la clé est injective sur tout le catalogue. Une part des lignes reste sans identifiant stable, une autre part porte un chemin périmé que le registre ne résout pas : celles-là attendent un rafraîchissement du catalogue.
 
 ## 5. Le mécanisme d'exclusivité entre classes
 
