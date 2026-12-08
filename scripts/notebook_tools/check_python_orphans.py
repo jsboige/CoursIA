@@ -276,12 +276,21 @@ def _sources_du_carnet(chemin_absolu: Path) -> list[str] | None:
 def _imports_de_sources(sources: list[str]) -> list[_Import]:
     """Les imports d'un bloc de sources.
 
-    Une cellule qui ne parse pas (sortie magic, syntaxe de notebook) ne
-    doit pas faire perdre les imports des cellules voisines : le parse
-    echoue, la cellule est ignoree, les autres sont lues.
+    La magic d'affichage en tete est ignoree ; les autres syntaxes de
+    notebook non reconnues restent ignorees cellule par cellule. On ne
+    transforme pas le contenu d'une chaine ni d'une cellule shell.
     """
     imports: list[_Import] = []
     for src in sources:
+        lignes = src.splitlines(keepends=True)
+        for i, ligne in enumerate(lignes):
+            texte = ligne.strip()
+            if not texte or texte.startswith("#"):
+                continue
+            if texte == "%matplotlib inline":
+                lignes[i] = "\n"
+            break
+        src = "".join(lignes)
         try:
             with warnings.catch_warnings():
                 # Les cellules de carnet contiennent des motifs (regex,
