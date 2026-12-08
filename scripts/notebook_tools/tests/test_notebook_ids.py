@@ -121,6 +121,72 @@ def test_mint_into_file_roundtrip(tmp_path):
     json.loads(p.read_text(encoding="utf-8"))  # reste un JSON valide
 
 
+# --- fins de ligne : invariance octet par octet (#31081) ---
+
+def _mk_nb_bytes(dirpath: Path, name: str, metadata: dict, *, newline: str,
+                 indent: int = 2) -> Path:
+    """Carnet de fixture ecrit en OCTETS avec la fin de ligne demandee.
+
+    `Path.write_text` traduirait `\\n` en `\\r\\n` sous Windows : impossible de
+    fabriquer un fixture LF fiable autrement (c'est le defaut mesure en #31081).
+    """
+    dirpath.mkdir(parents=True, exist_ok=True)
+    p = dirpath / name
+    nb = {
+        "cells": [{"cell_type": "code", "execution_count": None,
+                   "metadata": {}, "outputs": [], "source": "print(1)\n"}],
+        "metadata": metadata,
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+    text = json.dumps(nb, indent=indent, ensure_ascii=False)
+    p.write_bytes(text.replace("\n", newline).encode("utf-8"))
+    return p
+
+
+def test_mint_into_file_preserves_lf_bytes(tmp_path):
+    # Invariant I1 + eol=lf : sous Windows, `mint --apply` ne doit pas introduire
+    # le moindre CR dans un carnet LF (mesure : 1 006 CR avant ce correctif).
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb_bytes(base, "A.ipynb", {"kernelspec": {"name": "python3"}},
+                     newline="\n")
+    before = p.read_bytes()
+    assert b"\r" not in before
+    notebook_ids.mint_into_file(p, "nb-eeeeeeeeee")
+    after = p.read_bytes()
+    assert b"\r" not in after, "mint a introduit un CR dans un carnet LF"
+    assert_single_insertion(before.decode("utf-8"), after.decode("utf-8"))
+    assert notebook_ids.read_id(p) == "nb-eeeeeeeeee"
+
+
+def test_mint_into_file_keeps_crlf_file_crlf(tmp_path):
+    # Un carnet CRLF (legitime hors depot) garde ses fins de ligne : l'insertion
+    # ne cree pas un fichier a fins de ligne mixtes.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb_bytes(base, "A.ipynb", {"kernelspec": {"name": "python3"}},
+                     newline="\r\n")
+    before = p.read_bytes()
+    assert before.count(b"\r\n") > 0
+    notebook_ids.mint_into_file(p, "nb-ffffffffff")
+    after = p.read_bytes()
+    assert after.count(b"\r\n") == after.count(b"\n"), "fins de ligne mixtes"
+    assert_single_insertion(before.decode("utf-8"), after.decode("utf-8"))
+    assert notebook_ids.read_id(p) == "nb-ffffffffff"
+
+
+def test_reissue_into_file_preserves_lf_bytes(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb_bytes(base, "copy.ipynb",
+                     {"coursia": {"id": "nb-1111111111"}}, newline="\n")
+    before = p.read_bytes()
+    assert b"\r" not in before
+    notebook_ids.reissue_into_file(p, "nb-1111111111", "nb-9999999999")
+    after = p.read_bytes()
+    assert b"\r" not in after, "reissue a introduit un CR dans un carnet LF"
+    assert notebook_ids.read_id(p) == "nb-9999999999"
+    assert len(after) == len(before)  # remplacement de meme longueur
+
+
 def test_mint_dry_run_does_not_write(tmp_path):
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}})
