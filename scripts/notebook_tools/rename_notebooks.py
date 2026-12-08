@@ -101,9 +101,15 @@ LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 # Familles de noyaux -> suffixe canonique. Les noms effectivement presents dans
 # l'arbre (mesure naming_canon/check_kernel_suffix_canon). Un kernelspec absent
 # de la table tombe en `A TRANCHER`, jamais devine en silence.
+# `dia-tts` : environnement PYTHON d'un carnet de l'arbre
+# (`Audio-02-08-Expressive-TTS-Python`, kernelspec
+# `{"display_name": "Python (dia-tts)", "language": "python", "name": "dia-tts"}`),
+# arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
+# et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique
+# ne se decide pas, et la garde de coherence ne le controle pas.
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm"}
+                  "pycharm", "dia-tts"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}
@@ -148,8 +154,15 @@ EXCLUDED_DIR_PARTS = {"_archive", ".lake", "student", "results", "__pycache__",
 EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 # Chemins dont l'HISTOIRE cite des noms par nature (ledgers, archives) : la
 # reecriture y fabriquerait du revisionnisme de registre.
+# `docs/transients` : rapports DATE et FIGES (chacun porte sa date et la
+# mention « fige » en tete). Ils citent les noms de carnets tels qu'ils
+# s'appelaient le jour de l'audit : les reecrire daterait l'audit d'un nom
+# qui n'existait pas encore. Mesure 07/12 (#31009) : le rapport
+# `2026-08-13-10678-interp-positioning-audit.md` cite le nom que le carnet
+# portait AU JOUR DE L'AUDIT -- le nom cite est un fait d'aout, pas une
+# reference a tenir a jour.
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
-                       "docs/reference/rename-ledger.d",
+                       "docs/reference/rename-ledger.d", "docs/transients",
                        "_archive", ".lake", ".git")
 CATALOG_BASENAME_PREFIX = "COURSE_CATALOG.generated"
 
@@ -172,6 +185,12 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
     # quelle (le renvoi pointe le README du dossier, pas le carnet).
     "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+    # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
+    # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit
+    # rester l'ancien nom, sinon le test verifie la cible au lieu de la
+    # regle. Le reecrire invaliderait le test qui le couvre.
+    "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    "scripts/tests/test_check_kernel_suffix_canon.py",
     # Citation d'incident dans une docstring (#15917, fonction
     # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
@@ -813,6 +832,10 @@ _TEXT_SUFFIXES = frozenset({
     ".py", ".md", ".ipynb", ".yaml", ".yml", ".json", ".lean", ".cs", ".txt",
     ".csv", ".sh", ".ps1", ".html", ".htm", ".js", ".ts", ".tex", ".cff",
     ".bib", ".xml", ".svg", ".dot", ".cfg", ".toml", ".ini", ".rst", ".mermaid",
+    # #31009 : `.tsv` porte des CHEMINS de carnets (registre de refus pyodide,
+    # tables de translation) -- sans cette surface, un renommage laissait un
+    # renvoi vers un fichier qui n'existe plus, en silence.
+    ".tsv",
 })
 
 
@@ -841,11 +864,22 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         {re.escape(old) for _, _, old, _ in pats}
         | {re.escape(lit) for _, lit in det_pats},
         key=len, reverse=True)))
-    ls = subprocess.run(["git", "ls-files"], cwd=repo, capture_output=True,
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
                         text=True, encoding="utf-8", errors="replace", check=True)
     for line in ls.stdout.splitlines():
         rel = line.strip()
         if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
+            continue
+        # Le REGISTRE des renommages EST l'historique du geste : le reecrire
+        # reviendrait a effacer la memoire du renommage (une ligne de ledger
+        # porte l'ancien nom ET le nouveau -- l'ancien nom y est un fait).
+        # Le marqueur `docs/reference/rename-ledger.d` couvre la forme
+        # DIRECTOIRE du registre ; le registre lui-meme est un FICHIER
+        # (`docs/reference/rename-ledger.tsv`) et n'etait pas exclu.
+        # Mesure 07/12 (#31009) : la ligne 931 du registre (renommage du
+        # 24/11/2026) porte une cible -- la reecrire y ferait dire au
+        # registre qu'il a produit un nom qu'il n'a jamais produit.
+        if rel == LEDGER_RELPATH:
             continue
         # Le catalogue appartient a sa regeneration (I4) : jamais reecrit ici.
         if rel.rsplit("/", 1)[-1].startswith(CATALOG_BASENAME_PREFIX):

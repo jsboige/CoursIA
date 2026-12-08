@@ -1,3 +1,5 @@
+> REFERENCE — vivante — dernière révision 2026-12-07
+
 # Dépôts localisés — le circuit de contribution
 
 > **Statut** : spec (Epic [#29530](https://github.com/jsboige/CoursIA/issues/29530), fille 7 — cadrage mainteneur du 30/11, point 4). Complète le [plan de génération](localized-repos-generation-plan.md) : le plan décrit l'aller (§4) et le retour (§5), ce document décrit **ce qu'un lecteur d'un dépôt de langue peut y changer, et par quel chemin sa correction devient durable**.

@@ -180,14 +180,16 @@ EXCLUDED_FILES = frozenset({
 # SANS date reste un consommateur vivant.
 #
 # Bornage (revue #30557, R1 et R3) :
-# - le plan de reallocation est exempte par CHEMIN EXACT, pas par suffixe :
-#   un seul fichier du depot porte ce nom, et un document vivant a venir qui
-#   s'appellerait ainsi ne doit pas echapper silencieusement a la garde ;
+# - le plan de reallocation et le rapport d'audit gele sont exemptes par CHEMIN
+#   EXACT : ils gardent les chemins tels qu'observes et ne sont pas des
+#   consommateurs vivants. Un document vivant au meme suffixe ne doit pas
+#   echapper silencieusement a la garde ;
 # - la date d'un artefact de resultat doit etre une date de CALENDRIER valide
 #   et pas dans le futur : `x_2026-13-99.json` n'est pas une mesure d'un jour
 #   donne.
 REALLOCATION_PLANS = frozenset({
     "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
+    "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
 })
 DATED_RESULTS_PREFIX = "scripts/results/"
 DATED_RESULTS_RE = re.compile(r"^.*_(\d{4}-\d{2}-\d{2})\.\w+$")
@@ -322,10 +324,8 @@ def is_historical_record(path: str) -> bool:
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
     -- ne sont pas des consommateurs vivants non plus.
 
-    Deux classes ajoutees sur la tranche Geometry de #29533 (#30518) : le
-    plan de reallocation (chemin exact, cf. REALLOCATION_PLANS) et l'artefact
-    de resultat date (cf. is_dated_results_artifact). Voir les constantes et
-    leur motif.
+    Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
+    (cf. is_dated_results_artifact). Voir les constantes et leur motif.
     """
     name = posixpath.basename(path)
     if "rename-ledger" in name or path.startswith("docs/reference/rename-ledger.d/"):
@@ -651,6 +651,12 @@ def self_test() -> int:
     if not is_historical_record(
             "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json"):
         failures.append("snapshot fixtures non exclu (historique)")
+    if not is_historical_record(
+            "docs/transients/2026-08-13-10678-interp-positioning-audit.md"):
+        failures.append("rapport d'audit gele non exclu (historique)")
+    if is_historical_record(
+            "docs/transients/2026-08-14-10678-interp-positioning-audit.md"):
+        failures.append("l'exemption du rapport historique deborde sur un autre chemin")
     if is_historical_record("docs/curriculum/actuariat.json"):
         failures.append("consommateur vivant confondu avec un registre")
     if is_historical_record("scripts/tests/fixtures_x/notasnapshot.json"):

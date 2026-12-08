@@ -208,7 +208,7 @@ def scan_text(text: str, path: str) -> list[dict]:
 
 
 def _tracked(roots: tuple[str, ...]) -> list[str]:
-    out = subprocess.run(["git", "ls-files", *roots], capture_output=True,
+    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", *roots], capture_output=True,
                          text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         sys.exit(f"git ls-files a echoue : {out.stderr.strip()}")
