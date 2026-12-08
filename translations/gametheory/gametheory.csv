@@ -35749,9 +35749,9 @@ Le raffinement de ces concepts se poursuit avec l'étude des menaces credibles e
 
 - **Bonanno, G. (2015).** *Game Theory* (open access textbook, 165 solved exercises). arXiv:1512.06808 [math.HO], CC BY-NC-ND 4.0 (licence vérifiée page de copyright du PDF, 2026-10-18 ; la métadonnée arXiv indique CC BY 4.0 mais la page de copyright du document prime). -- manuel pédagogique dont le mapping au carnet 09 est direct : §2.2 « Backward induction » (p. 69) pose la méthode d'induction à rebours, §2.4 « Relationship between backward induction and other solutions » (p. 76) la situe parmi les autres solutions, §3.4 « Subgame-perfect equilibrium » (p. 119) définit l'équilibre de Nash parfait en sous-jeux (SPE), et §6.3 « Problems with subgame-perfect equilibrium » (p. 235) discute les limites du SPE -- outils formels qui sous-tendent l'analyse des trois paradoxes du carnet (centipede, war of attrition, chain store). Le Ch. 11 « Sequential Equilibrium » étend au cas de l'information imparfaite avec les notions de croyance et d'équilibre séquentiel (Kreps-Wilson 1982). L'induction arrière est démontrée par récurrence sur la profondeur de l'arbre de jeu (cf. carnet 07 *ExtensiveForm* pour la représentation complète).
 ",,,,,,,,c58fafbe4fb306a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,211f7c3d,markdown,fr,2688ac9c3503f974,"# SocialChoice 01 : Théorème d'impossibilité d'Arrow (twin C# .NET)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,211f7c3d,markdown,fr,c7b66de1372d09e0,"# SocialChoice 01 : Théorème d'impossibilité d'Arrow (twin C# .NET)
 
-> **Twin C# .NET de `GameTheory/SocialChoice/01-Arrow-Impossibility-Theorem.ipynb`** (Python).
+> **Twin C# .NET de `GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb`** (Python).
 > Implémentations **from-scratch** (BCL .NET 9, **0 NuGet**).
 
 **Théorème d'Arrow (1951).** Aucune règle d'agrégation ne satisfait simultanément les trois axiomes :
@@ -35777,7 +35777,7 @@ Le twin C# remplace la simulation par **l'énumération exhaustive déterministe
 4. Réfutation par force brute (énumération complète) + synthèse.
 
 
-**Plan de route** : le notebook avance en deux stratégies croisées qui se valident mutuellement — d'abord **axiome par axiome** (Pareto, IIA, Non-dictature, chacun testé sur les $(3!)^3 = 216$ profils possibles), puis **la structure de la preuve d'Arrow elle-même** (lemme extremal, pivot, dictateur partiel), enfin **la réfutation par force brute** qui rassemble le tout en un tableau à trois lignes. Chaque étape a sa sortie committée : 0 violation de Pareto pour les trois règles, un contre-exemple IIA construit où le verdict Borda bascule de `B > A` à `A > B` sans que les préférences individuelles A-vs-B bougent, 1 656 violations IIA pour Borda contre 3 312 pour la Pluralité (sur $216^2 = 46\,656$ paires de profils), et le verdict final : aucune des trois règles ne passe les trois axiomes. Quatre exercices closent le parcours, du lemme extremal à 4 alternatives au paradoxe Condorcet-vs-Borda.",,,,,,,,2688ac9c3503f974,,,,,,,,,,,,,,,
+**Plan de route** : le notebook avance en deux stratégies croisées qui se valident mutuellement — d'abord **axiome par axiome** (Pareto, IIA, Non-dictature, chacun testé sur les $(3!)^3 = 216$ profils possibles), puis **la structure de la preuve d'Arrow elle-même** (lemme extremal, pivot, dictateur partiel), enfin **la réfutation par force brute** qui rassemble le tout en un tableau à trois lignes. Chaque étape a sa sortie committée : 0 violation de Pareto pour les trois règles, un contre-exemple IIA construit où le verdict Borda bascule de `B > A` à `A > B` sans que les préférences individuelles A-vs-B bougent, 1 656 violations IIA pour Borda contre 3 312 pour la Pluralité (sur $216^2 = 46\,656$ paires de profils), et le verdict final : aucune des trois règles ne passe les trois axiomes. Quatre exercices closent le parcours, du lemme extremal à 4 alternatives au paradoxe Condorcet-vs-Borda.",,,,,,,,c7b66de1372d09e0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,b270ac3a,markdown,fr,f2253c4a4cb1e350,"## 0. Configuration
 
 
@@ -36216,7 +36216,7 @@ Console.WriteLine();
 Console.WriteLine("">>> VERDICT : aucune regle ne satisfait Pareto + IIA + Non-dictature."");
 Console.WriteLine("">>> C'est exactement le theoreme d'impossibilite d'Arrow (1951)."");
 ",,,,,,,,65f53649a541486a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,ee5ae343,markdown,fr,4682479a642c71a9,"## Synthèse
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,ee5ae343,markdown,fr,9671dff526d1676c,"## Synthèse
 
 **Le théorème d'Arrow est confirmé empiriquement** par énumération exhaustive (méthode déterministe, 0 RNG) :
 - **Borda** et **Pluralité** satisfont Pareto et Non-dictature mais **violent IIA** ;
@@ -36239,10 +36239,10 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-The
 | Non-dictature | Non-dictatorship |
 | Lemme extremal / électeur pivot | Extremal lemma / pivotal voter |
 
-Voir le twin compagnon **`03-Voting-Methods-Csharp.ipynb`** (méthodes de vote : Pluralité, Borda, Copeland, Condorcet, IRV) pour le calcul opérationnel des gagnants.
+Voir le twin compagnon **`ChoixSocial-03-Voting-Methods-CSharp.ipynb`** (méthodes de vote : Pluralité, Borda, Copeland, Condorcet, IRV) pour le calcul opérationnel des gagnants.
 
 
-**Ce que le tableau ne dit pas — et pourquoi Dictatoriale satisfait IIA** : la ligne Dictatoriale `OK / OK / Dict(V0)` surprend : comment la règle la plus grossière passe-t-elle l'axiome le plus subtil ? Réponse : IIA exige que le verdict social sur $(x,y)$ ne dépende que des préférences individuelles sur $(x,y)$. Le dictateur rend un verdict identique aux *propres* préférences complètes du votant 0 — donc a fortiori déterminé par ses préférences sur $(x,y)$ seul. IIA est violé quand une règle **mélange** l'information des autres alternatives (Borda compte des positions), pas quand elle les ignore totalement. L'enseignement : les trois axiomes sont *individuellement* satisfaisables (chaque ligne du tableau montre une règle qui passe chaque axiome), mais **conjointement impossibles** — c'est le cœur du théorème, et le jumeau Python stochastique ne pouvait le montrer aussi nettement : sur des tirages aléatoires, une violation rare peut passer inaperçue, alors que l'énumération exhaustive des 216 profils ne rate rien.",,,,,,,,4682479a642c71a9,,,,,,,,,,,,,,,
+**Ce que le tableau ne dit pas — et pourquoi Dictatoriale satisfait IIA** : la ligne Dictatoriale `OK / OK / Dict(V0)` surprend : comment la règle la plus grossière passe-t-elle l'axiome le plus subtil ? Réponse : IIA exige que le verdict social sur $(x,y)$ ne dépende que des préférences individuelles sur $(x,y)$. Le dictateur rend un verdict identique aux *propres* préférences complètes du votant 0 — donc a fortiori déterminé par ses préférences sur $(x,y)$ seul. IIA est violé quand une règle **mélange** l'information des autres alternatives (Borda compte des positions), pas quand elle les ignore totalement. L'enseignement : les trois axiomes sont *individuellement* satisfaisables (chaque ligne du tableau montre une règle qui passe chaque axiome), mais **conjointement impossibles** — c'est le cœur du théorème, et le jumeau Python stochastique ne pouvait le montrer aussi nettement : sur des tirages aléatoires, une violation rare peut passer inaperçue, alors que l'énumération exhaustive des 216 profils ne rate rien.",,,,,,,,9671dff526d1676c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,748e13a6,markdown,fr,821c6d00db24917c,"## Exercices
 
 > Convention (règle C.1) : les stubs s'exécutent sans erreur (`pass`/`return`/`print`). Le notebook doit tourner de bout en bout même exercices non complétés.
@@ -36321,16 +36321,16 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-The
 object result_ex4 = null;  // TODO etudiant : votre profil paradoxal
 Console.WriteLine(""Exercice a completer : Profil de preferences paradoxaux (Condorcet vs Borda)"");
 ",,,,,,,,7ceb48074d14a3ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,29845f5f,markdown,fr,09bc6df8795cc123,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,29845f5f,markdown,fr,9c1894e84f4809ad,"***
 
 ## Conclusion
 
-Ce twin C# démontre le **théorème d'impossibilité d'Arrow** par voie **computo-déterministe** : énumération exhaustive des 216 profils + contre-exemples construits. La leçon clé (cf. jumeau `03-Voting-Methods-Csharp`) : **pour la parité pédagogique cross-lang d'un résultat algorithmique, le déterministe bat le stochastique** — reproductible, exhaustif, et il montre le *pourquoi* (le profil coupable) plutôt que le *combien* (un comptage opaque).
+Ce twin C# démontre le **théorème d'impossibilité d'Arrow** par voie **computo-déterministe** : énumération exhaustive des 216 profils + contre-exemples construits. La leçon clé (cf. jumeau `ChoixSocial-03-Voting-Methods-CSharp`) : **pour la parité pédagogique cross-lang d'un résultat algorithmique, le déterministe bat le stochastique** — reproductible, exhaustif, et il montre le *pourquoi* (le profil coupable) plutôt que le *combien* (un comptage opaque).
 
-**Lien** : jumeau Python `01-Arrow-Impossibility-Theorem.ipynb` ; compagnon : `03-Voting-Methods-Csharp.ipynb`.
+**Lien** : jumeau Python `ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb` ; compagnon : `ChoixSocial-03-Voting-Methods-CSharp.ipynb`.
 
 
-**Les chiffres à retenir** : 216 profils énumérés (exhaustivement, 0 RNG) ; 0 violation de Pareto pour les trois règles ; un contre-exemple IIA construit où les scores Borda basculent de $A=6, B=7, C=2$ à $A=8, B=4, C=3$ sans qu'aucune préférence individuelle A-vs-B ne change ; 1 656 violations IIA pour Borda, 3 312 pour la Pluralité ; pivot Votant 2 dans la démonstration structurelle ; et le verdict final — chaque règle échoue sur un axiome différent, aucune ne les passe tous, exactement comme le théorème de 1951 l'exige.",,,,,,,,09bc6df8795cc123,,,,,,,,,,,,,,,
+**Les chiffres à retenir** : 216 profils énumérés (exhaustivement, 0 RNG) ; 0 violation de Pareto pour les trois règles ; un contre-exemple IIA construit où les scores Borda basculent de $A=6, B=7, C=2$ à $A=8, B=4, C=3$ sans qu'aucune préférence individuelle A-vs-B ne change ; 1 656 violations IIA pour Borda, 3 312 pour la Pluralité ; pivot Votant 2 dans la démonstration structurelle ; et le verdict final — chaque règle échoue sur un axiome différent, aucune ne les passe tous, exactement comme le théorème de 1951 l'exige.",,,,,,,,9c1894e84f4809ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/01-Arrow-Impossibility-Theorem.ipynb,3ea68e45,markdown,fr,5e51ae02058a21bf,"# SocialChoice 01 - Theoreme d'Arrow : Preuve Formelle et Simulation
 
 > **Navigation** : [Notebooks](../) | 
@@ -38369,11 +38369,11 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/01b-Lean-SocialChoice-Formal.ipynb,698
 
 **Navigation** : [<< 01-Arrow-Impossibility-Theorem.ipynb](01-Arrow-Impossibility-Theorem.ipynb) | [02-Stable-Marriage-Gale-Shapley.ipynb >>](02-Stable-Marriage-Gale-Shapley.ipynb) | [Index](../README.md)
 ",,,,,,,,57e405b9ba6e7b42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb,3a2d8a3c,markdown,fr,41085d8431b1c93c,"# SocialChoice 03 : Méthodes de Vote et Paradoxes (twin C# .NET)
-**Navigation** : [<< 02-Stable-Marriage-Gale-Shapley (twin C#)](02-Stable-Marriage-Gale-Shapley-Csharp.ipynb) | [Twin Python](03-Voting-Methods.ipynb) | [Index](README.md)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb,3a2d8a3c,markdown,fr,6deaa6231106fd1a,"# SocialChoice 03 : Méthodes de Vote et Paradoxes (twin C# .NET)
+**Navigation** : [<< ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python (twin C#)](ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb) | [ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb >>](ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb) | [Twin Python](ChoixSocial-03-Voting-Methods-Python.ipynb) | [Index](README.md)
 
 
-> **Twin C# .NET de `GameTheory/SocialChoice/03-Voting-Methods.ipynb`** (Python). Kernel `.net-csharp`. Ce notebook compagnon du **notebook 02 (Lean, preuves formelles)** fournit les **implementations C# from-scratch** des méthodes de vote. Le twin Python utilise numpy/matplotlib/networkx ; les visualisations sont remplacees par un rendu ASCII autonome.
+> **Twin C# .NET de `GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb`** (Python). Kernel `.net-csharp`. Ce notebook compagnon du **notebook 02 (Lean, preuves formelles)** fournit les **implementations C# from-scratch** des méthodes de vote. Le twin Python utilise numpy/matplotlib/networkx ; les visualisations sont remplacees par un rendu ASCII autonome.
 
 ## Objectifs d'apprentissage
 
@@ -38381,10 +38381,10 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.i
 2. **Implementer** les règles de vote : Pluralite, Borda, Copeland, Condorcet, IRV
 3. **Illustrer** les paradoxes : cycle de Condorcet, divergence des règles, theoreme de Sen
 4. **Simuler** empiriquement les violations de IIA (theoreme d'Arrow)
-5. **Comprendre** le theoreme de l'electeur median (préférences unimodales)",,,,,,,,41085d8431b1c93c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb,6a751efd,code,fr,ba4298cd92099080,"// SocialChoice 03 : Methodes de Vote et Paradoxes -- twin C# de 03-Voting-Methods
+5. **Comprendre** le theoreme de l'electeur median (préférences unimodales)",,,,,,,,6deaa6231106fd1a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb,6a751efd,code,fr,e9f3caf086b68a1b,"// SocialChoice 03 : Methodes de Vote et Paradoxes -- twin C# de ChoixSocial-03-Voting-Methods-Python
 // Prong B (#3801) : implementations from-scratch des regles de vote (Pluralite, Borda,
-// Copeland, Condorcet, IRV). Le twin Python (03-Voting-Methods.ipynb) est le compagnon
+// Copeland, Condorcet, IRV). Le twin Python (ChoixSocial-03-Voting-Methods-Python.ipynb) est le compagnon
 // du notebook 02 (Lean, preuves formelles) ; ce twin execute les memes algorithmes en C#.
 using System;
 using System.Collections.Generic;
@@ -38399,7 +38399,7 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 Console.WriteLine(""Configuration OK : SocialChoice 03 - Methodes de Vote (twin C# .NET 9)"");
-",,,,,,,,ba4298cd92099080,,,,,,,,,,,,,,,
+",,,,,,,,e9f3caf086b68a1b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb,d2c96612,code,fr,63b6b82886fb8a09,"// === Section 1 : Profil de preferences ===
 // Un profil = liste des classements (du meilleur au pire) de chaque votant.
 // Equivalent C# de la classe Profile du twin Python / de la structure Lean Profile (SC-02).
@@ -40070,10 +40070,10 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/03-Voting-Methods.ipynb,cad1728e,markd
 - Copeland, A.H. (1951). A 'Reasonable' Social Welfare Function. Seminar on Applications of Mathematics to the Social Sciences, University of Michigan (mimeographie).
 - Brandt, F., Conitzer, V., Endriss, U., Lang, J., Procaccia, A. D. (2016). *Handbook of Computational Social Choice*. Cambridge University Press. ISBN 978-1-107-06043-2. **Ancrage ch. 2 (Zwicker, voting rules)** — les regles de vote polynomiales (pluralite, Borda, Copeland, IRV, approbation) sont systematisees dans le ch. 2 du Handbook. Le **trou conceptuel du cluster** : Kemeny (ch. 2.7, 4.1-4.2), ranked pairs (Tideman, ch. 2.4 / 3), Dodgson (ch. 5.3 winner-NP-dur) — regles ou la determination du gagnant est couteuse, grain d'extension prevu par #19263. Source biblio cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\Social Choice, Voting and Welfare\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf`.
 ",,,,,,,,7a86211f69aaa82b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,35fbfe8e,markdown,fr,94fbc4c9583166ad,"# SocialChoice 04 : Agregation Computationnelle - SAT et DPLL (twin C# .NET)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,35fbfe8e,markdown,fr,cd7f1548a74b484f,"# SocialChoice 04 : Agregation Computationnelle - SAT et DPLL (twin C# .NET)
 
-> **Twin C# .NET de `GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb`** (Python, PySAT + Z3).
-> Marathon **#4956** (jumeaux .NET <-> Python), Prong B (#3801) : solveur SAT **DPLL from-scratch** (BCL .NET 9, **0 NuGet**), coherent avec `01-Arrow-Csharp` et `03-Voting-Methods-Csharp`.
+> **Twin C# .NET de `GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb`** (Python, PySAT + Z3).
+> Marathon **#4956** (jumeaux .NET <-> Python), Prong B (#3801) : solveur SAT **DPLL from-scratch** (BCL .NET 9, **0 NuGet**), coherent avec `01-Arrow-Csharp` et `ChoixSocial-03-Voting-Methods-CSharp`.
 
 **Idee centrale.** Un **problème SAT** demande s'il existe une affectation de variables booleennes satisfaisant une formule en forme normale conjonctive (CNF). On encode le **theoreme d'Arrow** comme un problème SAT : si l'encodage est **UNSAT**, alors aucune fonction de bien-etre social ne satisfait simultanement Pareto, IIA et non-dictature - le theoreme est **mecaniquement prouve**.
 
@@ -40081,12 +40081,12 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregati
 
 ### Navigation
 
-[<< 03-Voting-Methods-Csharp.ipynb](03-Voting-Methods-Csharp.ipynb) | [Index](README.md)
-",,,,,,,,94fbc4c9583166ad,,,,,,,,,,,,,,,
+[<< ChoixSocial-03-Voting-Methods-CSharp.ipynb](ChoixSocial-03-Voting-Methods-CSharp.ipynb) | [Index](README.md) | [ChoixSocial-05-Gibbard-Satterthwaite-CSharp.ipynb >>](ChoixSocial-05-Gibbard-Satterthwaite-CSharp.ipynb)
+",,,,,,,,cd7f1548a74b484f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,44399c4e,markdown,fr,b8376545abb01a69,"## 0. Configuration
 
 Les trois setters de culture (InvariantCulture) sont requis pour la persistance cross-cell (con `01-Arrow-Csharp`).",,,,,,,,b8376545abb01a69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,caae5054,code,fr,1f64019a60b42b1f,"// SocialChoice 04 : SAT et DPLL -- twin C# de 04-Computational-Aggregation-SAT-Z3
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,caae5054,code,fr,a9d04116e58f6742,"// SocialChoice 04 : SAT et DPLL -- twin C# de ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python
 // Prong B (#3801) : solveur DPLL from-scratch (BCL .NET 9, 0 NuGet).
 using System;
 using System.Collections.Generic;
@@ -40098,7 +40098,7 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 Console.WriteLine(""Configuration OK : SocialChoice 04 - SAT et DPLL (twin C# .NET)"");
-",,,,,,,,1f64019a60b42b1f,,,,,,,,,,,,,,,
+",,,,,,,,a9d04116e58f6742,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,e55a9e7d,markdown,fr,389370c7d2380ba2,"***
 
 ## 1. Rappels : Logique Propositionnelle et SAT
@@ -40967,7 +40967,7 @@ public static (bool unsat, int nConstraints) SenZ3Placeholder()
 }
 
 Console.WriteLine(""3 exercices definis (stubs) : purs litteraux (DPLL), robustesse Sen (liberty-pairs), Sen par Z3 (SMT)."");",,,,,,,,0ba1d89ade9ba9a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,f8da6333,markdown,fr,b6f9c222ede1d750,"***
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,f8da6333,markdown,fr,e4e912d862ae6a17,"***
 
 ## Conclusion
 
@@ -40979,21 +40979,21 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregati
 
 ### Limite honnete (Prong B)
 
-DPLL *from-scratch* sans clause-learning scale mal au-dela de 3-4 alternatives. Le notebook Python (PySAT/Glucose3) va plus loin grace a CDCL. Ce twin privilegie la **transparence pedagogique** (solveur lisible, 0 NuGet, coherent avec `01-Arrow-Csharp` et `03-Voting-Methods-Csharp`) et documente ce plafond au lieu de le maquiller.
+DPLL *from-scratch* sans clause-learning scale mal au-dela de 3-4 alternatives. Le notebook Python (PySAT/Glucose3) va plus loin grace a CDCL. Ce twin privilegie la **transparence pedagogique** (solveur lisible, 0 NuGet, coherent avec `01-Arrow-Csharp` et `ChoixSocial-03-Voting-Methods-CSharp`) et documente ce plafond au lieu de le maquiller.
 
 ### Prochaines étapes
 
 1. **Litteraux purs** (exercice 1) : accelerer DPLL par l'elimination des litteraux purs.
 2. **Robustesse de Sen** (exercice 2) : tester la sensibilite au choix des paires de liberte.
 3. **Sen par SMT** (exercice 3) : encoder Sen avec Z3 et comparer avec l'encodage SAT.
-4. **Comparer avec le twin Python** : `04-Computational-Aggregation-SAT-Z3.ipynb` pour la version PySAT (3 solveurs industriels) et l'encodage de Sen.
+4. **Comparer avec le twin Python** : `ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb` pour la version PySAT (3 solveurs industriels) et l'encodage de Sen.
 
 ## References
 
 - Arrow, K. J. (1951). *Social Choice and Individual Values*. Wiley.
 - Sen, A. K. (1970). *The Impossibility of a Paretian Liberal*. Journal of Political Economy.
 - Davis, M., Logemann, G., Loveland, D. (1962). *A machine program for theorem-proving*. CACM.
-- [Documentation QuantConnect](https://www.quantconnect.com/docs/) (serie parente)",,,,,,,,b6f9c222ede1d750,,,,,,,,,,,,,,,
+- [Documentation QuantConnect](https://www.quantconnect.com/docs/) (serie parente)",,,,,,,,e4e912d862ae6a17,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/04-Computational-Aggregation-SAT-Z3.ipynb,a20536ce,markdown,fr,02adaf00619ae868,"# SocialChoice 04 - Agrégation Computationnelle : SAT et Z3
 
 **Navigation** : [<< 03-Voting-Methods.ipynb](03-Voting-Methods.ipynb) | [Index](../README.md)
@@ -46085,18 +46085,18 @@ foreach (var (nAlt4, nV4, budget4) in new[] {(4, 2, 90), (4, 3, 15)})
 }
 Console.WriteLine();
 Console.WriteLine(""FRONTIERE MESUREE : 4 alternatives x 2 electeurs tiennent (UNSAT) ; c'est la profondeur du profil (3 electeurs = 13 824 profils), pas la largeur, qui fait exploser la construction."");",,,,,,,,6d3d098a751d854f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,6521b221,markdown,fr,880cf280a738b025,"**Lecture du résultat.** La grille exhibe la frontière exacte du théorème : les deux lignes à 2 alternatives sont `SAT` (aucun cycle possible — le théorème exige |A| >= 3, cf. la relaxation de la section précédente), les deux à 3 alternatives sont `UNSAT`. Côté coût, le temps Z3 croît fortement avec la grille au rythme de l'explosion du nombre de profils ; la case (3, 3) reste largement jouable — le jumeau Python mesure un ordre de grandeur ~1 s sur la même case. Point honnête : à cette échelle notebook, le DPLL booléen from-scratch de la partie 1 résout le même cas Arrow (3 alternatives, 2 électeurs) plus vite que Z3 sur le même cas : le backtracking compilé n'a pas de surcoût constant, et l'avantage d'un solveur de production (apprentissage de clauses, heuristiques de branchement) ne devient visible qu'au-delà de ces tailles. Les deux encodages — booléen (partie 1) et rangs entiers (partie 2, cette section) — convergent sur les mêmes verdicts. L'estimation à 4 alternatives marque la limite pratique : 576 profils (2 électeurs) reste jouable, 13 824 profils (3 électeurs) sort du cadre du notebook.
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,6521b221,markdown,fr,dcbc46ddf59e3443,"**Lecture du résultat.** La grille exhibe la frontière exacte du théorème : les deux lignes à 2 alternatives sont `SAT` (aucun cycle possible — le théorème exige |A| >= 3, cf. la relaxation de la section précédente), les deux à 3 alternatives sont `UNSAT`. Côté coût, le temps Z3 croît fortement avec la grille au rythme de l'explosion du nombre de profils ; la case (3, 3) reste largement jouable — le jumeau Python mesure un ordre de grandeur ~1 s sur la même case. Point honnête : à cette échelle notebook, le DPLL booléen from-scratch de la partie 1 résout le même cas Arrow (3 alternatives, 2 électeurs) plus vite que Z3 sur le même cas : le backtracking compilé n'a pas de surcoût constant, et l'avantage d'un solveur de production (apprentissage de clauses, heuristiques de branchement) ne devient visible qu'au-delà de ces tailles. Les deux encodages — booléen (partie 1) et rangs entiers (partie 2, cette section) — convergent sur les mêmes verdicts. L'estimation à 4 alternatives marque la limite pratique : 576 profils (2 électeurs) reste jouable, 13 824 profils (3 électeurs) sort du cadre du notebook.
 
 
-> **Note (mandat #9377/#9434)** : les **mesures de temps** Z3 et DPLL visibles dans la grille §7.2 sont des **mesures runtime machine-dépendantes** (charge CPU du runner + GC .NET + JIT warmup) **drainées de cette prose** : les **tendances qualitatives** (Z3 croît fortement avec la grille, DPLL from-scratch bat Z3 à petite échelle sur la même instance) sont **reproductibles** et **conservées**. Les **mesures exactes** restent **visibles dans les cellules de code amont** (la grille §7.2 mesure ces 4 cas via `sw.ElapsedMilliseconds` dans la cellule de banc d'essai Z3/DPLL — c'est leur place légitime, et elles ne sont pas scrubbées). Le **Python twin** (jumeau `04-Computational-Aggregation-SAT-Z3.ipynb`) est **non touché** dans cette tranche (0 résidu détecté par `measure_residual_machine_dep.py`, déjà drainé upstream c.1054 par po-2023:CoursIA-2 EPIC #8052).
+> **Mesures de temps.** Les durées Z3 et DPLL affichées dans ce carnet sont celles d'un seul essai sur une machine : elles dépendent notamment de la charge du runner, du GC .NET et du JIT, et les valeurs exactes restent dans les sorties des cellules de code amont.
 
-**Extension 4 alternatives (frontiere mesuree, miroir #13929).** La grille se poursuit sous budget : 4 alternatives x 2 electeurs (576 profils, 2 304 variables entieres) est `UNSAT` - la frontiere recule, le cas tient dans le notebook. A 4 alternatives x 3 electeurs (13 824 profils), la **construction** depasse le budget : abandon mesure, pas estimation. C'est la profondeur du profil, pas la largeur en alternatives, qui referme le mecanique.",,,,,,,,880cf280a738b025,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,pysat-tranche-0,markdown,fr,10f934963e76ee28,"***
+**Extension 4 alternatives (frontiere mesuree, miroir #13929).** La grille se poursuit sous budget : 4 alternatives x 2 electeurs (576 profils, 2 304 variables entieres) est `UNSAT` - la frontiere recule, le cas tient dans le notebook. A 4 alternatives x 3 electeurs (13 824 profils), la **construction** depasse le budget : abandon mesure, pas estimation. C'est la profondeur du profil, pas la largeur en alternatives, qui referme le mecanique.",,,,,,,,dcbc46ddf59e3443,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,pysat-tranche-0,markdown,fr,a52fe3db9afde8f2,"***
 ## 8. Pont industriel : les solveurs PySAT via PythonNet
 
 Le DPLL from-scratch des sections precedentes est **sound et complet**, mais sans
 *clause learning* il n'atteint pas les performances des solveurs industriels. Le twin
-Python (`04-Computational-Aggregation-SAT-Z3.ipynb`, cellule 11) benchmarque trois
+Python (`ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb`, cellule 11) benchmarque trois
 solveurs CDCL via **PySAT**. Cette section ouvre le meme acces depuis C# par un pont
 **PythonNet** (.NET -> Python.Runtime -> CPython -> pysat) : les solveurs industriels
 s'executent sur le **meme encodage** que celui produit par `ArrowSATEncoder` (Section 3).
@@ -46112,7 +46112,7 @@ désigne un autre CPython.
 
 Le pont est **en plus, jamais a la place** : le DPLL from-scratch reste l'outil
 pedagogique des sections 1 a 6 ; le pont fournit la jambe industrielle qui manquait
-au twin C# (registre `twin_pairs.d`, axe lib-vs-lib).",,,,,,,,10f934963e76ee28,,,,,,,,,,,,,,,
+au twin C# (registre `twin_pairs.d`, axe lib-vs-lib).",,,,,,,,a52fe3db9afde8f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb,pysat-tranche-1,code,fr,5bb84f98358e0251,"#r ""nuget: pythonnet,3.1.0""
 #load ""../../Config/PythonNetLoader.cs""
 using Python.Runtime;
@@ -50240,9 +50240,9 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-The
 La simulation **mesure** ; elle ne **prouve** pas. Ce comptage couvre deux règles sur les trois testées en section 3 — rien ici n'interdit a priori qu'une quatrième règle, plus rusée, satisfasse les trois axiomes. C'est précisément ce que le théorème formel exclut, pour **toute** règle imaginable — objet de la section suivante.
 
 ",,,,,,,,06e2c3e85f1be7ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-24-final,markdown,fr,a9a022bfec6b0054,"### 2.4 Le théorème final
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-24-final,markdown,fr,734de853f57457fd,"### 2.4 Le théorème final
 
-**Théorème principal** (`game_theory_lean/SocialChoice/Arrow.lean`, ligne 691 — numéros mesurés sur le lake actuel) :
+**Théorème principal** (`social_choice_core_lean/SocialChoice/Arrow.lean`, ligne 691 — numéros mesurés sur le lake actuel) :
 
 ```lean
 theorem arrow (f : SWF i sigma) (X : Finset sigma)
@@ -50275,9 +50275,9 @@ theorem arrow ... := by
 
 **En français** : toute fonction de bien-être social (avec au moins 3 alternatives) qui satisfait Pareto faible et IIA est **nécessairement** une dictature. Il n'existe **aucune** règle de vote parfaite — pas seulement parmi Borda/Pluralité/Dictature : parmi **toutes** les règles imaginables.
 
-Les quatre étapes de cette section sont les quatre maillons du fichier Lean : lemme extremal (2.1), existence du pivot (2.2), dictateur partiel (2.3 + 2.3-bis), dictateur complet — le maillon que la simulation ne peut qu'illustrer. La formalisation complète (et sa traduction `Arrow_en.lean`) vit dans `game_theory_lean/SocialChoice/`, explorée pas à pas dans [01b-Lean-SocialChoice-Formal.ipynb](01b-Lean-SocialChoice-Formal.ipynb).
+Les quatre étapes de cette section sont les quatre maillons du fichier Lean : lemme extremal (2.1), existence du pivot (2.2), dictateur partiel (2.3 + 2.3-bis), dictateur complet — le maillon que la simulation ne peut qu'illustrer. La formalisation complète (et sa traduction `Arrow_en.lean`) vit dans `social_choice_core_lean/SocialChoice/`, explorée pas à pas dans [ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb](ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb).
 
-",,,,,,,,a9a022bfec6b0054,,,,,,,,,,,,,,,
+",,,,,,,,734de853f57457fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-viz-intro,markdown,fr,143f3cb26e470598,"### Synthèse visuelle : les trois règles face aux trois axiomes
 
 Le jumeau Python clôt sa démonstration par une **visualisation matplotlib** des verdicts. Le twin C# fait de même avec **ScottPlot** (l'équivalent .NET de matplotlib) — la seule dépendance externe du notebook, pour la visualisation uniquement : les algorithmes de vote restent **from-scratch** (section 1).
@@ -50285,7 +50285,7 @@ Le jumeau Python clôt sa démonstration par une **visualisation matplotlib** de
 Chaque groupe de barres = une règle ; chaque barre = un axiome (**vert** = satisfait, **rouge** = violé). Les verdicts sont ceux **mesurés en section 3** par force brute exhaustive : Borda et Pluralité violent IIA, la Dictature viole Non-dictature — aucune règle n'est toute verte.
 
 ",,,,,,,,143f3cb26e470598,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-viz-code,code,fr,9759c689e6de459d,"// === Synthese visuelle (ScottPlot 5) : miroir de la section 4 du twin Python ===
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-viz-code,code,fr,8c157095eb74ad54,"// === Synthese visuelle (ScottPlot 5) : miroir de la section 4 du twin Python ===
 // Verdicts MESURES en section 3 (force brute exhaustive) : 1 = satisfait, 0 = viole.
 // Vert #2ecc71 = satisfait / rouge #e74c3c = viole : memes codes que matplotlib cote Python.
 // Dans chaque groupe, les barres sont dans l'ordre Pareto / IIA / Non-dict.
@@ -50317,7 +50317,15 @@ for (int r = 0; r < 3; r++)
     {
         bool ok = verdictsViz[r, a] == 1;
         barresViz.Bars[kViz].FillColor = ScottPlot.Color.FromHex(ok ? ""#2ecc71"" : ""#e74c3c"");
-        pltViz.Add.Text(ok ? ""SATISFAIT"" : ""VIOLE"", xsViz[kViz], 0.5);
+        // Les 9 barres tiennent dans un seul axe : chacune est etroite (50 px), et un verdict ecrit
+        // a l'horizontale (81 px) debordait sur sa voisine. Il se lit donc a la verticale, en blanc
+        // et en gras comme dans le twin Python (section 4).
+        // Un texte tourne autour de son origine : decalage de 0.125 unite (8 px a l'echelle du
+        // graphique) pour le recentrer dans sa barre.
+        var verdictViz = pltViz.Add.Text(ok ? ""SATISFAIT"" : ""VIOLE"", xsViz[kViz] + 0.125, 0.5);
+        verdictViz.LabelBold = true;
+        verdictViz.LabelFontColor = ScottPlot.Colors.White;
+        verdictViz.LabelRotation = 90;
         kViz++;
     }
 for (int r = 0; r < 3; r++)
@@ -50328,24 +50336,24 @@ pltViz.Title(""Theoreme d'Arrow : aucun systeme ne satisfait les 3 axiomes"");
 Console.WriteLine(""Synthese visuelle generee : 3 regles x 3 axiomes (verdicts de la section 3)."");
 Console.WriteLine(""Vert #2ecc71 = axiome satisfait, rouge #e74c3c = axiome viole."");
 display(HTML(pltViz.GetPngHtml(820, 400)));
-",,,,,,,,9759c689e6de459d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-viz-lecture,markdown,fr,1669427741132af4,"**Lecture de la visualisation** : le diagramme rend visible d'un coup d'œil ce que le tableau de la section 3 énumérait — **aucun groupe de barres n'est entièrement vert** :
+",,,,,,,,8c157095eb74ad54,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,sc1-viz-lecture,markdown,fr,3d7b55db952657fe,"**Lecture de la visualisation** : le diagramme rend visible d'un coup d'œil ce que le tableau de la section 3 énumérait — **aucun groupe de barres n'est entièrement vert** :
 
 - **Borda** et **Pluralité** : deux barres vertes (Pareto, Non-dictature), une rouge (IIA) — des règles « presque » parfaites qui échouent sur l'indépendance ;
 - **Dictature** : Pareto ✓, IIA ✓… et la barre Non-dictature rouge. La dictature est la seule façon de garder l'indépendance — c'est exactement le contenu du théorème : **Pareto + IIA ⇒ dictature**.
 
-C'est aussi la leçon de lecture d'Arrow : un choix d'agrégation n'est jamais « bon » dans l'absolu — il **choisit quel axiome sacrifier**. Le notebook suivant ([03-Voting-Methods](03-Voting-Methods-Csharp.ipynb)) explore ce que l'on peut sauver en relâchant les hypothèses.
+C'est aussi la leçon de lecture d'Arrow : un choix d'agrégation n'est jamais « bon » dans l'absolu — il **choisit quel axiome sacrifier**. Le notebook suivant ([ChoixSocial-03-Voting-Methods-Python](ChoixSocial-03-Voting-Methods-CSharp.ipynb)) explore ce que l'on peut sauver en relâchant les hypothèses.
 
-",,,,,,,,1669427741132af4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,5a750011,markdown,fr,229a997597648f87,"***
+",,,,,,,,3d7b55db952657fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,5a750011,markdown,fr,dc6ef5bbcbedc71a,"***
 
 ## Annexe SAT : Arrow par solveur — pont PythonNet vers pysat
 
 La synthèse ci-dessus repose sur la force brute : trois règles *particulières*, testées sur les 216 profils. Mais le théorème porte sur **toutes** les règles — $6^{216}$ SWF possibles, inénumérables. Un **solveur SAT** clôt le gap : on encode la **question d'existence** (« existe-t-il *une* SWF quelconque réunissant totalité, transitivité, Pareto, IIA et non-dictature ? ») en CNF, et un verdict **UNSAT** prouve la non-existence sans énumération.
 
-Même encodage que le twin Python (annexe pysat du `01-Arrow-Impossibility-Theorem.ipynb`) : un littéral $v_{P,(x,y)}$ = « le résultat social du profil $P$ classe $x$ avant $y$ », puis totalité/asymétrie, transitivité, Pareto (unanimité), IIA (accord entre profils) et non-dictature (une clause par votant) — 216 profils, 1296 littéraux, 36453 clauses.
+Même encodage que le twin Python (annexe pysat du `ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb`) : un littéral $v_{P,(x,y)}$ = « le résultat social du profil $P$ classe $x$ avant $y$ », puis totalité/asymétrie, transitivité, Pareto (unanimité), IIA (accord entre profils) et non-dictature (une clause par votant) — 216 profils, 1296 littéraux, 36453 clauses.
 
-**Pont industriel** : plutôt qu'une réimplémentation C# d'un solveur CDCL, la cellule ci-dessous traverse **PythonNet** (.NET → Python.Runtime → CPython → pysat) pour exécuter Glucose 3, MiniSat 22 et CaDiCaL 103 sur l'encodage produit côté C#. Recette : package `pythonnet` **3.1.0** (la 3.0.5 repose sur `BinaryFormatter`, supprimé de .NET 9), et un CPython où `python-sat` est installé, que choisit le chargeur partagé [`Config/PythonNetLoader.cs`](../../Config/PythonNetLoader.cs) : le premier interpréteur qui importe `pysat`, ou celui que désigne la variable d'environnement `PYTHONNET_PYDLL`. Sous Windows, le chargeur place le répertoire de CPython en tête du `PATH` avant `Initialize()` (résolution des DLL dépendantes). Le pont est **en plus, jamais à la place** : la force brute déterministe reste l'outil pédagogique ; le pont apporte la jambe industrielle (registre `twin_pairs.d`, pattern « même moteur, deux ponts » déjà établi CSP-5 pour Tweety).",,,,,,,,229a997597648f87,,,,,,,,,,,,,,,
+**Pont industriel** : plutôt qu'une réimplémentation C# d'un solveur CDCL, la cellule ci-dessous traverse **PythonNet** (.NET → Python.Runtime → CPython → pysat) pour exécuter Glucose 3, MiniSat 22 et CaDiCaL 103 sur l'encodage produit côté C#. Recette : package `pythonnet` **3.1.0** (les versions antérieures s'appuient sur `BinaryFormatter`, supprimé de .NET 9), et un CPython où `python-sat` est installé, que choisit le chargeur partagé [`Config/PythonNetLoader.cs`](../../Config/PythonNetLoader.cs) : le premier interpréteur qui importe `pysat`, ou celui que désigne la variable d'environnement `PYTHONNET_PYDLL`. Sous Windows, le chargeur place le répertoire de CPython en tête du `PATH` avant `Initialize()` (résolution des DLL dépendantes). Le pont est **en plus, jamais à la place** : la force brute déterministe reste l'outil pédagogique ; le pont apporte la jambe industrielle (registre `twin_pairs.d`, pattern « même moteur, deux ponts » déjà établi CSP-5 pour Tweety).",,,,,,,,dc6ef5bbcbedc71a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,5a750012,code,fr,05f27d239acd2e20,"// === Annexe SAT : encodage d'Arrow en CNF (existence d'une SWF quelconque) ===
 // Litteral satLit[(pi, x, y)] = ""le resultat social du profil pi classe x avant y"".
 // Reutilise les helpers deterministes de la Section 1 (AllProfiles, AllPrefer, AllPermutations).
@@ -50468,11 +50476,11 @@ summary = chr(10).join(lines)"");
     Console.WriteLine(""Meme instance, memes verdicts que le twin Python (annexe pysat native)."");
 }
 PythonEngine.Shutdown();",,,,,,,,f22bf029494b77be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,5a750014,markdown,fr,f9a19b3edfed2374,"### Lecture du résultat : parité des moteurs
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb,5a750014,markdown,fr,675f2f3e67544e4c,"### Lecture du résultat : parité des moteurs
 
 - Les trois solveurs CDCL répondent **UNSAT** sur l'encodage produit par le code C# : la non-existence d'une SWF Pareto + IIA + non-dictature est **prouvée** pour l'instance (3 alternatives, 3 votants). La force brute le *suggérait* sur trois règles ; le solveur le *démontre* pour toutes les $6^{216}$.
 - Instance et verdicts (216 profils, 1296 littéraux, 36453 clauses) sont **identiques à ceux du twin Python** (annexe pysat native) : les deux jumeaux atteignent le même moteur de résolution, chacun par sa voie — pysat natif d'un côté, pont PythonNet de l'autre (« même moteur, deux ponts », cf. CSP-5 pour Tweety).
-- L'ordre de grandeur du temps de résolution (~10 ms par solveur, runtime *machine-dep*) illustre l'écart structurel avec la force brute : *tester l'existence* est exponentiellement moins cher qu'*énumérer les candidates*.",,,,,,,,f9a19b3edfed2374,,,,,,,,,,,,,,,
+- L'ordre de grandeur du temps de résolution (quelques dizaines de millisecondes par solveur sur ce poste, runtime *machine-dep*) illustre l'écart structurel avec la force brute : *tester l'existence* est exponentiellement moins cher qu'*énumérer les candidates*.",,,,,,,,675f2f3e67544e4c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/01-Arrow-Impossibility-Theorem.ipynb,stearns-arw-py,markdown,fr,cc458c7baf7ddaf6,"> **Hommage — le premier article de Richard E. Stearns portait sur ce théorème**
 >
 > Richard E. Stearns (1936–2026), co-lauréat du prix Turing 1993 pour avoir fondé la théorie de la complexité computationnelle (Hartmanis & Stearns, 1965), a **commencé par le théorème d'Arrow** : son tout premier article, écrit comme étudiant de dernière année à Carleton College, portait sur le paradoxe d'Arrow et a été publié dans *The American Mathematical Monthly* en 1959. Sa thèse de Princeton, dirigée par Harold W. Kuhn (co-éponyme de l'algorithme Kuhn–Munkres, célébré dans cette même série GameTheory), portait sur les jeux coopératifs à trois joueurs sans paiements transférables.

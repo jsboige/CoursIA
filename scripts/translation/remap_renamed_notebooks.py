@@ -177,36 +177,91 @@ def twin_moves(
     return moves, conflicts
 
 
+def _cell_hash_at(row: list[str], src_index: int | None) -> str:
+    """Valeur de `src_hash` d'une ligne, ou ``''`` si la colonne est absente."""
+    if src_index is None or src_index >= len(row):
+        return ""
+    return row[src_index]
+
+
+def _merge_same_version(
+    kept: list[str], row: list[str], content_cols: list[int]
+) -> None:
+    """Comble les champs vides de `kept` avec ceux de `row` (même version)."""
+    for ci in content_cols:
+        if (
+            ci < len(kept)
+            and not kept[ci].strip()
+            and ci < len(row)
+            and row[ci].strip()
+        ):
+            kept[ci] = row[ci]
+
+
+def _collision(
+    key: tuple[str, str],
+    kept_hash: str,
+    inc_hash: str,
+    current_hash: str | None,
+    cause: str,
+) -> dict:
+    notebook, cell_id = key
+    return {
+        "notebook": notebook,
+        "cell_id": cell_id,
+        "kept_src_hash": kept_hash,
+        "incoming_src_hash": inc_hash,
+        "current_hash": current_hash,
+        "cause": cause,
+    }
+
+
 def remap_rows(
-    rows: list[list[str]], mapping: dict[str, str]
-) -> tuple[list[list[str]], int]:
+    rows: list[list[str]],
+    mapping: dict[str, str],
+    current_hashes: dict[tuple[str, str], str] | None = None,
+) -> tuple[list[list[str]], int, list[dict], int]:
     """Reecrit la colonne `notebook` des lignes dont le chemin a bouge.
 
-    Renvoie (lignes, nombre de lignes reecrites). Seule la colonne 0 est
-    touchee : les autres colonnes (textes, hashes) restent intactes.
+    Renvoie ``(lignes, nb reecrites, collisions non resolues, nb lignes
+    ecartees par dedoublonnage)``. Seule la colonne `notebook` est reecrite :
+    les autres colonnes (textes, hashes) restent intactes.
 
-    Dedoublonnage des cles (#30716, garde `check_duplicate_keys`) : si le
-    re-mappage d'une ligne `ancien` -> `nouveau` produirait une cle
-    `(notebook, cell_id)` deja presente dans le fichier, la ligne redondante
-    n'est pas emise -- son contenu non vide est fusionne dans la ligne deja
-    presente. On ne duplique jamais une cle, et on ne perd aucune traduction
-    (une cellule renommee ne garde qu'une ligne, la plus complete).
+    Dedoublonnage des cles (#30716, garde `check_duplicate_keys`) : une cle
+    ``(notebook, cell_id)`` ne porte qu'une ligne. Quand le re-mappage d'une
+    ligne la met en collision avec une ligne deja presente, la ligne gardee
+    est decidee par le **hash**, pas par l'ordre de lecture dans le fichier :
+
+    - la ligne gardée est celle dont `src_hash` égale le **hash courant** de la
+      cellule (celui du carnet sur disque, fourni par `current_hashes`) ;
+      l'autre est ecartée **sans fusion** (deux versions distinctes ne se
+      melangent pas) ;
+    - si les deux portent le même `src_hash`, c'est un vrai doublon : on garde
+      une ligne et on comble les champs vides de la presente avec ceux de
+      l'orpheline (fusion sûre, même version) ;
+    - si aucune ne correspond au hash courant (ou que celui-ci est
+      indisponible) et que les `src_hash` divergent, l'organe **n'en invente
+      pas** : la collision est listée avec sa cause, à trancher par l'humain ;
+      la première ligne lue est conservée pour ne pas créer de cle en double.
     """
     if not rows:
-        return rows, 0
+        return rows, 0, [], 0
     header = rows[0]
     try:
         nb_index = header.index("notebook")
     except ValueError as exc:
         raise RemapError("colonne `notebook` absente du CSV") from exc
     cid_index = header.index("cell_id") if "cell_id" in header else None
+    src_index = header.index("src_hash") if "src_hash" in header else None
     # Colonnes de contenu fusionnables : toutes sauf les cles notebook/cell_id.
     content_cols = [
         i for i, h in enumerate(header) if h not in ("notebook", "cell_id")
     ]
     out: list[list[str]] = [header]
     key_to_idx: dict[tuple[str, str], int] = {}
+    collisions: list[dict] = []
     changed = 0
+    dropped = 0
     for row in rows[1:]:
         if len(row) <= nb_index:
             out.append(row)
@@ -223,20 +278,65 @@ def remap_rows(
         if cid_index is not None and len(row) > cid_index:
             key = (final_nb, row[cid_index])
             if key in key_to_idx:
-                # Cle deja presente : fusionner le contenu non vide, pas de doublon.
+                dropped += 1
                 kept = out[key_to_idx[key]]
-                for ci in content_cols:
-                    if (
-                        ci < len(kept)
-                        and not kept[ci].strip()
-                        and ci < len(row)
-                        and row[ci].strip()
-                    ):
-                        kept[ci] = row[ci]
+                kept_hash = _cell_hash_at(kept, src_index)
+                inc_hash = _cell_hash_at(row, src_index)
+                current_hash = (
+                    current_hashes.get(key)
+                    if current_hashes is not None
+                    else None
+                )
+                if current_hash is None:
+                    # Hash courant indisponible : la fusion n'est sûre qu'a
+                    # src_hash egal, sinon la collision est listee, pas devinee.
+                    if kept_hash == inc_hash:
+                        _merge_same_version(kept, row, content_cols)
+                    else:
+                        collisions.append(
+                            _collision(
+                                key,
+                                kept_hash,
+                                inc_hash,
+                                None,
+                                "hash courant indisponible et src_hash "
+                                "divergents (ou colonne src_hash absente)",
+                            )
+                        )
+                    continue
+                kept_current = kept_hash == current_hash
+                inc_current = inc_hash == current_hash
+                if inc_current and not kept_current:
+                    # L'orpheline est la version courante : elle remplace la
+                    # ligne presente (stale). Pas de fusion (versions distinctes).
+                    out[key_to_idx[key]] = row
+                    continue
+                if kept_current:
+                    if inc_current:
+                        # Même version courante des deux cotes : vrai doublon.
+                        _merge_same_version(kept, row, content_cols)
+                    # Sinon la presente est courante : on la garde et on
+                    # ecarte l'orpheline (stale), sans fusion.
+                    continue
+                # Ni la presente ni l'orpheline ne correspond au hash courant.
+                if kept_hash == inc_hash:
+                    _merge_same_version(kept, row, content_cols)
+                else:
+                    collisions.append(
+                        _collision(
+                            key,
+                            kept_hash,
+                            inc_hash,
+                            current_hash,
+                            "aucune ligne ne correspond au hash courant de la "
+                            "cellule (cellule editee depuis les deux "
+                            "extractions ?)",
+                        )
+                    )
                 continue
             key_to_idx[key] = len(out)
         out.append(row)
-    return out, changed
+    return out, changed, collisions, dropped
 
 
 # ------------------------------------------------------- mode 2 : orphelins
@@ -342,6 +442,28 @@ def notebook_cell_ids(repo: Path, rel: str) -> set[str]:
     return ids
 
 
+def current_cell_hashes(
+    repo: Path, rel_paths: set[str]
+) -> dict[tuple[str, str], str]:
+    """Hash courant (carnet sur disque) de chaque cellule des carnets donnes.
+
+    Cles `(chemin carnet, cell_id)` -> `src_hash`. Reutilise `extract_notebook`
+    pour que le hash soit **identique** a celui du pipeline de synchro. Un
+    carnet absent de disque ou illisible ne produit pas d'entree : l'appelant
+    traite alors la collision comme « hash courant indisponible ».
+    """
+    from extract_cells_to_csv import PIVOT_LANG, extract_notebook
+
+    hashes: dict[tuple[str, str], str] = {}
+    for rel in sorted(rel_paths):
+        path = repo / rel
+        if not path.is_file():
+            continue
+        for row in extract_notebook(path, repo, PIVOT_LANG):
+            hashes[(row["notebook"], row["cell_id"])] = row["src_hash"]
+    return hashes
+
+
 def attach_by_cell_ids(
     repo: Path,
     head: str,
@@ -419,21 +541,26 @@ def attach_by_cell_ids(
 
 
 def plan_file_update(
-    raw: str, rows: list[list[str]], mapping: dict[str, str]
-) -> tuple[list[list[str]], int] | None:
+    raw: str,
+    rows: list[list[str]],
+    mapping: dict[str, str],
+    current_hashes: dict[tuple[str, str], str] | None = None,
+) -> tuple[list[list[str]], int, list[dict], int] | None:
     """Prepare la reecriture d'un CSV, ou None si rien n'y change."""
     if serialize(rows) != raw:
         raise RemapError(
             "round-trip csv non byte-identique sur ce fichier : refus "
             "(le writer ne reproduit pas la serialisation en place)"
         )
-    remapped, changed = remap_rows(rows, mapping)
+    remapped, changed, collisions, dropped = remap_rows(
+        rows, mapping, current_hashes
+    )
     if changed == 0:
         return None
     rewritten = serialize(remapped)
     if parse_rows_from_string(rewritten) != remapped:
         raise RemapError("relecture de la sortie diverge : refus")
-    return remapped, changed
+    return remapped, changed, collisions, dropped
 
 
 def write_all(updates: list[tuple[Path, str]]) -> None:
@@ -496,20 +623,40 @@ def build_parser() -> argparse.ArgumentParser:
 
 def plan_csv_updates(
     repo: Path, head: str, translations_dir: str, mapping: dict[str, str]
-) -> tuple[dict[str, int], list[tuple[Path, str]]]:
+) -> tuple[dict[str, int], list[tuple[Path, str]], list[dict], int]:
     """Prepare la reecriture des CSV concernes par une table de renommage."""
+    # Hash courant de chaque cellule, pour trancher les collisions de cle par
+    # la version reelle (carnet sur disque) et non par l'ordre de lecture.
+    nb_paths: set[str] = set()
+    for rel in csv_paths(repo, head, translations_dir):
+        _raw, rows = read_csv(repo / rel)
+        if not rows:
+            continue
+        try:
+            nb_index = rows[0].index("notebook")
+        except ValueError:
+            continue
+        for row in rows[1:]:
+            if len(row) > nb_index:
+                nb_paths.add(mapping.get(row[nb_index], row[nb_index]))
+    current_hashes = current_cell_hashes(repo, nb_paths)
+
     per_csv: dict[str, int] = {}
     updates: list[tuple[Path, str]] = []
+    collisions: list[dict] = []
+    dropped = 0
     for rel in csv_paths(repo, head, translations_dir):
         path = repo / rel
         raw, rows = read_csv(path)
-        planned = plan_file_update(raw, rows, mapping)
+        planned = plan_file_update(raw, rows, mapping, current_hashes)
         if planned is None:
             continue
-        remapped, changed = planned
+        remapped, changed, file_collisions, file_dropped = planned
         per_csv[rel] = changed
         updates.append((path, serialize(remapped)))
-    return per_csv, updates
+        collisions.extend(file_collisions)
+        dropped += file_dropped
+    return per_csv, updates, collisions, dropped
 
 
 def run_repair(repo: Path, head: str, translations_dir: str) -> dict:
@@ -573,7 +720,9 @@ def run_repair(repo: Path, head: str, translations_dir: str) -> dict:
     moves, conflicts = twin_moves(
         [(nb, new) for nb, new in attached.items()], files_head
     )
-    per_csv, updates = plan_csv_updates(repo, head, translations_dir, attached)
+    per_csv, updates, collisions, dropped = plan_csv_updates(
+        repo, head, translations_dir, attached
+    )
     return {
         "mode": "repair-main",
         "head": head,
@@ -586,6 +735,8 @@ def run_repair(repo: Path, head: str, translations_dir: str) -> dict:
         "sources": sources,
         "rows_rewritten": sum(per_csv.values()),
         "per_csv": per_csv,
+        "dedup_dropped": dropped,
+        "collisions": collisions,
         "twin_moves": [{"old": old, "new": new} for old, new in moves],
         "twin_conflicts": conflicts,
         "_updates": updates,
@@ -603,7 +754,9 @@ def run_remap(
     renames = detect_renames(repo, base, head)
     mapping = build_rename_map(renames)
     moves, conflicts = twin_moves(renames, files_head)
-    per_csv, updates = plan_csv_updates(repo, head, translations_dir, mapping)
+    per_csv, updates, collisions, dropped = plan_csv_updates(
+        repo, head, translations_dir, mapping
+    )
     return {
         "mode": "remap-renames",
         "base": base,
@@ -613,6 +766,8 @@ def run_remap(
         "twin_conflicts": conflicts,
         "rows_rewritten": sum(per_csv.values()),
         "per_csv": per_csv,
+        "dedup_dropped": dropped,
+        "collisions": collisions,
         "_updates": updates,
     }
 
@@ -692,6 +847,25 @@ def main(argv: list[str] | None = None) -> int:
             )
             for rel, count in report["per_csv"].items():
                 print(f"  {count:6d}  {rel}")
+        if report.get("dedup_dropped"):
+            print(
+                f"lignes ecartees par dedoublonnage de cle : "
+                f"{report['dedup_dropped']}"
+            )
+        collisions = report.get("collisions") or []
+        if collisions:
+            print(
+                f"collisions de cle non resolues (a trancher a la main) : "
+                f"{len(collisions)}"
+            )
+            for item in collisions:
+                print(
+                    f"  {item['notebook']} :: {item['cell_id']} : "
+                    f"{item['cause']} "
+                    f"(presente {item['kept_src_hash']}, "
+                    f"re-mappee {item['incoming_src_hash']}, "
+                    f"courant {item['current_hash'] or '?'})"
+                )
         for move in report.get("twin_moves", []):
             print(f"  jumeau a deplacer: {move['old']} -> {move['new']}")
         written = args.apply and bool(

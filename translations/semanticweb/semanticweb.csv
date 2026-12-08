@@ -10010,9 +10010,9 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb,sw1-refs-savan
 - **RDF 1.1 Concepts and Abstract Syntax** - Cyganiak, Wood, Lanthaler (eds.), Recommandation W3C, 25 fevrier 2014. Modèle de données abstrait (triplets sujet-predicat-objet, IRIs, blank nodes, litteraux) qui fonde la couche RDF du Layer Cake.
 - **Semantic Web Layer Cake** - architecture en couches popularisee par Berners-Lee (keynote XML 2000) et raffinee par le W3C Semantic Web Activity Group. Represente la stratification des standards du Web sémantique.
 - **dotNetRDF** - bibliotheque open-source .NET (`dotnetrdf.org`) pour la manipulation de graphes RDF, utilisee tout au long de cette serie de notebooks.",,,,,,,,f56ac514f909eb8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,header-navigation,markdown,fr,c884ac8fd81303a2,"# SW-02b-RDFBasics-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,header-navigation,markdown,fr,c8e719109b33f4de,"# SW-02-RDFBasics-Python
 
-**Navigation** : [Index](README.md) | [<< SW-2 C#](SW-02-RDFBasics-CSharp.ipynb) | [SW-3 C# >>](SW-03-GraphOperations-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< SW-2 C#](SW-02-RDFBasics-CSharp.ipynb) | [SW-3 C#](SW-03-GraphOperations-CSharp.ipynb) | [SW-3 Python >>](SW-03-GraphOperations-Python.ipynb)
 
 ## RDF en Python avec rdflib - Fondamentaux
 
@@ -10032,7 +10032,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Duree estimee : 30 minutes
 
-> **Note** : Ce notebook se concentre sur les fondamentaux RDF. Pour SPARQL en Python, voir le sidetrack **SW-04b-SPARQL-Python**.",,,,,,,,c884ac8fd81303a2,,,,,,,,,,,,,,,
+> **Note** : Ce notebook se concentre sur les fondamentaux RDF. Pour SPARQL en Python, voir le sidetrack **SW-04-SPARQL-Python**.",,,,,,,,c8e719109b33f4de,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-1-title,markdown,fr,bdc581fb70f610ac,"***
 
 ## 1. Installation et Imports
@@ -10059,11 +10059,11 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,imports-rd
 except ImportError:
     RDFLIB_AVAILABLE = False
     print(""rdflib non disponible. Installez avec : pip install rdflib"")",,,,,,,,a6160ea5ebd4e86f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,imports-interpretation,markdown,fr,ae7a08d7ea1846be,"### Interpretation
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,imports-interpretation,markdown,fr,0ef3f19265339c41,"### Interprétation — imports et namespaces
 
-rdflib fournit des namespaces preconfigures pour les vocabulaires standards du W3C :
-- `RDF` : types et proprietes de base (`rdf:type`, `rdf:Property`)
-- `RDFS` : hiérarchie de classes/proprietes (`rdfs:subClassOf`, `rdfs:label`)
+La sortie confirme « Imports rdflib prets. » et « rdflib version : rdflib.graph », puis imprime les quatre namespaces W3C préconfigurés tels quels : `RDF : http://www.w3.org/1999/02/22-rdf-syntax-ns#`, `RDFS : http://www.w3.org/2000/01/rdf-schema#`, `XSD : http://www.w3.org/2001/XMLSchema#`, `FOAF : http://xmlns.com/foaf/0.1/`. rdflib fournit donc des constantes prêtes à l'emploi pour les vocabulaires standards :
+- `RDF` : types et propriétés de base (`rdf:type`, `rdf:Property`)
+- `RDFS` : hiérarchie de classes/propriétés (`rdfs:subClassOf`, `rdfs:label`)
 - `XSD` : types de données XML Schema (`xsd:integer`, `xsd:dateTime`)
 - `FOAF` : description de personnes (`foaf:name`, `foaf:knows`)
 
@@ -10073,7 +10073,7 @@ rdflib fournit des namespaces preconfigures pour les vocabulaires standards du W
 | `URIRef` | `IUriNode` |
 | `BNode` | `IBlankNode` |
 | `Literal` | `ILiteralNode` |
-| `Namespace` | `UriFactory` / `PrefixMapper` |",,,,,,,,ae7a08d7ea1846be,,,,,,,,,,,,,,,
+| `Namespace` | `UriFactory` / `PrefixMapper` |",,,,,,,,0ef3f19265339c41,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-2-title,markdown,fr,69b4163d9b51fb41,"***
 
 ## 2. Créer un Graphe et Ajouter des Triples
@@ -10109,23 +10109,23 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,create-gra
         )
 else:
     print(""rdflib non disponible : creation de graphe ignoree."")",,,,,,,,575afb6ac9d9d28c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,create-graph-interpretation,markdown,fr,e338f53974942e55,"### Interpretation : Creation de graphe
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,create-graph-interpretation,markdown,fr,66b71153b2cc0501,"### Interprétation — création de graphe
 
-**Sortie obtenue** : 7 triples decrivant deux personnes (Alice et Bob) et leur relation.
+**Sortie obtenue** : « Nombre de triples dans le graphe : 7 », puis les 7 triplets listés un par ligne — `ex:Alice -- foaf:knows --> ex:Bob`, `ex:Alice -- rdf:type --> foaf:Person`, `ex:Alice -- foaf:age --> ""30""^^xsd:integer`, `ex:Alice -- foaf:name --> ""Alice Dupont""`, et les mêmes propriétés pour Bob. Autant de lignes que de `g.add(...)` dans la cellule : chaque appel a bien ajouté un triplet.
 
 | Opération | Syntaxe rdflib | Syntaxe dotNetRDF |
 |-----------|---------------|-------------------|
-| Namespace personnalise | `EX = Namespace(""http://example.org/"")` | `UriFactory.Create(""http://example.org/"")` |
-| Binding de prefixe | `g.bind(""ex"", EX)` | `g.NamespaceMap.AddNamespace(""ex"", uri)` |
-| Ajouter un triple | `g.add((s, p, o))` | `g.Assert(new Triple(s, p, o))` |
-| Compter les triples | `len(g)` | `g.Triples.Count` |
-| Iterer les triples | `for s, p, o in g:` | `foreach (var t in g.Triples)` |
+| Namespace personnalisée | `EX = Namespace(""http://example.org/"")` | `UriFactory.Create(""http://example.org/"")` |
+| Binding de préfixe | `g.bind(""ex"", EX)` | `g.NamespaceMap.AddNamespace(""ex"", uri)` |
+| Ajouter un triplet | `g.add((s, p, o))` | `g.Assert(new Triple(s, p, o))` |
+| Compter les triplets | `len(g)` | `g.Triples.Count` |
+| Itérer les triplets | `for s, p, o in g:` | `foreach (var t in g.Triples)` |
 
-**Points cles** :
-1. `g.add()` prend un **tuple Python** `(s, p, o)` - contrairement a dotNetRDF qui utilise un objet `Triple`
+**Points clés** :
+1. `g.add()` prend un **tuple Python** `(s, p, o)` — contrairement à dotNetRDF qui utilise un objet `Triple`
 2. `EX.Alice` est un raccourci pour `URIRef(""http://example.org/Alice"")`
-3. `g.bind()` associe un prefixe pour la serialisation (ex: `ex:Alice` au lieu de l'URI complete)
-4. La méthode `.n3(g.namespace_manager)` formate un noeud avec les prefixes (plus lisible)",,,,,,,,e338f53974942e55,,,,,,,,,,,,,,,
+3. `g.bind()` associe un préfixe pour la sérialisation (ex : `ex:Alice` au lieu de l'URI complète)
+4. La méthode `.n3(g.namespace_manager)` formate un nœud avec les préfixes (plus lisible)",,,,,,,,66b71153b2cc0501,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-3-title,markdown,fr,a0d1535ff999a159,"***
 
 ## 3. Types de Noeuds
@@ -10166,20 +10166,22 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,node-types
         print(f""  {name:10s} : value={lit.toPython()!r:30s}  datatype={dt}  lang={lg}"")
 else:
     print(""rdflib non disponible : types de noeuds ignores."")",,,,,,,,017d73d7878b5166,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,node-types-interpretation,markdown,fr,dbac9ad727e8592a,"### Interpretation : Types de noeuds
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,node-types-interpretation,markdown,fr,3a539ce81670f4ca,"### Interprétation — types de nœuds
+
+La sortie distingue nettement les trois types. `URIRef : http://example.org/Alice` (type Python `URIRef`) identifie une ressource par son URI. Le `BNode` imprimé (`Nf48655a594f44e21b379e3c535cdcc2a`) reçoit un identifiant unique auto-généré, de type `BNode`. Les six littéraux montrent la richesse de `Literal` : `simple` vaut `'Hello World'` sans datatype ni langue ; `lang=fr` vaut `'Bonjour le monde'` avec `lang=fr` ; `integer` vaut `42` typé `...XMLSchema#integer` ; `double` vaut `3.14` ; `boolean` vaut `True` ; `date` vaut `datetime.date(2025, 1, 15)` typé `...XMLSchema#date`.
 
 | Type | Classe rdflib | Notation Turtle | Equivalent dotNetRDF |
 |------|--------------|-----------------|---------------------|
 | **URI** | `URIRef` | `<http://...>` ou `ex:Alice` | `g.CreateUriNode(uri)` |
 | **Blank Node** | `BNode` | `_:b0` | `g.CreateBlankNode()` |
-| **Litteral simple** | `Literal(""texte"")` | `""texte""` | `g.CreateLiteralNode(""texte"")` |
-| **Litteral type** | `Literal(42, datatype=XSD.integer)` | `""42""^^xsd:integer` | `g.CreateLiteralNode(""42"", XSD.Integer)` |
-| **Litteral avec langue** | `Literal(""Bonjour"", lang=""fr"")` | `""Bonjour""@fr` | `g.CreateLiteralNode(""Bonjour"", ""fr"")` |
+| **Littéral simple** | `Literal(""texte"")` | `""texte""` | `g.CreateLiteralNode(""texte"")` |
+| **Littéral typé** | `Literal(42, datatype=XSD.integer)` | `""42""^^xsd:integer` | `g.CreateLiteralNode(""42"", XSD.Integer)` |
+| **Littéral avec langue** | `Literal(""Bonjour"", lang=""fr"")` | `""Bonjour""@fr` | `g.CreateLiteralNode(""Bonjour"", ""fr"")` |
 
-**Points cles** :
-1. La méthode `.toPython()` convertit un litteral rdflib en type Python natif
-2. Un litteral ne peut **pas** avoir a la fois un `datatype` et un `lang` (contrainte RDF)
-3. Les `BNode` recoivent un identifiant unique auto-genere",,,,,,,,dbac9ad727e8592a,,,,,,,,,,,,,,,
+**Points clés** :
+1. La méthode `.toPython()` convertit un littéral rdflib en type Python natif (ici l'entier 42, le booléen True, la date)
+2. Un littéral ne peut **pas** avoir à la fois un `datatype` et un `lang` (contrainte RDF)
+3. Les `BNode` reçoivent un identifiant unique auto-généré",,,,,,,,3a539ce81670f4ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-4-title,markdown,fr,51da4d254d380b7e,"***
 
 ## 4. Serialisation - Formats de Sortie
@@ -10192,14 +10194,15 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-
     print(turtle_output)
 else:
     print(""rdflib non disponible : serialisation Turtle ignoree."")",,,,,,,,4a04a4fd37f5dd92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-turtle-interpretation,markdown,fr,a958b1fee04b0c08,"### Interpretation : Format Turtle
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-turtle-interpretation,markdown,fr,a400f5e19794728e,"### Interprétation — format Turtle
 
-Le format **Turtle** est le plus lisible pour les humains :
-- Utilise des prefixes (`ex:`, `foaf:`)
-- Regroupe les proprietes d'un même sujet avec `;`
-- Simplifie `rdf:type` en mot-cle `a`
+La sortie montre le graphe sérialisé en Turtle : `ex:Alice a foaf:Person ; foaf:age 30 ; foaf:knows ex:Bob ; foaf:name ""Alice Dupont"" .` puis le bloc `ex:Bob`. Le format est le plus lisible pour les humains :
+- les préfixes `ex:`, `foaf:`, `xsd:` déclarés en tête remplacent les URI complètes ;
+- le mot-clé `a` simplifie `rdf:type` ;
+- les propriétés d'un même sujet sont regroupées avec `;` ;
+- l'âge apparaît comme un entier nu (`30`, `25`) grâce au typage `xsd:integer`.
 
-Equivalent dotNetRDF : `CompressingTurtleWriter`",,,,,,,,a958b1fee04b0c08,,,,,,,,,,,,,,,
+Equivalent dotNetRDF : `CompressingTurtleWriter`",,,,,,,,a400f5e19794728e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-formats,code,fr,3e9021f466f6dd6d,"if RDFLIB_AVAILABLE:
     # Serialize to N-Triples (one triple per line, no abbreviations)
     nt_output = g.serialize(format=""nt"")
@@ -10213,16 +10216,18 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-
     print(jsonld_output)
 else:
     print(""rdflib non disponible : serialisation multi-formats ignoree."")",,,,,,,,3e9021f466f6dd6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-comparison,markdown,fr,74240d8c9367b086,"### Interpretation : Comparaison des formats
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,serialize-comparison,markdown,fr,598388e164f3fb52,"### Interprétation — comparaison des formats
 
-| Format | Extension | Lisibilite | Usage principal | Equivalent dotNetRDF |
+Le même graphe `g` (7 triplets) est sérialisé dans deux formats. En **N-Triples**, la sortie imprime une ligne par triplet, avec les URI complètes et sans préfixe — ex. `<http://example.org/Alice> <http://xmlns.com/foaf/0.1/knows> <http://example.org/Bob> .` En **JSON-LD**, elle produit un tableau de 2 objets (`@id` Alice et Bob), chaque propriété étant un tableau de valeurs typées (`""@type"": ""...XMLSchema#integer"", ""@value"": 30` pour l'âge d'Alice).
+
+| Format | Extension | Lisibilité | Usage principal | Equivalent dotNetRDF |
 |--------|-----------|-----------|----------------|---------------------|
-| **Turtle** | `.ttl` | Excellente | Edition manuelle | `CompressingTurtleWriter` |
-| **N-Triples** | `.nt` | Moyenne | Echanges bulk | `NTriplesWriter` |
-| **RDF/XML** | `.rdf` | Faible | Compatibilite historique | `RdfXmlWriter` |
+| **Turtle** | `.ttl` | Excellente | Édition manuelle | `CompressingTurtleWriter` |
+| **N-Triples** | `.nt` | Moyenne | Échanges bulk | `NTriplesWriter` |
+| **RDF/XML** | `.rdf` | Faible | Compatibilité historique | `RdfXmlWriter` |
 | **JSON-LD** | `.jsonld` | Bonne (dev web) | APIs web, Schema.org | `JsonLdWriter` |
 
-> **Conseil** : Preferez Turtle pour le travail quotidien et JSON-LD pour l'integration web.",,,,,,,,74240d8c9367b086,,,,,,,,,,,,,,,
+> **Conseil** : préférez Turtle pour le travail quotidien et JSON-LD pour l'intégration web.",,,,,,,,598388e164f3fb52,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-5-title,markdown,fr,cc75788a0289d1d8,"***
 
 ## 5. Charger un Fichier Existant
@@ -10244,16 +10249,16 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,load-examp
         )
 else:
     print(""rdflib non disponible : chargement de fichier ignore."")",,,,,,,,e48e32e787ac8bb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,load-example-interpretation,markdown,fr,5da39a3f57260eee,"### Interpretation : Chargement de fichier
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,load-example-interpretation,markdown,fr,eb7501c0049d320a,"### Interprétation — chargement de fichier
 
-La méthode `g.parse()` charge un fichier RDF dans le graphe.
+La méthode `g.parse()` charge un fichier RDF dans le graphe : la sortie annonce « Triples charges depuis Example.ttl : 4 » et liste les 4 triplets, dont `<http://www.w3.org/TR/rdf-syntax-grammar> -- dc:title --> ""RDF/XML Syntax Specification (Revised)""` et deux triplets autour du blank node `_:n4918a99b82f3497f8e4a9b6329463636b1` (`ex:fullname` « Dave Beckett », `ex:homePage` vers `http://purl.org/net/dajobe/`). Le format a été passé explicitement (`format=""turtle""`) ; sans lui, rdflib le déduit de l'extension du fichier.
 
 | Opération | rdflib | dotNetRDF |
 |-----------|---------|----------|
 | Charger un fichier | `g.parse(""file.ttl"", format=""turtle"")` | `FileLoader.Load(g, ""file.ttl"")` |
-| Parser auto-detect | `g.parse(""file.ttl"")` | `FileLoader.Load(g, ""file.ttl"")` (auto) |
+| Parser auto-détecté | `g.parse(""file.ttl"")` | `FileLoader.Load(g, ""file.ttl"")` (auto) |
 
-**Formats supportes par `parse()`** : `turtle`, `xml`, `json-ld`, `nt`, `n3`, `trig`, `nquads`",,,,,,,,5da39a3f57260eee,,,,,,,,,,,,,,,
+**Formats supportés par `parse()`** : `turtle`, `xml`, `json-ld`, `nt`, `n3`, `trig`, `nquads`",,,,,,,,eb7501c0049d320a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,section-6-title,markdown,fr,111895499401422a,"***
 
 ## 6. Tableau de Correspondance dotNetRDF / rdflib
@@ -10349,24 +10354,24 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,exercise-2
     print(g_book.serialize(format=""turtle""))
 else:
     print(""rdflib non disponible : exemple 2 ignore."")",,,,,,,,9ea164f10d227ecd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,37e5c168,markdown,fr,a1761861663e4ad6,"### Interpretation : Graphe de livre
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,37e5c168,markdown,fr,e6956892913da14e,"### Interprétation — graphe de livre
 
-Le graphe obtenu illustre les trois types de noeuds RDF :
+La sortie Turtle montre le livre `ex:Book123` avec toutes ses propriétés : `a ex:Book`, `ex:title ""Le Petit Prince""`, `ex:pages 96`, `ex:author ex:Author123`, `ex:description ""Un conte philosophique pour enfants et adultes""@fr`, et le blank node éditeur embarqué `[ ex:publisherName ""Gallimard"" ; ex:publisherURL <http://www.gallimard.fr> ]`. Le graphe illustre les trois types de nœuds RDF :
 
-| Noeud | Type | Contenu |
+| Nœud | Type | Contenu |
 |-------|------|---------|
-| `ex:Book123` | URIRef | Ressource identifiee (le livre) |
+| `ex:Book123` | URIRef | Ressource identifiée (le livre) |
 | `""Le Petit Prince""` | Literal | Valeur textuelle simple |
-| `96` | Literal (XSD.integer) | Valeur numérique typee |
+| `96` | Literal (XSD.integer) | Valeur numérique typée |
 | `""Un conte philosophique...""@fr` | Literal (lang) | Valeur avec langue |
-| `_:N...` (editeur) | BNode | Noeud anonyme pour l'editeur |
+| `_:N...` (éditeur) | BNode | Nœud anonyme pour l'éditeur |
 
-**Observations sur la serialisation Turtle** :
-- Le mot-cle `a` est un raccourci pour `rdf:type`
-- Les proprietes d'un même sujet sont separées par `;`
-- Le blank node editeur est representé avec la notation `[ ... ]` (embarquée)
-- L'entier `96` est écrit sans guillemets (syntaxe Turtle pour les types XSD courants)",,,,,,,,a1761861663e4ad6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,summary-title,markdown,fr,73834b718d63705a,"***
+**Observations sur la sérialisation Turtle** :
+- le mot-clé `a` est un raccourci pour `rdf:type` ;
+- les propriétés d'un même sujet sont séparées par `;` ;
+- le blank node éditeur est représenté avec la notation `[ ... ]` (embarquée) ;
+- l'entier `96` est écrit sans guillemets (syntaxe Turtle pour les types XSD courants).",,,,,,,,e6956892913da14e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,summary-title,markdown,fr,e462c5b6ce5e9f3d,"***
 
 ## Resume
 
@@ -10384,19 +10389,19 @@ Ce sidetrack a presente les fondamentaux de **rdflib**, l'equivalent Python de d
 ### Prochaines étapes
 
 - **SW-03-GraphOperations-CSharp** : Manipulation avancee de graphes en .NET (fusion, requêtes LINQ)
-- **SW-04b-SPARQL-Python** : Le langage de requête SPARQL en Python
-- **SW-05b-LinkedData-Python** : Interroger DBpedia et Wikidata avec SPARQLWrapper
+- **SW-04-SPARQL-Python** : Le langage de requête SPARQL en Python
+- **SW-05-LinkedData-Python** : Interroger DBpedia et Wikidata avec SPARQLWrapper
 
 ***
 
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,73834b718d63705a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,50b0ec9a,markdown,fr,7034518c279c4b64,"## Resume et perspectives
+**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,e462c5b6ce5e9f3d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,50b0ec9a,markdown,fr,f0d5b43d0b805837,"## Resume et perspectives
 
 Ce sidetrack Python a permis de decouvrir **rdflib**, l'equivalent Python de dotNetRDF, et de mettre en parallele les deux ecosystemes. Nous avons explore la creation de graphes RDF avec l'API pythonique de rdflib (`g.add((s, p, o))`), les trois types de noeuds fondamentaux (URIRef, BNode, Literal avec datatype et langue), et la serialisation dans les formats standards (Turtle, N-Triples, JSON-LD). Le tableau de correspondance detaille entre dotNetRDF et rdflib constitue une reference utile pour passer d'un ecosysteme a l'autre.
 
 L'exemple guide 3 a montre la construction d'un graphe complet representant une équipe de recherche, combinant URI, blank nodes et litteraux types, puis interrogeant le résultat en SPARQL. Cette approche progressive illustre bien la philosophie de rdflib : des tuples Python simples pour manipuler des données RDF, avec un acces direct aux namespaces W3C preconfigures.
 
-Dans le notebook suivant (**SW-03-GraphOperations-CSharp**), nous retournerons a dotNetRDF pour explorer les opérations avancees sur les graphes (fusion, requêtes LINQ, listes RDF), tandis que le sidetrack **SW-04b-SPARQL-Python** permettra de mettre en pratique les requêtes SPARQL avec rdflib.",,,,,,,,7034518c279c4b64,,,,,,,,,,,,,,,
+Dans le notebook suivant (**SW-03-GraphOperations-CSharp**), nous retournerons a dotNetRDF pour explorer les opérations avancees sur les graphes (fusion, requêtes LINQ, listes RDF), tandis que le sidetrack **SW-04-SPARQL-Python** permettra de mettre en pratique les requêtes SPARQL avec rdflib.",,,,,,,,f0d5b43d0b805837,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,90d513e0,markdown,fr,954adf09f7d8892b,"### Exercice 1 : Créer un graphe de cours
 
 Créez un graphe RDF decrivant un **cours universitaire** avec :
@@ -10557,9 +10562,9 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,efc3c013,c
         print(row.authorName)
 else:
     print(""rdflib non disponible : exemple guide 3 ignore."")",,,,,,,,7c6ed700f3da1f3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,51bfb0e1,markdown,fr,c7617fc111d369e6,"### Interpretation : Graphe de recherche complet
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb,51bfb0e1,markdown,fr,8932aa6db13b0085,"### Interprétation — graphe de recherche complet
 
-L'exemple guide 3 combine tous les concepts du notebook dans un graphe realiste :
+L'exemple guide 3 combine tous les concepts du notebook dans un graphe réaliste. La sortie imprime d'abord les triplets de `g_team` (équipe `ex:ResearchTeam` de type `foaf:Group`, membres `ex:AliceMartin` et `ex:BobDupont`, publication en BNode), puis les sérialisations : en Turtle, le blank node de la publication est embarqué (`schema:subjectOf [ a schema:ScholarlyArticle ; schema:author ex:AliceMartin, ex:BobDupont ; ... ]`) ; en JSON-LD, le même blank node reçoit l'identifiant généré `_:N921dbdcb8cae4917bfd23b431e0825b8`. La requête SPARQL de bonus conclut par « === Auteurs trouves avec SPARQL === » avec `Alice Martin` puis `Bob Dupont` : les deux membres sont bien les auteurs de la publication.
 
 | Élément | Type rdflib | Rôle dans le graphe |
 |---------|------------|---------------------|
@@ -10567,11 +10572,11 @@ L'exemple guide 3 combine tous les concepts du notebook dans un graphe realiste 
 | `ex:AliceMartin`, `ex:BobDupont` | `URIRef` | Membres, type `foaf:Person` |
 | Publication | `BNode` | Ressource anonyme, type `schema:ScholarlyArticle` |
 | `""Alice Martin""` | `Literal` | Valeur textuelle via `foaf:name` |
-| `""2026-05-20""` | `Literal(XSD.date)` | Date typee via `schema:datePublished` |
+| `""2026-05-20""` | `Literal(XSD.date)` | Date typée via `schema:datePublished` |
 
 **La requête SPARQL** en bonus illustre comment interroger un graphe RDF : elle sélectionne les noms des auteurs d'articles scolaires, prouvant que les deux membres sont bien liés à la publication.
 
-> **Note** : La serialization Turtle exploite la notation `[ ... ]` pour les blank nodes, rendant le graphe compact et lisible. En JSON-LD, le même blank node reçoit un identifiant généré (`_:N...`).",,,,,,,,c7617fc111d369e6,,,,,,,,,,,,,,,
+> **Note** : la sérialisation Turtle exploite la notation `[ ... ]` pour les blank nodes, rendant le graphe compact et lisible. En JSON-LD, le même blank node reçoit un identifiant généré (`_:N...`).",,,,,,,,8932aa6db13b0085,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb,10e7f893,markdown,fr,f93ccef4d29c3c65,"# SW-2-RDFBasics
 
 **Navigation** : [<< 1-Setup](SW-01-Setup-CSharp.ipynb) | [Index](README.md) | [3-GraphOperations >>](SW-03-GraphOperations-CSharp.ipynb) | [Version Python >>](SW-02-RDFBasics-Python.ipynb)
@@ -13047,9 +13052,9 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb,cc69
 ***
 
 **Navigation** : [<< 2-RDFBasics](SW-02-RDFBasics-CSharp.ipynb) | [Index](README.md) | [Version Python](SW-03-GraphOperations-Python.ipynb) | [4-SPARQL >>](SW-04-SPARQL-CSharp.ipynb)",,,,,,,,f535bded0d611518,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,header-navigation,markdown,fr,d85ef6feea60b010,"# SW-04b-SPARQL-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,header-navigation,markdown,fr,e35c5c2d902ac648,"# SW-04-SPARQL-Python
 
-**Navigation** : [Index](README.md) | [<< SW-4 C#](SW-04-SPARQL-CSharp.ipynb) | [SW-5 C# >>](SW-05-LinkedData-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< SW-4 C#](SW-04-SPARQL-CSharp.ipynb) | [SW-5 Linked Data >>](SW-05-LinkedData-Python.ipynb)
 
 ## SPARQL en Python avec rdflib
 
@@ -13069,7 +13074,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Duree estimee : 25 minutes
 
-> **Note** : Ce notebook se concentre sur SPARQL local. Pour les endpoints distants (DBpedia, Wikidata), voir le sidetrack **SW-05b-LinkedData-Python**.",,,,,,,,d85ef6feea60b010,,,,,,,,,,,,,,,
+> **Note** : Ce notebook se concentre sur SPARQL local. Pour les endpoints distants (DBpedia, Wikidata), voir le sidetrack **SW-05-LinkedData-Python**.",,,,,,,,e35c5c2d902ac648,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,section-1-title,markdown,fr,66fdaa9a4a7e747e,"***
 
 ## 1. Installation et Preparation
@@ -13360,7 +13365,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,section-8-tit
 ## 8. Tableau de Correspondance dotNetRDF / rdflib (SPARQL)
 
 Ce tableau recapitule les equivalences pour les requêtes SPARQL.",,,,,,,,c55642d0a01acf77,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,comparison-table,markdown,fr,86b7aca86ea20808,"| Opération | dotNetRDF (C#) | rdflib (Python) |
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,comparison-table,markdown,fr,98049819c9786caf,"| Opération | dotNetRDF (C#) | rdflib (Python) |
 |-----------|---------------|----------------|
 | **Executer SELECT** | `g.ExecuteQuery(""SELECT..."")` | `g.query(""SELECT..."")` |
 | **Type de retour** | `SparqlResultSet` | `Result` (iterable) |
@@ -13368,7 +13373,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,comparison-ta
 | **Acces valeur** | `row[""name""]` | `row.name` ou `row[0]` |
 | **Compter** | `results.Count` | `len(results)` |
 | **Requête parametree** | `SparqlParameterizedString` | f-string ou format Python |
-| **Endpoint distant** | `SparqlRemoteEndpoint` | `SPARQLWrapper` (voir SW-5b) |
+| **Endpoint distant** | `SparqlRemoteEndpoint` | `SPARQLWrapper` (voir SW-05-Python) |
 
 ### Syntaxe SPARQL - Identique dans les deux bibliotheques
 
@@ -13385,7 +13390,7 @@ WHERE {
 }
 ORDER BY ?s
 LIMIT 10
-```",,,,,,,,86b7aca86ea20808,,,,,,,,,,,,,,,
+```",,,,,,,,98049819c9786caf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,exercises-title,markdown,fr,7092aa05b9372579,"***
 
 ## Exemples guides (issus de contributions etudiantes)
@@ -13446,7 +13451,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,exercise-2-co
         print(""Aucun animal sans age dans le graphe (tous renseignes)."")
 else:
     print(""rdflib non disponible : exemple guide 2 ignore."")",,,,,,,,cdfd4ebcbc8c6fe1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,summary-title,markdown,fr,31e9de670ebcc30e,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,summary-title,markdown,fr,7530f0a4cfdcc44b,"***
 
 ## Resume
 
@@ -13466,19 +13471,19 @@ Ce sidetrack a presente l'exécution de requêtes SPARQL en Python avec **rdflib
 ### Prochaines étapes
 
 - **SW-05-LinkedData-CSharp** : Données liees en .NET (DBpedia, Wikidata)
-- **SW-05b-LinkedData-Python** : Interroger des endpoints distants avec SPARQLWrapper
+- **SW-05-LinkedData-Python** : Interroger des endpoints distants avec SPARQLWrapper
 - **SW-06-RDFS-CSharp** : Schema et inference en .NET
 
 ***
 
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,31e9de670ebcc30e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f68cef6f,markdown,fr,8803c2b86e6ec0d5,"## Resume et perspectives
+**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,7530f0a4cfdcc44b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f68cef6f,markdown,fr,eef353411df4eb0e,"## Resume et perspectives
 
 Ce sidetrack a couvert les principales fonctionnalites du langage SPARQL appliquees a rdflib : les requêtes SELECT pour projeter des variables, FILTER pour le filtrage conditionnel, OPTIONAL pour les jointures externes respectant le principe du monde ouvert, UNION pour combiner plusieurs patterns, et LIMIT/OFFSET pour la pagination. L'exemple guide de synthese a également introduit CONSTRUCT pour generer de nouveaux graphes RDF et les agregations GROUP BY/COUNT.
 
 La comparaison systématique entre dotNetRDF et rdflib a montre que la syntaxe SPARQL est identique dans les deux bibliotheques -- seuls différent les wrappers d'exécution (`g.query()` en Python, `g.ExecuteQuery()` en C#). Les exercices proposent d'explorer des fonctionnalites avancees : requêtes ASK (booleennes), BIND/CONCAT pour la construction de chaînes, les chemins de propriete transitifs (`rdfs:subClassOf+`), et les agregations avec HAVING.
 
-Dans le notebook suivant (**SW-05-LinkedData-CSharp**), nous decouvrirons les données liees en interrogeant des endpoints publics comme DBpedia et Wikidata, puis le sidetrack **SW-05b-LinkedData-Python** presentera l'equivalent Python avec SPARQLWrapper.",,,,,,,,8803c2b86e6ec0d5,,,,,,,,,,,,,,,
+Dans le notebook suivant (**SW-05-LinkedData-CSharp**), nous decouvrirons les données liees en interrogeant des endpoints publics comme DBpedia et Wikidata, puis le sidetrack **SW-05-LinkedData-Python** presentera l'equivalent Python avec SPARQLWrapper.",,,,,,,,eef353411df4eb0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,e797dcac,markdown,fr,d0d10aa3d8cba6af,"***
 
 ## Exemple guide de synthese : Requêtes SPARQL avancees
@@ -13535,46 +13540,93 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,b3aa731c,code
         print(f""  {row.type_label} : {row.nb}"")
 else:
     print(""rdflib non disponible : synthese ignoree."")",,,,,,,,b486f08510319d3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,dc7cbffb,markdown,fr,ae8744a547472952,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,dc7cbffb,markdown,fr,b3119ae8461e7a68,"***
 
-## Exercices
+## Exemples guidés issus du TP
 
-A votre tour. Completez les exercices ci-dessous (les solutions ne sont pas fournies). Le notebook doit pouvoir s'executer de bout en bout même si les exercices ne sont pas encore completes.",,,,,,,,ae8744a547472952,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,91348198,markdown,fr,cdd369bcbaefb1bb,"### Exercice 1 : Requête ASK
+Les trois solutions suivantes sont conservées et créditées à **@pierre-ingrachen et son binôme** (contribution étudiante [#26340](https://github.com/jsboige/CoursIA/pull/26340)). Elles illustrent ASK, BIND/CONCAT et les chemins transitifs. Les commentaires TODO d'origine dans leur code témoignent de l'énoncé initial : ces cellules sont désormais des exemples résolus, pas des exercices à compléter.
 
-Ecrivez une requête SPARQL `ASK` qui renvoie `True` s'il existe au moins un animal de plus de 4 ans dans `animals.ttl`, `False` sinon.
+La section suivante propose de nouveaux exercices non résolus, ainsi que les exercices complémentaires existants. Le carnet reste exécutable sans compléter leurs stubs.",,,,,,,,b3119ae8461e7a68,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,91348198,markdown,fr,c045e0e2a49753df,"### Exemple guidé 1 : Requête ASK
 
-**Indice** : remplacez `SELECT` par `ASK`, et utilisez `FILTER(?age > 4)`. Le résultat booléen se lit via `bool(g.query(votre_requete).askAnswer)`.",,,,,,,,cdd369bcbaefb1bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,94d90ffa,code,fr,295c24ee212090ce,"# Exercice 1 : requete ASK - existe-t-il un animal de plus de 4 ans ?
+La solution de @pierre-ingrachen répond à la question : existe-t-il au moins un animal de plus de 4 ans dans `animals.ttl` ?
+
+`FILTER(?age > 4)` sélectionne les témoins et `ASK` ne conserve que leur existence, sans renvoyer leurs lignes. Le booléen est accessible via `bool(g.query(query_ask).askAnswer)`.",,,,,,,,c045e0e2a49753df,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,94d90ffa,code,fr,1f6d5b59bf9025c0,"# Exercice 1 : requete ASK - existe-t-il un animal de plus de 4 ans ?
 # TODO etudiant : ecrire une requete ASK avec FILTER(?age > 4)
 # Indice : le resultat booleen se lit via bool(g.query(votre_requete).askAnswer)
 
-print(""Exercice a completer"")
-",,,,,,,,295c24ee212090ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f8c64bf7,markdown,fr,cec218171b7f62a4,"### Exercice 2 : Description textuelle avec BIND et CONCAT
+if RDFLIB_AVAILABLE:
+    query_ask = """"""
+    PREFIX ex: <http://example.org/animals#>
 
-Pour chaque animal, produisez une chaîne de caractères du type `""Rex fait Woof""` en combinant son nom (`ex:name`) et son cri (`ex:sound`).
+    ASK {
+        ?animal ex:age ?age .
+        FILTER(?age > 4)
+    }
+    """"""
 
-**Indice** : utilisez `BIND(CONCAT(?name, "" fait "", ?sound) AS ?description)` dans le `WHERE`.",,,,,,,,cec218171b7f62a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,db8263f2,code,fr,de253f7079239c5b,"# Exercice 2 : description textuelle avec BIND / CONCAT
+    existe = bool(g.query(query_ask).askAnswer)
+    print(f""Existe-t-il un animal de plus de 4 ans ? {existe}"")
+else:
+    print(""rdflib non disponible : exercice 1 ignore."")
+",,,,,,,,1f6d5b59bf9025c0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f8c64bf7,markdown,fr,ad4275882749df48,"### Exemple guidé 2 : Description textuelle avec BIND et CONCAT
+
+La solution de @pierre-ingrachen combine le nom (`ex:name`) et le cri (`ex:sound`) de chaque animal en une description, par exemple `""Rex fait Woof""`.
+
+`BIND` nomme une expression calculée dans le `WHERE`, tandis que `CONCAT` assemble les littéraux. Le tri porte sur le nom lié dans le motif, même si seule la description est projetée.",,,,,,,,ad4275882749df48,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,db8263f2,code,fr,94461f1178933f4c,"# Exercice 2 : description textuelle avec BIND / CONCAT
 # TODO etudiant : produire ?description = CONCAT(?name, "" fait "", ?sound)
 # Indice : ?animal ex:name ?name ; ex:sound ?sound . puis BIND(...)
 
-print(""Exercice a completer"")
-",,,,,,,,de253f7079239c5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,b9ea3873,markdown,fr,136a2621003d552e,"### Exercice 3 : Property paths transitifs (rdfs:subClassOf+)
+if RDFLIB_AVAILABLE:
+    query_concat = """"""
+    PREFIX ex: <http://example.org/animals#>
 
-Pour l'animal `ex:rex`, listez **tous ses types ancestraux** dans la hiérarchie de classes (ex: Dog -> Mammal -> Animal). Utilisez le chemin de propriete transitif `+` (au moins un saut, sans la classe elle-même).
+    SELECT ?description
+    WHERE {
+        ?animal ex:name ?name .
+        ?animal ex:sound ?sound .
+        BIND(CONCAT(?name, "" fait "", ?sound) AS ?description)
+    }
+    ORDER BY ?name
+    """"""
 
-**Indice** : `?type rdfs:subClassOf+ ?ancestor` part du type direct de Rex et remonte la hiérarchie. Utilisez `?ancestor rdfs:label ?label` pour recuperer le libelle francais.
+    for row in g.query(query_concat):
+        print(f""  {row.description}"")
+else:
+    print(""rdflib non disponible : exercice 2 ignore."")
+",,,,,,,,94461f1178933f4c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,b9ea3873,markdown,fr,060dab79cbae3c75,"### Exemple guidé 3 : Property paths transitifs (`rdfs:subClassOf+`)
 
-Résultat attendu (2 types ancestraux pour Rex avec `+`) : Mammifere, Animal. Avec `*` au lieu de `+`, le saut de longueur nulle ajoute Chien lui-même : 3 types au total.",,,,,,,,136a2621003d552e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,71f3b054,code,fr,554753bae896902d,"# Exercice 3 : property paths transitifs rdfs:subClassOf+
+La solution de @pierre-ingrachen remonte les ancêtres du type direct de `ex:rex` : Dog → Mammal → Animal. Le chemin `+` exige au moins un saut : il ne retient donc pas Dog lui-même. Les libellés sont récupérés par `rdfs:label` puis triés.
+
+Remplacer `+` par `*` autoriserait aussi un chemin de longueur nulle. Cette différence concerne l'accessibilité dans la hiérarchie ; elle ne crée aucun triplet dans le graphe.",,,,,,,,060dab79cbae3c75,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,71f3b054,code,fr,b3ba4e7c7802b6be,"# Exercice 3 : property paths transitifs rdfs:subClassOf+
 # TODO etudiant : ecrire une requete SELECT qui liste les ancetres de ex:rex
 # Indice : ex:rex a ?type . ?type rdfs:subClassOf+ ?ancestor . ?ancestor rdfs:label ?label .
 
-print(""Exercice a completer"")
-",,,,,,,,554753bae896902d,,,,,,,,,,,,,,,
+if RDFLIB_AVAILABLE:
+    query_ancestors = """"""
+    PREFIX ex: <http://example.org/animals#>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+    SELECT ?label
+    WHERE {
+        ex:rex a ?type .
+        ?type rdfs:subClassOf+ ?ancestor .
+        ?ancestor rdfs:label ?label .
+    }
+    ORDER BY ?label
+    """"""
+
+    print(""=== Ancetres de rex ==="")
+    for row in g.query(query_ancestors):
+        print(f""  {row.label}"")
+else:
+    print(""rdflib non disponible : exercice 3 ignore."")
+",,,,,,,,b3ba4e7c7802b6be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,e5b5faf2,markdown,fr,756b14c6e98374ba,"### Exercice 4 : GROUP BY + HAVING (types frequents)
 
 Listez les **types d'animaux** qui ont **au moins 2 instances** dans le graphe. Affichez le libelle du type et le nombre d'animaux.
@@ -13604,7 +13656,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,32026e72,code
 
 print(""Exercice a completer"")
 ",,,,,,,,2401b71199c2e690,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f59bf1bb,markdown,fr,258e1a4572361699,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,f59bf1bb,markdown,fr,f48d9eb8a1ffb70b,"## Conclusion
 
 Ce sidetrack a presente l'exécution de requêtes SPARQL en Python avec rdflib, en couvrant les mots-cles fondamentaux du langage : SELECT, FILTER, OPTIONAL, UNION, ORDER BY, LIMIT et OFFSET. Vous avez appris a interroger des graphes RDF en memoire, a explorer les hiérarchies de classes RDFS, et a utiliser les chemins de propriete transitifs (`rdfs:subClassOf*`) pour des requêtes avancees.
 
@@ -13613,7 +13665,7 @@ Les points cles a retenir sont la correspondance systématique entre dotNetRDF e
 La section SPARQL Update a complété cette couverture par la seconde moitié du langage :
 `INSERT DATA`, `DELETE DATA`/`DELETE WHERE` et surtout `INSERT { } WHERE { }` —
 l'idiome standard de la matérialisation d'inférences, démontré sur la règle rdfs9 en
-concurrence avec le point fixe manuel de [SW-06b-RDFS-Python](SW-06b-RDFS-Python.ipynb).",,,,,,,,258e1a4572361699,,,,,,,,,,,,,,,
+concurrence avec le point fixe manuel de [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb).",,,,,,,,f48d9eb8a1ffb70b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb,8a827ba7,markdown,fr,97fdb5289f15ba2d,"# SW-4-SPARQL
 
 **Navigation** : [<< 3-GraphOperations](SW-03-GraphOperations-CSharp.ipynb) | [Index](README.md) | [5-LinkedData >>](SW-05-LinkedData-CSharp.ipynb)
@@ -14344,9 +14396,9 @@ Dans **SW-5-LinkedData**, nous interrogerons des endpoints SPARQL distants comme
 ***
 
 **Navigation** :  [<< 3-GraphOperations](SW-03-GraphOperations-CSharp.ipynb) | [Index](README.md) | [5-LinkedData >>](SW-05-LinkedData-CSharp.ipynb)",,,,,,,,a41765939a7c1cd8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,header-navigation,markdown,fr,2c1cef78ff6ef10d,"# SW-05b-LinkedData-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,header-navigation,markdown,fr,89f1b666c5ef1c29,"# SW-05-LinkedData-Python
 
-**Navigation** : [Index](README.md) | [<< SW-5 C#](SW-05-LinkedData-CSharp.ipynb) | [SW-6 C# >>](SW-06-RDFS-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< SW-5 C#](SW-05-LinkedData-CSharp.ipynb) | [SW-6 RDFS >>](SW-06-RDFS-Python.ipynb)
 
 ## Données Liees du Web en Python avec SPARQLWrapper
 
@@ -14367,7 +14419,7 @@ A la fin de ce notebook, vous saurez :
 
 ### Duree estimee : 25 minutes
 
-> **Attention** : Les endpoints publics peuvent etre temporairement indisponibles. Toutes les requêtes sont enveloppees dans des `try/except` pour gerer ces cas gracieusement.",,,,,,,,2c1cef78ff6ef10d,,,,,,,,,,,,,,,
+> **Attention** : Les endpoints publics peuvent etre temporairement indisponibles. Toutes les requêtes sont enveloppees dans des `try/except` pour gerer ces cas gracieusement.",,,,,,,,89f1b666c5ef1c29,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,section-1-title,markdown,fr,91ef9eacc70a9af7,"***
 
 ## 1. Installation et Imports
@@ -14430,7 +14482,9 @@ LIMIT 5
         print(""Cela n'empeche pas de continuer le notebook."")
 else:
     print(""SPARQLWrapper non disponible : requete DBpedia ignoree."")",,,,,,,,317e93485353407e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,dbpedia-interpretation,markdown,fr,72001c78235abadf,"### Interpretation : Requête DBpedia
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,dbpedia-interpretation,markdown,fr,415c853f50ecfbd1,"### Interpretation : Requête DBpedia
+
+**Lire la sortie avant la syntaxe** : le « Top 5 villes françaises » affiche Papeete (26 654), le Quartier Saint-Germain-des-Prés (5 154) et Gustavia (2 300) — ni Paris, ni Lyon, ni Marseille, et trois lignes seulement sur les cinq demandées : c'est tout ce qui satisfait les quatre contraintes dans le graphe servi. La requête est pourtant syntaxiquement correcte : elle exige `a dbo:City`, `dbo:country dbr:France`, un `rdfs:label` en français et un `dbo:populationTotal`, et les grandes villes de métropole échouent sur l'un de ces triplets quand Papeete, un quartier parisien et Gustavia (Saint-Barthélemy) les satisfont tous. Le classement mesure donc « les entités qui portent ces quatre triplets », pas « les plus grandes villes de France » : une requête SPARQL exacte sur des données incomplètes rend un résultat trompeur **sans aucune erreur**. C'est LA leçon du Web de données réel — l'exemple guidé 1 ci-dessous la généralise au typage Wikidata.
 
 **Structure de la reponse** : SPARQLWrapper retourne un dictionnaire JSON contenant :
 - `results.bindings` : liste de dictionnaires, un par ligne de résultat
@@ -14446,7 +14500,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,dbpedia-i
 | Créer endpoint | `SPARQLWrapper(""http://..."")` | `new SparqlRemoteEndpoint(uri)` |
 | Format retour | `setReturnFormat(JSON)` | Constructeur paramètre |
 | Définir requête | `setQuery(""..."")` | `Query = ""...""` |
-| Executer | `query().convert()` | `QueryWithResultSet()` |",,,,,,,,72001c78235abadf,,,,,,,,,,,,,,,
+| Executer | `query().convert()` | `QueryWithResultSet()` |",,,,,,,,415c853f50ecfbd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,df6b7ff7,markdown,fr,b73d6f0f06fe3256,"### Exercice (a completer) : Fleuves de France via DBpedia
 
 En vous inspirant de la requête DBpedia de la section 2, modifiez-la pour lister les **fleuves de France** tries par longueur decroissante. Affichez le nom et la longueur en kilometres.
@@ -14571,11 +14625,11 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ad3387bd,
     print(""Exercice a completer"")
 else:
     print(""SPARQLWrapper non disponible"")",,,,,,,,449eb1cfc6fb8a8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,section-4-title,markdown,fr,0f79a9932787c3f8,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,section-4-title,markdown,fr,a1002178e7b9b09e,"***
 
 ## 4. Requêtes Federees avec SERVICE
 
-SPARQL permet de combiner plusieurs endpoints dans une même requête avec le mot-cle `SERVICE`.",,,,,,,,0f79a9932787c3f8,,,,,,,,,,,,,,,
+SPARQL 1.1 permet en théorie de combiner plusieurs **endpoints** dans une même requête avec le mot-clé `SERVICE` — mais l'endpoint public DBpedia (Virtuoso) bloque les requêtes auto-fédérées (erreur SQ070:SECURITY). La cellule suivante démontre la fédération **à la main** : les URIs du contexte local (Paris, Lyon, Marseille) sont injectées dans la requête distante par une clause `VALUES` — le pattern standard quand `SERVICE` est refusé. La syntaxe générale `SERVICE` est donnée en référence dans l'interprétation.",,,,,,,,a1002178e7b9b09e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,federated-query,code,fr,a502d3f37765b948,"if SPARQLWRAPPER_AVAILABLE:
     # Federated query: combine local graph with remote endpoint
     try:
@@ -14633,9 +14687,9 @@ ORDER BY DESC(?population)
         print(""rdflib non disponible : requete federée ignoree."")
 else:
     print(""SPARQLWrapper non disponible : requete federée ignoree."")",,,,,,,,a502d3f37765b948,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,federated-interpretation,markdown,fr,2430ad81fbaeb92f,"### Interpretation : Requêtes federées
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,federated-interpretation,markdown,fr,68523aef5e2388ca,"### Interpretation : Requêtes federées
 
-Le mot-cle `SERVICE` permet d'interroger un endpoint distant depuis une requête SPARQL.
+**Ce que la cellule a réellement exécuté** : aucune clause `SERVICE` — l'endpoint public DBpedia (Virtuoso) refuse les requêtes auto-fédérées (erreur SQ070:SECURITY, documentée par le commentaire de la cellule). La fédération se fait **à la main** : `VALUES ?city { dbr:Paris dbr:Lyon dbr:Marseille }` injecte les URIs du contexte local dans la requête envoyée à DBpedia — le lien local vers distant est porté par la clause `VALUES`, pas par le moteur. La syntaxe ci-dessous reste la forme générale, ce qu'évaluerait un moteur qui la supporte.
 
 ```sparql
 SERVICE <http://dbpedia.org/sparql> {
@@ -14643,9 +14697,9 @@ SERVICE <http://dbpedia.org/sparql> {
 }
 ```
 
-C'est puissant pour combiner des données locales avec des données distantes, ou pour joindre plusieurs endpoints entre eux.
+**Lire la sortie** : une seule ville sur trois revient — Paris, 2 048 472 habitants. Lyon et Marseille échouent silencieusement sur l'un des triplets demandés (`rdfs:label` en français ou `dbo:populationTotal` absent du graphe servi) : SPARQL est exact, une ligne sans donnée disparaît sans erreur ni avertissement. Le réflexe diagnostique devant une sortie plus courte que prévu : `OPTIONAL { ?city dbo:populationTotal ?population }` suivi d'un test `BOUND(?population)` révèle quelle contrainte élimine quelle ville.
 
-Equivalent dotNetRDF : Même syntaxe SPARQL, le federated query est gere par le moteur SPARQL.",,,,,,,,2430ad81fbaeb92f,,,,,,,,,,,,,,,
+Equivalent dotNetRDF : Même syntaxe SPARQL, le federated query est gere par le moteur SPARQL.",,,,,,,,68523aef5e2388ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,section-5-title,markdown,fr,b111a3625b922e95,"***
 
 ## 5. Formats de Retour
@@ -15058,99 +15112,158 @@ LIMIT 10
         print(f""Erreur : {e}"")
 else:
     print(""SPARQLWrapper non disponible : exercice 5 ignore."")",,,,,,,,5d33d897e674fd9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,94a72347,markdown,fr,ba0ee12a25f98d73,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,94a72347,markdown,fr,b654595f64d65f68,"### Exemple guide : Lauréats français du prix Nobel de physique (Wikidata)
 
-### Exercice 1 (a completer) : Laureats francais du prix Nobel de physique (Wikidata)
+*Solution proposee par @pierre-ingrachen (PR #28391).*
 
-A votre tour ! En vous inspirant des exemples guides ci-dessus, interrogez **Wikidata** pour lister les personnes de nationalite francaise ayant recu le **prix Nobel de physique**, avec leur nom et l'annee d'obtention.
+Interrogez **Wikidata** pour lister les personnes de nationalité française ayant reçu le **prix Nobel de physique**, avec leur nom et l'année d'obtention.
 
-**Indices** :
-- Recompense (prix Nobel de physique) : `wd:Q38104`
-- Propriete ""distinction recue"" : `wdt:P166`
-- Propriete ""pays de nationalite"" : `wdt:P27`, France = `wd:Q142`
-- Le label se recupere via le service `wikibase:label` (langue `""fr""`).
-- Endpoint : `https://query.wikidata.org/sparql`.
-",,,,,,,,ba0ee12a25f98d73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,7385c1af,code,fr,31a6b774ff922b37,"if SPARQLWRAPPER_AVAILABLE:
-    # Exercice 1 : Laureats francais du prix Nobel de physique (Wikidata)
-    # TODO etudiant : ecrire une requete SPARQL sur Wikidata
-    #
-    # Etape 1 : configurer SPARQLWrapper avec l'endpoint Wikidata
-    #   sparql = SPARQLWrapper(""https://query.wikidata.org/sparql"")
-    #   sparql.setReturnFormat(JSON)
-    # Etape 2 : ecrire SELECT ?personLabel ?annee WHERE { ... }
-    #   ?person wdt:P166 wd:Q38104 .   # a recu le prix Nobel de physique
-    #   ?person wdt:P27 wd:Q142 .      # nationalite francaise
-    #   utiliser le service wikibase:label pour ?personLabel (langue 'fr')
-    # Etape 3 : executer et afficher nom + annee
+**Éléments clés** :
+- Récompense (prix Nobel de physique) : `wd:Q38104`
+- Propriété ""distinction reçue"" : `wdt:P166`
+- Propriété ""pays de nationalité"" : `wdt:P27`, France = `wd:Q142`
+- L'année n'est pas une propriété directe : c'est un **qualificatif** de la déclaration de récompense, d'où le parcours `p:P166` / `ps:P166` / `pq:P585` et le `BIND(YEAR(?date) AS ?annee)`
+- Le label se récupère via le service `wikibase:label` (langue `""fr,mul,en""`)
+- Endpoint : `https://query.wikidata.org/sparql`.",,,,,,,,b654595f64d65f68,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,7385c1af,code,fr,6b7c8a79372fb406,"if SPARQLWRAPPER_AVAILABLE:
+    # Exemple guide : Laureats francais du prix Nobel de physique (Wikidata)
+    import time
 
-    print(""Exercice a completer"")
+    sparql_nobel = SPARQLWrapper(""https://query.wikidata.org/sparql"")
+    sparql_nobel.setReturnFormat(JSON)
+    sparql_nobel.agent = ""CoursIA-SemanticWeb-Notebook/1.0 (educational)""
+
+    sparql_nobel.setQuery(""""""
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?personLabel ?annee
+WHERE {
+    ?person wdt:P27 wd:Q142 ;
+            p:P166 ?distinction .
+    ?distinction ps:P166 wd:Q38104 ;
+                 pq:P585 ?date .
+    BIND(YEAR(?date) AS ?annee)
+
+    SERVICE wikibase:label {
+        bd:serviceParam wikibase:language ""fr,mul,en"" .
+    }
+}
+ORDER BY ?annee
+"""""")
+
+    try:
+        time.sleep(60)
+        results_nobel = sparql_nobel.query().convert()
+        print(""=== Laureats francais du prix Nobel de physique ==="")
+        for r in results_nobel[""results""][""bindings""]:
+            print(f""  {r['personLabel']['value']} ({r['annee']['value']})"")
+    except Exception as e:
+        print(f""Erreur : {e}"")
 else:
-    print(""SPARQLWrapper non disponible"")
-",,,,,,,,31a6b774ff922b37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex2-linkeddata,markdown,fr,80aa56731734aed5,"***
+    print(""SPARQLWrapper non disponible"")",,,,,,,,6b7c8a79372fb406,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex2-linkeddata,markdown,fr,96192cd2f71b2418,"### Exemple guide : Musées de la ville de Paris (Wikidata, SELECT)
 
-### Exercice 2 (a completer) : Musees de la ville de Paris (Wikidata, SELECT)
+*Solution proposee par @pierre-ingrachen (PR #28391).*
 
-En vous inspirant des **Exemples guides via Wikidata** (top 10 villes, universites francaises), listez 15 **musees** situes a **Paris**, avec leur nom.
+En vous inspirant des **Exemples guides via Wikidata** (top 10 villes, universités françaises), listez 15 **musées** situés à **Paris**, avec leur nom.
 
-**Indices** :
-- ""nature de l'élément"" : `wdt:P31` ; classe musee : `wd:Q33506`.
-- ""localise dans l'entite territoriale"" : `wdt:P131` ; Paris = `wd:Q90`.
-- Recuperez le label via `SERVICE wikibase:label { bd:serviceParam wikibase:language ""fr"". }`.
-- Endpoint : `https://query.wikidata.org/sparql`.
-",,,,,,,,80aa56731734aed5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex2-linkeddata-code,code,fr,3d258e52b9c83618,"if SPARQLWRAPPER_AVAILABLE:
-    # Exercice 2 : Musees de la ville de Paris (Wikidata, SELECT)
-    # TODO etudiant : ecrire une requete SPARQL SELECT sur Wikidata
-    #
-    # Etape 1 : configurer SPARQLWrapper avec l'endpoint Wikidata
-    #   sparql = SPARQLWrapper(""https://query.wikidata.org/sparql"")
-    #   sparql.setReturnFormat(JSON)
-    # Etape 2 : ecrire la requete SELECT
-    #   SELECT ?museeLabel WHERE {
-    #     ?musee wdt:P31 wd:Q33506 ; wdt:P131 wd:Q90 .
-    #     SERVICE wikibase:label { bd:serviceParam wikibase:language ""fr"". }
-    #   } LIMIT 15
-    # Etape 3 : executer et afficher le nom de chaque musee
+**Éléments clés** :
+- ""nature de l'élément"" : `wdt:P31` ; classe musée : `wd:Q33506`.
+- ""localisé dans l'entité territoriale"" : `wdt:P131` ; Paris = `wd:Q90`.
+- Récupérez le label via `SERVICE wikibase:label { bd:serviceParam wikibase:language ""fr"". }`.
+- Endpoint : `https://query.wikidata.org/sparql`.",,,,,,,,96192cd2f71b2418,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex2-linkeddata-code,code,fr,f49a5948d942288c,"if SPARQLWRAPPER_AVAILABLE:
+    # Exemple guide : Musees de la ville de Paris (Wikidata, SELECT)
+    import time
 
-    print(""Exercice a completer"")
+    sparql_musees = SPARQLWrapper(""https://query.wikidata.org/sparql"")
+    sparql_musees.setReturnFormat(JSON)
+    sparql_musees.agent = ""CoursIA-SemanticWeb-Notebook/1.0 (educational)""
+
+    sparql_musees.setQuery(""""""
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?museeLabel
+WHERE {
+    ?musee wdt:P31 wd:Q33506 ;
+           wdt:P131 wd:Q90 .
+
+    SERVICE wikibase:label {
+        bd:serviceParam wikibase:language ""fr,mul,en"" .
+    }
+}
+LIMIT 15
+"""""")
+
+    try:
+        time.sleep(60)
+        results_musees = sparql_musees.query().convert()
+        print(""=== Musees de Paris ==="")
+        for r in results_musees[""results""][""bindings""]:
+            print(f""  {r['museeLabel']['value']}"")
+    except Exception as e:
+        print(f""Erreur : {e}"")
 else:
-    print(""SPARQLWrapper non disponible"")
-",,,,,,,,3d258e52b9c83618,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex3-linkeddata,markdown,fr,58bf69b6ea7cb595,"***
+    print(""SPARQLWrapper non disponible"")",,,,,,,,f49a5948d942288c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex3-linkeddata,markdown,fr,3c32837825500b49,"### Exemple guide : Pays les plus peuplés du monde (Wikidata, FILTER)
 
-### Exercice 3 (a completer) : Pays les plus peuples du monde (Wikidata, FILTER)
+*Solution proposee par @pierre-ingrachen (PR #28391).*
 
-En vous inspirant des exemples `SELECT` via Wikidata, listez les **pays** dont la population depasse **100 millions** d'habitants, tries du plus peuple au moins peuple. Vous decouvrirez ici le filtrage numérique avec `FILTER`.
+En vous inspirant des exemples `SELECT` via Wikidata, listez les **pays** dont la population dépasse **100 millions** d'habitants, triés du plus peuplé au moins peuplé. Vous découvrirez ici le filtrage numérique avec `FILTER`.
 
-**Indices** :
+**Éléments clés** :
 - ""nature de l'élément"" : `wdt:P31` ; classe pays : `wd:Q6256`.
-- Propriete population : `wdt:P1082`.
+- Propriété population : `wdt:P1082`.
 - Filtre numérique : `FILTER(?population > 100000000)`.
 - Tri : `ORDER BY DESC(?population)` ; label via `SERVICE wikibase:label` (langue `""fr""`).
-- Endpoint : `https://query.wikidata.org/sparql`.
-",,,,,,,,58bf69b6ea7cb595,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex3-linkeddata-code,code,fr,c77613fcf910dd1c,"if SPARQLWRAPPER_AVAILABLE:
-    # Exercice 3 : Pays les plus peuples du monde (Wikidata, FILTER numerique)
-    # TODO etudiant : ecrire une requete SPARQL SELECT sur Wikidata
-    #
-    # Etape 1 : configurer SPARQLWrapper avec l'endpoint Wikidata
-    #   sparql = SPARQLWrapper(""https://query.wikidata.org/sparql"")
-    #   sparql.setReturnFormat(JSON)
-    # Etape 2 : ecrire la requete avec FILTER
-    #   SELECT ?paysLabel ?population WHERE {
-    #     ?pays wdt:P31 wd:Q6256 ; wdt:P1082 ?population .
-    #     FILTER(?population > 100000000)
-    #     SERVICE wikibase:label { bd:serviceParam wikibase:language ""fr"". }
-    #   } ORDER BY DESC(?population)
-    # Etape 3 : executer et afficher chaque pays + sa population
+- Endpoint : `https://query.wikidata.org/sparql`.",,,,,,,,3c32837825500b49,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,ex3-linkeddata-code,code,fr,3ca4c8d0a7495c5e,"if SPARQLWRAPPER_AVAILABLE:
+    # Exemple guide : Pays les plus peuples du monde (Wikidata, FILTER)
+    import time
 
-    print(""Exercice a completer"")
+    sparql_pays = SPARQLWrapper(""https://query.wikidata.org/sparql"")
+    sparql_pays.setReturnFormat(JSON)
+    sparql_pays.agent = ""CoursIA-SW05-Exercice3/1.0 (exercice etudiant, requete unique)""
+
+    sparql_pays.setQuery(""""""
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+SELECT ?paysLabel ?population
+WHERE {
+    ?pays wdt:P31 wd:Q6256 ;
+          wdt:P1082 ?population .
+    FILTER(?population > 100000000)
+
+    SERVICE wikibase:label {
+        bd:serviceParam wikibase:language ""fr"" .
+    }
+}
+ORDER BY DESC(?population)
+"""""")
+
+    try:
+        time.sleep(60)
+        results_pays = sparql_pays.query().convert()
+        print(""=== Pays de plus de 100 millions d'habitants ==="")
+        for r in results_pays[""results""][""bindings""]:
+            print(f""  {r['paysLabel']['value']} : {int(float(r['population']['value'])):,d} habitants"")
+    except Exception as e:
+        print(f""Erreur : {e}"")
 else:
-    print(""SPARQLWrapper non disponible"")
-",,,,,,,,c77613fcf910dd1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,summary-title,markdown,fr,97b624f01b5c1cce,"***
+    print(""SPARQLWrapper non disponible"")",,,,,,,,3ca4c8d0a7495c5e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,summary-title,markdown,fr,e19e013873612707,"***
 
 ## Resume
 
@@ -15167,7 +15280,14 @@ Ce sidetrack a presente l'interrogation de données liees du Web avec **SPARQLWr
 | **owl:sameAs** | Interconnexion des entites entre datasets (Linked Open Data) |
 | **CONSTRUCT** | Construire un graphe RDF local a partir de données distantes |
 | **Agregation** | `COUNT` / `GROUP BY` pour l'analyse statistique |
+| **GROUP_CONCAT** | Concatener plusieurs valeurs dans une seule colonne |
+| **HAVING** | Seuil applique apres le regroupement (`GROUP BY`) |
+| **SUM / GROUP BY** | Somme d'une propriete par groupe (ici la population par continent) |
+| **Chemin de propriete** | `wdt:P131+` : « localise, directement ou indirectement, dans » |
+| **Label** | `rdfs:label` + `FILTER(lang(...) = ""fr"")` pour un libelle dans une seule langue |
+| **Qualificatif** | `pq:P585` : l'annee d'une recompense est un qualificatif de la declaration, pas une propriete |
 | **Correspondance** | Equivalences dotNetRDF / SPARQLWrapper |
+| **DCAT** | Décrire un catalogue de données publiées : `dcat:Dataset`, `dcat:Distribution`, `dct:publisher`, `dct:license` |
 
 ### Exemples et Exercices pratiques
 
@@ -15182,19 +15302,24 @@ Ce sidetrack a presente l'interrogation de données liees du Web avec **SPARQLWr
 | Exemple guide | Agregation SPARQL (COUNT / GROUP BY) | Resolu |
 | Exercice | Fleuves de France via DBpedia | A completer |
 | Exercice | Capitales europeennes et leur pays (Wikidata) | A completer |
-| Exercice 1 | Laureats francais du prix Nobel de physique (Wikidata) | A completer |
-| Exercice 2 | Musees de la ville de Paris (Wikidata) | A completer |
-| Exercice 3 | Pays les plus peuples du monde (Wikidata, FILTER) | A completer |
+| Exemple guide | Laureats francais du prix Nobel de physique (Wikidata) | @pierre-ingrachen (PR #28391) |
+| Exemple guide | Musees de la ville de Paris (Wikidata, SELECT) | @pierre-ingrachen (PR #28391) |
+| Exemple guide | Pays les plus peuples du monde (Wikidata, FILTER) | @pierre-ingrachen (PR #28391) |
+| Exercice | Pays par nombre de laureats du prix Nobel (GROUP_CONCAT, HAVING) | A completer |
+| Exercice | Arbre administratif de Paris (chemin de propriete) | A completer |
+| Exercice | Population des continents (SUM / GROUP BY) | A completer |
+| Exemple guide | Le catalogue public français en SPARQL (DCAT, data.europa.eu) | Resolu |
 
 ### Prochaines étapes
 
+- **SW-06-RDFS-Python** : Schema et inference avec owlrl
 - **SW-06-RDFS-CSharp** : Schema et inference en .NET
 - **SW-07-OWL-CSharp** : Ontologies et raisonnement avance
-- **SW-07b-OWL-Python** : Introduction a OWLReady2 pour Python
+- **SW-07-OWL-Python** : Introduction a OWLReady2 pour Python
 
 ***
 
-**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,97b624f01b5c1cce,,,,,,,,,,,,,,,
+**Retour au sommaire** : [Index SemanticWeb](README.md)",,,,,,,,e19e013873612707,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb,cc1e41ca,markdown,fr,fda153beb248c4b5,"# SW-5-LinkedData
 
 **Navigation** : [<< 4-SPARQL](SW-04-SPARQL-CSharp.ipynb) | [Index](./README.md) | [6-RDFS >>](SW-06-RDFS-CSharp.ipynb)
@@ -16052,9 +16177,9 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb,8aa46fad,
 **Prochain notebook** : [SW-6-RDFS](SW-06-RDFS-CSharp.ipynb) - Vocabulaire RDFS, inference et hiérarchies de classes
 
 **Navigation** : [<< 4-SPARQL](SW-04-SPARQL-CSharp.ipynb) | [Index](README.md) | [6-RDFS >>](SW-06-RDFS-CSharp.ipynb)",,,,,,,,1f6f8a959b14d6c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,611f0eb0,markdown,fr,6b495f953975d9a3,"# SW-06b-RDFS-Python
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,611f0eb0,markdown,fr,e03e6cb444d4a86c,"# SW-06-RDFS-Python
 
-**Navigation** : [Index](README.md) | [<< SW-6 C#](SW-06-RDFS-CSharp.ipynb) | [SW-7b Python OWL >>](SW-07b-OWL-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< SW-6 C#](SW-06-RDFS-CSharp.ipynb) | [SW-7 OWL >>](SW-07-OWL-Python.ipynb)
 
 ## RDFS en Python avec rdflib + owlrl : Schema et Inference
 
@@ -16072,12 +16197,12 @@ A la fin de ce notebook, vous saurez :
 ### Prerequis
 - SW-06-RDFS-CSharp recommande (pour la comprehension conceptuelle)
 - Python 3.10+
-- Notebooks SW-2b et SW-4b (bases rdflib + SPARQL en Python)
+- Notebooks SW-02-Python et SW-04-Python (bases rdflib + SPARQL en Python)
 
 ### Duree estimee : 40 minutes
 
 > **Note** : owlrl est le raisonneur RDFS/OWL de reference en Python pur (implementation des règles d'entailment W3C RDF 1.1 Semantics). Nous ne reinventerons **pas** l'inference a la main dans les cellules de production : une cellule de demonstration pedagogique expose le mécanisme (point fixe), puis owlrl prend le relais pour le travail reel.
-",,,,,,,,6b495f953975d9a3,,,,,,,,,,,,,,,
+",,,,,,,,e03e6cb444d4a86c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,ac5a3934,markdown,fr,b9a72fb78f7a56f2,"***
 ## 1. Installation et imports
 
@@ -16491,7 +16616,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,703a1e74,code,f
 else:
     print(""Bibliotheques non disponibles : demonstration ignoree."")
 ",,,,,,,,e2a7126e749c0462,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,a4624215,markdown,fr,64e95b8d650cd652,"### Interpretation : Inference manuelle
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,a4624215,markdown,fr,c935fcef166b23ec,"### Interpretation : Inference manuelle
 
 **Sortie obtenue** : A partir de 3 triplets initiaux, l'inference a deduit 2 triplets supplementaires.
 
@@ -16505,7 +16630,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,a4624215,markdo
 2. Chaque itération propage les types d'un niveau dans la hiérarchie
 3. Le nombre d'itérations depend de la **profondeur** de la hiérarchie de classes
 
-> **En pratique**, on utilise owlrl plutot que cette implementation manuelle. Mais comprendre le mécanisme est essentiel : owlrl applique la même logique de point fixe, mais sur les **51 règles** d'entailment W3C complet (rdfs2, rdfs3, rdfs5, rdfs7, rdfs9, rdfs11, etc.), pas seulement rdfs9.
+> **En pratique**, on utilise owlrl plutot que cette implementation manuelle. Mais comprendre le mécanisme est essentiel : owlrl applique la même logique de point fixe, mais sur les **14 règles** d'entailment RDFS de la sémantique RDF 1.1 du W3C (rdf1, rdfs2 à rdfs13 — rdfs4 scindée en rdfs4a/4b), pas seulement rdfs9.
 
 La règle d'inférence **rdfs9** (heritage de type par `rdfs:subClassOf`), rendue sous forme de graphe pour l'instance `ex:rex`. En trait plein : les 3 triplets *assertes* ; en tirete ambre : les 2 triplets *inferes* par transitivite.
 
@@ -16527,7 +16652,7 @@ graph BT
     linkStyle 3,4 stroke:#b8860b,stroke-width:2px
 ```
 
-> **Lecture.** Partant de **3 triplets** (`rex rdf:type Dog`, `Dog subClassOf Mammal`, `Mammal subClassOf Animal`), la règle rdfs9 — *« si `?x rdf:type ?C` et `?C rdfs:subClassOf ?D`, alors `?x rdf:type ?D` »* — deduit **2 triplets** supplementaires : `rex rdf:type Mammal` puis, en reappliquant la règle, `rex rdf:type Animal`. Le point-fixe est atteint quand plus aucun nouveau triplet n'apparait.",,,,,,,,64e95b8d650cd652,,,,,,,,,,,,,,,
+> **Lecture.** Partant de **3 triplets** (`rex rdf:type Dog`, `Dog subClassOf Mammal`, `Mammal subClassOf Animal`), la règle rdfs9 — *« si `?x rdf:type ?C` et `?C rdfs:subClassOf ?D`, alors `?x rdf:type ?D` »* — deduit **2 triplets** supplementaires : `rex rdf:type Mammal` puis, en reappliquant la règle, `rex rdf:type Animal`. Le point-fixe est atteint quand plus aucun nouveau triplet n'apparait.",,,,,,,,c935fcef166b23ec,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,e081d9ad,markdown,fr,b84a923f643e4623,"### Utilisation du raisonneur RDFS owlrl
 
 **owlrl** est le raisonneur RDFS/OWL de reference en Python pur. Il implemente l'ensemble des règles d'entailment du W3C (RDF 1.1 Semantics) et materialise les triplets inferes directement dans le graphe. C'est l'equivalent fonctionnel du `StaticRdfsReasoner` de dotNetRDF.
@@ -16680,7 +16805,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,162b7df7,code,f
 else:
     print(""Bibliotheques non disponibles : requetes SPARQL ignorees."")
 ",,,,,,,,d20052a39c4c1001,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,ff8aa2dd,markdown,fr,b159f8de33289364,"### Interpretation : Requêtes sur données inferees
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,ff8aa2dd,markdown,fr,22c00a87f42fcf40,"### Interpretation : Requêtes sur données inferees
 
 | Classe | Instances directes | Instances inferees | Total |
 |--------|-------------------|--------------------|-------|
@@ -16696,8 +16821,8 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,ff8aa2dd,markdo
 2. Les requêtes SPARQL fonctionnent sur le graphe materialise, incluant les triplets inferes
 3. C'est un avantage majeur de RDFS : les données sont flexibles mais interrogeables a différents niveaux d'abstraction
 
-> **Note** : la clause `FILTER(STRSTARTS(STR(?class), ""http://example.org/animals#""))` restreint le comptage aux classes de notre namespace. Sans elle, owlrl a aussi materialise des triplets axiomatiques comme `rex rdf:type rdfs:Resource` qui gonfleraient les comptes.",,,,,,,,b159f8de33289364,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,bfead585,markdown,fr,af8b3fa025587252,"***
+> **Note** : la clause `FILTER(STRSTARTS(STR(?cls), ""http://example.org/animals#""))` restreint le comptage aux classes de notre namespace. Sans elle, owlrl a aussi materialise des triplets axiomatiques comme `rex rdf:type rdfs:Resource` qui gonfleraient les comptes.",,,,,,,,22c00a87f42fcf40,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,bfead585,markdown,fr,57b0be62903944ed,"***
 ## 7. Comparaison cross-language : dotNetRDF vs rdflib + owlrl
 
 Le notebook SW-6 (C#) et le present notebook (Python) traitent du **même domaine** (taxonomie animale RDFS) avec des **moteurs RDFS reels** equivalents. Cette section repertorie les différences fines observees entre les deux stacks -- c'est la valeur ajoutée du miroir Python.
@@ -16712,7 +16837,7 @@ Le notebook SW-6 (C#) et le present notebook (Python) traitent du **même domain
 | **Raisonneur RDFS** | `StaticRdfsReasoner.Apply(g)` (une ligne) | `owlrl.DeductiveClosure(RDFS_Semantics).expand(g)` |
 | **Couverture des règles** | Règles RDFS core (rdfs2/3/5/7/9/11) | RDFS Semantics complet (RDF 1.1) |
 | **Materialisation** | Mutations in-place du graphe | Mutations in-place du graphe (même philosophie) |
-| **Rapport d'exécution** | Aucun (silencieux) | Aucun (silencieux) ; `closure.closure_ok` disponible |
+| **Rapport d'exécution** | Aucun (silencieux) | Aucun (silencieux) |
 
 ### Difficultes rencontrees (et comment les contourner)
 
@@ -16727,7 +16852,7 @@ Le notebook SW-6 (C#) et le present notebook (Python) traitent du **même domain
 
 L'API rdflib est plus **pythonique** (tuples, itérations naturelles, namespaces W3C comme constantes), tandis que dotNetRDF est plus **typee** (`IUriNode` vs `URIRef`, `Triple` objet vs tuple). Pour du raisonnement, **owlrl est plus verbeux a invoquer** (3 symboles : `DeductiveClosure` + `RDFS_Semantics` + `expand`) mais couvre davantage de règles W3C que le `StaticRdfsReasoner` de dotNetRDF qui se limite au coeur RDFS.
 
-> **Choix pratique** : pour un cours Python-first de Web Sémantique, le binome rdflib + owlrl est autonomme et couvre tout le programme RDFS/OWL-RL. Pour un cours .NET, dotNetRDF integre raisonneur et SPARQL dans la même bibliotheque, ce qui evite une dépendance supplementaire.",,,,,,,,af8b3fa025587252,,,,,,,,,,,,,,,
+> **Choix pratique** : pour un cours Python-first de Web Sémantique, le binome rdflib + owlrl est autonomme et couvre tout le programme RDFS/OWL-RL. Pour un cours .NET, dotNetRDF integre raisonneur et SPARQL dans la même bibliotheque, ce qui evite une dépendance supplementaire.",,,,,,,,57b0be62903944ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,d14a290e,markdown,fr,e68c75ab17621d13,"***
 ## Exercices
 
@@ -16804,7 +16929,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,af715bf6,code,f
 
 print(""Exercice 3 a completer : chaine d'inference profonde"")
 ",,,,,,,,3339d679a53a82d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,6fc3bd3e,markdown,fr,43577cd9ffe1a921,"***
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb,6fc3bd3e,markdown,fr,8a76c97ec949ce0a,"***
 ## Resume
 
 ### Vocabulaire RDFS essentiel
@@ -16856,8 +16981,8 @@ Pour ces fonctionnalites, il faut passer a **OWL** (notebook suivant).
 
 ***
 
-**Navigation** : [Index](README.md) | [<< SW-6 C#](SW-06-RDFS-CSharp.ipynb) | [SW-7b Python OWL >>](SW-07b-OWL-Python.ipynb)
-",,,,,,,,43577cd9ffe1a921,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | [<< SW-6 C#](SW-06-RDFS-CSharp.ipynb) | [SW-7 OWL >>](SW-07-OWL-Python.ipynb)
+",,,,,,,,8a76c97ec949ce0a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb,d15fcd6d,markdown,fr,e2d6f7b3e8ed40f0,"# SW-6-RDFS
 
 **Navigation** : [<< 5-LinkedData](SW-05-LinkedData-CSharp.ipynb) | [Index](README.md) | [7-OWL >>](SW-07-OWL-CSharp.ipynb)
@@ -28902,7 +29027,7 @@ g_distant.update(""INSERT DATA { ... }"")   # le meme texte part vers le serveur
 Côté C#, le pendant de `LeviathanQueryProcessor` déjà utilisé par le jumeau est
 `LeviathanUpdateProcessor` (dotNetRDF). L'instruction `INSERT`/`DELETE` ne change pas :
 seul le processeur qui la reçoit diffère.",,,,,,,,6f4f64fcd6ca1761,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,1ffd4c43,markdown,fr,ea7e170235a16af8,"### L'opération qui justifie Update : `INSERT { } WHERE { }`
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,1ffd4c43,markdown,fr,56a98c9b361277f3,"### L'opération qui justifie Update : `INSERT { } WHERE { }`
 
 Un `INSERT DATA` de triplets constants n'apprend rien que trois `g.add()` ne feraient —
 c'est du déplacement de syntaxe. L'opération qui **discrimine** est la dérivation :
@@ -28910,12 +29035,12 @@ c'est du déplacement de syntaxe. L'opération qui **discrimine** est la dériva
 du motif. Le cas d'usage central de la série en est exactement l'idiome : la
 **matérialisation d'inférences**.
 
-Le notebook [SW-06b-RDFS-Python](SW-06b-RDFS-Python.ipynb) (cellule « rdfs9 à la main »)
+Le notebook [SW-06-RDFS-Python](SW-06-RDFS-Python.ipynb) (cellule « rdfs9 à la main »)
 implémente l'héritage de type par un **point fixe** : itérer jusqu'à ce qu'aucun nouveau
 triplet n'apparaisse. Reprenons la même instance — `rex` est un `Dog`, `Dog ⊑ Mammal ⊑ Animal` —
 et traitons-la **deux fois** : le point fixe à la main, puis une instruction avec le chemin
-de propriété transitif `rdfs:subClassOf+` (déjà rencontré dans les requêtes de ce notebook) :",,,,,,,,ea7e170235a16af8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,d1338051,code,fr,36e72e98af0ad452,"if RDFLIB_AVAILABLE:
+de propriété transitif `rdfs:subClassOf+` (déjà rencontré dans les requêtes de ce notebook) :",,,,,,,,56a98c9b361277f3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,d1338051,code,fr,d0c4684508afe85a,"if RDFLIB_AVAILABLE:
     from rdflib import URIRef
 
     schema = [
@@ -28930,7 +29055,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,d1338051,code
             gr.add((URIRef(s), URIRef(p), URIRef(o)))
         return gr
 
-    # --- Forme 1 : le point fixe manuel (rdfs9), comme SW-6b ---
+    # --- Forme 1 : le point fixe manuel (rdfs9), comme SW-06-Python ---
     g_rdfs9_manual = charger()
     iteration = 0
     while True:
@@ -28966,7 +29091,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,d1338051,code
                        if s == rex and ""type"" in str(p))
     print(""Types de rex apres derivation :"", types_rex)
 else:
-    print(""rdflib non disponible : rdfs9 ignore."")",,,,,,,,36e72e98af0ad452,,,,,,,,,,,,,,,
+    print(""rdflib non disponible : rdfs9 ignore."")",,,,,,,,d0c4684508afe85a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb,632b5a64,markdown,fr,e43312b16fef1b60,"### Lecture : pourquoi `subClassOf+` dispense du point fixe
 
 Les deux formes produisent **le même graphe** — l'égalité est vérifiée
@@ -29104,7 +29229,7 @@ Le **Linked Data** (données liees) est une méthode de publication de données 
 ```
 
 > **Le Linked Open Data Cloud** : Des milliers de datasets interconnectes forment un graphe mondial de connaissances. DBpedia et Wikidata en sont le coeur.",,,,,,,,e9ea59f52c0e561e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,69756168,markdown,fr,f2e5cf2a074f1db6,"### Lecture : le contrat de disponibilité
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,69756168,markdown,fr,fe1410ce7645eaf2,"### Lecture : le contrat de disponibilité
 
 La sortie `SPARQLWrapper importe.` est le seul texte imprimé en cas de succès —
 mais le geste important est ailleurs : l'import est enveloppé dans un
@@ -29113,9 +29238,9 @@ cellule suivante du notebook commence par `if SPARQLWRAPPER_AVAILABLE:` : si la
 bibliothèque manque, la requête DBpedia la plus spectaculaire se réduit à un
 message au lieu d'une exception qui arrête l'exécution. C'est le
 même motif de dégradation progressive que `RDFLIB_AVAILABLE` dans les
-notebooks SW-3b et SW-4b : un notebook pédagogique doit rester lisible et
+notebooks SW-03-Python et SW-04-Python : un notebook pédagogique doit rester lisible et
 parcourable même quand l'environnement est incomplet — et l'enseignant voit
-immédiatement QUOI installer pour retrouver le comportement complet.",,,,,,,,f2e5cf2a074f1db6,,,,,,,,,,,,,,,
+immédiatement QUOI installer pour retrouver le comportement complet.",,,,,,,,fe1410ce7645eaf2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb,7580c291,markdown,fr,079038bb51c1bac4,"### Lecture : ce que « ville » veut dire — et ce que le classement révèle
 
 Deux surprises dans ce top 10. D'abord la tête : `Angers : 159 022 habitants`,

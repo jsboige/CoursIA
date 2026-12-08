@@ -49437,11 +49437,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb
 Le cinquieme mouvement attend le lecteur : les memes outils que ce carnet dessine, mais *executes*. La cohomologie de Cech et le lemme de Yoneda, calcules sur des objets finis, dans [Serre100/03](Serre100/03-cohomologie-cech-espaces-finis.ipynb) et [04](Serre100/04-lemme-yoneda-categories-finies.ipynb) ; les lakes `grothendieck_lean` et `hecke_lean`, qui portent les enonces en Lean ; enfin le rite de sortie, [Lean-37](Lean-37-Capstone-Serre100.ipynb). La maree avait construit le langage ; le pont le rend calculable -- et le capstone serre la main des deux styles.
 
 **Navigation** : [Index de la serie](README.md) | [Lean-15b Atelier](Lean-15b-Lean-Grothendieck.ipynb) | [Lean-15e Monodromie >>](Lean-15e-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | [Lean-37 Capstone](Lean-37-Capstone-Serre100.ipynb)",,,,,,,,5723bf8b6ee84318,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,nav,markdown,fr,f86bd9453c380295,"# Lean-15e : Monodromie et groupe fondamental — le plan épointé à l'œuvre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,nav,markdown,fr,b999d925a2ce8879,"# Lean-15b : Monodromie et groupe fondamental — le plan épointé à l'œuvre
 
-**Navigation** : [<< Lean-15d Grothendieck en images](Lean-15d-Lean-Grothendieck-Visuel-Python.ipynb) · [Lean-16 Conway >>](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)
+**Navigation** : [<< Lean-15 Grothendieck en images](Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) · [Lean-16 Conway >>](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)
 
-Volet preuve de la fenêtre « 7-bis » greffée dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (distillation #19333-G.beta, issues #21307/#21308). La monodromie y était nommée mais jamais définie ; ce carnet la définit, la calcule et la prouve sur l'exemple le plus simple qui la porte : la couverture `z ↦ z²` du plan complexe épointé. Le module `Grothendieck/Monodromie.lean` du lac `grothendieck_lean` porte les preuves formelles ; ce carnet les met en scène.",,,,,,,,f86bd9453c380295,,,,,,,,,,,,,,,
+Volet preuve de la fenêtre « 7-bis » greffée dans [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb) (distillation #19333-G.beta, issues #21307/#21308). La monodromie y était nommée mais jamais définie ; ce carnet la définit, la calcule et la prouve sur l'exemple le plus simple qui la porte : la couverture `z ↦ z²` du plan complexe épointé. Le module `Grothendieck/Monodromie.lean` du lac `grothendieck_lean` porte les preuves formelles ; ce carnet les met en scène.",,,,,,,,b999d925a2ce8879,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb,intro,markdown,fr,1df12ae3fab4e742,"## L'idée en une phrase
 
 Quand on fait tourner une boucle autour d'un point singulier, l'objet algébrique transporté le long de la boucle revient **transformé** : cette transformation est la **monodromie**, et elle ne dépend que de la classe d'homotopie de la boucle — c'est-à-dire de son élément dans le **groupe fondamental**.
@@ -53709,11 +53709,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/06-operateurs-de-hecke-natif.ipynb,5
 | `heckeT_smul` | linéarité | standards uniquement |
 
 **Point clé** : ces trois certificats cohérents couvrent des théorèmes de familles différentes et établissent que **ces preuves échantillonnées** ne dépendent ni d'un axiome exotique ni de `sorryAx`. Ils ne constituent pas un audit exhaustif du module ; l'absence globale de `sorry` est établie séparément par le scan du source du lake.",,,,,,,,fc1b621c291beade,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,4e660496,markdown,fr,5ac5671756606eb7,"# Lean-30 : groupes formels multivariés — compagnon natif
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,4e660496,markdown,fr,5cde28408ca0f5f5,"# GROTH-06 : groupes formels multivariés — compagnon natif
 
-[Sommaire de la série](README.md) · [Lake `formal_groups_lean`](formal_groups_lean/) · [Compagnon Grothendieck](Lean-15c-Lean-Grothendieck-Companion.ipynb)
+**Navigation** : [Index de la série](../README.md) · [Îlot Grothendieck](README.md) · [Lake `formal_groups_lean`](formal_groups_lean/) · [< GROTH-05 Séries formelles](GROTH-05-MvPowerSeries-Lean.ipynb) · [Compagnon Grothendieck](GROTH-04-Companion-Lean.ipynb)
 
-Ce notebook rend visibles, sous le vrai kernel Lean 4, les quatre modules du lake `formal_groups_lean`. « Natif » signifie ici que les imports, exemples et certificats sont contrôlés par le compilateur : la prose explique les sorties, mais ne s'y substitue pas.",,,,,,,,5ac5671756606eb7,,,,,,,,,,,,,,,
+Ce notebook rend visibles, sous le vrai kernel Lean 4, les quatre modules du lake `formal_groups_lean`. « Natif » signifie ici que les imports, exemples et certificats sont contrôlés par le compilateur : la prose explique les sorties, mais ne s'y substitue pas.",,,,,,,,5cde28408ca0f5f5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,4cbdc5a2,markdown,fr,faf84008806c6088,"## Objectifs, prérequis et durée
 
 À la fin de ce parcours, vous saurez :
@@ -53880,11 +53880,14 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,
 **Exercice 2 (l'échange des blocs).** *Attendu* : `fun s => Sum.elim Sum.inr Sum.inl s` (ou un `match` équivalent) — l'involution qui échange `inl ↔ inr`. La vérification `echangeBlocsOK` teste quatre croisements : `inl 0 → inr 0`, `inr 0 → inl 0`, `inl 1 → inr 1` et `inr 1 → inl 1` (les deux cases de chaque bloc pour g = 2). Lire le `Bool` attendu : `echangeBlocsOK = true` seulement si l'échange est correct sur TOUTES les cases testées. *Anti-piège* : définir l'échange seulement sur `inl` (match partiel) — le type `(Fin g ⊕ Fin g) → (Fin g ⊕ Fin g)` exige la totalité, et le test échoue sur `inr`.
 
 **Exercice 3 (premier itéré de la loi additive).** *Attendu* : l'énoncé décommenté se prouve par `rw [nthSeries_succ]` puis les lemmes de substitution du lake — le premier itéré de `addMv` est la série linéaire identité `fun i => X i`. Intuition : itérer la loi donne F(F(x), y) − dont la partie de bas degré est la partie linéaire de F, qui pour la loi additive EST l'identité. *Anti-piège* : vouloir conclure par `rfl` — après le `rw`, le but est une égalité de fonctions vers des séries ; il faut `funext` puis l'égalité de séries (ou le lemme `nthSeries_succ` déjà orienté). Le `#check` du bas de cellule donne les noms disponibles : la preuve attendue est une composition de lemmes du lake, pas une expansion manuelle des coefficients.",,,,,,,,0b22b2bb5005d6dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,5bcb47a3,markdown,fr,f2a486af819636b0,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,5bcb47a3,markdown,fr,d4096c08cb4c1cc0,"## Conclusion
 
 Le kernel a chargé les quatre modules, inspecté les structures, recompilé les exemples additifs et demandé au noyau les dépendances axiomatiques de six déclarations. Le lake reste la source de vérité formelle ; ce compagnon fournit un parcours exécutable pour lire ses choix de types et ses invariants.
 
-Pour prolonger l'étude, consultez le [README du lake](formal_groups_lean/README.md) et ses modules bilingues. Les vecteurs de Witt, Cartier et Artin–Hasse constituent des extensions futures, non des résultats déjà couverts ici.",,,,,,,,f2a486af819636b0,,,,,,,,,,,,,,,
+Pour prolonger l'étude, consultez le [README du lake](formal_groups_lean/README.md) et ses modules bilingues. Les vecteurs de Witt, Cartier et Artin–Hasse constituent des extensions futures, non des résultats déjà couverts ici.
+
+**Navigation** : [<< GROTH-05 Séries formelles](GROTH-05-MvPowerSeries-Lean.ipynb) | [Îlot GROTH](README.md) | [Index de la série](../README.md)
+",,,,,,,,d4096c08cb4c1cc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb,c310059637,markdown,fr,b6d46121f38df61e,"# ANALYSE-14 : Euler et Navier–Stokes — capstone : portée, limites et non-claims
 
 **Navigation** : [Sommaire de la série](../README.md) · [Sous-série ANALYSE](README.md) · Issue [#15400](https://github.com/jsboige/CoursIA/issues/15400) · Issue [#16569](https://github.com/jsboige/CoursIA/issues/16569)
@@ -58428,9 +58431,9 @@ Où continuer :
 - **[Lean-17](Lean-17-Conway-Bridge-to-Knots-Python.ipynb)** puis la sous-série KNOTS — le pont de Conway vers la théorie des nœuds.
 
 Le moteur `conway_lean/scripts/hashlife.py` reste le point d'appui pour toute exploration : c'est lui qui a servi de témoin d'exécution ici, et lui que les exercices mobilisent.",,,,,,,,0c37c15972dfcba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,d3345d50,markdown,fr,b7b1a186b6c697f6,"# Capstone Langlands — l'escalier : de la forme calculée au lac qui la démontre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,d3345d50,markdown,fr,82ab972e0622bc7d,"# Capstone Langlands — l'escalier : de la forme calculée au lac qui la démontre
 
-**Navigation** : [01 — Formes modulaires SL2Z et Hecke](Langlands/01-formes-modulaires-sl2z-hecke.ipynb) · [02 — Monstrous Moonshine et l'invariant j](Langlands/02-monstrous-moonshine-invariant-j.ipynb) · [README de la sous-série](Langlands/README.md) · [lac `hecke_lean`](Langlands/hecke_lean/README.md) · [Langlands 06 — compagnon natif Hecke](Langlands/06-operateurs-de-hecke-natif.ipynb)
+**Navigation** : [Version Rust](Lean-29-Capstone-Langlands-Rust.ipynb) · [01 — Formes modulaires SL2Z et Hecke](Langlands/01-formes-modulaires-sl2z-hecke.ipynb) · [02 — Monstrous Moonshine et l'invariant j](Langlands/02-monstrous-moonshine-invariant-j.ipynb) · [README de la sous-série](Langlands/README.md) · [lac `hecke_lean`](Langlands/hecke_lean/README.md) · [Langlands 06 — compagnon natif Hecke](Langlands/06-operateurs-de-hecke-natif.ipynb) | [Version C#](Lean-29-Capstone-Langlands-CSharp.ipynb)
 
 La sous-série **Langlands** regarde les formes modulaires comme un pont : de
 l'analyse complexe (le demi-plan supérieur, l'action de SL₂(ℤ)) vers l'arithmétique
@@ -58447,8 +58450,8 @@ qui la viole, puis lit le lac [`hecke_lean`](Langlands/hecke_lean/) comme un con
 le fichier réel, sa définition `coeffHeckeT`, la preuve et son audit. La dernière
 marche traverse le pont Moonshine. Aucune étape ne demande un kernel Lean : tout
 est calculable en Python stdlib, et chaque identité est **calculée dans une sortie**,
-comme le README de la sous-série s'y engage.",,,,,,,,b7b1a186b6c697f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,ea1fc064,markdown,fr,772697e7a4e65d2c,"## 0. Le problème : une identité arithmétique, quatre garanties
+comme le README de la sous-série s'y engage.",,,,,,,,82ab972e0622bc7d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,ea1fc064,markdown,fr,b4ba2e78da9cf59b,"## 0. Le problème : une identité arithmétique, six garanties
 
 Le fil rouge de cet escalier est **une seule identité** — la relation de Hecke sur
 les coefficients de Fourier d'une forme modulaire propre :
@@ -58458,14 +58461,15 @@ $$a(p\,n) + p^{k-1}\,a(n/p) = a(p)\,a(n) \qquad (p \text{ premier},\ k = 12)$$
 où $a(n) = \tau(n)$, la fonction tau de Ramanujan, coefficient de $q^n$ dans le
 produit d'Euler $\Delta = q\prod_{m \geq 1}(1-q^m)^{24}$.
 
-Le même énoncé peut être « vérifié » à quatre niveaux de garantie, et cet escalier
-les monte tous : (1) un exemple calculé sur une table finie, (2) l'identité
-vérifiée premier par premier — le niveau auquel la relation **caractérise** la
-suite, témoin négatif à l'appui, (3) l'énoncé dans le lac `hecke_lean` — la
-définition `coeffHeckeT` qui formalise le membre de gauche, (4) la preuve Lean
-et son audit d'axiomes. La sous-série ajoute le pont final : Moonshine, où les
+Le même énoncé peut être « vérifié » à six niveaux de garantie croissante, et cet
+escalier les monte tous : (1) un exemple calculé sur une table finie, (2) l'identité
+vérifiée premier par premier — le niveau où elle devient **discriminante**,
+(3) un témoin négatif, et une contre-épreuve qui dit ce que la relation ne
+caractérise pas, (4) l'énoncé dans le lac `hecke_lean` — la
+définition `coeffHeckeT` qui formalise le membre de gauche, (5) la preuve Lean
+et son audit d'axiomes, (6) le pont final : Moonshine, où les
 coefficients d'une autre forme modulaire (l'invariant $j$) encodent les dimensions
-des représentations du groupe Monstre.",,,,,,,,772697e7a4e65d2c,,,,,,,,,,,,,,,
+des représentations du groupe Monstre.",,,,,,,,b4ba2e78da9cf59b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,69631d96,markdown,fr,51f521b06e1aef9a,"## 1. Marche 1 — Δ calculée, coefficient par coefficient
 
 *(double [Langlands-01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb), section produit d'Euler)*
@@ -58525,7 +58529,7 @@ $$\tau(p\,n) + p^{11}\,\tau(n/p) = \tau(p)\,\tau(n) \quad (n/p = 0 \text{ si } p
 
 Cas particuliers : $\tau(p^2) = \tau(p)^2 - p^{11}$, puis la récurrence
 $\tau(p^{r+1}) = \tau(p)\,\tau(p^r) - p^{11}\,\tau(p^{r-1})$. Vérifions sur la table.",,,,,,,,e068d5b7c93667e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,f7c73e36,code,fr,59d9b056499adddb,"# Marche 2 : la relation de Hecke verifiee sur la table calculee.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,f7c73e36,code,fr,c5f5fe7780c29668,"# Marche 2 : la relation de Hecke verifiee sur la table calculee.
 def t(n):
     return tau[n - 1] if 1 <= n <= N else None
 
@@ -58542,20 +58546,25 @@ for p, rmax in ((2, 4), (3, 3), (5, 2)):
         ok += ecart == 0
         print(f""p={p:<2} r={r}         | {gauche:<28} | {droite:<23} | {ecart}"")
 print()
-print(f""Relation de Hecke verifiee sur {ok}/{total} cas (p=2 r1-4, p=3 r1-3, p=5 r1-2)"")",,,,,,,,59d9b056499adddb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,7c5e39f9,markdown,fr,05f8176caed3aa8f,"### Lecture du résultat
+print(f""Relation de Hecke verifiee sur {ok}/{total} cas (p=2 r1-4, p=3 r1-3, p=5 r1-2)"")
 
-Neuf cas, neuf égalités **exactes** — et τ(16) = 987136 ou τ(27) = −73279080
-émergent de la table sans avoir été saisis : c'est la récurrence de Hecke qui les
-prédit. Niveau 2 atteint : l'identité est vérifiée là où elle est **discriminante**
-(les grandes puissances de petits premiers). La question de la marche 3 : cette
-relation caractérise-t-elle τ, ou n'importe quelle suite la satisfait-elle ?",,,,,,,,05f8176caed3aa8f,,,,,,,,,,,,,,,
+# Les deux valeurs que la lecture de la marche 2 cite : produites ici, lues dans la table.
+print(f""tau(16) = {t(16)} ; tau(27) = {t(27)} (lus dans la table N = {N}, jamais saisis)"")",,,,,,,,c5f5fe7780c29668,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,7c5e39f9,markdown,fr,bb151cca023b3a7a,"### Lecture du résultat
+
+Neuf cas, neuf égalités **exactes** — et τ(16) = 987136 et τ(27) = −73279080,
+imprimés en fin de sortie de la cellule précédente depuis la table sans avoir été
+saisis, montrent que c'est la récurrence de Hecke qui les prédit. Niveau 2 atteint :
+l'identité est vérifiée là où elle est **discriminante** (les grandes puissances de
+petits premiers). La question de la marche 3 : cette relation caractérise-t-elle τ,
+ou n'importe quelle suite la satisfait-elle ?",,,,,,,,bb151cca023b3a7a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,a12f41a4,markdown,fr,f43abc65e8846505,"## 3. Marche 3 — un témoin modifié viole la relation
 
 Si la relation de Hecke était vide (satisfaite par toute suite), la vérifier ne
 dirait rien. Prenons la suite perturbée la plus simple, $\tau'(n) = \tau(n) + n$,
 et soumettons-la à la même épreuve.",,,,,,,,f43abc65e8846505,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,a73d7270,code,fr,42275a24423bf3a2,"# Marche 3 : la suite perturbee tau'(n) = tau(n) + n casse la relation de Hecke.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,a73d7270,code,fr,220dbc5ef4802bdf,"# Marche 3 : la suite perturbee tau'(n) = tau(n) + n casse la relation de Hecke,
+# puis contre-epreuve : d'autres suites multiplicatives la satisfont aussi.
 p, r = 2, 1
 tp = lambda n: tau[n - 1] + n
 gauche = tp(p ** (r + 1)) + p ** 11 * tp(p ** (r - 1))
@@ -58564,14 +58573,76 @@ print(f""tau' : p=2, r=1  ->  gauche = {gauche}, droit = {droite}, ecart = {gauc
 print()
 viol = sum(1 for p2, rmax2 in ((2, 4), (3, 3), (5, 2)) for r2 in range(1, rmax2 + 1)
            if tp(p2 ** (r2 + 1)) + p2 ** 11 * tp(p2 ** (r2 - 1)) != tp(p2) * tp(p2 ** r2))
-print(f""Sur les 9 cas de la marche 2, la suite perturbee en viole {viol}."")",,,,,,,,42275a24423bf3a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,e5ce1b37,markdown,fr,3aca29d6c3bfd290,"### Lecture du résultat
+print(f""Sur les 9 cas de la marche 2, la suite perturbee en viole {viol}."")
+print()
 
-La suite perturbée viole la relation dès le premier cas — la relation de Hecke
-**caractérise** : elle distingue τ de ses voisines arithmétiques. C'est ce qui
-rend sa formalisation intéressante, et c'est exactement la sémantique que le lac
-`hecke_lean` donne à `coeffHeckeT` : la définition du membre de gauche, pour une
-suite quelconque — à charge pour le théorème de dire quand l'égalité tient.",,,,,,,,3aca29d6c3bfd290,,,,,,,,,,,,,,,
+
+# Contre-epreuve : une suite multiplicative propre passe-t-elle aussi ces 9 cas ?
+# b(2) = 5, b(p) = tau(p) pour p != 2, puis la meme recurrence sur les puissances.
+def facteurs(n):
+    out, d = {}, 2
+    while d * d <= n:
+        while n % d == 0:
+            out[d] = out.get(d, 0) + 1
+            n //= d
+        d += 1
+    if n > 1:
+        out[n] = out.get(n, 0) + 1
+    return out
+
+
+def val_puissance(a1, q, k):
+    # a(q^k) par la recurrence de Hecke : a(q^{k+1}) = a(q) a(q^k) - q^11 a(q^{k-1})
+    prev, cur = 1, a1
+    for _ in range(2, k + 1):
+        prev, cur = cur, a1 * cur - q ** 11 * prev
+    return cur
+
+
+def suite_mult(a1_de, n):
+    # suite multiplicative : a(n) = produit des a(q^k) sur la factorisation de n
+    v = 1
+    for q, k in facteurs(n).items():
+        v *= val_puissance(a1_de(q), q, k)
+    return v
+
+
+b = lambda n: suite_mult(lambda q: 5 if q == 2 else tau[q - 1], n)
+s11 = lambda n: suite_mult(lambda q: 1 + q ** 11, n)
+
+
+def cas_hecke(f):
+    ok = tot = 0
+    for q, rmax in ((2, 4), (3, 3), (5, 2)):
+        for r2 in range(1, rmax + 1):
+            tot += 1
+            ok += f(q ** (r2 + 1)) + q ** 11 * f(q ** (r2 - 1)) == f(q) * f(q ** r2)
+    return ok, tot
+
+
+ok_b, tot_b = cas_hecke(b)
+ok_s, tot_s = cas_hecke(s11)
+diff_b = sum(1 for n in range(1, 131) if b(n) != tau[n - 1])
+diff_s = sum(1 for n in range(1, 131) if s11(n) != tau[n - 1])
+noeuds = sum(1 for q, rmax in ((2, 4), (3, 3), (5, 2)) for r2 in range(1, rmax + 1)
+             if b(q ** r2) != tau[q ** r2 - 1])
+print(""Contre-epreuve : deux autres suites soumises aux memes 9 cas."")
+print(f""  b : b(2) = 5, b(p) = tau(p) sinon, meme recurrence  -> {ok_b}/{tot_b} cas"")
+print(f""  sigma11 : a(p) = 1 + p^11                            -> {ok_s}/{tot_s} cas"")
+print(f""  b differe de tau sur {diff_b}/130 valeurs (dont {noeuds} des 9 noeuds p^r)"")
+print(f""  sigma11 differe de tau sur {diff_s}/130 valeurs"")
+print(""=> la relation est satisfaite par toute suite multiplicative propre : elle ne caracterise pas tau."")",,,,,,,,220dbc5ef4802bdf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,e5ce1b37,markdown,fr,df9a7ddcc25605ec,"### Lecture du résultat
+
+La suite perturbée viole la relation dès le premier cas : la relation n'est donc
+pas vide — elle écarte une suite qui casse la multiplicativité. La contre-épreuve
+de la cellule précédente borne ce que ce constat prouve : deux suites
+multiplicatives construites exprès passent les mêmes neuf cas, dont une qui
+diffère de τ sur la moitié de ses valeurs. La relation de Hecke **définit** une
+forme propre ; elle ne **caractérise** pas τ parmi les suites multiplicatives.
+C'est exactement la sémantique que le lac `hecke_lean` donne à `coeffHeckeT` : la
+définition du membre de gauche, pour une suite quelconque — à charge pour le
+théorème de dire quand l'égalité tient.",,,,,,,,df9a7ddcc25605ec,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c0874527,markdown,fr,9b5868f04f4a1d91,"## 4. Marche 4 — l'énoncé dans le lac, lu depuis le fichier réel
 
 *(consomme [`hecke_lean/Hecke/HeckeOperator.lean`](Langlands/hecke_lean/Hecke/HeckeOperator.lean) — port pédagogique de `anthropics/fermats-last-theorem`)*
@@ -58616,14 +58687,14 @@ for f in sorted(os.listdir(racine_lac)):
         total_thm += nthm
         print(f""  {f:<22} {nthm:>3} enonces"")
 print(f""  {'TOTAL (FR)':<22} {total_thm:>3} enonces, miroirs _en non comptes"")",,,,,,,,e5116c99d28a7def,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c000ae30,markdown,fr,854a6d79f14fec53,"### Lecture du résultat
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c000ae30,markdown,fr,df4cd258353a8ad2,"### Lecture du résultat
 
 La définition `coeffHeckeT k p a n := a (n * p) + if p ∣ n then (p : ℂ) ^ (k - 1) * a (n / p) else 0`
 est **mot pour mot** le membre de gauche de la marche 2 — avec la suite $a$
 quelconque et le poids $k$ paramétrique : le lac formalise la formule, pas
-seulement l'exemple. L'inventaire mesure la surface réelle : six modules français
-(DeltaTau, ElevenPid, FltRoute, HeckeOperator, SevenPid, ThirteenPid) et leurs
-miroirs `_en`, hors de ce décompte.",,,,,,,,854a6d79f14fec53,,,,,,,,,,,,,,,
+seulement l'exemple. L'inventaire mesure la surface réelle : sept modules français
+(DeltaTau, ElevenPid, FltRoute, HeckeOperator, SevenPid, SzpiroPasten, ThirteenPid),
+110 énoncés au total, et leurs miroirs `_en`, hors de ce décompte.",,,,,,,,df4cd258353a8ad2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,aa13fab8,markdown,fr,0161c155a4e536ad,"## 5. Marche 5 — la preuve, et ce qu'elle garantit
 
 Un énoncé n'est pas une preuve. La cellule extrait le théorème de lecture
@@ -58657,7 +58728,7 @@ Mais ses coefficients font quelque chose d'étrange : ils se décomposent en
 **sommes de dimensions de représentations irréductibles du groupe Monstre**
 (l'ordre ~8·10⁵³ de Fischer–Griess). C'est la conjecture *Monstrous Moonshine*
 (Conway–Norton 1979, démontrée par Borcherds 1992).",,,,,,,,708311cc3a022a97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,fc652369,code,fr,6ed662dd5508952a,"# Marche 6 : j = E4^3 / Delta par recursion entiere, puis les decompositions Monstre.
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,fc652369,code,fr,0af23df9fbf7d748,"# Marche 6 : j = E4^3 / Delta par recursion entiere, puis les decompositions Monstre.
 def sigma(n, k):
     return sum(d ** k for d in range(1, n + 1) if n % d == 0)
 
@@ -58683,13 +58754,17 @@ for n in range(0, NJ + 1):
     jeff[n] = s                             # division par delta[1] = 1
 print(""j(q) = 1/q +"", "" + "".join(str(c) for c in jeff[: NJ + 1]), ""+ ..."")
 print()
-dims_monstre = [1, 196883, 21296876, 842603213]
-c1, c2 = jeff[1], jeff[2]
-print(f""coefficient c1 = {c1}  -> 1 + 196883 = {1 + 196883}  | egalite : {c1 == 1 + 196883}"")
-print(f""coefficient c2 = {c2}  -> 1 + 196883 + 21296876 = {1 + 196883 + 21296876}  | egalite : {c2 == 1 + 196883 + 21296876}"")
+# Dimensions des quatre premieres representations irreductibles du Monstre (OEIS A001379).
+dims_monstre = [1, 196883, 21296876, 842609326]
+c1, c2, c3 = jeff[1], jeff[2], jeff[3]
+print(f""coefficient c1 = {c1}  -> 1 + 196883 = {dims_monstre[0] + dims_monstre[1]}  | egalite : {c1 == dims_monstre[0] + dims_monstre[1]}"")
+print(f""coefficient c2 = {c2}  -> 1 + 196883 + 21296876 = {dims_monstre[0] + dims_monstre[1] + dims_monstre[2]}  | egalite : {c2 == dims_monstre[0] + dims_monstre[1] + dims_monstre[2]}"")
+# c3 est le premier coefficient ou la quatrieme dimension entre : 2*1 + 2*196883 + 21296876 + 842609326
+c3_moonshine = 2 * dims_monstre[0] + 2 * dims_monstre[1] + dims_monstre[2] + dims_monstre[3]
+print(f""coefficient c3 = {c3}  -> 2*1 + 2*196883 + 21296876 + 842609326 = {c3_moonshine}  | egalite c3 : {c3 == c3_moonshine}"")
 print()
-print(""Les deux premiers coefficients de j sont des sommes de dimensions de"")
-print(""representations irreductibles du groupe Monstre (Moonshine, Conway-Norton 1979)."")",,,,,,,,6ed662dd5508952a,,,,,,,,,,,,,,,
+print(""Les premiers coefficients de j sont des sommes de dimensions de"")
+print(""representations irreductibles du groupe Monstre (Moonshine, Conway-Norton 1979)."")",,,,,,,,0af23df9fbf7d748,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,229a704a,markdown,fr,14b86d4d440d532b,"### Lecture du résultat
 
 $196884 = 1 + 196883$ et $21493760 = 1 + 196883 + 21296876$ : les dimensions des
@@ -58698,16 +58773,23 @@ coefficients de $j$ — recalculés ici depuis le produit $E_4^3/\Delta$, pas re
 La « coïncidence monstrueuse » de McKay est une **sortie calculée**. Le pont de la
 sous-série est franchi : analyse (Δ), arithmétique (Hecke), algèbre (Monstre) —
 les trois volets du README.",,,,,,,,14b86d4d440d532b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c239288f,markdown,fr,4799cd38b147caa8,"## 7. Les garanties, côte à côte
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c239288f,markdown,fr,b420f9f5214dabc8,"## 7. Les garanties, côte à côte
 
 | Marche | Geste | Ce qui est gagné | Ce qui reste hors de portée |
 |---|---|---|---|
 | 1 — table | convolution entière de Δ | 13 valeurs de Ramanujan exactes | aucune structure |
 | 2 — Hecke | identité vérifiée p = 2, 3, 5 | la relation tient où elle discrimine | une preuve pour tout p, tout n |
-| 3 — témoin | suite perturbée τ + n | la relation **caractérise** τ | — |
+| 3 — témoin | suite perturbée τ + n, puis contre-épreuve multiplicative | la relation écarte une suite non multiplicative | aucune unicité : d'autres suites multiplicatives la satisfont, elle ne **caractérise** donc pas τ |
 | 4 — lac | `coeffHeckeT` lu au fichier | la formule est formalisée, suite quelconque | la preuve |
-| 5 — preuve | `coeffHeckeT_of_dvd` + audit | démontrée au noyau, 0 `sorry` | les formes elles-mêmes (hors périmètre du lac) |
-| 6 — Monstre | $E_4^3/\Delta$ et les dimensions | Moonshine recalculé, pas recopié | la correspondance complète (Borcherds) |",,,,,,,,4799cd38b147caa8,,,,,,,,,,,,,,,
+| 5 — preuve | `coeffHeckeT_of_dvd` + audit | démontrée au noyau, 0 `sorry` sur `HeckeOperator.lean` | les formes elles-mêmes (hors périmètre du lac) |
+| 6 — Monstre | $E_4^3/\Delta$ et les dimensions | Moonshine recalculé, pas recopié | la correspondance complète (Borcherds) |
+
+**Portée de l'audit de la marche 5.** Le comptage à zéro porte sur `HeckeOperator.lean`
+seul. Sur les sept modules FR du lac, `SzpiroPasten.lean` nomme le marqueur trois
+fois — en prose (« prouvé sans `sorry` », « OPEN dans ce lake, sans `sorry` », « zéro
+`sorry` »), jamais comme une preuve inachevée ; le comptage littéral n'est donc pas
+nul partout, mais aucune preuve `sorry` n'existe. C'est exactement le piège que
+l'exercice 3 demande de mesurer.",,,,,,,,b420f9f5214dabc8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c494a11c,markdown,fr,3dfb3d192855bfd6,"## 8. La sous-série et ses voisins
 
 | Où | Quoi | Rôle dans l'escalier |
@@ -58718,10 +58800,11 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,c494a1
 | [lac `hecke_lean`](Langlands/hecke_lean/README.md) | opérateurs de Hecke, courbe de Frey — port de `anthropics/fermats-last-theorem` | les marches 4–5 |
 | [Langlands 06](Langlands/06-operateurs-de-hecke-natif.ipynb) | compagnon **natif** du lac (kernel `lean4-wsl`) | le lac *exécuté*, pour qui veut monter plus haut |
 | [Lean-37](Lean-37-Capstone-Serre100.ipynb) | capstone de la sous-série sœur Serre100 | le même geste escalier, autre famille |",,,,,,,,3dfb3d192855bfd6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,82639258,markdown,fr,7d3a7b7bd86aa3c0,"## 9. Exercices
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,82639258,markdown,fr,4a877cf7d5b7ff87,"## 9. Exercices
 
 Trois marches à refaire soi-même. Les cellules s'exécutent telles quelles (C.1) ;
-à vous de remplacer les `result = None` par la comparaison demandée.",,,,,,,,7d3a7b7bd86aa3c0,,,,,,,,,,,,,,,
+à vous de remplacer les `None` de `resultat_11`, `resultat_13` et `decomposition`
+par la comparaison demandée.",,,,,,,,4a877cf7d5b7ff87,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,344e8b42,markdown,fr,41009cdda7d03dfd,"### Exercice 1 — la relation de Hecke aux premiers 11 et 13
 
 La table `tau` va jusqu'à N = 130 : elle couvre τ(121) mais pas τ(13²) = τ(169). Recalculez
@@ -58735,26 +58818,32 @@ resultat_11 = None  # TODO etudiant : resultat_11 = (tau_ext[121-1], tau_ext[11-
 resultat_13 = None  # TODO etudiant : idem pour p = 13
 print(""tau(11) ="", tau_ext[10], ""| tau(13) ="", tau_ext[12])
 print(""Exercice a completer : poser resultat_11 et resultat_13 (paires attendu vs recursif)."")",,,,,,,,d4b607e3aad99966,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,49dea3c2,markdown,fr,f56bf6646fd7396f,"### Exercice 2 — le deuxième coefficient et le Monstre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,49dea3c2,markdown,fr,8148c68665ddc674,"### Exercice 2 — le deuxième coefficient et le Monstre
 
 Le coefficient $c_2$ de $j$ vaut $21493760$. Avec les quatre premières dimensions
-de représentations du Monstre — `[1, 196883, 21296876, 842603213]` — cherchez une
-combinaison à petits multiplicateurs (chacun ≤ 3) qui redonne $c_3$. *Indice : la
-décomposition existe et est unique avec ces bornes.*",,,,,,,,f56bf6646fd7396f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,dc1f8934,code,fr,691bed8fb5114bd8,"# Exercice 2 : decomposer 21493760 en somme a petits multiplicateurs des dims Monstre.
+de représentations du Monstre — `[1, 196883, 21296876, 842609326]` — cherchez une
+combinaison à petits multiplicateurs (chacun ≤ 3) qui redonne $c_2$. *Indice : la
+décomposition existe et est unique avec ces bornes.*
+
+Contrôle de la table : la même liste ferme le coefficient suivant,
+$c_3 = 864299970 = 2\cdot1 + 2\cdot196883 + 21296876 + 842609326$ — les quatre
+dimensions y entrent, la quatrième avec le multiplicateur 1.",,,,,,,,8148c68665ddc674,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,dc1f8934,code,fr,b62847b00e256300,"# Exercice 2 : decomposer 21493760 en somme a petits multiplicateurs des dims Monstre.
 from itertools import product
 
-dims = [1, 196883, 21296876, 842603213]
+dims = [1, 196883, 21296876, 842609326]
 cible = 21493760
 # Etape : parcourir les multiplicateurs (m0, m1, m2, m3) dans {0..3}^4 et garder la somme egale.
 decomposition = None  # TODO etudiant : la boucle product(range(4), repeat=4) et le test
-print(""Exercice a completer : chercher (m0..m3) tel que sum(m*d) == cible."")",,,,,,,,691bed8fb5114bd8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,775ac3ac,markdown,fr,280a8c97f8408671,"### Exercice 3 — auditer tout le lac
+print(""Exercice a completer : chercher (m0..m3) tel que sum(m*d) == cible."")",,,,,,,,b62847b00e256300,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,775ac3ac,markdown,fr,2ef46246adab1137,"### Exercice 3 — auditer tout le lac
 
-La marche 5 audite un module. Étendez l'audit aux six modules français du lac :
-pour chacun, compter `sorry` et `native_decide`. *Le résultat attendu : zéro
-partout — c'est ce que « socle formel » veut dire.*",,,,,,,,280a8c97f8408671,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,3ca869f2,code,fr,7eee80c9166bb600,"# Exercice 3 : audit des six modules FR du lac hecke_lean.
+La marche 5 audite un module. Étendez l'audit aux sept modules français du lac :
+pour chacun, compter `sorry` et `native_decide`. *Le résultat attendu est
+l'absence de preuve `sorry` ; le comptage littéral, lui, n'est pas nul partout —
+un module du lac nomme le marqueur dans sa prose sans en porter aucune preuve.
+Distinguer les deux est l'objet de l'exercice.*",,,,,,,,2ef46246adab1137,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,3ca869f2,code,fr,51b5ff0a973f6db3,"# Exercice 3 : audit des sept modules FR du lac hecke_lean.
 import re
 
 def audit_module(chemin):
@@ -58764,30 +58853,31 @@ def audit_module(chemin):
     # occurrences par mot entier (re.findall avec \b) et remplir counts.
     return counts
 
-print(""Exercice a completer : boucle sur les fichiers FR de hecke_lean/Hecke/ et bilan."")",,,,,,,,7eee80c9166bb600,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,5b6e3701,markdown,fr,d36368cdd1dd1fea,"## 10. Conclusion — ce que l'escalier laisse au lecteur
+print(""Exercice a completer : boucle sur les fichiers FR de hecke_lean/Hecke/ et bilan."")",,,,,,,,51b5ff0a973f6db3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb,5b6e3701,markdown,fr,843feadd505548b4,"## 10. Conclusion — ce que l'escalier laisse au lecteur
 
 Une identité, six garanties : une table exacte, une relation vérifiée là où elle
-discrimine, un témoin qui prouve qu'elle caractérise, une définition formalisée,
-une preuve auditée, et un pont vers le Monstre. L'escalier ne remplace pas la
-sous-série — il dit **par où y entrer** :
+discrimine, un témoin qui prouve qu'elle n'est pas vide et une contre-épreuve qui
+dit ce qu'elle ne caractérise pas, une définition formalisée, une preuve auditée,
+et un pont vers le Monstre. L'escalier ne remplace pas la sous-série — il dit
+**par où y entrer** :
 
 - pour la théorie (SL₂(ℤ), Γ₀(11), la correspondance) : [Langlands-01](Langlands/01-formes-modulaires-sl2z-hecke.ipynb) ;
 - pour Moonshine et le groupe Monstre : [Langlands-02](Langlands/02-monstrous-moonshine-invariant-j.ipynb) ;
 - pour le lac exécuté dans un vrai kernel Lean : [Langlands 06](Langlands/06-operateurs-de-hecke-natif.ipynb) ;
 - pour la direction orthogonale — la marée de Grothendieck contre les voies
-  surprenantes : [Lean-15](Lean-15-Grothendieck-Tribute.ipynb), section « Les
-  limites de la marée ».",,,,,,,,d36368cdd1dd1fea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,49bb51d9,markdown,fr,f333a2bec65c6085,"# Lean-41 : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et digestion)
+  surprenantes : [GROTH-02](Grothendieck/GROTH-02-Tribut-Python.ipynb), section « Les
+  limites de la marée ».",,,,,,,,843feadd505548b4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,49bb51d9,markdown,fr,6f70b51a788b5dbd,"# Lean-21 : Capstone — escalier vers la sous-série MIMO (détection par flips, budget de descente et digestion)
 
 **Série** : [SymbolicAI/Lean](README.md) — entrée/sortie de la sous-série [MIMO](MIMO/README.md).
 
-**Navigation** : [<< Lean-40 Capstone Langlands](Lean-40-Capstone-Langlands-Python.ipynb) | [Index](README.md)
+**Navigation** : [<< Lean-29 Capstone Langlands](Lean-29-Capstone-Langlands-Python.ipynb) | [Index](README.md) | [Lean-43 Borne Couverture C24-14-4 >>](Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb)
 
 **Carnets visés** : `MIMO-01-Descente-Budget-Lean-Python` → `MIMO-04-Capstone-Digestion-Python` (quatre carnets), avec leur lac compagnon [`mimo_lean/`](mimo_lean/README.md) (0 sorry, kernel `lean4-wsl`).
 
-**Pourquoi un escalier** : la sous-série MIMO déplace 21c/21/21b dans un dossier `MIMO/` ([PR #20371](https://github.com/jsboige/CoursIA/pull/20371), EPIC #17545). Sans carnet d'entrée, la descente est inatteignable depuis la série principale. Ce capstone suit la convention tenue par Lean-20 (vers `Analyse/`), Lean-37 (vers `Serre100/`), Lean-38 (vers `Geometry/`), Lean-39 (vers `JeuDeLaVie/`) et Lean-40 (vers `Langlands/`) : table de routage, prérequis, surface mesurée, et exercices qui confrontent la promesse à l'exécution.
-",,,,,,,,f333a2bec65c6085,,,,,,,,,,,,,,,
+**Pourquoi un escalier** : la sous-série MIMO déplace 21c/21/21b dans un dossier `MIMO/` ([PR #20371](https://github.com/jsboige/CoursIA/pull/20371), EPIC #17545). Sans carnet d'entrée, la descente est inatteignable depuis la série principale. Ce capstone suit la convention tenue par Lean-20 (vers `Analyse/`), Lean-37 (vers `Serre100/`), Lean-38 (vers `Geometry/`), Lean-39 (vers `JeuDeLaVie/`) et Lean-29 (vers `Langlands/`) : table de routage, prérequis, surface mesurée, et exercices qui confrontent la promesse à l'exécution.
+",,,,,,,,6f70b51a788b5dbd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,53eefd26,markdown,fr,781efc33a873001f,"## 1. Le geste : la détection MIMO par flips de coordonnées
 
 Papailiopoulos (2026) pose la détection MIMO comme une **descente sur un paysage de coût** : à chaque pas, on flippe la coordonnée la plus prometteuse, on mesure la décroissance du coût, et on s'arrête quand la décroissance n'est plus garantie par le budget restant. Le seuil `2·log N` (en bits) provient de l'union bound sur la queue gaussienne de l'estimateur LMMSE.
@@ -74536,8 +74626,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6.ipynb,3dc0d442,ma
 
 Voir aussi : [Lean-33 Distribution-Spaces](Lean-33-Distribution-Spaces.ipynb), compagnon natif du même cluster d'analyse/calibration.
 ",,,,,,,,5c599dd27cd486fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,1d743e7f,markdown,fr,7610a0476bfb6ac2,"**Navigation** : [<< Lean-28 Complex Structure S6](Lean-28-Complex-Structure-S6.ipynb) | [Index](README.md) | [Lean-33 Distribution-Spaces >>](Lean-33-Distribution-Spaces.ipynb)
-",,,,,,,,7610a0476bfb6ac2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-06-FormalGroups-Lean.ipynb,1d743e7f,markdown,fr,cde3e6efd3a57721,"**Navigation** : [<< Lean-28 Complex Structure S6](../Lean-28-Complex-Structure-S6.ipynb) | [Index de la série](../README.md) | [Lean-33 Distribution-Spaces >>](../Lean-33-Distribution-Spaces.ipynb)
+",,,,,,,,cde3e6efd3a57721,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces.ipynb,2f1bb82f,markdown,fr,d5ad876c48c40d3d,"**Navigation** : [<< GROTH-06 FormalGroups](Grothendieck/GROTH-06-FormalGroups-Lean.ipynb) | [Index](README.md) | [Lean-34 Calculabilité et limites >>](VERIF/VERIF-06-Calculabilite-et-Limites.ipynb)
 ",,,,,,,,d5ad876c48c40d3d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces.ipynb,5d3de0bf,markdown,fr,63a9850ee4a9c355,"## 0. D'où vient « lisse » — la rampe de la géométrie différentielle

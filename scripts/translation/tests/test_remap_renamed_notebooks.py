@@ -383,30 +383,127 @@ def test_repair_refuse_renommage_historique_avec_ids_partiels(tmp_path):
 def test_remap_rows_ne_duplique_pas_une_cle_deja_presente():
     """Le re-mappage d'un orphelin vers un chemin deja porte par la meme
     cell_id ne doit pas creer de doublon (garde `check_duplicate_keys`) :
-    une seule ligne par cle `(notebook, cell_id)`, la deja presente gagne."""
+    une seule ligne par cle `(notebook, cell_id)`. Sans hash courant fourni,
+    la premiere ligne lue est conservee et la collision est listee (jamais
+    une ligne inventee)."""
     rows = [
         HEADER,
         ["nb/Tome.ipynb", "c1", "code", "fr", "h-nouveau"],  # deja au nouveau chemin
         ["nb/Book.ipynb", "c1", "code", "fr", "h-ancien"],   # orphelin a re-mapper
     ]
-    out, changed = remap.remap_rows(rows, {"nb/Book.ipynb": "nb/Tome.ipynb"})
+    out, changed, collisions, dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}
+    )
     data = out[1:]
     assert [(r[0], r[1]) for r in data] == [("nb/Tome.ipynb", "c1")]
     assert changed == 1
-    # Le contenu de la ligne deja presente est conserve.
+    assert dropped == 1
+    # Le contenu de la ligne lue en premier est conserve...
     assert data[0][4] == "h-nouveau"
+    # ...et la collision (src_hash divergents, pas de hash courant) est listee.
+    assert len(collisions) == 1
+    assert collisions[0]["kept_src_hash"] == "h-nouveau"
+    assert collisions[0]["incoming_src_hash"] == "h-ancien"
 
 
 def test_remap_rows_fusionne_le_contenu_non_vide():
     """Si la ligne presente a un champ de contenu vide et la ligne re-mappee
-    le remplit, la fusion conserve la valeur : aucune traduction perdue."""
+    le remplit, la fusion conserve la valeur : aucune traduction perdue.
+    Sans colonne `src_hash`, les deux lignes sont indistinguishables (meme
+    version) : la fusion de champs vides est sûre."""
     header = ["notebook", "cell_id", "text_fr"]
     rows = [
         header,
         ["nb/Tome.ipynb", "c1", ""],          # presente, text_fr vide
         ["nb/Book.ipynb", "c1", "bonjour"],   # orphelin, text_fr rempli
     ]
-    out, _ = remap.remap_rows(rows, {"nb/Book.ipynb": "nb/Tome.ipynb"})
+    out, _changed, collisions, _dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}
+    )
     data = out[1:]
     assert [(r[0], r[1]) for r in data] == [("nb/Tome.ipynb", "c1")]
     assert data[0][2] == "bonjour"  # le vide est rempli par la fusion
+    assert collisions == []  # meme (absence de) src_hash : pas de collision
+
+
+def test_remap_rows_le_hash_courant_gagne_orpheline_en_tete():
+    """L'orpheline est en tete du fichier et porte le hash courant : elle
+    gagne, meme si elle est lue en premier (choix par hash, pas par ordre)."""
+    header = ["notebook", "cell_id", "src_hash", "text_fr"]
+    rows = [
+        header,
+        ["nb/Book.ipynb", "c1", "h-fresh", "trad-fresque"],   # orpheline, courante
+        ["nb/Tome.ipynb", "c1", "h-stale", "trad-ancienne"],  # presente, stale
+    ]
+    current = {("nb/Tome.ipynb", "c1"): "h-fresh"}
+    out, _changed, collisions, _dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}, current
+    )
+    data = out[1:]
+    assert len(data) == 1
+    assert data[0][2] == "h-fresh"
+    assert data[0][3] == "trad-fresque"
+    assert collisions == []
+
+
+def test_remap_rows_le_hash_courant_gagne_presente_en_tete():
+    """La presente est en tete mais stale : l'orpheline (hash courant) gagne
+    quand meme -- c'est exactement le cas que le choix par ordre de lecture
+    tranchait mal (72/79)."""
+    header = ["notebook", "cell_id", "src_hash", "text_fr"]
+    rows = [
+        header,
+        ["nb/Tome.ipynb", "c1", "h-stale", "trad-ancienne"],  # presente, stale
+        ["nb/Book.ipynb", "c1", "h-fresh", "trad-fresque"],   # orpheline, courante
+    ]
+    current = {("nb/Tome.ipynb", "c1"): "h-fresh"}
+    out, _changed, collisions, _dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}, current
+    )
+    data = out[1:]
+    assert len(data) == 1
+    assert data[0][2] == "h-fresh"
+    assert data[0][3] == "trad-fresque"
+    assert collisions == []
+
+
+def test_remap_rows_collision_listee_quand_aucun_hash_ne_correspond():
+    """Ni la presente ni l'orpheline ne porte le hash courant : l'organe
+    n'invente pas une ligne, il liste la collision avec sa cause."""
+    header = ["notebook", "cell_id", "src_hash", "text_fr"]
+    rows = [
+        header,
+        ["nb/Tome.ipynb", "c1", "h-a", "ta"],
+        ["nb/Book.ipynb", "c1", "h-b", "tb"],
+    ]
+    current = {("nb/Tome.ipynb", "c1"): "h-courant"}
+    out, _changed, collisions, _dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}, current
+    )
+    data = out[1:]
+    assert len(data) == 1
+    assert len(collisions) == 1
+    assert collisions[0]["notebook"] == "nb/Tome.ipynb"
+    assert collisions[0]["cell_id"] == "c1"
+    assert "hash courant" in collisions[0]["cause"]
+
+
+def test_remap_rows_pas_de_fusion_cross_hash():
+    """Pas de fusion de colonnes entre deux `src_hash` distincts : la presente
+    (courante, `text_fr` vide) n'absorbe pas le `text_fr` de l'orpheline au
+    hash different."""
+    header = ["notebook", "cell_id", "src_hash", "text_fr"]
+    rows = [
+        header,
+        ["nb/Tome.ipynb", "c1", "h-a", ""],          # presente, courante, vide
+        ["nb/Book.ipynb", "c1", "h-b", "bonjour"],   # orpheline, hash different
+    ]
+    current = {("nb/Tome.ipynb", "c1"): "h-a"}
+    out, _changed, collisions, _dropped = remap.remap_rows(
+        rows, {"nb/Book.ipynb": "nb/Tome.ipynb"}, current
+    )
+    data = out[1:]
+    assert len(data) == 1
+    assert data[0][2] == "h-a"
+    assert data[0][3] == ""  # PAS rempli par l'orpheline (hash different)
+    assert collisions == []

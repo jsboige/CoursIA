@@ -15361,15 +15361,15 @@ Le notebook suivant explore les **sémantiques de classement** (ranking-based) e
 ***
 
 **Navigation**: [← Tweety-6-Structured-Argumentation](Tweety-06-Structured-Argumentation-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-7b-Ranking-Probabilistic →](Tweety-07b-Ranking-Probabilistic-Python.ipynb)",,,,,,,,9e22d7e6e1b5c191,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,e5b98aaf,markdown,fr,a7ae91a4e54f42b4,"# Tweety-7a : Frameworks d'Argumentation Etendus (C#)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,e5b98aaf,markdown,fr,3791a6a25f127ffe,"# Tweety-7a : Frameworks d'Argumentation Etendus (C#)
 
 **Navigation** : [<< 6-Structured-Argumentation](Tweety-06-Structured-Argumentation-Python.ipynb) | [Index](README.md) | [7b-Ranking-Probabilistic >>](Tweety-07b-Ranking-Probabilistic-Python.ipynb)
 
 ## Frameworks d'Argumentation Etendus (jumeau .NET)
 
-Ce notebook est le **jumeau C# (.NET Interactive)** de [Tweety-07a-Extended-Frameworks-Python.ipynb](Tweety-07a-Extended-Frameworks-Python.ipynb). Au-dela du cadre abstrait de Dung (Tweety-5), il explore les **frameworks etendus** : ADF (conditions d'acceptation), SetAF (attaques ensembles), EAF (attaques sur les attaques), VAF (argumentation value-based).
+Ce notebook est le **jumeau C# (.NET Interactive)** de [Tweety-07-Extended-Frameworks-Python.ipynb](Tweety-07-Extended-Frameworks-Python.ipynb). Au-dela du cadre abstrait de Dung (Tweety-5), il explore les **frameworks etendus** : ADF (conditions d'acceptation), SetAF (attaques ensembles), EAF (attaques sur les attaques), VAF (argumentation value-based).
 
-### Value-add du jumeau C# (Prong B, EPIC #3801)
+### Value-add du jumeau C#
 
 Le twin Python s'appuie sur **jpype + la JVM Tweety** (`org.tweetyproject.arg.adf`, `.bipolar`, `.setaf`, `.eaf`, ...) pour evaluer les sémantiques. Ce jumeau reimplémente tout **from-scratch en C# / BCL .NET 9** :
 
@@ -15386,7 +15386,7 @@ Le twin Python s'appuie sur **jpype + la JVM Tweety** (`org.tweetyproject.arg.ad
 - Voir comment les **valeurs** (VAF) rendent la defaite conditionnelle a un ordre de préférence.
 
 ### Duree estimee : 55 minutes
-",,,,,,,,a7ae91a4e54f42b4,,,,,,,,,,,,,,,
+",,,,,,,,3791a6a25f127ffe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,8882d6c7,markdown,fr,95e25a16ca2a2974,"## 1. Pourquoi etendre le cadre de Dung ?
 
 Le cadre abstrait de Dung (1995, voir [Tweety-5](Tweety-05-Abstract-Argumentation-Python.ipynb)) modelise l'attaque binaire `a -> b` entre arguments entiers. Mais la realite argumentative est plus riche :
@@ -15834,7 +15834,7 @@ var vafExo4 = new VAF();
 // vafExo4.AddAttack(""a"",""b""); vafExo4.AddAttack(""b"",""c""); vafExo4.AddAttack(""c"",""a"");
 Show(""Exo4"", ""Exercice a completer : VAF 3-valeurs cyclique (quel ordre maximise le grounded ?)"");
 ",,,,,,,,0234f7af5fbe471a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,1c1b83ab,markdown,fr,5acc56c1a9aab16c,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb,1c1b83ab,markdown,fr,f2159d6ae6492c39,"## Conclusion
 
 Ce jumeau C# a presente les **4 extensions principales** du cadre de Dung, reimplementation from-scratch du twin Python jpype/Tweety JVM.
 
@@ -15864,7 +15864,11 @@ La tranche 1 ci-dessus reimplante ADF / SetAF / EAF / VAF **from-scratch** (BCL 
 *« From scratch c'est bien, lib vs lib c'est encore mieux ! »*
 
 **Suite** : [Tweety-7b-Ranking-Probabilistic](Tweety-07b-Ranking-Probabilistic-Python.ipynb) | [Retour au sommaire](README.md)
-",,,,,,,,5acc56c1a9aab16c,,,,,,,,,,,,,,,
+
+***
+
+> Carnet issu de l'EPIC #3801.
+",,,,,,,,f2159d6ae6492c39,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb,166a1b7b,markdown,fr,483e778d39d91127,"# Sémantiques de Classement et Argumentation Probabiliste
 
 **Navigation**: [← Tweety-7-Extended-Frameworks](Tweety-07-Extended-Frameworks-Python.ipynb) | [Index](Tweety-01-Setup-Python.ipynb) | [Tweety-8-Agent-Dialogues →](Tweety-08-Agent-Dialogues-Python.ipynb) | [Tweety-7bc (C#)](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb)
