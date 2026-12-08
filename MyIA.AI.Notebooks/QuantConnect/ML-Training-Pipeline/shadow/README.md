@@ -259,6 +259,22 @@ python scripts/league_commission_floor.py --traces-root <dossier des traces> --j
 python scripts/league_band.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+### Plafond de position
+
+`scripts/league_band_cap.py` ajoute à la bande un plafond κ, exprimé en multiples de 1/M. À chaque décision, une ligne tenue restée dans la bande mais au-dessus de κ/M revient à 1/M (`league_band.execute(cap=κ)`). κ = ∞ redonne la bande seule, à l'identique. Le script croise β et κ sur `releg_10` et `tout` et rend, pour chaque case :
+
+- les ordres par an ;
+- le coût de dérive ;
+- la perte nette à R_c = 1 000 ;
+- le poids maximal d'une ligne ;
+- la part des lignes ramenées par le plafond.
+
+Il confronte ensuite « courir sous plafond » (β = ∞, κ = 2) à la bande bornée (β = 0,5) par un bootstrap apparié par blocs de la différence de Sharpe. Un témoin négatif réajuste autant de lignes, mais tirées au hasard. Le contrôle positif (κ = ∞ contre les valeurs relevées avant la mesure) arrête la lecture en cas d'écart, avec le code de sortie 3. Protocole et lectures pré-inscrits dans #31105 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.

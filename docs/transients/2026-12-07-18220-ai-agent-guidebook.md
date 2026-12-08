@@ -1,0 +1,4059 @@
+# AI Agent Guidebook — inventaire des contenus Markdown
+
+> RAPPORT — 2026-12-07 — inventaire externe #18220 — figé
+
+- Source: https://github.com/ai-curriculum-project/ai-agent-guidebook
+- Ref checked: main / HEAD
+- Commit: `34ceb815cf744044cd51a08d0dc4fbbcba5273db`
+- Commit date: `2026-11-03T10:09:09-07:00`
+- Checked: 2026-12-06
+- Method: shallow clone; enumerate tracked Markdown files and extract every ATX heading (# through ######), retaining path and source line number.
+- Scope: all tracked `.md` files, including guides, examples, templates, policies and changelog; no conclusion about non-Markdown contents.
+- Inaccessible/truncated: none detected in the locally cloned tracked Markdown set.
+
+## `best-practices/agent-governance.md`
+- L1: # Agent Governance
+- L9: ## Table of Contents
+- L25: ## Why Governance Becomes a Bottleneck
+- L42: ## The Four Governance Dimensions
+- L57: ## Trust Scoring
+- L59: ### The question
+- L73: ### DIY patterns
+- L118: ### Risk-aware scoring
+- L140: ## Guardrails
+- L142: ### The question
+- L154: ### DIY patterns
+- L192: ### Open-source guardrail libraries
+- L200: ### What gets hard
+- L209: ## Portable Identity
+- L211: ### The question
+- L220: ### DIY patterns
+- L227: # SPIFFE ID
+- L249: ### What gets hard
+- L259: ## Audit Ledger
+- L261: ### The question
+- L267: ### Append-only logs
+- L278: ### Tamper-evident ledgers
+- L296: ### What gets hard
+- L305: ## Build vs Buy
+- L309: ### Build is reasonable when
+- L318: ### Buy is reasonable when
+- L327: ### Hybrid is common
+- L331: ### Total cost honest accounting
+- L344: ## Veriswarm
+- L348: ### Product surfaces
+- L364: ### Integration approaches
+- L373: ### Cross-framework support
+- L388: ### Pricing tiers
+- L399: ### When Veriswarm fits
+- L406: ### When Veriswarm is overkill
+- L415: ## Alternatives
+- L434: ## Reference Architecture
+- L481: ### Where to start
+- L499: ## Checklist
+- L536: ## Related
+
+## `best-practices/agentic-workflow.md`
+- L1: # The Agentic Coding Workflow
+- L9: ## Table of Contents
+- L22: ## Why a Workflow Beats a Prompt
+- L30: ## Explore → Plan → Implement → Commit
+- L43: ## Give the Agent a Way to Verify
+- L55: ## Clear Context Between Tasks
+- L67: ## Delegate Investigation and Review to Subagents
+- L78: ## Automate the Loop: Headless and CI
+- L88: ## Checklist
+- L99: ## Sources
+
+## `best-practices/context-management.md`
+- L1: # Context Management
+- L9: ## Table of Contents
+- L25: ## Why Context Management Matters
+- L37: ## Context Windows by Model (as of October 2026)
+- L64: ## Token Budgeting
+- L66: ### Rough token counts
+- L80: ### Budget allocations (200K-class window)
+- L97: ### Budget allocations (1M-class window)
+- L115: ## What to Include vs Exclude
+- L117: ### Always include
+- L125: ### Include when relevant
+- L132: ### Exclude aggressively
+- L145: ### Borderline cases
+- L154: ## Ignore Files
+- L156: ### Claude Code: `permissions.deny`
+- L188: ### `.geminiignore`
+- L192: ### `.cursorignore`
+- L196: ### Cody and Copilot
+- L201: ### What ignore files do NOT do
+- L209: ## File-Reference Shorthand
+- L213: ### Claude Code
+- L231: ### Cursor
+- L243: ### Gemini CLI
+- L252: ### Copilot Chat (VS Code / JetBrains)
+- L263: ### Cody
+- L274: ## Summarize, Re-Prime, Compact
+- L278: ### When to summarize
+- L287: ### How to summarize manually
+- L305: ### How to re-prime
+- L315: ### Tool-specific automation
+- L322: ### What to keep when compacting
+- L332: ## Cache-Aware Structuring
+- L336: ### Anthropic prompt cache (Claude Code, Claude API)
+- L347: #### Wrong order (cache misses every call)
+- L356: #### Right order (cache hits)
+- L368: ### Vertex / Gemini implicit caching
+- L374: ### OpenAI prompt caching
+- L378: ### Practical cache strategy
+- L386: ### Cache hit diagnostics
+- L404: ## Auto-Compaction Behavior
+- L406: ### Claude Code
+- L419: ### Cursor
+- L423: ### Gemini CLI
+- L427: ### Copilot Chat
+- L431: ### Implications
+- L441: ## Diagnostics
+- L443: ### Claude Code
+- L446: # In session:
+- L454: ### Cursor
+- L458: ### Gemini CLI
+- L465: ### Copilot Chat
+- L469: ### Manual estimation
+- L483: ## Checklist
+- L513: ## Related
+
+## `best-practices/error-handling.md`
+- L1: # Error Handling
+- L9: ## Table of Contents
+- L24: ## Two Categories of Error
+- L47: ## Model Errors
+- L51: ### Refusals
+- L65: ### Hallucinations
+- L81: ### Incomplete output
+- L96: ### Wrong-but-confident
+- L113: ### Confabulated tool results
+- L121: ## Infrastructure Errors
+- L125: ### Rate limits
+- L142: ### Overload (529)
+- L146: ### Timeouts
+- L165: ### Context-length exceeded
+- L175: ### Auth errors (401/403)
+- L179: ### Tool-side network failures
+- L188: ## Tool-Call Errors
+- L192: ### Categories
+- L202: ### Pattern: validate-then-retry
+- L216: ### Pattern: bounded retries
+- L226: ### Pattern: structured error returns
+- L246: ## Retry Strategies
+- L248: ### When to retry (yes)
+- L255: ### When to retry (no)
+- L263: ### Backoff defaults
+- L274: ### Idempotency keys
+- L282: ### Circuit breakers
+- L294: ## Fallback Patterns
+- L296: ### Model fallback ladder
+- L316: ### Tool fallback
+- L326: ### Degraded mode
+- L337: ## Logging
+- L339: ### What to log
+- L365: ### What NOT to log
+- L371: ### Log levels
+- L380: ### Structured logging
+- L399: ### Tracing
+- L413: ## Human Escalation
+- L417: ### Escalate immediately on
+- L426: ### Escalate at end-of-session on
+- L432: ### How to escalate
+- L440: ### What to include in the escalation payload
+- L453: ## Tool-Specific Notes
+- L455: ### Claude Code
+- L462: ### Cursor
+- L468: ### Gemini CLI
+- L473: ### Copilot coding agent
+- L481: ### LangChain / LangGraph
+- L487: ### CrewAI
+- L495: ## Checklist
+- L516: ## Related
+
+## `best-practices/harness-engineering.md`
+- L1: # Harness Engineering
+- L9: ## Table of Contents
+- L27: ## What a Harness Is
+- L44: ## Guides and Sensors
+- L71: ## The Harness Surfaces
+- L93: ## Every Repeated Mistake Is a Harness Bug
+- L117: ## Instruction Files Are a Map, Not an Encyclopedia
+- L126: # AGENTS.md
+- L128: ## Commands
+- L132: ## Map
+- L137: ## Hard rules
+- L156: ## Long-Running Work Across Sessions
+- L182: ## Evaluating Harness Changes
+- L201: ## Build Your Own Harness or Configure One?
+- L218: ## Anti-Patterns
+- L233: ## Checklist
+- L250: ## Sources
+
+## `best-practices/performance.md`
+- L1: # Performance
+- L9: ## Table of Contents
+- L25: ## What "Performance" Means Here
+- L39: ## Latency Budgets
+- L41: ### Interactive (human in the loop)
+- L54: ### Background (no human waiting)
+- L65: ### How TTFT scales
+- L73: ### How TPOT (streaming speed) scales
+- L79: ## Model Tier Tradeoffs
+- L83: ### Anthropic ladder
+- L94: ### OpenAI ladder
+- L108: ### Google ladder
+- L120: ### When to use each tier
+- L130: ### Reasoning models
+- L147: ## Streaming vs Batch
+- L149: ### Streaming
+- L161: ### Batch APIs
+- L176: ### Concurrency limits
+- L184: ## Prompt Caching
+- L188: ### Anthropic
+- L216: ### OpenAI
+- L223: ### Google (Vertex / AI Studio)
+- L229: ### Cache hit rate diagnostics
+- L246: ### When caching loses
+- L255: ## Speculative Decoding
+- L268: ## Batching Strategies
+- L270: ### Request batching
+- L277: ### In-prompt batching
+- L292: ### Tool-call batching
+- L302: ## Switching Models Mid-Flow
+- L306: ### Triage pattern
+- L318: ### Self-escalation
+- L330: ### Decomposition
+- L336: ### Multi-provider failover
+- L344: ## Tool-Call Latency
+- L348: ### Common tool-call costs
+- L363: ### Tool-call optimizations
+- L371: ### When the tool is the bottleneck
+- L384: ## Measurement
+- L388: ### Per-call metrics
+- L403: ### Per-task metrics
+- L412: ### Where to put the metrics
+- L418: ### Useful dashboards
+- L427: ### Profiling a slow workflow
+- L439: ## Checklist
+- L481: ## Related
+
+## `best-practices/prompting.md`
+- L1: # Prompting Best Practices
+- L7: ## Table of Contents
+- L20: ## Core Principles
+- L22: ### 1. Be Specific and Clear
+- L35: ### 2. Provide Context
+- L49: ### 3. Break Down Complex Tasks
+- L68: ### 4. Specify Expected Output
+- L88: ## Prompt Structure
+- L90: ### Effective Prompt Template
+- L119: ## Specificity
+- L121: ### File References
+- L129: ### Code Snippets
+- L143: ### Requirements
+- L158: ## Context Provision
+- L160: ### Project Context
+- L178: ### Domain Context
+- L191: ### Technical Context
+- L206: ## Tool-Specific Strategies
+- L208: ### Claude Code
+- L226: ### GitHub Copilot
+- L230: # Function to validate email addresses using regex
+- L231: # Should support international domains
+- L232: # Return tuple of (is_valid, error_message)
+- L246: ### Gemini CLI
+- L279: ## Common Patterns
+- L281: ### Code Generation
+- L304: ### Code Review
+- L324: ### Refactoring
+- L344: ### Documentation
+- L367: ## Anti-Patterns
+- L369: ### ❌ Too Vague
+- L377: ### ❌ No Context
+- L387: ### ❌ Assuming Knowledge
+- L399: ### ❌ Multiple Unrelated Tasks
+- L407: ### ❌ Ambiguous Requirements
+- L419: ## Advanced Techniques
+- L421: ### Iterative Refinement
+- L432: ### Constraint-Based Prompting
+- L443: ### Example-Driven Prompting
+- L454: ### Role-Based Prompting
+- L464: ### Chain of Thought
+- L489: ## Testing Your Prompts
+- L491: ### Checklist
+- L503: ### Prompt Refinement Process
+- L513: ## Quick Reference
+- L515: ### Prompt Templates
+- L551: ## Resources
+
+## `best-practices/security.md`
+- L1: # Security
+- L9: ## Table of Contents
+- L24: ## Threat Model
+- L38: ## Secret Management
+- L40: ### Never in repos
+- L50: ### Environment variables (minimum bar)
+- L59: ### Secret managers (recommended)
+- L74: # Example: pull from Vault, inject for one command
+- L78: ### What about MCP server credentials?
+- L87: ### What about LLM API keys?
+- L98: ### Rotation when exposed
+- L106: ## Prompt Injection
+- L110: ### Direct injection
+- L116: ### Indirect injection (the dangerous one)
+- L129: ### Mitigations
+- L141: ### Practical example: web-fetching agent
+- L154: ### Test for injection
+- L165: ## Tool-Call Sandboxing
+- L169: ### Filesystem isolation
+- L191: # No sudo, no shell completion of system tools
+- L196: ### Network egress
+- L204: ### Bash command restrictions
+- L237: ### MCP server permissions
+- L251: ### Auto-accept (don't)
+- L263: ## Output Validation
+- L267: ### Static analysis
+- L297: ### Dynamic checks
+- L303: ### Pattern-specific checks
+- L318: ### Human review
+- L333: ## Supply Chain
+- L337: ### Hallucinated packages
+- L352: ### Typosquatting
+- L361: ### Backdoored generated code
+- L373: ### License compliance
+- L384: ### Lockfile hygiene
+- L392: ## Auditability
+- L396: ### What to capture
+- L410: ### Storage
+- L420: ### Querying
+- L435: ### Identity
+- L446: ## Governance Platforms
+- L460: ## Tool-Specific Hardening
+- L462: ### Claude Code
+- L470: ### Cursor
+- L477: ### GitHub Copilot
+- L483: ### Gemini CLI / Antigravity CLI
+- L490: ### MCP servers (general)
+- L498: ## Checklist
+- L547: ## Related
+
+## `best-practices/testing.md`
+- L1: # Testing
+- L9: ## Table of Contents
+- L24: ## Two Test Surfaces
+- L35: ## Testing AI-Generated Code
+- L37: ### The bar doesn't drop
+- L48: ### Edge-case prompting
+- L65: ### Test the post-condition, not the implementation
+- L71: ### Mutation testing
+- L79: ### Fuzzing
+- L94: ## Property-Based Testing
+- L98: ### Property examples
+- L103: # Property: encoding then decoding returns the original
+- L108: # Property: sorting is idempotent
+- L113: # Property: serialization preserves length
+- L118: # Property: AI-written function never raises on valid input
+- L130: ### When properties beat examples
+- L138: ### Limits
+- L147: ## Differential Testing
+- L154: ### When to use
+- L161: ### Example
+- L174: ### Tolerance
+- L189: ## Golden-File Tests for Prompts
+- L193: ### Pattern
+- L209: ### Handling non-determinism
+- L218: ### When to update goldens
+- L233: ### Structure
+- L251: ## Evaluation Frameworks
+- L255: ### Promptfoo
+- L260: # promptfooconfig.yaml
+- L284: ### LangSmith Evaluations
+- L304: ### Arize Phoenix
+- L310: ### Patronus AI
+- L316: ### Helicone, Langfuse, Braintrust
+- L324: ### Eval taxonomy
+- L336: ## Regression Testing as Prompts Evolve
+- L340: ### Snapshot the metrics
+- L361: ### Holdout sets
+- L368: ### Prompt-A/B testing in production
+- L381: ## CI Integration
+- L385: ### What runs in CI
+- L411: ### Speed budget
+- L419: ### Cost budget
+- L428: ### Required vs optional checks
+- L446: ## When to Require Human Review
+- L450: ### Always-human
+- L461: ### Human-when-novel
+- L469: ### Automatable-with-tests
+- L478: ### Review checklist for AI PRs
+- L492: ## Checklist
+- L515: ## Related
+
+## `CHANGELOG.md`
+- L1: # Changelog
+- L10: ## [Unreleased]
+- L12: ### Added — Harness engineering (2026-11-02)
+- L16: ### Added — Claude Code configuration best practices (verified against code.claude.com/docs)
+- L22: ### Planned
+- L29: ## [1.3.0] - 2026-10-21
+- L31: ### Changed — October 2026 currency refresh (every claim re-verified against vendor docs, changelogs, and package registries)
+- L33: #### Landscape shifts since June
+- L39: #### Models & pricing (as of October 2026)
+- L43: #### Claude Code & Skills
+- L48: #### MCP
+- L53: ### Added
+- L57: ### Fixed
+- L64: ## [1.2.0] - 2026-06-11
+- L66: ### Fixed — full accuracy audit against official documentation and package registries
+- L68: #### Claude Code mechanics (verified against code.claude.com/docs)
+- L75: #### MCP (verified against modelcontextprotocol.io and npm/PyPI)
+- L80: #### GitHub Copilot
+- L87: #### Gemini CLI
+- L91: #### Pricing & models (all comparison and best-practice docs)
+- L96: ### Added
+- L102: ## [1.1.0] - 2026-05-24
+- L104: ### Added
+- L106: #### Updated for current tooling
+- L114: #### Built out aspirational README content (~25 new files)
+- L127: #### Agent governance + trust
+- L131: ### Changed
+- L138: ## [1.0.1] - 2025-11-04
+- L140: ### Added
+- L147: ### Changed
+- L152: ## [1.0.0] - 2025-11-04
+- L154: ### Added
+- L156: #### Documentation
+- L163: #### Guides
+- L192: #### Templates
+- L212: #### Comparisons
+- L221: #### Repository Infrastructure
+- L226: ### Repository Statistics
+- L234: ### Features
+- L244: ## Release Notes
+- L246: ### Version 1.0.1
+- L249: ### Version 1.0.0
+- L254: ## Versioning Scheme
+- L262: ## Contributing
+- L268: ## Links
+
+## `CODE_OF_CONDUCT.md`
+- L1: # Code of Conduct
+- L3: ## Our Pledge
+- L15: ## Our Standards
+- L42: ## Enforcement Responsibilities
+- L54: ## Scope
+- L62: ## Enforcement
+- L73: ## Enforcement Guidelines
+- L78: ### 1. Correction
+- L87: ### 2. Warning
+- L99: ### 3. Temporary Ban
+- L110: ### 4. Permanent Ban
+- L119: ## Attribution
+
+## `comparisons/cost-analysis.md`
+- L1: # Cost Analysis
+- L9: ## Table of Contents
+- L24: ## The Three Cost Models
+- L39: ## API Pricing
+- L43: ### Anthropic (as of October 2026)
+- L62: ### OpenAI (as of October 2026)
+- L79: ### Google Gemini API (as of October 2026)
+- L96: ### Others
+- L102: ## Subscription Pricing
+- L104: ### Claude plans (as of October 2026)
+- L119: ### ChatGPT plans with Codex (as of October 2026)
+- L134: ### GitHub Copilot (as of October 2026)
+- L149: ### Cursor (as of October 2026)
+- L165: ### Google (Gemini CLI / Antigravity)
+- L169: ### Other tools
+- L176: ## Free Tiers
+- L193: ## What the Models Actually Cost in Practice
+- L197: ### Light user (occasional chat, some completion)
+- L206: ### Heavy individual user (daily multi-hour AI sessions, agent work)
+- L216: ### Agent fleet / background workloads
+- L228: ### Team of 10 developers
+- L237: ### Team of 100 developers
+- L247: ## Cost-Per-Engineer-Hour Framing
+- L283: ## Hidden Costs
+- L287: ### Orchestration infrastructure
+- L297: ### Observability and evaluation
+- L303: ### Governance
+- L310: ### Storage of artifacts
+- L316: ### Compliance attestation
+- L326: ### Training and adoption
+- L336: ## Cost Controls
+- L340: ### At the provider level
+- L347: ### At the application level
+- L354: ### At the prompt level
+- L361: ### Observability
+- L369: ## Total-Cost-of-Ownership Scenarios
+- L373: ### Solo developer, side project
+- L382: ### Small startup, 5 engineers, no production agents
+- L391: ### Growing startup, 25 engineers, some production agents
+- L403: ### Mid-size company, 100 engineers, production agent fleet, regulated industry
+- L417: ### Large enterprise, 1000+ engineers
+- L423: ## Caveats
+- L437: ## Related
+
+## `comparisons/feature-matrix.md`
+- L1: # AI Coding Assistant Feature Comparison
+- L9: ## Quick Comparison
+- L35: ### AI Editors & Agentic IDEs
+- L57: ## Detailed Comparison
+- L59: ### Code Completion
+- L61: #### Claude Code
+- L68: #### OpenAI Codex
+- L75: #### GitHub Copilot
+- L80: #### Gemini CLI / Antigravity CLI
+- L88: ### Chat & Conversation
+- L99: ### Extensibility
+- L101: #### Claude Code
+- L107: #### OpenAI Codex
+- L113: #### GitHub Copilot
+- L119: #### Gemini CLI / Antigravity CLI
+- L128: ### Multi-Agent Capabilities
+- L130: #### Claude Code
+- L137: #### OpenAI Codex
+- L141: #### GitHub Copilot
+- L145: #### Gemini CLI / Antigravity CLI
+- L150: ### IDE Integration
+- L162: ### Development Workflow
+- L164: #### Claude Code
+- L168: #### OpenAI Codex
+- L172: #### GitHub Copilot
+- L176: #### Gemini CLI / Antigravity CLI
+- L182: ### Context Management
+- L194: ### Testing, Databases, Infrastructure, Documentation
+- L205: ### Cost
+- L209: #### Claude Code
+- L213: #### OpenAI Codex
+- L217: #### GitHub Copilot
+- L223: #### Gemini CLI / Antigravity CLI
+- L231: ## Use Case Recommendations
+- L247: ## Combined Usage Strategy
+- L249: ### Optimal Workflow
+- L259: ### Example: Building a New Feature
+- L271: ## Summary
+
+## `comparisons/performance.md`
+- L1: # Performance Comparison
+- L11: ## Table of Contents
+- L28: ## Methodology Notes
+- L46: ## Published Coding Benchmarks
+- L48: ### Anthropic-reported results (Claude Opus 5.5 launch, September 22, 2026)
+- L65: ### Other vendors
+- L69: ### Public leaderboards
+- L78: ## Measuring Latency Yourself
+- L130: ## Throughput and Rate Limits
+- L142: ## Agent Dispatch Overhead
+- L154: ## Cost Per Task
+- L182: ## Cache Performance
+- L200: ## Behavior Under Load
+- L211: ## Quality-Adjusted Latency
+- L230: ## When Performance Is Not the Right Metric
+- L232: ### Background workloads
+- L236: ### Interactive but deep
+- L240: ### Eval / CI
+- L244: ### Multi-agent
+- L250: ## Optimization Levers in Order of Leverage
+- L267: ## Caveats
+- L279: ## Related
+
+## `comparisons/use-cases.md`
+- L1: # Use Cases: Which Tool for Which Task
+- L9: ## Table of Contents
+- L33: ## How to Read This
+- L41: ## The Tools
+- L58: ## Scenario Matrix
+- L87: ## Greenfield App
+- L116: ## Legacy Refactor
+- L139: ## Docs from Code
+- L162: ## Code from Spec
+- L186: ## Multi-File Edit
+- L201: ## Security Audit
+- L225: ## Debugging Hard Bugs
+- L245: ## Test Generation
+- L264: ## Database / Schema Work
+- L285: ## Infrastructure / DevOps
+- L302: ## Code Review
+- L306: ### Pre-PR review (on your own changes)
+- L310: ### In-PR review (on others' PRs)
+- L321: ## Performance Optimization
+- L341: ## Migrations
+- L345: ### Library migration (e.g., Webpack → Vite)
+- L349: ### Framework migration (e.g., React class → hooks, Vue 2 → Vue 3)
+- L353: ### Language migration (e.g., Python 2 → 3, JS → TS)
+- L364: ## Whole-Repo Q&A
+- L378: ## Inline Completion
+- L392: ## Agent / Background Work
+- L412: ## Combined Workflows
+- L416: ### Cursor + Claude Code
+- L421: ### Copilot + Claude Code
+- L426: ### Copilot + Codex
+- L431: ### Cody + Copilot
+- L436: ### Three-tool stack
+- L448: ## Related
+
+## `CONTRIBUTING.md`
+- L1: # Contributing to AI Agent Guidebook
+- L7: ## Table of Contents
+- L19: ## Code of Conduct
+- L25: ## How Can I Contribute?
+- L27: ### 1. Improve Documentation
+- L41: ### 2. Share Examples
+- L55: ### 3. Create Templates
+- L69: ### 4. Document MCP Servers
+- L82: ### 5. Share Claude Skills
+- L90: ### 6. Report Issues
+- L106: ## Getting Started
+- L108: ### Fork and Clone
+- L123: ### Create a Branch
+- L127: # or
+- L129: # or
+- L142: ## Contribution Guidelines
+- L144: ### Documentation Guidelines
+- L173: ### File Organization
+- L205: ### Content Guidelines
+- L226: ### AI-Generated Content
+- L244: ## Style Guidelines
+- L246: ### Markdown Style
+- L250: # H1 - Document Title
+- L252: ## H2 - Major Section
+- L254: ### H3 - Subsection
+- L256: #### H4 - Sub-subsection
+- L291: ### Code Style
+- L295: # Use comments to explain commands
+- L298: # Use long-form flags for clarity
+- L304: # Use type hints
+- L309: # Follow PEP 8
+- L323: ## Submitting Contributions
+- L325: ### Before Submitting
+- L336: ### Commit Messages
+- L370: ### Pull Request Process
+- L403: ### PR Template
+- L406: ## Description
+- L409: ## Type of Change
+- L416: ## Checklist
+- L423: ## Related Issues
+- L426: ## Additional Notes
+- L432: ## Review Process
+- L434: ### What We Look For
+- L454: ### Timeline
+- L460: ### After Your PR
+- L475: ## Recognition
+- L485: ## Questions?
+- L499: ## Resources
+
+## `examples/code-review/AGENTS.md`
+- L1: # Code Review Pipeline — Agent Contracts
+- L7: ## Shared Finding Schema
+- L33: ## 0. Orchestrator
+- L37: ### Steps
+- L56: ## 1. ts-reviewer
+- L60: ### Inputs
+- L66: ### Tools
+- L75: ### Focus Areas
+- L83: ### Anti-Focus
+- L90: ### Behavioral Rules
+- L99: ## 2. security-reviewer
+- L103: ### Inputs
+- L109: ### Tools
+- L118: ### Focus Areas (OWASP-ish, but tightened for the delta-review use case)
+- L127: ### Anti-Focus
+- L132: ### Behavioral Rules
+- L142: ## 3. performance-reviewer
+- L146: ### Inputs
+- L152: ### Tools
+- L161: ### Focus Areas
+- L169: ### Anti-Focus
+- L174: ### Behavioral Rules
+- L182: ## 4. coverage-reviewer
+- L186: ### Inputs
+- L192: ### Tools
+- L201: ### Output
+- L218: ### Behavioral Rules
+- L227: ## 5. Summarizer
+- L231: ### Inputs
+- L237: ### Tools
+- L245: ### Output
+- L251: ### Behavioral Rules
+- L260: ### Tone Rules
+- L268: ## Cross-Cutting Rules
+- L280: ## Calling Conventions
+- L294: ## Anti-Patterns
+
+## `examples/code-review/README.md`
+- L1: # Code Review Pipeline Example
+- L7: ## Overview
+- L16: ### What It Does
+- L25: ### Project Stats
+- L35: ## When To Use This Pattern
+- L52: ## System Architecture
+- L88: ## Repository Layout
+- L110: ## The Single Comment
+- L115: ## 🤖 Multi-agent review — PR #4421
+- L122: ### ⛔ Changes requested (2)
+- L137: ### ⚠️ Should fix (4)
+- L141: ### 💡 Suggestions (3)
+- L156: ## Tools And MCP Servers
+- L171: ## Severity Model
+- L187: ## Failure Modes Observed in Production
+- L201: ## Governance: Veriswarm For Sensitive Codepaths
+- L209: ## Quickstart
+- L212: # 1. Copy this directory into your repo.
+- L215: # 2. Configure MCP servers.
+- L219: # 3. Set required secrets.
+- L222: # export VERISWARM_API_KEY=...         # optional, for governance layer
+- L224: # 4. Wire to GitHub Actions (see .github/workflows/ai-review.yml below).
+- L226: # 5. Open a PR. Within ~2 minutes you should see the single review comment.
+- L258: ## Cost Notes
+- L274: ## Related Resources
+
+## `examples/code-review/WALKTHROUGH.md`
+- L1: # Code Review Pipeline — End-to-End Walkthrough
+- L7: ## Prerequisites
+- L23: # export VERISWARM_API_KEY=...               # optional, regulated paths only
+- L29: # Run from the repo root — CLAUDE.md, AGENTS.md, and .claude/agents/ are
+- L30: # picked up automatically. Load the example's MCP servers explicitly:
+- L36: ## The PR Under Review
+- L117: ## Turn 1 — Orchestrator fetches the bundle
+- L141: ## Turn 2 — Reviewers (parallel)
+- L143: ### 2a. ts-reviewer
+- L190: ### 2b. security-reviewer
+- L262: ### 2c. performance-reviewer
+- L293: ### 2d. coverage-reviewer
+- L342: ## Turn 3 — Summarizer reconciles
+- L374: ### Posted GitHub Review
+- L377: ## 🤖 Multi-agent review — PR #4421
+- L384: ### ⛔ Changes requested (2)
+- L411: ### ⚠️ Should fix (3)
+- L433: ### 💡 Suggestions (2)
+- L456: ## Turn 4 — Author pushes fixes
+- L463: ## 🤖 Multi-agent review — PR #4421 (updated)
+- L470: ### ⚠️ Should fix (2)
+- L473: ### 💡 Suggestions (2)
+- L481: ## What This Walkthrough Demonstrates
+- L491: ## Failure-Mode Variant: Hallucinated Line Number
+- L504: ## Adapting This Walkthrough
+
+## `examples/content-generation/AGENTS.md`
+- L1: # Content Generation System — Agent Contracts
+- L7: ## How These Agents Are Defined
+- L31: ## Shared Module Manifest
+- L56: ## Phase State Machine
+- L72: ### Orchestrator Rules
+- L82: ## 1. research-agent
+- L86: ### Sub-Agents
+- L91: ### Inputs
+- L96: ### Tools
+- L104: ### Output
+- L122: ### Behavioral Rules
+- L131: ## 2. curriculum-agent
+- L135: ### Sub-Agents
+- L140: ### Inputs
+- L145: ### Tools
+- L152: ### Output
+- L175: ### Behavioral Rules
+- L184: ## 3. content-generation-agent
+- L188: ### Sub-Generators
+- L194: ### Inputs
+- L200: ### Tools
+- L207: ### Quality Standards (per major module)
+- L214: ### Behavioral Rules
+- L225: ## 4. solutions-agent
+- L229: ### Sub-Agents
+- L234: ### Inputs
+- L239: ### Tools
+- L247: ### Output
+- L251: ### Behavioral Rules
+- L261: ## 5. qa-agent
+- L265: ### Sub-Agents
+- L270: ### Inputs
+- L276: ### Tools
+- L285: ### Checks
+- L294: ### Output
+- L309: ### Behavioral Rules
+- L318: ## Cross-Cutting Rules
+- L330: ## Calling Conventions
+- L351: ## Anti-Patterns
+
+## `examples/content-generation/README.md`
+- L1: # Content Generation System Example
+- L7: ## Overview
+- L11: ### Project Stats
+- L22: ## System Architecture
+- L51: ## CLAUDE.md Configuration
+- L54: # AI Infrastructure Curriculum Project
+- L56: ## Project Overview
+- L62: ## Multi-Agent Orchestration
+- L64: ### Phase 1: Research & Analysis
+- L75: ### Phase 2: Curriculum Design
+- L86: ### Phase 3: Content Generation (Parallel)
+- L97: ### Phase 4: Solutions Creation
+- L108: ### Phase 5: Quality Assurance
+- L122: ## AGENTS.md Configuration
+- L125: # Content Generation Agents
+- L127: ## 1. Research Agent
+- L148: ## 2. Curriculum Agent
+- L158: ## 3. Content Generation Agent
+- L174: ## 4. Solutions Agent
+- L185: ## 5. QA Agent
+- L203: ## Checkpoint System Usage
+- L205: ### Saving Progress
+- L208: # After completing each phase
+- L211: # Checkpoint includes:
+- L212: # - All generated content
+- L213: # - Agent state
+- L214: # - Progress tracking
+- L215: # - Memory graph data
+- L218: ### Resuming Work
+- L221: # Start new session
+- L224: # Claude Code loads:
+- L225: # - Previous context
+- L226: # - Agent configurations
+- L227: # - Generated content
+- L228: # - Next tasks
+- L231: ### Checkpoint Strategy
+- L257: ## MCP Server Configuration
+- L293: ## Execution Example
+- L295: ### Session 1: Research Phase
+- L314: ### Session 2-3: Curriculum Design
+- L334: ### Session 4-10: Content Generation
+- L354: ## Results
+- L356: ### Generated Content
+- L376: ### Quality Metrics
+- L387: ## Lessons Learned
+- L389: ### What Worked Well
+- L406: ### Challenges
+- L420: ### Best Practices
+- L449: ## Replicating This System
+- L451: ### Prerequisites
+- L458: ### Step-by-Step
+- L493: ## Files in This Example
+- L510: ## Related Resources
+
+## `examples/content-generation/WALKTHROUGH.md`
+- L1: # Content Generation System — End-to-End Walkthrough
+- L7: ## Prerequisites
+- L53: ## Session 1 — Phase 1: Research
+- L55: ### Prompt
+- L62: ### What Happens
+- L99: ### Checkpoint
+- L113: ## Sessions 2–3 — Phase 2: Curriculum Design
+- L115: ### Prompt (new session)
+- L122: ### What Happens
+- L164: ### Checkpoint
+- L174: ## Sessions 4–10 — Phase 3: Content Generation (Parallel)
+- L178: ### Prompt
+- L186: ### What Happens
+- L227: ### Mid-Track Resume (the checkpoint system earning its keep)
+- L248: ### Checkpoints Through Phase 3
+- L264: ## Sessions 11–13 — Phase 4: Solutions
+- L266: ### Prompt
+- L273: ### What Happens
+- L296: ### Checkpoint
+- L304: ## Sessions 14–15 — Phase 5: QA
+- L306: ### Prompt
+- L313: ### What Happens
+- L363: ### Remediation Loop
+- L378: ### Final Checkpoint
+- L388: ## What This Walkthrough Demonstrates
+- L398: ## Failure-Mode Variant: Style Drift Across Sessions
+- L418: ## Adapting This Walkthrough
+
+## `examples/data-pipeline/AGENTS.md`
+- L1: # Data Pipeline — Agent Contracts
+- L7: ## Shared State
+- L24: ## State Machine
+- L48: ## 1. Schema Watcher Agent
+- L52: ### Inputs
+- L59: ### Tools
+- L68: ### Algorithm
+- L82: ### Output Schema (`event.yaml`)
+- L103: ### Behavioral Rules
+- L113: ## 2. dbt Author Agent
+- L117: ### Inputs
+- L124: ### Tools
+- L133: ### Patterns
+- L144: ### Output
+- L149: ### PR Body Template
+- L152: ## What
+- L158: ## Drift event
+- L162: ## Models touched
+- L166: ## Models NOT touched (intentionally)
+- L173: ## Validator results
+- L177: ## Confidence: <low|medium|high>
+- L180: ## Human review focus
+- L188: ### Behavioral Rules
+- L198: ## 3. Validator Agent
+- L202: ### Inputs
+- L208: ### Tools
+- L217: ### Algorithm
+- L231: ### Output Schema (`validation-report.yaml`)
+- L261: ### Verdict Rules
+- L270: ### Behavioral Rules
+- L280: ## 4. Deployer Agent
+- L284: ### Inputs
+- L289: ### Tools
+- L299: ### Algorithm
+- L315: ### Output Schema (`deploy-record.yaml`)
+- L328: ### Behavioral Rules
+- L338: ## 5. Lineage Propagator (Sidecar)
+- L342: ### When It Runs
+- L347: ### Tools
+- L356: ### Behavioral Rules
+- L363: ## Cross-Cutting Rules
+- L371: ## Calling Conventions
+- L376: # Every 15 minutes — headless run from the repo root (AGENTS.md and
+- L377: # .claude/agents/ are picked up automatically)
+- L384: # Triggered by a new event.yaml landing in .pipeline/drift-events/
+- L392: ## Anti-Patterns
+
+## `examples/data-pipeline/README.md`
+- L1: # Data Pipeline Build & Monitor Example
+- L7: ## Overview
+- L19: ### What This Replaces
+- L26: ### Project Stats
+- L36: ## When To Use This Pattern
+- L53: ## System Architecture
+- L97: ## Concrete End-to-End Example
+- L103: ### Phase 1: Schema Watcher (cron, 15-min)
+- L134: ### Phase 2: dbt Author
+- L138: ### Phase 3: Validator
+- L145: ### Phase 4: Deployer
+- L151: ## Repository Layout
+- L175: ## Tools And MCP Servers
+- L189: ## Types Of Drift Handled (And Not)
+- L209: ## Failure Modes Observed in Production
+- L223: ## Governance Note
+- L229: ## Quickstart
+- L232: # 1. Copy this directory.
+- L235: # 2. Configure MCP servers (see templates/mcp-config.json).
+- L239: # 3. Configure secrets.
+- L247: # 4. Initial snapshot.
+- L248: # Run from the repo root — AGENTS.md and .claude/agents/ are picked up
+- L249: # automatically. Load the pipeline MCP servers and run the bootstrap task:
+- L253: # 5. Wire the cron job.
+- L254: # See your runbook of choice (Airflow, Dagster, dbt Cloud webhook, plain cron).
+- L259: ## Cost Notes
+- L269: ## Related Resources
+
+## `examples/data-pipeline/WALKTHROUGH.md`
+- L1: # Data Pipeline — End-to-End Walkthrough
+- L7: ## Prerequisites
+- L31: # Run from the repo root — CLAUDE.md, AGENTS.md, and .claude/agents/ are
+- L32: # picked up automatically. Load the example's MCP servers explicitly:
+- L38: ## Session 1: Happy Path — `payment_method_details_card_network` Added
+- L40: ### Turn 1 — Schema Watcher cron tick
+- L52: # For each source table, query columns
+- L67: # Resolve lineage for the affected source table
+- L76: # Resolve owner teams from schema.yml meta blocks
+- L124: ### Turn 2 — Orchestrator spawns the dbt Author
+- L171: ## What
+- L178: ## Drift event
+- L182: ## Models touched
+- L187: ## Models NOT touched (intentionally)
+- L195: ## Validator results
+- L200: ## Confidence: high
+- L205: ## Human review focus
+- L215: ### Turn 3 — Validator runs
+- L218: # Apply patch in a temp working copy
+- L224: # Build the touched model + downstream into backtest schema
+- L230: # Metric drift check
+- L239: # Run comparisons
+- L246: # similar for the other metrics
+- L303: ### Turn 4 — Deployer opens the PR
+- L322: # Resolve reviewers
+- L326: # Slack notifications
+- L354: ### Final timeline
+- L371: ## Session 2: Failure Path — Validator Catches Metric Drift
+- L377: ### Turns 1–2 — Watcher, Author
+- L381: ### Turn 3 — Validator
+- L388: # Metric comparisons
+- L428: ### Turn 4 — Deployer routes to escalation
+- L433: # Per R1, no PR. Slack only.
+- L459: ### What the human does next
+- L475: ## What These Walkthroughs Demonstrate
+- L485: ## Calibrating Tolerances
+- L502: ## Adapting This Walkthrough
+
+## `examples/devops-automation/AGENTS.md`
+- L1: # DevOps Automation — Agent Contracts
+- L7: ## Overview
+- L11: ### Plan State Machine
+- L40: ## 1. Planner Agent
+- L44: ### Inputs
+- L51: ### Tools
+- L62: ### Output Schema
+- L100: ### Behavioral Rules
+- L108: ### When To Use
+- L118: ## 2. IaC Author Agent
+- L122: ### Inputs
+- L128: ### Tools
+- L137: ### Output
+- L141: ### Behavioral Rules
+- L149: ### When To Use
+- L155: ## 3. Security Reviewer Agent
+- L159: ### Inputs
+- L165: ### Tools
+- L174: ### Output
+- L193: ### Severity → State Transition
+- L202: ### Behavioral Rules
+- L212: ## 4. Deploy Executor Agent
+- L216: ### Inputs
+- L222: ### Tools
+- L232: ### Execution Algorithm
+- L251: ### Output
+- L257: ### Behavioral Rules
+- L267: ## 5. Postmortem Agent
+- L271: ### Inputs
+- L277: ### Tools
+- L286: ### Output
+- L291: # Postmortem: <service> <version> @ <env> — aborted <timestamp>
+- L293: ## Summary
+- L296: ## Timeline
+- L301: ## Telemetry at Abort
+- L305: ## Probable Cause
+- L308: ## Containment
+- L311: ## Action Items
+- L314: ## Appendix
+- L320: ### Behavioral Rules
+- L330: ## Orchestrator
+- L374: ## Calling Conventions
+- L390: ## Anti-Patterns
+
+## `examples/devops-automation/README.md`
+- L1: # DevOps Automation Example
+- L7: ## Overview
+- L11: ### What It Does
+- L22: ### Project Stats
+- L32: ## Concrete End-to-End Example
+- L38: ### Phase 0: Intent Parsing
+- L48: ### Phase 1: Planner Agent
+- L86: ### Phase 2: IaC Author Agent
+- L90: ### Phase 3: Security Reviewer Agent
+- L101: ### Phase 4: Deploy Executor Agent
+- L115: ### Phase 5: Postmortem (only on failure)
+- L121: ## System Architecture
+- L149: ## Repository Layout
+- L174: ## When To Use This Pattern
+- L191: ## Failure Modes Observed in Production
+- L207: ## Governance: Veriswarm As Pre-Execution Gate
+- L213: ## Quickstart
+- L216: # 1. Copy this directory into your IaC repo (or use as standalone).
+- L219: # 2. Fill in MCP server config (see templates/mcp-config.json).
+- L223: # 3. Set required secrets in your shell or secret manager.
+- L229: # 4. Launch Claude Code from the repo root — AGENTS.md and .claude/agents/
+- L230: #    are picked up automatically; load the deploy MCP servers explicitly.
+- L233: # 5. Issue an intent.
+- L242: ## Cost & Performance Notes
+- L250: ## Related Resources
+
+## `examples/devops-automation/WALKTHROUGH.md`
+- L1: # DevOps Automation — End-to-End Walkthrough
+- L7: ## Prerequisites
+- L49: # Optional, if you wire the trust gate described in AGENTS.md §3:
+- L50: # export VERISWARM_API_KEY=...
+- L56: # Run from the repo root — CLAUDE.md, AGENTS.md, and .claude/agents/ are
+- L57: # picked up automatically. Load the example's MCP servers explicitly:
+- L63: ## Session 1: Happy Path — `payments-api` v2.14.3 to staging
+- L65: ### Turn 1 — User intent
+- L73: ### Turn 2 — Planner activates
+- L153: ### Turn 3 — IaC Author activates
+- L170: # Managed by iac-author agent. Plan: plan-2026-05-24-payments-api-staging-001
+- L219: ### Turn 4 — Security Reviewer activates
+- L254: ### Turn 5 — IaC Author re-authors
+- L266: ### Turn 6 — Security Reviewer re-runs
+- L280: ### Turn 7 — Deploy Executor activates
+- L284: # (optional trust gate hook here)
+- L291: # bake 5min
+- L296: # bake 5min
+- L300: # bake 5min
+- L308: ### Final orchestrator message
+- L326: ## Session 2: Failure Path — Canary trips latency abort
+- L330: ### Turn 1–6 — Identical to Session 1
+- L334: ### Turn 7 — Deploy Executor begins
+- L339: # bake 5min
+- L342: # hold_for_evaluations=3, wait
+- L345: # 3 consecutive failures → abort
+- L350: # Capture evidence
+- L358: # Write state
+- L364: ### Turn 8 — Postmortem Agent activates
+- L379: # Postmortem (draft): payments-api v2.14.4 @ staging — aborted 2026-05-26T14:08:42Z
+- L381: ## Summary
+- L387: ## Timeline
+- L400: ## Telemetry at Abort
+- L417: ## Probable Cause
+- L428: ## Containment
+- L432: ## Action Items
+- L437: ## Appendix
+- L444: ### Final orchestrator message
+- L462: ## What To Verify Manually After Each Session
+- L472: ## Adapting This Walkthrough
+
+## `guides/agents-subagents/architecture.md`
+- L1: # Multi-Agent System Architecture
+- L7: ## 1. Why Architecture Matters Before Prompting
+- L27: ## 2. The Four Canonical Topologies
+- L31: ### 2.1 Single-Agent (Monolithic Loop)
+- L55: ### 2.2 Hierarchical (Orchestrator + Workers)
+- L82: ### 2.3 Flat Team (Peer-to-Peer)
+- L107: ### 2.4 Swarm
+- L137: ## 3. The Orchestrator Pattern in Detail
+- L141: ### 3.1 What an Orchestrator Owns
+- L152: ### 3.2 Orchestrator Skeleton
+- L183: ### 3.3 Coordinator-Worker vs Peer-to-Peer
+- L198: ## 4. State Sharing Strategies
+- L202: ### 4.1 Shared Message Bus
+- L228: ### 4.2 Central State Store
+- L253: ### 4.3 Append-Only Event Log
+- L281: ### 4.4 Choosing
+- L294: ## 5. Cross-Cutting Concerns
+- L298: ### 5.1 Identity and Authorization
+- L308: ### 5.2 Observability
+- L318: ### 5.3 Tool-Call Interception and Audit
+- L328: ### 5.4 Cost Control
+- L336: ### 5.5 Failure Isolation
+- L346: ## 6. Failure Modes Per Topology
+- L366: ## 7. Choosing a Topology: A Decision Tree
+- L385: ## 8. Hybrid Architectures
+- L389: ### 8.1 Hierarchical + Swarm
+- L407: ### 8.2 Hierarchical with Flat Sub-Team
+- L427: ### 8.3 Two-Tier Hierarchy
+- L447: ## 9. Framework Mapping
+- L462: ## 10. Sizing Heuristics
+- L479: ## 11. Architecture Review Checklist
+- L505: ## 12. Anti-Patterns
+- L509: ### 12.1 The God Orchestrator
+- L513: ### 12.2 The Phantom Agent
+- L517: ### 12.3 The Infinite Debate
+- L521: ### 12.4 The Stateless Pipeline
+- L525: ### 12.5 The Mystery Mesh
+- L529: ### 12.6 The DIY Trust Layer
+- L535: ## 13. From Architecture to Implementation
+- L549: ## 14. Worked Example: Picking a Topology End to End
+- L621: ## 15. Migration: When the Architecture Has to Change
+- L625: ### 15.1 Single-Agent → Hierarchical
+- L633: ### 15.2 Hierarchical → Hierarchical + Swarm
+- L641: ### 15.3 Flat Team → Hierarchical
+- L649: ### 15.4 Anywhere → Add Audit Layer
+- L659: ## 16. Worked Counter-Example: When Multi-Agent Is the Wrong Answer
+- L677: ## 17. Operational Maturity Model
+- L693: ## 18. Architecture Reviews: How to Run One
+- L713: ## 19. Further Reading
+- L720: ### External
+
+## `guides/agents-subagents/communication.md`
+- L1: # Inter-Agent Communication
+- L9: ## 1. The Three Transport Models
+- L19: ### 1.1 Message-Passing
+- L41: ### 1.2 Shared State
+- L65: ### 1.3 Event Streaming
+- L89: ### 1.4 Choosing
+- L101: ## 2. Message Schema Design
+- L105: ### 2.1 The Envelope
+- L151: ### 2.2 ID Discipline
+- L162: ### 2.3 Schema Evolution
+- L179: ### 2.4 Payload Conventions
+- L200: ## 3. Semantics: Delivery, Ordering, Idempotency
+- L204: ### 3.1 Delivery Guarantees
+- L214: ### 3.2 Ordering
+- L224: ### 3.3 Idempotency
+- L238: ## 4. Timeouts, Retries, and Backoff
+- L240: ### 4.1 Timeouts
+- L253: # Propagating a deadline through a chain
+- L263: ### 4.2 Retry Policy
+- L278: ### 4.3 Circuit Breakers
+- L292: ## 5. Dead-Letter Handling
+- L307: ### 5.1 What goes in a DLQ entry
+- L319: ### 5.2 DLQ disposition
+- L327: ### 5.3 Replay
+- L339: ## 6. Backpressure
+- L356: ## 7. Schemas for Common Message Types
+- L360: ### 7.1 Task assignment
+- L377: ### 7.2 Task result
+- L392: ### 7.3 Status update
+- L408: ### 7.4 Cancellation
+- L420: ### 7.5 Audit event
+- L438: ## 8. Observability for Agent Traffic
+- L442: ### 8.1 Tracing
+- L456: ### 8.2 Metrics
+- L472: ### 8.3 Structured Logs
+- L498: ### 8.4 What to record per LLM call
+- L513: ## 9. Security Concerns in Agent Communication
+- L515: ### 9.1 Authentication
+- L526: ### 9.2 Authorization
+- L536: ### 9.3 Prompt Injection Defense
+- L547: ### 9.4 Tool-Call Interception
+- L560: ## 10. Anti-Patterns
+- L562: ### 10.1 The Schema-Free Free-for-All
+- L566: ### 10.2 The Hidden Synchronous Chain
+- L570: ### 10.3 The Lost Correlation ID
+- L574: ### 10.4 The Polling Loop
+- L578: ### 10.5 The Retry Without Idempotency
+- L582: ### 10.6 The Unmonitored DLQ
+- L586: ### 10.7 The Trust-Anyone Mesh
+- L592: ## 11. A Reference Communication Stack
+- L614: ## 12. Communication Design Checklist
+- L635: ## 13. Further Reading
+- L641: ### External
+
+## `guides/agents-subagents/examples.md`
+- L1: # Multi-Agent Examples: Three Walkthroughs
+- L17: ## Example 1: Code Review Pipeline
+- L21: ### Problem
+- L33: ### Topology
+- L51: ### Agent definitions
+- L75: ### Message flow
+- L100: ### Code shape
+- L145: ### State strategy
+- L151: ### Failure handling
+- L159: ### Observability
+- L165: ### Lessons learned
+- L174: ## Example 2: Curriculum Generation Pipeline
+- L178: ### Problem
+- L190: ### Topology
+- L210: ### Agent definitions
+- L237: ### Message flow
+- L267: ### Code shape
+- L294: ### State strategy
+- L301: ### Failure handling
+- L309: ### Observability
+- L316: ### Lessons learned
+- L326: ## Example 3: Customer Support Triage
+- L330: ### Problem
+- L343: ### Topology
+- L366: ### Agent definitions
+- L414: ### Message flow
+- L445: ### Code shape
+- L477: ### State strategy
+- L484: ### Failure handling
+- L493: ### Observability
+- L500: ### Lessons learned
+- L511: ## Cross-Cutting Takeaways
+- L515: ### 1. State outlives any single agent invocation
+- L519: ### 2. The guard / QA / reviewer layer earns its keep
+- L523: ### 3. Routing decisions need confidence floors
+- L527: ### 4. Cost is a first-class concern
+- L531: ### 5. Audit is cheap; reconstructing without it is not
+- L535: ### 6. Frameworks matter less than discipline
+- L541: ## Implementing Your Own
+- L562: ## Comparative Summary
+- L583: ## When Not To Use Multi-Agent
+- L593: ## Further Reading
+
+## `guides/agents-subagents/orchestration.md`
+- L1: # Orchestration Patterns
+- L9: ## 1. Why a Pattern Catalog
+- L22: ## 2. Sequential Pipeline
+- L34: ### When to use
+- L40: ### When to avoid
+- L46: ### Code shape
+- L64: ### Failure modes
+- L70: ### Real example
+- L76: ## 3. Parallel Fan-Out / Fan-In
+- L92: ### When to use
+- L98: ### When to avoid
+- L104: ### Code shape
+- L124: ### Failure modes
+- L130: ### Real example
+- L136: ## 4. Conditional Routing
+- L151: ### When to use
+- L157: ### When to avoid
+- L162: ### Code shape
+- L180: ### Failure modes
+- L186: ### Real example
+- L192: ## 5. Iterative Refinement (Critique / Revise)
+- L205: ### When to use
+- L211: ### When to avoid
+- L217: ### Code shape
+- L237: ### Failure modes
+- L243: ### Real example
+- L249: ## 6. Debate (Adversarial Multi-Agent)
+- L266: ### When to use
+- L272: ### When to avoid
+- L278: ### Code shape
+- L292: ### Failure modes
+- L298: ### Real example
+- L304: ## 7. Hub-and-Spoke (Coordinator with Specialists)
+- L322: ### When to use
+- L328: ### When to avoid
+- L333: ### Code shape
+- L344: ### Failure modes
+- L350: ### Real example
+- L356: ## 8. Map-Reduce
+- L372: ### When to use
+- L378: ### When to avoid
+- L383: ### Code shape
+- L400: ### Real example
+- L406: ## 9. Plan-and-Execute
+- L423: ### When to use
+- L429: ### When to avoid
+- L434: ### Code shape
+- L460: ### Failure modes
+- L466: ### Real example
+- L472: ## 10. ReAct (Reason + Act, Step by Step)
+- L486: ### When to use
+- L492: ### When to avoid
+- L498: ### Code shape
+- L512: ### Failure modes
+- L518: ### Real example
+- L524: ## 11. Reflection / Self-Critique
+- L536: ### When to use
+- L542: ### When to avoid
+- L547: ### Failure modes
+- L554: ## 12. Speculative / Hedged Execution
+- L570: ### When to use
+- L576: ### When to avoid
+- L581: ### Real example
+- L587: ## 13. Pattern Combinations
+- L591: ### 13.1 Router → Map-Reduce → Refinement
+- L595: ### 13.2 Plan-Execute with ReAct Sub-Tasks
+- L599: ### 13.3 Hierarchical with Debate at the Top
+- L603: ### 13.4 Fan-Out → Critique → Reduce
+- L611: ## 14. Anti-Patterns
+- L615: ### 14.1 The Recursive Orchestrator
+- L619: ### 14.2 The Hidden Loop
+- L623: ### 14.3 The Synthesized Hallucination
+- L627: ### 14.4 The Misnamed Pipeline
+- L631: ### 14.5 The Polite Critic
+- L635: ### 14.6 The Speculative Whole-System
+- L641: ## 15. Choosing a Pattern: A Practical Sequence
+- L658: ## 16. Operational Concerns Per Pattern
+- L676: ## 17. From Pattern to Implementation
+- L689: ## 18. Further Reading
+- L696: ### External
+- L704: ## 19. Pattern Selection Checklist
+
+## `guides/agents-subagents/state-management.md`
+- L1: # State Management for Multi-Agent Systems
+- L9: ## 1. The Three Tiers of State
+- L13: ### 1.1 Conversation State
+- L21: ### 1.2 Intermediate Step State
+- L29: ### 1.3 Long-Term Memory
+- L41: ## 2. Storage Options
+- L55: ### 2.1 SQL (Postgres, MySQL)
+- L61: ### 2.2 KV Store (Redis, DynamoDB)
+- L67: ### 2.3 Vector DB (Pinecone, Weaviate, Qdrant, Milvus, pgvector)
+- L73: ### 2.4 Append-Only Log (Kafka, EventStoreDB, Postgres `events` table)
+- L79: ### 2.5 Object Store (S3, GCS, Azure Blob)
+- L85: ### 2.6 The Honest Default
+- L91: ## 3. Conversation State
+- L95: ### 3.1 What lives here
+- L102: ### 3.2 Where it lives
+- L108: ### 3.3 Compaction
+- L120: ### 3.4 Multi-tenant isolation
+- L126: ## 4. Intermediate Step State
+- L130: ### 4.1 What lives here
+- L137: ### 4.2 Schema sketch
+- L173: ### 4.3 Optimistic concurrency
+- L186: ### 4.4 Resume semantics
+- L214: ## 5. Checkpointing
+- L218: ### 5.1 What to checkpoint
+- L227: ### 5.2 Checkpoint payload
+- L238: ### 5.3 Cost of checkpointing
+- L246: ### 5.4 Frameworks
+- L257: ## 6. The Audit Log
+- L261: ### 6.1 What to log
+- L268: ### 6.2 Tamper evidence
+- L292: ### 6.3 Volume and retention
+- L304: ### 6.4 Privacy
+- L314: ## 7. Long-Term Memory
+- L318: ### 7.1 What goes here
+- L325: ### 7.2 Storage options
+- L333: ### 7.3 Write patterns
+- L342: ### 7.4 Read patterns
+- L352: ### 7.5 Forgetting
+- L364: ## 8. State Versioning
+- L368: ### 8.1 Versioned schemas
+- L389: ### 8.2 Migration strategies
+- L399: ### 8.3 Compatibility rules
+- L406: ### 8.4 Test coverage
+- L412: ## 9. Concurrency and Locking
+- L416: ### 9.1 Optimistic concurrency
+- L428: ### 9.2 Pessimistic locking
+- L438: ### 9.3 Distributed locks
+- L449: ### 9.4 Eventual consistency
+- L461: ## 10. Schema Migration in Practice
+- L491: ## 11. Multi-Tenant State
+- L495: ### 11.1 Logical isolation (shared schema)
+- L509: ### 11.2 Schema-per-tenant
+- L513: ### 11.3 Database-per-tenant
+- L521: ## 12. Anti-Patterns
+- L523: ### 12.1 The Single Giant JSONB Column
+- L527: ### 12.2 The Lost Update
+- L531: ### 12.3 The Unversioned Schema
+- L535: ### 12.4 The Memory That Never Forgets
+- L539: ### 12.5 The Implicit Audit
+- L543: ### 12.6 The Synchronous Audit
+- L547: ### 12.7 The Forgotten Checkpoint
+- L553: ## 13. State Management Checklist
+- L572: ## 14. Further Reading
+- L578: ### External
+
+## `guides/antigravity/agents.md`
+- L1: # The Antigravity Agent Model
+- L7: ## Table of Contents
+- L23: ## What an Antigravity Agent Is
+- L31: ## Planning: /plan and Implementation Plans
+- L52: ## Autonomy and Permissions
+- L56: ### Presets (App)
+- L68: ### Deny / Ask / Allow rules
+- L78: ## Subagents and Parallel Work
+- L98: ## The Browser Subagent
+- L110: ## Rules, Skills, and Custom Agents
+- L112: ### Rules
+- L139: ### Skills
+- L152: ### Custom agents
+- L178: ## Hooks
+- L203: ## Learning and Memory
+- L209: ## Long-Running Work: /goal
+- L217: ## Security Considerations
+- L232: ## Anti-Patterns
+- L244: ## Related Guides
+
+## `guides/antigravity/cli.md`
+- L1: # Antigravity CLI (`agy`)
+- L7: ## Table of Contents
+- L23: ## Install and First Run
+- L26: # macOS / Linux / Googlebook
+- L42: ## Authentication
+- L52: ## Interactive Use
+- L68: ## Modes and Permissions
+- L95: ## Slash Commands
+- L114: ## Headless Mode
+- L150: # Also surface soft-denial notices for review
+- L156: ## Customization Paths
+- L172: ## MCP and Plugins
+- L188: ## Remote Control
+- L203: ## Migrating from Gemini CLI
+- L225: ## Gotchas
+- L235: ## Related Guides
+
+## `guides/antigravity/installation.md`
+- L1: # Installing Google Antigravity
+- L7: ## Table of Contents
+- L24: ## Prerequisites
+- L33: ## Which Surface to Install
+- L47: ## Antigravity App
+- L68: ## Antigravity CLI
+- L71: # macOS / Linux / Googlebook
+- L76: # Windows (PowerShell)
+- L91: ## IDE Extensions
+- L105: ## Antigravity IDE (Standalone)
+- L115: ## Antigravity SDK
+- L127: ## Sign In
+- L129: ### App (personal account)
+- L133: ### App (enterprise)
+- L146: ### CLI
+- L153: ### IDE extensions
+- L159: ## Creating Your First Project
+- L173: ## Account and Pricing
+- L183: ## Browser Setup
+- L193: ## Common Install Issues
+- L195: ### `agy: command not found`
+- L199: ### Sign-in fails or loops
+- L205: ### Model unavailable / quota errors
+- L210: ### Browser control not working
+- L215: ### Linux binary won't start
+- L219: ### General
+- L225: ## Related Guides
+
+## `guides/antigravity/README.md`
+- L1: # Google Antigravity Guide
+- L7: ## Table of Contents
+- L23: ## Overview
+- L29: ### Key Features
+- L46: ## Antigravity 2.0: What Changed
+- L61: ## The Agent-First Model
+- L75: ## Surfaces
+- L89: ## Models
+- L107: ## Availability and Pricing
+- L123: ## When to Use Antigravity
+- L141: ## Extensibility: Rules, Skills, MCP, Hooks, Plugins
+- L158: ## Comparison
+- L160: ### vs Claude Code
+- L165: ### vs Gemini CLI
+- L170: ### vs Cursor / VS Code
+- L179: ## Resources
+- L194: ## Related Guides
+
+## `guides/antigravity/usage.md`
+- L1: # Google Antigravity Usage
+- L7: ## Table of Contents
+- L24: ## The App at a Glance
+- L37: ## Projects and Conversations
+- L46: ## Running an Agent
+- L74: ## Artifacts
+- L92: ## Reviewing and Approving Agent Work
+- L101: ## Slash Commands
+- L120: ## Scheduling and Automations
+- L130: ## Remote Control
+- L142: ## MCP Servers
+- L176: ## Plugins and the Marketplace
+- L191: ## The Antigravity IDE
+- L197: ## Recipes
+- L199: ### Delegate a feature end to end
+- L208: ### UI change with browser verification
+- L217: ### Parallel work in worktrees
+- L221: ### Recurring chore
+- L225: ### Capture what worked
+- L231: ## Related Guides
+
+## `guides/basic-setup.md`
+- L1: # Basic Setup
+- L9: ## Table of Contents
+- L24: ## Prerequisites
+- L42: ## Choose Your Tool
+- L56: ## Install
+- L58: ### Path A: Claude Code
+- L61: # Native installer (recommended) — macOS, Linux, WSL
+- L63: # Windows PowerShell: irm https://claude.ai/install.ps1 | iex
+- L64: # Homebrew: brew install --cask claude-code
+- L65: # npm (Node.js 22+): npm install -g @anthropic-ai/claude-code
+- L67: # Verify
+- L73: ### Path B: Cursor
+- L79: ### Path C: GitHub Copilot
+- L98: ## Authenticate
+- L100: ### Path A: Claude Code
+- L122: ### Path B: Cursor
+- L131: ### Path C: GitHub Copilot
+- L144: ## Verify with Hello-World
+- L146: ### Path A: Claude Code
+- L172: ### Path B: Cursor
+- L185: ### Path C: GitHub Copilot
+- L191: # print hello from copilot
+- L203: ## Connect One MCP Server
+- L209: ### Path A: Claude Code
+- L238: ### Path B: Cursor (MCP support)
+- L242: ### Add a more useful MCP server
+- L256: ## Write One Skill / Prompt Snippet
+- L260: ### Path A: Claude Code skill
+- L270: # Git PR Summary
+- L276: ## Summary
+- L279: ## Test plan
+- L293: ### Path B: Cursor (project rules)
+- L298: # Project conventions
+- L309: ### Path C: Copilot (instructions)
+- L314: # Project instructions
+- L329: ## Add Project Rules
+- L333: ### Universal: top-level project document
+- L345: # Project: [your project name]
+- L347: ## Stack
+- L355: ## Conventions
+- L363: ## Testing
+- L368: ## Out of scope
+- L373: ## Useful commands
+- L384: ## What You Have Now
+- L398: ## Troubleshooting
+- L400: ### Claude Code
+- L420: ### Cursor
+- L434: ### Copilot
+- L449: ### General
+- L463: ## Related
+
+## `guides/claude-code/advanced.md`
+- L1: # Advanced Claude Code Usage
+- L9: ## Table of Contents
+- L27: ## Checkpoints: Save and Restore
+- L56: ## Background Tasks and Monitor
+- L62: # Returns a task ID and an output file path
+- L89: ## Scheduled Wakeup and /loop
+- L126: ## Output Styles
+- L150: ## Deferred Tools and ToolSearch
+- L179: ## Plan Mode and ExitPlanMode
+- L213: ## /fast Mode
+- L232: ## Context Auto-Compaction
+- L261: ## Effort Levels and Thinking
+- L282: ## Session Resume and Branching
+- L288: # or list and pick
+- L291: # or just continue the most recent session in this directory
+- L294: # or find sessions linked to a pull request
+- L314: ## Worktrees for Power Users
+- L336: ## Custom Output Formats
+- L362: ## Performance Knobs Reference
+- L394: ## Related
+
+## `guides/claude-code/agents.md`
+- L1: # Sub-Agent Orchestration in Claude Code
+- L9: ## Table of Contents
+- L30: ## What the Agent Tool Does
+- L55: ## When to Use a Sub-Agent
+- L72: ## Built-In Agent Types
+- L76: ### `general-purpose`
+- L80: ### `Explore`
+- L86: ### `Plan`
+- L90: ### Other built-ins
+- L94: ### Your own agents
+- L102: ## Parallel vs Sequential Dispatch
+- L104: ### Parallel
+- L126: ### Sequential
+- L131: # First: figure out the shape of the problem
+- L136: # Then: based on what came back, dispatch the right specialist
+- L145: ### Fan-out, fan-in
+- L157: ## Background vs Foreground Agents
+- L175: ## Forks: Sub-Agents That Inherit the Conversation
+- L188: ## Nested Sub-Agents
+- L196: ## Worktree Isolation
+- L224: ## SendMessage and Resuming Agents
+- L229: # First dispatch
+- L234: # Realize you need a fix
+- L250: ## Custom Agent Definition Files
+- L300: ## Model Overrides Per Agent
+- L335: ## Tool Inheritance and Restriction
+- L372: ## Real Patterns
+- L374: ### Pattern: pre-PR review fan-out
+- L387: ### Pattern: progressive specification
+- L399: ### Pattern: many small files
+- L404: # Fan out, one Haiku worker per 10 files
+- L412: ### Pattern: long-running investigation
+- L418: ## Anti-Patterns
+- L438: ## Governance for Multi-Agent Fleets
+- L460: ## Debugging Sub-Agents
+- L462: ### Inspect a recent agent's transcript
+- L466: ### Stop a runaway agent
+- L470: ### Common failure modes
+- L490: ## Related
+
+## `guides/claude-code/background-and-scheduled-work.md`
+- L1: # Background, Parallel, and Scheduled Work
+- L9: ## Table of Contents
+- L24: ## Pick the Right Tool
+- L40: ## Background Sessions and Agent View
+- L45: # Start a session straight in the background (prompt is positional, not -p)
+- L48: # Run it as one of your subagents
+- L51: # Manage them
+- L68: ## Dynamic Workflows
+- L87: ## Agent Teams
+- L95: ## Cross-Session Messaging
+- L107: ## Keep Working Toward a Goal: /goal
+- L119: ## Scheduling: /loop, Desktop, and Cloud
+- L135: ## Sharing Output: Artifacts
+- L141: ## Guardrails for Unattended Work
+- L153: ## Sources
+
+## `guides/claude-code/claude-md.md`
+- L1: # CLAUDE.md and Memory Files
+- L9: ## Table of Contents
+- L28: ## What CLAUDE.md Is
+- L36: ## The Memory Hierarchy
+- L51: ## Bootstrap with `/init`
+- L65: ## Keep It Lean
+- L77: ## What to Include vs Exclude
+- L92: ## Capturing Corrections as Memory
+- L104: ## Imports with `@`
+- L121: ## Push Domain Knowledge to Skills and Rules
+- L136: # API Development Rules
+- L144: ## Personal Notes: CLAUDE.local.md
+- L150: ## AGENTS.md Interop
+- L164: ## Auto Memory
+- L170: ## Tuning Compaction from CLAUDE.md
+- L183: ## Checklist
+- L195: ## Sources
+
+## `guides/claude-code/hooks.md`
+- L1: # Event Hooks
+- L9: ## Table of Contents
+- L25: ## Hook Lifecycle Events
+- L60: ## Configuration
+- L120: ## Hook Command Shape
+- L159: ## Input Format
+- L185: # .claude/hooks/guard-large-writes.sh
+- L197: ## Exit Codes: 0, 2, and Everything Else
+- L219: ## Matching: Tools, Patterns, and Selectors
+- L238: # .claude/hooks/format-ts.sh
+- L248: ## Real Examples
+- L250: ### Format on save
+- L269: # .claude/hooks/format.sh
+- L283: ### Block oversized writes
+- L313: ### Block destructive bash
+- L317: # .claude/hooks/scan-bash.sh
+- L320: # Hard blocks
+- L338: ### Inject ticket context on prompt
+- L342: # .claude/hooks/inject-ticket-context.sh
+- L347: # Fetch ticket via CLI
+- L350: # Stdout on exit 0 is injected into the model's view of the prompt
+- L358: ### Pre-commit validation
+- L393: ### Stop hook: force build verification
+- L411: # Only verify on turns that modified files (heuristic: check git status)
+- L423: ### Session-start environment audit
+- L427: # .claude/hooks/session-start.sh
+- L440: ## Hooks for Multi-Agent Governance
+- L461: ## Performance Considerations
+- L483: ## Security Considerations
+- L499: ## Debugging Hooks
+- L501: ### "My hook doesn't fire"
+- L517: ### "My hook fires but doesn't block"
+- L527: ### "My hook prints output but the model doesn't see it"
+- L531: ### "Hook works manually but fails when fired"
+- L538: # ... rest of hook
+- L547: ### "Hook causes the agent to loop"
+- L552: # Count how many times we've exited 2 this session
+- L564: ### "Hooks slow down every action noticeably"
+- L570: ## Related
+
+## `guides/claude-code/installation.md`
+- L1: # Installing Claude Code
+- L9: ## Table of Contents
+- L28: ## System Requirements
+- L44: ## Installation Methods
+- L46: ### Install via the native installer (recommended)
+- L51: # macOS, Linux, WSL
+- L56: # Windows PowerShell
+- L67: ### Install via npm (cross-platform)
+- L72: # Check Node first (22+ recommended)
+- L75: # Install globally
+- L82: # Set a user-writable prefix once
+- L92: # Install fnm (fast)
+- L97: # Or nvm
+- L103: ### Install via Homebrew (macOS)
+- L110: # Verify
+- L116: ### WinGet and Linux package managers
+- L120: # later: winget upgrade Anthropic.ClaudeCode
+- L125: ### Pinning a specific version
+- L130: # Stable channel
+- L133: # Exact version
+- L141: ### Windows: native or WSL
+- L148: # In an elevated PowerShell
+- L156: # Inside the WSL shell
+- L160: # Install Claude Code (native installer; no Node required)
+- L173: ## Verifying the Install
+- L177: # Expected: a 2.x.x version string
+- L180: # Should print the full command reference
+- L182: # Run the built-in diagnostic
+- L190: ## Authentication
+- L194: ### Option 1: claude.ai login (recommended for individuals)
+- L200: # Follow the browser prompt on first run, or run /login inside the session
+- L207: ### Option 2: Anthropic API key (recommended for teams and CI)
+- L212: # Generate a key in the Claude Console (platform.claude.com)
+- L214: # Per-shell
+- L217: # Persistent (zsh)
+- L221: # Persistent (bash)
+- L229: # macOS Keychain
+- L233: # 1Password CLI
+- L236: # Bitwarden CLI
+- L242: ### Option 3: Cloud providers (Bedrock, Google Cloud's Agent Platform, Microsoft Foundry)
+- L247: # Bedrock
+- L250: # AWS credentials picked up from ~/.aws/credentials or instance metadata;
+- L251: # the region is also read from ~/.aws config files when AWS_REGION is unset
+- L253: # Google Cloud's Agent Platform (formerly Vertex AI)
+- L263: ## First-Run Wizard
+- L306: ## Updating Claude Code
+- L309: # Apply an update immediately (any install method)
+- L312: # npm install — avoid `npm update -g`, which can pin to the original semver range
+- L315: # Homebrew
+- L318: # Check installed version
+- L338: ## Uninstalling
+- L341: # Native installer
+- L345: # npm
+- L348: # Homebrew
+- L351: # WinGet
+- L354: # Remove user data (optional — destroys settings, history, sessions, skills)
+- L364: ## Common Install Issues
+- L366: ### `command not found: claude`
+- L371: # Find where npm installs globals
+- L374: # Add the bin subdirectory to PATH
+- L379: ### `EACCES: permission denied` during install
+- L383: ### `Error: Cannot find module '@anthropic-ai/claude-code'` after install
+- L389: # Remove any old paths, reinstall
+- L392: ### `401 Unauthorized` from `api.anthropic.com`
+- L399: # Test directly
+- L409: ### `EAI_AGAIN` or DNS errors
+- L425: ### Native binary fails on Alpine / musl-based Linux
+- L429: ### Claude hangs on first prompt
+- L433: ### WSL clock skew breaks auth
+- L443: ### Multiple Node versions colliding
+- L447: ### Homebrew "permission denied" on `/opt/homebrew`
+- L453: ### Settings file corrupted
+- L466: ## Next Steps
+
+## `guides/claude-code/mcp-servers.md`
+- L1: # MCP Servers in Claude Code
+- L9: ## Table of Contents
+- L27: ## Why MCP Matters
+- L43: ## Where Config Lives
+- L66: ## Config File Shape
+- L120: ## Adding and Removing Servers
+- L122: ### Interactive
+- L130: ### Command line
+- L135: # Add user-global (local git server from the MCP reference servers, via uvx)
+- L138: # Add project-scoped (written to .mcp.json, shareable via version control)
+- L142: # Add a remote HTTP server
+- L145: # Add from raw JSON (also the only way to add a WebSocket server)
+- L148: # Authenticate an OAuth server from the shell (v2.1.186+)
+- L152: # Remove (also deletes stored OAuth tokens for a remote server)
+- L155: # Reset approval choices for project-scoped servers
+- L159: ### Direct edit
+- L171: ## Transports: stdio, HTTP, SSE, WebSocket
+- L173: ### stdio (default)
+- L189: ### HTTP (streamable HTTP)
+- L204: ### SSE (server-sent events)
+- L216: ### WebSocket
+- L224: ## Tool Allowlists and Denylists
+- L228: ### Permission mode
+- L249: ### Per-tool allowlist
+- L275: ### Allowlisting a whole server
+- L291: ## Deferred Tools and ToolSearch
+- L334: ## Authentication Patterns
+- L336: ### Environment interpolation
+- L341: # ~/.zshrc
+- L360: ### OAuth flows
+- L366: ### Per-environment config
+- L376: # .envrc
+- L383: ## Agent Governance Layer
+- L418: ## Catalog Reference
+- L435: ## Debugging MCP Failures
+- L437: ### Check connection status
+- L446: ### Verbose logging
+- L456: ### Common failure modes
+- L468: # Then issue a manual tools/call via stdio with a small test payload
+- L479: ## Performance Tuning
+- L489: ## Security Hardening
+- L501: ## Related
+
+## `guides/claude-code/README.md`
+- L1: # Claude Code Guide
+- L9: ## Table of Contents
+- L25: ## Overview
+- L39: ### Key Differentiators
+- L55: ## Installation
+- L57: ### Prerequisites
+- L63: ### Install via native installer (recommended)
+- L66: # macOS, Linux, WSL
+- L71: # Windows PowerShell
+- L77: ### Install via npm
+- L83: ### Install via Homebrew (macOS) or WinGet (Windows)
+- L95: ### First Run
+- L98: # Start Claude Code from your project directory
+- L103: ### Configuration
+- L116: ## Models
+- L129: ## Core Features
+- L131: ### 1. Natural Language Interface
+- L141: ### 2. File Operations
+- L150: ### 3. Context Awareness
+- L157: ### 4. Tool Integration
+- L170: ## MCP Servers
+- L174: ### What are MCP Servers?
+- L183: ### Configuration
+- L188: # stdio server (local process) — everything after -- runs the server
+- L191: # HTTP server (remote); OAuth servers sign in via /mcp or `claude mcp login <name>`
+- L194: # Remote server with a header, shared with your team via .mcp.json
+- L195: # (\$ keeps the literal ${GITHUB_TOKEN} in the file; Claude Code expands it at connect time)
+- L220: ### Popular MCP Servers
+- L239: ### Installing MCP Servers
+- L243: ### Using MCP Servers
+- L260: ## Multi-Agent Orchestration
+- L264: ### What are Agents?
+- L273: ### Agent Types
+- L285: ### Using Agents
+- L299: ### Agent Configuration
+- L318: ### Agent Communication
+- L326: ### Multi-Phase Workflows
+- L331: # Phase 1: Research (research-agent)
+- L335: # Phase 2: Design (architecture-agent)
+- L339: # Phase 3: Implementation (coding-agent)
+- L343: # Phase 4: Quality Assurance (qa-agent)
+- L353: ## Claude Skills
+- L357: ### What are Skills?
+- L365: ### Using Skills
+- L369: # In Claude Code
+- L372: # Or
+- L376: ### Available Skills
+- L383: ### Creating Skills
+- L405: # Code Validator Skill
+- L409: ## Process
+- L416: ## Output
+- L431: ## Event Hooks
+- L435: ### What are Hooks?
+- L442: ### Hook Types
+- L453: ### Configuration
+- L474: ### Example Hooks
+- L479: # .claude/hooks/pre-commit.sh — wire to PreToolUse with matcher "Bash"
+- L483: # Run tests before git commit
+- L491: # Log all tool calls (PostToolUse, matcher "*")
+- L498: ## Advanced Usage
+- L500: ### 1. Context Management
+- L523: ### 2. Checkpoint System
+- L529: ### 3. Parallel Operations
+- L540: ### 4. Memory Persistence
+- L548: ### 5. Custom Tools
+- L576: ## Best Practices
+- L578: ### Prompting
+- L600: ### Project Organization
+- L621: ### Code Quality
+- L634: ### Security
+- L638: # Use environment variables
+- L641: # Or .env files (add to .gitignore)
+- L653: ## Troubleshooting
+- L655: ### Common Issues
+- L657: #### MCP Server Not Found
+- L663: # Check configured servers
+- L667: # Add the missing server
+- L671: #### Tool Execution Failed
+- L677: # Check command syntax
+- L678: # Use absolute paths
+- L679: # Set appropriate timeout
+- L682: #### Context Window Full
+- L692: #### Agent Timeout
+- L701: ### Getting Help
+- L709: ## Related Guides
+- L720: ## Resources
+
+## `guides/claude-code/settings-and-permissions.md`
+- L1: # Settings and Permissions
+- L9: ## Table of Contents
+- L25: ## Why This Matters
+- L33: ## The Settings Hierarchy
+- L51: ## Managed (Policy) Settings
+- L67: ## Anatomy of settings.json
+- L90: ## Permission Rules: allow / ask / deny
+- L107: ## Rule Syntax
+- L138: ## Permission Modes
+- L164: ## Useful Keys: env and additionalDirectories
+- L172: ## A Worked Example
+- L209: ## Checklist
+- L221: ## Sources
+
+## `guides/claude-code/skills.md`
+- L1: # Claude Skills
+- L11: ## Table of Contents
+- L29: ## What a Skill Is
+- L45: ## Skill Anatomy
+- L73: ## SKILL.md and Frontmatter
+- L87: # Deploy to Staging
+- L91: ## 1. Preflight
+- L99: ## 2. Confirm deployment target
+- L104: ## 3. Deploy
+- L138: ## Where Skills Live
+- L163: ## How Skills Load: Auto vs Invoked
+- L165: ### Explicit invocation
+- L176: ### Auto-invocation
+- L182: ### Hybrid
+- L193: ## The Description Field Is the Gate
+- L201: ### Ineffective
+- L211: ### Effective
+- L221: ### Patterns that work
+- L228: ### Anti-patterns
+- L237: ## Plugin Namespacing
+- L251: ## Bundling Resources
+- L274: ## Writing a Skill from Scratch
+- L295: # Commit
+- L325: # > /commit
+- L332: ## Effective vs Ineffective Skills
+- L334: ### Effective
+- L346: ### Ineffective
+- L358: ## Best Practices
+- L370: ## Distributing Skills
+- L372: ### Within a team
+- L377: # Skill scoped to this project
+- L384: ### Across teams
+- L388: ### Public
+- L394: ## Debugging Skill Loading
+- L396: ### "My skill exists but never auto-loads"
+- L404: ### "Slash command doesn't fire"
+- L408: ### "Skill loads but the model ignores its instructions"
+- L412: ### "Skill loaded but a tool call inside failed"
+- L416: ### "Skill ran in the wrong scope (e.g. project skill ran in unrelated session)"
+- L422: ## Related
+
+## `guides/claude-code/troubleshooting.md`
+- L1: # Troubleshooting Claude Code
+- L9: ## Table of Contents
+- L44: ## Authentication
+- L46: ### 1. 401 Unauthorized from api.anthropic.com
+- L53: # Check what auth Claude Code is using
+- L56: # Test the key directly
+- L71: ### 2. Login flow opens browser but never completes
+- L83: ### 3. Logged in but Claude Code still asks me to authenticate
+- L97: ## MCP Servers
+- L99: ### 4. MCP server won't start
+- L106: # Write a debug log (it does not print to the terminal) and filter to MCP
+- L109: # Try running the server manually with the same env, e.g.
+- L122: ### 5. MCP server connects but tools missing
+- L135: ### 6. MCP tool call hangs forever
+- L151: ## Permissions and Tools
+- L153: ### 7. Tool not allowed by permissions
+- L179: ### 8. Bash command blocked but it looks safe
+- L196: ### 9. Hooks blocking commits or legitimate work
+- L223: ## Agents
+- L225: ### 10. Sub-agent appears to hang
+- L237: ### 11. Sub-agent never picked despite matching description
+- L255: ## Context and Memory
+- L257: ### 12. Context window exhausted
+- L275: ### 13. Lost session state after restart
+- L284: # Continue the most recent session in this directory
+- L287: # Or pick from the interactive picker
+- L293: ### 14. Auto-compaction lost critical info
+- L308: ## Model and Performance
+- L310: ### 15. Slow first response
+- L329: ### 16. Wrong model in use
+- L349: ### 17. Costs spiking
+- L381: ## Skills and Plugins
+- L383: ### 18. Slash command not recognized
+- L400: ### 19. Skill loads but instructions ignored
+- L421: ## Environment
+- L423: ### 20. Corporate proxy or VPN breaks Claude
+- L430: # Direct test
+- L439: # In the shell that launches claude
+- L457: ## Diagnostic Toolkit
+- L462: # Read-only health report (installation, version, auto-update status, settings errors)
+- L465: # Start with every customization disabled
+- L468: # What MCP servers and their status
+- L501: ## When All Else Fails
+- L511: ## Related
+
+## `guides/codex/installation.md`
+- L1: # OpenAI Codex Installation
+- L7: ## Table of Contents
+- L23: ## What You're Installing
+- L33: ## System Requirements
+- L49: ## Install the CLI
+- L51: ### Standalone installer (recommended)
+- L54: # macOS / Linux
+- L59: # Windows — run from a new PowerShell window
+- L71: ### npm
+- L77: ### Homebrew
+- L83: ### Prebuilt binaries
+- L94: ### Release cadence
+- L98: ### Build from source
+- L113: ## Install the IDE Extension
+- L130: ## Authentication
+- L132: ### Option A: Sign in with ChatGPT (recommended)
+- L142: ### Option B: API key
+- L154: ### Option C: Access token
+- L162: ### Credential storage
+- L167: # file | keyring | auto | ephemeral
+- L186: ## Initial Configuration
+- L188: ### config.toml
+- L193: # ~/.codex/config.toml
+- L206: ### AGENTS.md
+- L210: ### Key environment variables
+- L223: ## Verifying the Install
+- L235: ## Upgrade and Uninstall
+- L237: ### Upgrade
+- L242: # or re-run the installer / package manager
+- L248: ### Uninstall
+- L259: ## Windows Notes
+- L269: ## Common Install Issues
+- L271: ### `command not found: codex`
+- L276: ### Browser login never completes
+- L280: ### Corporate proxy / custom CA errors
+- L284: ### Linux sandbox errors
+- L288: ### Config keys "do nothing"
+- L294: ## Next Steps
+
+## `guides/codex/mcp-and-integration.md`
+- L1: # OpenAI Codex: MCP and Integration
+- L7: ## Table of Contents
+- L24: ## Codex as an MCP Client
+- L34: ### Add servers from the CLI
+- L37: # stdio server
+- L40: # stdio server with environment variables
+- L43: # Streamable HTTP server with an OAuth client ID
+- L57: ## Configuring MCP in config.toml
+- L61: ### STDIO servers
+- L81: ### Streamable HTTP servers
+- L99: ### Common keys
+- L118: ## MCP Authentication
+- L136: ## MCP Tool Approval and Limits
+- L162: ## Running Codex as an MCP Server (Removed)
+- L179: ## Codex SDK
+- L183: ### TypeScript
+- L212: ### Python
+- L239: ## CI with codex exec
+- L265: ## The Codex GitHub Action
+- L321: ### Inputs
+- L342: ## Pattern: Auto-Fix Failing CI
+- L357: ## Codex Cloud and Code Review
+- L359: ### Codex Cloud
+- L377: ### PR review on GitHub
+- L392: ## Security Checklist for Automation
+- L407: ## Next Steps
+
+## `guides/codex/README.md`
+- L1: # OpenAI Codex Guide
+- L7: ## Table of Contents
+- L24: ## Overview
+- L30: ### Key Features
+- L43: ### When to Use Codex
+- L60: ## The Surfaces
+- L78: ## Installation
+- L83: # macOS / Linux — standalone installer (recommended by OpenAI)
+- L86: # npm
+- L89: # Homebrew
+- L94: # Windows (PowerShell)
+- L102: ## Getting Started
+- L127: ## Basic Usage
+- L149: ## Models
+- L170: ## Plans, Pricing, and Auth
+- L194: ## Advanced Features
+- L196: ### AGENTS.md
+- L200: ### Sandbox and approvals
+- L204: ### MCP
+- L208: ### Skills, hooks, subagents
+- L214: ### Cloud and code review
+- L220: ## Important Recent Changes
+- L235: ## Comparison
+- L237: ### vs Claude Code
+- L251: ### vs Cursor
+- L267: ## Troubleshooting
+- L269: ### `command not found: codex`
+- L273: ### "Model not available" or a missing model
+- L277: ### Codex won't run outside a Git repo
+- L281: ### Something else is broken
+- L287: ## Resources
+- L299: ## Next Steps
+
+## `guides/codex/usage.md`
+- L1: # OpenAI Codex Usage
+- L7: ## Table of Contents
+- L26: ## Command Overview
+- L47: ### Common global flags
+- L73: ## Interactive Mode
+- L97: ## Sandbox and Approvals
+- L104: ### Sandbox modes
+- L119: ### Approval policies
+- L129: ### Presets and common combinations
+- L156: ## Non-Interactive Mode: codex exec
+- L170: ### Permissions
+- L181: ### Machine-readable output
+- L184: # JSON Lines event stream (thread.started, turn.started, item.*, turn.completed, turn.failed, error)
+- L187: # Final message to a file (still printed to stdout)
+- L190: # Final response constrained to a JSON Schema
+- L194: ### Other useful exec flags
+- L207: ### Resume and fork
+- L220: ## AGENTS.md
+- L231: # AGENTS.md
+- L233: ## Repository expectations
+- L238: ## Code Review Rules
+- L239: ### Database migrations
+- L247: # ~/.codex/config.toml
+- L258: ## config.toml
+- L272: ### Common keys
+- L299: ### One-off overrides
+- L314: ## Profiles
+- L319: # ~/.codex/deep-review.config.toml
+- L341: ## Slash Commands
+- L389: ## Sessions: Resume, Fork, Archive
+- L405: ## Local Code Review
+- L420: ## Skills, Subagents, and Hooks
+- L422: ### Skills
+- L434: ### Subagents
+- L439: # .codex/agents/reviewer.toml
+- L453: ### Hooks
+- L482: ## Command Rules (execpolicy)
+- L502: ## Recipes
+- L504: ### Explore an unfamiliar repo safely
+- L511: ### Plan, then implement
+- L515: # review and edit the plan, then:
+- L519: ### Commit message from staged changes
+- L525: ### Structured triage in a script
+- L533: ### Try two approaches in parallel
+- L542: ## Next Steps
+
+## `guides/cursor/best-practices.md`
+- L1: # Cursor Best Practices
+- L7: ## Table of Contents
+- L22: ## The Core Loop
+- L36: ## Choosing the Right Surface
+- L51: ## Prompting the Agent Well
+- L53: ### Lead with the contract and constraints
+- L68: ### Point at the canonical example
+- L72: ### Use Plan mode for branching decisions
+- L76: ### Keep tasks scoped
+- L82: ## Rules That Pull Their Weight
+- L94: ## Managing Context Deliberately
+- L103: ## Model Selection
+- L114: ## Reviewing Agent Output
+- L133: ## Anti-Patterns to Avoid
+- L135: ### Tab-driven development
+- L139: ### Agent-as-architect
+- L143: ### One mega-prompt
+- L147: ### `alwaysApply: true` for everything
+- L151: ### Run Everything in a real environment
+- L155: ### Trusting the agent's "tests pass"
+- L159: ### Cryptography by prompt
+- L165: ## Security and Privacy
+- L167: ### Keep secrets out of reach
+- L173: ### Enable Privacy Mode for proprietary code
+- L181: ### Constrain the agent's blast radius
+- L200: ### Governance across multiple tools
+- L206: ## A Short Daily Checklist
+- L216: ## Related Guides
+
+## `guides/cursor/installation.md`
+- L1: # Installing Cursor
+- L7: ## Table of Contents
+- L22: ## System Requirements
+- L38: ## Download and Install
+- L42: ### macOS
+- L48: ### Windows
+- L54: ### Linux
+- L59: # AppImage (portable)
+- L63: # Debian/Ubuntu
+- L66: # Fedora/RHEL
+- L72: ## First Run: Import from VS Code
+- L86: ## Sign-In and Account Creation
+- L100: ## Plans and Pricing
+- L126: ## Mobile, Web, and iPad
+- L137: ## Extensions and the Open VSX Registry
+- L147: ## Updating and Channels
+- L158: ## Common Install Issues
+- L160: ### A VS Code extension is missing
+- L164: ### Import from VS Code didn't bring my settings
+- L168: ### Linux AppImage won't launch
+- L172: ### Sign-in browser loop
+- L176: ### AI features fail but the editor works
+- L182: ## Next Steps
+- L191: ## Related Guides
+
+## `guides/cursor/mcp-servers.md`
+- L1: # MCP Servers in Cursor
+- L7: ## Table of Contents
+- L24: ## What MCP Adds
+- L32: ## Where Config Lives
+- L47: ## Config File Shape
+- L67: ## stdio (Local) Servers
+- L100: ## Remote Servers: SSE and Streamable HTTP
+- L143: ## Variable Interpolation
+- L161: ## Authentication and OAuth
+- L186: ## One-Click Install and the UI
+- L202: ## Tool Approval
+- L210: ## MCP in the CLI
+- L226: ## Debugging MCP
+- L235: ## Security
+- L251: ## Related Guides
+
+## `guides/cursor/README.md`
+- L1: # Cursor Guide
+- L7: ## Table of Contents
+- L24: ## Overview
+- L30: ### What you get
+- L45: ### Key Differentiators
+- L60: ## What Changed Since June 2026
+- L86: ## Installation
+- L94: ## Core Features
+- L114: ## Rules, Skills, and Hooks
+- L131: ## MCP Servers
+- L139: ## Model Selection
+- L155: ## Cursor CLI
+- L169: ## Plans and Pricing
+- L177: ## When to Use Cursor
+- L194: ## Privacy and Security
+- L204: ## Best Practices
+- L218: ## Resources
+- L228: ## Related Guides
+
+## `guides/cursor/rules-and-context.md`
+- L1: # Cursor Rules and Context
+- L7: ## Table of Contents
+- L28: ## Why Rules Exist
+- L36: ## The Four Rule Sources
+- L49: ## Project Rules: .cursor/rules/*.mdc
+- L74: # React Component Rules
+- L88: ## Rule Types
+- L105: ## Frontmatter Reference
+- L131: ## Nested Rules
+- L149: ## User Rules
+- L155: ## Team Rules
+- L163: ## AGENTS.md
+- L168: # AGENTS.md
+- L170: ## Build & test
+- L175: ## Conventions
+- L187: ## Legacy .cursorrules
+- L193: ## The Customize Page
+- L201: ## Skills
+- L233: ## Hooks
+- L265: ## Codebase Indexing
+- L280: ## Ignore Files
+- L284: ### `.cursorignore` — hide files entirely
+- L289: # .cursorignore
+- L299: ### `.cursorindexingignore` — keep out of search only
+- L304: # .cursorindexingignore
+- L318: ## Writing Good Rules
+- L332: ## Related Guides
+
+## `guides/cursor/usage.md`
+- L1: # Using Cursor
+- L7: ## Table of Contents
+- L27: ## The Surfaces
+- L43: ## Tab: Predictive Autocomplete
+- L57: # You change the signature:
+- L61: # Tab predicts the matching update at the call site below:
+- L71: ## Inline Edit (Cmd/Ctrl+K)
+- L94: ## Inline Edit (Cmd/Ctrl+K)
+- L119: ## Agent (Cmd/Ctrl+I)
+- L144: ## Agent Modes: Agent, Plan, Ask, Custom
+- L157: ## Checkpoints, Queuing, and Steering
+- L167: ## Side Chats, Goals, and Loops
+- L178: ## The Agents Window
+- L192: ## Codebase Context and @-Symbols
+- L196: ### @-Symbols
+- L213: ### Codebase indexing
+- L221: ## Cloud Agents
+- L243: ## Bugbot and Security Review
+- L259: ## Automations, Projects, and Origin
+- L272: ## Cursor CLI
+- L277: # macOS, Linux, WSL
+- L280: # Windows PowerShell
+- L291: # Non-interactive / headless (CI, scripts)
+- L295: # Modes
+- L299: # Sessions
+- L319: ## Cursor SDK
+- L327: ## Keyboard Shortcut Reference
+- L350: ## Related Guides
+
+## `guides/first-steps.md`
+- L1: # First Steps
+- L9: ## Table of Contents
+- L23: ## Day 1: Bring a Repo In
+- L27: ### Add ignore files and read-deny rules
+- L108: ### Write the project rules file
+- L121: # Project: [name]
+- L123: ## Quick orientation
+- L128: ## Stack
+- L133: ## Code conventions
+- L139: ## Testing
+- L145: ## Things to NOT do without asking
+- L151: ## Useful commands
+- L158: ## Architecture pointers
+- L165: ## When unsure
+- L172: ### Verify it works
+- L182: ### Time budget for Day 1: 30-60 minutes
+- L188: ## Day 2: First Multi-File Edit
+- L197: ### How to prompt
+- L211: ### Where this goes wrong
+- L217: ### Tool-specific notes
+- L227: ### Time budget: 30 minutes including verification
+- L231: ## Day 3: First Agent Dispatch
+- L235: ### Pick a good first agent task
+- L248: ### Claude Code
+- L270: ### Cursor
+- L280: ### Watch the run
+- L289: ### When done
+- L296: ### Time budget: 1-2 hours (including learning what the agent can and can't do)
+- L300: ## Day 4: First Hook
+- L306: ### Claude Code hooks
+- L332: ### Cursor hooks
+- L336: ### Copilot and Codex hooks
+- L340: ### More hook ideas
+- L351: ### Time budget: 30-60 minutes
+- L355: ## Day 5: First Skill or MCP Server
+- L357: ### Path A: Write a skill (Claude Code)
+- L374: # PR Description
+- L384: ## Summary
+- L389: ## Test plan
+- L393: ## Notes for reviewer
+- L411: ### Path B: Install an MCP server
+- L434: ### Path C: Configure a custom rule in Cursor
+- L444: # API Conventions
+- L457: ### Time budget: 1-2 hours
+- L461: ## Day 6: First Code Review by AI
+- L465: ### Claude Code
+- L481: ### Cursor
+- L489: ### Copilot
+- L493: ### Then
+- L499: ### Time budget: 30 minutes per review
+- L505: ## Day 7: Retrospective
+- L522: ### What "good week 1" looks like
+- L535: ## Anti-Patterns to Avoid
+- L552: ## Where to Go Next
+- L583: ## Related
+
+## `guides/gemini-cli/installation.md`
+- L1: # Gemini CLI Installation
+- L7: ## Table of Contents
+- L22: ## What You're Installing
+- L41: ## Prerequisites
+- L63: ## Install via npm
+- L68: # Global install
+- L71: # Verify
+- L81: ### Release channels
+- L93: ## Install via Homebrew
+- L110: ## Other Install Paths
+- L113: # MacPorts (macOS)
+- L121: ## Authentication
+- L125: ### Option A: Sign in with Google (OAuth)
+- L138: ### Option B: Gemini API key (Google AI Studio)
+- L146: # Add to ~/.zshrc or ~/.bashrc for persistence
+- L154: ### Option C: Vertex AI (Google Cloud)
+- L159: # Enable the API and set up Application Default Credentials
+- L163: # Tell the CLI to use Vertex AI
+- L190: ### Choosing a method
+- L203: ## Initial Configuration
+- L205: ### settings.json
+- L235: ### GEMINI.md context files
+- L252: ### .geminiignore
+- L257: # .geminiignore
+- L266: ### Key environment variables
+- L282: ## Verifying the Install
+- L286: # → prints the installed version (e.g. 0.65.0)
+- L289: # → a short response from the model (verifies auth + connectivity)
+- L309: ## Upgrade and Uninstall
+- L311: ### Upgrade
+- L314: # npm
+- L317: # Homebrew
+- L328: ### Uninstall
+- L331: # npm
+- L334: # Homebrew
+- L346: ## Common Install Issues
+- L348: ### `command not found: gemini` after npm install
+- L354: # → e.g. /Users/you/.npm-global
+- L360: ### EACCES permission errors during npm install
+- L375: ### Node version too old
+- L380: # nvm
+- L385: ### OAuth login loops or fails
+- L390: ### "Could not load the default credentials" (Vertex)
+- L403: ### API key set but not picked up
+- L407: ### TLS errors behind a corporate proxy
+- L421: ### Sign-in works but requests fail for a personal account
+- L425: ### Immediate 429s
+- L431: ## Next Steps
+
+## `guides/gemini-cli/integration.md`
+- L1: # Gemini CLI Integration
+- L7: ## Table of Contents
+- L22: ## Why Use the CLI From Scripts
+- L43: ## Headless Mode and JSON Output
+- L47: ### Plain text (default)
+- L53: ### `--output-format json`
+- L77: ### `--output-format stream-json`
+- L98: ## Shell Pipelines
+- L102: ### Reading from stdin
+- L112: ### Writing to a file
+- L118: ### Feeding downstream tools
+- L126: ### Capturing both output and metadata
+- L136: ## Combining with `jq`
+- L138: ### Extract the response text
+- L144: ### Pull token usage
+- L150: ### Parse a structured answer
+- L163: ### Tail an agentic run
+- L172: ## CI Usage
+- L174: ### The official GitHub Action (recommended)
+- L179: # .github/workflows/gemini.yml (excerpt)
+- L190: ### Manual workflow
+- L193: # .github/workflows/ai-review.yml
+- L228: ### Tips for CI
+- L238: ### GitLab / CircleCI / Buildkite
+- L244: ## Error Handling and Exit Codes
+- L255: ### Patterns
+- L274: ### Retries with backoff
+- L297: ## Cost and Rate-Limit Patterns
+- L299: ### Use Flash for the first pass
+- L302: # Cheap summary with Flash
+- L306: # Expensive deep dive only on the summary
+- L311: ### Watch usage
+- L315: ### Rate-limit-aware fan-out
+- L318: # Process files in parallel but cap concurrency
+- L327: ## Governance in LLM Pipelines
+- L345: ## CLI vs `@google/genai` SDK
+- L351: ### Choose the CLI when
+- L359: ### Choose the SDK when
+- L367: ### Side-by-side feature comparison
+- L381: ### Same task, two ways
+- L427: ### Hybrid: shell out from app code
+- L433: ## Pattern Cookbook
+- L435: ### Pipeline: log triage
+- L441: # Watch nginx logs; on each error line, send to Gemini for classification.
+- L452: ### Pipeline: docs sync
+- L456: # On every push to main, regenerate API docs.
+- L468: ### Pipeline: changelog from commits
+- L476: ### Pipeline: PR triage
+- L492: ## Next Steps
+
+## `guides/gemini-cli/README.md`
+- L1: # Gemini CLI Guide
+- L7: ## Table of Contents
+- L23: ## Overview
+- L27: ### Key Features
+- L42: ### When to Use Gemini CLI
+- L58: ## Important: Consumer Tiers Moved to Antigravity CLI
+- L70: ## Installation
+- L74: ### Prerequisites
+- L78: ### Install
+- L81: # Run without installing
+- L84: # Global install (recommended)
+- L87: # Homebrew (macOS / Linux)
+- L91: ### Authenticate
+- L101: ## Getting Started
+- L136: ## Basic Usage
+- L155: ## Models
+- L175: ## Quotas and Pricing
+- L192: ## Advanced Features
+- L194: ### GEMINI.md context files
+- L204: ### MCP servers
+- L216: ### Agent Skills, subagents, and hooks
+- L224: ### Sessions and checkpointing
+- L231: ### Approval modes, Plan Mode, and sandboxing
+- L238: ### GitHub Action
+- L244: ## Comparison
+- L246: ### vs Antigravity CLI
+- L251: ### vs Claude Code
+- L264: ### vs GitHub Copilot
+- L278: ## Troubleshooting
+- L280: ### `command not found: gemini`
+- L284: ### Node version errors
+- L288: ### Authentication problems
+- L296: ### Rate limits (429s)
+- L300: ### Filing bugs
+- L306: ## Resources
+- L320: ## Next Steps
+
+## `guides/gemini-cli/usage.md`
+- L1: # Gemini CLI Usage
+- L7: ## Table of Contents
+- L25: ## Command Overview
+- L49: ## Interactive Mode
+- L67: ### Approval modes
+- L82: ### Plan Mode
+- L88: ## Slash Commands
+- L130: ## File Context with @ References
+- L164: ## Shell Mode
+- L180: ## Headless (One-Shot) Mode
+- L187: # Prompt from stdin
+- L191: # Structured output for scripts
+- L205: ## Flag Reference
+- L233: ## Model Selection
+- L248: # opens the dialog: Auto (Gemini 3), Auto (Gemini 2.5), or Manual
+- L255: ### Picking a model
+- L265: ## Sessions and Checkpoints
+- L267: ### Automatic sessions
+- L280: ### Tagged checkpoints
+- L294: ### File checkpointing
+- L310: # lists available restore points; pick one to roll files back
+- L315: ### Context hygiene
+- L325: ## Working with Large Context
+- L344: ## MCP Servers and Extensions
+- L346: ### MCP servers
+- L351: # stdio server
+- L354: # remote HTTP server with auth header
+- L358: # user-scoped (~/.gemini/settings.json) instead of project-scoped
+- L382: ### Extensions
+- L397: ## Skills, Subagents, and Hooks
+- L399: ### Agent Skills
+- L416: ### Subagents
+- L442: ### Hooks
+- L470: ## Recipes
+- L472: ### Review a PR diff
+- L479: ### Generate a commit message
+- L486: ### Explain a stack trace against the code
+- L493: ### Tour a new codebase
+- L497: # ...then keep asking follow-ups in the same session
+- L500: ### Audit dependencies
+- L507: ### Summarize a document set
+- L513: ### Batch-process files from a script
+- L525: ## Next Steps
+
+## `guides/getting-started.md`
+- L1: # Getting Started
+- L9: ## Table of Contents
+- L20: ## Three Questions
+- L24: ### 1. Where will you mostly use it?
+- L30: ### 2. What's the dominant work shape?
+- L37: ### 3. How much budget do you have per developer per month?
+- L46: ## The Flowchart
+- L84: ## Recommendations
+- L86: ### Solo / hobbyist, no budget
+- L94: ### Solo developer, $10-30 budget
+- L105: ### Solo power user, $50-200 budget
+- L114: ### Heavy user, $200+ budget
+- L122: ### Team
+- L130: ### Enterprise / regulated
+- L136: ## What to Do Next
+- L159: ## If You Already Have a Tool
+- L178: ## Common Mistakes
+- L193: ## Three-Sentence Summary
+- L199: ## Decision Matrix (Quick Reference)
+- L219: ## What Each Tool Is Not For
+- L233: ## FAQ
+- L235: ### "I already use Copilot at work. Should I add Claude Code at home?"
+- L239: ### "Cursor or Claude Code — which one should I pick if I can only have one?"
+- L243: ### "Is GPT-6.1 Sol better than Claude Opus 5.5 for coding?"
+- L247: ### "How much does this actually cost in practice?"
+- L251: ### "Will the AI tool eat my codebase?"
+- L255: ### "What about local / self-hosted models?"
+- L259: ### "Do I need to learn prompt engineering?"
+- L263: ### "What's MCP and do I need it?"
+- L269: ## Five-Minute Setup Path
+- L285: ## Team Rollout (Bonus)
+- L289: ### Week 1: Pilot
+- L295: ### Week 2-3: Iterate
+- L301: ### Week 4: Expand
+- L307: ### Ongoing
+- L317: ## Related
+
+## `guides/github-copilot/best-practices.md`
+- L1: # GitHub Copilot Best Practices
+- L7: ## Table of Contents
+- L21: ## The Three Big Failure Modes
+- L33: ## Comments as Prompts
+- L37: ### Specific Beats Short
+- L42: # parse date
+- L49: # Parse an ISO 8601 datetime string into a timezone-aware datetime.
+- L50: # Accept either 'Z' suffix or explicit '+00:00' offset.
+- L51: # Raise ValueError on any other format.
+- L57: ### Lead with the Contract
+- L71: ### Constraints, Not Just Goals
+- L76: # Build a frequency map of words in `text`.
+- L77: # Use only the stdlib (no Counter — implement with dict).
+- L78: # Lowercase before counting. Strip punctuation.
+- L84: ### Comment-as-Prompt Templates
+- L89: # <one-line purpose>
+- L90: # Args: <each param with type and meaning>
+- L91: # Returns: <return shape>
+- L92: # Raises: <exception types and triggers>
+- L93: # Notes: <constraints, conventions, references>
+- L99: # <Class purpose>
+- L100: # Responsibilities:
+- L101: #   - <thing 1>
+- L102: #   - <thing 2>
+- L103: # Collaborators: <names of injected dependencies>
+- L104: # Invariants: <what must always hold>
+- L109: ### The "Adopt File X" Comment
+- L114: # Follow the same shape as services/orders.py:
+- L115: # - sync function wrapping the async impl
+- L116: # - All exceptions converted to ServiceError
+- L117: # - Logging at INFO on entry, DEBUG on success, ERROR on failure
+- L125: ## Docstrings as Context
+- L129: ### Keep Docstrings Honest
+- L135: ### Useful Docstring Anchors
+- L150: ### Type Hints + Docstrings = Cheap Wins
+- L170: ## When to Accept, Modify, or Reject
+- L174: ### Accept Immediately
+- L180: ### Modify Before Accepting
+- L188: ### Reject Outright
+- L195: ### The "Could I Defend This?" Test
+- L201: ## Working with Copilot's Biases
+- L203: ### Bias: Verbosity
+- L212: ### Bias: Library-of-the-Week
+- L221: ### Bias: Defensive Programming
+- L230: ### Bias: Mock Data and Placeholders
+- L239: ### Bias: Out-of-Date APIs
+- L248: ### Bias: Imitation Without Understanding
+- L258: ## Privacy and Duplicate-Detection Settings
+- L260: ### Telemetry and Data Use
+- L269: ### Duplicate-Detection Filter
+- L283: ### Content Exclusion — the Real Mechanism
+- L322: ## Reviewing Copilot-Generated Code
+- L326: ### Review Checklist
+- L341: ### Specific Security Heads-Ups
+- L356: ### PR-Level Review
+- L370: ## Governance for AI-Generated Code
+- L374: ### Repository-Level Controls
+- L381: ### Org-Level Controls
+- L390: ### Policy Documentation
+- L398: ### Centralized Guardrails Across Tools
+- L404: ## Anti-Patterns to Avoid
+- L406: ### Anti-Pattern: Tab-Driven Development
+- L410: ### Anti-Pattern: Generating Tests After Bugs
+- L416: ### Anti-Pattern: Outsourcing Naming
+- L422: ### Anti-Pattern: Trusting Generated Comments
+- L428: ### Anti-Pattern: Letting Copilot Choose Your Architecture
+- L432: ### Anti-Pattern: Copilot for Cryptography
+- L436: ### Anti-Pattern: Tests That Test the Mock
+- L442: ### Anti-Pattern: Skipping the PR Description
+- L450: ## A Short Daily Checklist
+- L462: ## Related Guides
+
+## `guides/github-copilot/chat-guide.md`
+- L1: # GitHub Copilot Chat Guide
+- L7: ## Table of Contents
+- L23: ## Overview
+- L27: ### What Chat Is Good At
+- L36: ### What Chat Is Bad At
+- L43: ## Inline Chat vs Side-Panel Chat
+- L47: ### Side-Panel Chat
+- L56: ### Inline Chat
+- L65: ### Quick Chat (VS Code only)
+- L69: ### When to Use Which
+- L84: ## Slash Commands
+- L88: ### Common Commands (VS Code, October 2026)
+- L106: ### Examples
+- L122: ## Workspace-Aware Chat
+- L146: ## Chat Participants (`@`-mentions) — Legacy
+- L159: ## Chat Threads and History
+- L161: ### Sessions in VS Code
+- L165: ### Threads in JetBrains
+- L170: ### When to Start a New Thread
+- L176: ### Context Length
+- L182: ## Repository Custom Instructions
+- L186: ### The Files
+- L205: ### What Belongs in Instructions vs Prompts
+- L218: ## Copilot Extensions → MCP Migration
+- L224: ### Using MCP in Copilot Today
+- L231: ### If You Built an Extension
+- L237: ## Models and AI Credits
+- L241: ### Lineup (as of October 2026)
+- L259: ### AI Credits
+- L270: ### Picking a Model
+- L279: ## Patterns That Work
+- L281: ### Pattern: Explain → Modify → Test
+- L292: ### Pattern: Walk the Stack Trace
+- L306: ### Pattern: "Adopt the Pattern from File X"
+- L314: ### Pattern: Constrained Refactor
+- L330: ### Pattern: Draft Commit Message from Staged Diff
+- L338: ### Pattern: Architectural Sketches
+- L354: ## Troubleshooting
+- L356: ### "Sorry, I can't help with that" / Refusals
+- L362: ### Replies Are Generic / "Library-of-the-Week"
+- L369: ### Replies Are Outdated
+- L375: ### Streaming Stops Mid-Response
+- L380: ### Inline Chat Diff Is Wrong
+- L386: ### `@workspace` "Doesn't Work" Anymore
+- L391: ### Chat Panel Is Slow to Open
+- L398: ## Related Guides
+
+## `guides/github-copilot/cli-guide.md`
+- L1: # GitHub Copilot CLI Guide
+- L9: ## Table of Contents
+- L31: ## Overview
+- L37: ### Key Features
+- L49: ### Requirements
+- L57: ## Installation
+- L97: ## Authentication
+- L122: ## Interactive Usage
+- L130: ### Handy Input Tricks
+- L137: ### Modes: Standard, Plan, Autopilot
+- L145: ### Useful Keyboard Shortcuts
+- L159: ## Slash Commands
+- L197: ## Permissions, Approvals, and Sandboxing
+- L204: # Allow git and file writes without prompting; never allow rm or git push
+- L224: ## Model Selection
+- L232: ### Bring Your Own Model (BYOK) and Local Models
+- L248: ## MCP Servers
+- L258: ## Custom Instructions
+- L272: ## Custom Agents
+- L291: ## Skills, Hooks, and Plugins
+- L299: ## Programmatic (Non-Interactive) Mode
+- L310: # Output only the agent's response (no usage stats)
+- L313: # Machine-readable JSONL output
+- L316: # Resume the most recent session in this directory / pick an older one
+- L320: # Run a dynamic workflow you've already created (public preview), no chat prompt
+- L328: ## Sessions, Remote Steering, and Delegation
+- L339: ## Usage and Billing
+- L348: ## Migrating from gh-copilot
+- L369: ## Troubleshooting
+- L371: ### `copilot: command not found`
+- L376: ### Authentication Errors
+- L382: ### Copilot Won't Touch Files in a Directory
+- L386: ### Something Odd Is Loaded (or Missing)
+- L391: ### Help Commands
+- L405: ## Resources
+- L415: ## Related Guides
+
+## `guides/github-copilot/ide-guide.md`
+- L1: # GitHub Copilot IDE Guide
+- L7: ## Table of Contents
+- L21: ## Overview
+- L37: ## VS Code
+- L41: ### Setup
+- L51: ### Inline Suggestions
+- L83: ### Chat Surfaces
+- L94: ### Built-In Agents: Ask, Plan, Agent
+- L106: ### MCP Servers
+- L128: ### Workspace Context
+- L134: ## JetBrains IDEs
+- L138: ### Install
+- L146: ### Inline Completions
+- L161: ### Chat
+- L175: ### IDE-Specific Settings
+- L183: ### Working with IntelliJ-Style Refactors
+- L193: ## Visual Studio
+- L197: ### Install
+- L204: ### Features
+- L212: ### Keyboard Shortcuts (default)
+- L223: ### Caveats
+- L230: ## Neovim and Vim
+- L234: ### Install Completions
+- L256: ### Default Mappings
+- L276: ### Filetype Filtering
+- L287: ### Chat (Neovim only)
+- L311: ### Vim (Not Neovim)
+- L317: ## Emacs
+- L321: ### Install Completions
+- L338: ### Chat
+- L347: ### Caveats
+- L354: ## Jupyter Notebooks
+- L358: ### VS Code Notebook Route
+- L370: ## Keyboard Shortcut Reference
+- L374: ### Completions
+- L386: ### Chat
+- L398: ## Per-IDE Troubleshooting
+- L400: ### VS Code
+- L415: ### JetBrains
+- L428: ### Visual Studio
+- L442: ### Vim / Neovim
+- L452: ### Emacs
+- L461: ### Notebooks (VS Code)
+- L469: ## Choosing an IDE for Copilot
+- L481: ## Related Guides
+
+## `guides/github-copilot/README.md`
+- L1: # GitHub Copilot Guide
+- L7: ## Table of Contents
+- L22: ## Overview
+- L26: ### Available Products
+- L60: ### Key Features
+- L78: ## Installation
+- L80: ### Prerequisites
+- L85: ### Enable Copilot
+- L96: ### Install IDE Extension
+- L98: #### VS Code
+- L108: #### JetBrains IDEs
+- L115: #### Vim/Neovim
+- L125: ### Install Copilot CLI
+- L130: # npm (all platforms)
+- L133: # macOS/Linux via Homebrew
+- L136: # Windows via WinGet
+- L139: # macOS/Linux via install script
+- L142: # Launch
+- L148: ## Copilot in IDE
+- L150: ### Code Completions
+- L164: ### Comment-to-Code
+- L170: # Function to validate email address using regex
+- L171: # Copilot suggests:
+- L198: ### Multiple Suggestions
+- L208: ### Function Generation
+- L213: # Copilot completes the implementation
+- L216: ### Test Generation
+- L220: # Generate test for this function
+- L221: # Copilot suggests test cases
+- L226: ## Copilot Chat
+- L228: ### Accessing Chat
+- L240: ### Common Chat Commands
+- L272: ### Slash Commands
+- L293: ### Context Awareness
+- L310: ## Copilot CLI
+- L314: ### Interactive Use
+- L317: # Start a session in your project directory
+- L320: # Then ask in plain language:
+- L333: ### Key Slash Commands
+- L346: ### Programmatic Use
+- L349: # One-shot prompt (scripts, CI)
+- L352: # Resume your last session
+- L356: ### Approvals
+- L364: ## Copilot Cloud Agent
+- L368: ### What is Cloud Agent?
+- L372: ### Workflow
+- L391: ### Setup
+- L397: ### Third-Party Agents
+- L401: ### Best Practices
+- L416: ## GitHub Copilot App
+- L430: ## Best Practices
+- L432: ### Getting Better Suggestions
+- L436: # Good: Specific context
+- L437: # Parse ISO 8601 datetime string and return timezone-aware datetime object
+- L442: # Less specific
+- L443: # Parse datetime
+- L449: # Good
+- L452: # Less clear
+- L458: # Instead of one massive function
+- L459: # Break into smaller, focused functions
+- L473: ### IDE Settings
+- L494: ### Security Considerations
+- L511: ### Performance Tips
+- L525: ## Advanced Usage
+- L527: ### Multi-line Completions
+- L534: ### Custom Prompts
+- L538: # TODO: Implement with retry logic and exponential backoff
+- L539: # Use requests library, max 3 retries
+- L540: # Raise custom exception on failure
+- L544: ### Workspace-aware Features
+- L554: # Copilot will match your existing auth implementation
+- L555: # It sees AuthService is already defined elsewhere
+- L562: ### Integration with GitHub
+- L582: ## Comparison with Claude Code
+- L584: ### When to Use GitHub Copilot
+- L601: ### When to Use Claude Code
+- L618: ### Using Both Together
+- L632: ## Troubleshooting
+- L634: ### Copilot Not Working
+- L638: # Verify Copilot status in VS Code
+- L639: # View → Output → GitHub Copilot
+- L641: # Check subscription
+- L644: # Check network connection
+- L645: # Copilot requires internet access
+- L648: ### No Suggestions Appearing
+- L656: ### Poor Quality Suggestions
+- L664: ### CLI Not Working
+- L667: # Reinstall the standalone CLI
+- L670: # Check that the npm global bin directory is on PATH
+- L673: # Authenticate inside the CLI
+- L684: ### Rate Limiting
+- L693: ## Keyboard Shortcuts
+- L695: ### VS Code
+- L710: ### CLI
+- L721: ## Resources
+- L723: ### Official Documentation
+- L729: ### Community Resources
+- L734: ### Support
+- L741: ## Pricing
+- L770: ## Next Steps
+- L780: ## Related Guides
+
+## `guides/github-copilot/workspace-guide.md`
+- L1: # Copilot Cloud Agent (formerly the coding agent; successor to Copilot Workspace)
+- L9: ## Table of Contents
+- L26: ## Overview
+- L34: ## How Cloud Agent Works
+- L49: ## Getting Started
+- L51: ### Prerequisites
+- L56: ### Ways to Hand the Agent a Task
+- L78: ### Writing Tasks the Agent Does Well With
+- L91: ## Third-Party Agents (Claude and Codex)
+- L104: ## Configuring the Agent Environment
+- L142: ## Custom Instructions, Agents, Skills, and Hooks
+- L161: ## MCP Servers
+- L167: ## When to Use Cloud Agent
+- L183: ## Plans and Billing
+- L191: ## Limitations
+- L202: ## Tips and Patterns
+- L204: ### Pattern: Issue Templates Built for the Agent
+- L208: ### Pattern: Review Like a Senior, Not a Spectator
+- L212: ### Pattern: Batch the Boring Work
+- L216: ### Pattern: Setup Steps as a Living Contract
+- L220: ### Pattern: One Source of Truth for Conventions
+- L224: ### Pattern: Same Issue, Different Agents
+- L230: ## Troubleshooting
+- L232: ### Copilot Doesn't Appear as an Assignee
+- L237: ### The Agent's PR Fails CI on Missing Tools
+- L242: ### Sessions Time Out
+- L246: ### The PR Misses the Point
+- L251: ### Firewall / Network Errors in the Session Log
+- L257: ## Related Guides
+
+## `guides/mcp-servers/advanced.md`
+- L1: # Advanced MCP Topics
+- L9: ## Table of Contents
+- L26: ## What changed in 2026-07-28
+- L49: ## The stateless core: no handshake, no sessions
+- L73: ### Keeping state without sessions
+- L77: ### Serving both eras
+- L83: ## Elicitation and multi round-trip requests
+- L142: ## Notifications and `subscriptions/listen`
+- L162: ## Long-running work: progress and the Tasks extension
+- L164: ### Progress notifications
+- L202: ### Tasks (`io.modelcontextprotocol/tasks`)
+- L214: ## Deprecated: Sampling, Roots, and Logging
+- L228: ## Extensions: MCP Apps, auth, and more
+- L244: ## Multi-tenant hosted servers
+- L248: ### Identity per request
+- L277: ### Tenant isolation
+- L281: ### Rate limiting and quotas
+- L285: ### Shared resources
+- L289: ### Versioning across users
+- L300: ## Observability and telemetry
+- L304: ### OpenTelemetry instrumentation
+- L337: ### Metrics
+- L348: ### Logging conventions
+- L352: ### Trust and audit platforms
+- L365: ## Security model
+- L369: ### Capability negotiation
+- L373: ### Authorization (HTTP transport)
+- L384: ### Attacks to design against
+- L396: ### Sandboxing — the server author's job
+- L408: ### Prompt injection and tool-call defense
+- L419: ### Secrets handling
+- L427: ## Federation: MCP servers calling other MCP servers
+- L468: ## Bridging non-MCP tools
+- L472: ### OpenAPI → MCP
+- L480: ### LangChain / LlamaIndex tool → MCP
+- L484: ### Shell scripts → MCP
+- L510: ## Where to go next
+
+## `guides/mcp-servers/building.md`
+- L1: # Building an MCP Server
+- L11: ## Table of Contents
+- L37: ## Choose your stack
+- L52: ## TypeScript walkthrough
+- L56: ### Project scaffold (TS)
+- L89: ### Hello world server
+- L138: ### Adding tools with Zod schemas
+- L175: ### Adding resources
+- L224: ### Adding prompts
+- L255: ### Switching to Streamable HTTP
+- L295: ## Python walkthrough
+- L299: ### Project scaffold (Python)
+- L329: ### Hello world with MCPServer
+- L356: ### Tools, resources, prompts
+- L415: ### Streamable HTTP in Python
+- L423: # ... register tools/resources/prompts ...
+- L438: # ... register ...
+- L453: ## Schema design
+- L469: ## Error handling
+- L473: ### Tool execution error (model-visible)
+- L514: ### Protocol error (host-visible)
+- L520: ### Don't leak
+- L531: ## Logging
+- L561: ## Testing with the Inspector
+- L566: # TS
+- L569: # Python
+- L589: ## Automated tests
+- L648: ## Versioning
+- L664: ## Publishing
+- L666: ### npm
+- L669: # 1. Confirm package.json: name (scoped or not), version, bin entry, files array.
+- L670: # 2. Build.
+- L672: # 3. Smoke-test the published shape.
+- L674: # 4. Login + publish.
+- L681: ### PyPI
+- L690: ### Docker
+- L706: ### MCP Bundles (`.mcpb`)
+- L710: ### The official MCP Registry
+- L743: ## Operational checklist before you ship
+- L767: ## Next
+
+## `guides/mcp-servers/catalog-specialized.md`
+- L1: # MCP Server Catalog — Productivity, Cloud, Communication, Data & Governance
+- L11: ## Table of Contents
+- L21: ## Productivity & Design
+- L23: ### Notion MCP
+- L46: ### Linear MCP
+- L69: ### Atlassian MCP (Jira + Confluence)
+- L93: ### Sentry MCP
+- L114: ### Stripe MCP
+- L137: ### Figma MCP
+- L160: ## Cloud Services
+- L162: ### AWS MCP
+- L186: ### Google Cloud MCP
+- L212: ### Azure MCP
+- L236: ### Vercel MCP
+- L256: ## Communication
+- L258: ### Slack MCP
+- L284: ## Data & Analytics
+- L286: ### Jupyter MCP
+- L297: ### ClickHouse MCP
+- L323: ## Agent Governance & Trust
+- L327: ### Veriswarm.ai
+- L366: ### LangSmith
+- L392: ### Arize Phoenix
+
+## `guides/mcp-servers/catalog.md`
+- L1: # MCP Server Catalog
+- L26: ## Table of Contents
+- L46: ## Development
+- L48: ### GitHub MCP
+- L90: ### Filesystem MCP
+- L118: ### Git MCP
+- L139: ### Memory MCP
+- L166: ### Sequential Thinking MCP
+- L186: ## Databases
+- L188: ### PostgreSQL MCP
+- L210: ### SQLite MCP
+- L232: ### MongoDB MCP
+- L255: ### Neon MCP
+- L276: ### Supabase MCP
+- L297: ## Infrastructure
+- L299: ### Kubernetes MCP
+- L327: ### Docker MCP Toolkit
+- L353: ### Terraform MCP
+- L375: ### Cloudflare MCP
+- L397: ## Quality & Testing
+- L399: ### Playwright MCP
+- L426: ### MCP Tools Py (formerly MCP Code Checker)
+- L449: ### Semgrep MCP
+- L470: ## Documentation
+- L472: ### Context7 MCP
+- L499: ### Mintlify MCP CLI
+- L515: ### MarkItDown MCP (Microsoft)
+- L530: ## Web & APIs
+- L532: ### Puppeteer MCP
+- L539: ### Brave Search MCP
+- L562: ### Fetch MCP
+- L584: ### Firecrawl MCP
+- L606: ## Installation Guide
+- L608: ### Quick Setup
+- L638: ## Configuration Examples
+- L640: ### Complete Development Setup
+- L683: ## Resources
+- L694: ## Contributing
+
+## `guides/mcp-servers/configuration.md`
+- L1: # MCP Configuration Reference
+- L9: ## Table of Contents
+- L24: ## Anatomy of an MCP config entry
+- L68: ## Field reference
+- L70: ### `type`
+- L74: ### `command` + `args` (stdio only)
+- L80: ### `env` (stdio only)
+- L94: ### `cwd` (stdio only)
+- L98: ### `url` + `headers` (HTTP only)
+- L113: ### `disabled`
+- L117: ### `autoApprove` (Cline, Cursor, Windsurf) / `permissions` (Claude Code)
+- L121: ### `timeout`
+- L125: ### Host-specific keys
+- L137: ## Scoping: project vs. user vs. system
+- L156: ### Commit-safe project config
+- L181: ## Tool allow / deny lists
+- L185: ### Claude Code
+- L217: ### Cline / Windsurf
+- L235: ### Cursor
+- L239: ### Recommended default posture
+- L251: ## Multiple instances of the same server
+- L296: ## Conditional / environment-driven config
+- L300: ### 1. Env-var gated entries via wrapper script
+- L304: # scripts/mcp-pg-prod.sh
+- L321: ### 2. Per-profile config files
+- L331: ### 3. Direnv-managed `.envrc`
+- L336: # .envrc
+- L343: ### 4. Enterprise config templating
+- L349: ## Concurrency and parallel tool calls
+- L363: ## Timeouts and lifecycle tuning
+- L374: # Server startup timeout (ms)
+- L377: # Tool execution timeout (ms) — for long-running tools like browser automation
+- L385: ## Common pitfalls
+- L387: ### Secret leakage in committed config
+- L396: ### PATH surprises on macOS
+- L403: ### Working directory surprises
+- L407: ### Stale env after rotating a secret
+- L411: ### Mixed transports for the same server
+- L415: ### Over-broad allowlists
+- L419: ### Unicode and quoting in args
+- L423: ### Multiple hosts fighting over the same stdio server
+- L427: ### Server upgrades silently breaking workflows
+- L431: ### Forgetting to delete entries
+- L437: ## Reference: full annotated config
+- L531: ## Next
+
+## `guides/mcp-servers/guide.md`
+- L1: # Model Context Protocol (MCP): Conceptual Guide
+- L11: ## Table of Contents
+- L26: ## What is MCP?
+- L49: ## Why MCP exists: the M × N problem
+- L85: ## The client / server / transport model
+- L89: ### Host
+- L95: ### Client
+- L99: ### Server
+- L103: ### Transports
+- L124: ### Protocol layer
+- L130: ## The three primitives: tools, resources, prompts
+- L134: ### Tools — model-controlled actions
+- L156: ### Resources — application-controlled data
+- L170: ### Prompts — user-controlled templates
+- L186: ### Control-model summary
+- L198: ## Lifecycle of an MCP session
+- L202: ### 2026-07-28: stateless, self-describing requests
+- L227: ### 2025-11-25 and earlier: initialize handshake + session
+- L240: ## MCP vs. other integration models
+- L244: ### vs. OpenAI function calling / Anthropic tool use
+- L254: ### vs. ChatGPT plugins (deprecated)
+- L258: ### vs. LangChain tools / LlamaIndex tools / framework-native tools
+- L264: ### vs. REST / OpenAPI
+- L268: ### vs. gRPC / Thrift / Cap'n Proto
+- L272: ### vs. shell commands / direct subprocess execution
+- L278: ## Where MCP fits in the agent stack
+- L310: ## What MCP is not
+- L322: ## Adoption snapshot (late 2026)
+- L342: ## Further reading
+
+## `guides/mcp-servers/installation.md`
+- L1: # Installing MCP Servers
+- L9: ## Table of Contents
+- L28: ## Before you install
+- L40: ## Three packaging models
+- L44: ### 1. npm (Node-based servers)
+- L49: # One-shot run (no install)
+- L52: # Global install
+- L65: ### 2. uvx (Python-based servers)
+- L70: # One-shot run
+- L73: # Pin version
+- L81: # or
+- L83: # or
+- L93: ### 3. Docker
+- L114: ## Per-host installation
+- L116: ### Claude Code
+- L121: # Add an stdio server (everything after -- is the launch command)
+- L124: # Add it to the project scope instead (writes .mcp.json, shareable with the team)
+- L127: # Add a hosted HTTP server
+- L130: # Add with env vars (don't put secrets on the command line — see below)
+- L133: # List installed servers
+- L136: # Remove a server
+- L168: ### Claude Desktop
+- L200: ### Cursor
+- L220: ### Cline
+- L245: ### Continue
+- L272: ### Windsurf
+- L276: ### Zed
+- L295: ### Custom clients (SDK)
+- L328: # pip install "mcp>=2"
+- L350: ## Secrets and environment variables
+- L354: ### 1. `${VAR}` substitution
+- L370: # ~/.zshrc or ~/.bashrc
+- L375: ### 2. OS keychain via helper command
+- L389: ### 3. Hosted MCP servers with OAuth
+- L402: ### Anti-patterns to avoid
+- L411: ## Verifying an install with the Inspector
+- L416: # Run against an stdio server
+- L419: # Run against an stdio server with env vars
+- L424: # Run against a Streamable HTTP server (CLI mode)
+- L447: ## Common install failures and how to debug them
+- L466: ## Next
+
+## `guides/skills/catalog.md`
+- L1: # Curated Skill Catalog
+- L9: ## How to Use This Catalog
+- L23: ## Category 1: Code Quality
+- L27: ### 1.1 `code-review`
+- L37: ### 1.2 `refactor-clean`
+- L47: ### 1.3 `test-generate`
+- L57: ### 1.4 `tdd-cycle`
+- L67: ### 1.5 `find-bugs`
+- L77: ### 1.6 `simplify`
+- L87: ## Category 2: Documentation
+- L91: ### 2.1 `readme-generate`
+- L99: ### 2.2 `codemap-generate`
+- L107: ### 2.3 `doc-explain`
+- L115: ### 2.4 `api-docs-generate`
+- L123: ### 2.5 `changelog-generate`
+- L131: ### 2.6 `architecture-decision-record`
+- L139: ## Category 3: Workflow Automation
+- L143: ### 3.1 `commit`
+- L153: ### 3.2 `create-pr`
+- L161: ### 3.3 `address-github-comments`
+- L169: ### 3.4 `update-claude-md`
+- L179: ### 3.5 `branch-from-issue`
+- L187: ### 3.6 `release`
+- L195: ## Category 4: Data and Analytics
+- L199: ### 4.1 `csv-explore`
+- L207: ### 4.2 `schema-diff`
+- L215: ### 4.3 `sql-explain`
+- L223: ### 4.4 `parse-and-summarize`
+- L231: ## Category 5: DevOps and Infrastructure
+- L235: ### 5.1 `k8s-manifest-generate`
+- L243: ### 5.2 `terraform-module-scaffold`
+- L251: ### 5.3 `dockerfile-optimize`
+- L259: ### 5.4 `gha-workflow-scaffold`
+- L267: ### 5.5 `helm-chart-scaffold`
+- L275: ### 5.6 `aws-cost-audit`
+- L283: ## Category 6: Language-Specific
+- L287: ### 6.1 `python-type-coverage`
+- L295: ### 6.2 `typescript-strict-migrate`
+- L303: ### 6.3 `golang-test-table`
+- L311: ### 6.4 `rust-error-refactor`
+- L319: ### 6.5 `react-component-extract`
+- L327: ### 6.6 `django-security-review`
+- L335: ### 6.7 `swift-concurrency-migrate`
+- L343: ### 6.8 `kotlin-coroutines-review`
+- L351: ## Category 7: Security
+- L355: ### 7.1 `security-review`
+- L365: ### 7.2 `audit-dependencies`
+- L375: ### 7.3 `secrets-scan`
+- L383: ### 7.4 `csp-builder`
+- L391: ### 7.5 `gdpr-data-handling`
+- L399: ## Category 8: AI / Agent Engineering
+- L403: ### 8.1 `prompt-optimize`
+- L411: ### 8.2 `eval-harness-scaffold`
+- L419: ### 8.3 `skill-creator`
+- L429: ### 8.4 `mcp-server-scaffold`
+- L439: ### 8.5 `agent-design-review`
+- L447: ## Category 9: Debugging and Diagnostics
+- L451: ### 9.1 `error-trace`
+- L459: ### 9.2 `smart-debug`
+- L469: ### 9.3 `incident-response`
+- L477: ### 9.4 `performance-profile`
+- L485: ## Category 10: Onboarding and Knowledge
+- L489: ### 10.1 `onboard-codebase`
+- L497: ### 10.2 `runbook-from-incident`
+- L505: ### 10.3 `pair-programming-mode`
+- L513: ## Adopting Skills From Other Sources
+- L532: ## Skills Worth Writing First
+- L544: ## Pruning the Catalog
+- L557: ## Submitting to This Catalog
+- L569: ## Further Reading
+
+## `guides/skills/creating.md`
+- L1: # Creating Skills: Step by Step
+- L11: ## 1. Before You Write
+- L15: ### 1.1 Does this need to be a skill?
+- L19: ### 1.2 What's the smallest useful version?
+- L23: ### 1.3 Who's the intended user?
+- L33: ## 2. Anatomy of the Skill Folder
+- L74: ## 3. Writing the SKILL.md
+- L78: ### 3.1 Frontmatter
+- L116: ### 3.2 Writing the description
+- L142: ### 3.3 Body structure
+- L147: # Skill Name
+- L151: ## When to Use
+- L155: ## Prerequisites
+- L159: ## Procedure
+- L163: ## Verification
+- L167: ## References
+- L171: ## Anti-Patterns
+- L180: ## 4. Writing the Procedure
+- L184: ### 4.1 Numbered steps
+- L202: ### 4.2 Branching
+- L214: ### 4.3 Tool calls
+- L230: ### 4.4 Stopping conditions
+- L240: ### 4.5 Use the model's strengths
+- L246: ## 5. Bundling Supporting Files
+- L250: ### 5.1 References
+- L270: ### 5.2 Templates
+- L288: ### 5.3 Scripts
+- L318: ### 5.4 Examples
+- L342: ## 6. The `allowed-tools` Decision
+- L346: ### 6.1 Start with nothing
+- L351: # Good: exactly the commands the procedure runs
+- L354: # Dangerous: pre-approves any shell command, any file write
+- L358: ### 6.2 Restricting is a different field
+- L362: ### 6.3 Why each tool is a risk to pre-approve
+- L376: ### 6.4 Composing with hooks
+- L382: ## 7. Testing a Skill
+- L386: ### 7.1 Functional test: does it work?
+- L396: ### 7.2 Loading test: does it auto-load when it should?
+- L402: ### 7.3 Negative test: does it stay quiet when it shouldn't?
+- L408: ### 7.4 Cross-environment test
+- L412: ### 7.5 Regression test
+- L422: ## 8. Iterating on the Description
+- L435: ### 8.1 Concrete triggers
+- L442: ### 8.2 Concrete anti-triggers
+- L451: ## 9. Publishing as Part of a Plugin
+- L455: ### 9.1 Plugin layout
+- L474: ### 9.2 Manifest
+- L489: ### 9.3 Distribution
+- L497: ### 9.4 Documentation for installers
+- L510: ## 10. Versioning
+- L518: ### 10.1 What's "breaking" for a skill?
+- L525: ### 10.2 Changelog
+- L530: # Changelog
+- L532: ## 2.0.0 — 2026-05-23
+- L534: ### Breaking
+- L537: ### Added
+- L540: ## 1.3.0 — 2026-04-12
+- L544: ### 10.3 Deprecation
+- L557: ## 11. Common First-Skill Mistakes
+- L575: ## 12. A Worked Example: Building `/audit-dependencies` From Scratch
+- L579: ### Step 1: One-line purpose
+- L583: ### Step 2: Identify the procedure
+- L594: ### Step 3: Draft the body
+- L597: # Audit Dependencies
+- L599: ## When to Use
+- L602: ## Procedure
+- L622: ## Verification
+- L627: ## References
+- L631: ## Anti-Patterns
+- L637: ### Step 4: Bundle assets
+- L641: ### Step 5: Write frontmatter
+- L662: ### Step 6: Test
+- L668: ### Step 7: Iterate
+- L674: ## 13. Skill Maintenance
+- L678: ### 13.1 Review schedule
+- L683: ### 13.2 Health signals
+- L701: ## 14. Creating Checklist
+- L721: ## 15. Further Reading
+- L728: ### External
+
+## `guides/skills/guide.md`
+- L1: # Claude Skills: A Working Guide
+- L13: ## 1. What a Claude Skill Actually Is
+- L28: ## 2. The Skill-as-Slash-Command Model
+- L43: ## 3. Auto-Loading vs User-Invocation
+- L47: ### 3.1 User invocation
+- L56: ### 3.2 Auto-loading
+- L65: ### 3.3 The Description Is the Bug
+- L85: ## 4. Skill Scope
+- L98: ### 4.1 Picking a scope
+- L108: ## 5. Metadata and Allowed Tools
+- L140: ### 5.1 `allowed-tools`
+- L153: ### 5.2 Other useful fields
+- L169: ## 6. Skill Discovery
+- L173: ### 6.1 `/skills` and slash-command listings
+- L177: ### 6.2 Autocomplete
+- L181: ### 6.3 Auto-loading
+- L189: ## 7. When to Write a Skill vs Something Else
+- L197: ### 7.1 Use a one-shot prompt when
+- L203: ### 7.2 Use a skill when
+- L211: ### 7.3 Use an agent / sub-agent when
+- L219: ### 7.4 Decision tree
+- L230: ### 7.5 Skills and agents are not mutually exclusive
+- L238: ## 8. Anatomy of a Useful Skill
+- L242: ### 8.1 Clear name
+- L246: ### 8.2 Sharp description
+- L250: ### 8.3 Step-by-step body
+- L271: ### 8.4 Bundled assets
+- L280: ### 8.5 Anti-pattern callouts
+- L284: ### 8.6 Verification step
+- L290: ## 9. Where Skills Live in the Toolchain
+- L312: ## 10. Patterns for Effective Skills
+- L314: ### 10.1 The Recipe Skill
+- L318: ### 10.2 The Reference Skill
+- L324: ### 10.3 The Pipeline Skill
+- L330: ### 10.4 The Wrap-a-Tool Skill
+- L336: ### 10.5 The Onboarding Skill
+- L342: ## 11. Skill Anti-Patterns
+- L346: ### 11.1 The Kitchen Sink Skill
+- L350: ### 11.2 The Whispered Skill
+- L354: ### 11.3 The Documentation Skill
+- L358: ### 11.4 The Lying Description
+- L362: ### 11.5 The Skill Without Verification
+- L366: ### 11.6 The Bash-Happy Skill
+- L370: ### 11.7 The Stale Skill
+- L376: ## 12. Distribution and Governance
+- L378: ### 12.1 Project skills as part of the repo
+- L382: ### 12.2 User skills as personal toolkit
+- L386: ### 12.3 Plugin distribution
+- L399: ### 12.4 Versioning
+- L409: ## 13. Skills, Agents, MCP: How They Fit Together
+- L430: ## 14. Maturity Stages of a Skill
+- L446: ## 15. Cost and Performance Considerations
+- L459: ## 16. Skill Review Checklist
+- L483: ## 17. Further Reading
+- L490: ### External
+- L499: ## 18. FAQ
+- L524: ## 19. From Skill to Plugin
+
+## `guides/skills/templates/basic-skill/examples/example-input.md`
+- L1: # Example Input
+
+## `guides/skills/templates/basic-skill/examples/example-output.md`
+- L1: # Example Output
+
+## `guides/skills/templates/basic-skill/references/notes.md`
+- L1: # Reference Notes
+
+## `guides/skills/templates/basic-skill/SKILL.md`
+- L14: # Basic Skill Template
+- L18: ## When to Use
+- L24: ## Prerequisites
+- L34: ## Procedure
+- L47: ## Verification
+- L55: ## References
+- L60: ## Anti-Patterns
+- L67: ## Examples
+- L74: ## Notes for the Skill Author
+
+## `guides/skills/templates/skill-with-script/references/validation-rules.md`
+- L1: # Validation Rules
+
+## `guides/skills/templates/skill-with-script/SKILL.md`
+- L10: # Pre-approve only the bundled scripts, scoped to this skill's own folder.
+- L11: # Everything else (Write, Edit, other Bash) still goes through normal
+- L12: # permission checks. ${CLAUDE_SKILL_DIR} is a Claude Code substitution.
+- L14: # Claude Code extensions (remove before uploading to claude.ai / the Skills API):
+- L24: # Skill With Script Template
+- L30: ## When to Use
+- L36: ## When Not to Use
+- L44: ## Prerequisites
+- L56: ## Procedure
+- L62: ### Step 1: Discover
+- L72: ### Step 2: Validate
+- L84: ### Step 3: Plan
+- L96: ### Step 4: Execute
+- L107: ### Step 5: Verify
+- L119: ### Step 6: Report
+- L124: ## Verification
+- L132: ## Rollback
+- L145: ## References
+- L151: ## Bundled Scripts
+- L162: ## Anti-Patterns
+- L175: ## Examples
+- L183: ## Failure Modes
+- L194: ## Notes for the Skill Author
+
+## `guides/vscode/agent-mode.md`
+- L1: # Agent Mode in VS Code
+- L7: ## Table of Contents
+- L28: ## What Agent Mode Is
+- L46: ## Enabling and Entering Agent Mode
+- L72: ## The Agentic Loop
+- L88: ## Plan and Autopilot
+- L101: ## Tools
+- L122: ## Referencing Tools with `#`
+- L138: ## Toolsets (Deprecated)
+- L158: ## Approvals and Confirmations
+- L181: ## Terminal Auto-Approval
+- L209: ## Agent Sandboxing
+- L224: ## The Request Budget: `chat.agent.maxRequests`
+- L242: ## Steering, Queueing, and Stopping
+- L260: ## Language Model Selection
+- L264: ### Auto
+- L268: ### Picking a specific model and effort
+- L274: ### Managing models and Bring-Your-Own-Key
+- L292: ## Where Agents Run
+- L316: ## Settings Reference
+- L339: ## Related Guides
+
+## `guides/vscode/best-practices.md`
+- L1: # VS Code Agentic Best Practices
+- L7: ## Table of Contents
+- L23: ## The Short Version
+- L35: ## Pick the Right Mode for the Job
+- L52: ## Approvals and Trust
+- L56: ### The default posture is correct
+- L64: ### Terminal allow-listing, done right
+- L73: ### Allow all, Autopilot, and `chat.tools.global.autoApprove` are not for your workstation
+- L77: ### Turn on sandboxing
+- L85: ## Scope the Agent's Tools
+- L96: ## Keep the Request Budget Honest
+- L107: ## Customization Discipline
+- L128: ## MCP Hygiene
+- L140: ## Reviewing Agent Output
+- L151: ## Security Posture
+- L169: ## Anti-Patterns
+- L186: ## Related Guides
+
+## `guides/vscode/customization.md`
+- L1: # Customizing VS Code's AI Behavior
+- L7: ## Table of Contents
+- L27: ## Mechanisms and Their Timings
+- L53: ## Harnesses Read Different Files
+- L72: ## Custom Instructions
+- L76: ### Workspace-wide: `.github/copilot-instructions.md` or `AGENTS.md`
+- L81: # Project conventions
+- L91: ### User-level instructions
+- L95: ### Precedence
+- L103: ## Scoped Instructions with `applyTo`
+- L141: ## AGENTS.md and CLAUDE.md
+- L161: ## Custom Agents (formerly Chat Modes)
+- L167: ### Locations
+- L176: ### File format
+- L221: ### Creating one
+- L229: ## Agent Skills
+- L233: ### Locations
+- L269: ## Prompt Files
+- L304: ### Running a prompt file
+- L316: ## Variables in Prompt Files
+- L333: ## Hooks
+- L367: ## Agent Plugins
+- L381: ## Language Model Selection
+- L391: ## Settings Reference
+- L417: ## Choosing the Right Mechanism
+- L433: ## Related Guides
+
+## `guides/vscode/mcp-servers.md`
+- L1: # MCP Servers in VS Code
+- L7: ## Table of Contents
+- L27: ## VS Code as an MCP Client
+- L39: ## Two Formats, Two Harnesses
+- L90: ## Server Configuration Fields
+- L92: ### stdio fields
+- L106: ### http / sse fields
+- L119: ## stdio Servers
+- L144: ## HTTP and SSE Servers
+- L170: ## Secret Prompts: the `inputs` Array
+- L217: ## Variable Substitution
+- L234: ## User-Level and Auto-Discovered Servers
+- L236: ### User-level config
+- L240: ### Auto-discovery from other tools
+- L251: ## Adding and Managing Servers
+- L272: ## The MCP Feature Set
+- L291: ## Sandboxing MCP Servers
+- L321: ## Dev Container MCP Config
+- L348: ## Organization Policy
+- L368: ## Security Notes
+- L385: ## Related Guides
+
+## `guides/vscode/README.md`
+- L1: # Visual Studio Code as an Agentic AI Environment
+- L7: ## Table of Contents
+- L23: ## Overview
+- L48: ## How VS Code Relates to GitHub Copilot
+- L72: ## Harnesses: Who Runs the Agent
+- L92: ## Built-in Agents: Ask, Plan, Agent
+- L110: ## Agent Mode in One Minute
+- L124: ## The Customization Surface
+- L143: ## MCP in VS Code
+- L172: ## Where Configuration Lives
+- L209: ## Setup Checklist
+- L220: ## What This Guide Does Not Cover
+- L234: ## Related Guides
+
+## `README.md`
+- L1: # AI Agent Guidebook
+- L11: ## ⚠️ AI-Generated Content Disclaimer
+- L27: ## Overview
+- L31: ## What's Inside
+- L33: ### 🤖 AI Assistant Guides
+- L45: ### 🔌 MCP Servers
+- L53: ### 🎭 Agents & Orchestration
+- L61: ### 🎯 Claude Skills
+- L69: ### 📋 Templates
+- L79: ### 📊 Comparisons & Best Practices
+- L86: ### 💡 Examples
+- L96: ## Quick Start
+- L98: ### Choose Your Tool
+- L102: # Read the Claude Code guide
+- L105: # Copy CLAUDE.md template to your project
+- L111: # Read the Copilot guide
+- L114: # Install the standalone Copilot CLI
+- L120: # Read the Codex guide
+- L123: # Install Codex CLI
+- L129: # Personal Google accounts: Antigravity CLI
+- L132: # Code Assist Standard/Enterprise or paid API keys: Gemini CLI
+- L136: ### Set Up MCP Servers
+- L139: # Copy the MCP configuration template into your project as .mcp.json
+- L140: # (Claude Code's project-scope MCP config)
+- L143: # Edit with your server configuration
+- L146: # Or add servers via the CLI instead:
+- L150: ### Create Multi-Agent System
+- L153: # Copy AGENTS.md template to your project
+- L156: # Customize for your workflow
+- L162: ## Repository Structure
+- L258: ## Key Features
+- L260: ### Claude Code
+- L269: ### GitHub Copilot
+- L277: ### OpenAI Codex
+- L284: ### Google Antigravity & Gemini CLI
+- L292: ## Use Cases
+- L294: ### Choose the Right Tool
+- L322: ## Getting Started Guides
+- L324: ### For Beginners
+- L330: ### For Advanced Users
+- L339: ## Examples & Case Studies
+- L341: ### Real-World Applications
+- L363: ## Best Practices
+- L365: ### Prompting
+- L372: ### Context Management
+- L379: ### Multi-Agent Systems
+- L386: ### Security
+- L395: ## Contributing
+- L399: ### How to Contribute
+- L409: ## Resources
+- L411: ### Official Documentation
+- L421: ### Community Resources
+- L427: ### Related Projects
+- L435: ## License
+- L441: ## Contact
+- L449: ## Changelog
+
+## `SECURITY.md`
+- L1: # Security Policy
+- L3: ## Reporting a Vulnerability
+- L7: ### How to Report
+- L21: ### What to Expect
+- L29: ### Response Timeline
+- L38: ## Scope
+- L40: ### In Scope
+- L60: ### Out of Scope
+- L69: ## Security Best Practices
+- L71: ### For Users of This Repository
+- L94: ### For Contributors
+- L111: ## Common Security Considerations
+- L113: ### AI-Generated Code
+- L128: ### MCP Servers
+- L142: ### Secrets Management
+- L159: ### Template Security
+- L170: ## Security Checklist
+- L172: ### For Code Examples
+- L185: ### For Configuration Examples
+- L194: ### For Documentation
+- L204: ## Security Resources
+- L206: ### OWASP Resources
+- L211: ### AI Security
+- L215: ### General Security
+- L219: ### Secure Coding
+- L225: ## Vulnerability Disclosure Policy
+- L227: ### Our Commitments
+- L239: ### Your Responsibilities
+- L251: ## Security Updates
+- L263: ## Questions?
+
+## `SUPPORT.md`
+- L1: # Support
+- L7: ## Table of Contents
+- L18: ## Getting Help
+- L20: ### Before Asking for Help
+- L36: ### What to Include When Asking for Help
+- L55: ## Documentation
+- L57: ### Available Guides
+- L72: ### Quick Links
+- L86: ## Common Issues
+- L88: ### Documentation Issues
+- L113: ### Tool-Specific Issues
+- L135: ## Contact Methods
+- L137: ### GitHub Issues
+- L151: ### GitHub Discussions
+- L167: ### Email
+- L180: ## Community
+- L182: ### How to Engage
+- L202: ### Community Guidelines
+- L211: ## Professional Support
+- L213: ### For Organizations
+- L223: ### For Tool Support
+- L239: ## Resources
+- L241: ### Official Documentation
+- L253: ### Learning Resources
+- L270: ## FAQ
+- L272: ### General Questions
+- L290: ### Technical Questions
+- L310: ## Response Times
+- L319: ## Feedback
+- L335: ## Thank You
+
+## `templates/AGENTS.md`
+- L1: # Multi-Agent System Design
+- L7: ## What AGENTS.md Is — and Isn't
+- L36: ## Overview
+- L40: ### Agent Architecture
+- L64: ## Agent Definitions
+- L66: ### 1. Research Agent
+- L108: ### 2. Architecture Agent
+- L152: ### 3. Coding Agent
+- L198: ### 4. Testing Agent
+- L243: ### 5. Documentation Agent
+- L287: ### 6. QA Agent
+- L332: ### 7. DevOps Agent
+- L377: ### 8. Data Agent
+- L418: ## Agent Communication Protocol
+- L422: ### Message Format
+- L442: ### Response Format
+- L464: ## Orchestration Patterns
+- L466: ### 1. Sequential Workflow
+- L503: ### 2. Parallel Workflow
+- L532: ### 3. Iterative Workflow
+- L565: ### 4. Hub-and-Spoke Workflow
+- L601: ### 5. Pipeline Workflow
+- L627: ## State Management
+- L629: ### Memory Persistence
+- L659: ### Checkpoint System
+- L668: ### Agent Context Sharing
+- L678: ## Best Practices
+- L680: ### Agent Design
+- L694: ### Orchestration
+- L708: ### Communication
+- L724: ## Example Workflows
+- L726: ### Complete Feature Development
+- L771: ### Bug Fix Workflow
+- L798: ### Documentation Update
+- L820: ## Agent Invocation
+- L822: ### Automatic Invocation
+- L831: ### Explicit Invocation
+- L839: ### Multi-Agent Invocation
+- L852: ## Monitoring & Debugging
+- L854: ### Agent Status Tracking
+- L863: ### Debugging Failed Agents
+- L872: ### Performance Monitoring
+- L883: ## Custom Agent Creation
+- L885: ### 1. Document the role here
+- L890: ### 9. Custom Agent Name
+- L907: ### 2. Define the dispatchable subagent in .claude/agents/
+- L924: ### 3. Use the custom agent
+- L934: ## Troubleshooting
+- L936: ### Agent Not Spawning
+- L944: ### Agent Timeout
+- L951: ### Agent Miscommunication
+- L958: ### State Inconsistency
+- L967: ## Resources
+- L976: ## Notes
+- L978: ### Agent Limitations
+- L984: ### Performance Considerations
+- L990: ### Best Use Cases
+
+## `templates/CLAUDE.md`
+- L13: # Project Name
+- L19: ## Project Overview
+- L21: ### Purpose
+- L24: ### Goals
+- L29: ### Target Users
+- L34: ## Project Structure
+- L60: ## Technology Stack
+- L62: ### Core Technologies
+- L68: ### Development Tools
+- L73: ### Key Dependencies
+- L78: ## Development Workflow
+- L80: ### Setup
+- L82: # Clone repository
+- L86: # Install dependencies
+- L89: # Configure environment
+- L91: # Edit .env with your configuration
+- L93: # Initialize database
+- L97: ### Development
+- L99: # Start development server
+- L102: # Run tests
+- L105: # Lint code
+- L109: ### Deployment
+- L111: # Build for production
+- L114: # Deploy
+- L120: ## Claude Code Integration
+- L122: ### MCP Servers Required
+- L136: ### MCP Configuration
+- L161: ### Environment Variables
+- L166: # GitHub Integration
+- L170: # Database
+- L173: # API Keys
+- L176: # Project Paths
+- L180: ### Skills Configuration
+- L203: ## Multi-Agent Orchestration
+- L205: ### Available Agents
+- L218: ### Using Agents
+- L237: ## Coding Standards
+- L239: ### Code Style
+- L252: ### Naming Conventions
+- L268: ### Documentation
+- L304: ### Testing Standards
+- L312: # Python (pytest)
+- L343: ## Git Workflow
+- L345: ### Branch Strategy
+- L356: ### Commit Messages
+- L392: ### Pull Request Process
+- L425: ## Common Tasks
+- L427: ### Adding a New Feature
+- L438: ### Refactoring Code
+- L448: ### Debugging Issues
+- L458: ### Writing Tests
+- L468: ### Generating Documentation
+- L481: ## Quality Assurance
+- L483: ### Before Committing
+- L492: ### CI/CD Checks
+- L502: ### Manual Review
+- L513: ## Security Considerations
+- L515: ### Sensitive Data
+- L531: ### Input Validation
+- L539: ### Authentication & Authorization
+- L547: ### Dependencies
+- L551: # Check for vulnerabilities
+- L557: ## Troubleshooting
+- L559: ### Common Issues
+- L561: #### Development Server Won't Start
+- L569: #### Tests Failing
+- L577: #### Claude Code Not Working
+- L588: ## Resources
+- L590: ### Documentation
+- L595: ### External Resources
+- L600: ### Team Resources
+- L607: ## Contact
+- L616: ## Notes for Claude Code
+- L618: ### Preferences
+- L639: ### Project-Specific Conventions
+- L660: ## Changelog
+- L662: ### Version 1.0.2 (2026-10-21)
+- L665: ### Version 1.0.1 (2026-06-11)
+- L668: ### Version 1.0.0 (2025-11-04)
+
+## `templates/prompt-templates/01-explore.md`
+- L1: # 01 — Explore (build the map before touching anything)
+- L9: ## Template
+- L29: ## Quick variant (time-boxed)
+- L38: ## Notes
+
+## `templates/prompt-templates/02-plan.md`
+- L1: # 02 — Plan (strategy before code)
+- L9: ## Template
+- L39: ## Then (critical step — human in the loop)
+- L48: ## Notes
+
+## `templates/prompt-templates/03-implement.md`
+- L1: # 03 — Implement (one scoped task, with guardrails)
+- L7: ## Template
+- L32: ## Test-first variant (strong signal in interviews)
+- L41: ## Notes
+
+## `templates/prompt-templates/04-debug.md`
+- L1: # 04 — Debug (root cause, not symptom patching)
+- L7: ## Template
+- L27: ## Fast variant (when the error is self-evident)
+- L37: ## Notes
+
+## `templates/prompt-templates/05-review-verify.md`
+- L1: # 05 — Review & Verify (don't let the author grade the homework)
+- L7: ## Template
+- L28: ## Final sanity pass (end of session)
+- L38: ## Notes
+
+## `templates/prompt-templates/base-template.md`
+- No ATX headings.
+
+## `templates/prompt-templates/README.md`
+- L1: # Prompt Templates
+- L16: ## The templates
+- L26: ## Usage rules
+
+## `templates/skill-template/README.md`
+- L1: # Skill Template
+- L16: ## What's In Here
+- L30: ## How A Skill Is Loaded
+- L59: ## How To Customize
+- L61: ### Step 1: Copy and rename
+- L65: # (or the project-local equivalent: cp -r ... .claude/skills/my-skill)
+- L71: ### Step 2: Edit SKILL.md
+- L88: ### Step 3: Replace the helper script (or remove it)
+- L104: ### Step 4: Verify
+- L109: # 1. The skill's helper script (if any) runs and respects --dry-run.
+- L112: # 2. The frontmatter parses (Claude Code v2.1.233+), run on the skills dir:
+- L115: # 3. Optional: check spec conformance with the reference validator
+- L116: #    (https://github.com/agentskills/agentskills/tree/main/skills-ref)
+- L126: ## How To Install
+- L130: ### Claude Code (default)
+- L149: ### Plugin-distributed
+- L155: ### claude.ai and the Skills API
+- L163: ### Verifying it loaded
+- L176: ## Conventions Worth Knowing
+- L201: ## Anti-Patterns
+- L230: ## Versioning
+- L246: ## Related Resources
+- L259: ## Maintenance
+
+## `templates/skill-template/SKILL.md`
+- L2: # ─────────────────────────────────────────────────────────────────────────────
+- L3: # Skill metadata. Follows the open Agent Skills spec (agentskills.io) plus a few
+- L4: # Claude Code extensions, marked below. Claude Code silently ignores unknown
+- L5: # keys; claude.ai uploads and the Skills API REJECT them. Don't invent keys —
+- L6: # put your own data under `metadata`.
+- L7: # Last verified: 2026-10.
+- L8: # ─────────────────────────────────────────────────────────────────────────────
+- L10: # REQUIRED (spec). 1-64 chars: lowercase letters, digits, single hyphens; no
+- L11: # leading/trailing hyphen. MUST match this folder's name. In Claude Code it is
+- L12: # also the slash command (/example-skill).
+- L13: # Convention: <verb>-<noun>, e.g. "audit-dependencies", "scaffold-nest-resource".
+- L16: # REQUIRED (spec). Max 1,024 chars. Say what the skill does AND when to use it,
+- L17: # with concrete trigger phrases. This is the only text Claude sees before the
+- L18: # skill loads, so it decides whether the skill is ever auto-invoked.
+- L24: # OPTIONAL (spec). Environment requirements, max 500 chars. Most skills omit it.
+- L27: # OPTIONAL (spec, experimental). PRE-APPROVES these tools so they run without
+- L28: # a permission prompt during the invoking turn. It does NOT restrict other
+- L29: # tools. Keep patterns narrow; never list bare `Bash` or `Write`.
+- L30: # ${CLAUDE_SKILL_DIR} expands to this folder in Claude Code.
+- L33: # OPTIONAL (Claude Code). true = only a human can invoke it via /example-skill;
+- L34: # Claude never auto-loads it. Recommended for anything that writes files.
+- L37: # OPTIONAL (Claude Code). Shown in autocomplete after the slash command.
+- L40: # OPTIONAL (Claude Code). Names for positional arguments: $resource and
+- L41: # $target in the body below map to the first and second argument.
+- L44: # OPTIONAL (spec). License for the skill's bundled files.
+- L47: # OPTIONAL (spec). Free-form map of string keys to STRING values. Your own
+- L48: # version, owner, and catalog data live here — not as top-level keys.
+- L56: # Example Skill
+- L68: ## When To Use
+- L77: ### When NOT To Use
+- L87: ## Required Inputs
+- L101: ## Steps
+- L139: ## Example
+- L176: ## Anti-Patterns
+- L189: ## Failure Modes And How To Recover
+- L203: ## See Also
+- L215: ## Maintenance
+- L222: ### How to test this skill
+- L225: # Run the helper in dry-run mode against a scratch directory.
+- L230: ### When to bump `metadata.version`
+- L237: ### Known limitations
+
+---
+
+## Complement — matieres pedagogiques, artefacts et exercices (meme commit)
+
+**Portee de ce complement.** L'inventaire ci-dessus recense les titres ATX des 107 fichiers `.md` suivis et ne conclut rien sur leurs contenus (limite de l'en-tete, conservee telle quelle). Ce complement decrit ce que ces fichiers contiennent reellement (guidage, modeles, fragments copiables, tutoriels, etudes de cas), puis les 10 fichiers non-Markdown suivis, et nomme les sections substantielles par domaine. Les limites de l'en-tete restent valables pour l'inventaire ; aucune n'est retiree ni contredite.
+
+**Methode.** Clone epingle `34ceb815` (`git -C … remote -v` : origin `https://github.com/ai-curriculum-project/ai-agent-guidebook.git`, HEAD `2026-11-03T10:09:09-07:00`). `git ls-files` : 117 fichiers suivis = 107 `.md` + 10 non-Markdown. Lecture integrale ou ciblee des fichiers cites ; aucun script du depot n'a ete execute (contenu telecharge, traite en donnees). Les numeros de ligne renvoient a ce commit.
+
+**Non lu integralement (aucun jugement de contenu ici, les titres restent couverts par l'inventaire)** : corps de `guides/basic-setup.md`, `guides/getting-started.md`, `guides/{cursor,github-copilot,codex,antigravity,gemini-cli}/*`, `guides/agents-subagents/*`, `best-practices/{prompting,error-handling,performance}.md`, `comparisons/*`, `SECURITY.md` ; les `WALKTHROUGH.md` n'ont ete lus qu'en preambule et sur les sections citees.
+
+---
+
+### 1. Nature des contenus : guidage, modeles, fragments, tutoriels — aucune lecon executoire
+
+Le depot ne contient **aucune lecon executable** au sens d'un exercice avec fixtures, sortie attendue ou autograder. Les cinq modes presents :
+
+| Mode | Emplacement | Statut |
+|---|---|---|
+| Guidage (principes, tableaux de decision, checklists) | `best-practices/*.md`, `guides/**/*.md` | texte prescriptif |
+| Modeles a remplir | `templates/*`, `guides/skills/templates/*` | placeholders, non installes |
+| Fragments copiables dans des blocs de code | `guides/claude-code/hooks.md` L267-436, `guides/mcp-servers/building.md`, `best-practices/testing.md` | a recopier a la main |
+| Tutoriels pas-a-pas | `guides/first-steps.md`, `guides/skills/creating.md` §12, `guides/mcp-servers/building.md` | suivis par l'apprenant dans SON depot |
+| Etudes de cas narratives | `examples/*/{README,AGENTS,WALKTHROUGH}.md` | recits, fichiers d'exploitation absents (§6) |
+
+Preuves que les exercices sont hors depot ou seulement scafoldes :
+
+- `.github/workflows/ci.yml` definit un job `autograders` sur `modules/**/exercises/*/check.py` (L52-83 : « Every check.py must FAIL on its unmodified starter ») et un job `python-syntax` sur `modules/**/*.py` (L24-50) ; les deux impriment « No … — nothing to verify (placeholder repo state) » (L67 pour les autograders) et aucun repertoire `modules/` n'est suivi au commit.
+- `best-practices/harness-engineering.md` L23 renvoie les versions pratiques vers un depot frere externe : « For hands-on versions with exercises, see mod-208: Harness Engineering (… agentic-ai-engineer-learning …) » et mod-209 ; L214 detaille les six exercices de mod-209 (boucle, outils et sandbox, assemblage de prompt, gestion du contexte, subagents et MCP, observabilite).
+- Les « exercises » de l'exemple `content-generation` sont des **sorties** que le systeme genere, pas des exercices pour le lecteur (`examples/content-generation/AGENTS.md` L186-212 : « 5-10 exercises with stubs and acceptance criteria » ; `README.md` L16 : « 300+ hands-on projects »).
+
+Consequence pratique : un lecteur peut suivre et reproduire chez lui (depot, outil installe, cles), mais rien n'est auto-corrige ni reproductible sans son propre environnement.
+
+### 2. Les 10 artefacts non-Markdown — ce qui est reellement executable ou configurable
+
+| Fichier | Nature | Action / exemple precis |
+|---|---|---|
+| `.github/workflows/ci.yml` | garde CI | `markdown-lint` (L13-22), `python-syntax` (L24-50), `autograders` (L52-83) ; ne correspond a aucun fichier au commit |
+| `templates/skill-template/scripts/example.sh` | **script executable** | genere un squelette NestJS ; `--target --name --variant minimal\|full --dry-run` ; codes de sortie 0/1/2/3 (L16-20) ; refus d'ecrasement (L98-103) ; usage documente `bash scripts/example.sh --dry-run --target /tmp --name Sample` (`templates/skill-template/README.md` L110). Particularite : le fichier de test est ecrit sous `tests/<nom>/…` **relatif au CWD** alors que les autres vont sous `--target` (L85, L159) |
+| `guides/skills/templates/skill-with-script/scripts/validate.py` | **stub declare** | L3-5 et L34 disent que la logique est a remplacer ; stdlib seule ; contrat exit 0/1/2 |
+| `guides/skills/templates/skill-with-script/scripts/verify.sh` | **stub declare** | L2 et L26 ; affiche « verify.sh: $TARGET passes post-condition checks » (L27) |
+| `guides/skills/templates/skill-with-script/templates/report.md.tmpl` | modele | `{{ target_path }}`, `{{ timestamp }}`, `{{ status }}`… (L3-21) |
+| `templates/mcp-config.json` | configuration | 18 entrees serveur ; `\${ENV_VAR}` partout ; prose dans des tableaux `_comments` ; en-tete « Last updated: 2026-10-21 (MCP spec 2026-07-28…) » (L28) |
+| `templates/k8s-mcp.toml` | configuration | `read_only = true` (L9), `disable_destructive = true` (L13), `toolsets = ["core", "config"]` (L16) — double verrou en lecture seule pour un serveur K8s |
+| `.markdownlint.jsonc` | configuration | seuils assouplis pour contenu heterogene/genere (L5-7) ; commentaires citant `_meta/GUARDRAILS.md`, absent de l'arbre |
+| `.gitignore` | configuration | une seule entree : `.aicg/` |
+| `LICENSE` | licence | MIT (« Copyright (c) 2025 AI Infrastructure Curriculum ») |
+
+Les sept scripts de hooks de `guides/claude-code/hooks.md` (`format.sh` L267-279, `guard-large-writes.sh` L300-309, `scan-bash.sh` L315-336, `inject-ticket-context.sh` L340-356, `pre-commit-gate.sh` L375-391, `verify-build.sh` L409-419, `session-start.sh` L425-436) sont **complets mais seulement dans les blocs de code** : aucun n'est livre comme fichier.
+
+### 3. Tutoriels pas-a-pas (le plus proche d'une lecon)
+
+- `guides/first-steps.md` (588 lignes) : parcours de 7 jours avec budget de temps par jour. Day 1 (L23-182) : `.cursorignore`, JSON `permissions.deny` (L89-104), modele de regles projet (L120-168), verification par trois questions (« What does this project do? Where is the main entry point? What's the test command? », L172-180). Day 2 edition multi-fichiers (L188-227). Day 3 dispatch, dont headless `claude -p "Audit src/components/ for unused imports and report a list. Do not modify files."` (L265). Day 4 premier hook (L300-351, JSON L306-326). Day 5 skill ou MCP : SKILL.md `pr-description` (L368-403), `claude mcp add --transport http github https://api.githubcopilot.com/mcp/` (L423), regle Cursor (L438-453). Day 6 revue (L461-501), Day 7 retrospective (L505-531), anti-patterns (L535-548). Prerequis : depot de l'apprenant, outil installe ; aucune fixture.
+- `guides/skills/creating.md` §12 (L575-670) : construction de `/audit-dependencies` en 7 etapes, annoncee « A 30-minute build » (L577). Test d'un skill en §7 (L382-418) avec `skill-creator`, `claude plugin eval` (v2.1.269+), `claude plugin validate .claude/skills`, `skills-ref validate` (L416-418).
+- `guides/mcp-servers/building.md` : parcours TypeScript (L52-136 : scaffold L56-87, serveur hello-world L89-136) et Python (L295-356), verification en 5 etapes par l'Inspector (L561-585), tests automatises TS et Python (L589-634), publication npm/PyPI/Docker/`.mcpb` (L664-739). Code complet dans les fences, non livre.
+- `guides/claude-code/hooks.md` : semantique des codes de sortie 0/2 (L197-215), matching (L219-233), exemples reels (L248-436), gouvernance multi-agents (L440-457), debogage (L499-566, dont `echo "exit: $?"` L521-523 et la garde anti-boucle L547-562). Le seul « lab » possible suppose de creer soi-meme les fichiers.
+
+### 4. Modeles (`templates/`) — ce qu'ils sont et ne sont pas
+
+- `templates/CLAUDE.md` (680 lignes) : menu a remplir. Sa propre note d'en-tete (L1-11) demande de garder un CLAUDE.md sous ~200 lignes et de supprimer toute section deductible du code — le modele lui-meme est encyclopedique et rempli de placeholders (« Project Name », « Goal 1 »). Il cite des skills (`code-validator`, `test-generator`, `documentation-writer`, L184-197) et des agents (`research-agent`…`qa-agent`, L211-216) qui ne sont pas des fichiers.
+- `templates/AGENTS.md` (1002 lignes) : document de conception explicite — « It does not register or configure dispatchable agents » (L7-11) ; les formats JSON de messages sont « illustrative design artifacts … not parsed configuration » (L420). Le fichier recommande de definir les subagents dans `.claude/agents/<nom>.md` (L11, L32, L909-921).
+- `templates/prompt-templates/` : `base-template.md` + `01-explore` … `05-review-verify`, ossature Explore -> Plan -> Implement -> Verify (`README.md` L7-14), regles d'usage L26-32 (ne pas sauter le plan, une tache par prompt, rendre « done » executable, revue en session separee).
+- `templates/skill-template/` : `README.md` avec une etape 4 « Verify » (L104-117 : dry-run de `example.sh`, `claude plugin validate ~/.claude/skills`, `skills-ref validate ./my-skill`) ; `SKILL.md` avec « How to test this skill » (L222-228), « When to bump metadata.version » (L230-235) et « Known limitations » honnetes (L237-240 : conventions NestJS codees en dur, Bash 4+ requis, echec sur Bash 3.2 de macOS).
+- `guides/skills/templates/basic-skill/` : placeholders assumes (`examples/example-input.md` L3 « Replace with… », `examples/example-output.md` L3, `references/notes.md` L3).
+- `guides/skills/templates/skill-with-script/` : conseil « stub scripts that always exit 0 » pour exercer la procedure avant la logique reelle (SKILL.md L200-201), section « Notes for the Skill Author » a supprimer avant livraison (L196, L209), et rappel que `allowed-tools` pre-approuve sans restreindre (L210-211). Ses renvois `examples/run-small-input/` et `examples/run-with-validation-failure/` (L179-181) pointent des repertoires **absents** de l'arbre suivi.
+- `guides/skills/catalog.md` : une cinquantaine de skills decrits (quoi, quand, source) ; aucun fichier de skill n'est suivi ; L19 renvoie aux skills fournis par Claude Code et a `anthropics/skills`.
+
+### 5. Sections substantielles par domaine (chemin + lignes + action/exemple)
+
+**5.1 Workflows et harnais**
+
+- `best-practices/harness-engineering.md` : harnais interne/externe (L27-40) ; guides vs capteurs et computationnel vs inferentiel (L44-67) ; table des surfaces par outil et deux regles (« always-true dans le fichier d'instructions, sometimes-true dans un skill » ; « permissions = si l'appel tourne, hooks = ce qui l'entoure », L71-89) ; table erreur -> controle (L93-113 ; L95 « When the agent makes the same mistake twice, fix the harness, not the prompt » ; L111 « Write error messages for the agent ») ; AGENTS.md carte (L117-152) ; travail long avec liste JSON de features (L156-178) ; **evaluer un changement de harnais** (L182-197) ; construire vs configurer (L201-214) ; anti-patterns (L218-229, L225 « Test hooks by piping sample event JSON into them ») ; checklist L233-246.
+- `best-practices/agentic-workflow.md` : Explore -> Plan -> Implement -> Commit (L30-39) ; signal de verification et Stop hook **exit code 2** (L43-51) ; `/clear` apres ~2 corrections ratees, `/compact <instructions>`, checkpoints (L55-61) ; subagents dont revue adverse (L67-74) ; headless `claude -p`, `--output-format json`, `--allowedTools`, `--permission-mode auto` (L78-84) ; checklist L88-95.
+- `guides/claude-code/agents.md` : isolation par worktree (L196-220), fichier d'agent personnalise (L250-280), surcharge de modele (L300-331), heritage/restriction des outils (L335-368), motifs reels (L372-414), gouvernance de flottes (L438-456), debogage (L460-468).
+- `guides/claude-code/hooks.md` : cycle de vie (L25-54), configuration imbriquee (L60-114), stdin JSON (L159-177), codes de sortie (L197-215), exemples (L248-436), securite (L483-495), debogage (L499-566).
+
+**5.2 Contexte**
+
+- `best-practices/context-management.md` : fenetres par modele « as of October 2026 » (L37-62) ; budget 200K — compacter des 160K, au-dela de 180K les tours anciens tombent silencieusement (L80-95) ; budget 1M — plafond pratique ~700K (L97-111) ; inclure/exclure (L115-150) ; `permissions.deny` JSON (L156-180) avec la mise en garde « defense in depth, not an absolute security boundary » (L186) et ce que les fichiers d'ignore ne font **pas** (L201-205) ; raccourcis de reference par outil (L209-270) ; resume/re-amorcage/compact, dont `/compact Preserve: … Drop: …` (L274-330, L327) ; ordre compatible avec le cache et cout des hits (L332-400) ; auto-compaction (L404-437) ; diagnostics `/cost`, `/context`, `count_tokens` (L441-480) ; checklist L483-509.
+- Etat entre sessions : `best-practices/harness-engineering.md` L156-178 (fichier de progression + liste de features) ; forks d'agents qui heritent de la conversation : `guides/claude-code/agents.md` L175-184.
+
+**5.3 Evaluation et tests**
+
+- `best-practices/testing.md` : deux surfaces de test (L24-31) ; cas limites par prompt (L52-61) ; mutation/fuzzing et property-based (L71-128, exemple `hypothesis` L100-128) ; test differentiel (L163-170) ; golden files pour prompts (L189-247) ; `promptfoo` (L259-280) et LangSmith (L288-300) ; taxonomie des evals (L324-332) ; metriques de snapshot (L340-359) ; jeux de retention (L361-366) ; A/B (L368-377) ; CI (L381-442) avec budget de vitesse « if CI takes longer than 10 minutes … developers will route around it » (L413) et budgets de cout par PR (L419-426) ; revue humaine (L446-488) ; checklist L492-511.
+- Evaluer un harnais comme un systeme : `best-practices/harness-engineering.md` L182-197 (10-30 taches reelles, une variable a la fois, plusieurs essais, `claude -p … --output-format json`, taux de reussite/cout/tours, jeu retenu a l'ecart, `--max-turns`, `--max-budget-usd`).
+- `guides/skills/creating.md` §7 (L382-418) : tests fonctionnel, de chargement, negatif, multi-environnement, de regression, avec l'outillage cite.
+- `examples/code-review/WALKTHROUGH.md` : validateur de citation qui supprime un finding hors bornes (L491-500) — mecanisme d'evaluation concret, en prose.
+
+**5.4 Securite**
+
+- `best-practices/security.md` : modele de menace — « treat the AI assistant as a junior contractor with full keyboard access » (L24-34) ; secrets (L38-102 : `gitleaks`/`trufflehog` L48, Vault L73-75, rotation apres exposition L98-102) ; injection de prompt (L106-161, mitigations L129-139, exemple L141-152, PromptBench/garak/Patronus et « maintain a corpus of known-bad fixtures » L154-161) ; sandboxing (L165-259 : `git worktree add ../myrepo-agent feature/new-thing` L174, Dockerfile L183-192, egress L196-202, deny/allow JSON L210-231, limite des regles par prefixe L235, permissions MCP L237-249, auto-accept « don't » L251-259) ; validation des sorties (L263-329) ; chaine d'approvisionnement et slopsquatting (L333-388, L337-350) ; auditabilite (L392-442) ; durcissement, dont « Pin server versions … not `latest` » (L460-494, L492) ; checklist L498-543.
+- `guides/claude-code/hooks.md` L483-495 : les hooks projet sont un vecteur de chaine d'approvisionnement (L487), et `claude -p` ne montre jamais la boite de confiance (L495) — d'ou `--bare` ou `--settings '{"disableAllHooks": true}'`.
+- `guides/skills/creating.md` §6 (L342-378) : `allowed-tools` est une **pre-approbation**, pas un bac a sable ; L374 note pour les relecteurs (un skill de depot s'applique meme en `claude -p` dans un dossier jamais approuve).
+- Config sure par defaut fournie : `templates/k8s-mcp.toml` (lecture seule + destructif desactive) et `templates/mcp-config.json` (placeholders, serveurs archives signales avec leurs remplacants maintenus).
+
+**5.5 Gouvernance des agents**
+
+- `best-practices/agent-governance.md` : pourquoi la gouvernance devient un goulot (L25-40) ; quatre dimensions (L42-55) ; notation de confiance (L57-136 : entrees L63-71, politique YAML L77-93, OPA/Rego L97-110, scoring sensible au risque L118-136) ; garde-fous (L140-207 : pseudo-code L154-190, bibliotheques L192-198) ; identite portable (L209-257 : SPIFFE L224-229, claims JWT L235-245) ; registre d'audit inalterable (L259-303, chaine de hachage L280-285) ; construire vs acheter (L305-340, « $300-$3000/month » L338) ; architecture de reference (L434-472) ; par ou commencer (L481-495) ; checklist L499-532.
+- `guides/claude-code/agents.md` L438-456 (« Governance for Multi-Agent Fleets »).
+- `templates/AGENTS.md` : roles, contrats et motifs d'orchestration en prose (sequentiel, parallele, iteratif, hub-and-spoke, pipeline), sans enregistrer d'agents.
+
+### 6. `examples/` — etudes de cas narratives, fichiers d'exploitation absents
+
+Chaque repertoire d'exemple ne contient que `README.md`, `AGENTS.md` et `WALKTHROUGH.md` (verifie par glob au commit). Les walkthroughs se declarent « real-shaped » et non transcriptions reelles (`examples/code-review/WALKTHROUGH.md` L3, `examples/devops-automation/WALKTHROUGH.md` L3).
+
+- `examples/code-review/README.md` : disposition avec la mention explicite « (in your real repo, you would add:) » pour `.review/`, `findings/`, `audit/`, `.github/workflows/ai-review.yml`, `policies/*.yaml` (L88-106) ; « Project Stats » (L25-31) et « Failure Modes Observed in Production » (L187-197) ; modele de severite (L171-183). Lancement : `claude --mcp-config .review/mcp-config.json` (WALKTHROUGH L29-31) — fichier non fourni.
+- `examples/data-pipeline/README.md` : meme marqueur « you would add » pour `.pipeline/`, `dbt_project.yml`, etc. (L151-171) ; le Quickstart copie les trois `.md` puis affirme que « AGENTS.md and `.claude/agents/` are picked up automatically » (L248-249) — `.claude/agents/` n'existe pas dans l'exemple.
+- `examples/devops-automation/README.md` : disposition L151-170 (meme marqueur) ; « Failure Modes Observed in Production — We have run this pattern across about 18 months » (L191-203, anecdote de cout L203) ; Veriswarm comme option de porte pre-execution (L207-209) ; Quickstart L215-236 (meme promesse `.claude/agents/`).
+- `examples/content-generation/README.md` : revendications de production (L3-18 : « production content generation system », 200 000+ mots, 24 depots, 300+ exercices) ; architecture en **5 phases** (L24-47) ; « Files in This Example » (L493-506) liste `CLAUDE.md`, `sample-output/lecture-notes.md`, `exercise-stub.py`, `solution.py`, `checkpoints/checkpoint-structure.md` — **aucun n'est suivi** ; `WALKTHROUGH.md` L384 recapitule les totaux.
+- `examples/content-generation/AGENTS.md` L9-11 : document de conception, « does not register or configure dispatchable agents » ; les subagents invocables (`.claude/agents/*.md`) ne sont pas fournis.
+
+### 7. Limites mesurees et points de vigilance (s'ajoutent a celles de l'en-tete)
+
+1. **Contenu auto-declare genere par IA** : `README.md` L13-19 (« generated content may contain errors, inaccuracies, or outdated information », « Test code examples in safe environments »).
+2. **Historique de fabrication documente** : `CHANGELOG.md` L66-98 (audit d'exactitude) — `.claudeignore` inexistant (L69), schema de hook plat invalide (L70), pins de version fabriques (L77), sous-commandes Gemini CLI fabriquees (L88), commandes `claude code --agents/--mcp/--task` fabriquees dans les quatre exemples (L98) ; L114 « Built out aspirational README content (~25 new files) » ; L132 « README now reflects what actually exists ».
+3. **Depot maintenu par un editeur** : `README.md` L464 « Maintained by VeriSwarm.ai » ; section dediee `best-practices/agent-governance.md` L344-411 (produit, integration, **tarifs** L388-395, « most-built-out » L346) ; entree MCP `templates/mcp-config.json` L250-265 ; `examples/devops-automation/README.md` L207-209. Une table d'alternatives existe (agent-governance L415-430), ce qui tempere sans annuler la promotion.
+4. **Chiffres internes incoherents** : Veriswarm « 65+ tools » (`agent-governance.md` L368) contre « 100+ tools » (`templates/mcp-config.json` L253) ; README L343-347 attribue a l'exemple content-generation « 8-phase multi-agent workflow » et « 50+ MCP servers integrated », alors que l'exemple decrit 5 phases (L24-47) et « MCP Servers Used: 8+ including GitHub, Memory, Filesystem » (L18).
+5. **Pins contradictoires** : `security.md` L492 exige des versions epinglees et donne `@modelcontextprotocol/server-postgres@0.6.2` en exemple, paquet que `templates/mcp-config.json` L61-68 declare archive ; le meme fichier utilise `@latest` pour kubernetes (L95), playwright (L131) et slack (L148).
+6. **Contradiction `/agents` au meme commit** : `templates/AGENTS.md` L30 et L922 renvoient a `/agents` ; `templates/CLAUDE.md` L663 indique que la reference `/agents` a ete retiree parce que l'interface a disparu en v2.1.198.
+7. **References mortes a des artefacts** : « Files in This Example » (`examples/content-generation/README.md` L493-506) ; `examples/run-small-input/` et `examples/run-with-validation-failure/` (`guides/skills/templates/skill-with-script/SKILL.md` L179-181) ; `.claude/agents/` des trois Quickstarts d'exemples ; `_meta/GUARDRAILS.md` cite par `.markdownlint.jsonc` L5-7 ; `Quality Guard MCP` nomme dans `templates/AGENTS.md` (L166, L212, L299) et `examples/content-generation/README.md` L180, sans entree dans `guides/mcp-servers/catalog.md` (seule trace : `CHANGELOG.md` L187).
+8. **Extraits illustratifs dependant de fichiers absents** : `best-practices/testing.md` L165 (`fixtures/production-samples.jsonl`), L197-199 (`fixtures/pr-1234.*`), L236-243 (arbre `prompts/`) ; `pytest.fail` utilise sans import dans le bloc `hypothesis` (L100-128) ; pseudo-code de garde-fou auxiliaires non definis (`agent-governance.md` L154-190).
+9. **Derive de version** : `README.md` L455-457 « Version 1.2.0 / Last Updated 2026-10-21 » alors que `CHANGELOG.md` porte 1.3.0 (L29) et une section « Unreleased » (L10-20, dont `harness-engineering.md` ajoute le 2026-11-02).
+10. **Identite du depot divergente** : le clone epingle a pour origin `ai-curriculum-project/ai-agent-guidebook` (conforme a l'en-tete de ce document), tandis que `README.md` L443-445 et `CHANGELOG.md` L274 citent `ai-infra-curriculum/ai-agent-guidebook`. Aucune conclusion ici sur lequel est canonique (renommage, transfert ou fork non verifiables dans le clone).
+11. **Ancre de sommaire perimee** : `context-management.md` L12 pointe `#context-windows-by-tool-june-2026` alors que le titre L37 est « Context Windows by Model (as of October 2026) ».
+12. **L'inventaire ci-dessus est une extraction, pas une table des matieres** : il inclut des titres situes dans des blocs de code — `first-steps.md` L384/389/393 (SKILL.md d'exemple), `harness-engineering.md` L128/132/137 (AGENTS.md d'exemple), `skills/creating.md` L151-171 et L599-631 (corps de SKILL.md).
+13. **Peremption datee, assumee mais reelle** : `guides/claude-code/hooks.md` L5 « Last verified: 2026-10 … Claude Code v2.1.306 » ; `context-management.md` L37 « as of October 2026 » ; `guides/skills/catalog.md` L19 « As of October 2026 ». Aucune de ces affirmations externes n'a ete re-verifiee dans ce complement.
+14. **Catalogue sans livraison** : `guides/skills/catalog.md` decrit une cinquantaine de skills, mais aucun fichier de skill n'est suivi dans le depot.
+
+**Ce que ce complement n'etablit pas** : la qualite pedagogique des sections non lues ; l'exactitude des affirmations sur les outils externes (versions, paquets, tarifs) ; le statut reel des « production » revendiquees par les exemples ; ni la conformite des modeles a un usage donne. Ces points demanderaient une verification hors du clone.

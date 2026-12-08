@@ -140,8 +140,8 @@ Le chaînage est : dimension et bases → applications et rang → structure spe
 
 | Palier | Carnets existants |
 |---|---|
-| P0 — espaces vectoriels et dimension | [LINEAR-01-Espaces-Vectoriels-Lean](../SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb). Le carnet traite aussi familles libres, bases, dimension et Grassmann. |
-| P1 — applications linéaires et rang | [LINEAR-02-Applications-Lineaires-Lean](../SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb). |
+| P0 — espaces vectoriels et dimension | [LINEAR-01-Espaces-Vectoriels-Lean](Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb). Le carnet traite aussi familles libres, bases, dimension et Grassmann. |
+| P1 — applications linéaires et rang | [LINEAR-02-Applications-Lineaires-Lean](Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb). |
 | P2 — valeurs propres et produits scalaires | **VIDE** : les carnets prévus sur les polynômes, valeurs propres et produits scalaires ne sont pas écrits. Le permanent apparaît dans [ANALYSE-12-Comptage-Matching-Lean-Python](../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb), mais ce carnet n'enseigne pas la suite du programme d'algèbre linéaire : il reste une illustration (à vérifier), non comptée comme marche P2. |
 | P3 — formes canoniques et applications | **VIDE dans LINEAR** pour le théorème spectral, les formes canoniques, la trace et le déterminant. Le capstone [Lean-11c-Escalier-Algebre-Lineaire](../SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb) vérifie le socle et mesure la surface restante ; [Lean-12-Sensitivity-Theorem](../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb) et [Lean-13-Kochen-Specker](../SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb) sont des applications, non les marches manquantes. |
 
@@ -275,8 +275,8 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 |  | P1 | 0 | VIDE |
 |  | P2 | 3 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb` |
 |  | P3 | 2 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` |
-| Algèbre linéaire | P0 | 1 | `MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` |
-|  | P1 | 1 | `MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb` |
+| Algèbre linéaire | P0 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` |
+|  | P1 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb` |
 |  | P2 | 0 | VIDE |
 |  | P3 | 3 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb` — applications seulement, formes canoniques et produit scalaire toujours absents |
 | Nombres — élémentaire | P0 | 0 | VIDE |
