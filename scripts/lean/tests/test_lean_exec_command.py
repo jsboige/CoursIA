@@ -25,6 +25,21 @@ disque, identifiant de run, duree, numero de processus) sont masquees :
 elles dependentent de l'instant, et le calcul du budget n'est pas ce que
 cette tranche touche. Tout le reste — les verdicts, les textes de refus,
 l'ordre des refus, le budget de threads — est compare au caractere pres.
+
+**L'hote est neutralise** (mesure du 08/12, PR #31104) : le temoin a ete
+enregistre sur une machine a **2 coeurs, sous POSIX**, et son rejeu doit
+rendre la meme chose sur n'importe quel runner ou poste de travail.
+
+* le **cap machine-wide** est epingle par ``LEAN_EXEC_CAP=2`` — sans lui il
+  vaut ``max(2, min(8, cpu // 2))`` : 2 sur la machine d'enregistrement, 8
+  sur un runner a 16 coeurs ;
+* le **budget CPU** est derive du compte de coeurs de l'hote
+  (``LEAN_EXEC_RESERVE_CORES = coeurs - 2``) pour qu'il vaille 2 coeurs
+  partout : c'est ce qui rend ``binding = "cpu"`` et ``granted_jobs = 2``
+  identiques a l'enregistrement ;
+* le **nom de l'implementation native** (``posix`` / ``windows-job``) est
+  masque : c'est le nom de l'OS, pas une decision — la decision reste
+  attachee par ``lean_backend`` et ``backend_detail``.
 """
 from __future__ import annotations
 
@@ -53,13 +68,20 @@ GOLDEN_PATH = _HERE / "fixtures" / "lean_exec_command_golden.json"
 #: Le hote est neutralise : la porte des ressources ne teste pas ce que
 #: cette tranche touche, et le resultat doit rester le meme sur un runner
 #: ou sur un poste de travail.
+#:
+#: ``LEAN_EXEC_CAP`` epingle le cap machine-wide (le defaut depend du nombre
+#: de coeurs : ``max(2, min(8, cpu // 2))``). ``LEAN_EXEC_RESERVE_CORES`` est
+#: deduit de l'hote pour que le budget CPU vaille 2 coeurs PARTOUT : le
+#: temoin a ete enregistre sur une machine a 2 coeurs, ou le CPU etait la
+#: contrainte serrante (``binding = "cpu"``).
 BASE_ENV = {
     "LEAN_EXEC_WSL": "off",
+    "LEAN_EXEC_CAP": "2",
     "LEAN_EXEC_MEM_PER_JOB_MB": "1",
     "LEAN_EXEC_COMMIT_PER_JOB_MB": "1",
     "LEAN_EXEC_MIN_FREE_GB": "0",
     "LEAN_EXEC_JOBS": "4",
-    "LEAN_EXEC_RESERVE_CORES": "0",
+    "LEAN_EXEC_RESERVE_CORES": str(max(0, (os.cpu_count() or 2) - 2)),
 }
 
 #: Les valeurs qui dependentent de la machine ou de l'instant.
@@ -85,6 +107,12 @@ _NORM = [
     (re.compile(r"disk_free=[\d.]+GB"), "disk_free=<GO>GB"),
     (re.compile(r'"pid": \d+'), '"pid": <PID>'),
     (re.compile(r'"host": "[^"]*"'), '"host": "<HOTE>"'),
+    # Le nom de l'implementation native est le nom de l'OS (posix /
+    # windows-job), pas une decision : la decision reste attachee par
+    # ``lean_backend`` et ``backend_detail``.
+    (re.compile(r'"backend": "(posix|windows-job)"'), '"backend": "<NATIVE>"'),
+    # Le reserve derive de l'hote (neutralisation du budget CPU).
+    (re.compile(r'"reserve_cores": -?\d+'), '"reserve_cores": <N>'),
 ]
 
 
@@ -491,6 +519,17 @@ SCENARIOS = [
 ]
 
 
+#: Le temoin decrit le backend natif **POSIX** : l'enfant y herite du
+#: stdout du parent, donc sa sortie precede la sortie de l'organe. Sous
+#: Windows, l'enfant confine **perd** cette sortie (l'organe le documente :
+#: capture par fichier, #15666 case 1) — la sortie observee y est
+#: structurellement differente et le rejeu n'y a pas de sens.
+POSIX_SEULEMENT = pytest.mark.skipif(
+    os.name == "nt",
+    reason="le temoin decrit le backend natif POSIX ; sous Windows l'enfant "
+           "confine n'herite pas du stdout du parent (#15666 case 1)")
+
+
 def _lake_key(root: Path) -> str:
     return le._lake_key(root)
 
@@ -539,6 +578,7 @@ def _rejouer(spec: dict) -> dict:
         shutil.rmtree(td, ignore_errors=True)
 
 
+@POSIX_SEULEMENT
 def test_le_contrat_de_la_commande_est_inchange():
     """Le temoin de contrat : la commande rend la MEME chose qu'avant.
 
