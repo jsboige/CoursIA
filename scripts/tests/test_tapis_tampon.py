@@ -372,6 +372,7 @@ def _main(monkeypatch, tmp_path, *, tampons: dict, journal: list[dict], projet, 
     monkeypatch.setattr(ts, "lire_page_gh",
                         lambda *a, **k: ([], {"hasNextPage": False, "endCursor": None}))
     monkeypatch.setattr(ts, "lister_prs_ouvertes_gh", list)
+    monkeypatch.setattr(ts, "lister_parents", dict)
     monkeypatch.setattr(ts.tapis_tampon, "decisions_gh", lambda *a, **k: (tampons, journal))
 
 
@@ -410,11 +411,13 @@ def test_tirer_rend_un_tampon_ecarte_sans_retenir(monkeypatch, tmp_path, capsys)
 
 def test_tirer_sans_tampon_ne_rapporte_rien(monkeypatch, tmp_path, capsys):
     """Sans tampon ni ecart, ni la ligne d'etat ni le journal ne changent : c'est le
-    tirage d'avant, mot pour mot sur la ligne d'etat."""
+    tirage d'avant, mot pour mot sur la ligne d'etat -- au champ des parents pres
+    (table vide ici : aucune propagation), qui est le seul ajout du residu 3."""
     _main(monkeypatch, tmp_path, tampons={}, journal=[], projet=None, projet_dec={})
     assert ts.main(["tirer", "--n", "5"]) == 0
     out = capsys.readouterr().out
-    assert "decisions : aucun Project configure ; PR ouvertes : 0 lues." in out
+    assert ("decisions : aucun Project configure ; PR ouvertes : 0 lues ; "
+            "parents : 0 paire(s).") in out
     assert "Tampon #" not in out and "[TAMPON]" not in out
 
 

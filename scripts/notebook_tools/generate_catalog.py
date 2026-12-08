@@ -34,7 +34,6 @@ import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import quote
 
 if __package__:
     from .catalog_technologies import technology_for, technology_summary_lines
@@ -55,6 +54,21 @@ try:
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import catalog_git_metadata as catalog_git
+
+# #26364 (tranche T7) : la COUCHE DE RENDU de la page Markdown du catalogue
+# sort dans `scripts/ci/catalog_markdown_report.py` : l'organe garde ce qui
+# parle au disque (l'existence des cibles des liens) et passe le reste au
+# module pur.
+try:
+    import catalog_markdown_report as catalog_md
+except ImportError:  # meme shim que catalog_git_metadata
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_markdown_report as catalog_md
+
+# `truncate_at_word` vit desormais dans le module de rendu ; il est
+# reexporte ici parce que `generate_parcours.py` et ses tests l'importent
+# depuis cet organe.
+from catalog_markdown_report import truncate_at_word  # noqa: F401
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -766,17 +780,6 @@ def sanitize_title(title: str) -> str:
     title = _EMOJI_RE.sub("", title)
     title = _NOTEBOOK_PREFIX_RE.sub("", title)
     return " ".join(title.split())
-
-
-def truncate_at_word(text: str, limit: int) -> str:
-    """Truncate on a word boundary with an ellipsis instead of mid-word cuts."""
-    if len(text) <= limit:
-        return text
-    cut = text[: limit + 1]
-    boundary = cut.rfind(" ")
-    if boundary <= 0:
-        return text[:limit] + "…"
-    return cut[:boundary].rstrip() + "…"
 
 
 def extract_title(notebook: dict) -> str:
@@ -2206,72 +2209,27 @@ def scan_all_notebooks(
     return entries
 
 
-# Bucket label for notebooks that live directly at serie root (no sous-serie).
-ROOT_BUCKET = "Racine"
+def _existing_notebook_links(entries: list[dict], root: Path) -> set[str]:
+    """Les cibles de lien presentes sur le disque.
 
+    Ce qui parle au disque reste dans l'organe (#26364, tranche T7) : le
+    module pur ne regarde rien, il recoit la liste des cibles presentes et
+    decide de la mise en page. `root` est la racine sous laquelle les
+    cibles sont cherchees -- le depot, ou une racine de test.
 
-def _md_escape_cell(text: str) -> str:
-    """Escape Markdown-sensitive characters inside a table cell (#15490).
-
-    Pipes break the cell, backticks switch to code spans, square brackets open
-    link syntax -- all three appear in real notebook titles/kernels.
-    Backslash is escaped first so it cannot counterfeit the other escapes.
+    Le prefixe des liens est celui du dossier des carnets
+    (`MyIA.AI.Notebooks/`) : les chemins d'entree sont relatifs a ce
+    dossier, l'artefact Markdown vit a la racine du depot.
     """
-    text = text.replace("\\", "\\\\")
-    text = text.replace("|", "\\|")
-    text = text.replace("`", "\\`")
-    text = text.replace("[", "\\[")
-    text = text.replace("]", "\\]")
-    return text
-
-
-def _md_href(path: str) -> str:
-    """Percent-encode a repo-relative path for use as a Markdown href.
-
-    Spaces, accents and parentheses must not leak into the URL: GitHub would
-    break the link at the first space. '/' stays literal (path separators).
-    '&' also stays literal: it is a legal URL sub-delim that Markdown handles
-    raw, and Quarto's link resolver does NOT decode %26 -- encoding it broke
-    the 3 ML.Net `Data&Features` links at render time (measured, #15490).
-    """
-    return quote(path, safe="/&")
-
-
-def _serie_buckets(items: list[dict]) -> list[tuple[str, list[dict]]]:
-    """Group a serie's entries by full sous-serie path; root notebooks under Racine.
-
-    Le bucket est le CHEMIN COMPLET de sous-série (#24994) : un carnet
-    ``Serie/A/B/nb.ipynb`` vit sous ``A/B``, pas sous ``A`` -- chaque niveau de
-    l'arbre reste visible jusqu'au carnet, et les buckets restent disjoints
-    (leur somme réconcilie le total de la série, cf l'assertion des tests).
-    Markdown plafonne les headings à h6 alors que l'arbre réel descend à 5
-    niveaux de sous-série (mesuré #24994) : une heading par bucket portant le
-    chemin complet tient à toute profondeur, là où des headings imbriqués par
-    niveau casseraient. Les entrées synthétiques qui ne portent que
-    ``sous_serie`` (tests, consommateurs tiers) retombent sur ce champ.
-
-    Deterministic order: Racine first, then paths alphabetically
-    (case-insensitive, exact case as tiebreaker).
-    """
-    buckets: dict[str, list[dict]] = {}
-    for e in items:
-        name = e.get("sous_serie_path") or e.get("sous_serie") or ROOT_BUCKET
-        buckets.setdefault(name, []).append(e)
-    return sorted(
-        buckets.items(),
-        key=lambda kv: (kv[0] != ROOT_BUCKET, kv[0].lower(), kv[0]),
-    )
-
-
-def _serie_order(by_serie: dict[str, list[dict]]) -> list[str]:
-    """SERIES_ORDER first (only series present), then the rest, sorted.
-
-    A serie absent from SERIES_ORDER used to be silently dropped from the
-    report; it must still render (#15490).
-    """
-    listed = [s for s in SERIES_ORDER if s in by_serie]
-    rest = sorted(s for s in by_serie if s not in SERIES_ORDER)
-    return listed + rest
+    presents: set[str] = set()
+    for e in entries:
+        path = e.get("path")
+        if not path:
+            continue
+        rel_link = catalog_md.notebook_rel_link(path, NOTEBOOKS_DIR.name)
+        if (root / rel_link).exists():
+            presents.add(rel_link)
+    return presents
 
 
 def generate_markdown_report(entries: list[dict], repo_root: Path | None = None) -> str:
@@ -2294,150 +2252,31 @@ def generate_markdown_report(entries: list[dict], repo_root: Path | None = None)
         ``(missing)`` marker otherwise) DISTINCT from the pedagogical title.
 
     ``repo_root=None`` checks targets against the module's REPO_ROOT.
+
+    Ce qui se REND vit dans ``scripts/ci/catalog_markdown_report.py``
+    (#26364, tranche T7) : le module pur ne parle ni au disque, ni a
+    l'horloge, ni au journal. L'organe garde ce qui parle au disque --
+    l'existence des cibles des liens -- et passe le reste au module.
     """
     root = Path(repo_root) if repo_root is not None else REPO_ROOT
-    ordered = sorted(entries, key=lambda e: e.get("path", ""))
 
-    by_serie: dict[str, list[dict]] = {}
-    status_counts: dict[str, int] = {}
-    maturity_counts: dict[str, int] = {}
-    for e in ordered:
-        by_serie.setdefault(e["serie"], []).append(e)
-        status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-        m = e.get("maturity", "UNKNOWN")
-        maturity_counts[m] = maturity_counts.get(m, 0) + 1
+    # Ce qui parle au disque reste ici ; ce qui se REND part dans le module
+    # pur. Les cibles presentes sont mesurees UNE fois, avant le rendu.
+    existing_links = _existing_notebook_links(entries, root)
 
-    lines = [
-        # Quarto takes the browser-tab title from frontmatter pagetitle;
-        # without it the rendered page is titled by its file slug
-        # ("course_catalog.generated", measured 03/11 on #10921 criterion 5).
-        # The README pages get theirs from hand-written frontmatter (#24259);
-        # this file is generated, so the generator owns its title.
-        "---",
-        "pagetitle: \"CoursIA Notebook Catalog\"",
-        "---",
-        "",
-        # Page-scoped responsive guard: the 8-column notebook tables are wider
-        # than a ~400px viewport; without this rule the PAGE itself scrolls
-        # horizontally on mobile (measured: 904px scrollWidth at 400px). The
-        # style only ships in this generated page, so the rest of the Quarto
-        # site is untouched. GitHub MD rendering sanitizes <style> -- harmless.
-        "<style>",
-        "/* Wide catalog tables scroll inside the page -- never widen the page (#15490). */",
-        "#quarto-document-content table { display: block; overflow-x: auto; }",
-        "</style>",
-        "",
-        "# CoursIA Notebook Catalog",
-        "",
-        f"Total notebooks: {len(ordered)}",
-        "",
-        "## Status Summary",
-        "",
-    ]
-    for status in sorted(status_counts):
-        lines.append(f"- **{status}**: {status_counts[status]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
+    # L'ordre de publication des entrees est une regle du module : il trie
+    # par chemin, donc la page ne depend pas de l'ordre de l'appelant. Les
+    # lignes « Technology Summary » sont rendues par le module pur
+    # `catalog_technologies` ; leur compte ne depend pas de l'ordre.
+    ordered = catalog_md.order_entries(entries)
 
-    # Par technologie, pas par alias de noyau (#29416) ; le noyau brut reste lisible.
-    lines.extend(technology_summary_lines(ordered))
-
-    lines.extend(["", "## Maturity Summary", ""])
-    for maturity in sorted(maturity_counts):
-        lines.append(f"- **{maturity}**: {maturity_counts[maturity]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
-
-    series = _serie_order(by_serie)
-
-    # Aggregate serie/sous-serie table: every row is a disjoint bucket, so the
-    # column sums to the grand total exactly (asserted in tests).
-    lines.extend(["", "## Series / Sub-series Totals", ""])
-    lines.append("| Series | Sub-series | Notebooks |")
-    lines.append("|--------|-----------|-----------|")
-    for serie in series:
-        for bucket_name, bucket_items in _serie_buckets(by_serie[serie]):
-            lines.append(
-                f"| {_md_escape_cell(serie)} | {_md_escape_cell(bucket_name)} "
-                f"| {len(bucket_items)} |"
-            )
-    lines.append(f"| **TOTAL** | | **{len(ordered)}** |")
-
-    lines.extend(["", "## By Series", ""])
-    for serie in series:
-        items = by_serie[serie]
-        statuses: dict[str, int] = {}
-        maturities: dict[str, int] = {}
-        for e in items:
-            statuses[e["status"]] = statuses.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturities[m] = maturities.get(m, 0) + 1
-        status_str = ", ".join(
-            f"{_md_escape_cell(s)}:{c}" for s, c in sorted(statuses.items())
-        )
-        mat_str = ", ".join(
-            f"{_md_escape_cell(m)}:{c}" for m, c in sorted(maturities.items())
-        )
-        lines.append(f"### {serie} ({len(items)} notebooks) — {status_str} | {mat_str}")
-        lines.append("")
-        for bucket_name, bucket_items in _serie_buckets(items):
-            lines.append(f"#### {bucket_name} ({len(bucket_items)})")
-            lines.append("")
-            lines.append(
-                "| # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |"
-            )
-            lines.append(
-                "|---|----------|-------|--------|--------|----------|------------|----------|----------|-------|"
-            )
-            for i, e in enumerate(bucket_items, 1):
-                basename = Path(e["path"]).name if e.get("path") else ""
-                # Entry paths are relative to MyIA.AI.Notebooks/, but the MD
-                # artifact lives at repo root: the href AND the existence
-                # check both need the MyIA.AI.Notebooks/ prefix.
-                rel_link = (
-                    f"{NOTEBOOKS_DIR.name}/{e['path']}" if e.get("path") else ""
-                )
-                target = root / rel_link if rel_link else None
-                if target is not None and target.exists():
-                    notebook_cell = (
-                        f"[{_md_escape_cell(basename)}]({_md_href(rel_link)})"
-                    )
-                else:
-                    # Missing target: a link would 404 the rendered page --
-                    # keep the basename visible and SIGNAL the absence.
-                    notebook_cell = f"{_md_escape_cell(basename)} *(missing)*"
-                title = _md_escape_cell(truncate_at_word(e["title"], 50))
-                kernel = _md_escape_cell(truncate_at_word(e["kernel"], 30))
-                status_cell = _md_escape_cell(str(e.get("status", "")))
-                maturity_cell = _md_escape_cell(
-                    str(e.get("maturity", "UNKNOWN"))
-                )
-                duration_cell = _md_escape_cell(
-                    str(e.get("duree_estimee", ""))
-                )
-                owner_cell = _md_escape_cell(
-                    str(e.get("owner_logique", ""))
-                )
-                lines.append(
-                    f"| {i} | {notebook_cell} | {title} | {kernel} "
-                    f"| {status_cell} | {maturity_cell} | "
-                    f"{_md_escape_cell(str(e.get('difficulte') or '—'))} | "
-                    f"{_md_escape_cell(str(e.get('recherche') or '—'))} | "
-                    f"{duration_cell} | {owner_cell} |"
-                )
-            lines.append("")
-
-    # Requirements summary
-    req_counts = {
-        "API": sum(1 for e in entries if e["requires_api"]),
-        "GPU": sum(1 for e in entries if e["requires_gpu"]),
-        "Cloud": sum(1 for e in entries if e["requires_cloud"]),
-        "WSL": sum(1 for e in entries if e["requires_wsl"]),
-        "Local": sum(1 for e in entries if e["executable_locally"]),
-    }
-    lines.extend(["", "## Requirements", ""])
-    for req, count in req_counts.items():
-        lines.append(f"- **{req}**: {count} notebooks")
-
-    return "\n".join(lines)
+    return catalog_md.render_markdown_report(
+        ordered,
+        technology_lines=technology_summary_lines(ordered),
+        existing_links=existing_links,
+        series_order=SERIES_ORDER,
+        notebooks_dir_name=NOTEBOOKS_DIR.name,
+    )
 
 
 def main():

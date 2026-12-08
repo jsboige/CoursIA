@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""Decision pure de la garde de variance des runners (#15574 item 4).
+
+Ce module porte la DECISION du moniteur -- la fusion du log glissant, le
+calcul du seuil et la forme du signal -- sans parler a personne : ni reseau,
+ni disque, ni horloge, ni journal. Un organe propose, il ne fait pas
+autorite : `scripts/ci/check_runner_variance.py` collecte la fenetre
+mesuree, lit le log, appelle `decide()` et applique le verdict ; le
+workflow applique la decision rendue (une issue par signal, une ecriture du
+log vielli sur la branche de donnees).
+
+LE SEUIL EST UN CONTRAT, PAS UN PARAMETRE A AMELIORER
+------------------------------------------------------
+L'arbitrage c.5916600342 : un runner est signale quand un meme job y
+depasse 3x la mediane du pool pour ce job, au moins 2 fois sur 24 h. Les
+constantes ci-dessous (3x, 2 hits, 24 h) et les garde-fous (pool d'au moins
+4 instances, mediane d'au moins 30 s) sont ceux de l'implementation
+d'origine : les toucher change le contrat de la garde, pas son rendu.
+
+CE QUE LE MODULE NE FAIT PAS
+-----------------------------
+Il ne parle a aucune issue : la recherche d'issue par titre et l'ouverture
+d'issue sont dans le workflow (#31033 -- le log glissant ne vit plus dans le
+corps d'une issue de suivi). Il ne parle pas non plus au disque : il rend
+une decision, l'organe l'ecrit, le workflow l'applique.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+from typing import Callable
+
+DEFAULT_THRESHOLD = 3.0
+DEFAULT_MIN_HITS = 2
+DEFAULT_MIN_POOL = 4
+DEFAULT_MEDIAN_FLOOR_MINUTES = 0.5
+LOG_WINDOW_HOURS = 24.0
+
+# Le support durable du log glissant : une BRANCHE DE DONNEES, pas une issue.
+# Une branche et un fichier versionne tiennent (durable, lisibles par un
+# humain) ; un artefact de workflow expire, un cache ne dure pas, et le
+# corps d'une issue de suivi ne peut jamais etre ferme sans perdre l'etat
+# du garde.
+DATA_BRANCH = "data/runner-variance-guard"
+LOG_FILE_NAME = "runner-variance-log.json"
+ISSUE_TITLE_PREFIX = "runner-variance-guard #15574"
+
+# La derivation de l'hote physique reste la competence de l'organe de mesure
+# (measure_runner_demand.host_of) : le module la recoit, il ne la devine pas.
+HostOf = Callable[[object], str | None]
+
+
+def _parse_timestamp(value: str) -> datetime:
+    """Horodatage ISO-8601, meme regle que measure_runner_demand.parse_time.
+
+    La suite `Z` est acceptee et le fuseau est obligatoire. Une valeur
+    illisible leve une ValueError : l'appelant decide de l'ignorer ou de
+    lever, le module ne decide pas seul du contrat du log.
+    """
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    parsed = datetime.fromisoformat(text)
+    if parsed.tzinfo is None:
+        raise ValueError(f"horodatage sans fuseau : {value!r}")
+    return parsed.astimezone(timezone.utc)
+
+
+def _iso_z(value: datetime) -> str:
+    """Horodatage ISO-8601 en UTC, suffixe `Z` (meme forme que l'ecriture)."""
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _duration_minutes(job: dict) -> float | None:
+    started = job.get("started_at")
+    completed = job.get("completed_at")
+    if not started or not completed:
+        return None
+    delta = _parse_timestamp(str(completed)) - _parse_timestamp(str(started))
+    minutes = delta.total_seconds() / 60.0
+    return minutes if minutes > 0 else None
+
+
+def _median(values: list[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
+def job_key(run: dict, job: dict) -> str:
+    return f"{run.get('name') or '?'} :: {job.get('name') or '?'}"
+
+
+def find_slow_instances(
+    runs: list[dict],
+    threshold: float = DEFAULT_THRESHOLD,
+    min_pool: int = DEFAULT_MIN_POOL,
+    median_floor_minutes: float = DEFAULT_MEDIAN_FLOOR_MINUTES,
+) -> dict[str, list[dict]]:
+    """Retourne {runner_name: [instances lentes]} pour la fenetre mesuree.
+
+    Une instance est lente si sa duree depasse threshold x la mediane du pool
+    pour SA cle de job (workflow :: job). Les pools trop petits (< min_pool)
+    ou trop rapides (mediane < plancher) sont exclus : tripler 8 secondes de
+    bruit n'est pas un signal, c'est le moyen de fabriquer un garde rouge
+    permanent qu'on apprend a ignorer.
+    """
+    pools: dict[str, list[tuple[float, dict, dict]]] = {}
+    for run in runs:
+        for job in run.get("jobs", []):
+            if job.get("status") != "completed" or not job.get("runner_name"):
+                continue
+            minutes = _duration_minutes(job)
+            if minutes is None:
+                continue
+            pools.setdefault(job_key(run, job), []).append((minutes, run, job))
+
+    slow: dict[str, list[dict]] = {}
+    for key, instances in pools.items():
+        if len(instances) < min_pool:
+            continue
+        median = _median([m for m, _, _ in instances])
+        if median < median_floor_minutes:
+            continue
+        for minutes, run, job in instances:
+            if minutes > threshold * median:
+                runner = str(job["runner_name"])
+                slow.setdefault(runner, []).append({
+                    "job": key,
+                    "duration_minutes": round(minutes, 2),
+                    "pool_median_minutes": round(median, 2),
+                    "ratio": round(minutes / median, 2),
+                    "conclusion": job.get("conclusion"),
+                })
+    return slow
+
+
+def parse_log_document(text: str) -> tuple[list[dict], dict[str, int]]:
+    """Extrait le log glissant d'un document JSON.
+
+    Retourne (entries, signaled) : les entrees horaires ET l'etat de
+    signalement -- {runner: compte deja signale}. Un document illisible
+    (corrompu) rend un etat VIDE : la garde repart de zero plutot que de
+    planter, comme le faisait l'ancien corps d'issue.
+    """
+    if not text or not text.strip():
+        return [], {}
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return [], {}
+    if not isinstance(payload, dict):
+        return [], {}
+    entries = payload.get("entries")
+    signaled = payload.get("signaled")
+    return (
+        entries if isinstance(entries, list) else [],
+        {str(k): int(v) for k, v in signaled.items()}
+        if isinstance(signaled, dict) else {},
+    )
+
+
+def merge_log(
+    entries: list[dict],
+    window_slow: dict[str, list[dict]],
+    now: datetime,
+    host_of: HostOf,
+    window_hours: float = LOG_WINDOW_HOURS,
+) -> list[dict]:
+    """Fusionne le log existant avec la fenetre courante, raza 24 h.
+
+    Une entree dont l'horodatage est illisible est IGNOREE : le log reste
+    lisible, la mesure courante est conservee.
+    """
+    merged: dict[str, dict] = {}
+    for entry in entries:
+        ts = str(entry.get("ts") or "")
+        if not ts:
+            continue
+        try:
+            stamp = _parse_timestamp(ts)
+        except (ValueError, TypeError):
+            continue
+        if now - stamp > timedelta(hours=window_hours):
+            continue
+        merged[ts + "|" + str(entry.get("seq", 0))] = entry
+    stamp = _iso_z(now)
+    entry = {
+        "ts": stamp,
+        "runners": {
+            runner: {"host": host_of(runner), "slow": instances}
+            for runner, instances in window_slow.items()
+        },
+    }
+    merged[stamp] = entry
+    return sorted(merged.values(), key=lambda e: str(e.get("ts")))
+
+
+def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[dict]:
+    """Un runner est signale s'il cumule >= min_hits instances lentes sur la fenetre du log."""
+    per_runner: dict[str, dict] = {}
+    for entry in log:
+        for runner, payload in (entry.get("runners") or {}).items():
+            record = per_runner.setdefault(runner, {
+                "runner": runner, "host": payload.get("host"), "hits": [],
+            })
+            for instance in payload.get("slow", []):
+                record["hits"].append({"ts": entry.get("ts"), **instance})
+    signals = [r for r in per_runner.values() if len(r["hits"]) >= min_hits]
+    signals.sort(key=lambda r: (-len(r["hits"]), r["runner"]))
+    for signal in signals:
+        signal["hit_count"] = len(signal["hits"])
+    return signals
+
+
+def classify_new_signals(
+    signals: list[dict], signaled: dict[str, int]
+) -> tuple[list[dict], list[dict]]:
+    """Separe les signaux neufs en deux familles : OUVERTURE et CROISSANCE.
+
+    Une issue NEUVE a chaque croissance du compte remplissait l'urne : un
+    runner lent qui passe de 2 a 3 puis a 4 instances dans la journee
+    ouvrait trois issues -- dans une semaine ou le pool d'issues est deja en
+    inflation. C'est l'inverse du motif meme de #31033.
+
+    Le contrat retenu :
+    - **ouverture** : le runner n'a jamais ete signale (`signaled` ne porte
+      aucun compte pour lui, ou porte 0) -- UNE issue, a la premiere
+      traversee du seuil pour ce runner ;
+    - **croissance** : le runner a deja ete signale et son compte AUGMENTE --
+      l'issue de signal est deja ouverte, le fait se dit DEDANS, en
+      commentaire sur elle.
+
+    Le filtre par COMPTE reste le contrat de l'arbitrage : un runner dont le
+    compte ne bouge pas n'est ni re-signal ni re-commente.
+    """
+    ouverture: list[dict] = []
+    croissance: list[dict] = []
+    for signal in signals:
+        deja = signaled.get(signal["runner"], 0)
+        if signal["hit_count"] <= deja:
+            continue
+        if deja == 0:
+            ouverture.append(signal)
+        else:
+            croissance.append(signal)
+    return ouverture, croissance
+
+
+def select_new_signals(signals: list[dict], signaled: dict[str, int]) -> list[dict]:
+    """Filtre les signaux dont le compte a CHANGE depuis le dernier passage.
+
+    Sans ce filtre, un runner a N instances lentes serait re-signe a chaque
+    passage (jusqu'a 12 commentaires identiques par jour) tant que ses
+    instances restent dans la fenetre de 24 h : le compte ne change pas, il
+    n'y a rien de neuf a dire. Le delta se joue sur le COMPTE, critere de
+    l'arbitrage -- et un runner qui tombe sous le seuil perd son etat
+    (absent des signaux courants, il ne reste pas dans l'etat ecrit) : une
+    re-accumulation le re-signale.
+
+    C'est l'UNION des deux familles d'`classify_new_signals` (ouverture +
+    croissance) : le filtre ne change pas, seule la REPARTITION entre
+    « ouvrir une issue » et « commenter l'issue ouverte » est nouvelle.
+    """
+    ouverture, croissance = classify_new_signals(signals, signaled)
+    return ouverture + croissance
+
+
+def next_signaled(signals: list[dict]) -> dict[str, int]:
+    """Etat de signalement a persister apres ce passage.
+
+    Un runner absent des signaux courants n'y figure pas : son compte est
+    retombe sous le seuil, son historique de signalement ne le suit pas.
+    """
+    return {s["runner"]: s["hit_count"] for s in signals}
+
+
+def render_log_document(log: list[dict], signaled: dict[str, int]) -> str:
+    """Rend le log glissant : le document JSON ecrit sur la branche de donnees.
+
+    Le format est celui de l'ancien corps d'issue (meme charge utile, meme
+    rendu) : le fichier remplace le corps, il ne le double pas.
+    """
+    return json.dumps(
+        {"entries": log, "signaled": signaled}, ensure_ascii=False, indent=1)
+
+
+def issue_title(signal: dict) -> str:
+    """Titre de l'issue de signal : il nomme le runner et son hote."""
+    return (f"{ISSUE_TITLE_PREFIX} : runner lent {signal['runner']} "
+            f"(hote {signal['host']})")
+
+
+def render_issue_body(signal: dict) -> str:
+    """Rend le corps de l'issue de signal : runner, hote et extrait du log.
+
+    L'extrait du log est la liste des instances lentes qui ont franchi le
+    seuil (horodatage, job, duree, mediane du pool, ratio, conclusion).
+    """
+    lines = [
+        f"## SIGNAL {signal['runner']} (hote {signal['host']})",
+        "",
+        f"{signal['hit_count']} instances >= 3x la mediane du pool sur 24 h :",
+    ]
+    for hit in signal.get("hits", []):
+        lines.append(
+            f"- {hit.get('ts')} -- {hit.get('job')} : "
+            f"{hit.get('duration_minutes')} min vs mediane "
+            f"{hit.get('pool_median_minutes')} min "
+            f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+        )
+    lines += [
+        "",
+        "Garde advisory (#15574 item 4) : aucun retrait automatique -- le "
+        "retrait reste au proprietaire de l'hote.",
+        "",
+        f"Log glissant : branche `{DATA_BRANCH}`, fichier "
+        f"`{LOG_FILE_NAME}` (fenetre de 24 h).",
+    ]
+    return "\n".join(lines)
+
+
+def render_comment_body(signal: dict, previous_count: int) -> str:
+    """Rend le commentaire de CROISSANCE : le compte a bouge, l'issue reste.
+
+    L'issue de signal porte un TITRE STABLE (le runner et son hote) : la
+    croissance du compte se dit DEDANS, en commentaire, pas dans une issue
+    neuve -- une issue neuve par croissance remplissait l'urne (#31033).
+    """
+    lines = [
+        f"## CROISSANCE {signal['runner']} (hote {signal['host']})",
+        "",
+        f"Le compte passe de {previous_count} a {signal['hit_count']} instances "
+        f">= 3x la mediane du pool sur 24 h.",
+        "",
+    ]
+    for hit in signal.get("hits", []):
+        lines.append(
+            f"- {hit.get('ts')} -- {hit.get('job')} : "
+            f"{hit.get('duration_minutes')} min vs mediane "
+            f"{hit.get('pool_median_minutes')} min "
+            f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+        )
+    lines += [
+        "",
+        "Le signal est deja ouvert : cette croissance se dit ici, elle n'ouvre "
+        "pas une issue neuve (le pool d'issues ne doit pas gonfler -- #31033).",
+        "",
+        f"Log glissant : branche `{DATA_BRANCH}`, fichier "
+        f"`{LOG_FILE_NAME}` (fenetre de 24 h).",
+    ]
+    return "\n".join(lines)
+
+
+def decide(
+    runs: list[dict],
+    prior_log_text: str,
+    now: datetime,
+    host_of: HostOf,
+    threshold: float = DEFAULT_THRESHOLD,
+    min_pool: int = DEFAULT_MIN_POOL,
+    median_floor_minutes: float = DEFAULT_MEDIAN_FLOOR_MINUTES,
+    min_hits: int = DEFAULT_MIN_HITS,
+    window_hours: float = LOG_WINDOW_HOURS,
+) -> dict:
+    """Rend la decision du moniteur pour une fenetre mesuree et un log lu.
+
+    Le verdict porte ce que l'organe doit ecrire (le log vielli) et ce que
+    le workflow doit faire (les issues de signal ET les commentaires de
+    croissance). Sans signal nouveau, les deux listes sont VIDES : rien
+    n'est a ouvrir, rien n'est a commenter, et le log n'est ecrit que pour
+    vieillir.
+
+    Deux familles, deux gestes : une issue NEUVE a la premiere traversee du
+    seuil pour un runner, puis un COMMENTAIRE sur l'issue deja ouverte quand
+    son compte croit (une issue neuve par croissance remplissait l'urne).
+    """
+    entries, signaled = parse_log_document(prior_log_text or "")
+    window_slow = find_slow_instances(
+        runs, threshold=threshold, min_pool=min_pool,
+        median_floor_minutes=median_floor_minutes,
+    )
+    log = merge_log(entries, window_slow, now, host_of, window_hours=window_hours)
+    all_signals = evaluate_signals(log, min_hits=min_hits)
+    ouverture, croissance = classify_new_signals(all_signals, signaled)
+    return {
+        "runs_measured": len(runs),
+        "window_slow_runners": sorted(window_slow),
+        "log_entries": len(log),
+        "signals": ouverture + croissance,
+        "all_signals": all_signals,
+        "log_document": render_log_document(log, next_signaled(all_signals)),
+        "issues": [
+            {
+                "runner": signal["runner"],
+                "host": signal["host"],
+                "hit_count": signal["hit_count"],
+                "title": issue_title(signal),
+                "body": render_issue_body(signal),
+            }
+            for signal in ouverture
+        ],
+        "comments": [
+            {
+                "runner": signal["runner"],
+                "host": signal["host"],
+                "hit_count": signal["hit_count"],
+                "previous_count": signaled.get(signal["runner"], 0),
+                "title": issue_title(signal),
+                "body": render_comment_body(
+                    signal, signaled.get(signal["runner"], 0)),
+            }
+            for signal in croissance
+        ],
+        "advisory": True,
+    }

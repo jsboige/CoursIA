@@ -4812,8 +4812,8 @@ def _attach_absent_sha_context(data: dict) -> None:
 # (« levee_16670.md », « merged.md ») — le pointeur deviendrait une levée
 # FABRIQUEE, le defaut mesure sur #16670 (arbitrage ai-01 : corps-pointeur
 # INERTE, symetrie de la prose sans marqueur). Le garde advisory jumeau
-# check_local_path_waivers.py rend la FUITE visible sans bloquer ; ici,
-# seule l'INERTIE importe.
+# scripts/ci/check_local_path_waivers.py rend la FUITE visible sans bloquer ;
+# ici, seule l'INERTIE importe.
 _LONE_PATH_BODY_RE = re.compile(
     r"^@?(?:"
     r"[A-Za-z]:[\\/][^\s]+"  # C:\Users\...\Temp/a16670.md (separateurs mixtes)
