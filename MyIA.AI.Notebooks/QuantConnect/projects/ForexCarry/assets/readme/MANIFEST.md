@@ -130,7 +130,7 @@ Provenance de chaque figure (convention d'indexation **all-cells** du module `ex
 
 **Note historique (c.450)** : la cellule cell[3] du notebook `research.ipynb` produit une figure **dual-panel matplotlib** (`plt.subplots(1, 2, figsize=(16, 6)`) avec :
 - **Gauche** : « Correlation des rendements FX normalises » (heatmap corrélation 7×7)
-- **Droite** : « Rendement cumule normalise (devise vs USD) » (7 lignes une par devise)
+- **Droite** : « Rendement cumule normalise (devise vs USD) » (une ligne par devise)
 
 c.450 avait documenté cette figure comme **NON PRÉSENTE dans `assets/readme/`** — uniquement visible à l'exécution du notebook (inline matplotlib). Conséquence : le MANIFEST ne documentait que 6 figures sur 7 PNG effectivement produites par le notebook.
 
