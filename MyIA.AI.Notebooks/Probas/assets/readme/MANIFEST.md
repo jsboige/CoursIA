@@ -34,7 +34,7 @@ Cette série est **5ᵉ dans le rollout** à présenter exclusivement des **figu
 
 ## Conformité règles
 
-- **§A single-subject** : 1 sujet (migration doctrine #5780 Probas racine post-#7771), 1 sous-dossier, 1 fichier. Bien sous plafond 3000L.
+- **§A single-subject** : 1 sujet (migration doctrine #5780 Probas racine post-#7771), 1 sous-dossier. Bien sous plafond 3000L.
 - **§E doctrine corrigée amendée par PR #7771** (issue #5780) : format canonique post-#7771 `## <filename>.png` + champ `**Description visuelle** :` obligatoire par figure ; détecteur `scripts/notebook_tools/detect_manifest_field.py --check` exit 0 obligatoire avant merge.
 - **R1 catalog-pr-hygiene** : `git diff origin/main..HEAD -- "**/CATALOG-STATUS*" "**/COURSE_CATALOG*"` = vide. Section Probas utilise CATALOG-STATUS (lignes 3-8 du README), R1 respectée (catalogue byte-identique à main).
 - **c.187 HARD atomic** : 1 commit unique, +N/-M, 1 figure migrée, contenu c.491 byte-identity préservé (alt-text FR, contenu réel vérifié, verdict synthétique 1/1 ACCURATE, note méthodologique mono-famille matplotlib).
