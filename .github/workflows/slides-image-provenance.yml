@@ -1,0 +1,56 @@
+name: Slides image provenance
+
+# #31204 : une PR ne touchant que slides/ ne declenchait pas
+# test_image_provenance -- main est restee rouge 3 h 47 le 08/12
+# (la PR #31040 ne touchait que slides/ + la table de provenance, et le
+# filtre `paths` de scripts-tests.yml ne connaissait ni `slides/**` ni
+# `docs/reference/slides-image-provenance.*`).
+#
+# Jambe legere (quelques secondes, Python stdlib uniquement) verifiant que
+# la page + la table de provenance committées sont a jour. Son check-run
+# tombe sur la tete de la PR et devient donc automatiquement constituant
+# du PR gate (pr_gate.py agrege l'union de tous les check-runs d'une tete).
+#
+# `runs-on: ubuntu-latest` deliberement : une garde ne doit pas dependre du
+# parc qu'elle protege (#17397 -- l'incident est ne d'une saturation du pool
+# local). Aucun secret, quelques secondes de travail.
+#
+# Fichier harnais -- revue et fusion par le coordinateur ai-01.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'slides/**/slides.md'
+      - 'slides/_tools/image_provenance*'
+      - 'docs/reference/slides-image-provenance.*'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'slides/**/slides.md'
+      - 'slides/_tools/image_provenance*'
+      - 'docs/reference/slides-image-provenance.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slides-image-provenance-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  slides-image-provenance:
+    name: Slides image provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Table de provenance committee a jour (exit 1 sur derive)
+        run: python slides/_tools/image_provenance.py --repo-root . --check
