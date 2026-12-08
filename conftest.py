@@ -52,8 +52,8 @@ poursuit avec un `sys.path` casse.
 
 Le garde ci-dessous remet les repertoires de bibliotheques du Python courant
 des qu'ils manquent, avant chaque collecte et avant chaque test. Il a
-d'abord vecu en parade locale dans `cross-series/matching-cv/conftest.py`
-(#30078) ; il est ici pour toute suite, et la parade locale a ete retiree.
+d'abord vecu en parade locale, posee par #30078 dans le conftest d'une seule
+serie ; il est ici pour toute suite, et cette parade locale a ete retiree.
 """
 
 import os
