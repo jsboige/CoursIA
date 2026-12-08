@@ -1634,13 +1634,13 @@ jobs:
       #
       # Le checkout, ecarte de la re-aggregation pour ~40 s de runner par
       # sweep (#12728 : "No checkout on purpose"), revient ICI en SPARSE :
-      # scripts/pr_gate_missing.py est un fichier stdlib pur -- quelques
+      # scripts/ci/pr_gate_missing.py est un fichier stdlib pur -- quelques
       # secondes. La penurie de runners qui motivait le retrait total est
       # traitee a la source (pool dedie coursia-linux, #14283) et la cadence
       # est horaire : le cout n'est plus le meme, la promesse de fond (la
       # re-aggregation reste sans checkout) tient.
-      # scripts/pr_gate_missing_texts.py porte les libelles et les textes de
-      # remede que scripts/pr_gate_missing.py importe (#30300) : oublier cette
+      # scripts/ci/pr_gate_missing_texts.py porte les libelles et les textes de
+      # remede que scripts/ci/pr_gate_missing.py importe (#30300) : oublier cette
       # ligne arrete la jambe gate-absent sur un ImportError, lu comme un
       # simple warning -- plus rien n'est etiquete tant qu'elle manque.
       - name: Checkout sparse (gate-absent + tir-cadence organs)
@@ -1659,12 +1659,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            scripts/pr_gate_missing.py
-            scripts/pr_gate_missing_texts.py
+            scripts/ci/pr_gate_missing.py
+            scripts/ci/pr_gate_missing_texts.py
             scripts/ci/pr_gate_stale_sweep_tir.py
           sparse-checkout-cone-mode: false
           # #15197 voie (i) : mesure du taux de tir schedule. Ajouté sous
-          # le même sparse-checkout que scripts/pr_gate_missing.py pour ne
+          # le même sparse-checkout que scripts/ci/pr_gate_missing.py pour ne
           # pas multiplier les checkouts (cf. "#12728: this sweep is a
           # 2-minute job", le checkout reste une pénalité mesurée).
 
@@ -1683,7 +1683,7 @@ jobs:
           # pose). The remediation is now CAUSE-DEPENDENT (#14477): a PR in
           # conflict with main gets the conflict remedy, NEVER the empty
           # re-push (measured inert on #14220).
-          python3 scripts/pr_gate_missing.py --repo "$REPO" $DRY || {
+          python3 scripts/ci/pr_gate_missing.py --repo "$REPO" $DRY || {
             echo "::warning::gate-absent sweep failed -- nothing labeled this pass"
             exit 0
           }

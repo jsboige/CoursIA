@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-06
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -613,6 +613,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 |-----|--------|------|-----------------|
 | **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
 | **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
+| **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
 | `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
 | `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
 | `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
@@ -720,6 +721,31 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 | Usage | Exécution du carnet 02-11 (SVS/RVC) sur **CPU** — pas de GPU requis ; checkpoint v2 ungated ~55 Mo téléchargé depuis Hugging Face au premier chargement |
 
 **Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
+
+### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
+
+La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env conda, distinct de l'env Python partagé du siège. Ce n'est pas une préférence : les deux contraintes ne tiennent pas ensemble dans un même env.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | **`coursia-argumentanalysis`**, Python **3.13.16** (le canon de re-exécution `python3` du siège : 3.13.16 / numpy 2.5.3) |
+| Commande de création | `bash MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/scripts/setup_argumentanalysis_env.sh` (ou `.\scripts\setup_argumentanalysis_env.ps1` sous PowerShell) — le script fait `conda create -y -n coursia-argumentanalysis -c conda-forge --override-channels python=3.13.16 pip ipykernel`, puis `pip install -r .../requirements.txt`, puis `python -m ipykernel install --user --name coursia-argumentanalysis --display-name "Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis)"` |
+| Kernelspec | **`coursia-argumentanalysis`** — « Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) ». Les carnets Python de la série le déclarent dans `metadata.kernelspec` |
+| Dépendances épinglées | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt` — pins exacts du lock de l'image d'apprentissage : `semantic-kernel==1.47.0`, `openai==2.54.0`, `jpype1==1.8.0`, `python-sat==1.9.dev25`, `python-dotenv==1.2.4`, `nest-asyncio==1.6.0`, `requests==2.34.2`, `ipykernel==7.4.0`, `pytest==9.2.0` |
+| Stack mesurée (ai-01, 2026-12-08) | Python 3.13.16 · semantic-kernel 1.47.0 · numpy 2.5.5 · openai 2.54.0 · python-sat 1.9.dev25 · jpype1 1.8.0 |
+
+**La raison de l'env dédié : `agent-framework-foundry` et `semantic-kernel` sont incompatibles dans un même env.** Le Python 3.14.3 du siège porte `agent-framework-foundry` 1.10.1, qui exige `azure-ai-projects>=2.2.0,<3.0` (mesure firsthand : 2.3.0 installé) ; or `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0`. La résolution mesurée sur le siège (`pip install --dry-run semantic-kernel==1.47.0`) annonce « Would install azure-ai-projects-1.0.0 » : le passage à 1.47.0 dans l'env partagé **rétrograderait** `azure-ai-projects` et casserait la contrainte d'`agent-framework-foundry`. D'où la règle : **l'env partagé du siège n'est pas monté en version** ; la série prend son env.
+
+**Ce que l'env corrige.** Sous le Python du siège (3.14.3 + semantic-kernel 1.44.1), le décorateur `@kernel_function` réel du plugin de fallacies (`argumentation_lib/_fallacy_workflow_plugin.py`, vendored EPITA-IS) refuse les annotations `Optional` : `TypeError: 'member_descriptor' object is not iterable` à l'import — les six tests one-shot de `scripts/tests/test_argumentation_unmeasured_confidence.py` tombent, et le témoin « contrat avec le vrai décorateur » échoue lui aussi. Mesuré le 2026-12-08 : **7 échecs / 5 succès** sous le Python du siège, **12 succès** sous l'env dédié (SK 1.47.0), et **60 succès** sur les quatre fichiers `scripts/tests/test_argumentation_*.py` runnés sous l'env dédié.
+
+**Ce que le kernelspec change, et ce que ça coûte.** Un changement de `metadata.kernelspec.name` est une modification de métadonnées : aucune cellule de code n'est touchée, donc C.2 (re-exécuter une cellule modifiée) n'est pas déclenchée ; le `Kernel drift guard` refuse par ailleurs tout changement de `kernelspec.name` sans acceptation écrite (celle-ci est dans le body de la PR #31140).
+
+**Pourquoi les sorties committées restent celles de `main`.** La ré-exécution des 38 carnets Python sous l'env dédié a été menée (0 erreur, `execution_count` renseigné partout) : elle **reproduit les sorties de `main` à l'identique sur 33 carnets** ; sur 5 (`Argumentation-03`, `03c`, `04b`, `06`, `07b`), la seule différence est **l'ordre d'itération d'un ensemble** — l'itération d'un `set` de chaînes dépend du seed de hachage du processus, donc l'ordre **n'est pas reproductible d'une exécution à l'autre** (mesuré : deux exécutions successives n'y donnent pas le même ordre). Ces 5 différences ne sont **pas committées**, pour deux raisons mesurées par les gardes :
+
+- la **parité des jumeaux** (`scripts/notebook_tools/check_twin_parity.py`) compare, pour chaque paire, le **blob-sha de chaque côté** à son attestation : re-exécuter un seul côté invalide l'attestation de ce côté et fait passer la paire en `DRIFT_INTRODUCED` ;
+- la **conformance Rust** (`scripts/notebook_tools/check_rust_conformance.py`) compare les sorties des jumeaux Rust et Python, texte à l'ordre près : un ordre différent d'un `set` suffit à la faire rougir.
+
+Autrement dit : tant que les jumeaux C# et Rust portent les sorties de `main`, **les sorties Python doivent rester celles de `main`**. Une fournée qui re-exécute doit re-exécuter **les deux côtés dans la même fournée** (et ré-attester les paires avec `check_twin_parity --update`) — c'est un chantier distinct de la création de l'env.
 
 ### Stack ML training (coursia-ml-training, vérifié 2026-05-06)
 
