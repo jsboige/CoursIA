@@ -304,6 +304,42 @@ def test_verdict_missing_un_cote_non_declare_n_est_jamais_missing():
     assert r["drift_sides"] == []
 
 
+def test_verdict_csharp_sha_residuelle_sur_une_paire_sans_csharp():
+    """#31112 : une paire Python+Rust SANS C# declare, dont l'audit (anterieur
+    au mode contenu) porte encore un `csharp_sha`, rend un verdict -- jamais un
+    `TypeError: 'NoneType' object is not subscriptable`.
+
+    Le cote C# n'est pas declare : il n'est donc pas evalue, et l'empreinte
+    residuelle de l'audit ne fabrique pas de drift. C'est la meme regle que
+    `test_verdict_missing_un_cote_non_declare_n_est_jamais_missing`, poussee
+    jusqu'au message de drift (qui formatait `cur_cs[:8]`)."""
+    audit = _audit(python_sha=BLOB_PY, rust_sha=BLOB_RS, csharp_sha=BLOB_CS)
+    emp = _empreintes(blob_csharp=None, blob_rust=BLOB_RS)
+    r = tpp.verdict_paire(_pair(csharp="", rust=RS), audit, (PY, None, RS), emp)
+    assert r["status"] == "OK"
+    assert r["drift_sides"] == []
+    assert "csharp" not in r["drift_sides"]
+
+
+def test_verdict_csharp_sha_residuelle_en_mode_contenu_ne_leve_pas():
+    """Meme cas, porte de contenu ouverte : le verdict est un **DRIFT propre**,
+    jamais une exception -- c'est l'etat que la revue de #30940 avait mesure.
+
+    Le `DRIFT` vient de `_cmp_pair_shas` : une `csharp_sha` residuelle ferme la
+    preference de contenu, donc `rec_cpy` retombe sur le blob Python alors que
+    `cur_cpy` est une empreinte de contenu. Ce residu de comparaison est HORS du
+    perimetre de #31112 (qui traite l'exception) : il est mesure ici pour etre
+    nomme, pas corrige."""
+    audit = _audit(python_sha=BLOB_PY, csharp_sha=BLOB_CS,
+                   content_python_sha=CONT_PY, content_rust_sha=CONT_RS)
+    emp = _empreintes(blob_csharp=None, blob_rust=BLOB_RS,
+                      contenu_python=CONT_PY, contenu_csharp=None,
+                      contenu_rust=CONT_RS)
+    r = tpp.verdict_paire(_pair(csharp="", rust=RS), audit, (PY, None, RS), emp)
+    assert r["status"] == "DRIFT"
+    assert "csharp" not in r["drift_sides"]
+
+
 # --- 7. le verdict NUMBERING-DRIFT -------------------------------------------
 
 
