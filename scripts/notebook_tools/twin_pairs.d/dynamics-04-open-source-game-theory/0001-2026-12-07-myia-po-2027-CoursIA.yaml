@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2027:CoursIA
+python_sha: b625d248e4d01039807580a9078959902cc5d439
+csharp_sha: ae55bd0b1df332f5936dd0ee02786172576e3c14
+content_python_sha: d50792f072f44417f619b551932e51b55c6c22dea6bf23c306e8354d3efa2304
+content_csharp_sha: 39824a834a6f103e9f2a759b88fb6fc542b7539c469c6b80b893f92a0c854f4e
+reason: 'lecture des deux carnets le 2026-12-07 : 40 cellules dont 11 de code de part
+  et d autre, titres compares terme a terme (deux different par le vocabulaire du
+  noyau), troisieme organe de verification different (subprocess externe cote Python,
+  verificateurs in-notebook cote C#), 25/25 des deux cotes, exercices 1 a 4'
+audit_kind: manual

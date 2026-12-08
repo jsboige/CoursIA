@@ -7,7 +7,9 @@ et verifie les trois contrats :
 
   1. selection par fnmatch (un chemin change -> un lake) ;
   2. self-cover GATE_SELF_COVER -> TOUS les lakes (lecon #8712), sauf une
-     jambe suspendue au manifeste que le diff ne touche pas (#28095) ;
+     jambe suspendue au manifeste (#28095) : le diff n'a plus d'effet sur
+     la suspension (decision du 08/12 sur #29362), et la jambe sautee est
+     rendue avec son tracker dans `suspended-legs` ;
   3. garde fail-CLOSED : chemin de manifeste absent de l'union ->
      exit 1 ; dispatcher historique encore present -> exit 1.
 
@@ -92,16 +94,19 @@ def _suspended_names(dispatch_mod, manifest) -> list[str]:
 
 
 def test_self_cover_file_selects_all_but_suspended_legs(dispatch_mod, manifest):
-    """Le self-cover declenche TOUS les lakes, sauf une jambe suspendue que
-    le diff ne touche pas (#28095, tracker #29362) : la cle est lue dans le
-    manifeste, le diff ne la porte pas."""
+    """Le self-cover declenche TOUS les lakes, sauf une jambe suspendue au
+    manifeste (#28095, tracker #29362) : la cle est lue dans le manifeste,
+    le diff ne la porte pas. Les jambes sautees sortent au resume de la
+    matrice, avec leur tracker (decision du 08/12)."""
     suspended = _suspended_names(dispatch_mod, manifest)
     lakes = dispatch_mod.changed_lakes(
         ["scripts/lean/ci_lakes.json"], manifest)
     names = [l["lake"] for l in lakes]
     assert names == [l["lake"] for l in manifest["lakes"]
                      if l["lake"] not in suspended]
-    # Le contrat complet (les trois cas demandes) est dans
+    assert [s["lake"] for s in dispatch_mod.skipped_legs(
+        ["scripts/lean/ci_lakes.json"], manifest)] == suspended
+    # Le contrat complet (les trois cas demandes et le resume) est dans
     # scripts/tests/test_lean_ci_leg_suspension.py.
     assert suspended, "le manifeste doit porter au moins une jambe suspendue"
 
@@ -175,10 +180,11 @@ def test_outputs_file_empty_intersection_any_false(tmp_path):
     subprocess.call([sys.executable, str(DISPATCH),
                      "--changed-file", str(changed),
                      "--outputs-file", str(out)])
-    lines = dict(l.split("=", 1)
-                 for l in out.read_text(encoding="utf-8").strip().splitlines())
+    text = out.read_text(encoding="utf-8")
+    lines = dict(l.split("=", 1) for l in text.strip().splitlines())
     assert lines["any"] == "false"
     assert json.loads(lines["lake-set"])["include"] == []
+    assert json.loads(lines["suspended-legs"]) == []
 
 
 # --- Garde : fail-CLOSED ---------------------------------------------------
