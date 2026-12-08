@@ -249,6 +249,47 @@ def test_le_runner_qui_retombe_pperd_son_etat():
     assert verdict["log_document"]  # le log vieilli reste ecrit
 
 
+def test_le_runner_qui_re_accumule_est_resignale():
+    """Signal -> silence de plus de 24 h -> re-accumulation : il est re-signale.
+
+    La docstring de `select_new_signals` promet qu'un runner qui retombe sous
+    le seuil perd son etat, donc qu'une re-accumulation le re-signale. Seule la
+    premiere moitie etait eprouvee : le mutant qui conserve l'ancien etat
+    pour les runners absents (`{**signaled, **next_signaled(...)}`) SURVIVAIT a
+    la suite. C'est ce test qui le tue -- la couverture manquait, pas le code.
+    """
+    lent = _fenetre("pool-1")
+    # Deux passages a 2 h d'ecart : le compte atteint 2 -> une OUVERTURE.
+    v1 = decide([lent], _document([], {}), NOW - timedelta(hours=2), _host_of)
+    assert v1["issues"] == []
+    v2 = decide([lent], v1["log_document"], NOW, _host_of)
+    assert len(v2["issues"]) == 1
+    assert v2["issues"][0]["hit_count"] == 2
+
+    # Silence de plus de 24 h : les instances sortent de la fenetre, le runner
+    # retombe sous le seuil et son etat disparait de l'etat ecrit.
+    t_silence = NOW + timedelta(hours=25, minutes=1)
+    v3 = decide([], v2["log_document"], t_silence, _host_of)
+    assert v3["signals"] == []
+    assert v3["issues"] == []
+    assert v3["comments"] == []
+    entrees, signaled = parse_log_document(v3["log_document"])
+    assert signaled == {}, signaled
+
+    # Re-accumulation : une instance lente ne suffit pas (le seuil est a 2),
+    # la seconde fait passer le compte -> le runner est re-signale. Son etat
+    # ayant disparu, c'est une OUVERTURE (une issue neuve), pas une croissance.
+    t_reprise = NOW + timedelta(hours=26)
+    v4 = decide([lent], v3["log_document"], t_reprise, _host_of)
+    assert v4["issues"] == []
+    v5 = decide([lent], v4["log_document"], t_reprise + timedelta(minutes=1),
+                _host_of)
+    assert len(v5["signals"]) == 1
+    assert v5["signals"][0]["hit_count"] == 2
+    assert len(v5["issues"]) == 1, "le runner re-accumule doit etre re-signale"
+    assert v5["comments"] == []
+
+
 def test_la_croissance_du_compte_commente_sans_ouvrir_d_issue():
     """2 -> 3 -> 4 : UNE ouverture, puis DEUX commentaires.
 
