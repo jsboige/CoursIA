@@ -1,6 +1,11 @@
 # _guarded_state.py — garde de consignation des verdicts (#22981)
 # + garde de reponse sur tache inexistante (#23726)
 #
+# NATURE : module NATIF CoursIA. Aucune copie amont, donc aucun pin ni SHA1
+# d'integrite a tenir, et aucune ligne dans la table des copies vendees de
+# NOTICE-EPITA (section "Re-vendor #31047" pour la convention). Il sous-classe
+# le verbatim `_state_manager_plugin.py` sans le modifier.
+#
 # `StateManagerPlugin` est une copie VERBATIM de l'amont EPITA
 # (`argumentation_analysis/core/state_manager_plugin.py`) : on ne le modifie
 # pas, on l'etend. Cette sous-classe ne change que `log_query_result` : la

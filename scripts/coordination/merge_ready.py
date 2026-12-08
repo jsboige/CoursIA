@@ -268,6 +268,7 @@ import gh_identity  # noqa: E402
 # l'organe (`scripts/check_pr_perimeter.py`) : ce module ne fait que
 # l'appeler, jamais la recopier.
 import merge_ready_perimeter as perimeter  # noqa: E402
+import combined_tree_replay  # noqa: E402 -- rejeu isole des tests rouges, a la meme tete (#30167)
 # #29389 : un job en matrice porte un nom de check-run suffixe
 # (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
 # son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
@@ -497,6 +498,21 @@ CMD_TIMEOUT_S = 300.0
 #: de la mesure haute (327 s) -- une marge qui absorbe la variation de
 #: charge des 27 runners sans laisser l'etape trainer indefiniment.
 COMBINED_TREE_TIMEOUT_S = 900.0
+
+#: Echeance de QUARANTAINE (#30167) : quand re-regarder une PR gelee parce que
+#: le gauntlet est resté rouge au rejeu. Ce n'est PAS un delai d'evaluation
+#: (celui-ci est `COMBINED_TREE_TIMEOUT_S`) : c'est l'horizon de re-regard,
+#: journalise dans le motif de quarantaine pour que la PR gelee porte une
+#: echeance lisible, pas seulement un motif de saut. 24 h = un horizon court,
+#: tunable sans toucher au delai d'etape.
+QUARANTINE_DEADLINE_H = 24.0
+
+#: Le gauntlet -- le test INSTABLE de l'arbre combine (#30167, #28115).
+#: Seuls ses rouges declenchent le rejeu + la quarantaine : un rouge d'un
+#: AUTRE test d'integrite est deterministe (pas instable) et garde le saut
+#: fail-closed d'avant. Match par prefixe de fichier : n'importe quel test de
+#: ce fichier compte comme gauntlet.
+GAUNTLET_TEST = "scripts/tests/test_guard_gauntlet.py"
 
 #: Surcharge operationnelle du delai ci-dessus (``--combined-tree-timeout-s``).
 #:
@@ -3872,6 +3888,18 @@ def _one_line(text: str, limit: int = 600) -> str:
     return flat[: limit - 3] + "..."
 
 
+def _quarantine_deadline() -> str:
+    """Echeance de quarantaine, horodatee UTC ISO (``Z`` explicite).
+
+    ``maintenant + QUARANTINE_DEADLINE_H`` : l'horizon de re-regard de la PR
+    gelee, journalise dans le motif de quarantaine. Ce n'est PAS un delai
+    d'evaluation (celui-ci est `COMBINED_TREE_TIMEOUT_S`).
+    """
+    fin = (_dt.datetime.now(_dt.timezone.utc)
+           + _dt.timedelta(hours=QUARANTINE_DEADLINE_H))
+    return fin.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _combined_tree(
     runner: Runner, pr: int, head: str, gh_env: dict[str, str]
 ) -> tuple[str | None, str | None]:
@@ -3933,12 +3961,36 @@ def _combined_tree(
     if res.returncode == 1 and verdict == "CONFLICT":
         return "combined-tree-conflict", detail
     if res.returncode == 1 and verdict == "RED":
-        failed = payload.get("failed") or []
-        reason = f"combined-tree-red:{failed[0] if failed else 'unnamed'}"
+        failed = tuple(payload.get("failed") or [])
         tail = _one_line(payload.get("output_tail") or "")
+        nom = failed[0] if failed else "unnamed"
+        base = f"combined-tree-red:{nom}"
         if tail:
-            reason = f"{reason} | pytest-tail: {tail}"
-        return reason, detail
+            base = f"{base} | pytest-tail: {tail}"
+        # #30167 : le gauntlet est le test instable de l'arbre combine. Quand
+        # C'est lui qui rougit a la tete exacte, la PR approuvee ne saute plus
+        # sans rejeu ni quarantaine : le rejeu isole des tests rouges, a la
+        # MEME tete (meme organe, scope aux rouges -- combined_tree_replay,
+        # sonde sur le modele de #28131), tranche :
+        #   VERT              -> le rouge etait isole (gauntlet flaky) : la PR
+        #                        n'est pas sautee ;
+        #   ROUGE / impossible -> quarantaine : la PR est gelee (motif +
+        #                        echeance), pas simplement sautee.
+        # Un rouge d'un AUTRE test d'integrite est deterministe : le saut
+        # fail-closed d'avant (`combined-tree-red:<test>`) reste le bon.
+        if any(GAUNTLET_TEST in t for t in failed):
+            replay = combined_tree_replay.replay_failed_tests(
+                runner, REPO, pr, head, failed,
+                ctx.worktree if ctx is not None else None,
+                gh_env,
+            )
+            if replay.outcome == "green":
+                return None, None
+            reason = (f"{base} | action: quarantaine "
+                      f"| echeance: {_quarantine_deadline()} "
+                      f"| rejeu: {replay.outcome}")
+            return reason, detail
+        return base, detail
     if res.returncode == TIMEOUT_RC:
         # Delai depasse : MESURE IMPOSSIBLE, pas un arbre de fusion rouge.
         return "combined-tree-timeout", detail

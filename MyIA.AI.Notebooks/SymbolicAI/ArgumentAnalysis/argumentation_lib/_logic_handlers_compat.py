@@ -90,6 +90,32 @@ class PLSolverChoice(str, Enum):
     PYSAT = "pysat"
 
 
+class SolverInputDefect(Exception):
+    """Defect of the input handed to an external prover, not a missing solver.
+
+    Upstream `argumentation_analysis.core.prover9_runner` @ 9805fc4d exports
+    this base class; `_fol_handler.py` imports it at module level and derives
+    `UnwritableFormula` from it. The prover9/mace4 binaries are NOT vendored,
+    so the runner module here is a call-time proxy -- but the TYPE is real and
+    the handler raises it itself (`#2514`, writer defects). Subclassing
+    `Exception` keeps every `except SolverInputDefect` in the verbatim body
+    meaningful: nothing upstream raises it from outside our tree.
+    """
+
+
+class _EProverInputRejected(Exception):
+    """E refuses the problem it was handed (#2516), not "no binary".
+
+    Upstream `argumentation_analysis.core.eprover_runner` @ 9805fc4d exports
+    this class; `_fol_handler.py` imports it at module level and its
+    `_EProverReasoner` documents the contract ("a refusal raises
+    `EProverInputRejected`, a run without a verdict raises RuntimeError").
+    The E binary is not vendored, so `run_eprover` is a call-time proxy and
+    this type is never raised from outside our tree -- the class itself is
+    the contract the verbatim body names.
+    """
+
+
 class _NonPortedHandlerGuard:
     """Instantiation-time guard for a handler the EPIC forbids porting.
 
@@ -156,6 +182,13 @@ def _install_argumentation_analysis_provers() -> None:
     if "argumentation_analysis.core.prover9_runner" not in sys.modules:
         p9 = types.ModuleType("argumentation_analysis.core.prover9_runner")
         p9.run_prover9 = _external_prover_disabled("run_prover9")
+        # Re-vendor #31047 : le corps `_fol_handler.py` a 9805fc4d importe
+        # `PROVER9_EXECUTABLE` au niveau module (il ne lisait auparavant que
+        # `run_prover9`). None dit la verite : aucun binaire prover9 vendu.
+        p9.PROVER9_EXECUTABLE = None
+        # Re-vendor #31047 : meme corps, `SolverInputDefect` est importe au
+        # niveau module par `_fol_handler.py` (base de `UnwritableFormula`).
+        p9.SolverInputDefect = SolverInputDefect
         sys.modules["argumentation_analysis.core.prover9_runner"] = p9
     if "argumentation_analysis.core.mace4_runner" not in sys.modules:
         m4 = types.ModuleType("argumentation_analysis.core.mace4_runner")
@@ -167,6 +200,16 @@ def _install_argumentation_analysis_provers() -> None:
         # None keeps that key stable and truthful (no binary).
         m4.MACE4_EXECUTABLE = None
         sys.modules["argumentation_analysis.core.mace4_runner"] = m4
+    if "argumentation_analysis.core.eprover_runner" not in sys.modules:
+        # Re-vendor #31047 : le corps `_fol_handler.py` a 9805fc4d importe
+        # `run_eprover` et `EProverInputRejected` au niveau module. Le binaire
+        # n'est pas vendu (volet B) : `_get_eprover_path()` rend None et la
+        # jambe E n'est jamais prise -- la sentinelle de livraison retombe sur
+        # Tweety, comme pour prover9.
+        ep = types.ModuleType("argumentation_analysis.core.eprover_runner")
+        ep.run_eprover = _external_prover_disabled("run_eprover")
+        ep.EProverInputRejected = _EProverInputRejected
+        sys.modules["argumentation_analysis.core.eprover_runner"] = ep
 
 
 def _install_non_ported_guards() -> None:

@@ -1,7 +1,7 @@
 # =============================================================================
 # Verbatim copy from EPITA-IS (2025-Epita-Intelligence-Symbolique)
 # Source file : argumentation_analysis/agents/core/logic/modal_handler.py
-# Source SHA1 : ea424fff87cccd77c322d5a97ff0c516190f0f54 (327L @ a8025f60)
+# Source SHA1 : 8eadd01533309e5cb6f12292b043a3dc0758e521 (418L @ 9805fc4d)
 # Source LICENSE: MIT (Copyright (c) 2025 jsboigeEpita)
 # CoursIA copy: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/argumentation_lib/_modal_handler.py
 # Copy LICENSE : MIT (inherited from upstream)
@@ -29,11 +29,13 @@
 # (Sibling `modal_kb_identifier_normalizer` is NOT part of the C186 chain
 # and is not vendored; future CoursIA shim will re-route or stub this.)
 #
-# Chain anchor: a8025f60 (consistent with C186a #5237, C186b #5234 MERGED).
-# 1 upstream commit (f5ce8bd9 SPASS routing fix #1339) post-a8025f60 affects
-# this file; pinned to a8025f60 for chain consistency. The verbatim copy is the
-# reference contract for the eventual CoursIA shim that re-routes via the
-# resolved solver choice (#1339).
+# Re-vendored on 2026-12-07 (#31047) at the EPITA trunk HEAD 9805fc4d, which
+# supersedes the a8025f60 chain anchor (C186a #5237, C186b #5234). The SPASS
+# routing fix f5ce8bd9 (#1339) and the `_resolve_active_solver_choice` hoist
+# (which reports the solver actually in effect instead of the OOM-prone
+# SimpleMlReasoner default, FP-16 #1231) are now part of the verbatim body.
+# The verbatim copy is the reference contract for the eventual CoursIA shim
+# that re-routes via the resolved solver choice (#1339).
 # =============================================================================
 import jpype
 import logging
@@ -136,9 +138,43 @@ class ModalHandler:
                 raise RuntimeError(f"SPASS reasoner not available: {e}") from e
         return self._spass_reasoner
 
-    def _get_active_reasoner(self):
-        """Returns the active reasoner based on configuration."""
+    def _resolve_active_solver_choice(self) -> ModalSolverChoice:
+        """Resolve which modal solver is actually in effect (#1339).
+
+        The "prefer the vendored SPASS binary when available" upgrade used to
+        live ONLY at the pipeline site
+        (``invoke_callables._invoke_modal_logic``), which applied it by mutating
+        the global ``settings.modal_solver`` before driving the handler. Direct
+        callers of the shared handler — notably the conversational path
+        ``ModalLogicAgent`` → ``TweetyBridge.modal_handler.is_modal_kb_consistent``
+        (CONV-B) — bypass that site and silently got the OOM-prone
+        ``SimpleMlReasoner`` default (FP-16 #1231). Hoisting the resolution here
+        gives every caller the same routing to the solver that DÉCIDE.
+
+        Anti-pendule (#1279): an explicit ``SPASS`` choice is honored directly;
+        the default ``TWEETY`` is upgraded to ``SPASS`` only when (a) the prefer
+        flag is set and (b) a vendored SPASS binary is detected. ``TWEETY`` with
+        the prefer flag off stays ``TWEETY`` — the explicit opt-out the #1219
+        regression pins. This *routes* to the capable solver rather than catching
+        an OOM and reporting degraded.
+        """
         if settings.modal_solver == ModalSolverChoice.SPASS:
+            return ModalSolverChoice.SPASS
+        if (
+            settings.modal_solver == ModalSolverChoice.TWEETY
+            and bool(settings.modal_prefer_spass_when_available)
+            and _get_spass_path() is not None
+        ):
+            return ModalSolverChoice.SPASS
+        return settings.modal_solver
+
+    def _get_active_reasoner(self):
+        """Returns the active reasoner based on the resolved solver choice.
+
+        #1339: resolution is centralised in ``_resolve_active_solver_choice`` so
+        the pipeline AND direct (conversational) callers share the same routing.
+        """
+        if self._resolve_active_solver_choice() == ModalSolverChoice.SPASS:
             return self._get_spass_reasoner()
         return self._modal_reasoner
 
@@ -155,8 +191,8 @@ class ModalHandler:
         undecided). Applied here, *amont* de ``parseBeliefBase``, it protects
         every caller regardless of upstream producer (defense-in-depth).
 
-        Idempotent on already-legal atoms: the nl path pre-sanitizes via
-        ``invoke_callables._legal_symbol`` and the second pass is a no-op.
+        Idempotent on already-legal atoms: the nl path builds its KB with
+        ``build_modal_kb`` and the second pass is a no-op.
         Anti-pendule: normalizes sort-name SYNTAX only (PascalCase stem
         survives), no heuristic masking a parse-fail (#1019 fail-loud).
         """
@@ -190,6 +226,72 @@ class ModalHandler:
             )
             return False, "An unexpected error occurred during validation."
 
+    def _parse_kb_and_query(self, belief_set_content: str, query_string: str):
+        """Parse a belief set, then a query against it, with the shared MlParser.
+
+        MlParser checks a formula's predicates against the signature of the
+        last belief base it parsed, so a query only parses right after its own
+        belief set. One shared normalizer maps belief-set and query atoms
+        consistently, so query names match the KB signature (#1326); the legal
+        atoms of both texts are reserved first, so a renamed KB atom never
+        takes the name of a legal query atom (#2471). Returns the parsed belief
+        set, the parsed query and the normalized query text; raises
+        ``jpype.JException`` on a parse failure.
+        """
+        StringReader = jpype.JClass("java.io.StringReader")
+        normalizer = ModalIdentifierNormalizer()
+        normalizer.reserve_legal_atoms(belief_set_content, query_string)
+        belief_set_content, _bs_rev = normalizer.normalize_belief_set(
+            belief_set_content
+        )
+        query_string, _q_rev = normalizer.normalize_belief_set(query_string)
+        if _bs_rev:
+            logger.debug("Modal query KB identifiers normalized (#1326): %s", _bs_rev)
+        belief_set = self._modal_parser.parseBeliefBase(
+            StringReader(belief_set_content)
+        )
+        query_formula = self._modal_parser.parseFormula(
+            jpype.JClass("java.lang.String")(query_string)
+        )
+        return belief_set, query_formula, query_string
+
+    def validate_query(
+        self, belief_set_content: str, query_string: str
+    ) -> Tuple[bool, str]:
+        """Validate a query against the belief set it will run on (#2643).
+
+        ``validate_modal_formula`` parses the formula alone, so its verdict
+        depended on which belief set the process had parsed before. This parses
+        exactly as ``execute_modal_query`` does: a query validates iff it would
+        parse when executed on this belief set.
+        """
+        try:
+            self._parse_kb_and_query(belief_set_content, query_string)
+            return True, "Query parses against this belief set."
+        except jpype.JException as e:
+            error_message = (
+                f"Invalid modal query for this belief set: {e.getMessage()}"
+            )
+            logger.warning(error_message)
+            return False, error_message
+
+    def parse_belief_set(self, belief_set_content: str) -> "object":
+        """Parse a modal belief-set string with the shared MlParser (parse only).
+
+        Companion to ``execute_modal_query`` with NO reasoner run: raises
+        ``ValueError`` on unparseable syntax. The KB must use the canonical
+        declared form — ``type(p)`` 0-ary declarations + formulas, see
+        ``ModalLogicAgent._construct_modal_kb_from_json`` (#1213) — because
+        MlParser does not auto-declare atoms referenced by formulas (firsthand:
+        ``parseBeliefBase("[](p => q)")`` raises "Unknown object p", #1777).
+        """
+        belief_set_content = self._normalize_for_parse(belief_set_content)
+        try:
+            StringReader = jpype.JClass("java.io.StringReader")
+            return self._modal_parser.parseBeliefBase(StringReader(belief_set_content))
+        except jpype.JException as e:
+            raise ValueError(f"Erreur de parsing modal: {e.getMessage()}") from e
+
     def execute_modal_query(self, belief_set_content: str, query_string: str) -> str:
         """
         Executes a modal logic query against a given belief set.
@@ -203,29 +305,10 @@ class ModalHandler:
         )
         logger.debug(f"Executing modal query '{query_string}' with {reasoner_name}")
         try:
-            StringReader = jpype.JClass("java.io.StringReader")
-
-            # #1326: normalize identifiers amont de parseBeliefBase so
-            # underscored atoms (joke_teleprompter) become MlParser-legal
-            # (JokeTeleprompter). One shared normalizer maps belief-set and
-            # query atoms consistently so query names match the KB signature.
-            normalizer = ModalIdentifierNormalizer()
-            belief_set_content, _bs_rev = normalizer.normalize_belief_set(
-                belief_set_content
-            )
-            query_string, _q_rev = normalizer.normalize_belief_set(query_string)
-            if _bs_rev:
-                logger.debug(
-                    "Modal query KB identifiers normalized (#1326): %s", _bs_rev
-                )
-
-            # Parse belief set
-            belief_set_reader = StringReader(belief_set_content)
-            belief_set = self._modal_parser.parseBeliefBase(belief_set_reader)
-
-            # Parse query
-            query_formula = self._modal_parser.parseFormula(
-                jpype.JClass("java.lang.String")(query_string)
+            # #1326: underscored atoms (joke_teleprompter) become MlParser-legal
+            # (JokeTeleprompter), amont de parseBeliefBase.
+            belief_set, query_formula, query_string = self._parse_kb_and_query(
+                belief_set_content, query_string
             )
 
             # Execute query
@@ -306,8 +389,18 @@ class ModalHandler:
         build). Honest ``None`` (no silent fallback to another reasoner, no
         fabricated verdict) per the anti-theater contract (#1019/#961).
         """
-        solver_name = settings.modal_solver.value
+        # #1339: report the RESOLVED solver (SPASS when auto-routed), not the
+        # raw ``settings.modal_solver`` — otherwise a conversational call that
+        # auto-upgrades to SPASS would still label its verdict "tweety".
+        # #1846 advances that fix one step: _get_active_reasoner() already
+        # consults _resolve_active_solver_choice(), so deriving the label
+        # from a SECOND call made label and reasoner two reads of one
+        # instrument — a reasoner swapped under the verdict kept deciding
+        # under a stale stamp (degenerate substitution: 8 passed, 0 red).
+        # The class name OBSERVES the object that will actually decide
+        # (SPASSMlReasoner vs SimpleMlReasoner).
         reasoner = self._get_active_reasoner()
+        solver_name = "spass" if "SPASS" in type(reasoner).__name__ else "tweety"
         logger.debug(f"Checking modal KB consistency with {solver_name}.")
 
         # #1326: normalize identifiers amont de parseBeliefBase so underscored

@@ -20,7 +20,9 @@ Ce qui est decide ici
   pour la quarantaine ;
 * le COMPTE des evenements d'une passe (retraits, echecs, refus par
   classe) et le CODE DE SORTIE qui en decoule ;
-* la FORME du rapport JSON et des LIGNES de la sortie texte.
+* la FORME du rapport JSON et le RENDU TEXTUEL de la passe : la banniere de
+  degradation, les lignes par verdict, la ligne de resume, la ventilation
+  des refus par classe ;
 
 Un organe propose, il ne fait pas autorite : ce module ne rend AUCUN code
 de sortie et AUCUN verdict de worktree. `prune_merged_worktrees.main`
@@ -486,6 +488,333 @@ def remote_tip_line(stats: dict) -> Optional[str]:
         f" leves_egalite={stats['cleared_equal']}"
         f" leves_ancetre={stats['cleared_ancestor']}"
     )
+
+
+# --- le rendu texte de la passe ---------------------------------------------
+#
+# Le rendu est PUR : il lit des statuts et des resultats d'application, et
+# rend une chaine. Ni disque, ni reseau, ni horloge, ni journal -- la meme
+# entree rend toujours la meme sortie, au caractere pres.
+#
+# Les fragments de ligne sont nommes un par un -- la branche, la PR, les
+# gitignores ignores, le deverrouillage, l'archive, la lane -- pour qu'un
+# test les eprouve separement, et pour que la ligne reste lisible.
+#
+# Les etiquettes font toutes la meme largeur : les chemins des worktrees
+# restent alignes d'une ligne a l'autre.
+
+DECISION_REMOVE = "REMOVE"
+DECISION_REFUSE = "REFUSE"
+DECISION_SKIP_CURRENT = "SKIP_CURRENT"
+EVENEMENT_FAILED = "FAILED"
+EVENEMENT_DEFERRED = "DEFERRED"
+
+
+def _etiquette(texte: str, largeur: int) -> str:
+    """L'etiquette d'une ligne de statut, completee a une largeur donnee.
+
+    La largeur est celle du contrat de sortie : le rendu texte est lu par
+    des tiers, et le journal montre l'alignement des colonnes.
+    """
+    return texte.ljust(largeur)
+
+
+# L'etiquette du dry-run porte un caractere de plus que les autres : c'est
+# le contrat de sortie d'origine, et le journal le montre.
+ETIQUETTE_WOULD_REMOVE = _etiquette("WOULD REMOVE", 13)
+ETIQUETTE_REMOVED = _etiquette("REMOVED", 12)
+ETIQUETTE_DEFERRED = _etiquette("DEFERRED", 12)
+ETIQUETTE_FAILED = _etiquette("FAILED", 12)
+ETIQUETTE_REFUSE = _etiquette("REFUSE", 12)
+ETIQUETTE_SKIP = _etiquette("SKIP", 12)
+
+
+def branch_part(status: Any) -> str:
+    """Le fragment de branche d'une ligne de statut.
+
+    Une branche nommee, sinon `no_branch` : un worktree sans branche se
+    dit, il ne se devine pas.
+    """
+    return f"branch={status.branch}" if status.branch else "no_branch"
+
+
+def lane_part(status: Any) -> str:
+    """Le fragment d'attribution de lane.
+
+    La lane attribue le refus ; elle ne fait pas autorite.
+    """
+    return f"  lane={status.lane_owner}" if status.lane_owner else ""
+
+
+def ignored_part(status: Any) -> str:
+    """Le fragment des gitignores ignores.
+
+    Au plus trois liens ignores sont nommes, puis `...` : la ligne reste
+    lisible quand le worktree en porte davantage.
+    """
+    if not status.ignored_extra:
+        return ""
+    nommes = ", ".join(status.ignored_extra[:3])
+    if len(status.ignored_extra) > 3:
+        nommes += ", ..."
+    return f"  ignored={nommes}"
+
+
+def pr_part(status: Any) -> str:
+    """Le fragment qui dit POURQUOI le worktree est retirable.
+
+    Trois preuves, dans cet ordre : une PR rattachee, le contenu deja
+    integre a main -- en disant quelle jambe l'a etabli --, la preservation
+    par la branche distante. Elles ne se confondent pas : confondre une
+    ascendance et un patch-id fait lire un squash-merge comme une
+    ascendance.
+    """
+    if status.pr_state and status.pr_number:
+        return f"pr=#{status.pr_number}({status.pr_state})"
+    if status.content_on_main:
+        return f"content_on_main({status.content_on_main_by or '?'})"
+    if status.content_preserved_by:
+        return f"preserved_on_origin({status.content_preserved_by})"
+    return ""
+
+
+def lock_part(status: Any) -> str:
+    """Le fragment de deverrouillage.
+
+    Le suffixe de visibilite n'apparait que quand le retrait passera par un
+    deverrouillage : un lock d'agent a pid mort.
+    """
+    if not status.dead_lock_unlocked:
+        return ""
+    return f"  dead_lock_unlocked(pid={status.lock_pid})"
+
+
+def archive_part(status: Any) -> str:
+    """Le fragment d'archive de la tete.
+
+    Un retrait de ce type depose une archive de la tete : le lecteur doit
+    le voir sur la ligne, pas seulement dans le JSON -- c'est ce qui
+    distingue un retrait reversible d'une suppression.
+    """
+    if not status.pr_open_archived:
+        return ""
+    return f"  archive=pr_open({status.pr_open_age_days}j)"
+
+
+@dataclasses.dataclass(frozen=True)
+class RenderedStatus:
+    """La ligne d'un statut, et le compteur que son rendu incremente.
+
+    `counter` vaut None quand la ligne n'incremente aucun compteur
+    d'evenement : `FAILED` et `DEFERRED` ne sont pas des verdicts de
+    worktree, ce sont des evenements d'application.
+    """
+    line: str
+    counter: Optional[str] = None
+
+
+def render_remove(
+    status: Any,
+    *,
+    dry_run: bool,
+    result: Optional[dict],
+) -> RenderedStatus:
+    """La ligne d'un verdict de retrait.
+
+    En mode `dry_run`, la ligne dit ce qui SERAIT retire. En mode apply,
+    elle dit ce qui a QUITTE le disque (`REMOVED`), ce qui est RESTE en
+    place (`DEFERRED`) et ce qui a ECHOUE (`FAILED`) : jamais de
+    `REMOVED` pour un retrait qui n'a pas eu lieu.
+    """
+    branche = branch_part(status)
+    pr = pr_part(status)
+    ignores = ignored_part(status)
+    if dry_run:
+        return RenderedStatus(
+            f"{ETIQUETTE_WOULD_REMOVE}{status.path}  {branche}  {pr}"
+            f"{archive_part(status)}{ignores}{lock_part(status)}".rstrip()
+        )
+    if result is None or result.get("applied"):
+        return RenderedStatus(
+            f"{ETIQUETTE_REMOVED}{status.path}  {branche}  {pr}"
+            f"{archive_part(status)}{ignores}{lock_part(status)}".rstrip()
+        )
+    stderr = result.get("stderr") or ""
+    if stderr.startswith(MOTIF_MAX_REMOVALS_REACHED + ":"):
+        # La borne a laisse ce verdict en place : ni retire ni un echec.
+        # `DEFERRED` est une etiquette a part -- le compte FAILED (echec
+        # d'application reel) reste propre.
+        return RenderedStatus(
+            f"{ETIQUETTE_DEFERRED}{status.path}  {branche}  {pr}"
+            f"{ignores}  {MOTIF_MAX_REMOVALS_REACHED}",
+            counter=EVENEMENT_DEFERRED,
+        )
+    # Le retrait a echoue : on dit FAILED et la cause.
+    cause = result.get("stderr") or "unknown error"
+    return RenderedStatus(
+        f"{ETIQUETTE_FAILED}{status.path}  {branche}  {pr}"
+        f"{ignores}  apply_error={cause[:120]}",
+        counter=EVENEMENT_FAILED,
+    )
+
+
+def render_refuse(status: Any) -> RenderedStatus:
+    """La ligne d'un verdict de refus.
+
+    La raison est nommee -- c'est elle qui rend le refus actionnable --
+    et la lane qui l'attribue est nommee quand elle existe.
+    """
+    return RenderedStatus(
+        f"{ETIQUETTE_REFUSE}{status.path}  {branch_part(status)}"
+        f"  reason={status.refusal_reason}"
+        f"{lane_part(status)}{ignored_part(status)}"
+    )
+
+
+def render_status(
+    status: Any,
+    *,
+    dry_run: bool,
+    applied_by_path: dict,
+) -> Optional[RenderedStatus]:
+    """La ligne d'un statut, ou None quand le verdict ne se dit pas.
+
+    Un statut dont le verdict n'est ni un retrait, ni un refus, ni le
+    worktree courant ne produit aucune ligne : il compte, il ne se dit
+    pas.
+    """
+    if status.decision == DECISION_REMOVE:
+        return render_remove(
+            status,
+            dry_run=dry_run,
+            result=applied_by_path.get(status.path),
+        )
+    if status.decision == DECISION_REFUSE:
+        return render_refuse(status)
+    if status.decision == DECISION_SKIP_CURRENT:
+        return RenderedStatus(
+            f"{ETIQUETTE_SKIP}{status.path}  reason=current_worktree"
+        )
+    return None
+
+
+def degraded_banner(statuses: list, gh_unavailable_reason: str) -> str:
+    """La banniere de degradation, quand la sonde d'identite gh a echoue.
+
+    Une passee degradee ne doit JAMAIS se lire comme un constat de PRs
+    ouvertes : la banniere est la premiere ligne, et elle nomme le nombre
+    de worktrees concernes.
+    """
+    concernes = sum(
+        1 for s in statuses
+        if s.refusal_reason == "no_gh_unverifiable"
+    )
+    return (
+        f"gh unavailable on this seat — PR lookups skipped, "
+        f"{concernes} worktrees in degraded mode "
+        f"({gh_unavailable_reason})"
+    )
+
+
+def summary_line(counts: dict, total: int) -> str:
+    """La ligne de resume de la passe.
+
+    Le terme `deferred` n'apparait que quand la borne a deferre un
+    verdict : sans borne, la ligne de resume reste celle d'avant.
+    """
+    ligne = (
+        f"total={total}  "
+        f"removable={counts.get(DECISION_REMOVE, 0)}  "
+        f"refused={counts.get(DECISION_REFUSE, 0)}  "
+        f"failed={counts.get(EVENEMENT_FAILED, 0)}  "
+        f"skipped={counts.get(DECISION_SKIP_CURRENT, 0)}"
+    )
+    if counts.get(EVENEMENT_DEFERRED):
+        ligne += f"  deferred={counts[EVENEMENT_DEFERRED]}"
+    return ligne
+
+
+def refusal_classes_line(classes: dict) -> Optional[str]:
+    """La ligne de ventilation des refus par classe.
+
+    Elle ne sort que s'il y a des refus a ventiler : sans refus, la ligne
+    n'apparait pas.
+    """
+    if not classes:
+        return None
+    return "refusals: " + "  ".join(
+        f"{cls}={n}" for cls, n in classes.items()
+    )
+
+
+def refusal_reason_breakdown(statuses: list) -> dict:
+    """Compte les refus par CLASSE de raison (avant le ':' de detail).
+
+    `unpushed_commits:2` et `untolerated_untracked:3` portent un detail
+    variable par worktree ; seule la classe s'agregate. Tri : compte
+    decroissant puis cle alphabetique -- rendu texte stable, JSON
+    deterministe (un meme etat rend toujours la meme sortie).
+    """
+    counts: dict = {}
+    for s in statuses:
+        if s.decision != DECISION_REFUSE or not s.refusal_reason:
+            continue
+        cls = s.refusal_reason.split(":", 1)[0]
+        counts[cls] = counts.get(cls, 0) + 1
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def render_text(
+    statuses: list,
+    dry_run: bool,
+    apply_results: Optional[list[dict]] = None,
+    gh_unavailable_reason: Optional[str] = None,
+) -> str:
+    """Le rendu texte canonique de la passe (lisible humain).
+
+    `apply_results` est la liste exacte retournee par l'apply :
+    `[{path, branch, pr_number, applied, stderr}, ...]`. En mode apply, on
+    imprime `REMOVED` UNIQUEMENT pour les entrees dont `applied` est vrai.
+    Si le retrait a echoue (worktree sale par exemple), on imprime
+    `FAILED` avec le stderr -- c'est lisible, factuel, et JAMAIS
+    mensonger sur ce qui a effectivement quitte le disque.
+
+    Le rendu est PUR : memes entrees, memes octets. L'organe se contente
+    d'imprimer la chaine.
+    """
+    applied_by_path: dict = {}
+    if apply_results is not None:
+        for r in apply_results:
+            applied_by_path[r["path"]] = r
+
+    lines: list[str] = []
+    if gh_unavailable_reason is not None:
+        lines.append(degraded_banner(statuses, gh_unavailable_reason))
+
+    counts: dict = {
+        DECISION_REMOVE: 0,
+        DECISION_REFUSE: 0,
+        DECISION_SKIP_CURRENT: 0,
+        EVENEMENT_FAILED: 0,
+        EVENEMENT_DEFERRED: 0,
+    }
+    for s in statuses:
+        counts[s.decision] = counts.get(s.decision, 0) + 1
+        rendered = render_status(
+            s, dry_run=dry_run, applied_by_path=applied_by_path
+        )
+        if rendered is None:
+            continue
+        lines.append(rendered.line)
+        if rendered.counter:
+            counts[rendered.counter] = counts.get(rendered.counter, 0) + 1
+
+    lines.append("---")
+    lines.append(summary_line(counts, len(statuses)))
+    classes = refusal_classes_line(refusal_reason_breakdown(statuses))
+    if classes is not None:
+        lines.append(classes)
+    return "\n".join(lines)
 
 
 # --- la voie de purge de la quarantaine --------------------------------------

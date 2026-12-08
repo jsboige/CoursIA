@@ -4565,7 +4565,7 @@ notebook de données 07 ; la variante « deux stacks » (DSL `Z3.Linq` vs API br
 
 **Navigation** : [Index Z3](./README.md) | [Notebook précédent (Nested Arrays)](05_Nested_Arrays_2D.ipynb)
 ",,,,,,,,e5e3496ea0d9f280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,4a6c161c,markdown,fr,b5c141bf213ec42f,"# 07 — Données réelles & externe : Ciqual × RecipeML (couche de données, 0 Z3)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a6c161c,markdown,fr,b5c141bf213ec42f,"# 07 — Données réelles & externe : Ciqual × RecipeML (couche de données, 0 Z3)
 
 > **Bloc meal-planner — notebook « Données & externe »** ([Epic #4677](https://github.com/jsboige/CoursIA/issues/4677)). Il porte à l'échelle réelle — Ciqual complet × plusieurs milliers de recettes **RecipeML** — la couche **données** du planificateur. La modélisation Z3 vit ailleurs : [06](06_Meal_Planner_Modelisation.ipynb) la pose sur un corpus jouet, [09](09_Meal_Planner_Convergence_Scale.ipynb) la résout à l'échelle sur le cache produit ici.
 
@@ -4606,7 +4606,7 @@ flowchart LR
     style M fill:#eeeeee,color:#333333
 ```
 ",,,,,,,,b5c141bf213ec42f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,e774b47c,markdown,fr,62402e8af878af34,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,e774b47c,markdown,fr,62402e8af878af34,"## Objectifs d'apprentissage
 
 - Réaliser une **jointure de data fusion** entre un corpus de recettes (RecipeML, ingrédients anglais) et une base nutritionnelle (Ciqual `alim_nom_eng`), via **rapprochement lexical flou**.
 - Parser une structure XML réelle **avec quantités** (`<amt><qty><unit>`), et comprendre pourquoi la **normalisation en grammes** est un préalable non négociable à l'agrégation nutritionnelle.
@@ -4616,7 +4616,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,
 
 - Notions LINQ-to-objects et LINQ-to-XML.
 - Aucune dépendance Z3 : ce notebook est **purement data-engineering** (0 solveur).",,,,,,,,62402e8af878af34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,061c60b8,markdown,fr,b59a39957cf4af8d,"## 1. Données : Ciqual 2025 + archive RecipeML
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,061c60b8,markdown,fr,b59a39957cf4af8d,"## 1. Données : Ciqual 2025 + archive RecipeML
 
 Les données sont volumineuses et **hors dépôt** (`data/meals/` est gitignore). Si le dossier est absent, exécutez d'abord le téléchargeur :
 
@@ -4625,7 +4625,7 @@ python download_meal_data.py --areas Ciqual RecipeML
 ```
 
 Ciqual ANSES 2025 (DOI 10.57745/RDMHWY, licence etalab 2.0) est une base **normalisée en 4 fichiers** : `const` (constituants), `alim` (aliments), `compo` (compositions, ~66 Mo) et `alim_grp` (groupes). On la lit **en flux** (`XmlReader`) pour ne garder que les **constituants contraints**. L'archive RecipeML est un ensemble de fichiers XML `<recipe>` auto-décrits.",,,,,,,,b59a39957cf4af8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,138bdfcd,code,fr,003e8520a05bc66d,"// ---- dependances (0 Z3 : purement data-engineering) ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,138bdfcd,code,fr,003e8520a05bc66d,"// ---- dependances (0 Z3 : purement data-engineering) ----
 using System;
 using System.IO;
 using System.Linq;
@@ -4682,10 +4682,10 @@ if (nRml < RML_BATCHES_PIN)
         + ""parfois des batches (ignores en silence par le downloader) : le cache derive serait celui d'un ""
         + ""millesime tronque. Relancez le carnet -- les batches deja presents sont sautes, seule la ""
         + ""reprise complete le corpus."");",,,,,,,,003e8520a05bc66d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,6b6e6a56,markdown,fr,8e5fdc3f4ba203e7,"## 2. Ciqual : le référentiel nutritionnel (per-100g)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,6b6e6a56,markdown,fr,8e5fdc3f4ba203e7,"## 2. Ciqual : le référentiel nutritionnel (per-100g)
 
 On lit `const` (pour repérer les 5 constituants qu'on contraindra : énergie, protéines, glucides, lipides, sel), `alim` (nom anglais de chaque aliment) et `compo` (teneurs). Les teneurs Ciqual sont **toutes par 100 g** — c'est ce qui rendra la normalisation en grammes (section 5) indispensable.",,,,,,,,8e5fdc3f4ba203e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,b4e8ab6f,code,fr,57fcb78dd3419ee0,"// ---- Ciqual : lecture en flux, sous-ensemble des constituants contraints ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,b4e8ab6f,code,fr,57fcb78dd3419ee0,"// ---- Ciqual : lecture en flux, sous-ensemble des constituants contraints ----
 var sw = Stopwatch.StartNew();
 string[] WANTED = { ""Energie, Règlement"", ""Protéines, N x"", ""Glucides (g"", ""Lipides (g"", ""Sel chlorure"" };
 
@@ -4748,7 +4748,7 @@ using (var rd = XmlReader.Create(Path.Combine(BASE, ""Ciqual/compo_2025_11_03.xm
 Console.WriteLine($""Ciqual charge en {sw.Elapsed.TotalSeconds:F1}s : {consts.Count} constituants, {alimEng.Count} aliments, {alimCompo.Count} avec composition."");
 Console.WriteLine($""Constituants contraints (C={C}) :"");
 foreach (var cc in chosenCodes) Console.WriteLine($""   [{cc}] {consts[cc].Substring(0, Math.Min(48, consts[cc].Length))}"");",,,,,,,,57fcb78dd3419ee0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,9fc8a97c,markdown,fr,493c46cb2920b3cb,"## 3. La jointure de data fusion : ingrédient anglais → aliment Ciqual
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,9fc8a97c,markdown,fr,493c46cb2920b3cb,"## 3. La jointure de data fusion : ingrédient anglais → aliment Ciqual
 
 RecipeML est en **anglais** ; on matche donc contre `alim_nom_eng` (100 % renseigné en 2025), pas `alim_nom_fr` — **même langue des deux côtés**, la leçon de rapprochement survit sans pénalité de traduction. Un **index inversé** mot → aliments accélère la recherche : chaque ingrédient n'est comparé qu'aux aliments partageant au moins un mot (au lieu des ~3500). Sans cet index, la jointure serait quadratique.
 
@@ -4761,7 +4761,7 @@ RecipeML est en **anglais** ; on matche donc contre `alim_nom_eng` (100 % rensei
 > 5. petites tables de **synonymes** (`catsup`→`ketchup`, `baking soda`→`sodium bicarbonate`), de **composés** (`salt pepper`→ deux aliments) et de **modificateurs de forme** (`chili powder`→`chili`).
 >
 > Ce qui subsiste (rappel manquant, synonymes non couverts) est exactement la **matière des exercices**. Mesuré sur l'archive : couverture par occurrence ~72 % **sans faux positif** (contre ~79 % naïf mais truffé de faux positifs).",,,,,,,,493c46cb2920b3cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,fb9c15eb,code,fr,8fef49cfd0aad5a6,"// ---- rapprochement lexical CURÉ : normalisation étagée + index inversé + garde tête-de-nom ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,fb9c15eb,code,fr,8fef49cfd0aad5a6,"// ---- rapprochement lexical CURÉ : normalisation étagée + index inversé + garde tête-de-nom ----
 // Un sac-de-mots positionnel naïf matcherait « White sugar » -> « White pudding » (les deux
 // commencent par « white ») : faux positif. La CURATION ci-dessous -- déaccentuation, aliment
 // primaire (avant la 1re virgule côté Ciqual), garde sur la tête-de-nom, préférence au nom le
@@ -4880,12 +4880,12 @@ foreach (var t in new[] { ""White sugar"", ""All-purpose flour"", ""Baking soda"
     Console.WriteLine($""   '{t,-18}' -> {(mcode != null ? alimEng[mcode] : ""(aucun)"")}"");
 }
 ",,,,,,,,8fef49cfd0aad5a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,82d5c0f2,markdown,fr,52cc1f8a742cbd95,"## 4. RecipeML : parsing structuré **avec quantités**
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,82d5c0f2,markdown,fr,52cc1f8a742cbd95,"## 4. RecipeML : parsing structuré **avec quantités**
 
 Chaque `<recipe>` porte des `<ing>` de forme `<amt><qty>…</qty><unit>…</unit></amt><item>…</item>`. On extrait le **triplet (item, quantité, unité)** — c'est la différence décisive avec l'ébauche `09`, qui ne lisait que `<item>` et ignorait la masse.
 
 `ParseQty` gère les entiers, les **fractions** (`1/2`), les **quantités mixtes** (`1 1/2`), les fractions Unicode (`½`) et prend la borne basse d'une fourchette (`2-3` → `2`). Le parsing XML est **tolérant** (certains fichiers ont des `&` nus) : on retombe sur un remplacement `& → &amp;` avant d'abandonner un fichier.",,,,,,,,52cc1f8a742cbd95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,64ba09d6,code,fr,60832055d72b82c8,"// ---- ParseQty : quantite textuelle -> nombre (fractions, mixtes, unicode, fourchettes) ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,64ba09d6,code,fr,60832055d72b82c8,"// ---- ParseQty : quantite textuelle -> nombre (fractions, mixtes, unicode, fourchettes) ----
 double ParseQty(string s)
 {
     if (string.IsNullOrWhiteSpace(s)) return 0;
@@ -4943,7 +4943,7 @@ Console.WriteLine($""RecipeML : {recipes.Count} recettes, {nIng} ingredients "" 
 Console.WriteLine(""Exemple de recette (item | qty | unite) :"");
 foreach (var (it, q, u) in recipes[0].ings.Take(5)) Console.WriteLine($""   {it,-38} | {q,5} | {u}"");
 ",,,,,,,,60832055d72b82c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,5e4bdd44,markdown,fr,f221e6d35b789ca7,"## 5. Normalisation quantité → grammes (le show-stopper résolu)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,5e4bdd44,markdown,fr,f221e6d35b789ca7,"## 5. Normalisation quantité → grammes (le show-stopper résolu)
 
 Ciqual **ne fournit pas** de densité (74 constituants = tous des teneurs par 100 g). Le passage `(qté, unité, ingrédient) → grammes` se fait en **deux couches honnêtes** :
 
@@ -4952,7 +4952,7 @@ Ciqual **ne fournit pas** de densité (74 constituants = tous des teneurs par 10
 3. **items comptés** (unité *vide* : `2 Eggs`, `3 Bananas`) → une table de **poids moyen par pièce** par mot-clé (œuf ≈ 50 g, banane ≈ 120 g, gousse ≈ 5 g). Indispensable sur un corpus pâtissier où les œufs abondent.
 
 Les unités **de conditionnement** restantes (`can`, `package`, `slice`…) n'ont pas de conversion fiable → masse **non calculée**. C'est une **étape de préprocessing** — et une bonne leçon de data-engineering — pas un blocage : un ingrédient apparié mais **non pesable** contribue `0` à la nutrition, honnêtement et visiblement dans les métriques (cf. exercice 2 pour élargir la couverture).",,,,,,,,f221e6d35b789ca7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,b9415167,code,fr,06f104a2fc1c9d47,"// ---- unite -> facteur (mL pour volumes, g pour masses) ; absente => non convertible ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,b9415167,code,fr,06f104a2fc1c9d47,"// ---- unite -> facteur (mL pour volumes, g pour masses) ; absente => non convertible ----
 var UNIT = new Dictionary<string, (double factor, bool isMass)>
 {
     [""cup""] = (236.588, false), [""cups""] = (236.588, false),
@@ -4999,12 +4999,12 @@ foreach (var (q, u, it) in new[] { (2.0, ""cups"", ""white sugar""), (2.0, ""cup
     Console.WriteLine($""   {q} {(u.Length == 0 ? ""(compte)"" : u),-10} {it,-18} -> {ToGrams(q, u, it):F1} g"" +
         (ToGrams(q, u, it) == 0 ? ""   (non convertible)"" : """"));
 ",,,,,,,,06f104a2fc1c9d47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,1fcfd65f,markdown,fr,67c338d2d7463ece,"## 6. Agrégation nutritionnelle **pondérée par la masse** + couverture par recette
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,1fcfd65f,markdown,fr,67c338d2d7463ece,"## 6. Agrégation nutritionnelle **pondérée par la masse** + couverture par recette
 
 Pour chaque recette : on apparie chaque `item` à Ciqual (section 3), on convertit sa quantité en grammes (section 5), et on ajoute sa contribution `teneur_per_100g × grammes / 100`. C'est la correction du biais *quantity-blind* : un gâteau avec 2 tasses de farine (~250 g) ne compte plus comme 100 g.
 
 On mesure aussi la **couverture d'appariement** de chaque recette = fraction de ses ingrédients appariés à Ciqual (indépendante des quantités : c'est la qualité des **noms**). Cette couverture est le critère de gating (section 7).",,,,,,,,67c338d2d7463ece,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,8aab2456,code,fr,74181e04d0f4b6a4,"// ---- agregation ponderee + couverture par recette ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,8aab2456,code,fr,74181e04d0f4b6a4,"// ---- agregation ponderee + couverture par recette ----
 var built = new List<(string title, List<string> cats, decimal[] vec, double cover, int nMatch, int nItems)>();
 var mc = new Dictionary<string, string>();   // item -> code Ciqual (cache d'appariement)
 foreach (var (title, cats, ings) in recipes)
@@ -5041,12 +5041,12 @@ Console.WriteLine(""Echantillon 100% apparie (energie kJ, prot g, gluc g, lip g,
 foreach (var r in built.Where(x => x.cover >= 1.0 && x.vec.Any(v => v > 0)).Take(4))
     Console.WriteLine($""   {r.title,-46} [{string.Join("", "", r.vec.Select(x => Math.Round(x, 1)))}]"");
 ",,,,,,,,74181e04d0f4b6a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,4a52d6c2,markdown,fr,915301a95b59d458,"## 7. Sous-ensembles gatés par qualité + cache JSON
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a52d6c2,markdown,fr,915301a95b59d458,"## 7. Sous-ensembles gatés par qualité + cache JSON
 
 Le levier de **montée en charge piloté par la donnée** : plutôt qu'un plafond arbitraire (`10 → 100 → 1000`), on livre au solveur des sous-ensembles **gatés par la qualité d'appariement**. Le sous-ensemble **solveur-usable** (≥ 80 % des ingrédients appariés) est sérialisé en cache `mealplan_cache.json` — la matière première **propre** que les notebooks de modélisation ([08](08_Meal_Planner_Patient_Capstone.ipynb) capstone, [09](09_Meal_Planner_Convergence_Scale.ipynb) échelle) consommeront, sans re-parser Ciqual ni ré-apparier.
 
 > Le cache vit sous `data/meals/` (gitignore) : il est **régénéré** à l'exécution, jamais commité.",,,,,,,,915301a95b59d458,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,97771d00,code,fr,2dc1b1a9c75c01e8,"// ---- cache JSON du sous-ensemble solveur-usable (>=80% apparie) ----
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,97771d00,code,fr,2dc1b1a9c75c01e8,"// ---- cache JSON du sous-ensemble solveur-usable (>=80% apparie) ----
 var usable = built.Where(r => r.cover >= 0.8 && r.vec.Any(v => v > 0))
                   .Select(r => new Dictionary<string, object>
                   {
@@ -5072,13 +5072,13 @@ Console.WriteLine($""   subset >=80% (cache) : {usable.Count,5} recettes  <- liv
 Console.WriteLine($""   subset >=50%         : {built.Count(r => r.cover >= 0.5 && r.vec.Any(v => v > 0)),5} recettes"");
 Console.WriteLine(""Ce cache est la couche de donnees consommee par les notebooks 08 (capstone) et 09 (echelle)."");
 ",,,,,,,,2dc1b1a9c75c01e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,8d762fea,markdown,fr,e375661ba545e9ee,"## 8. Exercices
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,8d762fea,markdown,fr,e375661ba545e9ee,"## 8. Exercices
 
 Trois exercices de **data-engineering** (toujours 0 Z3). Ils prolongent directement les limites mesurées ci-dessus : rappel du matcheur, couverture des unités, agrégation par catégorie.",,,,,,,,e375661ba545e9ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,4380e68f,markdown,fr,574d8b351563a678,"### Exercice 1 — pousser le matcheur plus loin (synonymes non couverts)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4380e68f,markdown,fr,574d8b351563a678,"### Exercice 1 — pousser le matcheur plus loin (synonymes non couverts)
 
 Le matcheur curé embarque déjà une **table de synonymes de départ** (`SYN` : `catsup`→`ketchup`, `baking soda`→`sodium bicarbonate`…). Mais la liste des **items non appariés fréquents** (à afficher : trier `mc` / `recipes` par occurrence et lister ceux sans code) révèle d'autres trous : `buttermilk`, `sherry`, `molasses`, `crisco`, `half and half`, `graham cracker`… Étendre la table `SYN` (les rediriger vers un aliment Ciqual proche), **re-appliquer** `Match`, et **re-mesurer** la couverture moyenne d'appariement (section 6) pour quantifier le gain.",,,,,,,,574d8b351563a678,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,1c09dd0f,code,fr,0d3464c111c3eb26,"// Exercice 1 : pousser le matcheur plus loin en couvrant des synonymes qui manquent.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,1c09dd0f,code,fr,0d3464c111c3eb26,"// Exercice 1 : pousser le matcheur plus loin en couvrant des synonymes qui manquent.
 // Indice : reperer d'abord les items non apparies frequents, p.ex.
 //          recipes.SelectMany(r => r.ings.Select(i => i.item)).GroupBy(x => x)
 //                 .Where(g => Match(g.Key) == null).OrderByDescending(g => g.Count()).Take(20)
@@ -5091,10 +5091,10 @@ if (synonymesSup.Count == 0)
 else
     Console.WriteLine($""Table de {synonymesSup.Count} synonymes supplementaires prete -- reappliquer Match() et comparer."");
 ",,,,,,,,0d3464c111c3eb26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,a1b4d66d,markdown,fr,fce4c283dd8b25a9,"### Exercice 2 — étendre la couverture des unités
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,a1b4d66d,markdown,fr,fce4c283dd8b25a9,"### Exercice 2 — étendre la couverture des unités
 
 Beaucoup d'ingrédients restent **non pesables** parce que leur unité (`can`, `package`, `clove`, `slice`, `bunch`) n'est pas dans la table `UNIT`. Ajouter des conversions plausibles (`clove` d'ail ≈ 5 g, `slice` de pain ≈ 30 g, `stick` de beurre = 113 g déjà présent), puis **compter** combien d'ingrédients gagnent une masse non nulle. Attention : certaines conversions dépendent de l'ingrédient (une « tranche » de pain ≠ une « tranche » de fromage) — documenter l'hypothèse.",,,,,,,,fce4c283dd8b25a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,272d05ca,code,fr,ba5cadfd4c17fcf9,"// Exercice 2 : etendre la table d'unites pour rendre pesables plus d'ingredients.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,272d05ca,code,fr,ba5cadfd4c17fcf9,"// Exercice 2 : etendre la table d'unites pour rendre pesables plus d'ingredients.
 // Indice : ajouter des entrees a une copie de UNIT (clove ~5 g, slice ~30 g...) ;
 //          re-parcourir `recipes` et compter les ToGrams(...) > 0 avant/apres.
 // TODO etudiant : completer les unites supplementaires et recompter.
@@ -5105,10 +5105,10 @@ if (unitesSup.Count == 0)
 else
     Console.WriteLine($""{unitesSup.Count} unites supplementaires definies -- recompter les ingredients pesables."");
 ",,,,,,,,ba5cadfd4c17fcf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,f863656b,markdown,fr,3c0b1879b7bb58cc,"### Exercice 3 — profil nutritionnel moyen par catégorie
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,f863656b,markdown,fr,3c0b1879b7bb58cc,"### Exercice 3 — profil nutritionnel moyen par catégorie
 
 Sur le sous-ensemble solveur-usable (`usable` ou `built` filtré à `cover ≥ 0.8`), regrouper par **catégorie RecipeML** (`cats`, ex. `Cake`, `Bread`, `Soup`) et calculer le **vecteur nutritionnel moyen** de chaque catégorie. Cela révèle la structure du corpus (les desserts ressortent-ils comme attendu ?) — utile pour équilibrer un menu au notebook de modélisation.",,,,,,,,3c0b1879b7bb58cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,7cdbe69d,code,fr,2fa7632066bd0638,"// Exercice 3 : profil nutritionnel moyen par categorie RecipeML.
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,7cdbe69d,code,fr,2fa7632066bd0638,"// Exercice 3 : profil nutritionnel moyen par categorie RecipeML.
 // Indice : built.Where(r => r.cover >= 0.8).SelectMany(r => r.cats.Select(c => (c, r.vec)))
 //          .GroupBy(x => x.c) puis moyenne composant par composant.
 // TODO etudiant : completer l'agregation par categorie.
@@ -5119,7 +5119,7 @@ if (profilParCategorie is null)
 else
     foreach (var row in profilParCategorie) Console.WriteLine(row);
 ",,,,,,,,2fa7632066bd0638,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/07_Meal_Planner_Data_External.ipynb,7f331fa9,markdown,fr,738ea79b164f1c3a,"## Conclusion — la couche de données du bloc meal-planner
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,7f331fa9,markdown,fr,738ea79b164f1c3a,"## Conclusion — la couche de données du bloc meal-planner
 
 Ce notebook construit la **couche de données propre** du planificateur de repas, sans jamais appeler de solveur (**0 Z3**) :
 
