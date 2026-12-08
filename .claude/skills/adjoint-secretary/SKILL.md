@@ -511,6 +511,17 @@ absente de la branche, le geste est `update-branch`, pas une réparation du diff
 et un `DRIFT`/`MISSING` de paire de jumeaux se lit d'abord comme une question de
 base.
 
+### Tells de mesure (08/12, cycle c0753)
+
+Six pièges mesurés dans les cycles c0752 et c0753.
+
+41. **Un rejeu de job réussit en silence.** `gh run rerun <run> --job <job>` rend rc=0 sans rien imprimer ; rc=0 ne dit rien du résultat. Le verdict se lit uniquement quand le job est `completed`, dans le `output.title` du check-run côté REST (`CheckRun.title` côté GraphQL). Instance : c0753, porte `PR gate` de #31168, rejeu à 10:52:01Z, verdict `PASS -- no failing checks` lu une fois le job `completed` ; l'identifiant du check-run de la porte change au rejeu, donc une adresse de check-run notée avant un rejeu ne se réutilise pas.
+42. **Une heure s'écrit depuis une mesure, jamais de mémoire.** Les horodatages affichés par RooSync sont en heure de Paris ; une heure écrite dans un post se mesure par `date -u` juste avant d'écrire. Instance : c0752-c0753, heures de rejeu et de planchers DWELL rapportées à ai-01.
+43. **`INCONCLUSIVE` a plusieurs causes distinctes ; seul le log du job tranche.** Une porte `INCONCLUSIVE` n'est pas un rouge de contenu. Mesuré le 08/12 : quota d'installation de l'App GitHub (`API rate limit exceeded for installation`, reset 10:02:32Z, distinct du quota utilisateur) ; file Actions saturée (358 jobs en file à 10:51Z) ; runner perdu. Le geste se choisit après lecture du log de la jambe en cause, jamais sur le seul intitulé de la porte.
+44. **La signature d'un DM se lit par ce que le canal stocke.** Un DM signé `SECRETARY: <lane>` est stocké `SECRETARY: <redacted>:CoursIA-3` par le masqueur de secrets (mesuré deux fois, c0752 et c0753) : le corps arrive amputé de la lane. La forme qui passe intacte est la signature `Lane: myia-po-2028:CoursIA-3`, le mot SECRETARY restant entre crochets dans le titre (`[DONE][SECRETARY][c0753]`). Le DM envoyé se relit (`action:"message"`) avant d'être tenu pour délivré.
+45. **Le lot s'annonce avant tout rejeu.** L'annonce du lot (item 5 du cycle) précède le premier geste, rejeus compris. Instance : c0753, la porte de #31168 a été rejouée à 10:52:01Z et le lot annoncé à 11:01Z — écart d'ordre déclaré sur le dashboard et dans le rapport de fin de cycle.
+46. **Une porte `STARVED` rejouée rend le plus souvent un plancher DWELL, pas un PASS.** Le rejeu a pour précondition : la porte est annulée, toutes ses jambes sont terminées, et c'est la dernière entrée de son nom à la tête de la PR. La porte annulée est ré-agrégée sur des jambes terminées ; quand la tête a plus de 120 minutes elle rend `PR gate: DWELL -- tete du <heure> … plancher 120 min`, et le plancher revient à l'organe natif seul (`scripts/ci/replay_dwell_floors.py --pr N --apply --json` : `attendre` tant que la porte est en vol ou le plancher non atteint, `rejouer` ensuite). Mesuré c0753 : #31178, #31174, #31175, #31149, quatre portes rejouées, quatre `DWELL`.
+
 ## Émission de dossiers — garde-fous obligatoires
 
 Référence complète : [coordinate-adjoint §Émission de dossiers](../coordinate-adjoint/SKILL.md). Les non-négociables :
