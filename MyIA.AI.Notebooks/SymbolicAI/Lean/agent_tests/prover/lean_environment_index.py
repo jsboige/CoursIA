@@ -236,6 +236,13 @@ def load_index(lake_root: Optional[Path] = None,
         raise EnvironmentIndexError(
             f"environment index at {names_path} is EMPTY: not an oracle. "
             "Rebuild it with: " + build_command())
+    if manifest and manifest.get("complete") is not True:
+        # The writer proves the dump complete (header count == names written).
+        # A truncated dump would refuse true names, so it is not an oracle.
+        raise EnvironmentIndexError(
+            f"environment index {names_path} is INCOMPLETE "
+            f"({manifest.get('names')} names for {manifest.get('constants')} "
+            "announced): not an oracle. Rebuild it with: " + build_command())
     index = EnvironmentIndex(
         key=str(manifest.get("key") or names_path.parent.name),
         toolchain=manifest.get("toolchain"),

@@ -98,6 +98,8 @@ def test_build_index_writes_names_and_manifest_with_the_lake_key(tmp_path):
     manifest = organ.build_index(lake, index_dir, runner=runner)
     assert manifest["key"] == organ.lake_key(lake)
     assert manifest["constants"] == 2
+    assert manifest["names"] == 2
+    assert manifest["complete"] is True
     assert manifest["exit_code"] == 0
     assert manifest["mathlib_rev"] == "a" * 40
     assert organ.read_names(expected) == {"Nat.add_zero", "Eq.refl"}
@@ -117,7 +119,32 @@ def test_build_index_reports_a_failed_run_instead_of_pretending(tmp_path):
                                   "tail": "boom"})
     assert manifest["exit_code"] == 7
     assert manifest["constants"] == 0
+    assert manifest["complete"] is False
     assert organ.read_names(Path(manifest["names_path"])) == set()
+
+
+def test_dump_integrity_checks_the_artifact_not_the_exit_code(tmp_path):
+    """Mesure fondatrice du 08/12 : `lean --run` rendait 1 apres avoir ecrit un
+    vidage complet (run_cmd s'execute a l'elaboration, puis `--run` cherche un
+    `main`). L'artefact est donc juge sur son compte, pas sur le code de sortie."""
+    complete = tmp_path / "complete.txt"
+    complete.write_text("-- constants: 2\nA.b\nC.d\n", encoding="utf-8")
+    assert organ.dump_integrity(complete) == {
+        "header": 2, "names": 2, "complete": True}
+    truncated = tmp_path / "truncated.txt"
+    truncated.write_text("-- constants: 3\nA.b\nC.d\n", encoding="utf-8")
+    assert organ.dump_integrity(truncated)["complete"] is False
+    foreign = tmp_path / "foreign.txt"
+    foreign.write_text("A.b\nC.d\n", encoding="utf-8")
+    assert organ.dump_integrity(foreign)["complete"] is False
+    assert organ.dump_integrity(tmp_path / "absent.txt")["complete"] is False
+
+
+def test_probe_is_elaborated_without_run(tmp_path):
+    """`lake env lean <sonde>` (elaboration) et non `lean --run` : la sonde n'a
+    pas de `main`, et `--run` sortait en 1 apres l'ecriture (08/12)."""
+    argv = organ.build_argv(tmp_path, tmp_path / "probe.lean", 60, "t")
+    assert argv[-4:] == ["lake", "env", "lean", str(tmp_path / "probe.lean")]
 
 
 def test_cli_key_and_print_source_are_read_only(tmp_path):

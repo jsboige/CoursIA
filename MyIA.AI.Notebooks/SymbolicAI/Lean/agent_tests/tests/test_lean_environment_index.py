@@ -32,7 +32,8 @@ def _lake(tmp_path, toolchain="leanprover/lean4:v4.33.0", rev="a" * 40):
     return lake
 
 
-def _write_index(index_dir, key, names, declared_key=None, constants=None):
+def _write_index(index_dir, key, names, declared_key=None, constants=None,
+                 complete=True):
     root = Path(index_dir) / key
     root.mkdir(parents=True, exist_ok=True)
     (root / "env_names.txt").write_text(
@@ -43,6 +44,8 @@ def _write_index(index_dir, key, names, declared_key=None, constants=None):
         "toolchain": "leanprover/lean4:v4.33.0",
         "mathlib_rev": "a" * 40,
         "constants": len(names) if constants is None else constants,
+        "names": len(names),
+        "complete": complete,
     }), encoding="utf-8")
     return root / "env_names.txt"
 
@@ -131,3 +134,14 @@ def test_environment_variable_is_the_default_lookup(tmp_path, monkeypatch):
     monkeypatch.setenv(oracle.ENVIRONMENT_INDEX_ENV_VAR, str(index_dir))
     index = oracle.load_index(lake)
     assert index.contains("Eq.refl")
+
+
+def test_incomplete_index_is_not_an_oracle(tmp_path):
+    """The writer proves the dump complete (header count == names written).
+    A truncated dump would refuse true names, so it is never an oracle."""
+    lake = _lake(tmp_path)
+    path = _write_index(tmp_path / "idx", oracle.lake_key(lake),
+                        ["Nat.add_zero"], complete=False)
+    with pytest.raises(oracle.EnvironmentIndexError) as excinfo:
+        oracle.load_index(lake, path=path)
+    assert "INCOMPLETE" in str(excinfo.value)

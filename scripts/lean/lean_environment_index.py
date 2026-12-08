@@ -51,6 +51,13 @@ disputé). Le vidage écrit nom par nom : une concaténation unique
 (`String.intercalate`) sur 795 212 noms a dépassé 590 s (07/12, cause non
 établie).
 
+La sonde s'exécute à l'**élaboration** (`lake env lean <sonde>`) : `run_cmd`
+tourne alors, et `lean --run` n'est pas utilisé. Mesure fondatrice du 08/12 :
+avec `--run`, un vidage **complet** était rendu avec un code de sortie 1 (pas
+de `main` à exécuter) — le code de sortie ne prouvait donc rien sur l'artefact.
+`dump_integrity` juge l'artefact : l'en-tête annonce N constantes, le fichier
+doit en porter exactement N ; c'est ce que le manifeste écrit (`complete`).
+
 Le fichier vit hors dépôt (`%LOCALAPPDATA%/CoursIA/lean-environment-index/`) :
 au-delà de 512 Ko il ne peut pas être un artefact de dépôt, et le chemin est
 cité dans le corps de la PR (#31082).
@@ -250,7 +257,7 @@ def build_argv(lake_root: Path, probe_file: Path, timeout_s: float,
         argv += ["--stdout-file", str(stdout_file)]
     if stderr_file is not None:
         argv += ["--stderr-file", str(stderr_file)]
-    argv += ["--", "lake", "env", "lean", "--run", str(probe_file)]
+    argv += ["--", "lake", "env", "lean", str(probe_file)]
     return argv
 
 
@@ -268,6 +275,39 @@ def _default_runner(argv: list[str], cwd: Path) -> dict:
                 "tail": f"{type(exc).__name__}: {exc}"}
     return {"exit_code": code, "seconds": round(time.time() - started, 3),
             "tail": tail}
+
+
+def dump_integrity(path: Path) -> dict:
+    """Ce que le vidage PROUVE de lui-meme, sans faire confiance au code de sortie.
+
+    Un vidage est complet quand son en-tete annonce N constantes et que le
+    fichier porte exactement N noms. Le controle a deux membres parce que
+    chacun attrape un echec different : le compte attrape une ecriture
+    interrompue, l'en-tete attrape un fichier etranger.
+
+    Mesure fondatrice (08/12) : un `lean --run` rendait 1 apres avoir ecrit un
+    vidage complet -- `run_cmd` s'execute a l'elaboration, puis `--run` cherche
+    un `main` absent. Le code de sortie ne prouvait donc rien sur l'artefact.
+    """
+    header = None
+    names = 0
+    try:
+        with Path(path).open("r", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                line = line.rstrip("\r\n")
+                if not line:
+                    continue
+                if header is None and line.startswith(HEADER_PREFIX):
+                    try:
+                        header = int(line.split(":", 1)[1].strip())
+                    except ValueError:
+                        header = None
+                    continue
+                names += 1
+    except OSError:
+        return {"header": None, "names": 0, "complete": False}
+    return {"header": header, "names": names,
+            "complete": header is not None and header > 0 and header == names}
 
 
 def build_index(lake_root: Path, index_dir: Optional[Path] = None,
@@ -303,15 +343,7 @@ def build_index(lake_root: Path, index_dir: Optional[Path] = None,
                       stdout_file, stderr_file, wait_s)
     runner = runner or _default_runner
     run = runner(argv, lake_root)
-    constants = 0
-    if out_path.exists():
-        for line in out_path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.startswith(HEADER_PREFIX):
-                try:
-                    constants = int(line.split(":", 1)[1].strip())
-                except ValueError:
-                    constants = 0
-                break
+    integrity = dump_integrity(out_path)
     manifest = {
         "script_version": SCRIPT_VERSION,
         "key": key,
@@ -320,7 +352,9 @@ def build_index(lake_root: Path, index_dir: Optional[Path] = None,
         "lake_root": str(lake_root),
         "names_path": str(out_path),
         "bytes": out_path.stat().st_size if out_path.exists() else 0,
-        "constants": constants,
+        "constants": integrity["header"] or 0,
+        "names": integrity["names"],
+        "complete": integrity["complete"],
         "backend": backend,
         "exit_code": run.get("exit_code"),
         "seconds": run.get("seconds"),
@@ -382,9 +416,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     manifest = build_index(lake_root, args.out_dir, args.timeout, args.backend,
                            args.caller, wait_s=args.wait)
     print(json.dumps(manifest, ensure_ascii=False, sort_keys=True))
-    if manifest.get("exit_code") not in (0,):
-        return 1
-    if not manifest.get("constants"):
+    # Le verdict porte sur l'ARTEFACT, pas sur le code de sortie du fils : un
+    # vidage complet est un oracle, un vidage tronque n'en est pas un.
+    if not manifest.get("complete"):
         return 3
     return 0
 
