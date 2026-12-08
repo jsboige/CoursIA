@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-ai-01:vllm
+python_sha: 576a6a90647692ea130a12dab59f17709eeddfeb
+csharp_sha: 2e3c1af9f792d761b8b9676472b901736447ff3b
+content_python_sha: fd53f30501e09173e28754455db77df58ab09e16b80d80aaffea400dd9b6f703
+content_csharp_sha: 98be297f5d221d3c666bf249b13beb04c638b3cd147c285fc396af1df4f18c21
+reason: 'Rescellement apres frappe de metadata.coursia.id sur le jumeau C# (#31020)
+  : la seule difference est l''identifiant stable, aucune cellule ni sortie modifiee.
+  Le merge de main resout le README en union des deux liens de jumeaux.'
+audit_kind: manual

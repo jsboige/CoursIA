@@ -1,0 +1,13 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: e49fc001d52fbe7ee9def3b0b4d605946a2d62e5
+csharp_sha: 82313a51c841931e3b8903eee82952efe359288c
+content_python_sha: 380b2b27602f159e7c3b1783c0d9c6f6fdb34e2d36be4f63b4b283a5ecd2a541
+content_csharp_sha: e49c971427d1d063370083bfc8040bf1f7446f03b85324b0744411eaaf332316
+reason: '2026-12-07 (myia-po-2023:CoursIA, #27119) : drift = une seule ligne de navigation
+  markdown par cote (lien 17b -> 17c de la sous-serie 17, ajoute symetriquement aux
+  deux jumeaux). Aucune cellule de code touchee : verifie sur le diff du commit c1048a060b7
+  (2 lignes ajoutees par fichier, cellules code identiques). Re-attestation apres
+  le deplacement du bloc 17 dans GameTheory-17-MultiAgent-RL/ (les sha de l''audit
+  0002 n''existent plus sous le nouveau chemin).'
+audit_kind: manual
