@@ -43,7 +43,9 @@ coordinateur leur decoupe une issue fille.
 
 La **pose** -- ecrire une decision, dans le Project des decisions ou en marqueur
 ``[TAMPON]`` -- vit dans ``tapis_pose.py`` : ce module lit et ordonne, l'autre
-ecrit. La ligne de commande reste celle-ci, qui delegue.
+ecrit. Le texte du tirage est rendu par ``tapis_simple_texte.py`` (extraction
+pour tenir le plafond des lignes), re-exporte ici sous ``texte``. La ligne de
+commande reste celle-ci, qui delegue.
 
 L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
 remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
@@ -98,6 +100,13 @@ try:
     import tapis_pose
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_pose
+
+try:
+    # La sortie texte du tirage (le rendu de ``tirer``) : extraite pour tenir le
+    # plafond des scripts neufs. Le frere n'importe jamais ce module.
+    import tapis_simple_texte
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_simple_texte
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
@@ -667,57 +676,10 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
                                    for it in urne[:20]]}
 
 
-def texte(r: dict) -> str:
-    c = r["couverture"]
-    h = c["historique"]
-    pl = c["plus_longue_attente"] or {}
-    mono = c["monoculture"]
-    hist = ("complet" if h["complet"] else
-            f"INCOMPLET (remontee jusqu'au {str(h['jusqu_a'] or 'debut')[:10]}, "
-            f"{h['non_exactes']} issues a l'attente surestimee)")
-    if h["erreur"]:
-        hist += f", panne : {h['erreur'][:120]}"
-    top = ", ".join(f"#{t['numero']} {t['fusions']} ({round(100 * t['part'])} %)"
-                    for t in mono["top"]) or "aucune"
-    lignes = [(f"Tapis simple, {r['maintenant']} : {r['ouvertes']} issues ouvertes, "
-               f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} retenues "
-               f"par le tampon ; non echues servies : {r['non_echues']} ; decisions : "
-               f"{r['decisions']} ; PR ouvertes : "
-               f"{r['prs_ouvertes']} ; parents : {r['parents']}."),
-              f"Ordre : {r['ordre']}.",
-              (f"Historique : {hist} ; {h['prs_lues']} PR fusionnees lues, filigrane "
-               f"{h['filigrane']}, {r['pages_lues']} pages ce tirage."),
-              (f"Couverture : {c['sans_pr_effective']} issues sans PR effective, "
-               f"{c['attente_plus_de_14j']} attendent depuis plus de 14 j sur {c['actives']} ; "
-               f"plus longue attente #{pl.get('numero')} (depuis "
-               f"{str(pl.get('depuis'))[:10]}, {pl.get('source')}) ; "
-               f"{c['grains_crees_depuis_14j']} grains sur {c['grains']} crees depuis "
-               f"moins de 14 j ; cadences sous 7 j : {c['cadences_sous_7j'] or 'aucune'}."),
-              (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
-               f"en tete : {top}."),
-              ""]
-    # Le journal du tampon public : un tampon ecarte n'est jamais silencieux.
-    for j in (r.get("tampons") or {}).get("journal") or ():
-        lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "
-                      f"{j['quand'] or '?'}) : {j['motif']}")
-    for titre, liste in (("Grains (files des workers)", r["grains"]),
-                         ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
-        lignes.append(titre + " :")
-        for i, g in enumerate(liste, 1):
-            marques = []
-            if g["consolidation"]:
-                marques.append("consolidation")
-            if not g["echue"]:
-                marques.append(f"non echue, echeance {g['echeance'][:10]}")
-            if not g["historique_exact"]:
-                marques.append("historique incomplet")
-            if g["prs_ouvertes"]:
-                marques.append("PR ouverte " + ", ".join(f"#{p}" for p in g["prs_ouvertes"][:3]))
-            m = f" [{' ; '.join(marques)}]" if marques else ""
-            lignes.append(f"{i:3d}. #{g['numero']} attend depuis {g['attente_depuis'][:10]} "
-                          f"({g['source']}), creee {g['creee'][:10]}{m} {g['titre'][:80]}")
-        lignes.append("")
-    return "\n".join(lignes)
+# La sortie texte du tirage vit dans tapis_simple_texte (extraction pour tenir
+# le plafond de lignes de ce module) ; l'alias garde les appelants intacts
+# (main, tests) : ``tapis_simple.texte`` est la fonction du frere.
+texte = tapis_simple_texte.texte
 
 
 def main(argv: list[str] | None = None) -> int:

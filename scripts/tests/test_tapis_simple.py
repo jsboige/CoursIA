@@ -1,6 +1,7 @@
 """Tests du tapis simple : cle d'echeance (D.2), tirage conservatif (D.4), retenue par le tampon seul."""
 from __future__ import annotations
 
+import ast
 import random
 import sys
 from datetime import date, timedelta
@@ -517,6 +518,23 @@ def test_le_texte_marque_une_issue_servie_non_echue(tmp_path):
     t = ts.texte(r)
     assert "non echues servies : 1" in t
     assert f"[non echue, echeance {ts.plus_jours('2026-07-01T00:00:00Z', 300)[:10]}]" in t
+
+
+def test_le_texte_est_la_fonction_du_frere_qui_n_importe_pas_le_lecteur():
+    # Le rendu vit dans tapis_simple_texte (extraction pour tenir le plafond des
+    # scripts neufs) ; ce module ne garde qu'un alias. Le frere n'importe jamais
+    # son lecteur : un import en retour, ou une seconde copie, et les
+    # remplacements des tests visent a cote.
+    assert ts.texte is ts.tapis_simple_texte.texte
+    source = (Path(__file__).resolve().parents[1] / "coordination"
+              / "tapis_simple_texte.py").read_text(encoding="utf-8")
+    racines = set()
+    for noeud in ast.walk(ast.parse(source)):
+        if isinstance(noeud, ast.Import):
+            racines.update(a.name.split(".")[0] for a in noeud.names)
+        elif isinstance(noeud, ast.ImportFrom) and noeud.module:
+            racines.add(noeud.module.split(".")[0])
+    assert "tapis_simple" not in racines
 
 
 # --- le tampon (Project des decisions) ------------------------------------------
