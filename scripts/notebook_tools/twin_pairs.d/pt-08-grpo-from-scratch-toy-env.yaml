@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Calculs de reseaux, gradients et Adam effectues par PyTorch et TorchSharp/libtorch natifs ; vrai solveur Z3 des deux cotes. Les objectifs REINFORCE, PPO et GRPO sont depliés pedagogiquement from scratch."
   known_differences:
+    - "Lien mort corrige (2026-12-08, myia-po-2026:CoursIA, #27733) : la reference JohnEnev « modern-llm » Part 2 pointait une URL disparue (johne.substack.com/p/modern-llm-part-2-modernizing-the-architecture) ; elle pointe desormais l'article reel (john463212.substack.com/p/modernizing-the-architecture). Markdown seul : correction d'URL uniquement, texte attribuant les chiffres a l'auteur inchange. Le jumeau Python cite le meme auteur (cellule « Mise en regard ») mais sans lien hypertexte : l'URL morte n'etait que du cote C#."
     - "Les generateurs NumPy et System.Random et les kernels peuvent produire des trajectoires et recompenses differentes ; budgets conserves, aucune egalite numerique exigee."
     - "Le code C# utilise Z3 4.12.2 via son binaire Linux issu de z3-solver et Z3_NATIVE_LIBRARY ; la recompense tensorielle d'entrainement est verifiee par 2400 checks SMT distincts."
     - "GRPO est un jouet sans critic, reference ni KL, avec 96 prompts one-hot et sans holdout ; aucune generalisation ou economie memoire LLM universelle n'est conclue."
