@@ -117,6 +117,61 @@ def test_defaut_eti_avec_sortie_hdi_rougit(tmp_path: Path):
     assert len(issues) == 1 and issues[0]["expected"] == "eti"
 
 
+# --- lecture par fonction a HDI (#31207) -----------------------------------
+#
+# Sous arviz_stats 1.1.0, `az.summary(..., ci_kind="hdi")` rend des quantiles a
+# queues egales sous un nom de HDI : la forme honnete est `az.hdi`, dont le nom
+# de fonction dit le type rendu. La lecture est monotone -- elle n'exige rien de
+# plus et ne condamne aucune cellule qui passait par la lecture par defaut.
+
+@pytest.mark.parametrize("appel", ["az.hdi(t, prob=0.89)", "az.hdi(t, 0.89)"])
+def test_az_hdi_avec_colonnes_hdi_passe_en_explicite(tmp_path: Path, appel: str):
+    nb = _nb(tmp_path, [
+        _code(appel, "hdi89_lb", "hdi89_ub")])
+    assert examine(nb) == ([], {"cells": 1, "explicit": 1, "default": 0,
+                                "ambiguous": 0})
+
+
+def test_az_hdi_avec_sortie_eti_garde_la_lecture_par_defaut(tmp_path: Path):
+    """Frontiere de la lecture par fonction : elle exige une colonne HDI en
+    sortie. Un HDI calcule a cote de colonnes ETI affichees ne condamne rien --
+    la lecture par fonction ne peut rougir aucune cellule."""
+    nb = _nb(tmp_path, [
+        _code("az.hdi(t, prob=0.89)", "eti89_lb", "eti89_ub")])
+    assert examine(nb) == ([], {"cells": 1, "explicit": 0, "default": 1,
+                                "ambiguous": 0})
+
+
+def test_az_hdi_sans_colonne_d_intervalle_n_est_pas_examinee(tmp_path: Path):
+    """`az.hdi` rend un Dataset sans colonne `hdi<N>_(lb|ub)` : la cellule reste
+    hors du denombrement, exactement comme avant."""
+    nb = _nb(tmp_path, [_code("az.hdi(t, prob=0.89)")])
+    assert examine(nb) == ([], {"cells": 0, "explicit": 0, "default": 0,
+                                "ambiguous": 0})
+
+
+def test_az_hdi_a_cote_d_un_resume_par_defaut_ne_rougit_pas(tmp_path: Path):
+    """Motif courant : un resume par defaut (colonnes ETI) et un HDI calcule par
+    `az.hdi` dans la meme cellule. La lecture par fonction exige une colonne HDI
+    en sortie ; sans elle, la cellule garde la lecture par defaut, verte."""
+    nb = _nb(tmp_path, [
+        _code("az.summary(t)\naz.hdi(u, prob=0.89)", "eti89_lb", "eti89_ub")])
+    issues, counts = examine(nb)
+    assert issues == []
+    assert counts == {"cells": 1, "explicit": 0, "default": 1, "ambiguous": 0}
+
+
+def test_az_hdi_a_cote_d_une_declaration_nommee_ne_prend_pas_la_main(
+        tmp_path: Path):
+    """Une cellule qui nomme son type garde cette declaration : la lecture par
+    fonction ne s'applique qu'a une source qui n'en nomme aucun."""
+    nb = _nb(tmp_path, [
+        _code('az.summary(t, ci_kind="eti")\naz.hdi(u, prob=0.89)', "eti89_lb")])
+    issues, counts = examine(nb)
+    assert issues == []
+    assert counts["explicit"] == 1 and counts["ambiguous"] == 0
+
+
 def test_cellule_mixte_est_ecartee_pas_jugee(tmp_path: Path):
     """Une cellule qui demande explicitement les DEUX types est ambigue par
     construction : elle est denombrée, jamais condamnee."""
