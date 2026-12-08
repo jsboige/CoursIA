@@ -439,9 +439,9 @@ Les notebooks 1-3 introduisent les concepts fondamentaux de la programmation pro
 
 | Structure | Usage | Exemple |
 |-----------|-------|---------|
-| Variable.If | Conditionnement binaire | P(Y\ | X=true) |
+| Variable.If | Conditionnement binaire | P(Y\ \| X=true) |
 | Variable.Case | Conditionnement multi-value | Switch sur enum |
-| Explaining away | Causes alternatives | P(A\ | B,C) < P(A\ |
+| Explaining away | Causes alternatives | P(A\ \| B,C) < P(A\ \|
 
 **Applications** : Murder Mystery, Monty Hall (2/3 vs 1/3), systèmes experts
 
@@ -474,9 +474,9 @@ Les notebooks 4, 6 et 7 couvrent les modèles bayésiens classiques : réseaux, 
 
 | Concept | Formule | Description |
 |---------|---------|-------------|
-| CPT | P(X \ | Parents(X)) | Table de probabilité conditionnelle |
+| CPT | P(X \ \| Parents(X)) | Table de probabilité conditionnelle |
 | D-séparation | - | Critère graphique d'indépendance |
-| do-calculus | P(Y \ | do(X)) ≠ P(Y \ | X) |
+| do-calculus | P(Y \ \| do(X)) ≠ P(Y \ \| X) | |
 | Hiérarchique | θᵢ ~ F(λ) | Pooling partiel entre groupes |
 
 **Applications** : Wet Grass, diagnostic médical, modèle Rats (8 laboratoires)
@@ -509,8 +509,8 @@ Les notebooks 4, 6 et 7 couvrent les modèles bayésiens classiques : réseaux, 
 |--------|---------|-------|
 | IRT | P(correct) = σ(ability - difficulty) | Compétence continue |
 | DINA | ηᵢⱼ = Πₖ αⱼₖ^qᵢₖ | Compétences binaires |
-| Slip | P(erreur \ | maîtrise) | Erreur d'inattention |
-| Guess | P(succès \ | non-maîtrise) | Réponse au hasard |
+| Slip | P(erreur \ \| maîtrise) | Erreur d'inattention |
+| Guess | P(succès \ \| non-maîtrise) | Réponse au hasard |
 
 **Applications** : Tests éducatifs, diagnostic de compétences, adaptive testing
 
@@ -576,7 +576,7 @@ Les notebooks 8-9 couvrent la classification bayésienne et la sélection de mod
 
 | Modèle | Formule | Description |
 |--------|---------|-------------|
-| Probit | P(y=1\ | x) = Φ(w·x) | CDF gaussienne |
+| Probit | P(y=1\ \| x) = Φ(w·x) | CDF gaussienne |
 | BPM | Moyenne du posterior sur w | Classification robuste |
 | Beta-Binomial | Hiérarchique pour proportions | Test A/B |
 
@@ -607,8 +607,8 @@ Les notebooks 8-9 couvrent la classification bayésienne et la sélection de mod
 
 | Concept | Formule | Interprétation |
 |---------|---------|----------------|
-| Evidence | P(D\ | M) = ∫ P(D\ | θ)P(θ\ | M)dθ | Vraisemblance marginale |
-| Bayes Factor | BF₁₂ = P(D\ | M₁) / P(D\ | M₂) |
+| Evidence | P(D\ \| M) = ∫ P(D\ \| θ)P(θ\ \| M)dθ | Vraisemblance marginale |
+| Bayes Factor | BF₁₂ = P(D\ \| M₁) / P(D\ \| M₂) | |
 | ARD | wᵢ ~ N(0, λᵢ⁻¹) | λᵢ → ∞ si non pertinent |
 
 **Applications** : Comparaison polynômes, feature selection, model averaging
@@ -676,9 +676,9 @@ Les notebooks 10, 12, 13 et 14 couvrent les modèles avancés : topics, crowdsou
 
 | Modèle | Formule | Description |
 |--------|---------|-------------|
-| Honest | P(label\ | true, worker) = α_worker | Capacité unique |
+| Honest | P(label\ \| true, worker) = α_worker | Capacité unique |
 | Biased | C_worker[true, observed] | Matrice de confusion |
-| Uncertainty | H(c \ | y₁:ₙ) | Entropie pour active learning |
+| Uncertainty | H(c \ \| y₁:ₙ) | Entropie pour active learning |
 
 **Applications** : Amazon Mechanical Turk, contrôle qualité, optimisation budget annotation
 
@@ -710,7 +710,7 @@ Les notebooks 10, 12, 13 et 14 couvrent les modèles avancés : topics, crowdsou
 | Algorithme | Formule | Usage |
 |------------|---------|-------|
 | Forward | αₜ(k) = P(x₁:ₜ, zₜ=k) | Probabilité jointe |
-| Backward | βₜ(k) = P(xₜ₊₁:T \ | zₜ=k) | Complément |
+| Backward | βₜ(k) = P(xₜ₊₁:T \ \| zₜ=k) | Complément |
 | Posterior | γₜ(k) ∝ αₜ(k)·βₜ(k) | État à chaque t |
 
 **Note** : Infer.NET ne supporte pas nativement les HMM complets. Implémentation manuelle Forward-Backward recommandée.
@@ -779,9 +779,9 @@ Cette extraction clarifie les deux fils du corpus Probas : la **modélisation ba
 
 | Concept | Formule | Description |
 |---------|---------|-------------|
-| do-opérateur | `P(Y\ | do(X))` | Intervention : coupe les arcs entrants de X |
-| Backdoor | `Σ_u P(Y\ | X,u)P(u)` | Ajustement quand le confondeur U est observé |
-| Front-door | `Σ_m P(M\ | X)Σ_{x'} P(Y\ | M,x')P(x')` |
+| do-opérateur | `P(Y\ \| do(X))` | Intervention : coupe les arcs entrants de X |
+| Backdoor | `Σ_u P(Y\ \| X,u)P(u)` | Ajustement quand le confondeur U est observé |
+| Front-door | `Σ_m P(M\ \| X)Σ_{x'} P(Y\ \| M,x')P(x')` | |
 | Simpson | agrégé ≠ conditionnel | Renversement : la conclusion s'inverse |
 
 **Positionnement** : le notebook [Infer-4](Infer-04-Bayesian-Networks.ipynb) n'abordait la causalité qu'en deux cellules isolées. Infer-5 en fait un traitement dédié et **distributionnel** : les effets causaux sont **calculés** par le moteur d'inférence Infer.NET via mutilation de graphe, là où le jumeau symbolique [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) raisonne en Java propositionnel, et où [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) démontre `P(Cloudy|do(Rain))` en MCMC.
