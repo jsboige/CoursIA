@@ -137,7 +137,7 @@ La flotte porte la PR jusqu'au merge (voir [Circulation](#circulation)), dans ce
 2. le coordinateur (`myia-ai-01`) lit le diff et **approuve à la tête exacte** ;
 3. l'organe B.0 (`python scripts/check_unaddressed_nits.py <N>`) rend 0 : aucune réserve marquée ne reste sans levée ;
 4. les tests d'intégrité tournent sur l'arbre fusionné avec `main`, et la PR est `mergeable_state: clean` ;
-5. `scripts/coordination/merge_ready.py` merge une PR hors harnais approuvée ; une PR de harnais (`.claude/`, `CLAUDE.md`, `.github/`) est mergée à la main par le coordinateur.
+5. `scripts/coordination/merge_ready.py` merge une PR hors harnais approuvée ; une PR de harnais (`.claude/`, `CLAUDE.md`, `.github/`) passe par le **même organe en mode mono-PR** : `merge_ready.py --pr N --harness` (levee d'exclusion harnais) ou `--pr N --self-signed` (PR signee `myia-ai-01`, qui ne peut pas recevoir son propre APPROVE), chaque levee ecrite dans le journal. Il n'y a plus de boucle `gh pr merge` ecrite a la main dans un cycle.
 
 Ce que la session en retient :
 
