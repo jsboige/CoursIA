@@ -19,6 +19,77 @@ Same gesture as `DynamicVIXSpyRegime-QC` (regime gate → equity/bonds), with a 
 - Liu & Tsyvinski 2021 (RFS 34(6)) — systematic crypto risks.
 - Iyer 2022 (IMF GFSN 2022/001) — BTC → equity vol spillovers.
 
+## Review-day luck #31049 — measured 2026-12-07
+
+The gate reads its regime once a week, on the first trading day. Nothing in the rule
+singles out that day. Three parameters, all neutral by default (the published code and its
+orders are unchanged when they are absent):
+
+- `review_day` (0 to 4) moves the weekly review to the j-th trading day of the week;
+- `exit_daily=1` adds, every day at 08:01 ET, an **exit only** to SHY when the regime turns
+  risk-off mid-week. It never buys QQQ, never doubles the same day's review and waits for
+  open orders to clear;
+- `frequency=daily` reads the regime every trading day.
+
+Eleven QC Cloud backtests pre-registered in #31049 before any run, one compile (project
+40610653), `base` execution, model fees, 2016-01-04 → 2026-06-30: 2,636 common returns, no
+truncation. Tranches are the average of the five normalised curves, i.e. five equal parts at
+the start, each reviewed on a different day, never rebalanced between parts. Zero-rate
+Sharpe, CAGR and max drawdown come from `strategy_metrics`; analysis:
+`ML-Training-Pipeline/scripts/gate_review_day.py`.
+
+| Arm | Zero-rate Sharpe | CAGR | Max drawdown | Switches / yr | Cumulative fees / starting capital |
+|---|---|---|---|---|---|
+| `w0` Monday (published) | 1.314 | 16.53% | −15.21% | 12.8 | 2.42% |
+| `w1` Tuesday | 1.121 | 14.84% | −19.59% | 12.5 | 1.86% |
+| `w2` Wednesday | 1.118 | 14.10% | −31.90% | 13.1 | 2.06% |
+| `w3` Thursday | 1.323 | 17.12% | −14.82% | 11.6 | 2.10% |
+| `w4` Friday | 1.427 | 18.10% | −16.15% | 11.5 | 2.25% |
+| `x0` Monday + daily exit | 1.206 | 13.49% | −16.10% | 16.0 | 2.55% |
+| `x1` Tuesday + exit | 1.183 | 14.08% | −20.15% | 17.0 | 2.70% |
+| `x2` Wednesday + exit | 1.133 | 13.14% | −20.68% | 17.0 | 2.59% |
+| `x3` Thursday + exit | 1.215 | 13.87% | −15.04% | 17.0 | 2.68% |
+| `x4` Friday + exit | 1.238 | 13.98% | −13.70% | 15.8 | 2.66% |
+| `d` daily review | 1.330 | 17.08% | −15.24% | 23.2 | 4.38% |
+| Tranches `w0`-`w4` | 1.358 | 16.23% | −13.90% | — | — |
+| Tranches `x0`-`x4` | 1.237 | 13.72% | −16.48% | — | — |
+
+**Reproduction witness.** `w0` gives Sharpe 1.3138, CAGR 16.535%, max drawdown −15.21% and
+134 switches, against 1.3139 / 16.54% / −15.21% / 134 in #19929. Cumulative fees differ
+slightly (2.420% of starting capital vs 2.408%): replay drift, reported without correction.
+
+**Reading on the pre-registered grid** (descriptive, no p-value):
+
+- **H1 — REVIEW-DAY LUCK MATTERS.** CAGR across the five days spans 14.10% (Wednesday) to
+  18.10% (Friday), 3.99 points (stdev 1.64), above the 2-point threshold. Sharpe spans
+  0.310, max drawdown 17.08 points. One year carries most of the drawdown gap: in 2022
+  Wednesday loses 27.6% while Monday loses 1.1% and Friday gains 5.9%. The gap is not only
+  2022: in 2019 the days range from +9.6% to +22.4%, in 2025 from +16.9% to +35.0%. Minimum
+  correlation of daily returns between days: 0.771 (Tuesday, Thursday).
+- **H2 — THE DAILY EXIT NARROWS**, at the cost of level. The CAGR gap falls to 0.94 point
+  (stdev 0.39) and the deepest drawdown goes from −31.90% to −20.68%. But median CAGR drops
+  from 16.53% to 13.87%, median Sharpe from 1.314 to 1.206: the exit cuts relapses, then
+  waits for the next review to come back, and misses mid-week rebounds (53 to 72 daily exits
+  per arm).
+- **H3 — TRANCHES AT THE MEDIAN.** Weekly tranches return 16.23% (0.31 point below the
+  median) with a −13.90% max drawdown, better than each of the five days. Their Sharpe
+  (1.358) beats the days' median (1.314).
+
+The daily review `d` lands where the tranches do (Sharpe 1.330, drawdown −15.24%) with
+twice the switches and 4.38% cumulative fees, against about 2.1% for a single day.
+
+**Biases and limits.** One window, already seen by #19929 and #20006: these figures describe
+that past and validate nothing prospective. The five days share the signal; they are not
+five independent samples. Tranches are synthesised from the full-size curves: five parts five
+times smaller would pay more fees per dollar under a per-order minimum commission, which is
+not measured here. H2's "worst drawdown of the worst day" is read as the deepest of each
+family's five drawdowns. The `base` mode keeps its refused buys (see the French README's
+execution caveats); all eleven arms share them. The published Monday stays the default; no
+day is picked from this table.
+
+Traces: `G:\\Mon Drive\\MyIA\\IA\\QC-traces\\31049-gate-review-day` (plans, ids, series,
+raw statistics, `measure.json`).
+
 ## Author claims confronted — repository measurements (QC Cloud, 2026-09-30)
 
 | Author claim (2014-2026) | Value |

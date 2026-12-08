@@ -52,8 +52,11 @@ def test_issues_paginees_et_a_plat():
     assert [it["number"] for it in issues] == [1, 2, 3]
     assert "after=c1" in appels[1]
     assert issues[0]["labels"] == ["EPIC"] and issues[0]["comments_total"] == 4
+    # Le commentaire lu porte desormais le marqueur de TRONCATURE (#30742) :
+    # la lecture groupee coupe les corps longs, et le lecteur doit le dire
+    # plutot que de faire croire a un fil complet.
     assert issues[0]["comments"][0] == {"created_at": "2026-11-02T00:00:00Z", "author": "x",
-                                        "body": "[CLAIMED] lane a:b"}
+                                        "body": "[CLAIMED] lane a:b", "tronque": False}
 
 
 def test_un_504_relit_la_meme_page_en_plus_petit():

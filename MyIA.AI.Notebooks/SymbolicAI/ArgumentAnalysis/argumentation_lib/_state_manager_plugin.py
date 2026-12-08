@@ -1,17 +1,28 @@
-# Verbatim copy of `argumentation_analysis/core/state_manager_plugin.py` from
+# Copy of `argumentation_analysis/core/state_manager_plugin.py` from
 # the 2025-Epita-Intelligence-Symbolique project
 # (https://github.com/jsboigeEpita/2025-Epita-Intelligence-Symbolique),
 # Copyright (c) 2025 jsboigeEpita, MIT License.
-# Source commit: 9834462 (clusterManager LGTM SHA, vendor faa10e74f,
-# PRs #2137/#2856) -- See NOTICE-EPITA.
+# Source commit: a8025f60 (2026-07-02) -- See NOTICE-EPITA, section
+# "Re-vendor #31047". The earlier citation `9834462` does NOT resolve in the
+# upstream repository (GitHub API 422 `No commit found for SHA: 9834462`,
+# replayed 2026-12-07): it named a clusterManager LGTM stamp, not a commit,
+# and is replaced here by the pin the copy was actually measured against.
 #
-# Verbatim integrity: file content below this header is byte-for-byte identical
-# to the upstream source at the cited commit. No CoursIA modification
-# (downstream consumers wrap or extend, never replace the verbatim block).
-# Note: the upstream copy is **partial** (See NOTICE-EPITA, section "Partial
-# copies" + issue #14026): the `record_designation` trace-writing companion
-# of `designate_next_agent` is missing (deliberate perimeter; `designate_next_agent`
-# crossed, its pair did not -- the pair is a contract, see NOTICE-EPITA).
+# NOT-VERBATIM (measured 2026-12-07, line multiset against upstream a8025f60:
+# 36 lines present only here, 61 only upstream). Declared CoursIA deviations:
+#   1. `from argumentation_lib._shared_state import RhetoricalAnalysisState`
+#      (upstream: `from .shared_state import ...`) -- the flat vendored layout;
+#   2. `_log_jtms_outcome(action, e)` helper: a failed JTMS call in CoursIA's
+#      pedagogical shim raises ImportError("pedagogical mode") -- an expected
+#      state, logged without traceback (the MACHINE_PATH ratchet #11685 and the
+#      TOOL_FAILURE ratchet both read a traceback/banner as a failure);
+#   3. the JVM-less JTMS path raises
+#      ImportError("JTMS not available in CoursIA pedagogical mode").
+# Partial perimeter (NOT a deviation, see NOTICE-EPITA "Partial copies" +
+# issue #14026): the `record_designation` trace-writing companion of
+# `designate_next_agent` is absent -- `designate_next_agent` crossed, its pair
+# did not; the pair is a contract.
+# Downstream consumers wrap or extend this class, never edit it in place.
 # core/state_manager_plugin.py
 import json
 from typing import Dict, List, Any, Optional

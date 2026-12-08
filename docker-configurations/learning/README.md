@@ -83,7 +83,7 @@ Les consommateurs sont mesurés par `grep -rlE "localhost:PORT"` sur
 | [funasr-api](../services/funasr-api/) | 8194 | GPU | aucun consommateur mesuré |
 | [qwen-asr-api](../services/qwen-asr-api/) | 8195 | GPU | aucun consommateur mesuré |
 | tts-multi : backends kokoro / tada / qwen | — | GPU | via tts-gateway (8196) |
-| [tts-fishaudio](../services/tts-fishaudio/) | 8197 | GPU | Audio Audio-02-8-Expressive-TTS-Python, Audio-04-10-Annotation-Prosodique-Python |
+| [tts-fishaudio](../services/tts-fishaudio/) | 8197 | GPU | Audio Audio-02-08-Expressive-TTS-Python, Audio-04-10-Annotation-Prosodique-Python |
 | [sd-forge](../services/sd-forge/) | 7860 | GPU | Image 01-4-Generation-Image-Locale-Forge, Aspire 02-Aspire-GenAiStack-Reel |
 | [sdnext](../services/sdnext/) | 7861 | GPU | aucun consommateur mesuré |
 | [sd-forge-main](../services/sd-forge-main/) | 7862 | GPU | aucun consommateur mesuré |

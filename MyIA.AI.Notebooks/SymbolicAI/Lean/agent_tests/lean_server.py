@@ -457,6 +457,82 @@ def _classify_empty_enumeration(project: Path, module_name: str) -> str:
     return EMPTY_PARSE_GAP
 
 
+# --------------------------------------------------------------------------
+# Live `#print axioms` commands of a module source (#29362)
+# --------------------------------------------------------------------------
+#
+# A command is neither a declaration head (`_DECL_HEAD_RE`) nor a `sorry`
+# token (`_BARE_SORRY_RE`), so a build-witness file -- imports plus commands --
+# enumerates to NOTHING and `check_axioms(module)` never runs what it carries.
+# Measured on `differential_lean` (3 commands per sibling) and
+# `differential_poincare_lean` (1), where the CI gate described the witness
+# instead of executing it. The same hole exists for a command naming a
+# declaration the module does not itself declare (an imported theorem):
+# measured on `sensitivity`/`kls` (`Check`, 7 and 5 commands), `busybeaver` (4),
+# `covering` (2) and `compression` (27 per sibling).
+#
+# Matched on the comment-STRIPPED text, like both regexes above: prose that
+# quotes the command (`... (`#print axioms`)`) is not a command. A regex that
+# anchored on the `#` alone would also catch `#print axioms` inside a docstring
+# example -- stripping first is what keeps the two apart.
+_PRINT_AXIOMS_CMD_RE = re.compile(
+    r"^[ \t]*#print[ \t]+axioms[ \t]+(?P<name>" + _LEAN_ID + r")",
+    re.MULTILINE,
+)
+
+
+def print_axioms_commands_in_text(text: str) -> List[str]:
+    """Names passed to the live ``#print axioms`` commands of a Lean source.
+
+    The text is comment-stripped here, so a docstring that quotes the
+    command is not one. Names come back AS WRITTEN (a short name under an
+    ``open`` stays short), in source order, without duplicates. Kept apart
+    from ``print_axioms_commands`` so a caller that already holds the source
+    (a drift census over a whole lake, a test) applies the SAME rule.
+    """
+    stripped = _get_strip_lean_comments()(text)
+    names: List[str] = []
+    for m in _PRINT_AXIOMS_CMD_RE.finditer(stripped):
+        if m.group("name") not in names:
+            names.append(m.group("name"))
+    return names
+
+
+def print_axioms_commands(project: Path, module_name: str) -> List[str]:
+    """Names passed to the live ``#print axioms`` commands of ``module_name``.
+
+    Returned AS WRITTEN in the source -- a short name under an ``open`` stays
+    short. An unlocatable source yields ``[]``: "carries no command" is not a
+    verdict on that module, the enumeration reports the gap through
+    ``_classify_empty_enumeration``.
+    """
+    src = _module_source_path(project, module_name)
+    if src is None:
+        return []
+    return print_axioms_commands_in_text(
+        src.read_text(encoding="utf-8", errors="replace")
+    )
+
+
+def declarations_named_by_commands(
+    commands: List[str], declarations: List[str]
+) -> List[str]:
+    """The subset of ``declarations`` that the ``commands`` name.
+
+    A declaration ``d`` is named by a command ``c`` when ``c == d`` or when
+    ``c`` is a dotted suffix of ``d`` (``d.endswith('.' + c)``): the command
+    was written short under an ``open``, and the caller holds the qualified
+    form -- the only one that resolves after a bare ``import <module>``, which
+    does not carry the file's ``open`` scope. Order of ``declarations`` is
+    preserved, so a manifest list keeps its reading order.
+    """
+    out: List[str] = []
+    for decl in declarations:
+        if any(decl == c or decl.endswith("." + c) for c in commands):
+            out.append(decl)
+    return out
+
+
 class LeanVerifier:
     """Verify Lean 4 files using lake build with content-hash caching.
 
@@ -734,6 +810,7 @@ class LeanVerifier:
         fail_on_sorry: bool = False,
         timeout: int = 300,
         declarations: list = None,
+        witness_declarations: list = None,
     ) -> dict:
         """Check axioms used by a module via ``#print axioms``.
 
@@ -778,10 +855,32 @@ class LeanVerifier:
                 just proved, so the file's other — workflow-legitimate —
                 sorries never false-positive). Default None = enumerate the
                 module as before.
+            witness_declarations: Optional names probed IN ADDITION to the
+                enumeration (#29362, the CI gate's manifest key
+                `axiom-declarations`). The enumeration only ever sees what
+                the module DECLARES, so a live `#print axioms <name>` command
+                it carries is never run -- neither in a witness file that
+                declares nothing, nor when the command names an imported
+                theorem. Only the names THIS module's source names by such a
+                command are probed (``print_axioms_commands`` +
+                ``declarations_named_by_commands``); they are appended to the
+                enumerated ones, skipping duplicates. Unlike ``declarations``
+                this never REPLACES the enumeration: a module that declares
+                keeps its full audit, and a name the module never carried is
+                not probed on it (it would resolve against nothing and fail
+                the module). A carried name that does not resolve makes
+                ``lean --stdin`` exit non-zero -- fail-closed, like an
+                enumerated ``unknown constant``. Default None. Rejected with
+                ``declarations``: that argument already names exactly what to
+                probe, an "addition" to a closed list has no meaning.
 
         Returns:
             dict with 'success', 'axioms', 'forbidden', 'has_sorry',
             'fail_on_sorry', 'declarations', 'enumerated', 'raw_output'.
+            With ``witness_declarations``, 'declarations' lists the enumerated
+            names followed by the witness ones the enumeration did not already
+            contain, and 'witness_declarations' lists the witness names this
+            module's source carried (the caller's inert-pin detector).
             When the enumeration comes back empty, 'empty_reason' says which of
             the four cases it is (see ``_classify_empty_enumeration``); only
             ``declaration_free_module`` is a pass.
@@ -810,7 +909,19 @@ class LeanVerifier:
             if root is not None:
                 project = root
 
+        witness_carried: List[str] = []
         if declarations is not None:
+            if witness_declarations:
+                # `declarations` est une liste FERMEE : l'appelant a nomme
+                # exactement quoi sonder (#21298). Un "supplement" a une liste
+                # fermee n'a pas de sens, et l'ignorer en silence ferait
+                # croire a une sonde qui n'a pas eu lieu.
+                raise ValueError(
+                    "witness_declarations ne se combine pas avec declarations : "
+                    "declarations nomme deja exactement quoi sonder (#21298). "
+                    "Pour sonder les commandes temoins EN PLUS de "
+                    "l'enumeration, omettre declarations."
+                )
             # Pinned list (#21298): caller-scoped check — skip both the module
             # enumeration and the empty-enumeration classification below (the
             # caller named what it wants probed; the module's OTHER
@@ -827,6 +938,23 @@ class LeanVerifier:
                 }
         else:
             declarations = _enumerate_module_declarations(project, module_name)
+            if witness_declarations:
+                # Commandes temoins de la source (#29362) : elles sont sondees
+                # EN PLUS de l'enumeration, jamais a sa place, et seulement
+                # celles que CE module nomme -- chaque sonde est
+                # `import <module>`, un nom que le module n'importe pas ne
+                # resoudrait rien. Une declaration temoin que l'enumeration
+                # contient deja n'est pas dupliquee (deux `#print axioms`
+                # identiques = deux verdicts pour un).
+                witness_carried = declarations_named_by_commands(
+                    print_axioms_commands(project, module_name),
+                    list(witness_declarations),
+                )
+                seen = set(declarations)
+                for witness in witness_carried:
+                    if witness not in seen:
+                        seen.add(witness)
+                        declarations.append(witness)
         if not declarations:
             # An empty enumeration is not one situation but two (see
             # ``_classify_empty_enumeration``): the gate could not run, or the
@@ -846,6 +974,7 @@ class LeanVerifier:
                 "declarations": [],
                 "enumerated": False,
                 "empty_reason": empty_reason,
+                "witness_declarations": witness_carried,
                 "raw_output": "",
             }
             if empty_reason == EMPTY_DECLARATION_FREE:
@@ -908,6 +1037,7 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                "witness_declarations": witness_carried,
                 **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
                    if rc == -2 else {}),
             }
@@ -933,6 +1063,7 @@ class LeanVerifier:
                 "declarations": declarations,
                 "enumerated": True,
                 "raw_output": output,
+                "witness_declarations": witness_carried,
                 "error": f"build_failed_returncode_{rc}",
             }
 
@@ -958,6 +1089,7 @@ class LeanVerifier:
             "declarations": declarations,
             "enumerated": True,
             "raw_output": output,
+            "witness_declarations": witness_carried,
         }
 
     def search_lean(self, module_name: str, goal: str, tactic: str = "exact?") -> dict:
