@@ -94,7 +94,7 @@ Pour chaque problème :
 
 Termine par un résumé :
 ```
-✅ 3 fichiers analysés
+✅ Tous les fichiers analysés
 ⚠️ 7 problèmes trouvés (3 style, 2 doc, 2 qualité)
 ```
 ```

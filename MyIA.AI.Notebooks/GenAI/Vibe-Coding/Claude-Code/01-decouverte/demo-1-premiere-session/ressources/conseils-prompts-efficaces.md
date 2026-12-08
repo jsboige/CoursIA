@@ -176,7 +176,7 @@ Propose une architecture avec :
 
 ### Trop long en une fois
 
-❌ Un prompt de 500 lignes avec tout le contexte
+❌ Un prompt interminable avec tout le contexte
 ✅ Découper en plusieurs échanges, commencer par le contexte minimal
 
 ### Pas de contexte
