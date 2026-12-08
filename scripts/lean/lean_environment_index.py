@@ -233,6 +233,22 @@ def lean_exec_path() -> Path:
     return repo_root_from_script() / "scripts" / "lean" / "lean_exec.py"
 
 
+def lean_exec_argv(lake_root: Path, payload: list[str],
+                   *options: str) -> list[str]:
+    """Argv complet : l'organe canonique, ses options, puis la commande.
+
+    `payload` decrit la commande que **L'ORGANE** lancera apres `--` ; ce
+    n'est jamais un argv execute ici. La fonction construit elle-meme le
+    chemin de l'organe, ce qui la designe comme conducteur aupres de la garde
+    `check_lake_direct_invocation.py` : un jeton `lake` passe EN ARGUMENT
+    DIRECT est un payload confine, alors que le meme jeton concatene a une
+    liste locale (``argv += [...]``) se lit comme une voie directe -- defaut
+    mesure sur la CI du 08/12.
+    """
+    return [sys.executable, str(lean_exec_path()), "run",
+            "--cwd", str(lake_root), *options, "--", *payload]
+
+
 def build_argv(lake_root: Path, probe_file: Path, timeout_s: float,
                caller: str, backend: str = "auto",
                stdout_file: Optional[Path] = None,
@@ -245,20 +261,19 @@ def build_argv(lake_root: Path, probe_file: Path, timeout_s: float,
     Windows : l'enfant confine n'herite pas le stdout du grand-pere (#15666
     case 1), donc sans ces fichiers la sortie de la sonde serait perdue.
     """
-    argv = [sys.executable, str(lean_exec_path()), "run",
-            "--cwd", str(lake_root),
-            "--timeout", f"{timeout_s:g}",
-            "--caller", caller,
-            "--backend", backend,
-            "--json"]
+    options = ["--timeout", f"{timeout_s:g}",
+               "--caller", caller,
+               "--backend", backend,
+               "--json"]
     if wait_s:
-        argv += ["--wait", f"{wait_s:g}"]
+        options += ["--wait", f"{wait_s:g}"]
     if stdout_file is not None:
-        argv += ["--stdout-file", str(stdout_file)]
+        options += ["--stdout-file", str(stdout_file)]
     if stderr_file is not None:
-        argv += ["--stderr-file", str(stderr_file)]
-    argv += ["--", "lake", "env", "lean", str(probe_file)]
-    return argv
+        options += ["--stderr-file", str(stderr_file)]
+    return lean_exec_argv(lake_root,
+                          ["lake", "env", "lean", str(probe_file)],
+                          *options)
 
 
 def _default_runner(argv: list[str], cwd: Path) -> dict:
