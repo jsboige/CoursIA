@@ -2,6 +2,8 @@
 
 > **Statut.** Scellage v1, **commité avant l'écriture de l'instrument qui l'exécute** (recette scellée du dépôt ; précédents : `pt16-sleep-dreaming-pre-enregistrement.md` et `pt16-sleep-dreaming-memoire-pre-enregistrement.md`). Ce document ne rapporte aucun résultat. Le budget et les hyperparamètres sont figés à la section 6 ; seule la **règle de calibrage** de la section 6.3 peut les déplacer, sur une graine pilote **disjointe** (1000), selon une grille et une porte écrites ici. Aucun réglage après lecture d'une graine d'étude.
 >
+> **Correction v1.1 (2026-12-08, avant toute exécution, aucune mesure lue).** En écrivant l'instrument, deux portes de la section 8 se sont révélées mal posées : G2 exigeait du témoin à correspondance permutée qu'il reste dans la bande du hasard, alors que sa précision attendue sous la vraie clé est **inférieure** au hasard ; G1 posait un plancher de 0,90 par graine et par veille, qui aurait rendu probable la perte de graines d'étude par simple fluctuation binomiale. Les deux sont réécrites, avec leur motif, dans la note qui suit les portes. Le reste du document est inchangé.
+>
 > **Objet formel.** À une échelle qui tourne sur un CPU, un petit modèle de langage entraîné par ce pilote apprend trois tâches de classification **séquentiellement**. Une consolidation de type « sommeil » — expansion de capacité par un expert de rang faible, puis transfert de la mémoire rapide par distillation sur-politique et imitation — limite-t-elle l'oubli des tâches anciennes, **à budget de pas de gradient égal**, mieux qu'un entraînement séquentiel sans sommeil ?
 >
 > **Portée.** Issue #27376, volet A. Ce protocole est un **second** document, distinct du pré-enregistrement scellé v1 ([PR #27379](https://github.com/jsboige/CoursIA/pull/27379), `pt16-sleep-dreaming-pre-enregistrement.md`), qui porte l'expérience Qwen3-1.7B-Base × SAE et **déclare lui-même** rester à capacité fixe, sans distillation ascendante et sans RL. Le présent document couvre exactement ce que le v1 laisse hors de son périmètre : le mécanisme du papier exécuté de bout en bout. Il ne le modifie pas et ne le remplace pas.
@@ -52,7 +54,7 @@ Un expert (lent ou rapide) est un branchement parallèle `h ↦ h + B·A·LN(h)`
 
 **Tailles.** Par tâche : 192 exemples d'apprentissage, 96 de validation, 96 de test en distribution, 96 de test hors distribution. Tâche 0 : 2 304 d'apprentissage, 288 de validation, 288 de test.
 
-La validation sert aux portes, aux sondes de dreaming et au calibrage ; le test ne sert **qu'aux mesures publiées**.
+La validation sert aux portes, aux sondes de dreaming et au calibrage ; le test ne sert **qu'aux mesures publiées**. Le bras `controle_permute` est en plus noté sur la validation **avec la clé permutée** qu'il a apprise : c'est la mesure (i) de la porte G2.
 
 ## 5. Bras
 
@@ -70,7 +72,7 @@ Tous les bras partagent la même base pré-entraînée (par graine), les mêmes 
 | `sommeil_hors_politique` | `λ = 0` et pas de récompense : distillation hors-politique sur les réponses échantillonnées de l'enseignant |
 | `sommeil_reve` | `sommeil` plus le dreaming de la section 6.2 |
 | `replay` | référence étiquetée : à chaque point de sommeil, autant de pas sur un mélange uniforme des exemples étiquetés de toutes les tâches vues |
-| `controle_permute` | pipeline de `sommeil`, mais chaque tâche est apprise sur une **permutation** de ses valeurs ; notation avec la vraie correspondance |
+| `controle_permute` | pipeline de `sommeil`, mais chaque tâche est apprise sur une **permutation sans point fixe** de ses valeurs ; notation avec la vraie correspondance |
 
 ## 6. Phases, budgets, hyperparamètres
 
@@ -119,10 +121,12 @@ Chaque verdict est **tri-état** (CONFIRMÉ / INFIRMÉ / NON-INTERPRÉTABLE), re
 **Portes d'interprétabilité.**
 
 - **G0** : `initial` reste dans `[0,15 ; 0,35]` sur les tâches 1 à 3, chaque graine.
-- **G1** : dans `seq`, la validation atteint `≥ 0,90` après chaque veille, chaque graine. Un échec rend **non interprétables** les comparaisons de cette graine et se publie.
-- **G2** : `controle_permute` reste dans `[0,15 ; 0,35]` sur la moyenne finale, chaque graine. Un échec rend **tous** les verdicts non interprétables.
+- **G1** : dans `seq`, la validation **moyenne sur les cinq graines** atteint `≥ 0,90` après chaque veille, et aucune graine ne descend sous `0,80` après une veille. Une graine sous le plancher rend **non interprétables** les comparaisons qui la portent et se publie.
+- **G2** : le témoin `controle_permute` est informatif et la mesure suit la correspondance apprise : (i) sa validation de chaque tâche, **notée avec la clé permutée**, atteint `≥ 0,80` à l'issue de sa veille, chaque graine ; (ii) sa moyenne finale en distribution, **notée avec la vraie clé**, est `≤ 0,20`, chaque graine. Un échec de (i) ou de (ii) rend **tous** les verdicts non interprétables.
 
-Les portes G0 et G2 sont évaluées sur le test en distribution ; G1 sur la validation.
+Les portes G0 et G2 sont évaluées sur le test en distribution (G2 i sur la validation) ; G1 sur la validation.
+
+**Note sur la correction v1.1.** Un modèle qui apprend une correspondance permutée `π` répond `π(v)` quand la vraie valeur est `v`. Noté avec la vraie clé, il a donc tort chaque fois que `π(v)` figure parmi les options (soit 3 cas sur 7), et ne peut avoir raison par hasard que dans les autres cas : sa précision attendue vaut au plus `4/7 × 1/4 ≈ 0,14`. Exiger de ce témoin la bande `[0,15 ; 0,35]` était une erreur d'écriture ; ce qu'il doit montrer est qu'il a bien appris (i) et que la mesure s'effondre quand on la note avec une autre clé (ii). Pour G1, l'écart-type binomial d'une validation de 96 exemples vaut 2,2 points à `p = 0,95` : un plancher dur à 0,90 sur 15 veilles (5 graines × 3) aurait éliminé des graines par fluctuation.
 
 **Hypothèses.**
 
