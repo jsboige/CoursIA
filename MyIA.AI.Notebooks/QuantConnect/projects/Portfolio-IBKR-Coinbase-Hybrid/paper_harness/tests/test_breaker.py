@@ -136,6 +136,9 @@ def test_cycle_cli_relative_band_is_off_by_default():
     assert CycleConfig(signal_to_line={}).band_relative == 0.0
     assert ibkr_cycle._parse([]).band_relative == 0.0
     assert ibkr_cycle._parse(["--band-relative", "0.3"]).band_relative == 0.3
+    assert CycleConfig(signal_to_line={}).band_residual is False
+    assert ibkr_cycle._parse([]).band_residual is False
+    assert ibkr_cycle._parse(["--band-residual"]).band_residual is True
     for bad in ("-0.1", "nan", "inf"):
         with pytest.raises(SystemExit):
             ibkr_cycle._parse(["--band-relative", bad])
