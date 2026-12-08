@@ -164,6 +164,7 @@ def plan_orders(
     release_skipped_sells: bool = True,
     cash_need: CashNeed | None = None,
     redistribute_residual: bool = False,
+    bound_residual: bool = False,
 ) -> list[OrderIntent]:
     """Whole-share orders that move ``positions`` toward ``target_weights``.
 
@@ -189,6 +190,12 @@ def plan_orders(
     - ``redistribute_residual``: hand the residual of the lines kept by the
       band to the lines that trade (see :func:`_residual_scale`). Off by
       default; without an active band it changes nothing.
+    - ``bound_residual``: cap the target value of each line that receives the
+      residual at the edge of its own band, ``v + max(band * equity,
+      band_relative * v)`` for a target value ``v``: the tolerance under which
+      a held line does not trade. What the cap does not place stays in cash.
+      A scale below 1 is not affected. Requires ``redistribute_residual``;
+      without an active band the cap is ``v`` and no line is boosted (#31150).
 
     Target quantities are rounded down, so the planned holdings never exceed
     the targets. Every symbol held but absent from ``target_weights`` has a
@@ -214,6 +221,8 @@ def plan_orders(
         raise ValueError("cash_reserve must be in [0, 1)")
     if not (math.isfinite(band_relative) and band_relative >= 0.0):
         raise ValueError("band_relative must be a finite non-negative number")
+    if bound_residual and not redistribute_residual:
+        raise ValueError("bound_residual requires redistribute_residual")
     investable = equity * (1.0 - cash_reserve)
     book: list[tuple[str, float, float, float]] = []
     for symbol in sorted(set(target_weights) | {s for s, q in positions.items() if q}):
@@ -229,7 +238,11 @@ def plan_orders(
     skipped_sells: list[OrderIntent] = []
     for symbol, price, target_w, held in book:
         if symbol in boosted:
-            target_w *= scale
+            boosted_w = target_w * scale
+            if bound_residual:
+                edge = max(band * equity, band_relative * target_w * investable) / investable
+                boosted_w = min(boosted_w, target_w + edge)
+            target_w = boosted_w
         wanted = math.floor(target_w * investable / price + 1e-9)
         delta = int(round(wanted - held))
         if delta == 0:
