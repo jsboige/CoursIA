@@ -60,14 +60,24 @@ Dernière régénération : **2026-12-04**. Graine de bootstrap : `20261204`
   les tests.
 - **Candidat du NFP au second tour** : c'est le candidat de la liste commune
   (`UG`) quand elle est présente ; sinon le candidat d'un parti du NFP
-  présenté seul (Corse, dissidents). Tout autre candidat — y compris un parti
+  présenté seul (dissidences d'outre-mer : Guadeloupe, Martinique,
+  Saint-Pierre-et-Miquelon). Tout autre candidat — y compris un parti
   du NFP présenté séparément — est un **adversaire**, pas un renfort.
-- **Corse (départements 2A et 2B)** : la liste du NFP y est codée `REG` au
-  premier tour (alliance avec les nationalistes corses). Le bloc NFP n'y est
-  donc **pas identifiable** dans les marges du premier tour : la circonscription
-  98703 est exclue du modèle (le modèle y donne 179 sièges pour 180 officiels,
-  l'écart étant exactement cette circonscription) et une variante de robustesse
-  du transfert, calculée hors Corse, est fournie dans le diagnostic.
+- **Corse (départements 2A et 2B)** : le bloc NFP y est **identifiable au premier
+  tour** — chaque parti y conserve sa propre nuance (`COM`, `SOC`, `FI`, `VEC`) —
+  mais **aucune liste du NFP n'y est présente au second tour** : les duels
+  opposent une liste régionaliste (`REG`) ou la droite à `RN`, `ENS` ou `DVD`,
+  si bien que les voix du bloc au second tour sont nulles dans la grille
+  officielle (`t2_gauche = 0`). La comparaison des marges T1 → T2 y est donc
+  inexploitable, et une variante de robustesse du transfert, calculée hors
+  Corse, est fournie dans le diagnostic.
+- **98703 (3e circonscription de la Polynésie française, département 987)** :
+  la liste du NFP y est portée au premier tour par une liste régionale (nuance
+  `REG`), donc ses voix de premier tour ne sont pas identifiables comme NFP
+  (`t1_nfp_identifiable = 0`) ; au second tour, la liste gagnante est l'union
+  de gauche (nuance `UG`, liste commune du NFP, 17 308 voix). Le modèle ne peut
+  donc pas attribuer ce siège à la coalition : il en donne 179 pour 180
+  officiels, l'écart étant exactement cette circonscription.
 
 ## Limites
 
