@@ -958,6 +958,7 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
                     session_id: str = "", maintenant: float | None = None,
                     etat_pid=pid_etat,
                     session_proc: Callable[[], tuple[int, str] | None] | None = None,
+                    table_proc: Callable[[], dict[int, tuple[int, str]]] | None = table_processus,
                     ) -> list[Check]:
     """Verrou de lane : un second processus VIVANT sous la meme lane, sur ce depot.
 
@@ -1009,7 +1010,20 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
         # heure que celui qui a pose le verrou -- le porteur est mort.
         reuse = (vivant and isinstance(creation, float) and isinstance(debut_proc, float)
                  and abs(creation - debut_proc) > 1.0)
-        if vivant and not reuse:
+        # Heure de creation illisible (handle refuse, erreur 5 -- un processus
+        # SYSTEM rend le PID d'un harnais mort) : `reuse` ne peut pas trancher.
+        # Second discriminateur, #31193 : le nom d'image. Le verrou porte celui
+        # du porteur (`proc`), la table des processus lit celui du PID vivant
+        # meme quand le handle est refuse. Deux noms lus et differents = le
+        # porteur est mort. Un nom illisible d'un cote ou de l'autre ne prouve
+        # rien et laisse le ROUGE (fail-closed, regle « insondable n'est pas mort »).
+        nom_vivant = ""
+        if vivant and creation is None and table_proc is not None:
+            nom_vivant = str((table_proc().get(autre) or ("", ""))[1] or "")
+        nom_porteur = str(entree.get("proc") or "")
+        autre_nom = (bool(nom_vivant) and bool(nom_porteur)
+                     and nom_vivant.lower() != nom_porteur.lower())
+        if vivant and not reuse and not autre_nom:
             sess_autre = str(entree.get("session") or "").strip()
             # Le PID compare deja les porteurs ; la session le dit explicitement
             # quand les deux cotes la connaissent (deux sessions, deux IDs).
@@ -1031,11 +1045,17 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             )]
         verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
         _ecrire_verrou(path, verrous)
+        if reuse:
+            raison = " (son numero a ete reutilise par un autre processus)"
+        elif autre_nom:
+            raison = (f" (son numero {autre} est porte par {nom_vivant}, pas par "
+                      f"{nom_porteur} ; heure de creation illisible)")
+        else:
+            raison = ""
         return [Check(
             "session-double",
             GREEN,
-            f"verrou repris : le processus precedent ({autre}) est mort"
-            + (" (son numero a ete reutilise par un autre processus)" if reuse else ""),
+            f"verrou repris : le processus precedent ({autre}) est mort" + raison,
             data={"lane": lane, "reprise": True},
         )]
     if isinstance(entree, dict) and autre == mon_pid:
