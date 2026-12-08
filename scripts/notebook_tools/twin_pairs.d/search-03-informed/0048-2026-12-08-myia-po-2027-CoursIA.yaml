@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 3cf6b7f63e923ce6640f55e4212b8fd02ada9500
+csharp_sha: 53a794a366af788eee2f3227c943d7996479af7e
+content_python_sha: d16d61fe5d27c9d881af6831ccc310df0469b0709f233ff41468e19134607744
+content_csharp_sha: 92675675f91610441e57260d09f35f800d474fc6878be8442789908b03277c2e
+reason: 'relecture des deux carnets sur la base main courante : le carnet C# est inchange
+  depuis la tete relue (39 cellules, 19 de code, 0 execution_count nul, 0 erreur)
+  et sa section 5.2 mesure l''admissibilite de Haversine sur l''instance C# ; la seule
+  ligne modifiee du carnet Python declare cette portee (mesure en lockstep du 5.2,
+  156 couples et 520 couples (arc, but)).'
+audit_kind: manual
