@@ -156822,7 +156822,7 @@ capital réglementaire (T4), EVPI/EVSI d'un questionnaire de souscription (T5),
 et la cohérence d'un barème de primes prouvée en Lean (T6) : un barème qui
 viole l'inclusion–exclusion expose l'assureur à un arbitrage de tarification,
 une perte stricte et sûre.",,,,,,,,9abe006bc5706ad0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-000,markdown,fr,f73da95c9879b6fb,"# GameTheory-18 : Capstone — ce qui survit au changement de representation (twin C# / .NET)
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-000,markdown,fr,f73da95c9879b6fb,"# GameTheory-18 : Capstone — ce qui survit au changement de representation (twin C# / .NET)
 
 **Navigation** : [<< 17-MultiAgent-RL (twin C#)](GameTheory-17-MultiAgent-RL-CSharp.ipynb) | [Twin Python](GameTheory-18-Capstone-Metajeux-Python.ipynb) | [Index](README.md) | [Capstone 19 >>](GameTheory-19-Capstone-Dynamics-Python.ipynb) · sous-série [Metajeux](Metajeux/README.md)
 
@@ -156867,7 +156867,7 @@ l'autre), mais des extraits plus courts. Quand un carnet source
 execute un recensement exhaustif sur 518 400 paires, ce carnet en rejoue le **resultat** et
 en **refait** une partie ; le detail reste dans le carnet source, cite a chaque fois.
 ",,,,,,,,f73da95c9879b6fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-001,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-001,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
 
 1. **Relier** les six carnets de la sous-serie autour d'une seule question, et nommer ce qui
    se transporte d'une representation a l'autre — et ce qui ne se transporte pas.
@@ -156878,7 +156878,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-0
 4. **Separer** ce qui est calcule par le code de ce qui est certifie par une preuve : la
    premiere partie est rejouable, la seconde est lue.
 ",,,,,,,,eb006c6344918ca9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-002,code,fr,a1c78232f09d911c,"// === Configuration .NET : Capstone Metajeux -- trois experiences rejouees ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-002,code,fr,a1c78232f09d911c,"// === Configuration .NET : Capstone Metajeux -- trois experiences rejouees ===
 // (composer/casser, abstraire/mesurer la dette, temoigner/changer de substrat)
 // Les chiffres de ce carnet sont REJOUES par le code ci-dessous, jamais recopies.
 
@@ -156897,7 +156897,7 @@ Console.WriteLine(""  3. Temoigner, puis changer de substrat -- certificat sur57
 Console.WriteLine();
 Console.WriteLine(""Chaque chiffre est REJOUE ici, jamais recopie."");
 ",,,,,,,,a1c78232f09d911c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-003,markdown,fr,ac8ce22ff2fb99f2,"## Ce que la sous-serie demontre
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-003,markdown,fr,ac8ce22ff2fb99f2,"## Ce que la sous-serie demontre
 
 Les six carnets de `Metajeux/` ne sont pas six sujets : ils sont **six moments d'un meme
 geste**, celui de la representation. Le capstone les rejoue dans cet ordre.
@@ -156921,7 +156921,7 @@ sous-serie sont consommes, chacun par au moins une experience.
 3. **Temoigner, puis changer de substrat** (Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb + Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb + Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) — qu'est-ce qui
    passe d'une representation a l'autre ?
 ",,,,,,,,ac8ce22ff2fb99f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-004,markdown,fr,5e21b1acdefd414e,"## Experience 1 — Composer, puis casser
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-004,markdown,fr,5e21b1acdefd414e,"## Experience 1 — Composer, puis casser
 
 **Ce que fait l'experience.** Deux jeux ouverts en serie : J1 choisit `x`, J2 repond `y`,
 et le couplage est bilatere (`u2` depend de `x`, `u1` depend de `y`). On compose les
@@ -156939,7 +156939,7 @@ Le carnet source [Metajeux-02](Metajeux/Metajeux-02-Casser-la-Composition-Python
 montre que les deux premiers sont **inoffensifs separement** et que c'est leur conjonction
 qui brise la selection. On rejoue les trois situations ici.
 ",,,,,,,,5e21b1acdefd414e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-005,code,fr,1c48e772066ddfa8,"// === Experience 1 : composer des reponses locales, puis demander au jeu compose ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-005,code,fr,1c48e772066ddfa8,"// === Experience 1 : composer des reponses locales, puis demander au jeu compose ===
 // Protocole condense de Metajeux-02 (cellules 3 a 8) : memes formules, memes instances.
 // Les fonctions locales `static` sont pures (aucun etat capture) ; les strategies sont des
 // delegates de niveau superieur, donc reutilisables par la cellule de coherence finale.
@@ -157021,7 +157021,7 @@ bool contre_fait_r0_ok = ecarts_r0.All(e => Math.Abs(e) < 1e-9);
 Console.WriteLine();
 Console.WriteLine($""[Contre-fait 2 : plateau SANS couplage (r=0)] ecarts = [{string.Join("", "", ecarts_r0.Select(e => F3s(e)))}] -> les deux profils survivent (equilibres faibles)"");
 ",,,,,,,,1c48e772066ddfa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-006,markdown,fr,0ec993aac701b8a7,"### Lecture du resultat — la composition predit un ensemble, pas un point
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-006,markdown,fr,0ec993aac701b8a7,"### Lecture du resultat — la composition predit un ensemble, pas un point
 
 Trois mesures, une seule conclusion.
 
@@ -157043,7 +157043,7 @@ extrait. Un carnet qui lit « la meilleure reponse de la composition est la comp
 meilleures reponses » comme une egalite de points a tort : c'est une egalite d'ensembles, et
 la lecture fonctionnelle ne survit que si la reponse locale est univoque.
 ",,,,,,,,0ec993aac701b8a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-007,markdown,fr,bfb3e68ce4cbf978,"## Experience 2 — Abstraire, puis mesurer la dette
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-007,markdown,fr,bfb3e68ce4cbf978,"## Experience 2 — Abstraire, puis mesurer la dette
 
 **Ce que fait l'experience.** Un jeu `G` trop grand pour etre lu d'un coup : six duels 2x2
 independants. On le **reduit** a trois etats abstraits (un duel moyen par bloc), on
@@ -157055,7 +157055,7 @@ la question n'est plus « cette representation compresse-t-elle ? » mais « qu'
 d'oublier, et combien cela me coute ? ». On rejoue ici la construction, la resolution
 exacte, la retransportation, et la **courbe de dette** sur la chaine de raffinement.
 ",,,,,,,,bfb3e68ce4cbf978,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-008,code,fr,9d0c221d171fb742,"// === Experience 2 : abstraire, resoudre, retransporter, mesurer la dette DANS le jeu d'origine ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-008,code,fr,9d0c221d171fb742,"// === Experience 2 : abstraire, resoudre, retransporter, mesurer la dette DANS le jeu d'origine ===
 // Protocole condense de Metajeux-03 : les six matrices sont des DONNEES citees du source Python.
 // La graine 42 de `random` n'est pas portable entre runtimes ; elle n'est donc pas rejouee ici.
 using System;
@@ -157222,7 +157222,7 @@ public static class MetaJeuxExp2
 }
 
 MetaJeuxExp2.Run();",,,,,,,,9d0c221d171fb742,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-009,markdown,fr,d69575f6326e7b5e,"### Lecture du resultat — la dette se lit des deux cotes
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-009,markdown,fr,d69575f6326e7b5e,"### Lecture du resultat — la dette se lit des deux cotes
 
 - **La reproduction est exacte** : les six duels repris comme **donnees** du carnet source sont
   identiques, au signe pres, a ceux du carnet Python ; la valeur exacte du jeu est
@@ -157241,7 +157241,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-0
 qui est une propriete transportable, chiffree, et lisible des deux cotes. C'est exactement
 ce que le carnet [Metajeux-03](Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) fait
 recouper par une preuve Lean (voir la section « Ce que le lake Lean prouve » plus bas).",,,,,,,,d69575f6326e7b5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-010,markdown,fr,281e2db4c1a117e4,"## Experience 3a — Temoigner : certifier l'impossibilite par la recherche
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-010,markdown,fr,281e2db4c1a117e4,"## Experience 3a — Temoigner : certifier l'impossibilite par la recherche
 
 **Ce que fait l'experience.** Le dual du chemin minimal : prouver qu'**aucun** chemin plus
 court n'existe. Sur les jeux ordinaux 2x2 de Robinson-Goforth, une chambre est une paire
@@ -157258,7 +157258,7 @@ Le carnet [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb)
 l'impossibilite est un **verdict**, porte par une preuve, et verifiable par une recherche
 independante. On rejoue ici la structure produit, le certificat sur trois cas, et le
 contre-controle par BFS tronque.",,,,,,,,281e2db4c1a117e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-011,code,fr,cefafddf738ef5bc,"// === Experience 3a : certifier un temoin d'impossibilite (structure produit + BFS tronque) ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-011,code,fr,cefafddf738ef5bc,"// === Experience 3a : certifier un temoin d'impossibilite (structure produit + BFS tronque) ===
 // Protocole condense de Metajeux-05 : meme graphe, meme structure.
 using System;
 using System.Collections.Generic;
@@ -157447,7 +157447,7 @@ public static class MetaJeuxExp3a
 }
 
 MetaJeuxExp3a.Run();",,,,,,,,cefafddf738ef5bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-012,markdown,fr,17feb40627a2fa39,"### Lecture du resultat — un verdict, et sa preuve
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-012,markdown,fr,17feb40627a2fa39,"### Lecture du resultat — un verdict, et sa preuve
 
 - **La structure produit est exacte** : sur les 576 chambres, la distance du produit
   egale la somme des distances des deux cotes — **0 ecart**. Les diametres mesures sont `6`
@@ -157465,7 +157465,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-0
 **Ce qui survit au changement de representation, ici :** le **verdict**. Un temoin
 d'impossibilite reste vrai quand on change de representation, parce que son contenu n'est
 pas une mesure mais une **structure** — la decomposition du produit, qui se verifie.",,,,,,,,17feb40627a2fa39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-013,markdown,fr,adfa7c10f6ebb261,"## Experience 3b — Changer de substrat : ce qui ne survit pas
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-013,markdown,fr,adfa7c10f6ebb261,"## Experience 3b — Changer de substrat : ce qui ne survit pas
 
 **La question falsifiable.** Sur 2x2, le verdict mesure par le carnet
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) est que
@@ -157475,7 +157475,7 @@ Est-ce une propriete du jeu, ou une propriete du petit substrat ? Le carnet
 substrat **3x2 ordinal** — six cases par joueur, 720 tables strictes, 518 400 chambres
 strictes — et **refute** la generalisation. On rejoue ici les deux recensements, dans le
 meme modele ferme (fusion + scission des murs), pour comparer.",,,,,,,,adfa7c10f6ebb261,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-014,code,fr,af404f78bca268ef,"// === Experience 3b : changer de substrat (3x2 ordinal) -- le verdict survit-il ? ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-014,code,fr,af404f78bca268ef,"// === Experience 3b : changer de substrat (3x2 ordinal) -- le verdict survit-il ? ===
 // Protocole condense de Metajeux-06 : meme modele ferme, recensements exhaustifs.
 using System;
 using System.Collections.Generic;
@@ -157678,7 +157678,7 @@ public static class MetaJeuxExp3b
 }
 
 MetaJeuxExp3b.Run();",,,,,,,,af404f78bca268ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-015,markdown,fr,74153eea8c15de12,"### Lecture du resultat — 15,0 % de raccourcis la ou il n'y en avait aucun
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-015,markdown,fr,74153eea8c15de12,"### Lecture du resultat — 15,0 % de raccourcis la ou il n'y en avait aucun
 
 **Le verdict 2x2 ne survit pas au changement de substrat.**
 
@@ -157700,7 +157700,7 @@ recensement **exhaustif** plutot qu'un echantillon, et un changement de substrat
 touche qu'un parametre. C'est exactement ce que le carnet
 [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) met en avant :
 ce n'est pas le chiffre qui est nouveau, c'est la **frontiere de la loi**, mesuree.",,,,,,,,74153eea8c15de12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-016,markdown,fr,e4eb8686cfe13b93,"## Ce que le lake Lean prouve
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-016,markdown,fr,e4eb8686cfe13b93,"## Ce que le lake Lean prouve
 
 Le carnet [Metajeux-03](Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) fait
 elaborer le module `Abstraction` du lake `game_theory_lean` et en affiche le verdict :
@@ -157718,7 +157718,7 @@ c'est la **mesure** ; le module Lean en est le **contre-triage**.
 La lecon de la sous-serie tient dans cette articulation : une mesure seule est un fait
 local, une preuve seule est un fait formel, les deux qui **se recoupent** sont une
 connaissance.",,,,,,,,e4eb8686cfe13b93,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-017,markdown,fr,b570e57bf79e80e5,"## Par ou y entrer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-017,markdown,fr,b570e57bf79e80e5,"## Par ou y entrer
 
 Trois parcours, selon ce que vous voulez faire.
 
@@ -157734,7 +157734,7 @@ courbe de dette et sa lecture des deux cotes.
 separes), [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) (le temoin d'impossibilite), [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) (le
 second substrat), puis les experiences 3a et 3b : la certification, puis la refutation du
 verdict par changement de substrat.",,,,,,,,b570e57bf79e80e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-018,markdown,fr,2da82c19005fd743,"## Exercice 1 — La casse est proportionnelle au couplage
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-018,markdown,fr,2da82c19005fd743,"## Exercice 1 — La casse est proportionnelle au couplage
 
 **Contexte.** L'ecart de deviation mesure a l'experience 1 vaut `+0.300` pour un couplage
 `r = 0.3`. On a vu que le profil `(0, 0)` est refuse par le jeu compose, et que `(1, 1)`
@@ -157751,7 +157751,7 @@ valeur depend de la taille du plateau ou du couplage.
    `R_COUPLAGE`.
 2. L'ecart se lit comme `max_{x'} u1(x', br2(x')) - u1(0, br2(0))`.
 3. Testez `r` dans `0.1, 0.2, ..., 0.9` et comparez la suite obtenue a `r` lui-meme.",,,,,,,,2da82c19005fd743,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-019,code,fr,35cb8a0731dbccd0,"// Exercice 1 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-019,code,fr,35cb8a0731dbccd0,"// Exercice 1 a completer
 // Etape 1 : ecrire EcartDuPlusPetitArgmax(double r) qui renvoie l'ecart de deviation de (0, 0).
 // Etape 2 : determiner le seuil de r au-dela duquel la composition naive echoue.
 // Etape 3 : conclure sur ce que depend ce seuil.
@@ -157782,7 +157782,7 @@ double? seuil_r = null;
 Console.WriteLine($""[Exercice 1] seuil de r au-dela duquel la composition naive echoue : {(seuil_r.HasValue ? seuil_r.Value.ToString(""F1"", CultureInfo.InvariantCulture) : ""a determiner (TODO etudiant)"")}"");
 
 var resultat_ex1 = EcartDuPlusPetitArgmax(0.3);   // TODO etudiant : la formule de l'ecart, le seuil, et la conclusion",,,,,,,,35cb8a0731dbccd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-020,markdown,fr,c2939044ebea456c,"## Exercice 2 — Meme taille, autre dette
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-020,markdown,fr,c2939044ebea456c,"## Exercice 2 — Meme taille, autre dette
 
 **Contexte.** A l'experience 2, la dette de l'abstraction a trois etats abstraits vaut
 `1.9091` pour la partition `P3 = {{0,1}, {2,3}, {4,5}}`. La courbe de dette a un palier :
@@ -157800,7 +157800,7 @@ seule taille de l'abstraction ?
 2. `SolveAndTransport` rend `(sig1, sig2, value_tilde)` ; `Exploitabilite` rend
    `(expl, br1, br2)`.
 3. La comparaison se fait a **taille egale** : les deux partitions ont trois blocs.",,,,,,,,c2939044ebea456c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-021,code,fr,94c806ec17b887fc,"// Exercice 2 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-021,code,fr,94c806ec17b887fc,"// Exercice 2 a completer
 // Etape 1 : poser PARTITION_3B = { {0,4}, {1,5}, {2,3} }.
 // Etape 2 : solve exact + retransport + exploitabilite dans G (memes fonctions que l'experience 2).
 // Etape 3 : comparer a la dette de P3 (1.9091) et conclure.
@@ -157828,7 +157828,7 @@ string conclusion_ex2 = null;   // TODO etudiant
 Console.WriteLine($""[Exercice 2] conclusion : {(conclusion_ex2 ?? ""a rediger (TODO etudiant)"")}"");
 
 var resultat_ex2 = dette_p3b;   // TODO etudiant : la dette de P3B et la comparaison a P3",,,,,,,,94c806ec17b887fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-022,markdown,fr,56e8ec04387b34c9,"## Exercice 3 — Les antipodes raccourcis
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-022,markdown,fr,56e8ec04387b34c9,"## Exercice 3 — Les antipodes raccourcis
 
 **Contexte.** A l'experience 3b, 15,0 % des paires de chambres 3x2 sont raccourcies par les
 murs. Les paires les plus longues — les **antipodes**, a distance `15` dans le permutoedre
@@ -157846,7 +157846,7 @@ raccourcis (`77 760`) et conclure sur la repartition des raccourcis.
    les deux graphes sont deja construits par l'experience 3b (`MetaJeuxExp3b`).
 3. Une paire est raccourcie si `d_treillis < d_perm` ; ici `d_perm` vaut toujours 15 pour
    une paire antipodale.",,,,,,,,56e8ec04387b34c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-023,code,fr,e92f6b9a8a675687,"// Exercice 3 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-023,code,fr,e92f6b9a8a675687,"// Exercice 3 a completer
 // Etape 1 : pour chaque table stricte de ST6, calculer son renversement.
 // Etape 2 : mesurer d_perm et d_treillis vers ce renversement (BFS dans les deux graphes de l'experience 3b).
 // Etape 3 : compter les paires antipodales raccourcies et comparer au total (77760).
@@ -157866,7 +157866,7 @@ string conclusion_ex3 = null;   // TODO etudiant
 Console.WriteLine($""[Exercice 3] conclusion : {(conclusion_ex3 ?? ""a rediger (TODO etudiant)"")}"");
 
 var resultat_ex3 = antipodes_raccourcis;   // TODO etudiant : le compte des antipodes raccourcis et la repartition",,,,,,,,e92f6b9a8a675687,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-024,markdown,fr,6aba14c0f32fcfcd,"## A retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-024,markdown,fr,6aba14c0f32fcfcd,"## A retenir
 
 - **Composer** ne survit qu'en **ensembles**. La correspondance des meilleures reponses se
   compose ; la selection d'un de ses elements ne se compose que si la reponse locale est
@@ -157909,7 +157909,7 @@ les nombres, qui sont des proprietes du substrat.
 - Le carnet [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb)
   detaille le lemme de decomposition du produit de jeux, et la loi du troc
   `(n - 1)(n - 4) / 2` qui borne la frontiere 2x2 / 3x2.",,,,,,,,6aba14c0f32fcfcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-025,code,fr,9e4b85eb12517724,"// Controle de coherence interne : le notebook se ferme sur son auto-verdict.
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-025,code,fr,9e4b85eb12517724,"// Controle de coherence interne : le notebook se ferme sur son auto-verdict.
 // Les valeurs sont CALCULEES depuis les cellules precedentes, jamais recopiees ;
 // chaque verification confronte les resultats aux valeurs des carnets sources.
 using System;
@@ -157956,7 +157956,7 @@ Console.WriteLine($""  - Experience 2 : v(G) = {MetaJeuxExp2.VALUE_G.ToString(""
 Console.WriteLine($""  - Experience 3a : structure produit EXACTE sur {MetaJeuxExp3a.NombreChambres} chambres ; {n_impossible} IMPOSSIBLE, {n_possible} POSSIBLE ; bascule a k={MetaJeuxExp3a.Seuil}"");
 Console.WriteLine($""  - Experience 3b : {MetaJeuxExp3b.Raccourcis4} raccourci sur {MetaJeuxExp3b.Paires4} paires (2x2) ; {MetaJeuxExp3b.Raccourcis6} sur {MetaJeuxExp3b.Paires6} (3x2, {(100.0 * MetaJeuxExp3b.Raccourcis6 / MetaJeuxExp3b.Paires6).ToString(""F1"", CultureInfo.InvariantCulture)} %)"");
 Console.WriteLine(""  - Conclusion : la methode survit au changement de representation, pas les mesures."");",,,,,,,,9e4b85eb12517724,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-CSharp.ipynb,cell-026,markdown,fr,383356bb97def48e,"## References
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-CSharp.ipynb,cell-026,markdown,fr,383356bb97def48e,"## References
 
 **Ghani, N., Hedges, J., Winschel, V. & Zahn, P. (2018)** — *Compositional Game Theory*,
 LICS '18, arXiv:1603.04641. -> l'ancrage de [Metajeux-01](Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) :
@@ -157987,7 +157987,7 @@ pedagogique, memes protocoles rejoues avec la BCL .NET (0 NuGet, aucun appel res
 Les chiffres announces ici sont ceux **produits par l'execution reelle** de ce carnet,
 jamais recopies du twin Python. Le twin Python reste l'autorite pedagogique ; le present
 carnet en est la relecture .NET.",,,,,,,,383356bb97def48e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,8d062e87,markdown,fr,8b5071d54b13c4d8,"# GameTheory-18 : Capstone — ce qui survit au changement de representation
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,8d062e87,markdown,fr,8b5071d54b13c4d8,"# GameTheory-18 : Capstone — ce qui survit au changement de representation
 
 **Navigation** : [<< 17-MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md) | [Capstone 19 >>](GameTheory-19-Capstone-Dynamics-Python.ipynb) · [Version C#](GameTheory-18-Capstone-Metajeux-CSharp.ipynb) · sous-série [Metajeux](Metajeux/README.md)
 
@@ -158028,7 +158028,7 @@ instances, memes formules, memes seeds, mais des extraits plus courts. Quand un 
 execute un recensement exhaustif sur 518 400 paires, ce carnet en rejoue le **resultat** et
 en **refait** une partie ; le detail reste dans le carnet source, cite a chaque fois.
 ",,,,,,,,8b5071d54b13c4d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,68dbd2f6,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,68dbd2f6,markdown,fr,eb006c6344918ca9,"## Objectifs d'apprentissage
 
 1. **Relier** les six carnets de la sous-serie autour d'une seule question, et nommer ce qui
    se transporte d'une representation a l'autre — et ce qui ne se transporte pas.
@@ -158038,7 +158038,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,68dbd2
    **mesure** (locale au substrat), en faisant echouer une generalisation volontairement.
 4. **Separer** ce qui est calcule par le code de ce qui est certifie par une preuve : la
    premiere partie est rejouable, la seconde est lue.",,,,,,,,eb006c6344918ca9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,75730de6,code,fr,2d4169f1aadd5243,"# -*- coding: utf-8 -*-
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,75730de6,code,fr,2d4169f1aadd5243,"# -*- coding: utf-8 -*-
 """"""Capstone Metajeux : trois experiences rejouees (composer/casser, abstraire, temoigner).""""""
 
 import itertools
@@ -158053,7 +158053,7 @@ RNG = np.random.default_rng(20261115)
 print(f""numpy={np.__version__}"")
 print(""Capstone Metajeux : trois experiences, six carnets de la sous-serie."")
 print(""Chaque chiffre est REJOUE ici, jamais recopie."")",,,,,,,,2d4169f1aadd5243,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,94c308f9,markdown,fr,ac8ce22ff2fb99f2,"## Ce que la sous-serie demontre
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,94c308f9,markdown,fr,ac8ce22ff2fb99f2,"## Ce que la sous-serie demontre
 
 Les six carnets de `Metajeux/` ne sont pas six sujets : ils sont **six moments d'un meme
 geste**, celui de la representation. Le capstone les rejoue dans cet ordre.
@@ -158076,7 +158076,7 @@ sous-serie sont consommes, chacun par au moins une experience.
 2. **Abstraire, puis mesurer la dette** (Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) — que perd-on ?
 3. **Temoigner, puis changer de substrat** (Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb + Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb + Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) — qu'est-ce qui
    passe d'une representation a l'autre ?",,,,,,,,ac8ce22ff2fb99f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,fa5187ef,markdown,fr,5e21b1acdefd414e,"## Experience 1 — Composer, puis casser
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,fa5187ef,markdown,fr,5e21b1acdefd414e,"## Experience 1 — Composer, puis casser
 
 **Ce que fait l'experience.** Deux jeux ouverts en serie : J1 choisit `x`, J2 repond `y`,
 et le couplage est bilatere (`u2` depend de `x`, `u1` depend de `y`). On compose les
@@ -158093,7 +158093,7 @@ deviations — si le profil obtenu est un equilibre.
 Le carnet source [Metajeux-02](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb)
 montre que les deux premiers sont **inoffensifs separement** et que c'est leur conjonction
 qui brise la selection. On rejoue les trois situations ici.",,,,,,,,5e21b1acdefd414e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,fc7d38ca,code,fr,33da23224bb8eee6,"# === Experience 1 : composer des reponses locales, puis demander au jeu compose ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,fc7d38ca,code,fr,33da23224bb8eee6,"# === Experience 1 : composer des reponses locales, puis demander au jeu compose ===
 # Protocole condense de Metajeux-02 (cellules 3 a 8) : memes formules, memes instances.
 ACTIONS_X = (0, 1, 2)
 ACTIONS_Y = (0, 1, 2)
@@ -158157,7 +158157,7 @@ ecarts_r0 = [max(u1_r0(xp, br2(xp)) for xp in ACTIONS_X) - u1_r0(x, br2(x)) for 
 print()
 print(f""[Contre-fait 2 : plateau SANS couplage (r=0)] ecarts = ""
       f""[{ecarts_r0[0]:+.3f}, {ecarts_r0[1]:+.3f}] -> les deux profils survivent (equilibres faibles)"")",,,,,,,,33da23224bb8eee6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,8d536e93,markdown,fr,0ec993aac701b8a7,"### Lecture du resultat — la composition predit un ensemble, pas un point
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,8d536e93,markdown,fr,0ec993aac701b8a7,"### Lecture du resultat — la composition predit un ensemble, pas un point
 
 Trois mesures, une seule conclusion.
 
@@ -158178,7 +158178,7 @@ des meilleures reponses, avec son contexte — et non la *selection*, le point q
 extrait. Un carnet qui lit « la meilleure reponse de la composition est la composition des
 meilleures reponses » comme une egalite de points a tort : c'est une egalite d'ensembles, et
 la lecture fonctionnelle ne survit que si la reponse locale est univoque.",,,,,,,,0ec993aac701b8a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,ea290071,markdown,fr,bfb3e68ce4cbf978,"## Experience 2 — Abstraire, puis mesurer la dette
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,ea290071,markdown,fr,bfb3e68ce4cbf978,"## Experience 2 — Abstraire, puis mesurer la dette
 
 **Ce que fait l'experience.** Un jeu `G` trop grand pour etre lu d'un coup : six duels 2x2
 independants. On le **reduit** a trois etats abstraits (un duel moyen par bloc), on
@@ -158189,7 +158189,7 @@ C'est le retournement du carnet [Metajeux-03](Metajeux/Metajeux-03-Abstraction-a
 la question n'est plus « cette representation compresse-t-elle ? » mais « qu'ai-je le droit
 d'oublier, et combien cela me coute ? ». On rejoue ici la construction, la resolution
 exacte, la retransportation, et la **courbe de dette** sur la chaine de raffinement.",,,,,,,,bfb3e68ce4cbf978,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,f7ce356f,code,fr,96bbce043d970e12,"# === Experience 2 : abstraire, resoudre, retransporter, mesurer la dette DANS le jeu d'origine ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,f7ce356f,code,fr,96bbce043d970e12,"# === Experience 2 : abstraire, resoudre, retransporter, mesurer la dette DANS le jeu d'origine ===
 # Protocole condense de Metajeux-03 (cellules 1, 3, 7, 12) : meme graine, memes matrices.
 N_STATES, N_ACTIONS = 6, 2
 
@@ -158292,7 +158292,7 @@ forme = (""monotone non-decroissante"" if non_dec else ""NON monotone"") + (
         "" avec un palier P4 = P3"" if plateau else """")
 print(f""  forme mesuree : {forme}"")
 ",,,,,,,,96bbce043d970e12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,1cdc2bcd,markdown,fr,94e72edd2ddfa7cf,"### Lecture du resultat — la dette se lit des deux cotes
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,1cdc2bcd,markdown,fr,94e72edd2ddfa7cf,"### Lecture du resultat — la dette se lit des deux cotes
 
 - **La reproduction est exacte** : les six duels regeneres par la graine 42 sont
   identiques, au signe pres, a ceux du carnet source ; la valeur exacte du jeu est
@@ -158311,7 +158311,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,1cdc2b
 qui est une propriete transportable, chiffree, et lisible des deux cotes. C'est exactement
 ce que le carnet [Metajeux-03](Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) fait
 recouper par une preuve Lean (voir la section « Ce que le lake Lean prouve » plus bas).",,,,,,,,94e72edd2ddfa7cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,b1a5b1c0,markdown,fr,281e2db4c1a117e4,"## Experience 3a — Temoigner : certifier l'impossibilite par la recherche
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,b1a5b1c0,markdown,fr,281e2db4c1a117e4,"## Experience 3a — Temoigner : certifier l'impossibilite par la recherche
 
 **Ce que fait l'experience.** Le dual du chemin minimal : prouver qu'**aucun** chemin plus
 court n'existe. Sur les jeux ordinaux 2x2 de Robinson-Goforth, une chambre est une paire
@@ -158328,7 +158328,7 @@ Le carnet [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb)
 l'impossibilite est un **verdict**, porte par une preuve, et verifiable par une recherche
 independante. On rejoue ici la structure produit, le certificat sur trois cas, et le
 contre-controle par BFS tronque.",,,,,,,,281e2db4c1a117e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,cbbfb2f8,code,fr,7226c1d72d238af1,"# === Experience 3a : certifier un temoin d'impossibilite (structure produit + BFS tronque) ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,cbbfb2f8,code,fr,7226c1d72d238af1,"# === Experience 3a : certifier un temoin d'impossibilite (structure produit + BFS tronque) ===
 # Protocole condense de Metajeux-05 (cellules 2, 4, 6, 8, 10) : meme graphe, meme structure.
 from itertools import permutations
 
@@ -158444,7 +158444,7 @@ print(""Les deux voies sont d'accord : 2 IMPOSSIBLE, 1 POSSIBLE, verifies par la
 # --- Le seuil de bascule du verdict ---
 seuil = next(k for k in range(0, 13) if certifier(IDENTITE, RENVERS, k)[""verdict""] == ""POSSIBLE"")
 print(f""Verdict POSSIBLE pour l'antipode a partir de k = {seuil} (distance reelle = 12) : bascule nette."")",,,,,,,,7226c1d72d238af1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,d8ac58e7,markdown,fr,17feb40627a2fa39,"### Lecture du resultat — un verdict, et sa preuve
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,d8ac58e7,markdown,fr,17feb40627a2fa39,"### Lecture du resultat — un verdict, et sa preuve
 
 - **La structure produit est exacte** : sur les 576 chambres, la distance du produit
   egale la somme des distances des deux cotes — **0 ecart**. Les diametres mesures sont `6`
@@ -158462,7 +158462,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,d8ac58
 **Ce qui survit au changement de representation, ici :** le **verdict**. Un temoin
 d'impossibilite reste vrai quand on change de representation, parce que son contenu n'est
 pas une mesure mais une **structure** — la decomposition du produit, qui se verifie.",,,,,,,,17feb40627a2fa39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,6678a86e,markdown,fr,adfa7c10f6ebb261,"## Experience 3b — Changer de substrat : ce qui ne survit pas
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,6678a86e,markdown,fr,adfa7c10f6ebb261,"## Experience 3b — Changer de substrat : ce qui ne survit pas
 
 **La question falsifiable.** Sur 2x2, le verdict mesure par le carnet
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) est que
@@ -158472,7 +158472,7 @@ Est-ce une propriete du jeu, ou une propriete du petit substrat ? Le carnet
 substrat **3x2 ordinal** — six cases par joueur, 720 tables strictes, 518 400 chambres
 strictes — et **refute** la generalisation. On rejoue ici les deux recensements, dans le
 meme modele ferme (fusion + scission des murs), pour comparer.",,,,,,,,adfa7c10f6ebb261,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,56887816,code,fr,b49f28d7e7293f54,"# === Experience 3b : changer de substrat (3x2 ordinal) -- le verdict survit-il ? ===
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,56887816,code,fr,b49f28d7e7293f54,"# === Experience 3b : changer de substrat (3x2 ordinal) -- le verdict survit-il ? ===
 # Protocole condense de Metajeux-06 (cellules 3, 7, 9, 11, 13) : meme modele ferme.
 from itertools import product, combinations
 
@@ -158576,7 +158576,7 @@ print(f""Recensement 3x2 (modele ferme) : {paires6} paires | raccourcis = {rc6} 
       f""({100 * rc6 / paires6:.1f} %) | egalites = {eg6}"")
 print(f""  exemple : {ex6[0]} -> {ex6[1]} : d_perm = {ex6[2]}, d_treillis = {ex6[3]}"")
 print(f""  ({time.time() - t0:.1f}s -- exhaustif, pas d'echantillonnage)"")",,,,,,,,b49f28d7e7293f54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,06bd371d,markdown,fr,74153eea8c15de12,"### Lecture du resultat — 15,0 % de raccourcis la ou il n'y en avait aucun
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,06bd371d,markdown,fr,74153eea8c15de12,"### Lecture du resultat — 15,0 % de raccourcis la ou il n'y en avait aucun
 
 **Le verdict 2x2 ne survit pas au changement de substrat.**
 
@@ -158598,7 +158598,7 @@ recensement **exhaustif** plutot qu'un echantillon, et un changement de substrat
 touche qu'un parametre. C'est exactement ce que le carnet
 [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) met en avant :
 ce n'est pas le chiffre qui est nouveau, c'est la **frontiere de la loi**, mesuree.",,,,,,,,74153eea8c15de12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,588061b0,markdown,fr,648ef11f53812b6e,"## Ce que le lake Lean prouve
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,588061b0,markdown,fr,648ef11f53812b6e,"## Ce que le lake Lean prouve
 
 Le carnet [Metajeux-03](Metajeux/Metajeux-03-Abstraction-a-Dette-Python.ipynb) fait
 elaborer le module `Abstraction` du lake `game_theory_lean` et en affiche le verdict :
@@ -158616,7 +158616,7 @@ c'est la **mesure** Python ; le module Lean en est le **contre-triage**.
 La lecon de la sous-serie tient dans cette articulation : une mesure seule est un fait
 local, une preuve seule est un fait formel, les deux qui **se recoupent** sont une
 connaissance.",,,,,,,,648ef11f53812b6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,ea9bd3eb,markdown,fr,b570e57bf79e80e5,"## Par ou y entrer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,ea9bd3eb,markdown,fr,b570e57bf79e80e5,"## Par ou y entrer
 
 Trois parcours, selon ce que vous voulez faire.
 
@@ -158632,7 +158632,7 @@ courbe de dette et sa lecture des deux cotes.
 separes), [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) (le temoin d'impossibilite), [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb) (le
 second substrat), puis les experiences 3a et 3b : la certification, puis la refutation du
 verdict par changement de substrat.",,,,,,,,b570e57bf79e80e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,75589d51,markdown,fr,2da82c19005fd743,"## Exercice 1 — La casse est proportionnelle au couplage
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,75589d51,markdown,fr,2da82c19005fd743,"## Exercice 1 — La casse est proportionnelle au couplage
 
 **Contexte.** L'ecart de deviation mesure a l'experience 1 vaut `+0.300` pour un couplage
 `r = 0.3`. On a vu que le profil `(0, 0)` est refuse par le jeu compose, et que `(1, 1)`
@@ -158649,14 +158649,14 @@ valeur depend de la taille du plateau ou du couplage.
    `R_COUPLAGE`.
 2. L'ecart se lit comme `max_{x'} u1(x', br2(x')) - u1(0, br2(0))`.
 3. Testez `r` dans `0.1, 0.2, ..., 0.9` et comparez la suite obtenue a `r` lui-meme.",,,,,,,,2da82c19005fd743,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,3e54cf7d,code,fr,76eafb7ca97e5e0e,"# Exercice 1 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,3e54cf7d,code,fr,76eafb7ca97e5e0e,"# Exercice 1 a completer
 # Etape 1 : ecrire ecart_du_plus_petit_argmax(r) qui renvoie l'ecart de deviation de (0, 0).
 # Etape 2 : determiner le seuil de r au-dela duquel la composition naive echoue.
 # Etape 3 : conclure sur ce que depend ce seuil.
 # Indice : le seul parametre a faire varier est R_COUPLAGE ; comparez la suite obtenue a r.
 print(""Exercice a completer"")
 resultat_ex1 = None  # TODO etudiant : la formule de l'ecart, le seuil, et la conclusion",,,,,,,,76eafb7ca97e5e0e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,1378887c,markdown,fr,7ebd9376921d1d02,"## Exercice 2 — Meme taille, autre dette
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,1378887c,markdown,fr,7ebd9376921d1d02,"## Exercice 2 — Meme taille, autre dette
 
 **Contexte.** A l'experience 2, la dette de l'abstraction a trois etats abstraits vaut
 `1.9091` pour la partition `P3 = {{0,1}, {2,3}, {4,5}}`. La courbe de dette a un palier :
@@ -158674,14 +158674,14 @@ seule taille de l'abstraction ?
 2. `solve_and_transport` rend `(sig1, sig2, value_tilde)` ; `exploitabilite` rend
    `(expl, br1, br2)`.
 3. La comparaison se fait a **taille egale** : les deux partitions ont trois blocs.",,,,,,,,7ebd9376921d1d02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,d77a5b98,code,fr,845b5941e07d0241,"# Exercice 2 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,d77a5b98,code,fr,845b5941e07d0241,"# Exercice 2 a completer
 # Etape 1 : poser PARTITION_3B = [(0, 4), (1, 5), (2, 3)].
 # Etape 2 : solve exact + retransport + exploitabilite dans G (memes fonctions que l'experience 2).
 # Etape 3 : comparer a la dette de P3 (1.9091) et conclure.
 # Indice : solve_and_transport et exploitabilite ne dependent pas de la partition.
 print(""Exercice a completer"")
 resultat_ex2 = None  # TODO etudiant : la dette de P3B et la comparaison a P3",,,,,,,,845b5941e07d0241,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,e34ca7be,markdown,fr,5238d97a72300894,"## Exercice 3 — Les antipodes raccourcis
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,e34ca7be,markdown,fr,5238d97a72300894,"## Exercice 3 — Les antipodes raccourcis
 
 **Contexte.** A l'experience 3b, 15,0 % des paires de chambres 3x2 sont raccourcies par les
 murs. Les paires les plus longues — les **antipodes**, a distance `15` dans le permutoedre
@@ -158699,14 +158699,14 @@ raccourcis (`77 760`) et conclure sur la repartition des raccourcis.
    `bfs_graphe(a, adjC)` dans le treillis — les deux sont deja construits dans `graphs[6]`.
 3. Une paire est raccourcie si `d_treillis < d_perm` ; ici `d_perm` vaut toujours 15 pour
    une paire antipodale.",,,,,,,,5238d97a72300894,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,4cafa4ba,code,fr,a910aca20b18bb25,"# Exercice 3 a completer
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,4cafa4ba,code,fr,a910aca20b18bb25,"# Exercice 3 a completer
 # Etape 1 : pour chaque table stricte de ST6, calculer son renversement.
 # Etape 2 : mesurer d_perm et d_treillis vers ce renversement (bfs_graphe + graphs[6]).
 # Etape 3 : compter les paires antipodales raccourcies et comparer au total (77760).
 # Indice : une paire antipodale est raccourcie si d_treillis < 15.
 print(""Exercice a completer"")
 resultat_ex3 = None  # TODO etudiant : le compte des antipodes raccourcis et la repartition",,,,,,,,a910aca20b18bb25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,a1564d68,markdown,fr,6aba14c0f32fcfcd,"## A retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,a1564d68,markdown,fr,6aba14c0f32fcfcd,"## A retenir
 
 - **Composer** ne survit qu'en **ensembles**. La correspondance des meilleures reponses se
   compose ; la selection d'un de ses elements ne se compose que si la reponse locale est
@@ -158749,7 +158749,7 @@ les nombres, qui sont des proprietes du substrat.
 - Le carnet [Metajeux-06](Metajeux/Metajeux-06-Chemin-Minimal-3x2-Ordinal-Python.ipynb)
   detaille le lemme de decomposition du produit de jeux, et la loi du troc
   `(n - 1)(n - 4) / 2` qui borne la frontiere 2x2 / 3x2.",,,,,,,,6aba14c0f32fcfcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,5491eb4f,code,fr,e521550df7c35fa7,"# Controle de coherence interne : le notebook se ferme sur son auto-verdict.
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,5491eb4f,code,fr,e521550df7c35fa7,"# Controle de coherence interne : le notebook se ferme sur son auto-verdict.
 # Les valeurs sont CALCULEES depuis les cellules precedentes, jamais recopiees ;
 # chaque assertion les confronte aux valeurs des carnets sources.
 ecart_naif = max(u1(xp, br2(xp)) for xp in ACTIONS_X) - u1(selection_naive, br2(selection_naive))
@@ -158789,7 +158789,7 @@ print(f""  - Experience 3b : {rc4} raccourci sur {paires4} paires (2x2) ; ""
       f""{rc6} sur {paires6} (3x2, {100 * rc6 / paires6:.1f} %)"")
 print(""  - Conclusion : la methode survit au changement de representation, pas les mesures."")
 ",,,,,,,,e521550df7c35fa7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb,019d7fe1,markdown,fr,239d84f9bb5e3d13,"## References
+MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb,019d7fe1,markdown,fr,239d84f9bb5e3d13,"## References
 
 **Ghani, N., Hedges, J., Winschel, V. & Zahn, P. (2018)** — *Compositional Game Theory*,
 LICS '18, arXiv:1603.04641. -> l'ancrage de [Metajeux-01](Metajeux/Metajeux-01-Open-Games-Lentilles-Python.ipynb) :
