@@ -70,6 +70,9 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--band-residual", action="store_true",
                     help="hand the residual of the lines kept by the band to the lines that trade"
                          " (exact band rule of #30699; off by default)")
+    ap.add_argument("--band-residual-bound", action="store_true",
+                    help="with --band-residual, cap each line that receives the residual at the"
+                         " edge of its own band (#31150; off by default)")
     ap.add_argument("--cash-reserve", type=_reserve, default=CycleConfig.cash_reserve,
                     help="fraction of sleeve equity kept in cash, out of the targets (default %(default)s)")
     ap.add_argument("--max-position-pct", type=float, default=None,
@@ -77,7 +80,10 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--client-id", type=int, default=None, help="default: IBKR_CLIENT_ID")
     ap.add_argument("--account", default=None, help="account to use when several are managed")
     ap.add_argument("--send", action="store_true", help="send paper orders (read-write connection)")
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.band_residual_bound and not args.band_residual:
+        ap.error("--band-residual-bound requires --band-residual")
+    return args
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -118,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         cycle = CycleConfig(signal_to_line=mapping, budget_per_line=args.budget,
                             max_weight=args.max_weight, band=args.band,
                             band_relative=args.band_relative, band_residual=args.band_residual,
+                            band_residual_bound=args.band_residual_bound,
                             cash_reserve=args.cash_reserve)
         try:
             report = run_cycle(
