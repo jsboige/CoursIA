@@ -7,7 +7,17 @@
 # License: MIT (Copyright (c) 2025 jsboigeEpita)
 #          See https://opensource.org/licenses/MIT
 #
-# Verbatim integrity: full file SHA1 below must equal upstream RAW bytes SHA1.
+# Verbatim integrity: the body below this header is byte-for-byte identical to
+# the upstream RAW file at a8025f60 (both sides verified 2026-12-07):
+#   upstream RAW SHA1   = ed4e60adc584ca34f96170c28f6d6f21cf449382
+#   vendored body SHA1  = 4b68f5ee71ecf73ca008994a45a733b747850e4d
+#   (body = file content below this comment block)
+# DRIFT AT 9805fc4d (measured 2026-12-07, NOT re-vendored here, #31047): the
+# upstream module gained two things -- a `try: import jpype` guard (#1697) and
+# the module-level helper `ready_initializer()` (#1784). Neither is used by the
+# re-vendored logic handlers or by `_tweety_bridge.py` (grep: 0 call sites),
+# and the 17 class methods are identical on both sides. Re-vendoring it here
+# would add an unused helper under a new pin, so the module stays at a8025f60.
 #
 # DEPENDENCY NOTICE (G.9 honest caveat -- verbatim upstream imports):
 #   This file ships 3 EPITA-IS-internal sibling imports that are NOT vendored

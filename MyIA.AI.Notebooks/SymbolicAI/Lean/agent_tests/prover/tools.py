@@ -29,6 +29,9 @@ from .lean_utils import (
     find_real_sorry_lines,
     resolve_lake_module,
 )
+# D9 (#1453): admission of a discovered-lemma name (confirming sources,
+# ``[unconfirmed name]`` label) -- the module is stdlib-only.
+from .lemma_admission import admit_discovered_lemma, unconfirmed_notes
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -67,6 +70,7 @@ from .size_guard import (
 from . import replace_lines_policy
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
+# D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
 
 def _count_sorries_from_build_output(raw_output) -> int:
@@ -335,6 +339,11 @@ def _resolve_file_content(state: ProofState, filepath: str,
 # ══════════════════════════════════════════════════════════════════════════════
 # SEARCH AGENT TOOLS — lemma discovery
 # ══════════════════════════════════════════════════════════════════════════════
+
+# ── D9 (#1453): discovered-lemma admission ───────────────────────────────────
+# The decision lives in ``prover/lemma_admission.py`` (what may vouch for a
+# name, and what is said when nothing does); ``add_discovered_lemma`` below is
+# its only caller.
 
 class SearchTools:
     """Tools for SearchAgent: lemma discovery and proof state reading."""
@@ -726,9 +735,73 @@ class SearchTools:
 
     def add_discovered_lemma(self, name: str, statement: str = "",
                              namespace: str = "", relevance: float = 0.5) -> str:
-        """Add a discovered lemma to the shared state."""
-        lemma_id = self._state.add_lemma(name, statement, namespace, relevance)
-        return f"Added lemma: {lemma_id}"
+        """Add a discovered lemma to the shared state.
+
+        D9 (#1453): ``namespace`` is a family label for the reader, never a
+        prefix. On the measured traces the caller passed a bare name
+        (``tendsto_pow_atTop_zero``, ``coopValue``) and ``ProofState.add_lemma``
+        prefixed it with that label, yielding ``Mathlib.Analysis...tendsto_pow_atTop_zero``
+        and ``local.coopValue`` -- names Lean does not have. #30092 stopped
+        that prefix on an already dotted name, not on a bare one, so the
+        label is no longer handed down (``""`` below): the name is stored
+        exactly as passed.
+
+        The name is stored CONFIRMED when the project's sources or the local
+        Mathlib index declare it. When neither does, it is still stored, with
+        an ``[unconfirmed name ...]`` label in the shared context and the
+        consulted sources in the result: those sources miss real names (the
+        index keeps no namespace and no Lean core), so refusing on their
+        silence would refuse ``Nat.add_zero``. Only a name that is not a
+        single Lean identifier is refused, with a JSON error.
+        """
+        decision = admit_discovered_lemma(name, self._filepath)
+        if not decision["admitted"]:
+            if decision["reason"] == "invalid_identifier":
+                message = (
+                    f"Lemma {name!r} was not admitted: it is not a single Lean "
+                    f"declaration name. Pass one name per call -- dots are "
+                    f"allowed, spaces, commas and slashes are not "
+                    f"(example: 'Nat.add_zero')."
+                )
+            else:
+                message = "Lemma name is empty; nothing was admitted."
+            payload = {
+                "error": message,
+                "admitted": False,
+                "reason": decision["reason"],
+                "suggestions": [],
+            }
+            if self._trace:
+                self._trace.log(
+                    agent="SearchAgent", role="tool",
+                    content=f"add_discovered_lemma refused {name!r} "
+                            f"({decision['reason']})",
+                    duration_s=0.0, tool_name="add_discovered_lemma",
+                    tool_result="refused",
+                )
+            return json.dumps(payload, indent=2, ensure_ascii=False)
+
+        statement_text = statement
+        unconfirmed = decision["source"] == "unconfirmed"
+        if unconfirmed:
+            statement_text = (
+                f"{statement} [unconfirmed name: declared by none of the "
+                f"sources consulted -- get the exact name from search_mathlib "
+                f"or search_via_lsp before using it]")
+        lemma_id = self._state.add_lemma(
+            decision["name"], statement_text, "", relevance)
+        if self._trace:
+            self._trace.log(
+                agent="SearchAgent", role="tool",
+                content=f"add_discovered_lemma admitted {lemma_id} "
+                        f"({decision['source']})",
+                duration_s=0.0, tool_name="add_discovered_lemma",
+                tool_result=decision["source"],
+            )
+        if not unconfirmed:
+            return f"Added lemma: {lemma_id}"
+        return "\n".join([f"Added lemma (UNCONFIRMED): {lemma_id}",
+                          *unconfirmed_notes(decision)])
 
     def file_read_lines(self, start: int, end: int, path: str = "") -> str:
         """Read a specific range of lines from the .lean file (1-based inclusive).
