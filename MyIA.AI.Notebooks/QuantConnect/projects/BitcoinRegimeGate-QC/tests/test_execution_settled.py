@@ -206,6 +206,10 @@ def _make(mode="gate", execution="base"):
     alg.delay_seconds = 0.0
     alg.cash_closes = 0
     alg.held_ff_skips = 0
+    alg.review_day = 0
+    alg.exit_daily = 0
+    alg._decided_on = None
+    alg.n_daily_exits = 0
     alg.qqq, alg.shy, alg.btc = QQQ, SHY, BTC
     alg.shadow_symbol = QQQ
     alg.ref_symbols = {}
@@ -283,7 +287,8 @@ def _make_initializable(params, window=True):
     alg.sma = lambda symbol, window, res: _Indicator(False, 0.0)
     alg.roc = lambda symbol, window, res: _Indicator(False, 0.0)
     alg.schedule = _Schedule()
-    alg.date_rules = types.SimpleNamespace(week_start=_Rule(), month_start=_Rule())
+    alg.date_rules = types.SimpleNamespace(week_start=_Rule(), month_start=_Rule(),
+                                           every_day=_Rule())
     alg.time_rules = types.SimpleNamespace(at=_Rule())
     return alg
 
@@ -738,3 +743,134 @@ def test_reference_ief_bar_allows_rebalance():
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+# --------------------------------------------------------------------------
+# Chance du jour de revue (#31049) : review_day, exit_daily, frequency daily.
+# --------------------------------------------------------------------------
+class _RecRule:
+    """Regle de date ou d'heure qui garde son nom et ses arguments."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __call__(self, *args):
+        return (self.name, args)
+
+
+def _make_recording(params):
+    alg = _make_initializable(params)
+    alg.date_rules = types.SimpleNamespace(week_start=_RecRule("week_start"),
+                                           month_start=_RecRule("month_start"),
+                                           every_day=_RecRule("every_day"))
+    alg.time_rules = types.SimpleNamespace(at=_RecRule("at"))
+    return alg
+
+
+def test_defaults_schedule_single_weekly_review_at_8():
+    alg = _make_recording({})
+    alg.initialize()
+    assert alg.review_day == 0 and alg.exit_daily == 0
+    assert [(d, t, h.__name__) for d, t, h in alg.schedule.calls] == [
+        (("week_start", (Sym("QQQ"), 0)), ("at", (8, 0)), "rebalance")]
+
+
+@pytest.mark.parametrize("day", [1, 4])
+def test_review_day_shifts_weekly_rule(day):
+    alg = _make_recording({"review_day": str(day)})
+    alg.initialize()
+    assert alg.schedule.calls[0][0] == ("week_start", (Sym("QQQ"), day))
+    assert len(alg.schedule.calls) == 1
+
+
+def test_exit_daily_adds_check_after_review():
+    alg = _make_recording({"exit_daily": "1", "review_day": "2"})
+    alg.initialize()
+    calls = [(d, t, h.__name__) for d, t, h in alg.schedule.calls]
+    assert calls == [
+        (("week_start", (Sym("QQQ"), 2)), ("at", (8, 0)), "rebalance"),
+        (("every_day", (Sym("QQQ"),)), ("at", (8, 1)), "exit_check")]
+
+
+def test_frequency_daily_schedules_every_day():
+    alg = _make_recording({"frequency": "daily"})
+    alg.initialize()
+    assert [(d, t, h.__name__) for d, t, h in alg.schedule.calls] == [
+        (("every_day", (Sym("QQQ"),)), ("at", (8, 0)), "rebalance")]
+
+
+@pytest.mark.parametrize("params", [
+    {"review_day": "5"}, {"review_day": "-1"},
+    {"exit_daily": "2"},
+    {"review_day": "1", "frequency": "monthly"},
+    {"exit_daily": "1", "frequency": "daily"},
+    {"exit_daily": "1", "execution": "settled"},
+    {"exit_daily": "1", "mode": "spy"},
+])
+def test_review_parameters_rejected(params):
+    alg = _make_initializable(params)
+    with pytest.raises(ValueError):
+        alg.initialize()
+
+
+def test_exit_check_risk_off_holding_qqq_switches_to_shy():
+    alg = _make()
+    alg.exit_daily = 1
+    alg.portfolio[QQQ] = _Holding(QQQ, 10.0)
+    alg.roc = _Indicator(True, -0.02)          # regime risque off
+    alg.exit_check()
+    assert alg.liquidated == [None]
+    assert alg.submitted == [(SHY, 1.0)]
+    assert alg.n_switches == 1 and alg.n_to_shy == 1 and alg.n_daily_exits == 1
+
+
+def test_exit_check_never_enters_qqq():
+    alg = _make()
+    alg.exit_daily = 1
+    alg.portfolio[SHY] = _Holding(SHY, 10.0)   # regime risque on par defaut
+    alg.exit_check()
+    assert alg.liquidated == [] and alg.submitted == []
+    assert alg.n_daily_exits == 0
+
+
+def test_exit_check_risk_on_holding_qqq_no_order():
+    alg = _make()
+    alg.exit_daily = 1
+    alg.portfolio[QQQ] = _Holding(QQQ, 10.0)
+    alg.exit_check()
+    assert alg.liquidated == [] and alg.submitted == []
+
+
+def test_exit_check_does_not_double_review_decision():
+    # La revue de 8 h a deja decide ce jour-la : le controle de 8 h 01 voit encore
+    # QQQ detenu (ordre non rempli avant l'ouverture) et ne doit rien resoumettre.
+    alg = _make()
+    alg.exit_daily = 1
+    alg.portfolio[QQQ] = _Holding(QQQ, 10.0)
+    alg.roc = _Indicator(True, -0.02)
+    alg.rebalance()
+    assert alg._decided_on == alg.time.date()
+    alg.time = alg.time + timedelta(minutes=1)
+    alg.exit_check()
+    assert alg.liquidated == [None] and alg.submitted == [(SHY, 1.0)]
+    assert alg.n_daily_exits == 0
+
+
+def test_exit_check_waits_for_open_orders():
+    alg = _make()
+    alg.exit_daily = 1
+    alg.portfolio[QQQ] = _Holding(QQQ, 10.0)
+    alg.roc = _Indicator(True, -0.02)
+    alg.transactions.open_orders = [_Order(QQQ)]
+    alg.exit_check()
+    assert alg.liquidated == [] and alg.submitted == []
+
+
+def test_review_statistics_only_when_set():
+    alg = _make()
+    alg.on_end_of_algorithm()
+    assert "Review day" not in alg.stats and "Daily exits" not in alg.stats
+    alg = _make()
+    alg.review_day, alg.exit_daily, alg.n_daily_exits = 3, 1, 7
+    alg.on_end_of_algorithm()
+    assert alg.stats["Review day"] == "3" and alg.stats["Daily exits"] == "7"
