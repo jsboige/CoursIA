@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA-2
+python_sha: e30593a71d40bd0a10b43feaa113ee75d2f3de5c
+csharp_sha: 1c0018facc99986241febefa1509cfe82459f920
+content_python_sha: ff293d8c4553560056055a7a06a872e425f6143706847d2ea9f382979d6d12d6
+content_csharp_sha: 394f6bac108587941fd4fcf31e400f017c1d73e67b5fb374ebe18879a3bf3c94
+rust_sha: 28e18ade01b1eb166a9435a5b608513d7651e7fa
+content_rust_sha: bf94dfedba50783fbfe7d51789a8c010b09af760e817292e511f0a076a3c2e71
+reason: 'ok : aucun changement de contenu mesure sur les cotes depuis le dernier audit.'
+audit_kind: measured
