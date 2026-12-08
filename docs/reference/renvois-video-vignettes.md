@@ -1,5 +1,7 @@
 # Renvois vidéo : une vignette choisie sur mosaïque accompagne chaque renvoi horodaté
 
+> REFERENCE — vivante — dernière révision 2026-12-08
+
 **Le geste, en une ligne** : chaque renvoi horodaté vers une vidéo externe porte une vignette — la frame qui montre l'objet du paragraphe, choisie sur une mosaïque d'une vingtaine de frames parmi quatre ou cinq candidates, légendée et créditée.
 
 Cette convention vient du geste 4 de l'Epic #29868 (visualisations pédagogiques) et de l'issue #29781. Sa première application est la PR #29770 — **ouverte à ce jour**, tête `5848a4d0b899` —, paragraphe « L'image du pavage » des carnets Compression. **Rien n'en est encore sur `main`** : la forme ci-dessous est recopiée de cette PR, pas de la branche par défaut.
