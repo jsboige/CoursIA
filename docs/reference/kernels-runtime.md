@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-06
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -738,7 +738,14 @@ La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env c
 
 **Ce que l'env corrige.** Sous le Python du siège (3.14.3 + semantic-kernel 1.44.1), le décorateur `@kernel_function` réel du plugin de fallacies (`argumentation_lib/_fallacy_workflow_plugin.py`, vendored EPITA-IS) refuse les annotations `Optional` : `TypeError: 'member_descriptor' object is not iterable` à l'import — les six tests one-shot de `scripts/tests/test_argumentation_unmeasured_confidence.py` tombent, et le témoin « contrat avec le vrai décorateur » échoue lui aussi. Mesuré le 2026-12-08 : **7 échecs / 5 succès** sous le Python du siège, **12 succès** sous l'env dédié (SK 1.47.0), et **60 succès** sur les quatre fichiers `scripts/tests/test_argumentation_*.py` runnés sous l'env dédié.
 
-**Ce que le kernelspec change, et ce que ça coûte.** Un changement de `metadata.kernelspec.name` est une modification de métadonnées : la règle C.2 impose alors de **re-exécuter et de committer les sorties réelles** (le `Kernel drift guard` refuse par ailleurs tout changement de `kernelspec.name`). Les carnets de la série portent `language_info.version = 3.13.16` pour la majorité — l'env dédié est en 3.13.16, donc la re-exécution **reproduit les sorties committées à l'identique** (vérifié : sur `Argumentation-01-Toulmin-Model-Python.ipynb`, les 9 sorties sont bit-à-bit identiques après re-exécution ; seules les horodatages `metadata.papermill` changent).
+**Ce que le kernelspec change, et ce que ça coûte.** Un changement de `metadata.kernelspec.name` est une modification de métadonnées : aucune cellule de code n'est touchée, donc C.2 (re-exécuter une cellule modifiée) n'est pas déclenchée ; le `Kernel drift guard` refuse par ailleurs tout changement de `kernelspec.name` sans acceptation écrite (celle-ci est dans le body de la PR #31140).
+
+**Pourquoi les sorties committées restent celles de `main`.** La ré-exécution des 38 carnets Python sous l'env dédié a été menée (0 erreur, `execution_count` renseigné partout) : elle **reproduit les sorties de `main` à l'identique sur 33 carnets** ; sur 5 (`Argumentation-03`, `03c`, `04b`, `06`, `07b`), la seule différence est **l'ordre d'itération d'un ensemble** — l'itération d'un `set` de chaînes dépend du seed de hachage du processus, donc l'ordre **n'est pas reproductible d'une exécution à l'autre** (mesuré : deux exécutions successives n'y donnent pas le même ordre). Ces 5 différences ne sont **pas committées**, pour deux raisons mesurées par les gardes :
+
+- la **parité des jumeaux** (`scripts/notebook_tools/check_twin_parity.py`) compare, pour chaque paire, le **blob-sha de chaque côté** à son attestation : re-exécuter un seul côté invalide l'attestation de ce côté et fait passer la paire en `DRIFT_INTRODUCED` ;
+- la **conformance Rust** (`scripts/notebook_tools/check_rust_conformance.py`) compare les sorties des jumeaux Rust et Python, texte à l'ordre près : un ordre différent d'un `set` suffit à la faire rougir.
+
+Autrement dit : tant que les jumeaux C# et Rust portent les sorties de `main`, **les sorties Python doivent rester celles de `main`**. Une fournée qui re-exécute doit re-exécuter **les deux côtés dans la même fournée** (et ré-attester les paires avec `check_twin_parity --update`) — c'est un chantier distinct de la création de l'env.
 
 ### Stack ML training (coursia-ml-training, vérifié 2026-05-06)
 
