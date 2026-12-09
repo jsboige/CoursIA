@@ -291,6 +291,12 @@ python scripts/league_persistence.py --traces-root <dossier des traces> --json m
 python scripts/league_variety.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+Trois points de lecture :
+
+- **Deux fenêtres.** Le panel couvre la fenêtre commune du pool (clé `window` du JSON) ; la première décision attend les 52 semaines de formation de `league_relegation` (`FORMATION`), et l'évaluation (clé `evaluation`) commence la semaine suivante. Sur le pool de #30852 : panel du 2018-05-11 au 2026-06-26, première décision le 2019-06-28, évaluation du 2019-07-05 au 2026-06-26, 28 décisions.
+- **Paire non mesurable : arrêt, pas exclusion.** Dès qu'une candidate du banc a moins de 52 semaines communes avec une poche du panier, `greedy_entrants` lève une erreur et la mesure s'arrête ; la candidate n'est pas écartée en silence. Sur un pool dont toutes les poches couvrent la fenêtre commune, le cas ne se présente pas : la mesure de #31253 va à son terme. Un pool à entrantes récentes demanderait de choisir d'abord, dans une pré-inscription, entre exclure la candidate et arrêter.
+- **La corrélation du panier est lue dans l'échantillon.** La corrélation moyenne rendue en descriptif se lit dans la même fenêtre passée de 104 semaines que celle que la règle minimise. Sa baisse confirme le mécanisme, sans mesurer si la faible corrélation tient au trimestre suivant.
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.
