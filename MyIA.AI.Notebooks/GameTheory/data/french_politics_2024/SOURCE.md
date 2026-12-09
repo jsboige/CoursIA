@@ -72,10 +72,15 @@ Dernière régénération : **2026-12-04**. Graine de bootstrap : `20261204`
   inexploitable, et une variante de robustesse du transfert, calculée hors
   Corse, est fournie dans le diagnostic.
 - **98703 (3e circonscription de la Polynésie française, département 987)** :
-  la liste du NFP y est portée au premier tour par une liste régionale (nuance
-  `REG`), donc ses voix de premier tour ne sont pas identifiables comme NFP
-  (`t1_nfp_identifiable = 0`) ; au second tour, la liste gagnante est l'union
-  de gauche (nuance `UG`, liste commune du NFP, 17 308 voix). Le modèle ne peut
+  **aucune liste de nuance NFP n'y est présentée au premier tour** — les
+  quatre listes sont `DVD` (3 230 voix), `ECO` (1 507), `REG` (12 483) et `DVD`
+  (12 006). Les 1 507 voix du bloc gauche y sont portées par une liste `ECO`
+  (écologiste, **hors NFP** dans la grille des nuances) ; la liste la plus
+  performante au premier tour, `REG` (12 483 voix), est codée « centre » et
+  n'appartient donc pas au bloc gauche. D'où `t1_nfp = 0` et
+  `t1_nfp_identifiable = 0` : les voix de premier tour ne sont pas
+  identifiables comme NFP. Au second tour, la liste gagnante est l'union de
+  gauche (nuance `UG`, liste commune du NFP, 17 308 voix). Le modèle ne peut
   donc pas attribuer ce siège à la coalition : il en donne 179 pour 180
   officiels, l'écart étant exactement cette circonscription.
 
