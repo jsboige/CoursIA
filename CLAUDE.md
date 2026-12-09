@@ -53,7 +53,7 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 - **Python** (`codeql-suppressions-inertes`) : un commentaire `# codeql[rule-id]` est inerte ici — ne pas en ajouter, ne pas en déplacer.
 - **Sous-modules** (`submodule-maintenance`) : périmètre = les cinq dépôts de `.gitmodules` ; commiter DEDANS, pusher, PUIS bumper le pointeur parent.
 - **SOTA** (`sota-not-workaround`) : aucune sortie de contournement dégradée committée sans verdict écrit (SOTA-OK / RECOVERABLE-* / INTRINSIC) ; le moteur se démontre sur un problème non dégénéré ; jamais maquiller une sortie — réparer la cause et ré-exécuter.
-- **Anti-régression** (`anti-regression`) : jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée, trois tactiques tentées et PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json`, jamais `grep -c sorry`.
+- **Anti-régression** (`anti-regression`) : jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée, trois tactiques tentées et PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`.
 - **Code style** (`code-style`) : pas d'emoji (code, fichiers générés, messages de commit) ; PEP 8 + type hints (Python 3.10+), .NET 9, notebooks committés avec leurs sorties.
 
 **Travailler sur ces domaines sans toucher les fichiers — reviewer une PR notebook, par exemple — demande de les `Read` explicitement** ; ce précis et le §C de ce fichier restent toujours chargés, pas une redondance.
