@@ -18,8 +18,8 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 |---|---|
 | **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) — ce dossier |
 | P1 | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) (inversion de Möbius, indicatrice d'Euler), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
-| P2 | — | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
-| P3 | — | carnets `Serre100` (14, 24) |
+| P2 | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
+| P3 | carnets `Serre100` (14, 24) |
 
 Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier n'ouvre que le palier P0. Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
 
