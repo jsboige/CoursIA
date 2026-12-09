@@ -11,11 +11,13 @@ It is derived from multiple open-source projects and academic work.
 > 2026-11-02 (#24183, T1) ; le répertoire entier est descendu du hub `game_theory_lean` vers
 > `GameTheory/SocialChoice/social_choice_core_lean` le 2026-11-08 (#24183, T3) — 21
 > renommages R100, contenu inchangé. Son ancien emplacement `social_choice_lean/` n'en garde
-> plus que **trois documents** (`README`, `STATUS`, `LEAN_PREREQUISITES`), dont la preuve de
-> préservation est livrée dans le [README de la coquille](../../../social_choice_lean/README.md)
-> (§« Preuve de préservation ») : deux d'entre eux portent un contenu unique et des liens
-> entrants actifs, si bien que le dossier **ne peut pas** être retiré avant leur relocation
-> (tranche T3 de #24183).
+> plus que **trois documents** (`README`, `STATUS`, `LEAN_PREREQUISITES`). Leurs contenus
+> pédagogiques et de conception sont désormais reproduits dans le [curriculum de formalisation
+> symbolique](../../../../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours)
+> et le [README canonique du lake](../README.md#choix-de-conception-et-sources) ; la table de
+> préservation et ses références de lignes sont conservées dans le [README de la coquille](../../../social_choice_lean/README.md).
+> La coquille documentaire reste en place pendant la reprise de ses liens entrants et de la
+> navigation du hub et du site (tranche T3 de #24183).
 >
 > **Depuis le 2026-11-02 (#24183, T1), deux formalisations indépendantes d'Arrow et de Sen
 > coexistent, et le rôle de chacune est explicite :**
