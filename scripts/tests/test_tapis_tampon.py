@@ -190,14 +190,18 @@ def test_attend_une_question_user_retient_sans_levier():
 
 
 def test_la_sentinelle_est_celle_du_tapis():
-    """Le tampon produit l'echeance que `tapis_simple.echeance` sait lire."""
+    """Le tampon produit la retenue et la cadence que `tapis_simple` sait lire."""
     assert tt.JAMAIS == ts.JAMAIS
     assert ts.echeance({"prochain": tt.JAMAIS}, None) == f"{tt.JAMAIS}T00:00:00Z"
-    # un tampon `cadence:` seul remet l'issue a derniere PR + cadence (doc D.2),
-    # et ne retient rien sans PR effective : la formule est celle du Projet.
+    # un tampon `cadence:` seul ne retient pas (D.2, #29540 T3) : il remet
+    # l'echeance a base + cadence, que l'issue ait une PR effective ou non.
     cadence_seule = dec(tampon("cadence: 7"))[0]
-    assert ts.echeance(cadence_seule, "2026-11-30T00:00:00Z") == "2026-12-07T00:00:00Z"
-    assert ts.echeance(cadence_seule, None) is None
+    assert ts.echeance(cadence_seule, "2026-11-30T00:00:00Z") is None
+    servie = {"number": 1, "createdAt": "2026-11-01T00:00:00Z"}
+    assert ts.echeance_de(servie, {1: ["2026-11-30T00:00:00Z", 9]}, None, cadence_seule) \
+        == "2026-12-07T00:00:00Z"
+    assert ts.echeance_de({**servie, "createdAt": "2026-11-30T00:00:00Z"}, {}, None,
+                         cadence_seule) == "2026-12-07T00:00:00Z"
 
 
 # --- integration : le tirage honore le tampon ----------------------------------
@@ -462,7 +466,7 @@ def test_un_retrait_avec_motif_reste_un_retrait():
     assert d is None and [j["verdict"] for j in journal] == ["retire"]
 
 
-def test_la_sentinelle_jamais_se_relit_comme_l_echeance_du_tapis():
+def test_la_sentinelle_jamais_se_relit_comme_l_echeance_deu_tapis():
     ligne = tt.forme_tampon(SIEGE, prochain=tt.JAMAIS, motif="attend sa fermeture")
     d, _ = dec(com(0, ligne))
     assert d["prochain"] == tt.JAMAIS == ts.JAMAIS
