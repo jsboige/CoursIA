@@ -276,7 +276,7 @@ def _sources_du_carnet(chemin_absolu: Path) -> list[str] | None:
 def _imports_de_sources(sources: list[str]) -> list[_Import]:
     """Les imports d'un bloc de sources.
 
-    La magic d'affichage en tete est ignoree ; les autres syntaxes de
+    La forme exacte %matplotlib inline en tete est ignoree ; les syntaxes de
     notebook non reconnues restent ignorees cellule par cellule. On ne
     transforme pas le contenu d'une chaine ni d'une cellule shell.
     """
