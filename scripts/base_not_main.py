@@ -3,9 +3,9 @@
 
 A PR whose base is NOT ``main`` delivers its content onto a branch. If that
 branch is never wired to main afterwards, the deliverable is orphaned (see
-orphan_branch_scan.py, part (b)). This tool signals the risk AT PR TIME: it
-labels the PR ``base-not-main`` and posts an advisory comment telling the
-reader whether the base currently has an open PR towards main.
+scripts/ci/orphan_branch_scan.py, part (b)). This tool signals the risk AT PR
+TIME: it labels the PR ``base-not-main`` and posts an advisory comment telling
+the reader whether the base currently has an open PR towards main.
 
 The count of open PRs on the base is what makes the warning useful:
 
@@ -326,6 +326,26 @@ def build_comment(base: str, open_count: int, title: str,
     ])
 
 
+def build_reduction_comment() -> str:
+    """Corps reduit d'un advisory BASE-NOT-MAIN dont la base est redevenue `main`.
+
+    L'advisory « couverture CI perdue » ne s'applique plus : une base `main`
+    declenche tous les workflows gates sur `branches: [main]`. Le marqueur HTML
+    est CONSERVE pour l'idempotence (une re-exec trouve la meme note et la
+    re-ecrit identique, jamais un doublon) ; le corps est reduit a une note
+    OUTDATED -- sans le titre d'advisory ni la liste de workflows -- pour
+    qu'aucun avis perime ne reste visible en tete du fil (#31202, residue de
+    #10918).
+    """
+    return "\n".join([
+        MARKER_START,
+        "**OUTDATED** (#10918) — la base de cette PR est desormais `main` : "
+        "l'advisory base != main ne s'applique plus (les workflows gates sur "
+        "`branches: [main]` se declenchent a nouveau).",
+        MARKER_END,
+    ])
+
+
 # ---------------------------------------------------------------------------
 # gh wiring
 # ---------------------------------------------------------------------------
@@ -401,8 +421,31 @@ def main(argv: list[str] | None = None) -> int:
     base = pr.get("baseRefName", "")
     title = pr.get("title", "")
 
-    if not base or base == "main":
-        print(f"[base-not-main] #{args.pr} base={base or '?'} -- pas un defaut, rien a faire")
+    if not base:
+        # base vide = acquisition anormale (pr present mais baseRefName absent).
+        print(f"[base-not-main] #{args.pr} base vide -- rien a faire")
+        return 0
+
+    if base == "main":
+        # La base est (re)devenue `main` : l'advisory de couverture CI perdue ne
+        # s'applique plus. S'il en reste un poste -- typiquement apres un retarget
+        # de la base vers main, qui declenche cet organe sur l'evenement `edited` --
+        # le reduire en une note OUTDATED ; sinon il resterait visible en tete du
+        # fil, listant des workflows comme absents alors qu'ils tournent
+        # (#31202, residue de #10918).
+        cid = existing_comment(repo, args.pr)
+        if cid is None:
+            print(f"[base-not-main] #{args.pr} base=main -- rien a faire "
+                  f"(pas d'advisory a reduire)")
+            return 0
+        if args.dry_run:
+            print(f"[base-not-main] #{args.pr} base=main -- advisory {cid} "
+                  f"a reduire (dry-run)")
+            print(build_reduction_comment())
+            return 0
+        update_comment(repo, cid, build_reduction_comment())
+        print(f"[base-not-main] #{args.pr} base=main -- advisory {cid} reduit "
+              f"en OUTDATED")
         return 0
 
     changed = fetch_changed_files(repo, args.pr)

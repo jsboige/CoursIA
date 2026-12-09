@@ -1,7 +1,7 @@
 - name: "GameTheory-21 Capstone Choix Social"
   family: GameTheory/.NET-Parity
-  python: MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-Python.ipynb
-  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-21-Capstone-Choix-Social-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Paire #8057 jumeau GameTheory-21 (capstone SocialChoice) nouvellement enregistree. Census moteur : CS=BCL .NET pur 0 NuGet (census exhaustif des regles IIA+Pareto, duels majoritaires, Gale-Shapley, lecture du lake Lean par System.IO), PY=bibliotheque standard seule (memes algorithmes, meme enumeration). Modele solver-free par conception : le carnet ENSEIGNE le theoreme d'impossibilite d'Arrow, il ne resout pas un probleme externe ; les deux cotes atteignent le SOTA de leur ecosysteme pour cet objectif pedagogique. Verification firsthand : les deux cotes rejouent les MEMES entrees et retrouvent les MEMES valeurs (262 144 candidats, 3 survivants dictatoriaux, 216 profils, appariements h1-f1..h4-f4, rangs 1/2, 121 theoremes et 0 sorry), chaque valeur portee par une assertion executable. --update en DERNIERE operation (cf #8957)."

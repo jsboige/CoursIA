@@ -21,13 +21,7 @@
       "ecosystem": "nuget",
       "canonical": "8.15.0",
       "canonical_source": "manifest",
-      "divergences": [
-        {
-          "version": "8.14.0",
-          "decision": "justified",
-          "reason": "Ecart justifie, NON convergent : les carnets concernes chargent une DLL Tweety ombree precompilee contre IKVM 8.14.0 (recette de shade : dotnet-build/build-TweetyMlnShade.csproj pour Tweety-10) et figent ikvmVer = \"8.14.0\" dans leur cellule de setup. Monter la ligne d'epinglage a 8.15.0 sans recompiler l'artefact ombre charge une DLL compilee en 8.14.0 dans un runtime 8.15.0 : la convergence serait une regression fonctionnelle, pas un alignement. Les carnets concernes sont nommes dans les entrees d'allowlist."
-        }
-      ]
+      "divergences": []
     },
     {
       "id": "IKVM.Image",
@@ -188,32 +182,5 @@
       ]
     }
   ],
-  "allowlist": [
-    {
-      "library": "IKVM",
-      "version": "8.14.0",
-      "notebooks": [
-        "Tweety-03-Advanced-Logics-CSharp.ipynb",
-        "Tweety-03-Conditional-Logics-CSharp.ipynb",
-        "Tweety-03-ModalLogic-CSharp.ipynb",
-        "Tweety-03-QBF-CSharp.ipynb",
-        "Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
-        "Tweety-10-MLN-CSharp.ipynb"
-      ],
-      "reason": "Carnet Tweety chargeant une DLL ombree precompilee contre IKVM 8.14.0 et figeant ikvmVer = \"8.14.0\" : l'epinglage ne peut pas bouger sans recompiler l'artefact ombre. Converger a 8.15.0 serait une regression fonctionnelle, pas un alignement."
-    },
-    {
-      "library": "IKVM.Image",
-      "version": "8.14.0",
-      "notebooks": [
-        "Tweety-03-Advanced-Logics-CSharp.ipynb",
-        "Tweety-03-Conditional-Logics-CSharp.ipynb",
-        "Tweety-03-ModalLogic-CSharp.ipynb",
-        "Tweety-03-QBF-CSharp.ipynb",
-        "Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
-        "Tweety-10-MLN-CSharp.ipynb"
-      ],
-      "reason": "Carnet Tweety chargeant une DLL ombree precompilee contre IKVM 8.14.0 et figeant ikvmVer = \"8.14.0\" : l'epinglage ne peut pas bouger sans recompiler l'artefact ombre. Converger a 8.15.0 serait une regression fonctionnelle, pas un alignement."
-    }
-  ]
+  "allowlist": []
 }

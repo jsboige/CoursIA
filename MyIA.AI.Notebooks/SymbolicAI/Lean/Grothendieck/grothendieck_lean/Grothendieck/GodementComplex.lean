@@ -13,6 +13,7 @@ import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+import Mathlib.CategoryTheory.Abelian.CommSq
 
 /-!
 # Le complexe de Godement : l'itération du pas canonique à tous les degrés
@@ -99,7 +100,7 @@ cadre ne déclasse pas ; « partiel » — même contenu, autre forme ou autre
 route ; « absent » — aucun énoncé nommé dans le périmètre lu, le pendant
 cité entre parenthèses ; « divergent » — même mot, deux objets (aucun ici).
 
-Les **68 énoncés publics** du module sont classés un par un ; le lemme
+Les **81 énoncés publics** du module sont classés un par un ; le lemme
 `private` `jointlyReflectIsomorphisms_evaluationPresheaf` est une brique
 d'implémentation, sans contrepartie à classer chez Stacks.
 
@@ -173,8 +174,69 @@ d'implémentation, sans contrepartie à classer chez Stacks.
 | `godementUnits_pullback_unique` | absent | — (idem) | l'unicité du relèvement — l'injectivité de `S.f` **sur les sections**, qui ne demande que la monicité de `f` |
 | `godementUnits_pullback_res` | absent | — (idem) | la compatibilité du carré des unités avec la **restriction** à un ouvert plus petit : le couple (relèvement, unité) se restreint au couple attendu |
 | `godementUnits_pullback_res_unique` | absent | — (idem) | l'unicité du relèvement restreint, parmi les sections qui vérifient la première équation |
+| `isPullback_godementUnits` | absent | — (aucun énoncé nommé chez Stacks ne dit que le carré des unités est cartésien ; le pendant le plus proche : `Basic.lean:475` `godementAugmentation`, l'unité de Godement, et — côté préfaisceaux — `Cohomology/CechDerivedEffaceability/GodementResolution.lean:204` `mono_godUnit`, l'unité d'un préfaisceau de modules, qui est mono) | le **carré des unités global** : un `IsPullback` dans la catégorie des préfaisceaux de groupes abéliens, déduit de la bijection de fibre de la Partie 104 par la réflexion conjointe des limites par les évaluations |
+| `mono_cokernelMap_godementUnits` | absent | — (idem) | la moitié **mono** de la suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`, lue par `Abelian.mono_cokernel_map_of_isPullback` sur le carré cartésien |
+| `mono_godementCanonicalMap_one` | absent | — (aucun énoncé nommé chez Stacks ne dit que l'image par `f_* f^*` de la flèche d'étage en degré `1` est mono ; le pendant le plus proche, autre contenu : `StalkHomotopy.lean:558` `quasiIso_godementAugmentation` (0FKS clause (3)), qui porte sur le complexe augmenté d'un **seul** faisceau) | la moitié **mono** de la suite exacte courte des étages au cran `1` — la flèche `C⁰(coker μ₁ → coker μ₂)` est injective —, transportée par `godementMapHom_mono` : premier cran prouvé de l'exactitude, degré par degré, des étages pour une suite exacte courte, que Stacks n'énonce pas (il obtient l'exactitude du complexe d'un seul faisceau par homotopie sur les tiges) |
+| `godementUnitsSnakeInput` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/SnakeLemmaExactRows.lean:54` `snakeInputOfExactRows` (+ `:103` `snake_lemma_of_exact_rows`, Tag 010H « complete », Tag 07JW ; lus dans `AxiomMath/Stacks` au commit `0fda2261`) ; l'organe appliqué est `ShortComplex.SnakeInput` du Mathlib épinglé (`Algebra/Homology/ShortComplex/SnakeLemma.lean:64`), que le code de Stacks **enregistre comme le Tag 010H** (`StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean:9`, `add_to_stacks 010H`), avec son instance modèle `CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144` | la construction générique de l'entrée du serpent à partir de deux rangées exactes est nommée chez Stacks ; ici l'**instance concrète** sur le diagramme des unités — rangées `S` et `C⁰S`, verticale `μ₁ μ₂ μ₃`, colonnes de noyaux et de conoyaux lues terme à terme, avec les preuves de limite et de colimite des deux rangées de conoyaux |
+| `epi_cokernelMap_godementUnits` | **couvert** | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:113` `epi_cokernel_map_of_epi` (Tag 010H, clause « Moreover » épi) | forme générique en toute catégorie abélienne chez Stacks, **instanciée** ici sur l'échelle des unités, où `Epi (C⁰ g)` vient de la courte exactitude de l'image `C⁰S` (rangs 169-172) : le contenu est celui de Stacks, l'instance est celle du lac |
+| `shortExact_cokernelMap_godementUnits` | **couvert** | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (Tag 010H, forme consommée par le Tag 08AG) ; monicité `:84` `mono_cokernel_map_of_exact` ; exactitude médiane `StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean:109` `Exact.exact_cokernelShortComplex` (Tag 08N6 (2)) | Stacks énonce la suite courte exacte des conoyaux d'une échelle de **suites courtes exactes** avec `γ` mono ; ici l'échelle des unités (`S` courte exacte, `C⁰S` courte exacte par les faits d'image `C⁰`, `μ₃` mono) : le contenu est celui de Stacks, l'instance est celle du lac. Le lac lit l'exactitude médiane par le serpent (`L₃_exact`), là où le fichier de Stacks évite de construire l'entrée du serpent (récurrence et raffinements) |
+| `map_godementFunctor_cokernelMapUnits` | absent | — (aucun pendant : lecture de la définition) | la suite des étages au cran `1` **est** l'image par `C⁰` de la suite des conoyaux des unités — recalage `rfl` entre les notations des flèches d'étages et celles des flèches de conoyaux |
+| `shortExact_godementCanonicalObj_one` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (la moitié « suite des conoyaux », Tag 010H) ; aucun énoncé nommé de Stacks ne dit que l'image par `f_* f^*` d'une suite courte exacte est courte exacte degré par degré (rangs 149-162) | composition de deux faits : la suite des conoyaux des unités, courte exacte par le Tag 010H (instancié), puis son image `C⁰`, courte exacte par le fait propre au lac que `C⁰` préserve les suites courtes exactes (rang `0`, Partie 99) — le cran `1` que Stacks n'énonce pas |
+| `shortExact_of_cokernelData_of_lift` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (Tag 010H), lue dans `AxiomMath/Stacks` au commit `0fda2261` | la chasse générique dans `AddCommGrpCat` : courte exactitude des conoyaux sous **relèvement des cocycles**, la monicité étant une conclusion et non une hypothèse — la forme élémentaire du Tag 010H pour les groupes abéliens |
+| `shortExact_stalk_cokernelMap_godementCanonicalD` | absent | — (aucun énoncé nommé chez Stacks sur les conoyaux des différentielles de la résolution canonique ; le pendant homotopique en tige : `Cohomology/GodementResolution/StalkHomotopy.lean:520/558`) | la suite des conoyaux des différentielles, courte exacte en tige, avec relèvement des cocycles par l'étage **précédent** |
+| `map_godementFunctor_cokernelMap` | absent | — (aucun pendant : lecture de la définition) | la suite des étages au cran `n + 2` **est** l'image par `C⁰` de la suite des conoyaux des différentielles au degré `n` — recalage `rfl` |
+| `shortExact_map_godementFunctor_of_stalk` | absent | — (aucun énoncé nommé chez Stacks ; pendant de cadre : `Modules/Exactness.lean:77` `exact_iff_stalkShortComplex_exact`, en faisceaux de modules) | `C⁰` transporte une suite courte exacte **tigue** en suite courte exacte de préfaisceaux, parce que `G(F)(U) = ∏_{x ∈ U} F_x` ne voit que les tiges |
+| `shortExact_godementCanonicalObj` | partiel | `StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125` `shortExact_cokernelShortComplex` (la moitié « suite des conoyaux », Tag 010H) ; aucun énoncé nommé de Stacks ne dit que l'image par `f_* f^*` d'une suite courte exacte est courte exacte degré par degré (rangs 149-162) | **la cible hard, à tout degré `n`**, dans sa conclusion verbatim et **sans** l'hypothèse `hres` : récurrence forte sur trois étages, par la route en tige et le transport par `C⁰` |
 
-**Décompte** : 5 couverts, 16 partiels, 47 absents — sur 68 énoncés publics.
+**Décompte** : 7 couverts, 20 partiels, 54 absents — sur 81 énoncés publics.
+
+**Relecture des trois derniers rangs (2026-12-06, commit `0fda2261`).** Les quatre
+fichiers qui, dans tout le dépôt, nomment `godementComplex`,
+`godementAugmentation` ou `godementComonad`, sont tous dans le périmètre lu ;
+aucun ne contient `IsPullback`, `ShortExact` ni `cokernel`. Les quatre fichiers
+hors de `Topology/Sheaves/` qui mêlent « godement » à `ShortExact` ou
+`cokernel` sont des fichiers du complexe cotangent et de la descente —
+résolutions d'une comonade ou d'une monade en algèbre commutative, sans
+rapport avec le complexe de Godement d'un faisceau. La Partie 106 ne
+reprend aucune preuve de Stacks : elle établit ce qui manque chez Stacks.
+
+**Relecture des cinq rangs de la Partie 107 (2026-12-07, commit `0fda2261`).** Les
+pendants de ces cinq rangs ont été relus dans le **code Lean du projet Stacks**
+(`AxiomMath/Stacks`, commit `0fda2261`), non dans Mathlib :
+`StacksFrontier/Algebra/Homology/ShortComplex/SnakeLemmaExactRows.lean` construit
+l'entrée du serpent à partir de deux rangées exactes (`snakeInputOfExactRows`,
+`snake_lemma_of_exact_rows`, Tag 010H) ;
+`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean` porte
+`mono_cokernel_map_of_exact`, `epi_cokernel_map_of_epi` et
+`shortExact_cokernelShortComplex` (Tag 010H, forme consommée par le Tag 08AG) ;
+`StacksCore/Algebra/Homology/ShortComplex/SnakeLemma.lean` enregistre le serpent de
+Mathlib comme le Tag 010H (`add_to_stacks`) et porte l'exactitude médiane du
+complexe des conoyaux (Tag 08N6 (2)). Le premier classement de ces cinq rangs les
+disait tous `absent` : la relecture à la source en corrige quatre — la moitié épi et
+la suite courte exacte des conoyaux des unités sont des **instances** d'énoncés
+nommés de Stacks (`couvert`), l'entrée du serpent et le cran `1` des étages en sont
+des compositions (`partiel`) ; seul le recalage `rfl` reste sans pendant.
+
+
+**Relecture des cinq rangs de la Partie 108 (2026-12-08, commit `0fda2261`).** Les
+pendants de ces cinq rangs sont les mêmes fichiers que ceux de la Partie 107 :
+`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean`
+(`shortExact_cokernelShortComplex`, Tag 010H) pour la chasse des conoyaux et la
+cible ; `Cohomology/GodementResolution/StalkHomotopy.lean:520/558` pour le pendant
+homotopique en tige ; `Modules/Exactness.lean:77` pour le pendant de cadre de
+l'exactitude tigue, en faisceaux de modules. Aucun énoncé nommé de Stacks ne donne
+la courte exactitude degreewise des étages d'une suite courte exacte : Stacks
+obtient l'exactitude du complexe d'un **seul** faisceau par homotopie sur les
+tiges. Le rang `shortExact_map_godementFunctor_of_stalk` reste classé `absent` :
+le pendant `exact_iff_stalkShortComplex_exact` porte sur les faisceaux de modules,
+non sur le transport par `C⁰`.
+
+**Angle mort de classement signalé, non corrigé ici.** Les rangs
+`mono_cokernelMap_godementUnits` et `mono_godementCanonicalMap_one` (Partie 106,
+PR #30794) ont le même angle : `mono_cokernel_map_of_exact` (même fichier de
+Stacks, Tag 010H) est le pendant générique nommé du premier. Ils ne sont pas
+reclassés dans cette livraison — changer leur verdict change le décompte et revient
+à une tranche dédiée. Les autres rangs antérieurs n'ont pas été relus ici.
 
 **Écarts de cadre, énoncés.** Stacks travaille en **faisceaux de modules sur
 un espace annelé** (`X : RingedSpace`,
@@ -1492,7 +1554,11 @@ d'étages des crans `n` et `n + 1`, connecteur `S.δ` tué par
 `cancel_epi` le long de `im d^{n-1}`, puis `L₃_exact` referme la SES des
 conoyaux et le rang 0 l'itère en SES des étages `n + 1` — la flèche
 d'étage `godementCanonicalMap (n + 2)` étant `godementMapHom (cokernel.map …)`
-par `godementDChainMap_succ_right` (un `rfl`). La **cible easy** de cette
+par `godementDChainMap_succ_right` (un `rfl`). **La Partie 108 a depuis livré la
+cible par une autre route** : chasse générique sur les conoyaux **en tige**, où
+l'exactitude de la résolution du terme droit est inconditionnelle, puis transport
+par `C⁰` d'une suite courte exacte tigue — l'hypothèse `hres` de cette maquette
+n'entre donc pas dans l'énoncé final. La **cible easy** de cette
 maquette — `godementCanonicalMap_comp_zero`, le champ `zero` des SES
 d'étages — est **prouvée à tout degré, sans aucune hypothèse** : cran `0` par
 `godementMapHom_comp`, maillon générique `P (n+1) → Q n → P (n+2)` par
@@ -1783,7 +1849,10 @@ est donc la SES `C⁰`-image de la SES `S` — c'est `shortExact_map_godementFun
 l'énoncé retiré. Le mono vient de la Partie 86 (`godementMapHom_mono`), l'épi
 de la Partie 98 (`epi_godementMapHom_of_epi`).
 
-Ce que la tranche laisse ouvert — et c'est l'essentiel : les crans `n ≥ 1`. Là,
+**Depuis la Partie 108, les crans `n ≥ 1` sont livrés** : `shortExact_godementCanonicalObj`
+est compilée à tout degré, sous `S.ShortExact` et `Mono (toGodement S.X₃)`, par la
+route en tige (et non par le serpent esquissé ici). Ce que cette tranche laissait
+ouvert à sa livraison — et c'était l'essentiel : les crans `n ≥ 1`. Là,
 l'étage est `C⁰(coker dⁿ)` et la flèche d'étage est `C⁰` de la flèche de
 conoyaux (`godementCanonicalMap_succ_two`) : la SES des étages exige la SES
 des conoyaux `0 → coker dⁿ_{X₁} → coker dⁿ_{X₂} → coker dⁿ_{X₃} → 0`, donc
@@ -1815,45 +1884,26 @@ theorem shortExact_godementCanonicalObj_zero
 /- **Cible prover : hard — la SES des étages à tout degré, par récursion**
 (P99 rang `n + 1`). Pour une SES `S` de préfaisceaux dont le terme droit est
 **séparé** (`hsep : Mono (toGodement S.X₃)` : tue le connecteur à
-l'amorçage, `ker μ_{X₃} = 0` sur les verticales `μ = toGodement`) et dont la
-résolution canonique est exacte en chaque degré (`hres` : tue le connecteur
-aux crans suivants, `ker dⁿ = im d^{n-1}`), la suite des étages
-`0 → Cⁿ(S.X₁) → Cⁿ(S.X₂) → Cⁿ(S.X₃) → 0` est courte exacte à tout degré `n`.
-Le rang 0 est `shortExact_map_godementFunctor` ; le cran `n + 1` exige la SES
-des conoyaux (serpent, `δ = 0`), que le rang 0 itère ensuite — c'est le
-théorème d'exactitude degreewise du foncteur « complexe canonique de
-Godement » [God58, Chap. II §4.1]. Ce qui a été tenté : architecture
-consignée (instance `SnakeInput` sur les SES d'étages `n`/`n+1` — dix champs,
-`h₀`/`h₃` par `kernel.isLimit`/`cokernel.isColimit` — puis annulation de
-`S.δ` par remontée le long de `im d^{n-1}` et lecture de `L₃_exact`).
+l'amorçage, `ker μ_{X₃} = 0` sur les verticales `μ = toGodement`), la suite des
+étages `0 → Cⁿ(S.X₁) → Cⁿ(S.X₂) → Cⁿ(S.X₃) → 0` est courte exacte à tout degré
+`n`. Le rang 0 est `shortExact_map_godementFunctor` ; le cran `n + 1` exige la
+SES des conoyaux (serpent, `δ = 0`), que le rang 0 itère ensuite — c'est le
+théorème d'exactitude degreewise du foncteur « complexe canonique de Godement »
+[God58, Chap. II §4.1].
 
-**Tranche livrée (Partie 103)** : le cran `n = 0` est PROUVÉ et COMPILÉ —
-`shortExact_godementCanonicalObj_zero` : la SES des étages au degré `0`, dans
-la forme exacte de l'énoncé ci-dessous. Les crans `n ≥ 1` restent ouverts :
-ils exigent la SES des conoyaux, donc l'annulation du connecteur `δ` par le
-serpent **et** la monicité des flèches de conoyaux (pullback des carrés des
-unités) — le détail est dans la Partie 103.
+**Tranches livrées** : cran `n = 0` (Partie 103, `shortExact_godementCanonicalObj_zero`),
+cran `n = 1` (Partie 107, `shortExact_godementCanonicalObj_one`, sans `hres`), et
+**tous les crans (Partie 108)** : `shortExact_godementCanonicalObj` est désormais
+compilée, sous les seules hypothèses `S.ShortExact` et `Mono (toGodement S.X₃)` —
+l'hypothèse `hres` de l'énoncé initial est **superflue** et a été supprimée : les
+exactitudes requises de la résolution du terme droit sont celles des **tiges**
+(`stalk_exact_godementCanonicalD`, `stalk_exact_toGodement_godementCanonicalDZero`),
+inconditionnelles, et c'est `C⁰` qui transporte la SES tigue en SES de préfaisceaux.
+La preuve n'emprunte pas la route du serpent esquissée ci-dessus (instance
+`SnakeInput` des SES d'étages) mais une chasse générique dans `AddCommGrpCat`
+sur les données de conoyaux, avec relèvement des cocycles — voir Partie 108.
 
-**Énoncé retiré du code compilé** (arbitrage ai-01 du 2026-11-19 sur #25661) :
-l'acceptance des issues mères #25599/#25605 exige `distinct_code_sorry` 0 → 0 ;
-tant que la preuve n'est pas livrée, l'énoncé reste documenté ici, hors
-compilation, et la garde bloquante (`axiom-fail-on-sorry`) reste armée —
-`sorry-baseline` du lake inchangée à 0. **Le cran `n = 0` de cet énoncé est
-désormais compilé** (`shortExact_godementCanonicalObj_zero`, Partie 103) ; les
-crans `n ≥ 1` restent à ressusciter verbatim lorsque la preuve sera prête
-(organe : lemme du serpent, instance `SnakeInput` des SES d'étages, `δ` annulé
-par `hsep`/`hres`, monicité des flèches de conoyaux) :
-
-    theorem shortExact_godementCanonicalObj {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
-        (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃))
-        (hres : ∀ m : ℕ, (ShortComplex.mk (godementCanonicalD S.X₃ m)
-            (godementCanonicalD S.X₃ (m + 1)) (godementCanonicalD_comp_zero S.X₃ m)).Exact)
-        (n : ℕ) :
-        (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
-          (godementCanonicalMap S.X₂ S.X₃ S.g n)
-          (godementCanonicalMap_comp_zero n)).ShortExact := by
-      -- preuve attendue : serpent (SnakeInput des SES d'étages), cran n+1 par
-      -- SES des conoyaux puis itération du rang 0. -/
+-/
 
 /-!
 ### Partie 104 — le carré des unités est un pullback : la séparéité du terme
@@ -2126,5 +2176,778 @@ theorem godementUnits_pullback_res_unique {S : ShortComplex (X.Presheaf AddCommG
     x' = S.X₁.map i.op x := by
   exact godementUnits_pullback_unique (S := S) hS U (S.X₂.map i.op y) x'
     (S.X₁.map i.op x) hx'1 (godementUnits_pullback_res (S := S) i y z x hx1 hx2).1
+
+/-!
+### Partie 106 — le carré des unités est cartésien : la flèche d'étage au
+degré `1` est un monomorphisme
+
+La Partie 104 a établi la **bijection de fibre** du carré des unités ouvert
+par ouvert, et la Partie 105 sa compatibilité avec la restriction. Il manquait
+le passage au **carré cartésien global** dans la catégorie des préfaisceaux.
+La Partie 106 le fournit par la réflexion conjointe des limites par les
+foncteurs d'évaluation (`evaluationJointlyReflectsLimits`) : un carré de
+préfaisceaux est un pullback dès que chacune de ses composantes, ouvert par
+ouvert, en est un. La composition des relèvements point par point en un
+morphisme de préfaisceaux n'est donc pas à construire à la main — la
+réflexion conjointe la produit, et la compatibilité à la restriction de la
+Partie 105 n'est pas requise pour ce passage.
+
+L'ingrédient point par point est la Partie 104, sans rien de plus : à `U`
+fixé, toute section `z` de `C⁰X₁(U)` dont l'image par `C⁰f` est l'unité d'une
+section `y` de `X₂(U)` se relève **uniquement** en une section `x` de
+`X₁(U)`. L'additivité du relèvement — que la Partie 104 n'énonce pas — suit
+de cette unicité : `x + x'` et le relèvement de `y + y'` ont la même image
+par `f`, donc sont égaux.
+
+Conséquence, et c'est le but de la tranche : la flèche d'étage au degré `1`,
+`godementCanonicalMap S.X₁ S.X₂ S.f 1 = C⁰(coker μ₁ → coker μ₂)`, est un
+monomorphisme (`mono_godementCanonicalMap_one`) — la moitié **mono** de la
+SES des étages au cran `1`. Elle s'obtient par
+`Abelian.mono_cokernel_map_of_isPullback` (`CategoryTheory/Abelian/CommSq.lean`)
+appliqué au carré des unités, puis par préservation des monomorphismes par
+`C⁰` (`godementMapHom_mono`). La moitié **épi** au même cran (`Epi` de la
+flèche `C⁰(coker μ₂) → C⁰(coker μ₃)`) et l'exactité médiane du complexe des
+étages restent la frontière nommée : toutes deux se lisent sur la suite à six
+termes du lemme du serpent (`SnakeInput.snake_lemma` : `ker μ₁ → ker μ₂ →
+ker μ₃ → coker μ₁ → coker μ₂ → coker μ₃`), dont l'instance sur le diagramme
+des unités n'est pas construite ici. Sous `hsep`, `ker μ₃` est nul — le
+connecteur s'annule, et l'injectivité de `coker μ₁ → coker μ₂` est acquise
+ici par la voie du carré cartésien, sans serpent.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que le
+carré des unités `f_* f^*` est cartésien ; le pendant le plus proche,
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, est
+l'unité de Godement, sans propriété de carré cartésien — et, côté
+préfaisceaux de modules,
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit` dit seulement que l'unité est mono. Le carré des unités
+est un pullback — ouvert par ouvert, puis globalement -/
+
+/-- **Le carré des unités est un carré cartésien** : pour une suite courte
+exacte `0 → X₁ → X₂ → X₃ → 0` dont le terme droit est séparé, le carré
+
+    X₁ ──μ₁──▶ C⁰X₁
+    │           │
+    f          C⁰f
+    ▼           ▼
+    X₂ ──μ₂──▶ C⁰X₂
+
+est un pullback dans la catégorie des préfaisceaux de groupes abéliens. C'est
+la forme globale de la bijection de fibre de la Partie 104, obtenue par
+réflexion conjointe des limites par les évaluations : les relèvements
+point par point se composent en un morphisme de préfaisceaux sans qu'aucune
+hypothèse ne porte sur `X₁`.
+
+**Renvoi Stacks** — *absent* : le pendant le plus proche —
+`Cohomology/GodementResolution/Basic.lean:475` `godementAugmentation`, et
+côté préfaisceaux de modules
+`Cohomology/CechDerivedEffaceability/GodementResolution.lean:204`
+`mono_godUnit`, l'unité qui est mono. Le carré des unités, cartésien dans
+les préfaisceaux de groupes abéliens -/
+theorem isPullback_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    IsPullback (toGodement S.X₁) S.f (godementMapHom S.f) (toGodement S.X₂) := by
+  refine ⟨⟨toGodement_naturality S.f⟩, ⟨?_⟩⟩
+  apply evaluationJointlyReflectsLimits
+  intro U
+  -- La commutation du carré, composante par composante.
+  have wU : (toGodement S.X₁).app U ≫ (godementMapHom S.f).app U
+      = S.f.app U ≫ (toGodement S.X₂).app U := by
+    have h := NatTrans.congr_app (toGodement_naturality S.f) U
+    simpa using h
+  -- La bijection de fibre de la Partie 104, en chaque ouvert.
+  have key : ∀ (s : PullbackCone ((godementMapHom S.f).app U) ((toGodement S.X₂).app U))
+      (t : ↥s.pt), ∃ x : ↥(S.X₁.obj U),
+        S.f.app U x = s.snd t ∧ (toGodement S.X₁).app U x = s.fst t := by
+    intro s t
+    refine godementUnits_pullback (S := S) hS hsep U.unop (s.snd t) (s.fst t) ?_
+    have hw := congrArg
+      (fun (m : s.pt ⟶ (godementPresheaf S.X₂).obj U) => (ConcreteCategory.hom m) t)
+      (PullbackCone.condition s)
+    exact hw
+  -- Le relèvement d'un cône : le choix de la Partie 104, additif par unicité.
+  have hpc : IsLimit (PullbackCone.mk ((toGodement S.X₁).app U) (S.f.app U) wU) := by
+    let lift (s : PullbackCone ((godementMapHom S.f).app U) ((toGodement S.X₂).app U)) :
+        s.pt ⟶ S.X₁.obj U :=
+      AddCommGrpCat.ofHom
+        { toFun := fun t => (key s t).choose
+          map_zero' :=
+            godementUnits_pullback_unique (S := S) hS U.unop (s.snd 0) (key s 0).choose 0
+              (key s 0).choose_spec.1 (by
+                rw [map_zero (ConcreteCategory.hom (S.f.app U)),
+                  map_zero (ConcreteCategory.hom s.snd)])
+          map_add' := by
+            intro a b
+            exact godementUnits_pullback_unique (S := S) hS U.unop (s.snd (a + b))
+              (key s (a + b)).choose ((key s a).choose + (key s b).choose)
+              (key s (a + b)).choose_spec.1 (by
+                rw [map_add (ConcreteCategory.hom (S.f.app U)),
+                  (key s a).choose_spec.1, (key s b).choose_spec.1,
+                  map_add (ConcreteCategory.hom s.snd)]) }
+    refine PullbackCone.IsLimit.mk wU lift ?_ ?_ ?_
+    · intro s
+      ext t
+      exact (key s t).choose_spec.2
+    · intro s
+      ext t
+      exact (key s t).choose_spec.1
+    · intro s m hm₁ hm₂
+      ext t
+      refine godementUnits_pullback_unique (S := S) hS U.unop (s.snd t) (m t)
+        ((key s t).choose) ?_ (key s t).choose_spec.1
+      have h := congrArg (fun (k : s.pt ⟶ S.X₂.obj U) => k t) hm₂
+      simpa using h
+  -- Transport du cône point par point vers l'image, par l'évaluation en `U`,
+  -- du cône global : `PullbackCone.isLimitMapConePullbackConeEquiv` commute
+  -- `PullbackCone.mk` et `Functor.mapCone`.
+  have hpc' : IsLimit
+      (PullbackCone.mk (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (toGodement S.X₁))
+        (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map S.f)
+        (by simp only [← Functor.map_comp, toGodement_naturality S.f]) :
+        PullbackCone (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (godementMapHom S.f))
+          (((evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj U).map (toGodement S.X₂))) := hpc
+  exact (isLimitMapConePullbackConeEquiv _ _).symm hpc'
+
+/-- **La flèche de conoyaux des unités est un monomorphisme** : la flèche
+`coker μ₁ → coker μ₂` induite par le carré des unités est mono, conséquence
+directe du fait que ce carré est cartésien. C'est la moitié **mono** de la
+suite des conoyaux `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0` — l'injectivité de
+sa première flèche non nulle. La moitié **épi** et l'exactitude en `coker μ₂`
+restent à établir.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` transporte le carré des unités en un monomorphisme de conoyaux ; le
+pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation`, porte sur la classe des quasi-isomorphismes,
+autre contenu. Le conoyau de l'unité de `X₁` s'injecte dans celui de l'unité
+de `X₂` -/
+theorem mono_cokernelMap_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    Mono (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+      (toGodement_naturality S.f)) :=
+  Abelian.mono_cokernel_map_of_isPullback (isPullback_godementUnits hS hsep)
+
+set_option maxHeartbeats 1000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- **La flèche d'étage au degré `1` est un monomorphisme** : c'est la moitié
+mono de la SES des étages au cran `1`, transportée par `C⁰`
+(`godementMapHom_mono`) depuis le monomorphisme des conoyaux des unités. La
+première flèche du complexe des étages au degré `1` est donc injective, sous
+les seules hypothèses de la suite courte exacte et de la séparéité du terme
+droit — et sans aucune hypothèse sur `X₁`.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ne dit que
+`f_* f^*` préserve la monomorphie de la flèche d'étage en degré `1` ; le
+pendant le plus proche, `Cohomology/GodementResolution/StalkHomotopy.lean:558`
+`quasiIso_godementAugmentation` (0FKS clause (3)), est un énoncé de
+quasi-isomorphisme sur les tiges. La flèche d'étage `C⁰(coker μ₁) → C⁰(coker μ₂)`
+est injective -/
+theorem mono_godementCanonicalMap_one {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    Mono (godementCanonicalMap S.X₁ S.X₂ S.f 1) := by
+  have : Mono (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+      (toGodement_naturality S.f)) := mono_cokernelMap_godementUnits hS hsep
+  rw [godementCanonicalMap_one]
+  exact godementMapHom_mono _
+
+/-!
+### Partie 107 — la suite courte exacte des étages au cran `1`
+
+La Partie 106 a livré la moitié **mono** de la suite des étages au cran `1` :
+la flèche `C⁰(coker μ₁ → coker μ₂)` est un monomorphisme, par le carré
+cartésien des unités. Il y manquait la moitié **épi** (`C⁰(coker μ₂ → coker
+μ₃)`) et l'exactitude médiane. Cette partie les établit et referme le cran `1` :
+la suite `0 → C¹X₁ → C¹X₂ → C¹X₃ → 0` est courte exacte.
+
+**L'organe est le lemme du serpent de Mathlib** (`ShortComplex.SnakeInput`,
+`Algebra/Homology/ShortComplex/SnakeLemma.lean:64`), sur le diagramme des
+unités : la rangée `L₁` est la suite courte exacte `S`, la rangée `L₂` son
+image par `C⁰`, et la flèche verticale `v₁₂` porte les trois unités `μ₁`, `μ₂`,
+`μ₃`. La rangée des conoyaux `L₃` est `0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`
+— exactement les flèches de conoyaux de la Partie 106 — et le serpent la donne
+**exacte** (`L₃_exact`, même fichier, ligne 222) avec dernière flèche **épi**
+(`epi_L₃_g`, ligne 204). La monicité de la première flèche n'est pas demandée
+au serpent : elle est celle de la Partie 106, obtenue par le carré cartésien,
+sous la seule séparéité du terme droit.
+
+L'instance suit celle de `snakeInput` dans
+`CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144` : le noyau
+et le conoyau d'un morphisme de complexes courts se lisent terme à terme
+(`ShortComplex.isLimitOfIsLimitπ` et `isColimitOfIsColimitπ`,
+`Algebra/Homology/ShortComplex/Limits.lean:36` et `:169`).
+
+Le transport par `C⁰` est celui du rang `0` (`shortExact_map_godementFunctor`) :
+exactitude composante par composante (`exact_app_godementMapHom`), mono par
+`godementMapHom_mono`, épi par `epi_godementMapHom_of_epi`. La flèche d'étage au
+cran `1` étant, par définition, `C⁰` de la flèche de conoyaux
+(`godementCanonicalMap_one`), la suite des étages au cran `1` est l'image par
+`C⁰` de la suite des conoyaux des unités
+(`map_godementFunctor_cokernelMapUnits`), et le lemme (a) du rang `0` s'y
+applique tel quel.
+
+**Renvoi Stacks** — *partiel* : la suite des étages au cran `1` est le fait du lac
+(l'image `C⁰` d'une suite courte exacte n'a pas d'énoncé nommé chez Stacks) ; sa
+moitié « suite des conoyaux » est le Tag 010H, dont le code Lean de Stacks donne la
+forme générique (`shortExact_cokernelShortComplex`, `AxiomMath/Stacks` commit
+`0fda2261`) — l'organe du lac, le serpent de Mathlib, y est enregistré comme ce même
+Tag 010H.
+
+Il reste à nommer : les crans `n ≥ 2`, où le connecteur doit être tué par
+l'exactitude de la résolution (`hres`), et l'assemblage en suite exacte longue.
+-/
+
+/-- **L'entrée du serpent sur le diagramme des unités** : les deux rangées
+exactes `S` et `C⁰S` (`g` épi, `C⁰f` mono), la flèche verticale des trois
+unités, et les rangées de noyaux et de conoyaux lues terme à terme. La rangée
+des conoyaux est celle des flèches de conoyaux de la Partie 106 ; son champ
+`zero` est `godementCokernelMap_comp_rank_one`.
+
+**Renvoi Stacks** — *partiel* : Stacks nomme la construction générique de l'entrée
+du serpent à partir de deux rangées exactes (`snakeInputOfExactRows`, Tag 010H,
+`StacksFrontier/Algebra/Homology/ShortComplex/SnakeLemmaExactRows.lean:54`, lu dans
+`AxiomMath/Stacks` au commit `0fda2261`) ; ici c'est l'instance concrète sur le
+diagramme des unités, dont la forme suit `snakeInput`
+(`CategoryTheory/Abelian/DiagramLemmas/KernelCokernelComp.lean:144`). -/
+noncomputable def godementUnitsSnakeInput {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) : ShortComplex.SnakeInput (X.Presheaf AddCommGrpCat.{u}) where
+  L₀ :=
+    { f := kernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+        (toGodement_naturality S.f)
+      g := kernel.map (toGodement S.X₂) (toGodement S.X₃) S.g (godementMapHom S.g)
+        (toGodement_naturality S.g)
+      zero := by
+        refine (cancel_mono (kernel.ι (toGodement S.X₃))).mp ?_
+        simp [S.zero] }
+  L₁ := S
+  L₂ := ShortComplex.mk (godementMapHom S.f) (godementMapHom S.g)
+    (by rw [← godementMapHom_comp, S.zero, godementMapHom_zero])
+  L₃ :=
+    { f := cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f (godementMapHom S.f)
+        (toGodement_naturality S.f)
+      g := cokernel.map (toGodement S.X₂) (toGodement S.X₃) S.g (godementMapHom S.g)
+        (toGodement_naturality S.g)
+      zero := godementCokernelMap_comp_rank_one }
+  v₀₁ := { τ₁ := kernel.ι _, τ₂ := kernel.ι _, τ₃ := kernel.ι _ }
+  v₁₂ :=
+    { τ₁ := toGodement S.X₁
+      τ₂ := toGodement S.X₂
+      τ₃ := toGodement S.X₃
+      comm₁₂ := toGodement_naturality S.f
+      comm₂₃ := toGodement_naturality S.g }
+  v₂₃ := { τ₁ := cokernel.π _, τ₂ := cokernel.π _, τ₃ := cokernel.π _ }
+  h₀ := by
+    apply ShortComplex.isLimitOfIsLimitπ <;>
+      apply (KernelFork.isLimitMapConeEquiv _ _).2
+    · exact kernelIsKernel _
+    · exact kernelIsKernel _
+    · exact kernelIsKernel _
+  h₃ := by
+    apply ShortComplex.isColimitOfIsColimitπ <;>
+      apply (CokernelCofork.isColimitMapCoconeEquiv _ _).2
+    · exact cokernelIsCokernel _
+    · exact cokernelIsCokernel _
+    · exact cokernelIsCokernel _
+  L₁_exact := hS.exact
+  epi_L₁_g := hS.epi_g
+  L₂_exact := shortComplex_exact_iff_app.mpr fun U => exact_app_godementMapHom hS.exact U
+  mono_L₂_f := by
+    have : Mono S.f := hS.mono_f
+    exact godementMapHom_mono S.f
+
+/-- **La dernière flèche de la suite des conoyaux est un épimorphisme** :
+`coker μ₂ → coker μ₃` est épi — la moitié **épi** de la suite des conoyaux
+`0 → coker μ₁ → coker μ₂ → coker μ₃ → 0` des unités. C'est le champ
+`epi_L₃_g` du serpent, nourri par l'épimorphisme `C⁰g` : la rangée du bas a sa
+dernière flèche épi, donc celle des conoyaux aussi.
+
+**Renvoi Stacks** — *couvert* : `epi_cokernel_map_of_epi`
+(`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:113`,
+Tag 010H, lu dans `AxiomMath/Stacks` au commit `0fda2261`) énonce la même flèche
+épi en toute catégorie abélienne ; ici elle est instanciée sur le diagramme des
+unités, où `Epi (C⁰g)` vient de la courte exactitude de l'image `C⁰S`. L'organe est
+`ShortComplex.SnakeInput.epi_L₃_g`
+(`Algebra/Homology/ShortComplex/SnakeLemma.lean:204`). -/
+theorem epi_cokernelMap_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) :
+    Epi (cokernel.map (toGodement S.X₂) (toGodement S.X₃) S.g (godementMapHom S.g)
+      (toGodement_naturality S.g)) := by
+  have : Epi S.g := hS.epi_g
+  have : Epi (godementUnitsSnakeInput hS).L₂.g := epi_godementMapHom_of_epi S.g
+  exact (godementUnitsSnakeInput hS).epi_L₃_g
+
+/-- **La suite des conoyaux des unités est courte exacte** :
+`0 → coker μ₁ → coker μ₂ → coker μ₃ → 0`. La monicité de la première flèche est
+celle de la Partie 106 (`mono_cokernelMap_godementUnits`, par le carré
+cartésien) ; l'épimorphisme de la dernière et l'exactité médiane viennent du
+serpent (`godementUnitsSnakeInput`). C'est la SES des conoyaux que la Partie 100
+nommait comme condition du cran `n + 1`, ici au cran des unités.
+
+**Renvoi Stacks** — *couvert* : `shortExact_cokernelShortComplex`
+(`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125`,
+Tag 010H, la forme consommée par le Tag 08AG) énonce la suite courte exacte des
+conoyaux d'une échelle de suites courtes exactes avec `γ` mono ; ici c'est
+l'instance sur le diagramme des unités. L'exactitude médiane est
+`ShortComplex.SnakeInput.L₃_exact`
+(`Algebra/Homology/ShortComplex/SnakeLemma.lean:222`), la monicité venant du carré
+cartésien (Partie 106). -/
+theorem shortExact_cokernelMap_godementUnits {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    (ShortComplex.mk (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f
+        (godementMapHom S.f) (toGodement_naturality S.f))
+      (cokernel.map (toGodement S.X₂) (toGodement S.X₃) S.g (godementMapHom S.g)
+        (toGodement_naturality S.g))
+      (godementCokernelMap_comp_rank_one)).ShortExact :=
+  ShortComplex.ShortExact.mk' (godementUnitsSnakeInput hS).L₃_exact
+    (mono_cokernelMap_godementUnits hS hsep) (epi_cokernelMap_godementUnits hS)
+
+set_option maxHeartbeats 1000000 in
+/-- **La suite des étages au cran `1` est l'image par `C⁰` de la suite des
+conoyaux des unités** — lecture `rfl` : la flèche d'étage au cran `1` est `C⁰`
+de la flèche de conoyaux (`godementCanonicalMap_one`) et l'étage `C¹X` est le
+préfaisceau de Godement du conoyau de l'unité.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks ; recalage
+définitionnel entre deux notations du lac. -/
+theorem map_godementFunctor_cokernelMapUnits
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} :
+    (ShortComplex.mk (cokernel.map (toGodement S.X₁) (toGodement S.X₂) S.f
+        (godementMapHom S.f) (toGodement_naturality S.f))
+      (cokernel.map (toGodement S.X₂) (toGodement S.X₃) S.g (godementMapHom S.g)
+        (toGodement_naturality S.g))
+      (godementCokernelMap_comp_rank_one)).map godementFunctor =
+      ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f 1)
+        (godementCanonicalMap S.X₂ S.X₃ S.g 1) (godementCanonicalMap_comp_zero 1) := rfl
+
+/-- **La suite des étages au cran `1` est courte exacte** : pour une suite
+courte exacte `0 → X₁ → X₂ → X₃ → 0` de préfaisceaux dont le terme droit est
+séparé (`Mono (toGodement S.X₃)`), la suite `0 → C¹X₁ → C¹X₂ → C¹X₃ → 0` est
+courte exacte — le cran `1` de `shortExact_godementCanonicalObj`, l'énoncé retiré
+du code compilé en Partie 100, dans sa forme exacte et **sans** l'hypothèse
+`hres`, qui n'entre pas à ce cran. La suite des étages est l'image par `C⁰`
+de la suite des conoyaux des unités (`map_godementFunctor_cokernelMapUnits`),
+courte exacte par le serpent et le carré cartésien
+(`shortExact_cokernelMap_godementUnits`) ; la courte exactitude passe à l'image
+par le lemme (a) au rang `0` (`shortExact_map_godementFunctor`). Aucune
+hypothèse ne porte sur `X₁`.
+
+**Renvoi Stacks** — *partiel* : l'exactitude degreewise du complexe canonique de
+Godement [God58, Chap. II §4.1] n'a pas d'énoncé nommé chez Stacks ; la moitié
+« suite des conoyaux » est le Tag 010H (`shortExact_cokernelShortComplex`), et
+l'image `C⁰` d'une suite courte exacte n'y est pas nommée — sa préservation est
+celle du lac. La suite des étages au degré `1` est transportée d'une suite courte
+exacte de conoyaux par `C⁰` -/
+theorem shortExact_godementCanonicalObj_one {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) :
+    (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f 1)
+      (godementCanonicalMap S.X₂ S.X₃ S.g 1)
+      (godementCanonicalMap_comp_zero 1)).ShortExact := by
+  rw [← map_godementFunctor_cokernelMapUnits]
+  exact shortExact_map_godementFunctor (shortExact_cokernelMap_godementUnits hS hsep)
+
+/-!
+### Partie 108 — la cible hard : la suite des étages est courte exacte à tout degré
+
+Les Parties 103 et 107 ont livré les crans `n = 0` et `n = 1` de
+`shortExact_godementCanonicalObj`. Cette partie livre **tous les crans**, et
+lève au passage l'hypothèse `hres` de l'énoncé initial : l'exactitude de la
+résolution canonique du terme droit n'est requise qu'**en tige**, où elle est
+inconditionnelle (`stalk_exact_godementCanonicalD`,
+`stalk_exact_toGodement_godementCanonicalDZero`). L'architecture n'est pas
+celle esquissée en Partie 100 (instance `SnakeInput` sur les SES d'étages et
+annulation du connecteur `δ` par `hres`) mais une route en tige :
+
+1. une chasse générique dans `AddCommGrpCat` (`shortExact_of_cokernelData_of_lift`)
+   donne la courte exactitude des conoyaux sous **relèvement des cocycles** ;
+2. en tige, ce relèvement vient de l'exactitude de la résolution du terme droit
+   et de l'épimorphisme de l'étage **précédent**
+   (`shortExact_stalk_cokernelMap_godementCanonicalD`) ;
+3. `C⁰` ne voit que les tiges : une suite courte exacte tigue devient une suite
+   courte exacte de préfaisceaux (`shortExact_map_godementFunctor_of_stalk`) ;
+4. la suite des étages au degré `n + 2` est l'image par `C⁰` de la suite des
+   conoyaux des différentielles au degré `n` (`map_godementFunctor_cokernelMap`),
+   et la récurrence forte fournit les trois étages requis.
+
+-/
+/-- **Chasse générique dans `AddCommGrpCat`** : si deux suites courtes exactes
+`Sₐ`, `Sᵦ` sont reliées par des verticales `d₁, d₂, d₃` qui commutent aux
+carrés, et que `q₁, q₂, q₃` sont des données de conoyau (`Epi qᵢ`, `dᵢ ≫ qᵢ = 0`,
+`ker q₂ ⊆ im d₂`, `ker q₃ ⊆ im d₃`), alors les flèches induites
+`c₁ : Q₁ → Q₂`, `c₂ : Q₂ → Q₃` forment une suite courte exacte dès que les
+**cocycles se relèvent sur la rangée du haut** :
+`∀ y : Sₐ.X₃, d₃ y = 0 → ∃ z₂ : Sₐ.X₂, d₂ z₂ = 0 ∧ Sₐ.g z₂ = y`.
+Sans ce relèvement, « conoyau d'un morphisme de suites courtes exactes » n'est
+pas courte exacte en général : la monicité de `c₁` l'exige.
+
+**Renvoi Stacks** — *partiel* : la SES des conoyaux d'une échelle de SES avec
+`γ` mono est `shortExact_cokernelShortComplex`
+(`StacksFrontier/Algebra/Homology/ShortComplex/CokernelOfMonoMorphism.lean:125`,
+Tag 010H) ; ici la monicité n'est pas une hypothèse mais une conclusion de la
+chasse, sous le relèvement des cocycles — la forme élémentaire du Tag 010H,
+énoncée pour les groupes abéliens. -/
+theorem shortExact_of_cokernelData_of_lift
+    {Sₐ Sᵦ : ShortComplex AddCommGrpCat.{u}} {Q₁ Q₂ Q₃ : AddCommGrpCat.{u}}
+    (hₐ : Sₐ.ShortExact) (hᵦ : Sᵦ.ShortExact)
+    (d₁ : Sₐ.X₁ ⟶ Sᵦ.X₁) (d₂ : Sₐ.X₂ ⟶ Sᵦ.X₂) (d₃ : Sₐ.X₃ ⟶ Sᵦ.X₃)
+    (w₁ : d₁ ≫ Sᵦ.f = Sₐ.f ≫ d₂) (w₂ : d₂ ≫ Sᵦ.g = Sₐ.g ≫ d₃)
+    (q₁ : Sᵦ.X₁ ⟶ Q₁) (q₂ : Sᵦ.X₂ ⟶ Q₂) (q₃ : Sᵦ.X₃ ⟶ Q₃)
+    (he₁ : Epi q₁) (hq₁ : d₁ ≫ q₁ = 0)
+    (he₂ : Epi q₂) (hq₂ : d₂ ≫ q₂ = 0)
+    (hk₂ : ∀ b : Sᵦ.X₂, q₂ b = 0 → ∃ a, d₂ a = b)
+    (he₃ : Epi q₃)
+    (hk₃ : ∀ b : Sᵦ.X₃, q₃ b = 0 → ∃ a, d₃ a = b)
+    (c₁ : Q₁ ⟶ Q₂) (c₂ : Q₂ ⟶ Q₃)
+    (e₁ : q₁ ≫ c₁ = Sᵦ.f ≫ q₂) (e₂ : q₂ ≫ c₂ = Sᵦ.g ≫ q₃) (ez : c₁ ≫ c₂ = 0)
+    (hlift : ∀ y : Sₐ.X₃, d₃ y = 0 → ∃ z₂ : Sₐ.X₂, d₂ z₂ = 0 ∧ Sₐ.g z₂ = y) :
+    (ShortComplex.mk c₁ c₂ ez).ShortExact := by
+  have hexS : ∀ (T : ShortComplex AddCommGrpCat.{u}), T.ShortExact →
+      ∀ x₂ : T.X₂, T.g x₂ = 0 → ∃ x₁ : T.X₁, T.f x₁ = x₂ :=
+    fun T hT _ hx₂ => AddMonoidHom.mem_range.1 ((ShortComplex.ab_exact_iff_ker_le_range.mp
+      hT.exact) (AddMonoidHom.mem_ker.2 hx₂))
+  have sqf (a : Sₐ.X₁) : d₂ (Sₐ.f a) = Sᵦ.f (d₁ a) := by
+    have h : (d₁ ≫ Sᵦ.f) a = (Sₐ.f ≫ d₂) a :=
+      congrArg (fun α : Sₐ.X₁ ⟶ Sᵦ.X₂ => α a) w₁
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at h
+    exact h.symm
+  have sqg (b : Sₐ.X₂) : d₃ (Sₐ.g b) = Sᵦ.g (d₂ b) := by
+    have h : (d₂ ≫ Sᵦ.g) b = (Sₐ.g ≫ d₃) b :=
+      congrArg (fun α : Sₐ.X₂ ⟶ Sᵦ.X₃ => α b) w₂
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at h
+    exact h.symm
+  have sqe₁ (b : Sᵦ.X₁) : c₁ (q₁ b) = q₂ (Sᵦ.f b) := by
+    have h : (q₁ ≫ c₁) b = (Sᵦ.f ≫ q₂) b :=
+      congrArg (fun α : Sᵦ.X₁ ⟶ Q₂ => α b) e₁
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at h
+    exact h
+  have sqe₂ (b : Sᵦ.X₂) : c₂ (q₂ b) = q₃ (Sᵦ.g b) := by
+    have h : (q₂ ≫ c₂) b = (Sᵦ.g ≫ q₃) b :=
+      congrArg (fun α : Sᵦ.X₂ ⟶ Q₃ => α b) e₂
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at h
+    exact h
+  have zeroSᵦ (b : Sᵦ.X₁) : Sᵦ.g (Sᵦ.f b) = 0 := by
+    have h : (Sᵦ.f ≫ Sᵦ.g) b = 0 := by rw [Sᵦ.zero]; simp
+    exact h
+  have kerq₁ (b : Sₐ.X₁) : q₁ (d₁ b) = 0 := by
+    have h : (d₁ ≫ q₁) b = 0 := by rw [hq₁]; simp
+    exact h
+  have kerq₂ (b : Sₐ.X₂) : q₂ (d₂ b) = 0 := by
+    have h : (d₂ ≫ q₂) b = 0 := by rw [hq₂]; simp
+    exact h
+  -- (a) epimorphisme
+  have hepi : Epi c₂ := by
+    have h : Epi (Sᵦ.g ≫ q₃) := epi_comp' hᵦ.epi_g he₃
+    exact epi_of_epi_fac e₂
+  -- (b) monomorphisme
+  have hmono : Mono c₁ := by
+    rw [AddCommGrpCat.mono_iff_injective]
+    intro y z hy
+    obtain ⟨b₁, rfl⟩ := (AddCommGrpCat.epi_iff_surjective q₁).mp he₁ y
+    obtain ⟨b₂, rfl⟩ := (AddCommGrpCat.epi_iff_surjective q₁).mp he₁ z
+    have hinj : Function.Injective Sᵦ.f := (AddCommGrpCat.mono_iff_injective _).mp hᵦ.mono_f
+    have hinj₀ : ∀ b : Sᵦ.X₁, c₁ (q₁ b) = 0 → q₁ b = 0 := by
+      intro b₁ hy'
+      have hy₂ : q₂ (Sᵦ.f b₁) = 0 := by rw [← sqe₁ b₁]; exact hy'
+      obtain ⟨b₂, hb₂⟩ := hk₂ _ hy₂
+      have hz₃ : d₃ (Sₐ.g b₂) = 0 := by rw [sqg b₂, hb₂, zeroSᵦ b₁]
+      obtain ⟨z₂, hz₂, hg₂⟩ := hlift _ hz₃
+      have hker : Sₐ.g (b₂ - z₂) = 0 := by simp only [map_sub, hg₂, sub_self]
+      obtain ⟨a₁, ha₁⟩ := hexS Sₐ hₐ _ hker
+      have hEq : Sᵦ.f b₁ = Sᵦ.f (d₁ a₁) := by
+        calc Sᵦ.f b₁ = d₂ b₂ := hb₂.symm
+          _ = d₂ (z₂ + Sₐ.f a₁) := by rw [ha₁, add_sub_cancel]
+          _ = d₂ z₂ + d₂ (Sₐ.f a₁) := by simp only [map_add]
+          _ = Sᵦ.f (d₁ a₁) := by rw [hz₂, zero_add, sqf a₁]
+      have hb₁ : b₁ = d₁ a₁ := hinj hEq
+      rw [hb₁]
+      exact kerq₁ a₁
+    have hsub : c₁ (q₁ (b₁ - b₂)) = 0 := by simp only [map_sub, hy, sub_self]
+    have hz := hinj₀ _ hsub
+    have hdiff : q₁ b₁ - q₁ b₂ = 0 := by simp only [← map_sub, hz]
+    exact sub_eq_zero.mp hdiff
+  -- (c) exactite mediane
+  have hex : ∀ y : Q₂, c₂ y = 0 → ∃ x : Q₁, c₁ x = y := by
+    intro y hy
+    obtain ⟨b₂, rfl⟩ := (AddCommGrpCat.epi_iff_surjective q₂).mp he₂ y
+    have hy₃ : q₃ (Sᵦ.g b₂) = 0 := by rw [← sqe₂ b₂]; exact hy
+    obtain ⟨b₃, hb₃⟩ := hk₃ _ hy₃
+    obtain ⟨a₂, ha₂⟩ := (AddCommGrpCat.epi_iff_surjective Sₐ.g).mp hₐ.epi_g b₃
+    have hker : Sᵦ.g (b₂ - d₂ a₂) = 0 := by simp only [map_sub, ← sqg a₂, ha₂, hb₃, sub_self]
+    obtain ⟨b₁, hb₁⟩ := hexS Sᵦ hᵦ _ hker
+    exact ⟨q₁ b₁, by simp only [sqe₁ b₁, hb₁, map_sub, kerq₂ a₂, sub_zero]⟩
+  exact ShortComplex.ShortExact.mk' (ShortComplex.ab_exact_iff_ker_le_range.mpr
+    (fun y hy => AddMonoidHom.mem_range.2 (hex y (AddMonoidHom.mem_ker.1 hy)))) hmono hepi
+
+/-- **En tige, la suite des conoyaux des différentielles est courte exacte** :
+à tout degré `n`, dès que les étages `E(m)` sont courts exacts pour `m ≤ n + 1`,
+la suite `coker D₁ⁿ → coker D₂ⁿ → coker D₃ⁿ`, vue au foncteur tige en `x₀`, est
+courte exacte. La chasse est celle du lemme précédent, appliquée aux rangées en
+tige des étages `E(n)` et `E(n+1)` ; les données de conoyau viennent de
+l'exactitude du foncteur tige (`preservesFiniteColimits_tfae` : les conoyaux sont
+préservés), et le relèvement des cocycles de l'exactitude en tige de la résolution
+du terme droit : en degré `0`, `stalk_exact_toGodement_godementCanonicalDZero` et
+l'épimorphisme `S.g` ; en degré `m + 1`, `stalk_exact_godementCanonicalD S.X₃ x₀ m`
+et l'épimorphisme de `E(m).g`. **L'étage `m` sert au relèvement du degré `m + 1`** :
+c'est pourquoi la récurrence de la cible porte trois étages consécutifs.
+
+**Renvoi Stacks** — *absent* : aucun énoncé nommé chez Stacks sur les conoyaux
+des différentielles de la résolution canonique ; le pendant homotopique en tige
+est `StalkHomotopy.lean:520/558`. -/
+theorem shortExact_stalk_cokernelMap_godementCanonicalD
+    {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})} {n : ℕ} (hS : S.ShortExact) (x₀ : X)
+    (hE : ∀ m : ℕ, m ≤ n + 1 → (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f m)
+      (godementCanonicalMap S.X₂ S.X₃ S.g m)
+      (godementCanonicalMap_comp_zero m)).ShortExact) :
+    ((ShortComplex.mk (godementCokernelMap S.X₁ S.X₂ S.f n)
+      (godementCokernelMap S.X₂ S.X₃ S.g n)
+      (godementCokernelMap_comp n (godementCanonicalMap_comp_zero (n + 1)))).map
+        (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x₀)).ShortExact := by
+  set F := TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x₀ with hFdef
+  -- l'exactitude du foncteur tige, et les rangees en tige
+  have hexact := F.exact_tfae.out 2 0
+  have hAn := hexact.mp inferInstance _ (hE n (by omega))
+  have hAn1 := hexact.mp inferInstance _ (hE (n + 1) (by omega))
+  have hSx := hexact.mp inferInstance _ hS
+  -- donnees de conoyau en tige
+  have hlim := F.exact_tfae.out 2 3
+  have hcol : PreservesFiniteColimits F := (hlim.mp inferInstance).2
+  have hlimc := F.preservesFiniteColimits_tfae
+  have hlimc' := hlimc.out 3 1
+  have hπ (A B : X.Presheaf AddCommGrpCat.{u}) (D : A ⟶ B) :
+      (((ShortComplex.mk D (cokernel.π D) (cokernel.condition D)).map F).Exact ∧
+        Epi (F.map (cokernel.π D))) :=
+    hlimc'.mp hcol _ ⟨ShortComplex.exact_cokernel D, inferInstance⟩
+  -- carres
+  have hsquare₁ : cokernel.π (godementCanonicalD S.X₁ n) ≫ godementCokernelMap S.X₁ S.X₂ S.f n
+      = godementCanonicalMap S.X₁ S.X₂ S.f (n + 1) ≫
+        cokernel.π (godementCanonicalD S.X₂ n) := by
+    simp only [godementCokernelMap, godementCanonicalMap, godementDChainMap_succ_left,
+      cokernel.π_desc]
+  have hsquare₂ : cokernel.π (godementCanonicalD S.X₂ n) ≫ godementCokernelMap S.X₂ S.X₃ S.g n
+      = godementCanonicalMap S.X₂ S.X₃ S.g (n + 1) ≫
+        cokernel.π (godementCanonicalD S.X₃ n) := by
+    simp only [godementCokernelMap, godementCanonicalMap, godementDChainMap_succ_left,
+      cokernel.π_desc]
+  have he₁ : F.map (cokernel.π (godementCanonicalD S.X₁ n)) ≫
+      F.map (godementCokernelMap S.X₁ S.X₂ S.f n)
+      = F.map (godementCanonicalMap S.X₁ S.X₂ S.f (n + 1)) ≫
+        F.map (cokernel.π (godementCanonicalD S.X₂ n)) := by
+    rw [← F.map_comp, ← F.map_comp, hsquare₁]
+  have he₂ : F.map (cokernel.π (godementCanonicalD S.X₂ n)) ≫
+      F.map (godementCokernelMap S.X₂ S.X₃ S.g n)
+      = F.map (godementCanonicalMap S.X₂ S.X₃ S.g (n + 1)) ≫
+        F.map (cokernel.π (godementCanonicalD S.X₃ n)) := by
+    rw [← F.map_comp, ← F.map_comp, hsquare₂]
+  have hez : F.map (godementCokernelMap S.X₁ S.X₂ S.f n) ≫
+      F.map (godementCokernelMap S.X₂ S.X₃ S.g n) = 0 := by
+    rw [← F.map_comp, godementCokernelMap_comp n (godementCanonicalMap_comp_zero (n + 1)),
+      F.map_zero]
+  have hw₁ : F.map (godementCanonicalD S.X₁ n) ≫
+      F.map (godementCanonicalMap S.X₁ S.X₂ S.f (n + 1))
+      = F.map (godementCanonicalMap S.X₁ S.X₂ S.f n) ≫ F.map (godementCanonicalD S.X₂ n) := by
+    rw [← F.map_comp, ← F.map_comp, godementCanonicalD_map]
+  have hw₂ : F.map (godementCanonicalD S.X₂ n) ≫
+      F.map (godementCanonicalMap S.X₂ S.X₃ S.g (n + 1))
+      = F.map (godementCanonicalMap S.X₂ S.X₃ S.g n) ≫ F.map (godementCanonicalD S.X₃ n) := by
+    rw [← F.map_comp, ← F.map_comp, godementCanonicalD_map]
+  -- relevement des cocycles en tige : le cas 0
+  have hlift0 : ∀ z₃ : F.obj (godementCanonicalObj S.X₃ 0),
+      F.map (godementCanonicalD S.X₃ 0) z₃ = 0 →
+      ∃ z₂ : F.obj (godementCanonicalObj S.X₂ 0),
+        F.map (godementCanonicalD S.X₂ 0) z₂ = 0 ∧
+        F.map (godementCanonicalMap S.X₂ S.X₃ S.g 0) z₂ = z₃ := by
+    intro z₃ hz₃
+    have hz₃' : F.map (godementCanonicalDZero S.X₃) z₃ = 0 := hz₃
+    obtain ⟨x₃, hx₃₀⟩ := AddMonoidHom.mem_range.1 ((ShortComplex.ab_exact_iff_ker_le_range.mp
+      (stalk_exact_toGodement_godementCanonicalDZero S.X₃ x₀)) (AddMonoidHom.mem_ker.2 hz₃'))
+    have hx₃ : F.map (toGodement S.X₃) x₃ = z₃ := hx₃₀
+    obtain ⟨a₂, ha₂⟩ := (AddCommGrpCat.epi_iff_surjective _).mp hSx.epi_g x₃
+    refine ⟨F.map (toGodement S.X₂) a₂, ?_, ?_⟩
+    · have h1 : F.map (toGodement S.X₂) ≫ F.map (godementCanonicalDZero S.X₂) = 0 := by
+        rw [← F.map_comp, toGodement_comp_godementCanonicalDZero, F.map_zero]
+      have h2 : (F.map (toGodement S.X₂) ≫ F.map (godementCanonicalDZero S.X₂)) a₂ = 0 := by
+        have hz := congrArg
+          (fun α : F.obj S.X₂ ⟶ F.obj (godementPresheaf (cokernel (toGodement S.X₂))) => α a₂) h1
+        have hz' : (F.map (toGodement S.X₂) ≫ F.map (godementCanonicalDZero S.X₂)) a₂ = (0 : F.obj S.X₂ ⟶ F.obj (godementPresheaf (cokernel (toGodement S.X₂)))) a₂ := hz
+        have hzero : (0 : F.obj S.X₂ ⟶ F.obj (godementPresheaf (cokernel (toGodement S.X₂)))) a₂ = 0 := rfl
+        exact hz'.trans hzero
+      exact h2
+    · have hnat : F.map (toGodement S.X₂) ≫ F.map (godementMapHom S.g)
+          = F.map S.g ≫ F.map (toGodement S.X₃) := by
+        rw [← F.map_comp, ← F.map_comp, toGodement_naturality]
+      have hstep := congrArg
+        (fun α : F.obj S.X₂ ⟶ F.obj (godementFunctor.obj S.X₃) => α a₂) hnat
+      have h2 : (F.map S.g ≫ F.map (toGodement S.X₃)) a₂ = z₃ := by
+        show F.map (toGodement S.X₃) (F.map S.g a₂) = z₃
+        have ha₂' : F.map S.g a₂ = x₃ := ha₂
+        rw [ha₂']
+        exact hx₃
+      show (F.map (toGodement S.X₂) ≫ F.map (godementMapHom S.g)) a₂ = z₃
+      exact hstep.trans h2
+  -- relevement en degre m+1 : il faut la SES de l'etage m
+  have hliftS (m : ℕ)
+      (hEm : ((ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f m)
+        (godementCanonicalMap S.X₂ S.X₃ S.g m) (godementCanonicalMap_comp_zero m)).map
+        F).ShortExact) : ∀ z₃ : F.obj (godementCanonicalObj S.X₃ (m + 1)),
+      F.map (godementCanonicalD S.X₃ (m + 1)) z₃ = 0 →
+      ∃ z₂ : F.obj (godementCanonicalObj S.X₂ (m + 1)),
+        F.map (godementCanonicalD S.X₂ (m + 1)) z₂ = 0 ∧
+        F.map (godementCanonicalMap S.X₂ S.X₃ S.g (m + 1)) z₂ = z₃ := by
+    intro z₃ hz₃
+    obtain ⟨y₃, hy₃₀⟩ := AddMonoidHom.mem_range.1 ((ShortComplex.ab_exact_iff_ker_le_range.mp
+      (stalk_exact_godementCanonicalD S.X₃ x₀ m)) (AddMonoidHom.mem_ker.2 hz₃))
+    have hy₃ : F.map (godementCanonicalD S.X₃ m) y₃ = z₃ := hy₃₀
+    obtain ⟨a₂, ha₂⟩ := (AddCommGrpCat.epi_iff_surjective _).mp hEm.epi_g y₃
+    have ha₂' : F.map (godementCanonicalMap S.X₂ S.X₃ S.g m) a₂ = y₃ := ha₂
+    refine ⟨F.map (godementCanonicalD S.X₂ m) a₂, ?_, ?_⟩
+    · have hmap : F.map (godementCanonicalD S.X₂ m) ≫ F.map (godementCanonicalD S.X₂ (m + 1)) = 0 := by
+        rw [← F.map_comp, godementCanonicalD_comp_zero, F.map_zero]
+      have hz := congrArg
+        (fun α : F.obj (godementCanonicalObj S.X₂ m) ⟶ F.obj (godementCanonicalObj S.X₂ (m + 2)) => α a₂) hmap
+      have hz' : (F.map (godementCanonicalD S.X₂ m) ≫ F.map (godementCanonicalD S.X₂ (m + 1))) a₂ = (0 : F.obj (godementCanonicalObj S.X₂ m) ⟶ F.obj (godementCanonicalObj S.X₂ (m + 2))) a₂ := hz
+      have hzero : (0 : F.obj (godementCanonicalObj S.X₂ m) ⟶ F.obj (godementCanonicalObj S.X₂ (m + 2))) a₂ = 0 := rfl
+      exact hz'.trans hzero
+    · calc F.map (godementCanonicalMap S.X₂ S.X₃ S.g (m + 1))
+            (F.map (godementCanonicalD S.X₂ m) a₂)
+          = (F.map (godementCanonicalD S.X₂ m) ≫
+              F.map (godementCanonicalMap S.X₂ S.X₃ S.g (m + 1))) a₂ := rfl
+        _ = (F.map (godementCanonicalMap S.X₂ S.X₃ S.g m) ≫
+              F.map (godementCanonicalD S.X₃ m)) a₂ := by
+            rw [← F.map_comp, ← F.map_comp, godementCanonicalD_map]
+        _ = F.map (godementCanonicalD S.X₃ m)
+              (F.map (godementCanonicalMap S.X₂ S.X₃ S.g m) a₂) := rfl
+        _ = F.map (godementCanonicalD S.X₃ m) y₃ := by rw [ha₂']
+        _ = z₃ := hy₃
+  have hlift : ∀ z₃ : F.obj (godementCanonicalObj S.X₃ n),
+      F.map (godementCanonicalD S.X₃ n) z₃ = 0 →
+      ∃ z₂ : F.obj (godementCanonicalObj S.X₂ n),
+        F.map (godementCanonicalD S.X₂ n) z₂ = 0 ∧
+        F.map (godementCanonicalMap S.X₂ S.X₃ S.g n) z₂ = z₃ := by
+    cases n with
+    | zero => exact hlift0
+    | succ m => exact hliftS m (hexact.mp inferInstance _ (hE m (by omega)))
+  have hk (A B : X.Presheaf AddCommGrpCat.{u}) (D : A ⟶ B) :
+      ∀ b : F.obj B, F.map (cokernel.π D) b = 0 → ∃ a, F.map D a = b :=
+    fun _ hb => AddMonoidHom.mem_range.1 ((ShortComplex.ab_exact_iff_ker_le_range.mp
+      (hπ A B D).1) (AddMonoidHom.mem_ker.2 hb))
+  have hq₁ : F.map (godementCanonicalD S.X₁ n) ≫ F.map (cokernel.π (godementCanonicalD S.X₁ n)) = 0 := by
+    have h := congrArg (fun α => F.map α) (cokernel.condition (godementCanonicalD S.X₁ n))
+    rw [F.map_comp, F.map_zero] at h
+    exact h
+  have hq₂ : F.map (godementCanonicalD S.X₂ n) ≫ F.map (cokernel.π (godementCanonicalD S.X₂ n)) = 0 := by
+    have h := congrArg (fun α => F.map α) (cokernel.condition (godementCanonicalD S.X₂ n))
+    rw [F.map_comp, F.map_zero] at h
+    exact h
+  exact shortExact_of_cokernelData_of_lift hAn hAn1
+    (F.map (godementCanonicalD S.X₁ n)) (F.map (godementCanonicalD S.X₂ n))
+    (F.map (godementCanonicalD S.X₃ n)) hw₁ hw₂
+    (F.map (cokernel.π (godementCanonicalD S.X₁ n)))
+    (F.map (cokernel.π (godementCanonicalD S.X₂ n)))
+    (F.map (cokernel.π (godementCanonicalD S.X₃ n)))
+    (hπ _ _ _).2 hq₁
+    (hπ _ _ _).2 hq₂
+    (hk _ _ _)
+    (hπ _ _ _).2 (hk _ _ _)
+    (F.map (godementCokernelMap S.X₁ S.X₂ S.f n))
+    (F.map (godementCokernelMap S.X₂ S.X₃ S.g n))
+    he₁ he₂ hez hlift
+
+set_option maxHeartbeats 2000000 in
+/-- **Recalage définitionnel** : l'image par `C⁰` de la suite des conoyaux des
+différentielles au degré `n` est la suite des étages au degré `n + 2` — lecture
+`rfl`, comme `map_godementFunctor_cokernelMapUnits` au cran `1`.
+
+**Renvoi Stacks** — *absent* : recalage définitionnel entre deux notations du lac. -/
+theorem map_godementFunctor_cokernelMap {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (n : ℕ) :
+    (ShortComplex.mk (godementCokernelMap S.X₁ S.X₂ S.f n)
+      (godementCokernelMap S.X₂ S.X₃ S.g n)
+      (godementCokernelMap_comp n (godementCanonicalMap_comp_zero (n + 1)))).map godementFunctor =
+      ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f (n + 2))
+        (godementCanonicalMap S.X₂ S.X₃ S.g (n + 2))
+        (godementCanonicalMap_comp_zero (n + 2)) := rfl
+
+/-- **`C⁰` transporte une suite courte exacte tigue en suite courte exacte de
+préfaisceaux** : si `T` est un complexe court de préfaisceaux de groupes abéliens
+dont chaque tige est courte exacte, alors `T.map godementFunctor` est courte exacte.
+La raison est que `G(F)(U) = ∏_{x ∈ U} F_x` **ne voit que les tiges** : monicité,
+épimorphisme et exactitude médiane se vérifient composante par composante, et le
+choix d'un antécédent par composante est un choix de fonctions (Classical.choice).
+
+**Renvoi Stacks** — *absent* : la préservation des suites courtes exactes par `C⁰`
+sous hypothèse tigue n'y est pas nommée ; c'est le pendant tigue du lemme (a) du lac. -/
+theorem shortExact_map_godementFunctor_of_stalk
+    {T : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hT : ∀ x₀ : X, (T.map (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x₀)).ShortExact) :
+    (T.map godementFunctor).ShortExact := by
+  have hmono : Mono ((T.map godementFunctor).f) := by
+    rw [NatTrans.mono_iff_mono_app]
+    intro V
+    rw [AddCommGrpCat.mono_iff_injective]
+    obtain ⟨U⟩ := V
+    intro s s' h
+    funext x
+    have hx : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} ((x : U) : X)).map T.f (s x)
+        = (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} ((x : U) : X)).map T.f (s' x) :=
+      congrFun h x
+    have hmonoX : Mono ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} ((x : U) : X)).map T.f) :=
+      (hT ((x : U) : X)).mono_f
+    exact (AddCommGrpCat.mono_iff_injective _).mp hmonoX hx
+  have hepi : Epi ((T.map godementFunctor).g) := by
+    rw [NatTrans.epi_iff_epi_app]
+    intro V
+    rw [AddCommGrpCat.epi_iff_surjective]
+    obtain ⟨U⟩ := V
+    intro t
+    have hsurj (x : U) : Function.Surjective
+        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} ((x : U) : X)).map T.g) := by
+      have h : Epi ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} ((x : U) : X)).map T.g) :=
+        (hT ((x : U) : X)).epi_g
+      exact (AddCommGrpCat.epi_iff_surjective _).mp h
+    refine ⟨fun x => (hsurj x (t x)).choose, ?_⟩
+    funext x
+    exact (hsurj x (t x)).choose_spec
+  refine ShortComplex.ShortExact.mk' ?_ hmono hepi
+  rw [shortComplex_exact_iff_app]
+  intro U
+  rw [ShortComplex.ab_exact_iff_ker_le_range]
+  intro x₂ hx₂
+  have hx₂' : ((T.map godementFunctor).g.app (op U)) x₂ = 0 := AddMonoidHom.mem_ker.1 hx₂
+  have hex (x : U) := (ShortComplex.ab_exact_iff_ker_le_range.mp (hT ((x : U) : X)).exact)
+    (AddMonoidHom.mem_ker.2 (congrFun hx₂' x))
+  refine AddMonoidHom.mem_range.2 ⟨fun x => (hex x).choose, ?_⟩
+  funext x
+  exact (hex x).choose_spec
+
+/-- **Cible hard — la suite des étages est courte exacte à tout degré** :
+pour une suite courte exacte `S` de préfaisceaux de groupes abéliens dont le
+terme droit est séparé (`Mono (toGodement S.X₃)`), la suite
+`0 → CⁿX₁ → CⁿX₂ → CⁿX₃ → 0` est courte exacte pour tout `n`. C'est l'énoncé
+retiré du code compilé en Partie 100, **dans sa conclusion verbatim**, et
+**sans** l'hypothèse `hres` (exactitude de la résolution du terme droit sur les
+sections) : celle-ci est superflue, les exactitudes utilisées étant celles des
+tiges, inconditionnelles. Preuve par récurrence forte : `n = 0` est la Partie 103,
+`n = 1` la Partie 107 ; au cran `m + 2`, la suite des étages est l'image par `C⁰`
+de la suite des conoyaux des différentielles au degré `m`
+(`map_godementFunctor_cokernelMap`), courte exacte en chaque tige par le lemme
+précédent (qui consomme les étages `m`, `m + 1` et, pour le relèvement, `m - 1`),
+puis transportée par `C⁰` (`shortExact_map_godementFunctor_of_stalk`).
+
+**Renvoi Stacks** — *partiel* : l'exactitude degreewise du complexe canonique de
+Godement [God58, Chap. II §4.1] n'a pas d'énoncé nommé chez Stacks ; la moitié
+« suite des conoyaux » est le Tag 010H (`shortExact_cokernelShortComplex`), et la
+préservation par `C⁰` est le lemme tigue ci-dessus. -/
+theorem shortExact_godementCanonicalObj {S : ShortComplex (X.Presheaf AddCommGrpCat.{u})}
+    (hS : S.ShortExact) (hsep : Mono (toGodement S.X₃)) (n : ℕ) :
+    (ShortComplex.mk (godementCanonicalMap S.X₁ S.X₂ S.f n)
+      (godementCanonicalMap S.X₂ S.X₃ S.g n)
+      (godementCanonicalMap_comp_zero n)).ShortExact := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n, ih with
+    | 0, _ => exact shortExact_godementCanonicalObj_zero hS
+    | 1, _ => exact shortExact_godementCanonicalObj_one hS hsep
+    | m + 2, ih =>
+      rw [← map_godementFunctor_cokernelMap m]
+      exact shortExact_map_godementFunctor_of_stalk (fun x₀ =>
+        shortExact_stalk_cokernelMap_godementCanonicalD hS x₀ (fun k _ => ih k (by omega)))
 
 end Grothendieck

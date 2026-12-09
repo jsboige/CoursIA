@@ -115,3 +115,6 @@
 /* Le theme remet a zero fond et marge de `pre code` mais pas la bordure du code en ligne :
    sans cette regle, chaque ligne d'un bloc de code porte son propre cadre. */
 .slidev-layout pre code { border: 0; }
+
+/* EquP: resserrer les deux equations affichees (diapo « Equations de Bellman ») */
+.slidev-layout.eq-tight .katex-display { margin: 0.45em 0; }

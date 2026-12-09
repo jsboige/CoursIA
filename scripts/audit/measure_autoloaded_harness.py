@@ -129,25 +129,29 @@ class RefUnavailable(Exception):
 
 def _read_ref(root, ref):
     def git(*args):
-        # encoding explicite (#12811) : sans lui, un hote cp1252 decode les
-        # regles -- toutes accentuees -- avec la mauvaise table. Ici l'enjeu
-        # n'est pas seulement le crash : `len(text.encode("utf-8"))` d'un texte
-        # mal decode rend un AUTRE nombre, donc une mesure --ref fausse et
-        # silencieuse.
+        # Les chemins du listing sont des octets separes par NUL : text=True
+        # traduirait aussi les CR et CRLF presents dans les noms de fichiers.
         return subprocess.run(["git", "-C", str(root), *args],
-                              capture_output=True, text=True,
-                              encoding="utf-8", errors="replace",
+                              capture_output=True,
                               check=True).stdout
 
+    def contenu(path):
+        # Meme decodage et memes fins de ligne universelles que read_text,
+        # independamment de la plateforme et du contenu exact du blob Git.
+        return (git("show", ref + ":" + path).decode("utf-8", errors="replace")
+                .replace("\r\n", "\n").replace("\r", "\n"))
+
     try:
-        listing = git("ls-tree", "-r", "--name-only", ref, "--", ".claude/rules")
+        listing = git("ls-tree", "-r", "-z", "--name-only", ref, "--", ".claude/rules")
     except subprocess.CalledProcessError as exc:
-        raise RefUnavailable(exc.stderr.strip().splitlines()[0]
-                             if exc.stderr.strip() else "ref illisible")
-    for path in sorted(x for x in listing.splitlines() if x.endswith(".md")):
-        yield Path(path).name, git("show", ref + ":" + path)
+        error = exc.stderr.decode("utf-8", errors="replace").strip()
+        raise RefUnavailable(error.splitlines()[0] if error else "ref illisible")
+    # fsdecode conserve aussi les octets non UTF-8 sur POSIX (surrogateescape).
+    paths = (os.fsdecode(p) for p in listing.split(b"\0") if p)
+    for path in sorted(p for p in paths if p.endswith(".md")):
+        yield Path(path).name, contenu(path)
     try:
-        yield PROJECT_ROOT_FILE, git("show", ref + ":" + PROJECT_ROOT_FILE)
+        yield PROJECT_ROOT_FILE, contenu(PROJECT_ROOT_FILE)
     except subprocess.CalledProcessError:
         pass
 
@@ -423,6 +427,13 @@ def self_check():
 
 
 def render(m, top, ratio=DEFAULT_RATIO, budget_tokens=None):
+    def nom_affichable(name):
+        # JSON echappe les controles et les antislashs ; backslashreplace
+        # garde les noms lisibles meme sur une console a encodage limite.
+        escaped = json.dumps(name, ensure_ascii=False)[1:-1]
+        encoding = sys.stdout.encoding or "utf-8"
+        return escaped.encode(encoding, errors="backslashreplace").decode(encoding)
+
     print("Harnais auto-charge -- ref %s" % m["ref"])
     if m.get("machine_surfaces_included"):
         print("  (surfaces machine incluses : CLAUDE.md global, ~/.claude/rules/,"
@@ -488,11 +499,11 @@ def render(m, top, ratio=DEFAULT_RATIO, budget_tokens=None):
     print()
     print("  Top %d auto-charges :" % top)
     for e in m["autoloaded_rules"][:top]:
-        print("    %7d o  %s" % (e["bytes"], e["name"]))
+        print("    %7d o  %s" % (e["bytes"], nom_affichable(e["name"])))
     if m["path_gated_rules"]:
         print("  Path-gated (hors total) :")
         for e in m["path_gated_rules"]:
-            print("    %7d o  %s" % (e["bytes"], e["name"]))
+            print("    %7d o  %s" % (e["bytes"], nom_affichable(e["name"])))
 
 
 def main():
@@ -556,9 +567,10 @@ def main():
 
     if args.json_out:
         Path(args.json_out).write_text(
-            json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
+            json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8",
+            errors="backslashreplace")
     if args.json:
-        print(json.dumps(m, indent=2, ensure_ascii=False))
+        print(json.dumps(m, indent=2, ensure_ascii=True))
     else:
         render(m, args.top, args.ratio, args.budget_tokens)
 

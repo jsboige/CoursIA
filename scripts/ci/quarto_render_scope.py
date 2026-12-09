@@ -394,7 +394,10 @@ def changed_files(base: str, head: str) -> list[tuple[str, ...]]:
     # encoding= is mandatory, not decorative (#12811): the repo carries accented
     # notebook paths, and a cp1252 host decoding git's UTF-8 output would raise
     # mid-diff -- turning a scope decision into a crashed job.
-    cmd = ["git", "diff", "--name-status", "--find-renames", base + "..." + head]
+    # `core.quotePath=false` is the same class of defect seen from the other
+    # side (#28809): git would cite the non-ASCII paths, and a quoted path is
+    # neither openable nor matchable -- the scope would quietly narrow.
+    cmd = ["git", "-c", "core.quotePath=false", "diff", "--name-status", "--find-renames", base + "..." + head]
     deepen_note = ""
     for attempt in (1, 2):
         try:
@@ -450,7 +453,7 @@ def config_named_assets() -> frozenset[str] | None:
     """
     try:
         r = subprocess.run(
-            ["git", "ls-files", "--", "*_quarto.yml"],
+            ["git", "-c", "core.quotePath=false", "ls-files", "--", "*_quarto.yml"],
             cwd=REPO_ROOT, capture_output=True, text=True, check=True,
             encoding="utf-8", errors="replace",
         )

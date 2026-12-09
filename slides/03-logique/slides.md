@@ -187,7 +187,10 @@ class: fig
   -> Vecteur
 
 <template #visual>
-<img src="./images/img_003.png" alt="Grille du monde du Wumpus" />
+<figure class="m-0">
+<img src="./images/wumpus_world_ours.png" style="max-height:366px;width:auto;height:auto;display:block;margin:0 auto" alt="Monde du Wumpus 4x4 : puits en (3,1), (3,3) et (4,4) ; wumpus en (1,3) ; or en (2,3) ; depart en (1,1). Les percepts sont ecrits dans chaque case : Odeur au voisinage du wumpus, Brise au voisinage d'un puits, Lueur sur la case de l'or" />
+<figcaption class="text-xs text-slate-500 mt-1 leading-snug">Percepts <strong>calculés</strong> : <code>gen_wumpus_world.py</code> décrit le monde et dérive chaque étiquette de l'adjacence — déplacer un puits change la figure.</figcaption>
+</figure>
 </template>
 
 </TeachingStep>
@@ -2215,15 +2218,19 @@ class: fig
 </TeachingStep>
 
 ---
-layout: default
+layout: compact
 class: fig
 ---
 
 # Planification a ordre partiel
 
 <style scoped>
-.slidev-layout { font-size: 0.88em; }
-h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
+/* Diapo dense : la colonne de texte deborde la boite du groupe figure.
+   La compression porte sur les elements de la copie (contenu de slot), pas
+   sur `.slidev-layout` : la racine du layout ne porte pas l'attribut de
+   portee `scoped` du slide, donc la regle d'origine ne s'appliquait pas. */
+h2 { line-height: 1.15; margin-top: 0.18em !important; margin-bottom: 0 !important; }
+li { line-height: 1.35; margin-bottom: 1px; }
 </style>
 
 <TeachingStep placement="end" size="lg">
@@ -2261,6 +2268,8 @@ h2 { margin-top: 0.3em !important; margin-bottom: 0.1em !important; }
 </template>
 
 </TeachingStep>
+
+<p class="nb-ref">Notebooks : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced/Planners-08-Temporal-Python.ipynb" target="_blank" rel="noopener">Planners-08-Temporal-Python</a> (planification temporelle et ordonnancement — diagramme de Gantt de l'ordonnancement optimal).</p>
 
 ---
 layout: default

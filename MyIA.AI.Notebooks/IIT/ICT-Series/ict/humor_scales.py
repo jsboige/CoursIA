@@ -43,11 +43,17 @@ profil se conserve et que seul le niveau d'accord bouge. Les paliers
 atteints sont compares au palier de tete ; le module ne compare pas deux
 paliers entre eux sans passer par la tete.
 
-La **taille d'un palier se lit au modele servi** (``trace.model_asked``), jamais
-au nom de son fichier : une etiquette de fichier peut nommer un rung que la
-campagne n'a pas mesure (constat du 05/12 : un artefact ``..._27b.json`` dont la
-trace sert ``qwen3.6-35b-a3b``). Le rapport porte donc une table de couverture
-de l'echelle, ou chaque rung sans artefact sort ``non atteint``.
+La **taille d'un palier se lit au modele servi** (``trace.served_models``),
+jamais au nom de son fichier : une etiquette de fichier peut nommer un rung que
+la campagne n'a pas mesure (constat du 05/12 : un artefact ``..._27b.json`` dont
+la trace sert ``qwen3.6-35b-a3b``). ``trace.model_asked`` est le modele
+**demande**, pas le modele servi : quand il n'appartient pas a la liste servie,
+l'artefact ne dit plus de quel modele il parle et le comparateur refuse
+(``ProvenanceMismatch``) au lieu d'attribuer la mesure au modele demande
+(#31142). Une trace sans liste servie porte une provenance ``non etablie``, et
+le rapport le dit. Le rapport porte donc une table de couverture de l'echelle,
+ou chaque rung sans artefact sort ``non atteint`` **avec sa raison** et figure
+aussi dans ``non_atteints``.
 
 Usage (le palier de tete en dernier ; la variante de graine ``_seed2`` ne doit
 pas entrer dans la comparaison, son protocole different la fait refuser) :
@@ -56,6 +62,18 @@ pas entrer dans la comparaison, son protocole different la fait refuser) :
         ict/results/humor_llm_chain_20299_0p8b.json \\
         ict/results/humor_llm_chain_20299_4b.json \\
         ict/results/humor_llm_chain_20299_35b_a3b.json --markdown
+
+Le mode ``--stabilite`` mesure, pour un **meme** palier, l'ecart entre deux
+runs de meme protocole : c'est la largeur de la mesure, et elle se lit avant
+de lire un nombre. Il refuse tout ce qui n'est pas comparable (modele
+different, population differente, protocole different sur un champ autre que
+la graine) et il nomme le **regime** de l'ecart : a temperature 0 la
+generation est gloutonne, la graine ne pilote donc pas la sortie, et l'ecart
+mesure est celui du service -- pas celui d'un tirage :
+
+    python -m ict.humor_scales --stabilite \\
+        ict/results/humor_llm_chain_20299_0p8b.json \\
+        ict/results/humor_llm_chain_20299_0p8b_seed2.json --markdown
 """
 
 from __future__ import annotations
@@ -90,6 +108,15 @@ _SIZE_TOKEN = re.compile(r"(\d+(?:\.\d+)?)b", re.IGNORECASE)
 #: reference) dans les mesures de la chaine.
 PRIMARY_SUFFIX = ":p1 vs reference"
 
+#: En-tete de l'annotateur de controle (rubric inverse) dans les mesures de
+#: la chaine.
+CONTROL_SUFFIX = ":p2 vs reference"
+
+#: Champs de protocole qui doivent etre identiques pour qu'une mesure de
+#: **stabilite** entre deux runs ait un sens : la seule graine peut differer.
+#: Un ecart sur l'un de ces champs rendrait l'ecart mesure inexpliquable.
+CHAMPS_STABILITE = ("prompt_version", "temperature", "top_p", "max_tokens")
+
 
 class ProtocolMismatch(RuntimeError):
     """Deux paliers n'ont pas ete produits sous le meme protocole."""
@@ -97,6 +124,19 @@ class ProtocolMismatch(RuntimeError):
 
 class PopulationMismatch(RuntimeError):
     """Deux paliers ne portent pas le meme ensemble d'items."""
+
+
+class StabilityMismatch(RuntimeError):
+    """Deux runs ne sont pas comparables pour une mesure de stabilite."""
+
+
+class ProvenanceMismatch(RuntimeError):
+    """Le modele demande n'appartient pas aux modeles que le service a servis.
+
+    La taille d'un palier se lit au modele **servi** : quand la trace sert une
+    autre liste que le modele demande, l'artefact ne dit plus de quel modele il
+    parle, et la mesure ne s'attribue a aucun rung (#31142).
+    """
 
 
 def _load(path: str | Path) -> dict:
@@ -151,6 +191,76 @@ def _entry(measure: Mapping[str, Any] | None, suffix: str) -> dict | None:
     return None
 
 
+def _p_exact_diagonale(
+    confusion: Mapping[str, Mapping[str, int]] | None,
+    categories: Sequence[str] | None,
+) -> dict | None:
+    """La queue exacte de la diagonale sous le nul par permutation, sans tirage.
+
+    Sous ce nul, le bras B est redistribue au hasard sur les items et les deux
+    marges restent fixees. A marges fixees, le kappa est une fonction monotone
+    de la diagonale : la queue exacte de la diagonale **est** la queue exacte
+    du kappa. Le compte est obtenu par programmation dynamique sur les
+    etiquettes, donc sans bruit de Monte-Carlo : c'est la mesure qui manquait
+    a un simple franchissement du p95 d'une bande de 200 tirages (#31142).
+
+    Le nombre d'affectations rendu (``n_affectations``) vaut ``n!`` : les
+    items sont traites comme distincts, ce qui ne change pas le rapport.
+    """
+    if not confusion or not categories:
+        return None
+    cats = list(categories)
+    lignes = [sum(int((confusion.get(a) or {}).get(b, 0)) for b in cats) for a in cats]
+    colonnes = [sum(int((confusion.get(a) or {}).get(b, 0)) for a in cats) for b in cats]
+    observee = sum(int((confusion.get(a) or {}).get(a, 0)) for a in cats)
+    n = sum(lignes)
+    if n == 0 or sum(colonnes) != n:
+        return None
+
+    # etat : (creneaux restants par groupe d'etiquette A[, diagonale atteinte])
+    etats: dict[tuple[tuple[int, ...], int], int] = {(tuple(lignes), 0): 1}
+    for colonne, effectif in enumerate(colonnes):
+        if effectif == 0:
+            continue
+        suivant: dict[tuple[tuple[int, ...], int], int] = {}
+        for (reste, diagonale), poids in etats.items():
+            pile = [(0, reste, 0, 1, diagonale)]
+            while pile:
+                groupe, courants, places, multiplicateur, diag = pile.pop()
+                if groupe == len(cats):
+                    if places == effectif:
+                        cle = (tuple(courants), diag)
+                        suivant[cle] = (
+                            suivant.get(cle, 0) + poids * multiplicateur * math.factorial(effectif)
+                        )
+                    continue
+                for pris in range(min(courants[groupe], effectif - places) + 1):
+                    modifies = courants[:groupe] + (courants[groupe] - pris,) + courants[groupe + 1 :]
+                    pile.append(
+                        (
+                            groupe + 1,
+                            modifies,
+                            places + pris,
+                            multiplicateur * math.comb(courants[groupe], pris),
+                            diag + (pris if groupe == colonne else 0),
+                        )
+                    )
+        etats = suivant
+
+    total = sum(etats.values())
+    if not total:
+        return None
+    queue = sum(p for (_reste, diag), p in etats.items() if diag >= observee)
+    return {
+        "n": n,
+        "diagonale_observee": observee,
+        "queue": queue,
+        "n_affectations": total,
+        "p_exact": queue / total,
+        "methode": "permutation a marges fixees, enumeration exacte (sans tirage)",
+    }
+
+
 def palier(artifact: Mapping[str, Any]) -> dict:
     """Les grandeurs d'un palier, lues dans son artefact de chaine.
 
@@ -186,9 +296,20 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         ys = [reference.get(label, 0) for label in support]
         rho = _spearman(xs, ys)
 
+    servis = [m for m in (trace.get("served_models") or []) if isinstance(m, str)]
+    demandes = trace.get("model_asked")
+    # La provenance est **servie** quand la trace nomme ce que le service a
+    # reellement servi ; elle est **non etablie** quand la trace ne le nomme
+    # pas. Dans le second cas la taille se lit au modele demande, et le rapport
+    # doit le dire au lieu de l'appeler « servi » (#31142).
+    provenance = "servie" if servis else "non etablie"
+
     return {
-        "model": trace.get("model_asked"),
-        "served_models": trace.get("served_models") or [],
+        "model": demandes,
+        "served_models": servis,
+        "served_model": servis[0] if len(set(servis)) == 1 else None,
+        "provenance": provenance,
+        "provenance_coherente": (not servis) or (demandes in servis),
         "base_url": trace.get("base_url"),
         "protocole": {champ: trace.get(champ) for champ in PROTOCOL_FIELDS},
         "n_items": measures.get("n_items"),
@@ -201,6 +322,11 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         "n_self_banc": self_banc.get("n"),
         "chance_p95_banc": (self_banc.get("chance_band") or {}).get("p95"),
         "above_chance_banc": self_banc.get("above_chance_p95"),
+        # La bande nulle n'est qu'un echantillon de 200 tirages : la queue
+        # exacte se calcule depuis la matrice de confusion, sans tirage.
+        "banc_exact": _p_exact_diagonale(
+            self_banc.get("confusion"), self_banc.get("categories")
+        ),
         "kappa_self_cc0": self_cc0.get("kappa"),
         "n_self_cc0": self_cc0.get("n"),
         "chance_p95_cc0": (self_cc0.get("chance_band") or {}).get("p95"),
@@ -222,6 +348,25 @@ def _check_protocole(tete: Mapping[str, Any], autre: Mapping[str, Any]) -> None:
             raise ProtocolMismatch(
                 f"protocole different sur {champ!r} : tete={a!r} vs {autre['model']!r}={b!r}"
             )
+
+
+def _check_provenance(etiquette: str, palier_lu: Mapping[str, Any]) -> None:
+    """Refuse un palier dont le modele demande n'est pas un modele servi.
+
+    C'est le mutant de #31142 : `served_models` remplace par une autre taille,
+    `model_asked` inchange. Le rapport continuait d'attribuer la mesure au
+    modele demande tout en publiant la liste servie, c'est-a-dire en
+    s'auto-contredisant sans bruit. La liste servie fait foi ; un desaccord
+    n'est pas une reserve a afficher, c'est une provenance inconnue.
+    """
+    if palier_lu.get("provenance_coherente", True):
+        return
+    raise ProvenanceMismatch(
+        f"provenance incoherente pour {etiquette!r} : modele demande "
+        f"{palier_lu.get('model')!r}, modeles servis {list(palier_lu.get('served_models') or [])!r}"
+        " -- la taille d'un palier se lit au modele servi, la mesure n'est"
+        " attribuable a aucun rung"
+    )
 
 
 def _check_population(tete: Mapping[str, Any], autre: Mapping[str, Any]) -> None:
@@ -260,6 +405,7 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
     lignes = []
     for etiquette, artifact in artifacts:
         courant = palier(artifact)
+        _check_provenance(etiquette, courant)
         ligne = {"etiquette": etiquette, **courant}
         if etiquette != tete_etiquette:
             _check_protocole(tete, courant)
@@ -304,11 +450,32 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
             "comparaison_de_protocole": "refus si graine, version de prompt, temperature, "
             "top_p ou budget de tokens different",
             "appariement": "refus si les ensembles d'items different",
-            "palier_absent": "liste en non_atteints avec sa raison, jamais un zero",
-            "taille_d_un_palier": "lue au modele servi (trace.model_asked), jamais au nom du fichier",
+            "palier_absent": "un rung sans artefact mesure sort dans non_atteints "
+            "avec sa raison, jamais un zero",
+            "taille_d_un_palier": "lue au modele servi (trace.served_models), jamais au nom "
+            "du fichier ; un modele demande absent de la liste servie est refuse",
+            "provenance_non_etablie": "un artefact sans trace.served_models porte "
+            "provenance='non etablie' : sa taille se lit alors au modele demande, et le "
+            "rapport le dit",
+            "above_chance": "le franchissement du p95 d'une bande de 200 tirages est un "
+            "seuil, pas une probabilite ; la queue exacte du kappa sous le nul par "
+            "permutation est publiee par palier (banc_exact)",
         },
     }
     rapport["couverture"] = couverture(rapport)
+    rapport["non_atteints"] = [
+        {"taille_b": ligne["taille_b"], "raison": ligne["raison"]}
+        for ligne in rapport["couverture"]
+        if ligne["etat"] == "non atteint"
+    ]
+    rapport["provenances"] = {
+        pal["etiquette"]: {
+            "provenance": pal["provenance"],
+            "served_model": pal["served_model"],
+        }
+        for pal in lignes
+        if pal["provenance"] != "servie" or pal["served_model"] is None
+    }
     return rapport
 
 
@@ -318,6 +485,27 @@ def _fmt(valeur: Any, digits: int = 3) -> str:
     if isinstance(valeur, float):
         return f"{valeur:.{digits}f}"
     return str(valeur)
+
+
+def _fmt_p(valeur: float | None) -> str:
+    """Une probabilite, en notation scientifique quand elle est petite.
+
+    ``0.0000`` se lirait comme un zero mesure alors qu'une queue exacte n'est
+    jamais nulle : la valeur petite se rend en puissance de dix.
+    """
+    if valeur is None:
+        return "—"
+    if valeur < 1e-3:
+        return f"{valeur:.2e}"
+    return f"{valeur:.4f}"
+
+
+def _fmt_affectations(exact: Mapping[str, Any]) -> str:
+    """Les affectations enumerees : ``n!`` quand le total en est une."""
+    total, n = exact.get("n_affectations"), exact.get("n")
+    if isinstance(total, int) and isinstance(n, int) and total == math.factorial(n):
+        return f"{n}! = {total}"
+    return str(total)
 
 
 def _taille_b(modele: Any) -> float | None:
@@ -333,27 +521,494 @@ def couverture(rapport: Mapping[str, Any]) -> list[dict]:
 
     La correspondance se fait sur le **modele servi** : un fichier dont
     l'etiquette nomme un rung absent ne couvre ce rung que si sa trace sert un
-    modele de cette taille. Un rung sans artefact sort ``non atteint``, jamais
-    un zero -- meme regle que pour un palier absent.
+    modele de cette taille. Un rung sans artefact sort ``non atteint`` avec sa
+    raison, jamais un zero -- meme regle que pour un palier absent.
+
+    Quand une trace ne nomme pas ses modeles servis, la provenance n'est pas
+    etablie : la taille est alors lue au modele **demande**, et la ligne le
+    declare au lieu de l'appeler « mesure » sans nuance (#31142).
     """
-    mesurees: dict[float, str] = {}
+    mesurees: dict[float, tuple[str, str]] = {}
     for pal in rapport.get("paliers") or []:
-        taille = _taille_b(pal.get("model"))
+        nom = pal.get("served_model") or pal.get("model")
+        provenance = "servie" if pal.get("served_model") else "non etablie"
+        taille = _taille_b(nom)
         if taille is not None and taille not in mesurees:
-            mesurees[taille] = f"{pal.get('model')} (`{pal.get('etiquette')}`)"
+            mesurees[taille] = (f"{nom} (`{pal.get('etiquette')}`)", provenance)
     lignes = []
     for rung in LADDER_B:
+        modele, provenance = mesurees.get(rung, (None, "non etablie"))
         lignes.append(
             {
                 "taille_b": rung,
-                "modele": mesurees.get(rung),
-                "etat": "mesure" if rung in mesurees else "non atteint",
+                "modele": modele,
+                "provenance": provenance if modele else None,
+                "etat": "mesure" if modele else "non atteint",
+                "raison": (
+                    None
+                    if modele
+                    else "aucun artefact ne sert un modele de cette taille sur l'echelle"
+                ),
             }
         )
     hors_echelle = sorted(t for t in mesurees if t not in LADDER_B)
     for taille in hors_echelle:
-        lignes.append({"taille_b": taille, "modele": mesurees[taille], "etat": "hors echelle"})
+        modele, provenance = mesurees[taille]
+        lignes.append(
+            {
+                "taille_b": taille,
+                "modele": modele,
+                "provenance": provenance,
+                "etat": "hors echelle",
+                "raison": "servi par un artefact, mais absent de l'echelle #20299",
+            }
+        )
     return lignes
+
+
+def _sources_par_corpus(artifact: Mapping[str, Any]) -> dict:
+    """Les mesures par source de corpus, lues dans les mesures de la chaine.
+
+    Chaque source porte son ``kappa``, son effectif et **la liste de ses
+    items** : c'est cette liste qui permet de dire si deux runs ont mesure
+    la meme population pour cette source.
+    """
+    mesures = artifact.get("measures") or {}
+    par_source = (
+        (mesures.get("vs_reference_by_source") or {}).get("par_source_de_corpus") or {}
+    )
+    return {
+        source: {
+            "kappa": valeur.get("kappa"),
+            "n": valeur.get("n"),
+            "items": list(valeur.get("items") or []),
+        }
+        for source, valeur in par_source.items()
+        if isinstance(valeur, dict)
+    }
+
+
+def _kappa_controle(artifact: Mapping[str, Any]) -> float | None:
+    """L'accord du bras de controle (rubric inverse) avec la reference."""
+    mesures = artifact.get("measures") or {}
+    entree = _entry(mesures.get("vs_reference_banc"), CONTROL_SUFFIX)
+    return (entree or {}).get("kappa")
+
+
+def _lecture_propre(palier_lu: Mapping[str, Any]) -> tuple[str, str]:
+    """La lecture que porte un palier, sans comparaison a un autre palier.
+
+    Meme regle que la lecture de l'echelle, mais ramenee au palier lui-meme :
+    il est degenere (il ne discrimine plus), son profil s'inverse sur la
+    taxonomie (``rho <= 0``) ou son accord avec la reference est negatif --
+    le phenomene a change de nature ; sinon il n'a change que d'amplitude.
+    """
+    if palier_lu["degenerate"]:
+        return "NATURE", (
+            f"le modele ne discrimine plus : {palier_lu['modal_label_share']:.0%} "
+            "des predictions portent un seul label"
+        )
+    rho = palier_lu.get("rho_profil")
+    if rho is not None and rho <= 0:
+        return "NATURE", (
+            f"le profil du modele s'inverse sur la taxonomie (rho={rho:.2f})"
+        )
+    kappa = palier_lu.get("kappa_vs_reference")
+    if kappa is not None and kappa < 0:
+        return "NATURE", "l'accord avec la reference est negatif"
+    return "AMPLITUDE", "le profil se conserve et l'accord avec la reference reste positif"
+
+
+def variabilite(run_a: Mapping[str, Any], run_b: Mapping[str, Any]) -> dict:
+    """La variation mesuree entre deux runs de meme protocole.
+
+    #20299 demande une lecture de l'echelle qui soit **rejouable** : meme
+    graine, meme prompt, meme temperature. Cette fonction mesure ce que deux
+    runs reellement produits de la meme campagne, et refuse de comparer ce
+    qui n'est pas comparable (modele different, population differente,
+    protocole different sur un champ autre que la graine).
+
+    Elle rend, pour deux runs :
+
+    * l'ecart de **distribution predite** (par label, distance de variation
+      totale, nombre d'items deplaces) ;
+    * l'ecart d'**accord avec la reference** (kappa) et de **profil** (rho) ;
+    * la **lecture** que porte chaque run, et sa stabilite ;
+    * l'ecart d'**accord par source de corpus**, avec pour chaque source le
+      fait qu'elle est ou non **controlee** (les deux runs y ont mesure les
+      memes items).
+
+    Ce dernier point est le coeur de la mesure : la graine de la chaine
+    pilote aussi le **tirage** de la population heuristique (Argumentum), donc
+    deux runs de meme protocole peuvent ne pas avoir mesure les memes
+    instances. Un ecart sur une source dont les items differe ne dit rien de
+    la reproductibilite : il melange l'echantillon et le run. Un ecart sur une
+    source dont les items sont **identiques** la mesure : c'est la
+    reproductibilite proprement dite. La fonction ne confond pas les deux.
+
+    Le regime de la mesure est explicite : a temperature 0 la generation est
+    gloutonne, la graine ne pilote donc pas la sortie, et un ecart mesure sur
+    une population identique serait celui du **service** (composition des
+    lots, ordre des reductions) plutot que celui d'un tirage. A temperature
+    positive, l'ecart mesure est celui du tirage.
+    """
+    a, b = palier(run_a), palier(run_b)
+    if a["model"] != b["model"]:
+        raise StabilityMismatch(
+            f"modeles differents : {a['model']!r} et {b['model']!r}"
+        )
+    if (a["n_items"], a["n_records"]) != (b["n_items"], b["n_records"]):
+        raise StabilityMismatch(
+            f"bras de population differents : {a['n_items']} items / "
+            f"{a['n_records']} enregistrements contre {b['n_items']} items / "
+            f"{b['n_records']} enregistrements"
+        )
+    for champ in CHAMPS_STABILITE:
+        valeur_a = a["protocole"].get(champ)
+        valeur_b = b["protocole"].get(champ)
+        if valeur_a != valeur_b:
+            raise StabilityMismatch(
+                f"protocole different sur {champ!r} : {valeur_a!r} et {valeur_b!r}"
+            )
+
+    temperature = a["protocole"].get("temperature") or 0.0
+    if temperature > 0:
+        regime = (
+            "tirage (temperature > 0) : l'ecart mesure est induit par la graine"
+        )
+    else:
+        regime = (
+            "tirage nul (temperature 0) : la generation est gloutonne, la graine "
+            "ne pilote pas la sortie ; l'ecart mesure est celui du service "
+            "(composition des lots, ordre des reductions), pas celui d'un tirage"
+        )
+
+    pred_a = dict(a["predicted_distribution"] or {})
+    pred_b = dict(b["predicted_distribution"] or {})
+    labels = sorted(set(pred_a) | set(pred_b))
+    total_a = sum(pred_a.values())
+    total_b = sum(pred_b.values())
+    ecarts = {label: pred_b.get(label, 0) - pred_a.get(label, 0) for label in labels}
+    distance = 0.0
+    if total_a and total_b:
+        distance = 0.5 * sum(
+            abs(pred_a.get(label, 0) / total_a - pred_b.get(label, 0) / total_b)
+            for label in labels
+        )
+    # Un item deplace compte pour 1 : la variation totale des effectifs
+    # compte deux fois le deplacement (un item quitte un label pour un autre).
+    items_deplaces = 0.5 * sum(abs(valeur) for valeur in ecarts.values())
+
+    lecture_a, motif_a = _lecture_propre(a)
+    lecture_b, motif_b = _lecture_propre(b)
+
+    sources_a = _sources_par_corpus(run_a)
+    sources_b = _sources_par_corpus(run_b)
+    par_source = {}
+    for source in sorted(set(sources_a) | set(sources_b)):
+        entree_a = sources_a.get(source) or {}
+        entree_b = sources_b.get(source) or {}
+        items_a = set(entree_a.get("items") or [])
+        items_b = set(entree_b.get("items") or [])
+        kappa_a = entree_a.get("kappa")
+        kappa_b = entree_b.get("kappa")
+        ecart = (
+            kappa_b - kappa_a
+            if kappa_a is not None and kappa_b is not None
+            else None
+        )
+        par_source[source] = {
+            "n": entree_a.get("n"),
+            "items_identiques": items_a == items_b,
+            "controle": items_a == items_b,
+            "items_communs": len(items_a & items_b),
+            "items_exclusifs_run_a": sorted(items_a - items_b),
+            "items_exclusifs_run_b": sorted(items_b - items_a),
+            "run_a": kappa_a,
+            "run_b": kappa_b,
+            "ecart": ecart,
+            "kappa_identique": (
+                kappa_a == kappa_b
+                if kappa_a is not None and kappa_b is not None
+                else None
+            ),
+        }
+
+    items_a = set(a["items"])
+    items_b = set(b["items"])
+    population = {
+        "identique": items_a == items_b,
+        "n_items_mesures": len(items_a),
+        "items_communs": len(items_a & items_b),
+        "items_exclusifs_run_a": sorted(items_a - items_b),
+        "items_exclusifs_run_b": sorted(items_b - items_a),
+    }
+
+    controlees = {
+        source: valeurs
+        for source, valeurs in par_source.items()
+        if valeurs["controle"]
+    }
+    non_controlees = {
+        source: valeurs
+        for source, valeurs in par_source.items()
+        if not valeurs["controle"]
+    }
+    ecarts_controles = [
+        abs(valeurs["ecart"])
+        for valeurs in controlees.values()
+        if valeurs["ecart"] is not None
+    ]
+    reproductibilite = {
+        "sources_controlees": sorted(controlees),
+        "sources_non_controlees": sorted(non_controlees),
+        "kappa_identique_sur_les_sources_controlees": (
+            all(valeurs["kappa_identique"] for valeurs in controlees.values())
+            if controlees
+            else None
+        ),
+        "ecart_max_sur_les_sources_controlees": (
+            max(ecarts_controles) if ecarts_controles else None
+        ),
+        "lecture": (
+            "les deux runs reproduisent exactement l'accord sur les sources dont "
+            "les items sont identiques : l'ecart mesure vient de l'echantillon, "
+            "pas du run"
+            if non_controlees and controlees
+            and all(valeurs["kappa_identique"] for valeurs in controlees.values())
+            else "l'accord differe sur une source dont les items sont identiques : "
+            "l'ecart porte sur le run lui-meme"
+        ),
+    }
+
+    rapport = {
+        "modele": a["model"],
+        "regime": regime,
+        "graine": {
+            "run_a": a["protocole"].get("seed"),
+            "run_b": b["protocole"].get("seed"),
+        },
+        "protocole": {champ: a["protocole"].get(champ) for champ in PROTOCOL_FIELDS},
+        "population": {
+            "n_items": a["n_items"],
+            "n_records": a["n_records"],
+            "n_items_mesures": len(a["items"]),
+            **population,
+        },
+        "distribution_predite": {
+            "run_a": pred_a,
+            "run_b": pred_b,
+            "ecart_par_label": ecarts,
+            "distance_variation_totale": distance,
+            "items_deplaces": items_deplaces,
+            "part_label_modal": {
+                "run_a": a["modal_label_share"],
+                "run_b": b["modal_label_share"],
+            },
+        },
+        "accord_reference": {
+            "run_a": a["kappa_vs_reference"],
+            "run_b": b["kappa_vs_reference"],
+            "ecart": (
+                b["kappa_vs_reference"] - a["kappa_vs_reference"]
+                if a["kappa_vs_reference"] is not None
+                and b["kappa_vs_reference"] is not None
+                else None
+            ),
+            "controle": {
+                "run_a": _kappa_controle(run_a),
+                "run_b": _kappa_controle(run_b),
+            },
+        },
+        "profil": {
+            "run_a": a["rho_profil"],
+            "run_b": b["rho_profil"],
+            "ecart": (
+                b["rho_profil"] - a["rho_profil"]
+                if a["rho_profil"] is not None and b["rho_profil"] is not None
+                else None
+            ),
+        },
+        "auto_accord_banc": {
+            "run_a": a["kappa_self_banc"],
+            "run_b": b["kappa_self_banc"],
+            "au_dessus_du_chance": {
+                "run_a": a["above_chance_banc"],
+                "run_b": b["above_chance_banc"],
+            },
+        },
+        "lecture": {
+            "run_a": lecture_a,
+            "run_b": lecture_b,
+            "motif_run_a": motif_a,
+            "motif_run_b": motif_b,
+            "stable": lecture_a == lecture_b,
+        },
+        "par_source_de_corpus": par_source,
+        "reproductibilite": reproductibilite,
+        "couts": {
+            "tokens_par_item": {
+                "run_a": a["tokens_par_item"],
+                "run_b": b["tokens_par_item"],
+            }
+        },
+        "regles": {
+            "comparabilite": "refus si le modele servi, la taille de la "
+            "population ou un champ de protocole autre que la graine differe",
+            "decomposition": "une source dont les items different entre les "
+            "deux runs n'est pas une mesure de reproductibilite : l'ecart y "
+            "mélange l'echantillon et le run",
+            "regime": "explicite : a temperature 0 la generation est gloutonne, "
+            "la graine ne pilote pas la sortie ; un ecart sur une population "
+            "identique serait celui du service",
+            "lecture": "la lecture propre au palier, comparee entre les deux runs",
+            "aucune_aggregation": "aucune agregation entre runs : chaque ecart "
+            "est designe et compte",
+        },
+    }
+    return rapport
+
+
+def markdown_variabilite(rapport: Mapping[str, Any]) -> str:
+    """Rend le rapport de stabilite en markdown."""
+    lignes = ["# Chaine humour ICT-35 : stabilite entre deux runs (#20299)", ""]
+    lignes.append(f"- modele servi : **{rapport['modele']}**")
+    lignes.append(f"- regime : {rapport['regime']}")
+    lignes.append(
+        f"- graines : {rapport['graine']['run_a']} (run A) et "
+        f"{rapport['graine']['run_b']} (run B) ; protocole identique par ailleurs"
+    )
+    lignes.append(
+        f"- population : {rapport['population']['n_items_mesures']} items mesures, "
+        f"{rapport['population']['n_items']} items / "
+        f"{rapport['population']['n_records']} enregistrements dans l'artefact"
+    )
+    lignes.append(
+        "- **population identique entre les deux runs** : "
+        + ("oui" if rapport["population"]["identique"] else "**non**")
+        + f" ({rapport['population']['items_communs']} items communs sur "
+        f"{rapport['population']['n_items_mesures']})"
+    )
+    lignes.append("")
+    lignes.append("## Grandeurs comparees")
+    lignes.append("")
+    lignes.append("| grandeur | run A | run B | ecart |")
+    lignes.append("|---|---|---|---|")
+    dist = rapport["distribution_predite"]
+    lignes.append(
+        "| part du label modal | {a} | {b} | — |".format(
+            a=_fmt(dist["part_label_modal"]["run_a"], 3),
+            b=_fmt(dist["part_label_modal"]["run_b"], 3),
+        )
+    )
+    lignes.append(
+        "| kappa vs reference | {a} | {b} | {e} |".format(
+            a=_fmt(rapport["accord_reference"]["run_a"]),
+            b=_fmt(rapport["accord_reference"]["run_b"]),
+            e=_fmt(rapport["accord_reference"]["ecart"]),
+        )
+    )
+    lignes.append(
+        "| kappa controle (population complete, non controle) | {a} | {b} | — |".format(
+            a=_fmt(rapport["accord_reference"]["controle"]["run_a"]),
+            b=_fmt(rapport["accord_reference"]["controle"]["run_b"]),
+        )
+    )
+    lignes.append(
+        "| rho profil | {a} | {b} | {e} |".format(
+            a=_fmt(rapport["profil"]["run_a"], 2),
+            b=_fmt(rapport["profil"]["run_b"], 2),
+            e=_fmt(rapport["profil"]["ecart"], 3),
+        )
+    )
+    lignes.append(
+        "| auto-accord banc | {a} | {b} | — |".format(
+            a=_fmt(rapport["auto_accord_banc"]["run_a"]),
+            b=_fmt(rapport["auto_accord_banc"]["run_b"]),
+        )
+    )
+    lignes.append(
+        "| tokens par item | {a} | {b} | — |".format(
+            a=_fmt(rapport["couts"]["tokens_par_item"]["run_a"], 0),
+            b=_fmt(rapport["couts"]["tokens_par_item"]["run_b"], 0),
+        )
+    )
+    lignes.append(
+        "| lecture du palier | **{a}** | **{b}** | {s} |".format(
+            a=rapport["lecture"]["run_a"],
+            b=rapport["lecture"]["run_b"],
+            s="**stable**" if rapport["lecture"]["stable"] else "**instable**",
+        )
+    )
+    lignes.append("")
+    lignes.append("## Distribution predite")
+    lignes.append("")
+    lignes.append("| label | run A | run B | ecart |")
+    lignes.append("|---|---|---|---|")
+    for label in sorted(set(dist["run_a"]) | set(dist["run_b"])):
+        lignes.append(
+            "| {label} | {a} | {b} | {e:+d} |".format(
+                label=label,
+                a=dist["run_a"].get(label, 0),
+                b=dist["run_b"].get(label, 0),
+                e=dist["ecart_par_label"].get(label, 0),
+            )
+        )
+    lignes.append("")
+    lignes.append(
+        f"- items deplaces : **{dist['items_deplaces']:g}** ; distance de variation "
+        f"totale : **{dist['distance_variation_totale']:.3f}**"
+    )
+    lignes.append("")
+    lignes.append("## Accord par source de corpus")
+    lignes.append("")
+    lignes.append(
+        "Une source **controlee** est une source dont les deux runs ont mesure "
+        "les memes items : l'ecart de kappa y mesure la reproductibilite du "
+        "run. Une source **non controlee** a tire des items differents : l'ecart "
+        "y melange l'echantillon et le run, il ne dit rien de la "
+        "reproductibilite."
+    )
+    lignes.append("")
+    lignes.append("| source | n | items identiques | controle | run A | run B | ecart |")
+    lignes.append("|---|---|---|---|---|---|---|")
+    for source, valeurs in rapport["par_source_de_corpus"].items():
+        lignes.append(
+            "| {source} | {n} | {i} | {c} | {a} | {b} | {e} |".format(
+                source=source,
+                n=valeurs["n"],
+                i="oui" if valeurs["items_identiques"] else "**non**",
+                c="oui" if valeurs["controle"] else "**non**",
+                a=_fmt(valeurs["run_a"]),
+                b=_fmt(valeurs["run_b"]),
+                e=_fmt(valeurs["ecart"]),
+            )
+        )
+    lignes.append("")
+    repro = rapport["reproductibilite"]
+    lignes.append("## Reproductibilite")
+    lignes.append("")
+    lignes.append(
+        f"- sources controlees : {', '.join(repro['sources_controlees']) or '—'}"
+    )
+    lignes.append(
+        f"- sources non controlees : {', '.join(repro['sources_non_controlees']) or '—'}"
+    )
+    lignes.append(
+        "- kappa identique sur toutes les sources controlees : "
+        + (
+            "**oui**"
+            if repro["kappa_identique_sur_les_sources_controlees"]
+            else "**non**"
+        )
+    )
+    lignes.append(
+        f"- ecart maximal sur les sources controlees : "
+        f"{_fmt(repro['ecart_max_sur_les_sources_controlees'])}"
+    )
+    lignes.append(f"- lecture : {repro['lecture']}")
+    lignes.append("")
+    return "\n".join(lignes) + "\n"
 
 
 def markdown(rapport: Mapping[str, Any]) -> str:
@@ -366,7 +1021,10 @@ def markdown(rapport: Mapping[str, Any]) -> str:
     lignes.append(
         "- **une seule graine par palier** dans le tableau (graine "
         f"{rapport['paliers'][0]['protocole'].get('seed')}) : la variante de graine "
-        "mesuree sur le palier 0.8B est en fin de document"
+        "mesuree sur le palier 0.8B est en fin de document, et l'ecart mesure "
+        "entre deux runs du meme palier est quantifie dans "
+        "`humor_llm_chain_stabilite_20299.md` -- un nombre de ce tableau se lit "
+        "avec la largeur que ce rapport etablit"
     )
     lignes.append("")
     lignes.append("| palier | modele | kappa vs reference (n) | auto-accord banc (n) | "
@@ -400,21 +1058,41 @@ def markdown(rapport: Mapping[str, Any]) -> str:
         if pal.get("delta_kappa_vs_tete") is not None:
             lignes.append(f"- ecart d'accord avec la tete : {pal['delta_kappa_vs_tete']:+.3f}")
         lignes.append(f"- bande du hasard (auto-accord banc) : p95 = {_fmt(pal.get('chance_p95_banc'))}")
+        lignes.append(
+            f"- modele servi : `{pal.get('served_model') or '—'}`"
+            f" (provenance **{pal.get('provenance')}**"
+            + ("" if pal.get("served_model") else " -- liste servie absente, la taille se lit au modele demande")
+            + ")"
+        )
+        exact = pal.get("banc_exact") or {}
+        if exact.get("p_exact") is not None:
+            lignes.append(
+                f"- queue exacte du kappa (banc) : p = {_fmt_p(exact['p_exact'])} "
+                f"(diagonale {exact['diagonale_observee']}/{exact['n']} ; "
+                f"{_fmt_affectations(exact)} affectations enumerees, sans tirage)"
+            )
+        else:
+            lignes.append("- queue exacte du kappa (banc) : — (matrice de confusion absente)")
         lignes.append("")
     lignes.append("## Couverture de l'echelle (#20299)")
     lignes.append("")
     lignes.append(
-        "La taille d'un palier se lit au **modele servi** (`trace.model_asked`), jamais au nom "
+        "La taille d'un palier se lit au **modele servi** (`trace.served_models`), jamais au nom "
         "de son fichier : une etiquette peut nommer un rung que la campagne n'a pas mesure. "
-        "Un rung sans artefact est `non atteint`, jamais un zero."
+        "Un modele demande absent de la liste servie fait refuser la comparaison ; une trace "
+        "sans liste servie porte une provenance `non etablie`. Un rung sans artefact est "
+        "`non atteint` avec sa raison, jamais un zero."
     )
     lignes.append("")
-    lignes.append("| taille | modele mesure | etat |")
-    lignes.append("|---|---|---|")
+    lignes.append("| taille | modele mesure | provenance | etat |")
+    lignes.append("|---|---|---|---|")
     for ligne in couverture(rapport):
         lignes.append(
-            "| {taille} | {modele} | **{etat}** |".format(
-                taille=f"{ligne['taille_b']:g}B", modele=ligne["modele"] or "—", etat=ligne["etat"]
+            "| {taille} | {modele} | {provenance} | **{etat}** |".format(
+                taille=f"{ligne['taille_b']:g}B",
+                modele=ligne["modele"] or "—",
+                provenance=ligne["provenance"] or "—",
+                etat=ligne["etat"],
             )
         )
     lignes.append("")
@@ -423,10 +1101,22 @@ def markdown(rapport: Mapping[str, Any]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("artefacts", nargs="+", help="artefacts de chaine, tete en dernier")
+    parser.add_argument(
+        "artefacts", nargs="*", help="artefacts de chaine, tete en dernier"
+    )
+    parser.add_argument(
+        "--stabilite",
+        nargs=2,
+        metavar=("RUN_A", "RUN_B"),
+        help="mesure l'ecart entre deux runs de meme protocole (meme modele, "
+        "meme population) au lieu de comparer des paliers",
+    )
     parser.add_argument("--markdown", action="store_true")
     parser.add_argument("--json", dest="as_json", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.stabilite:
+        return _main_stabilite(args)
 
     artifacts = []
     for chemin in args.artefacts:
@@ -441,7 +1131,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         rapport = comparer(artifacts)
-    except (ProtocolMismatch, PopulationMismatch) as exc:
+    except (ProtocolMismatch, PopulationMismatch, ProvenanceMismatch) as exc:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
 
@@ -449,6 +1139,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(rapport, ensure_ascii=False, indent=1))
     else:
         print(markdown(rapport) if args.markdown else json.dumps(rapport, ensure_ascii=False, indent=1))
+    return 0
+
+
+def _main_stabilite(args: argparse.Namespace) -> int:
+    """Le mode stabilite : deux runs de meme protocole, un ecart mesure."""
+    runs = []
+    for chemin in args.stabilite:
+        path = Path(chemin)
+        if not path.is_file():
+            print(f"run absent : {chemin}", file=sys.stderr)
+            return 1
+        runs.append(_load(path))
+    try:
+        rapport = variabilite(runs[0], runs[1])
+    except StabilityMismatch as exc:
+        print(f"REFUS : {exc}", file=sys.stderr)
+        return 2
+    if args.as_json:
+        print(json.dumps(rapport, ensure_ascii=False, indent=1))
+    else:
+        print(
+            markdown_variabilite(rapport)
+            if args.markdown
+            else json.dumps(rapport, ensure_ascii=False, indent=1)
+        )
     return 0
 
 

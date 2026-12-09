@@ -1,7 +1,7 @@
 name: Geometry-Tests
 
 # Câblage #23359 (Part of #22379) — le dossier
-# MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests n'était exécuté
+# MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests n'était exécuté
 # par AUCUN workflow : absent de pytest.ini testpaths, et aucun des 25
 # workflows invoquant pytest ne nommait ce dossier. Un test que rien
 # n'exécute n'est pas une preuve : il est vert par absence.
@@ -13,9 +13,11 @@ name: Geometry-Tests
 # scripts/check_testpaths_coverage.py (source de vérité du guard).
 #
 # Bornes mesurées firsthand (worktree 2f1291f01, 2026-10-29) :
-#   - `pytest MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests` =
+#   - `pytest MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests` =
 #     **13 tests, 13 passed en 1.70 s** (local Windows, python 3.11).
-#   - deps du test tests/test_real_geometry_bridge.py : pytest, sympy
+#   - deps du test
+#     MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests/test_real_geometry_bridge.py :
+#     pytest, sympy
 #     (1.14 local), et z3 via real_geometry_bridge.py (l.38-39 :
 #     `import sympy`, `import z3`) — le module vit à l'étage parent du
 #     dossier tests/ et s'importe par sys.path relatif au fichier de
@@ -23,7 +25,7 @@ name: Geometry-Tests
 #
 # Acceptance #23359 :
 # 1. Workflow créé et exécuté sur push+PR ciblant
-#    MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/** (cf paths:).
+#    MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/** (cf paths:).
 # 2. Plancher de collection 13 (floor mesuré avant PR).
 # 3. Suite verte au premier run OU échec documenté.
 #
@@ -37,14 +39,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/**'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/**'
       - '.github/workflows/geometry-tests.yml'
   pull_request:
     # #19426 option (b) : pas de branches: sur pull_request quand paths: scope
     # deja (precedent #19381) — le retarget d'une PR empilee reste capte.
     types: [opened, synchronize, edited, reopened]
     paths:
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/**'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/**'
       - '.github/workflows/geometry-tests.yml'
   workflow_dispatch:
 
@@ -119,7 +121,7 @@ jobs:
         # testpath correspondant est reconnu par défaut sans préciser la
         # cible (self-documente la dépendance à pytest.ini).
         run: |
-          pytest MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests --tb=short -v
+          pytest MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests --tb=short -v
 
       # Collection floor-guard (même sémantique que gametheory-tests.yml :
       # éviter un pytest vert alors que des tests ont silencieusement
@@ -128,7 +130,7 @@ jobs:
       - name: Collection floor-guard (13)
         if: always()
         run: |
-          COLLECTED=$(pytest MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/tests --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
+          COLLECTED=$(pytest MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/tests --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
           if [ -z "$COLLECTED" ]; then
             echo "::error::Le collect-only n'a renvoyé aucune ligne 'N tests collected' -- la collecte a planté, c'est probablement une panne d'infra."
             exit 1

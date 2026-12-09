@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Répare les identifiants nbformat sans réécrire le JSON du carnet."""
+"""Répare les identifiants nbformat sans réécrire le JSON du carnet.
+
+Avec ``--align-to SOURCE`` : recopie dans chaque carnet donné les ids de la
+source, position par position (jumeau de traduction dont deux cellules
+ajoutées portent un id différent de la source).
+"""
 
 from __future__ import annotations
 
@@ -163,19 +168,92 @@ def repair_text(text: str, path: Path) -> str:
     return text
 
 
+def align_text(text: str, source: dict, path: Path) -> str:
+    """Aligne les ids d'un jumeau de traduction sur ceux de sa source, position par position.
+
+    La garde de parité des jumeaux compare la séquence des ids de la source à
+    celle de la traduction (``STRUCTURE_DRIFT``). Deux cellules ajoutées au
+    même indice, l'une dans chaque carnet, reçoivent deux ids distincts : elles
+    ont même nombre de cellules et même type au même indice, seuls les ids
+    diffèrent. Aucun autre octet du carnet n'est réécrit.
+    """
+    document = json.loads(text)
+    cells = document["cells"]
+    source_cells = source.get("cells")
+    if not isinstance(source_cells, list) or len(source_cells) != len(cells):
+        source_count = len(source_cells) if isinstance(source_cells, list) else "?"
+        raise ValueError(
+            f"{path}: {len(cells)} cellule(s) contre {source_count} dans la source ; "
+            "alignement refusé"
+        )
+    source_ids = [cell.get("id") for cell in source_cells]
+    for value in source_ids:
+        if not isinstance(value, str) or not ID_RE.fullmatch(value):
+            raise ValueError(
+                f"la source porte un id invalide {value!r} ; réparer la source d'abord"
+            )
+    if len(source_ids) != len(set(source_ids)):
+        raise ValueError("la source porte un id en doublon ; réparer la source d'abord")
+    ranges = _cell_ranges(text)
+    edits: list[tuple[int, int, str]] = []
+    for index, (cell, (start, _end)) in enumerate(zip(cells, ranges)):
+        source_id = source_ids[index]
+        if cell.get("cell_type") != source_cells[index].get("cell_type"):
+            raise ValueError(
+                f"cellule {index}: {cell.get('cell_type')} contre "
+                f"{source_cells[index].get('cell_type')} dans la source ; alignement refusé"
+            )
+        value = cell.get("id")
+        if value == source_id:
+            continue
+        if isinstance(value, str) and value:
+            refs = _external_references(value, path)
+            if refs:
+                raise ValueError(
+                    f"id existant {value!r} référencé hors du carnet; alignement refusé: "
+                    + "; ".join(refs[:5])
+                )
+        members = _members(text, start)
+        if "id" not in members:
+            raise ValueError(
+                f"cellule {index}: propriété id absente ; réparer d'abord sans --align-to"
+            )
+        edits.append((*members["id"], json.dumps(source_id, ensure_ascii=False)))
+
+    for start, end, replacement in reversed(edits):
+        text = text[:start] + replacement + text[end:]
+    checked = json.loads(text)
+    if [cell.get("id") for cell in checked["cells"]] != source_ids:
+        raise AssertionError("l'alignement a laissé un id différent de la source")
+    return text
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("notebooks", nargs="+", type=Path)
+    parser.add_argument(
+        "--align-to", type=Path, metavar="SOURCE", default=None,
+        help="carnet source dont les ids sont recopiés position par position "
+             "dans chaque carnet donné (jumeau de traduction)",
+    )
     args = parser.parse_args(argv)
     try:
+        source = None
+        if args.align_to is not None:
+            source = json.loads(args.align_to.read_text(encoding="utf-8"))
         for path in args.notebooks:
             with path.open("r", encoding="utf-8", newline="") as handle:
                 original = handle.read()
-            fixed = repair_text(original, path)
+            if source is None:
+                fixed = repair_text(original, path)
+                label = "ids réparés"
+            else:
+                fixed = align_text(original, source, path)
+                label = "ids alignés sur la source"
             if fixed != original:
                 with path.open("w", encoding="utf-8", newline="") as handle:
                     handle.write(fixed)
-                print(f"{path}: ids réparés")
+                print(f"{path}: {label}")
             else:
                 print(f"{path}: aucun changement")
     except (OSError, ValueError, RuntimeError) as exc:
