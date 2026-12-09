@@ -1053,15 +1053,15 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "c813a1ab"
+          "cell_id": "d78f50d3"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "26192bce"
+          "cell_id": "ae5e4310"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-astar"
+          "cell_id": "c04ded1e"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-Python.ipynb",
@@ -1146,15 +1146,15 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "3c860517"
+          "cell_id": "9072668e"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "6afbde6f"
+          "cell_id": "f3102e8e"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-bfs"
+          "cell_id": "67b3538a"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-CSharp.ipynb",
@@ -1202,15 +1202,15 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "2ffde62f"
+          "cell_id": "2bf346f2"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "8d398b7d"
+          "cell_id": "5a13bf7b"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-dfs"
+          "cell_id": "dbe6630a"
         }
       ],
       "prerequisites": [
@@ -1282,11 +1282,11 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "668e5d32"
+          "cell_id": "10a486b2"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-greedy"
+          "cell_id": "e25f04fd"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-Python.ipynb",
@@ -1354,15 +1354,23 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "f350db4b"
+          "cell_id": "cae64c84"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "59a4be4c"
+          "cell_id": "dfbeafe5"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-consistance"
+          "cell_id": "1ff91344"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "da28195a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "aa4fed1a"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05-Heuristics-Python.ipynb",
@@ -1404,7 +1412,15 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "fd8be130"
+          "cell_id": "d1dc5b0b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "1a348a09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "6847ab1f"
         }
       ],
       "prerequisites": [
@@ -1436,15 +1452,15 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "6bc8a095"
+          "cell_id": "a96145c8"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "e658a8a5"
+          "cell_id": "e068309f"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-prongb"
+          "cell_id": "dde949d9"
         }
       ],
       "prerequisites": [
@@ -1546,7 +1562,23 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "e5ccbdcf"
+          "cell_id": "7712685d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "296aeaaa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "06b365a1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "abad79cf"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "57749ac1"
         }
       ],
       "prerequisites": [
@@ -3999,15 +4031,19 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "827d081f"
+          "cell_id": "9b8aca86"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "5585495d"
+          "cell_id": "61be7f8a"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "interp-sanity"
+          "cell_id": "9a87326e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
+          "cell_id": "a96145c8"
         }
       ],
       "prerequisites": [
@@ -4133,11 +4169,11 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "2d42918e"
+          "cell_id": "1b44324d"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb",
-          "cell_id": "907b4bd6"
+          "cell_id": "77c3a7d3"
         },
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-05-Heuristics-CSharp.ipynb",
