@@ -44,7 +44,7 @@ Une porte qui échoue ne dit pas *pourquoi*. Quatre sondes de diagnostic ont don
 
 **Sonde 4 — la perte de fin de séquence prend-elle le budget ?** La section 6.1 entraîne sur la lettre **et** le jeton de fin. Même réglage (tâche 0, lot 128), 1 500 pas, avec la seule perte de lettre : validation 0,247 / 0,236 / 0,285, contre 0,278 / 0,378 / 0,375 avec les deux termes. Retirer le terme de fin **n'aide pas** ; le budget n'est pas mangé par lui.
 
-**Ce que ces quatre mesures disent ensemble.** Le sujet apprend par mémorisation locale (sonde 1), il mémorise les 384 lignes d'un gabarit (sonde 3) sans en généraliser la table (validation 0,50), et il reste au hasard sur la tâche entière même avec quatre fois le budget scellé (sonde 2). Le terme de fin de séquence n'est pas en cause (sonde 4). L'obstacle est donc **la capacité et le budget du sujet à apprendre une correspondance arbitraire de 48 entités**, c'est-à-dire le dimensionnement du sujet jouet lui-même, et non l'instrument, qui applique le protocole à la lettre.
+**Ce que ces quatre mesures disent ensemble.** Le sujet apprend par mémorisation locale (sonde 1), il mémorise les 384 exemples d'un gabarit (sonde 3) sans en généraliser la table (validation 0,50), et il reste au hasard sur la tâche entière même avec quatre fois le budget scellé (sonde 2). Le terme de fin de séquence n'est pas en cause (sonde 4). L'obstacle est donc **la capacité et le budget du sujet à apprendre une correspondance arbitraire de 48 entités**, c'est-à-dire le dimensionnement du sujet jouet lui-même, et non l'instrument, qui applique le protocole à la lettre.
 
 **Une conséquence pour la suite, non mesurée et déclarée comme telle.** La porte G1 exige `≥ 0,90` de validation après **chaque** veille, sur des tâches de 24 entités apprises en `W ≤ 400` pas. Si la table de 48 entités ne s'apprend pas en 1 600 pas, il est peu probable qu'une table de 24 s'apprenne en 400 pas à partir d'une base au hasard. Ce n'est pas une mesure : c'est la raison pour laquelle étendre la seule grille de pré-entraînement ne suffirait pas.
 
@@ -60,7 +60,7 @@ Les sondes donnent trois leviers, par ordre de coût croissant. Aucun n'est appl
 
 | Levier | Mesure qui le motive | Coût estimé |
 |---|---|---|
-| Lot de pré-entraînement porté de 64 à 128, grille de pas étendue (ordre de 8 000 à 16 000) | sonde 3 : à 384 lignes, le lot 128 mémorise en 500 pas quand le lot 64 n'y arrive pas en 2 000 ; sonde 2 : 6 000 pas au lot 64 restent au hasard | ≈ 0,19 s par pas mesuré, soit 25 à 50 min par base, à multiplier par le nombre de graines |
+| Lot de pré-entraînement porté de 64 à 128, grille de pas étendue (ordre de 8 000 à 16 000) | sonde 3 : à 384 exemples, le lot 128 mémorise en 500 pas quand le lot 64 n'y arrive pas en 2 000 ; sonde 2 : 6 000 pas au lot 64 restent au hasard | ≈ 0,19 s par pas mesuré, soit 25 à 50 min par base, à multiplier par le nombre de graines |
 | Capacité du sujet augmentée (profondeur ou largeur ; à mesurer, pas à supposer) | sonde 3 : mémorisation parfaite d'un gabarit, généralisation plafonnée à 0,50 | non mesuré |
 | Sujet rendu apprenable en quelques centaines de pas (moins d'entités à associer par tâche, ou correspondance structurée plutôt qu'arbitraire) | sondes 2 et 3 : c'est la table arbitraire qui coûte, pas la tâche elle-même | non mesuré ; change la portée du jouet et doit être écrit dans le protocole |
 
