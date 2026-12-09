@@ -208,10 +208,22 @@ Routage **capability-driven**, pas token-driven : c'est « meilleur outil pour l
 
 **`sk-agent` comme vision indirecte : possible, mais on s'y est deja brule.** Ce n'est pas une voie de contournement pour une lane sans vision — au mieux un complement, jamais la preuve qui remplace un regard. Avant de s'en servir, verifier ce qu'il rend reellement sur l'artefact vise ; un verdict de vision indirecte non corrobore ne vaut pas validation.
 
+### slim-29600-vision-tranche4b
+
+Déporté de `.claude/rules/model-delegation.md` — amincissement #29600, tranche 4b (2026-12-09). Aucune prescription déplacée : les règles restent dans le fichier de règle, seuls les motifs et les renvois descendent ici.
+
+**La capacité appartient au MODELE, pas à la machine (correction user 2026-09-18).** Une lane est animée par un modèle, qui change. Sous-agent lancé depuis ai-01 : le proxy peut retirer les images, donc le **rendu se délègue** et le `Read` des captures reste à l'appelant. Table de capacité mesurée par modèle : §slim-29600-vision-modeles.
+
+Conséquence opérationnelle : **c'est à l'agent de juger s'il peut prendre le grain**, sur ce dont il dispose à cet instant. Ni une table de routage par machine, ni un coordinateur distant ne le savent mieux que lui — et une table par machine se périme silencieusement au premier changement de modèle. Un agent qui ne voit pas **le dit et passe la main** ; il ne valide pas text-only, et il n'est pas fautif de rendre le grain.
+
+**`sk-agent` en vision indirecte** : au mieux un complément, jamais la preuve qui remplace un regard ; vérifier d'abord ce qu'il rend sur l'artefact visé (§slim-29600-sk-agent).
+
+Mapping `model` → moteur par machine, mécanisme concret (`Read` d'image / screenshot Playwright), couplage sweep-MiniMax ↔ jugement-ai-01, incident fondateur : [cluster-agents.md](cluster-agents.md).
+
 
 ## Corps de la règle, déporté le 2026-12-09 (amincissement #29600, tranche 1)
 
-Texte intégral de `.claude/rules/model-delegation.md` tel qu'il était injecté à chaque session avant ce déport. La règle ne garde que ses prescriptions HARD et un pointeur vers cette section.
+Texte intégral de `.claude/rules/model-delegation.md` tel qu'il était injecté à chaque session avant ce déport. La règle ne garde que ses prescriptions HARD et un pointeur vers cette section. Exception déclarée : la section *Capacité vision*, déportée le même jour par la tranche 4b, n'est pas répétée ici et reste à son emplacement (`slim-29600-vision-tranche4b`).
 
 # Delegation a des sous-agents — modele explicite obligatoire (sonnet ou haiku par defaut, Swift suspendu)
 
@@ -248,17 +260,7 @@ Par classe de tache deleguee (triage de PR, recensement, audit d'issues, labelin
 
 ## Capacite vision — router le QA visuel, jamais le verifier text-only (HARD)
 
-Toute tache dont la valeur depend du **rendu visuel** (galeries de figures README, plots de notebook, sorties d'images GenAI, layout de slides, diagrammes) voit son **QA visuel** confie a un agent **qui voit**. **Jamais** valide text-only : un `test -f` confirme l'**existence**, PAS le **rendu**.
-
-**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane est animee par un modele, qui change. Sous-agent lance depuis ai-01 : le proxy peut retirer les images, donc le **rendu se delegue** et le `Read` des captures reste a l'appelant. Table de capacite mesuree par modele : [detail](../../docs/reference/subagent-launch-detail.md#slim-29600-vision-modeles).
-
-Consequence operationnelle : **c'est a l'agent de juger s'il peut prendre le grain**, sur ce dont il dispose a cet instant. Ni une table de routage par machine, ni un coordinateur distant ne le savent mieux que lui — et une table par machine se perime silencieusement au premier changement de modele. Un agent qui ne voit pas **le dit et passe la main** ; il ne valide pas text-only, et il n'est pas fautif de rendre le grain.
-
-**`sk-agent` en vision indirecte** : au mieux un complement, jamais la preuve qui remplace un regard ; verifier d'abord ce qu'il rend sur l'artefact vise ([detail](../../docs/reference/subagent-launch-detail.md#slim-29600-sk-agent)).
-
-Le defaut a attraper (cf [sota-not-workaround.md](sota-not-workaround.md) Prong A) : figure reduite a des blocs plats / image blanche / placeholder / render casse **alors que le vrai outil etait invocable** → RECOVERABLE-MACHINE ou -LOCAL, **regenerer**, jamais consacrer.
-
-Mapping `model` → moteur par machine, mecanisme concret (`Read` d'image / screenshot Playwright), couplage sweep-MiniMax ↔ jugement-ai-01, incident fondateur : [cluster-agents.md](../../docs/reference/cluster-agents.md).
+Corps verbatim déporté le même jour par la **tranche 4b** : voir [slim-29600-vision-tranche4b](#slim-29600-vision-tranche4b) ci-dessus. La règle en garde la prescription, en une puce.
 
 ## Voir aussi
 

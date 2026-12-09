@@ -265,15 +265,19 @@ def ecological_simulation(
         total_fitness = sum(f * population[n] for n, f in fitness.items() if population[n] > 0)
 
         if total_fitness > 0:
-            new_population = {}
-            for name in population:
-                if population[name] > 0 and fitness[name] > 0:
-                    # Population grows proportionally to fitness
-                    share = (fitness[name] * population[name]) / total_fitness
-                    new_population[name] = max(0, int(total_pop * share))
-                else:
-                    new_population[name] = 0
-
+            # Largest-remainder apportionment preserves the population while
+            # assigning no offspring to extinct or zero-fitness strategies.
+            quotas = {
+                name: total_pop * fitness[name] * population[name] / total_fitness
+                for name in population
+            }
+            new_population = {name: int(quota) for name, quota in quotas.items()}
+            remaining = total_pop - sum(new_population.values())
+            eligible = [name for name in population if quotas[name] > 0]
+            eligible.sort(key=lambda name: quotas[name] - new_population[name],
+                          reverse=True)
+            for name in eligible[:remaining]:
+                new_population[name] += 1
             population = new_population
 
         history.append(population.copy())

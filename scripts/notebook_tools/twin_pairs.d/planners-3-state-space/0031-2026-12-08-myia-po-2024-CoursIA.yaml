@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA
+python_sha: 9ed6f41acd0bc955ab47a3488fed7b0bf1825c81
+csharp_sha: 64e7ad71055f459877e7b3dab3b6315877d23f24
+content_python_sha: 8bdc697f79f4a76448e36284ea2dd976d887d4811a1b96f903b54f795c270670
+content_csharp_sha: dedbfea14fdf5feebe0236be8e562a974451b2a820c13059e250f1ad9f056634
+reason: 'Alignement #31219 : les deux carnets ont ete relus et re-executes (C# 26/26
+  cellules, Python 24/24, zero erreur). Cote C# : carnet reecrit pour offrir le meme
+  parcours que le Python (40 sections dont une declaree C#-only, 5 exercices, 18 interpretations,
+  figures SVG inline) ; cote Python : exercice 3 ajoute en stub C.1, aucune autre
+  cellule de code touchee. check_twin_alignment rend ecarts_non_declares: 0 contre
+  55 a la baseline. Parite chiffree verifiee sur tous les points de controle.'
+audit_kind: manual

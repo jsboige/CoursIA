@@ -575,6 +575,14 @@ class TestEcologicalSimulation:
             for name, n in pop.items():
                 assert n >= 0
 
+    def test_population_conserved_without_resurrecting_extinct_strategies(self):
+        init = {"AlwaysCooperate": 1, "AlwaysDefect": 1, "TitForTat": 0}
+        history = ecological_simulation(
+            strategies=[AlwaysCooperate, AlwaysDefect, TitForTat],
+            initial_population=init, generations=8, rounds_per_match=5)
+        assert all(sum(pop.values()) == 2 for pop in history)
+        assert all(pop["TitForTat"] == 0 for pop in history)
+
     def test_keys_preserved_across_generations(self):
         history = ecological_simulation(
             strategies=DETERMINISTIC, generations=5, rounds_per_match=5)
