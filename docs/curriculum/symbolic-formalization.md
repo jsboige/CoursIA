@@ -37,10 +37,10 @@ formalisation dont la correction est vérifiée par une machine.
 
 ## Lean pour le choix social — trois parcours
 
-Cette rampe détaillée reprend les parcours autrefois documentés dans le README du lake
-SocialChoice. Elle complète les 29 étapes de la colonne vertébrale ; seul le NNG (3–4 h)
-est un prérequis recommandé au bloc Lean, tandis que le parcours débutant complet reste
-une extension possible.
+Cette rampe synthétise et réorganise les parcours autrefois documentés dans
+`social_choice_lean/LEAN_PREREQUISITES.md` ; elle n'en reproduit pas intégralement le texte.
+Elle complète les 29 étapes de la colonne vertébrale ; seul le NNG (3–4 h) est un prérequis
+recommandé au bloc Lean, tandis que le parcours débutant complet reste une extension possible.
 
 ### Parcours 1 — Débutant : découverte de Lean 4 (18–22 h, lecture seule)
 
