@@ -77,8 +77,9 @@ Both roots come from GITHUB_WORKSPACE + PROJECT_PATH, never from the cwd
 check_target_coverage are imported lazily from the repo checkout.
 
 Exit 0 = no forbidden axioms (and no transitive sorryAx when gated).
-Exit 1 = violation, source gap, lake-level vacuity, or a pin no target
-module carries -- see per-module breakdown printed above.
+Exit 1 = violation, source gap, lake-level vacuity, a pin no target module
+carries, or a pinned witness command the probe never MEASURED -- see the
+per-module breakdown printed above.
 """
 
 import os
@@ -278,7 +279,17 @@ for mod in modules:
               f"olean) : {probe_file}")
     n_decls = len(result["declarations"])
     total_enumerated += n_decls
-    if result.get("error"):
+    if result.get("witness_unmeasured"):
+        # La sonde a bien tourne (rc 0) mais une pin portee n'a laisse AUCUNE
+        # ligne de verdict : Lean ne l'a pas executee (#29546, garde R1). La
+        # mesure est INCOMPLETE -- l'ecrire « sonde a échoué » la confondrait
+        # avec un build rouge, et l'ecrire « 0 probed » la ferait passer pour
+        # une mesure propre a zero.
+        print(f"  declarations: (mesure incomplète -- "
+              f"{len(result['witness_unmeasured'])}/{len(carried)} pinned "
+              f"witness command(s) carried by the source without a verdict "
+              f"in the probe output)")
+    elif result.get("error"):
         # Une sonde qui a echoue n'a rien mesure (#29362). Compter ses noms
         # comme « 0 probed » ferait passer un nom epingle qui ne resout pas
         # -- donc un build rouge -- pour une mesure propre a zero.
@@ -323,7 +334,28 @@ for mod in modules:
             # Nommer les commandes temoins executees, separement du sample :
             # c'est la seule ligne qui prouve que la commande du fichier a
             # tourne (elle etait invisible a l'enumeration avant #29362).
-            print(f"  pinned witness commands (executed): {', '.join(carried)}")
+            #
+            # "executees" distingue PORTEES de MESUREES : en mode fichier, la
+            # liste des portees vient de l'analyseur textuel, celle des mesurees
+            # des lignes de verdict que Lean a reellement imprimees. Les deux
+            # listes sont rendues separement : une pin portee mais non
+            # mesuree (un `#exit` au-dessus, une commande dans une chaine
+            # multi-lignes) doit se lire comme un trou de mesure, pas comme
+            # une commande qui a tourne (#29546, reserve P3 de la revue
+            # NanoClaw). Le moteur la refuse (champ `error`), donc la jambe
+            # est rouge.
+            measured = result.get("witness_measured")
+            if measured is None:
+                # Banc de test / stub : le moteur ne connait pas cette notion.
+                measured = carried
+            unmeasured = [d for d in carried if d not in measured]
+            if unmeasured:
+                print(f"  pinned witness commands (carried by the source, "
+                      f"NOT measured): {', '.join(unmeasured)}")
+                print(f"  pinned witness commands (measured): "
+                      f"{', '.join(measured) if measured else '(none)'}")
+            else:
+                print(f"  pinned witness commands (executed): {', '.join(carried)}")
     elif result.get("error"):
         # Pas « non applicable » : la porte a bien ete interrogee, c'est la
         # sonde qui a echoue -- le bloc `error:` ci-dessous en nomme la cause.
@@ -338,7 +370,13 @@ for mod in modules:
     # measurements. Printing them bare made a dead build read as
     # "no forbidden axioms, no sorry" (ai-01 c.1044 on #10486: the gate
     # said "couldn't measure", not "clean despite flake"). Say so.
-    if result.get("error"):
+    #
+    # La garde R1 (une pin portee non mesuree) n'est PAS de ce cas : la
+    # sonde a reussi (rc 0), les axiomes sont MESURES, c'est la COUVERTURE
+    # qui est incomplete. Confondre les deux dirait « rien mesure » alors que
+    # les axiomes sont la -- et le trou serait cache derriere la bonne
+    # nouvelle.
+    if result.get("error") and not result.get("witness_unmeasured"):
         print(f"  axioms: (non mesuré -- échec de lookup, see error below)")
         print(f"  forbidden: (non mesuré -- échec de lookup)")
         print(f"  has_sorry: (non mesuré -- échec de lookup)")
