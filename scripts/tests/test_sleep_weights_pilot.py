@@ -1,0 +1,443 @@
+"""Tests de l'instrument PT-16 (#27376) : scelle, verdicts sans torch, sujet avec torch.
+
+Deux couches, pour deux environnements :
+
+* la couche **sans torch** tourne partout, y compris sur le lanceur de la CI des
+  `scripts/tests`, qui ne porte pas torch : empreinte du protocole scelle, plafond
+  de taille, et logique de verdict du rapport sur des `runs` synthetiques ;
+* la couche **avec torch** est ignoree quand torch manque : tailles et disjonction
+  des decoupes, positions de l'encodeur, masque causal et de remplissage, branche
+  inerte a `B = 0`, gradient dirige vers le seul expert, egalite des budgets,
+  determinisme d'un rejeu, formes de perte des bras.
+
+Aucun test n'ecrit dans le depot : les `runs` synthetiques vivent en memoire.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import pathlib
+import re
+import sys
+
+import pytest
+
+try:  # la CI des scripts/tests ne porte pas torch : la couche torch s'ignore alors
+    import torch
+except ImportError:  # pragma: no cover - depend de l'environnement, pas du code
+    torch = None
+
+RACINE = pathlib.Path(__file__).resolve().parents[2]
+RESEARCH = RACINE / "scripts" / "research"
+PROTOCOLE = RACINE / "docs" / "genai" / "pt16-sleep-poids-protocole.md"
+PLAFOND_LIGNES = 800
+SANS_TORCH = pytest.mark.skipif(torch is None, reason="torch absent de cet environnement")
+
+if torch is not None:
+    sys.path.insert(0, str(RESEARCH))
+
+
+def _charger(nom: str, chemin: pathlib.Path):
+    """Charge un module par son chemin, sans passer par sys.path."""
+    if not chemin.is_file():
+        pytest.skip(f"{chemin.name} absent de ce checkout")
+    spec = importlib.util.spec_from_file_location(nom, chemin)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def _source(nom: str) -> str:
+    chemin = RESEARCH / nom
+    if not chemin.is_file():
+        pytest.skip(f"{nom} absent de ce checkout")
+    return chemin.read_text(encoding="utf-8")
+
+
+def _constante(nom_module: str, constante: str) -> str:
+    """Lit une constante de module par AST : importer l'executeur demanderait torch."""
+    arbre = ast.parse(_source(nom_module))
+    for noeud in arbre.body:
+        if isinstance(noeud, ast.Assign) and any(
+            isinstance(c, ast.Name) and c.id == constante for c in noeud.targets
+        ):
+            return ast.literal_eval(noeud.value)
+    raise AssertionError(f"{constante} absente de {nom_module}")
+
+
+# --- Couche sans torch ---------------------------------------------------------------
+
+
+def test_empreinte_du_protocole_scelle() -> None:
+    """L'instrument embarque l'empreinte du document ; le document doit la porter (section 10)."""
+    if not PROTOCOLE.is_file():
+        pytest.skip("protocole absent de ce checkout")
+    attendue = _constante("sleep_weights_pilot.py", "PROTOCOLE_SHA256")
+    reelle = hashlib.sha256(PROTOCOLE.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    assert reelle == attendue, "le document scelle a bouge : nouvelle version datee requise"
+
+
+def test_scellements_versionnes() -> None:
+    """Les trois scellements sont enregistres : v1, v1.1 et v1.2, dans l'ordre."""
+    scellements = _constante("sleep_weights_pilot.py", "SCELLEMENTS")
+    assert list(scellements) == ["v1", "v1.1", "v1.2"]
+    assert len({v for v in scellements.values()}) == 3
+
+
+@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+def test_plafond_de_taille(nom: str) -> None:
+    """Le cliquet du depot plafonne un script neuf a 800 lignes, comptees par `splitlines`."""
+    assert len(_source(nom).splitlines()) < PLAFOND_LIGNES
+
+
+@pytest.mark.parametrize("nom", ["sleep_weights_toy.py", "sleep_weights_pilot.py", "sleep_weights_report.py"])
+def test_pas_de_codeql_inerte_ni_d_emoji(nom: str) -> None:
+    """Le depot interdit les commentaires `# codeql[...]` (inertes ici) et les emoji dans le code."""
+    texte = _source(nom)
+    assert "# codeql[" not in texte
+    assert not re.search(r"[\U0001F300-\U0001FAFF☀-➿]", texte)
+
+
+def test_rapport_sans_torch() -> None:
+    """Le rapport doit tourner sans torch : il ne l'importe ni directement ni par l'executeur."""
+    texte = _source("sleep_weights_report.py")
+    assert "import torch" not in texte
+    assert re.search(r"^\s*(import|from)\s+sleep_weights_pilot", texte, re.MULTILINE) is None
+
+
+def _feuille(valeur: float) -> dict:
+    return {"val": valeur, "test_id": valeur, "test_ood": valeur, "test_id_vraie": valeur}
+
+
+def _runs(par_bras: dict, ecrase: dict | None = None) -> dict:
+    """`runs` synthetique : cinq graines, onze bras.
+
+    `par_bras` donne soit une valeur unique, soit un dict par champ (`val`, `test_id`,
+    `test_ood`), le reste retombant a 0,5. `ecrase` remplace des cases precises.
+    """
+    ecrase = ecrase or {}
+    rapport = _rapport()
+    points = ("T0", "W1", "S1", "W2", "S2", "W3", "S3")
+    taches = ("tache0", "tache1", "tache2", "tache3")
+    graines = []
+    for graine in rapport.GRAINES:
+        bras = {}
+        for nom in rapport.BRAS:
+            reglage = par_bras.get(nom, 0.5)
+            mesures = {}
+            for point in points:
+                mesures[point] = {}
+                for tache in taches:
+                    base = reglage if isinstance(reglage, dict) else {"val": reglage, "test_id": reglage, "test_ood": reglage}
+                    feuille = _feuille(0.0) | base
+                    for champ in feuille:
+                        if (graine, nom, point, tache, champ) in ecrase:
+                            feuille[champ] = ecrase[(graine, nom, point, tache, champ)]
+                    mesures[point][tache] = feuille
+            bras[nom] = {"pas": {}, "secondes": {}, "reve": [], "mesures": mesures}
+        graines.append({"graine": graine, "bras": bras})
+    return {"protocole_sha256": "x", "scellements": {}, "graines": graines}
+
+
+#: Etat sain des bras qui portent une porte : `initial` dans sa bande, `seq` au-dessus de G1.
+SAIN = {
+    "initial": 0.25,
+    "seq": {"val": 0.95, "test_id": 0.95, "test_ood": 0.60},
+    "controle_permute": 0.90,
+}
+
+
+def _toutes_les_cases(graine: int, bras: str, champs=("val", "test_id", "test_ood", "test_id_vraie")) -> dict:
+    """Ecrase toutes les cases d'un bras pour une graine : sert a fabriquer un ecart de signe."""
+    return {
+        (graine, bras, point, tache, champ): 0.0
+        for point in ("T0", "W1", "S1", "W2", "S2", "W3", "S3")
+        for tache in ("tache0", "tache1", "tache2", "tache3")
+        for champ in champs
+    }
+
+
+def _rapport() -> object:
+    return _charger("rapport_verdicts", RESEARCH / "sleep_weights_report.py")
+
+
+def _temoin_permute_tenu(rapport) -> dict:
+    """Cases du temoin qui passent G2 (i) et (ii) : validation 0,90, vraie cle 0,10."""
+    return {
+        (g, "controle_permute", point, tache, champ): 0.90
+        for g in rapport.GRAINES
+        for point in ("T0", "W1", "S1", "W2", "S2", "W3", "S3")
+        for tache in ("tache0", "tache1", "tache2", "tache3")
+        for champ in ("val", "test_id", "test_ood")
+    } | {
+        (g, "controle_permute", point, tache, "test_id_vraie"): 0.10
+        for g in rapport.GRAINES
+        for point in ("T0", "W1", "S1", "W2", "S2", "W3", "S3")
+        for tache in ("tache0", "tache1", "tache2", "tache3")
+    }
+
+
+def test_h3_confirme_sur_ecart_unanime() -> None:
+    """H3 : `sommeil` devance `seq_calibre` de 0,30 sur chaque graine, portes tenues -> CONFIRME."""
+    rapport = _rapport()
+    runs = _runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, _temoin_permute_tenu(rapport))
+    resultat = rapport.construire(runs, {})
+    assert resultat["portes"]["toutes_ok"], resultat["portes"]
+    assert resultat["hypotheses"]["H3"]["verdict"] == rapport.CONFIRME
+    assert resultat["hypotheses"]["H3"]["moyenne"] == pytest.approx(0.30)
+
+
+def test_h3_infirme_si_les_signes_divergent() -> None:
+    """Un ecart moyen au seuil mais un signe contraire sur une graine : INFIRME, pas CONFIRME."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport) | _toutes_les_cases(0, "sommeil", ("val", "test_id", "test_ood"))
+    runs = _runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase)
+    resultat = rapport.construire(runs, {})
+    assert resultat["hypotheses"]["H3"]["verdict"] == rapport.INFIRME
+    assert "signes" in resultat["hypotheses"]["H3"]["raison"]
+
+
+def test_porte_g2_echouee_rend_tout_non_interpretable() -> None:
+    """Si le temoin permute garde sa reponse sous la vraie cle, G2 (ii) echoue et tout est nul."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport)
+    for g in rapport.GRAINES:
+        for t in ("tache1", "tache2", "tache3"):
+            ecrase[(g, "controle_permute", "S3", t, "test_id_vraie")] = 0.90
+    resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
+    assert not resultat["portes"]["G2"]["ok"]
+    assert all(
+        resultat["hypotheses"][h]["verdict"] == rapport.NON_INTERPRETABLE
+        for h in ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8")
+    )
+
+
+def test_porte_g0_hors_bande() -> None:
+    """`initial` a 0,05 sort de la bande [0,15 ; 0,35] : G0 echoue et la graine est ecartee."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport)
+    for point in ("T0", "W1", "S1", "W2", "S2", "W3", "S3"):
+        for tache in ("tache1", "tache2", "tache3"):
+            ecrase[(0, "initial", point, tache, "test_id")] = 0.05
+    resultat = rapport.construire(_runs(SAIN | {"initial": 0.25, "sommeil": 0.80, "seq_calibre": 0.50}, ecrase), {})
+    assert not resultat["portes"]["G0"]["ok"]
+    assert resultat["portes"]["G0"]["graines_ecartees"] == [0]
+
+
+def test_h8_est_une_tolerance() -> None:
+    """H8 est une tolerance : 0,03 de perte sur la tache 0 reste dans les 0,05 autorises."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport)
+    for g in rapport.GRAINES:
+        ecrase[(g, "sommeil", "T0", "tache0", "test_id")] = 0.80
+        ecrase[(g, "sommeil", "S3", "tache0", "test_id")] = 0.77
+    resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80}, ecrase), {})
+    assert resultat["hypotheses"]["H8"]["verdict"] == rapport.CONFIRME
+    assert resultat["hypotheses"]["H8"]["moyenne"] == pytest.approx(-0.03)
+
+
+def test_tolerance_refuse_une_seule_graine_hors_bande() -> None:
+    """La tolerance se lit par graine : une seule graine a -0,15 suffit a infirmer H8."""
+    rapport = _rapport()
+    ecrase = _temoin_permute_tenu(rapport)
+    for g in rapport.GRAINES:
+        ecrase[(g, "sommeil", "T0", "tache0", "test_id")] = 0.80
+        ecrase[(g, "sommeil", "S3", "tache0", "test_id")] = 0.65 if g == 7 else 0.80
+    resultat = rapport.construire(_runs(SAIN | {"sommeil": 0.80}, ecrase), {})
+    assert resultat["hypotheses"]["H8"]["verdict"] == rapport.INFIRME
+
+
+# --- Couche avec torch ----------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def toy():
+    if torch is None:
+        pytest.skip("torch absent")
+    import sleep_weights_toy
+
+    torch.set_num_threads(2)
+    return sleep_weights_toy
+
+
+@pytest.fixture(scope="module")
+def petit(toy):
+    return toy.Config(
+        d_model=32, n_layers=2, n_heads=2, d_ff=64, n_tasks=1, entities_task=24,
+        batch_pre=16, batch_wake=8, batch_sleep=8, steps_pre=12, steps_wake=6, steps_sleep=3,
+        lr_sleep=1e-2, dreams=4, dream_top_k=2, dream_random=1,
+        dream_isolated_steps=2, dream_restem_steps=3,
+    )
+
+
+@pytest.fixture(scope="module")
+def donnees(toy, petit):
+    taches = toy.generer_taches(0, petit)
+    return taches, toy.preparer(taches)
+
+
+def _coupe(items, n: int):
+    """Les `n` premiers exemples d'un `Items` (le dataclass ne se decoupe pas lui-meme)."""
+    return type(items)(items.ids[:n], items.length[:n], items.letter[:n])
+
+
+@pytest.mark.usefixtures("toy")
+class TestSujetJouet:
+    """Le sujet du protocole, verifie sur un modele reduit."""
+
+    @SANS_TORCH
+    def test_vocabulaire_et_gabarits(self, toy) -> None:
+        """Chaque jeton de gabarit a son identifiant, et tout identifiant tient dans le vocabulaire."""
+        assert toy.TAILLE_VOCAB == toy.MOT0 + len(toy.MOTS)
+        assert all(mot in toy.ID_MOT for p, s in toy.GABARITS for mot in (*p, *s))
+        assert max(toy.ID_MOT.values()) < toy.TAILLE_VOCAB
+        assert toy.LARGEUR >= max(len(p) + 1 + len(s) for p, s in toy.GABARITS) + 15
+
+    @SANS_TORCH
+    def test_decoupes_tailles_et_disjonction(self, toy, petit) -> None:
+        """Tailles de la section 4, et aucun triplet (gabarit, entite, ordre) commun a deux decoupes."""
+        taches = toy.generer_taches(0, petit)
+        t0, t1 = taches[0], taches[1]
+        assert (len(t0.train), len(t0.val), len(t0.test_id), len(t0.test_ood)) == (2304, 288, 288, 0)
+        assert (len(t1.train), len(t1.val), len(t1.test_id), len(t1.test_ood)) == (192, 96, 96, 96)
+        for decoupe in (t0.train, t0.val, t0.test_id):
+            assert len(set(decoupe)) == len(decoupe)
+        assert not set(t1.train) & (set(t1.val) | set(t1.test_id) | set(t1.test_ood))
+        assert not set(t1.train) & set(t1.test_ood)
+
+    @SANS_TORCH
+    def test_options_distinctes_et_correspondance_uniforme(self, toy, petit) -> None:
+        """Quatre options distinctes par enonce, et autant d'entites par valeur (chance a 1/4)."""
+        t1 = toy.generer_taches(0, petit)[1]
+        assert all(len(set(opts)) == 4 for _, _, opts in t1.train)
+        valeurs = sorted(t1.correspondance.values())
+        assert valeurs.count(valeurs[0]) == len(t1.correspondance) // len(t1.valeurs)
+
+    @SANS_TORCH
+    def test_encodeur_positions_de_cible(self, toy, donnees) -> None:
+        """`length` est la longueur de l'enonce, la lettre de reponse est au rang `length`."""
+        taches, _ = donnees
+        t1 = taches[1]
+        enc = toy.encoder(t1.train, t1.correspondance)
+        for i, (_, entite, opts) in enumerate(t1.train[:20]):
+            lg = int(enc.length[i])
+            assert int(enc.ids[i, lg]) == toy.LETTRES[int(enc.letter[i])]
+            assert int(enc.letter[i]) == opts.index(t1.correspondance[entite])
+            assert torch.all(enc.ids[i, lg + 1 :] == toy.PAD)
+
+    @SANS_TORCH
+    def test_masque_causal_et_remplissage(self, toy, petit, donnees) -> None:
+        """Changer un jeton tardif ne change pas les logits anterieurs ; le remplissage est muet."""
+        torch.manual_seed(0)
+        modele = toy.ModeleTroisNiveaux(petit)
+        _, enc = donnees
+        items = _coupe(enc[1].train, 4)
+        base = modele(items.ids, items.length, False, ())
+        lg = int(items.length[0])
+        autre = items.ids.clone()
+        autre[0, -1] = (int(autre[0, -1]) + 7) % toy.TAILLE_VOCAB
+        assert torch.allclose(base[0, :lg], modele(autre, items.length, False, ())[0, :lg])
+        rempli = items.ids.clone()
+        for i in range(rempli.shape[0]):
+            rempli[i, int(items.length[i]) + 1 :] = toy.PAD
+        assert torch.allclose(base[:, :lg], modele(rempli, items.length, False, ())[:, :lg])
+
+    @SANS_TORCH
+    def test_branche_inerte_a_b_zero(self, toy, petit, donnees) -> None:
+        """Un expert neuf a `B = 0` ne change rien, et son gradient n'arrive qu'a lui."""
+        torch.manual_seed(0)
+        modele = toy.ModeleTroisNiveaux(petit)
+        _, enc = donnees
+        items = _coupe(enc[1].train, 4)
+        assert torch.allclose(
+            modele(items.ids, items.length, False, ()), modele(items.ids, items.length, False, (0,))
+        )
+        toy.fixer_trainable(modele, modele.params_expert(0))
+        for p in modele.parameters():
+            p.grad = None
+        toy.perte(modele(items.ids, items.length, False, (0,)), items.length, items.letter).backward()
+        expert = modele.params_expert(0)
+        assert all(p.grad is not None for p in expert)
+        # a B = 0, seule la matrice B recoit un gradient non nul ; A reste a zero (init LoRA)
+        assert all(float(p.grad.abs().sum()) > 0 for p in expert[1::2])
+        assert all(float(p.grad.abs().sum()) == 0 for p in expert[0::2])
+        assert all(p.grad is None for p in modele.params_base())
+
+    @SANS_TORCH
+    def test_egalite_des_budgets(self, toy, petit, donnees) -> None:
+        """`sommeil`, `seq_calibre` et `replay` coutent le meme nombre de pas (section 5)."""
+        pilote = _charger("pilote_budgets", RESEARCH / "sleep_weights_pilot.py")
+        _, enc = donnees
+        modele, etat = pilote.pre_entrainer(0, enc[0].train, petit)
+        pas = {}
+        for bras in ("sommeil", "seq_calibre", "replay", "seq", "reinitialisation"):
+            res = pilote.run_arm(modele, etat, enc, bras, petit, 0)
+            pas[bras] = sum(v for k, v in res["pas"].items() if k in ("sommeil", "supplement"))
+        assert pas["sommeil"] == pas["seq_calibre"] == pas["replay"] == petit.steps_sleep
+        assert pas["seq"] == pas["reinitialisation"] == 0
+
+    @SANS_TORCH
+    def test_rejeu_identique(self, toy, petit, donnees) -> None:
+        """Deux executions du meme bras sous la meme graine rendent les memes mesures (section 10)."""
+        pilote = _charger("pilote_rejeu", RESEARCH / "sleep_weights_pilot.py")
+        _, enc = donnees
+        modele, etat = pilote.pre_entrainer(0, enc[0].train, petit)
+        a = pilote.run_arm(modele, etat, enc, "sommeil", petit, 0)
+        b = pilote.run_arm(modele, etat, enc, "sommeil", petit, 0)
+        assert a["mesures"] == b["mesures"]
+        assert a["pas"] == b["pas"]
+
+    @SANS_TORCH
+    def test_controle_permute_apprend_une_autre_cle(self, toy, donnees) -> None:
+        """Le temoin permute tire ses exemples sous sa cle, sans point fixe, sans sortir du vocabulaire."""
+        taches, _ = donnees
+        permutees = toy.taches_permutees(taches, 0)
+        assert permutees[0] is taches[0]
+        for vraie, permutee in zip(taches[1:], permutees[1:]):
+            assert all(permutee.correspondance[e] != vraie.correspondance[e] for e in vraie.correspondance)
+            assert all(permutee.correspondance[e] in permutee.valeurs for e in permutee.correspondance)
+            enc = toy.encoder(permutee.train[:32], permutee.correspondance)
+            assert int(enc.ids.max()) < toy.TAILLE_VOCAB
+
+    @SANS_TORCH
+    def test_formes_de_perte_par_bras(self, toy) -> None:
+        """Les trois formes de la section 6.2 : complete, sans imitation, hors politique."""
+        pilote = _charger("pilote_pertes", RESEARCH / "sleep_weights_pilot.py")
+        cfg = toy.Config()
+        assert pilote._forme_perte("sommeil", cfg) == {"alpha": cfg.alpha, "lam": cfg.lam, "imite": True}
+        assert pilote._forme_perte("sommeil_sans_lti", cfg) == {"alpha": 1.0, "lam": cfg.lam, "imite": False}
+        assert pilote._forme_perte("sommeil_hors_politique", cfg) == {
+            "alpha": cfg.alpha,
+            "lam": 0.0,
+            "imite": False,
+        }
+
+    @SANS_TORCH
+    def test_rever_rend_ses_comptes(self, toy, petit, donnees) -> None:
+        """Le dreaming rend ses comptes : reves, retenus, recompenses et pas consommes (section 6.2)."""
+        _, enc = donnees
+        torch.manual_seed(0)
+        modele = toy.ModeleTroisNiveaux(petit)
+        modele.remettre_a_zero(None)
+        compte = toy.rever(modele, enc[1].val, enc[1].train, 0, (0,), petit)
+        assert compte["reves"] == petit.dreams
+        assert compte["retenus"] == petit.dream_top_k + petit.dream_random
+        assert compte["pas"] >= petit.dream_isolated_steps * compte["retenus"]
+        assert compte["importance_max"] >= compte["importance_min"] >= 0
+
+
+@SANS_TORCH
+def test_meta_omet_la_config_sans_retenue(toy) -> None:
+    """Sans configuration retenue, l'en-tete ne publie pas la config par defaut (revue 6252659729)."""
+    pilote = _charger("sleep_weights_pilot_meta", RESEARCH / "sleep_weights_pilot.py")
+    modele = toy.ModeleTroisNiveaux(pilote.Config())
+    entete = pilote._meta(None, modele)
+    assert "config" not in entete
+    assert "config_absente" in entete and "aucun palier interpretable" in entete["config_absente"]
+    assert "memoire_crete_mib" in entete and "memoire_crete_mio" not in entete
+    assert all("steps_pre" not in cle for cle in entete)
+    avec = pilote._meta(pilote.Config(), modele)
+    assert avec["config"]["steps_pre"] == 0 and "config_absente" not in avec

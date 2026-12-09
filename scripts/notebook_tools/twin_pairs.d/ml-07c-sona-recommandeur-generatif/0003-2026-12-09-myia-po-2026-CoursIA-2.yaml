@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA-2
+python_sha: 54aa720b19fdfcc3eb5826ee389901c9a860cba0
+csharp_sha: 590b0f41961de212bf3308cf4c48be78b7c5c1e6
+content_python_sha: 05983898e1ebb032653a5c09c1114f276fd23d02d76e2f6783223f2eac7bdd47
+content_csharp_sha: 2e82d66c777a28740b5a6e71d6d001a46333ec4db1665de55846b187d88c581d
+reason: 'Relecture manuelle du seul changement depuis l attest 0002 : une ligne d
+  en tete declare maintenant la correspondance semantic. Aucun changement de code,
+  output, execution_count, metadata ou structure ; notebook re-execute apres l edition,
+  8 cellules reussies, 0 echec.'
+audit_kind: manual
