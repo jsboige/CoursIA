@@ -1,0 +1,10 @@
+- name: "Lean-17 Conway bridge to knots C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Portage BCL du portail Python : le jumeau recalcule les mesures deterministes de la grille Life et illustre la mutation sur un tangle jouet ; il ne charge ni SnapPy, ni KnotInfo, ni ressource reseau. Les faits topologiques affiches sont cites, pas recalcules."
+    - "La cellule Life C# reprend le planeur et les mesures de la source Python : population 5 aux temps t=0..4, mutation de moitie 5 -> 8, populations par colonne [1, 2, 2, 0, 0] -> [1, 2, 2, 2, 1], et symetrie axiale de population 5. Les valeurs sont recalculees et assertees localement."
+    - "Les exercices restent des stubs executables C.1. Le carnet C# compte 13 cellules dont 6 de code ; le carnet Python compte 14 cellules dont 6 de code. Les sorties ne sont pas revendiquees identiques : l'environnement .NET, la representation et l'absence de SnapPy different du Python."
+    - "Audit firsthand des deux cotes avant attestation ; l'audit et les empreintes exactes seront enregistres apres le commit des deux carnets."
