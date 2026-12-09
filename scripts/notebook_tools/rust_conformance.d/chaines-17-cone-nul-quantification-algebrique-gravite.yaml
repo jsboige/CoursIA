@@ -1,0 +1,64 @@
+# Conformité différentielle de Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite (portage Rust, std uniquement).
+#
+# Portage livré par la lane myia-po-2027:CoursIA-2 (c0328) : les 4 cellules
+# code du jumeau Python (indices 3, 7, 8, 11) sont portées en Rust std
+# (arithmétique exacte via un type Frac local, sans crate). Une mesure par
+# cellule qui imprime côté Python, égalité stricte du texte. Pas de jumeau
+# C# dans la famille Chaines.
+- name: "Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite"
+  family: "SciencesCalcul/Physique/Chaines"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3 (cone nul, spineur rang 1), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7 (identite rationnelle 257/302 <-> 106/45), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8 (contre-test aller-retour), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11 (reduction 212/45, rapport contre Sen), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
