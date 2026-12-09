@@ -2304,9 +2304,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedCo
 - Batterie causale : ICT-5/ICT-6; représentant interne et jambe énergie-libre : ICT-14; appareil antérieur : `ICT-Synthese-CrossSubstrat-Python`.
 - Module de compression : `ict` (chemin du module dans le dépôt).
 ",,,,,,,,8363c7fb92032078,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb,8c29c0c4,markdown,fr,eab0c72d271ec90b,"# ICT-16 — MDL / code en deux parties et bosse complexite-entropie
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb,8c29c0c4,markdown,fr,8e8df2d581f9b009,"# ICT-16 — MDL / code en deux parties et bosse complexite-entropie
 
-**Navigation** : [Index](README.md) | [17b — Grokking et compression](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) | Axe transverse : [ICT-MUH — le texte où Tegmark cite Schmidhuber](ICT-MUH-FibreTegmark-Python.ipynb)
+**Navigation** : [Index](README.md) | [17b — Grokking et compression](ICT-13b-Grokking-CompressionProgress-Python.ipynb) | Axe transverse : [ICT-MUH — le texte où Tegmark cite Schmidhuber](ICT-MUH-FibreTegmark-Python.ipynb)
 
 
 **Navigation** : [Index de la série](README.md) | Témoin transverse (lecture Tegmark/Schmidhuber) : [ICT-MUH](ICT-MUH-FibreTegmark-Python.ipynb)
@@ -2324,7 +2324,7 @@ ICT-0 a pose que l'integration ($\Phi$), la surprise ($F$) et la compression ($K
 5. **Gates falsifiables** : G6 (identite comptable MDL/zlib, **tenu**) + G7 (pic interieur de la bosse, **FAILED** -- le critere est ecrit pour pouvoir echouer, ce que l'ancien ne pouvait pas).
 6. **Trois exercices** (stub ; a completer).
 
-**Dependances** : `ict.mdl` (numpy-only), `ict.compression` (numpy + zlib). Pas de GPU, pas de Lean. Notebook executable end-to-end (les exercices sont stubs mais ne leveent pas d'exception -- règle C.1).",,,,,,,,eab0c72d271ec90b,,,,,,,,,,,,,,,
+**Dependances** : `ict.mdl` (numpy-only), `ict.compression` (numpy + zlib). Pas de GPU, pas de Lean. Notebook executable end-to-end (les exercices sont stubs mais ne leveent pas d'exception -- règle C.1).",,,,,,,,8e8df2d581f9b009,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb,548759d1,markdown,fr,8205fc90bb0acb4c,"## 1. Codelength d'une TPM : prior de Krichevsky-Trofimov
 
 Le prior KT pour une distribution multinomiale a $k$ categories ajoute $1/2$ a chaque compte, ce qui lisse les probabilites vers $1/k$ sans jamais atteindre zero. La codelength d'une ligne $n_{i,1}, \dots, n_{i,k}$ est la longueur du code optimal sous ce prior, c'est-a-dire $-\log_2$ de sa **vraisemblance marginale** :
@@ -22411,7 +22411,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.i
 def exercise3_dimension_superieure():
     """"""A implementer par l'etudiant.""""""
     pass",,,,,,,,33f8fb0d137a81ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,b23e7f19,markdown,fr,88b429c5eef098f4,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,b23e7f19,markdown,fr,32cc23aa1d9327f7,"## À retenir
 
 Cette 2eme case de la matrice inversee (#9533) a ete testee avec une
 pre-enregistrement explicite (`PR #9546 SHA 3f6590fa4`, verrouille avant
@@ -22431,12 +22431,12 @@ selon la meme discipline (1 case = 1 notebook = 1 PR).
 ## Voir aussi
 
 - `docs/ict/dissociations-matrix.md` -- matrice source (PR #9546 MERGED)
-- `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb`
+- `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb`
   -- substrat grokking (substrat candidat mentionne dans #9546)
 - `#9533` -- issue source (chantier 3/3, matrice inversee)
 - `#8182` -- tracker de veille grade C (jalon 2 reactivation post-test)
 - `#9553` -- case 1 (`s ⟂ pi`) testee par po-2023, MERGED 2026-08-05
-",,,,,,,,88b429c5eef098f4,,,,,,,,,,,,,,,
+",,,,,,,,32cc23aa1d9327f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb,efd04e0d,markdown,fr,6a5dff02b2fd556e,"# ICT -- Dissociation saillance / pregnance (case `s ⟂ π`)
 
 **Série ICT** | Précédent : [ICT-Greffe5-AttributionCausale](./ICT-Greffe5-AttributionCausale-Python.ipynb) | Suivant : [ICT-Dissociation-PhatSelfReference](./ICT-06b-Dissociation-PhatSelfReference-Python.ipynb) | [↑ Série ICT](README.md)
@@ -48774,20 +48774,20 @@ print(f""§4  : sondes @6000 fc2 -> MM {probe_table['fc2']['MM']:.2f}, LR {probe
       f""MMIID {probe_table['fc2']['MMIID']:.2f} (vs @100 MM {probe_table_early['fc2']['MM']:.2f})"")
 print(""Securite : aucun appel tl.load() dans ce carnet (tl.trace uniquement, modele en memoire)."")
 ",,,,,,,,e69898c616cbc5ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-000,markdown,fr,6956274bd344a4a7,"# ICT-49 — Machines de Gödel : l'auto-amélioration prouvée, en jouet honnête
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-000,markdown,fr,b4cd5d1a0043c67f,"# ICT-49 — Machines de Gödel : l'auto-amélioration prouvée, en jouet honnête
 
 *Strand Schmidhuber de la série ICT — See [#16775](https://github.com/jsboige/CoursIA/issues/16775) (volet D2), [#4588](https://github.com/jsboige/CoursIA/issues/4588).*
 
-**Navigation** : [Index](README.md) | Précédent dans le strand : [ICT-17b — Grokking et compression-progress](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) | Axe transverse : [ICT-MUH — Fibre Tegmark](ICT-MUH-FibreTegmark-Python.ipynb)
+**Navigation** : [Index](README.md) | Précédent dans le strand : [ICT-17b — Grokking et compression-progress](ICT-13b-Grokking-CompressionProgress-Python.ipynb) | Axe transverse : [ICT-MUH — Fibre Tegmark](ICT-MUH-FibreTegmark-Python.ipynb)
 
 **Idée centrale.** Une machine de Gödel (Schmidhuber 2003-2006) est un programme qui réécrit son propre code quand — et seulement quand — il a **prouvé**, dans un système formel axiomatisant son propre matériel, son environnement et sa fonction d'utilité, que la réécriture augmente l'utilité future. Le théorème cible (eq. 2 du papier) est `u[s(t1) | switch] > u[s(t1) | keep]` ; sa preuve déclenche `check()`, qui pose le switchbit et applique le switchprog. Ce carnet construit un **jouet exécutable** de chaque mécanisme, avec l'organe [`ict.goedel_machine`](ict/goedel_machine.py) : théorème cible, chercheur bias-optimal BIOPS, garde FAQ 7 contre le réécrivain d'utilité, optimalité globale du switch apparemment glouton (Th. 4.1), gel-réutilisation OOPS.
 
 **Résultat (honnête, falsifiable).** Tout ce qui suit est **mesuré**, pas raconté : le chercheur prouve le switch du levier et la marge prouvée (14) égale exactement le gain réalisé (14) ; le réécrivain d'utilité ne passe **jamais** — 0 feu sur les 9 331 techniques de l'espace borné, énumération exhaustive — et ce zéro a **deux causes distinctes**, mesurées séparément : la garde par fermeture (`SETSW`/`CHECK` n'acceptent que des `u` prouvés) *et* la borne de longueur (`L_MAX = 5`), qui exclut de l'espace toute technique contenant `BOGUS` — le squelette qui feutre occupe déjà les cinq places (section 8, item 3) ; l'écart de phases de découverte suit exactement le coût de codage (Th. 5.1 : Δc = 8 bits → 8 phases d'écart) ; le switch glouton est l'argmax de tous les candidats futurs et aucun second switch n'est prouvable ensuite (Th. 4.1) ; la technique gelée transfère sur une variante du monde à plusieurs ordres de grandeur de travail en moins (OOPS). Le carnet documente aussi **où le jouet triche** (section 8) : complétude du système formel sur son espace fini, auto-référence simplifiée, saturation straight-line du budget, et l'instruction du papier remplacée par une instruction inventée.
-",,,,,,,,6956274bd344a4a7,,,,,,,,,,,,,,,
+",,,,,,,,b4cd5d1a0043c67f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-001,markdown,fr,67cc4b4734a43f5d,"> **Statut épistémique.** Reproduction structurelle mesurée d'un article théorique (Schmidhuber, *Gödel Machines: Fully Self-Referential Optimal Universal Self-improvers*, 2006, arXiv:cs/0309048 — lecture intégrale, gisement Bibliographie IA). Le papier ne donne pas d'implémentation de référence : ce qui se confronte ici est la **structure** de chaque théorème (le théorème cible, le Th. 4.1, le Th. 5.1, la FAQ 7, l'OOPS du §5.2), pas des chiffres du papier. Chaque claim confronté est signalé ÉTABLI / NUANCÉ avec sa mesure. Le jouet est volontairement petit (T = 20 cycles, 9 331 techniques) : c'est un instrument pédagogique, pas une tentative d'implémentation à l'échelle.",,,,,,,,67cc4b4734a43f5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-002,markdown,fr,056f74f52da17d09,"## 0. Contexte — le strand Schmidhuber referme sa boucle
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-002,markdown,fr,ae063493a2ab84e4,"## 0. Contexte — le strand Schmidhuber referme sa boucle
 
-[ICT-17b](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) a éprouvé **expérimentalement** la thèse compression-progress de Schmidhuber (la jambe K de la série) : le grokking comme continuation de la compression. La machine de Gödel est le **second pilier** du même auteur : si la compression-progress dit *pourquoi* un apprenant s'améliore, la machine de Gödel dit *comment un programme peut s'améliorer lui-même de façon prouvée* — c'est à ce jour la seule construction où « auto-modification sûre » n'est pas une heuristique mais un théorème.
+[ICT-17b](ICT-13b-Grokking-CompressionProgress-Python.ipynb) a éprouvé **expérimentalement** la thèse compression-progress de Schmidhuber (la jambe K de la série) : le grokking comme continuation de la compression. La machine de Gödel est le **second pilier** du même auteur : si la compression-progress dit *pourquoi* un apprenant s'améliore, la machine de Gödel dit *comment un programme peut s'améliorer lui-même de façon prouvée* — c'est à ce jour la seule construction où « auto-modification sûre » n'est pas une heuristique mais un théorème.
 
 Deux ponts internes au dépôt :
 
@@ -48795,7 +48795,7 @@ Deux ponts internes au dépôt :
 - **La veine vericoding.** Ce carnet alimente [#16741](https://github.com/jsboige/CoursIA/issues/16741) (veine B) : la self-modification prouvée est le cas limite extrême d'un système qui certifie ses propres changements.
 
 Ce que le carnet **ne fait pas** : implémenter une machine de Gödel réaliste (les constantes du papier sont astronomiques, §6.4) ni comparer à AIXI/HSEARCH (le papier le fait en prose, §6.4 du papier — item 3, « Gödel Machine vs HSEARCH and AIXI(t,l) » ; la section 9 **du carnet** est celle des exercices). Il rend chaque théorème **falsifiable sur un exemple fini**,
-",,,,,,,,056f74f52da17d09,,,,,,,,,,,,,,,
+",,,,,,,,ae063493a2ab84e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-003,markdown,fr,7f3470eb60d61fad,"## 1. Le formalisme en jouet — storage, axiomes, instructions
 
 La vraie machine maintient un *storage* `s(t)` : état matériel, programme `p` (qui contient le chercheur de preuves), et le théorème courant. Six instructions (§3.2 du papier) : `get-axiom(n)`, `apply-rule(k,m,n)`, `delete-theorem(m)`, `set-switchprog(m,n)`, `check()`, `state2theorem(m,n)`. Le jouet [`ict.goedel_machine`](ict/goedel_machine.py) en implémente six instances (`GETAX`, `RULE`, `CHECK`, `BOGUS`, `STATE2THM`, `SETSW`), mais la correspondance n'est **pas** bijective : le jouet n'implémente pas `delete-theorem` — son dispatcher conserve pour elle une branche morte — et la remplace par `BOGUS`, l'attaquant de la FAQ 7 (section 5). C'est une instruction **inventée**, sans contrepartie dans le papier (section 8, item 7) :
@@ -49047,7 +49047,7 @@ MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-P
 #           minuscule ici, mais reel a l'echelle du papier.
 # TODO etudiant
 print(""Exercice a completer : monde C sans amelioration prouvable, prix du gel d'OOPS."")",,,,,,,,84c12fa2322b1980,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-031,markdown,fr,23c987b1481c3cbf,"## 10. Conclusion et ponts
+MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-031,markdown,fr,6767b256bd93b156,"## 10. Conclusion et ponts
 
 **Ce que le jouet établit (mesuré)** : chaque théorème structurel du papier tient sur un exemple fini et falsifiable — le switch prouvé (marge = gain, G1), la garde anti-réécriture (0 feu BOGUS sur 9 331 — par la fermeture *et* par la borne de longueur, G2), la loi `1/P(w)` (écart de phases exact, G3), l'optimalité globale du greedy (argmax + stationnarité, G4), le transfert OOPS. La construction est déterministe de bout en bout : chaque ré-exécution du carnet redonne exactement ces chiffres.
 
@@ -49055,13 +49055,13 @@ MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-P
 
 **Ponts** :
 
-- [ICT-17b — Grokking et compression-progress](ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) : l'autre pilier du strand Schmidhuber — la compression comme moteur de l'apprentissage, éprouvée à l'entraînement.
+- [ICT-17b — Grokking et compression-progress](ICT-13b-Grokking-CompressionProgress-Python.ipynb) : l'autre pilier du strand Schmidhuber — la compression comme moteur de l'apprentissage, éprouvée à l'entraînement.
 - [ICT-46 — Strate 7, Free Coordinates](ICT-46-Strate7-FreeCoordinates-Python.ipynb) : les degrés de liberté qu'un système garde ouverts — l'auto-modification prouvée est le cas où l'ouverture est *contrôlée par théorème*.
 - [ICT-Argumentation-TruthMaintenance-Python](ICT-Argumentation-TruthMaintenance-Python.ipynb) : la révision de croyances sans preuve formelle — le contraste opérationnel du switchbit.
 - Veine vericoding [#16741](https://github.com/jsboige/CoursIA/issues/16741) : la self-modification certifiée comme cas limite extrême.
 - La numérotation de Gödel et le lemme diagonal, instrumentés : organe [`ict.godel_demonstration`](ict/godel_demonstration.py).
 **Suivant dans la série** : [ICT-50 — Origami Wolfram pli 2 : la règle 30 comme générateur d'aléa, la règle 110 et son universalité](Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb) mesure la thèse empirique de Wolfram 1986 et expose le théorème de Cook 2004 — le partage entre ce qui se mesure et ce qui se prouve, poursuivi.
-",,,,,,,,23c987b1481c3cbf,,,,,,,,,,,,,,,
+",,,,,,,,6767b256bd93b156,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb,cell-ict49-032,markdown,fr,5c8b9188c8e010f7,"## 11. Références
 
 - **Schmidhuber, J. (2006).** *Gödel Machines: Fully Self-Referential Optimal Universal Self-improvers.* arXiv:cs/0309048v5 (TR IDSIA-19-03, version 2006). Lecture intégrale archivée — `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Deep Learning Foundations\2006 - Schmidhuber - Goedel Machines.pdf`. C'est la source primaire de toutes les citations du carnet (eq. 1-2, Th. 4.1, Method 5.1, Th. 5.1, §3.2, §4.4, §5.2, §6.4, FAQ 7).

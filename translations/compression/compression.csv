@@ -4630,7 +4630,7 @@ complexité de la chaîne, ou seulement la difficulté que **ce** compresseur a 
 MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_17,code,fr,c1c0d4689a141ec7,"# TODO etudiant : construire la chaine transformee, mesurer avec `longueurs`,
 # comparer aux cas de la section 3, et repondre avec les chiffres.
 resultat_exercice_3 = None",,,,,,,,c1c0d4689a141ec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,ae816a3e4ab25048,"## À retenir
+MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,3c32967823e50a3a,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
@@ -4688,12 +4688,12 @@ comme prérequis. Pour prolonger :
 
 - **Carnet voisin** : [Compression-05 — compression des modèles](Compression-05-MLCompression-Python.ipynb),
   la même facture appliquée aux poids d'un réseau.
-- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb),
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
-",,,,,,,,ae816a3e4ab25048,,,,,,,,,,,,,,,
+",,,,,,,,3c32967823e50a3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,9d7d55e6,markdown,fr,ed26120de94004c5,"# Compression-01b — Kraft et McMillan en Lean 4 : le carnet compagnon du lake
 
 Ce carnet est le **compagnon exécutable** du lake `Compression_lean` (EPIC #18706, décision D4) : il importe les modules `PrefixCodes`, `Decode` et `McMillan` **réels** du lake et les fait travailler — aucune définition n'est recopiée, ce que vous voyez exécuter est le livrable formel lui-même.
@@ -13103,7 +13103,7 @@ var ex3 = MesurerChaineTransformee(System.Text.Encoding.ASCII.GetBytes(Machin.De
 if (ex3 == null) Console.WriteLine(""Exercice 3 à compléter"");
 else foreach (var kv in ex3) Console.WriteLine($""{kv.Key} : {kv.Value} octets"");
 ",,,,,,,,b0a9d81ed65b67a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,ee7d31627f8c2e83,"## À retenir
+MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,2f4e265ed80eaf0b,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
@@ -13161,14 +13161,14 @@ comme prérequis. Pour prolonger :
 
 - **Carnet voisin** : [Compression-05 — compression des modèles](Compression-05-MLCompression-Python.ipynb),
   la même facture appliquée aux poids d'un réseau.
-- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb),
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
 
 > Carnet issu de l'EPIC #26534.
-",,,,,,,,ee7d31627f8c2e83,,,,,,,,,,,,,,,
+",,,,,,,,2f4e265ed80eaf0b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,a23644f6,markdown,fr,c522ff3178d77aea,"# Compression-07 — Le triage par le LLM : recettes inversables d'opérations réelles
 
 **Navigation** : [Index de la série](README.md) | [Compression-06 — MDL et complexité de Kolmogorov](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Version Python](Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb) | [07b — Triage sous Semantic Kernel](Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
