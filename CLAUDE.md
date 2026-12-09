@@ -51,7 +51,7 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 - **GenAI** (`genai-config`) : — (prescriptions portées par la règle et [genai-services.md](docs/genai/genai-services.md)).
 - **Lean / GameTheory** (`wsl-kernels` · `lean-merge-discipline` · `lean-i18n` · `lean-lakes-doctrine`) : docstrings FR par défaut, jumeau `_en` byte-identique hors commentaires.
 - **Python** (`codeql-suppressions-inertes`) : un commentaire `# codeql[rule-id]` est inerte ici — ne pas en ajouter, ne pas en déplacer.
-- **Sous-modules** (`submodule-maintenance`) : périmètre = les cinq dépôts de `.gitmodules` ; commiter DEDANS, pusher, PUIS bumper le pointeur parent.
+- **Sous-modules** (`submodule-maintenance`) : périmètre = les cinq dépôts de `.gitmodules` ; commiter DEDANS, pusher, PUIS bumper le pointeur parent ; bump **hebdomadaire** (R2).
 - **SOTA** (`sota-not-workaround`) : aucune sortie de contournement dégradée committée sans verdict écrit (SOTA-OK / RECOVERABLE-* / INTRINSIC) ; le moteur se démontre sur un problème non dégénéré ; jamais maquiller une sortie — réparer la cause et ré-exécuter.
 - **Anti-régression** (`anti-regression`) : jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée, trois tactiques tentées et PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`.
 - **Code style** (`code-style`) : pas d'emoji (code, fichiers générés, messages de commit) ; PEP 8 + type hints (Python 3.10+), .NET 9, notebooks committés avec leurs sorties.

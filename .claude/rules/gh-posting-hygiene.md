@@ -23,16 +23,7 @@ Après tout POST d'un corps de fichier, **relire le corps publié** et vérifier
 1. **Longueur** : un corps < 100 caractères après un POST de fichier = le piège `-f body=@` a tiré.
 2. **Structure** (#17326) : le corps publié ne doit **pas parser en objet JSON portant une clé `body`** — c'est le payload JSON complet passé comme corps, le vrai corps échappé à l'intérieur d'une valeur de chaîne. Le corps publié est alors **long** (la garde de longueur est structurellement aveugle) et se présente comme un bloc JSON plausible.
 
-```bash
-gh api repos/jsboige/CoursIA/issues/comments/<id> --jq '.body | length'
-# prédicat structurel (membre 2) — PAYLOAD-TRAP si le corps entier est l'objet payload :
-gh api repos/jsboige/CoursIA/issues/comments/<id> --jq .body | python -c "import json,sys
-try:
-    p = json.loads(sys.stdin.read()); trap = isinstance(p, dict) and isinstance(p.get('body'), str)
-except Exception:
-    trap = False
-print('PAYLOAD-TRAP' if trap else 'OK')"
-```
+Commandes de contrôle (longueur, prédicat structurel) : [détail](../../docs/reference/gh-posting-hygiene-detail.md#slim-29600-garde-tranche4b) ; les deux prédicats sont aussi portés par `scripts/ci/check_gh_comment_traps.py` (section suivante).
 
 ## Règle 3 — remédiation PATCH
 
@@ -49,7 +40,7 @@ python scripts/ci/check_gh_comment_traps.py            # fenêtre 48 h + PRs ouv
 python scripts/ci/check_gh_comment_traps.py --json     # verdict machine + ids + commandes de fix
 ```
 
-L'organe couvre **les deux membres** de la famille — le littéral `@<path>` (commentaires + bodies de PRs) et le payload-JSON-comme-corps (commentaires + bodies de PRs ouvertes, l'endpoint commentaires ne voit jamais un body de PR). Verdicts : `TRAPPED` (exit 1, liste + commande PATCH, corps extrait pour membre 2) · `CLEAN` · `UNKNOWN` (réseau — jamais un rouge forge, #14849). Le critère d'escalade NanoClaw (« 3ᵉ occurrence ») se mesure avec cet organe.
+L'organe couvre **les deux membres** de la famille — littéral `@<path>` et payload-JSON-comme-corps, commentaires et bodies de PRs. Verdicts : `TRAPPED` (exit 1, liste + commande PATCH) · `CLEAN` · `UNKNOWN` (réseau — jamais un rouge forge, #14849). Le critère d'escalade NanoClaw (« 3ᵉ occurrence ») se mesure avec cet organe. Périmètre exact et recoupements : [détail](../../docs/reference/gh-posting-hygiene-detail.md#slim-29600-garde-tranche4b).
 
 ## Incidents de référence
 

@@ -75,6 +75,26 @@ commit pinné.
 > les trois sous-modules Solidity ci-dessus (forge-std, openzeppelin-contracts,
 > account-abstraction) ; ce n'est pas une bibliothèque tierce à part entière.
 
+## 3 bis. Dépendances crates.io des carnets Rust (non vendored)
+
+Les carnets `*-Rust.ipynb` déclarent leurs dépendances par `:dep` en tête de
+carnet (noyau `evcxr`). Elles sont **résolues à la compilation**, jamais copiées
+dans le dépôt : aucune ligne de leur code source n'entre dans l'arbre. Les
+licences ci-dessous sont celles du champ `license` de crates.io, lues à la date
+de relevé ; le tableau ne recense que les crates sous copyleft — les crates
+sous MIT ou Apache-2.0 ne sont pas listées ici.
+
+| Crate | Version | Licence (SPDX) | Branche retenue | Carnet | Copyright |
+|-------|---------|----------------|-----------------|--------|-----------|
+| [pddl](https://crates.io/crates/pddl) | 0.5.0 | **EUPL-1.2 OR MPL-2.0** | MPL-2.0 (copyleft limité aux fichiers du crate) | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
+| [miniplan](https://crates.io/crates/miniplan) | 0.5.0 | **EUPL-1.2** | — | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
+
+> **Conditions d'usage** (décision du mainteneur du 29/11, #29310) : dépendance
+> crates.io uniquement, **sans vendoring** ; une ligne dans cette table à
+> l'introduction du crate dans un carnet ; aucune clause additionnelle connue
+> sur ces deux crates au relevé du 2026-12-09. Dépendre d'une crate sous EUPL
+> ne place pas le code du dépôt sous EUPL.
+
 ## 4. Dépendances Lake (Lean)
 
 Les projets Lean déclarent leurs dépendances dans `lakefile.lean` / `lake-manifest.json`.
