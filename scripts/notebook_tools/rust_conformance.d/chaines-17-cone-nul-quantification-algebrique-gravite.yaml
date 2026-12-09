@@ -3,8 +3,9 @@
 # Portage livré par la lane myia-po-2027:CoursIA-2 (c0328) : les 4 cellules
 # code du jumeau Python (indices 3, 7, 8, 11) sont portées en Rust std
 # (arithmétique exacte via un type Frac local, sans crate). Une mesure par
-# cellule qui imprime côté Python, égalité stricte du texte. Pas de jumeau
-# C# dans la famille Chaines.
+# cellule qui imprime côté Python, égalité stricte du texte. Le jumeau C#
+# existe et est suivi par twin_pairs.d ; ce registre-ci ne couvre que le
+# couple Python <-> Rust.
 - name: "Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite"
   family: "SciencesCalcul/Physique/Chaines"
   python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb
