@@ -279,7 +279,7 @@ The lister `python scripts/ci/list_scope_swallowed_issues.py` (`--json`, `--all-
 |---|---|---|
 | **`main`** | **INTERDIT**, sans exception d'urgence | `allow_force_pushes: false` — GitHub **refuse** le push. C'est le serveur qui tranche, pas une consigne |
 | **Branche de PR (`feature/*`, `fix/*`, `docs/*`) à lane unique** | **AUTORISÉ**, `--force-with-lease` préféré | aucune protection plateforme : c'est la discipline de lane qui répond |
-| **Branche manipulée par plusieurs agents de front** | **INTERDIT** | un `[CLAIMED]` d'une autre lane sur l'issue vaut « plusieurs agents » → [lane-claim-protocol.md](lane-claim-protocol.md) |
+| **Branche manipulée par plusieurs agents de front** | **INTERDIT** | un `[CLAIMED]` d'une autre lane sur l'issue vaut « plusieurs agents » → [lane-claim-protocol.md](../../.claude/rules/lane-claim-protocol.md) |
 
 - **L'alternative merge d'abord, quand elle existe** : `git merge origin/main`, `gh pr update-branch`, cherry-pick, revert, nouveaux commits. Le force-push est le dernier recours, jamais le réflexe de rebase par défaut.
 - **`gh pr update-branch` ne remet PAS le plancher DWELL à zéro quand la fusion est sans conflit** (#16149) : le plancher se mesure par `last_authoritative_committed_at` (le dernier commit qui **modifie le côté PR**) — les fusions de rafraîchissement **prouvées content-free** sont sautées, tout le reste (conflit résolu à la main, rebase, preuve indisponible) **ré-arme**. **Rafraîchir une branche propre pour récupérer un fix de `main` est donc gratuit** ; sur une PR dont le **seul** rouge est `DWELL`, le geste gratuit est de rejouer la jambe (`gh run rerun <run_id> --job <job_id>`). Prédicat conjonctif, cadence du balayage et récit de la correction : [git-workflow-detail.md §4](../../docs/reference/git-workflow-detail.md#4-dwell--pourquoi-update-branch-ne-re-arme-plus-le-plancher-16962).
@@ -291,7 +291,7 @@ The lister `python scripts/ci/list_scope_swallowed_issues.py` (`--json`, `--all-
 - **`update-branch` périme tout dossier exact-head** (`[ADJOINT PREFLIGHT]`) : stabiliser la branche, **puis** écrire le dossier à la tête exacte, **puis** merger aussitôt, branche gelée entre les deux. Ordre détaillé : [détail](../../docs/reference/git-workflow-detail.md#slim-29600-dossier-ordre).
 - **`--force-with-lease` plutôt que `--force`** ([détail §1](../../docs/reference/git-workflow-detail.md)).
 - **Jamais de `reset --hard`** sur `main` ni sur une branche partagée.
-- **Un secret déjà commité ne se répare PAS par réécriture d'historique** : branche propre + cherry-pick, et **rotation de la clé** (cf [secrets-hygiene.md](secrets-hygiene.md) règle 5).
+- **Un secret déjà commité ne se répare PAS par réécriture d'historique** : branche propre + cherry-pick, et **rotation de la clé** (cf [secrets-hygiene.md](../../.claude/rules/secrets-hygiene.md) règle 5).
 
 **`allow_force_pushes` n'est pas lisible sans droit admin** : un 404 sur `branches/main/protection` est une question, pas une absence mesurée (#9991) ; [détail](../../docs/reference/git-workflow-detail.md#slim-29600-allow-force-pushes).
 
@@ -339,6 +339,6 @@ python scripts/ci/install_prune_task.py --install       # une fois par machine :
 
 **L677-L4 ★★** — le **body de PR se génère HORS worktree** : scratchpad `<scratchpad-dir>/c<NNN>_pr_body.md` + `gh pr create --body-file <scratchpad-path>`. Jamais un `PR_BODY.md` / `BODY.md` **dans** le worktree, qu'un `git add .` stagerait et qu'un rebase ou amend ramènerait dans un commit de code. Vérifier `git status` avant tout `git add .` : pas de `*.md` orphelin de body dans les fichiers tracés.
 
-Autres leçons ancrées (L721 stale-tracker, L740 cron 7 j, L898 collision cross-lane) : [proactive-coordination.md](proactive-coordination.md) §Leçons ancrées.
+Autres leçons ancrées (L721 stale-tracker, L740 cron 7 j, L898 collision cross-lane) : [proactive-coordination.md](../../.claude/rules/proactive-coordination.md) §Leçons ancrées.
 
 **Provenance** : fragments déportés = lignes de la base `7a558e4d7ce8` — [détail §Levier B](../../docs/reference/git-workflow-detail.md).

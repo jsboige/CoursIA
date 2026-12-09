@@ -220,6 +220,13 @@ Conséquence opérationnelle : **c'est à l'agent de juger s'il peut prendre le 
 
 Mapping `model` → moteur par machine, mécanisme concret (`Read` d'image / screenshot Playwright), couplage sweep-MiniMax ↔ jugement-ai-01, incident fondateur : [cluster-agents.md](cluster-agents.md).
 
+Compléments verbatim, déportés par la tranche 1 : ces trois paragraphes vivaient dans la règle et n'avaient pas été repris par le déport de la tranche 4b.
+
+Toute tache dont la valeur depend du **rendu visuel** (galeries de figures README, plots de notebook, sorties d'images GenAI, layout de slides, diagrammes) voit son **QA visuel** confie a un agent **qui voit**. **Jamais** valide text-only : un `test -f` confirme l'**existence**, PAS le **rendu**.
+
+**`sk-agent` en vision indirecte** : au mieux un complement, jamais la preuve qui remplace un regard ; verifier d'abord ce qu'il rend sur l'artefact vise ([detail](../../docs/reference/subagent-launch-detail.md#slim-29600-sk-agent)).
+
+Le defaut a attraper (cf [sota-not-workaround.md](../../.claude/rules/sota-not-workaround.md) Prong A) : figure reduite a des blocs plats / image blanche / placeholder / render casse **alors que le vrai outil etait invocable** → RECOVERABLE-MACHINE ou -LOCAL, **regenerer**, jamais consacrer.
 
 ## Corps de la règle, déporté le 2026-12-09 (amincissement #29600, tranche 1)
 
@@ -264,8 +271,8 @@ Corps verbatim déporté le même jour par la **tranche 4b** : voir [slim-29600-
 
 ## Voir aussi
 
-- [coordinator-discipline.md](coordinator-discipline.md) — ai-01 merge actif, no-languishing
-- [proactive-coordination.md](proactive-coordination.md) — side-tracks via sous-agents specialistes async
-- [verify-before-claiming.md](verify-before-claiming.md) — cross-check G.1, ne pas propager un claim non verifie
-- [exercise-example-labeling.md](exercise-example-labeling.md) — labeling par contenu (jugement non delegable)
+- [coordinator-discipline.md](../../.claude/rules/coordinator-discipline.md) — ai-01 merge actif, no-languishing
+- [proactive-coordination.md](../../.claude/rules/proactive-coordination.md) — side-tracks via sous-agents specialistes async
+- [verify-before-claiming.md](../../.claude/rules/verify-before-claiming.md) — cross-check G.1, ne pas propager un claim non verifie
+- [exercise-example-labeling.md](../../.claude/rules/exercise-example-labeling.md) — labeling par contenu (jugement non delegable)
 - [subagent-launch-detail.md](../../docs/reference/subagent-launch-detail.md) — lancement : mesure, prescription, residus, passages deplaces (§5)
