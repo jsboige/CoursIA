@@ -424,9 +424,24 @@ def test_regenerate_step_reroots_on_moving_main(
         "catalog-cron.yml: the re-root must reset the branch onto the fetched "
         "`origin/main` base (never rebase the bot commit, #10373)."
     )
-    assert 'if [ "$(git rev-parse origin/main)" = "$base" ]' in block, (
+    assert 'head="$(git rev-parse origin/main)"' in block and 'if [ "$head" = "$base" ]' in block, (
         "catalog-cron.yml: the loop does not re-read origin/main after "
         "generation; the base is never proved current before the push."
+    )
+    # A movement of `main` is not a conflict -- a conflict is. The loop must
+    # decide on the current main with two probes (2026-12-09, #28962) : the
+    # mergeability of the delivery, and the absence of published phantom
+    # paths. Measured on origin/main : 534 commits in 4 days, so the former
+    # condition ("main did not move") could never hold.
+    assert "git merge-tree --write-tree" in block, (
+        "catalog-cron.yml: the loop must probe whether the delivery merges "
+        "cleanly with the current main; a conflicting PR gets no CI run and "
+        "therefore no required `PR gate` (#28962)."
+    )
+    assert "check_catalog_freshness.py --revision" in block, (
+        "catalog-cron.yml: the loop must probe whether the delivery publishes "
+        "a path the current main has deleted or renamed -- the phantom paths "
+        "of the audit of 2026-12-08 (#28962)."
     )
     # Exhausting the bound is a named failure, not a silent stale push.
     assert "Catalog base unstable" in block and "exit 1" in block, (

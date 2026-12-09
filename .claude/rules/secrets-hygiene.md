@@ -1,66 +1,38 @@
 # Secrets hygiene — content-based, pas path-based
 
-S'applique a **tous les agents** ecrivant du code dans le repo.
+S'applique a **tous les agents** ecrivant du code dans le repo. Detail (incident, regex, postmortem) : [secrets-and-coord-detail.md §1](../../docs/reference/secrets-and-coord-detail.md#1-secrets-hygiene--content-based-pas-path-based).
 
-## Regle HARD
+## Regles HARD
 
-1. **Secrets vivent UNIQUEMENT dans des fichiers gitignored** (`.env`, `.secrets/<name>`).
+1. **Secrets uniquement dans des fichiers gitignored** (`.env`, `.secrets/<name>`).
+2. **Jamais de literaux inline** dans `.py`/`.ipynb`/`.cs`/`.json`/`.yml`/`.md` : `API_KEY = "sk-..."`, `TOKEN = "ghp_..."`, `KEY = "AIza..."` ; **`os.getenv("KEY", "<literal>")`** (pattern qui a deja leak, 2026-05-14, commit `b34e3a05`) ; URLs `https://user:password@host/...` ; tokens en commentaire, meme en exemple.
+3. **Forme correcte** : `os.getenv("KEY")` sans default, `raise ValueError(...)` si manquant.
+4. **Pas de push direct sur `main`** ([git-workflow.md](git-workflow.md)).
+5. **Leak detecte** : jamais `git revert` (l'historique garde le secret) — **rotation immediate** chez le provider, branche propre par cherry-pick, postmortem de l'agent responsable.
+6. **Ne jamais hand-editer une SORTIE de cellule committee — corriger la cause et RE-EXECUTER** (mandat user 2026-06-22). Scrubber ou maquiller un `outputs` falsifie la preuve d'execution et le materiel resaute a la prochaine execution. Fix hors perimetre : **tracker par issue**, ne pas scrubber en attendant. Trier la cause — **(A) env/cwd** : re-exec dans un cwd normalise (`papermill --cwd`) ou imprimer le `basename` ; **(B) outil manquant / cellule cassee** : installer l'outil puis re-exec (RECOVERABLE-LOCAL, [sota-not-workaround.md](sota-not-workaround.md) §F/§H) ; **(C) source-leak** : corriger la source puis re-exec — jamais `key[:N]`, jamais le chemin absolu.
 
-2. **JAMAIS de literaux inline** dans `.py`/`.ipynb`/`.cs`/`.json`/`.yml`/`.md` :
-   - `API_KEY = "sk-..."`, `TOKEN = "ghp_..."`, `KEY = "AIza..."`
-   - **`os.getenv("KEY", "<literal-secret-as-fallback>")`** — pattern recurrent qui a deja leak (incident 2026-05-14, commit `b34e3a05`)
-   - URLs avec credentials : `https://user:password@host/...`
-   - Tokens en commentaires meme en exemple
+   **Trois normalisations manuelles tolerees, et trois seulement** : `metadata.papermill.input/output_path` au `basename` (metadata, pas une sortie) ; quantbooks QC (non executables via MCP) ; `probeAddresses` banner strip apres re-exec .NET — `python scripts/notebook_tools/strip_probe_banner.py --apply <path>`, systematiquement avant commit. **Bot-review** : hand-edit d'une sortie hors ces trois cas = `CHANGES_REQUESTED`, et `APPROVED` dessus = complaisance ([pr-review-discipline.md](pr-review-discipline.md) §H). Exemples et incidents : [§1.6](../../docs/reference/secrets-and-coord-detail.md#16-stop--repair--jamais-hand-editer-une-sortie-de-cellule-regle-6-mandat-user-2026-06-22).
 
-3. **Pattern correct** : `os.getenv("KEY")` sans default, `raise ValueError(...)` si manquant.
+   **Hooks pre-commit** (`.pre-commit-config.yaml`, #19334) : deterministes et traces, ce ne sont pas des retouches manuelles ; un futur hook de strip demande sa propre revue et le sign-off user (CLAUDE.md §A).
 
-4. **Pas de direct push sur `main`** (cf [git-workflow.md](git-workflow.md)) — contourne la PR review.
-
-5. **Si leak detecte** : NE PAS `git revert` (l'historique garde le secret). **Rotater la cle immediatement** chez le provider, creer une branche clean via cherry-pick. Postmortem agent responsable obligatoire.
-
-6. **NE JAMAIS hand-editer une SORTIE de cellule committee — corriger la cause et RE-EXECUTER (HARD, mandat user 2026-06-22).** Scrubber / redacter / maquiller a la main une **sortie de cellule** (`outputs` = compte-rendu de ce que le code a reellement produit) est **BANNI** : c'est **falsifier la preuve d'execution = malhonnete**, et le materiel resaute a la prochaine exec. Quoi que contienne l'output indesirable (secret, prefixe de cle, chemin machine, render casse), la **seule** voie honnete = **corriger la cause + RE-EXECUTER** (Stop & Repair, cf CLAUDE.md section F ; [[feedback-no-cell-output-scrubbing]]). Fix hors-scope PR : **tracker par issue**, ne PAS scrubber en attendant. Trier la CAUSE (le scanner ne la distingue pas) :
-   **(A) env / cwd** -> re-exec dans un cwd normalise (papermill `--cwd`) ou imprimer le `basename`. · **(B) outil manquant / cellule cassee** (le chemin est dans une **exception**) -> **installer l'outil + re-exec** (RECOVERABLE-LOCAL, cf [sota-not-workaround.md](sota-not-workaround.md) §F/§H). · **(C) source-leak** (le code **imprime ou hardcode** le materiel) -> **corriger la source** puis re-exec — jamais `key[:N]`, jamais le chemin absolu.
-
-   **Trois normalisations manuelles tolerees, et trois seulement** (PAS un scrub d'output) : `metadata.papermill.input/output_path` au `basename` (metadata, pas une sortie) ; quantbooks QC (non-executables via MCP, cf [[feedback-qc-cloud-exec-modalities]]) ; **`probeAddresses` banner strip** post-re-exec .NET Interactive — `python scripts/notebook_tools/strip_probe_banner.py --apply <path>`, a passer **systematiquement apres toute re-exec .NET, avant commit** (cf L532 MEMORY). **Bot-review** : toute PR qui hand-edite une sortie de cellule hors ces trois cas = `CHANGES_REQUESTED` ; `APPROVED` dessus = complaisance ([pr-review-discipline.md](pr-review-discipline.md) §H). Exemples de chaque cause, motif de la 3e tolerance et incidents fondateurs (#3903->#3913, #3952/53/55/56->#3958/59/60) : [docs §1.6](../../docs/reference/secrets-and-coord-detail.md#16-stop--repair--jamais-hand-editer-une-sortie-de-cellule-regle-6-mandat-user-2026-06-22).
-
-   **Hooks pre-commit automatiques** (`.pre-commit-config.yaml`, #19334) : deterministes et traces, ils ne sont **pas** une retouche manuelle au sens de la regle 6. Les **trois** tolerances manuelles restent closes ; un futur hook de strip demande sa propre revue et le sign-off user (CLAUDE.md §A). Inventaire : la config elle-meme ; motif : [detail](../../docs/reference/secrets-and-coord-detail.md#slim-29600-secrets-hooks).
-
-`.gitignore` seul est insuffisant et le scanner gitleaks (pre-commit + `secret-scan.yml`) ne couvre pas tous les patterns : la vigilance reste obligatoire (revue du contenu PR, `os.getenv("KEY", "...")` a default litteral). La version gitleaks se lit aux deux pins, jamais recopiee d'ici : [detail](../../docs/reference/secrets-and-coord-detail.md#slim-29600-secrets-gitleaks).
-
-Detail (incident, fix structurel, regex de detection, postmortem template) : [docs/secrets-and-coord-detail.md](../../docs/reference/secrets-and-coord-detail.md#1-secrets-hygiene--content-based-pas-path-based).
+`.gitignore` seul est insuffisant et gitleaks (pre-commit + `secret-scan.yml`) ne couvre pas tous les patterns : la **revue du contenu PR** reste obligatoire. Version aux deux pins : [detail](../../docs/reference/secrets-and-coord-detail.md#slim-29600-secrets-gitleaks).
 
 ## Centralisation — `.secrets/master.env` (source unique)
 
-Secrets **partages** (HF, OpenAI, Anthropic, Civitai, tokens ComfyUI...) → **`.secrets/master.env`** (gitignored) ; [`render_envs.py`](../../scripts/secrets/render_envs.py) propage vers chaque `.env` consommateur, la CONFIG service-spécifique (ports, paths, GPU) restant dans chaque `.env`. **Rotater** = `master.env` + `render_envs.py` + `docker compose restart` — le restart est **obligatoire** (ComfyUI-Login ne régénère son hash qu'au démarrage) ; l'omettre fabrique un faux « clé perdue ». **Audit drift** = `render_envs.py --check` (exit 1 si un `.env` diffère de master). Les mots de passe **par instance** (un par ComfyUI/Forge/Whisper) ne sont PAS centralisés — ils restent dans leur `.env` service.
-
-Detail complet (inventaire, rotation, règle restart, incident fondateur) : [docs/genai/secrets-management.md](../../docs/genai/secrets-management.md).
+Secrets **partages** (HF, OpenAI, Anthropic, Civitai, tokens ComfyUI) → `.secrets/master.env` (gitignored) ; [`render_envs.py`](../../scripts/secrets/render_envs.py) propage vers chaque `.env` consommateur, la config service restant chez lui. **Rotater** = `master.env` + `render_envs.py` + `docker compose restart` — le restart est **obligatoire** (ComfyUI-Login ne regenere son hash qu'au demarrage ; l'omettre fabrique un faux « cle perdue »). **Drift** = `render_envs.py --check` (exit 1 si un `.env` differe). Les mots de passe **par instance** ne sont pas centralises. Detail : [secrets-management.md](../../docs/genai/secrets-management.md).
 
 ## Trousseau partage `MyIA-Keys` (sign-off user 2026-09-24)
 
-Organe : [`scripts/secrets/agent_keyring.py`](../../scripts/secrets/agent_keyring.py) — passphrase posee par machine (`bootstrap`, DPAPI), preuve cross-machine par empreinte publiee (`doctor`). Deux interdits :
+[`scripts/secrets/agent_keyring.py`](../../scripts/secrets/agent_keyring.py) — passphrase par machine (`bootstrap`, DPAPI), preuve cross-machine par empreinte publiee (`doctor`). **Empreinte differente de la reference du dashboard `global` = ne rien ecrire dans le coffre**, et le signaler. **Ne jamais recopier la passphrase sur un chemin partage** : le PDF d'urgence est un rattrapage, pas un stockage. Detail : [shared-keyring-myia-keys.md](../../docs/reference/shared-keyring-myia-keys.md).
 
-- **Empreinte `doctor` differente de la reference du dashboard `global` = ne rien ecrire dans le coffre**, et le signaler.
-- **Ne jamais recopier la passphrase sur un chemin partage.** Le PDF d'urgence est une voie de rattrapage, pas un lieu de stockage.
+## Transmission d'un secret — canal RooSync prive
 
-Detail (sous-commandes, gardes, critere de retrait du PDF) : [docs/reference/shared-keyring-myia-keys.md](../../docs/reference/shared-keyring-myia-keys.md).
+**Autorise** (decision user 2026-07-02, reaffirmee 2026-07-03) par **message prive** (`to: "machine:workspace"`) ; `master.env` n'est pas un gate. **Limite dure** : jamais de secret en clair sur un **dashboard** (reference opaque + valeur en DM) ; PR, commit et commentaire GitHub restent interdits.
 
-## Transmission d'un secret — canal RooSync prive (fusion 2026-08-21)
+**Une instruction user directe fait autorite** (session directe, pas un relais) — un worker ne refuse pas par principe. **Anti-stonewall (HARD)** : un relais ne prouve pas a lui seul une autorisation ; le doute se traite par **escalade user en direct, en un cycle** — bloquer des jours sur un doute non escalade est un echec.
 
-**Statut** : ACTIF (decision user 2026-07-02, reaffirmee 2026-07-03). Transmettre un secret par **message prive RooSync** (`to: "machine:workspace"`) est **autorise** ; `master.env` **n'est pas un gate** (motifs, hygiene recommandee, cas d'usage : [detail](../../docs/reference/secrets-and-coord-detail.md#slim-29600-secrets-roosync)).
-
-**Une seule limite dure** : jamais de secret en clair sur un **dashboard** (broadcast) — reference opaque (`Voir msg-X`) + valeur en DM. Les autres interdits sont deja portes par la regle 2 (`os.getenv` fallback) et la regle 6 (hand-edit d'une sortie de cellule) ; PR / commit / commentaire GitHub restent interdits.
-
-**Instruction user directe : elle fait autorite** (session directe vscode / chat, pas un relais inter-agent) — un worker ne refuse jamais par principe. **Anti-stonewall (HARD)** : un relais ne prouve pas a lui seul une autorisation user ; le doute se traite par **escalade user en direct, en un cycle** — bloquer un livrable des jours sur un doute non escalade est un **echec**, pas de la prudence.
-
-**Quorum de provisioning d'un secret relaye par DM** (mandat user 2026-07-14) : **initiateur + ≥2 contreseings firsthand** (cle dans leur `master.env` et/ou HTTP 200), chacun citant sa **preuve**, jamais la valeur. **Atteint** → ecriture autorisee **sans escalade user** ; **inatteignable** → **user en interactif, vite (1 cycle)**.
-
-Developpement (motifs, cas limites, texte integral) : [docs §3.6](../../docs/reference/secrets-and-coord-detail.md#36-prescriptions--autorisation-interdits-anti-stonewall-quorum) ·
-recits et provenance datee : [docs §3](../../docs/reference/secrets-and-coord-detail.md#3-secrets-via-roosync--recits-et-justification-datee).
-
+**Quorum** (mandat user 2026-07-14) : **initiateur + ≥2 contreseings firsthand** (cle dans leur `master.env` et/ou HTTP 200), chacun citant sa **preuve**, jamais la valeur. Atteint → ecriture autorisee sans escalade ; inatteignable → **user en interactif (1 cycle)**. Detail : [§3.6](../../docs/reference/secrets-and-coord-detail.md#36-prescriptions--autorisation-interdits-anti-stonewall-quorum).
 
 ## Voir aussi
 
-- [.claude/rules/git-workflow.md](git-workflow.md) — no direct main push
-- [docs/env-python-reparation.md](../../docs/reference/env-python-reparation.md) — env discipline (regle F)
-- [docs/genai/secrets-management.md](../../docs/genai/secrets-management.md) — centralisation master.env + render
-- [docs/reference/secrets-and-coord-detail.md](../../docs/reference/secrets-and-coord-detail.md) — detail : incidents, triage A/B/C (§1.6), recits RooSync (§3)
+[git-workflow.md](git-workflow.md) · [env-python-reparation.md](../../docs/reference/env-python-reparation.md) (regle F) · [secrets-and-coord-detail.md](../../docs/reference/secrets-and-coord-detail.md) (incidents, triage A/B/C, recits RooSync)
