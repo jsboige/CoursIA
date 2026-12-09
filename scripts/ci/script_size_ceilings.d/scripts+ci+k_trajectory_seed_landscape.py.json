@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/k_trajectory_seed_landscape.py",
+  "lines": 233,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUPE DE DECISION de la conversion du paysage d'instruments de seed, extraite de `scripts/hashlife/k_trajectory.py` dans cette PR. Fonctions PURES -- ni reseau, ni disque, ni horloge, ni journal, ni import de l'organe, ni numpy (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les rangees publiees sont testees sur des entrees REELLES dans `scripts/hashlife/tests/test_k_trajectory_seed_landscape.py`, avec les valeurs publiees comparees a des fixtures ENREGISTREES avant le deplacement. Il porte son propre plafond (233 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele nit_markers #27882, b0_funnel #27319). Un organe propose, il ne fait pas autorite : ce module ne mesure rien et ne rend AUCUN code de sortie ; `k_trajectory.measure_seed_instrument_landscape` reste la seule a mesurer, et `seed_landscape.landscape_row` la seule a publier."
+}

@@ -92,7 +92,7 @@ from typing import Optional
 # d'assertion (le compte revendique, la somme additive, la voie en mots, la
 # frontiere d'exclusivite, la forme des messages) sort dans
 # `scripts/ci/pr_perimeter_assertion.py` : l'organe ne doit pas grossir
-# (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+# (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import pr_perimeter_assertion
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)

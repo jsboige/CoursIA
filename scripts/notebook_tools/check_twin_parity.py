@@ -193,7 +193,7 @@ import twin_parity_fingerprint  # noqa: E402
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
 # `scripts/ci/twin_parity_pair.py` : l'organe ne doit pas grossir (cliquet
-# de taille `scripts/ci/script_size_ceilings.json`).
+# de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import twin_parity_pair
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)

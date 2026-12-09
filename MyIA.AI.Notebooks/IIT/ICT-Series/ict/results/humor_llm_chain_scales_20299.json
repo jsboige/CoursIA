@@ -8,6 +8,9 @@
    "served_models": [
     "qwen3.5-0.8b"
    ],
+   "served_model": "qwen3.5-0.8b",
+   "provenance": "servie",
+   "provenance_coherente": true,
    "base_url": "http://127.0.0.1:5003/v1",
    "protocole": {
     "seed": 20261116,
@@ -102,6 +105,14 @@
    "n_self_banc": 20,
    "chance_p95_banc": 0.016393442622950834,
    "above_chance_banc": false,
+   "banc_exact": {
+    "n": 20,
+    "diagonale_observee": 5,
+    "queue": 1824676506132480000,
+    "n_affectations": 2432902008176640000,
+    "p_exact": 0.75,
+    "methode": "permutation a marges fixees, enumeration exacte (sans tirage)"
+   },
    "kappa_self_cc0": 0.0,
    "n_self_cc0": 10,
    "chance_p95_cc0": 0.0,
@@ -128,11 +139,151 @@
    "motif": "le profil du modele s'inverse sur la taxonomie (rho=-0.24)"
   },
   {
+   "etiquette": "humor_llm_chain_20299_2b",
+   "model": "qwen3.5-2b",
+   "served_models": [
+    "qwen3.5-2b"
+   ],
+   "served_model": "qwen3.5-2b",
+   "provenance": "servie",
+   "provenance_coherente": true,
+   "base_url": "http://127.0.0.1:5005/v1",
+   "protocole": {
+    "seed": 20261116,
+    "prompt_version": "humor-chain-v2",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 2000
+   },
+   "n_items": 95,
+   "n_records": 125,
+   "kappa_vs_reference": 0.354266903013421,
+   "n_vs_reference": 75,
+   "interpretation_vs_reference": "accord modere",
+   "items": [
+    "arg-1.1.2",
+    "arg-1.1.6",
+    "arg-1.3.4",
+    "arg-2.1.10",
+    "arg-2.1.6",
+    "arg-2.1.8",
+    "arg-3.1.3",
+    "arg-3.2.10",
+    "arg-3.2.4",
+    "arg-6.1.1",
+    "arg-6.3.1",
+    "arg-6.3.3",
+    "arg-7.2.6",
+    "arg-7.2.9",
+    "arg-7.3.3",
+    "edge-01",
+    "edge-02",
+    "edge-03",
+    "edge-04",
+    "edge-05",
+    "edge-06",
+    "edge-07",
+    "edge-08",
+    "edge-09",
+    "edge-10",
+    "joke-p01",
+    "joke-p02",
+    "joke-p03",
+    "joke-p04",
+    "joke-p05",
+    "joke-p06",
+    "joke-p07",
+    "joke-p08",
+    "joke-p09",
+    "joke-p10",
+    "joke-p11",
+    "joke-p12",
+    "joke-p13",
+    "joke-p14",
+    "joke-p15",
+    "joke-p16",
+    "joke-p17",
+    "joke-p18",
+    "joke-p19",
+    "joke-p20",
+    "joke-p21",
+    "joke-p22",
+    "joke-p23",
+    "joke-p24",
+    "joke-p25",
+    "joke-p26",
+    "joke-p27",
+    "joke-p28",
+    "joke-p29",
+    "joke-p30",
+    "neg-s01",
+    "neg-s02",
+    "neg-s03",
+    "neg-s04",
+    "neg-s05",
+    "neg-s06",
+    "neg-s07",
+    "neg-s08",
+    "neg-s09",
+    "neg-s10",
+    "neg-s11",
+    "neg-s12",
+    "neg-s13",
+    "neg-s14",
+    "neg-s15",
+    "neg-s16",
+    "neg-s17",
+    "neg-s18",
+    "neg-s19",
+    "neg-s20"
+   ],
+   "kappa_self_banc": 0.22807017543859653,
+   "n_self_banc": 20,
+   "chance_p95_banc": 0.1578947368421053,
+   "above_chance_banc": true,
+   "banc_exact": {
+    "n": 20,
+    "diagonale_observee": 9,
+    "queue": 65043723064320000,
+    "n_affectations": 2432902008176640000,
+    "p_exact": 0.026735036119711043,
+    "methode": "permutation a marges fixees, enumeration exacte (sans tirage)"
+   },
+   "kappa_self_cc0": 0.22077922077922082,
+   "n_self_cc0": 10,
+   "chance_p95_cc0": 0.22077922077922082,
+   "above_chance_cc0": false,
+   "predicted_distribution": {
+    "humour_reussi": 38,
+    "offensif_compris_non_partage": 13,
+    "recadrage_sans_rire": 13,
+    "rien": 11
+   },
+   "reference_distribution": {
+    "humour_reussi": 33,
+    "offensif_compris_non_partage": 7,
+    "recadrage_sans_rire": 6,
+    "rien": 23,
+    "rire_sans_recadrage": 6
+   },
+   "modal_label_share": 0.5066666666666667,
+   "degenerate": false,
+   "rho_profil": 0.5526315789473685,
+   "tokens_par_item": 639.96,
+   "total_tokens": 79995,
+   "lecture": "AMPLITUDE",
+   "motif": "le profil se conserve (rho=0.55), l'accord passe de 0.655 a 0.354",
+   "delta_kappa_vs_tete": -0.30076556451904646
+  },
+  {
    "etiquette": "humor_llm_chain_20299_4b",
    "model": "qwen3.5-4b",
    "served_models": [
     "qwen3.5-4b"
    ],
+   "served_model": "qwen3.5-4b",
+   "provenance": "servie",
+   "provenance_coherente": true,
    "base_url": "http://127.0.0.1:5004/v1",
    "protocole": {
     "seed": 20261116,
@@ -227,6 +378,14 @@
    "n_self_banc": 20,
    "chance_p95_banc": 0.1935483870967742,
    "above_chance_banc": true,
+   "banc_exact": {
+    "n": 20,
+    "diagonale_observee": 16,
+    "queue": 48283361280000,
+    "n_affectations": 2432902008176640000,
+    "p_exact": 1.9845995078193222e-05,
+    "methode": "permutation a marges fixees, enumeration exacte (sans tirage)"
+   },
    "kappa_self_cc0": 0.3548387096774193,
    "n_self_cc0": 10,
    "chance_p95_cc0": 0.3548387096774193,
@@ -260,6 +419,9 @@
    "served_models": [
     "qwen3.6-35b-a3b"
    ],
+   "served_model": "qwen3.6-35b-a3b",
+   "provenance": "servie",
+   "provenance_coherente": true,
    "base_url": "http://127.0.0.1:5002/v1",
    "protocole": {
     "seed": 20261116,
@@ -354,6 +516,14 @@
    "n_self_banc": 20,
    "chance_p95_banc": 0.28571428571428575,
    "above_chance_banc": true,
+   "banc_exact": {
+    "n": 20,
+    "diagonale_observee": 19,
+    "queue": 173820100608000,
+    "n_affectations": 2432902008176640000,
+    "p_exact": 7.14455822814956e-05,
+    "methode": "permutation a marges fixees, enumeration exacte (sans tirage)"
+   },
    "kappa_self_cc0": 1.0,
    "n_self_cc0": 10,
    "chance_p95_cc0": 1.0,
@@ -384,39 +554,64 @@
   "aggregation_inter_tailles": "aucune -- la sortie ne porte que des lignes par palier",
   "comparaison_de_protocole": "refus si graine, version de prompt, temperature, top_p ou budget de tokens different",
   "appariement": "refus si les ensembles d'items different",
-  "palier_absent": "liste en non_atteints avec sa raison, jamais un zero",
-  "taille_d_un_palier": "lue au modele servi (trace.model_asked), jamais au nom du fichier"
+  "palier_absent": "un rung sans artefact mesure sort dans non_atteints avec sa raison, jamais un zero",
+  "taille_d_un_palier": "lue au modele servi (trace.served_models), jamais au nom du fichier ; un modele demande absent de la liste servie est refuse",
+  "provenance_non_etablie": "un artefact sans trace.served_models porte provenance='non etablie' : sa taille se lit alors au modele demande, et le rapport le dit",
+  "above_chance": "le franchissement du p95 d'une bande de 200 tirages est un seuil, pas une probabilite ; la queue exacte du kappa sous le nul par permutation est publiee par palier (banc_exact)"
  },
  "couverture": [
   {
    "taille_b": 0.8,
    "modele": "qwen3.5-0.8b (`humor_llm_chain_20299_0p8b`)",
-   "etat": "mesure"
+   "provenance": "servie",
+   "etat": "mesure",
+   "raison": null
   },
   {
    "taille_b": 2.0,
-   "modele": null,
-   "etat": "non atteint"
+   "modele": "qwen3.5-2b (`humor_llm_chain_20299_2b`)",
+   "provenance": "servie",
+   "etat": "mesure",
+   "raison": null
   },
   {
    "taille_b": 4.0,
    "modele": "qwen3.5-4b (`humor_llm_chain_20299_4b`)",
-   "etat": "mesure"
+   "provenance": "servie",
+   "etat": "mesure",
+   "raison": null
   },
   {
    "taille_b": 9.0,
    "modele": null,
-   "etat": "non atteint"
+   "provenance": null,
+   "etat": "non atteint",
+   "raison": "aucun artefact ne sert un modele de cette taille sur l'echelle"
   },
   {
    "taille_b": 27.0,
    "modele": null,
-   "etat": "non atteint"
+   "provenance": null,
+   "etat": "non atteint",
+   "raison": "aucun artefact ne sert un modele de cette taille sur l'echelle"
   },
   {
    "taille_b": 35.0,
    "modele": "qwen3.6-35b-a3b (`humor_llm_chain_20299_35b_a3b`)",
-   "etat": "mesure"
+   "provenance": "servie",
+   "etat": "mesure",
+   "raison": null
   }
- ]
+ ],
+ "non_atteints": [
+  {
+   "taille_b": 9.0,
+   "raison": "aucun artefact ne sert un modele de cette taille sur l'echelle"
+  },
+  {
+   "taille_b": 27.0,
+   "raison": "aucun artefact ne sert un modele de cette taille sur l'echelle"
+  }
+ ],
+ "provenances": {}
 }

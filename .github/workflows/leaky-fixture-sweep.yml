@@ -119,9 +119,21 @@ jobs:
       # « outil(s) absent(s) sur ce runner : faketime ». Le defaut etait masque
       # jusqu'ici par l'echec de routage, qui tuait le job une etape plus tot --
       # deux pannes independantes, une seule visible a la fois.
+      #
+      # `pyyaml` : depuis #28143 (27/11), le registre de la voie rapide
+      # (`scripts/ci/fast_lane_registry.py`, `_load_registry`) charge ses
+      # tranches en YAML et fait `import yaml`. Sans lui, l'import leve, le
+      # picker rend un ensemble vide (fail-closed, #19645), et les deux tests
+      # de cablage REEL de `test_pick_idle_grain.py` echouent a +8 j -- donc
+      # le pas +31 j est SAUTE. Mesure : 10 runs planifies rouges d'affilee du
+      # 28/11 au 08/12 (46144001860 -> 48086620843), les deux memes tests en
+      # echec chaque fois (2 failed, 439 puis 446 passed) ; dernier vert
+      # 46004007508 (27/11 13:04Z). Reproduction en
+      # environnement minimal, horloge reelle : `pytest` seul = 2 failed /
+      # 446 passed ; `pytest` + `pyyaml` = 448 passed.
       - name: Install pytest + faketime
         run: |
-          python -m pip install --quiet pytest
+          python -m pip install --quiet pytest pyyaml
           sudo apt-get update
           sudo apt-get install --yes faketime
 
@@ -142,6 +154,13 @@ jobs:
           missing=""
           for tool in faketime python; do
             command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+          done
+          # Modules Python que le balayage importe. Un module absent fait
+          # echouer la fixture qui l'importe : le rouge se lit alors « vrai
+          # signal date-window » alors qu'il ne dit rien de la classe
+          # date-bomb (cas `yaml`, 28/11 -> 08/12). Il est nomme ici.
+          for module in yaml; do
+            python -c "import $module" 2>/dev/null || missing="$missing py:$module"
           done
           if [ -n "$missing" ]; then
             msg="Date-window sweep -- outil(s) absent(s) sur ce runner :${missing}."
