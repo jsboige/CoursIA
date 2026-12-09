@@ -1,6 +1,6 @@
 # Lancement des sous-agents — détail : mesure, refus d'isolation et plafond
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Détail durable de [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md), point 8 (« Lancement ») et point 9 (« Arrière-plan et plafond »). La règle porte les prescriptions ; ce fichier porte la **mesure** (713 appels `Agent` du coordinateur ai-01, du 19 au 28/11/2026), les **constats** et le tableau **ce qui relève de la machine**.
 
