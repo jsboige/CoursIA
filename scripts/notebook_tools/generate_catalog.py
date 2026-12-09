@@ -48,7 +48,7 @@ else:
 # metadonnees Git (le raccord des renommages, les bornes d'incarnation, les
 # compteurs de diagnostic) sort dans `scripts/ci/catalog_git_metadata.py` :
 # l'organe ne doit pas grossir (cliquet de taille
-# `scripts/ci/script_size_ceilings.json`).
+# `scripts/ci/script_size_ceilings.d/`).
 try:
     import catalog_git_metadata as catalog_git
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)

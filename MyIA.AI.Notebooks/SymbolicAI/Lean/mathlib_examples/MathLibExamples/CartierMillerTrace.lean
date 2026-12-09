@@ -49,8 +49,7 @@ n'est une copie de l'autre. Comparaison, dans les deux sens :
 
 Ce qu'enseigne chaque stratégie : l'énoncé canonique montre le mécanisme du comptage
 par fibres, à partir de rien ; celui-ci montre comment ancrer ce comptage sur l'objet de
-courbe elliptique de la bibliothèque. Le renvoi inverse — de `HasseComputee.lean`
-vers ce module — n'est **pas encore** écrit : il appartient au lake `serre100_lean`.
+courbe elliptique de la bibliothèque.
 
 **Non établi ici, et à ne pas lire dans ces énoncés** : l'identification `a_n = a_p`
 pour tout `p ≡ 1 (mod 4)`. Elle demande la théorie CM (`p = u² + v²`, `a_p = 2u`),

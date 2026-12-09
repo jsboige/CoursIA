@@ -209,6 +209,45 @@ def test_the_band_residual_scale_is_floored_at_zero():
     assert plan_orders(*args, band_relative=0.3, redistribute_residual=True) == []
 
 
+# Four lines of 25 % at 10.0 out of 10 000. A and B are 700 below their 2 500,
+# C 600 below: all three kept by a 750 band. D is an entry and the only line
+# that trades: it would receive the whole 2 000 residual, scale 1.8 (#31150).
+_ONE_ENTRY = ({"A": 0.25, "B": 0.25, "C": 0.25, "D": 0.25}, {"A": 180, "B": 180, "C": 190},
+              {s: 10.0 for s in "ABCD"}, 10_000.0)
+
+
+@pytest.mark.parametrize("kw, capped", [
+    ({"band_relative": 0.3}, 325),               # 2 500 + 0.3 x 2 500
+    ({"band": 0.08}, 330),                       # 2 500 + 0.08 x 10 000
+    ({"band": 0.08, "band_relative": 0.3}, 330),  # the larger tolerance
+])
+def test_the_bounded_residual_stops_at_the_edge_of_the_line_band(kw, capped):
+    assert _plan(plan_orders(*_ONE_ENTRY, **kw)) == [("D", 250)]
+    assert _plan(plan_orders(*_ONE_ENTRY, redistribute_residual=True, **kw)) == [("D", 450)]
+    orders = plan_orders(*_ONE_ENTRY, redistribute_residual=True, bound_residual=True, **kw)
+    assert _plan(orders) == [("D", capped)]
+    assert orders[0].target_weight == pytest.approx(capped / 1_000)
+
+
+def test_the_bound_leaves_a_residual_under_the_edge_unchanged():
+    # In _FOUR the kept lines leave -100: scale 0.98, below the edge. The bound
+    # caps a boost, it never touches a scale below 1.
+    unbounded = plan_orders(*_FOUR, band_relative=0.3, redistribute_residual=True)
+    assert plan_orders(*_FOUR, band_relative=0.3, redistribute_residual=True,
+                       bound_residual=True) == unbounded
+
+
+@pytest.mark.parametrize("kw", [{}, {"band": 0.0, "band_relative": 0.0}, {"min_notional": 500.0}])
+def test_without_a_band_the_bounded_residual_changes_nothing(kw):
+    assert plan_orders(*_ONE_ENTRY, redistribute_residual=True, bound_residual=True,
+                       **kw) == plan_orders(*_ONE_ENTRY, **kw)
+
+
+def test_the_bound_alone_is_refused():
+    with pytest.raises(ValueError, match="bound_residual requires redistribute_residual"):
+        plan_orders(*_FOUR, band_relative=0.3, bound_residual=True)
+
+
 def test_plan_keeps_a_cash_reserve_for_fees():
     orders = plan_orders({"A": 1.0}, {}, {"A": 10.0}, equity=1000.0, cash_reserve=0.01)
     assert orders[0].quantity == 99

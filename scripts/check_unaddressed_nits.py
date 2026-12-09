@@ -113,7 +113,7 @@ except ImportError:  # charge via importlib dans les tests (hors scripts/)
 # #27881 — la grammaire des marqueurs (familles FORMELLE / PROSE, vocabulaire
 # des verdicts) et le predicate de signalement sont extraits dans
 # `scripts/ci/nit_markers.py` : l'organe ne doit pas grossir (cliquet de
-# taille `script_size_ceilings.json`).
+# taille `script_size_ceilings.d/`).
 try:
     import nit_markers
 except ImportError:  # meme shim que gh_identity (tests hors scripts/)
@@ -151,7 +151,7 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/)
 # #30594 -- la detection STRUCTURELLE des rubriques de reserves (rubrique
 # `## Reserves`, items `R1`/`Reserve n`) est extraite dans
 # `scripts/ci/nit_reserve_rubric.py` : l'organe ne doit pas grossir (cliquet
-# de taille `script_size_ceilings.json`).
+# de taille `script_size_ceilings.d/`).
 try:
     import nit_reserve_rubric
 except ImportError:  # meme shim que nit_markers (tests hors scripts/)
