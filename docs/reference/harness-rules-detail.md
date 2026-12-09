@@ -2,7 +2,7 @@
 
 > REFERENCE — vivante — dernière révision 2026-12-09
 
-Détail des règles [public-contribution-triage.md](../../.claude/rules/public-contribution-triage.md), [harness-hygiene.md](../../.claude/rules/harness-hygiene.md), [organ-first-implementation.md](../../.claude/rules/organ-first-implementation.md) et [coordinator-discipline.md](../../.claude/rules/coordinator-discipline.md).
+Détail des règles [public-contribution-triage.md](../../.claude/rules/public-contribution-triage.md), [harness-hygiene.md](../../.claude/rules/harness-hygiene.md) et [organ-first-implementation.md](../../.claude/rules/organ-first-implementation.md).
 
 **Provenance** : campagne d'amincissement du harnais #29600 (mandat user du 09/12). Les passages ci-dessous sont déplacés depuis les règles, à l'identique — seule la cible des liens relatifs change. Ce fichier n'est pas chargé au démarrage : il se lit à la demande, et la règle injectée dit quand. Chaque règle garde dans le fichier injecté les phrases qui portent ses interdictions ; ce qui reste dans la règle est dit en tête de chaque section.
 
@@ -82,18 +82,6 @@ Le défaut existe partout (« un notebook Search qui refait du SMT plutôt que d
 - #13564 — constat, occurrences, arbitrages, sign-off
 - #16776 — l'organe (détecteur) : spec, contrôles, acceptance
 - [sota-not-workaround.md](../../.claude/rules/sota-not-workaround.md) — checklist 6 axes `INTRINSIC`, dont ce geste est le transposé
-
-## Coordinator discipline
-
-Détail de [coordinator-discipline.md](../../.claude/rules/coordinator-discipline.md), déjà un pointeur vers le skill `/coordinate` et [secrets-and-coord-detail.md §2](secrets-and-coord-detail.md#2-coordinator-discipline-ai-01). L'index des règles (Garde d'identité, R0 à R7) reste dans la règle : ses numéros sont stables et cités par les règles sœurs ; se déplacent les renvois, tous vers des fichiers déjà chargés dans chaque session.
-
-### Voir aussi — coordinator discipline
-
-- [proactive-coordination.md](../../.claude/rules/proactive-coordination.md) — plancher multi-grain, backlog pickup 8 sources, queue profonde
-- [git-workflow.md](../../.claude/rules/git-workflow.md) — branches feature/, no force push
-- [pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md) — Critere CHANGES_REQUESTED
-- CLAUDE.md section A — ai-01 review et merge, agents ne mergent pas
-- CLAUDE.md section H.4 — Merges coord JAMAIS complaisants
 
 ## Voir aussi
 

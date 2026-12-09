@@ -424,4 +424,4 @@ Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : 
 
 ## Voir aussi
 
-- [harness-rules-detail.md](harness-rules-detail.md) — détail des règles `public-contribution-triage`, `harness-hygiene`, `organ-first-implementation` et `coordinator-discipline` (amincissement #29600), dont le triage bienveillant des contributions publiques
+- [harness-rules-detail.md](harness-rules-detail.md) — détail des règles `public-contribution-triage`, `harness-hygiene` et `organ-first-implementation` (amincissement #29600), dont le triage bienveillant des contributions publiques
