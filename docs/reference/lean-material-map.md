@@ -29,7 +29,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean` | 8 | 0 | declare | couverte | 1 hors site (5 carnets) | 2 / 2 | 2026-09-11 |
 | `MyIA.AI.Notebooks/SymbolicAI/Tweety/argumentation_lean` | 8 | 6 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/GameTheory/assignment_lean` | 7 | 6 | declare | couverte | 1 hors site (3 carnets) | - | 2026-08-23 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean` | 7 | 0 | declare | hors matrice | non consomme | - | 2026-10-04 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean` | 7 | 0 | declare | couverte | non consomme | - | 2026-10-04 |
 | `MyIA.AI.Notebooks/Search/search_lean` | 7 | 6 | declare | couverte | ok (1) | - | 2026-07-09 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean` | 7 | 6 | declare | couverte | ok (1) | - | 2026-09-06 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/serre100_lean` | 7 | 6 | declare | couverte | 1 hors site (2 carnets) | - | 2026-09-19 |
@@ -39,7 +39,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/QuantConnect/kelly_lean` | 6 | 5 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | 6 | 5 | declare | couverte | ok (4) | 2 / 2 | 2026-05-29 |
 | `MyIA.AI.Notebooks/GameTheory/minimax_lean` | 5 | 4 | declare | couverte | ok (1) | - | 2026-06-24 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | 5 | 0 | declare | hors matrice | 1 hors site (3 carnets) | - | 2026-11-16 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | 5 | 0 | declare | couverte | 1 hors site (3 carnets) | - | 2026-11-16 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean` | 5 | 2 | declare | couverte | ok (2) | - | 2026-10-31 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean` | 5 | 0 | declare | couverte | non consomme | - | 2026-11-13 |
 | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean` | 5 | 4 | declare | couverte | 1 hors site (2 carnets) | - | 2026-06-24 |
@@ -47,7 +47,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/riemann200_lean` | 4 | 0 | declare | couverte | non consomme | - | 2026-10-18 |
 | `MyIA.AI.Notebooks/SymbolicAI/Planners/planning_lean` | 4 | 3 | declare | couverte | ok (1) | - | 2026-06-24 |
 | `MyIA.AI.Notebooks/IIT/iit_lean` | 3 | 1 | declare | couverte | ok (4) | - | 2026-10-24 |
-| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | hors matrice | non consomme | - | 2026-12-08 |
+| `MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-12-08 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean` | 3 | 2 | declare | couverte | ok (1) | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean` | 3 | 1 | declare | couverte | non consomme | - | 2026-06-15 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | 3 | 0 | declare | couverte | ok (1) | - | 2026-10-22 |
@@ -55,7 +55,7 @@ Cette page est regeneree par `scripts/lean/lean_material_map.py`. Une table reco
 | `MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-20 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/covering_lean` | 2 | 0 | declare | couverte | non consomme | - | 2026-11-26 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | 2 | 1 | declare | couverte | non consomme | - | 2026-10-07 |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean` | 2 | 1 | declare | hors matrice | non consomme | - | 2026-11-30 |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean` | 2 | 1 | declare | couverte | non consomme | - | 2026-11-30 |
 | `MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters` | 0 | 0 | declare | vendu | non consomme | - | 2026-10-05 |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream` | 0 | 0 | hors CI | vendu | non consomme | - | 2026-05-16 |
 | `docs/lean/darksnail/build-evidence-2026-10-31` | 0 | 0 | hors CI | hors matrice | non consomme | - | 2026-10-31 |
