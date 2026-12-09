@@ -1,0 +1,15 @@
+- name: "SymPy-01 Expressions et symboles C#"
+  family: SymbolicAI/SymPy
+  python: MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-01-Expressions-Symboles-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SymPy/SymPy-01-Expressions-Symboles-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: RECOVERABLE-LOCAL
+  bridge_verdict_reason: "solver-free by decision, pas par impossibilite : la BCL .NET n'a aucun moteur de calcul formel, mais deux CAS .NET sont publies sur NuGet et s'installent depuis ce siege (AngouriMath 2.10.0, MathNet.Symbolics 0.25.0 -- mesure `dotnet package search` du 2026-12-08). Le carnet reimplemente un moteur minimal en BCL parce que son sujet EST ce que fait un moteur symbolique (ordre canonique, hypotheses, arbre, parcours de substitution) ; appeler AngouriMath le montrerait d'autant moins qu'elle cache ces mecanismes. Copie pedagogique declaree : un jumeau natif branchant AngouriMath reste possible."
+  known_differences:
+    - "Attestation de livraison (2026-12-08, myia-po-2027:CoursIA) : portage C# de SymPy-01-Expressions-Symboles-Python.ipynb. Execution reelle sur kernel .net-csharp : 13 cellules de code, 13 executees, 0 sortie d'erreur, 40 cellules au total. Verification independante de la parite : chaque valeur affichee par la source Python est retrouvee par une assertion executable du jumeau (61 appels a Moteur.Verifie). strip_probe_banner.py --apply passe apres re-execution (L532)."
+    - "Ecart assume a la source (section 3.1) : le carnet Python compare deux formes par `equals` et simplifie par `simplify` ; le jumeau n'a ni l'un ni l'autre. Le meme critere y est porte par developpement (Developper) puis comparaison des formes developpees -- meme verdict, instrument plus faible, et la cellule le dit."
+    - "Section 3.3 : Factoriser ne sort qu'un coefficient entier commun, la ou `factor` de sympy factorise des polynomes quelconques. Le jumeau se limite au cas declare, et le dit."
+    - "`xreplace` (substitution structurelle exacte) devient SubstituerExact ; `subs` reste Substs, avec les memes motifs algebriques (somme partielle, exposant divisible, oppose)."
+    - "Aucune fonction trigonometrique ni transcendante dans le moteur : l'exercice 1 est restreint aux expressions polynomiales, ce que la cellule d'exercice annonce."
+    - "`**` en Python contre `^` refuse a la compilation en C# (l'operateur n'existe pas pour ces types : l'erreur tombe au build, pas a l'execution) ; `1/3` est une division entiere en C# et une division vraie en Python, ce que le carnet traite explicitement par `1.0 / 3`."
+    - "Formatage decimal : `evalf` de mpmath (15 chiffres significatifs) est reproduit par division entiere exacte sur BigInteger avec arrondi au plus proche. Les deux valeurs flottantes affichees par la source sont retrouvees bit a bit (8.881784197001252e-15 et 9.99999999999229e-22) en evaluant dans l'ordre d'impression, associatif a gauche, avec Math.Pow."

@@ -94,18 +94,19 @@ jobs:
           python-version: '3.11.18'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # Pas de cache pip dans ce job (#29919) : il installe deux petits
+      # paquets (`pytest`, `pyyaml`). La restauration puisait dans une entree
+      # partagee par les workflows qui epinglent la meme version de Python
+      # (cle `pip-<os>-py<version>-<hash de tous les requirements.txt>`).
+      # Mesure (balayage planifie 48086620843 du 08/12 sur `main`) : cle exacte
+      # `pip-Linux-py3.11.18-9bfcc299...` touchee, 1 520 219 697 octets
+      # (~1450 Mo) telecharges en 21 s pour n'installer que `pytest`.
+      # Meme geste que le job Sudoku de
+      # `sudoku-tests.yml` (#29924) : sans restauration, l'enregistrement
+      # « main-only » de #27823 part avec elle (`steps.pip-cache` n'existe plus).
+      # Un workflow dont le job devient une installation lourde reprend le
+      # motif `restore < install < save`, garde par
+      # `scripts/tests/test_setup_python_pip_cache_pins.py`.
 
       # `libfaketime` seul NE SUFFIT PAS, et c'est le second defaut du job. Sur
       # Ubuntu le paquet `libfaketime` n'installe QUE les bibliotheques
@@ -136,13 +137,6 @@ jobs:
           python -m pip install --quiet pytest pyyaml
           sudo apt-get update
           sudo apt-get install --yes faketime
-
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
 
       # Le `127` de #16141 etait muet : `Process completed with exit code 127`
       # ne nommait ni l'outil manquant ni le runner, et il a fallu descendre au
