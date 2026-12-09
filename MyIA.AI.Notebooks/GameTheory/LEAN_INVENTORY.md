@@ -41,7 +41,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | Répertoire | Devenir |
 |-----------|---------|
 | ~~`cooperative_games_lean`~~ | **Supprimé** (rm #6587) → [`game_theory_lean/CooperativeGames/`](game_theory_lean/CooperativeGames/) |
-| `social_choice_lean/` | Lake retiré (#24183, T3) ; coquille documentaire toujours présente avec 3 Markdown. Le guide de parcours est intégré dans [`docs/curriculum/symbolic-formalization.md`](../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours), les choix de conception et le portage dans le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources). Retrait des Markdown et du répertoire différé jusqu’à reprise des liens entrants et mise à jour de la navigation du hub et du site. |
+| `social_choice_lean/` | Lake retiré (#24183, T3) ; coquille documentaire toujours présente avec 3 Markdown. Le guide de parcours est intégré dans [`docs/curriculum/symbolic-formalization.md`](../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours), les choix de conception et le portage dans le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources). Retrait des Markdown et du répertoire différé jusqu’à reprise des liens entrants et mise à jour de la navigation du hub et du site. |
 | ~~`repeated_games_lean`~~ | Absorbé (#6146) → [`game_theory_lean/RepeatedGames/`](game_theory_lean/RepeatedGames/) — coquille retirée du disque (#4362) |
 
 Note : `SymbolicAI/Lean/examples/llm_assisted_proof.lean` (2 sorry) est un exemple pédagogique, pas du code de production. `asymmetric_information_lean` porte 2 *naive* sorry (prose/docstrings) pour 0 vrai sorry de code.
