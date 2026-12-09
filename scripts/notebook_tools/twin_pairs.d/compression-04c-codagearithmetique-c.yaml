@@ -1,7 +1,7 @@
 - name: "Compression-04c-CodageArithmetique C#"
-  family: InformationCalcul/Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04c-CodageArithmetique-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04c-CodageArithmetique-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Compression
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04c-CodageArithmetique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04c-CodageArithmetique-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux carnets ecrivent le codeur et le decodeur arithmetique a partir de zero, en arithmetique entiere : le codeur suit l'intervalle [Low, High) tel que publie par Nelson (1991), le decodeur le reconstruit symbole par symbole. Python = bibliotheque standard seule (math, hashlib, zlib, bz2, lzma) ; C# = BCL seule (System.Numerics.BigInteger, ZLibStream de System.IO.Compression). Le noyau arithmetique est identique des deux cotes, c'est ce que la parite semantique atteste."

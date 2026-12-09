@@ -1,7 +1,7 @@
 - name: "Complexity-03g Trois Barrieres"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-06 (myia-po-2026:CoursIA) : enregistrement de la paire apres audit de parite firsthand, les deux carnets lus. Structure mesuree : 32 cellules dont 13 de code cote Python, 33 cellules dont 14 de code cote C# ; les 19 intertitres markdown sont identiques et dans le meme ordre ; les deux cotes sont executes (aucune cellule de code sans sorties, aucune sortie d'erreur)."

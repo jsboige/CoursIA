@@ -1,7 +1,7 @@
 - name: "SignalProcessing-04-Le-Signal-Dans-Le-Canal C#"
-  family: InformationCalcul/SignalProcessing
-  python: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-CSharp.ipynb
+  family: SciencesCalcul/Informatique/SignalProcessing
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le côté Python exécute ses moteurs réels (numpy pour le tirage, la TFD et erfc ; matplotlib pour les figures). Le côté C# est contraint à la bibliothèque standard par l'acceptation de l'issue : les moteurs atteignables y sont utilisés (System.Numerics.Complex pour le signal, System.Math pour les transcendantes), et là où la bibliothèque standard n'a aucun équivalent, la réimplémentation est déclarée, jamais une sortie de substitution : le générateur xorshift64* et la méthode polaire de Marsaglia pour le bruit gaussien (même loi que numpy, autre séquence), la TFD radix-2 avec Bluestein pour la taille 20000, et ErfcPos (série de Maclaurin pour x <= 2, fraction continue de Stieltjes au-delà), dont l'écart relatif au pire point mesuré contre math.erfc vaut 2.8e-13. Aucune constante recopiée à la place d'un calcul, aucune cellule de code dont la sortie dirait non mesuré ou non recalculé ; les quatre cellules d'exercice sont des stubs, comme celles de la source."

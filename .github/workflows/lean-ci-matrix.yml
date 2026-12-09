@@ -191,10 +191,10 @@ on:
       # compression_lean (lake dedie de l'EPIC #18706, decision D4 -- jumeau
       # formel de la serie Compression : 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -205,10 +205,10 @@ on:
       # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
       # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
       # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du
@@ -521,10 +521,10 @@ on:
       # compression_lean (lake dedie de l'EPIC #18706, decision D4 -- jumeau
       # formel de la serie Compression : 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json'
       # riemann200_lean (lake dedie de la serie Riemann200, EPIC #20403
       # critere 2 -- 0 sorry verifie, axiom target-modules "*", Mathlib
       # epingle db584cd6d4 -- parametres au manifeste)
@@ -535,10 +535,10 @@ on:
       # busybeaver_lean (lake dedie de la serie BusyBeaver, #27477 -- 0 sorry
       # de naissance, axiom target-modules "*" + fail-on-sorry vrai, toolchain
       # v4.35.0 sans precedent dans la matrice -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json'
       # covering_lean (lac consommateur du paquet jamesyc/covering, #27477
       # jalon 3 -- Greffe B. Le fichier consommateur declare deux temoins
       # `def witness_covering_*` a corps constant (non-vacuite au niveau du

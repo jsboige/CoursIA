@@ -1,7 +1,7 @@
 - name: "Compression-06 MDL-Kolmogorov"
   family: Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
   parity_level: native-both
   known_differences:
     - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 19 cellules de chaque cote dont 7 de code, 14 titres identiques dans le meme ordre, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."

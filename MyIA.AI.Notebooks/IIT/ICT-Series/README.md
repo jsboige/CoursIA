@@ -332,7 +332,7 @@ Le manifeste de Ruffini n'apporte aucune preuve : c'est un programme de question
 
 | # | Ce que dit le texte | Organe du dépôt | État |
 |---|---|---|---|
-| R1 | K n'est pas calculable ; un compresseur n'en donne qu'une borne supérieure ; π a une entropie de Shannon maximale et un programme court | [`Compression-06`](../../InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb) (§3 : cinq chaînes, trois compresseurs, π par la formule de Machin) | **couvert** — le point BBP de Ruffini y est déjà mesuré |
+| R1 | K n'est pas calculable ; un compresseur n'en donne qu'une borne supérieure ; π a une entropie de Shannon maximale et un programme court | [`Compression-06`](../../SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb) (§3 : cinq chaînes, trois compresseurs, π par la formule de Machin) | **couvert** — le point BBP de Ruffini y est déjà mesuré |
 | R2 | Le code en deux parties ; « la valeur d'une théorie scientifique » tient à sa compression (§1.7) | `ict/mdl.py` (`two_part_code`, `kt_codelength`), `ict/compression.py` (contraste shuffle) | **couvert** |
 | R3 | Le cerveau est une « pattern lock loop machine » : il se verrouille sur les régularités du flux | `ict/epsilon_machine.py` (ICT-17), `ict/free_energy.py` (ICT-14) | **partiel** — des modèles qui compriment, aucun agent mesuré contre la limite |
 | R4 | « Pain may be equated to poor modeling » ; le flux d'alerte porte « the uncaptured complexity » (§2.2) | `ict/free_energy.py`, `ict/valence.py`, [ICT-14c](ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb) | **mesuré — non concluant** : le protocole pré-enregistré déclare son instrument non informatif et mesure les trois causes du refus |

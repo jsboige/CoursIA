@@ -66,7 +66,7 @@ enumerer, rien d'audite) — et puisque le corps d'un temoin est la constante
 amont, ce sont les axiomes de l'amont que la porte verifie. La construction et
 l'audit sont joues par le carnet (`lake build` sous l'organe borne `lean_exec.py`,
 audit d'axiomes). Doctrine nommee dans
-[`lean-lakes-doctrine.md`](../../../../docs/reference/lean-lakes-doctrine.md)
+[`lean-lakes-doctrine.md`](../../../../../docs/reference/lean-lakes-doctrine.md)
 R2 : « les exceptions sont nommees, jamais tacites ».
 
 ## Construire et auditer

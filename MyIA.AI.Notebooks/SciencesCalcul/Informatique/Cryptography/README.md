@@ -2,7 +2,7 @@
 pagetitle: "Cryptography"
 ---
 
-[← Information et calcul](../README.md) · [← Notebooks](../../README.md)
+[← Information et calcul](../README.md) · [← Notebooks](../../../README.md)
 
 # Cryptographie
 
@@ -45,6 +45,6 @@ La série **Smart-Contracts** enseigne plusieurs de ces primitives depuis l'angl
 
 | Ici, en BCL .NET, from-scratch | Là-bas, sur chaîne |
 |---|---|
-| Schnorr et RSA jouet, avec leurs témoins négatifs | [SC-15 — Zero-Knowledge Proofs](../../SymbolicAI/SmartContracts/04-Privacy-Cryptography/SC-15-Zero-Knowledge-Proofs-Python.ipynb) : la preuve appliquée au vote vérifiable |
-| l'homomorphisme multiplicatif démontré par rejeu | [SC-16 — Homomorphic Encryption](../../SymbolicAI/SmartContracts/04-Privacy-Cryptography/SC-16-Homomorphic-Encryption-Python.ipynb) : le calcul chiffré sur une blockchain |
-| le post-quantique prepares par les fondations algebriques d'aujourd'hui | [SmartContracts — index de la série](../../SymbolicAI/SmartContracts/README.md) : le meme invariant de confiance, en production |
+| Schnorr et RSA jouet, avec leurs témoins négatifs | [SC-15 — Zero-Knowledge Proofs](../../../SymbolicAI/SmartContracts/04-Privacy-Cryptography/SC-15-Zero-Knowledge-Proofs-Python.ipynb) : la preuve appliquée au vote vérifiable |
+| l'homomorphisme multiplicatif démontré par rejeu | [SC-16 — Homomorphic Encryption](../../../SymbolicAI/SmartContracts/04-Privacy-Cryptography/SC-16-Homomorphic-Encryption-Python.ipynb) : le calcul chiffré sur une blockchain |
+| le post-quantique prepares par les fondations algebriques d'aujourd'hui | [SmartContracts — index de la série](../../../SymbolicAI/SmartContracts/README.md) : le meme invariant de confiance, en production |

@@ -683,8 +683,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
    "sha1_fr": "9f712e4c3639dfb489757a4f2a5a417a9ead51d8",
    "sha1_en": "8a95f7f333ebed7ff333798abba121e71d7b996a",
    "sources_sha1_fr": "d2ed8b49f68e2b2d914222865a63a71873cd60be",
@@ -692,8 +692,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
    "sha1_fr": "4fb259f8ffa30d0d0736472c065e0dc6f7d934aa",
    "sha1_en": "dcdce7d2d9d7ce57881cfcde23254b6f5fd5eefc",
    "sources_sha1_fr": "6c5183151cdd76cd8f22f6fc15b7df1eda80ddbc",
@@ -701,22 +701,22 @@
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/PrefixCodes.lean",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/PrefixCodes_en.lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/PrefixCodes.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/PrefixCodes_en.lean",
    "sha1_fr": "36a945b00622747b4ab95a08ff794d1d2439b608",
    "sha1_en": "2ca1923add04b74f31188c7d2b47b310796e00cf"
   },
   {
    "kind": "readme",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/README.md",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/README.en.md",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.md",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.en.md",
    "sha1_fr": "501d0fe24af308260e01d4dee24775bf28918ebe",
    "sha1_en": "03a7496332f2b4630b4e68454e9e58913f2823c0"
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/SymbolCodec.lean",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/SymbolCodec_en.lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec_en.lean",
    "sha1_fr": "d7571f3b5082ddf236204a17ea537c6812c19c34",
    "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
   },

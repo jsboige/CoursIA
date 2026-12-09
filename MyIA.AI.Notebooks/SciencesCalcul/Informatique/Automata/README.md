@@ -1,6 +1,6 @@
 # Automata — Automates et langages formels
 
-[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../README.md) · [Complexity : le coût du calcul](../Complexity/README.md)
+[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../../README.md) · [Complexity : le coût du calcul](../Complexity/README.md)
 
 Cette série part d'une machine très simple — un nombre fini d'états, aucune autre mémoire
 que l'état courant — pour construire ensuite les langages qu'elle reconnaît, les expressions
@@ -122,14 +122,14 @@ restent à écrire, ainsi que le jumeau C# du 04 ; c'est la suite annoncée par 
 
 - [Complexity](../Complexity/README.md) : machines, coût du calcul et frontières de la
   calculabilité ; les automates finis fournissent ici le premier modèle exécutable.
-- [Search-10 — automates symboliques](../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb)
+- [Search-10 — automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb)
   : généraliser les transitions à des prédicats.
-- [SL-10 — apprentissage actif d'automates](../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
+- [SL-10 — apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
   : apprendre un AFD par requêtes plutôt que le donner explicitement.
-- [Lean-14 — finitude et dérivées](../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb)
+- [Lean-14 — finitude et dérivées](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb)
   : la route algébrique des dérivées de Brzozowski et son pendant formel.
-- [Z3-04 — chaînes et regex](../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) : le
+- [Z3-04 — chaînes et regex](../../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) : le
   même objet, mais comme contrainte que le solveur décide plutôt que comme programme qu'on
   exécute — le pendant symbolique des conversions d'`Automata-02`.
 
-[Retour au hub](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[Retour au hub](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

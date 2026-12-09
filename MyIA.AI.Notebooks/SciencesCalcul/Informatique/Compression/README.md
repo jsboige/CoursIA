@@ -1,6 +1,6 @@
 # Compression — représenter une information à moindre coût
 
-[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../README.md) · [Complexity : coût du calcul](../Complexity/README.md)
+[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../../README.md) · [Complexity : coût du calcul](../Complexity/README.md)
 
 Comment transmettre un message avec moins de bits tout en permettant sa reconstruction ? La série part des codes préfixes, où les symboles fréquents reçoivent les mots les plus courts, puis exploite les répétitions, le codage entropique et les compromis des codecs réels. Elle aborde ensuite la compression avec pertes contrôlées des modèles appris et le principe de longueur de description minimale : il faut payer le modèle aussi bien que les données qu'il décrit.
 
@@ -108,7 +108,7 @@ C'est ce ρ, et non l'entropie par symbole, que LZ77 (03) approche avec ses cont
 
 ## Installation — Découverte et pratique
 
-Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy et Matplotlib. Le compagnon C# du carnet 02 utilise le noyau .NET Interactive `.net-csharp` et .NET 9 ; il ne demande aucun paquet NuGet. Le carnet 05 utilise aussi PyTorch et Pandas. Le carnet 04b sonde les codecs installés : `zlib`, `bz2` et `lzma` viennent de Python ; `zstandard`, `brotli` et `lz4` sont des compléments selon les comparaisons souhaitées. Les carnets 07 et 07b supposent en plus l'endpoint OpenAI-compatible de la pile vLLM locale ; le 07b exige `semantic-kernel` et vérifie, par un appel réel, sous quel nom l'endpoint répond — la pile expose deux noms alias d'un même modèle, et le champ `model` d'une réponse dit le nom servi, jamais le checkpoint chargé. Ils s'arrêtent explicitement si l'endpoint est absent. Le carnet 09 exige la même pile et le même harnais que le 07b, clé jamais affichée, et s'arrête lui aussi si l'endpoint ne répond pas : une proposition de modèle ne se fabrique pas sans modèle. Le carnet 08, au contraire, n'appelle aucun modèle : déterministe et reproductible à la graine près, il ne demande que `lxml` en plus de la bibliothèque standard. Le carnet 06c calcule en rationnels exacts et ne demande que Matplotlib en plus de la bibliothèque standard. Les instructions générales sont dans les [commandes de référence](../../../docs/reference/common-commands.md).
+Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy et Matplotlib. Le compagnon C# du carnet 02 utilise le noyau .NET Interactive `.net-csharp` et .NET 9 ; il ne demande aucun paquet NuGet. Le carnet 05 utilise aussi PyTorch et Pandas. Le carnet 04b sonde les codecs installés : `zlib`, `bz2` et `lzma` viennent de Python ; `zstandard`, `brotli` et `lz4` sont des compléments selon les comparaisons souhaitées. Les carnets 07 et 07b supposent en plus l'endpoint OpenAI-compatible de la pile vLLM locale ; le 07b exige `semantic-kernel` et vérifie, par un appel réel, sous quel nom l'endpoint répond — la pile expose deux noms alias d'un même modèle, et le champ `model` d'une réponse dit le nom servi, jamais le checkpoint chargé. Ils s'arrêtent explicitement si l'endpoint est absent. Le carnet 09 exige la même pile et le même harnais que le 07b, clé jamais affichée, et s'arrête lui aussi si l'endpoint ne répond pas : une proposition de modèle ne se fabrique pas sans modèle. Le carnet 08, au contraire, n'appelle aucun modèle : déterministe et reproductible à la graine près, il ne demande que `lxml` en plus de la bibliothèque standard. Le carnet 06c calcule en rationnels exacts et ne demande que Matplotlib en plus de la bibliothèque standard. Les instructions générales sont dans les [commandes de référence](../../../../docs/reference/common-commands.md).
 
 Commencer par [01](Compression-01-ShannonFano-Prefixe-Python.ipynb), puis modifier la distribution de symboles et observer l'arbre obtenu. Les expériences Python du parcours utilisent le CPU. Pour 01b, suivre la toolchain déclarée dans [Compression_lean](Compression_lean/README.md), construire le projet avec `lake build` depuis ce dossier et utiliser le noyau Lean `lean4-wsl` indiqué par le carnet.
 
@@ -135,13 +135,13 @@ Dans 06, la comparaison des décimales de π et de chiffres aléatoires illustre
 
 ### Liens avec les autres parcours
 
-[Complexity](../Complexity/README.md) étudie le coût de **calculer** ; les tables de Huffman et les recherches de références LZ77 montrent ici comment ce coût s'échange contre une représentation plus courte. Le [compression-progress d'ICT-17b](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) prolonge le palier 05 en examinant l'apprentissage comme progrès de compression : la question devient celle de l'évolution du modèle, au-delà de sa seule taille finale.
+[Complexity](../Complexity/README.md) étudie le coût de **calculer** ; les tables de Huffman et les recherches de références LZ77 montrent ici comment ce coût s'échange contre une représentation plus courte. Le [compression-progress d'ICT-17b](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb) prolonge le palier 05 en examinant l'apprentissage comme progrès de compression : la question devient celle de l'évolution du modèle, au-delà de sa seule taille finale.
 
 ## Ressources — tous niveaux
 
 Les carnets présentent les références auprès des constructions : Shannon, Fano, Huffman et Kraft en [01](Compression-01-ShannonFano-Prefixe-Python.ipynb), Schwartz–Kallick en [02](Compression-02-HuffmanCanonique-Python.ipynb), Ziv–Lempel en [03](Compression-03-LZ77-Python.ipynb), Duda et ANS en [04](Compression-04-ANS-Python.ipynb), puis MDL et Kolmogorov en [06](Compression-06-MDL-Kolmogorov-Python.ipynb). Les ressources des codecs comparés figurent dans [04b](Compression-04b-CodecsSOTA-Pareto-Python.ipynb). La théorie de l'induction de Solomonoff et l'agent de Hutter sont cités en [06c](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb), avec la copie archivée de chacun.
 
-[Retour au hub](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[Retour au hub](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
 
 
 ## Twins de notebooks

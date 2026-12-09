@@ -1,6 +1,6 @@
 # InformationTheory — l'information comme objet calculable
 
-[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../README.md) · [Compression : contracter sans perdre](../Compression/README.md)
+[↑ Hub Information et calcul](../README.md) · [Tous les notebooks](../../../README.md) · [Compression : contracter sans perdre](../Compression/README.md)
 
 Combien d'information transporte une source, combien un canal bruité peut-il en transmettre, et comment approche-t-on cette borne en pratique ? La série fait des questions de Shannon des **objets calculables** : d'abord la mesure (entropie, information mutuelle, capacité d'un canal), puis la correction (distance de Hamming, décodage par syndrome), enfin le réseau, où un seul émetteur vers un seul récepteur ne suffit plus. Tous les calculs s'exécutent sur CPU avec numpy, sans GPU.
 
@@ -50,7 +50,7 @@ Les approfondissements de ce parcours vivent dans les carnets eux-mêmes : chaqu
 
 ## Installation — Découverte et pratique
 
-Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy. Les carnets n'emploient que numpy et la bibliothèque standard, à une exception près : le codec zstd du 01b est optionnel — `pip install zstandard`, ou Python 3.14 et plus qui fournit `compression.zstd` ; sans lui, le carnet le signale et les autres codecs restent mesurés. Les expériences tournent sur CPU, sans clé d'API. Les instructions générales sont dans les [commandes de référence](../../../docs/reference/common-commands.md).
+Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec NumPy. Les carnets n'emploient que numpy et la bibliothèque standard, à une exception près : le codec zstd du 01b est optionnel — `pip install zstandard`, ou Python 3.14 et plus qui fournit `compression.zstd` ; sans lui, le carnet le signale et les autres codecs restent mesurés. Les expériences tournent sur CPU, sans clé d'API. Les instructions générales sont dans les [commandes de référence](../../../../docs/reference/common-commands.md).
 
 Commencer par [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb), puis recalculer l'entropie d'une distribution de son choix. Le [01b](InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb) lit un corpus anglais versionné dans le dépôt ([`data/alice_en.txt`](data/alice_en.txt), *Alice's Adventures in Wonderland*, 1865, domaine public) : il ne télécharge rien, et l'empreinte `sha256` du corpus est imprimée par le carnet lui-même. Le [08](InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb) est autonome : il redéfinit les fonctions qu'il emprunte au 01 pour s'exécuter seul.
 
@@ -60,10 +60,10 @@ Commencer par [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb),
 - [Complexity](../Complexity/README.md) mesure le coût de **calculer** les objets que cette série mesure — la complexité de Kolmogorov y apparaît comme miroir de la compression.
 - [SignalProcessing](../SignalProcessing/README.md) calcule la capacité du canal **continu** : son carnet 04 mesure la bande passante et le rapport signal sur bruit d'un canal simulé et vérifie la formule de Shannon-Hartley, `C = B·log₂(1 + S/N)`, là où le 01 d'ici calcule celle du canal binaire symétrique, `C = 1 − H_b(δ)`. Le même carnet mesure aussi l'écart entre la capacité et le débit d'une transmission sans codage, l'écart que les codes du 03 viennent combler.
 - [Cryptography](../Cryptography/README.md) change la nature du canal : le tiers ne dégrade plus le message, il l'observe. Son carnet sur le post-quantique y construit un chiffrement à base de codes (McEliece), qui renvoie au code de Hamming du 03 ; la sécurité au sens de l'information qu'annonce le 08 (canal *wiretap*) est le pont entre les deux séries.
-- [Information quantique](../../SciencesCalcul/Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
+- [Information quantique](../../Physique/InformationQuantique/README.md) transporte l'entropie et le codage aux états quantiques.
 
 ## Ressources — tous niveaux
 
 Les carnets citent les références au fil des constructions : Shannon, *A Mathematical Theory of Communication* (1948) et Cover–Thomas, *Elements of Information Theory* (2ᵉ éd., 2006) en [01](InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) ; El Gamal et Kim, *Lecture Notes on Network Information Theory*, copie archivée au gisement, citée page à page en [08](InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb) ; Shannon, *Prediction and Entropy of Printed English*, Bell System Technical Journal 30-1 (1951), p. 50-64, exemplaire archivé au gisement, dont le [01b](InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb) cite les bornes page à page.
 
-[Retour au hub](../README.md) · [Catalogue du dépôt](../../../COURSE_CATALOG.generated.md)
+[Retour au hub](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
