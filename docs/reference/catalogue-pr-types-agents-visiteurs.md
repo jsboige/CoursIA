@@ -1,6 +1,6 @@
 # Catalogue des types de PR qu'un agent visiteur peut livrer
 
-> REFERENCE — vivante — dernière révision 2026-12-08
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 **Statut** : **étape 2** de l'issue [#30718](https://github.com/jsboige/CoursIA/issues/30718) (préalable : l'EPIC [#4208](https://github.com/jsboige/CoursIA/issues/4208)). L'**étape 1** (note d'étude sourcée) est déjà livrée dans le dépôt : [politique-contributions-agentiques-note-etude.md](politique-contributions-agentiques-note-etude.md) ; le **circuit de revue** de ces PR par la flotte (étape 4) reste une décision du coordinateur.
 **Audience** : l'agent d'un visiteur (voir [`AGENTS.md`](../../AGENTS.md)) et le visiteur qui lui confie la tâche.
