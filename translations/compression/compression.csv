@@ -4116,9 +4116,9 @@ jusqu'aux tests de Diebold-Mariano et y rend un verdict **INCONCLUSIVE** au
 seuil strict — la distillation est un gain *moyen*, pas une garantie, et
 c'est ce que cette ligne du tableau dit honnêtement.
 ",,,,,,,,2aadda2555968699,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb,4a8ec50e,markdown,fr,89814205e6f943e0,"## 5. Le pont ICT-17b : apprendre, c'est déjà compresser
+MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb,4a8ec50e,markdown,fr,3d62022c8961e795,"## 5. Le pont ICT-17b : apprendre, c'est déjà compresser
 
-[ICT-17b](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+[ICT-17b](../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb),
 §2, reprend la thèse de Schmidhuber : la **beauté/curiosité** d'un modèle est
 le *taux de compression-progress*. Le candidat le plus direct est la norme
 ‖w‖² des poids : sous weight-decay, l'optimiseur compresse le modèle
@@ -4131,7 +4131,7 @@ déjà compressé par l'entraînement), les techniques de la section 2-4 le
 compressent **encore** — et la quantification INT8 le ramène dans le domaine
 des séries de codecs : un flux d'octets qui a, lui, de la redondance.
 Mesurons la chaîne complète sur les poids de la référence :
-",,,,,,,,89814205e6f943e0,,,,,,,,,,,,,,,
+",,,,,,,,3d62022c8961e795,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb,ea43ffb6,code,fr,cdd1fdcc26392185,"def codes_int8(w):
     # le code entier reel (pas le fake-quant float) : ce qui serait stocke
     scale = w.reshape(w.shape[0], -1).abs().amax(dim=1).clamp(min=1e-12) / 127.0
@@ -4279,7 +4279,7 @@ codage monétise la sparsité obtenue (section 3).
 Les sorties adoucies (température) du grand réseau — pas ses poids
 (section 4 ; la température fait l'objet de l'exercice 3).
 ",,,,,,,,bcb924775f9283c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,f5464fea2314eaa1,"## Pour aller plus loin
+MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,7c6391f0aaf759b2,"## Pour aller plus loin
 
 - **Les versions complètes du trio** (ResNet-20 / CIFAR-10, from scratch puis
   écosystème) : `3.9` (quantization from scratch, deux parties), `3.9b`
@@ -4289,12 +4289,12 @@ MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Pyt
 - **La distillation vérifiée strictement** (5 folds × 4 graines, Diebold-
   Mariano) : `3.7-Distillation-Maitre-Eleve` de la même série.
 - **Le compression-progress** (apprendre = compresser, norme ‖w‖², pli de
-  Thom) : [ICT-17b](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb)
+  Thom) : [ICT-17b](../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb)
   de la série ICT.
 - **Le codage de la sparsité** : les codecs de cette même série — Huffman
   canonique (Compression-02) et ANS (Compression-04) — appliqués au flux des
   poids élagués.
-",,,,,,,,f5464fea2314eaa1,,,,,,,,,,,,,,,
+",,,,,,,,7c6391f0aaf759b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_00,markdown,fr,adddb1a118fc3366,"# Compression-06 — MDL : décrire le modèle autant que les données
 
 **Navigation** : [Index de la série](README.md) | [Version C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb)
