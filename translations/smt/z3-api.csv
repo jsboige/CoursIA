@@ -20434,7 +20434,7 @@ complète de `Microsoft.Z3`, sans la couche déclarative du binding C# Z3.Linq.
 toutes différentes) ou un Sudoku avec objectif de minimiser le nombre de givens.
 
 ← [14 - Bit-vectors](Z3-14-BitVectors-Overflow-CSharp.ipynb) | [README Z3-CSharp](README.md) | [16 - Meal-Planner >>](Z3-16-Meal-Planner-CSharp.ipynb)",,,,,,,,82e8a20917541260,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca00,markdown,fr,85e0f2f2eed0313a,"← [15 - Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) | [README Z3](README.md) | [16b - couche de données >>](Z3-16b-Meal-Planner-Data-External-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca00,markdown,fr,5a4a061852eb7189,"← [15 - Tableaux imbriqués et grilles 2D](Z3-15-Nested-Arrays-2D-Python.ipynb) | [README Z3](README.md) | [16b - couche de données >>](Z3-16b-Meal-Planner-Data-External-Python.ipynb)
 
 # 16. Meal-Planner déclaratif : du modèle Z3 au plan hebdomadaire (C# / Microsoft.Z3 natif)
 
@@ -20453,12 +20453,12 @@ Le jumeau Python (z3-py) de ce notebook est [Z3-16-Meal-Planner-Python](Z3-16-Me
 
 > **Aller plus loin : la jambe corpus réel.** Ce notebook pose la modélisation sur un corpus
 > **jouet** (10 puis 9 plats saisis à la main). La track se poursuit sur un
-> **corpus réel** Ciqual × RecipeML (R ≈ 594 recettes) :
+> **corpus réel** Ciqual × RecipeML (R ≈ 712 recettes) :
 > [16b — couche de données](Z3-16b-Meal-Planner-Data-External-Python.ipynb) ·
 > [16c — capstone patient](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) ·
 > [16d — convergence à l'échelle](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) ·
 > [16e — optimisation](Z3-16e-Meal-Planner-Optimize-CSharp.ipynb).
-",,,,,,,,85e0f2f2eed0313a,,,,,,,,,,,,,,,
+",,,,,,,,5a4a061852eb7189,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca01,code,fr,8e4460a310cf1ee6,"#r ""nuget: Microsoft.Z3""
 #load ""Z3NativeLoader.cs""
 using Microsoft.Z3;
@@ -20539,22 +20539,28 @@ Console.WriteLine($""  Plat    : {FOODS[p].Nom}"");
 Console.WriteLine($""  Dessert : {FOODS[d].Nom}"");
 Console.WriteLine($""  Total   : {cal} kcal"");
 ",,,,,,,,6cbb3328f5403c96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca05,markdown,fr,2c26436aceefede8,"### Interprétation 1 — index vs caractéristiques
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca05,markdown,fr,28206066cdb8e329,"### Interprétation 1 — index vs caractéristiques
 
 L'index est un handle opaque : le solveur ne « sait » pas que l'index 0 (Salade) a 80 kcal et
 l'index 2 (Carpaccio) en a 150. Pour ajouter une contrainte « total entre 600 et 900 kcal »,
 il faut relier l'index aux caractéristiques, ce qui demande une table de lookup ou un grand
 `if`/`else` en C# — verbeux. L'approche booléenne (§3) rend cette relation **native**.
-",,,,,,,,2c26436aceefede8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca06,markdown,fr,3d1b79f8e64a7d08,"## 2. Approche par énumération + filtrage
+
+Conséquence pratique : chaque contrainte portant sur les caractéristiques des
+aliments doit passer par cette table de correspondance, ce qui alourdit le
+modèle à chaque ajout — c'est précisément ce coût que l'encodage booléen de la §3
+élimine.
+",,,,,,,,28206066cdb8e329,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca06,markdown,fr,0f7998efdc08091b,"## 2. Approche par énumération + filtrage
 
 Avant Z3, on résoudrait ce problème par **énumération exhaustive** : générer tous les triples
 (entree, plat, dessert), filtrer ceux qui satisfont les contraintes nutritionnelles, puis
 prendre le moins cher. Le C# n'a pas d'`itertools.product` — trois boucles imbriquées font le
-produit cartésien. Cela marche pour 3×4×3 = 36 combinaisons, mais **explose** avec la taille
-(un plan hebdomadaire à 9 plats³/jour × 5 jours = ~59000 milliards de combinaisons). Cette
-approche sert de **baseline de complexité** pour mesurer ce que Z3 évite.
-",,,,,,,,3d1b79f8e64a7d08,,,,,,,,,,,,,,,
+produit cartésien. Cela marche pour 3×4×3 = 36 combinaisons, mais **explose** avec la
+taille : sur le corpus de 9 plats du §5, une journée offre 3×3×3 = 27 menus, et l'espace de
+recherche du plan sur D = 3 jours que construit le carnet en compte 27³ = 19 683 (avant filtrage) —
+l'énumération exhaustive devient inutilisable dès qu'on empile les jours. Cette approche sert de
+**baseline de complexité** pour mesurer ce que Z3 évite.",,,,,,,,0f7998efdc08091b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca07,code,fr,a8bed2a1add2651f,"// (2) Approche par enumeration + filtrage : trois boucles imbriquees font le produit carésien
 //     (le C# n'a pas d'itertools.product). Baseline de complexite -- explose a l'echelle.
 var sw1 = Stopwatch.StartNew();
@@ -20577,15 +20583,15 @@ if (valides.Count > 0) {
     Console.WriteLine($""  -> {best.cal} kcal, {best.prot}g prot, {best.cost / 100.0:F2} EUR"");
 }
 ",,,,,,,,a8bed2a1add2651f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca08,markdown,fr,145bbfbac66baa6e,"### Interprétation 2 — la malédiction de la dimension
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca08,markdown,fr,cfd85f92aa2a2a9d,"### Interprétation 2 — la malédiction de la dimension
 
 36 combinaisons, c'est instantané. Mais chaque dimension supplémentaire multiplie le coût :
-passer à 4 catégories de 10 aliments = 10⁴ = 10000 ; un plan sur 5 jours avec 3 choix/jour =
-~1.7×10⁷. L'énumération est en O(produit des domaines) — **exponentiel en le nombre de
-variables**. Z3, lui, raisonne sur les contraintes **symboliquement** (propagation +
+passer à 4 catégories de 10 aliments = 10⁴ = 10000 ; sur le corpus de 9 plats du §5, une
+journée offre 3×3×3 = 27 menus et l'espace de recherche du plan sur D = 3 jours en compte
+27³ = 19 683 (avant filtrage). L'énumération est en O(produit des domaines) — **exponentiel en le
+nombre de variables**. Z3, lui, raisonne sur les contraintes **symboliquement** (propagation +
 apprentissage de clauses), sans énumérer — c'est tout l'intérêt de l'approche booléenne
-suivante.
-",,,,,,,,145bbfbac66baa6e,,,,,,,,,,,,,,,
+suivante.",,,,,,,,cfd85f92aa2a2a9d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca09,markdown,fr,bd87ccc5f360ca99,"## 3. Approche booléenne : une variable `Bool` par aliment
 
 L'encodage idiomatique : **une variable booléenne par aliment** (`sel_i` = « l'aliment i est
@@ -20625,13 +20631,17 @@ if (Sb.Check() == Status.SATISFIABLE) {
     Console.WriteLine(""UNSAT : pas de menu equilibre dans ces bornes."");
 }
 ",,,,,,,,5b115b7569a10e39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca11,markdown,fr,31198b703326951d,"### Interprétation 3 — `MkITE(bool, val, 0)` comme table de lookup symbolique
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca11,markdown,fr,7897004398cb63c1,"### Interprétation 3 — `MkITE(bool, val, 0)` comme table de lookup symbolique
 
 L'expression `MkITE(sel_i, kcal_i, 0)` est l'équivalent symbolique d'une table de lookup :
 elle « active » la caractéristique de l'aliment i si et seulement s'il est sélectionné. Le
 solveur propage ces sommes linéaires sans énumération — c'est ce qui rend l'approche booléenne
 **passage à l'échelle** là où l'énumération explose.
-",,,,,,,,31198b703326951d,,,,,,,,,,,,,,,
+
+Ajouter un aliment au corpus ne change alors que la longueur des sommes, pas
+leur forme : c'est ce qui rend l'encodage extensible et prépare le passage à
+l'échelle du plan hebdomadaire de la §5.
+",,,,,,,,7897004398cb63c1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca12,markdown,fr,cc133406e8f454d7,"## 4. Optimisation : le menu équilibré le moins cher
 
 `MkSolver` répond sat/unsat ; `MkOptimize` ajoute un **objectif** (minimiser ou maximiser)
@@ -20663,7 +20673,7 @@ foreach (var (nom, k, pr, co) in choisiC)
     Console.WriteLine($""  {nom,-20} {k,4} kcal, {pr,2}g prot, {co / 100.0:F2} EUR"");
 Console.WriteLine($""  --- Cout total minimal : {minCost / 100.0:F2} EUR ---"");
 ",,,,,,,,47367163e3f7ad74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca14,markdown,fr,c6526d6c4579b12c,"### Interprétation 4 — `MkMinimize` vs dichotomie
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca14,markdown,fr,912a64ddf2e6b94c,"### Interprétation 4 — `MkMinimize` vs dichotomie
 
 `MkMinimize` encapsule la recherche d'optimum : le solveur combine la satisfiabilité des
 contraintes avec la poursuite de l'objectif, en utilisant des algorithmes spécialisés (OBBTP,
@@ -20671,7 +20681,11 @@ maxres selon la théorie). L'alternative manuelle — une **dichotomie** sur le 
 avec `cost <= mid`, resserrer `mid` jusqu'à unsat) — marche mais demande N appels et une
 logique de boucle. `MkOptimize` le fait en un appel, et généralise (`MkMaximize`, objectifs
 multiples, front de Pareto — cf. notebook 16e).
-",,,,,,,,c6526d6c4579b12c,,,,,,,,,,,,,,,
+
+À noter : le chronomètre affiché à côté du résultat relève de la machine qui
+exécute, pas du modèle — ce qui est reproductible ici, c'est le menu optimal
+trouvé.
+",,,,,,,,912a64ddf2e6b94c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca15,markdown,fr,4dd216eca901c570,"## 5. Plan hebdomadaire : la matrice booléenne `jours × plats` (prong B)
 
 Le morceau de résistance : composer un **plan sur D jours** où chaque jour a 1 petit-déjeuner,
@@ -20708,8 +20722,9 @@ int nLu = DC.Count(c => c == ""lunch"");
 int nDi = DC.Count(c => c == ""dinner"");
 Console.WriteLine($""Corpus : {ND} plats ({nBf} bf, {nLu} lunch, {nDi} dinner). Plan sur D={D} jours, fenetre [{DAY_LO},{DAY_HI}] kcal/jour."");
 ",,,,,,,,b87ecbf85d640612,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca17,code,fr,7e97a0a056b018c2,"// (5) Plan hebdomadaire : matrice booléenne Sel[j,i] (jour j, plat i). Z3 raisonne sur
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca17,code,fr,fe6b830c73702ef0,"// (5) Plan hebdomadaire : matrice booléenne Sel[j,i] (jour j, plat i). Z3 raisonne sur
 //     TOUS les jours simultanément -- ce qu'un glouton jour-par-jour ne sait pas faire (prong B).
+//     Le plan est conservé dans planS5 : l'exemple guidé 3 le réaffiche pour la comparaison.
 Solver Sw = ctx.MkSolver();
 BoolExpr[,] Sel = new BoolExpr[D, ND];
 for (int j = 0; j < D; j++)
@@ -20733,20 +20748,21 @@ for (int j = 0; j < D; j++) {
 var swp = Stopwatch.StartNew();
 var statusW = Sw.Check();
 swp.Stop();
+List<int[]> planS5 = new List<int[]>();
 Console.WriteLine($""\n=== Plan hebdomadaire SMT (D={D} jours, resolu en {swp.Elapsed.TotalMilliseconds:F1} ms) ==="");
 if (statusW == Status.SATISFIABLE) {
     var mw = Sw.Model;
     for (int j = 0; j < D; j++) {
         var picked = Enumerable.Range(0, ND)
             .Where(i => ((BoolExpr)mw.Evaluate(Sel[j, i], true)).BoolValue == Z3_lbool.Z3_L_TRUE).ToList();
+        planS5.Add(picked.ToArray());
         var day = picked.Select(i => DISHES[i].Nom).ToList();
         int kcal = picked.Sum(i => DK[i]);
         Console.WriteLine($""  Jour {j + 1} : {string.Join("", "", day)}  ->  {kcal} kcal"");
     }
 } else {
     Console.WriteLine(""  Aucun plan (UNSAT) -- relacher les contraintes."");
-}
-",,,,,,,,7e97a0a056b018c2,,,,,,,,,,,,,,,
+}",,,,,,,,fe6b830c73702ef0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca18,markdown,fr,f174a791f1970bc8,"### Interprétation 5 — pourquoi le glouton échoue là où Z3 réussit
 
 Le **glouton** remplit le jour 1 avec le premier trio (breakfast + lunch + dinner) qui tombe
@@ -20761,65 +20777,277 @@ gloutonne — l'argument central (prong B) pour la programmation par contraintes
 > **Variante optimisée** : le même plan, mais **à coût minimal** et à l'échelle (corpus de 24
 > plats, D=7), est consolidé dans [16e — optimisation](Z3-16e-Meal-Planner-Optimize-CSharp.ipynb) (§6b).
 ",,,,,,,,f174a791f1970bc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca19,markdown,fr,68d66cf13722b208,"## 6. Exercices
-",,,,,,,,68d66cf13722b208,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca20,markdown,fr,6e09923756d75687,"### Exercice 1 — Ajouter une contrainte de macro-nutriments (glucides + lipides)
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca19,markdown,fr,3a6eb06f57b39c49,"## 6. Exercices
 
-Étendez la base nutritionnelle avec des champs `carbs` (glucides) et `fat` (lipides), puis
-ajoutez au modèle booléen (§3) une contrainte « 45-65 % des kcal en glucides » (4 kcal/g).
-Combien de menus valides restent ?
+Cette section a été enrichie par la **digestion d'un rendu de TP** : les trois exercices
+d'origine (contrainte de macro-nutriments, variété maximale, échec du glouton) sont désormais
+**résolus** et conservés comme **exemples guidés**, avec leur attribution. Trois exercices
+**nouveaux** — 4, 5 et 6 — mesurent autre chose et restent à compléter.
 
-*Indice* : `total_carbs_g = MkAdd de MkITE(sel_i, carbs_i, 0)`, puis
-`total_carbs_g * 4 >= 0.45 * total_cal` et `<= 0.65 * total_cal`. Multipliez par 100 pour
-rester en arithmétique entière.
-",,,,,,,,6e09923756d75687,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca21,code,fr,5e7178e4210543c0,"// Exercice 1 : contrainte macro glucides (45-65% des kcal, 4 kcal/g).
-// TODO etudiant :
-// Etape 1 : ajouter carbs_g a chaque aliment de FOODS.
-// Etape 2 : calculer total_carbs_g via MkAdd de MkITE(sel_i, carbs_i, 0).
-// Etape 3 : ajouter total_carbs_g*4 >= 0.45*total_cal ET <= 0.65*total_cal (x100 pour entiers).
-// Etape 4 : compter les solutions (negation du modele + boucle).
-Console.WriteLine(""Exercice 1 a completer : contrainte macro glucides (45-65%)."");
-",,,,,,,,5e7178e4210543c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca22,markdown,fr,6767c88a84482ca6,"### Exercice 2 — Plan hebdomadaire à **variété maximale**
+| Section | Statut | Ce qu'elle demande |
+|---|---|---|
+| Exemple guidé 1 | résolu (rendu TP2 G07 porté en C#, PR #31065) | contrainte 45-65 % de glucides, comptage des menus |
+| Exemple guidé 2 | résolu (rendu TP2 G07 porté en C#, PR #31065) | variété maximale et plafond théorique |
+| Exemple guidé 3 | résolu (rendu TP2 G07 porté en C#, PR #31065) | échec du glouton, mesure sur 216 ordres |
+| Exercice 4 | à compléter | contrainte de lipides croisée avec celle des glucides |
+| Exercice 5 | à compléter | relâchement de la variété, puis seuil de coût |
+| Exercice 6 | à compléter | ordres perdants du glouton, puis retour arrière |
 
-Reconstruisez la matrice booléenne `Sel[j, i]` du §5 (9 plats, `D = 3`, variété ≤ 1), puis
-**changez l'objectif** : au lieu de la faisabilité, **maximisez le nombre de plats distincts**
-servis sur la semaine. Combien des 9 plats le solveur parvient-il à utiliser au moins une fois ?
-Pourquoi la contrainte « 1 plat par catégorie et par jour » fixe-t-elle un plafond théorique à
-cette variété ?
+Le groupe a rendu sa solution en z3-py (jumeau [Z3-16-Meal-Planner-Python](Z3-16-Meal-Planner-Python.ipynb)) ;
+les cellules ci-dessous en sont le **portage C#** sur Microsoft.Z3, exécuté ici tel quel. Les
+exemples guidés se lisent comme des corrections commentées : le code est conservé, la lecture
+qui suit dit ce que les chiffres signifient.
+",,,,,,,,3a6eb06f57b39c49,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca20,markdown,fr,c9c3300f9387f39a,"### Exemple guidé 1 — contrainte de macro-nutriments (glucides + lipides)
 
-*Indice* : `distinct_count = MkAdd de MkITE(Or(Sel[j,i] pour tout j), 1, 0) pour tout i`,
-puis `opt.MkMaximize(distinct_count)`. Trois usages du même encodage booléen : faisabilité
-(§5), coût minimal (§4), variété maximale (ici). La version à l'échelle (corpus élargi, D=7)
-est traitée dans [16e](Z3-16e-Meal-Planner-Optimize-CSharp.ipynb).
-",,,,,,,,6767c88a84482ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca23,code,fr,cecbf608c863d46f,"// Exercice 2 : plan hebdomadaire a VARIETE MAXIMALE (MkMaximize).
-// TODO etudiant :
-// Etape 1 : reconstruire la matrice Sel[j,i] du S5 (9 plats, D=3, variete <= 1).
-// Etape 2 : distinct_count = MkAdd de MkITE(Or(Sel[j,i] pour tout j), 1, 0) pour tout i.
-// Etape 3 : opt.MkMaximize(distinct_count) ; afficher le plan + le nombre de plats distincts.
-Console.WriteLine(""Exercice 2 a completer : variete maximale sur la matrice du S5 (maximiser les plats distincts)."");
-",,,,,,,,cecbf608c863d46f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca24,markdown,fr,8594925796f5a9c9,"### Exercice 3 — Démontrer l'échec du glouton (prong B)
+**Résolution conservée** — rendu du groupe TP2 G07 (EPF, IA2-Min1), PR #31065 ; la cellule
+suivante en est le portage C#, exécuté tel quel. La lecture qui suit reprend sa réponse.
 
-Implémentez le glouton décrit au §5 (remplir jour par jour avec le premier trio valide
-restant) sur le corpus à 9 plats avec `D = 3`. Montrez qu'il **échoue** (se bloque avant le
-jour 3) là où Z3 trouve un plan. Que se passe-t-il si vous changez l'ordre des plats dans le
-corpus ?
+L'énoncé d'origine demandait d'étendre la base nutritionnelle avec des champs `carbs`
+(glucides) et `fat` (lipides), puis d'ajouter au modèle booléen du §3 une contrainte
+« 45-65 % des kcal en glucides » (4 kcal/g) : combien de menus valides restent ?
 
-*Indice* : boucle `for (int j = 0; j < D; j++)`, à chaque jour parcourir les plats dans
-l'ordre, prendre le premier breakfast + lunch + dinner dont la somme kcal est dans
-`[DAY_LO, DAY_HI]` et qui n'est pas déjà utilisé. Si aucun trio — échec. Comparer au plan SMT.
-",,,,,,,,8594925796f5a9c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca25,code,fr,c5ab234c1998dc12,"// Exercice 3 : glouton sequential sur D=3 jours, demontrer qu'il se bloque.
-// TODO etudiant :
-// Etape 1 : parcourir les jours en sequence.
-// Etape 2 : pour chaque jour, premier trio (bf+lunch+dinner) valide et non-utilise.
-// Etape 3 : si aucun trio -> echec (Console.WriteLine). Comparer au plan SMT de la cellule precedente.
-Console.WriteLine(""Exercice 3 a completer : demontrer l'echec du glouton vs SMT."");
-",,,,,,,,c5ab234c1998dc12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,cb00,markdown,fr,9af0875b7a6247cb,"## Conclusion
+La résolution suit quatre étapes : macros attachées à chaque aliment avec un contrôle de
+cohérence énergétique (`4*prot + 4*glucides + 9*lipides` doit retomber sur les kcal de la
+base), somme des glucides par `MkAdd` de `MkITE(sel_i, carbs_i, 0)`, contrainte écrite en
+entiers (×100, pour éviter les rationnels du solveur), puis énumération des modèles en bloquant
+chaque solution trouvée. Le comptage est recoupé par l'énumération brute du §2 — deux
+méthodes indépendantes qui doivent rendre le même nombre.
+",,,,,,,,c9c3300f9387f39a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca21,code,fr,6ef3cee7ce266baa,"// Exemple guide 1 (portage C# du rendu TP2 G07, PR #31065) : contrainte macro glucides (45-65% des kcal).
+
+// Etape 1 : on ajoute glucides et lipides (en g) a chaque aliment. Valeurs choisies comme
+// realistes, en verifiant que 4*prot + 4*glucides + 9*lipides retombe sur les kcal de la base.
+var MACROS = new (string Nom, int Carbs, int Fat)[] {
+    (""Salade verte"",        6,  5),
+    (""Soupe de legumes"",   18,  4),
+    (""Carpaccio"",           1,  9),
+    (""Poulet roti"",         0, 25),
+    (""Saumon grille"",       0, 21),
+    (""Pates bolognaise"",   60, 15),
+    (""Risotto"",            60, 13),
+    (""Salade de fruits"",   24,  0),
+    (""Mousse au chocolat"", 20, 11),
+    (""Tiramisu"",           28, 12),
+};
+int[] CARBS = FOODS.Select(f => MACROS.First(m => m.Nom == f.Nom).Carbs).ToArray();
+int[] FATS  = FOODS.Select(f => MACROS.First(m => m.Nom == f.Nom).Fat).ToArray();
+
+// petite verif de coherence des macros
+int ecartMacro = Enumerable.Range(0, FOODS.Length)
+    .Select(i => Math.Abs(4 * FOODS[i].Prot + 4 * CARBS[i] + 9 * FATS[i] - FOODS[i].Kcal)).Max();
+Console.WriteLine($""Coherence energetique des macros : ecart max {ecartMacro} kcal (tolerance 10)"");
+if (ecartMacro > 10) throw new InvalidOperationException(""macros incoherentes avec la base"");
+
+List<int[]> MenusMacro(bool avecGlucides) {
+    Solver sm = ctx.MkSolver();
+    BoolExpr[] selm = Enumerable.Range(0, FOODS.Length).Select(i => ctx.MkBoolConst($""m_{i}"")).ToArray();
+    foreach (var cat in CATS_SET)
+        ExactementUn(sm, Enumerable.Range(0, selm.Length).Where(idx => CATS[idx] == cat).Select(idx => selm[idx]).ToArray());
+    IntExpr totalCalM  = (IntExpr)ctx.MkAdd(Enumerable.Range(0, FOODS.Length).Select(i => (ArithExpr)ctx.MkITE(selm[i], ctx.MkInt(FOODS[i].Kcal), ctx.MkInt(0))).ToArray());
+    IntExpr totalProtM = (IntExpr)ctx.MkAdd(Enumerable.Range(0, FOODS.Length).Select(i => (ArithExpr)ctx.MkITE(selm[i], ctx.MkInt(FOODS[i].Prot), ctx.MkInt(0))).ToArray());
+    IntExpr totalCostM = (IntExpr)ctx.MkAdd(Enumerable.Range(0, FOODS.Length).Select(i => (ArithExpr)ctx.MkITE(selm[i], ctx.MkInt(FOODS[i].Cout), ctx.MkInt(0))).ToArray());
+    sm.Assert(ctx.MkAnd(ctx.MkGe(totalCalM, ctx.MkInt(600)), ctx.MkLe(totalCalM, ctx.MkInt(900))));
+    sm.Assert(ctx.MkGe(totalProtM, ctx.MkInt(25)));
+    sm.Assert(ctx.MkLe(totalCostM, ctx.MkInt(1200)));
+
+    // Etape 2 : glucides totaux
+    IntExpr totalCarbsM = (IntExpr)ctx.MkAdd(Enumerable.Range(0, FOODS.Length).Select(i => (ArithExpr)ctx.MkITE(selm[i], ctx.MkInt(CARBS[i]), ctx.MkInt(0))).ToArray());
+
+    // Etape 3 : 45% <= 4*glucides / kcal <= 65%, multiplie par 100 pour rester en entiers
+    if (avecGlucides) {
+        sm.Assert(ctx.MkGe(ctx.MkMul(totalCarbsM, ctx.MkInt(400)), ctx.MkMul(ctx.MkInt(45), totalCalM)));
+        sm.Assert(ctx.MkLe(ctx.MkMul(totalCarbsM, ctx.MkInt(400)), ctx.MkMul(ctx.MkInt(65), totalCalM)));
+    }
+
+    // Etape 4 : on enumere toutes les solutions en bloquant a chaque fois le modele trouve
+    var solutions = new List<int[]>();
+    while (sm.Check() == Status.SATISFIABLE) {
+        var mm = sm.Model;
+        var choix = Enumerable.Range(0, FOODS.Length)
+            .Where(i => ((BoolExpr)mm.Evaluate(selm[i], true)).BoolValue == Z3_lbool.Z3_L_TRUE).ToArray();
+        solutions.Add(choix);
+        sm.Assert(ctx.MkOr(Enumerable.Range(0, FOODS.Length)
+            .Select(i => choix.Contains(i) ? (BoolExpr)ctx.MkNot(selm[i]) : selm[i]).ToArray()));
+    }
+    return solutions;
+}
+
+var sans = MenusMacro(false);
+var avec = MenusMacro(true);
+Console.WriteLine($""Menus valides sans contrainte glucides : {sans.Count}"");
+Console.WriteLine($""Menus valides avec 45-65% de glucides  : {avec.Count}"");
+Console.WriteLine();
+foreach (var choix in avec) {
+    int cal = choix.Sum(i => FOODS[i].Kcal);
+    int g   = choix.Sum(i => CARBS[i]);
+    int l   = choix.Sum(i => FATS[i]);
+    int co  = choix.Sum(i => FOODS[i].Cout);
+    Console.WriteLine($""  {string.Join("" + "", choix.Select(i => FOODS[i].Nom)),-57} {cal,4} kcal | glucides {100.0 * 4 * g / cal,4:F1}% | lipides {100.0 * 9 * l / cal,4:F1}% | {co / 100.0,5:F2} EUR"");
+}
+
+// verif par enumeration (comme au S2)
+int nbEnum = valides.Count(v => 45 * v.cal <= 100 * 4 * (CARBS[v.e] + CARBS[v.p] + CARBS[v.d])
+                            && 100 * 4 * (CARBS[v.e] + CARBS[v.p] + CARBS[v.d]) <= 65 * v.cal);
+Console.WriteLine($""\nVerif par enumeration brute : {nbEnum} menus -> {(nbEnum == avec.Count ? ""OK"" : ""DIFFERENT"")}"");
+",,,,,,,,6ef3cee7ce266baa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca22,markdown,fr,5275653085acf8ce,"### Exemple guidé 2 — plan hebdomadaire à variété maximale
+
+**Résolution conservée** — rendu du groupe TP2 G07 (EPF, IA2-Min1), PR #31065, porté en C# et
+exécuté tel quel dans la cellule suivante.
+
+L'énoncé demandait de reconstruire la matrice booléenne `Sel[j, i]` du §5 (9 plats, `D = 3`,
+variété ≤ 1) puis de **changer l'objectif** : au lieu de la faisabilité, maximiser le nombre
+de plats distincts servis sur la semaine, et d'expliquer pourquoi la contrainte « 1 plat par
+catégorie et par jour » fixe un plafond théorique à cette variété.
+
+La résolution réutilise l'encodage du §5 tel quel, ajoute
+`distinctCount = MkAdd(MkITE(MkOr(SelV[j,i] pour tout j), 1, 0)) pour tout i`,
+puis appelle `OptV.MkMaximize(distinctCount)`. Elle calcule ensuite le plafond
+`sum(min(D, nb_plats_de_la_categorie))` et le compare à ce que le solveur atteint.
+Le même encodage booléen sert donc trois fois : faisabilité (§5), coût minimal (§4),
+variété maximale (ici). La version à l'échelle de cette question (corpus élargi, D = 7) est
+traitée dans [16e](Z3-16e-Meal-Planner-Optimize-CSharp.ipynb).
+",,,,,,,,5275653085acf8ce,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca23,code,fr,8953f3a9ef0ce1ab,"// Exemple guide 2 (portage C# du rendu TP2 G07, PR #31065) : plan hebdomadaire a VARIETE MAXIMALE.
+
+var OptV = ctx.MkOptimize();
+// Etape 1 : meme matrice SelV[j,i] qu'au S5
+BoolExpr[,] SelV = new BoolExpr[D, ND];
+for (int j = 0; j < D; j++)
+    for (int i = 0; i < ND; i++)
+        SelV[j, i] = ctx.MkBoolConst($""V_{j}_{i}"");
+for (int j = 0; j < D; j++)
+    foreach (var cat in DCAT_SET)
+        ExactementUn(OptV, Enumerable.Range(0, ND).Where(i => DC[i] == cat).Select(i => SelV[j, i]).ToArray());
+for (int i = 0; i < ND; i++) {
+    ArithExpr[] onceV = Enumerable.Range(0, D).Select(j => (ArithExpr)ctx.MkITE(SelV[j, i], ctx.MkInt(1), ctx.MkInt(0))).ToArray();
+    OptV.Assert(ctx.MkLe(ctx.MkAdd(onceV), ctx.MkInt(1)));
+}
+for (int j = 0; j < D; j++) {
+    ArithExpr dayCalV = ctx.MkAdd(Enumerable.Range(0, ND).Select(i => (ArithExpr)ctx.MkITE(SelV[j, i], ctx.MkInt(DK[i]), ctx.MkInt(0))).ToArray());
+    OptV.Assert(ctx.MkAnd(ctx.MkGe(dayCalV, ctx.MkInt(DAY_LO)), ctx.MkLe(dayCalV, ctx.MkInt(DAY_HI))));
+}
+
+// Etape 2 : nombre de plats servis au moins une fois
+IntExpr distinctCount = (IntExpr)ctx.MkAdd(Enumerable.Range(0, ND)
+    .Select(i => (ArithExpr)ctx.MkITE(ctx.MkOr(Enumerable.Range(0, D).Select(j => SelV[j, i]).ToArray()), ctx.MkInt(1), ctx.MkInt(0))).ToArray());
+
+// Etape 3 : on maximise
+OptV.MkMaximize(distinctCount);
+var swV = Stopwatch.StartNew();
+var statutV = OptV.Check();
+swV.Stop();
+if (statutV != Status.SATISFIABLE) throw new InvalidOperationException(""S6 variete maximale : UNSAT inattendu"");
+var mV = OptV.Model;
+int nbDistincts = ((IntNum)mV.Evaluate(distinctCount, true)).Int;
+Console.WriteLine($""=== Plan a variete maximale (MkMaximize, {swV.Elapsed.TotalMilliseconds:F1} ms) ==="");
+for (int j = 0; j < D; j++) {
+    var pickedV = Enumerable.Range(0, ND)
+        .Where(i => ((BoolExpr)mV.Evaluate(SelV[j, i], true)).BoolValue == Z3_lbool.Z3_L_TRUE).ToArray();
+    Console.WriteLine($""  Jour {j + 1} : {string.Join("", "", pickedV.Select(i => DISHES[i].Nom)),-55} -> {pickedV.Sum(i => DK[i])} kcal"");
+}
+Console.WriteLine($""\nPlats distincts utilises : {nbDistincts} / {ND}"");
+
+// plafond theorique : D jours x 3 categories = 3 plats par categorie max
+int plafond = DCAT_SET.Sum(cat => Math.Min(D, DC.Count(c => c == cat)));
+Console.WriteLine($""Plafond theorique (min(D, nb plats de la categorie) somme sur les categories) : {plafond}"");
+",,,,,,,,8953f3a9ef0ce1ab,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca24,markdown,fr,c907b7fe0632429c,"### Exemple guidé 3 — démontrer l'échec du glouton (prong B)
+
+**Résolution conservée** — rendu du groupe TP2 G07 (EPF, IA2-Min1), PR #31065, porté en C# et
+exécuté tel quel dans la cellule suivante.
+
+L'énoncé demandait d'implémenter le glouton décrit au §5 (remplir jour par jour avec le
+premier trio valide restant) sur le corpus à 9 plats avec `D = 3`, de montrer qu'il se bloque
+avant le jour 3 là où Z3 trouve un plan, puis d'observer ce qui change quand on modifie
+l'ordre des plats dans le corpus.
+
+La résolution paramètre le glouton par un **ordre** de parcours, l'exécute sur l'ordre du
+corpus, compare au plan SMT du §5, puis énumère les `3! × 3! × 3! = 216` ordres possibles en
+permutant à l'intérieur de chaque catégorie : le taux d'échec du glouton devient une
+**mesure**, pas une anecdote.
+",,,,,,,,c907b7fe0632429c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca25,code,fr,a514f069a04fd502,"// Exemple guide 3 (portage C# du rendu TP2 G07, PR #31065) : glouton sur D=3 jours, mesure sur les 216 ordres.
+
+// Le glouton est parametre par un ORDRE de parcours des plats.
+(List<(int b, int l, int d)> plan, int bloque) Glouton(int[] ordre) {
+    var bf = ordre.Where(i => DC[i] == ""breakfast"").ToArray();
+    var lu = ordre.Where(i => DC[i] == ""lunch"").ToArray();
+    var di = ordre.Where(i => DC[i] == ""dinner"").ToArray();
+    var utilises = new HashSet<int>();
+    var plan = new List<(int b, int l, int d)>();
+    // Etape 1 : jour par jour
+    for (int j = 0; j < D; j++) {
+        (int b, int l, int d) trio = (-1, -1, -1);
+        bool trouve = false;
+        // Etape 2 : premier trio valide avec des plats pas encore utilises
+        foreach (var b in bf) {
+            foreach (var l in lu) {
+                foreach (var d in di) {
+                    if (utilises.Contains(b) || utilises.Contains(l) || utilises.Contains(d)) continue;
+                    int kcal = DK[b] + DK[l] + DK[d];
+                    if (DAY_LO <= kcal && kcal <= DAY_HI) { trio = (b, l, d); trouve = true; break; }
+                }
+                if (trouve) break;
+            }
+            if (trouve) break;
+        }
+        // Etape 3 : plus aucun trio possible -> le glouton est bloque
+        if (!trouve) return (plan, j);
+        plan.Add(trio);
+        utilises.Add(trio.b); utilises.Add(trio.l); utilises.Add(trio.d);
+    }
+    return (plan, -1);
+}
+
+string TrioNoms((int b, int l, int d) t) => string.Join("", "", new[] { DISHES[t.b].Nom, DISHES[t.l].Nom, DISHES[t.d].Nom });
+int TrioKcal((int b, int l, int d) t) => DK[t.b] + DK[t.l] + DK[t.d];
+
+var ordreCorpus = Enumerable.Range(0, ND).ToArray();
+var (planG, bloque) = Glouton(ordreCorpus);
+Console.WriteLine(""=== Glouton (ordre du corpus) ==="");
+for (int j = 0; j < planG.Count; j++)
+    Console.WriteLine($""  Jour {j + 1} : {TrioNoms(planG[j]),-55} -> {TrioKcal(planG[j])} kcal"");
+if (bloque >= 0) {
+    var utilisesG = planG.SelectMany(t => new[] { t.b, t.l, t.d }).ToHashSet();
+    var restants = Enumerable.Range(0, ND).Where(i => !utilisesG.Contains(i)).ToArray();
+    Console.WriteLine($""  Jour {bloque + 1} : ECHEC, plus de trio valide. Plats restants : {string.Join("", "", restants.Select(i => DISHES[i].Nom))}""
+                    + $"" -> {restants.Sum(i => DK[i])} kcal (hors fenetre [{DAY_LO},{DAY_HI}])"");
+}
+
+Console.WriteLine(""\n=== Plan SMT (cellule du S5) ==="");
+for (int j = 0; j < planS5.Count; j++)
+    Console.WriteLine($""  Jour {j + 1} : {string.Join("", "", planS5[j].Select(i => DISHES[i].Nom)),-55} -> {planS5[j].Sum(i => DK[i])} kcal"");
+
+// Et si on change l'ordre du corpus ? On teste toutes les permutations
+// a l'interieur de chaque categorie (3! x 3! x 3! = 216 ordres).
+int[][] P3 = { new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 } };
+int[] bfs = Enumerable.Range(0, ND).Where(i => DC[i] == ""breakfast"").ToArray();
+int[] lus = Enumerable.Range(0, ND).Where(i => DC[i] == ""lunch"").ToArray();
+int[] dis = Enumerable.Range(0, ND).Where(i => DC[i] == ""dinner"").ToArray();
+int ok = 0, total = 0;
+(int[] ordre, List<(int b, int l, int d)> plan)? exempleOk = null;
+foreach (var pb in P3)
+foreach (var pl in P3)
+foreach (var pd in P3) {
+    var ordre = pb.Select(k => bfs[k]).Concat(pl.Select(k => lus[k])).Concat(pd.Select(k => dis[k])).ToArray();
+    var (p, b) = Glouton(ordre);
+    total++;
+    if (b < 0) {
+        ok++;
+        exempleOk ??= (ordre, p);
+    }
+}
+Console.WriteLine($""\nOrdres testes : {total} -> le glouton reussit dans {ok} cas ({100.0 * ok / total:F0}%), echoue dans {total - ok} cas."");
+if (exempleOk is not null) {
+    var (ordre, p) = exempleOk.Value;
+    Console.WriteLine(""Exemple d'ordre ou il reussit : "" + string.Join("", "", ordre.Select(i => DISHES[i].Nom)));
+    for (int j = 0; j < p.Count; j++)
+        Console.WriteLine($""  Jour {j + 1} : {TrioNoms(p[j]),-55} -> {TrioKcal(p[j])} kcal"");
+}
+",,,,,,,,a514f069a04fd502,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,cb00,markdown,fr,9be77b6db7a14dc4,"## Conclusion
 
 Ce notebook modélise le **meal-planner déclaratif** en **C# (Microsoft.Z3 natif)**, en montrant trois
 encodages du même problème (index / énumération / booléen), l'optimisation du coût via
@@ -20848,12 +21076,12 @@ la passage-à-l'échelle.
 
 > **Suite de la track (corpus réel).** Ce notebook reste sur un corpus **jouet**. L'idiom
 > `MkPBEq` (pseudo-booléen natif) utilisé ici pour `ExactementUn` est la clé qui rend le
-> meal-planner **tractable à l'échelle réelle** (~594 recettes) : cf.
+> meal-planner **tractable à l'échelle réelle** (~712 recettes) : cf.
 > [16b](Z3-16b-Meal-Planner-Data-External-Python.ipynb) (données),
 > [16c](Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb) (capstone patient),
 > [16d](Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb) (convergence : l'encodage décide),
 > [16e](Z3-16e-Meal-Planner-Optimize-CSharp.ipynb) (optimisation + MaxSAT + Pareto).
-",,,,,,,,9af0875b7a6247cb,,,,,,,,,,,,,,,
+",,,,,,,,9be77b6db7a14dc4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb,4a6c161c,markdown,fr,aa69b9edb5c945a8,"# Z3-CSharp-16b — Meal-Planner : couche de données réelles (Ciqual × RecipeML)
 
 **Navigation** : [<< 16 - Meal-Planner](Z3-16-Meal-Planner-CSharp.ipynb) | [README Z3-API](README.md) | [16c - Capstone patient >>](Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb)
@@ -26507,3 +26735,144 @@ Pourquoi un contre-exemple interdit-il la bascule ?
 ## Pour aller plus loin
 
 Lire [Schmidhuber, Gödel Machines](https://arxiv.org/abs/cs/0309048) et [Z3-05 Quantificateurs et preuves](Z3-05-Quantifiers-Proofs-Python.ipynb).",,,,,,,,fde8e3b08c1271b5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca01r,markdown,fr,23f1d077c5f1fe4f,"### Lecture du résultat
+
+Le binding natif est chargé : toutes les cellules suivantes partagent le même
+contexte Z3, le même moteur C++ que le jumeau Python du carnet. La seconde ligne
+annonce la base de travail — dix aliments répartis en trois catégories
+(entrées, plats, desserts), chacun avec ses kcal, ses protéines et son coût.
+C'est sur cette base fixe que raisonnent les modèles des sections 1 à 4.
+",,,,,,,,23f1d077c5f1fe4f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca02r,markdown,fr,8f0f19297e11a9f7,"### Lecture du résultat
+
+Le helper `ExactementUn` est en place : `MkPBEq` exprime « exactement un vrai
+parmi n booléens » en une seule assertion pondérée, là où l'encodage naïf
+empile les exclusions deux à deux. C'est la contrainte de cardinalité
+qu'utilisent les approches booléennes du
+carnet (§3, §4 ; en §5, un plat de chaque catégorie par jour).
+",,,,,,,,8f0f19297e11a9f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,ca16r,markdown,fr,ebd11018e777eb43,"### Lecture du résultat
+
+Le corpus du plan hebdomadaire est posé : neuf plats répartis en trois
+catégories (petit-déjeuner, déjeuner, dîner), pour un plan sur trois jours avec
+une fenêtre calorique journalière. Ce sont ces constantes qui dimensionnent la
+matrice booléenne de la cellule suivante — et le solveur raisonnera sur tous
+les jours à la fois, pas jour par jour.
+",,,,,,,,ebd11018e777eb43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,18473f9d,markdown,fr,8a341f9c73997f19,"### Lecture du résultat — exemple guidé 1
+
+- Sans contrainte de glucides, le modèle booléen du §3 admet **11 menus** ; la contrainte
+  45-65 % n'en laisse que **6**. La fenêtre élimine donc presque la moitié de l'espace.
+- Tous les menus survivants portent un féculent en plat (pâtes bolognaise ou risotto) : le
+  poulet et le saumon n'apportent aucun glucide, donc même avec un dessert sucré la proportion
+  reste sous 45 %. Le menu « équilibré » du §3 disparaît.
+- Le menu le moins cher du §4 (soupe + pâtes bolognaise + mousse, 8,50 EUR) survit avec
+  50,9 % de glucides : l'optimum de coût ne bouge pas, mais l'ensemble des menus admissibles a
+  changé de forme.
+- Le recomptage par énumération brute rend les mêmes 6 menus : le modèle SMT et la force brute
+  convergent, ce qui valide à la fois l'encodage et le comptage.
+",,,,,,,,8a341f9c73997f19,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,cf38bb72,markdown,fr,145702098e8826ec,"### Exercice 4 — Ajouter une contrainte de lipides et croiser deux fenêtres
+
+L'exemple guidé 1 calcule déjà les lipides (`FATS`) mais ne les contraint pas. Ajoutez au même
+modèle une contrainte « 20-35 % des kcal en lipides » (9 kcal/g), puis répondez :
+
+1. combien de menus satisfont la contrainte de glucides **et** celle de lipides ?
+2. parmi les 6 menus de l'exemple guidé 1, lequel viole le plus la fenêtre de lipides, et de
+   combien de points de pourcentage ?
+3. en relâchant la fenêtre de glucides à 40-70 %, le nombre de menus survivants double-t-il ?
+
+**Question de synthèse** : les deux fenêtres sont-elles indépendantes, ou l'une rétrécit-elle
+l'autre ? Mesurez-le plutôt que de l'affirmer : comparez le nombre de menus avec glucides
+seuls, avec lipides seuls, et avec les deux.
+
+*Indice* : `MkMul(totalFat, ctx.MkInt(900))` comparé à `MkMul(ctx.MkInt(20), totalCal)` et à
+`MkMul(ctx.MkInt(35), totalCal)` (9 kcal/g × 100, comme la contrainte de glucides). Réutilisez
+la boucle d'énumération de modèles (bloquer chaque solution avec un `MkOr`) et affichez les
+deux pourcentages pour chaque menu survivant.
+",,,,,,,,145702098e8826ec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,7802e2b5,code,fr,92eb9923d694cdaa,"// Exercice 4 : contrainte de lipides (20-35% des kcal, 9 kcal/g) croisee avec les glucides.
+// TODO etudiant :
+// Etape 1 : total_fat_g = MkAdd de MkITE(selm_i, FATS[i], 0), et les deux bornes 20 % / 35 % (x100).
+// Etape 2 : compter les menus qui satisfont glucides ET lipides (boucle de blocage des modeles).
+// Etape 3 : pour chaque menu survivant, afficher le % de glucides et le % de lipides.
+// Etape 4 : relacher la fenetre glucides a 40-70% et comparer les deux comptages.
+// Etape 5 : comparer |glucides seuls|, |lipides seuls| et |les deux| pour la synthese.
+Console.WriteLine(""Exercice 4 a completer : lipides 20-35% croises avec les glucides 45-65%."");
+",,,,,,,,92eb9923d694cdaa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,be9566b1,markdown,fr,b4d69fef2a361f55,"### Lecture du résultat — exemple guidé 2
+
+- Le solveur utilise **9 plats sur 9** : sur ce corpus, la variété maximale est atteinte.
+- Le plafond théorique vaut **3 × D = 9** (un plat par catégorie et par jour, donc au plus
+  `D` plats distincts par catégorie), et il est saturé parce que chaque catégorie contient
+  exactement 3 plats pour `D = 3`.
+- Conséquence contre-intuitive : la contrainte de variété du §5 (chaque plat au plus une
+  fois) **force déjà** 9 plats distincts. Sur ce corpus, `MkMaximize` ne départage donc pas
+  les plans — il rend simplement un autre plan faisable. L'objectif ne devient discriminant
+  que si l'on autorise un plat à revenir, ou s'il y a plus de plats que de créneaux.
+- Le plan trouvé respecte la fenêtre [1500, 1700] kcal sur les trois jours : maximiser la
+  variété ne dégrade pas la contrainte calorique.
+",,,,,,,,b4d69fef2a361f55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,0821c9d6,markdown,fr,566a3336975d9652,"### Exercice 5 — Relâcher la variété, puis la contraindre par le coût
+
+Toujours sur le corpus du §5 (`D = 3`, 3 plats par catégorie) :
+
+1. remplacez la contrainte de variété « au plus 1 fois » par « au plus 2 fois », puis
+   maximisez le nombre de plats distincts : le plafond de 9 tient-il encore ?
+2. ajoutez une contrainte de coût total `<= C` et cherchez, par dichotomie sur `C`, la plus
+   grande valeur qui fait **perdre un plat distinct** — à partir de quel budget la variété
+   maximale devient-elle incompatible avec le coût ?
+3. comparez ce seuil au coût du plan à variété maximale sans contrainte de coût.
+
+*Indice* : `MkOptimize` gère `MkMaximize` et une contrainte de coût simultanément. Le coût d'un
+plat est le 5e champ de `DISHES` (en centimes) ; il se somme comme les kcal :
+`MkAdd` de `MkITE(SelV[j,i], DCOST[i], 0)`. Pour la dichotomie, réutilisez la boucle de
+`Check()` du §4 — on resserre `C` jusqu'à ce que le nombre de plats distincts diminue.
+",,,,,,,,566a3336975d9652,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,73934f81,code,fr,1596858f155f7b9d,"// Exercice 5 : relacher la variete a 2 occurrences, puis introduire un cout total <= C.
+// TODO etudiant :
+// Etape 1 : int[] DCOST = DISHES.Select(d => d.Cout).ToArray() ; reconstruire la matrice SelV[j,i].
+// Etape 2 : variete <= 2 (au lieu de <= 1) et OptV.MkMaximize(distinctCount).
+// Etape 3 : ajouter la contrainte de cout total <= C, puis dichotomie sur C (boucle de Check() du S4).
+// Etape 4 : afficher le seuil C* ou la variete maximale perd un plat, et le comparer au
+//           cout du plan a variete maximale sans contrainte de cout.
+Console.WriteLine(""Exercice 5 a completer : variete <= 2 puis cout total <= C, seuil C* par dichotomie."");
+",,,,,,,,1596858f155f7b9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,43ede75c,markdown,fr,67bb387ba7ceed40,"### Lecture du résultat — exemple guidé 3
+
+- Avec l'ordre du corpus, le glouton sert 1500 kcal puis 1550 kcal et se **bloque au jour 3** :
+  les trois plats restants (œufs brouillés, quiche épinards, risotto champignons) totalisent
+  1750 kcal, hors de la fenêtre [1500, 1700]. Z3, lui, trouve un plan sur les trois jours.
+- La cause n'est pas la fenêtre calorique mais l'**absence de retour arrière** : le glouton
+  consomme les plats les moins caloriques au début sans vérifier que le reste forme encore
+  des journées valides.
+- Sur les **216 ordres** testés, le glouton réussit **202 fois (94 %)** et échoue **14 fois**.
+  L'ordre du corpus fait partie des cas perdants.
+- Le résultat dépend donc de l'**ordre des données**, alors que le **statut** rendu par Z3
+  (satisfiable ou non) n'en dépend pas — le plan particulier, lui, peut varier d'une exécution
+  à l'autre. C'est la différence entre une heuristique et une procédure de décision.
+",,,,,,,,67bb387ba7ceed40,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,506c5b06,markdown,fr,40a59df7f69fe67f,"### Exercice 6 — Caractériser les ordres perdants, puis ajouter un retour arrière
+
+L'exemple guidé 3 mesure 14 échecs sur 216 ordres, sans dire ce qui les distingue.
+
+1. parmi les 14 ordres perdants, regardez le plat placé **en tête de chaque catégorie** :
+   quel point commun partagent-ils ? Formulez une conjecture, puis testez-la sur les 216
+   ordres (comptez les ordres qui violent votre critère et comparez le total à 14).
+2. écrivez un glouton **avec retour arrière** (si un jour n'a plus de trio valide, revenir sur
+   le choix du jour précédent) et vérifiez qu'il réussit les 216 ordres.
+3. mesurez le coût du retour arrière : nombre de trios essayés, à comparer au nombre de
+   modèles visités par la boucle de blocage de l'exemple guidé 1 sur le même corpus.
+
+*Indice* : pour la question 3, incrémentez un compteur à chaque trio essayé dans la boucle de
+retour arrière, et comparez-le au nombre de `Check()` réussis par la boucle d'énumération.
+",,,,,,,,40a59df7f69fe67f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb,bd0404e1,code,fr,5e4bd50118bada65,"// Exercice 6 : caracteriser les ordres perdants du glouton, puis retour arriere.
+// TODO etudiant :
+// Etape 1 : collecter les ordres ou Glouton() echoue (reutiliser la boucle des 216 ordres).
+// Etape 2 : pour chacun, afficher le premier plat de chaque categorie et chercher le point commun.
+// Etape 3 : ecrire GloutonBacktracking(ordre), qui revient sur le jour precedent s'il est bloque.
+// Etape 4 : verifier 216/216 reussites et compter les trios essayes.
+// Etape 5 : comparer ce compteur au nombre de modeles visites par Z3 (boucle de l'exemple guide 1).
+Console.WriteLine(""Exercice 6 a completer : ordres perdants, conjecture, puis glouton avec retour arriere."");
+",,,,,,,,5e4bd50118bada65,,,,,,,,,,,,,,,
