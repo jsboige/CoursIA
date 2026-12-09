@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jsboige/CoursIA/docs/curriculum/capability-contract.schema.json",
+  "title": "Contrat de capacite CoursIA",
+  "description": "Contrat de capacite attache a la CAPACITE (et non au service ni au carnet). Six groupes de champs obligatoires : un agent doit pouvoir decider, depuis le catalogue seul, si la capacite s'applique, ce qu'elle coute, ce qu'elle change et comment elle echoue. Une entree incomplete est REFUSEE par le validateur (scripts/notebook_tools/capability_contract.py).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "capability",
+    "exposes",
+    "preconditions",
+    "inputs",
+    "cost",
+    "effects",
+    "invariants",
+    "failures",
+    "permissions"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "description": "Identifiant stable de la capacite (minuscules, tirets/chamailles/points)."
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Nom court de la capacite, lisible par un agent."
+    },
+    "exposes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/]+(/[^/]+)*\\.ipynb$"
+      },
+      "description": "Carnets du catalogue qui exposent cette capacite (chemins relatifs a MyIA.AI.Notebooks/, memes cles que le champ 'path' du catalogue)."
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "(1) Ce qui doit etre vrai avant l'invocation."
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/typedInput"
+      },
+      "description": "(1) Entrees typées de la capacite."
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "(2) Cout de la capacite. Au moins une dimension doit etre declaree, avec son unite.",
+      "anyOf": [
+        { "required": ["time_bound_seconds"] },
+        { "required": ["memory"] },
+        { "required": ["credits"] },
+        { "required": ["calls"] }
+      ],
+      "properties": {
+        "time_bound_seconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Borne de temps declaree (secondes)."
+        },
+        "memory": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Borne de memoire, avec son unite ou sa complexite."
+        },
+        "credits": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cout en credits (appel API)."
+        },
+        "calls": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Nombre d'appels sous-jacents."
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected", "side_effects"],
+      "properties": {
+        "expected": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "(3) Effets attendus de la capacite."
+        },
+        "side_effects": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "(3) Effets de bord annonces (vide si aucun)."
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/invariant"
+      },
+      "description": "(4) Invariants garantis et les temoins qui les prouvent."
+    },
+    "failures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/failureState"
+      },
+      "description": "(5) Etats d'echec : code + message."
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idempotent", "recovery"],
+      "properties": {
+        "idempotent": {
+          "type": "boolean",
+          "description": "(6) L'appel est-il idempotent."
+        },
+        "recovery": {
+          "type": "string",
+          "minLength": 1,
+          "description": "(6) Modalite de reprise apres un echec."
+        },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "(6) Permissions requises (vide si aucune)."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "typedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Type declare de l'entree."
+        },
+        "required": { "type": "boolean" },
+        "description": { "type": "string" },
+        "bounds": {
+          "type": "string",
+          "description": "Bornes / domaine admissible (ex. 4..200, enum {ga, islands})."
+        }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "witness"],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "L'invariant garanti."
+        },
+        "witness": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Le temoin qui le prouve (test, code, mesure)."
+        }
+      }
+    },
+    "failureState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": ["integer", "string"],
+          "description": "Code d'echec (code de sortie, code HTTP, ...)."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Message d'echec associe."
+        }
+      }
+    }
+  }
+}
