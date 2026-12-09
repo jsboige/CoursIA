@@ -35,8 +35,11 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import sys
 from pathlib import Path
+
+import pytest
 
 if "session_hygiene" in sys.modules:
     session_hygiene = sys.modules["session_hygiene"]
@@ -289,10 +292,34 @@ def test_le_seuil_de_silence_est_parametrable(tmp_path, monkeypatch):
     assert checks[0].name == "session-residuelle"
 
 
+@pytest.mark.skipif(os.name != "nt",
+                    reason="convention de slug mesuree sur la machine Windows")
 def test_le_slug_du_projet_suit_la_convention_mesuree():
     """`d:\\Dev\\CoursIA-3` -> `d--Dev-CoursIA-3` (convention mesuree, cf
-    `measure_autoloaded_harness.memory_slug`)."""
+    `measure_autoloaded_harness.memory_slug`).
+
+    Le chemin est ancre sur un LECTEUR Windows : il n'est absolu que sur une
+    machine Windows. Sous POSIX, `os.path.abspath` le re-ancrerait sur le
+    repertoire courant du runner -- le slug mesure ne serait alors pas
+    definie. Meme cadrage que les trois tests jumeaux de `memory_slug`
+    (`scripts/tests/test_measure_autoloaded_harness.py`).
+    """
     assert session_hygiene.slug_projet(Path("d:/Dev/CoursIA-3")) == "d--Dev-CoursIA-3"
+
+
+def test_le_slug_du_projet_suit_la_convention_mesuree_sur_une_racine_absolue(tmp_path, monkeypatch):
+    """La convention de remplacement, elle, vaut partout : tout caractere qui
+    n'est ni alphanumerique ni `-` devient `-`, chemin ABSOLU de la machine.
+
+    Le chemin fourni ici est deja absolu dans les deux mondes (il ne depend
+    pas du repertoire courant), donc l'attente ne depend pas de l'OS : elle
+    verifie la regle, pas une convention propre a une plateforme.
+    """
+    monkeypatch.chdir(tmp_path)
+    racine = Path(tmp_path.anchor) / "dev" / "CoursIA-3"
+    attendu = re.sub(r"[^A-Za-z0-9-]", "-", str(racine))
+    assert session_hygiene.slug_projet(racine) == attendu
+    assert session_hygiene.slug_projet(racine).endswith("-dev-CoursIA-3")
 
 
 def test_le_transcript_est_retrouve_dans_un_autre_repertoire_projet(tmp_path, monkeypatch):
