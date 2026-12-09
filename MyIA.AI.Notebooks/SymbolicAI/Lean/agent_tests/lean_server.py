@@ -265,6 +265,17 @@ def _module_source_path(project: Path, module_name: str) -> Optional[Path]:
     return None
 
 
+def _module_olean_path(project: Path, module_name: str) -> Path:
+    """Where ``lake build`` would write ``module_name``'s olean (#29546).
+
+    Un fichier temoin vit parfois HORS des globs de la lib (``Check.lean`` des
+    lacs ``kls`` et ``sensitivity``) : il n'a alors pas d'olean, et
+    ``import <module>`` ne resout rien. Ce chemin dit lequel des deux cas on a.
+    """
+    return (project / ".lake" / "build" / "lib" / "lean"
+            / (module_name.replace(".", "/") + ".olean"))
+
+
 def _enumerate_module_declarations(project: Path, module_name: str) -> List[str]:
     """Return fully-qualified declaration names declared in ``module_name``.
 
@@ -997,28 +1008,55 @@ class LeanVerifier:
                 return {**base, "success": False, "error": empty_reason}
             return {**base, "success": True}
 
-        # Migration #15666 (mode stdin) : le snippet passe par un fichier
-        # branche sur l'entree standard de l'enfant confine — le pipe d'un
-        # spawn confine herite mal sous Windows, un handle fichier jamais
-        # (meme famille que la capture par fichiers de la mesure case 1).
-        stdin_lines = [f"import {module_name}"] + [
-            f"#print axioms {decl}" for decl in declarations
-        ]
-        stdin_input = "\n".join(stdin_lines) + "\n"
-        snippet_f = tempfile.NamedTemporaryFile(
-            "w", delete=False, suffix=".lean", encoding="utf-8")
-        snippet_f.write(stdin_input)
-        snippet_f.close()
-        try:
-            rc, out, err = _organ_run(
-                str(project), ["lake", "env", "lean", "--stdin"], int(timeout),
-                stdin_file=snippet_f.name,
-            )
-        finally:
+        # Un fichier temoin (`Check.lean` des lacs kls/sensitivity) est ecrit
+        # POUR etre execute tel quel -- `lake env lean Check.lean`, comme le
+        # fait le carnet -- et les lakefiles le laissent HORS des globs de la
+        # lib : `lake build` ne le compile donc pas, et `import <module>` ne
+        # resout rien (#29546, jambes kls_lean et sensitivity_lean rouges des
+        # que leurs commandes ont ete epinglees : `build_failed_returncode_1`,
+        # `<stdin>:1:0: error: unknown module prefix 'Check'`). La sonde
+        # execute alors LE FICHIER : ses commandes `#print axioms` sont la
+        # surface a gater, et le reste du fichier est l'affaire du lac.
+        # Aucun autre cas n'emprunte ce chemin : il faut des pins temoins ET
+        # un module sans olean (donc absent du graphe de build).
+        witness_probe_file = None
+        if witness_carried and module_name:
+            if not _module_olean_path(project, module_name).exists():
+                witness_probe_file = _module_source_path(project, module_name)
+
+        if witness_probe_file is not None:
             try:
-                Path(snippet_f.name).unlink()
-            except OSError:
-                pass
+                probe_rel = witness_probe_file.relative_to(project)
+            except ValueError:  # source hors du lake (rglob fallback)
+                probe_rel = witness_probe_file
+            rc, out, err = _organ_run(
+                str(project), ["lake", "env", "lean", str(probe_rel)],
+                int(timeout),
+            )
+        else:
+            # Migration #15666 (mode stdin) : le snippet passe par un fichier
+            # branche sur l'entree standard de l'enfant confine — le pipe d'un
+            # spawn confine herite mal sous Windows, un handle fichier jamais
+            # (meme famille que la capture par fichiers de la mesure case 1).
+            stdin_lines = [f"import {module_name}"] + [
+                f"#print axioms {decl}" for decl in declarations
+            ]
+            stdin_input = "\n".join(stdin_lines) + "\n"
+            snippet_f = tempfile.NamedTemporaryFile(
+                "w", delete=False, suffix=".lean", encoding="utf-8")
+            snippet_f.write(stdin_input)
+            snippet_f.close()
+            try:
+                rc, out, err = _organ_run(
+                    str(project), ["lake", "env", "lean", "--stdin"],
+                    int(timeout),
+                    stdin_file=snippet_f.name,
+                )
+            finally:
+                try:
+                    Path(snippet_f.name).unlink()
+                except OSError:
+                    pass
 
         if rc == -1 or rc == -2:
             # Timeout ou organe refuse : echec visible, pas de verdict
@@ -1038,6 +1076,8 @@ class LeanVerifier:
                 ),
                 "raw_output": out or "",
                 "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
                 **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
                    if rc == -2 else {}),
             }
@@ -1064,6 +1104,8 @@ class LeanVerifier:
                 "enumerated": True,
                 "raw_output": output,
                 "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
                 "error": f"build_failed_returncode_{rc}",
             }
 
@@ -1090,6 +1132,8 @@ class LeanVerifier:
             "enumerated": True,
             "raw_output": output,
             "witness_declarations": witness_carried,
+            "witness_probe_file": (
+                str(witness_probe_file) if witness_probe_file else None),
         }
 
     def search_lean(self, module_name: str, goal: str, tactic: str = "exact?") -> dict:

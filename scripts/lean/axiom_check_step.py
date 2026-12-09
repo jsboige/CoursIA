@@ -44,6 +44,15 @@ carried the command. A pin carried by NO target module is a dead
 configuration (typo, renamed declaration, command moved): it fails the run
 rather than pass as "pinned".
 
+A witness file kept OUT of the lib globs breaks that premise (#29546): the
+`Check.lean` of the `kls` and `sensitivity` lakes is deliberately not built,
+so it has no olean and `import Check` cannot resolve -- measured on CI as
+`<stdin>:1:0: error: unknown module prefix 'Check'`,
+`build_failed_returncode_1`, the moment those two lakes got their pins. For
+such a module the probe executes THE FILE (`lake env lean Check.lean`), the
+way its notebook already runs it: the `#print axioms` commands are the
+surface to gate, and the module's other commands are the lake's business.
+
 The step also REPORTS the i18n surface it did (or did not) inspect: the
 `_en` modules are derived from the same `filter_i18n_siblings` call, and
 the log says whether they are in or out (#22453 -- a gate that silently
@@ -259,6 +268,14 @@ for mod in modules:
     for pin in carried:
         if pin in pinned_carried:
             pinned_carried[pin] += 1
+    # Un module temoin hors des globs de la lib n'a pas d'olean : `import
+    # <module>` ne resout rien, la sonde execute alors LE FICHIER (#29546).
+    # Le log doit le dire -- sinon un echec de fichier se lit comme un echec
+    # d'import, et le prochain lecteur refait le diagnostic.
+    probe_file = result.get("witness_probe_file")
+    if probe_file:
+        print(f"  witness file executed (module hors globs de la lib, sans "
+              f"olean) : {probe_file}")
     n_decls = len(result["declarations"])
     total_enumerated += n_decls
     if result.get("error"):

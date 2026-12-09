@@ -41,13 +41,25 @@ sys.path.insert(0, str(AGENT_TESTS))
 import lean_server  # noqa: E402
 
 
-def _lake(root: Path, files: dict[str, str]) -> Path:
+def _lake(root: Path, files: dict[str, str],
+          source_only: tuple[str, ...] = ()) -> Path:
+    """Un lac jouet. Les fichiers compiles recoivent leur olean, ceux de
+    ``source_only`` n'en ont aucun (le cas ``Check.lean`` : hors globs de la
+    lib, donc jamais construit -- #29546)."""
     lake = root / "fake_lake"
     lake.mkdir(parents=True)
     (lake / "lakefile.lean").write_text(
         "import Lake\nopen Lake DSL\n", encoding="utf-8")
     for name, body in files.items():
-        (lake / name).write_text(body, encoding="utf-8")
+        path = lake / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+        if not name.endswith(".lean") or name in source_only:
+            continue
+        olean = (lake / ".lake" / "build" / "lib" / "lean"
+                 / (name[:-len(".lean")] + ".olean"))
+        olean.parent.mkdir(parents=True, exist_ok=True)
+        olean.write_bytes(b"")
     return lake
 
 
@@ -57,7 +69,10 @@ def _verifier(monkeypatch, lake: Path, snippet_sink: dict) -> "lean_server.LeanV
     a ete envoyee a Lean."""
 
     def fake_organ_run(project, cmd_args, timeout, stdin_file=None):
-        snippet_sink["snippet"] = Path(stdin_file).read_text(encoding="utf-8")
+        snippet_sink["cmd_args"] = list(cmd_args)
+        snippet_sink["stdin_file"] = stdin_file
+        if stdin_file is not None:
+            snippet_sink["snippet"] = Path(stdin_file).read_text(encoding="utf-8")
         snippet_sink["project"] = project
         return 0, "", ""
 
@@ -190,6 +205,65 @@ def test_un_module_temoin_sonde_ses_commandes(
     assert result["success"] is True
     assert sink["snippet"].splitlines() == [
         "import Poincare", f"#print axioms {pin}"], sink["snippet"]
+
+
+def test_un_fichier_temoin_hors_globs_est_execute_comme_fichier(
+        tmp_path: Path, monkeypatch) -> None:
+    """#29546 : `Check.lean` des lacs `kls` et `sensitivity` est HORS des globs
+    de la lib -- `lake build` ne le compile pas, donc il n'a pas d'olean et
+    `import Check` ne resout rien (mesure CI : `<stdin>:1:0: error: unknown
+    module prefix 'Check'`, `build_failed_returncode_1`). La sonde doit alors
+    executer LE FICHIER, exactement comme le carnet (`lake env lean
+    Check.lean`) : ses commandes `#print axioms` sont la surface a gater."""
+    lake = _lake(tmp_path, {
+        "Check.lean": (
+            "import KLS.Defs\n"
+            "#print axioms KLS.thick_Icc\n"
+        ),
+        "KLS/Defs.lean": "theorem thick_Icc : True := trivial\n",
+    }, source_only=("Check.lean",))
+    sink: dict = {}
+    verifier = _verifier(monkeypatch, lake, sink)
+
+    result = verifier.check_axioms(
+        "Check", whitelist=["propext"], fail_on_sorry=True,
+        witness_declarations=["KLS.thick_Icc"],
+    )
+
+    assert result["declarations"] == ["KLS.thick_Icc"], result
+    assert result["witness_declarations"] == ["KLS.thick_Icc"], result
+    # La PREUVE est la commande envoyee a Lean : le fichier, pas un snippet.
+    assert sink["cmd_args"] == ["lake", "env", "lean", "Check.lean"], sink
+    assert result["witness_probe_file"], result
+    assert sink["stdin_file"] is None, (
+        "le fichier temoin s'execute tel quel : aucun snippet `import "
+        "<module>` ne part, c'est lui qui ne resout pas")
+    assert "snippet" not in sink, sink
+    assert result["success"] is True, result
+
+
+def test_un_module_compile_garde_la_sonde_stdin(
+        tmp_path: Path, monkeypatch) -> None:
+    """La bascule ne vaut que pour un module SANS olean : un module construit
+    garde la sonde historique (`import <module>` + commandes), sinon la porte
+    changerait de forme sur tous les lacs deja verts."""
+    lake = _lake(tmp_path, {
+        "Poincare.lean": (
+            "import Mathlib\n"
+            "#print axioms Topology.poincare_conjecture\n"
+        ),
+    })
+    sink: dict = {}
+    verifier = _verifier(monkeypatch, lake, sink)
+
+    result = verifier.check_axioms(
+        "Poincare", whitelist=["propext"], fail_on_sorry=False,
+        witness_declarations=["Topology.poincare_conjecture"],
+    )
+
+    assert sink["cmd_args"] == ["lake", "env", "lean", "--stdin"], sink
+    assert sink["snippet"].startswith("import Poincare\n"), sink["snippet"]
+    assert result["witness_probe_file"] is None, result
 
 
 def test_sans_pin_le_comportement_historique_est_inchange(

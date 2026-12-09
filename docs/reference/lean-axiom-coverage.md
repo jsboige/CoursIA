@@ -25,6 +25,8 @@ Elle vérifie de surcroît que chaque module **explicitement** nommé existe sur
 
 **Le reliquat épinglé (#29546, 2026-12-09).** Les cinq lakes qui portaient le résidu mesuré le 2026-12-03 portent désormais leur clé : `compression` (27 commandes), `sensitivity` (7), `kls` (5), `busybeaver` (4), `covering` (2). Trois d'entre eux écrivent leurs commandes en forme courte sous un `open` : la pin y est donc qualifiée, seule forme qui résout après le `import <module>` nu de la sonde (`compression` → `CompressionLean.*`). L'instantané du census est vide, et la couverture de ces cinq lakes est vérifiée dans le même test par la relation de nommage du step — chaque commande nommée par exactement une pin, chaque pin résolvant à une déclaration unique du lake (`test_les_lacs_epingles_couvrent_toutes_leurs_commandes`).
 
+**Un fichier témoin hors des globs s'exécute comme fichier.** `kls` et `sensitivity` portent leurs commandes dans un `Check.lean` que leurs lakefiles laissent volontairement hors des globs de la lib — le carnet l'exécute tel quel (`lake env lean Check.lean`). Un tel module n'a pas d'olean, donc la sonde `import <module>` ne résout pas : mesuré en CI le 2026-12-09 sur les deux jambes, dès que leurs commandes ont été épinglées (`<stdin>:1:0: error: unknown module prefix 'Check'`, `build_failed_returncode_1`), alors que la même jambe était verte avant les pins parce qu'une énumération vide sortait sans sonde. Pour un module sans olean qui porte des pins, la sonde exécute donc **le fichier** ; le log nomme le fichier exécuté. Un module construit garde la sonde historique.
+
 
 ### 0.1 Câblage tranche par tranche (critère 2 de #18038)
 
