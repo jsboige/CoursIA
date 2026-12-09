@@ -1749,9 +1749,9 @@ Le fil complet de la série : [EPIC #18706](https://github.com/jsboige/CoursIA/i
 
 > *Provenance : carnet 3 de la sous-série Compression (format Origami), EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
 ",,,,,,,,beea0ec33422b6e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,c9f84e2a,markdown,fr,9865125d633e0fc2,"# Compression 04 — Codage entropique ANS (rANS et tANS)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,c9f84e2a,markdown,fr,09c42ff60c0607ad,"# Compression 04 — Codage entropique ANS (rANS et tANS)
 
-**Navigation** : [Index de la série](README.md) | [Version C#](Compression-04-ANS-CSharp.ipynb) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb)
+**Navigation** : [Index de la série](README.md) | [Version C#](Compression-04-ANS-CSharp.ipynb) | [Compression-03 — LZ77](Compression-03-LZ77-Python.ipynb) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) | [Compression-04c — Codage arithmétique](Compression-04c-CodageArithmetique-Python.ipynb)
 
 Le carnet 03 a chassé la **redondance entre symboles** (LZ77 : la deuxième
 occurrence ne se code pas, elle se référence). Nous revenons ici à la
@@ -1775,7 +1775,7 @@ fractionnaires entre symboles, au prix d'un unique état arithmétique.
 6. Exercices
 
 Comme dans toute la série, le banc mesure sur une tranche réelle du
-*Horla* de Maupassant (1887), le corpus de référence du dépôt.",,,,,,,,9865125d633e0fc2,,,,,,,,,,,,,,,
+*Horla* de Maupassant (1887), le corpus de référence du dépôt.",,,,,,,,09c42ff60c0607ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,f1908411,code,fr,eae7822a6c0ba32c,"import hashlib
 import math
 import random
@@ -1808,12 +1808,16 @@ dépasse pas quelques centièmes de bit. Mais sur une source **déséquilibrée*
 lui en donne **au moins un entier** : l'écart tend vers le bit entier.
 C'est ce plafond qu'ANS abat : les bits fractionnaires sont portés par un
 état partagé entre tous les symboles, pas par des mots isolés.",,,,,,,,321bc3c0f337bdf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,0147a26c,code,fr,56e9131f2b47ee4d,"chemin = Path(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,0147a26c,code,fr,8eb782ad01de0cbc,"# Le chemin est relatif au dossier Compression : lire le corpus entier, puis
+# séparer les 128 Kio dont on calcule l’empreinte de la tranche de 16 Kio étudiée.
+chemin = Path(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"")
 octets_complets = chemin.read_bytes()
 nb_lignes = octets_complets.count(b""\n"")
 octets = octets_complets[:131072]
 tranche = octets[:16384]
 n = len(tranche)
+# Compter chaque octet de la tranche ; les fréquences divisées par n
+# donnent les probabilités empiriques utilisées dans H = -somme(p log2 p).
 freqs = {}
 for b in tranche:
     freqs[b] = freqs.get(b, 0) + 1
@@ -1822,7 +1826,7 @@ H = -sum((c / n) * math.log2(c / n) for c in freqs.values())
 print(f""corpus : {chemin.name} ({len(octets_complets)} octets, {nb_lignes} lignes)"")
 print(f""empreinte SHA-256 (extrait de 128 Kio) : {hashlib.sha256(octets).hexdigest()[:24]}..."")
 print(f""tranche d'etude : {n} octets, {len(freqs)} symboles distincts"")
-print(f""entropie H = {H:.4f} bits/octet"")",,,,,,,,56e9131f2b47ee4d,,,,,,,,,,,,,,,
+print(f""entropie H = {H:.4f} bits/octet"")",,,,,,,,8eb782ad01de0cbc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,36392376,markdown,fr,67f6ab4a5dbd51a6,"### Lecture du résultat
 
 Le français en octets est un alphabet **plat** : 81 symboles distincts sur
@@ -1831,12 +1835,15 @@ $log_2 81 \approx 6,34$). C'est le régime où Huffman est presque
 parfait — nous verrons en section 5 que son écart à l'entropie se compte
 en centièmes de bit. Le cas déséquilibré, construit juste après, montre
 l'autre régime.",,,,,,,,67f6ab4a5dbd51a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,d7bc911d,code,fr,97b83ec0c04847f0,"def huffman_longueurs(frequences):
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,d7bc911d,code,fr,ca7ee60d48d3d49d,"def huffman_longueurs(frequences):
     """"""Longueurs de code Huffman par fusion reiteree des deux minima (tas).""""""
     tas = [(fq, i, [s]) for i, (s, fq) in enumerate(sorted(frequences.items()))]
     heapify(tas)
     longueurs = {s: 0 for s in frequences}
     compteur = len(tas)
+    if len(tas) == 1:
+        # Meme convention que Compression-02 : code 0 sur un bit.
+        return {tas[0][2][0]: 1}
     while len(tas) > 1:
         f1, _, s1 = heappop(tas)
         f2, _, s2 = heappop(tas)
@@ -1901,7 +1908,7 @@ longs_skew = huffman_longueurs(freqs_skew)
 moy_skew = sum(freqs_skew[s] * longs_skew[s] for s in freqs_skew) / 1000
 print(f""cas skew 99/1  : H = {H_skew:.4f} bits/symbole"")
 print(f""                Huffman = {moy_skew:.4f} bits/symbole (ecart +{moy_skew - H_skew:.4f})"")
-print(f""                le symbole 'a' meritait {-math.log2(0.99):.4f} bit, sa longueur de code est {longs_skew['a']}"")",,,,,,,,97b83ec0c04847f0,,,,,,,,,,,,,,,
+print(f""                le symbole 'a' meritait {-math.log2(0.99):.4f} bit, sa longueur de code est {longs_skew['a']}"")",,,,,,,,ca7ee60d48d3d49d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,37ec022a,markdown,fr,4e77e3c502af3622,"### Lecture du résultat
 
 Les deux régimes coexistent :
@@ -2158,16 +2165,17 @@ print(f""  encodage : {t_enc_rans:.2f} s ({n / 1024 / 1024 / t_enc_rans:.2f} Mo/
 print(f""  decodage : {t_dec_rans:.2f} s ({n / 1024 / 1024 / t_dec_rans:.2f} Mo/s)"")
 nb_blocs = (n + B_BLOC - 1) // B_BLOC
 print(f""  surcout total vs entropie : {(bits_rans - H) * n:.0f} bits, soit ~{(bits_rans - H) * n / nb_blocs:.0f} bits par bloc de {B_BLOC} symboles"")",,,,,,,,f4fc9425cd75f91f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,ec9df965,markdown,fr,601874a8f4ee7831,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,ec9df965,markdown,fr,c79f0375a00afec5,"### Lecture du résultat
 
 Sur la tranche réelle, le taux reste proche de l'entropie. Le cadre version 1 ajoute un octet de version et huit octets de total aux longueurs des blocs ; il ne faut pas comparer sa taille octet pour octet à celle du format antérieur. Les états sont arrondis à l'octet et le modèle reste externe.
 
-Les débits Python (~0,2 Mo/s) ne sont pas ceux d'ANS : un rANS de
+Les débits Python affichés dépendent de la machine et de cette implémentation
+pédagogique ; ils ne caractérisent pas ANS en général. Un rANS de
 production tient l'état dans un registre 64 bits, remplace la
 division par une multiplication précalculée et se vectorise SIMD —
 ryg_rans dépasse 100 Mo/s en C. Notre version échange la vitesse
 contre la **preuve** : chaque bloc retourne exactement à l'état $M$,
-et le round-trip sur la tranche est octet-exact.",,,,,,,,601874a8f4ee7831,,,,,,,,,,,,,,,
+et le round-trip sur la tranche est octet-exact.",,,,,,,,c79f0375a00afec5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,42d90e6d,markdown,fr,5e2605479c0f3e0c,"### Lecture du résultat
 
 La sortie compte une ligne pour le garde-fou et une pour l'exercice, et elles ne disent pas la même chose.
@@ -3540,7 +3548,7 @@ chiffres absurdes se lisent, ils ne se publient pas.
 
 > *Provenance : sous-série `Compression`, carnet 4b, pli 6 de l'EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
 ",,,,,,,,d18ed0d260ab537b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,bbce893d,markdown,fr,7b804917f7bae1d8,"# Compression-05 — Compression des modèles : quantifier, élaguer, distiller
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,bbce893d,markdown,fr,da8a9b50a0757330,"# Compression-05 — Compression des modèles : quantifier, élaguer, distiller
 
 **Navigation** : [Index de la série](README.md) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb) | [Compression-06 — MDL](Compression-06-MDL-Kolmogorov-Python.ipynb)
 
@@ -3559,13 +3567,13 @@ modèle plus petit ?* :
   le copier.
 
 Ce carnet est une **vue d'ensemble** : il emprunte l'essentiel des cellules des carnets `3.9-*` de la série
-[03-Deep-Learning](../../ML/DataScienceWithAgents/03-Deep-Learning/README.md)
+[03-Deep-Learning](../../../ML/DataScienceWithAgents/03-Deep-Learning/README.md)
 (leurs versions complètes entraînent un ResNet-20 sur CIFAR-10) et les
 recompose sur un **terrain synthétique léger**, exécutable sur CPU en moins
 de deux minutes. Chaque technique est mesurée **avant/après** sur le même
 référence, puis renvoyée vers sa source.
-",,,,,,,,7b804917f7bae1d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,135fadfd,markdown,fr,21cb3bcf4e210460,"## Le contrat de ce carnet
+",,,,,,,,da8a9b50a0757330,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,135fadfd,markdown,fr,97225934c5e53274,"## Le contrat de ce carnet
 
 - **Un geste, une mesure, un renvoi** : chaque famille est présentée par sa
   cellule de geste (réprise des `3.9-*`), son tableau avant/après mesuré ici,
@@ -3574,11 +3582,11 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompr
   (~17 000 poids). Tout est mesuré sur ce même modèle, donc comparable entre
   lignes du tableau final.
 - **Le pont ICT-17b** : la section 5 relie ce carnet à la série
-  [ICT-Series](../../IIT/ICT-Series/README.md) — le *compression-progress*
+  [ICT-Series](../../../IIT/ICT-Series/README.md) — le *compression-progress*
   de Schmidhuber, où **apprendre** est déjà un acte de compression.
 - **Honnêteté des gains** : les tailles et exactitudes sont mesurées par ce
   carnet, sur CPU ; aucun chiffre n'est cité d'ailleurs sans renvoi explicite.
-",,,,,,,,21cb3bcf4e210460,,,,,,,,,,,,,,,
+",,,,,,,,97225934c5e53274,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,be7fe738,code,fr,990bd7d05d7d5f5d,"import copy
 import time
 import zlib
@@ -3687,12 +3695,13 @@ acc_test = exactitude(model, X_test, y_test)
 n_params = sum(p.numel() for p in model.parameters())
 print(f""référence : train={acc_train:.4f}  test={acc_test:.4f}  ""
       f""poids={n_params}  ({time.time() - t0:.1f} s)"")",,,,,,,,5e3df9fcb1c6745a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,0a14f48c,markdown,fr,1efe15f998a28fc7,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,0a14f48c,markdown,fr,a7c30e008684095e,"### Lecture.
 
 La référence est entraînée : c'est **ce** modèle que les trois familles vont
 compresser. Son exactitude de test est le « avant » de tout le carnet ; chaque
-ligne du tableau final se lira en écart à ce nombre.
-",,,,,,,,1efe15f998a28fc7,,,,,,,,,,,,,,,
+ligne du tableau final se lira en écart à ce nombre. L'écart entre train et
+test est le surapprentissage résiduel que le bruit du terrain impose ; le nombre
+de poids, lui, est fixé par l'architecture du MLP, pas par les données.",,,,,,,,a7c30e008684095e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,5785343d,markdown,fr,22ee786f09818493,"## Les instruments de mesure
 
 Deux mesures, reprises de `3.9g` : la **taille** du fichier de poids (en
@@ -3783,14 +3792,15 @@ print(f""scale = {s:.5f}   zero-point = {z}"")
 for a, c, b in zip(t.tolist(), codes.tolist(), recon.tolist()):
     print(f""  {a:+.2f}  ->  code {c:+6.0f}  ->  {b:+.4f}   (erreur {b - a:+.4f})"")
 print(f""256 codes disponibles pour couvrir [-1.2, 2.9] : pas moyen de {s:.4f}"")",,,,,,,,fa19c18ffb92c727,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,0a6cf88e,markdown,fr,0c1b2695d6883782,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,0a6cf88e,markdown,fr,ebb363f269a1abc0,"### Lecture.
 
 Cellule reprise de `3.9` partie II, §13. Chaque valeur est projetée sur la grille
-`scale × code + zp` : l'erreur de quantification est bornée par le **pas** de
-la grille, qui est la plage divisée par 255. C'est cette grille — ni le format
-binaire, ni la bibliothèque — qui est le cœur du geste ; tout le reste (per-tensor,
-per-channel, dynamique, statique) est une politique de **où placer la grille**.
-",,,,,,,,0c1b2695d6883782,,,,,,,,,,,,,,,
+`scale × (code − zp)` : l'erreur de quantification est bornée par le **pas** de
+la grille, qui est la plage divisée par 255. Sur le tenseur affiché, chaque
+erreur reste inférieure à la moitié de ce pas : la grille ne déborde jamais
+d'un niveau. C'est cette grille — ni le format binaire, ni la bibliothèque —
+qui est le cœur du geste ; tout le reste (per-tensor, per-channel, dynamique,
+statique) est une politique de **où placer la grille**.",,,,,,,,ebb363f269a1abc0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,80805dcf,code,fr,19dc03ca00e3e45a,"def fakeq_channel(w):
     # symetrique, un scale par canal de sortie (dim 0 des poids conv/linear)
     scale = w.reshape(w.shape[0], -1).abs().amax(dim=1).clamp(min=1e-12) / 127.0
@@ -3835,14 +3845,15 @@ ROWS.append({""methode"": ""INT8 fake-quant poids (per-channel)"", ""famille"": 
              ""taille_Ko"": round(taille_octets(m_qc) / 1024, 1),
              ""zlib_Ko"": round(taille_compressee(m_qc) / 1024, 1),
              ""exactitude"": round(acc_qc, 4)})",,,,,,,,49952cfed3847b58,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,816b518a,markdown,fr,01032e13045ba732,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,816b518a,markdown,fr,8f2479cd47846d73,"### Lecture.
 
 Le **fake-quant** simule l'INT8 en restant en float : il mesure ce que la
 quantification *coûte en exactitude* — c'est la mesure d'impact la plus
 honnête, car aucun autre effet n'intervient. Le fichier reste à 4 octets par
 poids ici : la taille ne change pas encore, seule l'information portée par
-poids change.
-",,,,,,,,01032e13045ba732,,,,,,,,,,,,,,,
+chaque poids change. Sur ce terrain, le per-channel colle à la référence
+quand le per-tensor cède un peu : c'est donc la ligne per-channel que le
+tableau final retiendra.",,,,,,,,8f2479cd47846d73,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,8e70a364,code,fr,d3c60c02bf480101,"from torch.ao.quantization import quantize_dynamic
 
 m_dyn = quantize_dynamic(copy.deepcopy(model), {nn.Linear}, dtype=torch.qint8)
@@ -3855,15 +3866,16 @@ ROWS.append({""methode"": ""INT8 dynamique (torch.ao)"", ""famille"": ""quantifi
              ""taille_Ko"": round(taille_dyn / 1024, 1),
              ""zlib_Ko"": round(taille_compressee(m_dyn) / 1024, 1),
              ""exactitude"": round(acc_dyn, 4)})",,,,,,,,d3c60c02bf480101,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,4c12ace1,markdown,fr,64528fbaa04912b8,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,4c12ace1,markdown,fr,f650dee3024f35ac,"### Lecture.
 
 Côté **écosystème**, `quantize_dynamic` fait le même geste sans écrire la
 grille à la main : les poids des couches `Linear` sont stockés en INT8
-(1 octet) avec leur scale, et l'inférence déquantise sur la volée. La taille
-du fichier tombe d'un facteur ~4 sans perte d'exactitude mesurable ici —
-c'est le gain le plus gratuit du trio. `3.9e` développe les trois API
-(dynamique, statique FX, QAT) et `3.9` partie II (§13 à §19) le geste complet sur un ResNet-20.
-",,,,,,,,64528fbaa04912b8,,,,,,,,,,,,,,,
+(1 octet) avec leur scale, et l'inférence déquantise sur la volée. La ligne
+affichée résume le gain — un octet par poids au lieu de quatre, sans perte
+mesurable ici. « Dynamique » signifie que la quantification se fait à
+l'inférence, sans calibration préalable : c'est le mode le plus simple de
+l'API. `3.9e` mesure la voie dynamique et la voie statique FX de l'écosystème, et
+`3.9` partie II (§13 à §19) développe le geste complet sur un ResNet-20.",,,,,,,,f650dee3024f35ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,63a0f041,code,fr,8fb8be23703b4904,"m_fp16 = copy.deepcopy(model).half()
 acc_fp16 = exactitude(m_fp16, X_test.half(), y_test)
 print(f""FP16 : taille {taille_octets(m_fp16)} octets ({taille_octets(model) / taille_octets(m_fp16):.1f}x)  ""
@@ -3872,14 +3884,16 @@ ROWS.append({""methode"": ""FP16"", ""famille"": ""quantification"",
              ""taille_Ko"": round(taille_octets(m_fp16) / 1024, 1),
              ""zlib_Ko"": round(taille_compressee(m_fp16) / 1024, 1),
              ""exactitude"": round(acc_fp16, 4)})",,,,,,,,8fb8be23703b4904,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,8d606a54,markdown,fr,c3ac9c862737f607,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,8d606a54,markdown,fr,115141227cabe212,"### Lecture.
 
 FP16 est le geste **gratuit** de la quantification : 2 octets par poids au
-lieu de 4, sans grille, sans scale, sans déquantisation — la mantisse est
-simplement plus courte. C'est la compression de choix **sur GPU** (les
-tenseurs demi-précision y calculent nativement) ; `3.9` développe le format
-bit à bit, `3.9g` son rôle dans le comparatif.
-",,,,,,,,c3ac9c862737f607,,,,,,,,,,,,,,,
+lieu de 4, sans grille, sans scale, sans déquantisation — la mantisse et
+l'exposant sont simplement plus courts. La sortie montre un gain pur, moitié
+moins d'octets sans perte mesurable sur ce terrain : la plage et la précision du
+demi-flottant suffisent largement aux poids de ce réseau. C'est la
+compression de choix **sur GPU** (les tenseurs demi-précision y calculent
+nativement) ; `3.9` développe le format bit à bit, `3.9g` son rôle dans le
+comparatif.",,,,,,,,115141227cabe212,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,90b54ec2,markdown,fr,d1b2bf654f362510,"## 3. L'élagage : couper les poids, pas les fonctions
 
 Deuxième famille, reprise de `3.9b` : après entraînement, une grande partie
@@ -3999,36 +4013,24 @@ ROWS.append({""methode"": ""Élagage 50 % + finetune"", ""famille"": ""élagage"
              ""taille_Ko"": round(taille_octets(m_p50) / 1024, 1),
              ""zlib_Ko"": round(taille_compressee(m_p50) / 1024, 1),
              ""exactitude"": round(acc_p50, 4)})",,,,,,,,315de54ace2db698,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,ff585110,markdown,fr,a513db32b1ef1ebd,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,ff585110,markdown,fr,12ed11af85c16884,"### Lecture.
 
-Le réentraînement **sous masque** (les zéros restent zéros) répare une partie
-du dommage de l'amputation. L'écart résiduel avec la référence est le prix
-d'usage de la moitié des connexions ; `3.9b` §5 mesure la courbe complète
-(itératif contre one-shot, loterie, recalibrage BN) sur un ResNet-20.
+Le réentraînement **sous masque** (les zéros restent zéros) répare l'essentiel
+du dommage de l'amputation : après la coupe, l'exactitude s'effondre, puis
+quelques époques de finetune la ramènent au niveau de la référence, la
+sparsité restant exactement à 50 % des poids. L'écart résiduel est le prix
+d'usage de la moitié des connexions ; `3.9b` §5 (réentraîner après la coupe),
+§6 (recalibrage BN) et §7 (la loterie) prolongent ces mesures sur le même
+ResNet-20 ; l'élagage itératif contre one-shot y est proposé en exercice.
 
-Les deux sorties committées — celle du parent et celle-ci — partagent le même
-socle d'exécution (`torch=2.12.1+cu126`, cellule 2) : elles ne diffèrent que
-par le chemin de code. Cette exécution réapplique le masque à chaque pas de
-l'optimiseur ; le parent ne le réappliquait pas, et les poids élagués se
-repeuplaient.
+Le masque doit être réappliqué à chaque pas de l'optimiseur : sans cela,
+l'optimiseur repeuple les poids élagués et la sparsité fond — c'est le piège
+que cette cellule évite. Contre la falaise one-shot de la cellule précédente,
+le finetune sous masque est donc le geste qui rend l'élagage tenable.
 
-Deux effets se séparent. **Chemin de code**, à socle constant : le finetune
-libre du parent aboutit à `0.9083`, celui de cette exécution (masque
-réappliqué, sparsité tenue à 50,00 %) à `0.9233` — l'apport propre du masque
-vaut environ un point et demi, pas quinze. **Dispersion**, à code et socle
-constants : la mesure d'élagage de la cellule précédente, dont le code n'a
-pas changé, vaut `0.7800` dans la sortie parent et `0.7700` dans celle-ci —
-deux exécutions du même `torch 2.12.1+cu126`. Les graines fixent
-l'initialisation et les données, pas l'ordre des réductions multi-cœur ; un
-passage par `torch 2.6.0` (mesuré en cours de PR) avait reproduit exactement
-ce `0.7700` — l'effet de version est noyé dans le bruit d'exécution.
-
-Le gain à retenir reste donc l'ordre de grandeur — une quinzaine de points —
-et l'essentiel vient du réentraînement lui-même, pas du masque. Dispersion et
-effet du masque valent chacun un à deux points : la quatrième décimale ne
-porte rien, et un delta d'exactitude sur un réseau entraîné se lit avec sa
-bande, jamais au chiffre seul.
-",,,,,,,,a513db32b1ef1ebd,,,,,,,,,,,,,,,
+Un écart d'exactitude sur un réseau entraîné se lit avec sa bande de
+dispersion, jamais à la décimale : les graines fixent l'initialisation et
+les données, pas l'ordre des réductions multi-cœur.",,,,,,,,12ed11af85c16884,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,7c587764,markdown,fr,5ba9c8935ef847d8,"## 4. La distillation : comprimer le savoir, pas les poids
 
 Les deux familles précédentes agissent sur **le fichier** d'un réseau. La
@@ -4116,9 +4118,9 @@ jusqu'aux tests de Diebold-Mariano et y rend un verdict **INCONCLUSIVE** au
 seuil strict — la distillation est un gain *moyen*, pas une garantie, et
 c'est ce que cette ligne du tableau dit honnêtement.
 ",,,,,,,,2aadda2555968699,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,4a8ec50e,markdown,fr,89814205e6f943e0,"## 5. Le pont ICT-17b : apprendre, c'est déjà compresser
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,4a8ec50e,markdown,fr,37168212a3fb8945,"## 5. Le pont ICT-17b : apprendre, c'est déjà compresser
 
-[ICT-17b](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+[ICT-17b](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
 §2, reprend la thèse de Schmidhuber : la **beauté/curiosité** d'un modèle est
 le *taux de compression-progress*. Le candidat le plus direct est la norme
 ‖w‖² des poids : sous weight-decay, l'optimiseur compresse le modèle
@@ -4131,7 +4133,7 @@ déjà compressé par l'entraînement), les techniques de la section 2-4 le
 compressent **encore** — et la quantification INT8 le ramène dans le domaine
 des séries de codecs : un flux d'octets qui a, lui, de la redondance.
 Mesurons la chaîne complète sur les poids de la référence :
-",,,,,,,,89814205e6f943e0,,,,,,,,,,,,,,,
+",,,,,,,,37168212a3fb8945,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,ea43ffb6,code,fr,cdd1fdcc26392185,"def codes_int8(w):
     # le code entier reel (pas le fake-quant float) : ce qui serait stocke
     scale = w.reshape(w.shape[0], -1).abs().amax(dim=1).clamp(min=1e-12) / 127.0
@@ -4279,25 +4281,25 @@ codage monétise la sparsité obtenue (section 3).
 Les sorties adoucies (température) du grand réseau — pas ses poids
 (section 4 ; la température fait l'objet de l'exercice 3).
 ",,,,,,,,bcb924775f9283c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,f5464fea2314eaa1,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,9c05e6e603f69da8,"## Pour aller plus loin
 
 - **Les versions complètes du trio** (ResNet-20 / CIFAR-10, from scratch puis
   écosystème) : `3.9` (quantization from scratch, deux parties), `3.9b`
   (élagage from scratch), `3.9c` (son compagnon CPU), `3.9e` (écosystème),
   `3.9g` (comparatif A/B) — série
-  [03-Deep-Learning](../../ML/DataScienceWithAgents/03-Deep-Learning/README.md).
+  [03-Deep-Learning](../../../ML/DataScienceWithAgents/03-Deep-Learning/README.md).
 - **La distillation vérifiée strictement** (5 folds × 4 graines, Diebold-
   Mariano) : `3.7-Distillation-Maitre-Eleve` de la même série.
 - **Le compression-progress** (apprendre = compresser, norme ‖w‖², pli de
-  Thom) : [ICT-17b](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb)
+  Thom) : [ICT-17b](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb)
   de la série ICT.
 - **Le codage de la sparsité** : les codecs de cette même série — Huffman
   canonique (Compression-02) et ANS (Compression-04) — appliqués au flux des
   poids élagués.
-",,,,,,,,f5464fea2314eaa1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_00,markdown,fr,adddb1a118fc3366,"# Compression-06 — MDL : décrire le modèle autant que les données
+",,,,,,,,9c05e6e603f69da8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_00,markdown,fr,c41736e939dedba6,"# Compression-06 — MDL : décrire le modèle autant que les données
 
-**Navigation** : [Index de la série](README.md) | [Version C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb)
+**Navigation** : [Index de la série](README.md) | [Version C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb) | [Compression-10 — le plus court programme](Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | [Compression-06c — le prior universel, calculé](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb)
 
 > **Public : Licence.** Prérequis : [Compression-01](Compression-01-ShannonFano-Prefixe-Python.ipynb)
 > (entropie, codes préfixes) et [Compression-02](Compression-02-HuffmanCanonique-Python.ipynb)
@@ -4314,7 +4316,7 @@ Description Length*, Rissanen 1978) dit que le bon modèle est celui qui minimis
 La troisième section aborde ce que la théorie de l'information a de plus inconfortable :
 la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la mesurer ; on
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
-écart vaut.",,,,,,,,adddb1a118fc3366,,,,,,,,,,,,,,,
+écart vaut.",,,,,,,,c41736e939dedba6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_01,code,fr,9ae0c243ae5747ac,"import bz2
 import hashlib
 import lzma
@@ -4630,7 +4632,7 @@ complexité de la chaîne, ou seulement la difficulté que **ce** compresseur a 
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_17,code,fr,c1c0d4689a141ec7,"# TODO etudiant : construire la chaine transformee, mesurer avec `longueurs`,
 # comparer aux cas de la section 3, et repondre avec les chiffres.
 resultat_exercice_3 = None",,,,,,,,c1c0d4689a141ec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,ae816a3e4ab25048,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_18,markdown,fr,9bde36c470d2dbbc,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
@@ -4688,12 +4690,18 @@ comme prérequis. Pour prolonger :
 
 - **Carnet voisin** : [Compression-05 — compression des modèles](Compression-05-MLCompression-Python.ipynb),
   la même facture appliquée aux poids d'un réseau.
-- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+- **Le plus court programme** : [Compression-10 — le problème de Tait](Compression-10-Tait-PlusCourtProgramme-Python.ipynb),
+  la même facture en deux parties appliquée à une table de distances publiée (Ruffini, 2007, §4.1) :
+  neuf paramètres récupérés par ajustement, et le compte des bits des deux côtés.
+- **Le prior universel, calculé** : [Compression-06c — de la longueur du code au mélange, puis à la décision](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb),
+  la longueur d'un code devenue poids a priori d'un mélange bayésien, calculée en rationnels exacts,
+  puis le choix de l'action par expectimax.
+- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
-",,,,,,,,ae816a3e4ab25048,,,,,,,,,,,,,,,
+",,,,,,,,9bde36c470d2dbbc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,9d7d55e6,markdown,fr,ed26120de94004c5,"# Compression-01b — Kraft et McMillan en Lean 4 : le carnet compagnon du lake
 
 Ce carnet est le **compagnon exécutable** du lake `Compression_lean` (EPIC #18706, décision D4) : il importe les modules `PrefixCodes`, `Decode` et `McMillan` **réels** du lake et les fait travailler — aucune définition n'est recopiée, ce que vous voyez exécuter est le livrable formel lui-même.
@@ -4728,15 +4736,9 @@ open CompressionLean
 #check kraft_le_one
 #check decode_encode
 #check mcmillan_converse",,,,,,,,449a82b876641767,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,c6cdd14c,markdown,fr,3483a29abf7faeb5,"Les trois résultats centraux, lus comme des contrats :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,c6cdd14c,markdown,fr,9c7d17e67ddcbfce,"## 1. Codes préfixes et somme de Kraft
 
-- `kraft_le_one` : la somme de Kraft de **tout** arbre de code est ≤ 1 — aucune implosion possible ;
-- `decode_encode` : décoder la concaténation de mots de feuilles redonne **exactement** la liste émise — le contrat d'une table de décodage ;
-- `mcmillan_converse` : si une bande de longueurs vérifie Kraft (masse ≤ 2^L), alors un code préfixe avec **exactement ces longueurs** existe — la réciproque, constructive.
-
-## 1. Codes préfixes et somme de Kraft
-
-Pour un arbre de code binaire `t`, `leafWords t` est la liste des mots des feuilles et `kraftSum t` la somme Σ 2^(-|w|). Le lake fournit l'arbre d'exemple `sf4` — le code à 4 symboles de longueurs (1, 2, 3, 3) que le **carnet 02** construit comme « code jouet » (`{a: 8, b: 4, c: 2, d: 2}`, soit la distribution 1/2, 1/4, 1/8, 1/8). Le carnet 01, lui, ne code que la **famille** de longueurs (1, 2, 3, 3) parmi ses exemples de Kraft, et sa seule table de Shannon-Fano est à 6 symboles (longueurs 1, 2, 3, 4, 5, 5).",,,,,,,,3483a29abf7faeb5,,,,,,,,,,,,,,,
+Pour un arbre de code binaire `t`, `leafWords t` est la liste des mots des feuilles et `kraftSum t` la somme Σ 2^(-|w|). Le lake fournit l'arbre d'exemple `sf4` — le code à 4 symboles de longueurs (1, 2, 3, 3) que le **carnet 02** construit comme « code jouet » (`{a: 8, b: 4, c: 2, d: 2}`, soit la distribution 1/2, 1/4, 1/8, 1/8). Le carnet 01, lui, ne présente la **famille** de longueurs (1, 2, 3, 3) que comme exemple de somme de Kraft (« arbre complet 1+2+3+3 »), sans en construire les mots ; et sa seule table de Shannon-Fano affichée est à 6 symboles (longueurs 1, 2, 3, 4, 5, 5).",,,,,,,,9c7d17e67ddcbfce,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,da49b7ec,code,fr,6cb196f68f3cea98,"-- Le code sf4 : ses mots de feuilles et sa somme de Kraft
 #eval leafWords sf4
 #eval kraftSum sf4
@@ -6843,24 +6845,71 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSh
 
 ## Corpus et plafond de Huffman
 ",,,,,,,,76a440eb6e7abc11,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb,53cd1116,code,fr,96c3e8490dcc4bc3,"var corpus=File.ReadAllBytes(""../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"").Take(131072).ToArray();
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb,53cd1116,code,fr,6168b0ddbab35506,"var corpus=File.ReadAllBytes(""../../../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"").Take(131072).ToArray();
 var tranche=corpus.Take(16384).Select(b=>(int)b).ToArray();
 var freq=tranche.GroupBy(x=>x).ToDictionary(g=>g.Key,g=>g.Count()); int n=tranche.Length;
 double H=-freq.Values.Sum(c=>{double p=(double)c/n;return p*Math.Log2(p);});
 Console.WriteLine($""SHA-256 : {Convert.ToHexString(SHA256.HashData(corpus)).ToLowerInvariant()} ; {n} octets, {freq.Count} symboles ; H={H:F4} bits/octet"");
 if(Convert.ToHexString(SHA256.HashData(corpus)).ToLowerInvariant()!=""248fb4ec30c05351198a40c81969624d447fb8ad36e89d6bb5f8ce6084090704"")throw new Exception(""Corpus inattendu"");
-var queue=new PriorityQueue<List<int>,(int,int)>();var lengths=freq.Keys.ToDictionary(k=>k,k=>0);int seq=0;foreach(var kv in freq.OrderBy(k=>k.Key))queue.Enqueue(new List<int>{kv.Key},(kv.Value,seq++));
-while(queue.Count>1){queue.TryDequeue(out var a,out var pa);queue.TryDequeue(out var b,out var pb);foreach(int s in a.Concat(b))lengths[s]++;queue.Enqueue(a.Concat(b).ToList(),(pa.Item1+pb.Item1,seq++));}
-long huffBits=freq.Sum(k=>(long)k.Value*lengths[k.Key]);double huff=(double)((huffBits+7)/8)*8/n;
-Console.WriteLine($""Huffman : {huff:F4} bits/octet après bourrage ; modèle non transmis. Cas 990 a / 10 b : 1 bit/symbole."");
+// Un seul codeur/décodeur pour la tranche et les contrôles de frontière.
+(Dictionary<int, int> Longueurs, Dictionary<int, (int value, int bits)> Codes,
+ List<byte> Paquet, int Utiles, List<int> Retour) HuffmanCanonique(int[] message)
+{
+    var frequences = message.GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
+    if (frequences.Count == 0) throw new ArgumentException(""alphabet vide"");
+    var tas = new PriorityQueue<List<int>, (int, int)>();
+    var longueurs = frequences.Keys.ToDictionary(k => k, k => 0);
+    int ordre = 0;
+    foreach (var kv in frequences.OrderBy(k => k.Key))
+        tas.Enqueue(new List<int> { kv.Key }, (kv.Value, ordre++));
+    if (tas.Count == 1)
+        longueurs[frequences.Keys.Single()] = 1; // Compression-02 : mot 0 sur un bit.
+    while (tas.Count > 1)
+    {
+        tas.TryDequeue(out var a, out var pa); tas.TryDequeue(out var b, out var pb);
+        foreach (int symbole in a.Concat(b)) longueurs[symbole]++;
+        tas.Enqueue(a.Concat(b).ToList(), (pa.Item1 + pb.Item1, ordre++));
+    }
+    var codesLocaux = new Dictionary<int, (int value, int bits)>();
+    int mot = 0, precedent = 0;
+    foreach (var kv in longueurs.OrderBy(k => k.Value).ThenBy(k => k.Key))
+    {
+        mot <<= kv.Value - precedent;
+        codesLocaux[kv.Key] = (mot, kv.Value); mot++; precedent = kv.Value;
+    }
+    var paquet = new List<byte>(); int utiles = 0;
+    foreach (int symbole in message)
+    {
+        var c = codesLocaux[symbole];
+        for (int j = c.bits - 1; j >= 0; j--)
+        {
+            if (utiles % 8 == 0) paquet.Add(0);
+            if (((c.value >> j) & 1) != 0) paquet[utiles / 8] |= (byte)(1 << (7 - utiles % 8));
+            utiles++;
+        }
+    }
+    // La longueur utile, externe au paquet, exclut les bits de bourrage.
+    var inverse = codesLocaux.ToDictionary(k => $""{k.Value.bits}:{k.Value.value}"", k => k.Key);
+    var retour = new List<int>(); mot = 0; int largeur = 0;
+    for (int i = 0; i < utiles; i++)
+    {
+        mot = (mot << 1) | ((paquet[i / 8] >> (7 - i % 8)) & 1); largeur++;
+        if (inverse.TryGetValue($""{largeur}:{mot}"", out int symbole))
+        { retour.Add(symbole); mot = 0; largeur = 0; }
+    }
+    if (largeur != 0 || !retour.SequenceEqual(message)) throw new Exception(""Huffman canonique"");
+    return (longueurs, codesLocaux, paquet, utiles, retour);
+}
 
-// Code canonique : mots ordonnés par longueur puis symbole, stockés MSB d'abord.
-var ordered=lengths.OrderBy(k=>k.Value).ThenBy(k=>k.Key).ToArray();var codes=new Dictionary<int,(int value,int bits)>();int word=0,previous=0;
-foreach(var kv in ordered){word <<= kv.Value-previous;codes[kv.Key]=(word,kv.Value);word++;previous=kv.Value;}
-var packed=new List<byte>();int used=0;foreach(int symbol in tranche){var c=codes[symbol];for(int j=c.bits-1;j>=0;j--){if(used%8==0)packed.Add(0);if(((c.value>>j)&1)!=0)packed[used/8]|=(byte)(1<<(7-used%8));used++;}}
-var reverseCodes=codes.ToDictionary(k=>$""{k.Value.bits}:{k.Value.value}"",k=>k.Key);var recovered=new List<int>();word=0;int width=0;for(int i=0;i<used;i++){word=(word<<1)|((packed[i/8]>>(7-i%8))&1);width++;if(reverseCodes.TryGetValue($""{width}:{word}"",out int symbol)){recovered.Add(symbol);word=0;width=0;}}
-if(width!=0||!recovered.SequenceEqual(tranche)||packed.Count!=(huffBits+7)/8)throw new Exception(""Huffman canonique"");Console.WriteLine($""Huffman canonique : {used} bits utiles, {packed.Count} octets, décodage exact ; longueurs externes."");
-",,,,,,,,96c3e8490dcc4bc3,,,,,,,,,,,,,,,
+var huffman = HuffmanCanonique(tranche);
+var lengths = huffman.Longueurs; var codes = huffman.Codes;
+var packed = huffman.Paquet; int used = huffman.Utiles;
+long huffBits = freq.Sum(k => (long)k.Value * lengths[k.Key]);
+double huff = (double)((huffBits + 7) / 8) * 8 / n;
+if (used != huffBits || packed.Count != (huffBits + 7) / 8) throw new Exception(""Taille Huffman"");
+Console.WriteLine($""Huffman : {huff:F4} bits/octet après bourrage ; modèle non transmis. Cas 990 a / 10 b : 1 bit/symbole."");
+Console.WriteLine($""Huffman canonique : {used} bits utiles, {packed.Count} octets, décodage exact ; longueurs externes."");
+",,,,,,,,6168b0ddbab35506,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb,8bb7037f,markdown,fr,2c3d4db1368ec0aa,"La sortie mesure sur la tranche de **16384 octets** (**81 symboles**) une entropie **H = 4.5704 bits/octet** ; le Huffman canonique empaquette **75328 bits utiles** en **9416 octets** avec décodage exact, soit **4.5977 bits/octet** après bourrage.
 
 L'entropie décrit les fréquences de la tranche brute. Huffman utilise des longueurs entières : pour deux symboles, chaque symbole coûte un bit, même avec une fréquence de 99 %.
@@ -10305,7 +10354,7 @@ de `MathF`, quand NumPy emploie son propre noyau trigonométrique. Le
 carnet mesure cet écart à la cellule suivante au lieu de le passer sous
 silence.
 ",,,,,,,,ecb381dd0c13a80e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb,c04bc006,code,fr,4db280b87af06b9b,"#nullable enable
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb,c04bc006,code,fr,ba24cdc26c087a92,"#nullable enable
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10489,7 +10538,7 @@ byte[] texte;
 byte[] structure;
 {
     string chemin = Path.GetFullPath(Path.Combine(
-        "".."", "".."", ""GenAI"", ""Audio"", ""04-Applications"", ""datasets"", ""le_horla_1887.txt""));
+        "".."", "".."", "".."", ""GenAI"", ""Audio"", ""04-Applications"", ""datasets"", ""le_horla_1887.txt""));
     byte[] complet = File.ReadAllBytes(chemin);
     texte = complet[..131072];
     Console.WriteLine($""source : {Path.GetFileName(chemin)} ({complet.Length} octets)"");
@@ -10530,7 +10579,7 @@ var CORPUS = new Dictionary<string, byte[]>
             ""Exercice a completer : Entropie (le tableau ci-dessus vient de l'implementation de validation du carnet)"");
     }
 }
-",,,,,,,,4db280b87af06b9b,,,,,,,,,,,,,,,
+",,,,,,,,ba24cdc26c087a92,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb,c04bc007,markdown,fr,73610b3b965bc4bf,"### Lecture du résultat
 
 Les trois entropies dessinent les trois régimes, et une asymétrie
@@ -11857,9 +11906,12 @@ chiffres absurdes se lisent, ils ne se publient pas.
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,g34lect04,markdown,fr,e1febf218623fccd,"### Lecture.
 
 Les dimensions affichées confirment la recette : 2100 = 3 × 700 points d'entraînement et 600 = 3 × 200 points de test, chacun décrit par deux coordonnées.",,,,,,,,e1febf218623fccd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,g34lect24,markdown,fr,13b6d99b60497a2b,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,g34lect24,markdown,fr,72a9fd7f3a541b4c,"### Lecture.
 
-La sparsité mesurée sur les couches pondérées du réseau avant élagage est affichée avec un arrondi : elle sert de point de départ pour comparer les élagages suivants. Un affichage arrondi à zéro ne suffit pas, à lui seul, à établir qu'aucun poids n'est exactement nul.",,,,,,,,13b6d99b60497a2b,,,,,,,,,,,,,,,
+Le réseau de référence compte trois couches porteuses de poids. La sparsité
+mesurée avant élagage est affichée avec un arrondi : elle sert de point de
+départ pour comparer les élagages suivants. Un affichage arrondi à zéro ne
+suffit pas, à lui seul, à établir qu'aucun poids n'est exactement nul.",,,,,,,,72a9fd7f3a541b4c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,4bb3b0ec,markdown,fr,94611f05d89cd093,"# Compression-05b — Recettes neuro-symboliques : le modèle découvre, le vérificateur certifie
 
 **Navigation** : [Index de la série](README.md) | [Compression-05 — compression des modèles](Compression-05-MLCompression-Python.ipynb) | [Compression-06 — MDL](Compression-06-MDL-Kolmogorov-Python.ipynb)
@@ -11952,11 +12004,11 @@ statistique (Huffman, LZ) lit le `TEXTE` et s'ennuie sur la `SUITE` — chaque o
 presque uniformément, la redondance vit dans la *loi de génération*, pas dans les fréquences.
 C'est exactement la séparation que le sujet M9 exploite : un découvreur de **programmes** peut
 voir ce qu'un codec de **symboles** ne voit pas.",,,,,,,,c7d62270721912f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,97502b35,markdown,fr,135e8dd3711a47f6,"## 2. Le DSL : une pile totale, bornée par construction
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,97502b35,markdown,fr,edff5f34f658e4e4,"## 2. Le DSL : une pile totale, bornée par construction
 
 La recette est un programme d'une machine à pile volontairement pauvre, dans l'esprit de
 Bitcoin Script — langage réel, délibérément non-Turing-complet (voir
-[SC-20](../../SymbolicAI/SmartContracts/05-Alternative-Chains/SC-20-Bitcoin-Scripting-Python.ipynb)).
+[SC-20](../../../SymbolicAI/SmartContracts/05-Alternative-Chains/SC-20-Bitcoin-Scripting-Python.ipynb)).
 Notre copie pédagogique, déclarée comme telle, réduit l'idée à douze opcodes :
 
 | Opcode | Effet | | Opcode | Effet |
@@ -11971,7 +12023,7 @@ d'instructions, et chaque instruction exécutée débite un **budget de pas** (l
 Script comme de Wasmtime — voir les références). Le décodeur ne peut ni boucler indéfiniment,
 ni produire au-delà d'un plafond d'octets : il rend un verdict — des octets, ou un **refus
 motivé**. `LEN` est l'équivalent déroulé d'un compteur de boucle : à la *i*-ième itération,
-`LEN` vaut *i*. C'est lui qui donne à la machine le pouvoir de générer des suites.",,,,,,,,135e8dd3711a47f6,,,,,,,,,,,,,,,
+`LEN` vaut *i*. C'est lui qui donne à la machine le pouvoir de générer des suites.",,,,,,,,edff5f34f658e4e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,4ea29c0a,code,fr,9afb44bcf01033b9,"FUEL_DEFAUT = 20_000        # budget de pas par exécution (le « gas » du DSL)
 SORTIE_MAX_DEFAUT = 1_500   # plafond d'octets émis — réglage indépendant de la taille de programme
 INSTR_MAX = 4_096           # taille maximale d'un programme APRÈS dépliage
@@ -12235,7 +12287,7 @@ for nom, data in FAMILLES.items():
     print(f""{nom:6s} classe={st['classe'] or 'copie literal':15s} ""
           f""filtrees={st['filtrees']:4d} verifiees={st['verifiees']:3d} ""
           f""{dt:6.1f} ms  bits={taille_bits(recette):5d}  [{info}]"")",,,,,,,,12b9b24139d44fd9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,0ce824b5,markdown,fr,82b13c29e4f5dd30,"### Lecture.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,0ce824b5,markdown,fr,c68ea6d5954412ca,"### Lecture.
 
 Sur `SUITE`, le filtre du premier octet laisse quelques dizaines de candidates, la bonne est
 certifiée en une fraction de seconde : la classe d'hypothèses était finie, l'énumération
@@ -12243,10 +12295,10 @@ suffit. Sur `TEXTE` et `ALEA`, la classe échoue **honnêtement** — le proposa
 littérale, jamais une reconstruction approchée. C'est précisément la division du travail du
 sujet : quand la classe fermée ne suffit plus (structures, grammaires, formats), la cascade
 de LLM propose hors grille —
-[SL-09](../../SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) montre ce rôle
+[SL-09](../../../SymbolicAI/SymbolicLearning/SL-09-LLM-SymbolicLearning-Python.ipynb) montre ce rôle
 d'induction symbolique — mais le **verrou ne bouge pas** : le LLM propose, le vérificateur
 dispose. Et si le modèle proposant est retiré, remplacé ou mis à jour, les recettes déjà
-certifiées restent exactes : le modèle n'est **pas dans le chemin de décodage**.",,,,,,,,82b13c29e4f5dd30,,,,,,,,,,,,,,,
+certifiées restent exactes : le modèle n'est **pas dans le chemin de décodage**.",,,,,,,,c68ea6d5954412ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,25c82ff5,markdown,fr,9bf52097450ea1f7,"## 5. Le registre de recettes : signatures, MAC, recyclage
 
 L'innovation système du sujet M9 est un registre **façon antivirus** : à la manière de YARA
@@ -12457,7 +12509,7 @@ garde vit dans le dépliage (taille maximale), dans le budget de pas et dans le 
 d'émission. C'est la propriété anti-bombe que le sujet exige du décodeur certifié : un
 archiveur qui embarque des programmes inconnus doit pouvoir les exécuter **en cage**, et la
 cage doit être vérifiable avant l'exécution — pas espérée pendant.",,,,,,,,9cea67284838b01f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,a792bf15,markdown,fr,f2810184be88e9ed,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,a792bf15,markdown,fr,3e4da43d26d95a91,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
@@ -12471,7 +12523,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroS
 
 1. **DSL jouet contre Bitcoin Script** : douze opcodes contre un langage réel déployé —
    copie pédagogique déclarée, motif : montrer la totalité par construction ;
-   [SC-20](../../SymbolicAI/SmartContracts/05-Alternative-Chains/SC-20-Bitcoin-Scripting-Python.ipynb)
+   [SC-20](../../../SymbolicAI/SmartContracts/05-Alternative-Chains/SC-20-Bitcoin-Scripting-Python.ipynb)
    développe le langage réel.
 2. **HMAC symétrique contre signature asymétrique** : le registre pédagogique signe avec une
    clé partagée ; une entrée publiable exige Ed25519 (n'importe qui vérifie, seul l'émetteur
@@ -12504,7 +12556,7 @@ l'architecture de ce carnet retire ; Ford (VXA, 2005) et Mahoney (ZPAQ) pour les
 embarquant leur décodeur borné ; Necula (Proof-Carrying Code, 1997) pour le code qui porte
 sa preuve ; YARA et PRONOM/DROID pour les registres de signatures ; Wasmtime pour le
 metering par fuel.
-",,,,,,,,f2810184be88e9ed,,,,,,,,,,,,,,,
+",,,,,,,,3e4da43d26d95a91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb,68160351,markdown,fr,ee430f678e9c391a,"## 8. Exercices
 
 Les trois exercices étendent les briques du carnet. Ils se traitent **sans modifier les
@@ -12592,9 +12644,9 @@ if v1 is not None:
     print(""entree falsifiee :"", v2)
 else:
     print(""Exercice 3 a completer"")",,,,,,,,da3c116843e2763c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-000,markdown,fr,2a9ecf84a0591d68,"# Compression-06 — MDL : décrire le modèle autant que les données
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-000,markdown,fr,31c6280889ba9230,"# Compression-06 — MDL : décrire le modèle autant que les données
 
-**Navigation** : [Index de la série](README.md) | [Compression-04 — ANS](Compression-04-ANS-CSharp.ipynb) | [Version Python](Compression-06-MDL-Kolmogorov-Python.ipynb)
+**Navigation** : [Index de la série](README.md) | [Compression-04 — ANS](Compression-04-ANS-CSharp.ipynb) | [Version Python](Compression-06-MDL-Kolmogorov-Python.ipynb) | [Compression-10 — le plus court programme](Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | [Compression-06c — le prior universel, calculé](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb)
 
 > **Public : Licence.** Prérequis : [Compression-01](Compression-01-ShannonFano-Prefixe-CSharp.ipynb)
 > (entropie, codes préfixes) et [Compression-02](Compression-02-HuffmanCanonique-CSharp.ipynb)
@@ -12614,7 +12666,7 @@ La troisième section aborde ce que la théorie de l'information a de plus incon
 la complexité de Kolmogorov n'est **pas calculable**. On ne peut donc pas la mesurer ; on
 mesure ce qui en tient lieu, l'écart entre compresseurs, et on regarde honnêtement ce que cet
 écart vaut.
-",,,,,,,,2a9ecf84a0591d68,,,,,,,,,,,,,,,
+",,,,,,,,31c6280889ba9230,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-001,code,fr,04f9be83a155efd4,"using System;
 using System.IO;
 using System.Linq;
@@ -13103,7 +13155,7 @@ var ex3 = MesurerChaineTransformee(System.Text.Encoding.ASCII.GetBytes(Machin.De
 if (ex3 == null) Console.WriteLine(""Exercice 3 à compléter"");
 else foreach (var kv in ex3) Console.WriteLine($""{kv.Key} : {kv.Value} octets"");
 ",,,,,,,,b0a9d81ed65b67a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,ee7d31627f8c2e83,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb,cell-018,markdown,fr,d87e6fa1b3504a1e,"## À retenir
 
 | Résultat | Mesure |
 |---|---|
@@ -13161,14 +13213,20 @@ comme prérequis. Pour prolonger :
 
 - **Carnet voisin** : [Compression-05 — compression des modèles](Compression-05-MLCompression-Python.ipynb),
   la même facture appliquée aux poids d'un réseau.
-- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
+- **Le plus court programme** : [Compression-10 — le problème de Tait](Compression-10-Tait-PlusCourtProgramme-Python.ipynb),
+  la même facture en deux parties appliquée à une table de distances publiée (Ruffini, 2007, §4.1) :
+  neuf paramètres récupérés par ajustement, et le compte des bits des deux côtés.
+- **Le prior universel, calculé** : [Compression-06c — de la longueur du code au mélange, puis à la décision](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb),
+  la longueur d'un code devenue poids a priori d'un mélange bayésien, calculée en rationnels exacts,
+  puis le choix de l'action par expectimax. Carnet Python, sans jumeau C#.
+- **La greffe ICT** : [ICT-17b — Grokking, compression progress](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb),
   où apprendre se lit comme compresser (pli de Thom, norme ‖w‖²) — le pont
   annoncé en tête de ce carnet.
 - **La source MDL** : J. Rissanen, *Modeling by Shortest Data Description*
   (1978), citée en tête — le principe des deux parties posé à l'origine.
 
 > Carnet issu de l'EPIC #26534.
-",,,,,,,,ee7d31627f8c2e83,,,,,,,,,,,,,,,
+",,,,,,,,d87e6fa1b3504a1e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb,a23644f6,markdown,fr,c522ff3178d77aea,"# Compression-07 — Le triage par le LLM : recettes inversables d'opérations réelles
 
 **Navigation** : [Index de la série](README.md) | [Compression-06 — MDL et complexité de Kolmogorov](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Version Python](Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb) | [07b — Triage sous Semantic Kernel](Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb)
@@ -17513,9 +17571,9 @@ C'est ce ρ, et non H(X), que LZ77 (03) et ANS (04) approchent en pratique : LZ7
 **Navigation** : [Index de la série](README.md) | [Compression-08 — Assemblage vectoriel d'un document](Compression-08-Assemblage-Vectoriel-Python.ipynb)",,,,,,,,11e5f6f58cb04c61,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g21r01,markdown,fr,b293d9a7b3dce77b,"**Lecture** — `sf4` est un code préfixe saturé : quatre mots de feuilles, de longueurs 1, 2, 3, 3, dont la somme de Kraft vaut exactement 1.
 Chaque bit de la bande est consommé : le code est complet, aucun cinquième mot ne pourrait s'ajouter sans faire dépasser la somme de 1.",,,,,,,,b293d9a7b3dce77b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g35r09,markdown,fr,c475590e6101d2e6,"**Lecture** — `decode` rend `some [[true], [false, true], [false, false, true]]` pour `a b c` : les trois mots sont retrouvés dans l'ordre, sans reste. Avec le flux complet `a b c d`, la liste obtenue porte en plus `[false, false, false]` en dernière position.",,,,,,,,c475590e6101d2e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g35r09,markdown,fr,b923109fc6ec009f,"**Lecture** — `decode` retrouve les trois mots de `a b c` dans l'ordre, sans reste. Avec le flux complet `a b c d`, le quatrième mot s'ajoute en dernière position : le décodage préfixe lit le flux mot à mot.",,,,,,,,b923109fc6ec009f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g21r02,markdown,fr,e195eda3ca5bc3ea,"**Lecture** — la bande (1, 2, 3, 3) a une masse de 8, soit exactement la capacité 2^3 : Kraft est saturé, et `canon` en produit un code préfixe complet, complémentaire bit à bit de `sf4` (mêmes longueurs, bits inversés).",,,,,,,,e195eda3ca5bc3ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g35r15,markdown,fr,254b2f5b2a45877f,"**Lecture** — la bande `(1, 3, 3)` a une masse de `6` pour une capacité de `8 = 2^3` : le trou n'empêche pas `canon` de produire un code préfixe, `[[false], [true, false, false], [true, false, true]]`, de longueurs 1, 3, 3. La bande `(1, 1, 1)` a au contraire une masse de `12 > 8` : Kraft est violé, et c'est exactement le cas qu'aucun code préfixe ne peut réaliser.",,,,,,,,254b2f5b2a45877f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g35r15,markdown,fr,1f1faa51e73ae806,"**Lecture** — la bande `(1, 3, 3)` a une masse de `6` pour une capacité de `8 = 2^3` : le trou n'empêche pas `canon` de produire un code préfixe de longueurs 1, 3, 3. La bande `(1, 1, 1)` a au contraire une masse de `12 > 8` : Kraft est violé, et c'est exactement le cas qu'aucun code préfixe ne peut réaliser.",,,,,,,,1f1faa51e73ae806,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g21r03,markdown,fr,06a818621cb10383,"**Lecture** — les dix `#check` ci-dessus impriment chacun le contrat de type d'un module de l'arc. La construction produit un code préfixe ayant exactement les longueurs de l'arbre de Huffman, et le théorème final affirme que cet arbre est de coût minimal parmi tous les arbres de mêmes poids de feuilles.
 Chaque étape du tableau a donc son énoncé chargé, de la forêt triée jusqu'au verdict d'optimalité. `#check` montre les énoncés, pas les preuves : qu'elles soient complètes, sans `sorry`, relève de la compilation du lake, pas de cette cellule.",,,,,,,,06a818621cb10383,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,1a86e60f,markdown,fr,ba90cd2cd5b08214,"# Compression-06b — MDL et Kolmogorov en Lean 4 : le cœur combinatoire
@@ -17530,7 +17588,14 @@ facture MDL est, à modèle fixé, dominée par les données.
 
 **Lancez les cellules dans l'ordre.** Le kernel `lean4-wsl` charge le lake ;
 chaque `#eval` s'exécute sur les définitions du module.",,,,,,,,ba90cd2cd5b08214,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,351076d4,markdown,fr,1b86f7834467f8bd,## 0. Charger le lake,,,,,,,,1b86f7834467f8bd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,351076d4,markdown,fr,03dc6d0ba506cf60,"## 0. Charger le lake
+
+Le kernel `lean4-wsl` repart d'un environnement vierge à chaque session : cette
+première cellule le peuple en important les deux modules du lake compagnon,
+`PrefixCodes` (l'inégalité de Kraft) et `Kolmogorov` (borne de comptage,
+incompressibilité, facture MDL). Sans ce chargement, aucune cellule suivante ne
+compilerait — d'où l'ordre d'exécution demandé en introduction.
+",,,,,,,,03dc6d0ba506cf60,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,f4626282,code,fr,62a12b3cf7a3f0c7,"import PrefixCodes
 import Kolmogorov
 open CompressionLean",,,,,,,,62a12b3cf7a3f0c7,,,,,,,,,,,,,,,
@@ -17581,18 +17646,16 @@ example : (shortWords sf4 3).card ≤ 2 ^ 3 := kraft_short_count sf4 3
 -- L'arbre complet `full 3` sature exactement la borne : 8 mots, tous de longueur 3.
 #eval (shortWords (full 3) 3).card
 #eval (shortWords (full 3) 2).card   -- 0 : tous les mots de `full 3` ont longueur 3",,,,,,,,1ef331714b054b53,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,b456a13f,markdown,fr,49d8fb77462ef874,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,b456a13f,markdown,fr,2b6d82e98ad8aa85,"### Lecture du résultat
 
-Sur `sf4`, les longueurs de feuilles sortent `[1, 2, 3, 3]` et le nombre de
-mots de longueur ≤ k vaut `1`, `2`, `4` pour k = 1, 2, 3 : ces valeurs restent
-strictement sous la borne `2 ^ k` (2, 4, 8).
-
-La borne est **serrée** sur le code à longueur fixe : `full 3` a exactement
-`2 ^ 3 = 8` mots, tous de longueur 3, donc `(shortWords (full 3) 3).card = 8 =
-2 ^ 3`. C'est la même saturation de Kraft que le carnet 01b montre pour
-`kraftSum` — mais vue du **nombre de mots** plutôt que de la **somme des
-poids**. Un code préfixe ne peut pas contenir plus de `2 ^ k` mots courts :
-c'est la forme combinatoire du budget unitaire.",,,,,,,,49d8fb77462ef874,,,,,,,,,,,,,,,
+Les deux `example` passent sans aucun message d'erreur : la preuve
+`kraft_short_count`, réexécutée ici, valide bien `(shortWords sf4 k).card ≤ 2 ^ k`
+pour k = 1 et k = 3. La borne est **serrée** sur le code à longueur fixe : `full 3`
+compte exactement `8` mots de longueur ≤ 3 et `0` de longueur ≤ 2, soit `2 ^ 3` —
+la saturation de Kraft vue du **nombre de mots**, que le carnet 01b montrait sur
+la **somme des poids** `kraftSum`. Un code préfixe ne peut pas aligner plus de
+`2 ^ k` mots courts : c'est la forme combinatoire du budget unitaire.
+",,,,,,,,2b6d82e98ad8aa85,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,f94292ce,markdown,fr,59b73405c621eb03,"## 2. Nommage → borne de comptage des données
 
 On « nomme » une donnée par un mot du code : la machine de nommage
@@ -17733,3 +17796,126 @@ Le module [`Kolmogorov.lean`](Kolmogorov.lean) est le **cœur combinatoire** du
 jumeau Lean de la série Compression (EPIC #18706) ; il **importe**
 `PrefixCodes.kraft_le_one` (maison canonique de l'inégalité de Kraft) sans la
 redéfinir.",,,,,,,,d22c266f8b3527a9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb,18ef4fa4,markdown,fr,7d92ce8f88b23b4d,"### L'image du pavage
+
+Une autre façon de lire l'inégalité de Kraft : dans l'arbre des chaînes binaires, un mot de code de longueur ℓ occupe une fraction 2⁻ˡ de l'espace des mots possibles, et « nothing is left over » quand la somme vaut exactement 1. C'est l'image que donne Grant Sanderson (3Blue1Brown) dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (8:40 à 13:13). Elle rend visible la propriété de décodage de la section 2 : deux mots qui se chevauchent sur l'arbre partagent un préfixe, donc un flux ne peut plus être lu de façon unique.
+
+![Pavage de l'arbre binaire : quatre mots de code, 0, 10, 110 et 111, dont les blocs recouvrent tout l'espace des chaînes, de largeurs 1/2, 1/4, 1/8 et 1/8](assets/kraft/pavage-kraft-3b1b-0904.png)
+
+*Image extraite de [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM&t=544), 3Blue1Brown (Grant Sanderson), à 9:04. Les quatre mots `0`, `10`, `110` et `111` recouvrent l'arbre sans laisser de trou : 1/2 + 1/4 + 1/8 + 1/8 = 1. Image reproduite sous les conditions données dans la [FAQ de la chaîne](https://www.3blue1brown.com/faq) (moins de 60 s de matière, crédit apparent, lien vers l'original).*
+
+La même image explique l'optimalité des longueurs égales entre messages équiprobables : « saving one bit over here costs you two bits elsewhere » (13:13). C'est un argument visuel, pas une démonstration écrite ; la preuve reste le calcul de la section 7. Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,7d92ce8f88b23b4d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb,9d66cdc9,markdown,fr,7d92ce8f88b23b4d,"### L'image du pavage
+
+Une autre façon de lire l'inégalité de Kraft : dans l'arbre des chaînes binaires, un mot de code de longueur ℓ occupe une fraction 2⁻ˡ de l'espace des mots possibles, et « nothing is left over » quand la somme vaut exactement 1. C'est l'image que donne Grant Sanderson (3Blue1Brown) dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (8:40 à 13:13). Elle rend visible la propriété de décodage de la section 2 : deux mots qui se chevauchent sur l'arbre partagent un préfixe, donc un flux ne peut plus être lu de façon unique.
+
+![Pavage de l'arbre binaire : quatre mots de code, 0, 10, 110 et 111, dont les blocs recouvrent tout l'espace des chaînes, de largeurs 1/2, 1/4, 1/8 et 1/8](assets/kraft/pavage-kraft-3b1b-0904.png)
+
+*Image extraite de [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM&t=544), 3Blue1Brown (Grant Sanderson), à 9:04. Les quatre mots `0`, `10`, `110` et `111` recouvrent l'arbre sans laisser de trou : 1/2 + 1/4 + 1/8 + 1/8 = 1. Image reproduite sous les conditions données dans la [FAQ de la chaîne](https://www.3blue1brown.com/faq) (moins de 60 s de matière, crédit apparent, lien vers l'original).*
+
+La même image explique l'optimalité des longueurs égales entre messages équiprobables : « saving one bit over here costs you two bits elsewhere » (13:13). C'est un argument visuel, pas une démonstration écrite ; la preuve reste le calcul de la section 7. Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,7d92ce8f88b23b4d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb,8b6bae28,markdown,fr,5d4cb05188f8acb1,"### À quoi reconnaît-on un code parfait
+
+Grant Sanderson (3Blue1Brown), dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (2026), donne un critère de contrôle : le bruit aléatoire étant incomprésible, « a perfect compression algorithm should produce a bitstream that's indistinguishable from random noise » (10:06). Pour le code d'une source à probabilités 1/2, 1/4, 1/8, 1/8, chaque bit produit est un tirage équilibré et indépendant. Le critère vaut **en moyenne** sur les messages : un compresseur peut battre la borne sur un message particulier (16:32).
+
+Huffman n'est pas dans ce cas limite sur un texte naturel : sa longueur moyenne reste un peu au-dessus de l'entropie, mesure faite dans la section 6. Le critère servira de contrôle indépendant au codage arithmétique, qui vise la borne à un ou deux bits près (19:10, annoncé pour la partie 3 de la vidéo). Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,5d4cb05188f8acb1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb,5cdf20b0,markdown,fr,8c7e13fccc259c99,"### À quoi reconnaît-on un code parfait
+
+Grant Sanderson (3Blue1Brown), dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (2026), donne un critère de contrôle : le bruit aléatoire étant incomprésible, « a perfect compression algorithm should produce a bitstream that's indistinguishable from random noise » (10:06). Pour le code d'une source à probabilités 1/2, 1/4, 1/8, 1/8, chaque bit produit est un tirage équilibré et indépendant. Le critère vaut **en moyenne** sur les messages : un compresseur peut battre la borne sur un message particulier (16:32).
+
+Huffman n'est pas dans ce cas limite sur ce corpus : sa longueur moyenne, 4,655 bits par octet, reste à 0,035 bit au-dessus de l'entropie (4,620). Le critère servira de contrôle indépendant au codage arithmétique, qui vise la borne à un ou deux bits près (19:10, annoncé pour la partie 3 de la vidéo). Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,8c7e13fccc259c99,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb,huffman-mono-explication,markdown,fr,aae5137c6f46ea62,"### Frontière : un alphabet à un seul symbole
+
+Comme dans Compression-02, le seul symbole reçoit le code `0` sur un bit. Quatre occurrences occupent quatre bits utiles dans un octet : les quatre derniers bits sont du bourrage. Le même codeur et le même décodeur que pour le corpus vérifient l'aller-retour en ne lisant que la longueur utile, fournie avec le modèle. Les contrôles à deux et trois symboles gardent la comparaison avec un alphabet ordinaire.
+",,,,,,,,aae5137c6f46ea62,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb,huffman-mono-temoin,code,fr,5a4b1813da1dd1a7,"// Le même codec canonique traite les alphabets à un, deux et trois symboles.
+foreach (string messageTest in new[] { ""aaaa"", ""aaab"", ""cabac"" })
+{
+    int[] symboles = messageTest.Select(c => (int)c).ToArray();
+    var essai = HuffmanCanonique(symboles);
+    // Vérifier le message reconstruit, puis le code 0 et le bourrage du singleton.
+    if (!essai.Retour.SequenceEqual(symboles)) throw new Exception(""Retour incorrect"");
+    if (messageTest == ""aaaa"" &&
+        (essai.Codes['a'] != (0, 1) || essai.Utiles != 4 || essai.Paquet.Count != 1 || essai.Paquet[0] != 0))
+        throw new Exception(""Frontière à un symbole incorrecte"");
+    // La différence entre huit fois les octets et les bits utiles est le bourrage.
+    Console.WriteLine($""{messageTest} : {essai.Utiles} bits utiles, {essai.Paquet.Count} octet(s), "" +
+        $""{8 * essai.Paquet.Count - essai.Utiles} bits de bourrage, retour exact = {essai.Retour.SequenceEqual(symboles)}"");
+}
+",,,,,,,,5a4b1813da1dd1a7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,huffman-mono-explication,markdown,fr,4bc5cb74943b7658,"### Frontière : un alphabet à un seul symbole
+
+Avec une source déterministe, l'entropie est nulle. Pour garder un code préfixe utilisable dans ce modèle, nous adoptons la convention de Compression-02 : le seul symbole reçoit le mot `0`, de longueur un bit. Quatre occurrences produisent donc quatre bits utiles et un octet physique dont les quatre derniers bits sont du bourrage. Le décodeur reçoit le nombre de bits utiles séparément : il ne doit pas lire le bourrage comme quatre symboles supplémentaires. Ce comptage n'est pas un format autonome ; le modèle et la longueur utile restent externes.
+",,,,,,,,4bc5cb74943b7658,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb,huffman-mono-temoin,code,fr,c6f9f25ed0bde87f,"def huffman_decoder(donnees, frequences, bits_utiles):
+    """"""Décode les bits utiles seulement ; le modèle et la longueur sont externes.""""""
+    # Reconstruire le même modèle canonique et inverser (longueur, code).
+    codes = codes_canoniques(huffman_longueurs(frequences))
+    inverse = {(longueur, code): symbole for symbole, (code, longueur) in codes.items()}
+    if not 0 <= bits_utiles <= 8 * len(donnees):
+        raise ValueError(""longueur utile hors du tampon"")
+    resultat, code, longueur = [], 0, 0
+    # Lire de gauche à droite sans dépasser la longueur utile : les zéros
+    # de bourrage ne deviennent donc pas des symboles supplémentaires.
+    for position in range(bits_utiles):
+        bit = (donnees[position // 8] >> (7 - position % 8)) & 1
+        code = (code << 1) | bit
+        longueur += 1
+        # Un mot reconnu émet un symbole puis remet le préfixe à zéro.
+        if (longueur, code) in inverse:
+            resultat.append(inverse[(longueur, code)])
+            code, longueur = 0, 0
+    if longueur:
+        raise ValueError(""dernier mot incomplet"")
+    return resultat
+
+# Comparer le retour aux messages à un, deux et trois symboles ; pour le
+# singleton, contrôler aussi le mot, les quatre bits et l’octet empaqueté.
+for message_test, freq_test in [
+    (list(""aaaa""), {""a"": 4}),
+    (list(""aaab""), {""a"": 3, ""b"": 1}),
+    (list(""cabac""), {""a"": 2, ""b"": 1, ""c"": 2}),
+]:
+    longueurs_test = huffman_longueurs(freq_test)
+    mots_test = codes_canoniques(longueurs_test)
+    utiles = sum(longueurs_test[s] for s in message_test)
+    paquet = huffman_encoder(message_test, freq_test)
+    retour = huffman_decoder(paquet, freq_test, utiles)
+    assert retour == message_test
+    if len(freq_test) == 1:
+        assert mots_test[""a""] == (0, 1) and utiles == 4 and paquet == b""\x00""
+    print(f""{''.join(message_test)} : {utiles} bits utiles, {len(paquet)} octet(s), ""
+          f""{8 * len(paquet) - utiles} bits de bourrage, retour exact = {retour == message_test}"")
+",,,,,,,,c6f9f25ed0bde87f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,g34lect31,markdown,fr,5af0db9532aa3a6f,"### Lecture.
+
+La sortie confirme que tout le carnet tourne sur **CPU** : aucun GPU
+n'est requis, le terrain synthétique se rejoue sur n'importe quel poste.
+C'est aussi cette cellule qui fixe les graines de l'initialisation et des
+données, le point de départ commun à toutes les mesures du carnet.",,,,,,,,5af0db9532aa3a6f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-CSharp.ipynb,a0221d34,markdown,fr,0424790ab2ed1c50,"### Ce que le comptage ne sait pas faire
+
+La courbe tracée ici repose sur des comptages : on relève les occurrences de chaque contexte, et l'on en déduit une probabilité conditionnelle. Sur une source réelle comme un texte, cette méthode bute sur deux limites. Les n-grammes relevés dans des livres ne donnent aucune probabilité à une suite jamais observée, alors que « longer context windows are when things are at their most predictable » (20:53). Et le biais d'échantillonnage de l'exercice 3 grandit avec la longueur du contexte.
+
+C'est l'argument que donne Grant Sanderson (3Blue1Brown) dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (2026) pour remplacer le comptage par un **modèle** de la langue. Son exemple est le jeu de devinette de Shannon (21:29) : un lecteur devine la lettre suivante, et l'on ne note que les essais nécessaires. Avec cent lettres de contexte, l'entropie de l'anglais est estimée à environ un bit par caractère (29:25) — une estimation, pas une limite. Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,0424790ab2ed1c50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb,fb9a7c30,markdown,fr,0424790ab2ed1c50,"### Ce que le comptage ne sait pas faire
+
+La courbe tracée ici repose sur des comptages : on relève les occurrences de chaque contexte, et l'on en déduit une probabilité conditionnelle. Sur une source réelle comme un texte, cette méthode bute sur deux limites. Les n-grammes relevés dans des livres ne donnent aucune probabilité à une suite jamais observée, alors que « longer context windows are when things are at their most predictable » (20:53). Et le biais d'échantillonnage de l'exercice 3 grandit avec la longueur du contexte.
+
+C'est l'argument que donne Grant Sanderson (3Blue1Brown) dans [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM) (2026) pour remplacer le comptage par un **modèle** de la langue. Son exemple est le jeu de devinette de Shannon (21:29) : un lecteur devine la lettre suivante, et l'on ne note que les essais nécessaires. Avec cent lettres de contexte, l'entropie de l'anglais est estimée à environ un bit par caractère (29:25) — une estimation, pas une limite. Le relevé horodaté des passages se trouve dans la page de distillation de la série, partie 1 — entropie.",,,,,,,,0424790ab2ed1c50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb,g12r01,markdown,fr,c71462fde35943a4,"**Lecture** — les trois `#check` de la cellule précédente impriment les contrats
+des modules chargés avec le lake :
+
+- `kraft_le_one` : la somme de Kraft de **tout** arbre de code est ≤ 1 — aucune implosion possible ;
+- `decode_encode` : décoder la concaténation de mots de feuilles redonne **exactement** la liste émise — le contrat d'une table de décodage ;
+- `mcmillan_converse` : si une bande de longueurs vérifie Kraft (masse ≤ 2^L), alors un code préfixe avec **exactement ces longueurs** existe — la réciproque, constructive.
+
+Le lake est chargé : les sections 1 à 3 mettent chacun de ces trois contrats
+en œuvre sur des exemples concrets ; la section 4 (annexe) poursuit avec
+l'arc Huffman, dont les dix modules sont chargés dans la même cellule.",,,,,,,,c71462fde35943a4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb,33b73cdd,markdown,fr,d77856603f4d63f1,"### Lecture du résultat
+
+Les longueurs des feuilles de `sf4` sortent `[1, 2, 3, 3]` : quatre feuilles, de
+longueurs 1, 2, 3 et 3. Le comptage suit, un par un : `1`, `2`, `4` mots de
+longueur ≤ k pour k = 1, 2, 3, toujours strictement sous la borne `2 ^ k` (2, 4, 8).
+",,,,,,,,d77856603f4d63f1,,,,,,,,,,,,,,,

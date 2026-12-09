@@ -42240,7 +42240,7 @@ for cand_text in (short_exact, verbose_diluted, ""strong earnings in technology 
 assert all_ok, ""divergence vs rouge_score""
 print()
 print(""Concordance exacte precision/rappel/F1 sur ROUGE-1 et ROUGE-L."")",,,,,,,,93aecc33b8f446a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,042be837,markdown,fr,9c4e6c1cdba5a4b0,"***
+MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,042be837,markdown,fr,296a073c5e3e9642,"***
 ## 3. La perplexité, à la main
 
 La perplexité d'un modèle de langage sur une séquence est **l'inverse de la
@@ -42254,7 +42254,9 @@ idée). Le lien avec l'entraînement est direct : la loss d'un LLM est
 **l'entropie croisée moyenne**, et PPL = exp(loss). Quand un notebook de
 fine-tuning rapporte une loss qui descend de 3.2 à 2.4, la perplexité passe de
 $e^{3.2} \approx 24$ à $e^{2.4} \approx 11$ — c'est la même information,
-dans une unité interprétable.",,,,,,,,9c4e6c1cdba5a4b0,,,,,,,,,,,,,,,
+dans une unité interprétable.
+
+Pourquoi le logarithme plutôt qu'une autre fonction décroissante, et ce que la même perte devient quand on l'évalue contre les sorties d'un grand modèle plutôt que contre le seul token vrai, sont développés dans la [distillation de la partie 2 de « Compression is Intelligence »](../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).",,,,,,,,296a073c5e3e9642,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb,7cc79b07,code,fr,61d1a6247f01feed,"# Un petit modele bigramme jouet, appris a la main sur une mini-phrase d'entrainement.
 train_sentence = ""the cat sat on the mat the cat ate the fish""
 
