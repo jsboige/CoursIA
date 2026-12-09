@@ -225,6 +225,12 @@ ACCR_RE = re.compile(
     r"(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 
+# Stem INDEXE EN TETE, sans prefixe de serie (`3.5-Phenomenes-de-Generalisation`) :
+# le numero de lecon ouvre le nom, il
+# est donc hors `STEM_RE`. Les formes courtes y sont admises par
+# `build_patterns` sous une condition d'unicite MESUREE (`RefForms.unique_name`).
+INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
+
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
 
@@ -600,6 +606,11 @@ class RefForms:
     stem: str
     urlencoded: str
     abbrev: str            # Prefixe-NN<lettre> nu
+    # #27170 : le basename (ancien ; nouveau pour le rebase-helper)
+    # n'appartient qu'a UN SEUL fichier tracke. Pose par
+    # `_annotate_unique_names` ; FAUX par defaut -- une forme construite hors
+    # scan reste en forme complete seule (fail-closed).
+    unique_name: bool = False
 
 
 def ref_forms(old_rel: str, new_rel: str) -> RefForms:
@@ -656,7 +667,15 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # le corpus : 1 038 fichiers planifies et 1 394 liens refuses par la
         # garde path_refused (#19154) -- plan inexploitable. On ne garde alors
         # que la forme complete, inambigue (le referent par chemin).
-        if STEM_RE.match(f.stem):
+        #
+        # #27170 : un stem INDEXE EN TETE (`3.5-Phenomenes-de-Generalisation`)
+        # est hors STEM_RE, mais l'index y tient lieu d'identifiant de serie --
+        # sans prefixe, il n'est unique que MESURE. Les formes courtes y sont
+        # admises ssi le basename ancien est unique dans l'arbre
+        # (`unique_name`, pose par le scan AVANT le git mv). Mesure 09/12 sur
+        # `02-ML-Cours` (53 carnets) : sans elles, 440 liens de navigation
+        # voisins restaient pendants (forme courte `](<stem>-indexe>.ipynb)`).
+        if STEM_RE.match(f.stem) or (INDEXED_RE.match(f.stem) and f.unique_name):
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
@@ -850,9 +869,37 @@ _TEXT_SUFFIXES = frozenset({
 })
 
 
+def _annotate_unique_names(forms_list: list[RefForms], tracked: list[str],
+                           *, new: bool = False) -> None:
+    """Pose `unique_name` sur chaque forme : le basename est celui d'UN SEUL
+    fichier tracke (insensible a la casse -- NTFS l'est aussi, #19159).
+
+    `tracked` est la sortie de `git ls-files`. `new=False` (scan, AVANT le
+    git mv) mesure le basename ancien ; `new=True` (rebase-helper, APRES le
+    git mv) le basename nouveau -- l'ancien nom n'est plus dans l'arbre et
+    la mesure sur lui dirait « non unique » pour tout le monde ; le
+    renommage etant bijectif sur les noms, l'unicite du nom nouveau dit la
+    meme chose.
+    """
+    seen: dict[str, int] = {}
+    for line in tracked:
+        base = line.strip().rsplit("/", 1)[-1].lower()
+        if base:
+            seen[base] = seen.get(base, 0) + 1
+    for f in forms_list:
+        name = f.new_rel if new else f.filename
+        f.unique_name = seen.get(name.rsplit("/", 1)[-1].lower(), 0) == 1
+
+
 def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan:
     repo = repo or repo_root()
     plan = Plan()
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", check=True)
+    # #27170 : l'unicite du basename ancien se mesure AVANT le git mv (les
+    # anciens noms sont encore dans l'arbre) et AVANT build_patterns, qui en
+    # depend pour les stems indexes en tete.
+    _annotate_unique_names(forms_list, ls.stdout.splitlines())
     pats = build_patterns(forms_list)
     # #19154 : la garde path-context ne concerne que les renommages qui
     # changent de dossier ; sans aucun deplacement, cout nul.
@@ -875,8 +922,6 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         {re.escape(old) for _, _, old, _ in pats}
         | {re.escape(lit) for _, lit in det_pats},
         key=len, reverse=True)))
-    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
-                        text=True, encoding="utf-8", errors="replace", check=True)
     for line in ls.stdout.splitlines():
         rel = line.strip()
         if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
@@ -1673,6 +1718,12 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         errors="replace", check=True).stdout
 
     forms_list = [ref_forms(o, n) for o, n in renames.items()]
+    # #27170 : memes formes courtes que le scan pour les stems indexes en
+    # tete. Ici le git mv a deja eu lieu : l'unicite se mesure sur le nom
+    # nouveau.
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", check=True)
+    _annotate_unique_names(forms_list, ls.stdout.splitlines(), new=True)
     touched: dict[str, int] = {}
     cur = None
     for line in diff.splitlines():
