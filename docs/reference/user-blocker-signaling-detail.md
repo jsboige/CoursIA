@@ -1,6 +1,6 @@
 # User-blocker signaling — détail
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Détail de [.claude/rules/user-blocker-signaling.md](../../.claude/rules/user-blocker-signaling.md). Voir aussi [coordinator-discipline.md](../../.claude/rules/coordinator-discipline.md) et [proactive-coordination.md](../../.claude/rules/proactive-coordination.md).
 
@@ -108,4 +108,16 @@ Ligne(s) 29 d'origine, verbatim :
 
 ```text
    **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user (mesuré le 2026-09-26 dans le transcript : trois réponses d'étape perdues ainsi, le user a cru à un silence).
+```
+
+### slim-29600-4c-reponses-intermediaires
+
+Déporté de `.claude/rules/user-blocker-signaling.md` — amincissement #29600, tranche 4c (2026-12-09), lignes 26-32 d'origine, verbatim. Le fichier auto-chargé garde le contrat (réponses intermédiaires tôt, en texte visible, sans clore le tour ; conclusion vérifiée au dernier message) ; ce qui part ici, c'est la forme détaillée des quatre points.
+
+```text
+1. **Tôt, une poignée de messages** qui disent la tendance et le **niveau de croyance initial** : ce qui est mesuré, ce qui est supposé, ce qui reste à vérifier. Le user peut partir avec ce qui lui suffit pour l'instant, ou réagir et engager la conversation.
+   **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user.
+2. **Sans en faire des caisses, et sans insister.** Si le user ne revient pas, il est probablement sur un autre écran ; la boucle agentique reprend.
+3. **Un résultat intermédiaire significatif** (une mesure qui renverse l'hypothèse, une décision prise) mérite un court message, au cas où le user repasserait.
+4. **La conclusion vérifiée va dans le dernier message.** Si le user ne l'a ni vue ni commentée avant la session suivante (cron), elle se **réitère** au cycle suivant, portée par la mémoire de reprise (handover), puis sort dès qu'il a réagi.
 ```
