@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA-2
+python_sha: 7cd1fa7a7fcef4d09cd4e58c31b71516b2def149
+csharp_sha: e83ab896d390942ef61dd6583ca81f3e7de773a0
+content_python_sha: cca10cb59eea2d5123852087b62a0af6c9f3cadbab3e9da7e942e0551ba03f92
+content_csharp_sha: 2618cb61e8f441778a3cb9a16043dc0b1a0b3982a4fa25d167ddfe694d109f7d
+reason: 'Re-attestation apres fusion de #31249 (myia-po-2023:CoursIA) dans #31355
+  : le notebook Python est desormais l''union cell-level 3-voies des sections disjointes
+  (section 4 jeu fictif exact et Resume requalifie de #31249 ; section 7 RPS biaise
+  credite au login sachalhermet19 de #31355), 60 cellules, re-exec end-to-end 23/23
+  0 erreur ; cote C# byte-identique a la base. Asymetrie Python-only relue firsthand
+  des deux cotes. Re-emise en 0054 apres collision d''ordinal 0051.'
+audit_kind: manual
