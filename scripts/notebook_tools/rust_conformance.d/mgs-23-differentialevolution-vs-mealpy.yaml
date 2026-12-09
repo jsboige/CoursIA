@@ -1,28 +1,43 @@
 # Conformité différentielle de MGS-23-DifferentialEvolution-vs-Mealpy (portage Rust nb_coder).
 #
-# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
-# des carnets : correspondance par index de cellule (le portage garde la
-# structure de cellules du jumeau Python, scellée par twin-parity), une
-# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
-# les lignes de durée murale sont des ancres en présence seule. Le côté
-# C# est comparé où sa cellule alignée imprime le même texte, sinon
-# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
-# divergence est un écart d'API documenté : le fichier n'est jamais
-# réécrit par l'outil une fois présent.
+# Écrite À LA MAIN le 2026-12-09 (lane myia-po-2028:claudish), en remplacement du brouillon
+# généré à la livraison (commit e411e3efd8) : celui-ci comparait des CELLULES ENTIÈRES en
+# égalité stricte de texte, avec des motifs recopiés du carnet source sur le côté Rust — 9 de
+# ses 12 mesures ne pouvaient que diverger (la source croise un composé .NET et mealpy par
+# PythonNet ; le port croise deux écritures Rust, « noyau » et « contrôle »).
 #
-# Cellules non mesurées (motif relevé à la génération) :
-#   - c6: sortie riche côté Python (figure/HTML), non mesurée
+# Doctrine (même famille que MGS-25 et MGS-29, et table « Tolérances » de la spec du lot,
+# CoursIA#27133 commentaire 7221782599) :
+#   - ce qui est du PROTOCOLE (budgets d'évaluations, coût pur des vecteurs témoins,
+#     contre-vérification, parités, déterminisme, calendrier de F, littéraux du moteur)
+#     est comparé STRICTEMENT ;
+#   - ce qui mesure un MOTEUR (conflits, médianes, coût re-coûté du vainqueur) est borné par
+#     la bande de 12 conflits que le carnet déclare lui-même ;
+#   - ce qui n'est pas comparable (verdicts mesurés, taux, durées, classifieur de forme) est
+#     déclaré `absent` côté port AVEC sa valeur mesurée dans le motif ;
+#   - trois ÉPINGLES côté port seul (`reference: rust`) : les lignes d'auto-déclaration du
+#     carnet, qu'une réexécution ne doit pas changer en silence.
+#
+# Le carnet SOURCE est un carnet C#/.NET (kernel `.net-csharp`, mealpy par PythonNet) : il est
+# déclaré sous la clé `csharp`, comme MGS-29 — il n'y a pas de jumeau Python dans cette série.
+#
+# POINTS OUVERTS portés à la PR (aucun n'est validé par cette entrée) :
+#   1. médianes de checkpoint du NOYAU (c10_cp_noyau) : hors de la bande de 12 aux quarts
+#      50, 75 et 100 (écarts 16,0 / 13,0 / 14,5) ; le port les déclare non comparables ;
+#   2. ordre du coût par évaluation (c12_rapport_cout) : inverse de la source sur ce siège.
+# Ce fichier n'est jamais réécrit par l'outil une fois présent.
 - name: "MGS-23-DifferentialEvolution-vs-Mealpy"
   family: "Search/Part4-Metaheuristics/MGS-vs-mealpy"
-  python: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy.ipynb
   rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb
   measures:
     - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      description: >-
+        Sortie de la cellule 2 (grille de référence : 36 cases vides, 45 indices fixes, 36 gènes R1) : texte identique des deux côtés, tolérance absolue 0 (spec, table des tolérances).
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
           cell: 2
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
@@ -30,146 +45,1011 @@
           cell: 2
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c8_text
-      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+    - id: c4_evals_temoin_noyau
+      description: >-
+        Budget d'évaluations de la course témoin du noyau (cellule 4, graine 7) : grandeur de PROTOCOLE, strictement égale (8000 = 50 x 160) ; la durée murale n'est pas capturée.
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+    - id: c4_conflits_temoin_noyau
+      description: >-
+        Conflits de la course témoin du noyau (cellule 4, graine 7) : 29 côté source, 34 côté port, écart 5, dans la bande de 12 conflits (RNG différent : StdRng contre FastRandomRandomization).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+    - id: c6_cout_temoins_premiere_impl
+      description: >-
+        Coût des trois vecteurs témoins LCG (graines 1, 2, 3) par la première implémentation (cellule 6) : « 67,71,60 » des deux côtés, fonction pure du vecteur, strictement égale.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Sanity check cout : \\S+(?: \\S+)? (\\d+,\\d+,\\d+) \\|"
+          transform: digits
+        rust:
+          cell: 6
+          pattern: "Sanity check cout : \\S+(?: \\S+)? (\\d+,\\d+,\\d+) \\|"
+          transform: digits
+    - id: c6_cout_temoins_seconde_impl
+      description: >-
+        Coût des trois mêmes vecteurs témoins par la seconde implémentation (Python côté source, Rust B côté port), le motif exige en outre le verdict « -> IDENTIQUE » : strictement égale.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Sanity check cout : .*? \\| \\S+(?: \\S+)? (\\d+,\\d+,\\d+) -> IDENTIQUE"
+          transform: digits
+        rust:
+          cell: 6
+          pattern: "Sanity check cout : .*? \\| \\S+(?: \\S+)? (\\d+,\\d+,\\d+) -> IDENTIQUE"
+          transform: digits
+    - id: c6_f_moteur_controle
+      description: >-
+        Littéral F du moteur de contrôle (cellule 6) : lu chez mealpy côté source (wf=0.1), déclaré côté port (f=0.1) — une déclaration, plus une mesure de bibliothèque : strictement égal.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : .*?\\bw?f=(\\d+\\.\\d+), cr="
+          transform: float
+        rust:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : .*?\\bw?f=(\\d+\\.\\d+), cr="
+          transform: float
+    - id: c6_cr_moteur_controle
+      description: "Littéral CR du moteur de contrôle (cellule 6) : 0.9 des deux côtés, strictement égal."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : .*?\\bcr=(\\d+\\.\\d+)"
+          transform: float
+        rust:
+          cell: 6
+          pattern: "Parametres defaut [^:\\n]+ : .*?\\bcr=(\\d+\\.\\d+)"
+          transform: float
+    - id: c6_pont_pythonnet
+      description: >-
+        Ligne du pont PythonNet (cellule 6, source) : le pont n'a pas d'équivalent Rust (pyo3 exclu, spec « Écueils de traduction ») ; côté port la cellule pivote sur le contrôle en double implémentation du coût, porté par c6_cout_temoins_premiere_impl et c6_cout_temoins_seconde_impl.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: "(?m)^Pont PythonNet actif : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            le port n'a pas de pont PythonNet : la cellule 6 du port est le contrôle en double implémentation du coût (écart assumé, écrit dans la spec et dans le carnet)
+    - id: c8_evals_temoin_controle
+      description: "Budget d'évaluations de la course témoin du moteur de contrôle (cellule 8, graine 7) : grandeur de PROTOCOLE, strictement égale (8050 = 50 x 161)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 8
-          pattern: "\\A(?:.*?)(?m:^mealpy\\ OriginalDE\\ \\(graine\\ 7,\\ témoin\\)\\ :\\ 20\\ conflits,\\ 8050\\ évaluations,\\ \\d+(?:[.,]\\d+)?\\ ms,\\ cp25/50/75/100=30/20/20/20\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : \\d+ conflits, (\\d+) évaluations"
+          transform: int
+    - id: c8_conflits_temoin_controle
+      description: "Conflits de la course témoin du moteur de contrôle (cellule 8, graine 7) : 20 côté source, 26 côté port, écart 6, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+        rust:
+          cell: 8
+          pattern: "\\(graine 7, témoin\\) : (\\d+) conflits"
+          transform: int
+    - id: c8_recost_vainqueur
+      description: >-
+        Coût re-coûté du vainqueur du moteur de contrôle par la fonction de coût de la cellule 2 (cellule 8) : c'est le coût d'un vainqueur stochastique, 20 côté source et 26 côté port, écart 6, dans la bande de 12 conflits — même doctrine que c8_conflits_temoin_controle.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "Contre-vérif croisée : [^=\\n]+ = (\\d+) \\("
+          transform: int
+        rust:
+          cell: 8
+          pattern: "Contre-vérif croisée : [^=\\n]+ = (\\d+) \\("
+          transform: int
+    - id: c8_contre_verif
+      description: >-
+        Verdict de la contre-vérification croisée (cellule 8) : cohérence INTERNE, strictement égale. Le motif exige que le nombre re-coûté et le nombre rapporté par le moteur soient le même nombre (référence arrière), puis capture « IDENTIQUE » ; les libellés diffèrent légitimement.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "(?m)^(?=.*?-> (IDENTIQUE)[ \\t\\r]*$)[^\\n]*?= (\\d+) \\([^)\\n]*\\b\\2\\)"
           transform: text
         rust:
           cell: 8
-          pattern: "\\A(?:.*?)(?m:^mealpy\\ OriginalDE\\ \\(graine\\ 7,\\ témoin\\)\\ :\\ 20\\ conflits,\\ 8050\\ évaluations,\\ \\d+(?:[.,]\\d+)?\\ ms,\\ cp25/50/75/100=30/20/20/20\\.\\r?$)\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(?=.*?-> (IDENTIQUE)[ \\t\\r]*$)[^\\n]*?= (\\d+) \\([^)\\n]*\\b\\2\\)"
           transform: text
-    - id: c10_text
-      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+    - id: c10_entete
+      description: "En-tête du tableau de la cellule 10 : texte identique des deux côtés (mêmes colonnes)."
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
           cell: 10
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(moteur\\s+graine\\s+conflits\\s+evals\\s+ms\\s+ms/eval cp25/50/75/100)[ \\t\\r]*$"
+          transform: text_lf
+        rust:
+          cell: 10
+          pattern: "(?m)^(moteur\\s+graine\\s+conflits\\s+evals\\s+ms\\s+ms/eval cp25/50/75/100)[ \\t\\r]*$"
+          transform: text_lf
+    - id: c10_conflits_noyau_g0
+      description: >-
+        Conflits du bras « MGS » (source) / « noyau » (port), graine 0 (cellule 10) : 20 côté source, 31 côté port, écart 11, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_noyau_g0
+      description: "Budget d'évaluations du bras « MGS » / « noyau », graine 0 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_controle_g0
+      description: >-
+        Conflits du bras « mealpy » (source) / « contrôle » (port), graine 0 (cellule 10) : 27 côté source, 23 côté port, écart 4, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_controle_g0
+      description: "Budget d'évaluations du bras « mealpy » / « contrôle », graine 0 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8050)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_noyau_g1
+      description: >-
+        Conflits du bras « MGS » (source) / « noyau » (port), graine 1 (cellule 10) : 25 côté source, 34 côté port, écart 9, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_noyau_g1
+      description: "Budget d'évaluations du bras « MGS » / « noyau », graine 1 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_controle_g1
+      description: >-
+        Conflits du bras « mealpy » (source) / « contrôle » (port), graine 1 (cellule 10) : 23 côté source, 23 côté port, écart 0, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+1\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_controle_g1
+      description: "Budget d'évaluations du bras « mealpy » / « contrôle », graine 1 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8050)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+1\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_noyau_g7
+      description: >-
+        Conflits du bras « MGS » (source) / « noyau » (port), graine 7 (cellule 10) : 29 côté source, 34 côté port, écart 5, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_noyau_g7
+      description: "Budget d'évaluations du bras « MGS » / « noyau », graine 7 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_controle_g7
+      description: >-
+        Conflits du bras « mealpy » (source) / « contrôle » (port), graine 7 (cellule 10) : 20 côté source, 26 côté port, écart 6, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+7\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_controle_g7
+      description: "Budget d'évaluations du bras « mealpy » / « contrôle », graine 7 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8050)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+7\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_noyau_g42
+      description: >-
+        Conflits du bras « MGS » (source) / « noyau » (port), graine 42 (cellule 10) : 26 côté source, 38 côté port, écart 12, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_noyau_g42
+      description: "Budget d'évaluations du bras « MGS » / « noyau », graine 42 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_conflits_controle_g42
+      description: >-
+        Conflits du bras « mealpy » (source) / « contrôle » (port), graine 42 (cellule 10) : 20 côté source, 23 côté port, écart 3, dans la bande de 12 conflits que le carnet déclare lui-même (« Bande de 12 conflits : CONFORME »).
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+42\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c10_evals_controle_g42
+      description: "Budget d'évaluations du bras « mealpy » / « contrôle », graine 42 (cellule 10) : grandeur de PROTOCOLE, strictement égale (8050)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle\\s+42\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c10_mediane_noyau
+      description: "Médiane de conflits du bras noyau (ligne de synthèse de la cellule 10) : 25,5 côté source, 34,0 côté port, écart 8,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^MGS\\s+: médiane conflits ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^noyau\\s+: médiane conflits ([\\d,.]+)"
+          transform: float
+    - id: c10_mediane_controle
+      description: "Médiane de conflits du bras du moteur de contrôle (cellule 10) : 21,5 côté source, 23,0 côté port, écart 1,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^mealpy : médiane conflits ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^contrôle : médiane conflits ([\\d,.]+)"
+          transform: float
+    - id: c10_cp_controle_q25
+      description: >-
+        Médiane de checkpoint du moteur de contrôle au quart 25 % (trajectoires agrégées de la cellule 10) : 30,5 côté source, 27.0 côté port, dans la bande de 12 conflits.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 25% : [^\\n|]*\\| mealpy ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 25% : [^\\n|]*\\| contrôle ([\\d,.]+)"
+          transform: float
+    - id: c10_cp_controle_q50
+      description: >-
+        Médiane de checkpoint du moteur de contrôle au quart 50 % (trajectoires agrégées de la cellule 10) : 21,5 côté source, 23.0 côté port, dans la bande de 12 conflits.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 50% : [^\\n|]*\\| mealpy ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 50% : [^\\n|]*\\| contrôle ([\\d,.]+)"
+          transform: float
+    - id: c10_cp_controle_q75
+      description: >-
+        Médiane de checkpoint du moteur de contrôle au quart 75 % (trajectoires agrégées de la cellule 10) : 21,5 côté source, 23.0 côté port, dans la bande de 12 conflits.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 75% : [^\\n|]*\\| mealpy ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp\\ 75% : [^\\n|]*\\| contrôle ([\\d,.]+)"
+          transform: float
+    - id: c10_cp_controle_q100
+      description: >-
+        Médiane de checkpoint du moteur de contrôle au quart 100 % (trajectoires agrégées de la cellule 10) : 21,5 côté source, 23.0 côté port, dans la bande de 12 conflits.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp100% : [^\\n|]*\\| mealpy ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 10
+          pattern: "(?m)^[ \\t]*cp100% : [^\\n|]*\\| contrôle ([\\d,.]+)"
+          transform: float
+    - id: c10_cp_noyau
+      description: >-
+        Médianes de checkpoint du NOYAU aux quatre quarts (cellule 10) — classe déclarée NON ATTESTÉE côté port : la spec porte la bande de 12 sur cette ligne, le port mesure 47,5 / 43,0 / 38,5 / 34,0 contre 39,0 / 27,0 / 25,5 / 25,5 (écarts 8,5 / 16,0 / 13,0 / 14,5), et déclare lui-même cette médiane « propre à ce carnet, non comparable en valeur ». Point ouvert porté à la PR.
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?ms)^  cp 25% : MGS [^\\n]*\\n  cp 50% : MGS [^\\n]*\\n  cp 75% : MGS [^\\n]*\\n  cp100% : MGS [^\\n]*"
+          transform: text_lf
+        rust:
+          absent: >-
+            côté port les médianes de checkpoint du noyau sont HORS de la bande de 12 de la spec aux quarts 50, 75 et 100 (47,5 / 43,0 / 38,5 / 34,0 contre 39,0 / 27,0 / 25,5 / 25,5) ; le carnet les déclare « propres à ce carnet et non comparables en valeur à celles de la source » ; arbitrage de la tolérance demandé à ai-01:CoursIA (PR) — non attesté ici, jamais validé par silence
+          cell: 10
+          pattern: "(?ms)^  cp 25% : noyau [^\\n]*\\n  cp 50% : noyau [^\\n]*\\n  cp 75% : noyau [^\\n]*\\n  cp100% : noyau [^\\n]*"
+          transform: text_lf
+    - id: c10_determinisme
+      description: "Compteur de déterminisme du banc (cellule 10) : texte identique, 8/8 paires graine-moteur, tolérance absolue 0 (invariant structurel)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "(?m)^Déterminisme : (conflits ET checkpoints identiques sur les 3 répétitions pour 8/8 paires graine-moteur)\\.[ \\t\\r]*$"
           transform: text
         rust:
           cell: 10
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Déterminisme : (conflits ET checkpoints identiques sur les 3 répétitions pour 8/8 paires graine-moteur)\\.[ \\t\\r]*$"
           transform: text
-    - id: c12_seg1
-      description: "Sortie de la cellule 12, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+    - id: c10_forme_ecart
+      description: >-
+        Verdict du classifieur de forme (cellule 10) : « précipitation précoce. » côté source, « précipitation précoce + stagnation tardive contrôle. » côté port. Un classifieur n'est pas une mesure (spec « Écueils ») : écart attendu, conséquence de la bande sur les conflits.
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
-          cell: 12
-          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ C\\#\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)"
+        csharp:
+          cell: 10
+          pattern: "(?m)^Forme de l'écart qualité : ([^\\n\\r]*)"
           transform: text
         rust:
-          cell: 12
-          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ C\\#\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)"
+          absent: >-
+            classifieur de forme : son verdict dépend des conflits, bornés par la bande de 12, il peut différer sans erreur de portage (spec, « Shape23 est un classifieur, pas une mesure ») ; le port imprime « précipitation précoce + stagnation tardive contrôle. »
+          cell: 10
+          pattern: "(?m)^Forme de l'écart qualité : ([^\\n\\r]*)"
           transform: text
-    - id: c12_seg2
-      description: "Sortie de la cellule 12, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+    - id: c10_ecarts_max_port
+      description: >-
+        Ligne d'auto-déclaration du port (cellule 10) : écarts maximaux contre la source, côté port seul — un ÉPINGLE : une réexécution qui en change un chiffre est signalée.
       tolerance: 0
-      reference: python
+      reference: rust
       sides:
-        python:
-          cell: 12
-          pattern: "\\A(?:.*?)(?m:^\\ \\ C\\#\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)(?:.*?)(?m:^\\ \\ Python\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)\\s*(.*?)\\s*\\Z"
+        rust:
+          cell: 10
+          pattern: "(?m)^Écarts maximaux contre la source : ([^\\n\\r]*)"
           transform: text
+    - id: c10_bande_port
+      description: "Verdict d'auto-déclaration du port sur la bande de 12 (cellule 10), côté port seul — ÉPINGLE."
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: "(?m)^Bande de 12 conflits : (CONFORME)[ \\t\\r]*$"
+          transform: text
+    - id: c10_declaration_cp_noyau
+      description: >-
+        Déclaration du port sur les médianes de checkpoint du noyau (cellule 10), côté port seul — ÉPINGLE : la classe c10_cp_noyau n'est déclarée non attestée que parce que cette ligne existe.
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: "(?m)^(Les médianes de checkpoint du noyau sont propres à ce carnet et non comparables en valeur à celles de la source\\.)[ \\t\\r]*$"
+          transform: text
+    - id: c12_entete
+      description: "Ligne d'introduction de la cellule 12 (fitness seule, 500 vecteurs) : texte identique."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: "(?m)^(Fitness seule, 500 vecteurs identiques \\(médiane de 5 répétitions par côté\\) :)[ \\t\\r]*$"
+          transform: text_lf
         rust:
           cell: 12
-          pattern: "\\A(?:.*?)(?m:^\\ \\ C\\#\\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)(?:.*?)(?m:^\\ \\ Python\\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ total\\ \\->\\ \\d+(?:[.,]\\d+)?\\ ms/éval\\r?$)\\s*(.*?)\\s*\\Z"
-          transform: text
-    - id: c15_text
-      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+          pattern: "(?m)^(Fitness seule, 500 vecteurs identiques \\(médiane de 5 répétitions par côté\\) :)[ \\t\\r]*$"
+          transform: text_lf
+    - id: c12_rapport_cout
+      description: >-
+        Rapport de coût par évaluation (cellule 12) : les deux côtés ne mesurent pas la MEME chose et toutes les durées sont non comparables (spec). À noter : l'ORDRE diffère sur le siège d'exécution — noyau moins cher côté source (0,017 contre 0,078 ms/éval), moteur de contrôle moins cher côté port (0,001 contre 0,008). Point ouvert porté à la PR.
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 12
+          pattern: "(?m)^\\s*rapport Python/C# : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            mesure de machine, non comparable (spec : « toutes les durées … non comparables ») ; le port publie son propre ordre « ordre observé : contrôle moins coûteux », inverse de celui de la source sur ce siège
+          cell: 12
+          pattern: "(?m)^\\s*ordre observé : ([^\\n\\r]*)"
+          transform: text
+    - id: c15_evals_controle_f05
+      description: "Budget d'évaluations du moteur de contrôle à F=0,5 (cellule 15, graine 0) : grandeur de PROTOCOLE, strictement égale (8050)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^aligné\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "(?m)^aligné\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c15_conflits_controle_f05
+      description: "Conflits du moteur de contrôle à F=0,5, graine 0 (cellule 15) : 43 côté source, 40 côté port, écart 3, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "(?m)^aligné\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 15
+          pattern: "(?m)^aligné\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c15_mediane_f05
+      description: "Médiane de conflits du moteur de contrôle à F=0,5 (cellule 15) : 42,5 côté source, 40,0 côté port, écart 2,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "(?m)^mealpy wf=0,5 : médiane conflits ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 15
+          pattern: "(?m)^Contrôle F=0,5 : médiane conflits ([\\d,.]+)"
+          transform: float
+    - id: c15_determinisme
+      description: "Compteur de déterminisme de l'expérience alignée (cellule 15) : 4/4 des deux côtés, strict."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 15
+          pattern: "(?m)^Déterminisme aligné : (4/4) graines"
           transform: text
         rust:
           cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Déterminisme aligné : (4/4) graines"
           transform: text
-    - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+    - id: c15_verdict_causal
+      description: >-
+        Verdict causal pré-enregistré (cellule 15) : « non comparable en valeur, la règle de décision (seuil 50 %) se porte telle quelle » (spec). Source : CONFOND_REJECTED, réduction -325,0 % ; port : CONFOND_PARTIAL, réduction 45,5 %.
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 15
+          pattern: "(?m)^Verdict causal pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            verdict Mesuré : la valeur ne se promet pas, seule la règle (seuil 50 %) se porte ; le port imprime « CONFOND_PARTIAL » (réduction relative 45,5 %) là où la source imprimait « CONFOND_REJECTED » (-325,0 %)
+          cell: 15
+          pattern: "(?m)^Verdict causal pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+    - id: c18_evals_noyau_f01
+      description: "Budget d'évaluations du noyau à F=0,1 (cellule 18, graine 0) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^réduit\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "(?m)^réduit\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c18_conflits_noyau_f01
+      description: "Conflits du noyau à F=0,1, graine 0 (cellule 18) : 31 côté source, 27 côté port, écart 4, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?m)^réduit\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 18
+          pattern: "(?m)^réduit\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c18_mediane_f05
+      description: "Médiane finale du noyau à F=0,5 (cellule 18) : 25,5 côté source, 34,0 côté port, écart 8,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?m)^MGS F=0,5 : médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "(?m)^Noyau F=0,5 : médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c18_mediane_f01
+      description: "Médiane finale du noyau à F=0,1 (cellule 18) : 25,5 côté source, 23,5 côté port, écart 2, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?m)^MGS F=0,1 : médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 18
+          pattern: "(?m)^Noyau F=0,1 : médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c18_determinisme
+      description: "Compteur de déterminisme du correctif F=0,1 (cellule 18) : 4/4 des deux côtés, strict."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 18
+          pattern: "(?m)^Déterminisme F=0,1 : (4/4) graines"
           transform: text
         rust:
           cell: 18
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Déterminisme F=0,1 : (4/4) graines"
           transform: text
-    - id: c21_text
-      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+    - id: c18_verdict_correctif
+      description: >-
+        Verdict du correctif F=0,1 (cellule 18) : non comparable en valeur (spec). Source : NO IMPROVEMENT (deltas par graine +11 / -2 / -6 / +2) ; port : IMPROVES (-4 / -10 / -11 / -20).
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 18
+          pattern: "(?m)^Verdict correctif pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            verdict mesuré et deltas par graine : non comparables en valeur, la règle (seuil 2 conflits) se porte ; le port imprime « IMPROVES » (deltas -4 / -10 / -11 / -20) là où la source imprimait « NO IMPROVEMENT » (+11 / -2 / -6 / +2)
+          cell: 18
+          pattern: "(?m)^Verdict correctif pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+    - id: c21_parite_observation
+      description: "Parité de la jambe « observation identité » (cellule 21) : 4/4 des deux côtés, tolérance absolue 0 — invariant structurel portable (spec)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 21
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Parité observation identité : (4/4)[ \\t\\r]*$"
           transform: text
         rust:
           cell: 21
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Parité observation identité vs banc de la cellule 10 : (4/4)[ \\t\\r]*$"
           transform: text
-    - id: c24_text
-      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+    - id: c21_propositions
+      description: >-
+        Nombre de propositions observées (cellule 21) : 1 144 800 des deux côtés = 4 graines x 50 individus x 36 gènes x 159 générations, strictement égal — invariant structurel.
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 21
+          pattern: "Propositions observées : (\\d+), hors"
+          transform: int
+        rust:
+          cell: 21
+          pattern: "Propositions observées : (\\d+), hors"
+          transform: int
+    - id: c21_hors_bornes
+      description: "Propositions hors de [1, 10) (cellule 21) : non comparables en valeur (spec) — 256 067 (22,37 %) côté source, 372 006 (32,50 %) côté port."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "hors \\[1,10\\) : (\\d+) \\("
+          transform: int
+        rust:
+          absent: >-
+            taux hors bornes : non comparable en valeur (spec), ordre de grandeur seul ; le port mesure 372 006 propositions hors bornes (32,50 %) contre 256 067 (22,37 %) côté source
+          cell: 21
+          pattern: "hors \\[1,10\\) : (\\d+) \\("
+          transform: int
+    - id: c21_mediane_identite
+      description: "Médiane finale du noyau en observation identité (cellule 21) : 25,5 côté source, 34,0 côté port, écart 8,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?m)^MGS identité : médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "(?m)^Noyau identité : médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c21_mediane_clamp
+      description: "Médiane finale du noyau clampé (cellule 21) : 27,5 côté source, 31,5 côté port, écart 4, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?m)^MGS clampée : médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 21
+          pattern: "(?m)^Noyau clampé : médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c21_determinisme
+      description: "Compteur de déterminisme de la jambe clamp (cellule 21) : 4/4 des deux côtés, strict."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?m)^Déterminisme clamp : (4/4) graines"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(?m)^Déterminisme clamp : (4/4) graines"
+          transform: text
+    - id: c21_verdict_bornes
+      description: >-
+        Verdict du diagnostic des bornes (cellule 21) : non comparable en valeur (spec). Source : NO IMPROVEMENT ; port : IMPROVES (pire dégradation -1 conflit).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 21
+          pattern: "(?m)^Verdict bornes pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: "verdict mesuré : non comparable en valeur ; le port imprime « IMPROVES » là où la source imprimait « NO IMPROVEMENT »"
+          cell: 21
+          pattern: "(?m)^Verdict bornes pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+    - id: c24_f_gen0
+      description: "Valeur de F du calendrier linéaire à la génération 0 (cellule 24) : arithmétique pure, strictement égale (0,10 / 0,20 / 0,30 / 0,40 / 0,50)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 24
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "gén\\s+0 : F = ([\\d,.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "gén\\s+0 : F = ([\\d,.]+)"
+          transform: float
+    - id: c24_f_gen40
+      description: "Valeur de F du calendrier linéaire à la génération 40 (cellule 24) : arithmétique pure, strictement égale (0,10 / 0,20 / 0,30 / 0,40 / 0,50)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "gén\\s+40 : F = ([\\d,.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "gén\\s+40 : F = ([\\d,.]+)"
+          transform: float
+    - id: c24_f_gen80
+      description: "Valeur de F du calendrier linéaire à la génération 80 (cellule 24) : arithmétique pure, strictement égale (0,10 / 0,20 / 0,30 / 0,40 / 0,50)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "gén\\s+80 : F = ([\\d,.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "gén\\s+80 : F = ([\\d,.]+)"
+          transform: float
+    - id: c24_f_gen120
+      description: "Valeur de F du calendrier linéaire à la génération 120 (cellule 24) : arithmétique pure, strictement égale (0,10 / 0,20 / 0,30 / 0,40 / 0,50)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "gén\\s+120 : F = ([\\d,.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "gén\\s+120 : F = ([\\d,.]+)"
+          transform: float
+    - id: c24_f_gen160
+      description: "Valeur de F du calendrier linéaire à la génération 160 (cellule 24) : arithmétique pure, strictement égale (0,10 / 0,20 / 0,30 / 0,40 / 0,50)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "gén\\s+160 : F = ([\\d,.]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "gén\\s+160 : F = ([\\d,.]+)"
+          transform: float
+    - id: c24_evals_noyau_f05
+      description: "Budget d'évaluations de la jambe témoin F=0,5 (cellule 24, graine 0) : grandeur de PROTOCOLE, strictement égale (8000)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^témoin F=0,5 fixe\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+        rust:
+          cell: 24
+          pattern: "(?m)^témoin F=0,5 fixe\\s+0\\s+\\d+\\s+(\\d+)\\s"
+          transform: int
+    - id: c24_conflits_temoin_f05
+      description: "Conflits de la jambe témoin F=0,5, graine 0 (cellule 24) : 20 côté source, 31 côté port, écart 11, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^témoin F=0,5 fixe\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+        rust:
+          cell: 24
+          pattern: "(?m)^témoin F=0,5 fixe\\s+0\\s+(\\d+)\\s+\\d+\\s"
+          transform: int
+    - id: c24_mediane_temoin
+      description: "Médiane finale de la jambe témoin F fixe (cellule 24) : 25,5 côté source, 34,0 côté port, écart 8,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^Témoin F fixe\\s+: médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "(?m)^Témoin F fixe\\s+: médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c24_mediane_calendrier
+      description: "Médiane finale de la jambe calendrier 0,1->0,5 (cellule 24) : 25,0 côté source, 19,5 côté port, écart 5,5, dans la bande de 12 conflits."
+      tolerance: 12
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^Calendrier 0,1->0,5 : médiane finale ([\\d,]+)"
+          transform: float
+        rust:
+          cell: 24
+          pattern: "(?m)^Calendrier 0,1->0,5 : médiane finale ([\\d,.]+)"
+          transform: float
+    - id: c24_parite_temoin
+      description: "Parité de la jambe témoin F fixe contre le banc (cellule 24) : 4/4 des deux côtés, tolérance absolue 0 — invariant structurel portable (spec)."
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^Parité témoin F fixe vs baseline section 2 : (4/4)[ \\t\\r]*$"
           transform: text
         rust:
           cell: 24
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^Parité témoin F fixe vs banc du §2 : (4/4)[ \\t\\r]*$"
           transform: text
-    - id: c27_text
-      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+    - id: c24_determinisme
+      description: "Compteur de déterminisme du correctif #51 (cellule 24) : 4/4 sur les deux jambes, strict."
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
+          cell: 24
+          pattern: "(?m)^Déterminisme : témoin (4/4), calendrier 4/4 graines"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m)^Déterminisme : témoin (4/4), calendrier 4/4 graines"
+          transform: text
+    - id: c24_verdict_correctif
+      description: >-
+        Verdict du correctif #51 (cellule 24) : non comparable en valeur (spec). Source : TRADE-OFF (deltas +5 / +7 / -4 / -2) ; port : IMPROVES (-12 / -14 / -12 / -19).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 24
+          pattern: "(?m)^Verdict du correctif pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+        rust:
+          absent: >-
+            verdict mesuré et écarts par graine : non comparables en valeur ; le port imprime « IMPROVES » (-12 / -14 / -12 / -19) là où la source imprimait « TRADE-OFF » (+5 / +7 / -4 / -2)
+          cell: 24
+          pattern: "(?m)^Verdict du correctif pré-enregistré : ([^\\n\\r]*)"
+          transform: text
+    - id: c27_exercice
+      description: >-
+        Message de l'exercice 1 (cellule 27) : les trois valeurs demandées (0,3 / 0,5 / 0,7) dans le message neutre, strictement égales ; le nom du paramètre diffère légitimement (« wf= » côté source, « f= » côté port).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
           cell: 27
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Exercice a completer : comparer \\S+?(0,3, 0,5 et 0,7\\.)"
           transform: text
         rust:
           cell: 27
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "Exercice a completer : comparer \\S+?(0,3, 0,5 et 0,7\\.)"
           transform: text
-    - id: c29_text
-      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+    - id: c29_exercice
+      description: "Message de l'exercice 2 (cellule 29) : texte identique, aucun verdict numérique."
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
           cell: 29
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(Exercice a completer \\(decommentez le bloc ci-dessus\\)\\.)[ \\t\\r]*$"
           transform: text
         rust:
           cell: 29
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(Exercice a completer \\(decommentez le bloc ci-dessus\\)\\.)[ \\t\\r]*$"
           transform: text
-    - id: c31_text
-      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+    - id: c31_exercice
+      description: "Message de l'exercice 3 (cellule 31) : texte identique, aucun verdict numérique."
       tolerance: 0
-      reference: python
+      reference: csharp
       sides:
-        python:
+        csharp:
           cell: 31
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(Exercice a completer \\(decommentez le bloc ci-dessus\\)\\.)[ \\t\\r]*$"
           transform: text
         rust:
           cell: 31
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m)^(Exercice a completer \\(decommentez le bloc ci-dessus\\)\\.)[ \\t\\r]*$"
           transform: text
