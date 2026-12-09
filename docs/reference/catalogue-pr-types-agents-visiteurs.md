@@ -20,8 +20,8 @@
 
 **Preuve exigée** :
 
-- `python scripts/notebook_tools/check_twin_parity.py --repo-root <clone> --pair <nom du jumeau>` → sortie `OK` / `0 drift` citée dans le body ;
-- carnet **exécuté de bout en bout avec sorties committées** (règle C.2 : `execution_count` non nuls, zéro cellule en erreur) ;
+- `python scripts/notebook_tools/check_twin_parity.py --repo-root <clone> --check --pair <nom du jumeau>` → sortie `OK` / `0 drift` citée dans le body (sans `--check`, l'organe sort 0 même en drift) ;
+- carnet **exécuté de bout en bout avec sorties committées** (`execution_count` non nuls, zéro cellule en erreur) ;
 - pre-commit H.3 (détection des cellules non exécutées) passé.
 
 **Refusé d'office** : modifier le contenu du **pivot** (le FR quand on livre l'EN, le Python quand on livre le C#) ; **hand-edit** d'une sortie de cellule (scrub, comptage d'exécution retouché) ; jumeau sans exécution réelle.
@@ -32,7 +32,7 @@
 
 **Preuve exigée** :
 
-- exécution Papermill **end-to-end** via `scripts/notebook_tools/notebook_tools.py` (le dépôt interdit les scripts d'exécution ad-hoc) ;
+- exécution Papermill **end-to-end** via `python scripts/notebook_tools/notebook_tools.py execute <cible>` (le dépôt interdit les scripts d'exécution ad-hoc) ;
 - les quatre preuves H.1 citées dans le body : `execution_count` non nuls, **0 erreur**, exécution Papermill complète, trailer de validation dans la PR ;
 - le diff ne porte **que** sur les carnets nommés dans l'issue.
 
@@ -44,10 +44,10 @@
 
 **Preuve exigée** :
 
-- `python scripts/lean/count_code_sorry.py --json` **avant et après** — le body cite le champ `distinct_code_sorry` (jamais un `grep -c sorry`) et son delta ;
-- `lake build <module>` **vert** sur la tête de la branche (ou l'exécution déléguée documentée, avec la sortie citée).
+- **compteur** (commande distincte, ne prend pas de module) : `python scripts/lean/count_code_sorry.py --json` **avant et après** — le body cite le champ `distinct_code_sorry` (jamais un `grep -c sorry`) et son delta ;
+- **build** (deuxième commande, prend le module) : `lake build <module>` **vert** sur la tête de la branche (ou l'exécution déléguée documentée, avec la sortie citée).
 
-**Refusé d'office** : remplacer une preuve **existante** par un `sorry` (anti-régression, règle D) ; supprimer une preuve pour « faire passer le build » ; ajouter des `axiom` pour contourner un trou.
+**Refusé d'office** : remplacer une preuve **existante** par un `sorry` (anti-régression) ; supprimer une preuve pour « faire passer le build » ; ajouter des `axiom` pour contourner un trou.
 
 ## T4 — Figure pédagogique
 
@@ -66,7 +66,7 @@
 
 **Preuve exigée** :
 
-- `python scripts/check_docs_links.py` **passé** et cité dans le body ;
+- `python scripts/check_docs_links.py --check` **passé** (ligne « OK: No new broken links. ») et cité dans le body ;
 - un diff **limité à la prose** (aucune cellule code, aucune sortie, aucun fichier de données).
 
 **Refusé d'office** : changer une **affirmation pédagogique chiffrée** (résultat mesuré, valeur citée) sans sa source ; toucher au catalogue généré (`COURSE_CATALOG.generated.*` — sa régénération appartient à l'automatisation, jamais à la main).
@@ -77,7 +77,7 @@
 
 **Preuve exigée** :
 
-- `python scripts/translation/check_translation_sync.py --json-out` **avant et après** — le body cite le delta d'anomalies **par CSV** (les comptes globaux mentent) ;
+- `python scripts/translation/check_translation_sync.py translations/ --json-out` **avant et après** — le body cite le delta d'anomalies **par CSV** (les comptes globaux mentent) ;
 - `python scripts/translation/check_translation_parity.py --langs en` **passé** ;
 - pour une resynchronisation : **aucune colonne de traduction touchée** (le diff ne porte que les champs du pivot FR).
 
