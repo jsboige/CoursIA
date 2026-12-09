@@ -1,0 +1,42 @@
+# Nombres — la branche élémentaire de la théorie des nombres
+
+Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesure **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que les carnets aval les utilisent partout.
+
+## Objectifs
+
+À la fin du palier P0, un lecteur sait :
+
+1. écrire une division euclidienne et vérifier son invariant, y compris avec un diviseur négatif ;
+2. écrire l'algorithme d'Euclide, le compter, et expliquer pourquoi l'ordre des arguments change le coût ;
+3. extraire les coefficients de Bézout et s'en servir pour décider l'inversibilité modulaire ;
+4. décider la primalité par trois voies indépendantes et reconnaître un nombre de Carmichael ;
+5. séparer « tester la primalité » de « factoriser », et dire pourquoi les deux difficultés n'ont rien à voir.
+
+## Escalier de la branche élémentaire
+
+| Palier | Contenu | Carnet |
+|---|---|---|
+| **P0** | divisibilité, pgcd, Euclide, primalité | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) — ce dossier |
+| P1 | congruences, inversibles, indicatrice d'Euler, inversion de Möbius | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
+| P2 | résidus, équations diophantiennes, partitions | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
+| P3 | lois de réciprocité et principes locaux-globaux | carnets `Serre100` (14, 24) |
+
+Le chaînage de la branche est celui de la carte : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions des paliers P0 et P1, puis divergent.
+
+## Le carnet P0
+
+[NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) construit les quatre opérations dont le reste de la branche dépend, et les **mesure** au lieu de les affirmer :
+
+- la division euclidienne et son invariant `a = b*q + r`, `0 <= r < |b|`, avec la normalisation que `divmod` ne fait pas quand le diviseur est négatif ;
+- l'algorithme d'Euclide écrit à la main, confronté à `math.gcd` et `sympy.gcd` sur un tableau de huit couples, et **compté** en divisions ;
+- la relation de Bézout, lue dans les restes successifs et vérifiée par multiplication, puis son usage : l'inverse modulaire ;
+- la primalité par trois voies indépendantes — crible, division, Miller–Rabin — et le tableau des témoins négatifs (341 pseudo-premier de Fermat, 561 et 1105 de Carmichael) qui montre pourquoi un test de Fermat ne suffit pas ;
+- le théorème fondamental, vérifié par remultiplication, et la séparation des deux problèmes : tester la primalité est facile, factoriser est dur.
+
+Prérequis : Python 3 et `sympy`, arithmétique élémentaire. Durée : environ 60 à 75 minutes, exercices compris.
+
+## Conventions
+
+- Documentation et prose en français ; code et commentaires en français.
+- Chaque carnet est exécuté de bout en bout avant commit, avec ses sorties (`execution_count` entier, cellules code sans erreur).
+- Les exercices sont des stubs `# TODO etudiant` : le carnet s'exécute sans erreur, exercices non complétés compris.
