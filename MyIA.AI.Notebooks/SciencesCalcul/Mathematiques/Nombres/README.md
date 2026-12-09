@@ -1,6 +1,6 @@
 # Nombres — la branche élémentaire de la théorie des nombres
 
-Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que les carnets suivants les utilisent.
+Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que le palier suivant compte déjà les facteurs premiers d'un entier pour définir la fonction de Möbius.
 
 ## Objectifs
 
@@ -14,18 +14,18 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 
 ## Escalier de la branche élémentaire
 
-| Palier | Contenu | Carnet |
-|---|---|---|
-| **P0** | divisibilité, pgcd, Euclide, primalité | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) — ce dossier |
-| P1 | congruences, inversibles, indicatrice d'Euler, inversion de Möbius | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
-| P2 | résidus, équations diophantiennes, partitions | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
-| P3 | lois de réciprocité et principes locaux-globaux | carnets `Serre100` (14, 24) |
+| Palier | Carnets |
+|---|---|
+| **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) — ce dossier |
+| P1 | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) (inversion de Möbius, indicatrice d'Euler), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
+| P2 | — | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
+| P3 | — | carnets `Serre100` (14, 24) |
 
-Le chaînage de la branche est celui de la carte : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions des paliers P0 et P1, puis divergent.
+Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier n'ouvre que le palier P0. Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
 
 ## Le carnet P0
 
-[NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) construit les quatre opérations dont le reste de la branche dépend, et les **mesure** au lieu de les affirmer :
+[NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) construit quatre opérations élémentaires, et les **mesure** au lieu de les affirmer :
 
 - la division euclidienne et son invariant `a = b*q + r`, `0 <= r < |b|`, avec la normalisation que `divmod` ne fait pas quand le diviseur est négatif ;
 - l'algorithme d'Euclide écrit à la main, confronté à `math.gcd` et `sympy.gcd` sur un tableau de huit couples, et **compté** en divisions ;
