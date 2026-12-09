@@ -1611,3 +1611,59 @@ class TestRelocatedCell:
         out = dml._apply_body_justifications([relocated, truncated], {16, 17}, set())
         assert out[0]["kind"] == "RELOCATED_CELL"
         assert out[1]["kind"] == "TRUNCATED_CELL_JUSTIFIED_BY_BODY"
+
+
+# ---------------------------------------------------------------------------
+# 12. Motif « Énoncé » : l'accent de tete ne doit pas lire comme une perte
+#     (#31203)
+# ---------------------------------------------------------------------------
+class TestAccentedEnonceMotif:
+    """`re.I` replie la casse, PAS la lettre accentuee : `E` ne matche pas `É`.
+
+    Le motif `Enonc[eé]` ne reconnaissait donc pas « ### Énoncé » (E accentue en
+    tete) : la base « ### Enonce » comptait 1 motif et la tete « ### Énoncé »
+    comptait 0 -- une perte de motif FABRIQUEE, qui poussait la lane a
+    desaccentuer sa prose pour faire taire le garde (regle
+    `readme-french-first` : la prose francaise garde ses accents).
+    """
+
+    def test_accented_heading_in_head_is_not_a_lost_motif(self):
+        # Sens 1 : base « Enonce », tete « Énoncé » -> aucun LOST_MOTIF.
+        base = _nb(_md("### Enonce\n\nEnonce de l'exercice."))
+        head = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert all(f["kind"] != "LOST_MOTIF" for f in findings), findings
+
+    def test_accented_heading_in_base_is_not_a_lost_motif(self):
+        # Sens 2 (symetrique) : base « Énoncé », tete « Enonce » -> rien non plus.
+        base = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        head = _nb(_md("### Enonce\n\nEnonce de l'exercice."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert all(f["kind"] != "LOST_MOTIF" for f in findings), findings
+
+    def test_real_loss_of_the_motif_still_signals(self):
+        # Contre-epreuve : elargir le motif ne doit pas masquer une VRAIE perte.
+        # La base porte « ### Énoncé », la tete ne porte plus aucun titre de
+        # section : le motif disparait, il doit etre signale.
+        base = _nb(_md("### Énoncé\n\nÉnoncé de l'exercice."))
+        head = _nb(_md("Un simple paragraphe sans titre de section."))
+        findings = dml._compare_motifs(dml._collect_motifs(base),
+                                       dml._collect_motifs(head))
+        assert ("Enonce" in [f["motif"] for f in findings
+                             if f["kind"] == "LOST_MOTIF"]), findings
+
+    def test_other_structuring_motifs_have_no_accent_blind_spot(self):
+        # Temoin de l'inventaire demande par #31203 : les AUTRES motifs
+        # structurants sont insensibles a l'accent de tete. `Pr[eé]requis`
+        # matchait deja « PRÉREQUIS » (re.I replie `é` sur `É`, et le `Pr`
+        # initial se replie sur `PR`) : l'angle mort etait UNIQUE, sur le `E`
+        # initial de « Énoncé ».
+        assert dml._collect_motifs(_nb(_md("### PRÉREQUIS")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Prérequis")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Prerequis")))["Prerequis"] == 1
+        assert dml._collect_motifs(_nb(_md("### Objectifs")))["Objectif(s)"] == 1
+        assert dml._collect_motifs(_nb(_md("**Navigation** : x")))["Navigation"] == 1
+        # Et la forme accentuee du motif corrige est bien comptee.
+        assert dml._collect_motifs(_nb(_md("### Énoncé")))["Enonce"] == 1

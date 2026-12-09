@@ -49,7 +49,7 @@ def mesure(repo):
     return json.loads(run.stdout)
 
 
-def test_suppression_cible_bloc_reel(depot, tmp_path):
+def test_suppression_cible_bloc_reel(depot, tmp_path, bash):
     d = depot / 'MyIA.AI.Notebooks/Serie'
     (d / 'a.ipynb').unlink()
     (d / 'README.md').write_text('[carnet](a.ipynb)\nPhrase ajoutée.\n')
@@ -64,7 +64,24 @@ def test_suppression_cible_bloc_reel(depot, tmp_path):
     shutil.copy(SCRIPT, chemin)
     output = tmp_path / 'github-output'
     env = {**os.environ, 'GITHUB_WORKSPACE': str(depot), 'GITHUB_OUTPUT': str(output)}
-    proc = subprocess.run(['bash', '-c', script], cwd=depot, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    # Le bloc est rejoue par un FICHIER, depuis un chemin RELATIF, avec le
+    # bash capable d'executer les scripts du depot depuis un process natif
+    # (fixture `bash` de scripts/tests/conftest.py, issue #27685) -- meme
+    # recette que scripts/notebook_tools/tests/test_readme_links_guard_workflow.py.
+    #
+    # Les deux reasons de cette forme :
+    # - `bash -c <script>` passe le bloc en ARGUMENT : sur Windows, Python
+    #   construit la ligne de commande avec list2cmdline, qui echappe les
+    #   guillemets doubles (`"` -> `\"`) ; le runtime les rend alors
+    #   litteralement au shell, qui voit `\"import json,...\"` la ou il
+    #   attendait une chaine quotee et se plaint du `(` de l'appel. Le bloc
+    #   lui-meme est valide bash (`bash -n` passe) : c'est le transport qui
+    #   etait en cause.
+    # - le `bash` du PATH peut etre celui de WSL (System32) : il n'herite
+    #   ni de l'environnement du poste, ni de son `python`.
+    fichier_bloc = depot / 'bloc-ci.sh'
+    fichier_bloc.write_text(script, encoding='utf-8', newline='\n')
+    proc = subprocess.run([bash, 'bloc-ci.sh'], cwd=depot, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     assert proc.returncode == 0, proc.stderr
     assert 'MANQUE: 1 vs 0 (+1)' in proc.stdout and 'scan-errors: 0' in proc.stdout
     assert 'delta_manque=1' in output.read_text()
