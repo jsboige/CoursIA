@@ -1,0 +1,13 @@
+- name: "Frontieres-08 Orbital Assembly Certificate Audit"
+  family: Search/Part5-Frontieres
+  python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-08-OrbitalAssembly-Certificate-Audit-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-08-OrbitalAssembly-Certificate-Audit-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux carnets invoquent OR-Tools CP-SAT directement, chacun dans son langage : `cp_model` / `CpSolver` cote Python, `CpModel` / `CpSolver` de Google.OrTools cote C#. Aucun pont PythonNet, aucune reimplementation du solveur. L'auditeur externe, la regle de repartition et les tests apparies restent ecrits dans chaque langage, hors solveur."
+  known_differences:
+    - "Les artefacts sont ecrits dans `data/app30-orbital-assembly-audit/csharp/` : les fichiers de la source Python ne sont ni relus ni ecrases. Le texte des tables alignees remplace les DataFrame pandas, et une figure SVG ecrite a la main remplace le rendu matplotlib."
+    - "Les empreintes d'identite des instances sont identiques (`sha256` d'une serialisation canonique ecrite a la main dans les deux cas) : le generateur LCG de 61 bits reproduit exactement la meme suite. Seule la forme des fichiers JSON differe (indentation et ordre des cles du conteneur exterieur)."
+    - "Les temps murs dependent du systeme et ne se comparent pas ; ils sont reportes par encodage et par instance. Les statuts, makespans, ergols, economies et compteurs d'audit doivent coincider."
+    - "Le test de Wilcoxon en mode exact est identique ; son approximation normale utilise `erfc` par fraction continue (Numerical Recipes), donc la p-valeur peut differer dans les derniers chiffres de la representation."
+    - "Sur le front d'echange, plusieurs makespans peuvent porter le meme ergol optimal : le makespan reporte pour un point depend alors du chemin de recherche (les deux carnets publient d'ailleurs des suites non monotones). L'ergol, l'economie, le statut et l'audit coincident point par point ; c'est la valeur de makespan a ergol egal qui peut differer."
