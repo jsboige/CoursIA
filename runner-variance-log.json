@@ -3,6 +3,71 @@
   {
    "ts": "2026-12-08T12:21:04.389934Z",
    "runners": {}
+  },
+  {
+   "ts": "2026-12-09T00:51:08.665290Z",
+   "runners": {
+    "myia-ai-01-wsl-waiterb-7": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 20.6,
+       "pool_median_minutes": 3.9,
+       "ratio": 5.28,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-2": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 22.03,
+       "pool_median_minutes": 3.9,
+       "ratio": 5.65,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-10": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 31.22,
+       "pool_median_minutes": 3.9,
+       "ratio": 8.0,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-6": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 25.88,
+       "pool_median_minutes": 3.9,
+       "ratio": 6.64,
+       "conclusion": "failure"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-waiterb-1": {
+     "host": "myia-ai-01-wsl-waiterb",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 32.85,
+       "pool_median_minutes": 3.9,
+       "ratio": 8.42,
+       "conclusion": "cancelled"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {}
