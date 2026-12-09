@@ -623,6 +623,19 @@ _EXCLUDED_SCOPE_HEADING = re.compile(
 )
 
 
+def _strip_closed_inline_comments(line: str) -> str:
+    """Retire les commentaires HTML ouverts ET fermés sur la ligne (sans regex, #31270)."""
+    out, pos = [], 0
+    while True:
+        start = line.find("<!--", pos)
+        end = line.find("-->", start + 4) if start >= 0 else -1
+        if start < 0 or end < 0:
+            out.append(line[pos:])
+            return "".join(out)
+        out.append(line[pos:start])
+        pos = end + 3
+
+
 def _mask_excluded_sections(text: str) -> str:
     """Masque les rubriques explicitement exclues, sans décaler les lignes."""
     lines = text.splitlines(keepends=True)
@@ -662,7 +675,7 @@ def _mask_excluded_sections(text: str) -> str:
                 if "-->" not in line:
                     in_comment = True
         # Un commentaire inline fermé sur un titre laisse son texte visible.
-        visible_line = re.sub(r"<!--.*?-->", "", line)
+        visible_line = _strip_closed_inline_comments(line)
         if idx not in fenced and not literal_comment:
             match = re.match(r"^ {0,3}(#{1,6})(?:\s+|$)(.*)$", visible_line.rstrip("\r\n"))
             if match:

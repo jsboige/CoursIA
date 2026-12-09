@@ -920,6 +920,27 @@ def test_perimeter_workflow_declares_pull_request_trigger_with_edited():
     )
 
 
+def test_strip_closed_inline_comment_keeps_visible_title_text():
+    # #31270 : un commentaire inline FERME sur un titre laisse le texte visible.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note --> visible") == "## Titre  visible"
+
+
+def test_strip_two_closed_inline_comments_on_one_line():
+    # #31270 : deux commentaires fermes sur la meme ligne sont tous les deux retires.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "a <!-- c1 --> b <!-- c2 --> c") == "a  b  c"
+
+
+def test_strip_unclosed_inline_comment_leaves_line_intact():
+    # #31270 : un commentaire NON ferme laisse la ligne intacte (comme l'ancienne regex).
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note ouverte") == "## Titre <!-- note ouverte"
+
+
 # ---------------------------------------------------------------------------
 # Consequence model (#11648): supersession per author + blocking scope
 # ---------------------------------------------------------------------------
