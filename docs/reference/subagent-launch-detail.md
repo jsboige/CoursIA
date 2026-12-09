@@ -207,3 +207,15 @@ S'applique a **tout agent qui delegue du travail a un sous-agent** (`Agent()` to
 Routage **capability-driven**, pas token-driven : c'est « meilleur outil pour la tache », pas un fallback degrade.
 
 **`sk-agent` comme vision indirecte : possible, mais on s'y est deja brule.** Ce n'est pas une voie de contournement pour une lane sans vision — au mieux un complement, jamais la preuve qui remplace un regard. Avant de s'en servir, verifier ce qu'il rend reellement sur l'artefact vise ; un verdict de vision indirecte non corrobore ne vaut pas validation.
+
+### slim-29600-vision-tranche4b
+
+Déporté de `.claude/rules/model-delegation.md` — amincissement #29600, tranche 4b (2026-12-09). Aucune prescription déplacée : les règles restent dans le fichier de règle, seuls les motifs et les renvois descendent ici.
+
+**La capacité appartient au MODELE, pas à la machine (correction user 2026-09-18).** Une lane est animée par un modèle, qui change. Sous-agent lancé depuis ai-01 : le proxy peut retirer les images, donc le **rendu se délègue** et le `Read` des captures reste à l'appelant. Table de capacité mesurée par modèle : §slim-29600-vision-modeles.
+
+Conséquence opérationnelle : **c'est à l'agent de juger s'il peut prendre le grain**, sur ce dont il dispose à cet instant. Ni une table de routage par machine, ni un coordinateur distant ne le savent mieux que lui — et une table par machine se périme silencieusement au premier changement de modèle. Un agent qui ne voit pas **le dit et passe la main** ; il ne valide pas text-only, et il n'est pas fautif de rendre le grain.
+
+**`sk-agent` en vision indirecte** : au mieux un complément, jamais la preuve qui remplace un regard ; vérifier d'abord ce qu'il rend sur l'artefact visé (§slim-29600-sk-agent).
+
+Mapping `model` → moteur par machine, mécanisme concret (`Read` d'image / screenshot Playwright), couplage sweep-MiniMax ↔ jugement-ai-01, incident fondateur : [cluster-agents.md](cluster-agents.md).
