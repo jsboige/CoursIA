@@ -8,6 +8,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "PSQ (inverse -1x, sans effet de levier) est détenu à l'achat : ce n'est pas une vente à découvert.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/FourSleeve774/main.py@f2027d3287e:110 abonnements de la poche d'ETF",
@@ -28,6 +29,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Vingt ETF cotés aux États-Unis.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/MultiHorizonMomentum676/main.py@bb7d7b61c5a:25-31 liste d'ETF cotés aux États-Unis",
@@ -49,6 +51,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_MATCH",
       "notes": "XLK n'est qu'une variable explicative (ROC 22 séances), jamais négociée. Le code sait vendre à découvert si long_only=0 ; la configuration tracée garde le défaut long_only=1.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/SplitEventsLongOnly/main.py@1fef19f7748:64 univers d'actions par données fondamentales",
@@ -71,6 +74,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Actions point-in-time (75 %) et poche All-Weather d'ETF (25 %).",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/TrendWeatherPointInTime/main.py@793d624e6ed:32 poche All-Weather d'ETF",
@@ -93,6 +97,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": true,
+      "trace_match": "NO_MATCH",
       "notes": "ETF à levier quotidien 3x et inverses détenus à 100 % : produit à levier, pas un emprunt.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC/main.py@f1a93779396:81-82 ETF à levier quotidien",
@@ -114,6 +119,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "PARTIAL",
       "notes": "ETF factoriels et All-Weather.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_FamaFrenchAllWeather/main.py@4d9d4d70532:8 ETF factoriels",
@@ -136,6 +142,7 @@
       "short": false,
       "borrowing": true,
       "daily_leveraged_product": false,
+      "trace_match": "NO_MATCH",
       "notes": "Deux titres à exposure 1.0 chacun : exposition brute 2,0 dans la configuration tracée.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/CAPMAlphaRankingDow30-QC/main.py@4f88551a18e:90 actions du Dow 30",
@@ -159,6 +166,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "PARTIAL",
       "notes": "SPY, QQQ, IEF, GLD.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_MomentumRegime/main.py@8207c650abb:8 quatre ETF",
@@ -180,6 +188,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "PARTIAL",
       "notes": "SPY, QQQ, IEF, GLD.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/MomentumRegime-AdaptiveWeights/main.py@90baa8d73cb:8 quatre ETF",
@@ -201,6 +210,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "PARTIAL",
       "notes": "SPY n'est que l'horloge du graphique d'ombre, jamais négocié en mode Framework.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Framework_Composite_EMATrend/main.py@345d75f1b8c:9 cinq actions",
@@ -225,6 +235,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_MATCH",
       "notes": "SPY, TLT, GLD, BIL.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/DynamicVIXSpyRegime-QC/main.py@048ccefa5c2:66-69 quatre ETF"
@@ -244,6 +255,7 @@
       "short": true,
       "borrowing": true,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Jambe vendeuse sur actions et exposition brute jusqu'à 1,5 sur compte sur marge.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/LongShortHarvest-QC/main.py@fd068a90ff9:63 ETF SPY",
@@ -266,6 +278,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "BTCUSD ne sert que de signal de régime ; seuls QQQ et SHY sont négociés.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/main.py@4e2273916ff:124 ETF QQQ",
@@ -288,6 +301,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "BTCUSDT sur Binance, compte cash.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Crypto/main.py@69ea8516537:61 BTCUSDT"
@@ -309,6 +323,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": true,
+      "trace_match": "MATCH",
       "notes": "QLD et SSO sont des ETF 2x cotés aux États-Unis, mandataires des lignes UCITS 2x ; produit à levier quotidien, pas un emprunt.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/LeveragedETFMomentum-QC/main.py@54ba156e107:53 QLD, SSO, SHV",
@@ -331,6 +346,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": true,
+      "trace_match": "MATCH",
       "notes": "La configuration tracée n'a pas de paramètre lev : le défaut 3 négocie TQQQ, SOXL et SQQQ (levier quotidien 3x), détenus à l'achat.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/FourSleeve774/main.py@93cd2063a1d:38 ETF de la rotation 775",
@@ -354,6 +370,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "BTCUSD et ETHUSD sur Bitfinex, compte cash.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/BTC-ETH-Rotation/main.py@4e1d7ebf3d2:58 BTCUSD",
@@ -375,6 +392,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Cryptos sur Bitfinex, compte cash.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-Momentum-TopN/main.py@bb89b25ab55:35 liste de paires crypto",
@@ -397,6 +415,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_HASH",
       "notes": "BTCUSDT sur Binance, compte cash ; le nom dit « short-term », pas vente à découvert.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-ShortTermReversion/main.py@b53e4d52b1e:66 BTCUSDT"
@@ -417,6 +436,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_HASH",
       "notes": "Les actions de référence ne servent qu'au graphique d'ombre.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/BTC-VolTarget-QC/main.py@5d5ebffb6b2:107 BTCUSD",
@@ -437,6 +457,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "SPY n'est abonné qu'en mode trace, pour le graphique.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/EMA-Cross-Stocks/main.py@cecd40abd42:100 univers d'actions par données fondamentales",
@@ -457,6 +478,7 @@
       "short": true,
       "borrowing": true,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Couverture vendeuse -0,30 sur l'ETF le plus faible quand la porte se déclenche.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/AssetClassMomentum-QC/main.py@f157364117e:51 abonnement des ETF",
@@ -478,6 +500,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "Sept ETF multi-actifs.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/GlobalMacro-Regime/main.py@f157364117e:22 sept ETF",
@@ -499,6 +522,7 @@
       "short": false,
       "borrowing": true,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "La poche risquée est portée jusqu'à 1,5x par le ciblage de volatilité.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/VolTarget-Momentum/main.py@00a103c04d4:54 abonnement des ETF",
@@ -521,6 +545,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "ETF multi-actifs et refuge.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Trend-Following/main.py@e2551bca378:48 abonnement des ETF",
@@ -541,6 +566,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "SPY, TLT, IEF, GLD, DJP, BND.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/HMM-KMeans-Voting/main.py@1bec47f7ade:207-213 six ETF"
@@ -560,6 +586,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "MATCH",
       "notes": "ETF multi-actifs.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/main.py@049520ac4ea:55 abonnement des ETF"
@@ -580,6 +607,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_HASH",
       "notes": "ETF multi-actifs, plafond brut 0,90.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/main.py@7f7456cf852:75 abonnement des ETF",
@@ -601,6 +629,7 @@
       "short": false,
       "borrowing": false,
       "daily_leveraged_product": false,
+      "trace_match": "NO_HASH",
       "notes": "SPY et BND ne sont abonnés que dans les modes de référence ; le mode strategy tracé négocie les actions de la liste.",
       "instruments_evidence": [
         "MyIA.AI.Notebooks/QuantConnect/projects/FiftyTwoWeekHigh-QC/main.py@ab827e5b01b:9 liste d'actions",
