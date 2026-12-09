@@ -1,0 +1,16 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA
+python_sha: 0445a1fa142c94c9cd48bb71156817d3cd2f36c8
+csharp_sha: e70386b910729b7cd2a66cffc026cb08219b5171
+content_python_sha: 5420875a6501cdeb37942a33e4d1719b3230a37dc01e4d70b2062c5e433812ef
+content_csharp_sha: aef2eef7f47413077a6d2510489d0d7ecc1ed8b2849bb25ebcb034be39cf7421
+reason: 'Relu les deux carnets. Cote C# : le diff contre origin/main tient en une
+  seule ligne de markdown (cellule ''Mise en regard''), ou seule l''URL Substack change
+  (johne.substack.com/p/modern-llm-part-2-modernizing-the-architecture, morte -> john463212.substack.com/p/modernizing-the-architecture,
+  HTTP 200 verifie le 08/12) ; le texte qui attribue les chiffres a JohnEnev (41 %
+  a deux streams, 49 % a quatre, 93/155/175 dollars, modele 315 M, variante ecartee)
+  est inchange mot pour mot. Cote Python : aucune modification dans cette PR ; sa
+  cellule ''Mise en regard'' cite le meme auteur et les memes ordres de grandeur sans
+  lien hypertexte, donc la parite semantique de la paire n''est pas affectee. Aucune
+  cellule de code modifiee d''un cote ni de l''autre : pas de re-execution due (C.2).'
+audit_kind: manual

@@ -40,6 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/series-environment.md](reference/series-environment.md) | Installation de l'environnement des séries `Search` et `SymbolicAI` (procédure + contrôle exécutable `scripts/environment/check_series_environment.py`) — issue #31231 |
 | [reference/exercise-key.md](reference/exercise-key.md) | Clé unique d'exercice — identité d'un exercice de TP hors classe et hors numérotation de classe, mesure sur le catalogue de cohorte (0 collision d'ancre sur 849 exercices) ; organe `scripts/notebook_tools/exercise_key.py` ; conception et garde inter-classes de l'issue #31232 |
 | [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
