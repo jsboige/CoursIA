@@ -74,6 +74,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 | 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
 | 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
 | 16 | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
+| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, algorithme du forward exact HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
 | 17 | [Infer-17-Change-Point](Infer-17-Change-Point.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
 | 18 | [Infer-18-Survival-Analysis](Infer-18-Survival-Analysis.ipynb) | 50 min | Analyse de survie, Exponentielle conjuguée (Gamma), Weibull par transformée, S(t) forme fermée, censure à droite exécutée (statistiques suffisantes `Gamma(nObs, lambda)` vs Kaplan–Meier) |
 
@@ -883,6 +884,18 @@ Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HM
 **Positionnement** : [Infer-13](Infer-13-Sequences.ipynb) couvrait le HMM à état **discret** (météo, mots) ; Infer-16 franchit le pas vers l'état **continu** — le filtre le plus utilisé au monde (navigation GPS, fusion de capteurs, contrôle, finance). La récursion pas-à-pas compile le mini-modèle linéaire-gaussien une fois (`Variable.New<double>` + `ObservedValue`), et EP retourne le postérieur exact qui sert d'a priori au pas suivant. Sur une trajectoire dérivante fortement bruitée ($R = 4 \gg Q = 0{,}5$), le filtre réduit l'erreur de **~74 %** (MSE brute 4,88 → filtrée 1,28) et borne la variance postérieure vers **1,2** (vs $R = 4$) — la signature d'un filtre qui *aide*.
 
 **Applications** : suivi de mobiles, navigation inertielle et GPS, fusion multi-capteurs, filtrage de signaux, tracking financier, estimation d'état en robotique et contrôle.
+
+### Infer-16b : Modèles bayésiens dynamiques — capstone de comparaison de moteurs
+
+**Durée** : 55 min | **Prérequis** : [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) (moteur EP, récursion), [Infer-13-Sequences](Infer-13-Sequences.ipynb) (HMM)
+
+Le **capstone** de la série .NET : une seule trajectoire/séquence commune alimente **deux moteurs indépendants** — l'inférence EP d'Infer.NET et un **oracle écrit à la main** — et la mesure met en évidence ce que le moteur approximate :
+
+- **Cas conjugué (Kalman)** : EP d'Infer.NET vs oracle en **forme fermée** (Riccati, sans Infer.NET) → écart au bruit machine près (EP exact quand la conjugaison porte) ;
+- **Cas non conjugué (HMM 3 régimes)** : EP (approximatif) vs **algorithme du forward** (exact, C# pur) → distance L1 mesurée + accord sur l'état modal ;
+- **Contrôles négatifs** : une dynamique/transition faussée fait **sauter** la métrique (le faux modèle est visible) — le témoin qui prouve que la comparaison discrimine.
+
+C'est le jumeau .NET du capstone [`PyMC-16b`](../PyMC/) : même discipline (données communes, oracle indépendant, contrôles), deux moteurs, deux écosystèmes.
 
 ### Infer-17 : Détection de rupture (change-point bayésien)
 
