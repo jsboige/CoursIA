@@ -153,6 +153,9 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook> --cell-by-cel
 |--------|-------|
 | `generate_catalog.py` | Régénère `COURSE_CATALOG.generated.json` + `.md`. Flags : `--json-only`, `--series X`, `--status X`, `--check`. **Lancer la copie du worktree** pour cibler ce worktree |
 | `catalog_coverage.py` | Couverture du catalogue |
+| `capability_contract.py` | Contrat de capacite au catalogue (#30992) : valide le registre, `--check` (refuse une entree incomplete) / `--entry CHEMIN` |
+| `catalog_contract_coverage.py` | Couverture des contrats de capacite sur le catalogue (nombre date) ; `--json` |
+| `capability_contract_crossing.py` | Travers complet decouverte -> invocation -> verification d'un contrat, publie avec son echec (pilote MGS-07-TSP) |
 | `expand_catalog_markers.py` | Expansion des marqueurs catalogue |
 | `fix_catalog_drift.py` | Corriger le drift catalogue |
 | `verify_catalog_readme.py` | Vérifier cohérence catalogue ↔ README |
