@@ -1237,7 +1237,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb,14f9d0
 
 > Carnet issu de l'EPIC #4588.
 ",,,,,,,,a24906a8e879ac77,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb,f42cc0ee,markdown,fr,7b07fb5b483ceaba,"# ICT-12 — Champs de valence et animats : rôles mesures, modèle interne payant ou ruineux
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb,f42cc0ee,markdown,fr,e3d68e5582b5a754,"# ICT-08 — Champs de valence et animats : rôles mesures, modèle interne payant ou ruineux
 
 **Sous-série ICT — trajectoires intégrées, strate 3.** Après [ICT-06](../ICT-06-CatastropheGrammar-Python.ipynb) (durcissement du banc $\hat{p}$, verdict honnête « avantage régime-dépendant ») et [ICT-07](../ICT-07-CausalAgencyProfiles-Python.ipynb) (profils d'agence multi-échelle), ce carnet étudie les champs de valence et leur effet sur l'action des animats.
 
@@ -1269,7 +1269,7 @@ Deux animats, un même environnement :
    sortie commitee.
 
 **Kernel** : Python 3 (numpy CPU pur, gel GPU respecte). Module : `ict/valence.py`.
-",,,,,,,,7b07fb5b483ceaba,,,,,,,,,,,,,,,
+",,,,,,,,e3d68e5582b5a754,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb,d75553ca,code,fr,d6556a29e7772a97,"import sys, os
 sys.path.insert(0, os.getcwd())  # ICT-Series/ pour `from ict import valence`
 
@@ -9316,7 +9316,7 @@ verdict est, de plus en plus, **régime-dépendant** (ICT-10 → ICT-13).
 | **[ICT-05b](ICT-05b-AgencyRegeneration-Python.ipynb)** | Quand un système répare-t-il *sa propre* forme (agence) ? | Agence = **gain de réparation > 0** (réaction-diffusion vs diffusion pure) ; mesure naïve = signal fantôme | gain=1.22 ; cosinus spectral RD 0.631 **<** diffusion 0.735 (fantôme) ; sweep 9/9 positif (moy 1.26) |
 | **[ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)** | La grammaire des catastrophes est-elle mesurable ? $\hat p$ anticipe-t-il ? | OUI en régime non dégénéré ($a<0$) ; hors régime = **fantôme**. $\hat p$ : avantage **régime-dépendant** | comptage [1,3], 2 transitions ; lacet aire signée +1.633 ; $\hat p$ horizon-4 0.055 vs persistance 0.101 ; $a$=+0.5 → 0 saut |
 | **[ICT-07](ICT-07-CausalAgencyProfiles-Python.ipynb)** | À quelle échelle l'agence est-elle la plus lisible ? | **Résultat négatif robuste** : pas de granularité privilégiée | 2 mesures se contredisent ; effectiveness↔repair\_gain $r$=+0.50 mais ↔basin\_return $r$=−0.14 ; effectiveness sans sommet (0.71/0.50/0.79/0.63) |
-| **[ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
+| **[ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)** | Dans quels environnements le modèle interne $\hat p$ paie-t-il son coût ? | **Régime-dépendant** : $\hat p$ paie **où la source échappe au réactif ET reste prévisible** | balistique rapide capture $\hat p$ 0.072 vs réactif 0.018 ; anticipation $\hat p$ 2.44 vs persistance 14.95 (balist.) mais **perd** en bruité (0.62 vs 0.23) |
 | **[ICT-13](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb)** | Une stratégie est-elle une forme stable ? | Stable **seulement dans un paysage donné** ; TFT gagne sans bruit mais s'effondre ; correction honnête : **grim** chute le moins | sans bruit TFT/grim 2.635, AllD 2.313 ; $\delta^*$=0.5 (num. 0.55) ; chute sous bruit TFT +0.399 vs grim +0.287 ; invasion TFT/grim 0.02, pavlov/allc jamais (1.0) |
 
 ### Strates 4-5 — les jambes que ce capstone consomme (gates 4-6)
@@ -11839,7 +11839,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb,
 - `G:\Mon Drive\MyIA\IA\Bibliographie IA\MachineLearning\Interpretability, Evaluation and Reproducibility\2026 - Durstewitz - Concept Representations in Vector Space (OSF pre-registration czxqe).md` (+ `.json` de métadonnées)
 
 Les publications sous droits ne sont pas committes dans CoursIA ; seules leurs **references** et leur **chemin d'archive** le sont.",,,,,,,,21f7575451a2fc6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb,9023e649,markdown,fr,29e0492c1d4726ce,"# ICT-12b — Valence APPRISE, transférable, réversible : l'expérience manquante
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb,9023e649,markdown,fr,88a008f5c3fae57b,"# ICT-08b — Valence APPRISE, transférable, réversible : l'expérience manquante
 
 **Sous-série ICT — trajectoires intégrées, strate 3.** Notebook compagnon d'[ICT-12](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), qui étudie la valence programmée dans un champ spatial.
 
@@ -11863,7 +11863,7 @@ $$\Delta \pi_i = \mathrm{lr} \cdot (v_\text{source} - \pi_i)$$
 - `source_valence = 0` (signal présenté seul) : $\pi_i$ décroît vers 0 (**extinction**).
 
 Le fait qu'acquisition et extinction partagent la **même règle** (l'erreur de prédiction) est précisément ce qui rend la valence *réversible* — pas deux systèmes, un seul qui s'adapte au signe de l'erreur. C'est la différence avec un simple compteur d'apparitions (qui ne s'éteindrait jamais).
-",,,,,,,,29e0492c1d4726ce,,,,,,,,,,,,,,,
+",,,,,,,,88a008f5c3fae57b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb,0eaf4df8,code,fr,dca51c97b92cab2a,"import sys, os
 sys.path.insert(0, os.getcwd())  # ICT-Series/ pour `from ict import ...`
 
@@ -12044,7 +12044,7 @@ C'est l'expérience manquante : opérationnaliser l'**investissement** thomien �
 - Question de l'expérience manquante : [#7740](https://github.com/jsboige/CoursIA/issues/7740).
 - Module `ict.learned_valence.py` : [PR #8823](https://github.com/jsboige/CoursIA/pull/8823).
 - Suites liées à l'argumentation et au jeu évolutif : [#7289](https://github.com/jsboige/CoursIA/issues/7289), [#7746](https://github.com/jsboige/CoursIA/issues/7746).",,,,,,,,1068c218b959380d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb,d53a3d8b,markdown,fr,cec47add4b3dd225,"# ICT-12c — Animat prégnance/valence incarné : la dissociation $\hat p$ / $\pi$ (#7740)
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb,d53a3d8b,markdown,fr,ab9b952ea0a3e96b,"# ICT-08c — Animat prégnance/valence incarné : la dissociation $\hat p$ / $\pi$ (#7740)
 
 **Sous-série ICT** (trajectoires intégrées, Epic #4588, strate 3). Notebook compagnon d'[ICT-12](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) (valence *programmée*) et d'[ICT-12b](ICT-08b-LearnedValence-Python.ipynb) (valence *apprise*, banc **désincarné**).
 
@@ -12052,7 +12052,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-Pregnanc
 
 [ICT-12b](ICT-08b-LearnedValence-Python.ipynb) a montré qu'une valence peut être **apprise** (Rescorla-Wagner), **transférable** (un signal neutre devient attractif) et **distincte** de la prédiction $\hat p$ — mais sur des bancs **désincarnés** : un signal y est un index abstrait, sans environnement, sans corps, sans action. Ce notebook fait le pas suivant (jambe C1, [#7740](https://github.com/jsboige/CoursIA/issues/7740)) : **incarner** cette « expérience manquante » dans un animat qui se déplace, a un état interne (la faim), et choisit ses actions.
 
-L'enjeu scientifique : une fois incarnée, la valence et la prédiction se dissocient-elles encore ? Ou l'incarnation les recolle-t-elle en un seul signal de poursuite ? La réponse passe par une **matrice de dissociation**, pas un printout par mesure.",,,,,,,,cec47add4b3dd225,,,,,,,,,,,,,,,
+L'enjeu scientifique : une fois incarnée, la valence et la prédiction se dissocient-elles encore ? Ou l'incarnation les recolle-t-elle en un seul signal de poursuite ? La réponse passe par une **matrice de dissociation**, pas un printout par mesure.",,,,,,,,ab9b952ea0a3e96b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb,b65039fc,code,fr,360d58bc6711e9b3,"import sys, os
 sys.path.insert(0, os.getcwd())  # ICT-Series/ pour `from ict import ...`
 
@@ -12300,7 +12300,7 @@ Cette dissociation **survit à l'analyse multi-graines** : sur les cinq graines 
 *Portée honnête* : ce notebook couvre les **six mesures** 1, 2, 3, 4, 5, 6 + la matrice de dissociation. Les mesures 4 (énergie-libre adaptive) et 5 (information prédictive), différées en PR-A comme recherche, sont désormais livrées (§7) : `free_energy` mode `fixed` n'est qu'un habillage du MSE (gate 1), mais la précision *adaptive* amortit l'explosion erratique (gate 2), et l'information mutuelle $I(\hat q;o)$ y est *anti-corrélée* au MSE (plafond épistémique). Trois lecteurs orthogonaux de $\hat q$.
 
 > **Voir aussi.** [ICT-12](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) (valence programmée, champ spatial), [ICT-12b](ICT-08b-LearnedValence-Python.ipynb) (valence apprise désincarnée, le banc algorithmique que cet animat incarne), [ICT-0-Framing](../ICT-0-Framing.md) (jambe C1, #7740).",,,,,,,,1d721c1ce9eac0ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb,905617e2,markdown,fr,776eed77c7022eaf,"# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb,905617e2,markdown,fr,66c91c64574c902b,"# ICT-08d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité
 
 **Sous-série ICT — trajectoires intégrées.** Ce carnet consomme le module [`ict.inhibited_action`](../ict/inhibited_action.py). Il présente la **jambe C2** de la tresse transverse, parallèle à [C1 — ICT-12c](ICT-08c-PregnanceAnimat-Python.ipynb) (prégnance/valence incarnée) et distincte d'[ICT-30](../ICT-30-InhibitedInvention-Python.ipynb) (inhibition de l'**innovation**, strate 7 collective) : ici, l'inhibition porte sur l'**action** d'un animat individuel (strates 3/5).
 
@@ -12311,7 +12311,7 @@ Henri Laborit (*L'Éloge de la fuite*, 1976) : des rats soumis à des chocs dév
 Ce notebook incarne ce maillon comme un substrat expérimental **falsifiable** (substrat + bancs dans `ict.inhibited_action`), puis le relie quantitativement à la **dette d'irréversibilité** $I(R)$ d'[ICT-18](../ICT-18-ArrowOfTimeReversibilization-Python.ipynb). Quatre verdicts falsifiables, chacun avec son contrôle négatif.
 
 > *Portée honnête* : la rencontre avec la strate 7 (inhibition de l'**innovation**, ICT-30) est une issue ultérieure ; ce notebook reste au niveau **animat** (strate 3/5). La lecture post-structuraliste (Foucault/Derrida/Serres) de la boucle signifiant/signifié = générateur de modèles, hors du périmètre expérimental.
-",,,,,,,,776eed77c7022eaf,,,,,,,,,,,,,,,
+",,,,,,,,66c91c64574c902b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb,3a817b58,code,fr,ca0eab3e0aa640f2,"import sys, os
 sys.path.insert(0, os.getcwd())  # ICT-Series/ pour `from ict import ...`
 
@@ -23521,7 +23521,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-Inhibite
 2. La variation de la chute d'entropie reflète la **vitesse** du repli sur le no-op sous $\alpha=0$ (l'animat passe $\hat c < 0.3$ plus ou moins tôt selon sa trajectoire), pas une ambiguïté du verdict — les deux extrêmes (0.741 et 0.942) décrivent la même pathologie.
 3. **Le pont $I(R)$ (section 5) est déterministe** : noyau analytique, aucun tirage aléatoire — sa robustesse est structurelle, pas statistique ; il n'entre pas dans ce protocole.
 4. **Portée honnête** : $n = 5$ seeds établit la *stabilité des verdicts* (aucune bascule, marges confortables), pas une estimation fine des tailles d'effet — l'écart-type échantillonnal n'est lui-même connu qu'à ~35 % près ($1/\sqrt{2(n{-}1)}$).",,,,,,,,642bb8b2c47557af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb,16fa55d8,markdown,fr,3e783a2612f4393e,"# ICT-12e — Valeur de l'information pour l'animat incarné : EVPI / EVSI
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb,16fa55d8,markdown,fr,a1051681291e933f,"# ICT-08e — Valeur de l'information pour l'animat incarné : EVPI / EVSI
 
 **Sous-série ICT — trajectoires intégrées, strate 3**, consacrée à l'animat décisionnel. Après [ICT-12](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) (champs de valence, modèle interne payant ou ruineux), [ICT-12c](ICT-08c-PregnanceAnimat-Python.ipynb) (prégnance/valence incarnée) et [ICT-12d](ICT-08d-InhibitedActionAnimat-Python.ipynb) (inhibition de Laborit), ce carnet étudie la décision d'observer avant d'agir et le coût de cette observation.
 
@@ -23543,7 +23543,7 @@ ré-implémente rien : il **appelle** l'interface canonique `ict.voi`
 et **consomme** le comparateur cross-engine `voi/` qui fait tourner
 les deux moteurs sur le même contrat JSON et journalise l'accord/désaccord.
 
-**Navigation** : [**Index**](../README.md) | [<< ICT-12d](ICT-08d-InhibitedActionAnimat-Python.ipynb) | [ICT-13 >>](../ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb)",,,,,,,,3e783a2612f4393e,,,,,,,,,,,,,,,
+**Navigation** : [**Index**](../README.md) | [<< ICT-12d](ICT-08d-InhibitedActionAnimat-Python.ipynb) | [ICT-13 >>](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)",,,,,,,,a1051681291e933f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb,statut-epistemique,markdown,fr,5b16c4463763e87a,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,5b16c4463763e87a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb,3be31b23,code,fr,904d28e8d915d1c7,"# Setup — même convention que les notebooks ICT voisins : le package `ict` est dans le cwd.
 import warnings
@@ -52977,7 +52977,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb,a294f6a
 
 - [ICT-06 — La grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb) : les transitions du point de consigne, de la fronce à l'hystérésis — le squelette différentiel sous l'agence mesurée ici.
 - [ICT-07 — Profils causaux d'agence](ICT-07-CausalAgencyProfiles-Python.ipynb) : à quelle échelle l'agence est-elle lisible — un profil multi-échelle, pas une valeur unique.
-- [ICT-12 — Champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat qui poursuit et évite — la valence incarnée dans un corps.
+- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat qui poursuit et évite — la valence incarnée dans un corps.
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,d7b88a450dd17eeb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,b9979e41,markdown,fr,8fba3734354d800f,"### Cadran de régime : la dépendance au régime se mesure, elle ne se raconte pas
 
@@ -53093,7 +53093,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb,159c24bb
 
 - [ICT-05b — Régénération de l'agence](ICT-05b-AgencyRegeneration-Python.ipynb) : l'agence tenue par la mesure — le squelette catastrophique de ce carnet devient observable.
 - [ICT-07 — Profils causaux d'agence](ICT-07-CausalAgencyProfiles-Python.ipynb) : passer de la géométrie des transitions à leur lecture causale multi-échelle.
-- [ICT-12 — Champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : quand la fronce devient un champ que parcourt un animat.
+- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : quand la fronce devient un champ que parcourt un animat.
 - [ICT-06c — Turing 1952 contre Thom 1991](ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) : la longueur d'onde chimique et le canal — le désaccord entre réaction-diffusion et « canalisation » instruit sur un banc (distillation externe, accrétion du palier 06).
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,6ef018679829deb0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb,fin00000,markdown,fr,645f65de192e7527,"## Pour aller plus loin
@@ -55213,7 +55213,7 @@ Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
    est-elle un fait du régime ou de la série ?",,,,,,,,9652dae6939b4ef3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-07-CausalAgencyProfiles-Python.ipynb,79f0d532,markdown,fr,96c62863b870c649,"## Pour aller plus loin
 
-- [ICT-12 — Champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : le profil d'agence devient un corps qui anticipe — la suite naturelle de ce carnet.
+- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : le profil d'agence devient un corps qui anticipe — la suite naturelle de ce carnet.
 - [ICT-13 — Morphodynamique stratégique d'Axelrod](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) : un profil d'agence collectif, lu sur une population d'agents en tournoi.
 - [ICT-05b — Régénération de l'agence](ICT-05b-AgencyRegeneration-Python.ipynb) : la réparation comme preuve — l'agence mesurée par ce qu'on lui retire.
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,96c62863b870c649,,,,,,,,,,,,,,,
@@ -55227,15 +55227,15 @@ Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
    `lead` intermédiaire — pourquoi ni 1 (coller au présent) ni 8 (trop loin) ?
 3. **Cinquième régime** : avec une source `orbital`, le modèle interne reste-t-il
    payant — ou la valence evade-t-elle encore l'anticipation ?",,,,,,,,999f48d4090fe891,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb,a92c32a6,markdown,fr,2f909cabf6392ba5,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb,a92c32a6,markdown,fr,22d24192dd43a961,"## Pour aller plus loin
 
 - [ICT-12b — Valence apprise](ICT-08b-LearnedValence-Python.ipynb) : le conditionnement qui fabrique l'attracteur, plutôt qu'un champ posé à la main.
 - [ICT-12c — Pregnance de l'animat](ICT-08c-PregnanceAnimat-Python.ipynb) : le signal neutre qui devient attractif par co-occurrence — la pregnance incarnée.
 - [ICT-12d — Action inhibée](ICT-08d-InhibitedActionAnimat-Python.ipynb) : le versant négatif — l'inhibition de l'action mesurée sur le même corps.
 - [ICT-12e — Valeur de l'information](ICT-08e-Value-of-Information-Animat-Python.ipynb) : combien vaut une observation avant d'agir — le pont vers la décision.
-- [ICT-13 — Morphodynamique stratégique d'Axelrod](../ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) : des valences individuelles aux régimes collectifs d'un tournoi.
-- [Le document de cadrage de la série](../ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,2f909cabf6392ba5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-000,markdown,fr,88edeac4677fabe6,"# ICT-12b — Valence APPRISE, transférable, réversible : l'expérience manquante
+- [ICT-13 — Morphodynamique stratégique d'Axelrod](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) : des valences individuelles aux régimes collectifs d'un tournoi.
+- [Le document de cadrage de la série](../ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,22d24192dd43a961,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-000,markdown,fr,4e00bf361bb6e8e6,"# ICT-08b — Valence APPRISE, transférable, réversible : l'expérience manquante
 
 **Sous-série ICT — trajectoires intégrées, strate 3.** Notebook compagnon d'[ICT-12](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), qui étudie la valence programmée dans un champ spatial. [Version Python](ICT-08b-LearnedValence-Python.ipynb)
 
@@ -55258,9 +55258,9 @@ $$\Delta \pi_i = \mathrm{lr} \cdot (v_\text{source} - \pi_i)$$
 - `source_valence > 0` et signal co-occurrent : $\pi_i$ monte vers $v_\text{source}$ (**acquisition**) ;
 - `source_valence = 0` (signal présenté seul) : $\pi_i$ décroît vers 0 (**extinction**).
 
-Le fait qu'acquisition et extinction partagent la **même règle** (l'erreur de prédiction) est précisément ce qui rend la valence *réversible* — pas deux systèmes, un seul qui s'adapte au signe de l'erreur. C'est la différence avec un simple compteur d'apparitions (qui ne s'éteindrait jamais).",,,,,,,,88edeac4677fabe6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-001,markdown,fr,2bd0cee62cbd685d,"> **Statut épistémique** — **reproduit dans le modèle** : La valence est **apprise** (Rescorla-Wagner), transférable et **distincte** de la prédiction `p̂` (banc désincarné). Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).",,,,,,,,2bd0cee62cbd685d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-002,code,fr,a6b2e79d443ce926,"using System;
+Le fait qu'acquisition et extinction partagent la **même règle** (l'erreur de prédiction) est précisément ce qui rend la valence *réversible* — pas deux systèmes, un seul qui s'adapte au signe de l'erreur. C'est la différence avec un simple compteur d'apparitions (qui ne s'éteindrait jamais).",,,,,,,,4e00bf361bb6e8e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-001,markdown,fr,2bd0cee62cbd685d,"> **Statut épistémique** — **reproduit dans le modèle** : La valence est **apprise** (Rescorla-Wagner), transférable et **distincte** de la prédiction `p̂` (banc désincarné). Portée et détail dans la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md).",,,,,,,,2bd0cee62cbd685d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-002,code,fr,a6b2e79d443ce926,"using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -55431,11 +55431,11 @@ static class ValenceBench
 }
 
 Console.WriteLine(""module ict.learned_valence charge (Rescorla-Wagner, #7740)."");",,,,,,,,a6b2e79d443ce926,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-003,markdown,fr,14183565d7f955a0,"**Lecture du résultat.** Cette cellule n'affiche qu'un message de confirmation, sans figure : la brique `ict.learned_valence` est chargée, avec la règle de Rescorla-Wagner et les trois bancs (transfert, distinctness, extinction) que les sections suivantes vont interroger.",,,,,,,,14183565d7f955a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-004,markdown,fr,e7297ac9dfd741da,"## 1. La valence apprise — du neutre à l'attractif
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-003,markdown,fr,14183565d7f955a0,"**Lecture du résultat.** Cette cellule n'affiche qu'un message de confirmation, sans figure : la brique `ict.learned_valence` est chargée, avec la règle de Rescorla-Wagner et les trois bancs (transfert, distinctness, extinction) que les sections suivantes vont interroger.",,,,,,,,14183565d7f955a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-004,markdown,fr,e7297ac9dfd741da,"## 1. La valence apprise — du neutre à l'attractif
 
 À l'initialisation, **aucun** signal n'est attractif : $\pi = 0$ pour tout. C'est par construction — rien n'est investi avant tout apprentissage. Conditionnons un signal neutre en le présentant répétitivement avec une source pertinente ($v_\text{source} = 1$) et observons sa valence monter vers 1.",,,,,,,,e7297ac9dfd741da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-005,code,fr,bd98dab985ba2c54,"// Conditionnement : le signal 2 est neutre, puis co-occurre avec une source (valence 1).
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-005,code,fr,bd98dab985ba2c54,"// Conditionnement : le signal 2 est neutre, puis co-occurre avec une source (valence 1).
 var lv = new LearnedValence(5, lr: 0.05);
 var trace = new List<double>();
 for (int step = 0; step < 200; step++)
@@ -55507,13 +55507,13 @@ if (Math.Abs(pi2_final - 1.0) > TOL_4DEC)
 foreach (var v in others)
     if (Math.Abs(v) > 0.0)
         throw new Exception($""ASSERT ÉCHOUÉ : signal non-conditionné = {v}, attendu 0.0"");",,,,,,,,bd98dab985ba2c54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-006,markdown,fr,59f3db851ec71935,"**Lecture du résultat.** La sortie donne `pi_2 final = 1.0000` pour une cible de 1.0, et les quatre autres signaux à `0.0` : l'acquisition est spécifique au signal conditionné, sans fuite vers les signaux non associés (diagramme de droite). La courbe de gauche monte vite au début puis ralentit en approchant le pointillé : chaque pas corrige une fraction `lr` de l'écart qui reste entre la source et $\pi_2$, si bien que les pas rétrécissent à mesure que l'écart se referme.",,,,,,,,59f3db851ec71935,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-007,markdown,fr,e1e104bea5084aea,"## 2. Le verdict de TRANSFERT
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-006,markdown,fr,59f3db851ec71935,"**Lecture du résultat.** La sortie donne `pi_2 final = 1.0000` pour une cible de 1.0, et les quatre autres signaux à `0.0` : l'acquisition est spécifique au signal conditionné, sans fuite vers les signaux non associés (diagramme de droite). La courbe de gauche monte vite au début puis ralentit en approchant le pointillé : chaque pas corrige une fraction `lr` de l'écart qui reste entre la source et $\pi_2$, si bien que les pas rétrécissent à mesure que l'écart se referme.",,,,,,,,59f3db851ec71935,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-007,markdown,fr,e1e104bea5084aea,"## 2. Le verdict de TRANSFERT
 
 L'enjeu n'est pas qu'un signal monte quand on le renforce — c'est qu'il devienne attractif **par lui-même**, présenté seul. Et cruciallement : un signal *jamais associé* doit rester neutre. Sinon ce n'est pas du transfert, c'est une **fuite** de l'inné vers tout.
 
 Le banc `valence_transfer_test` rend ce verdict falsifiable : `transferred` est vrai ssi le neutre devient attractif ($\pi > 0.5$) **et** le contrôle reste neutre ($\pi < 0.05$).",,,,,,,,e1e104bea5084aea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-008,code,fr,a1377a6d47e426f4,"var report = ValenceBench.ValenceTransferTest(
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-008,code,fr,a1377a6d47e426f4,"var report = ValenceBench.ValenceTransferTest(
     n_signals: 4, pertinent_idx: 0, neutral_idx: 1,
     source_valence: 1.0, n_condition: 50, lr: 0.1
 );
@@ -55538,8 +55538,8 @@ if (Math.Abs(report[""control_valence_unconditioned""] - 0.0) > TOL_4DEC)
     throw new Exception($""ASSERT ECHOUE : control_valence_unconditioned = {report[""control_valence_unconditioned""]:F4}, attendu 0.0000"");
 if (Math.Abs(report[""n_condition""] - 50.0) > 0.0)
     throw new Exception($""ASSERT ECHOUE : n_condition = {report[""n_condition""]:F4}, attendu 50.0000 (exact)"");",,,,,,,,a1377a6d47e426f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-009,markdown,fr,a5c09bdb82640ef5,"**Lecture du résultat.** Après conditionnement, le signal neutre dépasse le seuil de 0.5 (valence proche de celle de la source, gain de transfert presque égal à 1) tandis que le contrôle jamais associé reste sous 0.05 : le verdict `transferred = 1` traduit bien un transfert appris, pas une fuite de l'inné.",,,,,,,,a5c09bdb82640ef5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-010,markdown,fr,53ab89564f2b8e16,"## 3. Le verdict de DISTINCTNESS — valence $\neq$ prédiction
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-009,markdown,fr,a5c09bdb82640ef5,"**Lecture du résultat.** Après conditionnement, le signal neutre dépasse le seuil de 0.5 (valence proche de celle de la source, gain de transfert presque égal à 1) tandis que le contrôle jamais associé reste sous 0.05 : le verdict `transferred = 1` traduit bien un transfert appris, pas une fuite de l'inné.",,,,,,,,a5c09bdb82640ef5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-010,markdown,fr,53ab89564f2b8e16,"## 3. Le verdict de DISTINCTNESS — valence $\neq$ prédiction
 
 Le cœur falsifiable de cette expérience : $\pi$ (valence) et $p̂$ (prédiction) doivent pouvoir **diverger**. Si la valence apprise n'était qu'un re-vêtement de la prédiction, l'expérience manquante serait vide.
 
@@ -55549,7 +55549,7 @@ Le banc `valence_prediction_distinctness_test` accepte un prédicteur sous deux 
 - `predict_fn(i, pi_t)` — **state-coupled** : peut lire la valence. Un re-vêtement parfait `p̂ = 1 - π_i` voit son erreur suivre $\pi$ (avant $\pi{=}0 \Rightarrow$ err 1 ; après $\pi{\approx}1 \Rightarrow$ err 0), donc $\Delta_\mathrm{err} > 0$ $\Rightarrow$ `distinct = 0`.
 
 C'est ce passage du vecteur $\pi_t$ au prédicteur qui rend le banc **réellement réfutable** : sans lui, le verdict était satisfait par construction pour toute fonction pure.",,,,,,,,53ab89564f2b8e16,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-011,code,fr,8062ac100de0ffc2,"// Predicteur state-INVARIANT (1 arg) : l'erreur ne depend pas de la valence -> distinct.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-011,code,fr,8062ac100de0ffc2,"// Predicteur state-INVARIANT (1 arg) : l'erreur ne depend pas de la valence -> distinct.
 Func<int, double> predict_invariant = (int signal_idx) =>
 {
     // Le signal 1 est mal predit (erreur 0.4), invariant au conditionnement.
@@ -55589,11 +55589,11 @@ if (Math.Abs(rep_coup[""delta_prediction_error""] - 0.9948) > TOL_4DEC)
     throw new Exception($""ASSERT ÉCHOUÉ : coup delta_pred_err = {rep_coup[""delta_prediction_error""]:F4}, attendu 0.9948"");
 if (Math.Abs(rep_coup[""distinct""]) > TOL_4DEC)
     throw new Exception(""ASSERT ÉCHOUÉ : coup distinct != 0.0"");",,,,,,,,8062ac100de0ffc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-012,markdown,fr,3e95657e34adcc71,"**Lecture du résultat.** Les deux lignes partagent le même `delta_valence=0.995` ; seul l'écart d'erreur de prédiction change. Avec un prédicteur qui ne lit pas la valence, `delta_pred_err=0.0000` et `distinct=1.0` ; avec le re-vêtement `p̂ = 1 − π`, l'erreur suit la valence (`delta_pred_err=0.9948`) et le verdict tombe à `0.0`. Le banc peut donc échouer quand la prédiction n'est qu'un autre nom de la valence, et c'est ce qui rend informatif son verdict positif sur le premier cas.",,,,,,,,3e95657e34adcc71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-013,markdown,fr,b020d732c56e070a,"## 4. Le verdict de RÉVERSIBILITÉ — acquisition $\Leftrightarrow$ extinction
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-012,markdown,fr,3e95657e34adcc71,"**Lecture du résultat.** Les deux lignes partagent le même `delta_valence=0.995` ; seul l'écart d'erreur de prédiction change. Avec un prédicteur qui ne lit pas la valence, `delta_pred_err=0.0000` et `distinct=1.0` ; avec le re-vêtement `p̂ = 1 − π`, l'erreur suit la valence (`delta_pred_err=0.9948`) et le verdict tombe à `0.0`. Le banc peut donc échouer quand la prédiction n'est qu'un autre nom de la valence, et c'est ce qui rend informatif son verdict positif sur le premier cas.",,,,,,,,3e95657e34adcc71,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-013,markdown,fr,b020d732c56e070a,"## 4. Le verdict de RÉVERSIBILITÉ — acquisition $\Leftrightarrow$ extinction
 
 Une valence apprise doit pouvoir **s'éteindre** quand l'association est retirée (signal présenté seul). Une valence qui ne décroîtrait jamais serait un investissement figé — pathologique. Comme acquisition et extinction partagent la règle Rescorla-Wagner, présenter le signal seul ramène $\pi$ vers 0.",,,,,,,,b020d732c56e070a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-014,code,fr,a30e96b326c4018e,"// Acquisition puis extinction : meme courbe, symetrie parfaite.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-014,code,fr,a30e96b326c4018e,"// Acquisition puis extinction : meme courbe, symetrie parfaite.
 var lv2 = new LearnedValence(3, lr: 0.1);
 var acq = new List<double>();
 var ext = new List<double>();
@@ -55672,8 +55672,8 @@ if (Math.Abs(rep_ext[""extinguished_valence""]) > TOL_3DEC)
     throw new Exception($""ASSERT ÉCHOUÉ : extinguished = {rep_ext[""extinguished_valence""]:F3}, attendu 0.000"");
 if (Math.Abs(rep_ext[""reversible""] - 1.0) > TOL_3DEC)
     throw new Exception(""ASSERT ÉCHOUÉ : reversible != 1.0"");",,,,,,,,a30e96b326c4018e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-015,markdown,fr,b194b32dcb744d3a,"**Lecture du résultat.** Présenté seul après acquisition, le signal voit sa valence redescendre de `acquired=0.995` à `extinguished=0.000`. `reversible = 1.0` est un franchissement de seuils : la valence a dépassé 0.5 pendant l'acquisition, puis est passée sous 0.1 (le pointillé) pendant l'extinction. La courbe d'extinction ressemble à un miroir de l'acquisition parce que la même règle d'erreur de prédiction pilote les deux phases, vers 1 puis vers 0.",,,,,,,,b194b32dcb744d3a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-016,markdown,fr,449148dbeb9fb740,"## 5. Exercices
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-015,markdown,fr,b194b32dcb744d3a,"**Lecture du résultat.** Présenté seul après acquisition, le signal voit sa valence redescendre de `acquired=0.995` à `extinguished=0.000`. `reversible = 1.0` est un franchissement de seuils : la valence a dépassé 0.5 pendant l'acquisition, puis est passée sous 0.1 (le pointillé) pendant l'extinction. La courbe d'extinction ressemble à un miroir de l'acquisition parce que la même règle d'erreur de prédiction pilote les deux phases, vers 1 puis vers 0.",,,,,,,,b194b32dcb744d3a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-016,markdown,fr,449148dbeb9fb740,"## 5. Exercices
 
 Trois exercices pour rendre la valence apprise opératoire. Chaque stub s'exécute sans erreur (C.1) — complétez-le.
 
@@ -55682,7 +55682,7 @@ Trois exercices pour rendre la valence apprise opératoire. Chaque stub s'exécu
 Le transfert présenté ici est de *premier ordre* (source $\to$ signal neutre). Le conditionnement pavlovien admet aussi le *second ordre* : un signal déjà attractif peut transférer sa valence à un **autre** signal neutre (signal B co-occurrent avec signal A déjà conditionné, sans la source). Implémentez ce protocole et mesurez si $\pi_B$ monte (et de combien, vs le premier ordre).
 
 *Indice* : conditionnez A avec la source, puis conditionnez B « via » A en passant `source_valence=pi_A` (la valence acquise de A devient la nouvelle source).",,,,,,,,449148dbeb9fb740,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-017,code,fr,204d826b483c10ad,"// Exercice 1 : conditionnement de second ordre.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-017,code,fr,204d826b483c10ad,"// Exercice 1 : conditionnement de second ordre.
 // TODO etudiant : implementer le protocole decrit ci-dessus.
 (double, double)? result = null;  // TODO etudiant : (pi_B_second_ordre, pi_B_premier_ordre) pour comparaison
 Console.WriteLine(""Exercice 1 a completer : mesurer pi_B en second ordre vs premier ordre."");
@@ -55690,12 +55690,12 @@ if (result is not null)
 {
     Console.WriteLine($""second ordre = {result.Value.Item1:F3}, premier ordre = {result.Value.Item2:F3}"");
 }",,,,,,,,204d826b483c10ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-018,markdown,fr,f4bcca1ecef34e5d,"### Exercice 2 — Seuil de taux d'apprentissage
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-018,markdown,fr,f4bcca1ecef34e5d,"### Exercice 2 — Seuil de taux d'apprentissage
 
 Pour un budget fixé de `n_condition` présentations, il existe un **taux d'apprentissage** en dessous duquel le transfert échoue (la valence n'atteint pas 0.5). Trouvez ce seuil empiriquement pour `n_condition=50` par dichotomie.
 
 *Indice* : la convergence Rescorla-Wagner après $n$ pas donne $\pi \approx v_\text{source}(1-(1-\mathrm{lr})^n)$ ; résolvez pour le `lr` qui donne $\pi = 0.5$, puis vérifiez avec `valence_transfer_test`.",,,,,,,,f4bcca1ecef34e5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-019,code,fr,9f6e196efdd50a21,"// Exercice 2 : seuil de taux d'apprentissage pour n_condition=50.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-019,code,fr,9f6e196efdd50a21,"// Exercice 2 : seuil de taux d'apprentissage pour n_condition=50.
 // TODO etudiant : trouver lr_seuil tel que transfer_test(lrn) bascule autour.
 double? lr_seuil = null;  // TODO etudiant : valeur empirique
 Console.WriteLine(""Exercice 2 a completer : seuil de lr pour n_condition=50."");
@@ -55704,12 +55704,12 @@ if (lr_seuil is not null)
     var r = ValenceBench.ValenceTransferTest(n_signals: 4, neutral_idx: 1, source_valence: 1.0, n_condition: 50, lr: lr_seuil.Value);
     Console.WriteLine($""lr={lr_seuil.Value:F4} -> transferred={r[""transferred""]:F1}"");
 }",,,,,,,,9f6e196efdd50a21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-020,markdown,fr,47327225d1e91f06,"### Exercice 3 — Un prédicteur subtilement couplé
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-020,markdown,fr,47327225d1e91f06,"### Exercice 3 — Un prédicteur subtilement couplé
 
 Le banc de distinctness accepte un prédicteur `predict_fn(i, pi_t)`. Construire un prédicteur **partiellement** couplé — qui lit la valence mais avec un poids $\alpha \in (0,1)$ : $p̂ = \alpha (1-\pi_i) + (1-\alpha) c_i$. Pour quel $\alpha$ le verdict `distinct` bascule-t-il de 1 à 0 ? Cela quantifie *combien* de couplage il faut pour que valence et prédiction deviennent indistinguables.
 
 *Indice* : le seuil du banc est $|\Delta_\mathrm{err}| < 10^{-6}$. Calculez $\Delta_\mathrm{err}(\alpha)$ analytiquement puis confirmez en balayant $\alpha$.",,,,,,,,47327225d1e91f06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-021,code,fr,14570ee09fc2af3b,"// Exercice 3 : seuil de couplage alpha.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-021,code,fr,14570ee09fc2af3b,"// Exercice 3 : seuil de couplage alpha.
 // TODO etudiant : balayer alpha et trouver le bascule du verdict distinct.
 double? alpha_seuil = null;  // TODO etudiant : valeur de alpha ou distinct bascule
 Console.WriteLine(""Exercice 3 a completer : seuil de couplage alpha pour distinctness."");
@@ -55717,13 +55717,13 @@ if (alpha_seuil is not null)
 {
     Console.WriteLine($""alpha_seuil = {alpha_seuil.Value}"");
 }",,,,,,,,14570ee09fc2af3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-022,markdown,fr,a312078084e9e86b,"## 6. Gates de dégénérescence — ce que le verdict ne doit pas à la chance
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-022,markdown,fr,a312078084e9e86b,"## 6. Gates de dégénérescence — ce que le verdict ne doit pas à la chance
 
 Un verdict de transfert ne vaut que si un agent **sans apprentissage** ne peut pas le passer : sinon l'instrument valide n'importe quoi, et « transférable » ne veut plus rien dire. Deux témoins interrogent les bancs des sections 2 et 4 :
 
 - **G1 (témoin négatif)** — le protocole de transfert de la section 2, mais avec un animat **figé à son initialisation** : zéro pas de conditionnement (`n_condition = 0`), la règle de Rescorla-Wagner ne s'exécute jamais et toutes les valences restent nulles. Le transfert doit **échouer**. S'il réussissait, le verdict mesurerait l'initialisation, pas l'apprentissage.
 - **G2 (témoin positif)** — la thèse du carnet elle-même, élevée en verdict : sur les graines 0, 1 et 7, le transfert **et** la réversibilité (acquisition puis extinction) doivent passer partout. Une seule graine pourrait être un hasard d'échantillonnage ; des graines constantes disent une propriété du mécanisme.",,,,,,,,a312078084e9e86b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-023,code,fr,246296b4997bb941,"// G1 (temoin negatif) : animat fige a l'initialisation (aucun pas de conditionnement),
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-023,code,fr,246296b4997bb941,"// G1 (temoin negatif) : animat fige a l'initialisation (aucun pas de conditionnement),
 // meme instrument de mesure qu'en section 2. lr = 0 est refuse par le constructeur
 // (0 < lr <= 1) : la politique figee s'obtient en ne declenchant AUCUNE mise a jour.
 var rep_g1 = ValenceBench.ValenceTransferTest(
@@ -55753,8 +55753,8 @@ if (Math.Abs(rep_g1[""transferred""] - 0.0) > 0.0)
     throw new Exception($""ASSERT ÉCHOUÉ : G1 transferred = {rep_g1[""transferred""]:F4}, attendu 0.0000 (exact)"");
 if (!g1_ok)
     throw new Exception(""ASSERT ÉCHOUÉ : G1 FAIL — transferred >= 0.5 sans apprentissage"");",,,,,,,,246296b4997bb941,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-024,markdown,fr,16802c0c7a8d5f47,"**Lecture du résultat.** Sans pas de conditionnement, les six lignes du rapport restent à `0.0000` : `post_valence_neutral`, `transfer_gain` et `control_valence_unconditioned` sont nuls, donc `transferred` vaut `0.0000`, sous le seuil de 0.5, et G1 passe. Le protocole de transfert ne rend un verdict positif que si la règle d'apprentissage a réellement tourné.",,,,,,,,16802c0c7a8d5f47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-025,code,fr,99ca40781d4a9955,"// G2 (temoin positif) : la these du carnet en verdict -- transfert ET reversibilite, par graine.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-024,markdown,fr,16802c0c7a8d5f47,"**Lecture du résultat.** Sans pas de conditionnement, les six lignes du rapport restent à `0.0000` : `post_valence_neutral`, `transfer_gain` et `control_valence_unconditioned` sont nuls, donc `transferred` vaut `0.0000`, sous le seuil de 0.5, et G1 passe. Le protocole de transfert ne rend un verdict positif que si la règle d'apprentissage a réellement tourné.",,,,,,,,16802c0c7a8d5f47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-025,code,fr,99ca40781d4a9955,"// G2 (temoin positif) : la these du carnet en verdict -- transfert ET reversibilite, par graine.
 Console.WriteLine(""G2 -- valence apprise : transfert + reversibilite, par graine"");
 string entete = string.Format(""{0,6} | {1,9} | {2,14} | {3,7} | {4,7} | {5,10}"",
     ""graine"", ""transfere"", ""pi_neutre_post"", ""acquis"", ""eteint"", ""reversible"");
@@ -55798,8 +55798,8 @@ Console.WriteLine($""=> G2 {(g2_pass ? ""PASS"" : ""FAIL"")} : ""
 // Assertion : G2 doit passer sur toutes les graines
 if (!g2_pass)
     throw new Exception(""ASSERT ÉCHOUÉ : G2 FAIL — au moins une graine casse le verdict"");",,,,,,,,99ca40781d4a9955,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-026,markdown,fr,2c9c07ce8f7ba3fd,"**Lecture du résultat.** Les trois graines donnent exactement la même ligne (transfert `1.0`, `pi_neutre_post` 0.995, acquis 0.995, éteint 0.000, réversible `1.0`) et G2 passe. Ces lignes sont identiques parce que la règle ne tire rien au hasard : le générateur passé à `LearnedValence` n'intervient pas dans la mise à jour, la graine ne change donc rien au résultat. G2 mesure le mécanisme lui-même ; répéter sur plusieurs graines ne vaut ici que comme garde contre un aléa qui serait introduit plus tard.",,,,,,,,2c9c07ce8f7ba3fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-027,markdown,fr,21ea87e2d3daef08,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-026,markdown,fr,2c9c07ce8f7ba3fd,"**Lecture du résultat.** Les trois graines donnent exactement la même ligne (transfert `1.0`, `pi_neutre_post` 0.995, acquis 0.995, éteint 0.000, réversible `1.0`) et G2 passe. Ces lignes sont identiques parce que la règle ne tire rien au hasard : le générateur passé à `LearnedValence` n'intervient pas dans la mise à jour, la graine ne change donc rien au résultat. G2 mesure le mécanisme lui-même ; répéter sur plusieurs graines ne vaut ici que comme garde contre un aléa qui serait introduit plus tard.",,,,,,,,2c9c07ce8f7ba3fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-027,markdown,fr,21ea87e2d3daef08,"## Vérifiez votre compréhension
 
 Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
 
@@ -55811,7 +55811,7 @@ Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
 3. **Un prédicteur subtilement couplé** : en balayant $\alpha$ dans
    $\hat p = \alpha(1-\pi_i) + (1-\alpha)c_i$, où le verdict `distinct` bascule-t-il
    de 1 à 0 ?",,,,,,,,21ea87e2d3daef08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-028,markdown,fr,e3dd478a95facb48,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-028,markdown,fr,e3dd478a95facb48,"## À retenir
 
 La valence **apprise** complète la valence **programmée** d'ICT-12 sans s'y réduire : même formalisme ($\pi_t$), mais **acquise** par Rescorla-Wagner plutôt qu'inscrite, donc *transférable* (un neutre devient attractif par association) et *réversible* (extinction par la même règle). Et cruciallement **distincte de la prédiction** : le banc `valence_prediction_distinctness_test` rend ce verdict réfutable dans les deux sens — un prédicteur invariant satisfait `distinct`, un re-vêtement de $\pi$ par $p̂$ le fait basculer à 0.
 
@@ -55823,7 +55823,7 @@ C'est l'expérience manquante : opérationnaliser l'**investissement** thomien �
 - Question de l'expérience manquante : [#7740](https://github.com/jsboige/CoursIA/issues/7740).
 - Module `ict.learned_valence.py` : [PR #8823](https://github.com/jsboige/CoursIA/pull/8823).
 - Suites liées à l'argumentation et au jeu évolutif : [#7289](https://github.com/jsboige/CoursIA/issues/7289), [#7746](https://github.com/jsboige/CoursIA/issues/7746).",,,,,,,,e3dd478a95facb48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-029,markdown,fr,c3ec973d57655fdf,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb,cell-029,markdown,fr,c3ec973d57655fdf,"## Pour aller plus loin
 
 - [Version Python](ICT-08b-LearnedValence-Python.ipynb) : le carnet source de ce jumeau C#.
 - [ICT-12 — Champs de valence et animats](ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : le carnet mère — le champ de valence que ce conditionnement fabrique.
@@ -55868,12 +55868,12 @@ Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
    `transferred` tient-il — `approach_gain` vs `hunger_rate` dit-il « seuil » ou « pente » ?
 3. **Abstention** : face à un signal à valence négative, proposez `avoidance_fraction` —
    l'animat investit-il symétriquement dans la fuite ?",,,,,,,,a41bd1c5c4024b46,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb,31b4f7d2,markdown,fr,f2dddf4a8d5eac73,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb,31b4f7d2,markdown,fr,446d90e19bef8d6d,"## Pour aller plus loin
 
 - [ICT-12d — Action inhibée](ICT-08d-InhibitedActionAnimat-Python.ipynb) : le parallèle C2 du conditionnement — le signal qui pousse à ne pas agir.
 - [ICT-12e — Valeur de l'information](ICT-08e-Value-of-Information-Animat-Python.ipynb) : la valence rencontre la décision — combien payer pour observer avant d'agir.
-- [ICT-13 — Morphodynamique stratégique d'Axelrod](../ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) : la pregnance devient tournoi — les rencontres répétées like-to-like.
-- [Le document de cadrage de la série](../ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,f2dddf4a8d5eac73,,,,,,,,,,,,,,,
+- [ICT-13 — Morphodynamique stratégique d'Axelrod](../ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) : la pregnance devient tournoi — les rencontres répétées like-to-like.
+- [Le document de cadrage de la série](../ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,446d90e19bef8d6d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb,635ac1f4,markdown,fr,74e7f6e5eab3ffed,"## Vérifiez votre compréhension
 
 Trois exercices jalonnent ce carnet — retournez-y avant de refermer :
@@ -56022,7 +56022,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb,30423a78
 
 - [ICT-14b — Inférence active et EFE](ICT-14b-ActiveInferenceEFE-Python.ipynb) : la suite directe — l'énergie libre attendue pilote l'action, et son terme épistémique se mesure en l'ablatant.
 - [ICT-06 — La grammaire des catastrophes](ICT-06-CatastropheGrammar-Python.ipynb) : le point de consigne qui saute — une autre lecture des transitions que la surprise mesure ici.
-- [ICT-12 — Champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat 2D dont l'énergie libre de ce carnet est la continuation.
+- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat 2D dont l'énergie libre de ce carnet est la continuation.
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,449b5815d19e385d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb,2688d7b2,markdown,fr,14b5077a2b0ff0ee,"## À retenir
 
@@ -56030,14 +56030,14 @@ L'EFE pilote l'action — et le terme épistémique se mesure en l'ablatant. Sur
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb,27d3a1bd,markdown,fr,123a237c704f6ead,"## Pour aller plus loin
 
 - [ICT-14 — Énergie libre et surprise](ICT-14-FreeEnergySurprise-Python.ipynb) : le carnet mère — la surprise mesurée avant d'être anticipée.
-- [ICT-12 — Champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat dont l'EFE fait un agent actif — la lignée des corps.
+- [ICT-12 — Champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) : l'animat dont l'EFE fait un agent actif — la lignée des corps.
 - [ICT-15 — Complexité intégrée](ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) : la complexité du représentant interne, mesurée pour elle-même.
 - [Le document de cadrage de la série](ICT-0-Framing.md) pour situer ce carnet dans le parcours ICT.",,,,,,,,123a237c704f6ead,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb,83f866b3,markdown,fr,61509e7bdb06baf4,"# ICT-14c — La douleur est-elle une modélisation qui échoue ?
 
 **Notebook** : 14c
 
-**Navigation** : [Index de la série](README.md) | [ICT-12 — champs de valence et animats](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | [ICT-14 — énergie libre et surprise](ICT-14-FreeEnergySurprise-Python.ipynb) | [Hub IIT](../README.md)
+**Navigation** : [Index de la série](README.md) | [ICT-12 — champs de valence et animats](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) | [ICT-14 — énergie libre et surprise](ICT-14-FreeEnergySurprise-Python.ipynb) | [Hub IIT](../README.md)
 
 ## Objectifs d'apprentissage
 
@@ -56049,7 +56049,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipy
 
 ## Prérequis
 
-[ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) (champ de valence, animats réactif et `p_hat`) et [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) (surprise, précision causale). Le package `ict` de la série doit être importable.
+[ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) (champ de valence, animats réactif et `p_hat`) et [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) (surprise, précision causale). Le package `ict` de la série doit être importable.
 
 **Durée estimée** : ~45 min.
 
@@ -56570,7 +56570,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipy
 </details>",,,,,,,,14e9666f9142478b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb,3e7d0d90,markdown,fr,f1a55f2cd85d92c2,"## Pour aller plus loin
 
-- **Refaire le banc avec une valence apprise** : [ICT-12b — valence apprise](ICT-12-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb) remplace la valence programmée par une valence acquise, transférable et réversible. La « douleur » cesse alors d'être un paramètre du champ.
+- **Refaire le banc avec une valence apprise** : [ICT-12b — valence apprise](ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb) remplace la valence programmée par une valence acquise, transférable et réversible. La « douleur » cesse alors d'être un paramètre du champ.
 - **Lire la surprise côté système discret** : la surprise transitionnelle de `ict/free_energy.py` (`transition_surprise`, `surprise_gain`) mesure la prédictibilité d'une matrice de transition estimée sur une trajectoire — en bits, cette fois.
 - **La prédiction jumelle** : le même texte soutient que la flèche du temps va du simple au complexe. [ICT-18](ICT-18-ArrowOfTimeReversibilization-Python.ipynb) et [ICT-18b](ICT-18b-ReversibilityBudget-Python.ipynb) la mesurent en termes de réversibilité, sans la relier à une longueur de description.
 - **L'autre objet « douleur » de la série** : [ICT-47 — distillation d'un axe de douleur](lentilles/ICT-47-PainAxisDistillation-Python.ipynb) travaille dans le substrat d'un modèle de langue. Le lire à la suite de ce carnet montre à quel point les deux questions diffèrent.
