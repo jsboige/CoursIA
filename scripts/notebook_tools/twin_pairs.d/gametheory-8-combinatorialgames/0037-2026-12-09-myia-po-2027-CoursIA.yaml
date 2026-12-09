@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA
+python_sha: 63f6579554bb569d5ac15fd9af41970700017ee0
+csharp_sha: 96f79a813826f38924980c0bdc1935a7f7af60bb
+content_python_sha: 9e7401b4299aa63859351c6716d34542737fe395538b27ea4edd685dbee4eaed
+content_csharp_sha: 4c665b45e82fa5527b963b9ecba6d775bb444f3592a478d83ea37b3c07d4dbb8
+reason: 'Cote Python (et jumeau Rust, hors registre) : l''enonce de l''exercice 3
+  est corrige pour rejoindre la formulation deja portee par le C#, qui n''a donc pas
+  bouge. Le C# est le cote correct (il compare Nim(4) a S({1,3}), Grundy 0) ; modifier
+  le C# aurait propage l''erreur. Portee : 1 cellule markdown editee cote Python,
+  1 cellule de code (commentaire d''indice de l''exercice) ; re-execution complete
+  du carnet (python3, 12 cellules, 0 erreur). Le jumeau Rust est aligne a l''identique.'
+audit_kind: manual
