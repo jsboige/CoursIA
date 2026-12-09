@@ -121,8 +121,8 @@ adjacents dans les classements.
   paires se chevauchent ou sont disjointes.
 
 La progression, les durées et les détails de prérequis proviennent de l'ancien guide
-`social_choice_lean/LEAN_PREREQUISITES.md` ; son contenu pédagogique est reproduit ici,
-et cette section est désormais le point d'entrée maintenu.
+`social_choice_lean/LEAN_PREREQUISITES.md` ; cette synthèse n'en reproduit pas intégralement le
+contenu pédagogique et cette section est désormais le point d'entrée maintenu.
 
 ## Prérequis vérifiables (~10 minutes)
 
