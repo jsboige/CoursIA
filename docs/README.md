@@ -40,6 +40,7 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/series-environment.md](reference/series-environment.md) | Installation de l'environnement des séries `Search` et `SymbolicAI` (procédure + contrôle exécutable `scripts/environment/check_series_environment.py`) — issue #31231 |
 | [reference/exercise-key.md](reference/exercise-key.md) | Clé unique d'exercice — identité d'un exercice de TP hors classe et hors numérotation de classe, mesure sur le catalogue de cohorte (0 collision d'ancre sur 849 exercices) ; organe `scripts/notebook_tools/exercise_key.py` ; conception et garde inter-classes de l'issue #31232 |
 | [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
@@ -183,6 +184,8 @@ Documentation détaillée de l'infrastructure GenAI (ComfyUI, Docker, modèles l
 | [genai/pt16-sleep-dreaming-pre-enregistrement.md](genai/pt16-sleep-dreaming-pre-enregistrement.md) | Pré-enregistrement PT-16 Sleep/Dreaming — 4 stades (wake/consolidation/dreaming + témoins randomisés) sous SAE officiel Qwen3-1.7B×W32K, gates G1–G5 tri-état (#27376) |
 | [genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md](genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md) | Pré-enregistrement PT-16 volet B — consolidation réversible des mémoires : cartographie des mécanismes #23175/#14623/#13737/#11554, pilote en lecture seule à quatre bras (mémoire existante, résumé simple, proposition consolidée, témoin négatif), 12 tâches réservées, 12 items protégés, gates G0–G5 (#27376) |
 | [genai/pt16-sleep-dreaming-memoire-pilote.md](genai/pt16-sleep-dreaming-memoire-pilote.md) | Pilote de consolidation des mémoires — passe de référence du volet B : quatre bras notés hors ligne, résultats publiés tels quels (passe invalide sur le plafond de sortie, aucune promotion), écarts au protocole scellé et témoins (#27376) |
+| [genai/pt16-sleep-poids-protocole.md](genai/pt16-sleep-poids-protocole.md) | Pré-enregistrement PT-16 volet A — consolidation des poids à l'échelle jouet : onze bras, six gabarits, portes G0/G1/G2, huit hypothèses, protocole scellé avant l'instrument (#27376) |
+| [genai/pt16-sleep-poids-resultats.md](genai/pt16-sleep-poids-resultats.md) | Pilote volet A — calibrage de la graine 1000 : porte de pré-entraînement échouée, pilote non interprétable publié tel quel, diagnostic par quatre sondes et proposition de v1.3 (#27376) |
 | [genai/3d-enveloppe-vram-8go.md](genai/3d-enveloppe-vram-8go.md) | Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go — pic VRAM et débit mesurés |
 
 ## QuantConnect (docs/qc/)

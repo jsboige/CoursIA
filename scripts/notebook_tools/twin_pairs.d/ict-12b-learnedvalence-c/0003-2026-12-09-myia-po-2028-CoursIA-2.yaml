@@ -1,0 +1,15 @@
+date: '2026-12-09'
+by: myia-po-2028:CoursIA-2
+python_sha: 9c1378eb13ab70d826c19dfa045d3380ad8dda5a
+csharp_sha: c6933d979df14ce200fd9f7daac4b8c401f1ed9f
+content_python_sha: 9b444807fb4120afa1c44655889715074aa63ec04b9159531c76a95e45c0461b
+content_csharp_sha: ac1e87dbda28ac746fce2a9239c4836435a5fab84b4da3d8dede9593d04df634
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : aucun compteur bouge ; sections ajoutees : ict08b valence apprise transferable
+  reversible lexperience manquante ; sections retirees : ict12b valence apprise transferable
+  reversible lexperience manquante ; csharp : aucun compteur bouge ; sections ajoutees
+  : ict08b valence apprise transferable reversible lexperience manquante ; sections
+  retirees : ict12b valence apprise transferable reversible lexperience manquante.
+  Parite structurelle plausible ; cette mesure est structurelle : elle ne compare
+  ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured
