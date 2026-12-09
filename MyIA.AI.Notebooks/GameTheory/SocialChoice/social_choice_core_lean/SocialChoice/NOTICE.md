@@ -11,11 +11,11 @@ It is derived from multiple open-source projects and academic work.
 > 2026-11-02 (#24183, T1) ; le répertoire entier est descendu du hub `game_theory_lean` vers
 > `GameTheory/SocialChoice/social_choice_core_lean` le 2026-11-08 (#24183, T3) — 21
 > renommages R100, contenu inchangé. Son ancien emplacement `social_choice_lean/` n'en garde
-> plus que **trois documents** (`README`, `STATUS`, `LEAN_PREREQUISITES`). Leurs contenus
-> pédagogiques et de conception sont désormais reproduits dans le [curriculum de formalisation
-> symbolique](../../../../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours)
-> et le [README canonique du lake](../README.md#choix-de-conception-et-sources) ; la table de
-> préservation et ses références de lignes sont conservées dans le [README de la coquille](../../../social_choice_lean/README.md).
+> plus que **trois documents** (`README`, `STATUS`, `LEAN_PREREQUISITES`). Le guide de parcours
+> est intégré au [curriculum de formalisation symbolique](../../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours).
+> Le README canonique de ce lake documente ses choix de conception et le portage Lean 3 → Lean 4
+> ([README](../README.md#choix-de-conception-et-sources), mesure détaillée dans [cette notice](#asouther4lean-social-choice-lean-3)).
+> La table de préservation et ses références de lignes restent dans le [README de la coquille](../../../social_choice_lean/README.md).
 > La coquille documentaire reste en place pendant la reprise de ses liens entrants et de la
 > navigation du hub et du site (tranche T3 de #24183).
 >

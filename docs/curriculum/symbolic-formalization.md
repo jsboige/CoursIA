@@ -59,9 +59,8 @@ typeclasses (`Fintype`, `DecidableEq`) et tactiques de base (`intro`, `exact`, `
 ### Parcours 2 — Intermédiaire : Mathlib pour le choix social (30–38 h)
 
 **Public et objectif.** Parcours 1 achevé (ou expérience équivalente), avec maîtrise
-des mathématiques discrètes, relations d'ordre et ensembles finis. Lire toutes les
-
-définitions et la majorité des preuves de `Basic.lean` et `Voting.lean`, ainsi que les
+des mathématiques discrètes, relations d'ordre et ensembles finis. Lire les définitions et
+la majorité des preuves de `Basic.lean` et `Voting.lean`, ainsi que les
 énoncés d'Arrow et de Sen. Pour reproduire les preuves existantes, prévoir 45–55 h
 supplémentaires, principalement pour Arrow.
 
