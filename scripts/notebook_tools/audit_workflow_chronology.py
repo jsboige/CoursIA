@@ -82,6 +82,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 # Marqueurs de chronologie de livraison. Le premier groupe (renvois EPIC/PR/
 # issue + numéro en parenthèse) est la signature : un carnet pédagogique ne
@@ -146,6 +147,29 @@ MARKERS = [
 SKIP_DIRS = {"_archive", "archive", ".ipynb_checkpoints", "node_modules"}
 
 
+def strip_accents(text: str) -> str:
+    """Texte sans diacritiques, de MEME LONGUEUR que l'original.
+
+    Les motifs de l'organe sont ecrits sans accent (« livre », « depose »,
+    « portee ») ; or le corpus est francais : « livre par #12749 »,
+    « portee par #28738 », « deposees par #17912 ». Sans normalisation, ces
+    formes restaient muettes -- mesure de la review ai-01 du 2026-12-09 sur
+    #31309 : 7 occurrences accentuees contre 6 sans accent sur
+    `MyIA.AI.Notebooks/**`.
+
+    La longueur est preservee (un caractere precompose -> sa base), donc les
+    offsets du match restent valides sur le texte d'origine : l'extrait
+    cite dans le rapport garde ses accents.
+    """
+    folded = []
+    for char in unicodedata.normalize("NFC", text):
+        if unicodedata.combining(char):
+            continue
+        decomposition = unicodedata.normalize("NFKD", char)
+        folded.append(decomposition[0] if decomposition else char)
+    return "".join(folded)
+
+
 def iter_notebooks(path: str):
     """Yield les chemins de carnets .ipynb sous ``path`` (fichier ou répertoire)."""
     if os.path.isfile(path):
@@ -169,7 +193,7 @@ def scan_notebook(path: str):
             continue
         text = "".join(cell.get("source", []))
         for name, rx in MARKERS:
-            for m in rx.finditer(text):
+            for m in rx.finditer(strip_accents(text)):
                 start = max(0, m.start() - 24)
                 end = min(len(text), m.end() + 24)
                 snippet = text[start:end].replace("\n", " ").strip()

@@ -183,6 +183,20 @@ class TestFormesMuettes:
         names = [n for _, n, _ in mod.scan_notebook(str(p))]
         assert "livraison_participe" in names
 
+    def test_forme_accentuee_de_la_passe_de_livraison(self, tmp_path):
+        # « livré par #12749 », « portée par #28738 », « déposées par #17912 » :
+        # les formes accentuees doivent etre vues comme les formes sans
+        # accent (review ai-01 du 2026-12-09 sur #31309).
+        p = _write(tmp_path, "h5b.ipynb", [
+            ("markdown", "Ce carnet est livré par #12749, la suite est portée par #28738."),
+        ])
+        hits = mod.scan_notebook(str(p))
+        names = [n for _, n, _ in hits]
+        assert names.count("livraison_participe") == 2
+        # L'extrait cite garde ses accents : la normalisation preserve la
+        # longueur, donc les offsets du match restent valides sur l'original.
+        assert any("livré par #12749" in snippet for _, _, snippet in hits)
+
     def test_origine_de_livraison(self, tmp_path):
         # « Carnet issu de l'EPIC #19960 » — l'origine d'un grain.
         p = _write(tmp_path, "h6.ipynb", [
