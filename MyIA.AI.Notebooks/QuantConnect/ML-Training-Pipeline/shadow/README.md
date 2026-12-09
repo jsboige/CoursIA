@@ -227,6 +227,19 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
     --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
 ```
 
+### Stabilité de la corrélation
+
+`scripts/league_corr_stability.py` demande si une corrélation lue dans le passé reste utile au trimestre suivant, sur le pool et aux décisions trimestrielles de la relégation (section suivante). Il pose deux questions séparées :
+
+- **P, persistance** : à chaque décision, les paires du quintile bas de corrélation passée (104 semaines, au moins 52 communes) restent-elles moins corrélées que l'ensemble des paires sur le trimestre suivant ? Le script rend l'écart moyen, sa rétention (la part de l'écart passé qui subsiste) et le plafond de bruit de cette rétention, c'est-à-dire la rétention attendue si les corrélations vraies ne bougeaient pas ;
+- **Q, qualité** : les poches peu corrélées au reste du pool font-elles, seules, un Sharpe plus faible au trimestre suivant ? Le script rend la corrélation de Spearman entre la corrélation passée moyenne d'une poche et son Sharpe du trimestre suivant, puis la même lecture avec le score de formation.
+
+Chaque question est testée par inversion de signe sur les valeurs par décision, avec Holm sur les deux. Une série plate sur une fenêtre (poche en liquide) n'a pas de corrélation : ses paires sortent de la décision, et le rapport donne le nombre de paires et de poches mesurables. Protocole et grille pré-inscrits dans #31325 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_corr_stability.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Relégation trimestrielle des poches
 
 `scripts/league_relegation.py` rejoue, sur les mêmes séries hebdomadaires, un panier de M poches où les plus faibles au Sharpe des 52 dernières semaines cèdent leur place à des challengers à chaque fin de trimestre. Le panier est comparé à quatre règles : détenir tout le pool, garder les meilleures choisies une fois, sortir une poche de son enveloppe historique, remplacer au hasard (témoin négatif). Le protocole, les seuils et les verdicts sont pré-inscrits dans #30403 ; la mesure et son verdict sont dans le body de la PR qui a livré le script.
