@@ -301,7 +301,7 @@ from typing import Optional
 # traitement de la passe `--apply`, la borne `--max-removals`, les motifs de
 # refus, le compte des evenements, la forme du rapport, le RENDU texte de la
 # passe) sort dans `scripts/ci/prune_worktree_decision.py` : l'organe ne doit
-# pas grossir (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+# pas grossir (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import prune_worktree_decision as prune_decision
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)

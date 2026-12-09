@@ -68,7 +68,7 @@ from typing import Sequence
 # #26364 (tranche T7) : la COUPE DE DECISION de la conversion des mesures en
 # rangees publiees sort dans `scripts/ci/k_trajectory_seed_landscape.py` :
 # l'organe ne doit pas grossir (cliquet de taille
-# `scripts/ci/script_size_ceilings.json`). Le module est PUR : ni reseau,
+# `scripts/ci/script_size_ceilings.d/`). Le module est PUR : ni reseau,
 # ni disque, ni horloge, ni journal.
 try:
     import k_trajectory_seed_landscape as seed_landscape

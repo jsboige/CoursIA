@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/nit_reserve_rubric.py",
+  "lines": 287,
+  "note": "Lecture STRUCTURELLE des reserves ENUMEREES par les revues de persona (rubrique `## Reserves`, `## Ce qui bloque`, items `R1` / `Reserve n`) : le filet de B.0 reconnait un marquage LITERAL, les revues de persona n'emettent pas leurs reserves avec ces mots. Module NEUF de #30594 : il porte son propre plafond (287 lignes) pour que la lecture puisse grossir sans faire grossir l'organe (modele nit_markers #27882). Doctrine #14682 : le module lit la STRUCTURE (rubrique, etiquette, gravite posee par la persona), jamais du vocabulaire de prose -- « la prose sur-accuse d'un facteur 5 » ; le contrat reste cote EMISSION. Garde-fous mesures sur le corpus reel : item explicitement traite, item qualifie mineur / info / non bloquant, verdict POSITIF de la revue (`Decision : mergeable`), et le cas de la revue du COORDINATEUR qui leve les reserves en les nommant (#30350), qui n'est pas une enumeration."
+}
