@@ -67,3 +67,20 @@ def test_incomplete_entry_refused_by_loader(tmp_path: Path) -> None:
 def test_contracts_for_entry_matches_exposes() -> None:
     assert [c["id"] for c in contracts_for_entry(MGS_NOTEBOOK)] == ["mgs-tsp-optimize"]
     assert contracts_for_entry("Search/Part1-Foundations/x.ipynb") == []
+
+
+def test_unknown_root_field_is_refused() -> None:
+    # additionalProperties: false — un champ inconnu en racine est refuse.
+    contract = _load_real_contract()
+    contract["champ_inconnu"] = "x"
+    problems = validate_contract(contract)
+    assert any("inconnu" in p for p in problems)
+
+
+def test_duplicate_exposes_is_refused() -> None:
+    # uniqueItems sur exposes — un doublon est refuse.
+    contract = _load_real_contract()
+    exposes = contract["exposes"]
+    contract["exposes"] = [exposes[0], exposes[0]]
+    problems = validate_contract(contract)
+    assert any("doublon" in p for p in problems)

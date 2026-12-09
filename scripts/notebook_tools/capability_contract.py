@@ -52,6 +52,15 @@ REQUIRED_TOP_LEVEL = (
 INPUT_FIELDS = ("name", "type")
 COST_DIMENSIONS = ("time_bound_seconds", "memory", "credits", "calls")
 
+# Cles autorisees par niveau — portee des `additionalProperties: false` du
+# schema : le validateur rejette tout champ hors de ces ensembles, comme
+# jsonschema le ferait.
+ROOT_KEYS = frozenset(REQUIRED_TOP_LEVEL)
+COST_KEYS = frozenset(COST_DIMENSIONS)
+EFFECT_KEYS = frozenset({"expected", "side_effects"})
+INPUT_KEYS = frozenset({"name", "type", "required", "description", "bounds"})
+PERMISSION_KEYS = frozenset({"idempotent", "recovery", "permissions"})
+
 
 def validate_contract(contract: Any) -> list[str]:
     """Valide une entree de contrat. Renvoie la liste des manques (vide = valide).
@@ -64,6 +73,9 @@ def validate_contract(contract: Any) -> list[str]:
         return ["le contrat doit etre un objet JSON"]
 
     problems: list[str] = []
+    unknown_top = [k for k in contract if k not in ROOT_KEYS]
+    if unknown_top:
+        problems.append("champs inconnus en racine : " + ", ".join(sorted(unknown_top)))
     if contract.get("schema") != 1:
         problems.append("schema doit valoir 1")
 
@@ -78,8 +90,11 @@ def validate_contract(contract: Any) -> list[str]:
     exposes = contract.get("exposes")
     if not isinstance(exposes, list) or not exposes:
         problems.append("exposes absent ou vide (chemins de carnets qui l'exposent)")
-    elif not all(isinstance(p, str) and NB_PATH_PATTERN.match(p) for p in exposes):
-        problems.append("exposes : chaque element doit etre un chemin de carnet du catalogue")
+    else:
+        if not all(isinstance(p, str) and NB_PATH_PATTERN.match(p) for p in exposes):
+            problems.append("exposes : chaque element doit etre un chemin de carnet du catalogue")
+        if all(isinstance(p, str) for p in exposes) and len(set(exposes)) != len(exposes):
+            problems.append("exposes : doublons (uniqueItems) — chaque chemin une fois")
 
     preconditions = contract.get("preconditions")
     if not isinstance(preconditions, list):
@@ -93,6 +108,9 @@ def validate_contract(contract: Any) -> list[str]:
             if not isinstance(inp, dict):
                 problems.append(f"inputs[{i}] : objet attendu")
                 continue
+            unknown_inp = [k for k in inp if k not in INPUT_KEYS]
+            if unknown_inp:
+                problems.append(f"inputs[{i}] : champ(s) inconnu(s) : " + ", ".join(sorted(unknown_inp)))
             for field in INPUT_FIELDS:
                 if not isinstance(inp.get(field), str) or not inp.get(field):
                     problems.append(f"inputs[{i}].{field} absent (chaine non vide)")
@@ -102,13 +120,20 @@ def validate_contract(contract: Any) -> list[str]:
     cost = contract.get("cost")
     if not isinstance(cost, dict):
         problems.append("cost absent (objet)")
-    elif not any(dim in cost for dim in COST_DIMENSIONS):
-        problems.append("cost : aucune dimension declaree (time_bound_seconds/memoy/credits/calls)")
+    else:
+        unknown_cost = [k for k in cost if k not in COST_KEYS]
+        if unknown_cost:
+            problems.append("cost : champ(s) inconnu(s) : " + ", ".join(sorted(unknown_cost)))
+        if not any(dim in cost for dim in COST_DIMENSIONS):
+            problems.append("cost : aucune dimension declaree (time_bound_seconds/memory/credits/calls)")
 
     effects = contract.get("effects")
     if not isinstance(effects, dict):
         problems.append("effects absent (objet expected + side_effects)")
     else:
+        unknown_effects = [k for k in effects if k not in EFFECT_KEYS]
+        if unknown_effects:
+            problems.append("effects : champ(s) inconnu(s) : " + ", ".join(sorted(unknown_effects)))
         if not isinstance(effects.get("expected"), list) or not effects.get("expected"):
             problems.append("effects.expected absent ou vide")
         if not isinstance(effects.get("side_effects"), list):
@@ -144,10 +169,15 @@ def validate_contract(contract: Any) -> list[str]:
     if not isinstance(permissions, dict):
         problems.append("permissions absent (objet idempotent + recovery)")
     else:
+        unknown_perm = [k for k in permissions if k not in PERMISSION_KEYS]
+        if unknown_perm:
+            problems.append("permissions : champ(s) inconnu(s) : " + ", ".join(sorted(unknown_perm)))
         if not isinstance(permissions.get("idempotent"), bool):
             problems.append("permissions.idempotent absent (bool)")
         if not isinstance(permissions.get("recovery"), str) or not permissions.get("recovery"):
             problems.append("permissions.recovery absent (modalite de reprise)")
+        if "permissions" in permissions and not isinstance(permissions["permissions"], list):
+            problems.append("permissions.permissions doit etre une liste de chaines")
 
     return problems
 
@@ -174,6 +204,14 @@ def load_contracts(registry_path: Path | str = DEFAULT_CONTRACTS_PATH) -> list[d
     return contracts
 
 
+# Cache du registre en voie fail-ouverte, cle (chemin, mtime). Le generateur
+# appelle contracts_for_entry() pour CHAQUE entree du catalogue (~2252 par
+# generation) : sans cache, le registre y serait relu, reparse et revalide a
+# chaque entree. Le mtime comme cle rend le cache correct : un registre modifie
+# entre deux appels est recharge, un registre stable ne l'est qu'une fois.
+_LENIENT_CACHE: dict[str, tuple[float, list[dict]]] = {}
+
+
 def load_contracts_lenient(registry_path: Path | str = DEFAULT_CONTRACTS_PATH) -> list[dict]:
     """Voie du generateur : renvoie les contrats VALIDES, saute les incomplettes.
 
@@ -181,8 +219,18 @@ def load_contracts_lenient(registry_path: Path | str = DEFAULT_CONTRACTS_PATH) -
     echouer sur le registre des contrats (meme convention que le registre des
     roles pedagogiques). Les entrees incomplettes sont deja refusees en amont
     par ``load_contracts`` (CLI ``--check``, tests, couverture).
+
+    Le resultat est cache par (chemin, mtime) : le generateur appelle cette voie
+    une fois par entree du catalogue, le registre n'est relu que s'il a change.
     """
     path = Path(registry_path)
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return []  # registre absent -> liste vide (fail-ouvert)
+    cached = _LENIENT_CACHE.get(str(path))
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
         contracts = doc.get("contracts", [])
@@ -190,7 +238,9 @@ def load_contracts_lenient(registry_path: Path | str = DEFAULT_CONTRACTS_PATH) -
         return []
     if not isinstance(contracts, list):
         return []
-    return [c for c in contracts if isinstance(c, dict) and not validate_contract(c)]
+    result = [c for c in contracts if isinstance(c, dict) and not validate_contract(c)]
+    _LENIENT_CACHE[str(path)] = (mtime, result)
+    return result
 
 
 def contracts_for_entry(rel_path: str) -> list[dict]:

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jsboige/CoursIA/schemas/capability-contract.schema.json",
+  "$id": "https://github.com/jsboige/CoursIA/docs/curriculum/capability-contract.schema.json",
   "title": "Contrat de capacite CoursIA",
   "description": "Contrat de capacite attache a la CAPACITE (et non au service ni au carnet). Six groupes de champs obligatoires : un agent doit pouvoir decider, depuis le catalogue seul, si la capacite s'applique, ce qu'elle coute, ce qu'elle change et comment elle echoue. Une entree incomplete est REFUSEE par le validateur (scripts/notebook_tools/capability_contract.py).",
   "type": "object",
