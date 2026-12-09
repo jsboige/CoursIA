@@ -12,7 +12,7 @@ It is derived from multiple open-source projects and academic work.
 > `GameTheory/SocialChoice/social_choice_core_lean` le 2026-11-08 (#24183, T3) — 21
 > renommages R100, contenu inchangé. Son ancien emplacement `social_choice_lean/` n'en garde
 > plus que **trois documents** (`README`, `STATUS`, `LEAN_PREREQUISITES`). Le guide de parcours
-> est intégré au [curriculum de formalisation symbolique](../../../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours).
+> est intégré au [curriculum de formalisation symbolique](../../../../../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours).
 > Le README canonique de ce lake documente ses choix de conception et le portage Lean 3 → Lean 4
 > ([README](../README.md#choix-de-conception-et-sources), mesure détaillée dans [cette notice](#asouther4lean-social-choice-lean-3)).
 > La table de préservation et ses références de lignes restent dans le [README de la coquille](../../../social_choice_lean/README.md).
