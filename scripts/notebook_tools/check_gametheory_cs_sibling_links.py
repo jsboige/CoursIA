@@ -38,16 +38,25 @@ On applique ensuite, lien par lien, les quatre conditions du périmètre :
 
 Un lien satisfaisant les quatre est un **finding** : le lecteur d'un jumeau C# y
 est renvoyé vers la version Python d'un frère dont la version C# est disponible.
-Le finding est clé sur la **paire** (carnet source, carnet cible) — dédoublonné :
-plusieurs liens identiques vers la même cible comptent une fois, pour que la
-baseline reste stable.
+Le finding est clé sur le **tuplet** (carnet source, carnet cible, **libellé**) —
+dédoublonné : le libellé fait partie de la clé car l'issue compte en **occurrences**
+(« 205 liens ») ; un même (source, cible) portant deux libellés distincts compte
+donc deux findings, et seuls les doublons byte-identiques s'effondrent, ce qui
+garde la baseline stable.
 
 Ce qui est volontairement hors périmètre
 -----------------------------------------
 - les liens vers des séries hors GameTheory (la regex ne capte que `GameTheory-`) ;
 - les cibles **sans** jumeau C# : là, le critère #28707 veut **rester** sur le
   Python (pas de jumeau C# à pointer) ;
-- les liens de langue et le propre jumeau Python (conditions 3-4).
+- les liens de langue et le propre jumeau Python (conditions 3-4) ;
+- les liens **inter-dossier** (cible contenant un `/`) : la condition 1 impose un
+  frère « du même dossier » — prescription littérale de l'issue #30244 et de sa
+  commande `git grep` (arrêtée à `GameTheory-[^)]*\.ipynb`). Deux liens du corpus
+  en relèvent (`16j-Screening-Loyer-Information-CSharp` → `17b-Asymmetric-
+  Information-Python`, `22-Jeux-Stochastiques-Shapley-CSharp` → `17e-Bayesian-
+  Persuasion-Python`) : de vrais liens de la classe, mais hors périmètre par
+  conception ; les couvrir élargirait la condition 1 (suivi, pas cette PR).
 
 Modes (convention check_notebook_nav_chain.py)
 -----------------------------------------------
