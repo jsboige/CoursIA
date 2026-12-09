@@ -13,13 +13,7 @@ S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur 
 
 ## Prémisse d'identité — une lane = un agent actif (HARD, #14323)
 
-Le protocole suppose **un seul agent actif par couple `machine:workspace`**. Un second processus (cron chevauché, session interactive parallèle) sous la même lane est indiscernable du premier : `check_lane_claim.py` traite leur claim commun comme une reprise légitime.
-
-- `CLEAR` signifie uniquement **« aucune autre lane ne bloque ce grain ou ces chemins »**. Il ne prouve ni « aucun autre processus travaille », ni « aucun travail de ma propre lane n'est en cours ».
-- La voie retenue est de **restaurer cette prémisse opérationnelle** : un cron/session actif par lane, sans ajouter d'identité de processus au format de claim.
-- Avant de démarrer une seconde session sous la même lane, arrêter ou laisser finir la première. Si un chevauchement est découvert, ne pas éditer : coordonner les deux sessions et conserver un seul propriétaire actif.
-
-Le détail et les alternatives écartées sont consignés dans [lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#identité-de-lane-et-collisions-intra-lane-14323).
+Le protocole suppose **un seul agent actif par couple `machine:workspace`** : un second processus sous la même lane est indiscernable du premier. `CLEAR` ne prouve que **« aucune autre lane ne bloque ce grain ou ces chemins »** — ni qu'aucun autre processus travaille, ni qu'aucun travail de ma propre lane n'est en cours. **Avant de démarrer une seconde session sous la même lane, arrêter ou laisser finir la première** ; chevauchement découvert → ne pas éditer, coordonner et garder un seul propriétaire actif. Voie retenue, alternatives écartées : [lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#identité-de-lane-et-collisions-intra-lane-14323).
 
 ## Règle HARD — côté coordinateur (ai-01)
 
@@ -29,16 +23,16 @@ Le détail et les alternatives écartées sont consignés dans [lane-claim-detai
 
 ## Forme canonique de la clause `paths:` (résumé)
 
-Quatre règles la rendent matchable — toute déviation = scope mort = epic-wide (fail-CLOSED) :
+Toute déviation = **scope mort = epic-wide (fail-CLOSED)** :
 
 | Forme | Canonique | Cassé |
 | --- | --- | --- |
 | Annotation tiret | `paths: a/**, b/** -- 2026-08-11T18:10Z` | pas de ` -- ` |
-| Annotation parenthèse | `paths: a/** (Phase 2, tranche A)` | parenthèse collée (sans espace) = filename légitime préservé |
-| Accolades | `paths: search-{6,8,9}-*.yaml` (fnmatch n'a pas `{a,b}`) | accolade non fermée |
-| `--paths` CLI | `gh issue comment N --body-file body.md --paths g1 --paths g2` | `--paths ` seul avec valeur vide |
+| Annotation parenthèse | `paths: a/** (Phase 2, tranche A)` | parenthèse collée = filename préservé |
+| Accolades | `paths: search-{6,8,9}-*.yaml` | accolade non fermée (fnmatch n'a pas `{a,b}`) |
+| `--paths` CLI | `gh issue comment N --body-file b.md --paths g1 --paths g2` | `--paths` à valeur vide |
 
-**Marqueurs qui portent la clause** : `[CLAIMED]`, `[CLAIMED-AMEND]`, `[RELEASED]`, `[DELIVERED]`, `[OVERRIDE]`. Sur `[DELIVERED]`, la clause compte : tant que la PR est **ouverte ou mergée**, le marqueur redevient une occupation bornée à ce périmètre (sémantique v2) ; sans clause, il relocke l'issue entière en epic-wide. Livrer une tranche avec `paths:` ne referme donc pas l'umbrella aux autres lanes (#22445).
+**Marqueurs qui portent la clause** : `[CLAIMED]`, `[CLAIMED-AMEND]`, `[RELEASED]`, `[DELIVERED]`, `[OVERRIDE]`. Sans clause `paths:`, le marqueur relocke l'issue entière en epic-wide ; sur `[DELIVERED]`, une clause borne l'occupation à la durée de vie de la PR ouverte ou mergée (sémantique v2) — livrer une tranche avec `paths:` ne referme donc pas l'umbrella (#22445).
 
 **Détails, table étendue, déviations sémantiques (#12740), références organe** : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#forme-canonique-de-la-clause-paths-10597-10958-11064-12052).
 

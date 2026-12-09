@@ -6,5 +6,6 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: Les deux carnets implémentent les mécanismes pédagogiques de Walsh, Sinkhorn et recherche discrète avec les mêmes instances et budgets ; Math.NET effectue les moindres carrés du port C#.
   known_differences:
+    - Le demi Python porte une cellule de navigation qui renvoie vers `SL-12c-PavlovDLS-Reproduction-Python` (volet 2 de #29329) ; le demi C# ne porte pas ce lien — son ensemble de liens de navigation n'a pas été réécrit.
     - Les générateurs aléatoires Python et .NET diffèrent ; les résultats stochastiques ne coïncident pas nécessairement graine par graine.
     - Le calcul naïf C# évalue les mêmes termes sans allouer la matrice complète ; les figures C# sont des SVG statiques.
