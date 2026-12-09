@@ -160,4 +160,14 @@ Déporté de `.claude/rules/lane-claim-protocol.md` — amincissement #29600, tr
 
 Sur la prémisse d'identité : un second processus (cron chevauché, session interactive parallèle) sous la même lane est indiscernable du premier — `check_lane_claim.py` traite leur claim commun comme une reprise légitime. La voie retenue est de restaurer cette prémisse opérationnelle — un cron/session actif par lane — sans ajouter d'identité de processus au format de claim.
 
+### slim-29600-tranche4c-2026-12-09
+
+Compression complémentaire du même fichier (tranche 4c) : **5 170 → 4 754 octets** de surface mesurée (`measure_autoloaded_harness.py` : surface auto-chargée 83 839 → 83 423 o ; `check_harness_weight_delta` : aucune croissance, aucune surface disparue).
+
+Ce qui part : les énumérations de gestes déjà couvertes par « avant tout geste », les rappels de forme redondants, les libellés de liens répétés et la puce finale du « Voir aussi » qui doublait le pointeur de tête.
+
+Ce qui reste dans la règle, chacun en une phrase : les sept points HARD (worker 0-4, coordinateur 5-7), la prémisse d'identité, la qualification exacte de `CLEAR` (« ni qu'aucun travail de ma propre lane n'est en cours »), le fail-CLOSED du scope, la borne du `[DELIVERED]` sur l'umbrella, la table des quatre formes et le locus (« seul le commentaire d'issue fait foi cross-lane »).
+
+Vérifié : `check_rule_inventory.py` OK en mode ÉTAT et en mode DELTA ; 58 tests verts (`test_check_rule_inventory`, `test_dwell_rule_matches_organ`, `test_measure_autoloaded_harness`).
+
 Sur la table des formes : la parenthèse collée (sans espace après `paths:`) n'est pas une annotation mais un filename légitime préservé par le parseur ; l'accolade non fermée échoue parce que fnmatch ne connaît pas `{a,b}` ; `--paths` seul avec valeur vide est rejeté. Sur `[DELIVERED]`, la clause redevient une occupation bornée au périmètre de la PR tant qu'elle est ouverte ou mergée (sémantique v2) ; sans clause, elle relocke l'issue entière en epic-wide.
