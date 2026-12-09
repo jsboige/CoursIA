@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/catalog_git_metadata.py",
+  "lines": 571,
+  "note": "Construction des metadonnees git du catalogue : cible T7 (second rang). Module NEUF extrait de `scripts/notebook_tools/generate_catalog.py` dans cette PR (#26364, tranche T7) : il porte son propre plafond (571 lignes) pour que la couche de DECISION puisse grossir sans faire grossir l organe (modele nit_rapport #27874, nit_why_alive #28924). Le module est PUR : ni reseau, ni disque, ni horloge, ni journal -- il calcule le catalogue et ses compteurs a partir de donnees recues en parametre (les commits de `git log`, les lignes du registre des renommages, les frontieres de greffe), et l organe applique. Le contrat observable est inchange : memes entrees, memes cles dans le meme ordre, memes messages, meme code de sortie -- controle par un harnais d equivalence (l organe d origin/main contre l organe d apres, sur douze fixtures) et par les 45 tests de `scripts/tests/test_catalog_git_metadata.py`, dont un qui prouve la purete du module sur son ARBRE SYNTAXTIQUE."
+}

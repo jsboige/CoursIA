@@ -35,11 +35,37 @@ Marqueurs (taxonomie #14442, focale sur la livraison) :
 - ``livré / livrée / livrée(s)`` accolé à un numéro ou à ``sur main`` —
   past-participe de livraison.
 
+Depuis #31308, la **forme** du renvoi n'est plus exigée : le mot-clé et le
+numéro sont séparés par un **séparateur interposé** (ponctuation markdown,
+deux-points, crochet de lien) au lieu d'être collés. Cela rend détectables
+les écritures que la version collée laissait muettes :
+
+- ``**Issue** : #N`` et ``**Epic** : #N`` (emphase + deux-points) ;
+- ``EPIC [#N](url)`` (lien markdown) ;
+- ``de l'Epic **#N (…)**`` (marqueur scindé : le mot-clé et le numéro sont
+  deux items distincts du tableau ``source`` de la cellule, concatenés sans
+  séparateur par la lecture) ;
+- le vocabulaire de livraison **non collé** : ``pilote #N``, ``triptyque #N``,
+  ``mandat #N``, ``tranche #N``, ``grain #N``, ``pli #N``, ``jalon #N``,
+  ``ticket #N`` (liste fermée, calée sur les occurrences réelles du corpus) ;
+- le passé de livraison suivi d'un numéro : ``déposées par #N`` ;
+- l'origine de livraison : ``issu de #N``.
+
+La casse mixte des mots-clés d'EPIC et d'issue était **déjà** couverte
+(``re.IGNORECASE``) ; le seul motif case-sensitive était ``PR``, qui admet
+désormais les deux écritures.
+
 Faux positifs évités : un pointeur de carnet **sans** numéro (« voir GT-3b »,
 « les murs de GT-3b ») ne matche pas ; « promesse livrée à Colonne » (prose
 française courante) ne matche pas (pas de numéro accolé). Un carnet qui
 **enseigne** git peut citer une issue en exemple : un tel passage se classe
 PEDAGOGIQUE à la lecture, il n'est pas supprimé.
+
+Limites assumées (mesurées, voir #31308) : le **numéro nu** (``#NNNN`` sans
+mot-clé) et le **lien markdown vers le tracker** (``[#N](https://.../issues/N)``)
+ne sont pas des marqueurs de cet organe — ils relèvent d'un balayage distinct,
+l'un comme l'autre trop larges pour un audit manuel (532 et 131 occurrences
+sur la série ``SymbolicAI/Lean/``).
 
 Usage :
     python scripts/notebook_tools/audit_workflow_chronology.py <chemin> [--json]
@@ -56,15 +82,56 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 # Marqueurs de chronologie de livraison. Le premier groupe (renvois EPIC/PR/
 # issue + numéro en parenthèse) est la signature : un carnet pédagogique ne
 # cite pas de numéros de PR/issue. Le second groupe (past-participe « livré »)
 # n'est retenu que s'il est accolé à un numéro ou à « sur main ».
+#
+# #31308 : le mot-clé et le numéro ne sont plus exigés **collés**. Un
+# séparateur interposé (ponctuation markdown, deux-points, crochet de lien)
+# est admis entre les deux -- c'est ce qui rend détectables « **Issue** : #N »,
+# « EPIC [#N](url) » et le marqueur scindé « de l'Epic **#N (…)** », où le
+# mot-clé et le numéro sont deux items distincts du tableau `source` et se
+# retrouvent concatenés sans séparateur. La classe de séparateurs n'admet
+# **aucune lettre** : le renvoi reste local, la mesure reste bornée.
+SEP = r"[\s*_`:;()\[\].,]{0,12}"
+
+#: Vocabulaire de vehicule de livraison, hors EPIC/PR/issue qui ont leur
+#: propre marqueur. Liste **fermee**, calibree sur les occurrences reelles du
+#: corpus (#31308) : elle s'elargit sur mesure, jamais sur intuition.
+MOTS_LIVRAISON = (
+    "pilote", "pilotes",
+    "triptyque", "triptyques",
+    "mandat", "mandats",
+    "tranche", "tranches",
+    "grain", "grains",
+    "pli", "plis",
+    "jalon", "jalons",
+    "ticket", "tickets",
+)
+
 MARKERS = [
-    ("epic", re.compile(r"\bEPIC\s+#\d+", re.IGNORECASE)),
-    ("pr", re.compile(r"\bPR\s+#\d+")),
-    ("issue", re.compile(r"\bIssue\s+#\d+", re.IGNORECASE)),
+    ("epic", re.compile(r"\bepics?\b" + SEP + r"#\d+\b", re.IGNORECASE)),
+    # `PR` etait le seul motif case-sensitive : « PR #N » seulement. La forme
+    # colle comme la forme separee sont desormais couvertes, en casse mixte
+    # comprise.
+    ("pr", re.compile(r"\bpr\b" + SEP + r"#\d+\b", re.IGNORECASE)),
+    ("issue", re.compile(r"\bissues?\b" + SEP + r"#\d+\b", re.IGNORECASE)),
+    # Vocabulaire de livraison non colle : « pilote #N », « triptyque #N »,
+    # « mandat #N », « tranche #N », « grain #N », « jalon #N », « ticket #N ».
+    ("livraison", re.compile(
+        r"\b(?:%s)\b" % "|".join(MOTS_LIVRAISON) + SEP + r"#\d{4,5}\b", re.IGNORECASE)),
+    # Passe de livraison suivi d'un numero : « deposees par #N ».
+    ("livraison_participe", re.compile(
+        r"\b(?:depose|deposee|deposees|livre|livree|livres|livrees|ferme|fermes|clos|"
+        r"delivre|produit|portee|realise|realisee)\w*\s+(?:par|au|aux|dans|le|la)\s+"
+        + SEP + r"#\d{4,5}\b", re.IGNORECASE)),
+    # Origine de livraison : « issu de #N », « issue de #N ».
+    ("livraison_origine", re.compile(
+        r"\b(?:issu|issue|issus|issues)\s+(?:de|du|des)\s+" + SEP + r"#\d{4,5}\b",
+        re.IGNORECASE)),
     # Renvoi de livraison en parenthese. La forme « (#NNNN) » exacte etait la
     # seule reconnue : un renvoi suivi d'un commentaire (« (#15399, clos
     # COMPLETED) », « (#10382, axe 5) ») ou non ferme (« (#15399 ») passait sous
@@ -78,6 +145,29 @@ MARKERS = [
 ]
 
 SKIP_DIRS = {"_archive", "archive", ".ipynb_checkpoints", "node_modules"}
+
+
+def strip_accents(text: str) -> str:
+    """Texte sans diacritiques, de MEME LONGUEUR que l'original.
+
+    Les motifs de l'organe sont ecrits sans accent (« livre », « depose »,
+    « portee ») ; or le corpus est francais : « livre par #12749 »,
+    « portee par #28738 », « deposees par #17912 ». Sans normalisation, ces
+    formes restaient muettes -- mesure de la review ai-01 du 2026-12-09 sur
+    #31309 : 7 occurrences accentuees contre 6 sans accent sur
+    `MyIA.AI.Notebooks/**`.
+
+    La longueur est preservee (un caractere precompose -> sa base), donc les
+    offsets du match restent valides sur le texte d'origine : l'extrait
+    cite dans le rapport garde ses accents.
+    """
+    folded = []
+    for char in unicodedata.normalize("NFC", text):
+        if unicodedata.combining(char):
+            continue
+        decomposition = unicodedata.normalize("NFKD", char)
+        folded.append(decomposition[0] if decomposition else char)
+    return "".join(folded)
 
 
 def iter_notebooks(path: str):
@@ -103,7 +193,7 @@ def scan_notebook(path: str):
             continue
         text = "".join(cell.get("source", []))
         for name, rx in MARKERS:
-            for m in rx.finditer(text):
+            for m in rx.finditer(strip_accents(text)):
                 start = max(0, m.start() - 24)
                 end = min(len(text), m.end() + 24)
                 snippet = text[start:end].replace("\n", " ").strip()

@@ -889,7 +889,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # (`tapis_relache.motif`, extrait le 27/11) et les CHEMINS (`_vise`). Rien a
 # extraire sans deplacer le probleme, mesure : `_vise` (13 lignes) vers
 # `tapis_relache.py` le porterait a 103 pour un plafond de 100, et vers
-# `claim_grammar.py` a 2346 pour son entree de `script_size_ceilings.json`.
+# `claim_grammar.py` a 2346 pour son entree de `script_size_ceilings.d/`.
 #
 # 22/11) ; tapis_blocs.py la trente-quatrieme (les TAILLES du bloc : le quota
 # des conteneurs, la part des grains, le nombre de blocs -- extraites de

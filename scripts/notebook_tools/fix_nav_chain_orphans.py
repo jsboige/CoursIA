@@ -90,7 +90,7 @@ Modules
 -------
 Ce point d'entree ne fait que **ecrire** et **compter**. La logique est
 repartie dans deux modules voisins, pour rester sous le plafond des 800 lignes
-d'un script neuf (`scripts/ci/script_size_ceilings.json`) :
+d'un script neuf (`scripts/ci/script_size_ceilings.d/`) :
 
 - `nav_chain_keys.py` -- primitives de cle et d'ancre (notion, ordinal,
   sujet, ancre de navigation, conditions d'ecriture) ;

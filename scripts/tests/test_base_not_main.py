@@ -274,3 +274,101 @@ def test_main_refuse_le_verdict_quand_files_indisponible(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "UNMEASURED" in out
     assert "files=" not in out
+
+
+# ---------------------------------------------------------------------------
+# Reduction de l'advisory quand la base redevient `main`
+# (#31202, residue de #10918)
+# ---------------------------------------------------------------------------
+
+from base_not_main import build_reduction_comment  # noqa: E402
+
+
+def test_reduction_comment_is_an_outdated_note_with_the_marker():
+    """Le corps reduit garde le marqueur (idempotence) mais ni le titre
+    d'advisory ni la liste de workflows : un avis perime ne doit plus etre
+    VISIBLE sur une PR dont la base est main."""
+    body = build_reduction_comment()
+    assert MARKER_START in body and MARKER_END in body
+    assert "OUTDATED" in body
+    assert "desormais `main`" in body
+    assert "Base != main (advisory" not in body
+    assert "Couverture CI perdue" not in body
+
+
+def test_main_reduces_the_stale_advisory_when_base_is_main(monkeypatch):
+    """base `main` + advisory BASE-NOT-MAIN deja poste -> PATCH reduit en
+    OUTDATED (acceptation #31202 : l'avis est reduit ou reecrit)."""
+    import base_not_main as m
+
+    def fake_gh(args):
+        joined = " ".join(args)
+        if "--json comments" in joined:
+            return {"comments": [{"id": 99,
+                                   "body": "<!-- BASE-NOT-MAIN:START --> old"}]}
+        if "baseRefName" in joined:
+            return {"baseRefName": "main", "title": "t"}
+        return None
+
+    updates = []
+    monkeypatch.setattr(m, "update_comment",
+                        lambda r, c, b: updates.append((c, b)))
+    monkeypatch.setattr(m, "_gh_json", fake_gh)
+    assert m.main(["--pr", "1", "--repo", "o/r"]) == 0
+    assert len(updates) == 1
+    cid, body = updates[0]
+    assert cid == 99
+    assert body == m.build_reduction_comment()
+    assert "OUTDATED" in body
+
+
+def test_main_does_nothing_when_base_is_main_and_no_advisory(monkeypatch):
+    """base `main` sans advisory BASE-NOT-MAIN poste -> aucun PATCH."""
+    import base_not_main as m
+
+    def fake_gh(args):
+        joined = " ".join(args)
+        if "--json comments" in joined:
+            return {"comments": [{"id": 5, "body": "un autre commentaire"}]}
+        if "baseRefName" in joined:
+            return {"baseRefName": "main", "title": "t"}
+        return None
+
+    updates = []
+    monkeypatch.setattr(m, "update_comment",
+                        lambda r, c, b: updates.append((c, b)))
+    monkeypatch.setattr(m, "_gh_json", fake_gh)
+    assert m.main(["--pr", "1", "--repo", "o/r"]) == 0
+    assert updates == []
+
+
+def test_main_behavior_unchanged_when_base_is_not_main(monkeypatch):
+    """base != main -> comportement inchange : PATCH de l'advisory COMPLET
+    (PAS la reduction) sur le meme commentaire marque."""
+    import base_not_main as m
+
+    def fake_gh(args):
+        joined = " ".join(args)
+        if "--json comments" in joined:
+            return {"comments": [{"id": 77,
+                                   "body": "<!-- BASE-NOT-MAIN:START --> old"}]}
+        if "baseRefName" in joined:
+            return {"baseRefName": "feature/x", "title": "t"}
+        if args[:2] == ["pr", "list"]:
+            return [{"number": 5}]
+        if "--json files" in joined:
+            return {"files": [{"path": "scripts/a.py"}], "changedFiles": 1}
+        return None
+
+    updates = []
+    monkeypatch.setattr(m, "ensure_label", lambda r, d: None)
+    monkeypatch.setattr(m, "update_comment",
+                        lambda r, c, b: updates.append((c, b)))
+    monkeypatch.setattr(m, "_gh_json", fake_gh)
+    assert m.main(["--pr", "1", "--repo", "o/r"]) == 0
+    assert len(updates) == 1
+    cid, body = updates[0]
+    assert cid == 77
+    assert MARKER_START in body
+    assert "stack legitime" in body  # 1 PR ouverte sur la base
+    assert "OUTDATED" not in body

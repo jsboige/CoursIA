@@ -275,6 +275,28 @@ Il confronte ensuite « courir sous plafond » (β = ∞, κ = 2) à la bande bo
 python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesure.json
 ```
 
+### Persistance des scores
+
+`scripts/league_persistence.py` pose la question qui précède toute relégation au score : le classement passé des poches prédit-il leur trimestre suivant ? À chaque fin de trimestre, il calcule la corrélation de rang (IC de Spearman) entre le Sharpe des h dernières semaines (h = 13, 26, 52, 104, 156) et le Sharpe des 13 semaines suivantes, sur toutes les poches du pool, puis teste la moyenne des IC par un test t (un IC par décision), avec Holm sur les horizons dans chaque sens. Il rend un verdict parmi PERSISTANCE, ANTI-PERSISTANCE, MIXTE et SANS PERSISTANCE MESUREE, puis, en descriptif, l'IC à 52 semaines d'avenir, l'IC sur le rendement cumulé et l'écart entre tiers supérieur et inférieur. Les tests vérifient la calibration de la grille sur du bruit pur. Protocole, amendement de l'inférence et grille pré-inscrits dans #31210 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_persistence.py --traces-root <dossier des traces> --json mesure.json
+```
+
+### Roulement par variété
+
+`scripts/league_variety.py` garde la règle `enveloppe` de la relégation (sorties au critère de risque, ancienneté minimale, frais) et ne change que le choix des entrantes : à chaque sortie, la remplaçante est prise sur le banc pour sa plus faible corrélation moyenne avec les poches présentes, lue sur les 104 dernières semaines connues à la décision. Il compare cette règle à l'entrée au score et à un témoin qui tire les entrantes au hasard, puis rend, en descriptif, la corrélation moyenne du panier, les remplacements par an, l'écart avec `tout` et `fixe`, et une variante qui construit aussi le panier initial par variété. Les crochets `entry` et `initial` de `league_relegation.simulate` portent la règle ; sans eux, la relégation reste celle de #30403. Protocole et grille pré-inscrits dans #31253 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_variety.py --traces-root <dossier des traces> --json mesure.json
+```
+
+Trois points de lecture :
+
+- **Deux fenêtres.** Le panel couvre la fenêtre commune du pool (clé `window` du JSON) ; la première décision attend les 52 semaines de formation de `league_relegation` (`FORMATION`), et l'évaluation (clé `evaluation`) commence la semaine suivante. Sur le pool de #30852 : panel du 2018-05-11 au 2026-06-26, première décision le 2019-06-28, évaluation du 2019-07-05 au 2026-06-26, 28 décisions.
+- **Paire non mesurable : arrêt, pas exclusion.** Dès qu'une candidate du banc a moins de 52 semaines communes avec une poche du panier, `greedy_entrants` lève une erreur et la mesure s'arrête ; la candidate n'est pas écartée en silence. Sur un pool dont toutes les poches couvrent la fenêtre commune, le cas ne se présente pas : la mesure de #31253 va à son terme. Un pool à entrantes récentes demanderait de choisir d'abord, dans une pré-inscription, entre exclure la candidate et arrêter.
+- **La corrélation du panier est lue dans l'échantillon.** La corrélation moyenne rendue en descriptif se lit dans la même fenêtre passée de 104 semaines que celle que la règle minimise. Sa baisse confirme le mécanisme, sans mesurer si la faible corrélation tient au trimestre suivant.
+
 ## Cadence
 
 Un passage par mois, à la première séance du mois. Les lignes d'un passage vont dans **une seule PR**, avec ce que le passage change dans ce document : une ligne de CSV est une PR trop fine pour s'ouvrir seule (§A bis de la discipline de review). Un passage refusé par `ingest-qc` se rejoue dès que la séance est publiée, et sa ligne rejoint `passes.csv` dans la PR qui la porte. La PR cite la sortie de `validate` et le dossier des séries.
