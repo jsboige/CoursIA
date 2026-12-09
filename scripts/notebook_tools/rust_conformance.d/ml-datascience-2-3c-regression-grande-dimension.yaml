@@ -55,12 +55,12 @@
           pattern: "(rang\\(X_train\\) = \\d+ sur p = \\d+ colonnes -> \\d+ directions du noyau)"
           transform: text
     - id: entete_tableau_regimes
-      description: "En-tete du tableau des quatre methodes par regime (cellule 30)"
+      description: "En-tete du tableau des quatre methodes par regime (cellule 40)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 40
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
         rust:
@@ -68,12 +68,12 @@
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
     - id: entete_tableau_graines
-      description: "En-tete du tableau des dix graines (cellule 35)"
+      description: "En-tete du tableau des dix graines (cellule 45)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 45
           pattern: "(methode +regime leurre +regime aligne)"
           transform: text
         rust:
@@ -112,7 +112,7 @@
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 43
           pattern: "(Exercice \\d+)"
           transform: text
         rust:
@@ -303,7 +303,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 28
           pattern: "PLS : meilleur k = (\\d+)"
           transform: int
         rust:
@@ -316,7 +316,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 28
           pattern: "part du bloc B dans la 1re direction : PLS = ([0-9.]+)"
           transform: float
         rust:
@@ -329,7 +329,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 31
           pattern: "\\(ratio ([0-9.]+)x\\)"
           transform: float
         rust:
@@ -344,7 +344,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 34
           pattern: "k CV retenu : PCR = (\\d+)"
           transform: int
         rust:
@@ -357,7 +357,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 34
           pattern: "k CV retenu : PCR = \\d+ \\(RMSE CV [0-9.]+\\)   PLS = (\\d+)"
           transform: int
         rust:
@@ -372,7 +372,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 37
           pattern: "PCA u1 : ([0-9.]+) de masse \\|loading\\| sur bloc A"
           transform: float
         rust:
@@ -385,7 +385,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 37
           pattern: "PCA u1 : [0-9.]+ de masse \\|loading\\| sur bloc A vs ([0-9.]+) sur bloc B"
           transform: float
         rust:
@@ -398,7 +398,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 37
           pattern: "PLS w1 : ([0-9.]+) de masse \\|loading\\| sur bloc A"
           transform: float
         rust:
@@ -411,7 +411,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 37
           pattern: "PLS w1 : [0-9.]+ de masse \\|loading\\| sur bloc A vs ([0-9.]+) sur bloc B"
           transform: float
         rust:
@@ -424,7 +424,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 37
           pattern: "part de la masse PLS w1 sur les 5 variables du signal : (\\d+)%"
           transform: int
         rust:
@@ -439,7 +439,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 45
           pattern: "OLS min-norme derniere : (\\d+)/10 graines"
           transform: int
         rust:
@@ -452,7 +452,7 @@
       reference: python
       sides:
         python:
-          cell: 35
+          cell: 45
           pattern: "graines \\(leurre\\), (\\d+)/10 \\(aligne\\)"
           transform: int
         rust:
