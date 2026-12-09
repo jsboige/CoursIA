@@ -315,8 +315,14 @@ def fusionner_runs(dossier: pathlib.Path, graines: list[int]) -> dict:
     return runs
 
 
-def _meta(cfg: Config, modele: ModeleTroisNiveaux) -> dict:
-    """En-tete de chaque fichier de graine : scelle, versions, config, comptes de parametres."""
+def _meta(cfg: Config | None, modele: ModeleTroisNiveaux) -> dict:
+    """En-tete de chaque fichier de graine : scelle, versions, config, comptes de parametres.
+
+    `cfg` vaut None quand aucun palier n'a ete retenu (calibrage non interpretable).
+    Publier alors la configuration par defaut laisserait lire « steps_pre: 0 » juste
+    sous des mesures prises a 400, 800 et 1 600 pas ; la cle `config` est donc omise
+    et son absence motivee (revue NanoClaw 6252659729).
+    """
     compte = lambda ps: sum(p.numel() for p in ps)  # noqa: E731
     try:
         import psutil
@@ -324,22 +330,29 @@ def _meta(cfg: Config, modele: ModeleTroisNiveaux) -> dict:
         memoire = round(psutil.Process().memory_info().peak_wset / 2**20, 1)
     except (ImportError, AttributeError):  # pragma: no cover - mesure absente : declaree absente
         memoire = None
-    return {
+    entete = {
         "protocole_sha256": PROTOCOLE_SHA256,
         "scellements": SCELLEMENTS,
         "torch": torch.__version__,
         "fils": torch.get_num_threads(),
         "cuda": torch.cuda.is_available(),
-        "config": asdict(cfg),
         "parametres": {
             "base": compte(modele.params_base()),
             "rapide": compte(modele.params_rapide()),
             "expert": compte(modele.params_expert(0)),
             "experts": sum(compte(modele.params_expert(k)) for k in range(modele.cfg.n_experts)),
         },
-        "memoire_crete_mio": memoire,
+        "memoire_crete_mib": memoire,
         "argv": [pathlib.Path(a).name if pathlib.Path(a).is_absolute() else a for a in sys.argv[1:]],
     }
+    if cfg is None:
+        entete["config_absente"] = (
+            "aucun palier interpretable : aucune configuration retenue ; les pas "
+            "reellement joues sont dans `paliers`"
+        )
+    else:
+        entete["config"] = asdict(cfg)
+    return entete
 
 
 def _ecrire(chemin: pathlib.Path, contenu: dict, indent: int | None = None) -> None:
@@ -409,8 +422,10 @@ def main(argv: list[str] | None = None) -> int:
     graines = [int(x) for x in args.seeds.split(",")] if args.commande in ("study", "merge") else []
     if args.commande == "calibrate":
         rapport = calibrer(args.out)
-        retenue = Config(**rapport.get("retenue", {}))
-        _ecrire(args.out / "calibration.json", rapport | _meta(retenue, ModeleTroisNiveaux(retenue)), indent=1)
+        retenue = rapport.get("retenue")
+        cfg = Config(**retenue) if retenue is not None else None
+        # Sans retenue, aucune configuration n'a mesure : `_meta(None, ...)` omet `config`.
+        _ecrire(args.out / "calibration.json", rapport | _meta(cfg, ModeleTroisNiveaux(cfg or Config())), indent=1)
         if not rapport["interpretable"]:
             raise SystemExit(f"calibrage non interpretable : porte « {rapport['cause']} » echouee")
         print(json.dumps({k: rapport[k] for k in ("interpretable", "sommeil_porte_passee", "retenue")}))

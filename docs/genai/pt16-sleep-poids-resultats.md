@@ -13,7 +13,7 @@ Ce document publie la **passe de calibrage** du volet A, son résultat et son di
 | Exécuteur | `python scripts/research/sleep_weights_pilot.py calibrate --out scripts/results/pt16-sleep-poids-2026-12-08 --threads 4` |
 | Empreinte du protocole | `fb56bd15eed27e9798941fb6c226755b15cfe2eda545619e1c5ff4981d7f467d` (v1.2, vérifiée ; scellements `37a6d65b33`, `39590dcad2`, `3f63555754`) |
 | Bibliothèque | `torch 2.13.0+cpu`, 4 fils |
-| Artefact | [`scripts/results/pt16-sleep-poids-2026-12-08/calibration.json`](../../scripts/results/pt16-sleep-poids-2026-12-08/calibration.json), 1,4 Ko |
+| Artefact | [`scripts/results/pt16-sleep-poids-2026-12-08/calibration.json`](../../scripts/results/pt16-sleep-poids-2026-12-08/calibration.json), 953 octets — sans bloc `config` (voir plus bas) |
 | Code de retour | `1` — « calibrage non interpretable : porte « pre_entrainement » echouee » |
 
 Le protocole a été scellé en trois versions, **toutes écrites avant toute exécution** : v1 (branchement de rang faible, onze bras, portes), v1.1 (portes G1 et G2 réécrites), v1.2 (point `St` des bras sans consolidation ; branchement placé à l'entrée de chaque bloc, avant son attention). La v1.2 est une correction de conception motivée par analyse et **non par mesure**, son motif est écrit dans le document, et son témoin est la porte de veille du calibrage.
@@ -30,11 +30,15 @@ Grille de pré-entraînement de la section 6.3 — `P ∈ {400, 800, 1600}` pas,
 
 La chance vaut **0,25** (quatre options). Les trois paliers sont au niveau du hasard : le pré-entraînement n'apprend pas la tâche 0. La grille de veille et la grille de sommeil n'ont donc pas été parcourues, et l'exécuteur a refusé de poursuivre, comme la section 6.3 le prescrit.
 
+**Aucune configuration n'est publiée, et c'est dit dans l'artefact.** Comme aucun palier n'a passé sa porte, aucune configuration n'a été retenue : `calibration.json` ne porte donc pas de bloc `config`, et une clé `config_absente` en donne le motif. Écrire la configuration par défaut aurait placé `steps_pre: 0` juste sous des mesures prises à 400, 800 et 1 600 pas, ce qu'un lecteur — ou un outil lisant `config` sans refuser — lirait comme « entraîné 0 pas ». Les pas réellement joués sont dans `paliers`, et nulle part ailleurs.
+
 **Conséquence écrite d'avance** : « Si 1600 échoue, le pilote est non interprétable et le dit. » Aucune hypothèse H1 à H8 n'est testée, aucune porte G0, G1 ou G2 n'est évaluée : elles se mesurent sur les graines d'étude, qui n'ont pas été jouées.
 
 ## 3. Le diagnostic, mesuré
 
 Une porte qui échoue ne dit pas *pourquoi*. Quatre sondes de diagnostic ont donc été jouées **hors protocole** (elles ne sont pas des artefacts, ne portent aucune mesure publiée, et ne changent rien au document scellé). Leur objet est de distinguer trois causes possibles : la tâche, la perte, ou le budget.
+
+**Traçabilité des sondes.** Aucune des quatre sondes n'a de commande ni de script conservé : elles ont été jouées hors protocole pendant la session de diagnostic. Leurs valeurs ne sont donc pas rejouables telles quelles et ne se citent pas comme des mesures publiées ; seule la conclusion qualitative ci-dessous est reprise, et les deux documents le disent.
 
 **Sonde 1 — le modèle sait-il mémoriser ?** Un seul lot de 64 exemples (huit entités, un gabarit), 300 pas, `lr = 3e-3` : la perte passe de 10,79 à 0,003 et la précision du lot atteint 1,000 en 250 pas. Le modèle apprend parfaitement un petit ensemble ; l'obstacle n'est donc pas l'optimisation en soi.
 

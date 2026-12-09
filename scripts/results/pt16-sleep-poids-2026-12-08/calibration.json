@@ -32,48 +32,19 @@
  "torch": "2.13.0+cpu",
  "fils": 4,
  "cuda": false,
- "config": {
-  "d_model": 64,
-  "n_layers": 2,
-  "n_heads": 4,
-  "d_ff": 128,
-  "max_len": 48,
-  "rank_fast": 16,
-  "rank_slow": 16,
-  "n_experts": 3,
-  "n_tasks": 3,
-  "entities_pre": 48,
-  "entities_task": 24,
-  "lr_pre": 0.003,
-  "lr_wake": 0.003,
-  "batch_pre": 64,
-  "batch_wake": 32,
-  "batch_sleep": 32,
-  "alpha": 0.5,
-  "lam": 0.5,
-  "dreams": 16,
-  "dream_top_k": 8,
-  "dream_random": 4,
-  "dream_isolated_steps": 5,
-  "dream_restem_steps": 20,
-  "lr_dream": 0.003,
-  "steps_pre": 0,
-  "steps_wake": 0,
-  "steps_sleep": 0,
-  "lr_sleep": 0.0
- },
  "parametres": {
   "base": 83200,
   "rapide": 4096,
   "expert": 4096,
   "experts": 12288
  },
- "memoire_crete_mio": 312.5,
+ "memoire_crete_mib": 313.0,
  "argv": [
   "calibrate",
   "--out",
   "scripts/results/pt16-sleep-poids-2026-12-08",
   "--threads",
   "4"
- ]
+ ],
+ "config_absente": "aucun palier interpretable : aucune configuration retenue ; les pas reellement joues sont dans `paliers`"
 }

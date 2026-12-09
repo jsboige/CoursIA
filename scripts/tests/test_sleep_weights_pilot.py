@@ -427,3 +427,17 @@ class TestSujetJouet:
         assert compte["retenus"] == petit.dream_top_k + petit.dream_random
         assert compte["pas"] >= petit.dream_isolated_steps * compte["retenus"]
         assert compte["importance_max"] >= compte["importance_min"] >= 0
+
+
+@SANS_TORCH
+def test_meta_omet_la_config_sans_retenue(toy) -> None:
+    """Sans configuration retenue, l'en-tete ne publie pas la config par defaut (revue 6252659729)."""
+    pilote = _charger("sleep_weights_pilot_meta", RESEARCH / "sleep_weights_pilot.py")
+    modele = toy.ModeleTroisNiveaux(pilote.Config())
+    entete = pilote._meta(None, modele)
+    assert "config" not in entete
+    assert "config_absente" in entete and "aucun palier interpretable" in entete["config_absente"]
+    assert "memoire_crete_mib" in entete and "memoire_crete_mio" not in entete
+    assert all("steps_pre" not in cle for cle in entete)
+    avec = pilote._meta(pilote.Config(), modele)
+    assert avec["config"]["steps_pre"] == 0 and "config_absente" not in avec
