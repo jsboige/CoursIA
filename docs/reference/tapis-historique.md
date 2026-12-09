@@ -1,5 +1,7 @@
 # Le tapis : analyse de tout l'historique et proposition de consolidation
 
+> REFERENCE — vivante — dernière révision 2026-12-08
+
 Rédigé le 2026-11-30 par un sous-agent Opus de `myia-ai-01:CoursIA`, sur mandat du mainteneur du 30/11 (08:27Z). Mise en œuvre suivie par l'issue #29540.
 
 **Pourquoi ce document existe** : le tapis a connu une vingtaine de versions, et chacune a corrigé le symptôme du jour sans relire les précédentes. Toute retouche du tapis commence par la lecture des sections A et B. Une PR qui change ce qui compte comme service, ou l'ordre de tirage, cite le mode d'échec qu'elle évite.
@@ -223,7 +225,7 @@ ordre     = échéance (jour) croissante ; même jour : consolidation, puis cré
 - ai-01 : jetons `myia-ai-01` ou `jsboige` ;
 - adjoint po-2025 et secrétaire po-2028 : leur jeton de lane, déjà autorisé à commenter.
 
-**Migration** : les 25 dates du Projet 73 deviennent 25 marqueurs. Le Projet cesse alors d'être un état ; on le supprime, ou il devient une vue régénérée (jamais deux listes).
+**Migration** : les 25 dates du Projet 73 deviennent 25 marqueurs. Le Projet cesse alors d'être un état ; on le supprime, ou il devient une vue régénérée (jamais deux listes). L'organe est `tapis_simple.py migrer --lane <siège>` : séchage par défaut, `--poser` pour poster, `--vider-projet` pour retirer ensuite la date du Projet, une fois le marqueur posé et relu. Une issue dont le fil porte déjà un tampon est passée : le marqueur fait foi sur le Projet. `--vider-projet` ne s'emploie que lorsque le tirage de `main` lit les tampons : avant cela, vider le Projet retire la retenue.
 
 **Modulations** :
 - **cadence longue** (14 ou 21 j), pour un EPIC lent ;

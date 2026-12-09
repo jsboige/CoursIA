@@ -10,26 +10,39 @@ PR d'un tiers pour une raison qui ne vient pas de son diff.
 
 L'item 4, arbitre par ai-01 (c.5916600342) : un runner est SIGNALE quand un
 meme job y depasse 3x la mediane du pool pour ce job, au moins 2 fois sur
-24 h. La garde est ADVISORY : elle ouvre ou alimente une issue qui nomme le
-runner et son hote, et n'eteint rien -- le retrait reste au proprietaire de
-l'hote.
+24 h. La garde est ADVISORY : elle ouvre une issue qui nomme le runner et
+son hote, et n'eteint rien -- le retrait reste au proprietaire de l'hote.
 
-POURQUOI UN LOG PORTE PAR UNE ISSUE ET PAS UNE FENETRE 24 H DIRECTE
--------------------------------------------------------------------
+POURQUOI UNE BRANCHE DE DONNEES ET PAS UNE ISSUE DE SUIVI
+--------------------------------------------------------
+Le log glissant (les instances lentes, heure par heure, sur 24 h) vit dans
+la BRANCHE DE DONNEES `data/runner-variance-guard`, fichier
+`runner-variance-log.json`. Il y vivait dans le corps d'une issue de suivi,
+relue, enrichie et raza-24 h a chaque passage : une issue de suivi ne peut
+jamais etre fermee sans perdre l'etat du garde, et elle encombre l'urne
+(#31033). Une branche et un fichier versionne sont durables, lisibles par un
+humain (`git show data/runner-variance-guard:runner-variance-log.json`) et
+insensibles a la fermeture d'une issue ; un artefact de workflow expire et
+un cache ne dure pas.
+
 Le jeton de workflow plafonne a 1000 requetes/h et par depot, et le depot
 tourne a ~780 runs/h mesures (cf runner-coresidence-advisory.yml) : une
 fenetre 24 h en un run = ~19 000 appels jobs, quintuple le plafond. Chaque
 run de la garde mesure donc une fenetre D'UNE HEURE (le maximum qui tient
 sous le plafond, meme discipline que l'organe de co-residence), et le
-criterium « 2 fois sur 24 h » se joue sur un LOG ACCUMULE : le corps de
-l'issue de suivi porte les entrees horaires en bloc JSON dedie, relu,
-enrichi et raza-24 h a chaque run. L'issue EST l'etat -- ouverte une fois,
-alimentee ensuite.
+criterium « 2 fois sur 24 h » se joue sur un LOG ACCUMULE.
+
+OU EST LA DECISION
+------------------
+Le calcul (fusion du log, seuil, forme du signal) vit dans le module PUR
+`scripts/ci/runner_variance_decision.py` : il ne parle ni au reseau, ni au
+disque, ni a l'horloge. Ce script collecte la fenetre mesuree (reseau),
+lit le log (disque), appelle `decide()` et rend le verdict. La garde
+n'ouvre une issue QUE sur signal, et ne cherche aucune issue par titre.
 
 Le signal ne declenche AUCUN exit non nul : la garde est advisory par
 construction (schedule + workflow_dispatch, jamais pull_request/push), et
-c'est le workflow qui poste le commentaire de signalement quand le verdict
-JSON en porte un.
+c'est le workflow qui ouvre l'issue quand le verdict JSON en porte une.
 
 Sorties : exit 0 = mesure rendue (signal ou non) ; exit 2 = instrument casse
 (erreur de collecte, cf fail-loud de measure_runner_demand.py, jamais un
@@ -49,192 +62,23 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure_runner_demand import (  # noqa: E402
     MeasurementError,
+    RateLimitError,
     _minimal_run,
     collect_jobs,
     collect_runs,
     host_of,
-    iso_z,
     parse_time,
+)
+from runner_variance_decision import (  # noqa: E402
+    DEFAULT_MEDIAN_FLOOR_MINUTES,
+    DEFAULT_MIN_HITS,
+    DEFAULT_MIN_POOL,
+    DEFAULT_THRESHOLD,
+    decide,
 )
 
 DEFAULT_REPO = "jsboige/CoursIA"
 DEFAULT_WINDOW_MINUTES = 60.0
-DEFAULT_THRESHOLD = 3.0
-DEFAULT_MIN_HITS = 2
-DEFAULT_MIN_POOL = 4
-DEFAULT_MEDIAN_FLOOR_MINUTES = 0.5
-LOG_WINDOW_HOURS = 24.0
-LOG_BLOCK_TAG = "variance-guard-log"
-
-
-def _duration_minutes(job: dict) -> float | None:
-    started = job.get("started_at")
-    completed = job.get("completed_at")
-    if not started or not completed:
-        return None
-    delta = parse_time(str(completed)) - parse_time(str(started))
-    minutes = delta.total_seconds() / 60.0
-    return minutes if minutes > 0 else None
-
-
-def _median(values: list[float]) -> float:
-    ordered = sorted(values)
-    mid = len(ordered) // 2
-    if len(ordered) % 2:
-        return ordered[mid]
-    return (ordered[mid - 1] + ordered[mid]) / 2.0
-
-
-def job_key(run: dict, job: dict) -> str:
-    return f"{run.get('name') or '?'} :: {job.get('name') or '?'}"
-
-
-def find_slow_instances(
-    runs: list[dict],
-    threshold: float = DEFAULT_THRESHOLD,
-    min_pool: int = DEFAULT_MIN_POOL,
-    median_floor_minutes: float = DEFAULT_MEDIAN_FLOOR_MINUTES,
-) -> dict[str, list[dict]]:
-    """Retourne {runner_name: [instances lentes]} pour la fenetre mesuree.
-
-    Une instance est lente si sa duree depasse threshold x la mediane du pool
-    pour SA cle de job (workflow :: job). Les pools trop petits (< min_pool)
-    ou trop rapides (mediane < plancher) sont exclus : tripler 8 secondes de
-    bruit n'est pas un signal, c'est le moyen de fabriquer un garde rouge
-    permanent qu'on apprend a ignorer.
-    """
-    pools: dict[str, list[tuple[float, dict, dict]]] = {}
-    for run in runs:
-        for job in run.get("jobs", []):
-            if job.get("status") != "completed" or not job.get("runner_name"):
-                continue
-            minutes = _duration_minutes(job)
-            if minutes is None:
-                continue
-            pools.setdefault(job_key(run, job), []).append((minutes, run, job))
-
-    slow: dict[str, list[dict]] = {}
-    for key, instances in pools.items():
-        if len(instances) < min_pool:
-            continue
-        median = _median([m for m, _, _ in instances])
-        if median < median_floor_minutes:
-            continue
-        for minutes, run, job in instances:
-            if minutes > threshold * median:
-                runner = str(job["runner_name"])
-                slow.setdefault(runner, []).append({
-                    "job": key,
-                    "duration_minutes": round(minutes, 2),
-                    "pool_median_minutes": round(median, 2),
-                    "ratio": round(minutes / median, 2),
-                    "conclusion": job.get("conclusion"),
-                })
-    return slow
-
-
-def parse_log_body(body: str) -> tuple[list[dict], dict[str, int]]:
-    """Extrait le log JSON du corps de l'issue (bloc ```variance-guard-log).
-
-    Retourne (entries, signaled) : les entrees horaires ET l'etat de
-    signalement -- {runner: compte deja poste}. Un corps d'ancien format
-    (sans cle ``signaled``) rend un etat vide : la garde signalera une
-    premiere fois, puis passera en delta.
-    """
-    tag = f"```{LOG_BLOCK_TAG}"
-    if tag not in body:
-        return [], {}
-    chunk = body.split(tag, 1)[1].split("```", 1)[0].strip()
-    try:
-        payload = json.loads(chunk)
-    except json.JSONDecodeError:
-        return [], {}
-    if not isinstance(payload, dict):
-        return [], {}
-    entries = payload.get("entries")
-    signaled = payload.get("signaled")
-    return (
-        entries if isinstance(entries, list) else [],
-        {str(k): int(v) for k, v in signaled.items()}
-        if isinstance(signaled, dict) else {},
-    )
-
-
-def merge_log(
-    entries: list[dict],
-    window_slow: dict[str, list[dict]],
-    now: datetime,
-    window_hours: float = LOG_WINDOW_HOURS,
-) -> list[dict]:
-    """Fusionne le log existant avec la fenetre courante, raza 24 h."""
-    merged: dict[str, dict] = {}
-    for entry in entries:
-        ts = str(entry.get("ts") or "")
-        if not ts:
-            continue
-        try:
-            stamp = parse_time(ts)
-        except (ValueError, TypeError):
-            continue
-        if now - stamp > timedelta(hours=window_hours):
-            continue
-        merged[ts + "|" + str(entry.get("seq", 0))] = entry
-    stamp = iso_z(now)
-    entry = {
-        "ts": stamp,
-        "runners": {
-            runner: {"host": host_of(runner), "slow": instances}
-            for runner, instances in window_slow.items()
-        },
-    }
-    merged[stamp] = entry
-    return sorted(merged.values(), key=lambda e: str(e.get("ts")))
-
-
-def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[dict]:
-    """Un runner est signale s'il cumule >= min_hits instances lentes sur la fenetre du log."""
-    per_runner: dict[str, dict] = {}
-    for entry in log:
-        for runner, payload in (entry.get("runners") or {}).items():
-            record = per_runner.setdefault(runner, {
-                "runner": runner, "host": payload.get("host"), "hits": [],
-            })
-            for instance in payload.get("slow", []):
-                record["hits"].append({"ts": entry.get("ts"), **instance})
-    signals = [r for r in per_runner.values() if len(r["hits"]) >= min_hits]
-    signals.sort(key=lambda r: (-len(r["hits"]), r["runner"]))
-    for signal in signals:
-        signal["hit_count"] = len(signal["hits"])
-    return signals
-
-
-def select_new_signals(signals: list[dict], signaled: dict[str, int]) -> list[dict]:
-    """Filtre les signaux dont le compte a CHANGE depuis le dernier passage.
-
-    Sans ce filtre, un runner a N instances lentes serait re-signe a chaque
-    passage (jusqu'a 12 commentaires identiques par jour) tant que ses
-    instances restent dans la fenetre de 24 h : le compte ne change pas, il
-    n'y a rien de neuf a dire. Le delta se joue sur le COMPTE, critere de
-    l'arbitrage -- et un runner qui tombe sous le seuil perd son etat
-    (absent des signaux courants, il ne reste pas dans ``next_signaled``) :
-    une re-accumulation le re-signale.
-    """
-    return [s for s in signals if s["hit_count"] > signaled.get(s["runner"], 0)]
-
-
-def next_signaled(signals: list[dict]) -> dict[str, int]:
-    """Etat de signalement a persister apres ce passage.
-
-    Un runner absent des signaux courants n'y figure pas : son compte est
-    retombe sous le seuil, son historique de signalement ne le suit pas.
-    """
-    return {s["runner"]: s["hit_count"] for s in signals}
-
-
-def render_log_body(log: list[dict], signaled: dict[str, int]) -> str:
-    payload = json.dumps(
-        {"entries": log, "signaled": signaled}, ensure_ascii=False, indent=1)
-    return f"```{LOG_BLOCK_TAG}\n{payload}\n```"
 
 
 def collect_window(
@@ -259,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-hits", type=int, default=DEFAULT_MIN_HITS)
     parser.add_argument("--min-pool", type=int, default=DEFAULT_MIN_POOL)
     parser.add_argument("--median-floor-minutes", type=float, default=DEFAULT_MEDIAN_FLOOR_MINUTES)
-    parser.add_argument("--body-file", type=Path, default=None,
-                        help="corps actuel de l'issue de suivi (log precedent)")
+    parser.add_argument("--log-file", type=Path, default=None,
+                        help="log glissant lu sur la branche de donnees (JSON)")
     parser.add_argument("--now", default=None, help="horodatage ISO (tests/rejeux)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -268,37 +112,51 @@ def main(argv: list[str] | None = None) -> int:
     now = parse_time(args.now) if args.now else datetime.now(timezone.utc)
     try:
         runs = collect_window(args.repo, now, args.window_minutes)
+    except RateLimitError as exc:
+        # Quota d'installation cote plateforme : l'instrument est sain et le
+        # passage suivant mesurera. Verdict degrade (measured=false) et exit 0 :
+        # une famine de quota ne doit ni rougir la garde ni toucher le log
+        # glissant (#18763 : 2 des 3 echecs mesures).
+        degraded = {
+            "measured": False,
+            "reason": "installation rate limit",
+            "detail": str(exc),
+            "window_minutes": args.window_minutes,
+            "advisory": True,
+        }
+        if args.json:
+            print(json.dumps(degraded, ensure_ascii=False, indent=1))
+        else:
+            print(f"MESURE_IMPOSSIBLE (installation rate limit): {exc}")
+        return 0
     except MeasurementError as exc:
         print(f"BROKEN INSTRUMENT: {exc}", file=sys.stderr)
         return 2
 
-    window_slow = find_slow_instances(
-        runs, threshold=args.threshold, min_pool=args.min_pool,
-        median_floor_minutes=args.median_floor_minutes,
-    )
-    prior_body = args.body_file.read_text(encoding="utf-8") if args.body_file else ""
-    prior_entries, prior_signaled = parse_log_body(prior_body)
-    log = merge_log(prior_entries, window_slow, now)
-    all_signals = evaluate_signals(log, min_hits=args.min_hits)
-    new_signals = select_new_signals(all_signals, prior_signaled)
-
+    prior_log = (args.log_file.read_text(encoding="utf-8")
+                 if args.log_file and args.log_file.is_file() else "")
     verdict = {
         "window_minutes": args.window_minutes,
-        "runs_measured": len(runs),
-        "window_slow_runners": sorted(window_slow),
-        "log_entries": len(log),
-        "signals": new_signals,
-        "all_signals": all_signals,
-        "next_body": render_log_body(log, next_signaled(all_signals)),
-        "advisory": True,
+        **decide(
+            runs,
+            prior_log,
+            now,
+            host_of,
+            threshold=args.threshold,
+            min_pool=args.min_pool,
+            median_floor_minutes=args.median_floor_minutes,
+            min_hits=args.min_hits,
+        ),
     }
+
     if args.json:
         print(json.dumps(verdict, ensure_ascii=False, indent=1))
     else:
-        print(f"runs mesures: {len(runs)} | runners lents (fenetre): "
-              f"{len(window_slow)} | signaux (>= {args.min_hits} hits/24 h): "
-              f"{len(all_signals)} dont nouveaux: {len(new_signals)}")
-        for signal in new_signals:
+        print(f"runs mesures: {verdict['runs_measured']} | runners lents (fenetre): "
+              f"{len(verdict['window_slow_runners'])} | signaux "
+              f"(>= {args.min_hits} hits/24 h): {len(verdict['all_signals'])} "
+              f"dont nouveaux: {len(verdict['signals'])}")
+        for signal in verdict["signals"]:
             print(f"  SIGNAL {signal['runner']} (hote {signal['host']}) : "
                   f"{signal['hit_count']} instances lentes")
     return 0

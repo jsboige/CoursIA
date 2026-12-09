@@ -28,7 +28,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 | 19 | [SC-19-Ripple-XRP-Python](SC-19-Ripple-XRP-Python.ipynb) | Le XRP Ledger et son consensus **UNL** : comptes et transactions via `xrpl-py`, trust lines, offers et DEX intégré, payment channels pour les micropaiements, Hooks comme équivalent smart contract | Licence | — |
 | 20 | [SC-20-Bitcoin-Scripting-Python](SC-20-Bitcoin-Scripting-Python.ipynb) | Le **modèle UTXO** (vs le modèle Account d'Ethereum) et **Bitcoin Script**, langage à pile non-Turing-complet : mini-interpréteur Python, construction et signature manuelles de transactions, scripts avancés (multisig, timelock, P2SH) | Licence | — |
 | 21 | [SC-21-Move-Sui-Python](SC-21-Move-Sui-Python.ipynb) · [Rust](SC-21-Move-Sui-Rust.ipynb) | La programmation **orientée ressources** de Move (née chez Meta/Diem) et le modèle objet de Sui : module Move simple, abilities (`key`, `store`, `copy`, `drop`) qui contrôlent la linéarité et la copie | Licence | — |
-| 22 | [SC-22-Solana-Anchor-Python](SC-22-Solana-Anchor-Python.ipynb) · [jumeau Rust](SC-22-Solana-Anchor-Rust.ipynb) | L'architecture haute performance Solana et le framework **Anchor** (Rust) : PDAs (Program Derived Addresses) déterministes — calculés réellement via le SDK Python — et CPIs (Cross-Program Invocations) | Licence | — |
+| 22 | [SC-22-Solana-Anchor-Python](SC-22-Solana-Anchor-Python.ipynb) · [jumeau Rust](SC-22-Solana-Anchor-Rust.ipynb) · [jumeau C#](SC-22-Solana-Anchor-CSharp.ipynb) | L'architecture haute performance Solana et le framework **Anchor** (Rust) : PDAs (Program Derived Addresses) déterministes — calculés réellement via le SDK Python — et CPIs (Cross-Program Invocations) | Licence | — |
 
 **Ce que vous saurez faire à l'issue de cette partie :**
 
@@ -53,6 +53,7 @@ Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Smar
   - **SC-20** : le mini-interpréteur tourne en stdlib (`hashlib`) ; `pip install python-bitcoinlib` optionnel ;
   - **SC-21** : Sui CLI (Move compiler) ;
   - **SC-22** : Solana CLI + Anchor (`cargo install anchor-cli`) + toolchain Rust.
+- **Compagnon C# SC-22** : .NET 10 avec le noyau `.net-csharp` (`RuntimeInformation.FrameworkDescription` imprime `.NET 10.0.15` dans la cellule d'attestation) ; le portage n'utilise que la bibliothèque de base (aucun paquet NuGet).
 - **Sans ces CLI installés**, les notebooks s'affranchissent proprement : sorties documentées comme illustration, replis disclose (audit #3164).
 
 ## Pour aller plus loin — niveau Recherche

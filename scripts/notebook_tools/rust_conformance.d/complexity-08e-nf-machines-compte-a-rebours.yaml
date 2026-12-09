@@ -16,6 +16,14 @@
 #
 # Le cote C# n'existe pas pour ce carnet (pas de jumeau C# dans la famille 08e) :
 # aucune mesure C# n'est declaree, conformement aux entrees sans troisieme cote.
+#
+# Reindexation du cote Python (#30282, jalon 2 de #27537) : le carnet Python gagne
+# la section 3 bis et deux cellules de code qui executent l'organe d'audit
+# scripts/lean/audit_nf185_axioms.py, inserees AVANT la section 5 « Exercices ».
+# Les trois stubs d'exercice Python passent donc des cellules 16/18/20 aux cellules
+# 20/22/24 ; le jumeau Rust garde sa structure (23 cellules, inchangee).
+# La correspondance porte toujours sur le meme contenu (stub executable de
+# l'exercice), l'index cote Rust restant 16/18/20.
 - name: "Complexity-08e-NF-MachinesCompteARebours"
   family: "InformationCalcul/Complexity"
   python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb
@@ -87,12 +95,12 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c16_text
-      description: "Sortie de la cellule 16 (exercice 1, stub executable), texte identique au jumeau Python"
+      description: "Sortie de la cellule 20 (exercice 1, stub executable ; cellule 16 avant la reindexation de #30282), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -100,12 +108,12 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c18_text
-      description: "Sortie de la cellule 18 (exercice 2, stub executable), texte identique au jumeau Python"
+      description: "Sortie de la cellule 22 (exercice 2, stub executable ; cellule 18 avant la reindexation de #30282), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -113,12 +121,12 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c20_text
-      description: "Sortie de la cellule 20 (exercice 3, stub executable), texte identique au jumeau Python"
+      description: "Sortie de la cellule 24 (exercice 3, stub executable ; cellule 20 avant la reindexation de #30282), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

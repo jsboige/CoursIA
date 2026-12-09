@@ -131,7 +131,7 @@
         csharp:
           absent: "Meme raison que util_total."
     - id: prov_total
-      description: "Graphe de provenance (2 faits, 8 structure, 7 annotations) : nombre de triplets"
+      description: "Graphe de provenance (2 faits, 8 structure, 8 annotations, 22 triplets de fiches de sources) : nombre de triplets"
       tolerance: 0
       reference: python
       sides:

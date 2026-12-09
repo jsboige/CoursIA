@@ -34,6 +34,14 @@ from datetime import datetime
 # annules/invalides, soumissions d'achat, seances en liquidites, pending final,
 # delai decision->soumission. Ne change ni le signal, ni la cadence, ni les frais,
 # ni les references QQQ/SPY/60-40.
+#
+# Chance du jour de revue (#31049) : review_day (0..4, defaut 0) choisit le
+# jour de bourse de la semaine ou se fait la revue hebdomadaire
+# (week_start(qqq, review_day)) ; exit_daily (0/1, defaut 0) ajoute un controle
+# chaque jour de bourse a 8 h 01 ET qui quitte QQQ pour SHY des que le regime
+# passe a risque off, l'entree vers QQQ restant reservee au jour de revue ;
+# frequency="daily" fait la revue complete chaque jour de bourse. Defauts :
+# ordonnancement et ordres identiques a la porte publiee.
 
 SMA_WINDOW_DEFAULT = 50
 ROC_WINDOW_DEFAULT = 20
@@ -100,8 +108,23 @@ class BitcoinRegimeGate(QCAlgorithm):
         self.sma_window = int(self.get_parameter("sma_window") or SMA_WINDOW_DEFAULT)
         self.roc_window = int(self.get_parameter("roc_window") or ROC_WINDOW_DEFAULT)
         self.frequency = self.get_parameter("frequency") or "weekly"
-        if self.frequency not in ("weekly", "monthly"):
+        if self.frequency not in ("weekly", "monthly", "daily"):
             raise ValueError(f"frequency inconnue : {self.frequency}")
+
+        # Chance du jour de revue (#31049). Les combinaisons sans objet sont
+        # refusees plutot qu'ignorees : un bras mal parametre ne doit pas
+        # rejouer la porte par defaut sous un autre nom.
+        self.review_day = int(self.get_parameter("review_day") or 0)
+        if not 0 <= self.review_day <= 4:
+            raise ValueError(f"review_day hors de 0..4 : {self.review_day}")
+        if self.review_day and self.frequency != "weekly":
+            raise ValueError("review_day ne s'applique qu'a la revue hebdomadaire")
+        self.exit_daily = int(self.get_parameter("exit_daily") or 0)
+        if self.exit_daily not in (0, 1):
+            raise ValueError(f"exit_daily attend 0 ou 1 : {self.exit_daily}")
+        if self.exit_daily and (self.mode != "gate" or self._execution_mode != "base"
+                                or self.frequency == "daily"):
+            raise ValueError("exit_daily demande mode gate, execution base, revue non quotidienne")
 
         self.fee_mult = float(self.get_parameter("fee_mult") or 1)
         if self.fee_mult != 1.0:
@@ -119,6 +142,9 @@ class BitcoinRegimeGate(QCAlgorithm):
         self.n_to_qqq = 0
         self.n_to_shy = 0
         self._ref_month = -1
+        # Sortie quotidienne (#31049) : date de la derniere decision (une seule par jour).
+        self._decided_on = None
+        self.n_daily_exits = 0
 
         # Etat du bras d'execution "settled" (#20006)
         self._pending_target = None
@@ -155,18 +181,33 @@ class BitcoinRegimeGate(QCAlgorithm):
         self.roc = self.roc(self.btc, self.roc_window, Resolution.DAILY)
 
         # Recheck on the first trading day (weekly by default, monthly optional),
-        # 8:00 ET, before the equity open.
+        # 8:00 ET, before the equity open. review_day shifts the weekly check to
+        # the n-th trading day of the week; "daily" checks every trading day (#31049).
         if self.frequency == "monthly":
             self.schedule.on(
                 self.date_rules.month_start(self.qqq),
                 self.time_rules.at(8, 0),
                 self.rebalance,
             )
-        else:
+        elif self.frequency == "daily":
             self.schedule.on(
-                self.date_rules.week_start(self.qqq),
+                self.date_rules.every_day(self.qqq),
                 self.time_rules.at(8, 0),
                 self.rebalance,
+            )
+        else:
+            self.schedule.on(
+                self.date_rules.week_start(self.qqq, self.review_day),
+                self.time_rules.at(8, 0),
+                self.rebalance,
+            )
+        if self.exit_daily:
+            # 8:01 : apres la revue du jour, qui marque sa date ; le controle
+            # quotidien ne double donc jamais une decision de revue.
+            self.schedule.on(
+                self.date_rules.every_day(self.qqq),
+                self.time_rules.at(8, 1),
+                self.exit_check,
             )
 
         # The default 50-day SMA needs 50 daily BTC bars; the warm-up scales with
@@ -182,6 +223,7 @@ class BitcoinRegimeGate(QCAlgorithm):
     def rebalance(self) -> None:
         if self.is_warming_up or not self.sma.is_ready or not self.roc.is_ready:
             return
+        self._decided_on = self.time.date()
 
         if self.mode == "hold-qqq":
             if not self.portfolio[self.qqq].invested:
@@ -219,6 +261,34 @@ class BitcoinRegimeGate(QCAlgorithm):
                    f"SMA{self.sma_window}={self.sma.current.value:,.0f} "
                    f"ROC{self.roc_window}={self.roc.current.value:+.3f} "
                    f"-> {'QQQ' if risk_on else 'SHY'}")
+
+    def exit_check(self) -> None:
+        """Sortie quotidienne (#31049), bras exit_daily seulement.
+
+        Quitte QQQ pour SHY le jour meme ou le regime passe a risque off. Ne fait
+        jamais l'entree vers QQQ (reservee au jour de revue), ne double pas une
+        decision deja prise ce jour-la, et attend qu'aucun ordre QQQ/SHY ne soit
+        ouvert.
+        """
+        if self.is_warming_up or not self.sma.is_ready or not self.roc.is_ready:
+            return
+        if self._decided_on == self.time.date():
+            return
+        if not self.portfolio[self.qqq].invested or self._has_open_orders():
+            return
+        btc_price = self.securities[self.btc].price
+        if btc_price > self.sma.current.value and self.roc.current.value > 0:
+            return
+        self._decided_on = self.time.date()
+        self.liquidate()
+        self.set_holdings(self.shy, 1.0)
+        self.n_switches += 1
+        self.n_to_shy += 1
+        self.n_daily_exits += 1
+        self.debug(f"{self.time:%Y-%m-%d} BTC={btc_price:,.0f} "
+                   f"SMA{self.sma_window}={self.sma.current.value:,.0f} "
+                   f"ROC{self.roc_window}={self.roc.current.value:+.3f} "
+                   f"-> SHY (sortie quotidienne)")
 
     def _has_open_orders(self) -> bool:
         """Vrai si un ordre QQQ ou SHY est ouvert (bloque toute acquisition)."""
@@ -374,6 +444,10 @@ class BitcoinRegimeGate(QCAlgorithm):
         self.set_runtime_statistic("Switches SHY", str(self.n_to_shy))
         self.set_runtime_statistic("Mode", self.mode)
         self.set_runtime_statistic("Frequency", self.frequency)
+        if self.review_day:
+            self.set_runtime_statistic("Review day", str(self.review_day))
+        if self.exit_daily:
+            self.set_runtime_statistic("Daily exits", str(self.n_daily_exits))
         if self._execution_mode == "settled":
             # Les "acquisitions" comptent des SOUMISSIONS d'achat, pas des
             # remplissages ; le delai va de la decision a la soumission, pas au fill.

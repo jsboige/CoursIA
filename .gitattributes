@@ -158,6 +158,9 @@ scripts/notebook_tools/twin_pairs.d/*/*.yaml text eol=lf
 # custom : le bouton merge confltera toujours -- le driver soulage les
 # merges/rebases locaux, la garde est le filet. eol=lf : 0 CR mesure sur
 # origin/main (dde06ce25ffe), aucun churn de renormalisation a prevoir.
+# Les nouveaux deplacements vivent desormais en un fichier par PR sous
+# `docs/reference/rename-ledger.d/` (#30717) : la ligne ci-dessous ne couvre
+# que le fichier GELE, qui ne recoit plus de ligne.
 docs/reference/rename-ledger.tsv text eol=lf merge=union
 
 # Snapshots verbatim des taxonomies Argumentum (amont : ArgumentumGames/Argumentum).

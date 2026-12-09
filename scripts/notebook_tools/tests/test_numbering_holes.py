@@ -17,6 +17,24 @@ import numbering_holes as nh  # noqa: E402
 
 
 class TestMeasurePaths:
+    def test_traductions_ne_comblent_pas_un_trou_ni_le_prefixe_dominant(self):
+        paths = ["S/S-01-A-Python.ipynb", "S/S-03-C-CSharp.ipynb",
+                 "S/S-02-B-Python_en.ipynb", "S/S-02b-B-Python-en.ipynb",
+                 "S/S-02-C-Python_fr.ipynb", "S/S-02-D-Python-fr.ipynb",
+                 "S/series_en/S-02-E-Python.ipynb",
+                 "S/translations/S-02-F-Python.ipynb",
+                 "S/T-04-A-Python_en.ipynb", "S/T-05-B-Python_en.ipynb",
+                 "S/T-06-C-Python_en.ipynb"]
+        m = nh.measure_paths(paths)
+        assert (m["prefix"], m["notebook_count"], m["matched"], m["holes"], m["orphan_letters"]) == (
+            "S", 2, 2, [2], [])
+
+    def test_racine_traduite_seule_et_nom_semblable_non_traduit(self):
+        assert nh.measure_paths(["S_en/S-01-A-Python.ipynb"])["prefix"] is None
+        m = nh.measure_paths(["S/frequence/S-01-A-Python.ipynb",
+                              "S/S-02-B-CSharp.ipynb"])
+        assert (m["notebook_count"], m["matched"], m["holes"]) == (2, 2, [])
+
     def test_holes_and_orphan_letter(self):
         m = nh.measure_paths([
             "S/S-01-A-Python.ipynb", "S/S-02-B-Python.ipynb",

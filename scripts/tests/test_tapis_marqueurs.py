@@ -8,6 +8,7 @@ une avancee : `avancee()` reste inchangee.
 """
 from __future__ import annotations
 
+import importlib.util
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,6 +33,17 @@ def _comment(body: str) -> list[dict]:
 def _visites(body: str):
     """Les evenements de visite d'un commentaire (ceux que le tapis compte)."""
     return evenements_info(_comment(body))
+
+
+def _module_decision():
+    """Le module pur qui rend le corps de l'issue de signal (#31033)."""
+    chemin = (Path(__file__).resolve().parents[2] / "scripts" / "ci"
+              / "runner_variance_decision.py")
+    spec = importlib.util.spec_from_file_location("runner_variance_decision",
+                                                  chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_la_forme_du_secretariat_vaut_une_visite():
@@ -167,3 +179,125 @@ def test_une_visite_annulee_ne_compte_pas():
     assert _visites(
         "[INFO] Visite annulee -- la lecture n'a pas eu lieu, lane "
         "`myia-po-2028:CoursIA-3`") == []
+
+
+# --------------------------------------------------------------------------
+# Le dossier de cloture est une visite (dispatch c0242, 03/12)
+# --------------------------------------------------------------------------
+
+#: Le gabarit reel du secretariat, mesure sur les 11 issues du lot (16
+#: dossiers, 16/16 portant cette forme).
+DOSSIER = (
+    "[CLOSURE PREFLIGHT]\n"
+    "schema: 1\n"
+    "lane: myia-po-2028:CoursIA-3\n"
+    "issue: 27132\n"
+    "verdict: KEEP\n"
+    "acceptance:\n"
+    "  - le gabarit commun du pli 3 est publie\n"
+    "\n"
+    "[/CLOSURE PREFLIGHT]\n"
+)
+
+
+def test_le_dossier_de_cloture_vaut_une_visite():
+    """Le dossier `[CLOSURE PREFLIGHT]` est une lecture de l'issue.
+
+    Mesure du 03/12 (dispatch c0242) : 3 des 11 issues « a zero visite »
+    venaient d'etre examinees par le secretariat le jour meme -- l'organe ne
+    les voyait pas, sa forme de visite etant limitee aux deux lignes
+    `[INFO]`. Le dossier est la forme reellement employee.
+    """
+    evts = _visites(DOSSIER)
+    assert [e.marque for e in evts] == ["VISITE-INFO"]
+    assert evts[0].lane == "myia-po-2028:CoursIA-3"
+
+
+def test_une_mention_du_dossier_ne_compte_pas():
+    """Controle negatif : une mention en prose n'est pas un dossier.
+
+    Le marqueur cite dans une phrase (`Le dossier [CLOSURE PREFLIGHT] qui
+    suit ...`) ne vaut pas lecture : la forme retenue est le marqueur **seul
+    sur sa ligne**, suivi du gabarit `schema: 1`.
+    """
+    assert _visites(
+        "Le dossier [CLOSURE PREFLIGHT] qui suit nomme ce qui manque pour "
+        "une cloture reelle : un critere de retraite du garde.") == []
+
+
+def test_le_marqueur_de_fin_ne_compte_pas():
+    """Controle negatif : `[/CLOSURE PREFLIGHT]` clot le dossier, il ne l'ouvre pas."""
+    assert _visites("[/CLOSURE PREFLIGHT]\n") == []
+
+
+def test_un_dossier_ne_vaut_pas_une_avancee():
+    """Une lecture n'est pas une livraison : `avancee()` reste inchangee."""
+    etat = Etat(numero=27132, titre="Issue", labels=[], cree_le="2026-11-01",
+                parent=None, famille=0, conteneur=False, consolidation=False)
+    lecture = gh_bulk.Lecture(
+        issues=[{"number": 27132, "comments": _comment(DOSSIER)}], prs=[])
+    assert visit_coverage.avancee(etat, lecture, MAINTENANT) is None
+
+
+# --------------------------------------------------------------------------
+# Le double tag d'une lane est une visite (decision ai-01 du 03/12, c0243)
+# --------------------------------------------------------------------------
+
+#: Le prefixe reel du secretariat sur sa tenue d'urne (03/12 13:56Z sur #16886
+#: et #17040) : il ne dit pas « visite », et c'est pourtant une lecture.
+TENUE = ("[INFO][SECRETARY] c0588 : urne balayee -- lane myia-po-2028:CoursIA-3")
+
+
+def test_le_double_tag_du_secretariat_vaut_une_visite():
+    """`[INFO][SECRETARY] ...` se lit tel quel, sans le mot « visite ».
+
+    Mesure du 03/12 (cycles c0242 et c0243) : 4 des 7 issues « a zero visite »
+    de l'urne avaient recu une visite reelle ; deux portaient ce prefixe.
+    Decision ai-01 (22:31Z) : l'organe lit ce que les lanes ecrivent, on ne
+    change pas les habitudes du secretariat.
+    """
+    evts = _visites(TENUE)
+    assert [e.marque for e in evts] == ["VISITE-INFO"]
+    assert evts[0].lane == "myia-po-2028:CoursIA-3"
+
+
+def test_le_double_tag_sans_lane_compte_quand_meme():
+    """Sans lane ni sur la ligne ni dans le corps, la visite se compte."""
+    evts = _visites("[INFO][SECRETARY] c0588 : urne balayee")
+    assert [e.marque for e in evts] == ["VISITE-INFO"]
+    assert evts[0].lane is None
+    derniere, total, tour = tapis_equilibre.compter(evts, [], MAINTENANT)
+    assert total == 1
+    assert tour == 1
+    assert derniere is not None
+
+
+def test_une_visite_annulee_au_double_tag_ne_compte_pas():
+    """L'annulation l'emporte sur la forme du prefixe."""
+    assert _visites(
+        "[INFO][SECRETARY] Visite annulee -- la lecture n'a pas eu lieu") == []
+
+
+def test_un_signal_automatique_n_est_pas_une_visite():
+    """Controle negatif : `## SIGNAL` est un bot, pas une lane.
+
+    Corps reel de l'issue de signal, rendu par le module pur
+    `scripts/ci/runner_variance_decision.py` (#31033).
+    """
+    signal = _module_decision().render_issue_body({
+        "runner": "coursia-busy-7",
+        "host": "po-2025",
+        "hit_count": 3,
+        "hits": [
+            {"ts": "2026-11-30T10:00:00Z", "job": "Scripts Tests (CPU) (1)",
+             "duration_minutes": 41.0, "pool_median_minutes": 9.0,
+             "ratio": 4.5, "conclusion": "success"},
+        ],
+    })
+    assert "## SIGNAL" in signal
+    assert _visites(signal) == []
+
+
+def test_un_autre_double_tag_n_est_pas_une_visite():
+    """L'ensemble des tags de lane est ferme : un tag inconnu ne vaut pas visite."""
+    assert _visites("[INFO][RIPE-SIGNAL] mesure sur la base non mergée") == []

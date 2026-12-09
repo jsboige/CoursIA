@@ -311,7 +311,12 @@ VERDICTS = {
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(
+        description=(
+            "scan_z3linq_g1bis.py -- verdict ferme G1-bis pour 18 PRs "
+            "endjin/Z3.Linq TBD."
+        )
+    )
     ap.add_argument("--out", type=Path, default=None, help="Output JSON path (default: stdout)")
     args = ap.parse_args()
 

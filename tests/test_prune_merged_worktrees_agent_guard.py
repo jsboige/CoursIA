@@ -168,6 +168,25 @@ class TestActivityWindowPredicate(unittest.TestCase):
         self.assertEqual(status.decision, "REFUSE")
         self.assertTrue(status.refusal_reason.startswith("recent_activity:"))
 
+    def test_future_timestamp_does_not_pretend_activity_with_zero_window(self):
+        # Regression #29929 : un mtime posterieur a l'horloge du runner
+        # rend un age NEGATIF. Compare par stricte inegalite a la fenetre,
+        # un age negatif passe pour « recent » : une fenetre de 0 h ne
+        # desactivait pas la garde et le retrait etait refuse malgre la
+        # mesure. L'age est borne a zero au point de decision.
+        future = time.time() + 5.0
+        os.utime(self.wt, (future, future))
+        # La lecture d'horloge reste fidele : l'age mesure est negatif.
+        self.assertLess(pmw.recent_activity_age_hours(self.wt), 0.0)
+        # Fenetre nulle : la garde est desactivee, le worktree est retirable.
+        zero = self._diagnose(window_h=0.0)
+        self.assertEqual(zero.decision, "REMOVE")
+        self.assertIsNone(zero.refusal_reason)
+        # Fenetre non nulle : la protection d'un agent vivant reste entiere.
+        guarded = self._diagnose(window_h=6.0)
+        self.assertEqual(guarded.decision, "REFUSE")
+        self.assertTrue(guarded.refusal_reason.startswith("recent_activity:"))
+
 
 if __name__ == "__main__":
     unittest.main()

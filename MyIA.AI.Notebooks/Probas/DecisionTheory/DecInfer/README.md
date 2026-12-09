@@ -73,8 +73,8 @@ Les deux dossiers enseignent le même plan sur deux moteurs d'inférence. Aucun 
 | Réseaux de décision | [DecInfer-04](DecInfer-04-Decision-Networks.ipynb) | [DecPyMC-04](../DecPyMC/DecPyMC-04-Decision-Networks.ipynb) |
 | Valeur de l'information | [DecInfer-05](DecInfer-05-Value-Information.ipynb) | [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information.ipynb) |
 | Systèmes experts, décision robuste | [DecInfer-06](DecInfer-06-Expert-Systems.ipynb) | [DecPyMC-06](../DecPyMC/DecPyMC-06-Expert-Systems.ipynb) |
-| MDP, bandits, POMDP | [DecInfer-07](DecInfer-07-Sequential.ipynb) | [DecPyMC-07](../DecPyMC/DecPyMC-07-Sequential.ipynb) |
-| Thompson Sampling par le moteur | [DecInfer-08](DecInfer-08-Thompson-Sampling.ipynb) | traité dans DecPyMC-07 |
+| MDP, bandits, POMDP | [DecInfer-07](DecInfer-07-Sequential.ipynb) | [DecPyMC-07](../DecPyMC/DecPyMC-07-Sequential.ipynb) · [DecPyMC-07b](../DecPyMC/DecPyMC-07b-Bandits.ipynb) · [DecPyMC-07c](../DecPyMC/DecPyMC-07c-POMDP.ipynb) |
+| Thompson Sampling par le moteur | [DecInfer-08](DecInfer-08-Thompson-Sampling.ipynb) | traité dans DecPyMC-07b |
 | Face à un prédicteur | [DecInfer-09](DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) | sans jumeau |
 | Formalisation Lean | compagnons 01b, 01c, 07b | sans jumeau |
 | Passage à l'actuariat | sans jumeau | [DecPyMC-08](../DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb) |

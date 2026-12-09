@@ -438,7 +438,13 @@ def _run_checks() -> list[tuple[str, str, str]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1] if __doc__ else "")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Controle de parite des hooks pre-commit : compare les hooks "
+            "declares dans .pre-commit-config.yaml a ceux qui s'executeraient "
+            "reellement a un commit (issue #9888)."
+        )
+    )
     parser.add_argument("--quiet", action="store_true", help="only print the gate table on KO")
     args = parser.parse_args()
 

@@ -72,6 +72,29 @@ etat logique ; la portee exacte de ce choix est mesuree et ecrite dans la
 regle. Meme discipline : definition mathematique, aucune copie de code des
 depots sources, noms geles.
 
+Lot 7 (#27533) : ``simple_coloring`` -- sur le graphe des liens forts d'une
+valeur, chaque composante bipartite se colore en deux couleurs dont l'une vaut
+la valeur partout ; deux cases d'une meme couleur qui se voient rendent cette
+couleur fausse (conflit), et une case voyant une case de chaque couleur ne
+porte pas la valeur (double visibilite). ``w_wing`` -- deux ailes bi-valeur de
+meme paire qui ne se voient pas, reliees par un lien fort sur l'autre valeur
+entre deux cases vues chacune d'une aile : dans tous les cas une aile porte
+l'autre valeur, qui sort donc des cases voyant les deux ailes. Ni l'une ni
+l'autre ne suppose la solution unique ; les deux sont jouees avant les trois
+rectangles. Meme discipline : definition mathematique, aucune copie de code
+des depots sources, noms geles.
+
+Lot 8 (#27533) : ``skyscraper`` -- deux lignes (ou deux colonnes) a deux
+positions pour une valeur, dont les deux bases se voient : au moins un des deux
+toits porte la valeur, qui sort des cases voyant les deux toits.
+``two_string_kite`` -- un lien fort de ligne et un de colonne dont deux cases
+tombent dans un meme bloc : au moins une des deux pinces porte la valeur, qui
+sort des cases voyant les deux pinces ; une charniere (case commune aux deux
+liens) n'est pas un kite et ne conclut rien. Ni l'une ni l'autre ne suppose la
+solution unique ; les deux sont jouees apres les poissons et avant les ailes.
+Meme discipline : definition mathematique, aucune copie de code des depots
+sources, noms geles.
+
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
 donc valide si et seulement si la solution unique ne place PAS ``value`` en
@@ -194,8 +217,8 @@ class Step:
         index: rang de l'etape dans la trace (0-based)
         rule: nom precis de la regle (cf. ``InferenceSolver.RULE_ORDER`` :
             singles, tuples nus et caches d'ordre 2 a 4, candidats verrouilles,
-            X-Wing, Swordfish, Jellyfish) -- le volet 4 (Lean) prouvera la
-            correction de ces regles nommees
+            X-Wing, Swordfish, Jellyfish, Skyscraper, Two-string kite) -- le
+            volet 4 (Lean) prouvera la correction de ces regles nommees
         premises: justification lisible (cases/valeurs qui fondent la regle)
         placements: [(row, col, value)] valeurs placees par cette etape
         eliminations: [(row, col, value)] candidats elimines par cette etape
@@ -251,8 +274,10 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
-                  "x_chain", "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
+                  "jellyfish", "skyscraper", "two_string_kite",
+                  "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
+                  "x_chain", "simple_coloring", "w_wing",
+                  "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
 
     def __init__(self, puzzle: str):
         self.grid = parse_grid(puzzle)
@@ -372,33 +397,63 @@ class InferenceSolver:
                                     grid_after=grid_to_string(self.grid))
         return None
 
-    def _x_wing(self) -> Optional[Step]:
+    def _x_wing_base(self, base: str) -> Optional[Step]:
+        """X-Wing sur une orientation de base : deux unites de base portant la
+        valeur ``v`` aux MEMES deux positions de couverture ; la valeur est
+        alors eliminee du reste des deux unites de couverture.
+
+        ``base`` vaut ``"ligne"`` (deux lignes partagent deux colonnes) ou
+        ``"colonne"`` (deux colonnes partagent deux lignes). Le motif est le
+        meme, transpose : la correction de #30443 a mesure que la base
+        colonnes atteint des grilles que la base lignes n'atteint pas.
+
+        Couplage d'ordre : la base lignes est jouee en premier, avec
+        l'iteration de la version precedente (valeur, puis paires d'unites) et
+        le meme texte ; une trace enregistree qui portait deja une etape
+        X-Wing garde donc exactement la meme etape a cet etat, et la base
+        colonnes ne peut ajouter une etape qu'a un etat ou la base lignes n'en
+        produit aucune.
+        """
+        base_is_row = base != "colonne"
         for v in range(1, 10):
-            rows_two = []
-            for r in range(9):
-                cols = [c for c in range(9)
-                        if self.grid[r][c] == 0 and v in self.cands[r][c]]
-                if len(cols) == 2:
-                    rows_two.append((r, cols))
-            for i in range(len(rows_two)):
-                for j in range(i + 1, len(rows_two)):
-                    r1, cols1 = rows_two[i]
-                    r2, cols2 = rows_two[j]
-                    if cols1 == cols2:
+            units_two: List[Tuple[int, List[int]]] = []
+            for idx in range(9):
+                spots = [other for other in range(9)
+                         if self.grid[idx][other] == 0
+                         and v in self.cands[idx][other]] if base_is_row else \
+                        [other for other in range(9)
+                         if self.grid[other][idx] == 0
+                         and v in self.cands[other][idx]]
+                if len(spots) == 2:
+                    units_two.append((idx, spots))
+            for i in range(len(units_two)):
+                for j in range(i + 1, len(units_two)):
+                    b1, spots1 = units_two[i]
+                    b2, spots2 = units_two[j]
+                    if spots1 == spots2:
                         elims: List[Tuple[int, int, int]] = []
-                        for c in cols1:
-                            for r in range(9):
-                                if r not in (r1, r2) and self.grid[r][c] == 0 \
-                                        and v in self.cands[r][c]:
+                        for k in spots1:
+                            for other in range(9):
+                                if other in (b1, b2):
+                                    continue
+                                r, c = (other, k) if base_is_row else (k, other)
+                                if self.grid[r][c] == 0 and v in self.cands[r][c]:
                                     self.cands[r][c].discard(v)
                                     elims.append((r, c, v))
                         if elims:
                             return Step(0, "x_wing",
-                                        f"valeur {v} : lignes {r1},{r2} partagent "
-                                        f"colonnes {cols1}",
+                                        f"valeur {v} : {base}s {b1},{b2} partagent "
+                                        f"{'colonnes' if base_is_row else 'lignes'} "
+                                        f"{spots1}",
                                         eliminations=elims,
                                         grid_after=grid_to_string(self.grid))
         return None
+
+    def _x_wing(self) -> Optional[Step]:
+        step = self._x_wing_base("ligne")
+        if step is not None:
+            return step
+        return self._x_wing_base("colonne")
 
     # -- lot 2 (#27533) : tuples nus/caches et candidats verrouilles --------
 
@@ -558,10 +613,9 @@ class InferenceSolver:
         vivent dans exactement n unites de COUVERTURE de l'autre orientation
         -- la valeur est eliminee du reste des unites de couverture.
 
-        Le X-Wing du volet 3 couvre le fish n=2 en base lignes uniquement ;
-        cette generalisation couvre les DEUX orientations de base pour n=3
-        et n=4 (l'extension base colonnes du n=2 reste a la regle ``x_wing``
-        du volet 3, non reprise ici).
+        Le X-Wing du volet 3 couvre le fish n=2 sur les DEUX orientations de
+        base depuis #30443 ; cette generalisation couvre les deux orientations
+        pour n=3 et n=4.
 
         Couplage d'ordre (invariant) : ``naked_single``/``hidden_single``
         precedent dans ``RULE_ORDER`` et chaque pas reprend au sommet, donc
@@ -610,6 +664,130 @@ class InferenceSolver:
 
     def _jellyfish(self) -> Optional[Step]:
         return self._fish(4, "jellyfish")
+
+    # -- lot 8 (#27533) : motifs a liens forts hors poissons -----------------
+
+    def _line_pairs(self, value: int) -> Tuple[List[Tuple[int, List[int]]],
+                                               List[Tuple[int, List[int]]]]:
+        """Positions de ``value`` en exactement deux exemplaires.
+
+        Rend ``([(ligne, [colonnes])], [(colonne, [lignes])])`` : seules les
+        unites qui portent la valeur dans deux cases exactement, celles dont
+        les deux cases forment un lien fort.
+        """
+        rows_two: List[Tuple[int, List[int]]] = []
+        cols_two: List[Tuple[int, List[int]]] = []
+        for r in range(9):
+            cols = [c for c in range(9)
+                    if self.grid[r][c] == 0 and value in self.cands[r][c]]
+            if len(cols) == 2:
+                rows_two.append((r, cols))
+        for c in range(9):
+            rows = [r for r in range(9)
+                    if self.grid[r][c] == 0 and value in self.cands[r][c]]
+            if len(rows) == 2:
+                cols_two.append((c, rows))
+        return rows_two, cols_two
+
+    def _skyscraper(self) -> Optional[Step]:
+        """Skyscraper : deux unites paralleles a deux positions pour ``v``.
+
+        Deux lignes (ou deux colonnes) ne portent ``v`` que dans deux cases
+        chacune ; si l'une de ces cases est commune aux deux unites -- la
+        base --, les deux bases se voient, donc au plus une est vraie. Le lien
+        fort de chaque unite impose alors que l'un des deux autres bouts (les
+        toits) soit vrai : ``v`` sort des cases qui voient les deux toits.
+        Le motif ne suppose pas la solution unique. Orientation lignes puis
+        colonnes, cases et valeurs triees, un temoin par motif.
+        """
+        for v in range(1, 10):
+            rows_two, _ = self._line_pairs(v)
+            for i in range(len(rows_two)):
+                r1, cols1 = rows_two[i]
+                for j in range(i + 1, len(rows_two)):
+                    r2, cols2 = rows_two[j]
+                    shared = sorted(set(cols1) & set(cols2))
+                    if len(shared) != 1:
+                        continue
+                    base = shared[0]
+                    top1 = (r1, cols1[0] if cols1[1] == base else cols1[1])
+                    top2 = (r2, cols2[0] if cols2[1] == base else cols2[1])
+                    if top1[1] == top2[1]:
+                        continue  # meme paire de colonnes : c'est un x_wing
+                    targets = (set(_peers(*top1)) & set(_peers(*top2))) - {
+                        top1, top2, (r1, base), (r2, base)}
+                    step = self._elim_step(
+                        "skyscraper",
+                        f"valeur {v} : lignes {r1},{r2} ancrees en colonne "
+                        f"{base}, toits ({top1[0]},{top1[1]}) et "
+                        f"({top2[0]},{top2[1]})",
+                        targets, [v])
+                    if step is not None:
+                        return step
+            _, cols_two = self._line_pairs(v)
+            for i in range(len(cols_two)):
+                c1, rows1 = cols_two[i]
+                for j in range(i + 1, len(cols_two)):
+                    c2, rows2 = cols_two[j]
+                    shared = sorted(set(rows1) & set(rows2))
+                    if len(shared) != 1:
+                        continue
+                    base = shared[0]
+                    top1 = (rows1[0] if rows1[1] == base else rows1[1], c1)
+                    top2 = (rows2[0] if rows2[1] == base else rows2[1], c2)
+                    if top1[0] == top2[0]:
+                        continue
+                    targets = (set(_peers(*top1)) & set(_peers(*top2))) - {
+                        top1, top2, (base, c1), (base, c2)}
+                    step = self._elim_step(
+                        "skyscraper",
+                        f"valeur {v} : colonnes {c1},{c2} ancrees en ligne "
+                        f"{base}, toits ({top1[0]},{top1[1]}) et "
+                        f"({top2[0]},{top2[1]})",
+                        targets, [v])
+                    if step is not None:
+                        return step
+        return None
+
+    def _two_string_kite(self) -> Optional[Step]:
+        """Two-string kite : un lien fort de ligne et un de colonne.
+
+        Une ligne ne porte ``v`` que dans deux cases, une colonne aussi ; si
+        une case de la ligne et une case de la colonne tombent dans le meme
+        bloc sans etre la meme case, les deux autres bouts -- les pinces --
+        ne peuvent pas etre faux tous les deux : les deux cases du bloc
+        seraient alors vraies ensemble, ce que le bloc interdit. ``v`` sort
+        donc des cases qui voient les deux pinces. Une case commune aux deux
+        liens est une charniere et non un kite : vraie, elle rend les deux
+        pinces fausses, le motif ne conclut rien ; elle est ecartee. Balayage
+        deterministe, un temoin par motif, sans hypothese d'unicite.
+        """
+        for v in range(1, 10):
+            rows_two, cols_two = self._line_pairs(v)
+            for (r, cols) in rows_two:
+                row_cells = [(r, c) for c in cols]
+                for (c, rows) in cols_two:
+                    col_cells = [(rr, c) for rr in rows]
+                    for a in row_cells:
+                        for b in col_cells:
+                            if a == b or not _same_block(a, b):
+                                continue
+                            free_a = (row_cells[1] if a == row_cells[0]
+                                      else row_cells[0])
+                            free_b = (col_cells[1] if b == col_cells[0]
+                                      else col_cells[0])
+                            targets = (set(_peers(*free_a))
+                                       & set(_peers(*free_b))) - {
+                                a, b, free_a, free_b}
+                            step = self._elim_step(
+                                "two_string_kite",
+                                f"valeur {v} : ligne {r} et colonne {c} relient "
+                                f"({a[0]},{a[1]}) ({free_a[0]},{free_a[1]}) "
+                                f"et ({b[0]},{b[1]}) ({free_b[0]},{free_b[1]})",
+                                targets, [v])
+                            if step is not None:
+                                return step
+        return None
 
     # -- lot 4 (#27533) : wings ----------------------------------------------
 
@@ -1241,6 +1419,189 @@ class InferenceSolver:
                     return step
         return None
 
+    # -- lot 7 (#27533) : coloriage simple et W-Wing --------------------------
+
+    def _strong_links(self, value: int) -> Tuple[List[Cell], Dict[Cell, List[Cell]]]:
+        """Graphe des liens forts d'une valeur.
+
+        Deux cases portant ``value`` sont reliees si une unite ne contient
+        qu'elles pour cette valeur : si l'une est fausse, l'autre est vraie.
+        Rend les cases triees et leurs voisins, tries eux aussi.
+        """
+        cells = [(r, c) for r in range(9) for c in range(9)
+                 if self.grid[r][c] == 0 and value in self.cands[r][c]]
+        members = set(cells)
+        links: Dict[Cell, List[Cell]] = {x: [] for x in cells}
+        for _, unit in self._all_units():
+            positions = [x for x in unit if x in members]
+            if len(positions) == 2:
+                a, b = positions
+                links[a].append(b)
+                links[b].append(a)
+        return cells, {x: sorted(set(v)) for x, v in links.items()}
+
+    def _simple_coloring(self) -> Optional[Step]:
+        """Coloriage simple : les deux couleurs d'une chaine de liens forts.
+
+        Pour une valeur v, les liens forts forment un graphe ; une composante
+        sans arete se traversant est bipartite, donc ses cases se repartissent
+        en deux couleurs et **l'une des deux vaut v partout** (deux cases
+        consecutives ont des couleurs opposees, et une unite a deux seules
+        positions impose que l'une d'elles vaille v).
+
+        Deux consequences, dans les deux cas sans essai ni retour arriere :
+
+        * **conflit** -- deux cases d'une meme couleur se voient : elles
+          partagent une unite, donc ne peuvent valoir v toutes les deux. Cette
+          couleur est fausse partout : v sort de toutes ses cases (et y reste
+          dans l'autre couleur).
+        * **double visibilite** -- une case hors de la composante voit une case
+          de chaque couleur : elle voit la case qui vaut v, quelle que soit la
+          couleur retenue, donc elle ne porte pas v.
+
+        Une composante de deux cases (un seul lien fort) ne peut rien
+        eliminer : ses deux cases sont de couleurs opposees, donc sans
+        conflit, et toute case qui en verrait une de chaque serait une
+        troisieme position dans leur unite commune. Elle est ignoree. Une
+        composante non bipartite (cycle impair) est sans solution et n'est
+        pas coloree : le coloriage « v / non v » d'un etat qui en a une rend
+        toujours le graphe bipartite. Parcours deterministe : valeurs, cases,
+        composantes et voisins sont tries, un temoin par composante.
+
+        Portee mesuree (motifs d'une valeur, graine fixee) : le parcours
+        colore chaque composante entierement avant d'eliminer, donc toute
+        paire en conflit et toute case voyant les deux couleurs est trouvee
+        des qu'elle existe dans une composante bipartite d'au moins trois
+        cases. Sur les six corpus du pilote (187 grilles), la regle ne tire
+        aucun pas a cette place : une case qui voit deux couleurs opposees
+        voit les deux bouts d'un chemin de liens forts de longueur impaire,
+        dont ``x_chain`` (jouee plus tot) retire deja la valeur. Jouee avant
+        les chaines, elle y tire 37 pas (31 double visibilite, 6 conflits) et
+        resout les memes grilles. Le conflit de couleur est la seule
+        elimination qui lui soit propre ; aucun des six corpus n'en porte a
+        cette place.
+        """
+        for value in range(1, 10):
+            cells, links = self._strong_links(value)
+            color: Dict[Cell, int] = {}
+            for start in cells:
+                if start in color:
+                    continue
+                color[start] = 0
+                queue = [start]
+                component: List[Cell] = []
+                bipartite = True
+                for cur in queue:
+                    component.append(cur)
+                    for nxt in links[cur]:
+                        if nxt not in color:
+                            color[nxt] = 1 - color[cur]
+                            queue.append(nxt)
+                        elif color[nxt] == color[cur]:
+                            bipartite = False
+                if len(component) < 3 or not bipartite:
+                    continue
+                members = set(component)
+                by_color = {k: sorted(x for x in component if color[x] == k)
+                            for k in (0, 1)}
+                chain = _fmt(component)
+                # conflit : une unite porte deux cases d'une meme couleur
+                conflict = False
+                for k in (0, 1):
+                    group = by_color[k]
+                    for i, a in enumerate(group):
+                        seen = set(_peers(*a)) & set(group[i + 1:])
+                        if seen:
+                            step = self._elim_step(
+                                "simple_coloring",
+                                f"valeur {value}, chaine {chain} : couleur "
+                                f"{k} en conflit ({_fmt([a])} et {_fmt(sorted(seen))} "
+                                f"se voient) ; {value} elimine de toute la couleur",
+                                group, {value})
+                            if step is not None:
+                                return step
+                            conflict = True
+                            break
+                    if conflict:
+                        break
+                # double visibilite : une case voyant une case de chaque couleur
+                seen_by = {
+                    k: {x for cell in by_color[k] for x in _peers(*cell)}
+                    for k in (0, 1)}
+                targets = sorted((seen_by[0] & seen_by[1]) - members)
+                step = self._elim_step(
+                    "simple_coloring",
+                    f"valeur {value}, chaine {chain} : cases visibles des deux "
+                    f"couleurs {_fmt(by_color[0])} / {_fmt(by_color[1])}",
+                    targets, {value})
+                if step is not None:
+                    return step
+        return None
+
+    def _w_wing(self) -> Optional[Step]:
+        """W-Wing : deux ailes bi-valeur reliees par un lien fort.
+
+        Deux ailes W1 et W2 portent la meme paire {x, y} et **ne se voient
+        pas**. Une unite n'a que deux positions P et Q pour x, hors des ailes,
+        avec W1 qui voit P et W2 qui voit Q : l'un de P, Q vaut x, donc l'aile
+        qui le voit ne vaut pas x et vaut y. **Dans tous les cas au moins une
+        aile vaut y** ; y sort donc de toute case voyant les deux ailes.
+
+        Deux ailes qui se verraient formeraient une paire nue (``naked_pair``,
+        jouee plus tot) : elles sont exclues. Aucune hypothese d'unicite,
+        aucune recherche : deux cas pour x dans l'unite du lien fort.
+
+        Portee mesuree (motifs sculptes) : toutes les paires d'ailes de meme
+        paire et toutes les unites a deux positions sont examinees dans
+        l'ordre de lecture ; le premier motif qui elimine est retenu.
+        """
+        units = [cells for _, cells in self._all_units()]
+        for r1 in range(9):
+            for c1 in range(9):
+                if self.grid[r1][c1] != 0 or len(self.cands[r1][c1]) != 2:
+                    continue
+                w1 = (r1, c1)
+                pair = self.cands[r1][c1]
+                x, y = sorted(pair)
+                for r2 in range(9):
+                    for c2 in range(9):
+                        w2 = (r2, c2)
+                        if w2 <= w1 or self.cands[r2][c2] != pair:
+                            continue
+                        if w2 in _peers(r1, c1) or self.grid[r2][c2] != 0:
+                            continue
+                        for link_value in (x, y):
+                            other = y if link_value == x else x
+                            for unit in units:
+                                positions = [
+                                    p for p in unit
+                                    if self.grid[p[0]][p[1]] == 0
+                                    and link_value in self.cands[p[0]][p[1]]]
+                                if len(positions) != 2:
+                                    continue
+                                p, q = positions
+                                if p in (w1, w2) or q in (w1, w2):
+                                    continue
+                                for a, b in ((p, q), (q, p)):
+                                    if (a not in _peers(*w1)
+                                            or b not in _peers(*w2)):
+                                        continue
+                                    targets = sorted(
+                                        set(_peers(*w1)) & set(_peers(*w2)))
+                                    step = self._elim_step(
+                                        "w_wing",
+                                        f"ailes {_fmt([w1, w2])} portent "
+                                        f"{sorted(pair)} ; lien fort sur "
+                                        f"{link_value} entre {_fmt([a])} "
+                                        f"(vu de la premiere aile) et "
+                                        f"{_fmt([b])} (vu de la seconde) : "
+                                        f"{other} elimine des cases visibles "
+                                        f"des deux ailes",
+                                        targets, {other})
+                                    if step is not None:
+                                        return step
+        return None
+
     # -- boucle de resolution ----------------------------------------------
 
     def solve(self, max_steps: int = 10000,
@@ -1267,11 +1628,15 @@ class InferenceSolver:
             "x_wing": self._x_wing,
             "swordfish": self._swordfish,
             "jellyfish": self._jellyfish,
+            "skyscraper": self._skyscraper,
+            "two_string_kite": self._two_string_kite,
             "xy_wing": self._xy_wing,
             "xyz_wing": self._xyz_wing,
             "remote_pairs": self._remote_pairs,
             "xy_chain": self._xy_chain,
             "x_chain": self._x_chain,
+            "simple_coloring": self._simple_coloring,
+            "w_wing": self._w_wing,
             "unique_rectangle": self._unique_rectangle,
             "hidden_rectangle": self._hidden_rectangle,
             "avoidable_rectangle": self._avoidable_rectangle,

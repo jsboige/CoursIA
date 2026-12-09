@@ -31,6 +31,8 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+# Bootstrap canonique pour l'execution directe, avant l'import du paquet local.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import gh_bulk, gh_selection, tapis_citations, tapis_equilibre, tapis_labels, tapis_nature, tapis_rapide
 from coordination.tapis_rapide import Etat, graine_defaut, ordonner
 # Le rapport a son propre fichier (extraction pour tenir le plafond de lignes

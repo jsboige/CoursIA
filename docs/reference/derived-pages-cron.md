@@ -1,6 +1,6 @@
 # Pages à propriétaire — régénération sur `main` (`derived-pages-cron`)
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 ## De quoi parle ce document
 
@@ -23,6 +23,112 @@ périmée »* — c'est le travail de
 — mais elles ne peuvent pas **garantir** que `main` est à jour.
 
 C'est le role du cron.
+
+## Qui est le propriétaire, et ce que la garde fait de la dérive
+
+Le **census Pyodide** a un propriétaire unique : le bot de régénération de ce
+document. Les PR de feature ne le régénèrent plus — c'est le modèle du
+catalogue (`catalog-drift.yml` détecte, `catalog-cron.yml` écrit).
+
+| | Census Pyodide | Pages Lean dérivées |
+| --- | --- | --- |
+| Qui régénère | le bot (`derived-pages-cron.yml`), sur `main` | le bot, sur `main` |
+| Ce que fait la garde de PR | **nomme** la dérive (`:notice`), ne bloque pas | **nomme** la dérive (`:notice` / `:warning`), ne bloque pas (#30822) ; la **casse d'un générateur** est bloquante (#30869) |
+| Post-condition du cron | l'organe en mode fail-closed, avant le push | idem |
+
+La bascule du census a une conséquence à écrire noir sur blanc : le contrôle
+négatif de #28841 (*« une PR qui ajoute un carnet sans régénérer le census
+reste rouge »*) est **retiré**. Il ne peut pas être gardé — il interdirait aux
+PR de feature exactement ce que le modèle leur demande de ne pas faire. Ce qui
+reste bloquant : la post-condition du cron, fail-closed, sur l'arbre régénéré
+avant le push, et la détection de la PR qui écrit les deux fichiers du census
+(qui reçoit alors l'instruction de les retirer de sa branche).
+
+Le coût de la bascule : entre deux runs du cron, `main` porte un census
+périmé. Le catalogue assume le même décalage.
+
+## Pourquoi les pages Lean ont suivi (#30822)
+
+Les pages Lean dérivées étaient restées le dernier îlot bloquant du modèle,
+et cette différence avait un prix mesuré : **des conflits de fusion**.
+
+La garde exigeait de chaque PR qui touche l'arbre Lean qu'elle régénère la
+page **sur sa branche** (« geste : `python scripts/lean/lean_material_map.py
+--write` »). Deux PR qui ajoutent chacune une preuve régénéraient donc
+chacune de leur côté, et la seconde à fusionner héritait d'un **conflit
+textuel** sur un fichier qu'aucune des deux n'avait à écrire — c'est-à-dire
+sur un fichier qu'aucune des deux n'avait le droit de toucher.
+
+Mesures (scan `git merge-tree --write-tree origin/main <tête de PR>`,
+joué le 06/12 sur les neuf PR ouvertes qui portent la page) :
+
+| Ce qui est mesuré | Valeur |
+| --- | --- |
+| PR ouvertes qui portent une version régénérée de `docs/reference/lean-material-map.md` | 9 |
+| … et qui sont en conflit avec `main` **sur cette page** | 4 — la tour Sudoku #29197 (t4, t5a, t5b, t5c) |
+| Conflits de chacune de ces quatre PR | 3 : 2 sur les `.lean` de la tour (empilement de la tour, autre cause), 1 sur la page dérivée |
+| Conflits de la PR t4 après retrait de la page dérivée de sa branche (contrefactuel) | 2 — **la page ne figure plus** |
+
+Le contrefactuel est le point important : en remettant la page à l'état de la
+base (`git restore --source=origin/main -- docs/reference/lean-material-map.md`),
+le conflit sur la page disparaît, et **seul** lui disparaît. C'est la preuve
+que la page régénérée par la branche est la cause, et non une coïncidence de
+base.
+
+La bascule des pages Lean est donc la même que celle du census, avec **une
+différence de forme qui compte** : le contrôle « la page doit suivre l'arbre »
+n'est pas retiré, il est **reporté**. Pour une PR qui ne touche que des
+entrées (un `.lean`, un carnet), ce contrôle est porté par la **post-condition
+du cron** : le bot régénère sur `main`, vérifie l'arbre régénéré avec le même
+organe en mode fail-closed, et ne pousse que si la mesure passe. Pour une PR
+qui touche un **générateur**, le contrôle est **maintenu sur la branche** — et
+il y est **bloquant sur la casse** (#30869, voir la section suivante), parce
+que c'est le seul cas où mesurer sur une branche apprend quelque chose.
+
+Deux différences avec le census, qui sont des différences de **nature**, pas
+de doctrine :
+
+- la **page MIXTE** — `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` : le
+  générateur n'y réécrit que la table « Statut de maturité », le reste du
+  README est édité à la main (un carnet neuf y ajoute sa ligne de
+  navigation). L'instruction n'y est donc pas « retirez la page » mais
+  « remettez *cette table* à l'état de la base » ;
+- le **coût de la mesure** — `lean_material_map.py --check` dépasse les
+  397 s (621,8 s mesurés le 30/11 sur une autre lane) parce qu'il lit
+  l'historique. Le détecteur de PR n'interroge donc les générateurs que
+  lorsqu'une PR touche l'un d'eux : c'est le contrôle du générateur, et
+  lui seul a un sens de mesurer sur une branche. Une PR qui n'ajoute qu'une
+  preuve ne paie plus la mesure.
+
+## Casse contre dérive (#30869)
+
+Un `--check` non nul ne dit pas, à lui seul, si la page a dérivé ou si le
+générateur s'est cassé : les deux rendent `rc=1`. Un détecteur qui les
+confond classe `divergente` un traceback — la PR mergerait verte avec un
+outil cassé, et le cron échouerait après coup sur `main`, sans que la PR
+responsable soit identifiable.
+
+Le discriminant est la **sonde `--json`** du générateur : un JSON lisible
+veut dire que la mesure est faite, qu'il y ait dérive ou non ; un traceback
+ou une sortie illisible veut dire casse. Elle est portée par
+`scripts/lean/lean_generator_probe.py`, une bibliothèque sans `main` que le
+garde importe. D'où **deux jobs** dans
+`lean-derived-pages-gate.yml` :
+
+| Job | Nom | Ce qu'il fait | Verdict |
+| --- | --- | --- | --- |
+| `derived-pages` | porte `advisory` | nomme la dérive (annotations) | toujours vert |
+| `generateurs` | ne porte **pas** `advisory` | sonde `--json` sur les générateurs touchés | rouge **sur la casse seule** |
+
+Le second est bloquant par son **nom** : `pr_gate.py` classe par nom
+(`ADVISORY_MARKER`, règle 6). Son témoin est falsifiable dans les deux sens
+(`scripts/lean/tests/test_lean_derived_pages_casse.py`) : une mutation qui
+fait lever le générateur le rougit, une dérive simple le laisse vert.
+
+Le contrôle du générateur qui reste hors PR : le cron vérifie l'arbre
+régénéré avec le **même** organe, en mode fail-closed, avant de pousser. Un
+générateur cassé se voit donc aussi sur `main`, avant que l'arbre ne soit
+livré — mais il se voit désormais **d'abord** dans la PR qui l'a cassé.
 
 ## Le modele de livraison
 
@@ -83,9 +189,20 @@ python scripts/lean/lean_material_map.py --write
 python scripts/lean/lean_series_maturity.py --write
 ```
 
-Le geste a executer quand une jambe de fraicheur rougit : **regenerer sur la
-branche de la PR**, puis relancer la jambe. Regenere sur `main` est le role du
-cron, pas celui d'une lane.
+Le geste a executer **quand la jambe de fraicheur rougit** depend de la
+famille :
+
+- **pages Lean dérivées** : la garde `lean-derived-pages-gate.yml` ne bloque
+  plus (#30822). **Ne régénérez pas sur la branche de la PR** : si la branche
+  porte une page régénérée, remettez-la à l'état de la base
+  (`git restore --source=origin/main -- docs/reference/lean-material-map.md`)
+  — et pour le README de la série, remettez seulement la table « Statut de
+  maturité » à l'état de la base, le reste de vos modifications reste le
+  bienvenu. C'est le cron qui régénère sur `main` ;
+- **census Pyodide** : la garde ne bloque plus et le census n'appartient pas a
+  la PR. **Ne regenerez pas** : c'est le cron qui le regenere sur `main` (et
+  la branche de la PR ne doit pas porter les deux fichiers du census — la
+  garde les nomme et demande de les retirer).
 
 ## Les pieges
 
@@ -143,9 +260,32 @@ Le temoin est **falsifiable** : lowered `fetch-depth` a 1 fait echouer
 `test_historique_complet_sans_clone_partiel`, et le remet au vert une fois
 restaure.
 
+Le **detecteur** a son propre temoin :
+`scripts/tests/test_pyodide_census_freshness_workflow.py` lit
+`pyodide-census-freshness.yml` structurellement et garde les trois
+invariants du contrat « advisory » : le marqueur `advisory` dans le **nom du
+job** (c'est ce nom que `pr_gate.py` lit, regle 6), l'appel de l'organe en
+mode `--advisory`, et le fait que le detecteur n'ecrit rien sur la branche.
+
+Le detecteur **Lean** a le sien depuis #30822 :
+`scripts/tests/test_lean_derived_pages_gate_workflow.py` lit
+`lean-derived-pages-gate.yml` structurellement et interroge le **vrai**
+`pr_gate.is_advisory` sur le nom du job (l'ancien nom, bloquant, doit rester
+classé bloquant : c'est ce qui prouve que le témoin mesure le nom). Il garde
+en plus que la **commande d'appel** porte `--advisory` (le sondage de capacité
+et le texte de l'annotation contiennent aussi ce drapeau : chercher le
+drapeau « dans le bloc » rendait le témoin aveugle), que le drapeau est sondé
+avant emploi, que le workflow n'écrit rien, qu'aucun `geste : … --write` ne
+subsiste, et que `fetch-depth: 0` reste. Chacun de ces invariants a été
+vérifié **falsifiable** sur une copie mutée du workflow (neuf mutations,
+neuf rouges, fichier intact vert). Le mode `--advisory` de l'organe a ses
+propres tests dans `scripts/lean/tests/test_check_lean_derived_pages.py`.
+
 ## Voir aussi
 
 - #28841 — les deux voies : le ratchet base/tete (organe
   `scripts/ci/freshness_attribution.py`) et cette regeneration sur `main`.
+- #30822 — les conflits de fusion sur les fichiers d'agrégat dérivés ; la
+  bascule des pages Lean dérivées est sa voie 2 appliquée à la famille Lean.
 - `docs/reference/pyodide-eligibilite.md` — le census lui-meme.
 - `docs/reference/lean-material-map.md` — la carte du materiel Lean.

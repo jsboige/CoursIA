@@ -418,7 +418,7 @@
           }
         },
         {
-          "path": "IIT/ICT-Series/ICT-20-FeatureCatastrophes/ICT-21-SAETrajectoires-Python.ipynb",
+          "path": "IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb",
           "title": "ICT-21 — SAETrajectoires : le substrat S4 entre au banc",
           "duration_minutes": 60,
           "kernel": "Python 3",

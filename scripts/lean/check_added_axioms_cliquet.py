@@ -241,7 +241,7 @@ def _git_rev_list(base: str, head: str, repo_root: Path | None = None) -> list[P
     # Two-dot on a stale base inverts recent main commits: a ``sorry`` that
     # main *removed* after the fork point surfaces as "re-added" by the PR
     # (measured on PR #27066, issue #27072).
-    cmd = ["git", "diff", "--name-only", "--diff-filter=AM", f"{base}...{head}"]
+    cmd = ["git", "-c", "core.quotePath=false", "diff", "--name-only", "--diff-filter=AM", f"{base}...{head}"]
     out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=True, cwd=repo_root)
     paths = [Path(p) for p in out.stdout.splitlines() if p.endswith(".lean")]
     return [p for p in paths if not _is_excluded(p)]

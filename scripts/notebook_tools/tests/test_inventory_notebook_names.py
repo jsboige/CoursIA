@@ -519,7 +519,7 @@ def test_classify_ex_et_classify_rendent_la_meme_classe():
          "SC-7b-ERC20-Lean-Verification-Companion", "7b", "python3", "", False),
         ("docker-configurations/notebook-runner/witness/witness-rust.ipynb",
          "witness-rust", None, "rust", "", None),
-        ("MyIA.AI.Notebooks/IIT/ICT-Series/ICT-38-SLens-SelfLocation-Python.ipynb",
+        ("MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
          "ICT-38-SLens-SelfLocation-Python", None, None, "-python", None),
     ]
     for path, stem, idx, kernel, suffix, zp in cas:

@@ -5,7 +5,7 @@ guards:
     name: "Source-collapse ratchet (base vs PR, advisory)"
     argv: ["python", "scripts/notebook_tools/check_source_collapse.py", "{base_ref}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_source_collapse.py", "scripts/notebook_tools/tests/test_check_source_collapse.py", ".claude/rules/pr-review-discipline.md", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_source_collapse.py", "scripts/notebook_tools/tests/test_check_source_collapse.py", ".claude/rules/pr-review-discipline.md", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     needs_base: true
     absorbed: true

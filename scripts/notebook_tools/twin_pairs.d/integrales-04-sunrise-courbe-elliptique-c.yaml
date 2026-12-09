@@ -1,7 +1,7 @@
 - name: "Integrales-04-Sunrise-Courbe-Elliptique C#"
-  family: Physique/Integrales
-  python: MyIA.AI.Notebooks/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb
-  csharp: MyIA.AI.Notebooks/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb
+  family: SciencesCalcul/Physique/Integrales
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-04-Sunrise-Courbe-Elliptique-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-11-25 (myia-po-2028:claudish) : parity_level corrige de native-both a semantic -- le niveau natif des deux cotes exige de nommer un moteur externe par cote (_schema.yaml) ; ici cote Python : mpmath (ellipk, quad, clsin) pour l'evaluation ; cote C# : K(m) calcule par AGM en double precision, valeurs mpmath citees comme reference affichee. Machinerie asymetrique, a voir lors d'un pont (tranche annoncee dans la fiche Integrales-01). Aucun verdict de pont n'est porte : il se juge sur le travail, pas sur l'inventaire des imports."

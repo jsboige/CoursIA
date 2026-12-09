@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 def readme_for(repo_root: Path, rel_path: Path,
@@ -54,14 +55,36 @@ def plan_in(readme_text: str, family, membres) -> tuple[bool, str | None]:
     preuve lisible n'est pas opposable.
     """
     noms = {Path(membre.path).name for membre in membres}
+    lignes = []
+    cloture = None
     for ligne in readme_text.splitlines():
+        fence = re.match(r"^ {0,3}(`{3,}|~{3,})", ligne)
+        if fence:
+            marque = fence.group(1)
+            if cloture is None:
+                cloture = marque
+            elif (marque[0] == cloture[0] and len(marque) >= len(cloture)
+                  and not ligne[fence.end():].strip()):
+                cloture = None
+            continue
+        if cloture is None and not ligne.startswith(("    ", "\t")):
+            lignes.append(ligne)
+    for ligne in lignes:
         for cible in re.findall(r"\]\(([^)]+)\)", ligne):
-            if Path(cible.strip()).name in noms:
+            morceaux = cible.strip().split(maxsplit=1)
+            if not morceaux:
+                continue
+            destination = morceaux[0].strip("<>")
+            try:
+                uri = urlsplit(destination)
+            except ValueError:
+                continue
+            if not uri.scheme and not uri.netloc and Path(unquote(uri.path)).name in noms:
                 return True, ligne.strip()[:200]
     accrs = sorted({membre.accr for membre in membres if membre.accr})
     for accr in accrs:
         motif = re.compile(r"\|\s*" + re.escape(family.number + accr) + r"\s*\|")
-        for ligne in readme_text.splitlines():
+        for ligne in lignes:
             if motif.search(ligne):
                 return True, ligne.strip()[:200]
     return False, None

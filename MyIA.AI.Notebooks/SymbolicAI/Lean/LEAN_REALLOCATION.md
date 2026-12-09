@@ -102,8 +102,8 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
-| `Galois/GALOIS-01-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
+| `Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
 
 ### `Grothendieck` — 9 carnets
 
@@ -191,7 +191,7 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
+| `JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Hommage a John Conway — Game of Life as Computation | `conway_lean` | 21 | — |
 | `JeuDeLaVie/GOL-02-Golly.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Conway Game of Life : les 3 piliers, en images (Golly HashLife présenté, non exécuté) | `conway_lean` | 8 | — |
 | `JeuDeLaVie/GOL-03-Vie-Native.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Game of Life sur kernel Lean natif | `conway_lean` | 9 | — |
 | `JeuDeLaVie/GOL-04-Canons.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Canons : le barreau 2 de l'échelle des témoins Life | `conway_lean` | 9 | — |
@@ -210,6 +210,11 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 |---|---|---|---|---|---|---|
 | `LINEAR/LINEAR-01-Espaces-Vectoriels-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib | `linear_lean` | 5 | #29518 |
 | `LINEAR/LINEAR-02-Applications-Lineaires-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` | l'algèbre linéaire devient calculable ; sujet : Applications lineaires : noyau, image, theoreme du rang | `linear_lean` | 5 | #29520 |
+
+> Etat mesure au 2026-12-04 (lane `myia-po-2025:CoursIA`) : la tranche LINEAR est livree --
+> deplacement `git mv` des carnets et du lac (blobs identiques), referents et surfaces de CI
+> reecrits, baseline `distinct_code_sorry` du lac `linear_lean` inchangee (4 avant, 4 apres,
+> `count_code_sorry.py --json`). La PR et sa discussion sont reliees sur #29533.
 
 ### `Noeuds` — 9 carnets
 
@@ -325,10 +330,10 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `Lean-37-Capstone-Serre100.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Capstone — la sous-série « Serre 100 » | `hecke_lean, riemann200_lean, serre100_lean` | 17 | — |
 | `Lean-38-Capstone-Geometry-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Capstone Geometry — l'escalier d'entrée : de la figure au noyau | `geometry_lean` | 14 | #29511 |
 | `Lean-39-Capstone-GOL.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Capstone — la sous-série « GOL » | `conway_lean` | 8 | #29192 |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
-| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
-| `Lean-43-Borne-Couverture-C24-14-4-Lean_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : L'indépendance arithmétique, certifiée : PA ne tranche pas une machine de 196 états | `busybeaver_lean, formal_logic_lean` | 7 | — |
+| `Lean-42-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Arithmetic independence, certified: PA does not decide a 196-state machine | `busybeaver_lean, formal_logic_lean` | 3 | — |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 5 | #29505 |
+| `Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : The covering bound C(24,14,4) ≥ 20, certified in Lean | `busybeaver_lean, covering_lean, formal_logic_lean` | 1 | #29505 |
 
 ## 4. Les « ambigu » tranchés un à un
 

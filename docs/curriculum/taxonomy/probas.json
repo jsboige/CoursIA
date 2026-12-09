@@ -37,6 +37,8 @@
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb",
@@ -306,8 +308,24 @@
       "path": "Probas/DecisionTheory/DecPyMC/DecPyMC-07",
       "decimal_path": "1.3.2.7",
       "depth": 3,
-      "label_fr": "MDP, bandits et POMDP",
+      "label_fr": "MDP et planification",
       "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Probas/DecisionTheory/DecPyMC/DecPyMC-07b",
+      "decimal_path": "1.3.2.8",
+      "depth": 3,
+      "label_fr": "Bandits et échantillonnage de Thompson",
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "Probas/DecisionTheory/DecPyMC/DecPyMC-07c",
+      "decimal_path": "1.3.2.9",
+      "depth": 3,
+      "label_fr": "POMDP et maintenance prédictive",
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
     },
     {
       "level": "subseries",
@@ -495,7 +513,7 @@
           "cell_id": "cell-8be332b6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "decpymc7-thompson-anatomy"
         }
       ],
@@ -633,11 +651,11 @@
           "cell_id": "p15b-code-09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "d36a5e40"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "2cee5686"
         }
       ],
@@ -3049,6 +3067,12 @@
       ],
       "prerequisites": [
         "e2a92279-56b6-49a6-b24f-aaedd402c454"
+      ],
+      "matches": [
+        {
+          "concept": "dab405b7-edd3-4888-b3eb-63d518a6df5a",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -3123,6 +3147,12 @@
       ],
       "prerequisites": [
         "d761e31a-d164-4207-a8b5-e0740d6916f5"
+      ],
+      "matches": [
+        {
+          "concept": "88c3c1ce-c7f6-46eb-a46d-efa94c573f10",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -4456,11 +4486,11 @@
           "cell_id": "6b62ad89"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "242d2d4f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "1fd9449f"
         }
       ],
@@ -4487,11 +4517,11 @@
           "cell_id": "513a917e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "f315c3cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb",
           "cell_id": "286083d1"
         }
       ],
@@ -4519,7 +4549,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4550,7 +4580,7 @@
           "cell_id": "cell-e1a1df7a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "08f3824f"
         }
       ],
@@ -4577,11 +4607,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "3e3693e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "96f9f1e2"
         }
       ],
@@ -4608,11 +4638,11 @@
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "c212dea9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "d164e3e3"
         }
       ],
@@ -4639,15 +4669,15 @@
           "cell_id": "cell-6acb9561"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "d5653aa3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "50f02e39"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "90cda2a3"
         }
       ],
@@ -4683,11 +4713,11 @@
           "cell_id": "cell-ts-regret-bound-8081"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "96f9f1e2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "9a7b6a29"
         }
       ],
@@ -4714,11 +4744,11 @@
           "cell_id": "b7d42415"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "9b67edac"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb",
           "cell_id": "15c0e518"
         }
       ],

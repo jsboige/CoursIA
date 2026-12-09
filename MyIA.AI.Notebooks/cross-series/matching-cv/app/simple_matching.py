@@ -80,7 +80,17 @@ def perform_matching(consultants_df, jobs_df):
 
     # Logique d'assignation unique
     all_matches = pd.DataFrame(results)
-    all_matches.sort_values(by='matching_score', ascending=False, inplace=True)
+    # Ordre total : a score egal, job_id puis consultant_id tranchent. Sans ce
+    # departage, sort_values (quicksort, instable) laisse l'ordre des ex aequo
+    # dependre de la version de pandas, et le nombre de consultants retenus
+    # varie selon l'environnement (27 ou 28 sur le jeu du depot, mesure du
+    # 2026-12-03) : un resultat de matching doit etre rejouable.
+    all_matches.sort_values(
+        by=['matching_score', 'job_id', 'consultant_id'],
+        ascending=[False, True, True],
+        kind='mergesort',
+        inplace=True,
+    )
 
     final_matches = []
     assigned_consultants = set()

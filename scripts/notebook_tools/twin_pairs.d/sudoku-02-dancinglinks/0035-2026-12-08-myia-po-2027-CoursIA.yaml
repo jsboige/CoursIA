@@ -1,0 +1,23 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 2e2efcc2f8cad8a4bbce2ed5e29c6720c419a028
+csharp_sha: e647a463fbd6f137a6e105accb05319a97a4c822
+content_python_sha: 82934c87e3165514dca40f490be470a11d3b244b39bb28a39c0bd32186bbf54d
+content_csharp_sha: 44ec1f7d2e91afd800730ff9dba5b3ee6abb65cd4c349a931504f5cafe38b39a
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Re-attestation apres le correctif markdown de la PR #31119 (issue #31091)
+  : l enonce de l exercice « Verifier une solution DLX » (cellule 18 du carnet Python)
+  avait perdu quatre identifiants qui rendaient l enonce non actionnable ; ils sont
+  restaures depuis le carnet lui-meme (verify_dlx_solution, signature du stub de la
+  cellule 19 ; solver._get_columns(r, c, v), indices de la cellule 29 ; « un tableau
+  d entiers de taille 324 » et « un compte exactement egal a 1 », etapes 2 et 3 de
+  la cellule 19). Les cellules 17 et 27 ne montrent plus le marqueur interne « (ms
+  live -- regle #9434) » a l eleve. Aucune cellule de code, aucune sortie, aucun execution_count,
+  aucune metadonnee ne changent (compare cellule a cellule contre origin/main) : aucune
+  sortie n a ete rejouee, parce qu aucune n a ete modifiee. Le jumeau C# n est pas
+  modifie et ne porte pas cet exercice (aucune occurrence de l enonce dans ses 32
+  cellules : neuf motifs recherches, zero occurrence) : ses differences avec le
+  carnet Python restent celles de la declaration de paire. Les empreintes sont RE-MESUREES
+  par l organe sur cet etat, jamais recopiees de l attestation 0034.'
+audit_kind: manual

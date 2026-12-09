@@ -503,8 +503,8 @@ def readme_steps(readme_path: Path, table: dict):
         if not targets:
             continue
         steps.append({
-            "notebook": (readme_path.parent / targets[0].lstrip("./")).resolve(),
-            "twins": [(readme_path.parent / t.lstrip("./")).resolve() for t in targets[1:]],
+            "notebook": _resolve_target(readme_path, targets[0]),
+            "twins": [_resolve_target(readme_path, target) for target in targets[1:]],
         })
     return steps
 

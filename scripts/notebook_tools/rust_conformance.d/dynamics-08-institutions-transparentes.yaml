@@ -1,6 +1,8 @@
 # Triplet Dynamics-08 : jumeau Python + jumeau C# + portage Rust (issue #27963, lot 8 Rust std).
-# Les trois carnets ont exactement la meme structure 42 cellules (memes indices) :
-# les cotes se correspondent par index. Cote Rust = evcxr + std seul (aucune crate).
+# Les jumeaux C# et Rust portent 42 cellules ; le cote Python en porte 43 depuis
+# l'insertion d'une cellule markdown de lecture a l'index 20 (#18874 tranche 1) :
+# les mesures du cote Python sont donc adressees a l'index + 1 au-dela de 20,
+# les cotes C# et Rust gardant leurs propres indices. Cote Rust = evcxr + std seul.
 # Le jumeau C# imprime la meme information dans un format propre (accents,
 # espacement simple) : les grandeurs numeriques et les unilettes se comparent
 # sur les trois cotes ; les mesures textuelles byte-exactes (cloture, lignes de
@@ -86,7 +88,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 26
           pattern: "k atteint (\\d+) tours"
           transform: int
         csharp:
@@ -103,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 29
+          cell: 30
           pattern: "(\\d+) premisses"
           transform: int
         csharp:
@@ -120,7 +122,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "Paires ordonnees comparees : (\\d+)"
           transform: int
         csharp:
@@ -137,7 +139,7 @@
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 32
           pattern: "Desaccords moteur / verificateur : (\\d+)"
           transform: int
         csharp:
@@ -194,17 +196,17 @@
           pattern: "Theoreme 5\\.2\\(a\\) reproduit : outcome\\(CIMCIC, CIMCIC\\) = \\('C', 'C'\\)"
           transform: text
     - id: open_problem_3
-      description: "Open Problem 3 (p. 18) : la conjecture outcome(DUPOC(k), CUPOD(k)) == (D, C) reste OUVERTE"
+      description: "Open Problem 3 (p. 18) : observation bornee DUPOC(k) contre CUPOD(k) = ('D', 'C'), la conjecture restant OUVERTE (enonce en prose cote Python devenu markdown, imprime cote Rust)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 35
-          pattern: "outcome\\(DUPOC\\(k\\), CUPOD\\(k\\)\\) == \\(D, C\\)"
+          cell: 36
+          pattern: "outcome\\(DUPOC, CUPOD\\) = \\('D', 'C'\\)"
           transform: text
         csharp:
-          absent: "le jumeau C# resume 'Open Problem 3 reste ouvert' sans ecrire la conjecture"
+          absent: "le jumeau C# imprime 'Observation bornee DUPOC/CUPOD : (D, C, 5, 0)' (accents, sans quotes) : format non comparable cote texte"
         rust:
           cell: 35
-          pattern: "outcome\\(DUPOC\\(k\\), CUPOD\\(k\\)\\) == \\(D, C\\)"
+          pattern: "outcome\\(DUPOC, CUPOD\\) = \\('D', 'C'\\)"
           transform: text

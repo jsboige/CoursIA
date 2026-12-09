@@ -16,7 +16,10 @@ name: Notebook Kernel Drift Guard
 #   - KERNEL: language_info.version or kernelspec.name differs from base.
 #     Requires `## Diagnostic dérive` in the PR body explaining the change.
 #   - SIGNATURE: float-array repr changed on one or more code cells
-#     without a documented justification.
+#     without a documented justification. A code cell that measures a
+#     non-reproducible quantity declares it in its own source
+#     (`# kernel-drift: machine -- <why>`); only the SHAPE of its signature
+#     is then compared, and the declaration is reported on every run.
 on:
   pull_request:
     types: [opened, synchronize, edited, reopened]
@@ -26,6 +29,7 @@ on:
       - 'scripts/notebook_tools/tests/test_check_kernel_drift.py'
       - 'scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py'
       - 'scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py'
+      - 'scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py'
       - '.github/workflows/notebook-kernel-drift-guard.yml'
   workflow_dispatch:
     inputs:
@@ -125,4 +129,5 @@ jobs:
           python -m pip install --quiet pytest
           python -m pytest scripts/notebook_tools/tests/test_check_kernel_drift.py \
                            scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py \
-                           scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py -q
+                           scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py \
+                           scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py -q

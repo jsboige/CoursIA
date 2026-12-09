@@ -20,7 +20,7 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 
 | # | Notebook | Ce qu'on y apprend | Outil |
 |---|----------|----------------|-------|
-| GOL-01 | [GOL-01-Regles-Vie-Lean](GOL-01-Regles-Vie-Lean.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
+| GOL-01 | [GOL-01-Regles-Vie-Lean-Python](GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
 | GOL-02 | [GOL-02-Golly](GOL-02-Golly.ipynb) | Les trois piliers de Conway en images : formats RLE et explorations, avec Golly comme compagnon (HashLife présenté, non exécuté) | `python3` + Golly |
 | GOL-03 | [GOL-03-Vie-Native](GOL-03-Vie-Native.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
 | GOL-04 | [GOL-04-Canons](GOL-04-Canons.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |
@@ -29,7 +29,7 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 | GOL-07 | [GOL-07-Hashlife-Correctness](GOL-07-Hashlife-Correctness.ipynb) | La correction de Hashlife **comme théorème Lean** : l'algorithme et sa preuve dans le même carnet | `lean4-wsl` |
 | GOL-08 | [GOL-08-Loi-II-Translateur-Life](GOL-08-Loi-II-Translateur-Life.ipynb) | La Loi II sur substrat Life : synthétiser un translateur, et scopé son certificat d'impossibilité — [approfondissement GOL-08b](#approfondissements) | `python3` |
 | GOL-09 | [GOL-09-Perplexite-Structurelle-Hashlife](GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | La perplexité structurelle Hashlife, mesure de la taille comprimée des trajectoires et du coût en temps (exposant α HashLife) | `python3` |
-| GOL-10 | [GOL-10-Fractran](GOL-10-Fractran.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky | `python3` |
+| GOL-10 | [GOL-10-Fractran](GOL-10-Fractran.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
 | GOL-11 | [GOL-11-Vie-dans-la-vie](GOL-11-Vie-dans-la-vie.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
 | GOL-12 | [GOL-12-Hypergraphe-Physique](GOL-12-Hypergraphe-Physique.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
 

@@ -117,6 +117,12 @@ from coordination import tapis_borne  # noqa: E402
 ORGANES = (
     # La LECTURE : le volume, le cache, la selection, la lecture ciblee,
     # le fil complet -- un module lu change la fenetre servie.
+    # 07/12 (#30742) : `delivery_grammar.py` (la grammaire des marqueurs de
+    # livraison) et `fil_tronque.py` (la troncature marquee du fil) entrent
+    # ici avec leur premiere livraison -- le rouge de la PR qui les livre
+    # est voulu.
+    "scripts/coordination/delivery_grammar.py",
+    "scripts/coordination/fil_tronque.py",
     "scripts/coordination/gh_bulk.py",
     "scripts/coordination/gh_cache.py",
     "scripts/coordination/gh_cache_fichier.py",
@@ -137,6 +143,9 @@ ORGANES = (
     # comme le jumeau byte-exact de la grammaire de `check_lane_claim.py`
     # (garde d'equivalence, `scripts/tests/test_claim_grammar.py`), mais il ne
     # pese plus sur le grain servi.
+    # Le predicat du plafond hebdomadaire des EPICs (#30488) y entre avec sa
+    # premiere livraison : il decide l'ecart `PLAFOND`, donc le grain servi.
+    "scripts/coordination/plafond_epic.py",
     "scripts/coordination/tapis_acceptance.py",
     "scripts/coordination/tapis_age.py",
     "scripts/coordination/tapis_ancre.py",
@@ -171,6 +180,8 @@ ORGANES = (
     "scripts/coordination/tapis_leger_rapport.py",
     "scripts/coordination/tapis_leger_texte.py",
     "scripts/coordination/tapis_leger_texte_occupation.py",
+    "scripts/coordination/tapis_lisibles.py",
+    "scripts/coordination/tapis_livree.py",
     "scripts/coordination/tapis_lot.py",
     "scripts/coordination/tapis_marqueurs.py",
     "scripts/coordination/tapis_nature.py",
@@ -210,9 +221,11 @@ ORGANES = (
     "scripts/coordination/tapis_voie_leger.py",
 
     # Les PERIPHERIES du tirage : le parcage, la journalisation, les
-    # campagnes gelees, la garde elle-meme et le tapis lourd.
+    # campagnes gelees, la jambe « worktrees nommes » (#23500 remede 2), la
+    # garde elle-meme et le tapis lourd.
     "scripts/coordination/frozen_campaigns.py",
     "scripts/coordination/main_freshness.py",
+    "scripts/coordination/named_worktrees.py",
     "scripts/coordination/origami_parking.py",
     "scripts/coordination/tirage_journal.py",
     "scripts/pick_idle_grain.py",

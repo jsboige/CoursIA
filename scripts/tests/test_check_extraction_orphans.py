@@ -197,10 +197,11 @@ def test_mention_prose_non_signalee(tmp_path, monkeypatch):
 
 
 def test_historique_non_signale(tmp_path, monkeypatch):
-    """Un rename-ledger et un snapshot de PRs fermees portent les anciens
-    chemins PAR NATURE (registre d'historique) : ils ne sont pas des
-    consommateurs vivants et ne doivent pas etre signales. Un consommateur
-    vivant (baseline) sur le meme chemin reste signale dans la meme PR."""
+    """Un rename-ledger, un snapshot et un rapport gele portent l'historique.
+
+    Ils ne sont pas des consommateurs vivants et ne doivent pas etre signales.
+    Un consommateur vivant (baseline) sur le meme chemin reste signale.
+    """
     repo = tmp_path / "r9"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -217,6 +218,10 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     (repo / "scripts" / "ci" / "tests" / "fixtures" /
      "list_closed_unmerged_prs_snapshot.json").write_text(
         '{"x": {"files": [{"path": "serie/A.ipynb"}]}}', encoding="utf-8")
+    (repo / "docs" / "transients").mkdir(parents=True)
+    (repo / "docs" / "transients" /
+     "2026-08-13-10678-interp-positioning-audit.md").write_text(
+        "Rapport fige du scan du 13 aout : serie/A.ipynb", encoding="utf-8")
     _commit_all(repo, "base")
     (repo / "serie" / "new").mkdir()
     _git(repo, "mv", "serie/A.ipynb", "serie/new/A.ipynb")
@@ -227,6 +232,552 @@ def test_historique_non_signale(tmp_path, monkeypatch):
     assert any(c.endswith("base.json") for c in consumers), out["findings"]
     assert not any("rename-ledger" in c for c in consumers), out["findings"]
     assert not any("snapshot" in c for c in consumers), out["findings"]
+    assert not any("10678-interp-positioning-audit" in c for c in consumers), out["findings"]
+
+
+LEAN = "MyIA.AI.Notebooks/SymbolicAI/Lean"
+PLAN = LEAN + "/LEAN_REALLOCATION.md"
+
+
+def _depot_lean_avec_registres(
+        repo: Path, plan: str = "LEAN_REALLOCATION.md",
+        artefacts: tuple[str, ...] = ()) -> str:
+    """Depot jouet : un carnet de la serie Lean, un plan de reallocation, un
+    README de serie, un artefact de resultat date et un fichier de results SANS
+    date -- tous citant le carnet -- puis le deplacement du carnet (commit de
+    tete, le seul que la garde rejoue). `artefacts` ajoute des fichiers cites
+    supplementaires, ecrits des le commit de base. Renvoie le chemin du plan."""
+    _git(repo, "init", "-q")
+    (repo / LEAN).mkdir(parents=True)
+    (repo / LEAN / "A.ipynb").write_text("{}", encoding="utf-8")
+    plan_path = f"{LEAN}/{plan}"
+    (repo / plan_path).write_text(
+        "| ancien chemin | destination | motif |\n"
+        "|---|---|---|\n"
+        f"| `{LEAN}/A.ipynb` | `{LEAN}/new/A.ipynb` | densite |\n",
+        encoding="utf-8")
+    (repo / LEAN / "README.md").write_text("[suite](A.ipynb)", encoding="utf-8")
+    for chemin in ("scripts/results/scan_2026-09-27.json",
+                   "scripts/results/rerun.json", *artefacts):
+        cible = repo / chemin
+        cible.parent.mkdir(parents=True, exist_ok=True)
+        cible.write_text(
+            f'{{"notebooks": ["{LEAN}/A.ipynb"]}}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / LEAN / "new").mkdir()
+    _git(repo, "mv", f"{LEAN}/A.ipynb", f"{LEAN}/new/A.ipynb")
+    _commit_all(repo, "move")
+    return plan_path
+
+
+def test_plan_reallocation_chemin_exact_et_resultat_date_non_signales(
+        tmp_path, monkeypatch):
+    """Deux registres d'historique mesures sur la tranche Geometry de #29533
+    (#30518) : le plan de reallocation (table ancien chemin -> destination) et
+    l'artefact de resultat date (mesure d'un jour donne). Ni l'un ni l'autre
+    n'est un consommateur vivant. Deux temoins negatifs restent signales dans
+    la meme PR : le README de la serie et un fichier de results SANS date.
+
+    Le plan est exempte par CHEMIN EXACT (revue #30557, R1) : l'exemption par
+    suffixe seul exonerait tout document vivant a venir nomme ainsi."""
+    repo = tmp_path / "r9b"
+    repo.mkdir()
+    _depot_lean_avec_registres(repo)
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    consumers = {f["consumer"] for f in out["findings"]}
+    # temoins negatifs : la garde tire encore sur le meme scenario
+    assert any(c.endswith("README.md") for c in consumers), out["findings"]
+    assert any(c.endswith("rerun.json") for c in consumers), out["findings"]
+    # registres d'historique : non signales
+    assert PLAN not in consumers, out["findings"]
+    assert not any(c.endswith("scan_2026-09-27.json") for c in consumers), out["findings"]
+
+
+def test_plan_reallocation_hors_chemin_exact_signale(tmp_path, monkeypatch):
+    """Temoin NEGATIF du bornage (revue #30557, R1) : un fichier qui ne porte
+    que le SUFFIXE `REALLOCATION.md`, hors du chemin exact mesure, est un
+    consommateur vivant -- il est signale comme n'importe quel document."""
+    repo = tmp_path / "r9c"
+    repo.mkdir()
+    plan = _depot_lean_avec_registres(repo, plan="AUTRE_REALLOCATION.md")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert plan in consumers, out["findings"]
+
+
+def test_resultat_date_impossible_future_ou_hors_results_signale(
+        tmp_path, monkeypatch):
+    """Temoin NEGATIF du bornage (revue #30557, R3) : l'exemption de l'artefact
+    date exige une date de CALENDRIER valide, pas dans le futur, et un chemin
+    sous `scripts/results/`."""
+    repo = tmp_path / "r9d"
+    repo.mkdir()
+    artefacts = ("scripts/results/x_2026-13-99.json",
+                 "scripts/results/x_2999-01-01.json",
+                 "docs/notes_2026-09-27.json")
+    _depot_lean_avec_registres(repo, artefacts=artefacts)
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    consumers = {f["consumer"] for f in out["findings"]}
+    for chemin in artefacts:
+        assert chemin in consumers, (chemin, out["findings"])
+    # l'artefact date valide reste exempte dans le meme scenario
+    assert "scripts/results/scan_2026-09-27.json" not in consumers, out["findings"]
+
+
+def test_baseline_racine_carnets_nouveau_chemin(tmp_path, monkeypatch):
+    """Classe 1 (#29851) : cles/valeurs de baseline relatives a
+    MyIA.AI.Notebooks (convention de check_notebook_nav_coverage). La
+    baseline REALIGNEE porte le nouveau chemin -- dont la forme `tail`
+    retiree est un suffixe -- et ce chemin resout par la racine des carnets :
+    pas d'orphelin (avant le fix : la forme `tail` etait tiree a tort)."""
+    repo = tmp_path / "r10"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"SciencesCalcul/Physique": '
+        '["SciencesCalcul/Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "move + baseline realignee")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_baseline_racine_carnets_stale_signalee(tmp_path, monkeypatch):
+    """Classe 1, temoin positif : la baseline NON realignee porte l'ancienne
+    valeur racine-carnets dont la cible a ete deplacee : le vrai orphelin
+    reste attrape (la resolution par la racine ne couvre que l'existant)."""
+    repo = tmp_path / "r11"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "Physique-01-X.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "baseline_nb_nav_coverage.json").write_text(
+        '{"Physique": ["Physique/Physique-01-X.ipynb"]}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/Physique-01-X.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/Physique-01-X.ipynb")
+    _commit_all(repo, "move (baseline non realignee)")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"]
+            if f["consumer"].endswith("baseline_nb_nav_coverage.json")]
+    assert hits, out["findings"]
+
+
+def test_fixtures_figes_non_signales(tmp_path, monkeypatch):
+    """Classe 2 (#29851) : les fixtures figes sous `scripts/tests/fixtures/`
+    et l'organe + son test move_subtree (alignement avec move_subtree.py,
+    #28764) nomment un sous-arbre source qui doit le rester : ce ne sont pas
+    des consommateurs vivants."""
+    repo = tmp_path / "r12"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "notebook_tools" / "tests").mkdir(parents=True)
+    (repo / "scripts" / "notebook_tools" / "tests" /
+     "test_move_subtree.py").write_text(
+        'SOURCE = "MyIA.AI.Notebooks/Physique/A.ipynb"\n', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_fixture_exclu_consommateur_vivant_signale(tmp_path, monkeypatch):
+    """Classe 2, temoin positif : dans le meme arbre, un consommateur vivant
+    (baseline) sur le chemin retire reste signe quand les fixtures sont
+    exclus -- l'exclusion n'etend pas la grace a toute la branche scripts/."""
+    repo = tmp_path / "r13"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    nb = repo / "MyIA.AI.Notebooks" / "Physique"
+    nb.mkdir(parents=True)
+    (nb / "A.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "scripts" / "tests" / "fixtures").mkdir(parents=True)
+    (repo / "scripts" / "tests" / "fixtures" /
+     "tapis_replay_cases.json").write_text(
+        '{"fil": ["MyIA.AI.Notebooks/Physique/A.ipynb"]}', encoding="utf-8")
+    (repo / "scripts" / "tests" /
+     "baseline_nb_nav_coverage.json").write_text(
+        '{"MyIA.AI.Notebooks/Physique/A.ipynb": 3}', encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Physique").mkdir(parents=True)
+    _git(repo, "mv", "MyIA.AI.Notebooks/Physique/A.ipynb",
+         "MyIA.AI.Notebooks/SciencesCalcul/Physique/A.ipynb")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("baseline_nb_nav_coverage.json") for c in consumers)
+    assert not any("fixtures" in c for c in consumers), out["findings"]
+
+
+def test_yaml_citation_prose_non_signalee(tmp_path, monkeypatch):
+    """Classe 3 (#29851) : un `](basename)` dans un .yaml est une citation en
+    prose (known_differences d'un registre de jumeaux), pas une cible de lien
+    vivante : les formes au nom nu sont exclues des consommateurs YAML."""
+    repo = tmp_path / "r14"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (ch / "audit.yaml").write_text(
+        "known_differences:\n"
+        "  - \"le jumeau porte le lien "
+        "`| [jumeau Rust](Chaines-10-X-Rust.ipynb)`\"\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_yaml_chemin_complet_signale(tmp_path, monkeypatch):
+    """Classe 3, temoin positif : une reference a chemin complet dans un .yaml
+    (une cible reelle, pas un nom nu) reste signalee -- seule la reference
+    au nom nu est exclue."""
+    repo = tmp_path / "r15"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    ch = repo / "MyIA.AI.Notebooks" / "Chaines"
+    ch.mkdir(parents=True)
+    (ch / "Chaines-10-X-Rust.ipynb").write_text("{}", encoding="utf-8")
+    (repo / "configs").mkdir()
+    (repo / "configs" / "nav.yaml").write_text(
+        "cible: MyIA.AI.Notebooks/Chaines/Chaines-10-X-Rust.ipynb\n",
+        encoding="utf-8")
+    _commit_all(repo, "base")
+    (ch / "Chaines-10-X-Rust.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("nav.yaml")]
+    assert hits and "path" in hits[0]["form"], out["findings"]
+
+
+def test_batch_lecture_accents_multilignes(tmp_path, monkeypatch):
+    """Classe 4 : la lecture batch par TAILLE (octets) capture un
+    consommateur multi-lignes a contenu accentue UTF-8 -- le cas de la
+    desynchronisation d'origine (entete nue sur un README de GenAI/Audio).
+    Le lien en fin de fichier doit survivre au parse par taille."""
+    repo = tmp_path / "r16"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    au = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    au.mkdir(parents=True)
+    (au / "X.ipynb").write_text("{}", encoding="utf-8")
+    lines = ["# Audio — génération de chansons", ""]
+    lines += [f"voix {i} : mélodie naïve à cánticos" for i in range(50)]
+    lines.append("[suite](X.ipynb)")
+    (au / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _commit_all(repo, "base")
+    (au / "X.ipynb").unlink()
+    _commit_all(repo, "extract")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1
+    hits = [f for f in out["findings"] if f["consumer"].endswith("README.md")]
+    assert hits, out["findings"]
+
+
+def test_collision_readme_racine_carnets_signale(tmp_path, monkeypatch):
+    """Classe 1, temoin POSITIF (revue #30049) : un `](README.md)` same-dir
+    vers un README SUPPRIME doit rester signe alors qu'un README homonyme
+    existe a la racine des carnets. Avant le fix : la branche NOTEBOOKS_ROOT
+    (appliquee a tout consommateur) resolvait le token vers le README de la
+    racine et la PR passait rc=0."""
+    repo = tmp_path / "r19"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    audio = repo / "MyIA.AI.Notebooks" / "GenAI" / "Audio"
+    audio.mkdir(parents=True)
+    (repo / "MyIA.AI.Notebooks" / "README.md").write_text("index", encoding="utf-8")
+    (audio / "README.md").write_text("x", encoding="utf-8")
+    (audio / "NOTE.md").write_text("[suite](README.md)", encoding="utf-8")
+    _commit_all(repo, "base")
+    (audio / "README.md").unlink()
+    _commit_all(repo, "drop audio readme")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("NOTE.md")]
+    assert hits, out["findings"]
+
+
+def test_trame_batch_tronquee_panne_instrument():
+    """Classe 4, temoin NEGATIF (revue #30049) : une trame batch tronquee
+    (corps plus court que la taille declaree) est une PANNE D'INSTRUMENT,
+    pas un dict partiel qui mène a un rc=0 avec scanned=0."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 12\nline1\n", ["abc123"])
+
+
+def test_trame_batch_incomplete_panne_instrument():
+    """Classe 4 : un SHA demande qui n'est ni parse ni `missing` est une
+    panne d'instrument (parse_batch utilise enfin `shas`)."""
+    with pytest.raises(mod.InstrumentFailure):
+        mod.parse_batch(b"abc123 blob 3\nabc\n", ["abc123", "def456"])
+
+
+def test_rev_introuvable_panne_instrument_rc2(tmp_path, monkeypatch):
+    """Panne d'instrument = rc=2 (distinct d'un orphelin : rc=1)."""
+    repo = tmp_path / "r17"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "a.md").write_text("x", encoding="utf-8")
+    _commit_all(repo, "base")
+    monkeypatch.setattr(mod, "REPO_ROOT", str(repo))
+    rc = mod.main(["--base", "refs/heads/absent", "--head", "HEAD"])
+    assert rc == 2
+
+
+def test_filtre_volume_avant_lecture(tmp_path, monkeypatch):
+    """Classe 4 : le filtre de volume porte sur la TAILLE issue du ls-tree,
+    AVANT la lecture batch -- un blob trop volumineux n'est ni lu ni compte,
+    il se compte dans `skipped_oversize`."""
+    repo = tmp_path / "r18"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.md").write_text("x", encoding="utf-8")
+    (repo / "serie" / "B.md").write_text("[suite](A.md)\n" + "y" * 50,
+                                         encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.md").unlink()
+    _commit_all(repo, "drop")
+    monkeypatch.setattr(mod, "MAX_CONSUMER_BYTES", 10)
+    rc, out = _run(repo, monkeypatch)
+    assert out["skipped_oversize"] == 1, out
+    assert out["scanned"] == 0, out
+    assert rc == 0, out["findings"]
+
+
+def _nb(cells: list[dict]) -> str:
+    return json.dumps({"cells": cells, "nbformat": 4, "nbformat_minor": 5})
+
+
+def test_carnet_sortie_stream_ne_pend_pas(tmp_path, monkeypatch):
+    """Surface vivante (#30531) : un carnet qui ne nomme le chemin retire que
+    dans une sortie `stream` n'est pas un consommateur. La sortie est du texte
+    affiche en `<pre>` ; la rafraichir localement est impossible et la regle 6
+    interdit de l'editer a la main -- la garde ne doit pas exiger l'impossible."""
+    repo = tmp_path / "r20"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "code", "source": ["print('ok')"],
+        "outputs": [{"output_type": "stream", "name": "stdout",
+                     "text": ["produit par A.ipynb\n"]}],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+def test_carnet_lien_markdown_source_signale(tmp_path, monkeypatch):
+    """Temoin POSITIF de la surface vivante : un lien markdown dans la SOURCE
+    d'une cellule est rendu par le carnet et pend quand sa cible disparait."""
+    repo = tmp_path / "r21"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "markdown", "source": ["[suite](A.ipynb)"],
+        "outputs": [],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("B.ipynb")]
+    assert hits and "basename" in hits[0]["form"], out["findings"]
+
+
+def test_carnet_sortie_markdown_riche_signale(tmp_path, monkeypatch):
+    """Temoin POSITIF : une sortie `text/markdown` est rendue, donc un lien
+    qu'elle porte est vivant -- contrairement a `text/plain`."""
+    repo = tmp_path / "r22"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "A.ipynb").write_text(_nb([]), encoding="utf-8")
+    (repo / "serie" / "B.ipynb").write_text(_nb([{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "display_data",
+                     "data": {"text/markdown": ["[suite](A.ipynb)"]}}],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "A.ipynb").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    hits = [f for f in out["findings"] if f["consumer"].endswith("B.ipynb")]
+    assert hits, out["findings"]
+
+
+def test_carnet_sortie_error_ne_pend_pas(tmp_path, monkeypatch):
+    """Une sortie `error` n'est pas lue (revue #30557, R4) : son traceback est
+    le compte rendu d'une execution PASSEE, affiche en bloc et jamais suivi --
+    meme argument que `stream`. La SOURCE de la cellule ne nomme pas le
+    chemin retire : le carnet n'est pas un consommateur."""
+    repo = tmp_path / "r23"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "old").mkdir()
+    (repo / "old" / "x.txt").write_text("x", encoding="utf-8")
+    (repo / "B.ipynb").write_text(_nb([{
+        "cell_type": "code", "source": ["1"],
+        "outputs": [{"output_type": "error", "ename": "FileNotFoundError",
+                     "evalue": "No such file or directory: 'old/x.txt'",
+                     "traceback": ["FileNotFoundError: old/x.txt"]}],
+    }]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "old" / "x.txt").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 0, out["findings"]
+
+
+@pytest.mark.parametrize("contenu", [
+    # cellule non-dict : le JSON du carnet est valide, sa structure non
+    '{"cells": ["open(\'old/x.txt\')"]}',
+    # entree de `source` non-str
+    '{"cells": [{"cell_type": "code", '
+    '"source": ["open(", {"path": "old/x.txt"}, ")"], "outputs": []}]}',
+    # `source` ni chaine ni liste
+    '{"cells": [{"cell_type": "code", '
+    '"source": {"path": "old/x.txt"}, "outputs": []}]}',
+], ids=["cellule-non-dict", "entree-source-non-str", "source-illisible"])
+def test_carnet_malforme_est_fail_closed(tmp_path, monkeypatch, contenu):
+    """Temoin NEGATIF du fail-closed PAR CELLULE (revue #30557, R2) : avant,
+    une cellule non-dict etait sautee et une entree de `source` non-str jetee
+    -- un carnet JSON valide mais malforme perdait toute sa surface et
+    rendait un texte vivant VIDE (fail-open : rc=0). Il est desormais signale."""
+    repo = tmp_path / "r24"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "old").mkdir()
+    (repo / "old" / "x.txt").write_text("x", encoding="utf-8")
+    (repo / "B.ipynb").write_text(contenu, encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "old" / "x.txt").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    assert rc == 1, out["findings"]
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert "B.ipynb" in consumers, out["findings"]
+
+
+def test_queue_vivante_apres_deplacement_non_signalee(tmp_path, monkeypatch):
+    """Une citation qui nomme un FICHIER du lac par ses deux derniers segments
+    reste exacte quand le lac demenage en bloc : le token ne resout plus
+    depuis le consommateur, mais un blob vivant porte la meme queue. Mesure
+    fondatrice (tranche LINEAR de #29533, #30452) : `Linear/DimensionFinie.lean`
+    cite dans une cellule du carnet Lean-11c, alors que le lac a suivi vers
+    SciencesCalcul."""
+    repo = tmp_path / "lake1"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "DimensionFinie.lean").write_text("theorem x : True := trivial" + chr(10),
+                                       encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre Linear/DimensionFinie.lean dans le lac"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "new" / "linear_lean" / "Linear").mkdir(parents=True)
+    _git(repo, "mv", "serie/LINEAR/linear_lean/Linear/DimensionFinie.lean",
+         "serie/new/linear_lean/Linear/DimensionFinie.lean")
+    _commit_all(repo, "move")
+    rc, out = _run(repo, monkeypatch)
+    assert out["findings"] == [], out["findings"]
+    assert rc == 0, out
+
+
+def test_queue_morte_signalee(tmp_path, monkeypatch):
+    """Controle negatif : une queue qui ne vit NULLE PART reste signalee --
+    la regle ne couvre que le fichier qui a suivi son parent."""
+    repo = tmp_path / "lake2"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear").mkdir(parents=True)
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").write_text("x" + chr(10), encoding="utf-8")
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre Linear/Disparu.lean dans le lac"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    (repo / "serie" / "LINEAR" / "linear_lean" / "Linear" /
+     "Disparu.lean").unlink()
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("N.ipynb") for c in consumers), out["findings"]
+    assert rc == 1, out
+
+
+def test_queue_partagee_signalee(tmp_path, monkeypatch):
+    """TEMOIN NEGATIF de la borne par unicite (revue #30452, R1) : une queue
+    portee par PLUSIEURS fichiers ne designe pas un fichier -- la citation
+    pendante reste donc signalee.
+
+    Mesure du 2026-12-05 sur l'arbre de la tranche LINEAR : 311 queues sur
+    20 012 sont partagees entre repertoires distincts (`readme/MANIFEST.md`
+    x44, `docs/guide-agent.md` x18, `tests/__init__.py` x14), et 1 485
+    fichiers de l'arbre portent une queue partagee. Sous la regle non bornee,
+    toute citation pendante portant l'une de ces queues etait silencieusement
+    acceptee, ou qu'elle vive."""
+    repo = tmp_path / "lake3"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    for d in ("d1", "d2", "d3"):
+        (repo / d / "readme").mkdir(parents=True)
+        (repo / d / "readme" / "MANIFEST.md").write_text(
+            "x" + chr(10), encoding="utf-8")
+    (repo / "serie").mkdir()
+    (repo / "serie" / "N.ipynb").write_text(_nb([{
+        "cell_type": "markdown",
+        "source": ["ouvre readme/MANIFEST.md"],
+        "outputs": []}]), encoding="utf-8")
+    _commit_all(repo, "base")
+    _git(repo, "rm", "-q", "d3/readme/MANIFEST.md")
+    _commit_all(repo, "drop")
+    rc, out = _run(repo, monkeypatch)
+    consumers = {f["consumer"] for f in out["findings"]}
+    assert any(c.endswith("N.ipynb") for c in consumers), out["findings"]
+    assert rc == 1, out
 
 
 def test_self_test_zero_echec():

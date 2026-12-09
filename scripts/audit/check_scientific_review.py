@@ -270,7 +270,12 @@ def check_promotions(entries: list[dict], catalogue: list[dict]) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0] if __doc__ else "")
+    ap = argparse.ArgumentParser(
+        description=(
+            "Registre de revue scientifique : verifie la coherence entre "
+            "les fiches de revue et le catalogue genere."
+        )
+    )
     ap.add_argument("--check", action="store_true", help="Enable exit code 1 on errors")
     ap.add_argument("--registry", type=Path,
                     default=Path("docs/notebook-metadata/scientific-review-registry.md"),

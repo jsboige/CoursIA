@@ -88,12 +88,23 @@ Quand une branche est trop epaisse pour se lire, l'autre sortie que la fusion du
 2. **Dans le dossier, les membres gardent leur nom.** L'ancien numero devient un identifiant d'etape, declare dans le README du dossier par une table `etape -> carnet`. Le README de la serie mere et celui du dossier pointent l'un vers l'autre.
 3. **Les carnets d'un meme objet forment un seul dossier**, en escaliers nommes derriere un capstone, plutot que plusieurs dossiers freres.
 
+**Deux formes de sous-serie, deux places pour l'escalier** (mandat du mainteneur du 2026-12-02, precise le 2026-12-04, #29933) :
+
+| | **Forme A : sous-domaine** | **Forme B : banc de recherche** |
+|---|---|---|
+| Ce qu'elle rassemble | un sous-domaine qui forme sa propre unite, aussi accessible et aussi important que la serie mere | une partie plus speculative, qui peut supposer davantage et n'est pas necessaire au parcours principal |
+| Place de l'escalier dans la serie mere | **tot dans la numerotation principale**, au palier ou son sujet entre | un capstone en extension, **en fin** de numerotation, est acceptable |
+
+La forme A est le cas general. Un capstone de fin de numerotation n'est donc un defaut que pour elle ; pour la forme B, il doit etre presente comme une extension du parcours principal, jamais comme une de ses etapes.
+
+**Une sous-serie nee d'une descente garde le palier de la descente**, quelle que soit sa forme : son capstone reste au numero d'ou les carnets sont descendus (convention 1 ci-dessus), il n'est pas reenvoye a la fin. Les deux formes ne decident de la place de l'escalier que pour une sous-serie nee ex nihilo. La forme d'une sous-serie se lit dans ses carnets (public annonce, prerequis reels, besoin du parcours principal), pas dans une declaration de principe.
+
 La numerotation est **la lecture d'un cheminement**. Deux consequences sur une serie dont la seconde moitie s'est remplie au fil des ajouts :
 
 - un numero eleve pose « a la fin par defaut » est le tell « numero d'opportunite » du §3 : il redescend dans l'accretion du numero qui introduit son substrat, sa mesure ou son objet ;
 - un carnet sans numero recoit une place : un numero du parcours, une accretion, ou une sous-serie derriere un capstone numerote.
 
-Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15).
+Doctrine du mainteneur citee et instance ICT : [notebook-renumbering-detail.md §7](../../docs/reference/notebook-renumbering-detail.md#7-la-descente-en-sous-serie-et-la-doctrine-du-cheminement-2026-11-15). Les deux formes de sous-serie et la place de leur escalier : [notebook-renumbering-detail.md §8](../../docs/reference/notebook-renumbering-detail.md#8-deux-formes-de-sous-serie-et-deux-places-pour-un-escalier-2026-12-02).
 
 ## 5. Protocole (HARD, l'ordre compte)
 

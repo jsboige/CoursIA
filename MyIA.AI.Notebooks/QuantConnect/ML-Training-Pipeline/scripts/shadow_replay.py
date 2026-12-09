@@ -58,6 +58,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import functools
 import hashlib
 import json
 import subprocess
@@ -290,15 +291,21 @@ QC_MAX_END_GAP_DAYS = 7
 # terminee : celui du samedi 14 novembre porte celle du vendredi 13, il n'y a pas de
 # cloture du samedi. Un point repete donc celui de la veille apres un samedi, un
 # dimanche ou un jour de marche ferme -- cas sains -- ou parce que la barre de la veille
-# n'etait pas publiee. Ne comptent que les seances de semaine strictement avant la
-# date du passage. Une seule repetition reste admise : c'est aussi la forme d'un jour
-# ferie la veille du passage, que rien ici ne distingue d'une barre en retard d'un jour.
-# Deux ecarts entre points ne se lisent pas de meme : un week-end connu, qui ne laisse
-# passer que des samedis et des dimanches (avec ou sans point), continue la suite ; un
-# jour de semaine sans point est une rupture de couverture, les seances du trou ne se
-# lisent pas et la suite s'interrompt.
+# n'etait pas publiee. Ne comptent que les seances strictement avant la date du passage :
+# les jours de semaine ou le marche actions US cote (`us_equity_closures` retire les jours
+# feries et les fermetures exceptionnelles). Un jour ferie ne produit aucune barre, une
+# barre en retard produit une barre recopiee : le calendrier les distingue, et une seule
+# seance recopiee suffit au refus (#30061 -- un passage nominal du 02/12 lance avant la
+# publication du 01/12 etait admis sous un seuil de deux).
+# Deux ecarts entre points ne se lisent pas de meme : une fermeture connue, qui ne laisse
+# passer que des samedis, des dimanches et des jours feries (avec ou sans point),
+# continue la suite ; une seance sans point est une rupture de couverture, les seances du
+# trou ne se lisent pas et la suite s'interrompt.
 QC_BENCHMARK_CHART = "Benchmark"
-QC_FROZEN_SESSIONS = 2
+QC_FROZEN_SESSIONS = 1
+# Fermetures exceptionnelles de la NYSE hors calendrier annuel (deuil national) : listees a
+# la main, a completer quand la bourse en annonce une.
+US_EQUITY_SPECIAL_CLOSURES = frozenset({"2018-12-05", "2025-01-09"})
 # Un graphique `Benchmark` a 0.0 sur tous ses points ne cote rien : le projet n'a pas de
 # benchmark. C'est le cas, sans exception sur les dix projets QC du registre lus le
 # 2026-11-27, de tout projet qui fixe le modele de courtage IB sans appeler `set_benchmark`
@@ -460,11 +467,68 @@ def qc_daily_equity(chart: dict,
     return dates, [v for _, _, v in points]
 
 
-def _missing_weekdays(first: dt.date, day: dt.date) -> list[str]:
-    """Jours de semaine sans point entre deux dates consecutives du graphique."""
+def _easter(year: int) -> dt.date:
+    """Dimanche de Paques gregorien (algorithme anonyme de Meeus/Jones/Butcher)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = divmod(b, 4)
+    g = (b - (b + 8) // 25 + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    m = (32 + 2 * e + 2 * i - h - k) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    month, day = divmod(h + m - 7 * n + 114, 31)
+    return dt.date(year, month, day + 1)
+
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> dt.date:
+    """n-ieme `weekday` (0 = lundi) du mois ; n = -1 rend le dernier."""
+    if n > 0:
+        first = dt.date(year, month, 1)
+        return first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (n - 1))
+    last = dt.date(year + month // 12, month % 12 + 1, 1) - dt.timedelta(days=1)
+    return last - dt.timedelta(days=(last.weekday() - weekday) % 7)
+
+
+@functools.lru_cache(maxsize=None)
+def us_equity_closures(year: int) -> frozenset[str]:
+    """Jours de semaine ou la NYSE ne cote pas, regles en vigueur depuis 2022 (Juneteenth).
+
+    Un jour ferie fixe qui tombe un dimanche est reporte au lundi, un samedi au vendredi --
+    sauf le 1er janvier, que la bourse ne reporte pas sur le 31 decembre (regle 7.2 de la
+    NYSE : le 31/12/2021 a cote). S'y ajoutent les fermetures exceptionnelles listees dans
+    `US_EQUITY_SPECIAL_CLOSURES`.
+    """
+    def observed(day: dt.date) -> dt.date:
+        return day + dt.timedelta(days={5: -1, 6: 1}.get(day.weekday(), 0))
+
+    days = {
+        _nth_weekday(year, 1, 0, 3),               # Martin Luther King Jr. Day
+        _nth_weekday(year, 2, 0, 3),               # Washington's Birthday
+        _easter(year) - dt.timedelta(days=2),      # Vendredi saint
+        _nth_weekday(year, 5, 0, -1),              # Memorial Day
+        observed(dt.date(year, 7, 4)),             # Independence Day
+        _nth_weekday(year, 9, 0, 1),               # Labor Day
+        _nth_weekday(year, 11, 3, 4),              # Thanksgiving
+        observed(dt.date(year, 12, 25)),           # Noel
+    }
+    if dt.date(year, 1, 1).weekday() != 5:
+        days.add(observed(dt.date(year, 1, 1)))    # Jour de l'an
+    if year >= 2022:
+        days.add(observed(dt.date(year, 6, 19)))   # Juneteenth
+    return frozenset({d.isoformat() for d in days if d.year == year}
+                     | {d for d in US_EQUITY_SPECIAL_CLOSURES if d.startswith(f"{year}-")})
+
+
+def _is_session(day: dt.date) -> bool:
+    """Jour de semaine ou le marche actions US cote."""
+    return day.weekday() < 5 and day.isoformat() not in us_equity_closures(day.year)
+
+
+def _missing_sessions(first: dt.date, day: dt.date) -> list[str]:
+    """Seances sans point entre deux dates consecutives du graphique."""
     return [(first + dt.timedelta(days=k)).isoformat()
             for k in range(1, (day - first).days)
-            if (first + dt.timedelta(days=k)).weekday() < 5]
+            if _is_session(first + dt.timedelta(days=k))]
 
 
 def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
@@ -477,43 +541,50 @@ def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
     seance de la veille, et la fonction ne rend que la suite consecutive qui termine la
     lecture -- une repetition isolee plus tot n'affecte pas le passage.
 
-    Ne comptent que les seances de semaine strictement anterieures a `pass_date`. Un
-    ecart entre deux points qui ne laisse passer que des samedis et des dimanches est un
-    week-end connu : le point d'apres porte toujours la cloture de la veille, la suite
-    continue, que le week-end porte des points ou non. Un jour de semaine sans point est
-    une rupture de couverture : ses seances ne se lisent pas. A travers une rupture, seul
-    le groupe se lit -- bornes egales = toutes figees, bornes differentes = au moins une
-    publiee sans dire laquelle, chaque seance du trou restant alors non lue ; une seule
-    seance dans la fenetre est tranchee par la difference. Deux points le meme jour
-    (arret en cours de journee) ne sont compares a rien.
+    Ne comptent que les seances strictement anterieures a `pass_date` : les jours de
+    semaine ou le marche actions US cote (`us_equity_closures`). Un ecart entre deux points
+    qui ne laisse passer que des samedis, des dimanches et des jours feries est une
+    fermeture connue : le point d'apres porte toujours la cloture de la derniere seance, la
+    suite continue, que la fermeture porte des points ou non. Une seance sans point est une
+    rupture de couverture : elle ne se lit pas. A travers une rupture, seul le groupe se
+    lit -- bornes egales = toutes figees, bornes differentes = au moins une publiee sans
+    dire laquelle, chaque seance du trou restant alors non lue ; une seule seance dans la
+    fenetre est tranchee par la difference.
+
+    Chaque date se lit par son premier point, celui de son minuit. Un point plus tardif le
+    meme jour n'existe qu'a la derniere date : c'est l'echantillon pris a l'arret du
+    backtest, apres la cloture de cette seance, qu'il lit (cas mhm676, splits-lo). Il la
+    dit publiee s'il differe du point de minuit, figee s'il l'egale -- la regle de
+    `_check_last_close_published`.
 
     Une seance non lue dans la fin rend celle-ci indecidable : le graphique n'y etablit
     ni la consecutivite des seances figees, ni la publication des seances qu'il ne lit
     pas. La fonction leve alors `ValueError` -- le temoin est incomplet, il ne se compte
     pas -- sauf si aucun scenario possible n'atteint le seuil. Une suite etablie d'au
-    moins `QC_FROZEN_SESSIONS` seances figees qui termine la lecture est rendue telle
+    moins `QC_FROZEN_SESSIONS` seance(s) figee(s) qui termine la lecture est rendue telle
     quelle : elle suffit au refus.
     """
-    closes = sorted({(_session(t), float(v)) for t, v in
-                     _chart_points(benchmark, QC_BENCHMARK_CHART)})
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    daily: dict[str, float] = {}
+    for t, v in points:
+        daily.setdefault(_session(t), float(v))   # premier point de la date : son minuit
+    closes = sorted(daily.items())
     limit = dt.date.fromisoformat(pass_date)
-    # Statut de chaque seance de semaine anterieure au passage, dans l'ordre
-    # chronologique : "frozen" (la barre n'etait pas publiee), "published" (elle
-    # l'etait), "unread" (le graphique ne la lit pas). `holes` porte, pour une seance non
-    # lue, les jours sans point qui l'expliquent -- vide quand le graphique s'arrete.
+    # Statut de chaque seance anterieure au passage, dans l'ordre chronologique :
+    # "frozen" (la barre n'etait pas publiee), "published" (elle l'etait), "unread" (le
+    # graphique ne la lit pas). `holes` porte, pour une seance non lue, les seances sans
+    # point qui l'expliquent -- vide quand le graphique s'arrete.
     statuses: list[tuple[str, str]] = []
     holes: dict[str, list[str]] = {}
     for (before, previous), (day, close) in zip(closes, closes[1:]):
         session, following = dt.date.fromisoformat(before), dt.date.fromisoformat(day)
-        if following == session:
-            continue                        # deux points le meme jour : non compares
-        missing = _missing_weekdays(session, following)
+        missing = _missing_sessions(session, following)
         if not missing:
-            if session.weekday() < 5 and session < limit:
+            if _is_session(session) and session < limit:
                 statuses.append((before, "frozen" if close == previous else "published"))
             continue
         window = [before] + missing
-        sessions = [d for d in window if dt.date.fromisoformat(d).weekday() < 5]
+        sessions = [d for d in window if _is_session(dt.date.fromisoformat(d))]
         scoped = [d for d in sessions if dt.date.fromisoformat(d) < limit]
         if close == previous:
             read = "frozen"                    # aucune cloture n'est arrivee dans le trou
@@ -525,13 +596,19 @@ def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
             statuses.append((d, read))
             if read == "unread":
                 holes[d] = missing
-    # Seances que le graphique ne lit pas parce qu'il s'arrete avant le passage : la
-    # derniere date du graphique attend un point suivant qui n'existe pas, et celles qui
-    # la suivent n'ont aucun point.
-    last = dt.date.fromisoformat(closes[-1][0]) if closes else limit
-    for k in range((limit - last).days):
-        day = last + dt.timedelta(days=k)
-        if day.weekday() < 5:
+    # La derniere date attend un point suivant qui n'existe pas. L'echantillon d'arret, s'il
+    # existe, la lit ; les seances qui suivent jusqu'au passage n'ont aucun point.
+    last_day, last_close = closes[-1]
+    last = dt.date.fromisoformat(last_day)
+    first_unread = last
+    if sum(1 for t, _ in points if _session(t) == last_day) > 1:
+        first_unread = last + dt.timedelta(days=1)
+        if _is_session(last) and last < limit:
+            stop = float(points[-1][1])
+            statuses.append((last_day, "frozen" if stop == last_close else "published"))
+    for k in range((limit - first_unread).days):
+        day = first_unread + dt.timedelta(days=k)
+        if _is_session(day):
             statuses.append((day.isoformat(), "unread"))
             holes.setdefault(day.isoformat(), [])
     # Verdict depuis la fin : une seance publiee ferme la suite ; une seance non lue la
@@ -561,7 +638,7 @@ def qc_frozen_sessions(benchmark: dict, pass_date: str) -> list[str]:
         if causes:
             why.append(f"no point on {', '.join(causes)}")
         if stops:
-            why.append(f"the chart stops on {closes[-1][0]}, before the pass date {pass_date}")
+            why.append(f"the chart stops on {last_day}, before the pass date {pass_date}")
         run = (f"the trailing run ({', '.join(trailing)}) is not established" if trailing
                else "no trailing run is established")
         raise ValueError(f"chart {QC_BENCHMARK_CHART!r}: {'; '.join(why)} -- coverage "
@@ -664,7 +741,8 @@ def _before_launch(chart: dict, launch: dt.datetime) -> dict:
 
 
 def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmark: dict,
-                           witness: dict | None) -> tuple[dict, str]:
+                           witness: dict | None,
+                           last_day: str | None = None) -> tuple[dict, str]:
     """Graphique qui temoigne de la publication des dernieres seances, et son auteur.
 
     La candidate dont le graphique `Benchmark` cote le marche est son propre temoin, et un
@@ -672,12 +750,18 @@ def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmar
     graphique vaut 0.0 partout en demande un (`QC_BENCHMARK_CHART`) : `witness` porte le
     `plan`, le `backtest` et le `benchmark` d'une autre candidate de la meme date de passage,
     dont le backtest termine a ete lance au plus tard en meme temps que celui-ci.
+
+    Un graphique qui cote le marche sans aucun point apres le minuit de la derniere seance
+    `last_day` ne lit pas la cloture de cette seance (cas tw-pit et short-intl-v2 du passage
+    du 01/12) : il admet alors un temoin, aux memes conditions. Un graphique qui la lit et la
+    trouve recopiee reste son propre temoin : il a mesure la seance non publiee.
     """
-    if not qc_benchmark_absent(benchmark):
+    readable = last_day is None or _last_close_readable(benchmark, last_day)
+    if not qc_benchmark_absent(benchmark) and (readable or witness is None):
         if witness is not None:
             raise ValueError(f"{candidate['id']}: chart {QC_BENCHMARK_CHART!r} quotes a market, "
                              f"it is its own witness -- a witness is only read for an absent "
-                             f"benchmark")
+                             f"benchmark, or one that cannot read the last close")
         return benchmark, candidate["id"]
     n_points = len(_chart_points(benchmark, QC_BENCHMARK_CHART))
     if witness is None:
@@ -708,11 +792,56 @@ def qc_publication_witness(candidate: dict, plan: dict, backtest: dict, benchmar
     return w_benchmark, who
 
 
+def _session_midnight(day: str) -> int:
+    """Minuit de New York au debut de la seance `day` : l'heure du point quotidien du benchmark."""
+    return int(dt.datetime.combine(dt.date.fromisoformat(day), dt.time(0),
+                                   tzinfo=ZoneInfo("America/New_York")).timestamp())
+
+
+def _last_close_readable(benchmark: dict, last_day: str) -> bool:
+    """Le benchmark porte-t-il un point qui peut lire la cloture de la seance `last_day` ?
+
+    Le point quotidien d'une seance (son minuit) porte la cloture de la VEILLE. Celui qui
+    porte la cloture de `last_day` est donc soit un point d'une seance posterieure, soit un
+    echantillon pris dans la seance elle-meme apres son minuit (arret du backtest).
+    """
+    midnight = _session_midnight(last_day)
+    return any(t > midnight for t, _ in _chart_points(benchmark, QC_BENCHMARK_CHART))
+
+
+def _check_last_close_published(cid: str, benchmark: dict, last_day: str,
+                                of_whom: str = "") -> None:
+    """Refuse un temoin qui ne porte pas la cloture de la derniere seance tracee.
+
+    La comparaison se fait par seance, pas a l'instant : l'equite et l'echantillon d'arret
+    du benchmark ne tombent pas toujours a la meme minute (equite tracee a 16:01, benchmark
+    arrete a 16:00, meme seance -- cas splits-lo du passage du 01/12). Un point d'une seance
+    posterieure porte la cloture ; a defaut, un echantillon de la seance pris apres son
+    minuit la porte, a condition de differer du point precedent.
+    """
+    points = _chart_points(benchmark, QC_BENCHMARK_CHART)
+    if any(_session(t) > last_day for t, _ in points):
+        return
+    midnight = _session_midnight(last_day)
+    same = [v for t, v in points if t > midnight]
+    before = [v for t, v in points if t <= midnight]
+    if not same:
+        raise ValueError(f"{cid}: chart {QC_BENCHMARK_CHART!r}{of_whom} has no point after the "
+                         f"last close {last_day} -- the publication of that session cannot "
+                         f"be read; give as witness another backtest of the same pass, "
+                         f"launched before this one, whose benchmark carries that close")
+    if before and same[-1] == before[-1]:
+        raise ValueError(f"{cid}: benchmark bar{of_whom} of the last session {last_day} repeats "
+                         f"the previous point -- the session was not published, the pass "
+                         f"measures a flat session")
+
+
 def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmark: dict,
               series_dir: Path | None = None, witness: dict | None = None) -> dict:
     """Ligne de CSV d'un passage QC, a partir de `read_backtest` et de ses deux graphiques.
 
-    `witness` ne sert qu'a une candidate sans benchmark (`qc_publication_witness`).
+    `witness` ne sert qu'a une candidate sans benchmark, ou dont le benchmark ne lit pas la
+    cloture de la derniere seance (`qc_publication_witness`).
     """
     if (plan["candidate"], plan["sha"], plan["frozen_on"]) != (
             candidate["id"], candidate["sha"], candidate["frozen_on"]):
@@ -762,7 +891,8 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
     # une rupture de couverture : les seances du trou ne se lisent pas, le refus tombe
     # au nom de la candidate. Un graphique a 0.0 partout ne temoigne de rien : la lecture
     # se fait alors sur celui d'un autre backtest de la meme passe.
-    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness)
+    benchmark, who = qc_publication_witness(candidate, plan, backtest, benchmark, witness,
+                                            dates[-1])
     of_whom = "" if who == candidate["id"] else f" of witness {who}"
     benchmark_days = sorted({_session(t) for t, _ in
                              _chart_points(benchmark, QC_BENCHMARK_CHART)})
@@ -771,14 +901,23 @@ def ingest_qc(candidate: dict, plan: dict, backtest: dict, chart: dict, benchmar
                          f"{benchmark_days[-1]}, before the last close {dates[-1]} -- "
                          f"truncated or incomplete, the publication of the last sessions "
                          f"cannot be read")
+    # Le jour ne suffit pas (#30061) : un point du benchmark porte la cloture de la VEILLE,
+    # et celui du minuit d'une seance precede sa cloture. Un passage rejoue apres la cloture
+    # de sa date trace cette seance sans point posterieur : le temoin ne la couvre pas, et
+    # `qc_frozen_sessions` ne lit pas la seance du passage. Un backtest arrete apres la
+    # derniere cloture ajoute un echantillon a cet instant (cas mhm676, passes des 01/12 et
+    # 02/12) : s'il repete le point precedent, la derniere seance est recopiee.
+    _check_last_close_published(candidate["id"], benchmark, dates[-1], of_whom)
     try:
         frozen = qc_frozen_sessions(benchmark, plan["pass_date"])
     except ValueError as exc:
         prefix = "" if who == candidate["id"] else f"witness {who}: "
         raise ValueError(f"{candidate['id']}: {prefix}{exc}") from exc
     if len(frozen) >= QC_FROZEN_SESSIONS:
-        raise ValueError(f"{candidate['id']}: benchmark bars{of_whom} of the last {len(frozen)} "
-                         f"sessions were not published at the pass date "
+        last_sessions = ("the last session" if len(frozen) == 1
+                         else f"the last {len(frozen)} sessions")
+        raise ValueError(f"{candidate['id']}: benchmark bars{of_whom} of {last_sessions} "
+                         f"were not published at the pass date "
                          f"({', '.join(frozen)}) -- the pass measures flat sessions")
     costs = {}
     for key in ("fees", "turnover"):

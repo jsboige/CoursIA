@@ -1,5 +1,7 @@
 # Cadrage — index des documents épistémiques
 
+> REFERENCE — vivante — dernière révision 2026-12-04
+
 > Issue [#17525](https://github.com/jsboige/CoursIA/issues/17525) · règle d'agrégation par **communauté interlocutrice**, pas par texte externe. Le nom du document porte sa **relation** (`-lens`, `-dialogue`, `-position`, `-self-audit`, `-armature`).
 
 Ce répertoire rassemble les documents qui positionnent le dépôt face à un texte externe (déclarations, manifestes, consensus) ou face à un courant de pensée qui irrigue plusieurs séries. Chaque document entre comme **section** du document de sa communauté ; il gagne un fichier propre seulement s'il change une pratique ou un gate que le document de communauté ne peut pas porter.

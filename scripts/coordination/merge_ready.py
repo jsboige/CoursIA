@@ -36,6 +36,21 @@ coordinateur, qui seule gouverne le merge. Seule la porte STACK du gate
 survit, appelee en processus (etape 3) : c'est le seul apport du gate
 qu'aucune autre etape ne couvrait.
 
+Mode MONO-PR (``--pr N``, #31048) : la voie manuelle du coordinateur -- PRs
+signees ``myia-ai-01`` impossibles a approuver par le meme compte (HTTP 422),
+PRs de harnais, passes de rattrapage -- fusionnait a la main, avec une boucle
+ecrite par cycle qui rejouait une partie des portes, ou aucune (le 07/12, le
+script du cycle c0284 a recu la porte 5bis.ter a la main, hors depot). Ce mode
+evalue UNE PR nommee avec la MEME chaine, sans file, sans curseur, sans
+budget de passe. Deux portes sont parametrables, chacune JOURNALISEE dans le
+champ ``lifts`` de la ligne : ``--self-signed`` (exigence d'APPROVE
+``myia-ai-01``) et ``--harness`` (exclusion ``.claude/``, ``.github/``,
+``CLAUDE.md``). ``--base SHA`` rejoue la paire (SHA, tete) sur les portes
+d'arbre seules -- diagnostic d'un cas fondeur ou d'une PR deja fusionnee,
+jamais un merge (``--apply`` est refuse avec ``--base``), et son verdict est
+``replay-ok``, pas ``would-merge``. Code de sortie : 0 = would-merge /
+replay-ok / merged, 1 = refus ou erreur, 2 = demarrage impossible.
+
 L'organe est deterministe et tourne sous l'identite coordinateur
 (myia-ai-01) toutes les ~20 minutes, et seulement en perimetre (b) -- hors
 harnais. Tour de controle par PR, TOUT doit tenir sinon skip avec raison
@@ -268,6 +283,18 @@ import gh_identity  # noqa: E402
 # l'organe (`scripts/check_pr_perimeter.py`) : ce module ne fait que
 # l'appeler, jamais la recopier.
 import merge_ready_perimeter as perimeter  # noqa: E402
+import combined_tree_replay  # noqa: E402 -- rejeu isole des tests rouges, a la meme tete (#30167)
+# #29389 : un job en matrice porte un nom de check-run suffixe
+# (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
+# son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
+# ne retiendrait plus rien. Resolution importee, jamais recopiee.
+from matrix_legs import leg_matches  # noqa: E402
+# #30734 : la lecture d'une mort de SESSION pytest-xdist dans le log d'un job
+# est celle du classifieur du depot (`scripts/ci/classify_job_deaths.py`) :
+# ses signatures et son garde-fou (aucun test nomme) sont importes, jamais
+# recopies -- deux listes de signatures divergeraient en silence, et c'est
+# la classe entiere qui redeviendrait invisible a l'un des deux organes.
+import classify_job_deaths as job_deaths  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -487,6 +514,21 @@ CMD_TIMEOUT_S = 300.0
 #: charge des 27 runners sans laisser l'etape trainer indefiniment.
 COMBINED_TREE_TIMEOUT_S = 900.0
 
+#: Echeance de QUARANTAINE (#30167) : quand re-regarder une PR gelee parce que
+#: le gauntlet est resté rouge au rejeu. Ce n'est PAS un delai d'evaluation
+#: (celui-ci est `COMBINED_TREE_TIMEOUT_S`) : c'est l'horizon de re-regard,
+#: journalise dans le motif de quarantaine pour que la PR gelee porte une
+#: echeance lisible, pas seulement un motif de saut. 24 h = un horizon court,
+#: tunable sans toucher au delai d'etape.
+QUARANTINE_DEADLINE_H = 24.0
+
+#: Le gauntlet -- le test INSTABLE de l'arbre combine (#30167, #28115).
+#: Seuls ses rouges declenchent le rejeu + la quarantaine : un rouge d'un
+#: AUTRE test d'integrite est deterministe (pas instable) et garde le saut
+#: fail-closed d'avant. Match par prefixe de fichier : n'importe quel test de
+#: ce fichier compte comme gauntlet.
+GAUNTLET_TEST = "scripts/tests/test_guard_gauntlet.py"
+
 #: Surcharge operationnelle du delai ci-dessus (``--combined-tree-timeout-s``).
 #:
 #: `None` = le delai nomme ci-dessus s'applique. Ce n'est pas une constante
@@ -542,18 +584,47 @@ PR_DEADLINE_S = 1200.0
 
 #: Plafond du TEMPS CUMULE perdu en timeouts dans UNE passe (s).
 #: Apres une echeance complete de PR perdue en timeout, la passe entre en
-#: mode degrade. Les evaluations suivantes utilisent l'echeance courte
-#: `PR_EVALUATION_FLOOR_S`, ce qui borne le cout avant l'arret de passe.
+#: mode degrade. Les evaluations suivantes recoivent l'echeance degradee
+#: (`PR_DEADLINE_DEGRADED_S`), tiree de la mesure.
 PASS_TIMEOUT_BUDGET_S = 600.0
+
+#: Duree d'evaluation d'une PR en mode degrade : le seuil tire de la MESURE.
+#:
+#: Mesure (dispatch c0259, #30525) : une evaluation qui aboutit a une fusion
+#: coute **117 s (p10) / 186 s (mediane) / 372 s (p90)** sur 2 118 fusions
+#: depuis le 10/11. L'echeance degradee doit laisser passer les evaluations
+#: TYPIQUES : on retient le **p75** (~275 s). En deca, on ne laisse passer
+#: que le quart le plus rapide ; au-dela, on laisse trainer la queue.
+#:
+#: Le defaut mesure (2026-12-04) : l'echeance degradee effective etait de
+#: **20 s** (`min(20.0, PASS_BUDGET_S / 20)`), soit SOUS la mediane (186 s).
+#: Aucune evaluation ne pouvait donc aboutir : 38 PRs approuvees ont expire
+#: tour a tour, a 20 s chacune, entre 22:36Z et 23:48Z. Le mode degrade
+#: etait devenu un MUR, pas une economie.
+#:
+#: C'est un seuil de REFERENCE mesure, pas une convention : la valeur
+#: retenue est bornee par le `--pr-deadline-degraded-s` de l'exploitant et
+#: par le budget de passe. La borne haute de 20 s disparait : elle n'etait
+#: mesure par rien.
+PR_EVALUATION_FLOOR_S = 275.0
 
 #: Echeance d'evaluation d'UNE PR en MODE DEGRADE (s).
 #: Une PR expiree reste saisie, jamais rougie, et sera retentee au cycle suivant.
-PR_DEADLINE_DEGRADED_S = 120.0
+#:
+#: Elle vaut le seuil MESURE (`PR_EVALUATION_FLOOR_S`) : 120 s etait sous la
+#: mediane (186 s), donc sous le seuil d'aboutissement d'une evaluation
+#: typique. Mesure du 2026-12-04 : 38 PRs approuvees ont recu l'echeance
+#: degradee et ont toutes expire -- le mode degrade ne laissait passer
+#: aucune fusion.
+PR_DEADLINE_DEGRADED_S = PR_EVALUATION_FLOOR_S
 
-#: Nombre minimal d'evaluations vise par passe meme si les PRs expirent.
+#: Nombre d'evaluations que visait l'ANCIEN plancher degrade (20 s).
+#:
+#: Il ne commande plus rien : le nombre d'evaluations vise par passe DECOULE
+#: de l'echeance mesuree (`PR_EVALUATION_FLOOR_S`). Il reste comme la
+#: reference du defaut mesure -- 20 evaluations a 20 s n'aboutissaient
+#: aucune (38 PRs approuvees ont expire a la suite).
 MIN_EVALUATIONS_PER_PASS = 20
-#: Duree maximale de l'evaluation d'une PR en mode degrade.
-PR_EVALUATION_FLOOR_S = min(20.0, PASS_BUDGET_S / MIN_EVALUATIONS_PER_PASS)
 
 #: rc d'un delai depasse -- convention `timeout(1)` (124).
 TIMEOUT_RC = 124
@@ -896,6 +967,14 @@ class PRVerdict:
     #: pytest, 22/11) : sans elle, le journal dit QUOI a rouge et force le
     #: lecteur a DEVINER pourquoi.
     detail: str | None = None
+    #: Mode d'evaluation (#31048) : ``None`` = passe normale. ``single-pr`` =
+    #: mode ``--pr N`` ; ``replay`` = mode ``--pr N --base <sha>``, borne aux
+    #: portes d'arbre.
+    mode: str | None = None
+    #: Drapeaux qui ont leve une porte, nommee : ``self-signed:coordinator-
+    #: approval``, ``harness:scope-exclusions``. Une porte levee est
+    #: JOURNALISEE, jamais sautee en silence (#31048).
+    lifts: tuple[str, ...] | None = None
 
     def journal_dict(self) -> dict:
         row = {
@@ -912,7 +991,47 @@ class PRVerdict:
             row["stack_incidents"] = list(self.stack_incidents)
         if self.detail:
             row["detail"] = self.detail
+        if self.mode:
+            row["mode"] = self.mode
+        if self.lifts:
+            row["lifts"] = list(self.lifts)
         return row
+
+
+@dataclass(frozen=True)
+class PrMode:
+    """Mode d'evaluation d'UNE PR nommee (#31048).
+
+    La voie manuelle du coordinateur (PR signees ``myia-ai-01`` impossibles a
+    approuver par le meme compte, PRs de harnais) rejouait a la main une
+    partie des portes, ou aucune ; ce correctif vivait hors depot et mourait
+    au nettoyage de ``.tmp/``. Ce mode rend cette voie OUTILLEE : les portes
+    d'arbre restent jouees, et les deux seules portes qui etaient sautees a la
+    main deviennent des drapeaux explicites, chacun journalise.
+
+    ``base`` non nul = REPLAY : la paire ``(base, tete)`` d'un cas fondeur ou
+    d'une PR deja fusionnee est rejouee sur les portes d'arbre seules. Un
+    replay ne fusionne jamais (``--apply`` est refuse avec ``--base``).
+    """
+
+    self_signed: bool = False
+    harness: bool = False
+    base: str | None = None
+
+    @property
+    def replay(self) -> bool:
+        return self.base is not None
+
+    def lifts(self) -> tuple[str, ...]:
+        rows: list[str] = []
+        if self.self_signed:
+            rows.append("self-signed:coordinator-approval")
+        if self.harness:
+            rows.append("harness:scope-exclusions")
+        return tuple(rows)
+
+    def label(self) -> str:
+        return "replay" if self.replay else "single-pr"
 
 
 def utc_now_iso() -> str:
@@ -970,6 +1089,170 @@ def write_pass_cursor(journal_path: Path, after: int | None) -> None:
         chemin.write_text(json.dumps({"after": int(after)}), encoding="utf-8")
     except (OSError, TypeError, ValueError):
         pass
+
+
+#: Fenetre de temps (s) sur laquelle une expiration reste retenue pour le
+#: report en fin d'ordre (#30525, review du 05/12).
+#:
+#: La fenetre est une DUREE, pas un nombre de lignes : une passe ecrit une
+#: ligne par PR du pool, donc les lignes `timeout` d'une passe peuvent se
+#: trouver a plus de 50 lignes de la fin. Sur le journal de production
+#: (187 Mo, 05/12), les 300 dernieres lignes portaient 31 expirations --
+#: les 50 dernieres, ZERO.
+PASS_DEFERRED_WINDOW_S = 7200.0
+
+#: Taille du bloc lu EN ARRIERE (`seek`) pour trouver la queue du journal.
+#:
+#: Le journal de production fait 187 Mo : le lire entierement coute 3,0 s et
+#: 1,6 Gio de pic par passe, pour une poignee de lignes utiles.
+JOURNAL_TAIL_BLOCK_BYTES = 1024 * 1024
+
+
+def _ts_de_ligne(ligne: str) -> float | None:
+    """L'horodatage d'une ligne de journal, en secondes UTC (`None` sinon)."""
+    try:
+        row = json.loads(ligne)
+    except ValueError:
+        return None
+    ts = row.get("ts") if isinstance(row, dict) else None
+    if not isinstance(ts, str):
+        return None
+    try:
+        moment = _dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=_dt.timezone.utc).timestamp()
+
+
+def _lignes_recentes(journal_path: Path, window_s: float) -> list[str]:
+    """Les lignes de journal des `window_s` dernieres SECONDES.
+
+    La lecture se fait PAR BLOCS EN ARRIERE (`seek`), et s'arrete des que la
+    fenetre est couverte : le journal de production fait 187 Mo et le lire
+    entierement coute 3,0 s et 1,6 Gio de pic par passe.
+
+    La fenetre est elle-mesuree par le JOURNAL (son horodatage le plus
+    recent), pas par l'horloge du poste : une machine qui dort entre deux
+    passes ne voit donc pas ses expirations disparaitre.
+    """
+    try:
+        taille = journal_path.stat().st_size
+    except OSError:
+        return []
+    if taille <= 0:
+        return []
+    lignes: list[str] = []
+    position = taille
+    limite: float | None = None
+    try:
+        with journal_path.open("rb") as fh:
+            while position > 0:
+                bloc = min(JOURNAL_TAIL_BLOCK_BYTES, position)
+                position -= bloc
+                fh.seek(position)
+                texte = fh.read(bloc).decode("utf-8", errors="replace")
+                if position > 0:
+                    # La premiere ligne du bloc est COPEE : elle est jetee.
+                    coupure = texte.find("\n")
+                    if coupure < 0:
+                        lignes = []
+                        continue
+                    texte = texte[coupure + 1:]
+                lignes = texte.splitlines() + lignes
+                if limite is None:
+                    ts_max = None
+                    for ligne in lignes[-64:]:
+                        ts = _ts_de_ligne(ligne)
+                        if ts is not None:
+                            ts_max = ts
+                    if ts_max is None:
+                        continue
+                    limite = ts_max - window_s
+                ts_min = None
+                for ligne in lignes[:64]:
+                    ts = _ts_de_ligne(ligne)
+                    if ts is not None:
+                        ts_min = ts
+                        break
+                if ts_min is not None and ts_min < limite:
+                    break
+    except OSError:
+        return lignes
+    # Fenetre appliquee : une ligne plus ancienne que la limite n'appartient
+    # pas a la fenetre des passes recentes.
+    ts_max = None
+    for ligne in lignes[-64:]:
+        ts = _ts_de_ligne(ligne)
+        if ts is not None:
+            ts_max = ts
+    if ts_max is None:
+        return lignes
+    limite = ts_max - window_s
+    return [
+        ligne
+        for ligne in lignes
+        if (ts := _ts_de_ligne(ligne)) is None or ts >= limite
+    ]
+
+
+def read_pass_deferred(
+    journal_path: Path, window_s: float = PASS_DEFERRED_WINDOW_S
+) -> set[int]:
+    """Les PRs dont l'evaluation a expire, a remettre en fin d'ordre.
+
+    Issue #28973 : une PR qui rend `*-timeout` ne doit pas consommer le
+    budget des passes suivantes AVANT les autres. Elle reste dans la file
+    (elle n'est jamais ecartee) -- mais elle passe en fin d'ordre, pour que
+    les PRs qui aboutissent soient servies d'abord.
+
+    La memoire est lue dans le JOURNAL, sur une FENETRE DE TEMPS -- jamais
+    sur un nombre de lignes (#30525, review du 05/12) : une passe ecrit une
+    ligne par PR du pool, donc les lignes `timeout` d'une passe se trouvent
+    a plus de 50 lignes de la fin, et la lecture des "50 dernieres lignes"
+    ne les voyait jamais. La lecture se fait par `seek` : le journal de
+    production fait 187 Mo.
+
+    Une PR dont l'evaluation a ABOUTI n'est plus differee : le journal porte
+    son `merged`, et le report est donc passager. Un journal absent,
+    illisible ou une ligne malformee valent une memoire VIDE : la fairness
+    ameliore le service, elle ne bloque jamais une passe (fail-OPEN).
+    """
+    expirees: set[int] = set()
+    reussies: set[int] = set()
+    for ligne in _lignes_recentes(journal_path, window_s):
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        try:
+            row = json.loads(ligne)
+        except ValueError:
+            continue
+        if not isinstance(row, dict):
+            continue
+        pr = row.get("pr")
+        if not isinstance(pr, int):
+            continue
+        motif = row.get("reason")
+        if isinstance(motif, str) and "timeout" in motif:
+            expirees.add(pr)
+        if row.get("merged") is True:
+            reussies.add(pr)
+    return expirees - reussies
+
+
+def _ordonner_avec_differees(prs: list[int], differees: set[int]) -> list[int]:
+    """Les PRs dont l'evaluation a expire passent EN FIN de liste.
+
+    L'ordre relatif des PRs non differees est conserve (#28973) : la passe
+    continue a tourner dans le meme ordre, seule la PR qui a expire change
+    de place. Une PR differee qui ABOUTIT sort de la memoire (le journal ne
+    porte plus de timeout pour elle) : le report est donc passager.
+    """
+    if not differees:
+        return list(prs)
+    tete = [pr for pr in prs if pr not in differees]
+    queue = [pr for pr in prs if pr in differees]
+    return tete + queue
 
 
 def _ordonner_apres_curseur(prs: list[int], curseur: int | None) -> list[int]:
@@ -1403,13 +1686,26 @@ def _main_commit_history(
 
 
 def _scripts_tests_check(
-    runner: Runner, gh_env: dict[str, str], sha: str
+    runner: Runner, gh_env: dict[str, str], sha: str,
+    strict_in_progress: bool = False,
 ) -> "dict | None":
     """Check ``Scripts Tests (CPU)`` d'un commit, ou None si ce check n'existe pas.
 
     None signifie « pas de signal sur ce commit » -- une poussee qui ne
     touche pas les chemins du workflow, ou un check renomme. Ce n'est ni un
     vert ni un rouge : la remontee continue.
+
+    Le job porte une matrice (#29389) : les check-runs sont
+    ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
+    jambes sont reconnues et la plus grave est lue.
+
+    ``strict_in_progress`` (#24828, decision ai-01 du 2026-12-06) : quand une
+    jambe est encore EN COURS et qu'AUCUNE jambe n'est rouge, la lecture rend
+    « en cours » au lieu de la jambe verte. Sans ce parametre, le classement
+    par gravite rend la jambe ``success`` (rang 1) devant la jambe en cours
+    (conclusion vide, rang 0) : le commit est alors juge vert a demi. La
+    jambe rendue porte ``_strict_en_cours`` pour que l'appelant distingue ce
+    « en cours » d'une jambe naturellement en cours.
     """
     checks_result = runner.run(
         [
@@ -1428,10 +1724,40 @@ def _scripts_tests_check(
         ]
     except ValueError as exc:
         raise CannotRunError(f"reponse des checks de {sha} non JSON") from exc
-    scripts_checks = [row for row in checks if row.get("name") == SCRIPTS_TESTS_CHECK]
+    scripts_checks = [
+        row for row in checks if leg_matches(row.get("name"), SCRIPTS_TESTS_CHECK)
+    ]
     if not scripts_checks:
         return None
-    return max(scripts_checks, key=lambda row: str(row.get("started_at") or ""))
+    # #29389 : le job porte une matrice (`Scripts Tests (CPU) (1)` et `(2)`).
+    # On lit la jambe la plus GRAVE, pas la plus recente : une jambe verte
+    # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
+    # classement est celui de `measure_scripts_tests_duration.run_walls` --
+    # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    if strict_in_progress:
+        en_cours = [
+            row for row in scripts_checks
+            if str(row.get("status") or "").lower() != "completed"
+        ]
+        rouge = [
+            row for row in scripts_checks
+            if str(row.get("conclusion") or "").lower() == "failure"
+        ]
+        if en_cours and not rouge:
+            # Une jambe encore en cours et aucune rouge : « en cours ».
+            choisie = max(
+                en_cours, key=lambda row: str(row.get("started_at") or "")
+            )
+            choisie["_strict_en_cours"] = True
+            return choisie
+    _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
+    return max(
+        scripts_checks,
+        key=lambda row: (
+            _rank.get(str(row.get("conclusion") or "").lower(), 0),
+            str(row.get("started_at") or ""),
+        ),
+    )
 
 
 def _job_id_of_check(check: dict) -> str:
@@ -1596,6 +1922,131 @@ def _identified_test(runner: Runner, gh_env: dict[str, str], check: dict) -> str
     return ""
 
 
+def _read_job_log(runner: Runner, gh_env: dict[str, str], job_id: str) -> str:
+    """Log du job ``job_id`` (``""`` si la lecture echoue ou est vide).
+
+    Le log du JOB, pas le log d'echec du run : le job porte une matrice
+    (#29389), et le log du run melangerait les jambes.
+
+    La LECTURE est celle du classifieur du depot (`classify_job_deaths`), y
+    compris sa POLITIQUE de drapeau : les ARGV viennent de
+    `job_deaths.job_log_api_commands` (drapeau `--allow-escape-sequences`,
+    puis repli sans drapeau quand le `gh` ne le connait pas), jamais
+    recopies. Une copie divergerait en silence et rendrait le geste INERTE
+    sur les `gh` qui refusent de sortir les sequences ANSI sans ce drapeau
+    (#19095) : le log resterait vide, la mort de session ne serait jamais
+    vue, et la retenue `main-red` reviendrait sur un episode de parc.
+
+    L'EXECUTION passe par le runner de la sentinelle : ses tests n'ont
+    aucun appel GitHub. Le delai est celui du runner (`CMD_TIMEOUT_S`).
+    """
+    commands = job_deaths.job_log_api_commands(job_id)
+    result = runner.run(["gh", *commands[0]], env=gh_env)
+    if result.returncode != 0 and job_deaths.is_unknown_flag_error(result.stderr or ""):
+        result = runner.run(["gh", *commands[1]], env=gh_env)
+    if result.returncode != 0:
+        return ""
+    return (result.stdout or "")[:job_deaths.LOG_CAP_BYTES]
+
+
+def _worker_death(runner: Runner, gh_env: dict[str, str], check: dict) -> bool:
+    """Vrai si le log du job montre une mort de SESSION pytest-xdist (#30734).
+
+    Mesure du 2026-12-06 (run 47589465456, job 145896940945, runner
+    `myia-ai-01-linux-main-1`) : a 85 % de la suite, quatre workers rendent
+    `node down: Not properly terminated`, le scheduleur `loadscope` leve
+    `KeyError: <WorkerController gw5>` et pytest s'arrete sur `INTERNALERROR`
+    -- sans le bloc `short test summary`. Le check conclut `failure`, la
+    premiere etape en echec est `Run tests` (ce n'est donc ni un runner
+    perdu ni une etape d'infrastructure) et aucun test n'est nomme : la
+    sentinelle retenait toute la flotte sur un verdict de code que personne
+    ne pouvait reparer, et ouvrait une issue `[main-red]` pour l'episode.
+
+    Conservateur PAR CONSTRUCTION -- c'est la regle du classifieur, importee
+    telle quelle : il faut une SIGNATURE de mort de session ET l'absence de
+    tout test nomme par pytest. Un rouge de contenu dont le teardown tue des
+    workers ensuite reste un verdict de code.
+
+    Un log absent ou illisible ne reclasse rien : on garde le verdict de
+    l'etape (fail-closed).
+    """
+    job_id = _job_id_of_check(check)
+    if not job_id:
+        return False
+    return job_deaths.worker_death_from_log(_read_job_log(runner, gh_env, job_id))
+
+
+def _verdict_de_code_du_commit(
+    runner: Runner, gh_env: dict[str, str], sha: str, check: dict,
+    skipped: list[tuple[str, str]],
+) -> "tuple[str, str] | None":
+    """Verdict de CODE d'un commit deja lu, ou None (motif ajoute a ``skipped``).
+
+    Un commit n'est pas juge quand sa jambe lue est encore en cours, quand sa
+    conclusion n'est pas un verdict de code (infra), ou quand sa ``failure``
+    sans test identifie est une panne d'infrastructure. Le motif est ajoute a
+    ``skipped`` pour que le refus fail-closed nomme ce qui a ete ecarte.
+    """
+    status = str(check.get("status") or "").lower()
+    conclusion = str(check.get("conclusion") or "").lower()
+    if status != "completed":
+        skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        return None
+    if conclusion not in MAIN_RED_CODE_VERDICTS:
+        skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
+        return None
+    test_name = ""
+    if conclusion == "failure":
+        test_name = _identified_test(runner, gh_env, check)
+        if not test_name:
+            # Aucun test identifie : la ``failure`` peut venir de
+            # l'infrastructure. UNE lecture de job, dans ce cas seul.
+            steps = _read_job_steps(runner, gh_env, check)
+            if steps is None:
+                # Lecture illisible : fail-closed, la retenue reste.
+                pass
+            elif _runner_lost(steps):
+                # Runner perdu en cours d'etape (#25510 T-J) : le job a
+                # rendu ``failure`` sans qu'aucune etape ne soit en echec.
+                # C'est de l'infrastructure, pas un verdict de code : le
+                # verdict remonte au commit precedent, comme ``cancelled``.
+                skipped.append((sha, "infra(runner-lost)"))
+                print(
+                    "merge_ready : sentinelle main-red -- commit "
+                    f"{sha[:9]} ecarte, runner perdu en cours d'etape "
+                    "(job en echec sans etape en echec) : le verdict "
+                    "remonte au commit precedent"
+                )
+                return None
+            else:
+                step = _first_failing_step(steps)
+                if step and _is_infra_step(step):
+                    skipped.append((sha, f"infra(failure-step:{step})"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, premiere etape en echec "
+                        f"'{step}' (infrastructure) : le verdict remonte "
+                        "au commit precedent"
+                    )
+                    return None
+                if _worker_death(runner, gh_env, check):
+                    # Mort de SESSION pytest-xdist (#30734) : le parc est
+                    # tombe au milieu de l'etape de test sans qu'un seul
+                    # test soit nomme. Infrastructure, pas verdict de
+                    # code : le verdict remonte au commit precedent,
+                    # comme `cancelled`.
+                    skipped.append((sha, "infra(worker-death)"))
+                    print(
+                        "merge_ready : sentinelle main-red -- commit "
+                        f"{sha[:9]} ecarte, mort de session xdist "
+                        "(workers en panne dans le log du job, aucun "
+                        "test nomme) : le verdict remonte au commit "
+                        "precedent"
+                    )
+                    return None
+    return conclusion, test_name
+
+
 def refresh_main_red_hold(
     runner: Runner, gh_env: dict[str, str], hold_path: Path
 ) -> None:
@@ -1630,6 +2081,31 @@ def refresh_main_red_hold(
        43316243195) : le checkout avait echoue sur `curl 28` apres 19 min
        de fetch, aucun test n'avait ete execute, et la sentinelle retenait
        `main` sur une panne d'infrastructure.
+    5. **Une `failure` a l'etape de test sans test nomme peut encore etre
+       une mort de SESSION** (#30734). Les etapes ne concluent pas alors :
+       on lit le LOG du job, et si le classifieur du depot y lit une mort de
+       session pytest-xdist (des workers en panne ET aucun test nomme par
+       pytest), le commit est ecarte comme `infra(worker-death)` et le
+       verdict remonte au commit precedent. Le cas mesure (12/06, run
+       47589465456) : quatre workers `node down`, `INTERNALERROR`, aucun
+       resume de tests en echec -- et, de 01:57Z a 02:36Z, une retenue
+       globale sur un episode sans correctif a ecrire. Un log illisible ne
+       reclasse rien : la retenue reste.
+
+    Borne assumee : un rouge reel qui tuerait des workers a CHAQUE run, sans
+    jamais nommer de test, serait ecarte comme infrastructure. La suite est
+    rejouee a chaque poussee sur `main`, et le motif `infra(worker-death)`
+    est imprime a chaque ecart : c'est un signe a lire, pas un verdict.
+
+    6. **Un commit a demi juge n'est pas un vert** (decision ai-01 du
+       2026-12-06, #24828). Le job porte une matrice : tant qu'une jambe est
+       encore en cours et qu'aucune n'est rouge, le commit n'est PAS juge --
+       la remontee continue vers le commit jugeable precedent. Sans ce
+       contrat, le classement par gravite rendait la jambe verte devant la
+       jambe en cours et declarait un vert 10 min 29 s avant le second
+       verdict (mesure du 2026-12-06). Garde : si aucun commit plus ancien
+       de la fenetre n'est jugeable, le comportement actuel reste, pour ne
+       pas ajouter de refus en rafale apres une salve de fusions annulees.
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
@@ -1642,55 +2118,36 @@ def refresh_main_red_hold(
 
     judged = None
     skipped = []
+    strict_skipped = []
     for sha in history:
-        check = _scripts_tests_check(runner, gh_env, sha)
+        check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
             continue
-        status = str(check.get("status") or "").lower()
-        conclusion = str(check.get("conclusion") or "").lower()
-        if status != "completed":
-            skipped.append((sha, f"en-cours({status or 'sans-statut'})"))
+        verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+        if verdict is None:
+            if check.get("_strict_en_cours"):
+                strict_skipped.append(sha)
             continue
-        if conclusion not in MAIN_RED_CODE_VERDICTS:
-            skipped.append((sha, f"infra({conclusion or 'sans-verdict'})"))
-            continue
-        test_name = ""
-        if conclusion == "failure":
-            test_name = _identified_test(runner, gh_env, check)
-            if not test_name:
-                # Aucun test identifie : la `failure` peut venir de
-                # l'infrastructure. UNE lecture de job, dans ce cas seul.
-                steps = _read_job_steps(runner, gh_env, check)
-                if steps is None:
-                    # Lecture illisible : fail-closed, la retenue reste.
-                    pass
-                elif _runner_lost(steps):
-                    # Runner perdu en cours d'etape (#25510 T-J) : le job a
-                    # rendu `failure` sans qu'aucune etape ne soit en echec.
-                    # C'est de l'infrastructure, pas un verdict de code : le
-                    # verdict remonte au commit precedent, comme `cancelled`.
-                    skipped.append((sha, "infra(runner-lost)"))
-                    print(
-                        "merge_ready : sentinelle main-red -- commit "
-                        f"{sha[:9]} ecarte, runner perdu en cours d'etape "
-                        "(job en echec sans etape en echec) : le verdict "
-                        "remonte au commit precedent"
-                    )
-                    continue
-                else:
-                    step = _first_failing_step(steps)
-                    if step and _is_infra_step(step):
-                        skipped.append((sha, f"infra(failure-step:{step})"))
-                        print(
-                            "merge_ready : sentinelle main-red -- commit "
-                            f"{sha[:9]} ecarte, premiere etape en echec "
-                            f"'{step}' (infrastructure) : le verdict remonte "
-                            "au commit precedent"
-                        )
-                        continue
-        judged = (sha, check, conclusion, test_name)
+        judged = (sha, check, verdict[0], verdict[1])
         break
+
+    if judged is None and strict_skipped:
+        # Garde de la decision ai-01 du 2026-12-06 : « en cours » n'est
+        # declare que s'il reste dans la fenetre un commit plus ancien
+        # JUGABLE. Sans commit plus ancien jugeable, le comportement actuel
+        # reste -- sinon une salve de fusions annulees ajouterait des refus
+        # en rafale.
+        for sha in strict_skipped:
+            check = _scripts_tests_check(runner, gh_env, sha)
+            if check is None:
+                skipped.append((sha, "check-absent"))
+                continue
+            verdict = _verdict_de_code_du_commit(runner, gh_env, sha, check, skipped)
+            if verdict is None:
+                continue
+            judged = (sha, check, verdict[0], verdict[1])
+            break
 
     if judged is None:
         raise CannotRunError(
@@ -2865,6 +3322,100 @@ def run_nits(runner: Runner, pr: int, gh_env: dict[str, str]) -> int:
     return res.returncode
 
 
+#: Les revendications d'ordinal des PRs ouvertes sont une propriete de l'ETAT
+#: des PRs ouvertes, pas de la PR evaluee : les lire par PR candidate repete la
+#: MEME lecture N fois dans la passe (#29987).
+#:
+#: La lecture est COUTEUSE : `twin_open_claims.py --json` interroge l'API des
+#: PRs ouvertes et lit les FICHIERS de chacune d'elles, donc une requete par PR
+#: ouverte. Mesure du 2026-12-02 (ai-01) : **165 s** pour l'etat courant des
+#: PRs ouvertes. Rejouee par PR candidate, la passe payait N x 165 s, alors que
+#: l'echeance de PR (`PR_DEADLINE_S = 1200 s`) et le budget de passe
+#: (`PASS_BUDGET_S = 2700 s`) ne permettent qu'une poignee de lectures --
+#: 7 au plus par PR evaluee, 16 au plus par passe, a la mesure -- : le delai
+#: par sous-processus (`CMD_TIMEOUT_S = 300 s`) les interrompait des que la
+#: lecture depasse 300 s sous charge, et la PR mergeable etait refusee avec le
+#: motif `twin-collision-unreadable:open-claims`
+#: (observe sur #29506 par le coordinateur, c0227).
+#:
+#: Le cache est VALIDE POUR UNE PASSE (il est vide au debut de chaque passe,
+#: voir `reset_open_claims_cache`). Fenetre residuelle : une revendication
+#: ouverte EN COURS DE PASSE n'est pas vue -- c'est la meme fenetre que celle
+#: declaree par l'organe lui-meme (#26464, limite 2), et elle est attrapee apres
+#: coup par l'integrite du registre
+#: (`test_audit_index_unique_and_no_identical_duplicates_per_pair`). Le jugement
+#: par l'arbre de fusion, lui, reste PAR PR et sur un `fetch` frais : une
+#: collision introduite sur `main` pendant la passe reste vue.
+#: La lecture REUSSIE de la passe, en cache. UN attribut de module, pas un
+#: `dict` : la cle est unique (une seule lecture par passe), et un `dict`
+#: invite a lire un cache multi-entrees qui n'existe pas.
+_OPEN_CLAIMS_CACHE: tuple[int, str] | None = None
+
+#: Delai PROPRE de la lecture des revendications d'ordinal, en secondes.
+#:
+#: Mesure du 2026-12-02 (c0227, #29987) : la lecture rend **165 s** sur la
+#: machine de la lane (etat courant des PRs ouvertes), contre un delai commun
+#: de 300 s -- une marge de moins de deux fois, sur une lecture dont la
+#: duree depend du NOMBRE de PRs ouvertes. La lecture a donc SON delai,
+#: borne et nomme : **600 s**.
+#:
+#: Le RAPPORT qu'on a reellement choisi : 600 s = **3,6 x la mesure** (165 s),
+#: et **2 x le delai commun** (300 s). Le choix reste defendable -- la marge
+#: absorbe la croissance du nombre de PRs ouvertes, qui allonge la lecture.
+#: L'analogie avec `COMBINED_TREE_TIMEOUT_S` (900 s pour l'arbre combine,
+#: #29100) ne porte PAS la meme symetrie : la-dou 900 s = 3 x le delai commun,
+#: et sa justification est le double de la mesure haute de l'ETAPE (327 s) --
+#: qui n'est pas la meme mesure que celle de la lecture des revendications.
+#: Comparer les deux constantes par leur seul rapport au delai commun serait
+#: faux : 600 s n'est le double d'aucune des deux mesures citees ici.
+#:
+#: L'echeance de PR (`PR_DEADLINE_S = 1200 s`) peut encore la reduire : le
+#: runner prend `min(delai de l'etape, reste)`. Au chemin nominal (reste
+#: superieur a 600 s), l'echeance ne mord donc pas -- elle ne reduit le delai
+#: de l'etape qu'apres 600 s deja consommees sur la PR. C'est voulu -- une PR
+#: ne doit pas retenir la passe au-dela de son budget -- et c'est pourquoi
+#: l'echec d'une lecture n'est PAS memorise (voir `_read_open_claims`).
+OPEN_CLAIMS_TIMEOUT_S = 600.0
+
+
+def reset_open_claims_cache() -> None:
+    """Ouvre une nouvelle passe : les revendications sont relues."""
+    global _OPEN_CLAIMS_CACHE
+    _OPEN_CLAIMS_CACHE = None
+
+
+def _read_open_claims(runner: Runner) -> tuple[int, str]:
+    """Lit les revendications d'ordinal des PRs ouvertes -- UNE fois par passe.
+
+    Rend ``(rc, stdout)``. Le rc `TIMEOUT_RC` se distingue de l'echec de
+    l'organe : le premier est une mesure impossible (la PR sera reessayee), le
+    second un registre illisible (la PR sera rejugee). Les deux font sauter le
+    merge -- le fail-closed est conserve, seule la cause est nommee.
+
+    Seule une lecture **reussie** est memorisee : un echec (delai depasse,
+    registre casse) est rejoue au candidat suivant, qui a son propre budget.
+    Memoriser un echec condamnerait toute la passe sur une lecture isolee.
+
+    Le delai pose sur le runner est PROPRE a la lecture
+    (`OPEN_CLAIMS_TIMEOUT_S`) et le delai commun est restaure dans le
+    `finally` -- y compris quand `run()` leve.
+    """
+    global _OPEN_CLAIMS_CACHE
+    if _OPEN_CLAIMS_CACHE is not None:
+        return _OPEN_CLAIMS_CACHE
+    _set_cmd_timeout(runner, OPEN_CLAIMS_TIMEOUT_S)
+    try:
+        res = runner.run(
+            [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
+        )
+    finally:
+        _set_cmd_timeout(runner, None)
+    valeur = (res.returncode, res.stdout)
+    if res.returncode == 0:
+        _OPEN_CLAIMS_CACHE = valeur
+    return valeur
+
+
 def twin_collision_reason(
     runner: Runner, pr: int, head: str, files: list[dict]
 ) -> str | None:
@@ -2919,10 +3470,15 @@ def twin_collision_reason(
     # gametheory-15-cooperativegames 0044, search-13-limited-discrepancy-search
     # 0013) -- aucune n'etait visible de l'arbre de fusion, puisque aucune des
     # deux PRs n'etait mergee.
-    claims_res = runner.run(
-        [sys.executable, _repo_relative(TWIN_CLAIMS_PATH), "--json"]
-    )
-    if claims_res.returncode != 0:
+    claims_rc, claims_stdout = _read_open_claims(runner)
+    if claims_rc != 0:
+        if claims_rc == TIMEOUT_RC:
+            # L'organe n'a pas repondu dans le delai : MESURE IMPOSSIBLE, pas
+            # un registre illisible. Motif distinct de celui du fetch
+            # (`twin-collision-timeout`) : la PR sera reessayee au passage
+            # suivant, et le motif ne doit pas faire croire a un defaut du
+            # registre (#29987).
+            return "twin-collision-timeout:open-claims"
         # « je n'ai pas pu lire » n'est pas « c'est propre » : skip dur, comme
         # pour le fetch de l'arbre de fusion. La PR sera rejugee.
         return "twin-collision-unreadable:open-claims"
@@ -2930,7 +3486,7 @@ def twin_collision_reason(
         fd, claims_path = tempfile.mkstemp(prefix="twin-claims-",
                                            suffix=".json")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(claims_res.stdout)
+            fh.write(claims_stdout)
     except OSError:
         return "twin-collision-unreadable:open-claims"
     try:
@@ -3039,7 +3595,8 @@ def twin_collision_reason(
 
 
 def twin_attestation_reason(
-    runner: Runner, pr: int, head: str, files: list[dict]
+    runner: Runner, pr: int, head: str, files: list[dict],
+    base: str | None = None,
 ) -> str | None:
     """Etape 5bis.ter : l'attestation jumelle doit decrire l'ARBRE DE FUSION.
 
@@ -3079,6 +3636,11 @@ def twin_attestation_reason(
     fusion Y » et n'a pas le geste : #28532 a rougi `main` le 27/11 pour une
     attestation exacte de sa branche, que `main` avait devancee sur le meme
     carnet.
+
+    ``base`` surcharge l'arbre de reference (``origin/main`` par defaut) :
+    le mode replay (#31048) rejoue la paire d'un cas fondeur, et le fetch de
+    ``pull/<pr>/head`` n'a alors plus d'objet -- la tete est nommee par
+    l'appelant, qui sait ce qu'il rejoue.
     """
     touched = any(
         str((row or {}).get("path") or "").startswith(TWIN_REGISTRY_PREFIX)
@@ -3086,17 +3648,18 @@ def twin_attestation_reason(
     )
     if not touched:
         return None
-    fetch = runner.run(
-        ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
-         f"pull/{pr}/head"]
-    )
-    if fetch.returncode != 0:
-        if fetch.returncode == TIMEOUT_RC:
-            return "twin-attestation-timeout"
-        return "twin-attestation-unreadable:fetch"
+    if base is None:
+        fetch = runner.run(
+            ["git", "-C", str(REPO_ROOT), "fetch", "--quiet", "origin", "main",
+             f"pull/{pr}/head"]
+        )
+        if fetch.returncode != 0:
+            if fetch.returncode == TIMEOUT_RC:
+                return "twin-attestation-timeout"
+            return "twin-attestation-unreadable:fetch"
     res = runner.run(
         [sys.executable, _repo_relative(TWIN_ATTEST_PATH),
-         "--base", "origin/main", "--head", head, "--json"]
+         "--base", base or "origin/main", "--head", head, "--json"]
     )
     if res.returncode == 0:
         return None
@@ -3395,6 +3958,18 @@ def _one_line(text: str, limit: int = 600) -> str:
     return flat[: limit - 3] + "..."
 
 
+def _quarantine_deadline() -> str:
+    """Echeance de quarantaine, horodatee UTC ISO (``Z`` explicite).
+
+    ``maintenant + QUARANTINE_DEADLINE_H`` : l'horizon de re-regard de la PR
+    gelee, journalise dans le motif de quarantaine. Ce n'est PAS un delai
+    d'evaluation (celui-ci est `COMBINED_TREE_TIMEOUT_S`).
+    """
+    fin = (_dt.datetime.now(_dt.timezone.utc)
+           + _dt.timedelta(hours=QUARANTINE_DEADLINE_H))
+    return fin.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _combined_tree(
     runner: Runner, pr: int, head: str, gh_env: dict[str, str]
 ) -> tuple[str | None, str | None]:
@@ -3456,12 +4031,36 @@ def _combined_tree(
     if res.returncode == 1 and verdict == "CONFLICT":
         return "combined-tree-conflict", detail
     if res.returncode == 1 and verdict == "RED":
-        failed = payload.get("failed") or []
-        reason = f"combined-tree-red:{failed[0] if failed else 'unnamed'}"
+        failed = tuple(payload.get("failed") or [])
         tail = _one_line(payload.get("output_tail") or "")
+        nom = failed[0] if failed else "unnamed"
+        base = f"combined-tree-red:{nom}"
         if tail:
-            reason = f"{reason} | pytest-tail: {tail}"
-        return reason, detail
+            base = f"{base} | pytest-tail: {tail}"
+        # #30167 : le gauntlet est le test instable de l'arbre combine. Quand
+        # C'est lui qui rougit a la tete exacte, la PR approuvee ne saute plus
+        # sans rejeu ni quarantaine : le rejeu isole des tests rouges, a la
+        # MEME tete (meme organe, scope aux rouges -- combined_tree_replay,
+        # sonde sur le modele de #28131), tranche :
+        #   VERT              -> le rouge etait isole (gauntlet flaky) : la PR
+        #                        n'est pas sautee ;
+        #   ROUGE / impossible -> quarantaine : la PR est gelee (motif +
+        #                        echeance), pas simplement sautee.
+        # Un rouge d'un AUTRE test d'integrite est deterministe : le saut
+        # fail-closed d'avant (`combined-tree-red:<test>`) reste le bon.
+        if any(GAUNTLET_TEST in t for t in failed):
+            replay = combined_tree_replay.replay_failed_tests(
+                runner, REPO, pr, head, failed,
+                ctx.worktree if ctx is not None else None,
+                gh_env,
+            )
+            if replay.outcome == "green":
+                return None, None
+            reason = (f"{base} | action: quarantaine "
+                      f"| echeance: {_quarantine_deadline()} "
+                      f"| rejeu: {replay.outcome}")
+            return reason, detail
+        return base, detail
     if res.returncode == TIMEOUT_RC:
         # Delai depasse : MESURE IMPOSSIBLE, pas un arbre de fusion rouge.
         return "combined-tree-timeout", detail
@@ -4016,6 +4615,7 @@ def evaluate_pr(
     runner: Runner,
     gh_env: dict[str, str],
     retries: int | None = None,
+    mode: PrMode | None = None,
 ) -> PRVerdict:
     """Applique dans l'ordre les controles pre-merge (1 a 6, 5bis compris). Tout echec = skip nomme.
 
@@ -4031,16 +4631,28 @@ def evaluate_pr(
     evaluee, skip compris, et reportee a la tete que la ligne declare : la
     tete de la vue -- celle que l'approbation couvre et que le merge
     epingle, l'etape 6 ayant deja refuse une tete qui a bouge depuis.
+
+    ``mode`` (#31048) est le mode mono-PR : ``None`` = passe normale, et le
+    chemin ordinal est INCHANGE. En mode replay (``mode.base`` non nul), la
+    paire (base, tete) est rejouee sur les portes d'arbre seules -- les
+    portes qui n'ont de sens que sur une PR vivante (etat ouvert, pile,
+    mergeabilite REST, arbre combine de la PR, lecture finale) sont hors du
+    chemin, et le verdict terminal est ``replay-ok``, jamais ``would-merge``.
     """
 
     view_head = str(view.get("headRefOid") or "")
     disposition = review_disposition(view, view_head)
+    # Le mode et les levees signaturent TOUTE ligne du mode mono-PR, skip
+    # compris : une porte levee sans trace serait un saut silencieux, ce que
+    # #31048 interdit.
+    mode_label = mode.label() if mode is not None else None
+    lifts = (mode.lifts() if mode is not None else ()) or None
 
     def skip(reason: str, stack: str | None = None,
              stack_incidents: tuple[str, ...] | None = None,
              detail: str | None = None) -> PRVerdict:
         return PRVerdict(pr, view_head, "skipped", reason, False, disposition,
-                         stack, stack_incidents, detail)
+                         stack, stack_incidents, detail, mode_label, lifts)
 
     # 0. PR deja fermee ou fusionnee (#28887) : la liste des candidates est
     # figee au debut de la passe, et une PR fusionnee entre-temps garde
@@ -4048,8 +4660,11 @@ def evaluate_pr(
     # de sondage par PR avant le skip, et le budget de passe s'y epuisait.
     # Une vue sans champ `state` (anciens tests, lecture partielle) reste
     # evaluee comme avant.
+    #
+    # Un REPLAY (#31048) rejoue par construction une paire passee : le cas
+    # fondateur est une PR fusionnee, et son etat n'est pas ce qu'on rejoue.
     etat_pr = str(view.get("state") or "").upper()
-    if etat_pr and etat_pr != "OPEN":
+    if etat_pr and etat_pr != "OPEN" and not (mode is not None and mode.replay):
         return skip(f"not-open:{etat_pr.lower()}")
     # 1. prefiltre bon marche.
     if view.get("isDraft"):
@@ -4078,10 +4693,17 @@ def evaluate_pr(
         # lisent `view["files"]` : ils doivent voir la liste COMPLETE.
         view = dict(view)
         view["files"] = fichiers
-    for file_row in fichiers:
-        reason = scope_exclusion(str((file_row or {}).get("path") or ""))
-        if reason is not None:
-            return skip(reason)
+    # Drapeau `--harness` (#31048) : les PRs de harnais (`.claude/`,
+    # `.github/`, `CLAUDE.md`) sont exclues de la passe normale pour une
+    # bonne raison -- elles ne passent pas par la revue de code ordinaire.
+    # La voie manuelle du coordinateur les fusionnait sans le dire ; ici la
+    # levee est NOMMEE, journalisee, et tous les autres controles restent
+    # joues. Sans drapeau, le controle est celui d'avant.
+    if mode is None or not mode.harness:
+        for file_row in fichiers:
+            reason = scope_exclusion(str((file_row or {}).get("path") or ""))
+            if reason is not None:
+                return skip(reason)
     reason = grain_exclusion(view.get("body"), view.get("headRefName"))
     if reason is not None:
         return skip(reason)
@@ -4107,10 +4729,17 @@ def evaluate_pr(
     # disposition, le ``reason`` conserve la granularite
     # (``no-coordinator-approval`` / ``coordinator-approval-stale`` /
     # ``coordinator-approval-unverifiable``).
-    reason = coordinator_approval_reason(view, view_head, runner, gh_env)
-    if reason is not None:
-        return PRVerdict(pr, view_head, "skipped", reason, False, REVIEW_READY)
-    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
+    #
+    # Drapeau `--self-signed` (#31048) : une PR signee `myia-ai-01` ne peut
+    # pas recevoir d'APPROVE du meme compte (HTTP 422). La voie manuelle la
+    # fusionnait sans approbation et sans le dire ; ici la levee est NOMMEE
+    # et journalisee, et les autres portes restent jouees.
+    if mode is None or not mode.self_signed:
+        reason = coordinator_approval_reason(view, view_head, runner, gh_env)
+        if reason is not None:
+            return PRVerdict(pr, view_head, "skipped", reason, False,
+                             REVIEW_READY, None, None, None,
+                             mode_label, lifts)    # 3. porte STACK (#20251), en processus. C'est le seul apport du gate
     # qu'aucune autre etape ne couvrait ; le module du gate l'expose
     # directement : ``default_stack_index`` construit l'index une fois par
     # run (verrou + cache dans le module), ``stack_reasons`` nomme les
@@ -4124,25 +4753,33 @@ def evaluate_pr(
     # la PR est SAISIE, jamais fusionnee sur un etat inconnu.
     stack_state: str | None
     stack_inc: tuple[str, ...] | None
-    index, incidents_pile, delai_expire = _index_pile(
-        gate, _reste_avant_echeance(runner),
-    )
-    if delai_expire:
-        return skip("stack-timeout", "unmeasured", (incidents_pile[0],))
-    if index is None:
+    if mode is not None and mode.replay:
+        # Un replay porte sur une paire (base, tete) : l'index de pile est
+        # construit sur les PRs OUVERTES du moment. Il ne dit rien de la
+        # paire rejouee. La porte n'est pas sautee en silence pour autant :
+        # l'etat se journalise (`unmeasured` + incident nomme).
         stack_state = "unmeasured"
-        stack_inc = tuple(str(item) for item in incidents_pile) or None
+        stack_inc = ("mode-replay:porte STACK non jouee",)
     else:
-        stack_state = "measured"
-        stack_inc = None
-        reasons = gate.stack_reasons(pr, index)
-        if reasons:
-            # Motif court nommant la PR partenaire ; la raison complete du
-            # gate (commits partages, sujets manquants) vit dans le rapport
-            # de la porte elle-meme.
-            match = _STACK_PARTNER_RE.search(reasons[0])
-            partner = match.group(1) if match else "?"
-            return skip(f"stack-top:{partner}", "measured")
+        index, incidents_pile, delai_expire = _index_pile(
+            gate, _reste_avant_echeance(runner),
+        )
+        if delai_expire:
+            return skip("stack-timeout", "unmeasured", (incidents_pile[0],))
+        if index is None:
+            stack_state = "unmeasured"
+            stack_inc = tuple(str(item) for item in incidents_pile) or None
+        else:
+            stack_state = "measured"
+            stack_inc = None
+            reasons = gate.stack_reasons(pr, index)
+            if reasons:
+                # Motif court nommant la PR partenaire ; la raison complete du
+                # gate (commits partages, sujets manquants) vit dans le rapport
+                # de la porte elle-meme.
+                match = _STACK_PARTNER_RE.search(reasons[0])
+                partner = match.group(1) if match else "?"
+                return skip(f"stack-top:{partner}", "measured")
     # 3bis. Prelecture REST bon marche : ne pas payer les etapes couteuses
     # (B.0, collisions d'index twin et de slot) pour une PR que l'etape 6
     # refuserait. Elle est placee AVANT l'etape 4 (#26799) : la lecture
@@ -4151,17 +4788,23 @@ def evaluate_pr(
     # #28171) : 90 s + 52 s + 8 s avant d'apprendre, en 0,8 s, que la PR
     # est bloquee. L'etape 6 reste la garde finale contre une evolution de
     # l'etat ou de la tete pendant ces tests.
-    pre_state, pre_live_head = mergeable_state_and_head(
-        runner, pr, gh_env, retries=retries
-    )
-    if pre_state not in ("clean", "unstable"):
-        # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
-        # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
-        # fin de passe, quand le calcul sera termine (#26799).
-        return skip(f"mergeable-state:{pre_state or 'absent'}",
-                    stack_state, stack_inc)
-    if pre_live_head != view_head:
-        return skip("head-moved", stack_state, stack_inc)
+    #
+    # En replay (#31048), la PR peut etre FUSIONNEE : son etat de
+    # mergeabilite ne se calcule plus, et la prelecture refuserait pour une
+    # raison qui n'a rien a voir avec la paire rejouee. Elle est donc hors
+    # du chemin replay -- comme l'etape 6, qui n'a pas d'objet non plus.
+    if mode is None or not mode.replay:
+        pre_state, pre_live_head = mergeable_state_and_head(
+            runner, pr, gh_env, retries=retries
+        )
+        if pre_state not in ("clean", "unstable"):
+            # Etat « en cours de calcul » : la PR n'est pas refusee, elle est
+            # PARQUEE (motif repris dans PENDING_MERGEABLE_REASONS) et rejouee en
+            # fin de passe, quand le calcul sera termine (#26799).
+            return skip(f"mergeable-state:{pre_state or 'absent'}",
+                        stack_state, stack_inc)
+        if pre_live_head != view_head:
+            return skip("head-moved", stack_state, stack_inc)
     # 4. organe B.0 (re-verification reelle).
     nits_rc = run_nits(runner, pr, gh_env)
     if nits_rc == TIMEOUT_RC:
@@ -4176,8 +4819,12 @@ def evaluate_pr(
     # 5bis.ter. attestation jumelle decrivant l'arbre de fusion (#28202) :
     # le squash-merge re-hashe l'arbre, un blob atteste sur la branche peut
     # ne jamais atterrir sur `main` -- et la CI de PR ne le voit pas (elle
-    # travaille sur `refs/pull/N/merge`). Fail-closed comme 5bis.
-    reason = twin_attestation_reason(runner, pr, view_head, view.get("files") or [])
+    # travaille sur `refs/pull/N/merge`). Fail-closed comme 5bis. En mode
+    # replay, la base est celle que l'appelant rejoue (`--base <sha>`).
+    reason = twin_attestation_reason(
+        runner, pr, view_head, view.get("files") or [],
+        base=(mode.base if mode is not None else None),
+    )
     if reason is not None:
         return skip(reason, stack_state, stack_inc)
     # 5bis.bis. collision de slot contre la base ET les PRs ouvertes (#20774).
@@ -4226,6 +4873,18 @@ def evaluate_pr(
         if pstate != "MERGED":
             return skip(f"stacked-on-main:{parent}:{pstate}",
                         stack_state, stack_inc)
+    # Replay (#31048) : la paire rejouee a franchi toutes les portes d'arbre
+    # (perimetre/tag, attestation Lean, B.0, collision d'index twin,
+    # 5bis.ter, slot, base, parentes empilees). Les portes suivantes portent
+    # sur la PR VIVANTE -- arbre combine de `refs/pull/N/merge`, et lecture
+    # REST finale : elles n'ont pas d'objet sur une paire passee, et les
+    # jouer fabriquerait un refus qui ne dit rien du cas rejoue. Le verdict
+    # est nomme pour ce qu'il est : ni `would-merge` ni un feu vert de merge.
+    if mode is not None and mode.replay:
+        return PRVerdict(
+            pr, view_head, "replay-ok", None, False,
+            disposition, stack_state, stack_inc, None, mode_label, lifts,
+        )
     # 5quinquies. tests d'integrite sur l'arbre fusionne main + tete. Place
     # apres tous les autres controles bon marche (il coute ~1 min) et avant le
     # REST final, qui reste le dernier pour garder la fenetre de course courte.
@@ -4257,7 +4916,7 @@ def evaluate_pr(
         return skip("head-moved", stack_state, stack_inc)
     return PRVerdict(
         pr, view_head, "would-merge", accepted_detail, False,
-        disposition, stack_state, stack_inc,
+        disposition, stack_state, stack_inc, None, mode_label, lifts,
     )
 
 
@@ -4325,6 +4984,7 @@ def emit_output(
     not_evaluated: list[PRVerdict] | None = None,
     timeouts: dict | None = None,
     priority: dict | None = None,
+    single: dict | None = None,
 ) -> None:
     """Resume humain sur stdout, ou payload machine unique en --json."""
     if args.json:
@@ -4347,10 +5007,20 @@ def emit_output(
             payload["timeouts"] = timeouts
         if priority is not None:
             payload["priority"] = _priorite_resume(priority)
+        if single:
+            payload["single"] = single
         print(json.dumps(payload, ensure_ascii=False))
         return
     mode = "APPLY" if args.apply else "DRY-RUN"
-    print(f"== merge_ready ({mode}, max {args.max}) ==")
+    if single:
+        levees = ", ".join(single.get("lifts") or []) or "aucune"
+        base = f", base {single['base']}" if single.get("base") else ""
+        print(
+            f"== merge_ready --pr {single['pr']} "
+            f"({single['mode']}{base}, levees : {levees}) =="
+        )
+    else:
+        print(f"== merge_ready ({mode}, max {args.max}) ==")
     for verdict in results:
         print(_describe(verdict))
         # La raison du rouge, quand elle est mesurable : sans elle, le
@@ -4432,11 +5102,11 @@ def emit_output(
             % (
                 timeouts.get("cumul_s"),
                 timeouts.get("plafond_s"),
-                " -- MODE DEGRADE (echeance max %s s, plancher %s s, minimum %s PRs)"
+                " -- MODE DEGRADE (echeance max %s s, plancher %s s, %s evaluations visees)"
                 % (
                     timeouts.get("echeance_degradee_s"),
                     timeouts.get("plancher_evaluation_s"),
-                    timeouts.get("minimum_prs"),
+                    timeouts.get("evaluations_par_passe"),
                 )
                 if timeouts.get("degrade")
                 else "",
@@ -4450,6 +5120,7 @@ def emit_output(
 def merge_verdict(
     runner: Runner, gh_env: dict[str, str], pr: int, decision: PRVerdict,
     results: list[PRVerdict], journal_path: Path,
+    mode: str | None = None, lifts: tuple[str, ...] | None = None,
 ) -> tuple[PRVerdict, str | None, int]:
     """Applique le merge d'une PR et journalise le verdict.
 
@@ -4461,6 +5132,11 @@ def merge_verdict(
     La boucle principale et le rejeu (#26799) partagent CETTE gestion du
     merge : la copier deux fois avait deux chemins de sortie pour un meme
     evenement (revue coordinateur du 16/11).
+
+    ``mode`` / ``lifts`` (#31048) signent les verdicts de sortie quand le
+    merge est demande par le mode mono-PR : sans eux, une PR de harnais
+    fusionnee sous ``--harness`` perdrait la trace de sa levee dans la ligne
+    qui compte le plus -- celle du merge.
     """
     try:
         merge_pr(runner, pr, decision.head or "", gh_env)
@@ -4468,6 +5144,7 @@ def merge_verdict(
         failed = PRVerdict(
             pr, decision.head, "merge-failed", str(exc), False,
             decision.review, decision.stack, decision.stack_incidents,
+            decision.detail, mode, lifts,
         )
         results.append(failed)
         append_journal(journal_path, failed)
@@ -4482,6 +5159,7 @@ def merge_verdict(
         skipped = PRVerdict(
             pr, decision.head, "skipped", BASE_MODIFIED_RACE_REASON, False,
             decision.review, decision.stack, decision.stack_incidents,
+            decision.detail, mode, lifts,
         )
         results.append(skipped)
         append_journal(journal_path, skipped)
@@ -4489,12 +5167,110 @@ def merge_verdict(
     merged = PRVerdict(
         pr, decision.head, "merged", decision.reason, True,
         decision.review, decision.stack, decision.stack_incidents,
+        decision.detail, mode, lifts,
     )
     # Le verdict de succes n'est PAS journalise ici : l'appelant le
     # journalise apres le rechauffage qui suit le merge (ordre de la boucle
     # principale). Les deux sorties qui arrevent le passage sont, elles,
     # journalisees sur place.
     return merged, None, 0
+
+
+def run_single_pr(
+    args: argparse.Namespace,
+    runner: Runner,
+    gh_env: dict[str, str],
+    journal_path: Path,
+    holds: dict[int, str],
+) -> int:
+    """Mode ``--pr N`` (#31048) : UNE PR nommee, les memes portes, une ligne.
+
+    La voie manuelle du coordinateur fusionnait a la main les PRs que
+    ``merge_ready`` ne peut pas servir (PR signees ``myia-ai-01``, PRs de
+    harnais, passes de rattrapage) : chaque cycle ecrivait sa boucle, et
+    chaque boucle rejouait une partie des portes -- ou aucune. Le 07/12, le
+    script du cycle c0284 a recu la porte 5bis.ter a la main, hors depot.
+
+    Ce chemin ne reimplemente AUCUNE porte : il appelle ``evaluate_pr``, la
+    meme chaine que la passe normale, avec deux levees nommees (``--self-
+    signed``, ``--harness``) et un mode replay borne aux portes d'arbre
+    (``--base``). Ce qui change par rapport a la passe : il n'y a pas de
+    file, pas de curseur, pas de rechauffage, pas de budget de passe -- une
+    PR, une evaluation, une ligne de journal.
+
+    Code de sortie : 0 = ``would-merge`` (ou ``replay-ok``, ou ``merged``),
+    1 = refus (``skipped``) ou erreur, 2 = demarrage impossible (gere par
+    ``run``). Un refus est un code non nul : une boucle shell qui enchaine
+    doit voir le refus sans lire la sortie.
+    """
+    pr = int(args.pr)
+    mode = PrMode(self_signed=args.self_signed, harness=args.harness,
+                  base=args.base)
+    results: list[PRVerdict] = []
+    exit_code = 0
+    hold_reason = holds.get(MAIN_RED_HOLD_NUMBER, holds.get(pr))
+    if hold_reason is not None:
+        # La sentinelle main rouge et les retenues du coordinateur valent
+        # aussi ici : la voie manuelle ne les contournait pas non plus.
+        verdict = PRVerdict(
+            pr, None, "skipped", f"hold:{hold_reason}", False, NOT_EVALUATED,
+            None, None, None, mode.label(), mode.lifts() or None,
+        )
+        results.append(verdict)
+        append_journal(journal_path, verdict)
+        exit_code = 1
+    else:
+        try:
+            _set_pr_budget(runner, args.pr_deadline_s)
+            try:
+                view = fetch_pr_view(runner, pr, gh_env)
+                verdict = evaluate_pr(view, pr, runner, gh_env, mode=mode)
+            finally:
+                _set_pr_budget(runner, None)
+        except PrTimeout as exc:
+            verdict = PRVerdict(
+                pr, None, "skipped", f"timeout:{exc}", False, NOT_EVALUATED,
+                None, None, None, mode.label(), mode.lifts() or None,
+            )
+        except UnexpectedError as exc:
+            verdict = PRVerdict(
+                pr, None, "run-error", str(exc), False, NOT_EVALUATED,
+                None, None, None, mode.label(), mode.lifts() or None,
+            )
+        if verdict.verdict == "would-merge" and args.apply:
+            # Le merge passe par le helper PARTAGE (meme porte de sortie que
+            # la passe) : une seconde implementation du merge serait un
+            # second comportement a maintenir.
+            verdict, stop, code = merge_verdict(
+                runner, gh_env, pr, verdict, results, journal_path,
+                mode=mode.label(), lifts=mode.lifts() or None,
+            )
+            if stop is not None:
+                exit_code = code
+            elif verdict.merged:
+                # Le helper ne journalise pas le succes : c'est l'appelant.
+                results.append(verdict)
+                append_journal(journal_path, verdict)
+                exit_code = 0
+            else:
+                exit_code = 1
+        else:
+            results.append(verdict)
+            append_journal(journal_path, verdict)
+            exit_code = 0 if verdict.verdict in ("would-merge", "replay-ok") else 1
+    emit_output(
+        args, results, None, exit_code,
+        single={
+            "pr": pr,
+            "mode": mode.label(),
+            "base": mode.base,
+            "self_signed": mode.self_signed,
+            "harness": mode.harness,
+            "lifts": list(mode.lifts()),
+        },
+    )
+    _reinitialiser_delai_etape()
+    return exit_code
 
 
 def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
@@ -4515,6 +5291,10 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
                 evenement=None, resultat=None, echeance=None, budget=None,
             )
     active_runner = runner if runner is not None else SubprocessRunner()
+    # Une passe ne reutilise pas la lecture des revendications d'une passe
+    # precedente : l'etat des PRs ouvertes a pu changer entre les deux
+    # (#29987).
+    reset_open_claims_cache()
     journal_path = (
         args.journal if args.journal is not None else default_journal_path()
     )
@@ -4557,6 +5337,12 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         return 2
     gh_env = {**os.environ, "GH_TOKEN": token}
 
+    if args.pr is not None:
+        # Mode MONO-PR (#31048) : une PR nommee, aucune lecture de file. Les
+        # retenues et la sentinelle main rouge ont ete relues juste avant,
+        # comme pour une passe -- la voie manuelle ne les contournait pas.
+        return run_single_pr(args, active_runner, gh_env, journal_path, holds)
+
     results: list[PRVerdict] = []
     stopped_reason: str | None = None
     exit_code = 0
@@ -4590,6 +5376,19 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     approuvees = set(priorite.get("approuvees") or ())
     if approuvees:
         prs = _ordonner_par_priorite(prs, approuvees & set(prs))
+
+    # Remise en fin d'ordre des PRs dont l'evaluation a expire (#28973).
+    #
+    # Elle s'applique APRÈS la priorite, jamais avant : une PR qui a expire
+    # est le plus souvent une PR APPROUVEE, donc le tri par priorite la
+    # renverrait en tete et annulerait le report.
+    #
+    # La memoire est courte et lue dans le journal (dernieres lignes) : une
+    # PR qui ABOUTIT ne porte plus de ligne de timeout, elle sort donc de la
+    # memoire toute seule -- le report est passager, jamais une sanction.
+    differees = read_pass_deferred(journal_path)
+    if differees:
+        prs = _ordonner_avec_differees(prs, differees)
 
     merged_count = 0
     #: Derniere PR **EVALUEE** de cette passe : c'est le curseur que la
@@ -4642,8 +5441,23 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     temps_timeout_cumule = 0.0
     mode_degrade = False
     temps_timeout_par_pr: dict[int, float] = {}
+    #: Echeance d'evaluation d'une PR en mode degrade.
+    #:
+    #: Elle est tiree de la MESURE (`PR_EVALUATION_FLOOR_S` = p75 des durees
+    #: d'evaluation qui aboutissent), bornee par le budget de passe pour que
+    #: la passe tienne dans son budget, et par `--pr-deadline-degraded-s`
+    #: (que l'exploitant peut abaisser pour borner le cout d'une passe).
+    #:
+    #: Le nombre d'evaluations vise par passe **decoule** de cette echeance :
+    #: une echeance plus longue, c'est moins d'evaluations par passe. C'est
+    #: la contrepartie mesuree du defaut (dispatch c0259) -- avant, 20 s
+    #: donnaient 20 evaluations qui ABOUTIRAIENT toutes a expirer.
+    evaluations_par_passe = max(
+        1, int(args.pass_budget_s // PR_EVALUATION_FLOOR_S)
+    )
     evaluation_min_s = min(
-        PR_EVALUATION_FLOOR_S, args.pass_budget_s / MIN_EVALUATIONS_PER_PASS
+        args.pr_deadline_degraded_s,
+        args.pass_budget_s / evaluations_par_passe,
     )
     echeance_en_cours = args.pr_deadline_s
     pr_en_cours: int | None = None
@@ -4651,7 +5465,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
     def _echeance_de_pr() -> float:
         if not mode_degrade:
             return args.pr_deadline_s
-        return min(args.pr_deadline_degraded_s, evaluation_min_s)
+        return evaluation_min_s
 
     def _compter_timeout(pr_num: int, motif: str | None) -> None:
         nonlocal temps_timeout_cumule, mode_degrade
@@ -4905,7 +5719,7 @@ def run(argv: list[str] | None = None, runner: Runner | None = None) -> int:
             "degrade": mode_degrade,
             "echeance_degradee_s": args.pr_deadline_degraded_s,
             "plancher_evaluation_s": evaluation_min_s,
-            "minimum_prs": MIN_EVALUATIONS_PER_PASS,
+            "evaluations_par_passe": evaluations_par_passe,
         },
         priority=priorite,
     )
@@ -4924,6 +5738,47 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--apply",
         action="store_true",
         help="merger reellement (defaut : dry-run, aucun merge)",
+    )
+    parser.add_argument(
+        "--pr",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "mode MONO-PR (#31048) : evalue cette seule PR avec les portes "
+            "de la passe normale, au lieu de balayer la file. Ecrit sa ligne "
+            "au journal, comme une passe. Code de sortie : 0 = would-merge "
+            "(ou replay-ok), 1 = refus, 2 = demarrage impossible."
+        ),
+    )
+    parser.add_argument(
+        "--self-signed",
+        action="store_true",
+        help=(
+            "mode --pr seulement : leve l'exigence d'APPROVE myia-ai-01 "
+            "(PR signees par ce compte, HTTP 422 sur son propre APPROVE). La "
+            "levee est JOURNALISEE (champ `lifts`), les autres portes restent "
+            "jouees."
+        ),
+    )
+    parser.add_argument(
+        "--harness",
+        action="store_true",
+        help=(
+            "mode --pr seulement : leve l'exclusion harnais (.claude/, "
+            ".github/, CLAUDE.md). La levee est JOURNALISEE (champ `lifts`), "
+            "les autres portes restent jouees."
+        ),
+    )
+    parser.add_argument(
+        "--base",
+        default=None,
+        metavar="SHA",
+        help=(
+            "mode --pr seulement, REPLAY : rejoue la paire (SHA, tete de la "
+            "PR) sur les portes d'arbre seules. Sert a un cas fondeur d'une "
+            "PR DEJA fusionnee. Ne fusionne jamais (refuse avec --apply)."
+        ),
     )
     parser.add_argument(
         "--max",
@@ -5008,8 +5863,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help=(
             "echeance d'evaluation d'UNE PR en mode degrade, en secondes "
             f"(defaut {int(PR_DEADLINE_DEGRADED_S)} s). Elle est plafonnee "
-            "par le plancher derive du budget de passe / "
-            f"{MIN_EVALUATIONS_PER_PASS} evaluations."
+            "par le seuil MESURE d'une evaluation qui aboutit "
+            f"({int(PR_EVALUATION_FLOOR_S)} s) ; le nombre d'evaluations vise "
+            "par passe en decoule (budget de passe / echeance)."
         ),
     )
     parser.add_argument(
@@ -5032,6 +5888,20 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="sortie machine (un seul objet JSON) sur stdout",
     )
     args = parser.parse_args(argv)
+    # Mode mono-PR (#31048) : les drapeaux qui levent une porte n'existent
+    # que la, et un replay ne fusionne jamais. Une combinaison refusee est
+    # une erreur d'appel, pas un reglage silencieux.
+    if args.pr is not None and args.pr <= 0:
+        parser.error("--pr doit etre un numero de PR positif")
+    if args.pr is None and (args.self_signed or args.harness or args.base):
+        parser.error(
+            "--self-signed, --harness et --base n'ont de sens qu'avec --pr N"
+        )
+    if args.base is not None and args.apply:
+        parser.error(
+            "--base rejoue une paire passee (replay) : il ne fusionne jamais, "
+            "--apply est refuse"
+        )
     if args.max < 0:
         parser.error("--max doit etre >= 0")
     if args.pass_budget_s < 0:

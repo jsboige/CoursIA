@@ -321,13 +321,36 @@ def test_an_empty_intersection_publishes_no_bound(fake_repo: Path):
     assert resolution.get("origin") != "declaration"
 
 
+_ARBITRAGE_NUMPY = {
+    "spec": ">=1.24,<2.0",
+    "motif": "l'image d'apprentissage reste sur numpy 1.x",
+    "source": "test : arbitrage apporte par le faux depot",
+}
+
+
+def _declare_arbitration(repo: Path, package: str, entry: dict) -> None:
+    """Ecrire un arbitrage declare dans la politique du faux depot.
+
+    La politique versionnee ne porte plus aucun arbitrage actif depuis la
+    resolution a la source de #29054 : un test de la voie « arbitrage
+    declare » apporte donc le sien, au lieu de dependre d'une entree de
+    production.
+    """
+    policy_path = repo / dm.POLICY_RELPATH
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy["conflict_resolutions"]["entries"][package] = entry
+    _write(policy_path, json.dumps(policy, indent=2, ensure_ascii=False) + "\n")
+    _commit(repo, f"arbitrage {package}")
+
+
 def test_declared_arbitration_resolves_an_empty_intersection(fake_repo: Path):
     """Une intersection vide se tranche par un arbitrage DECLARE et source.
 
-    La politique versionnee declare `numpy>=1.24,<2.0` pour numpy : c'est
-    l'intervalle le plus strict qui satisfait les series du corpus SAUF
-    celles qui demandent `numpy>=2.0` (issue #29054).
+    L'arbitrage declare `numpy>=1.24,<2.0` est l'intervalle le plus strict
+    qui satisfait les series du corpus SAUF celles qui demandent
+    `numpy>=2.0` : le cas de l'issue #29054 avant sa resolution a la source.
     """
+    _declare_arbitration(fake_repo, "numpy", _ARBITRAGE_NUMPY)
     _write(
         fake_repo / "MyIA.AI.Notebooks/Search/numpy2-requirements.txt",
         "numpy>=2.0\n",
@@ -342,17 +365,25 @@ def test_declared_arbitration_resolves_an_empty_intersection(fake_repo: Path):
     resolution = conflict["resolution"]
     assert resolution["origin"] == "declaration"
     assert resolution["version"] == ">=1.24,<2.0"
-    assert resolution["note"], "un arbitrage declare porte son motif"
-    assert resolution["source"], "un arbitrage declare porte sa source"
+    assert resolution["note"] == _ARBITRAGE_NUMPY["motif"]
+    assert resolution["source"] == _ARBITRAGE_NUMPY["source"]
 
 
 def test_declared_arbitration_never_overrides_a_computable_resolution(fake_repo: Path):
     """L'arbitrage declare ne vaut que pour un conflit que l'organe ne sait
-    pas resoudre : il n'ecrase jamais une resolution calculable."""
+    pas resoudre : il n'ecrase jamais une resolution calculable.
+
+    L'arbitrage declare offre `>=1.26,<2.0` ; l'intersection calculee de
+    `>=1.24` et `>=1.21,<2.0` est `>=1.24,<2.0`. C'est la seconde qui est
+    publiee.
+    """
+    _declare_arbitration(
+        fake_repo, "numpy", {**_ARBITRAGE_NUMPY, "spec": ">=1.26,<2.0"}
+    )
     manifest = dm.build_manifest(fake_repo)
     conflict = next(
         conflict for conflict in manifest["conflicts"] if conflict["package"] == "numpy"
     )
     assert conflict["class"] == "specifier_divergent"
-    assert conflict["resolution"]["version"]
+    assert conflict["resolution"]["version"] == ">=1.24,<2.0"
     assert conflict["resolution"].get("origin") != "declaration"

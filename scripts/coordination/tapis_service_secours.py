@@ -1,17 +1,13 @@
 """Le SECOURS borne du tapis : un repli annonce, et refuse au-dela de 12 h (#29256).
 
-Le repli chronologique sert le cache local quand la lecture reseau echoue.
-Avant #29256, il le servait en SILENCE : ni la cause de l'echec, ni l'age du
-cache, ni sa date ne paraissaient -- et la voie legere pouvait servir un
-instantane de SEPT JOURS (mesure du 29/11 : 37,6 h, un fil de PRs mergees).
+Le repli chronologique sert le cache local quand la lecture reseau echoue ;
+avant #29256 il le servait en SILENCE (mesure du 29/11 : 37,6 h, un fil de PRs
+mergees) -- ni la cause de l'echec, ni l'age du cache, ni sa date ne paraissaient.
 
-Ce module porte les quatre mesures du coordinateur :
-
-1. tout repli annonce sur stderr sa cause, l'age du cache et son ``lu_a`` ;
-2. au-dela de ``SECOURS_MAX_S`` (12 h), le repli est REFUSE : rien n'est
-   servi, et le rapport dit « re-tirez » ;
-3. la voie legere ecrit le cache qu'elle lit -- jamais un cache VIDE (il detruit le repli) ;
-4. un tirage rendu en repli ne consomme pas le tirage unique de la session.
+Ce module porte les quatre mesures du coordinateur : le repli ANNONCE sa cause,
+l'age du cache et son ``lu_a`` -- mais il ne l'annonce qu'apres l'avoir rendu ;
+au-dela de 12 h il est REFUSE, la voie legere ecrit le cache qu'elle lit, et un
+tirage rendu en repli ne consomme pas le tirage unique de la session.
 
 La borne est PARTAGEE : `tapis_service.lecture_de_secours` (voie lourde) et
 `tapis_repli` (voie legere) portent la meme limite ; l'ecriture porte sa FORME :
@@ -88,14 +84,13 @@ def motif_de(cause: object) -> str:
 
 
 def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
-                graine: str, depot, cause: object,
-                echeance: float | None = None) -> tuple[dict, int]:
+                graine: str, depot, cause: object) -> tuple[dict, int]:
     """Le repli chronologique : il ANNONCE son age, et il REFUSE au-dela de 12 h.
 
     En deca de la borne, le repli reste servi -- et il le dit (stderr). Au
-    dela, rien n'est servi : le rapport dit « re-tirez ». Le tirage rendu en
-    repli ne consomme pas le tirage unique de la session (mesure 4) : le
-    rapport le dit aussi.
+    dela, rien n'est servi : le rapport dit « re-tirez ». Un tirage rendu en
+    repli ne consomme pas le tirage unique de la session.
+    #28114 (I6 amendé) : hors du budget reseau ; borne unique, l'AGE du cache.
     """
     from coordination import tapis_repli
     age_h, lu_a = age_cache(jours)
@@ -107,11 +102,16 @@ def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
             "selection", "repli",
             f"cache de secours perime ({age_h:.1f} h > {SECOURS_MAX_S // 3600} h) : "
             f"rien n'est servi, re-tirez")
+    try:
+        rapport, code = tapis_repli.replir(
+            lane, grains, maintenant, jours, graine, depot,
+            cause=cause if isinstance(cause, dict) else None)
+    except gh_bulk.LectureIncomplete as exc:
+        print(f"{NOTE_REPLI} REFUSE : cause={motif}; cache_age={age_h:.1f} h; "
+              f"lu_a={lu_a}; rien n'est servi ({exc.cause})", file=sys.stderr)
+        raise
     print(f"{NOTE_REPLI} servi : cause={motif}; cache_age={age_h:.1f} h; "
           f"lu_a={lu_a}", file=sys.stderr)
-    rapport, code = tapis_repli.replir(
-        lane, grains, maintenant, jours, graine, depot, echeance=echeance,
-        cause=cause if isinstance(cause, dict) else None)
     repli = rapport.setdefault("repli", {})
     repli.update({"cache_age_h": round(age_h, 1), "lu_a": lu_a,
                   "tirage_session": False, "cause": motif})

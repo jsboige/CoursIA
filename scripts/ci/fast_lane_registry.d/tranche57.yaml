@@ -54,5 +54,6 @@ guards:
       - "scripts/tests/test_check_rust_conformance.py"
       - "scripts/ci/fast_lane.py"
       - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
     blocking: true
     absorbed: true

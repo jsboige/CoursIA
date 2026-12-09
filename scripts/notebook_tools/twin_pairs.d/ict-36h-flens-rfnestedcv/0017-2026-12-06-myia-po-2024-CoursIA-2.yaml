@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA-2
+python_sha: 29f0c2b3981f950c53b475aecc034f2ed12441e6
+csharp_sha: 1b248431ae698e4cccef39b5e96939ccc83766fb
+content_python_sha: 267dc75332dd4d38ce74abc611e216873a9019baa9f675936f8f4521fd5e42a8
+content_csharp_sha: 33c613516ff057469f217e77366c405c4be144496d2a1edc4ea6f699704cc07a
+reason: 'Relu le delta de la tete empilee depuis l''attestation de base 0016 (#30178)
+  : une seule ligne modifiee cote Python — la derniere puce de ''A retenir'' de 36h,
+  rephrase propre au grain #30180 (la jambe retrouve ce qu''on y a injecte), markdown
+  seul ; le scrub des chemins machine est herite de la base #30178 ; aucune cellule
+  de code ni sortie touchee des deux cotes ; le jumeau C# est inchange depuis l''attestation
+  de base ; parite de structure inchangee'
+audit_kind: manual

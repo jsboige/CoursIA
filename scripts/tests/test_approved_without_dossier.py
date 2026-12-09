@@ -16,6 +16,9 @@ Ce que ces tests pinent, dans l'ordre du degat :
    locale -- et fail-closed quand la mesure manque.
 5. **La pagination est bornee, les brouillons sont hors sujet, et le mode
    REST dit la meme chose que le mode GraphQL.**
+6. **Chaque ligne porte la tete courte et la lane** (#30037) : la lane vient du
+   tag `Grain:` du corps, jamais de l'auteur, et l'organe n'invente rien quand
+   le tag manque, quand il est incomplet ou quand le corps est absent.
 
 Run : python -m pytest scripts/tests/test_approved_without_dossier.py
 """
@@ -36,10 +39,12 @@ OLD = "b" * 40
 BASE = "d" * 40
 
 
-def _pr(number=1, head=HEAD, merge_state="CLEAN", reviews=None, draft=False):
+def _pr(number=1, head=HEAD, merge_state="CLEAN", reviews=None, draft=False,
+        body=""):
     return {
         "number": number,
         "title": "t",
+        "body": body,
         "head": head,
         "base_oid": BASE,
         "merge_state": merge_state,
@@ -288,11 +293,12 @@ def test_unstable_refuse_par_le_predicat_nomme_la_cause(monkeypatch):
 
 
 def _node(number=1, head=HEAD, merge_state="CLEAN", reviews=None,
-          draft=False, base=BASE):
+          draft=False, base=BASE, body=""):
     """Noeud GraphQL BRUT (noms de champs de l'API, pas la forme aplatie)."""
     return {
         "number": number,
         "title": "t",
+        "body": body,
         "isDraft": draft,
         "headRefOid": head,
         "baseRefOid": base,
@@ -329,14 +335,92 @@ def test_l_aplatissement_conserve_head_merge_state_et_base():
     assert awd.approval_verdict(parsed[0]) == "at_head"
 
 
+# --- 6. tete courte et lane (#30037) -------------------------------------
+
+
+FULL_TAG = ("Grain: LIGHT/tooling -- lane myia-po-2026:CoursIA -- "
+            "prev: MED/notebook-python #30053")
+TAG_SANS_LANE = "Grain: LIGHT/tooling -- prev: MED/notebook-python #30053"
+
+
+def test_lane_lue_dans_le_tag_grain_complet():
+    assert awd.lane_of(_pr(body=FULL_TAG)) == "myia-po-2026:CoursIA"
+
+
+def test_tag_grain_sans_jeton_de_lane_ne_devine_rien():
+    assert awd.lane_of(_pr(body=TAG_SANS_LANE)) is None
+
+
+def test_corps_sans_tag_grain_ne_devine_rien():
+    # une lane citee en prose n'est pas un tag : l'organe n'invente rien
+    body = "Cette PR cite lane myia-po-2024:CoursIA-2 mais ne porte aucun tag."
+    assert awd.lane_of(_pr(body=body)) is None
+
+
+def test_corps_absent_ne_devine_rien():
+    pr = _pr()
+    pr.pop("body")
+    assert awd.lane_of(pr) is None
+
+
+def test_parse_pages_porte_le_corps_pour_la_lane():
+    parsed = awd.parse_pages([_page([_node(number=5, body=FULL_TAG)], False)])
+    assert awd.lane_of(parsed[0]) == "myia-po-2026:CoursIA"
+
+
+def test_parse_rest_porte_le_corps_pour_la_lane():
+    parsed = awd.parse_rest([_rest_item(number=5, body=FULL_TAG)])
+    assert awd.lane_of(parsed[0]) == "myia-po-2026:CoursIA"
+
+
+def _rows(head=HEAD, lane="myia-po-2026:CoursIA", causes=None,
+          status="CHAINABLE"):
+    return [{"pr": 7, "status": status, "approval": "at_head", "head": head,
+             "lane": lane, "causes": causes or []}]
+
+
+def test_render_montre_la_tete_sur_12_caracteres_et_la_lane():
+    line = awd.render("jsboige/CoursIA", _rows(), "myia-ai-01").splitlines()[1]
+    assert "-- tete " + "a" * 12 + " -- lane myia-po-2026:CoursIA" in line
+    assert HEAD not in line  # la tete longue n'est pas recopiee
+
+
+def test_render_montre_un_tiret_quand_la_lane_manque():
+    line = awd.render("jsboige/CoursIA", _rows(lane=None), "myia-ai-01")
+    assert "-- lane -" in line.splitlines()[1]
+
+
+def test_main_json_porte_la_lane_dans_les_deux_modes(monkeypatch, capsys):
+    pool = [_pr(number=2, reviews=[_review()], body=FULL_TAG)]
+    monkeypatch.setattr(awd, "fetch_prs", lambda repo, limit=None: list(pool))
+    monkeypatch.setattr(awd, "fetch_prs_rest",
+                        lambda repo, limit=None: list(pool))
+    monkeypatch.setattr(awd, "_runner_for", lambda repo: object())
+    monkeypatch.setattr(awd, "probe_b0",
+                        lambda pr: {"blocked": False, "blocking": []})
+    monkeypatch.setattr(awd, "probe_checks",
+                        lambda pr, head: {"green": True, "reds": []})
+    monkeypatch.setattr(awd, "probe_dwell",
+                        lambda pr, head, repo: {"ok": True, "message": "ok"})
+    monkeypatch.setattr(awd, "probe_lean",
+                        lambda pr, head, runner, gh_env: {"reason": None})
+    assert awd.main(["--prs", "2", "--json"]) == awd.EXIT_OK
+    graph = json.loads(capsys.readouterr().out)
+    assert awd.main(["--rest", "--prs", "2", "--json"]) == awd.EXIT_OK
+    rest = json.loads(capsys.readouterr().out)
+    assert graph["rows"][0]["lane"] == "myia-po-2026:CoursIA"
+    assert rest["rows"][0]["lane"] == graph["rows"][0]["lane"]
+
+
 # --- 5. mode REST : meme lecture, autre porte ----------------------------
 
 
 def _rest_item(number=1, head=HEAD, state="clean", draft=False,
-               base=BASE):
+               base=BASE, body=""):
     return {
         "number": number,
         "title": "t",
+        "body": body,
         "draft": draft,
         "head": {"sha": head},
         "base": {"sha": base},

@@ -72,12 +72,17 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
       "series": "MyIA.AI.Notebooks/GameTheory"
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb",
+      "series": "MyIA.AI.Notebooks/GameTheory"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17f-Market-to-Balance-Sheet-Python.ipynb",
       "series": "MyIA.AI.Notebooks/GameTheory"
     },
     {
@@ -87,8 +92,8 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-OpenAI-DALL-E-3_en.ipynb",
-      "series": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation"
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API_en.ipynb",
+      "series": "MyIA.AI.Notebooks/GenAI/Image"
     },
     {
       "kind": "orphan_entry",
@@ -124,6 +129,11 @@
       "kind": "orphan_entry",
       "notebook": "MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template.ipynb",
       "series": "MyIA.AI.Notebooks/GenAI/SemanticKernel"
+    },
+    {
+      "kind": "orphan_entry",
+      "notebook": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb",
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series"
     },
     {
       "kind": "orphan_entry",
@@ -402,11 +412,11 @@
       "notebooks": 20
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Integrales",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales",
       "notebooks": 8
     },
     {
-      "series": "MyIA.AI.Notebooks/Physique/Jauge",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge",
       "notebooks": 9
     },
     {
@@ -446,7 +456,7 @@
       "notebooks": 61
     },
     {
-      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire",
       "notebooks": 2
     },
     {

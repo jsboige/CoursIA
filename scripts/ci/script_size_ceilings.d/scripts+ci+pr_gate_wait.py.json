@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/pr_gate_wait.py",
+  "lines": 429,
+  "note": "Module NEUF de #26364 (T7) : la couche de DECISION de l'attente de la porte de fusion, extraite de `scripts/pr_gate.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees sur des fixtures enregistrees dans `scripts/tests/test_pr_gate_wait_decision.py`. Il porte son propre plafond (417 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele nit_markers #27882, b0_funnel #27319). Un organe propose, il ne fait pas autorite : ce module ne rend aucun code de sortie et aucun verdict ; `pr_gate.verdict` et `pr_gate.main` restent les seuls a decider. Releve du 08/12 dans cette PR (#30871, +12 : 417 -> 429) : `generic_retry_timing` porte DESORMAIS le cumul du repli de quota, en parametre REQUIS (une valeur par defaut remettrait le cumul a zero en silence) ; la croissance porte la regle et son commentaire, pas une duplication. Mesure sur l'arbre de la PR."
+}

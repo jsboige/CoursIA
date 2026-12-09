@@ -22,6 +22,8 @@ from itertools import combinations
 
 Corpus = dict[str, dict]
 MATCH_KINDS = ("exact", "close")
+NOTEBOOKS_ROOT = "MyIA.AI.Notebooks/"
+NOTEBOOK_SUFFIXES = ("Python", "CSharp", "Rust", "Lean")
 
 
 def concepts_of(data: dict) -> list[dict]:
@@ -63,6 +65,82 @@ def matches_of(concept: dict) -> list[tuple[str, str]]:
         if isinstance(match, dict) and isinstance(match.get("concept"), str)
         and match.get("kind") in MATCH_KINDS
     ]
+
+
+def notebook_base(path: str) -> str:
+    """Nom d'un carnet sans SON suffixe de langage — un seul suffixe est retiré.
+
+    `Search-01-StateSpace-CSharp.ipynb` devient `Search-01-StateSpace` : deux
+    carnets de même base sont le jumeau de langage l'un de l'autre.
+
+    **Un seul suffixe part.** `Tweety-02d-FOL-Lab-Lean-Python.ipynb` devient
+    `Tweety-02d-FOL-Lab-Lean` (le `-Lean` n'est pas retiré en plus). Un carnet
+    `-X-Python` n'est donc **pas** reconnu comme jumeau d'un `-X-CSharp` : les
+    deux noms ne diffèrent que par le suffixe retiré.
+    """
+    name = path.rsplit("/", 1)[-1].removesuffix(".ipynb")
+    for suffix in NOTEBOOK_SUFFIXES:
+        if name.endswith("-" + suffix):
+            return name[: -len(suffix) - 1]
+    return name
+
+
+def catalogue_path(entry: dict) -> str:
+    """Chemin d'un carnet du catalogue, au format des `notebooks` d'une taxonomie."""
+    path = entry.get("path")
+    if not isinstance(path, str) or not path:
+        return ""
+    return path if path.startswith(NOTEBOOKS_ROOT) else NOTEBOOKS_ROOT + path
+
+
+def catalogue_scope(catalogue: list, declared: set[str]) -> list[str]:
+    """Carnets du catalogue qui partagent une sous-série avec un carnet déclaré.
+
+    La portée d'une taxonomie est définie par ses sous-séries : un carnet
+    déclaré ancre sa sous-série, et une sous-série entraîne tous ses carnets,
+    jumeaux de langage compris.
+    """
+    keys = set()
+    for entry in catalogue:
+        if catalogue_path(entry) in declared:
+            keys.add((entry.get("serie"), entry.get("sous_serie_path") or entry.get("sous_serie") or ""))
+    return sorted({catalogue_path(entry) for entry in catalogue
+                   if (entry.get("serie"),
+                       entry.get("sous_serie_path") or entry.get("sous_serie") or "") in keys})
+
+
+def coverage(corpus: Corpus, catalogue: list) -> dict:
+    """Couverture de chaque taxonomie contre le catalogue du dépôt.
+
+    Trois écarts sont distingués : un carnet déclaré sans concept (le carnet
+    est dans la taxonomie mais rien ne le rattache), une citation vers un carnet
+    qu'aucune taxonomie du dossier ne déclare, et la portée de la série que la
+    taxonomie ne couvre pas -- les jumeaux d'un carnet déjà couvert à part des
+    carnets primaires.
+    """
+    declared_anywhere = {notebook for data in corpus.values() for notebook in notebooks_of(data)}
+    entries = []
+    for name, data in sorted(corpus.items()):
+        declared = set(notebooks_of(data))
+        concepts = concepts_of(data)
+        cited = {citation["notebook"] for concept in concepts for citation in citations_of(concept)}
+        scope = set(catalogue_scope(catalogue, declared))
+        bases = {notebook_base(notebook) for notebook in declared}
+        outside = sorted(scope - declared)
+        entries.append({
+            "taxonomy": name,
+            "series": data.get("series"),
+            "declared": len(declared),
+            "concepts": len(concepts),
+            "cited_notebooks": len(cited),
+            "scope": len(scope),
+            "declared_without_citation": sorted(declared - cited),
+            "cited_outside": sorted(cited - declared),
+            "cited_undeclared_anywhere": sorted(cited - declared_anywhere),
+            "scope_twins": [notebook for notebook in outside if notebook_base(notebook) in bases],
+            "scope_primaries": [notebook for notebook in outside if notebook_base(notebook) not in bases],
+        })
+    return {"catalogue_notebooks": len(catalogue), "taxonomies": entries}
 
 
 def owners(corpus: Corpus) -> tuple[dict[str, str], dict[str, str]]:
@@ -366,4 +444,26 @@ def render_bridges(report: dict) -> str:
             )
     else:
         lines.append("Par paire de taxonomies : aucun pont, déclaré ou candidat")
+    return "\n".join(lines)
+
+
+def render_coverage(report: dict) -> str:
+    """Rendu lisible du relevé de couverture."""
+    lines = [f"Couverture des taxonomies — catalogue : {report['catalogue_notebooks']} carnets"]
+    for entry in report["taxonomies"]:
+        lines.append("")
+        lines.append(f"{entry['taxonomy']} ({entry['series']}) : {entry['concepts']} concepts, "
+                     f"{entry['declared']} carnets déclarés sur {entry['scope']} de portée, "
+                     f"{entry['cited_notebooks']} carnets cités")
+        lines.append(f"  déclarés sans concept : {len(entry['declared_without_citation'])}")
+        lines.append(f"  cités hors déclaration : {len(entry['cited_outside'])} "
+                     f"(dont {len(entry['cited_undeclared_anywhere'])} cités nulle part dans le dossier)")
+        lines.append(f"  portée non couverte : {len(entry['scope_twins'])} jumeaux, "
+                     f"{len(entry['scope_primaries'])} primaires")
+        for notebook in entry["declared_without_citation"]:
+            lines.append(f"    déclaré sans concept : {notebook}")
+        for notebook in entry["cited_undeclared_anywhere"]:
+            lines.append(f"    cité nulle part dans le dossier : {notebook}")
+        for notebook in entry["scope_primaries"]:
+            lines.append(f"    primaire non couvert : {notebook}")
     return "\n".join(lines)

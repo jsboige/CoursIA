@@ -62,6 +62,27 @@ LES TROIS REGLES DE RESOLUTION (mesurees sur l'arbre, 28/11)
 3. **Les imports relatifs.** `from .shapley import x` se resout depuis le
    PAQUET de l'importeur.
 
+4. **Les chargements par chemin litteral** (triage #29128). Beaucoup de
+   series ne font pas `import coeur` : elles chargent le fichier par son
+   chemin -- `importlib.util.spec_from_file_location("coeur", "coeur.py")`,
+   `subprocess.run([sys.executable, "run_comparison.py"])`, `%run
+   data/generateur.py`. Un module ainsi charge est vu par le lecteur ; il
+   n'est pas orphelin. La regle exige DEUX choses : un litteral `.py` dans
+   une cellule CODE, et un idiome de chargement dans la meme cellule
+   (`_CHARGEURS`) ou un magic `%run`/`!python`. Un litteral cite dans un
+   message d'erreur (`"voir data/generateur.py"`) n'expose rien : une
+   citation n'est pas un chargement. Le litteral se resout par les ancres,
+   puis par nom de fichier -- et seulement si ce nom est UNIQUE dans
+   l'arbre (meme prudence que le repli de la regle 2).
+
+   Une cellule **non-Python** (C#, JavaScript, Java) porte le nom sans
+   parser en Python : le litteral y est lu en TEXTE, et compte quand la
+   MEME cellule compose un chemin ou lance un processus
+   (`Path.Combine`, `ProcessStartInfo`/`Process.Start`, `child_process`,
+   `Runtime.exec`, ...). Un garde (`File.Exists`) ou un message
+   (`FileNotFoundException`) ne suffit pas -- meme distinction
+   chargement/citation que ci-dessus.
+
 PERIMETRE ET EXCLUSIONS
 -----------------------
 Univers : les fichiers SUIVIS (`git ls-files`) `*.py` sous
@@ -76,6 +97,11 @@ chemin, pas une heuristique de nom) :
 - tout module atteint par un fichier de `scripts/**` : c'est du CODE DE
   SUPPORT par definition (il existe pour l'outillage, pas pour le
   lecteur).
+- un module sous un repertoire `**/data/**` : version de donnees et
+  GENERATEURS de fixtures. Il reste resolvable (`%run data/generateur.py`
+  l'expose), mais s'il n'est atteint par personne il ne s'alerte pas --
+  c'est du support, pas de la matiere de serie (mesure du 2026-12-05 :
+  les deux `.py` suivis sous un `data/` sont des generateurs, #29128).
 
 Aucun nom de fichier n'est lu pour DEVINER une classe : `utils.py`,
 `helpers.py` ou `core.py` sont traites exactement comme les autres.
@@ -113,6 +139,7 @@ import argparse
 import ast
 import json
 import os
+import re
 import subprocess
 import sys
 import warnings
@@ -277,6 +304,229 @@ def _imports_de_sources(sources: list[str]) -> list[_Import]:
     return imports
 
 
+#: Les appels qui EXECUTENT ou CHARGENT du code (regle 4). Un litteral
+#: `.py` n'est une exposition que dans une cellule qui en porte un : sans ce
+#: garde, le message d'erreur d'un carnet (`"voir data/generateur.py"`)
+#: compterait comme une exposition -- une citation n'est pas un chargement.
+#:
+#: `open` n'y est PAS : ouvrir un fichier ne dit pas qu'on en execute le
+#: contenu, et la mesure le prendrait pour un chargement des qu'une cellule
+#: ecrit un rapport qui cite des noms de fichiers -- faux positif mesure
+#: sur `Sector-Momentum` (`"file": "DualMomentumAlphaModel.py"`) et sur
+#: `Research-Executor` (`os.path.exists("main.py")` : un marqueur de
+#: dossier, pas une exposition).
+_CHARGEURS_DIRECTS = frozenset({
+    "run_path", "run_module", "spec_from_file_location", "exec_module",
+    "exec", "SourceFileLoader",
+})
+
+#: Les appels de `subprocess` -- comptes seulement sur leur receveur
+#: (`subprocess.run`, `subprocess.Popen`) ou dans une cellule qui importe
+#: `subprocess` pour un nom nu (`from subprocess import run`).
+_CHARGEURS_SUBPROCESS = frozenset({
+    "run", "call", "check_call", "check_output", "Popen",
+})
+
+#: Les magics qui executent un fichier. Une cellule `%run x.py` ne parse pas
+#: en Python : elle est lue en TEXTE, et c'est le seul endroit ou l'organe
+#: lit autre chose que des imports.
+_MAGIC_FICHIER = re.compile(r"^[ \t]*[%!](?:run|python)[ \t]+(\S+\.py)\b", re.MULTILINE)
+
+#: Les idiomes, hors Python, qui COMPOSENT un chemin de fichier ou LANCENT un
+#: processus : ils jouent le role de `_CHARGEURS_DIRECTS` dans une cellule
+#: C#/.NET, JavaScript/Node ou Java. Un nom `.py` porte par une telle cellule
+#: est execute par le carnet, pas cite en prose (#29128, mesure sur
+#: `MGS-07-TSP` cellule 29 : `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`
+#: puis `new ProcessStartInfo` / `Process.Start`).
+#:
+#: `File.Exists` et `FileNotFoundException` n'y sont PAS : ce sont des gardes
+#: ou des messages. Une cellule qui ne fait que tester l'existence ou citer le
+#: nom dans une exception n'expose rien -- meme doctrine que `open` ci-dessus.
+_IDIOMES_CHARGEMENT_HORS_PYTHON = re.compile(
+    r"\b(?:ProcessStartInfo|Process\.Start|Path\.Combine|Path\.GetFullPath"
+    r"|PythonEngine|Python\.CreateScope|Runtime\.getRuntime\s*\(\s*\)\.exec"
+    r"|child_process|spawnSync|execFileSync"
+    r"|subprocess\.run|subprocess\.Popen)\b"
+)
+
+#: Le litteral `.py` d'une cellule qui ne parse pas : lu en TEXTE, entre
+#: guillemets simples ou doubles. `_litteraux_py` fait le meme travail sur
+#: l'AST, pour les cellules qui parsent.
+_LITTERAL_PY_TEXTE = re.compile(r"""["']([^"'\n]{1,300}?\.py)["']""")
+
+
+def _chargeurs_de_cellule(arbre: ast.AST, src: str,
+                          enveloppes: frozenset[str] = frozenset()) -> bool:
+    """La cellule porte-t-elle un appel de chargement/execution (regle 4) ?
+
+    `enveloppes` porte les helpers locaux du module qui chargent eux-memes
+    du code (`run_cmd(...)`) : un appel a l'un d'eux compte, un saut.
+    """
+    subprocess_importe = "subprocess" in src
+    for noeud in ast.walk(arbre):
+        if not isinstance(noeud, ast.Call):
+            continue
+        fonction = noeud.func
+        nom = (fonction.attr if isinstance(fonction, ast.Attribute)
+               else getattr(fonction, "id", ""))
+        if nom in _CHARGEURS_DIRECTS:
+            return True
+        if isinstance(fonction, ast.Name) and fonction.id in enveloppes:
+            return True
+        if nom in _CHARGEURS_SUBPROCESS:
+            if isinstance(fonction, ast.Attribute):
+                if "subprocess" in ast.unparse(fonction):
+                    return True
+            elif subprocess_importe:
+                return True
+    return False
+
+
+def _litteraux_py(arbre: ast.AST) -> list[str]:
+    """Les litteraux de la cellule qui nomment un fichier `.py`."""
+    trouves: list[str] = []
+    for noeud in ast.walk(arbre):
+        if not isinstance(noeud, ast.Constant):
+            continue
+        valeur = noeud.value
+        if (isinstance(valeur, str) and valeur.endswith(".py")
+                and "\n" not in valeur and len(valeur) < 400):
+            trouves.append(valeur)
+    return trouves
+
+
+def _module_du_litteral(litteral: str, ancres: list[str],
+                        index: _Index) -> str | None:
+    """Le module de serie qu'un chemin litteral designe, ou None.
+
+    Meme ordre que `_cibles` : les ancres exactes, puis le nom de fichier --
+    et le repli par nom n'aboutit que si ce nom est UNIQUE dans l'arbre.
+    """
+    chemin = litteral.replace("\\", "/").strip()
+    while chemin.startswith("./"):
+        chemin = chemin[2:]
+    for ancre in ancres:
+        candidat = f"{ancre}/{chemin}"
+        if candidat in index.modules:
+            return candidat
+    if chemin.startswith(f"{SERIES_ROOT}/") and chemin in index.modules:
+        return chemin
+    nom = chemin.rsplit("/", 1)[-1]
+    candidats = [f for f in index.par_suffix.get(nom[:-3], [])
+                 if f.endswith("/" + nom)]
+    if len(candidats) == 1:
+        return candidats[0]
+    return None
+
+
+def _chargements_de_sources(sources: list[str], ancres: list[str],
+                            index: _Index) -> list[str]:
+    """Les modules qu'un carnet CHARGE ou EXECUTE par un chemin litteral.
+
+    La regle 4 : un module charge par `importlib`, par `subprocess` ou par
+    `%run` est vu par le lecteur du carnet, meme si aucun `import` ne le
+    nomme. Le garde est volontaire : litteral `.py` ET idiome de chargement
+    dans la MEME cellule -- une cellule qui cite un chemin dans un message
+    d'erreur n'expose rien.
+    """
+    trouves: list[str] = []
+    for src in sources:
+        litteraux: list[str] = []
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                arbre = ast.parse(src)
+        except (SyntaxError, ValueError):
+            # Une cellule a magic ne parse pas : `%run` est lu en texte.
+            litteraux = [m.group(1) for m in _MAGIC_FICHIER.finditer(src)]
+            # Une cellule NON-Python (C#, JavaScript, Java) ne parse pas non
+            # plus. Le nom `.py` qu'elle porte est une exposition si la MEME
+            # cellule compose un chemin ou lance un processus : sans cet
+            # idiome, le nom reste une citation (message d'erreur, garde
+            # `File.Exists`) et n'expose rien (#29128).
+            if _IDIOMES_CHARGEMENT_HORS_PYTHON.search(src):
+                litteraux += [m.group(1) for m in _LITTERAL_PY_TEXTE.finditer(src)]
+        else:
+            if _chargeurs_de_cellule(arbre, src):
+                litteraux = _litteraux_py(arbre)
+        for litteral in litteraux:
+            module = _module_du_litteral(litteral, ancres, index)
+            if module is not None and module not in trouves:
+                trouves.append(module)
+    return trouves
+
+
+def _enveloppes_de_chargeur(arbre: ast.Module, src: str) -> frozenset[str]:
+    """Les fonctions du module qui, elles-memes, chargent ou executent du code.
+
+    Un module passa souvent par un helper local (`run_cmd(...)` autour de
+    `subprocess.run`) : sans cette resolution, le chemin litteral passe a
+    l'appelant echapperait a la regle 4 -- mesure sur
+    `Probas/DecisionTheory/voi/pymc_voi.py`, lance par `run_cmd` et non par
+    `subprocess` direct. Un seul saut, jamais davantage : une chaine de
+    wrappers reste invisible, et c'est dit dans la doc du triage.
+    """
+    noms: set[str] = set()
+    for noeud in arbre.body:
+        if not isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        unite = ast.Module(body=[noeud], type_ignores=[])
+        if _chargeurs_de_cellule(unite, src):
+            noms.add(noeud.name)
+    return frozenset(noms)
+
+
+def _unites_de_module(arbre: ast.Module) -> list[ast.Module]:
+    """Decoupe un module en unites : chaque fonction, chaque classe, et les
+    blocs de code de module qui les separent.
+
+    La regle 4 se garde par UNITE dans un fichier `.py`, pas par fichier :
+    un module qui appelle `subprocess.run` a la ligne 40 ne fait pas de tout
+    nom de fichier `.py` cite a la ligne 900 une exposition. Dans un carnet
+    l'unite est deja la cellule.
+    """
+    unites: list[ast.Module] = []
+    courant: list[ast.stmt] = []
+    for noeud in arbre.body:
+        est_def = isinstance(noeud, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                     ast.ClassDef))
+        if est_def:
+            if courant:
+                unites.append(ast.Module(body=courant, type_ignores=[]))
+                courant = []
+            unites.append(ast.Module(body=[noeud], type_ignores=[]))
+        else:
+            courant.append(noeud)
+    if courant:
+        unites.append(ast.Module(body=courant, type_ignores=[]))
+    return unites
+
+
+def _chargements_d_un_fichier(source: str, ancres: list[str],
+                             index: _Index) -> list[str]:
+    """Les modules qu'un fichier `.py` charge par un chemin litteral (regle 4).
+
+    Meme exigence que `_chargements_de_sources`, mais unit par unit : le
+    litteral et l'idiome de chargement doivent vivre dans la meme fonction.
+    """
+    trouves: list[str] = []
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            arbre = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return trouves
+    enveloppes = _enveloppes_de_chargeur(arbre, source)
+    for unite in _unites_de_module(arbre):
+        if not _chargeurs_de_cellule(unite, source, enveloppes):
+            continue
+        for litteral in _litteraux_py(unite):
+            module = _module_du_litteral(litteral, ancres, index)
+            if module is not None and module not in trouves:
+                trouves.append(module)
+    return trouves
+
+
 def _cibles(nom: str, ancres: list[str], index: "_Index") -> list[tuple[str, str]]:
     """Les fichiers vises par un import de module, avec leur PAQUET.
 
@@ -439,6 +689,11 @@ def analyser(racine: Path, series: str | None = None) -> dict:
         for imp in _imports_de_sources(sources):
             for cible in _fichiers_atteints(imp, ancres, index, None):
                 racines.add(cible)
+        # Regle 4 : les chargements par chemin litteral (`importlib`,
+        # `subprocess`, `%run`) -- ce qu'aucun `import` ne dit. La regle
+        # s'applique aux carnets, comme les imports : les modules atteints
+        # entrent dans le meme BFS, et leurs propres imports suivent.
+        racines.update(_chargements_de_sources(sources, ancres, index))
 
     # --- 2. La TRANSITIVITE : les modules atteignables -------------------
     atteignables: set[str] = set(racines)
@@ -449,6 +704,19 @@ def analyser(racine: Path, series: str | None = None) -> dict:
         paquet = _paquet_de(courant)
         for imp in _imports_fichier(racine, courant):
             for cible in _fichiers_atteints(imp, ancres, index, paquet):
+                if cible not in atteignables:
+                    atteignables.add(cible)
+                    file_d_attente.append(cible)
+        # Regle 4, voie transitive : un module atteint qui EN EXECUTE un
+        # autre par chemin litteral (`run_comparison.py` lance
+        # `pymc_voi.py`) transmet sa visibilite, comme un import.
+        try:
+            source = (racine / courant).read_text(
+                encoding="utf-8", errors="replace")
+        except OSError:
+            source = ""
+        if source:
+            for cible in _chargements_d_un_fichier(source, ancres, index):
                 if cible not in atteignables:
                     atteignables.add(cible)
                     file_d_attente.append(cible)
@@ -470,6 +738,15 @@ def analyser(racine: Path, series: str | None = None) -> dict:
         paquet = _paquet_de(outil)
         for imp in _imports_fichier(racine, outil):
             support.update(_fichiers_atteints(imp, ancres, index, paquet))
+
+    # Un module sous un repertoire `data/` est du SUPPORT par definition :
+    # un repertoire de donnees porte des fixtures et leurs GENERATEURS
+    # (#29128). Il RESTE dans l'univers -- un `%run data/generateur.py` doit
+    # le resoudre et le compte comme expose -- mais s'il n'est atteint par
+    # personne, il ne s'alerte pas : c'est du code de donnees, pas de la
+    # matiere de serie. Mesure du 2026-12-05 : les deux seuls `.py` suivis
+    # sous un `data/` sont des generateurs.
+    support.update(m for m in index.modules if "/data/" in f"/{m}/")
 
     # --- 5. LE RAPPORT ---------------------------------------------------
     orphelins = sorted(index.modules - atteignables - support)

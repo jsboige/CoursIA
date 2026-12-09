@@ -5,7 +5,7 @@ Copyright (c) 2026 CoursIA. Tous droits reserves.
 /-!
 # LegalLoophole jouet : les regles fiscales comme jeu formel
 
-Compagnon Lean du carnet `GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb`
+Compagnon Lean du carnet `GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb`
 (issue #25686, distillation de l'article Lexifina).
 
 **Copie pedagogique declaree** (regle organ-first, voie retenue par

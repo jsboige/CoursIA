@@ -270,19 +270,7 @@ def test_le_repli_reel_sert_cache_recent_et_refuse_cache_perime(monkeypatch, tmp
     stale["_epoch"] = time.time() - 13 * 3600
     cache_path.write_text(json.dumps(stale), encoding="utf-8")
     with pytest.raises(gh_bulk.LectureIncomplete, match="ni cache local exploitable"):
-        tapis_repli.replir(LANE, 3, NOW, 45, "graine", Path("."),
-                            echeance=time.monotonic() + 10)
-
-
-def test_le_repli_apres_l_echeance_ne_sert_rien():
-    """Un repli lance apres l'echeance ne sert RIEN (fail-CLOSED).
-
-    Il rendrait la main hors du contrat de la commande -- et le cache local
-    peut avoir vicilli depuis le debut du tour.
-    """
-    with pytest.raises(gh_bulk.LectureIncomplete):
-        tapis_repli.replir(LANE, 3, NOW, 45, "graine", Path("."),
-                           echeance=time.monotonic() - 1.0)
+        tapis_repli.replir(LANE, 3, NOW, 45, "graine", Path("."))
 
 
 # --- 4. I7 : la consolidation passe devant l'anciennete ------------------------

@@ -10,7 +10,7 @@ Elle forme une paire avec [DecInfer](../DecInfer/README.md), qui suit le même p
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
-- **Vous découvrez** : suivez le parcours principal dans l'ordre des numéros, de 01 à 07. Chaque carnet reprend les notions du précédent.
+- **Vous découvrez** : suivez le parcours principal dans l'ordre des numéros, de 01 à 08. Chaque carnet reprend les notions du précédent ; les paliers 07b et 07c, signalés dans la colonne « Pour approfondir » de l'étape 07, sont traités sous « Autour de 07 » dans les Approfondissements.
 - **Vous creusez un palier** : la section « Approfondissements » dit ce que l'échantillonnage apporte à chaque étape, montre la progression en six figures, compare les deux moteurs de la paire et liste les exercices.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » mène à l'actuariat, au banc qui confronte les deux moteurs à une valeur exacte, et à la formalisation Lean.
 
@@ -23,8 +23,8 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | 03 | [DecPyMC-03 — Utilité multi-attributs](DecPyMC-03-Multi-Attribute.ipynb) | Décider sur plusieurs critères : fonction de valeur et fonction d'utilité, indépendance préférentielle, forme additive, swing weights, forme multiplicative, méthode SMART, analyse de sensibilité. Sur l'achat d'une voiture, l'hybride l'emporte avec une valeur de `0.768`, comme dans le carnet jumeau. Le carnet traite ensuite l'incertitude : une simulation de Monte Carlo quand les attributs sont incertains, où deux projets d'utilités espérées `0.509` et `0.482` ont des distributions qui se recouvrent largement ; l'apprentissage bayésien des poids à partir de choix observés ; un modèle de choix discret logit, sans forme conjuguée. | Licence avancée : carnets 01 et 02. Outils : Python, PyMC, ArviZ. | Jumeau : [DecInfer-03](../DecInfer/DecInfer-03-Multi-Attribute.ipynb). Exercices : poids personnalisés, swing weights, forme multiplicative, sensibilité, attributs incertains. |
 | 04 | [DecPyMC-04 — Réseaux de décision](DecPyMC-04-Decision-Networks.ipynb) | Nœuds de chance, de décision et d'utilité, arcs informationnels, politique optimale par induction arrière. Les exemples sont ceux du carnet jumeau : un test médical positif dans `18.5%` des cas, une étude de marché qui vaut `24,000 EUR`, une décision en deux temps. PyMC ajoute l'estimation de la vraie prévalence d'une maladie quand le test est imparfait, par un modèle hiérarchique dont l'état du patient est latent. Sur le choix d'un site d'aéroport, la simulation rend la probabilité que chaque site soit le meilleur : `76.0%` pour le site rural. | Licence avancée et Master : réseaux bayésiens ([PyMC-04](../../PyMC/PyMC-04-Bayesian-Networks.ipynb)). Outils : Python, PyMC, ArviZ. | Jumeau : [DecInfer-04](../DecInfer/DecInfer-04-Decision-Networks.ipynb). Exercices : recrutement avec lettre de référence, achat immobilier et expertise, réseau personnalisé. |
 | 05 | [DecPyMC-05 — Valeur de l'information](DecPyMC-05-Value-Information.ipynb) | Combien vaut une information avant de l'avoir ? Valeur de l'information parfaite (EVPI) et d'un test imparfait (EVSI), sur le parapluie, le forage pétrolier, la chasse au trésor et le diagnostic médical. Avec les montants du carnet, l'information parfaite sur le forage vaut `90k EUR` ; le test sismique n'en récupère que `26%` et ne paie pas son coût, sa valeur nette est de `-27k EUR`. Une carte de chaleur situe les zones où l'information a de la valeur. L'estimation de l'EVPI par 200 000 tirages retrouve la valeur analytique avec une erreur relative de `0.16%`. Quatre annexes prolongent : deux tests en séquence, convergence de l'EVSI vers l'EVPI, portefeuille hiérarchique, et un même problème calculé par trois instruments indépendants. | Master : carnets 01 à 04. Outils : Python, PyMC, ArviZ. | Jumeau : [DecInfer-05](../DecInfer/DecInfer-05-Value-Information.ipynb). Banc [`voi/`](../voi/README.md). Suite : [Actuariat-05](../Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb). |
-| 06 | [DecPyMC-06 — Systèmes experts et décision robuste](DecPyMC-06-Expert-Systems.ipynb) | L'architecture d'un système expert bayésien et un premier diagnostic, `Grippe : 67.7%` et `Covid : 30.5%`. Quand les probabilités manquent, les critères Minimax, Minimax Regret et Hurwicz remplacent l'utilité espérée, et un arbre aide à choisir entre eux. Sur le même tableau de placements que le carnet jumeau, l'utilité espérée retient les actions, le Minimax les obligations et le regret minimax l'immobilier. Un système expert à trois sources (journaux, utilisateur, capteur) conclut à une panne de disque avec une probabilité de `95.8%`. PyMC sert enfin à estimer la fiabilité des capteurs, et le carnet compare le modèle conjugué, exact, au modèle hiérarchique, où l'échantillonnage devient nécessaire. | Master : carnets 01 à 05. Outils : Python, PyMC, ArviZ. | Jumeau : [DecInfer-06](../DecInfer/DecInfer-06-Expert-Systems.ipynb). Exercices : choix de poste, système expert météo, système expert informatique. |
-| 07 | [DecPyMC-07 — Décisions séquentielles](DecPyMC-07-Sequential.ipynb) | Processus de décision markoviens et équation de Bellman. L'itération de valeur converge en `14` itérations sur l'exemple du carnet, l'itération de politique se stabilise à la troisième ; RTDP et reward shaping complètent. Bandits manchots, dilemme entre explorer et exploiter, indice de Gittins. Dans le POMDP du tigre, trois écoutes concordantes portent la croyance à `85.0%`, `97.0%` puis `99.5%`. Une maintenance prédictive conclut de continuer, avec une utilité espérée de `96.8`. La partie propre à PyMC est le Thompson Sampling : par la formule conjuguée d'abord, par échantillonnage ensuite, avec les diagnostics de convergence d'ArviZ. | Master : carnets 01 à 06. Outils : Python, PyMC, ArviZ, pytensor. | Jumeau : [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb), et [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb) pour le Thompson Sampling. Suite pratique : la série [RL](../../../RL/README.md). |
+| 06 | [DecPyMC-06 — Systèmes experts et décision robuste](DecPyMC-06-Expert-Systems.ipynb) | L'architecture d'un système expert bayésien et un premier diagnostic, `Grippe : 67.7%` et `Covid : 30.5%`. Quand les probabilités manquent, les critères Minimax, Minimax Regret et Hurwicz remplacent l'utilité espérée, et un arbre aide à choisir entre eux. Sur le même tableau de placements que le carnet jumeau, l'utilité espérée retient les actions, le Minimax les obligations et le regret minimax l'immobilier. Un système expert à trois sources (journaux, utilisateur, capteur) conclut à une panne de disque avec une probabilité de `95.8%`. PyMC sert enfin à estimer la fiabilité des capteurs, et le carnet compare le modèle conjugué, exact, au modèle hiérarchique, où l'échantillonnage devient nécessaire. | Master : carnets 01 à 05. Outils : Python, PyMC, ArviZ. | Jumeau : [DecInfer-06](../DecInfer/DecInfer-06-Expert-Systems.ipynb). Jumeau C# : [DecPyMC-06-CSharp](DecPyMC-06-Expert-Systems-CSharp.ipynb). Exercices : choix de poste, système expert météo, système expert informatique. |
+| 07 | [DecPyMC-07 — MDP et planification](DecPyMC-07-Sequential.ipynb) | Processus de décision markoviens et équation de Bellman. L'itération de valeur converge en `14` itérations sur l'exemple du carnet, l'itération de politique se stabilise à la troisième ; RTDP et reward shaping complètent l'outillage, et une politique se calcule sur une grille 3×3. | Master : carnets 01 à 06. Outils : Python, numpy, matplotlib. | Jumeau : [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb). Suite pratique : la série [RL](../../../RL/README.md). Approfondir : [7b](#autour-de-07) (bandits, Thompson Sampling) · [7c](#autour-de-07) (POMDP, maintenance prédictive). |
 | 08 | [DecPyMC-08 — Capstone : vers l'actuariat](DecPyMC-08-Actuariat-Capstone.ipynb) | Le passage au métier de l'assurance. Le carnet pose les quatre questions de l'assureur (tarifer, mutualiser, capitaliser, souscrire), présente les carnets de la sous-série Actuariat qui y répondent, puis calcule de bout en bout un premier tarif : une prime pure de `208.50`, une prime commerciale de `305.79` après deux chargements, pour une charge dont l'écart-type atteint `317%` de la prime pure. | Master : carnets 02 et 07 au minimum. Outils : Python, numpy. | Suite : la sous-série [Actuariat](../Actuariat/README.md). Exercices : réassurance stop-loss, probabilité de ruine sur un an, table des carnets régénérée. |
 
 ```mermaid
@@ -32,12 +32,14 @@ flowchart TD
     A["<b>Fondations</b> (01-02)<br/>axiomes · utilité de l'argent<br/>aversion au risque"]
     B["<b>Plusieurs critères, plusieurs temps</b> (03-04)<br/>utilité multi-attributs · réseaux de décision"]
     C["<b>Information et robustesse</b> (05-06)<br/>EVPI, EVSI · Minimax, regret"]
-    D["<b>Séquentiel</b> (07)<br/>MDP · bandits · Thompson Sampling"]
+    D["<b>Séquentiel</b> (07)<br/>MDP · RTDP · reward shaping"]
+    D2["<b>Bandits</b> (07b)<br/>Gittins · Thompson Sampling"]
+    D3["<b>POMDP</b> (07c)<br/>croyances · maintenance prédictive"]
     E["<b>Vers l'actuariat</b> (08)<br/>prime pure · chargement"]
     BAY["Série PyMC<br/>lois a posteriori"]
     ACT["Sous-série Actuariat"]
     BAY -->|"la loi a posteriori entre dans la décision"| A
-    A --> B --> C --> D --> E
+    A --> B --> C --> D --> D2 --> D3 --> E
     E -->|"ouvre sur"| ACT
     %% color: explicite -- sans lui, libelle clair sur fond clair en mode sombre GitHub ; ne pas harmoniser le ton avec le stroke (libelle sinon illisible)
     classDef suite fill:#fff3cd,stroke:#856404,stroke-width:2px,color:#856404;
@@ -58,6 +60,13 @@ Sur un modèle conjugué, l'échantillonneur ne fait que retrouver une formule :
 - **06** : la fiabilité des capteurs d'un système expert.
 
 Le second apport est la forme du résultat. Une loi a posteriori échantillonnée donne une loi sur la décision elle-même : la probabilité qu'une option soit la meilleure (carnet 04), un intervalle pour une prime de risque (carnet 02). Les carnets affichent les diagnostics de convergence de ces modèles : divergences, R-hat, taille d'échantillon effective.
+
+### Autour de 07 — bandits et POMDP
+
+Deux paliers prolongent l'étape 07 hors du parcours principal. Tous deux supposent les carnets 01 à 06, et s'exécutent avec Python, PyMC, ArviZ et pytensor.
+
+- **[7b — Bandits et Thompson Sampling](DecPyMC-07b-Bandits.ipynb)** — Bandits manchots, dilemme entre explorer et exploiter, indice de Gittins. La partie propre à PyMC est le Thompson Sampling : par la formule conjuguée d'abord, par échantillonnage ensuite, avec les diagnostics de convergence d'ArviZ. Jumeau : [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb), qui garde les quatre sujets de l'étape dans un seul fichier ; la série C# ouvre en plus un carnet dédié au Thompson Sampling, [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb), et un compagnon Lean pour l'indice de Gittins, [DecInfer-07b](../DecInfer/DecInfer-07b-Lean-Gittins.ipynb).
+- **[7c — POMDP et maintenance prédictive](DecPyMC-07c-POMDP.ipynb)** — Dans le POMDP du tigre, trois écoutes concordantes portent la croyance à `85.0%`, `97.0%` puis `99.5%`. En maintenance, le filtre choisit Continuer après un relevé normal, puis bascule à Maintenance dès le premier relevé anormal et s'y maintient au second. PyMC estime le mélange des états cachés sous une matrice de capteur fixée ; ArviZ contrôle les chaînes, et le posterior predictive estime la catégorie du prochain relevé. Jumeau : [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb). Suite pratique : la série [RL](../../../RL/README.md).
 
 ### La progression en six figures
 
@@ -83,9 +92,9 @@ Ces figures sont extraites des sorties des carnets. Leur provenance, cellule par
 
 <p align="center"><a href="DecPyMC-06-Expert-Systems.ipynb"><img src="assets/readme/dt6-expert-graph.png" width="540" alt="Schéma d'un système expert bayésien : loi a priori uniforme sur quatre pannes, trois sources d'observation, loi a posteriori donnant 95,8 % au disque, décision de remplacer le disque."></a></p>
 
-**[Carnet 07](DecPyMC-07-Sequential.ipynb) — quatre stratégies de bandit sur un même tirage.** À gauche, le regret cumulé de chaque stratégie au fil des tours. À droite, les lois a posteriori que Thompson Sampling a construites pour chaque bras : celle du meilleur bras, le plus joué, est de loin la plus resserrée.
+**[Carnet 07b](DecPyMC-07b-Bandits.ipynb) — quatre stratégies de bandit sur un même tirage.** À gauche, le regret cumulé de chaque stratégie au fil des tours. À droite, les lois a posteriori que Thompson Sampling a construites pour chaque bras : celle du meilleur bras, le plus joué, est de loin la plus resserrée.
 
-<p align="center"><a href="DecPyMC-07-Sequential.ipynb"><img src="assets/readme/dt7-thompson.png" width="560" alt="À gauche, regret cumulé de quatre stratégies de bandit sur 2000 tours. À droite, lois a posteriori Beta des quatre bras après Thompson Sampling, avec leur vrai taux de succès en pointillés."></a></p>
+<p align="center"><a href="DecPyMC-07b-Bandits.ipynb"><img src="assets/readme/dt7-thompson.png" width="560" alt="À gauche, regret cumulé de quatre stratégies de bandit sur 2000 tours. À droite, lois a posteriori Beta des quatre bras après Thompson Sampling, avec leur vrai taux de succès en pointillés."></a></p>
 
 ### La paire DecPyMC et DecInfer : un plan, deux moteurs
 
@@ -99,13 +108,17 @@ Les deux dossiers enseignent le même plan sur deux moteurs d'inférence. Aucun 
 | Réseaux de décision | [DecPyMC-04](DecPyMC-04-Decision-Networks.ipynb) | [DecInfer-04](../DecInfer/DecInfer-04-Decision-Networks.ipynb) |
 | Valeur de l'information | [DecPyMC-05](DecPyMC-05-Value-Information.ipynb) | [DecInfer-05](../DecInfer/DecInfer-05-Value-Information.ipynb) |
 | Systèmes experts, décision robuste | [DecPyMC-06](DecPyMC-06-Expert-Systems.ipynb) | [DecInfer-06](../DecInfer/DecInfer-06-Expert-Systems.ipynb) |
-| MDP, bandits, POMDP | [DecPyMC-07](DecPyMC-07-Sequential.ipynb) | [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb) |
-| Thompson Sampling par le moteur | traité dans DecPyMC-07 | [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb) |
+| MDP | [DecPyMC-07](DecPyMC-07-Sequential.ipynb) | [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb) |
+| Bandits et indice de Gittins | [DecPyMC-07b](DecPyMC-07b-Bandits.ipynb) | [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb) |
+| POMDP et maintenance prédictive | [DecPyMC-07c](DecPyMC-07c-POMDP.ipynb) | [DecInfer-07](../DecInfer/DecInfer-07-Sequential.ipynb) |
+| Thompson Sampling par le moteur | traité dans [DecPyMC-07b](DecPyMC-07b-Bandits.ipynb) | [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb) |
 | Passage à l'actuariat | [DecPyMC-08](DecPyMC-08-Actuariat-Capstone.ipynb) | sans jumeau |
 | Face à un prédicteur | sans jumeau | [DecInfer-09](../DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb) |
 | Formalisation Lean | sans jumeau | compagnons 01b, 01c, 07b |
 
 Ce qui change d'un moteur à l'autre tient à la façon de calculer. Infer.NET compile le modèle en un algorithme de passage de messages et rend une loi a posteriori sans tirage ; PyMC échantillonne et accompagne ses résultats de diagnostics. Sur les étapes 03, 04 et 06, et sur les processus de décision markoviens de l'étape 07, les deux carnets traitent les mêmes exemples et retrouvent les mêmes valeurs.
+
+L'étape 07 ne se lit pas de la même façon des deux côtés : côté PyMC, l'étape est ventilée en trois carnets — 07 pour les MDP, 07b pour les bandits et le Thompson Sampling, 07c pour le POMDP — quand le carnet jumeau garde les quatre sujets dans un seul fichier et ouvre un carnet dédié au Thompson Sampling, [DecInfer-08](../DecInfer/DecInfer-08-Thompson-Sampling.ipynb). Les sujets sont les mêmes ; seul le découpage diffère, et la parité porte sur les contenus, pas sur le nombre de fichiers.
 
 L'étape 05 fait exception : le forage pétrolier n'a pas les mêmes montants dans les deux carnets, et l'information parfaite y vaut `90k EUR` ici, `390 000 EUR` dans le carnet jumeau. L'annexe D du carnet 05 le signale et reprend le contrat du banc [`voi/`](../voi/README.md), dont les gains et les probabilités sont ceux du carnet jumeau. Sur ce contrat unique, la valeur du test sismique est de `253000` pour le calcul du carnet, pour le calcul exact en Lean et pour Infer.NET, et de `252796` pour PyMC : l'écart est le bruit de l'échantillonnage.
 
@@ -119,14 +132,20 @@ Qui modifie une étape commune dans l'un des deux dossiers vérifie l'autre.
 - **DecPyMC-04** : recrutement avec lettre de référence, achat immobilier et expertise structurelle, réseau de décision personnalisé.
 - **DecPyMC-05** : EVPI d'un diagnostic médical, achat d'un indice dans la chasse au trésor, EVSI d'une politique à deux tests, valeur de l'information sur un portefeuille hiérarchique.
 - **DecPyMC-06** : Minimax et regret pour un choix de poste, système expert de prévision météorologique, système expert informatique.
-- **DecPyMC-07** : effet de la récompense et du facteur d'actualisation sur l'itération de valeur, Thompson Sampling contre ε-greedy sur cinq bras, itération de politique sur une grille 3×3.
+- **DecPyMC-07** : effet de la récompense et du facteur d'actualisation sur l'itération de valeur, itération de politique sur une grille 3×3.
+- **DecPyMC-07b** : Thompson Sampling contre ε-greedy sur cinq bras.
+- **DecPyMC-07c** : trois exercices progressifs — mise à jour bayésienne après un bruit, valeur d'une écoute avant ouverture (horizon d'un pas), puis filtre prédiction-correction et choix de maintenance.
 - **DecPyMC-08** : réassurance stop-loss, probabilité de ruine sur un an, table des carnets de la sous-série régénérée depuis les fichiers.
+
+La répartition suit le geste principal de chaque carnet. Le 07 travaille la valeur et l'amélioration de politique sur des MDP, avec deux exercices. Le 07b réunit Thompson Sampling et ε-greedy dans un exercice comparatif sur cinq bras. Le 07c enchaîne une mise à jour de Bayes, la valeur d'une écoute à horizon un pas, puis un filtre de prédiction-correction appliqué à une décision de maintenance. Chaque exercice travaille le mécanisme qui distingue son carnet.
 
 Les cellules d'exercice s'exécutent sans erreur tant qu'elles ne sont pas complétées.
 
 ## Installation — pratique, tous niveaux
 
 Tous les carnets utilisent le noyau `python3`. Aucun ne demande de GPU.
+
+Le jumeau C#, [DecPyMC-06-CSharp](DecPyMC-06-Expert-Systems-CSharp.ipynb), tourne sur le noyau `.net-csharp` de .NET Interactive et n'utilise que la bibliothèque standard : aucun paquet NuGet, aucun accès réseau.
 
 Les dépendances sont celles de la série Probas, listées dans [requirements.txt](../../requirements.txt) : PyMC 6 et ArviZ 1, qui demandent Python 3.12 ou plus récent, avec numpy, scipy, pandas et matplotlib.
 
@@ -143,7 +162,7 @@ Le carnet 05 charge en annexe un module du banc [`voi/`](../voi/README.md), qu'i
 
 **Arbitrer entre deux moteurs.** Deux moteurs qui s'accordent à peu près ne disent pas lequel a raison. Le banc [`voi/`](../voi/README.md) fait calculer la même valeur de l'information à Infer.NET et à PyMC à partir d'un contrat commun, et un adaptateur en tire une instance Lean dont la valeur est exacte. L'annexe D du carnet 05 en donne la lecture.
 
-**Formalisations Lean.** Le lake [`decision_theory_lean/`](../decision_theory_lean/) démontre une direction du théorème de représentation du carnet 01 (une utilité qui représente une préférence la rend rationnelle) et le lien entre cohérence des croyances et probabilités ; le théorème d'optimalité de l'indice de Gittins, cité au carnet 07, y est énoncé sans être prouvé. Les carnets qui lisent ces énoncés sont du côté DecInfer : [DecInfer-01b](../DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb), [DecInfer-01c](../DecInfer/DecInfer-01c-Lean-Coherence.ipynb) et [DecInfer-07b](../DecInfer/DecInfer-07b-Lean-Gittins.ipynb).
+**Formalisations Lean.** Le lake [`decision_theory_lean/`](../decision_theory_lean/) démontre une direction du théorème de représentation du carnet 01 (une utilité qui représente une préférence la rend rationnelle) et le lien entre cohérence des croyances et probabilités ; le théorème d'optimalité de l'indice de Gittins, cité au carnet 07b, y est énoncé sans être prouvé. Les carnets qui lisent ces énoncés sont du côté DecInfer : [DecInfer-01b](../DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb), [DecInfer-01c](../DecInfer/DecInfer-01c-Lean-Coherence.ipynb) et [DecInfer-07b](../DecInfer/DecInfer-07b-Lean-Gittins.ipynb).
 
 **Du calcul d'une politique à son apprentissage.** Le carnet 07 calcule une politique optimale à partir d'un modèle connu. La série [RL](../../../RL/README.md) traite le cas où l'agent doit l'apprendre par interaction.
 

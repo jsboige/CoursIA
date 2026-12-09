@@ -6,6 +6,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Modele nominal lib-vs-lib cite par owner #10382 (\"PyMC vs Infer, 2 moteurs qui brillent\") : C# = Microsoft Infer.NET (Microsoft.ML.Probabilistic, NuGet officiel, native .NET, inférence variationnelle EP/VMP) et Python = PyMC (pip pymc, native Python, NUTS/HMC + ADVI). Chaque cote atteint le moteur SOTA de son ecosysteme probabiliste -- ni pont intermediaire ni reimplementation. Aucune asymetrie de machinerie a corriger. Verifie firsthand : C# Microsoft.ML.Probabilistic refs + execution_count, Python pymc imports."
   known_differences:
+  - "2026-12-03 (lane myia-po-2027:CoursIA, PR #30043) : figures Infer.NET C# de Infer-08-Classification re-executees avec portee par modele -- `FactorGraphHelper.ConfigureEngine(<moteur>, <carnet>-<moteur>)` et `modelScope:` sur chaque rendu, afin que chaque figure affiche le graphe de SON moteur au lieu de la banniere d'ambiguite (defaut #25276, mesure #30139). Sorties C# regenerees (kernel .net-csharp), metadata papermill ramene au basename : 33 figures reexecutees dans les 12 carnets, 0 banniere ; cote Python inchange, parite de source inchangee (seules les lignes de rendu par site ont bouge). --update en DERNIERE operation (cf #8957)."
   - '2026-11-28 (PR #28455, lane myia-po-2024:CoursIA) : RE-ATTESTATION apres la remontee -1 de la
     famille Probas (07..19 -> 06..18), les deux carnets passant de 09 a 08. Re-audit firsthand,
     cellule par cellule, contre origin/main (Probas/PyMC/PyMC-09-Classification ->

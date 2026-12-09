@@ -9,7 +9,7 @@ Une pièce a produit davantage de piles que de faces : quelle gamme de biais res
 Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture), partez de la question que vous voulez résoudre.
 
 - Vous découvrez : suivez les numéros du parcours, à partir de la pièce biaisée.
-- Vous creusez un palier : ouvrez 02b pour un diagnostic ou l'instrumentation après 11 pour mesurer le temps de calcul.
+- Vous creusez un palier : ouvrez 02b pour un diagnostic ou l'instrumentation après 11 pour mesurer le temps de calcul ; après 13 et 16, le capstone confronte les filtres des deux carnets sur un cadre commun.
 - Vous cherchez la recherche en cours : essayez le problème inverse de percolation après les modèles hiérarchiques.
 
 ## Parcours principal — licence et master
@@ -40,10 +40,10 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 13 | [Suivre un état caché](PyMC-13-Sequences.ipynb) | Comparer un classement instantané au lissage avant-arrière : deux observations identiques peuvent recevoir des états différents selon leur voisinage. | Master | — |
+| 13 | [Suivre un état caché](PyMC-13-Sequences.ipynb) | Comparer un classement instantané au lissage avant-arrière : deux observations identiques peuvent recevoir des états différents selon leur voisinage. | Master | [Capstone](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) |
 | 14 | [Recommander](PyMC-14-Recommenders.ipynb) | Inférer les préférences à partir d’une matrice incomplète ; distinguer l’incertitude sur un score d’un désaccord entre clics et jugements. | Master | — |
-| 15 | [Classer par processus gaussien](PyMC-15-Sparse-Gaussian-Process.ipynb) | Apprendre une frontière non linéaire avec un noyau RBF ; comparer le modèle dense à une approximation spectrale dont on règle le budget. | Master | — |
-| 16 | [Filtrer une trajectoire](PyMC-16-Kalman-Filter.ipynb) | Séparer bruit de mesure et bruit de dynamique : la récursion de Kalman filtre un état continu ; le carnet Python examine aussi les réglages de l’échantillonnage. | Master | — |
+| 15 | [Classer par processus gaussien](PyMC-15-Sparse-Gaussian-Process.ipynb) | Apprendre une frontière non linéaire avec un noyau RBF ; comparer le modèle dense à une approximation spectrale dont on règle le budget. | Master | [Jumeau C#](PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb) |
+| 16 | [Filtrer une trajectoire](PyMC-16-Kalman-Filter.ipynb) | Séparer bruit de mesure et bruit de dynamique : la récursion de Kalman filtre un état continu ; le carnet Python examine aussi les réglages de l’échantillonnage. | Master | [Capstone](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) |
 | 17 | [Dater une rupture](PyMC-17-Change-Point.ipynb) | Inférer une distribution sur l’instant du changement, puis se demander si les données exigent vraiment deux régimes. | Master | — |
 | 18 | [Étudier la survie](PyMC-18-Survival-Analysis.ipynb) | Une observation censurée indique que l’événement n’a pas encore eu lieu. L’intégrer par la fonction de survie plutôt que comme une durée complète. | Master | — |
 
@@ -60,6 +60,10 @@ Les densités se superposent à gauche. Ce graphique ne suffit pas pour écarter
 ### Autour de 11 : partager les observations sans confondre les groupes
 
 Écrire `θ = μ + σ z` avec `z` gaussien standard permet de faire varier l'écart d'un groupe sur une échelle indépendante de `σ`. Cette paramétrisation non centrée évite le « funnel de Neal », l'entonnoir que révèlent les divergences du modèle centré quand `σ` devient petit ; elle aide lorsque les données renseignent peu chaque groupe. [L'instrumentation OpenTelemetry](PyMC-Observabilite-OTel.ipynb) reprend le modèle hiérarchique pour séparer compilation et échantillonnage ; la durée d'une exécution ne mesure pas la qualité des tirages.
+
+### Autour de 13 et 16 : le même cadre pour un état discret et un état continu
+
+Le [capstone des modèles bayésiens dynamiques](PyMC-16b-Modeles-Bayesiens-Dynamiques-Python.ipynb) exécute les cellules des carnets 13 et 16 et applique un cadre unique — prédire, mettre à jour, filtrer — d'abord au modèle de Markov caché du carnet 13, puis au filtre de Kalman du carnet 16. L'accord ne s'apprécie pas à l'œil : un oracle indépendant recalcule chaque cas, et des contrôles volontairement faux (transitions inversées, dérive de signe opposé, variance initiale privée de son bruit de dynamique) montrent qu'un écart serait visible s'il existait. Une dernière partie quitte le cas linéaire gaussien, où le carré de l'état n'est plus une observation linéaire, et compare une grille de référence à un filtre particulaire.
 
 ### Lire les figures — licence avancée
 

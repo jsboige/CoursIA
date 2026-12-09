@@ -5,7 +5,7 @@ guards:
     name: "papermill machine paths (delta vs base)"
     argv: ["python", "scripts/ci/check_papermill_machine_paths.py", "--base-ref", "{base_ref}"]
     source: "native"
-    paths: ["$notebook_globs", "scripts/ci/check_papermill_machine_paths.py", "scripts/notebook_tools/scrub_papermill_paths.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["$notebook_globs", "scripts/ci/check_papermill_machine_paths.py", "scripts/notebook_tools/scrub_papermill_paths.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     diff_bounded: true

@@ -1,6 +1,6 @@
 # Gabarit de spécification de portage Rust — un seul format, deux producteurs
 
-> REFERENCE — vivante — dernière révision 2026-11-27
+> REFERENCE — vivante — dernière révision 2026-12-03
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 3** [#27098](https://github.com/jsboige/CoursIA/issues/27098), points 3 (« la crate pédagogique partagée ») et 4 (« le gabarit de spécification de portage »). Le pli 1 a livré la table de correspondance : [rust-ecosystem-map.md](rust-ecosystem-map.md). Le pli 0 a livré la chaîne d'outils : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr).
 
@@ -156,6 +156,8 @@ de conformité différentielle (`scripts/notebook_tools/rust_conformance.d/<slug
 - Citer les durées des blocs committés dans le body de PR, jamais une durée murale locale
 - CI = validation structurelle seule ; l'exécution réelle est **locale** (règle F), sur le siège
   qui a la toolchain Rust épinglée
+- **Si le crate lie le solveur Z3** (`z3`) : la feature à déclarer dépend du toolchain de l'hôte —
+  elle se choisit avant d'écrire la page (§ 3 ter)
 ```
 
 ## 3 bis. L'aide partagée ne se recopie pas — la crate `myia_nb`
@@ -200,6 +202,63 @@ La ligne se pose **en tête du premier bloc de code**, une seule fois — un `:d
 
 Elle achète **une seule version** de chaque aide, testée, et des sorties qui restent comparables d'un carnet à l'autre. Elle n'achète pas de la latence : mesuré en A/B sur le carnet pilote le 2026-11-27 (deux paires, cache cargo chaud), le `:dep` **coûte** quelques secondes de chargement par exécution — il n'en fait pas gagner. Ce que la crate supprime est la dérive d'une définition de `py_bool` recopiée de carnet en carnet, avec deux types de retour selon la copie ; ce n'est pas un temps de démarrage. Les chiffres bruts de la mesure sont dans la PR de livraison de l'organe 3.
 
+## 3 ter. La crate `z3` : la feature se choisit selon le toolchain
+
+### Aucune feature par défaut
+
+`z3` 0.24.0 et `z3-sys` 0.14.2 ne déclarent **aucune feature par défaut**. Elles en offrent quatre :
+
+- `bundled` — alias de `vendored` ;
+- `vendored` — compile Z3 depuis les sources ;
+- `gh-release` — télécharge la release précompilée ;
+- `vcpkg` — **non mesurée dans le fil #28542**.
+
+Le choix dépend de l'hôte d'exécution. Il se fait **dans la page de spécification**, avant d'écrire le carnet — même règle que pour `cp_sat` (§ Crates cibles du gabarit).
+
+### Mesure par siège
+
+| Siège | Date | Aucune feature | `bundled` / `vendored` | `gh-release` |
+|---|---|---|---|---|
+| `myia-ai-01` (builds lancés) | 2026-11-25 | fonctionne, lie une `libz3` **système** | impossibles : `cmake: command not found` | échoue à l'édition de liens : l'asset Windows de la release est **MSVC-only** (`bin/libz3.lib`), le toolchain par défaut du poste est `stable-x86_64-pc-windows-gnu`, `z3-sys` y émet `cargo:rustc-link-lib=static=z3`, erreur `could not find native static library 'z3', perhaps an -L flag is missing?` |
+| `myia-po-2024` (**lectures seules, aucun build lancé**) | 2026-11-25 | — | — | — |
+
+Lectures de `myia-po-2024` le 2026-11-25 : aucune `libz3` trouvée sur le poste ; `cmake` 4.4.5 présent, mais aucun compilateur C++ ni `make`, `mingw32-make`, `ninja` sur le `PATH` ; un seul toolchain installé (`stable-x86_64-pc-windows-gnu`, `rustc` 1.100.0), aucun lieur MSVC (`link.exe`, `lld-link.exe`, `cl.exe`), pas de Visual Studio.
+
+Compléments : le 2026-11-26, sur `myia-ai-01`, `rustup toolchain list` rend quatre toolchains, dont `stable-x86_64-pc-windows-msvc` **déjà installé**. Le 2026-12-01, sur `myia-po-2027`, la configuration Windows est la même que sur `myia-po-2024` ; WSL Ubuntu y a `cargo`, `rustc`, `evcxr_jupyter` et le kernel `rust` déjà enregistré.
+
+### La mesure qui tranche, et la parade
+
+Même projet de test, même poste (`myia-ai-01`), même code, 2026-11-25 : `rustup run stable-x86_64-pc-windows-msvc cargo build` → `Finished dev profile en 19,56 s`. C'est une **mesure datée sur un siège**, pas une durée générale d'un build. Ce n'est ni un défaut de la crate, ni du réseau, ni du poste : c'est l'alignement du toolchain qui manque.
+
+Pour exécuter sous MSVC depuis un poste où ce toolchain est installé : `rustup run stable-x86_64-pc-windows-msvc <commande>`, sans installation, ni élévation, ni UAC. Le changement du toolchain **par défaut** reste une décision du propriétaire de la machine (les artefacts déjà compilés sont reconstruits, les autres lanes du poste sont concernées). Sur `myia-po-2024`, « aligner le toolchain » serait une **installation** (outils de build Visual Studio), avec fenêtre UAC — pas un `rustup default`.
+
+Parade mesurée sans toucher à la machine (`myia-po-2027`, 2026-12-01) : `scripts/notebook_tools/wsl_papermill.py`, mode WSL, kernel `rust` — l'asset retenu est alors `glibc`.
+
+| Carnet (`gh-release`) | Exécution | Erreurs | Durée | Sorties texte vs `main` |
+|---|---|---|---|---|
+| `Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb` | complète, toutes cellules exécutées | 0 | 85,7 s | identiques |
+| `SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb` | complète, toutes cellules exécutées | 0 | 76,9 s | identiques |
+
+Trois prérequis pour la voie WSL, ceux du docstring de `wsl_papermill.py` : un venv, `evcxr_jupyter`, le kernelspec `rust`. La voie WSL lève le bloqueur de ré-exécution ; le verdict `RECOVERABLE-MACHINE` reste vrai pour l'exécution **native** Windows. La CI Linux n'est pas concernée : elle utilise l'asset `glibc`.
+
+### Ce que la page de spécification écrit
+
+Le `:dep` de tête déclare **la feature que le carnet soutient** (option 3 de #28542, livrée le 2026-11-26). Mesure du 2026-11-26 sur `myia-ai-01`, toolchain par défaut GNU :
+
+| Carnet | `:dep` déclaré | Liaison mesurée |
+|---|---|---|
+| `Search/Part2-CSP/CSP-10-Optimisation-Z3-Rust.ipynb` (main) | `z3 = { version = "0.24.0", features = ["gh-release"] }` | échoue à l'édition de liens (asset Windows MSVC-only) |
+| `SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb` (main) | idem | idem |
+| `SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb` (PR #28604) | `z3 = "0.23.0"` (aucune feature) | lie la `libz3` système du poste (5.3.3.0) |
+| `SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb` (PR #28732) | `z3 = "0.23.0"` (aucune feature) | idem ; exécution réelle mesurée sur ce siège (kernel `rust`, exécution complète, 0 erreur) |
+
+- La page nomme **l'hôte d'exécution** et la feature retenue.
+- L'écart de moteur (libz3 système liée par défaut, contre asset MSVC de la release) se déclare dans le registre `scripts/notebook_tools/rust_conformance.d/`, qui porte la mesure ; l'entrée Z3-17 y est déclarée **non comparable** d'un côté à l'autre.
+- Une version runtime ne se cite pas comme une sortie de carnet : `z3::full_version()` (= `5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e`, mesuré sur `myia-ai-01` le 2026-11-25) est **mesurée sur le poste du portage, non publiée par le carnet** — 0 occurrence dans les sources et dans les sorties du carnet `Sudoku-12-Z3` (correction du 2026-11-25).
+- Aucune ré-exécution n'est due sur `main` à ce titre : au 2026-11-27, sur `f7e594bdf2f`, `CSP-10-Optimisation-Z3-Rust.ipynb` et `Z3-11-Graph-Coloring-Rust.ipynb` ont toutes leurs cellules de code exécutées, avec leurs sorties, 0 erreur.
+
+Toolchain et exécution : [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr) (pli 0).
+
 ## 4. Remplir avant d'implémenter
 
 1. **La page précède le carnet.** Une page remplie après coup n'est pas une spécification : elle devient un compte-rendu, donc un récit de correction — ce que le dépôt refuse dans les carnets.
@@ -233,3 +292,4 @@ Elle achète **une seule version** de chaque aide, testée, et des sorties qui r
 - [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr) — toolchain, exécution, papermill, CI, suffixe et kernelspec (pli 0)
 - [scripts-reference.md](scripts-reference.md) — les organes de conformité différentielle et de parité
 - Epic [Parité Rust #26510](https://github.com/jsboige/CoursIA/issues/26510) · Pli 3 [#27098](https://github.com/jsboige/CoursIA/issues/27098)
+- [#28542](https://github.com/jsboige/CoursIA/issues/28542) — Rust Z3 : le fil de mesure de la feature `gh-release` par siège (§ 3 ter)

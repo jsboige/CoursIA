@@ -16,9 +16,15 @@ Les sources des concepts sont exportées en liens GitHub vers les vrais carnets.
 
 L'export des concepts reste un graphe à part de l'export catalogue afin que chaque forme garde sa validation dédiée. Un consommateur peut les unir dans un même graphe RDF en chargeant les deux Turtle, par exemple `graph.parse("catalogue.ttl", format="turtle")` puis `graph.parse("compression.ttl", format="turtle")`.
 
-## Série Compression — tranche 4 (la série entière : 13 carnets Python, 7 jumeaux C#, 1 carnet Lean)
+## Série Compression — tranche 4
 
-`compression.json` couvre les **21 carnets** de la série : les treize carnets Python, leurs sept **jumeaux C#** et le carnet Lean `Compression-01b`, sous la sous-série `Compression_lean` — **136 concepts** et **216 citations de cellule**, contre 18 concepts sur 7 carnets pour le pilote. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. Les **prérequis** relient les carnets entre eux : l'inégalité de Kraft après les codes préfixes, le codage de Huffman avant sa forme canonique puis sa table de décodage, les codes préfixes avant la fenêtre glissante de LZ77, l'état ANS avant ses variantes rANS et tANS.
+`compression.json` couvre les carnets Python de la série et leurs **jumeaux C#**, plus le carnet Lean `Compression-01b`, sous la sous-série `Compression_lean`. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent. **Deux carnets de la série ne sont pas encore couverts** : `Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb` et `Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb`. Le décompte de la couverture se relit par l'organe, qui recompte chaque taxonomie contre le catalogue du dépôt :
+
+```bash
+python scripts/notebook_tools/curriculum_taxonomy.py --coverage
+```
+
+Les **prérequis** relient les carnets entre eux : l'inégalité de Kraft après les codes préfixes, le codage de Huffman avant sa forme canonique puis sa table de décodage, les codes préfixes avant la fenêtre glissante de LZ77, l'état ANS avant ses variantes rANS et tANS.
 
 Mesurée par `curriculum_taxonomy.py --density`, la densité va de **7 à 12 concepts par carnet, médiane 10**, et aucun carnet déclaré n'est sans concept. Six groupes nouveaux complètent l'arbre du pilote : **Banc de compression** (7), **Taux d'entropie** (8), **Recette de reconstruction** (9), **Triage par le LLM** (10), **Assemblage de documents** (11) et son enfant **Assemblage par le LLM** (11.1). Les 66 concepts créés qui en relèvent citent onze carnets que le pilote ne citait pas et deux qu'il citait déjà : `Compression-02-HuffmanCanonique-Python` (de 2 à 8 concepts) et `Compression-04b-CodecsSOTA-Pareto-Python` (de 1 à 11). Les 46 autres concepts créés rejoignent des nœuds existants, sous-groupes compris : `codes-prefixes` en reçoit 14, `lz77` 9, `ans` 8, `modeles-neuronaux` 7, `mdl` 6 et `huffman-canonique` 2.
 

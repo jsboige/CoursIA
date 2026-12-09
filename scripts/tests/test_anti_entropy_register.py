@@ -114,7 +114,15 @@ PADDING_REFERENCE = 776.0
 # notebook-runner Docker. Sur l'arbre aligne origin/main = 8c1391e8b7d,
 # l'instrument d'avant rend 31 et le corrige 5 ; les 5 qui restent nomment
 # leur raison (`noyau-absent`).
-PADDING_REFERENCE_REBASE = 5.0
+#
+# Douzieme rebasage (2026-12-08, #23175, noyau #30552/#31140) : la grandeur
+# CHANGE, comme le quatrieme, le sixieme, le neuvieme, le dixieme et le
+# onzieme -- le noyau `coursia-argumentanalysis`, publie dans
+# `docs/reference/kernels-runtime.md` et pose par #31140, entre dans la table.
+# Sur l'arbre aligne `8fe63d0ff1`, l'instrument d'avant rend 21 et le corrige
+# 0 : les 21 carnets de `SymbolicAI/ArgumentAnalysis` portent un nom canonique
+# et ne tombaient en `ambigu` que par `noyau-inconnu`.
+PADDING_REFERENCE_REBASE = 0.0
 # Fixture de sha pour les tests qui simulent `git log` : ce n'est plus une
 # identite attendue du registre (c'etait le faux vert de #24678 -- la
 # constante de test et la donnee etaient la meme chaine, donc le test ne
@@ -438,15 +446,16 @@ def test_la_reference_du_padding_est_celle_de_l_issue():
     `comparables`), et c'est ce qui produisait le verdict « AVANCE »
     fabrique sur l'entree « padding et nommage »."""
     e = entree("padding-nommage")
-    assert e.reference.source.startswith("issue #29039")
-    assert e.reference.mesure_le == "2026-11-28"
+    assert e.reference.source.startswith("issue #23175")
+    assert e.reference.mesure_le == "2026-12-08"
     assert e.reference.valeur == PADDING_REFERENCE_REBASE
-    # Le 4e, le 6e, le 8e, le 9e et le 10e rebasages changent la grandeur :
-    # les points d'avant chaque correctif restent dans la serie, ils ne
-    # servent plus de reference.
-    assert e.reference.valeur not in {39.0, 40.0, 26.0, 21.0, 46.0, 28.0}
+    # Le 4e, le 6e, le 8e, le 9e, le 10e et le 11e rebasages changent la
+    # grandeur : les points d'avant chaque correctif restent dans la serie,
+    # ils ne servent plus de reference.
+    assert e.reference.valeur not in {39.0, 40.0, 26.0, 21.0, 46.0, 28.0,
+                                      5.0}
     assert {r.valeur for r in e.historique} >= {
-        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0, 28.0}
+        26.0, 39.0, 40.0, 27.0, 25.0, 21.0, 46.0, 28.0, 5.0}
     # Et la reference rebasee est comparable a l'instrument courant : par le
     # sha, par la SOURCE du script ou par la date -- quel que soit le chemin
     # que la fusion laissera (une fusion en squash reecrit le sha sans

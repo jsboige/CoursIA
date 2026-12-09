@@ -141,9 +141,10 @@ slot_state() {
   docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.PidsLimit}} {{.HostConfig.NanoCpus}} {{.State.Running}}' "$name" 2>/dev/null
 }
 
-# Source du montage toolcache d'un slot vivant (vide si le montage manque).
+# Propriete du montage toolcache d'un slot vivant : type, nom et destination.
+# `.Source` depend du data-root de l'hote et n'identifie pas le volume nomme.
 slot_toolcache() {
-  docker inspect --format '{{range .Mounts}}{{if eq .Destination "/opt/hostedtoolcache"}}{{.Source}}{{end}}{{end}}' "$1" 2>/dev/null
+  docker inspect --format '{{range .Mounts}}{{if eq .Destination "/opt/hostedtoolcache"}}{{.Type}}|{{.Name}}|{{.Destination}}{{end}}{{end}}' "$1" 2>/dev/null
 }
 
 # Image d'un slot vivant.
@@ -171,7 +172,7 @@ expected_nano_cpus() {
 
 # --- mode --check : derive entre l'etat vivant et la specification ---------
 mode_check() {
-  local rc=0 idx name state mem pids nano running want_mem want_nano
+  local rc=0 idx name state mem pids nano running want_mem want_nano tc_mount
   want_mem="$(expected_memory_bytes "$MEMORY")"
   want_nano="$(expected_nano_cpus "$CPUS")" || return 2
   log "Specification : slots=${SLOTS} cpus=${CPUS} memory=${MEMORY} pids=${PIDS} labels=${LABELS}"
@@ -214,9 +215,9 @@ mode_check() {
     fi
     # Le montage toolcache doit etre le volume partage : un dossier hote vide
     # (ou un montage absent) laisse le slot sans outils caches.
-    tc_src="$(slot_toolcache "$name")"
-    if [ "$tc_src" != "/var/lib/docker/volumes/${TOOLCACHE_VOLUME}/_data" ]; then
-      log "  DERIVE : montage toolcache attendu (volume ${TOOLCACHE_VOLUME}), mesure '${tc_src:-absent}'"
+    tc_mount="$(slot_toolcache "$name")"
+    if [ "$tc_mount" != "volume|${TOOLCACHE_VOLUME}|${TOOLCACHE_MOUNT}" ]; then
+      log "  DERIVE : montage toolcache attendu (type=volume, nom=${TOOLCACHE_VOLUME}, destination=${TOOLCACHE_MOUNT}), mesure '${tc_mount:-absent}'"
       rc=1
     fi
     img="$(slot_image "$name")"

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 # ICT — trois régimes de lecture d'une trajectoire : invariants, dissociations, obstructions
 
@@ -53,7 +53,7 @@ L'obstruction n'est pas un échec de méthode : c'est une **structure**. Quand d
 - **Scalaire universel falsifié** (strate 5) : la non-existence d'une section globale recollant tous les proxys = un *candidat* de classe d'obstruction non nulle (la falsification est un fait ; sa lecture comme classe de cohomologie `H¹` est proposée, grade C). *C'est le résultat, pas un manque.*
 - [**social_choice_lean**](../../MyIA.AI.Notebooks/GameTheory/social_choice_lean/) : l'impossibilité d'Arrow, 0 `sorry` — le local (préférences individuelles) ne se globalise pas en une fonction de choix, et c'est un théorème.
 - [**#7290 Kochen-Specker**](https://github.com/jsboige/CoursIA/issues/7290) : aucune assignation globale non contextuelle n'existe — `H¹ ≠ 0` érigé en impossibilité (lecture cohomologique d'Abramsky-Brandenburger). Le dépôt le pose en problème de contraintes où la section se recolle (SAT) ou se refuse (UNSAT). **Instruit et mesuré** ([section dédiée](#kochen-specker-sur-le-zoo-de-proxys--lanalogie-et-où-elle-meurt)) : le transfert échoue un cran *avant* le SAT/UNSAT, faute de proxys non conjointement mesurables — le zoo n'est pas « non contextuel », la question n'y est pas encore posable.
-- **Jeu de la Vie** ([GOL-01](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean.ipynb) / [-16c](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb) / [-16d](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb)) : la règle locale `B3/S23` et la complétude de Turing ne se recollent pas « gratuitement » — l'écart est mesuré, et la preuve du bond HashLife (`hashlife_correct`) vit dans cet écart.
+- **Jeu de la Vie** ([GOL-01](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) / [-16c](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb) / [-16d](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb)) : la règle locale `B3/S23` et la complétude de Turing ne se recollent pas « gratuitement » — l'écart est mesuré, et la preuve du bond HashLife (`hashlife_correct`) vit dans cet écart.
 
 **Piège évité.** Lire une obstruction comme un trou à combler. Combler l'obstruction (forcer un scalaire, moyenné les proxys) détruit l'information qu'elle porte — on revient au régime 2 en pire.
 
@@ -75,7 +75,7 @@ La grille 3-régimes est **transversale** : elle dit, pour une même trajectoire
 
 ## Un substrat vu sous les trois régimes : Axelrod
 
-[ICT-13-AxelrodStrategicMorphodynamics-Python](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) se laisse traverser par les trois régimes pour montrer que la grille est opératoire, pas décorative.
+[ICT-09-AxelrodStrategicMorphodynamics-Python](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) se laisse traverser par les trois régimes pour montrer que la grille est opératoire, pas décorative.
 
 - **Invariants.** Qu'est-ce qui se transporte d'un tournoi Axelrod à l'autre, indépendamment des stratégies seed ? Une structure de morphodynamique stratégique — la *forme* du paysage de coopération, pas son contenu.
 - **Dissociations.** Deux proxys du « succès » d'une stratégie (score cumulé vs robustesse face à l'invasion) se séparent : une stratégie peut dominer le score et perdre à l'invasion. Le motif de la séparation révèle que « succès » portait deux sens confondus.

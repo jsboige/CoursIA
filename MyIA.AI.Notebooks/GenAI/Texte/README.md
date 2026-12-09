@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 56
-breakdown: Texte=56
-maturity: BETA=48, ALPHA=4, DRAFT=4
+pedagogical_count: 58
+breakdown: Texte=58
+maturity: BETA=50, ALPHA=4, DRAFT=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
@@ -67,7 +67,8 @@ Choisissez votre vitesse de lecture : suivez les numéros nus dans le parcours p
 Les lettres prolongent le numéro nu du même palier. Les prérequis techniques propres à une extension sont indiqués avec sa description et détaillés dans la section « Prérequis ».
 
 ### Autour de 03
-- **3b — [03b_Typed_Decisions_System1.ipynb](03b_Typed_Decisions_System1.ipynb)** : Décisions typées « système 1 » : contrat choice/score/noul, LLM gelé lu sur ses logits, tête d'attention fine-tunée (jevlike) et moteur de décision pré-entraîné (laya : zéro-shot puis fine-tuné) contre témoin classique, calibration (NLL, Brier, ECE, température), escalade, banc tiers CC0 hors domaine (v1/v2, chute mesurée) — **60 min**
+- **3b — [03b_Typed_Decisions_System1.ipynb](03b_Typed_Decisions_System1.ipynb)** : Décisions typées « système 1 » : contrat choice/score/noul, LLM gelé lu sur ses logits contre témoin classique, banc tiers CC0 hors domaine (v1/v2, chute mesurée), 3 exercices C.1 — **capstone** du 3b : les quatre moteurs de décision externes, leur calibration, la décision sélective et le témoin génératif sont portés par l'accrétion [3b-Part1](03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb) — **60 min**
+- **3b-Part1 — [03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb](03b_Typed_Decisions_System1-Part1-MoteursExternes.ipynb)** : **Accrétion du 3b** : les quatre moteurs de décision externes servis sur le **même contrat** et le **même banc** que le capstone — jevlike (§5, tête d'attention fine-tunée), laya (§6, moteur pré-entraîné : zéro-shot puis fine-tuné), von (§7, moteur de décision pré-entraîné), kev (§8, adaptateur LoRA au-dessus d'un modèle de base gelé + tête de pointeur) — puis la **calibration des six familles** (NLL, Brier, ECE, température), la **décision sélective** par escalade et le **témoin génératif** (§12), qui confronte la voie que le dépôt enseigne partout ailleurs — demander au modèle de produire la réponse — à la porte « système 1 ». Autonome : contrat, banc et les deux références légères y sont repris.
 - **3c — [03c_Constrained_Decoding_Python.ipynb](03c_Constrained_Decoding_Python.ipynb)** : Décodage contraint au niveau du token : automate fini (DFA) codé à la main pour le format date ISO `\d{4}-\d{2}-\d{2}`, dérivation du masque de logits depuis les états de l'automate, génération pas à pas d'une date valide — le complément token-level du 3 (JSON Schema agit au niveau API, le masque agit sur la distribution elle-même)
 - **3d — [03d_JEPA_PredictionLatente_System1.ipynb](03d_JEPA_PredictionLatente_System1.ipynb)** : Prédiction latente sans génération : DM-JEPA 1.7 (moteur non-autorégressif, 349 M paramètres) exécuté via le harnais de validation local (#21997) — le distracteur qui partage l'ancre coule (rang moyen 5,7 sur 6), la négation reste au rang du hasard (3,75 contre 3,5), baseline du tri aléatoire à côté ; les chiffres de la page de validation reproduits en direct — **35 min**
 - **3e — [03e-DecisionAutoregressive-Comparaison-Python.ipynb](03e-DecisionAutoregressive-Comparaison-Python.ipynb)** : Le palier autoregressive 4-9B du banc typé (le run committé mesure un candidat de 4,21 milliards de paramètres), servi localement sur la carte : même contrat que 3b (48 tickets, split 24/12/12), exactitude dedans et hors domaine (banc tiers épinglé par empreinte), NLL / Brier / ECE avant et après température, latence locale ; verdict nommé par comparaison avec les six familles de 3b — **INCONCLUSIVE** sur 12 tickets, exécution unique, sans multi-seed ni test de Diebold-Mariano
@@ -92,7 +93,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 
 ### Autour de 13
 - **13b — [13b_Agent_Evaluation.ipynb](13b_Agent_Evaluation.ipynb)** : Versant **mesure** du 13 : taux de succès par correcteur déterministe, coût par trajectoire (tours/appels/tokens/latence), delta d'ablation (retrait d'un moteur de la boîte à outils) et sûreté (instruction hostile dissimulée dans le contenu d'un outil) ; route LLM déclarée à l'exécution (routeur DeepSeek self-hosted, repli OpenAI gpt-5.2 affiché), juge LLM avec garde-fou anti-biais A/B puis B/A, 3 exercices C.1 — **45 min**
-- **13c — [13c_Agent_Gouvernance-Python.ipynb](13c_Agent_Gouvernance-Python.ipynb)** : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
+- **13c — [13c_Agent_Gouvernance-Python.ipynb](13c_Agent_Gouvernance-Python.ipynb)** ([version C#](13c_Agent_Gouvernance-CSharp.ipynb)) : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
 
 ### Autour de 14
 - **14b — [14b_Paginated_Memory-Python.ipynb](14b_Paginated_Memory-Python.ipynb)** : Mémoire paginée d'agent (Python) — fenêtre glissante, résumé progressif, éviction LRU/MRU, mémoire vectorielle paginée, mémoire multi-domaine ; 3 exercices (#18330) — **70 min**
@@ -115,7 +116,7 @@ La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVarian
 | TV-00b | [Attention variants from scratch](TransformerVariants/TV-00b-Attention-Variants-from-scratch-Python.ipynb) | Comparaison MHA, MQA, GQA et fenêtre glissante SWA | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-00d | [Encodeurs from scratch](TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb) | Encodeur seul et encodeur-décodeur, avec ablations de position, transfert de masque et génération seq2seq | Bloc A (CPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-01 | [Attention variants SOTA](TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb) | Mesures d’attention, KV-cache, champ réceptif, préremplissage et décodage sur Mistral-7B | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
-| TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
+| TV-02 | [MoE SOTA](TransformerVariants/TV-02-MoE-SOTA-Python.ipynb) | Routage et charge mesurés sur OLMoE, comparés au notebook 3.4c | Bloc B (GPU) | [README de la sous-série](TransformerVariants/README.md) |
 | TV-03 | [Internalisation du CoT](TransformerVariants/TV-03-Internalisation-CoT-Python.ipynb) | Comparaison multi-seed entre CoT supervisé et entraînement answer-only | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 | TV-04 | [DiscoLoop](TransformerVariants/TV-04-DiscoLoop-Python.ipynb) | Boucles et canaux mixtes sur une tâche d’indirection double | Recherche | [README de la sous-série](TransformerVariants/README.md) |
 

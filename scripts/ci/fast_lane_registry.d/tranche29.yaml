@@ -5,6 +5,6 @@ guards:
     name: "quant-doc-divergence advisory (non-blocking)"
     argv: ["python", "scripts/genai-stack/check_quant_doc_divergence.py"]
     source: "native"
-    paths: ["docs/genai/genai-services.md", "docker-configurations/services/**/docker-compose*.yml", "docker-configurations/services/**/docker-compose*.yaml", "scripts/genai-stack/check_quant_doc_divergence.py", "scripts/tests/test_check_quant_doc_divergence.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["docs/genai/genai-services.md", "docker-configurations/services/**/docker-compose*.yml", "docker-configurations/services/**/docker-compose*.yaml", "scripts/genai-stack/check_quant_doc_divergence.py", "scripts/tests/test_check_quant_doc_divergence.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     absorbed: true

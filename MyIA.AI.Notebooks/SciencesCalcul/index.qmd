@@ -1,9 +1,9 @@
 ---
 title: "Sciences et calcul"
-subtitle: "Quatre portes d'entrée pour explorer, calculer et vérifier"
+subtitle: "Six portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente quatre entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -11,7 +11,7 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 
 **Prérequis.** Dérivées et intégration ; Python pour les exemples numériques.
 
-**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](../SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](../Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
+**Points d'entrée.** Le parcours Mathématiques se construit. Pour le calcul exact, la [série SymPy](../SymbolicAI/SymPy/README.md) apprend l'outil ; son étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur numérique. Le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente des intégrales et plusieurs voies de calcul.
 
 **Pour continuer.** Le [parcours Lean](../SymbolicAI/Lean/README.md) rassemble les outils de preuve et leurs applications ; la [carte des prérequis](../../docs/curriculum/prerequis.qmd) relie les notions entre séries.
 
@@ -31,9 +31,9 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 
 **Prérequis.** Analyse, algèbre linéaire et Python scientifique ; la série introduit sur place les notions de théorie des groupes nécessaires à la jauge.
 
-**Points d'entrée.** [Théorème de Noether](../Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie symétrie et conservation ; [Burgers par volumes finis](../Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) étudie un choc numérique.
+**Points d'entrée.** [Théorème de Noether](Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) relie symétrie et conservation ; [Burgers par volumes finis](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) étudie un choc numérique.
 
-**Pour continuer.** La [série Physique](../Physique/index.qmd) présente les sous-séries et leurs contrôles.
+**Pour continuer.** La [série Physique](Physique/index.qmd) présente les sous-séries et leurs contrôles.
 
 ## Bio & Médecine
 
@@ -43,4 +43,24 @@ Cette carte présente quatre entrées complémentaires. Choisissez une question 
 
 **Point d'entrée.** [Populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb) confronte les modèles logistique, Lotka-Volterra et SIR à des contrôles distincts.
 
-**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](../Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+**Pour continuer.** La [série Bio & Médecine](Biologie/index.qmd) distingue le contenu disponible des autres thèmes prévus. La [physique](Physique/index.qmd) partage cette démarche de vérification ; les [probabilités](../Probas/index.qmd) apportent une autre approche des modèles et de l'incertitude.
+
+## Droit
+
+**Notions.** Règles écrites traduites en hypothèses de modélisation déclarées : gardes booléennes, paramètres explicites, frontières de conformité calculées en entier — et les choix d'interprétation que la machine rend visibles mais ne tranche pas.
+
+**Prérequis.** Python et logique élémentaire ; aucun bagage juridique, le carnet énonçant ses hypothèses lui-même.
+
+**Point d'entrée.** [Successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) mesure la frontière de carence et la plus longue chaîne de contrats conformes, avec témoin, contrôle indépendant et contre-témoin. Pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888).
+
+**Pour continuer.** La [série Droit](Droit/README.md) dit ses sources, ses licences et le statut de la recette ; [GameTheory-23](../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) montre le geste complet — règles, recherche bornée, preuves — que la phase A du pilote reprendrait.
+
+## Géographie
+
+**Notions.** Projections et systèmes de référence : ce qu'une carte déforme (angles, aires, distances) quand elle pose une surface courbe sur un plan — et comment le mesurer.
+
+**Prérequis.** Python et géométrie élémentaire ; aucune connaissance cartographique préalable, le carnet introduit sur place les repères EPSG.
+
+**Point d'entrée.** [Projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) transforme des coordonnées entre WGS 84 et Lambert-93, mesure l'étirement des aires (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, et l'effet de la simplification du contour, sur des départements réels.
+
+**Pour continuer.** La [série Géographie](Geographie/README.md) dit ses sources (contours administratifs, licence ODbL), son plan de cinq carnets et son installation ; le jumeau C# (NetTopologySuite) sera évalué au carnet 2.

@@ -34,15 +34,41 @@ import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple
-from urllib.parse import quote
 
 if __package__:
     from .catalog_technologies import technology_for, technology_summary_lines
     from .curriculum_qualification import load_manifest, qualification_for
+    from . import rename_ledger_io
 else:
     from catalog_technologies import technology_for, technology_summary_lines
     from curriculum_qualification import load_manifest, qualification_for
+    import rename_ledger_io
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de la construction des
+# metadonnees Git (le raccord des renommages, les bornes d'incarnation, les
+# compteurs de diagnostic) sort dans `scripts/ci/catalog_git_metadata.py` :
+# l'organe ne doit pas grossir (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`).
+try:
+    import catalog_git_metadata as catalog_git
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_git_metadata as catalog_git
+
+# #26364 (tranche T7) : la COUCHE DE RENDU de la page Markdown du catalogue
+# sort dans `scripts/ci/catalog_markdown_report.py` : l'organe garde ce qui
+# parle au disque (l'existence des cibles des liens) et passe le reste au
+# module pur.
+try:
+    import catalog_markdown_report as catalog_md
+except ImportError:  # meme shim que catalog_git_metadata
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_markdown_report as catalog_md
+
+# `truncate_at_word` vit desormais dans le module de rendu ; il est
+# reexporte ici parce que `generate_parcours.py` et ses tests l'importent
+# depuis cet organe.
+from catalog_markdown_report import truncate_at_word  # noqa: F401
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -432,215 +458,21 @@ def _parse_name_status(stdout: str) -> list[dict]:
 def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
     """Les lignes du registre des renommages : (ancien, nouveau, date).
 
-    `docs/reference/rename-ledger.tsv` est un historique partage, appendu par
-    plusieurs branches : son en-tete peut apparaitre plus d'une fois dans le
-    fichier (mesure du 2026-11-11, #16231). Il est donc reconnu par sa FORME
-    -- les deux premieres colonnes valent `ancien` et `nouveau` -- et non par
-    sa position.
-
-    Les chemins sont relatifs a la racine du depot, comme ceux que rend
-    `git log`. Un registre absent ou illisible rend une liste vide : la passe
-    reste alors celle d'avant, jamais une table a moitie lue.
+    Depuis #30717, le registre est en un fichier par deplacement : le
+    fichier gele `docs/reference/rename-ledger.tsv` puis
+    `docs/reference/rename-ledger.d/*.tsv`, lus par le module partage
+    `rename_ledger_io` (en-tete saute par sa forme, quel que soit le
+    fichier). Les chemins sont relatifs a la racine du depot, comme ceux que
+    rend `git log`. Un registre absent ou illisible rend une liste vide : la
+    passe reste alors celle d'avant, jamais une table a moitie lue.
     """
-    path = repo_root / "docs" / "reference" / "rename-ledger.tsv"
     lignes: list[tuple[str, str, str]] = []
     try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return lignes
-    for line in text.splitlines():
-        parts = line.split("\t")
-        if len(parts) < 2:
-            continue
-        old, new = parts[0].strip(), parts[1].strip()
-        if not old or not new:
-            continue
-        if old == "ancien" and new == "nouveau":
-            continue                      # en-tete, ou qu'il soit dans le fichier
-        date = parts[2].strip() if len(parts) > 2 else ""
-        lignes.append((old, new, date))
+        for row in rename_ledger_io.iter_rows(repo_root):
+            lignes.append((row.ancien, row.nouveau, row.date))
+    except (OSError, ValueError):
+        return []
     return lignes
-
-
-def _load_rename_ledger(repo_root: Path) -> dict[str, str]:
-    """Table d'alias `ancien` -> `nouveau`, lue dans le registre des renommages.
-
-    Voir `_load_rename_ledger_rows` pour la lecture du registre.
-    """
-    return {old: new for old, new, _ in _load_rename_ledger_rows(repo_root)}
-
-
-class _AliasEdge(NamedTuple):
-    """Une arete de renommage, datee et ordonnee.
-
-    `order` situe l'arete parmi celles de MEME date : une ligne du registre
-    prend sa position dans le fichier (>= 0), un renommage vu par git prend
-    `-1 - index` -- le commit le plus recent est a l'index 0, donc au plus
-    grand rang. Sans cet ordre, deux aretes du meme jour resteraient
-    indiscernables : l'echange de noms `App-17` du 2026-11-10 en porte deux,
-    et c'est leur ordre qui dit laquelle a vide quel nom (#26198).
-    """
-
-    name: str
-    date: str
-    order: int
-
-
-# Rang d'un evenement sans ordre connu : plus petit que tout ce que produisent
-# les deux sources. `-1` ne suffirait pas -- un renommage git porte
-# `-1 - index`, donc un rang d'autant plus petit que le commit est ancien, et
-# une arete du meme jour qu'une entree se lirait comme ANTERIEURE a elle.
-_ORDRE_MIN = -(10 ** 9)
-
-
-def _alias_edges(commits: list[dict]) -> dict[str, _AliasEdge]:
-    """La table d'alias, chaque arete portant sa date et son rang.
-
-    Memes sources et meme priorite que `_alias_table` -- registre d'abord,
-    puis renommages EXACTS vus par git (`R100`) -- pour que les deux tables
-    portent exactement les memes cles.
-
-    Une seule arete par nom, la plus recente, comme la table plate. En garder
-    plusieurs ferait boucler les renommages aller-retour : un carnet sorti
-    puis revenu au meme nom (`fort-boyard-chsarp.ipynb`, 2026-01-19 puis
-    2026-01-22) rendrait une chaine qui repasse par un nom deja visite, donc
-    `None`, donc l'historique perdu. Une arete unique rend la chaine
-    fonctionnelle : elle ne peut pas se mordre la queue.
-    """
-    edges: dict[str, _AliasEdge] = {}
-    for order, (old, new, date) in enumerate(_load_rename_ledger_rows(REPO_ROOT)):
-        edges[old] = _AliasEdge(new, date, order)
-    for index, commit in enumerate(commits):
-        for old, new in commit["renames"]:
-            if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                edges.setdefault(old, _AliasEdge(new, commit["date"], -1 - index))
-    return edges
-
-
-def _ledger_exits() -> dict[str, list[str]]:
-    """Les dates ou le registre fait SORTIR un chemin.
-
-    Une ligne `B -> C` datee dit que `B` a ete vide a cette date : elle ferme
-    l'incarnation de `B` a compter de la, meme quand git n'y voit qu'un `M`
-    -- c'est le cas d'un nom reste en place et pourtant vide, puis repris par
-    un autre contenu (#26198). Toutes les lignes comptent, y compris celles
-    qu'une ligne plus recente du meme chemin a supplantees dans la table
-    d'alias : c'est la sortie qui ferme l'incarnation, pas la destination.
-    """
-    exits: dict[str, list[str]] = {}
-    for old, _new, date in _load_rename_ledger_rows(REPO_ROOT):
-        if date:
-            exits.setdefault(old, []).append(date)
-    return exits
-
-
-def _is_posterior(mark: tuple[str, int], since: tuple[str, int]) -> bool:
-    """L'arete datee `mark` est-elle posterieure a l'entree datee `since` ?
-
-    Une date manquante d'un cote ou de l'autre ne permet pas d'ordonner les
-    deux evenements : l'arete s'applique alors, comme avant #26198. C'est le
-    seul choix qui ne perde pas d'historique quand la source ne date pas ce
-    qu'elle declare.
-    """
-    date, order = mark
-    since_date, since_order = since
-    if not date or not since_date:
-        return True
-    if date != since_date:
-        return date > since_date
-    return order > since_order
-
-
-def _next_edge(
-    path: str,
-    aliases: dict[str, str],
-    edges: dict[str, _AliasEdge] | None,
-    since: tuple[str, int],
-) -> _AliasEdge | None:
-    """L'arete qui s'applique a une chaine entree dans `path` au moment `since`.
-
-    Sans `edges` (audit, appel d'avant #26198), la table plate fait foi : le
-    successeur declare, sans borne temporelle.
-
-    Avec `edges`, une arete ANTERIEURE a l'entree ne s'applique pas : elle
-    appartient a une incarnation precedente du meme nom -- un autre contenu a
-    emprunte ce chemin, l'a vide en partant, et l'historique de ce contenu ne
-    doit pas suivre celui qui l'a remplace (#26198).
-
-    Le veto est le SEUL role de la date. Choisir parmi plusieurs aretes serait
-    une erreur : sur un renommage aller-retour, la plus ancienne des aretes
-    posterieures ramene a un nom deja parcouru, et la chaine se declare
-    cyclique alors qu'elle est simplement revenue sur ses pas.
-    """
-    edge = edges.get(path) if edges is not None else None
-    if edge is not None:
-        return edge if _is_posterior((edge.date, edge.order), since) else None
-    suivant = aliases.get(path)
-    return None if suivant is None else _AliasEdge(suivant, "", _ORDRE_MIN)
-
-
-def _resolve_current_path(
-    path: str,
-    aliases: dict[str, str],
-    alive: set[str],
-    edges: dict[str, _AliasEdge] | None = None,
-    entry: tuple[str, int] | None = None,
-) -> str | None:
-    """Chemin courant d'un chemin historique, a travers les renommages.
-
-    `aliases` relie un chemin a son successeur ; `alive` porte les chemins qui
-    existent encore. La chaine est suivie jusqu'a son bout -- un maillon
-    intermediaire a disparu, ca ne rompt pas la chaine, c'est son dernier
-    maillon qui compte. Le resultat est le DERNIER maillon vivant : c'est le
-    nom que porte aujourd'hui le carnet.
-
-    `edges` et `entry` rendent la resolution TEMPORELLE : une arete ne
-    s'applique qu'a une chaine entree AVANT elle. Sans eux, la table plate
-    reste celle d'avant #26198 -- l'audit et les appelants existants gardent
-    leur comportement.
-
-    La resolution s'arrete sur un CYCLE -- le registre est un graphe, pas une
-    liste -- et rend alors None plutot qu'un chemin invente.
-    """
-    seen = {path}
-    chain = [path]
-    current = path
-    since = entry or ("", _ORDRE_MIN)
-    while True:
-        edge = _next_edge(current, aliases, edges, since)
-        if edge is None:
-            break
-        if edge.name in seen:
-            return None                  # chaine ambigue : on ne devine pas
-        seen.add(edge.name)
-        chain.append(edge.name)
-        current = edge.name
-        since = (edge.date, edge.order)
-    for node in reversed(chain):
-        if node in alive:
-            return node
-    return path
-
-
-def _rename_chain(path: str, aliases_ci: dict[str, str]) -> list[str]:
-    """Les noms successifs d'un chemin, registre compris.
-
-    La table est indexee SANS CASSE : le depot ecrit `-Csharp` et `-CSharp`
-    pour deux noms distincts, et c'est le second qui porte l'historique du
-    premier. Une chaine s'arrete sur un cycle -- le registre est un graphe --
-    plutot que de boucler.
-    """
-    chain = [path]
-    vus = {path.lower()}
-    current = path
-    while current.lower() in aliases_ci:
-        suivant = aliases_ci[current.lower()]
-        if suivant.lower() in vus:
-            break
-        vus.add(suivant.lower())
-        chain.append(suivant)
-        current = suivant
-    return chain
 
 
 def _run_git_log() -> tuple[list[dict], float]:
@@ -704,8 +536,9 @@ def audit_rename_reconnection() -> dict:
 
     # Les cibles du registre : chemin nouveau -> date du renommage le plus
     # ancien qui y aboutit (une chaine de renommages a plusieurs dates).
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
     dates_renommage: dict[str, str] = {}
-    for _ancien, nouveau, date in _load_rename_ledger_rows(REPO_ROOT):
+    for _ancien, nouveau, date in lignes_registre:
         if not nouveau.startswith(prefix):
             continue
         rel = nouveau[len(prefix):]
@@ -749,9 +582,9 @@ def audit_rename_reconnection() -> dict:
         if date_renommage and entry.get("first_commit", "") >= date_renommage:
             apres += 1
 
-    aliases = _alias_table(commits)
-    alive = _alive_paths(commits)
-    rattachements, orphelins = _unresolved_renames(commits, aliases, alive)
+    aliases = catalog_git.alias_table(commits, lignes_registre)
+    alive = catalog_git.alive_paths(commits)
+    rattachements, orphelins = catalog_git.unresolved_renames(commits, aliases, alive)
     return {
         "cibles": len(dates_renommage),
         "avant": avant,
@@ -761,98 +594,6 @@ def audit_rename_reconnection() -> dict:
         "orphelins": sorted(orphelins),
     }
 
-
-
-def _alias_table(commits: list[dict]) -> dict[str, str]:
-    """La table des renommages connus : registre + renommages exacts vus par git.
-
-    Ce sont deux tables de chemins, jamais des lectures de blob : la passe
-    reste jouable sur le clone PARTIEL du catalogue (#24230).
-    """
-    aliases = _load_rename_ledger(REPO_ROOT)
-    for commit in commits:
-        for old, new in commit["renames"]:
-            if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                aliases.setdefault(old, new)
-    return aliases
-
-
-def _alive_paths(commits: list[dict]) -> set[str]:
-    """Les chemins qui existent encore.
-
-    `git log` rend du plus recent au plus ancien : le PREMIER statut vu pour
-    un chemin est donc son statut actuel. Un chemin renomme n'existe plus sous
-    son ancien nom (`R`), un chemin supprime non plus (`D`) ; `A` et `M` sont
-    les statuts d'un chemin vivant.
-    """
-    statut: dict[str, str] = {}
-    for commit in commits:
-        for old, new in commit["renames"]:
-            statut.setdefault(old, "R")
-            statut.setdefault(new, "A")
-        for path in commit["added"]:
-            statut.setdefault(path, "A")
-        for path in commit["modified"]:
-            statut.setdefault(path, "M")
-        for path in commit["deleted"]:
-            statut.setdefault(path, "D")
-    return {path for path, code in statut.items() if code in ("A", "M")}
-
-
-def _unresolved_renames(
-    commits: list[dict], aliases: dict[str, str], alive: set[str],
-) -> tuple[dict[str, str], set[str]]:
-    """Les renommages que rien n'explique.
-
-    Un ajout est EXPLIQUE quand la chaine d'un fichier supprime dans le meme
-    commit passe par son nom : le renommage est connu, meme si la chaine
-    continue apres (deplacement ulterieur dans un sous-dossier). Un ajout non
-    explique n'est signale que si son nom prolonge un nom supprime dans le
-    meme dossier -- meme famille que le renommage du depot : meme dossier,
-    nom nouveau = nom ancien + suffixe. La comparaison des noms est insensible
-    a la casse (`-Csharp` et `-CSharp` sont deux noms distincts, mais la
-    difference n'est qu'une capitalisation) ; l'egalite, elle, est exacte --
-    un nom qui ne differe que par sa casse reste un renommage a signaler.
-
-    Rend (rattachements, orphelins) :
-    - rattachements : chemin courant du carnet -> chemin historique non
-      explique ; le drapeau va sur l'entree du catalogue ;
-    - orphelins : les renommages non expliques dont AUCUN carnet actuel n'est
-      identifiable -- le registre ne dit pas par quel nom il a ete renomme.
-    """
-    aliases_ci = {k.lower(): v for k, v in aliases.items()}
-    non_resolus: set[str] = set()
-    for commit in commits:
-        ajoutes = [p for p in commit["added"] if p.endswith(".ipynb")]
-        supprimes = [p for p in commit["deleted"] if p.endswith(".ipynb")]
-        for neuf in ajoutes:
-            dossier_n, base_n = neuf.rsplit("/", 1)
-            memes_dossier = [
-                p for p in supprimes
-                if p.rsplit("/", 1)[0].lower() == dossier_n.lower()
-            ]
-            if not memes_dossier:
-                continue
-            if any(noeud.lower() == neuf.lower()
-                   for ancien in memes_dossier
-                   for noeud in _rename_chain(ancien, aliases_ci)):
-                continue                    # rename connu : rien a signaler
-            for ancien in memes_dossier:
-                base_a = ancien.rsplit("/", 1)[1]
-                if base_n[:-6].lower().startswith(base_a[:-6].lower()):
-                    if base_n[:-6] != base_a[:-6]:
-                        non_resolus.add(neuf)
-                    break
-
-    rattachements: dict[str, str] = {}
-    orphelins: set[str] = set()
-    for path in non_resolus:
-        resolved = _resolve_current_path(path, aliases, alive) or path
-        if resolved in alive:
-            rattachements[resolved] = path
-        else:
-            orphelins.add(path)
-    return rattachements, orphelins
 
 
 
@@ -884,230 +625,44 @@ def build_git_metadata() -> dict[str, dict]:
             decision (``--allow-degraded-git``) -- never this function's, and
             never silent.
     """
+    # Ce qui parle a git, au disque et a l'horloge reste ici ; ce qui se
+    # DECIDE vit dans `scripts/ci/catalog_git_metadata.py` (#26364, tranche
+    # T7) : le module pur ne parle a personne.
     commits, elapsed = _run_git_log()
 
     prefix = f"{GIT_LOG_PATHSPEC}/"
 
-    # Qui existe encore ? `git log` rend du plus recent au plus ancien : le
-    # PREMIER statut vu pour un chemin est donc son statut actuel. Un chemin
-    # renomme n'existe plus sous son ancien nom (`R`), un chemin supprime non
-    # plus (`D`) ; `A` et `M` sont les statuts d'un chemin vivant.
-    alive = _alive_paths(commits)
+    # Le registre des renommages : la seule entree du module pur qui ne vient
+    # pas de git. Il est lu UNE fois, ici.
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
 
-    # Table d'alias : le registre des renommages, complete par les
-    # renommages EXACTS que git a vus (`R100`, contenu identique). Les deux
-    # sources sont des tables de chemins, jamais des lectures de blob. La
-    # version datee sert a la resolution, qui doit distinguer deux
-    # incarnations successives du meme nom (#26198).
-    aliases = _alias_table(commits)
-    edges = _alias_edges(commits)
+    report = catalog_git.build_metadata(
+        commits,
+        ledger_rows=lignes_registre,
+        grafts=shallow_boundaries(),
+        prefix=prefix,
+    )
 
-    # Sorties DECLAREES par le registre : les dates ou une ligne fait sortir
-    # un chemin. Elles ferment l'incarnation a cette date, ce que git ne dit
-    # pas quand le chemin ne bouge pas (#26198).
-    sorties = _ledger_exits()
-
-    metadata: dict[str, dict] = {}
-    raccordes = 0
-
-    # Frontieres d'incarnation : les evenements qui changent l'existence d'un
-    # chemin -- ajout (`A`), renommage (`R` sur l'ancien nom), suppression
-    # (`D`). `git log` rend du plus recent au plus ancien : l'index 0 est le
-    # commit le plus recent, donc un evenement d'index < i est PLUS RECENT que
-    # le commit i.
-    frontieres: dict[str, list[tuple[int, str]]] = {}
-    for index, commit in enumerate(commits):
-        for path in commit["added"]:
-            frontieres.setdefault(path, []).append((index, "A"))
-        for path in commit["deleted"]:
-            frontieres.setdefault(path, []).append((index, "D"))
-        for old, new in commit["renames"]:
-            frontieres.setdefault(old, []).append((index, "R"))
-            frontieres.setdefault(new, []).append((index, "A"))
-
-    def _entry_mark(path: str, index: int) -> tuple[str, int]:
-        """Le moment ou l'incarnation PORTANT le commit `index` entre dans `path`.
-
-        C'est le plus proche `A` au sens du temps, c'est-a-dire -- `git log`
-        rendant du plus recent au plus ancien -- le plus PETIT index parmi les
-        `A` d'index >= `index`. Prendre le plus ancien `A` de tous melangerait
-        les incarnations : un nom renomme puis repris verrait ses aretes de la
-        premiere incarnation s'appliquer aux commits de la seconde, et la
-        chaine repartirait en arriere (#26198).
-
-        Le rang vaut `_ORDRE_MIN`, donc une arete du registre datee du MEME jour
-        reste posterieure et s'applique : un carnet cree puis renomme le meme
-        jour garde son historique. Sans `A` connu -- chemin vu pour la premiere
-        fois sur un `M` -- aucune date, et toute arete s'applique comme avant
-        #26198.
-        """
-        meilleur: int | None = None
-        for idx, code in frontieres.get(path, ()):
-            if code == "A" and idx >= index and (meilleur is None or idx < meilleur):
-                meilleur = idx
-        if meilleur is None:
-            return ("", _ORDRE_MIN)
-        return (commits[meilleur]["date"], _ORDRE_MIN)
-
-    def _incarnation_ended(path: str, index: int) -> bool:
-        """L'incarnation du chemin au commit `index` s'est-elle terminee
-        ENSUITE ?
-
-        C'est ce qui distingue un renommage d'une RENUMEROTATION de nom : un
-        nom supprime puis recree garde sa propre incarnation, et son
-        historique ne doit pas partir vers le successeur du premier.
-
-        Deux signaux, et le second est celui que git ne donne pas : une ligne
-        du registre qui fait sortir `path` ferme son incarnation a cette date,
-        meme quand git n'y voit qu'un `M` (#26198). Sans lui, un nom reste en
-        place et repris par un autre carnet portait l'historique des deux.
-        """
-        date_commit = commits[index]["date"]
-        if date_commit:
-            for date_sortie in sorties.get(path, ()):
-                if date_commit < date_sortie:
-                    return True
-        evenements = frontieres.get(path)
-        if not evenements:
-            return False
-        for j in range(len(evenements) - 1, -1, -1):
-            idx, code = evenements[j]
-            if idx < index:
-                return code in ("R", "D")
-        return False
-
-    for index, commit in enumerate(commits):
-        issue_nums = re.findall(r"#(\d+)", commit["subject"])
-        directes: list[str] = []
-        supprimees: list[str] = []
-        for path in commit["added"] + commit["modified"]:
-            if path.endswith(".ipynb"):
-                directes.append(path)
-        for old, new in commit["renames"]:
-            if new.endswith(".ipynb"):
-                directes.append(new)
-        for path in commit["deleted"]:
-            if path.endswith(".ipynb"):
-                supprimees.append(path)
-
-        vus: dict[str, bool] = {}
-        for path in directes:
-            if _incarnation_ended(path, index):
-                resolved = _resolve_current_path(
-                    path, aliases, alive, edges, _entry_mark(path, index),
-                )
-                if resolved is None:
-                    resolved = path          # chaine ambigue : chemin brut
-                if resolved != path:
-                    raccordes += 1
-            else:
-                resolved = path              # incarnation vivante : son propre nom
-            vus[resolved] = True
-        for path in supprimees:
-            # Une suppression EST le renommage : le chemin disparu porte
-            # l'historique de son successeur.
-            resolved = _resolve_current_path(
-                path, aliases, alive, edges, _entry_mark(path, index),
-            )
-            if resolved is None:
-                resolved = path
-            if resolved != path:
-                raccordes += 1
-            vus.setdefault(resolved, False)
-
-        for resolved, direct in vus.items():
-            if not resolved.startswith(prefix):
-                continue
-            rel = resolved[len(prefix):].replace("\\", "/")
-            entry = metadata.get(rel)
-            if entry is None:
-                entry = metadata[rel] = {
-                    "last_validation": "",
-                    "last_validator": "",
-                    "issues_prs": [],
-                    "revisions": 0,
-                    "_authors": set(),
-                    "_issues": [],
-                    "_alias_issues": [],
-                    "_last_any": ("", ""),
-                }
-            entry["revisions"] += 1
-            entry["_authors"].add(commit["email"])
-            # `git log` rend du plus recent au plus ancien : le dernier commit
-            # vu pour un chemin est donc le plus ancien.
-            entry["first_commit"] = commit["date"]
-            entry["_first_sha"] = commit["sha"]
-            if not entry["_last_any"][0]:
-                entry["_last_any"] = (commit["date"], commit["email"])
-            if direct:
-                # Le commit touche le chemin LUI-MEME : c'est lui qui date la
-                # derniere validation et qui porte les issues du carnet.
-                if not entry["last_validation"]:
-                    entry["last_validation"] = commit["date"]
-                    entry["last_validator"] = commit["email"]
-                    entry["_issues"] = list(issue_nums)
-            else:
-                # Le commit touche un CHEMIN ANCIEN : il compte pour le
-                # chemin courant (revisions, auteurs, premiere revision), et
-                # ses issues rattachent aussi a ce carnet.
-                for num in issue_nums:
-                    if num not in entry["_alias_issues"]:
-                        entry["_alias_issues"].append(num)
-
-    # Un renommage que rien ne raccorde : le carnet porte le nom nouveau, son
-    # historique est sous l'ancien nom, et le registre ne dit rien de ce
-    # lien. La chaine n'est donc pas etablie -- l'etat sera visible, jamais un
-    # COMPLETE silencieux.
-    rattachements, orphelins = _unresolved_renames(commits, aliases, alive)
-    for resolved in rattachements:
-        rel = resolved[len(prefix):].replace("\\", "/")
-        entry = metadata.get(rel)
-        if entry is not None:
-            entry["history_unresolved_rename"] = True
-    non_resolus = set(rattachements.values()) | orphelins
-
-    grafts = shallow_boundaries()
-    truncated_count = 0
-    for entry in metadata.values():
-        entry["authors"] = len(entry.pop("_authors"))
-        first_sha = entry.pop("_first_sha", "")
-        # Les issues du carnet : celles de son dernier commit, plus celles des
-        # commits qui touchaient ses chemins anciens (le renommage et ce qui
-        # l'a precede). Sans renommage, la liste est celle d'avant.
-        issues = list(entry.pop("_issues"))
-        for num in entry.pop("_alias_issues"):
-            if num not in issues:
-                issues.append(num)
-        entry["issues_prs"] = [f"#{n}" for n in issues[:5]]
-        last_any = entry.pop("_last_any")
-        if not entry["last_validation"]:
-            entry["last_validation"], entry["last_validator"] = last_any
-        # Un notebook est coupe si son PROPRE plus vieux commit est une
-        # frontiere de greffe : l'historique s'y arrete faute d'objets, pas
-        # faute de commits. `grafts is None` (question impossible) est traite
-        # comme coupe -- fail-closed.
-        entry["history_truncated"] = grafts is None or first_sha in grafts
-        truncated_count += entry["history_truncated"]
-    if truncated_count:
-        print(f"Git metadata: {truncated_count} notebook(s) a historique COUPE "
+    if report.truncated_count:
+        print(f"Git metadata: {report.truncated_count} notebook(s) a historique COUPE "
               "-- resource_cost.creation y rendra UNKNOWN/TRUNCATED")
-    if raccordes:
-        print(f"Git metadata: {raccordes} commit(s) raccorde(s) a travers un "
+    if report.raccordes:
+        print(f"Git metadata: {report.raccordes} commit(s) raccorde(s) a travers un "
               "renommage -- l'historique precede le carnet renomme")
-    if non_resolus:
-        print(f"Git metadata: {len(non_resolus)} notebook(s) ont un renommage "
+    if report.non_resolus:
+        print(f"Git metadata: {len(report.non_resolus)} notebook(s) ont un renommage "
               "NON RACCORDE (absent du registre, non exact) -- "
               "resource_cost.creation y rendra UNRESOLVED_RENAME")
-        if orphelins:
-            print(f"Git metadata: {len(orphelins)} de ces renommages sont ORPHELINS "
+        if report.orphelins:
+            print(f"Git metadata: {len(report.orphelins)} de ces renommages sont ORPHELINS "
                   "-- aucun carnet actuel n'est identifiable : le registre ne "
                   "dit pas par quel nom le carnet a ete renomme")
 
     # Emitted on every run so a healthy pass is legible too: a low
     # "Preserved curated fields" count only means something next to the number
     # of notebooks git actually dated here.
-    print(f"Git metadata: {len(metadata)} notebooks dates en {elapsed:.1f}s")
-    return metadata
+    print(f"Git metadata: {len(report.metadata)} notebooks dates en {elapsed:.1f}s")
+    return report.metadata
 
 
 def get_head_sha() -> str:
@@ -1225,17 +780,6 @@ def sanitize_title(title: str) -> str:
     title = _EMOJI_RE.sub("", title)
     title = _NOTEBOOK_PREFIX_RE.sub("", title)
     return " ".join(title.split())
-
-
-def truncate_at_word(text: str, limit: int) -> str:
-    """Truncate on a word boundary with an ellipsis instead of mid-word cuts."""
-    if len(text) <= limit:
-        return text
-    cut = text[: limit + 1]
-    boundary = cut.rfind(" ")
-    if boundary <= 0:
-        return text[:limit] + "…"
-    return cut[:boundary].rstrip() + "…"
 
 
 def extract_title(notebook: dict) -> str:
@@ -2665,72 +2209,27 @@ def scan_all_notebooks(
     return entries
 
 
-# Bucket label for notebooks that live directly at serie root (no sous-serie).
-ROOT_BUCKET = "Racine"
+def _existing_notebook_links(entries: list[dict], root: Path) -> set[str]:
+    """Les cibles de lien presentes sur le disque.
 
+    Ce qui parle au disque reste dans l'organe (#26364, tranche T7) : le
+    module pur ne regarde rien, il recoit la liste des cibles presentes et
+    decide de la mise en page. `root` est la racine sous laquelle les
+    cibles sont cherchees -- le depot, ou une racine de test.
 
-def _md_escape_cell(text: str) -> str:
-    """Escape Markdown-sensitive characters inside a table cell (#15490).
-
-    Pipes break the cell, backticks switch to code spans, square brackets open
-    link syntax -- all three appear in real notebook titles/kernels.
-    Backslash is escaped first so it cannot counterfeit the other escapes.
+    Le prefixe des liens est celui du dossier des carnets
+    (`MyIA.AI.Notebooks/`) : les chemins d'entree sont relatifs a ce
+    dossier, l'artefact Markdown vit a la racine du depot.
     """
-    text = text.replace("\\", "\\\\")
-    text = text.replace("|", "\\|")
-    text = text.replace("`", "\\`")
-    text = text.replace("[", "\\[")
-    text = text.replace("]", "\\]")
-    return text
-
-
-def _md_href(path: str) -> str:
-    """Percent-encode a repo-relative path for use as a Markdown href.
-
-    Spaces, accents and parentheses must not leak into the URL: GitHub would
-    break the link at the first space. '/' stays literal (path separators).
-    '&' also stays literal: it is a legal URL sub-delim that Markdown handles
-    raw, and Quarto's link resolver does NOT decode %26 -- encoding it broke
-    the 3 ML.Net `Data&Features` links at render time (measured, #15490).
-    """
-    return quote(path, safe="/&")
-
-
-def _serie_buckets(items: list[dict]) -> list[tuple[str, list[dict]]]:
-    """Group a serie's entries by full sous-serie path; root notebooks under Racine.
-
-    Le bucket est le CHEMIN COMPLET de sous-série (#24994) : un carnet
-    ``Serie/A/B/nb.ipynb`` vit sous ``A/B``, pas sous ``A`` -- chaque niveau de
-    l'arbre reste visible jusqu'au carnet, et les buckets restent disjoints
-    (leur somme réconcilie le total de la série, cf l'assertion des tests).
-    Markdown plafonne les headings à h6 alors que l'arbre réel descend à 5
-    niveaux de sous-série (mesuré #24994) : une heading par bucket portant le
-    chemin complet tient à toute profondeur, là où des headings imbriqués par
-    niveau casseraient. Les entrées synthétiques qui ne portent que
-    ``sous_serie`` (tests, consommateurs tiers) retombent sur ce champ.
-
-    Deterministic order: Racine first, then paths alphabetically
-    (case-insensitive, exact case as tiebreaker).
-    """
-    buckets: dict[str, list[dict]] = {}
-    for e in items:
-        name = e.get("sous_serie_path") or e.get("sous_serie") or ROOT_BUCKET
-        buckets.setdefault(name, []).append(e)
-    return sorted(
-        buckets.items(),
-        key=lambda kv: (kv[0] != ROOT_BUCKET, kv[0].lower(), kv[0]),
-    )
-
-
-def _serie_order(by_serie: dict[str, list[dict]]) -> list[str]:
-    """SERIES_ORDER first (only series present), then the rest, sorted.
-
-    A serie absent from SERIES_ORDER used to be silently dropped from the
-    report; it must still render (#15490).
-    """
-    listed = [s for s in SERIES_ORDER if s in by_serie]
-    rest = sorted(s for s in by_serie if s not in SERIES_ORDER)
-    return listed + rest
+    presents: set[str] = set()
+    for e in entries:
+        path = e.get("path")
+        if not path:
+            continue
+        rel_link = catalog_md.notebook_rel_link(path, NOTEBOOKS_DIR.name)
+        if (root / rel_link).exists():
+            presents.add(rel_link)
+    return presents
 
 
 def generate_markdown_report(entries: list[dict], repo_root: Path | None = None) -> str:
@@ -2753,150 +2252,31 @@ def generate_markdown_report(entries: list[dict], repo_root: Path | None = None)
         ``(missing)`` marker otherwise) DISTINCT from the pedagogical title.
 
     ``repo_root=None`` checks targets against the module's REPO_ROOT.
+
+    Ce qui se REND vit dans ``scripts/ci/catalog_markdown_report.py``
+    (#26364, tranche T7) : le module pur ne parle ni au disque, ni a
+    l'horloge, ni au journal. L'organe garde ce qui parle au disque --
+    l'existence des cibles des liens -- et passe le reste au module.
     """
     root = Path(repo_root) if repo_root is not None else REPO_ROOT
-    ordered = sorted(entries, key=lambda e: e.get("path", ""))
 
-    by_serie: dict[str, list[dict]] = {}
-    status_counts: dict[str, int] = {}
-    maturity_counts: dict[str, int] = {}
-    for e in ordered:
-        by_serie.setdefault(e["serie"], []).append(e)
-        status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-        m = e.get("maturity", "UNKNOWN")
-        maturity_counts[m] = maturity_counts.get(m, 0) + 1
+    # Ce qui parle au disque reste ici ; ce qui se REND part dans le module
+    # pur. Les cibles presentes sont mesurees UNE fois, avant le rendu.
+    existing_links = _existing_notebook_links(entries, root)
 
-    lines = [
-        # Quarto takes the browser-tab title from frontmatter pagetitle;
-        # without it the rendered page is titled by its file slug
-        # ("course_catalog.generated", measured 03/11 on #10921 criterion 5).
-        # The README pages get theirs from hand-written frontmatter (#24259);
-        # this file is generated, so the generator owns its title.
-        "---",
-        "pagetitle: \"CoursIA Notebook Catalog\"",
-        "---",
-        "",
-        # Page-scoped responsive guard: the 8-column notebook tables are wider
-        # than a ~400px viewport; without this rule the PAGE itself scrolls
-        # horizontally on mobile (measured: 904px scrollWidth at 400px). The
-        # style only ships in this generated page, so the rest of the Quarto
-        # site is untouched. GitHub MD rendering sanitizes <style> -- harmless.
-        "<style>",
-        "/* Wide catalog tables scroll inside the page -- never widen the page (#15490). */",
-        "#quarto-document-content table { display: block; overflow-x: auto; }",
-        "</style>",
-        "",
-        "# CoursIA Notebook Catalog",
-        "",
-        f"Total notebooks: {len(ordered)}",
-        "",
-        "## Status Summary",
-        "",
-    ]
-    for status in sorted(status_counts):
-        lines.append(f"- **{status}**: {status_counts[status]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
+    # L'ordre de publication des entrees est une regle du module : il trie
+    # par chemin, donc la page ne depend pas de l'ordre de l'appelant. Les
+    # lignes « Technology Summary » sont rendues par le module pur
+    # `catalog_technologies` ; leur compte ne depend pas de l'ordre.
+    ordered = catalog_md.order_entries(entries)
 
-    # Par technologie, pas par alias de noyau (#29416) ; le noyau brut reste lisible.
-    lines.extend(technology_summary_lines(ordered))
-
-    lines.extend(["", "## Maturity Summary", ""])
-    for maturity in sorted(maturity_counts):
-        lines.append(f"- **{maturity}**: {maturity_counts[maturity]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
-
-    series = _serie_order(by_serie)
-
-    # Aggregate serie/sous-serie table: every row is a disjoint bucket, so the
-    # column sums to the grand total exactly (asserted in tests).
-    lines.extend(["", "## Series / Sub-series Totals", ""])
-    lines.append("| Series | Sub-series | Notebooks |")
-    lines.append("|--------|-----------|-----------|")
-    for serie in series:
-        for bucket_name, bucket_items in _serie_buckets(by_serie[serie]):
-            lines.append(
-                f"| {_md_escape_cell(serie)} | {_md_escape_cell(bucket_name)} "
-                f"| {len(bucket_items)} |"
-            )
-    lines.append(f"| **TOTAL** | | **{len(ordered)}** |")
-
-    lines.extend(["", "## By Series", ""])
-    for serie in series:
-        items = by_serie[serie]
-        statuses: dict[str, int] = {}
-        maturities: dict[str, int] = {}
-        for e in items:
-            statuses[e["status"]] = statuses.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturities[m] = maturities.get(m, 0) + 1
-        status_str = ", ".join(
-            f"{_md_escape_cell(s)}:{c}" for s, c in sorted(statuses.items())
-        )
-        mat_str = ", ".join(
-            f"{_md_escape_cell(m)}:{c}" for m, c in sorted(maturities.items())
-        )
-        lines.append(f"### {serie} ({len(items)} notebooks) — {status_str} | {mat_str}")
-        lines.append("")
-        for bucket_name, bucket_items in _serie_buckets(items):
-            lines.append(f"#### {bucket_name} ({len(bucket_items)})")
-            lines.append("")
-            lines.append(
-                "| # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |"
-            )
-            lines.append(
-                "|---|----------|-------|--------|--------|----------|------------|----------|----------|-------|"
-            )
-            for i, e in enumerate(bucket_items, 1):
-                basename = Path(e["path"]).name if e.get("path") else ""
-                # Entry paths are relative to MyIA.AI.Notebooks/, but the MD
-                # artifact lives at repo root: the href AND the existence
-                # check both need the MyIA.AI.Notebooks/ prefix.
-                rel_link = (
-                    f"{NOTEBOOKS_DIR.name}/{e['path']}" if e.get("path") else ""
-                )
-                target = root / rel_link if rel_link else None
-                if target is not None and target.exists():
-                    notebook_cell = (
-                        f"[{_md_escape_cell(basename)}]({_md_href(rel_link)})"
-                    )
-                else:
-                    # Missing target: a link would 404 the rendered page --
-                    # keep the basename visible and SIGNAL the absence.
-                    notebook_cell = f"{_md_escape_cell(basename)} *(missing)*"
-                title = _md_escape_cell(truncate_at_word(e["title"], 50))
-                kernel = _md_escape_cell(truncate_at_word(e["kernel"], 30))
-                status_cell = _md_escape_cell(str(e.get("status", "")))
-                maturity_cell = _md_escape_cell(
-                    str(e.get("maturity", "UNKNOWN"))
-                )
-                duration_cell = _md_escape_cell(
-                    str(e.get("duree_estimee", ""))
-                )
-                owner_cell = _md_escape_cell(
-                    str(e.get("owner_logique", ""))
-                )
-                lines.append(
-                    f"| {i} | {notebook_cell} | {title} | {kernel} "
-                    f"| {status_cell} | {maturity_cell} | "
-                    f"{_md_escape_cell(str(e.get('difficulte') or '—'))} | "
-                    f"{_md_escape_cell(str(e.get('recherche') or '—'))} | "
-                    f"{duration_cell} | {owner_cell} |"
-                )
-            lines.append("")
-
-    # Requirements summary
-    req_counts = {
-        "API": sum(1 for e in entries if e["requires_api"]),
-        "GPU": sum(1 for e in entries if e["requires_gpu"]),
-        "Cloud": sum(1 for e in entries if e["requires_cloud"]),
-        "WSL": sum(1 for e in entries if e["requires_wsl"]),
-        "Local": sum(1 for e in entries if e["executable_locally"]),
-    }
-    lines.extend(["", "## Requirements", ""])
-    for req, count in req_counts.items():
-        lines.append(f"- **{req}**: {count} notebooks")
-
-    return "\n".join(lines)
+    return catalog_md.render_markdown_report(
+        ordered,
+        technology_lines=technology_summary_lines(ordered),
+        existing_links=existing_links,
+        series_order=SERIES_ORDER,
+        notebooks_dir_name=NOTEBOOKS_DIR.name,
+    )
 
 
 def main():

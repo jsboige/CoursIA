@@ -122,6 +122,12 @@ ACTIONS = (
     # mesure les deux sens, une entree declaree sans usage est un « obsolete ».
     "github/codeql-action/init@v4",
     "github/codeql-action/analyze@v4",
+    # #30383 : la publication SARIF est sortie du job d'analyse pour survivre a
+    # un echec d'upload (deux etapes `upload-sarif@v4`, une par matrice). Sans
+    # cette entree, le job retombe sur le telechargement a la volee de codeload
+    # -- la meme archive que `init` et `analyze` (un seul depot a cacher, mais
+    # trois formes `uses:` a declarer, cf #19658).
+    "github/codeql-action/upload-sarif@v4",
     "marocchino/sticky-pull-request-comment@v2",
 )
 

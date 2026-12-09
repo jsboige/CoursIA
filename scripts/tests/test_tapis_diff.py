@@ -27,7 +27,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coordination import tapis_diff as td
+from coordination import tapis_lisibles as tl
+from coordination import tapis_perimetre as tp
 from coordination import tapis_qualification as tq
+from coordination.tapis_marqueurs import evenements
 from coordination.tapis_preuve import Preuve
 
 NOW = datetime(2026, 11, 18, 9, 0, tzinfo=UTC)
@@ -257,3 +260,90 @@ def test_un_marqueur_sans_paths_ne_livrait_plus_l_issue(monkeypatch):
         [7], LANE, NOW, 45, [], _run, preuve=lambda pr: _preuve(COMPLET))
     assert [e.numero for e in servis] == [7], "l'issue reste dans la rotation"
     assert 7 not in ecartees
+
+
+# ======================================================================
+# Tranche 2 de #24461 -- quelles livraisons la preuve a le droit de lire.
+# ======================================================================
+
+#: Une relecture de critere : un `[DELIVERED]` **sans PR designee** (forme
+#: mesuree sur #24995 le 22/11). Aucun diff ne peut le verifier.
+SANS_PR = ("[DELIVERED] lane myia-po-2024:CoursIA -- relecture du critere 4 "
+           "rendue -- paths: docs/curriculum/taxonomy/search.json")
+
+#: Une retractation : elle desarme les livraisons qui la precedent.
+REVOCATION = ("[NOT-DELIVERED] lane myia-ai-01:CoursIA-2 -- la preuve ne tient "
+              "plus : la PR a ete fermee sans fusion")
+
+#: Un claim de dispatch : aucune clause de perimetre, donc l'issue entiere,
+#: meme mele aux claims bornes d'autres lanes (#24012, #25644).
+CLAIM_GLOBAL = ("[CLAIMED] lane myia-po-2024:CoursIA -- prise en charge au "
+                "dispatch, perimetre a preciser")
+
+
+class _Etat:
+    """L'ecart d'une issue, tel que `decider` le lit et le reecrit."""
+
+    def __init__(self, numero: int = 7, ecart: str | None = "LIVREE"):
+        self.numero, self.ecart, self.motif, self.notes = numero, ecart, "", []
+
+
+def _decider(commentaires: list[dict], code: str | None = "LIVREE", preuve=None):
+    e = _Etat(ecart=code)
+    rendu = td.decider(e, commentaires, code, preuve or (lambda pr: _preuve(COMPLET)))
+    return e, rendu
+
+
+def test_une_relecture_de_critere_sans_pr_ne_leve_pas_la_preuve_qui_la_precede():
+    """#24461 tranche 2, cas #24995 : la relecture de critere du 22/11 ne
+    designe aucune PR. La livraison verifiable qui la precede reste la preuve
+    -- l'issue est livree, elle ne revient pas dans la rotation."""
+    comments = _issue(MARQUEUR, autres=[ATTRIBUTION_EGALE, SANS_PR])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu == "LIVREE", e.notes
+    assert "couvre" in e.motif
+    assert e.ecart == "LIVREE"
+
+
+def test_un_marqueur_sans_pr_seul_ne_prouve_rien_et_le_dit():
+    """Sans livraison verifiable, rien n'est prouve -- et la note dit
+    pourquoi : ni PR designee, ni perimetre, ou retractation."""
+    e, rendu = _decider(_issue(SANS_PR)["comments"])
+    assert rendu is None
+    assert e.ecart is None
+    assert any("aucune livraison verifiable" in n for n in e.notes), e.notes
+
+
+def test_une_revocation_desarme_la_livraison_qui_la_precede():
+    """Un `[NOT-DELIVERED]` posterieur defait la livraison d'avant : sans
+    cette borne, la voie unique lirait une preuve que le fil a retiree."""
+    comments = _issue(MARQUEUR, autres=[ATTRIBUTION_EGALE, REVOCATION])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert e.ecart is None
+    assert any("aucune livraison verifiable" in n for n in e.notes), e.notes
+
+
+def test_un_claim_sans_perimetre_mele_rend_l_attribution_globale():
+    """#24461 tranche 2, cas #24012/#25644 : un claim sans clause attribue
+    l'issue entiere (`check_lane_claim` le lit epic-wide) ; mele aux claims
+    bornes, il ne disparait pas de l'union."""
+    evts = evenements([
+        {"created_at": "2026-11-10T00:00:00Z", "body": ATTRIBUTION_EGALE},
+        {"created_at": "2026-11-11T00:00:00Z", "body": CLAIM_GLOBAL},
+    ])
+    assert tp.attribution(evts) == []
+    assert tl.lanes_sans_perimetre(evts) == ["myia-po-2024:CoursIA"]
+
+
+def test_l_attribution_globale_nomme_la_lane_a_amender():
+    """La note ne se contente pas de « global » : elle nomme la lane dont le
+    claim n'a pas de perimetre, et l'acte qui le repare."""
+    comments = _issue(MARQUEUR,
+                      autres=[ATTRIBUTION_EGALE, CLAIM_GLOBAL])["comments"]
+    e, rendu = _decider(comments)
+    assert rendu is None, e.notes
+    assert 7 not in (e.ecart,), "l'issue reste dans la rotation"
+    note = next(n for n in e.notes if "attribution globale" in n)
+    assert "myia-po-2024:CoursIA" in note, note
+    assert "amender" in note, note

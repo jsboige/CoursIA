@@ -276,3 +276,234 @@ def test_le_controle_negatif_de_l_issue_ne_signale_pas_cooperative_games():
         "MyIA.AI.Notebooks/GameTheory/cooperative_games/__init__.py"
         not in orphelins
     )
+
+
+def test_un_module_charge_par_importlib_est_expose(tmp_path):
+    """Regle 4 : `spec_from_file_location("coeur", "coeur.py")` expose `coeur`.
+
+    Le carnet ne fait pas `import coeur` : il charge le fichier par son
+    chemin. Sans la regle 4, `coeur.py` serait declare invisible.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        [
+            "import importlib.util",
+            "_spec = importlib.util.spec_from_file_location('coeur', 'coeur.py')",
+        ],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/coeur.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/coeur.py" in rapport["exposes"]
+    assert rapport["orphelins_total"] == 0
+
+
+def test_un_litteral_cite_dans_un_message_n_est_pas_une_exposition(tmp_path):
+    """CONTROLE NEGATIF de la regle 4 : une citation n'est pas un chargement.
+
+    Le carnet nomme `calcul.py` dans un message d'erreur, sans
+    aucun idiome de chargement. Le module reste invisible : l'organe ne
+    confond pas « le carnet parle de ce fichier » avec « le carnet
+    l'execute ». (Un module sous `data/` servirait mal ce controle : il est
+    classe support par la regle #29128 -- cf.
+    `test_un_generateur_sous_data_est_du_support`.)
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        ["raise FileNotFoundError('voir calcul.py')"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/calcul.py",
+            "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/calcul.py" in (
+        rapport["orphelins_non_couverts"]
+    )
+
+
+def test_une_cellule_magic_run_expose_le_script(tmp_path):
+    """Regle 4, voie TEXTE : `%run data/generateur.py` execute le fichier.
+
+    La cellule ne parse pas en Python ; le magic est lu en texte. C'est le
+    seul cas ou l'organe lit autre chose que des imports.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+        ["%run data/generateur.py"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/data/generateur.py",
+            "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/data/generateur.py" in rapport["exposes"]
+
+
+def test_un_litteral_ambigu_ne_resout_pas_tous_les_homonymes(tmp_path):
+    """Regle 4, precision : un nom de fichier ambigu ne resout rien.
+
+    Deux series portent un `coeur.py` charge par chemin. Le repli par nom
+    ne doit pas declarer les DEUX visibles : sans non-ambiguite, il ne
+    resout rien, et les deux restent signales (l'organe sous-signale
+    plutot que d'absoudre a tort).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(
+        racine,
+        "MyIA.AI.Notebooks/SerieA/Carnet.ipynb",
+        ["import importlib.util",
+         "_s = importlib.util.spec_from_file_location('coeur', 'coeur.py')"],
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/SerieA/coeur.py", "def f(): return 1")
+    _ecrire(racine, "MyIA.AI.Notebooks/SerieB/coeur.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    # L'ancre exacte du carnet resout SerieA, et seulement elle.
+    assert "MyIA.AI.Notebooks/SerieA/coeur.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/SerieB/coeur.py" not in rapport["exposes"]
+
+
+def test_un_chargement_litteral_se_transmet_comme_un_import(tmp_path):
+    """Regle 4, voie transitive : `a.py` lance `b.py`, `b.py` devient vu.
+
+    Le comparateur `run_comparison.py` est charge par un carnet puis lance
+    l'adaptateur `pymc_voi.py` par `subprocess` avec un chemin litteral :
+    la visibilite se transmet comme celle d'un import.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess, sys\n"
+        "def run():\n"
+        "    return subprocess.run([sys.executable, 'b.py'])\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/a.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["exposes"]
+
+
+def test_un_helper_local_qui_lance_subprocess_expose_son_argument(tmp_path):
+    """Regle 4, un saut : un module qui passe par `run_cmd(...)` autour de
+    `subprocess.run` charge bien le script qu'il nomme.
+
+    Mesure fondatrice : `Probas/DecisionTheory/voi/run_comparison.py` lance
+    `pymc_voi.py` par `run_cmd`, jamais par `subprocess` direct.
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess, sys\n"
+        "def run_cmd(cmd):\n"
+        "    return subprocess.run(cmd)\n"
+        "def compare():\n"
+        "    return run_cmd([sys.executable, 'b.py'])\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["exposes"]
+
+
+def test_un_litteral_d_une_autre_fonction_n_est_pas_un_chargement(tmp_path):
+    """Regle 4 bornee a l'UNITE dans un fichier `.py`.
+
+    Un module qui appelle `subprocess` ici et cite `b.py` dans un message
+    la-bas ne charge pas `b.py` : le garde s'applique par fonction, pas par
+    fichier (meme exigence que la cellule d'un carnet).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import a"])
+    _ecrire(
+        racine,
+        "MyIA.AI.Notebooks/Serie/a.py",
+        "import subprocess\n"
+        "def run():\n"
+        "    return subprocess.run(['ls'])\n"
+        "def message():\n"
+        "    return 'voir b.py'\n",
+    )
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/b.py", "def f(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/a.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/b.py" in rapport["orphelins_non_couverts"]
+
+
+def test_une_cellule_non_python_qui_lance_un_script_l_expose(tmp_path):
+    """Regle 4 hors Python (#29128) : une cellule C# qui COMPOSE un chemin et
+    LANCE un processus execute le script qu'elle nomme.
+
+    Mesure fondatrice : `Search/Part4-Metaheuristics/MGS-07-TSP.ipynb`
+    cellule 29 -- `Path.Combine(dir, "mgs_tsp_gateway_driver.py")`, garde
+    `File.Exists`, puis `new ProcessStartInfo` / `Process.Start`. La cellule
+    ne parse pas en Python : le nom est lu en TEXTE.
+    """
+    racine = _arbre(tmp_path)
+    cellule_csharp = (
+        'using System.Diagnostics;\n'
+        'using System.IO;\n'
+        'string dir = Directory.GetCurrentDirectory();\n'
+        'string candidate = Path.Combine(dir, "mgs_tsp_gateway_driver.py");\n'
+        'if (!File.Exists(candidate)) throw new FileNotFoundException('
+        '"mgs_tsp_gateway_driver.py introuvable");\n'
+        'var psi = new ProcessStartInfo { FileName = "python", '
+        'Arguments = candidate };\n'
+        'using (var proc = Process.Start(psi)) { proc.WaitForExit(); }\n'
+    )
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", [cellule_csharp])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/mgs_tsp_gateway_driver.py",
+            "def run(payload): return payload")
+    rapport = cpo.analyser(racine)
+    assert ("MyIA.AI.Notebooks/Serie/mgs_tsp_gateway_driver.py"
+            in rapport["exposes"])
+    assert rapport["orphelins_total"] == 0
+
+
+def test_une_cellule_non_python_qui_cite_le_nom_dans_une_exception_ne_l_expose_pas(
+        tmp_path):
+    """Le pendant negatif de la regle 4 hors Python : sans idiome de
+    composition ou de lancement, le nom reste une citation.
+
+    Un garde (`File.Exists`) et un message (`FileNotFoundException`) ne
+    chargent rien -- meme distinction que `open` en Python.
+    """
+    racine = _arbre(tmp_path)
+    cellule_csharp = (
+        'using System.IO;\n'
+        'if (!File.Exists("driver.py")) '
+        'throw new FileNotFoundException("driver.py introuvable");\n'
+    )
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", [cellule_csharp])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/driver.py",
+            "def run(payload): return payload")
+    rapport = cpo.analyser(racine)
+    assert ("MyIA.AI.Notebooks/Serie/driver.py"
+            in rapport["orphelins_non_couverts"])
+
+
+def test_un_generateur_sous_data_est_du_support(tmp_path):
+    """`**/data/**` est exclu de l'univers (#29128) : un repertoire de
+    donnees porte des fixtures et leurs generateurs, du support par
+    definition.
+
+    Mesure du 2026-12-05 : les deux seuls `.py` suivis sous un `data/` sont
+    des generateurs (`generer_demandes_credit.py`,
+    `frontieres-learned-inputs/generate_inputs.py`).
+    """
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb", ["import serie"])
+    _ecrire(racine, "MyIA.AI.Notebooks/Serie/serie.py", "def f(): return 1")
+    _ecrire(racine,
+            "MyIA.AI.Notebooks/Serie/data/generate_inputs.py",
+            "def main(): pass")
+    rapport = cpo.analyser(racine)
+    assert rapport["orphelins_total"] == 0
+    assert all("generate_inputs.py" not in p
+               for p in rapport["orphelins_non_couverts"]
+               + rapport["orphelins_fond"])
+    # Le generateur reste dans l'univers -- il est seulement classe support.
+    assert rapport["modules_support_exclus"] >= 1

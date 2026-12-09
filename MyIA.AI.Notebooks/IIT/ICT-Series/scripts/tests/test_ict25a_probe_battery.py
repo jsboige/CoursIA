@@ -370,7 +370,14 @@ def test_le_runner_branche_le_plan_du_contrat():
     assert "plan_instrumentation(" in source
     assert "from ict25a_probe_battery import" in source
     assert "instr=instr" in source
-    assert "_instrumenter(" in source
+    # Le runner 2 Go consomme l'organe partage avec le runner 0,5 Go : une
+    # copie locale du contrat laisserait deux series -- une par runner -- dont
+    # la comparabilite n'est garantie par personne.
+    assert "from ict25_instrumentation import" in source
+    assert "echantillonner_etape(" in source
+    assert "creer_callback(" in source
+    assert "def _instrumenter(" not in source
+    assert "class _InstrumentationParCheckpoint" not in source
     assert "save_strategy=save_strategy" in source
 
 
@@ -431,11 +438,16 @@ def test_le_runner_echantillonne_a_chaque_sauvegarde():
     test CPU. Le controle porte donc sur le texte du runner ( meme convention
     que `test_le_runner_branche_le_plan_du_contrat` ).
     """
-    source = (SCRIPTS / "ict25a_scaleup_grpo.py").read_text(encoding="utf-8")
-    assert "class _InstrumentationParCheckpoint(TrainerCallback)" in source
-    assert "def on_save(self, args, state, control, **kwargs):" in source
-    assert "trainer.add_callback(instrumentation)" in source
-    assert "instrumenter_au_pas(" in source
+    runner = (SCRIPTS / "ict25a_scaleup_grpo.py").read_text(encoding="utf-8")
+    assert "trainer.add_callback(instrumentation)" in runner
+    assert "creer_callback(" in runner
+    # La callback elle-meme vit dans l'organe partage : c'est elle qui porte
+    # le point de rendez-vous des checkpoints du trainer (`on_save`), et le
+    # contrat d'echantillonnage qu'elle appelle.
+    module = (SCRIPTS / "ict25_instrumentation.py").read_text(encoding="utf-8")
+    assert "class _InstrumentationParCheckpoint(TrainerCallback)" in module
+    assert "def on_save(self, args, state, control, **kwargs):" in module
+    assert "instrumenter_au_pas(" in module
     # l'echantillonnage se fait en mode evaluation : le dropout du chemin LoRA
     # ne doit pas polluer un artefact mesure
-    assert "model.eval()" in source
+    assert "model.eval()" in module

@@ -122,15 +122,24 @@ def lire_prs_ouvertes(run: Run = run_defaut, depot: str = DEPOT_GH,
         texte = _appel(run, argv, "prs_ouvertes", page,
                        timeout=_timeout(echeance, TIMEOUT_S_CORPS)) or _appel(
             run, argv, "prs_ouvertes", page, timeout=_timeout(echeance, TIMEOUT_S_CORPS))
+        if not texte or not texte.strip():
+            raise LectureIncomplete(
+                "prs_ouvertes", page,
+                "deux appels SANS REPONSE (timeout ou 502/504) : le budget de "
+                "commande est epuise ou le service est indisponible")
         try:
-            chunk = json.loads(texte or "")
+            chunk = json.loads(texte)
+        except ValueError as exc:
+            raise LectureIncomplete("prs_ouvertes", page,
+                                    f"reponse illisible : {exc}") from exc
+        try:
             rows.extend({**{k: pr.get(k) or "" for k in _PR_TEXTE}, "number": pr["number"],
                          "draft": bool(pr.get("draft")), "merged_at": pr.get("merged_at"),
                          "head": (pr.get("head") or {}).get("ref") or "",
                          "author": (pr.get("user") or {}).get("login") or ""} for pr in chunk)
-        except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            cause = f"panne ou reponse illisible : {exc}"
-            raise LectureIncomplete("prs_ouvertes", page, cause) from exc
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise LectureIncomplete("prs_ouvertes", page,
+                                    f"reponse illisible : {exc}") from exc
         if len(chunk) < 100:
             return rows
     raise LectureIncomplete("prs_ouvertes", PAGES_PRS_MAX, "plus de pages que le plafond")

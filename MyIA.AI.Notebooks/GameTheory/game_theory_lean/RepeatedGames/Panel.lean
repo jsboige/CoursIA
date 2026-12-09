@@ -12,8 +12,9 @@ import RepeatedGames.Discounting
   existant de la série (`PrisonersDilemma`, `coopValue`, seuil critique).
   Énoncés validés par ai-01 au préalable (arbitrage 2026-11-05T00:31:43Z).
 
-  Chaque terrain porte un `sorry` ancré `[LEAN-ANCHOR-DECLARED]` : l'énoncé
-  est complet, le `sorry` ne remplace que la preuve.
+  Chaque terrain est posé avec un `sorry` ancré `[LEAN-ANCHOR-DECLARED]` :
+  l'énoncé est complet, le `sorry` ne remplace que la preuve. P1 et P2 sont
+  désormais prouvés ; seul P3 garde son ancre.
 
   Les routes de preuve de référence ne figurent pas dans ce fichier. Il est
   lu par le prover : y écrire une route reviendrait à lui fournir la
@@ -49,7 +50,7 @@ consignée dans le fil de la PR #24730 (c.6648328912) et n'est pas écrite
 ici, ce fichier étant lu par le prover. -/
 theorem panel_pd_threshold_half :
     (panelPD.T - panelPD.R) / (panelPD.T - panelPD.P) = 1 / 2 := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  norm_num [panelPD]
 
 /-! ## Terrain P2 — statique comparative de la punition
 
@@ -64,7 +65,10 @@ par le prover. -/
 theorem panel_harsher_punishment_lowers_threshold
     (T R P₁ P₂ : ℝ) (hTR : R < T) (hP : P₂ ≤ P₁) (hTP : P₁ < T) :
     (T - R) / (T - P₂) ≤ (T - R) / (T - P₁) := by
-  sorry  -- [LEAN-ANCHOR-DECLARED]
+  have hpos1 : 0 < T - P₁ := by linarith
+  have hpos2 : 0 < T - P₂ := by linarith
+  field_simp [hpos1, hpos2]
+  nlinarith [hP, hTR]
 
 /-! ## Terrain P3 — convergence horizon fini vers la perpétuité
 

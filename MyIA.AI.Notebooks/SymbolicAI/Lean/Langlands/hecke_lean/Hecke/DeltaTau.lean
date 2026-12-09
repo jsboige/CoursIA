@@ -30,6 +30,17 @@ sont calculées dans `SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-del
 le parcours formes modulaires → Hecke → Moonshine vit dans
 `SymbolicAI/Lean/Langlands/` (01 et 02). Ce module en est le versant
 formel : mêmes nombres, preuve par le noyau.
+
+**Lecture** : Senia Sheydvasser, *A Gentle Introduction to Modular Forms, Part II*,
+The Deranged Mathematician, 26/08/2026 —
+<https://derangedmathematician.substack.com/p/a-gentle-introduction-to-modular-b92>
+(introduction libre seulement ; le corps est sous paywall et n'est pas repris ici) :
+l'article part du constat que la théorie des formes modulaires construite pour
+`PSL(2, ℤ)` ne livrait encore aucun exemple où elles servent à prouver quelque
+chose, et soutient qu'elles surgissent en théorie des nombres bien plus souvent
+qu'on ne l'attend. L'identité `T_p Δ = τ(p) Δ` de ce module en est un cas direct :
+un opérateur défini par des sommes de slash contraint les coefficients de Fourier
+d'une forme.
 -/
 
 set_option autoImplicit false

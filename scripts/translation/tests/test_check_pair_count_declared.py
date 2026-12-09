@@ -298,8 +298,9 @@ class TestIntegration:
         ).stdout.strip()
         r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
         # No FR source in head -> not a pair, ignored.
-        assert r.pair_changes == []
-        assert r.rouge is False
+        assert len(r.pair_changes) == 1
+        assert r.pair_changes[0].status == "orphan_added"
+        assert r.rouge is True
 
     def test_renamed_pair_no_constant_change(self):
         # Rename an existing _en.ipynb (R status) without bumping the constant.
@@ -322,7 +323,8 @@ class TestIntegration:
         # FR source for Foo2 is NOT in head (only Foo.ipynb is). So the
         # guard considers this a rename that does NOT form a valid pair
         # at head -- no pair change recorded.
-        assert r.rouge is False or len(r.pair_changes) == 0
+        assert r.rouge is True
+        assert r.pair_changes[0].status == "orphan_added"
 
     def test_full_pair_rename_is_green_without_bump(self):
         # #21391 reproduction (PRs #22932/#22670): the FR source AND its
@@ -493,3 +495,133 @@ class TestAcceptance:
         # is not on the head side of the diff.
         assert len(r.pair_changes) == 1
         assert r.pair_changes[0].stem == "Real"
+
+# #30231 : temoins sur les deux arbres Git, sans lecture des carnets.
+def _commit_test(repo, label):
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", label], cwd=repo, check=True)
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+
+
+def test_source_seule_supprimee_et_both_supprimes():
+    for remove_translation in (False, True):
+        repo = _make_repo()
+        base = _add_pair(repo, "Foo")
+        root = repo / "MyIA.AI.Notebooks" / "Translation"
+        (root / "Foo.ipynb").unlink()
+        if remove_translation:
+            (root / "Foo_en.ipynb").unlink()
+        head = _commit_test(repo, "remove source")
+        r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
+        assert [(x.status, x.stem) for x in r.pair_changes] == [
+            ("removed" if remove_translation else "orphaned", "Foo")]
+        assert r.rouge
+
+
+def test_source_ajoutee_pour_traduction_existante():
+    repo = _make_repo()
+    root = repo / "MyIA.AI.Notebooks" / "Translation"
+    root.mkdir(parents=True)
+    (root / "Foo_en.ipynb").write_text("translation")
+    base = _commit_test(repo, "orphan")
+    (root / "Foo.ipynb").write_text("source")
+    head = _commit_test(repo, "add source")
+    r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
+    assert [(x.status, x.stem) for x in r.pair_changes] == [("restored", "Foo")]
+    assert not r.rouge
+
+
+def test_remplacement_de_paire_sans_variation_du_compte():
+    repo = _make_repo()
+    base = _add_pair(repo, "Foo")
+    root = repo / "MyIA.AI.Notebooks" / "Translation"
+    (root / "Foo.ipynb").unlink()
+    (root / "Foo_en.ipynb").unlink()
+    (root / "Bar.ipynb").write_text("nouvelle source differente")
+    (root / "Bar_en.ipynb").write_text("nouvelle traduction differente")
+    head = _commit_test(repo, "replace pair")
+    r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
+    assert sorted(x.status for x in r.pair_changes) == ["added", "removed"]
+    assert not r.rouge
+
+
+def test_scope_renommage_et_langues_du_compte():
+    repo = _make_repo()
+    base = _add_pair(repo, "Foo")
+    root = repo / "MyIA.AI.Notebooks" / "Translation"
+    (root / "Foo.ipynb").rename(root / "Bar.ipynb")
+    (root / "Foo_en.ipynb").rename(root / "Bar_en.ipynb")
+    (root / "Bar_es.ipynb").write_text("hors compte en/ru")
+    head = _commit_test(repo, "rename")
+    r = check_pair_count_declared(base, head, paths=["MyIA.AI.Notebooks/Translation/**"],
+                                  repo_root=repo, do_disk_count=False)
+    assert len(r.pair_changes) == 1 and r.pair_changes[0].status == "renamed"
+    assert not r.rouge
+    r = check_pair_count_declared(base, head, paths=["MyIA.AI.Notebooks/Elsewhere/"],
+                                  repo_root=repo, do_disk_count=False)
+    assert not r.pair_changes and not r.rouge
+
+
+def test_cli_json_suppression_source(tmp_path):
+    import json
+    repo = _make_repo()
+    base = _add_pair(repo, "Foo")
+    (repo / "MyIA.AI.Notebooks/Translation/Foo.ipynb").unlink()
+    head = _commit_test(repo, "remove source")
+    script = Path(__file__).resolve().parents[1] / "check_pair_count_declared.py"
+    result = subprocess.run([sys.executable, str(script), "--base", base, "--head", head,
+                             "--repo-root", str(repo), "--no-disk-count", "--json"],
+                            capture_output=True, text=True)
+    assert result.returncode == 1
+    report = json.loads(result.stdout)
+    assert report["pair_changes"][0]["status"] == "orphaned"
+
+
+def test_orpheline_comptee_par_le_vrai_controle_de_parite(tmp_path):
+    import json
+    import importlib.util
+    import check_translation_parity as parity
+    test_file = Path(__file__).with_name("test_check_translation_parity.py")
+    spec = importlib.util.spec_from_file_location("parity_acceptance_witness", test_file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    root = tmp_path / "repo"
+    root.mkdir()
+    notebook = json.dumps({"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5})
+    (root / "Foo.ipynb").write_text(notebook)
+    (root / "Foo_en.ipynb").write_text(notebook)
+    assert len(parity.discover_pairs(root, ["en", "ru"])) == 1
+    (root / "Foo.ipynb").unlink()
+    assert len(parity.discover_pairs(root, ["en", "ru"])) == 1
+    failures = module._collect_parity_failures(root, 1)
+    assert any("source unreadable" in failure for failure in failures)
+    assert not any("pair count drifted" in failure for failure in failures)
+
+
+def test_constante_de_tete_absente_ou_invalide_est_refusee():
+    for value in ("", "EXPECTED_PAIR_COUN = 0\n"):
+        repo = _make_repo()
+        base = _add_pair(repo, "Foo")
+        (repo / "MyIA.AI.Notebooks/Translation/Foo_en.ipynb").unlink()
+        (repo / CONSTANT_PATH).write_text(value)
+        head = _commit_test(repo, "bad constant")
+        r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
+        assert r.constant_change.new_value is None and r.rouge
+        from check_pair_count_declared import render_text
+        assert "absent ou invalide" in render_text(r, repo)
+
+
+def test_traduction_peut_etre_source_d_une_autre_langue():
+    repo = _make_repo()
+    _add_pair(repo, "Foo")
+    root = repo / "MyIA.AI.Notebooks/Translation"
+    (root / "Foo_en_ru.ipynb").write_text("deuxieme traduction")
+    (repo / CONSTANT_PATH).write_text("EXPECTED_PAIR_COUNT = 2\n")
+    base = _commit_test(repo, "nested translation")
+    (root / "Foo_en.ipynb").unlink()
+    (repo / CONSTANT_PATH).write_text("EXPECTED_PAIR_COUNT = 1\n")
+    head = _commit_test(repo, "remove intermediate source")
+    r = check_pair_count_declared(base, head, repo_root=repo, do_disk_count=False)
+    assert {(x.status, x.translation_path.split('/')[-1]) for x in r.pair_changes} == {
+        ("removed", "Foo_en.ipynb"), ("orphaned", "Foo_en_ru.ipynb")}
+    assert r.rouge

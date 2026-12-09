@@ -8,7 +8,7 @@ encode the verdicts measured firsthand on the #10928 sample (2026-08-14):
   - (#15621) the fixtures below build the classify() input BY HAND -- which is
     exactly how three verdicts stayed unreachable for weeks: the collector had
     been migrated to REST keys while main() kept reading GraphQL ones, and a
-    hand-built fixture cannot notice that. The `#15621` section at the end
+    hand-built fixture cannot notice that. The `#15621` section below
     therefore feeds classify() with the COLLECTOR'S OUTPUT (patched gh), never
     with a hand-built dict.
 
@@ -19,7 +19,12 @@ encode the verdicts measured firsthand on the #10928 sample (2026-08-14):
   - young PR : ``PR gate`` present but queued/in_progress (no conclusion) is
              NOT a defect -> has_gate (acceptance #1: presence, not conclusion)
   - draft PRs and PRs targeting a non-main base are excluded (never get the
-    check by design, pr-gate.yml only fires on branches: [main])
+             check by design, pr-gate.yml only fires on branches: [main])
+
+The posted-gate class measured on #30051 (a green ``PR gate`` created through
+the Checks API, which does not satisfy the required context) has its own file:
+``test_pr_gate_missing_synthetic.py``. Labels and remediation texts are read
+from ``pr_gate_missing_texts``.
 """
 
 import sys
@@ -28,7 +33,7 @@ import io
 from contextlib import redirect_stderr
 from unittest import mock
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
 
 from pr_gate_missing import (  # noqa: E402
     main,
@@ -38,13 +43,16 @@ from pr_gate_missing import (  # noqa: E402
     list_open_prs,
     has_label,
     is_bot_author,
+    prescribe,
+    remediation_for,
+    _gh_write,
+)
+from pr_gate_missing_texts import (  # noqa: E402
     GATE_NAME,
     LABEL_BOT_DESC,
     LABEL_CONFLICT_DESC,
     LABEL_DESC,
-    prescribe,
-    remediation_for,
-    _gh_write,
+    LABEL_SYNTHETIC_DESC,
     COMMENT_MARKER_START,
     COMMENT_MARKER_END,
     REMEDIATION_CONFLICT,
@@ -422,7 +430,8 @@ def test_label_descriptions_within_github_limit():
     # `mode=apply` sept jours de suite.
     for name, desc in (("pr-gate-missing", LABEL_DESC),
                        ("pr-gate-missing-bot", LABEL_BOT_DESC),
-                       ("pr-gate-conflict", LABEL_CONFLICT_DESC)):
+                       ("pr-gate-conflict", LABEL_CONFLICT_DESC),
+                       ("pr-gate-synthetic", LABEL_SYNTHETIC_DESC)):
         assert len(desc) <= 100, "%s: %d caracteres" % (name, len(desc))
 
 
@@ -616,11 +625,16 @@ def test_bot_cause_dispatches_the_absent_aggregation():
 
 def test_bot_remedy_names_the_automatic_catchup():
     remedy = remediation_for("bot", "auteur github-actions[bot]")
-    assert "Rattrapage automatique" in remedy
     assert "pr-gate-rerun.yml" in remedy
     assert "#29482" in remedy
     # L'ancienne prescription, inversee par la mesure, est partie.
     assert "merge admin" not in remedy
+    # Mesure 2026-12-04 : le POST du 01/12 sur c63fd992acc n'a pas merge la
+    # PR ; elle l'a ete deux jours plus tard sur une tete porteuse d'un run
+    # REEL. Le texte ne presente plus le POST comme un rattrapage.
+    assert "ne DEBLOQUE PAS" in remedy
+    assert "run REEL" in remedy and "09665ecfcfd0" in remedy
+    assert "Rattrapage automatique" not in remedy
 
 
 def test_non_retarget_causes_never_dispatch():

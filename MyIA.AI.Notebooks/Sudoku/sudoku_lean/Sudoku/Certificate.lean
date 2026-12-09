@@ -29,6 +29,11 @@ lake** :
    puis `checkOk_givesSolution` extrait une vraie `Solution` via le
    théorème existant `exact_cover_imp_solution` (réutilisation, pas
    ré-implémentation de l'équivalence abstraite — cf #4055).
+5. la boucle fermée avec les indices — `checkOk_givesSolutionAgreeing` :
+   l'acceptation donne une solution qui respecte les indices portés par le
+   certificat ; puis des témoins concrets décidés par le noyau (certificat
+   d'une grille de la série, refus à l'étage couverture exacte, refus à
+   l'étage indices).
 
 ## Conventions (identiques à `dlx_certificates.py`)
 
@@ -263,6 +268,23 @@ theorem Certificate.pair_unique {pl : List (Fin 81 × Fin 9)}
         · exact absurd (show p.1 = c from (congrArg Prod.fst h2').symm) hpc
         · exact ih hct h1' h2'
 
+/-- Sens inverse, sans hypothèse : une valeur que `placementValue` trouve
+    dans la liste vient bien d'un placement de la liste. -/
+theorem Certificate.placementValue_mem {pl : List (Fin 81 × Fin 9)}
+    {c : Fin 81} {v : Fin 9}
+    (h : Certificate.placementValue pl c = some v) : (c, v) ∈ pl := by
+  induction pl with
+  | nil => simp [Certificate.placementValue] at h
+  | cons p t ih =>
+    by_cases hpc : p.1 = c
+    · subst hpc
+      simp only [Certificate.placementValue] at h
+      have hv : p.2 = v := Option.some.inj (by simpa using h)
+      subst hv
+      exact List.mem_cons_self
+    · simp only [Certificate.placementValue, if_neg hpc] at h
+      exact List.Mem.tail _ (ih h)
+
 /-! ## Le checker calculable -/
 
 /-- Verdict du checker : accepté, ou rejeté par l'étage fautif (parité avec
@@ -275,6 +297,9 @@ inductive Certificate.CheckOutcome where
   | completeness
   | exactCover
   | clues
+  -- Instance dérivée explicitement : un inductif n'en reçoit pas par défaut,
+  -- et sans elle `decide` ne peut pas lire un verdict.
+  deriving DecidableEq
 
 /-- Checker par étages, calculable et évaluable par `decide` sur un
     certificat concret. L'énumération des cellules (`finRange 81`), des
@@ -397,5 +422,154 @@ theorem Certificate.checkOk_givesSolution
       toSelection σ = cert.placements.toFinset :=
   exact_cover_imp_solution Certificate.sudokuScopes _
     (Certificate.checkOk_isExactCover cert Certificate.sudokuScopeList hok)
+
+/-- **Boucle bouclée, indices compris.** Un certificat accepté produit une
+    solution du 9×9 qui respecte les indices du puzzle : la solution de
+    `checkOk_givesSolution`, avec en plus l'accord `AgreesWith` avec les
+    indices portés par le certificat. C'est l'énoncé de correction d'une
+    grille résolue vis-à-vis de son énigme. -/
+theorem Certificate.checkOk_givesSolutionAgreeing
+    (cert : Certificate.RawCertificate (Fin 81) (Fin 9))
+    (hok : Certificate.checkCertificate cert Certificate.sudokuScopeList =
+      Certificate.CheckOutcome.ok) :
+    ∃ σ, IsSolution Certificate.sudokuScopes σ ∧
+      AgreesWith σ (Certificate.placementValue cert.clues) ∧
+      toSelection σ = cert.placements.toFinset := by
+  obtain ⟨-, hnc, -, -, hclues⟩ :=
+    (Certificate.checkOk_iff cert Certificate.sudokuScopeList).mp hok
+  obtain ⟨σ, hσ, hsel⟩ := Certificate.checkOk_givesSolution cert hok
+  refine ⟨σ, hσ, ?_, hsel⟩
+  intro c v hclue
+  have hmem : (c, v) ∈ cert.clues := Certificate.placementValue_mem hclue
+  have hpos : (c, v) ∈ cert.placements :=
+    (Certificate.placementValue_iff hnc c v).mp (hclues (c, v) hmem)
+  have hsel' : (c, v) ∈ toSelection σ := by
+    rw [hsel]
+    exact List.mem_toFinset.mpr hpos
+  exact (mem_toSelection_iff σ c v).mp hsel'
+
+
+/-! ## Témoins concrets, décidés par le noyau
+
+Les trois certificats ci-dessous viennent de la première grille de
+`Puzzles/Sudoku_gen_facile.txt` : les données sortent du solveur de la série
+(`dlx_certificates.solve_certificate`, algorithme X de Knuth) et le checker
+décide. Les couples sont numériques, comme dans le solveur — cellule
+`r * 9 + c`, valeur `v - 1`.
+
+La décision est prise par le noyau (`decide`), non par l'évaluateur
+(`#eval`) : chaque théorème ci-dessous est uni au pont de soundness par un
+terme vérifié.
+
+Limite de confiance, inchangée : le checker relit les indices depuis la
+liste `clues`, pas depuis la chaîne `puzzle`. Que `clues` soit bien la
+liste des indices de cette chaîne reste une transcription. -/
+
+/-- Certificat de la grille `Sudoku_gen_facile` : 27 indices, 81
+    placements, recherche épuisée sur une solution. -/
+def Certificate.certGenFacile : Certificate.RawCertificate (Fin 81) (Fin 9) where
+  version := 1
+  puzzle := "080950300090180050020040000010800500005000000000230009800000067300700120001020800"
+  clues := [
+    (1, 7), (3, 8), (4, 4), (6, 2), (10, 8), (12, 0), (13, 7), (16, 4), (19, 1),
+    (22, 3), (28, 0), (30, 7), (33, 4), (38, 4), (48, 1), (49, 2), (53, 8), (54, 7),
+    (61, 5), (62, 6), (63, 2), (66, 6), (69, 0), (70, 1), (74, 0), (76, 1), (78, 7)
+  ]
+  placements := [
+    (0, 0), (1, 7), (2, 6), (3, 8), (4, 4), (5, 1), (6, 2), (7, 3), (8, 5),
+    (9, 5), (10, 8), (11, 3), (12, 0), (13, 7), (14, 2), (15, 6), (16, 4), (17, 1),
+    (18, 4), (19, 1), (20, 2), (21, 5), (22, 3), (23, 6), (24, 8), (25, 7), (26, 0),
+    (27, 1), (28, 0), (29, 5), (30, 7), (31, 6), (32, 8), (33, 4), (34, 2), (35, 3),
+    (36, 8), (37, 2), (38, 4), (39, 3), (40, 0), (41, 5), (42, 1), (43, 6), (44, 7),
+    (45, 3), (46, 6), (47, 7), (48, 1), (49, 2), (50, 4), (51, 5), (52, 0), (53, 8),
+    (54, 7), (55, 4), (56, 1), (57, 2), (58, 8), (59, 0), (60, 3), (61, 5), (62, 6),
+    (63, 2), (64, 3), (65, 8), (66, 6), (67, 5), (68, 7), (69, 0), (70, 1), (71, 4),
+    (72, 6), (73, 5), (74, 0), (75, 4), (76, 1), (77, 3), (78, 7), (79, 8), (80, 2)
+  ]
+
+/-- Le checker accepte le certificat : décision du noyau. -/
+theorem Certificate.certGenFacile_ok :
+    Certificate.checkCertificate Certificate.certGenFacile Certificate.sudokuScopeList =
+      Certificate.CheckOutcome.ok := by
+  decide
+
+/-- **Le pont, appliqué au témoin.** Le certificat est la sélection d'une
+    solution du 9×9 qui respecte ses 27 indices. -/
+theorem Certificate.certGenFacile_solves :
+    ∃ σ, IsSolution Certificate.sudokuScopes σ ∧
+      AgreesWith σ (Certificate.placementValue Certificate.certGenFacile.clues) ∧
+      toSelection σ = Certificate.certGenFacile.placements.toFinset :=
+  Certificate.checkOk_givesSolutionAgreeing _ Certificate.certGenFacile_ok
+
+/-- L'accord n'est pas vide sur ce témoin : 27 indices, dont la valeur
+    codée 7 en cellule 1. -/
+theorem Certificate.certGenFacile_hasClues :
+    Certificate.certGenFacile.clues.length = 27 ∧
+      Certificate.placementValue Certificate.certGenFacile.clues 1 = some 7 := by
+  decide
+
+/-- Témoin de l'étage « couverture exacte » : les valeurs des cellules 0
+    et 2, deux cases vides de l'énigme, sont échangées. La ligne 0 garde ses
+    neuf valeurs et les indices sont respectés ; la colonne 0 porte deux fois
+    la même valeur. -/
+def Certificate.certGenFacileExactCover : Certificate.RawCertificate (Fin 81) (Fin 9) where
+  version := 1
+  puzzle := "080950300090180050020040000010800500005000000000230009800000067300700120001020800"
+  clues := [
+    (1, 7), (3, 8), (4, 4), (6, 2), (10, 8), (12, 0), (13, 7), (16, 4), (19, 1),
+    (22, 3), (28, 0), (30, 7), (33, 4), (38, 4), (48, 1), (49, 2), (53, 8), (54, 7),
+    (61, 5), (62, 6), (63, 2), (66, 6), (69, 0), (70, 1), (74, 0), (76, 1), (78, 7)
+  ]
+  placements := [
+    (0, 6), (1, 7), (2, 0), (3, 8), (4, 4), (5, 1), (6, 2), (7, 3), (8, 5),
+    (9, 5), (10, 8), (11, 3), (12, 0), (13, 7), (14, 2), (15, 6), (16, 4), (17, 1),
+    (18, 4), (19, 1), (20, 2), (21, 5), (22, 3), (23, 6), (24, 8), (25, 7), (26, 0),
+    (27, 1), (28, 0), (29, 5), (30, 7), (31, 6), (32, 8), (33, 4), (34, 2), (35, 3),
+    (36, 8), (37, 2), (38, 4), (39, 3), (40, 0), (41, 5), (42, 1), (43, 6), (44, 7),
+    (45, 3), (46, 6), (47, 7), (48, 1), (49, 2), (50, 4), (51, 5), (52, 0), (53, 8),
+    (54, 7), (55, 4), (56, 1), (57, 2), (58, 8), (59, 0), (60, 3), (61, 5), (62, 6),
+    (63, 2), (64, 3), (65, 8), (66, 6), (67, 5), (68, 7), (69, 0), (70, 1), (71, 4),
+    (72, 6), (73, 5), (74, 0), (75, 4), (76, 1), (77, 3), (78, 7), (79, 8), (80, 2)
+  ]
+
+/-- Le certificat aux valeurs échangées est rejeté à l'étage « couverture
+    exacte ». Décidé par le noyau. -/
+theorem Certificate.certGenFacileExactCover_rejected :
+    Certificate.checkCertificate Certificate.certGenFacileExactCover
+        Certificate.sudokuScopeList =
+      Certificate.CheckOutcome.exactCover := by
+  decide
+
+/-- Témoin de l'étage « indices » : les placements d'une solution valide,
+    et un indice faux. La cellule 0 est vide dans l'énigme ; l'indice faux y
+    exige la valeur codée 1 (chiffre 2), alors que la solution y met la
+    valeur codée 0 (chiffre 1). -/
+def Certificate.certGenFacileClues : Certificate.RawCertificate (Fin 81) (Fin 9) where
+  version := 1
+  puzzle := "080950300090180050020040000010800500005000000000230009800000067300700120001020800"
+  clues := [
+    (0, 1), (1, 7), (3, 8), (4, 4), (6, 2), (10, 8), (12, 0), (13, 7), (16, 4),
+    (19, 1), (22, 3), (28, 0), (30, 7), (33, 4), (38, 4), (48, 1), (49, 2), (53, 8),
+    (54, 7), (61, 5), (62, 6), (63, 2), (66, 6), (69, 0), (70, 1), (74, 0), (76, 1),
+    (78, 7)
+  ]
+  placements := [
+    (0, 0), (1, 7), (2, 6), (3, 8), (4, 4), (5, 1), (6, 2), (7, 3), (8, 5),
+    (9, 5), (10, 8), (11, 3), (12, 0), (13, 7), (14, 2), (15, 6), (16, 4), (17, 1),
+    (18, 4), (19, 1), (20, 2), (21, 5), (22, 3), (23, 6), (24, 8), (25, 7), (26, 0),
+    (27, 1), (28, 0), (29, 5), (30, 7), (31, 6), (32, 8), (33, 4), (34, 2), (35, 3),
+    (36, 8), (37, 2), (38, 4), (39, 3), (40, 0), (41, 5), (42, 1), (43, 6), (44, 7),
+    (45, 3), (46, 6), (47, 7), (48, 1), (49, 2), (50, 4), (51, 5), (52, 0), (53, 8),
+    (54, 7), (55, 4), (56, 1), (57, 2), (58, 8), (59, 0), (60, 3), (61, 5), (62, 6),
+    (63, 2), (64, 3), (65, 8), (66, 6), (67, 5), (68, 7), (69, 0), (70, 1), (71, 4),
+    (72, 6), (73, 5), (74, 0), (75, 4), (76, 1), (77, 3), (78, 7), (79, 8), (80, 2)
+  ]
+
+/-- Le certificat à l'indice faux est rejeté à l'étage « indices ». Décidé par le noyau. -/
+theorem Certificate.certGenFacileClues_rejected :
+    Certificate.checkCertificate Certificate.certGenFacileClues Certificate.sudokuScopeList =
+      Certificate.CheckOutcome.clues := by
+  decide
+
 
 end Sudoku

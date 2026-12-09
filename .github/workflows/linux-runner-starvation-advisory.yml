@@ -21,6 +21,12 @@ name: Linux runner starvation advisory
 # workflow_run, jamais pull_request/push -- un run rouge ne peut jamais
 # bloquer une PR (workflow_run ne cree pas de check-run sur une PR). Le nom
 # porte "advisory" (ADVISORY_MARKER, cf pr-gate-sweep-health-advisory.yml).
+# #30633 : un run rouge ne peint plus le commit de main en rouge non plus --
+# une mesure negative publie un check-run a conclusion NEUTRE via
+# scripts/ci/publish_neutral_advisory.py : le signal reste lisible sur la
+# page du commit, le statut combine ne bouge pas (les deux lecteurs,
+# pr_gate.CONCLUSION_OK et merge_ready._rank, comptent deja neutral comme
+# vert).
 # Le cron est a l'offset des sweeps 13,43 pour ne jamais les collider.
 #
 # #15332 : le scheduler GitHub a cesse de livrer l'evenement schedule le
@@ -97,6 +103,7 @@ on:
 permissions:
   contents: read   # checkout du script
   actions: read    # lecture des runs/jobs (predicat STARVATION)
+  checks: write    # #30633 : publication du check NEUTRE (signal advisory)
 
 jobs:
   starve:
@@ -209,7 +216,21 @@ jobs:
           # #22937 : borne la MESURE complete -- le run existe toujours et
           # son rapport de cadence servie (#15332) est emis a chaque passage.
           MEASURE_EVERY_N_RUNS: "4"
-        run: python3 scripts/ci/check_runner_starvation.py
+        run: |
+          # #30633 : l'advisory ne peint plus le commit en rouge -- la mesure
+          # reste dans ce log ; si elle est negative, le signal public est un
+          # check-run a conclusion NEUTRE (neutre pour le statut combine du
+          # commit, lisible sur sa page). Un echec de publication ne doit pas
+          # rougir le step : l'organe degrade vers le resume du job.
+          set +e
+          python3 scripts/ci/check_runner_starvation.py > advisory-report.txt 2>&1
+          rc=$?
+          cat advisory-report.txt
+          if [ "$rc" -ne 0 ]; then
+            python3 scripts/ci/publish_neutral_advisory.py \
+              --name "Linux runner starvation advisory (signal)" < advisory-report.txt
+          fi
+          exit 0
 
       # #23195 : l'advisory verifie SA PROPRE jambe GitHub-hosted. Sans ce
       # passage, la phrase du header redevient fausse en silence au prochain
@@ -230,9 +251,19 @@ jobs:
       # CI_OVERFLOW_LOCAL lue par l'organe) : c'est un etat gere par la
       # flotte, pas une perte de routage silencieuse -- ce que le rouge doit
       # attraper.
+      #
+      # #30592 : le mode de debordement est passe par le CONTEXTE du workflow
+      # (`vars.CI_OVERFLOW_LOCAL`), la valeur que GitHub evalue lui-meme dans
+      # les `runs-on` des formes hybrides. L'organe la lisait par l'API REST
+      # avec le jeton du job : la lecture echouait pendant les debordements,
+      # et l'echec valait `false` -- donc l'exemption ci-dessus ne se
+      # declenchait jamais et ce pas sortait en rouge pendant toute la duree
+      # d'un debordement. Meme cause, rc 3 : aucune jambe ET mode illisible
+      # (instrument aveugle, pas un rouge).
       - name: Verifier que le heartbeat a une jambe GitHub-hosted (#23195)
         env:
           GH_TOKEN: ${{ github.token }}
+          CI_OVERFLOW_LOCAL: ${{ vars.CI_OVERFLOW_LOCAL }}
         run: |
           set -e
           if [ "$GITHUB_EVENT_NAME" != "schedule" ] \
@@ -248,8 +279,19 @@ jobs:
             echo "::warning::heartbeat anchor UNKNOWN (API illisible) -- instrument aveugle, pas un rouge"
             exit 0
           fi
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::heartbeat sans jambe hebergee ET mode de debordement illisible -- instrument aveugle, pas un rouge (#30592)"
+            exit 0
+          fi
           if [ "$rc" -eq 1 ] && [ "$(jq -r '.ci_overflow_local // false' anchor.json)" = "true" ]; then
             echo "::warning::heartbeat sans jambe hebergee -- debordement CI_OVERFLOW_LOCAL actif (#23016) : jambe suspendue par la vague, pas un routage perdu"
             exit 0
           fi
-          exit "$rc"
+          if [ "$rc" -ne 0 ]; then
+            # #30633 : advisory -- le signal part en check NEUTRE, pas en
+            # rouge sur le commit de main.
+            python3 scripts/ci/publish_neutral_advisory.py \
+              --name "Linux runner starvation advisory (signal, jambe GitHub-hosted)" < anchor.json
+            exit 0
+          fi
+          exit 0

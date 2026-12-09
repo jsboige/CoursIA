@@ -160,7 +160,7 @@
           pattern: "1\\.0 \\| +([0-9.]+) \\|"
           transform: float
         csharp:
-          cell: 16
+          cell: 17
           pattern: "1\\.0 \\| ([0-9.]+) \\|"
           transform: float
     - id: sensitivity_poa_alpha2
@@ -177,7 +177,7 @@
           pattern: "2\\.0 \\| +([0-9.]+) \\|"
           transform: float
         csharp:
-          cell: 16
+          cell: 17
           pattern: "2\\.0 \\| ([0-9.]+) \\|"
           transform: float
     - id: fixtures_count

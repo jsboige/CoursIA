@@ -1,0 +1,165 @@
+name: Twin alignment advisory
+
+# L'organe d'alignement de structure des carnets jumeaux (#29531 fille 1).
+#
+# `check_twin_parity.py` (#8057) mesure la FRAICHEUR d'une paire (le contenu a
+# bouge depuis le dernier audit). `check_twin_alignment.py` mesure
+# l'ALIGNEMENT : les memes sections, les memes exercices, les memes
+# interpretations, dans le meme ordre. L'EPIC #29531 demande cet organe ; son
+# critere de sortie est « l'organe tourne dans la CI en advisory, avec une
+# cible de 0 ecart non declare ».
+#
+# ADVISORY, jamais bloquant : le job sort TOUJOURS 0. Le payload est le
+# LABEL, jamais la couleur du job (modele du census de densite, #10479). Un
+# ecart declare par le registre (`known_differences`) n'est pas un ecart : le
+# label ne se pose que sur une divergence NON declaree.
+#
+# Deux labels, jamais confondus (#8819) :
+#   - `twin-alignment-divergence-non-declaree` : mesure, et non declare ;
+#   - `twin-alignment-non-mesure`               : l'organe n'a pas pu lire le
+#     corpus -- conformity ni affirmee ni niee.
+#
+# Perimetre PR : l'organe ne mesure que les familles TOUCHEES par la PR
+# (`--diff base...head`). Le balayage complet du registre est nocturne (28 s
+# mesures le 2026-12-01 sur 569 familles).
+
+on:
+  schedule:
+    # Nocturne : le census complet du registre.
+    - cron: '41 04 * * *'
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      # L'organe lui-meme et son workflow (auto-couverture).
+      - 'scripts/notebook_tools/check_twin_alignment.py'
+      - '.github/workflows/twin-alignment-advisory.yml'
+      # Les deux registres de familles.
+      - 'scripts/notebook_tools/twin_pairs.d/**'
+      - 'scripts/notebook_tools/rust_conformance.d/**'
+      # Un carnet jumeau change : son alignement peut changer.
+      - 'MyIA.AI.Notebooks/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: twin-alignment-advisory-${{ github.ref }}-${{ github.event.action == 'edited' && github.event.changes.base == null && 'meta-edit' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  twin-alignment-advisory:
+    name: "Twin alignment advisory (label, non-blocking)"
+    # Pur Python, lecture seule : l'organe n'ecrit rien et n'execute aucun
+    # carnet. Il tient sur un runner public (28 s pour le registre entier),
+    # donc il ne consomme pas le pool auto-heberge partage -- celui qui
+    # sature (20 runs en attente mesures le 2026-12-01).
+    # FORME HYBRIDE DE DEBORDEMENT (#22944/#23016) : la jambe self-hosted
+    # n'est atteinte QUE si la PR vient du depot ET que l'operateur a
+    # bascule `vars.CI_OVERFLOW_LOCAL` ; sinon le job resout sur
+    # ubuntu-latest. Par defaut (variable absente ou false), l'organe est
+    # donc entierement heberge : pas de legende d'allowlist, pas de
+    #exception au ratchet hosted-pr (#23053).
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    # Garde anti-fork : une PR de fork n'a pas le droit d'ecrire chez nous,
+    # et son token read-only ne pourrait pas poser de label de toute facon.
+    if: ((github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository)) && (github.event.action != 'edited' || github.event.changes.base != null)
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          # fetch-depth: 0 -- le diff base...head a besoin de la base.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install the organ's dependencies
+        run: python -m pip install --quiet pyyaml
+
+      - name: Measure the alignment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          BASE: ${{ github.event.pull_request.base.sha || '' }}
+          HEAD: ${{ github.event.pull_request.head.sha || '' }}
+          LABEL_DIVERGENCE: twin-alignment-divergence-non-declaree
+          LABEL_UNMEASURED: twin-alignment-non-mesure
+        run: |
+          set -uo pipefail
+
+          if [ -z "${PR_NUMBER:-}" ]; then
+            # Nocturne ou dispatch : le census complet du registre.
+            MODE=census
+            python scripts/notebook_tools/check_twin_alignment.py --census --json > payload.json
+            RC=$?
+          else
+            # Perimetre PR : seules les familles touchees par la PR.
+            MODE=diff
+            python scripts/notebook_tools/check_twin_alignment.py --diff "$BASE...$HEAD" --json > payload.json
+            RC=$?
+          fi
+
+          # #8819 applique a l'alignement : « je n'ai pas mesure » et « j'ai
+          # mesure une divergence » appellent des reactions differentes. Un
+          # organe mort (rc=2 : registre ou carnet illisible) NE DOIT PAS
+          # laisser la conformity etre affirmee.
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::l'organe d'alignement n'a pas pu mesurer (rc=$RC) -- conformity ni affirmee ni niee."
+            if [ -n "${PR_NUMBER:-}" ]; then
+              gh label create "$LABEL_UNMEASURED" \
+                --description "L'organe d'alignement des jumeaux n'a pas pu mesurer ce corpus (#29531)" \
+                --color "BFD4F2" --force || true
+              gh pr edit "$PR_NUMBER" --add-label "$LABEL_UNMEASURED" || true
+              gh pr edit "$PR_NUMBER" --remove-label "$LABEL_DIVERGENCE" 2>/dev/null || true
+            fi
+            echo "RESULT: NOTHING MEASURED -- conformity neither claimed nor denied."
+            exit 0
+          fi
+
+          cat payload.json
+
+          if ! python -c "import json; json.load(open('payload.json'))" 2>/dev/null; then
+            echo "::error::payload d'alignement illisible -- conformity ni affirmee ni niee."
+            if [ -n "${PR_NUMBER:-}" ]; then
+              gh pr edit "$PR_NUMBER" --add-label "$LABEL_UNMEASURED" || true
+            fi
+            echo "RESULT: NOTHING MEASURED -- conformity neither claimed nor denied."
+            exit 0
+          fi
+
+          DIVERGENCES=$(python -c "import json; print(json.load(open('payload.json'))['ecarts_non_declares'])")
+          NON_ALIGNEES=$(python -c "import json; print(json.load(open('payload.json'))['familles_non_alignees'])")
+          FAMILLES=$(python -c "import json; print(json.load(open('payload.json'))['total_familles'])")
+          echo "Mode: $MODE -- familles mesurees: $FAMILLES, non alignees: $NON_ALIGNEES, ecarts non declares: $DIVERGENCES"
+
+          if [ -z "${PR_NUMBER:-}" ]; then
+            echo "::notice::census nocturne : $NON_ALIGNEES famille(s) sur $FAMILLES portent une divergence non declaree (#29531)."
+            echo "RESULT: census termine -- $DIVERGENCES ecart(s) non declare(s) sur $FAMILLES famille(s)."
+            exit 0
+          fi
+
+          gh label create "$LABEL_DIVERGENCE" \
+            --description "Une famille de carnets jumeaux porte une divergence de structure NON declaree (#29531)" \
+            --color "D93F0B" --force || true
+          gh label create "$LABEL_UNMEASURED" \
+            --description "L'organe d'alignement des jumeaux n'a pas pu mesurer ce corpus (#29531)" \
+            --color "BFD4F2" --force || true
+
+          if [ "$DIVERGENCES" -gt 0 ]; then
+            echo "::notice::$DIVERGENCES ecart(s) de structure non declare(s) dans les familles touchees par cette PR (#29531)."
+            gh pr edit "$PR_NUMBER" --add-label "$LABEL_DIVERGENCE" || true
+            gh pr edit "$PR_NUMBER" --remove-label "$LABEL_UNMEASURED" 2>/dev/null || true
+            echo "RESULT: $DIVERGENCES ecart(s) non declare(s) -- labelled."
+          else
+            gh pr edit "$PR_NUMBER" --remove-label "$LABEL_DIVERGENCE" 2>/dev/null || true
+            gh pr edit "$PR_NUMBER" --remove-label "$LABEL_UNMEASURED" 2>/dev/null || true
+            echo "RESULT: les familles touchees par cette PR ne portent aucun ecart non declare (verified)."
+          fi
+          exit 0

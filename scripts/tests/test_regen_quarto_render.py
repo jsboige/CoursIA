@@ -1153,8 +1153,129 @@ class TestUncoveredNotebooks:
         assert rqr.hr_blocked_notebooks() == []
 
     def test_real_repo_has_no_uncovered_notebook(self):
-        """Sur l'arbre courant, le residu de couverture doit etre vide."""
-        assert rqr.uncovered_notebooks() == []
+        """Sur l'arbre courant, aucun trou de couverture INTRODUIT (#30669).
+
+        Sur ``main`` (et hors contexte de PR), c'est l'assertion pleine :
+        ``uncovered_notebooks()`` doit etre vide. En contexte de PR, seuls les
+        trous que la PR introduit font echouer le test --
+        ``uncovered(tete) - uncovered(merge-base)``. Un carnet fusionne sur
+        ``main`` sans regeneration de ``_quarto.yml`` faisait rougir TOUTE PR
+        jusqu'au passage du cron catalogue (mesure du 05/12 : #30528 a 16:55Z,
+        rouges herites sur #30647 et #30658 des 17:24Z). Un merge-base
+        introuvable retombe sur l'assertion pleine, jamais sur un vert par
+        vacuite.
+        """
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+        assert introduced == [], f"{reason} : {', '.join(introduced)}"
+
+
+class TestUncoveredAgainstMergeBase:
+    """#30669 -- herite de la base, introduit par la PR, ou base illisible.
+
+    Depots jouets : la decision de #19901 est qu'une PR de contenu n'a pas a
+    committer un regen, donc un trou de ``main`` ne doit pas la faire rougir ;
+    le cliquet reste entier pour les carnets de la PR.
+    """
+
+    @staticmethod
+    def _git(cwd, *args, check=True):
+        return subprocess.run(["git", *args], cwd=str(cwd), check=check,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+
+    @staticmethod
+    def _write(root: Path, rel: str) -> None:
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}\n", encoding="utf-8")
+
+    def _repo(self, tmp_path: Path, *, branch: str = "main",
+              base=(), head=()) -> Path:
+        """Depot a deux commits : ``base`` sur ``branch``, ``head`` apres.
+
+        Avec ``branch="main"`` le second commit va sur une branche ``feature``
+        (la base est alors resolvable) ; avec un autre nom, les deux commits
+        restent sur la meme branche et aucune ref ``main`` n'existe.
+        """
+        ident = ("-c", "user.name=t", "-c", "user.email=t@t")
+        self._git(tmp_path, "init", "-q")
+        self._git(tmp_path, "symbolic-ref", "HEAD", f"refs/heads/{branch}")
+        (tmp_path / "README.md").write_text("# jouet\n", encoding="utf-8")
+        for rel in base:
+            self._write(tmp_path, rel)
+        self._git(tmp_path, *ident, "add", "-A")
+        self._git(tmp_path, *ident, "commit", "-qm", "base")
+        if branch == "main":
+            self._git(tmp_path, "checkout", "-qb", "feature")
+        for rel in head:
+            self._write(tmp_path, rel)
+        (tmp_path / "README.md").write_text("# jouet\n\nsuite\n", encoding="utf-8")
+        self._git(tmp_path, *ident, "add", "-A")
+        self._git(tmp_path, *ident, "commit", "-qm", "tete")
+        return tmp_path
+
+    @staticmethod
+    def _pr_context(monkeypatch, base_ref: str = "main") -> None:
+        monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+        monkeypatch.setenv("GITHUB_BASE_REF", base_ref)
+
+    def test_introduced_hole_is_reported(self, tmp_path, monkeypatch):
+        """Un carnet que la PR ajoute hors perimetre reste rouge."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, head=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "merge-base" in reason
+        assert "1 introduit" in reason
+
+    def test_inherited_hole_is_not_reported(self, tmp_path, monkeypatch):
+        """Le temoin de #30669 : un trou present des la base est herite.
+
+        C'est aussi le temoin de l'enumeration a une revision : si
+        ``_git_notebook_paths_at`` filtrait par pathspec (un joker de
+        ``ls-tree`` ne traverse pas les repertoires), le carnet serait declare
+        absent de la base et le trou rapporte comme introduit.
+        """
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [], reason
+        assert "1 trou(s) herite(s)" in reason
+
+    def test_unresolvable_merge_base_falls_back_to_full_assertion(
+            self, tmp_path, monkeypatch):
+        """Sans ref de base ni ``origin/main``, le trou est rapporte quand meme."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, branch="feature", base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        self._pr_context(monkeypatch)
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "merge-base introuvable" in reason
+
+    def test_outside_pull_request_context_keeps_full_assertion(
+            self, tmp_path, monkeypatch):
+        """Sur ``main`` (push) ou en local, l'assertion pleine s'applique."""
+        hole = "MyIA.AI.Notebooks/CoursIA-Nouveau/serie-01.ipynb"
+        repo = self._repo(tmp_path, base=[hole])
+        monkeypatch.setattr(rqr, "REPO_ROOT", repo)
+        monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+        monkeypatch.setenv("GITHUB_BASE_REF", "")
+
+        introduced, reason = rqr.introduced_uncovered_notebooks()
+
+        assert introduced == [hole], reason
+        assert "hors contexte de PR" in reason
 
 
 # ---------------------------------------------------------------------------

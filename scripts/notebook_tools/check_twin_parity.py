@@ -161,6 +161,7 @@ import datetime as _dt
 import errno
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -187,6 +188,22 @@ import twin_parity_attest  # noqa: E402
 import twin_parity_base  # noqa: E402
 import twin_parity_census  # noqa: E402
 import twin_parity_cli  # noqa: E402
+import twin_parity_fingerprint  # noqa: E402
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
+# (statut, cotes en drift, reference absente, forme des messages) sort dans
+# `scripts/ci/twin_parity_pair.py` : l'organe ne doit pas grossir (cliquet
+# de taille `scripts/ci/script_size_ceilings.d/`).
+try:
+    import twin_parity_pair
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_pair
+
+# Le vocabulaire de comparaison des empreintes est RELU depuis le module pur
+# -- une seule definition, deux consommateurs : `_shas_match` (no-op au
+# --update) ici, le verdict de drift dans le module.
+from twin_parity_pair import _cmp_pair_shas, _twin_base_number  # noqa: E402
 
 # --- pression de fork (#16111) ----------------------------------------------
 # Un `BlockingIOError` (EAGAIN, errno 11) au fork/clone n'est pas une erreur de
@@ -232,24 +249,29 @@ class GitTimeoutError(RuntimeError):
 
 
 def _run_git(args: list[str], *, cwd=None, text: bool = True,
-             timeout: float | None = None) -> subprocess.CompletedProcess:
+             timeout: float | None = None,
+             extra_env: dict | None = None) -> subprocess.CompletedProcess:
     """`subprocess.run` de git, avec repli borne sur la pression de fork.
 
     Seul `EAGAIN` est retente ; toute autre `OSError` remonte inchangee, pour
     qu'une panne reelle reste visible au lieu d'etre diluee en trois essais.
     Un appel qui depasse sa borne (`timeout`, `_GIT_TIMEOUT_S` par defaut) leve
     `GitTimeoutError` (jamais avale, jamais retente : un remote lent ne se
-    repare pas en relancant).
+    repare pas en relancant). `extra_env` s'ajoute a l'environnement courant.
     """
     borne = _GIT_TIMEOUT_S if timeout is None else timeout
     last_exc = None
+    env = None
+    if extra_env:
+        env = dict(os.environ)
+        env.update(extra_env)
     for attempt in range(_EAGAIN_ATTEMPTS):
         if attempt:
             time.sleep(_EAGAIN_BACKOFF[attempt - 1])
         options = {"encoding": "utf-8", "errors": "replace"} if text else {}
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=text,
-                                  timeout=borne, **options)
+                                  timeout=borne, env=env, **options)
         except subprocess.TimeoutExpired as exc:
             raise GitTimeoutError(
                 f"mesure interrompue : `{' '.join(args)}` n'a pas repondu en "
@@ -417,26 +439,6 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     return audits
 
 
-def _twin_base_number(rel_path: str) -> str | None:
-    """Numero de base d'un jumeau depuis son chemin DECLARE (EPIC #12933).
-
-    Premier groupe de chiffres du basename. Convention du depot : deux jumeaux
-    d'une meme paire partagent ce numero (App-N / SW-N / <Prefixe>-N) ; le
-    suffixe lettre minuscule qui peut suivre (ex. App-10b) designe un compagnon
-    legitime (3e notebook de la serie) et N'EST PAS extrait -- seule la partie
-    numerique compte, un compagnon 10b cote C# face a un 10 cote Python n'est
-    donc PAS une derive de numerotation.
-
-    Retourne None si le basename n'a aucun chiffre (on ne compare pas ce qu'on
-    ne peut pas numeroter). Evalue le chemin tel que DECLARE dans le registre,
-    pas le disque : un renommage unilateral reste visible meme si les deux
-    fichiers existent par ailleurs.
-    """
-    base = str(rel_path).replace("\\", "/").rsplit("/", 1)[-1]
-    m = re.search(r"\d+", base)
-    return m.group(0) if m else None
-
-
 _CSHARP_TOKEN = re.compile(r"[-_][Cc][Ss]harp")
 
 
@@ -493,7 +495,7 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
 
     Les `*_output.ipynb` (artefacts d'execution) sont exclus des deux cotes.
     """
-    r = _run_git(["git", "ls-files", "--", "*.ipynb"], cwd=repo_root)
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-files", "--", "*.ipynb"], cwd=repo_root)
     if r.returncode != 0:
         raise SystemExit("Erreur : `git ls-files` a echoue (depot inaccessible ?).")
 
@@ -532,7 +534,7 @@ def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
     """
-    r = _run_git(["git", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
+    r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
     # format : "<mode> <type> <blob_sha>\t<path>"
@@ -633,6 +635,163 @@ def _git_show_file(repo_root: Path, git_ref: str, rel_path: str) -> str | None:
     if r.returncode != 0:
         return None
     return r.stdout.decode("utf-8", errors="replace")
+
+
+# Clone partiel (`filter: blob:none` dans les workflows) : `git cat-file` sur
+# un blob absent declenche UN fetch paresseux par objet -- la pathologie que
+# `_blob_ancestor_in` contourne avec `--missing=print`. Ici le blob manque
+# rarement et l'on prefere un echec immediate, classe `indetermine`, a une
+# attente indeterminee par blob. Sans effet sur un clone complet.
+_NO_LAZY_FETCH = {"GIT_NO_LAZY_FETCH": "1"}
+
+
+def _fingerprint_of_blob(repo_root: Path, blob_sha: str | None) -> dict | None:
+    """Empreinte structurelle du carnet au blob historique donne.
+
+    None si le blob n'est plus dans le depot (objet prune, ou absent d'un
+    clone partiel) ou n'est pas un carnet : l'empreinte d'AVANT est alors
+    indisponible, et la classification est `indetermine` -- prudente, jamais
+    presumee symetrique.
+    """
+    # Un blob git est exactement 40 caracteres hexadecimaux (SHA-1). La seule
+    # longueur validait n'importe quelle chaine de 40 caracteres, y compris un
+    # `content_<side>_sha` de 40 caracteres ou une ligne tronquee : elle
+    # rendait alors None sans dire pourquoi (review NanoClaw du 2026-12-04 sur
+    # #30340, R2).
+    if not blob_sha or not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
+        return None
+    r = _run_git(["git", "cat-file", "-p", blob_sha], cwd=str(repo_root), text=False,
+                 extra_env=_NO_LAZY_FETCH)
+    if r.returncode != 0:
+        return None
+    try:
+        nb = json.loads(r.stdout.decode("utf-8", errors="replace"))
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def _fingerprint_of_ref(repo_root: Path, git_ref: str, rel_path: str) -> dict | None:
+    """Empreinte structurelle du carnet a un ref donne (HEAD par defaut)."""
+    content = _git_show_file(repo_root, git_ref, rel_path)
+    if content is None:
+        return None
+    try:
+        nb = json.loads(content)
+    except (ValueError, TypeError):
+        return None
+    return twin_parity_fingerprint.fingerprint(nb)
+
+
+def classify_pair_drift(repo_root: Path, pair: dict) -> dict:
+    """Classifie ce qui a bouge sur une paire depuis son dernier audit (#22267).
+
+    Le registre atteste « lu a parite le <date> » mais ne dit pas si les cotes
+    ont bouge ensemble. Cette fonction mesure l'etat de chaque cote DECLARE
+    depuis le dernier audit (empreinte de contenu enregistree contre empreinte
+    de contenu a HEAD) et, quand les deux different, le DELTA structurel du
+    cote (empreinte d'avant, prise au blob enregistre ; empreinte d'apres, au
+    HEAD). Elle rend une classification :
+
+    - `ok` : aucun cote n'a bouge ;
+    - `non-structurel` : tous les cotes ont bouge, aucun structurellement
+      (deux re-executions, deux reecritures de prose) ;
+    - `indetermine` : le MOUVEMENT d'au moins un cote est impossible a
+      mesurer -- carnet illisible a HEAD, ou aucune reference enregistree
+      pour ce cote au dernier audit ; la classification ne pretend pas
+      comparer, et `--update` refuse d'ecrire ;
+    - `non-comparable` : le mouvement de chaque cote EST mesure, mais la
+      comparaison structurelle est impossible (blob d'avant absent de
+      l'historique, ou clone partiel) -- l'asymetrie est ecartee par le
+      mouvement lui-meme, l'ecriture porte la raison qui le dit ;
+    - `symetrique` : TOUS les cotes ont bouge, de facon equivalente -- la
+      parite structurelle est plausible ;
+    - `divergent` : tous les cotes ont bouge, mais differemment -- deux
+      editions distinctes ; la parite ne se presume pas ;
+    - `asymetrique` : au moins un cote a bouge et un autre n'a pas suivi --
+      c'est la forme d'une RUPTURE de parite, QUEL QUE SOIT le delta du cote
+      qui a bouge : l'empreinte ne voit ni la valeur d'une sortie ni le texte
+      d'une cellule. Elle exige la lecture de TOUS les carnets et bloque le
+      re-stamp automatique (`--reason … --audit-kind manual` reste
+      l'echappement).
+
+    Les 19 triplets du registre (python + csharp + rust) sont mesures sur
+    LEURS trois cotes : un triplet dont le cote rust n'a pas suivi est
+    asymetrique, au meme titre qu'une paire.
+
+    La classification se lit EN DEUX TEMPS : le MOUVEMENT de chaque cote
+    (empreinte de contenu enregistree contre empreinte a HEAD -- toujours
+    disponible), puis la COMPARAISON structurelle (delta d'avant / d'apres --
+    qui exige l'empreinte d'avant). Une asymetrie se lit sur le mouvement
+    seul : elle reste donc detectable meme quand le blob enregistre a
+    disparu du depot (objet prune, clone partiel) -- c'est precisement le
+    cas que #22267 veut voir passer en premier.
+    """
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
+    latest = _latest_audit(pair) or {}
+    # Une paire jamais auditee n'a rien a comparer : sa premiere attestation
+    # n'est pas un re-stamp, et l'organe l'ecrit sans raison mesuree.
+    premiere = not latest
+    sides: list[dict] = []
+    for label, rel, rec_c, rec_b in (
+        ("python", py, "content_python_sha", "python_sha"),
+        ("csharp", cs, "content_csharp_sha", "csharp_sha"),
+        ("rust", ru, "content_rust_sha", "rust_sha"),
+    ):
+        if not rel:
+            continue
+        cur_content = _content_sha(repo_root, rel)
+        cur_blob = _git_blob_sha(repo_root, rel)
+        rec_content = latest.get(rec_c)
+        rec_blob = latest.get(rec_b)
+        # `changed` vaut None quand la mesure est impossible : on ne la
+        # confond jamais avec « inchange », qui est un fait etabli.
+        illisible: str | None = None
+        if not (rec_content or rec_blob):
+            changed = None
+            illisible = ("aucun audit enregistre pour cette paire" if premiere
+                         else "aucune empreinte enregistree pour ce cote au dernier audit")
+        elif cur_content is None:
+            changed = None
+            illisible = "carnet illisible a HEAD (absent, non commis, ou lance depuis le mauvais arbre)"
+        elif rec_content:
+            changed = cur_content != rec_content
+        else:
+            changed = bool(cur_blob and cur_blob != rec_blob)
+        before_fp = _fingerprint_of_blob(repo_root, rec_blob)
+        after_fp = _fingerprint_of_ref(repo_root, "HEAD", rel)
+        d = (twin_parity_fingerprint.delta(before_fp, after_fp)
+             if before_fp is not None and after_fp is not None else None)
+        if changed and d is None and illisible is None:
+            illisible = (f"blob d'avant {(rec_blob or '?')[:12]} illisible "
+                         "(objet absent de l'historique, ou clone partiel)")
+        sides.append({
+            "side": label,
+            "path": rel,
+            "changed": changed,
+            "status": twin_parity_fingerprint.side_status(changed, d),
+            "unreadable": illisible,
+            "rec_content_sha": (rec_content or "")[:12],
+            "cur_content_sha": (cur_content or "")[:12],
+            "rec_blob_sha": (rec_blob or "")[:12],
+            "cur_blob_sha": (cur_blob or "")[:12],
+            "before_fingerprint_available": before_fp is not None,
+            "delta": d,
+        })
+    classification = twin_parity_fingerprint.classify(
+        *[(s["changed"], s["delta"]) for s in sides])
+    return {
+        "name": pair.get("name", "?"),
+        "family": pair.get("family", ""),
+        "parity_level": pair.get("parity_level", ""),
+        "bridge_verdict": pair.get("bridge_verdict", ""),
+        "last_audit_date": (latest.get("date") or ""),
+        "last_audit_by": (latest.get("by") or ""),
+        "last_audit_has_reason": bool(str(latest.get("reason") or "").strip()),
+        "first_audit": premiere,
+        "classification": classification,
+        "sides": sides,
+    }
 
 
 def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
@@ -857,222 +1016,44 @@ def check_pair(repo_root: Path, pair: dict, git_ref: str = "HEAD") -> dict:
     jumeau a bouge : sans ce detail par cote, un drift AJOUTE par la PR sur
     un jumeau pouvait etre classe "pre-existant" des lors que la paire etait
     deja en drift sur l'AUTRE jumeau.
+
+    Tranche T7 (#26364) : la DECISION (statut, cotes en drift, reference
+    absente, forme des messages) vit dans `scripts/ci/twin_parity_pair.py`.
+    Cette fonction ne fait que MESURER (les git blob SHA et, si l'audit les
+    porte, les empreintes de contenu) puis appliquer le verdict.
     """
-    name = pair.get("name", "?")
-    # Cotes declares (#27098) : python + csharp, ou python + rust quand
-    # `csharp:` est absent ; un triplet porte les deux. Un cote non declare
-    # vaut None et n'est jamais evalue.
     py, cs, ru = twin_parity_base.cotes_declarees(pair)
     audit = _latest_audit(pair)
-    rec_py = audit.get("python_sha")
-    rec_cs = audit.get("csharp_sha")
-    rec_ru = audit.get("rust_sha")
 
     cur_py = _git_blob_sha(repo_root, py, git_ref)
     cur_cs = _git_blob_sha(repo_root, cs, git_ref) if cs else None
     cur_ru = _git_blob_sha(repo_root, ru, git_ref) if ru else None
 
-    details = []
-    status = "OK"
-    # #23020 : ensemble des COTES en drift a cette ref. Le `status` agrege ne
-    # dit pas QUEL jumeau a bouge -- c'est ce qui faisait classer "pre-existant"
-    # un drift AJOUTE par la PR sur l'autre jumeau.
-    drift_sides: set[str] = set()
-    py_drift = False
-    cs_drift = False
-    ru_drift = False
-    no_baseline = False
-
-    if cur_py is None:
-        details.append(f"Python MANQUANT dans git : {py}")
-        status = "MISSING"
-        drift_sides.add("python")
-    # Un cote NON DECLARE n'est jamais MANQUANT : seuls les cotes declares comptent.
-    if cs and cur_cs is None:
-        details.append(f"C# MANQUANT dans git : {cs}")
-        status = "MISSING"
-        drift_sides.add("csharp")
-    if ru and cur_ru is None:
-        details.append(f"Rust MANQUANT dans git : {ru}")
-        status = "MISSING"
-        drift_sides.add("rust")
-
-    # Verdict NUMBERING-DRIFT (EPIC #12933) : numeros de base distincts entre
-    # les jumeaux DECLARES. Evalue AVANT la comparaison de SHAs : si la
-    # numerotation a diverge, la paire est cassee a un niveau plus fondamental
-    # que l'empreinte de contenu -- realigner les numeros (rename) changera de
-    # toute facon les chemins et rendra la comparaison SHA courante caduque.
-    # MISSING garde la priorite (fichier absent = le cas le plus severe ; le
-    # detail de numerotation reste alors seulement informatif, non emis).
-    num_py = _twin_base_number(py)
-    num_cs = _twin_base_number(cs) if cs else None
-    if status == "OK" and num_py is not None and num_cs is not None and num_py != num_cs:
-        ne_raw = pair.get("numbering_exception")
-        ne = ne_raw.strip() if isinstance(ne_raw, str) else ""
-        if ne:
-            details.append(
-                f"Numerotation divergente documentee : python base={num_py} vs "
-                f"csharp base={num_cs} -- exception : {ne}"
-            )
-        else:
-            details.append(
-                f"Numero de base divergent : python={num_py} ({py}) vs "
-                f"csharp={num_cs} ({cs}) -- renommage unilateral (classe #5361) ou "
-                f"declaration erronee. Realigner les numeros, OU documenter la "
-                f"divergence via `numbering_exception: <raison>` dans l'entree du "
-                f"registre (#12933)."
-            )
-            status = "NUMBERING-DRIFT"
-
-    # Numbering du cote rust optionnel (#27098 organe 1) : meme principe
-    # « parite des identifiants » que le bloc py/cs ci-dessus, aligne sur le
-    # numero du jumeau PYTHON (reference du triplet). Bloc SEPARE pour ne pas
-    # toucher aux messages py/cs que les tests pinnet -- le triplet partage le
-    # meme numbering_exception que la paire.
-    num_ru = _twin_base_number(ru) if ru else None
-    if status == "OK" and ru and num_ru is not None and num_py is not None \
-            and num_ru != num_py:
-        ne_raw = pair.get("numbering_exception")
-        ne = ne_raw.strip() if isinstance(ne_raw, str) else ""
-        if ne:
-            details.append(
-                f"Numerotation divergente documentee : rust base={num_ru} vs "
-                f"python base={num_py} -- exception : {ne}"
-            )
-        else:
-            details.append(
-                f"Numero de base divergent : rust={num_ru} ({ru}) vs "
-                f"python={num_py} ({py}) -- renommage unilateral (classe #5361) "
-                "ou declaration erronee. Realigner les numeros, OU documenter la "
-                "divergence via `numbering_exception: <raison>` dans l'entree du "
-                "registre (#12933)."
-            )
-            status = "NUMBERING-DRIFT"
-
-    # content_*_sha (#9399 volet c) : metadata-immune. Calcules LAZILY -- UNIQUEMENT
-    # quand l'audit les a enregistrees. Les paires legacy (aucune content_*_sha
-    # enregistree) tombent sur les git blob SHA sans payer le surcout d'un git show
-    # + json.loads par carnet ; ainsi la flotte actuelle (entierement legacy) garde
-    # sa perf d'avant volet (c). Seules les paires --update'ees (rollout progressif)
-    # declenchent le calcul metadata-immune.
-    use_content = (audit.get("content_python_sha") is not None
-                   and (cs is None or audit.get("content_csharp_sha") is not None))
+    # Les empreintes de CONTENU (#9399 volet c) ne se calculent que si
+    # l'audit les enregistre : la PORTE est une decision, elle est rendue par
+    # le module pur. Les paires legacy (aucune content_*_sha enregistree)
+    # tombent sur les git blob SHA sans payer le surcout d'un git show +
+    # json.loads par carnet ; ainsi la flotte actuelle (entierement legacy) garde
+    # sa perf d'avant volet (c).
+    use_content, use_content_cs, use_content_ru = twin_parity_pair.porte_empreinte_contenu(
+        audit, (py, cs, ru))
     cur_cpy = _content_sha(repo_root, py, git_ref) if use_content else None
-    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content and cs else None
-    # Cote rust : meme regle lazy que py/cs -- le content_rust_sha ne se
-    # calcule que si l'audit l'a enregistre (#27098 organe 1).
-    use_content_ru = ru and audit.get("content_rust_sha") is not None
+    cur_ccs = _content_sha(repo_root, cs, git_ref) if use_content_cs else None
     cur_cru = _content_sha(repo_root, ru, git_ref) if use_content_ru else None
 
-    if status != "MISSING":
-        # Verdict DRIFT : preferer les content_*_sha (metadata-immunes) quand
-        # l'audit les enregistre ; sinon retomber sur les git blob SHA (legacy).
-        # Un tampon metadata.cost seul -> content inchange -> PAS de DRIFT
-        # (faux positif). Un fix de prose / re-exec -> content change -> DRIFT
-        # (vrai positif, critere d'acceptation ai-01 #9399).
-        #
-        # #23020 (review du 2026-11-02, point 1) : la comparaison des SHAs est
-        # evaluee AUSSI sous NUMBERING-DRIFT. Le garde `status == "OK"`
-        # d'avant laissait `drift_sides` VIDE sur ce chemin : une PR qui
-        # introduisait un drift de contenu sous couvert d'une divergence de
-        # numerotation etait alors classee "pre-existant" (gate VERT), parce
-        # que l'ensemble vide est contenu dans n'importe quel ensemble. Le
-        # statut AGREGE reste NUMBERING-DRIFT (la numerotation est un niveau
-        # plus fondamental que l'empreinte) -- ce qui change, c'est que les
-        # COTES en drift sont desormais populatees, et le verdict per-pair
-        # peut les comparer.
-        rec_cpy, rec_ccs = _cmp_pair_shas(audit)
-        if use_content:
-            py_drift = (cur_cpy is not None and cur_cpy != rec_cpy)
-            cs_drift = (cur_ccs is not None and cur_ccs != rec_ccs)
-            no_baseline = (cur_cpy is None or (cs is not None and cur_ccs is None))
-            if py_drift:
-                details.append(f"Python a drift (content) : {str(rec_cpy)[:8]} -> {cur_cpy[:8]}")
-            if cs_drift:
-                details.append(f"C# a drift (content) : {str(rec_ccs)[:8]} -> {cur_ccs[:8]}")
-        else:
-            py_drift = (rec_py is not None and cur_py != rec_py)
-            cs_drift = (rec_cs is not None and cur_cs != rec_cs)
-            no_baseline = (rec_py is None or (cs is not None and rec_cs is None))
-            if py_drift:
-                details.append(f"Python a drift : {rec_py[:8]} -> {cur_py[:8]}")
-            if cs_drift:
-                details.append(f"C# a drift : {rec_cs[:8]} -> {cur_cs[:8]}")
-        if no_baseline:
-            details.append("Pas de last_audit_sha enregistre (--update requis)")
-        # Cote rust optionnel (#27098 organe 1) : DRIFT sur le cote Rust, meme
-        # semantique que py/cs -- content_rust_sha (metadata-immune) quand
-        # l'audit l'enregistre, sinon le git blob SHA. Un cote rust DECLARE
-        # sans empreinte attestee est un no_baseline rust : declarer le
-        # troisieme jumeau sans l'attester dans le meme geste laisserait le
-        # triplet hors discipline d'audit (cf update_pair, qui enregistre les
-        # deux empreintes quand la paire porte la cle).
-        if ru:
-            if use_content_ru:
-                ru_drift = (cur_cru is not None
-                            and cur_cru != audit.get("content_rust_sha"))
-                if cur_cru is None:
-                    # Meme regle que py/cs (ci-dessus) : une empreinte de
-                    # contenu COURANTE indisponible n'est jamais un OK. Le
-                    # carnet rust est suivi mais illisible a cette ref ; sans
-                    # ce garde, le verdict disait OK la ou verify_recorded_sha
-                    # dit deja MISMATCH. Le geste n'est pas --update mais de
-                    # rendre le carnet lisible (restaurer, re-executer).
-                    no_baseline = True
-                    details.append(
-                        f"Empreinte de contenu Rust indisponible : {ru} "
-                        "(suivi mais illisible a cette ref)")
-            else:
-                ru_drift = (rec_ru is not None and cur_ru != rec_ru)
-            if ru_drift:
-                drift_sides.add("rust")
-                if use_content_ru:
-                    details.append(
-                        f"Rust a drift (content) : "
-                        f"{str(audit.get('content_rust_sha'))[:8]} -> {cur_cru[:8]}")
-                else:
-                    details.append(f"Rust a drift : {rec_ru[:8]} -> {cur_ru[:8]}")
-            if rec_ru is None and audit.get("content_rust_sha") is None:
-                details.append("Pas de rust_sha enregistre (--update requis)")
-                no_baseline = True
-        if py_drift:
-            drift_sides.add("python")
-        if cs_drift:
-            drift_sides.add("csharp")
-        if ru_drift:
-            drift_sides.add("rust")
-        if status == "OK" and (py_drift or cs_drift or ru_drift or no_baseline):
-            status = "DRIFT"
-
-    return {
-        "name": name,
-        "family": pair.get("family", "?"),
-        "python": py,
-        "csharp": cs,
-        "rust": ru,
-        "parity_level": pair.get("parity_level", "?"),
-        "bridge_verdict": pair.get("bridge_verdict"),
-        "status": status,
-        "drift_sides": sorted(drift_sides),
-        # #23020 : la paire n'a AUCUNE reference (audit absent ou sans sha
-        # enregistre). Differencie du drift : un ensemble de cotes vide n'est
-        # PAS la preuve qu'aucun jumeau n'a bouge -- c'est l'absence de
-        # reference, que la PR peut elle-meme introduire (voir le garde
-        # `no_baseline` de `_classify_per_pair`).
-        "no_baseline": no_baseline,
-        "current_python_sha": cur_py,
-        "current_csharp_sha": cur_cs,
-        "current_rust_sha": cur_ru,
-        "current_content_python_sha": cur_cpy,
-        "current_content_csharp_sha": cur_ccs,
-        "current_content_rust_sha": cur_cru,
-        "recorded_python_sha": rec_py,
-        "recorded_csharp_sha": rec_cs,
-        "recorded_rust_sha": rec_ru,
-        "last_audit_date": audit.get("date"),
-        "last_audit_by": audit.get("by"),
-        "details": details,
-    }
+    return twin_parity_pair.verdict_paire(
+        pair,
+        audit,
+        (py, cs, ru),
+        twin_parity_pair.Empreintes(
+            blob_python=cur_py,
+            blob_csharp=cur_cs,
+            blob_rust=cur_ru,
+            contenu_python=cur_cpy,
+            contenu_csharp=cur_ccs,
+            contenu_rust=cur_cru,
+        ),
+    )
 
 
 def update_pair(
@@ -1447,24 +1428,6 @@ def _parse_latest_audit_entry(body_lines):
         elif m_kv:
             latest[m_kv.group(1)] = m_kv.group(2).strip().strip("\"'")
     return latest
-
-
-def _cmp_pair_shas(d: dict) -> tuple:
-    """SHAs de comparaison (no-op / drift) extraits d'un enregistrement d'audit.
-
-    Prefer les `content_*_sha` (metadata-immunes, #9399 volet c) quand l'audit
-    les porte ; sinon retombe sur les `python_sha`/`csharp_sha` (git blob SHA,
-    legacy pre-content_sha). Centralise la regle de preference afin que
-    `_shas_match` (no-op au --update) et `verify_pair` (DRIFT au --check)
-    appliquent la MEME definition de « rien n'a change ». Paire Python+Rust
-    (#27098) : sans empreinte C# dans l'enregistrement, le second element est
-    `None` -- c'est au rust de jouer ce role la.
-    """
-    cp = d.get("content_python_sha")
-    cc = d.get("content_csharp_sha")
-    if cp is not None and (cc is not None or d.get("csharp_sha") is None):
-        return cp, cc
-    return d.get("python_sha"), d.get("csharp_sha")
 
 
 def _cmp_rust_sha(d: dict) -> str | None:
@@ -2467,6 +2430,10 @@ def _main(argv=None) -> int:
     # --- Mode --per-pair : comparaison HEAD vs base-ref ---
     if args.per_pair:
         return twin_parity_census.run_per_pair(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
+
+    # --- Mode --fingerprint (#22267) : ce qui a bouge, cote par cote ---
+    if args.fingerprint:
+        return twin_parity_census.run_fingerprint(args, organ=_self(), reg_path=reg_path, repo_root=repo_root)
 
     # --- Mode historique (fleet-wide) ---
     pairs = load_registry(reg_path)

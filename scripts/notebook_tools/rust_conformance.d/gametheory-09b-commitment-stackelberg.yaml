@@ -574,11 +574,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'ecart de tentation         = 1 - \(-2\)  = (-?\d+)'
           transform: int
         rust:
-          cell: 15
+          cell: 16
           pattern: 'ecart de tentation         = 1 - \(-2\)  = (-?\d+)'
           transform: int
         csharp:
@@ -592,11 +592,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'seuil de caution   s\*      =           = (-?\d+)'
           transform: int
         rust:
-          cell: 15
+          cell: 16
           pattern: 'seuil de caution   s\*      =           = (-?\d+)'
           transform: int
         csharp:
@@ -609,11 +609,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'pleine valeur d''engagement =           = (-?\d+)'
           transform: int
         rust:
-          cell: 15
+          cell: 16
           pattern: 'pleine valeur d''engagement =           = (-?\d+)'
           transform: int
         csharp:
@@ -626,11 +626,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'dommage de la guerre      = \|\(-2\)\|     = (-?\d+)'
           transform: int
         rust:
-          cell: 15
+          cell: 16
           pattern: 'dommage de la guerre      = \|\(-2\)\|     = (-?\d+)'
           transform: int
         csharp:
@@ -643,11 +643,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 's\* == valeur d''engagement : (\w+)'
           transform: text
         rust:
-          cell: 15
+          cell: 16
           pattern: 's\* == valeur d''engagement : (\w+)'
           transform: text
         csharp:
@@ -660,11 +660,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 's\*  >  dommage de guerre  : (\w+)'
           transform: text
         rust:
-          cell: 15
+          cell: 16
           pattern: 's\*  >  dommage de guerre  : (\w+)'
           transform: text
         csharp:
@@ -677,11 +677,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '   3   3\s+([\d.]+)'
           transform: float
         rust:
-          cell: 15
+          cell: 16
           pattern: '   3   3\s+([\d.]+)'
           transform: float
         csharp:
@@ -694,11 +694,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: '   1/2   1/2\s+([\d.]+)'
           transform: float
         rust:
-          cell: 15
+          cell: 16
           pattern: '   1/2   1/2\s+([\d.]+)'
           transform: float
         csharp:
@@ -711,11 +711,11 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 16
           pattern: 'ecart max a l''exact sur le balayage : ([\d.]+)'
           transform: float
         rust:
-          cell: 15
+          cell: 16
           pattern: 'ecart max a l''exact sur le balayage : ([\d.]+)'
           transform: float
         csharp:

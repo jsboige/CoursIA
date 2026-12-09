@@ -1,0 +1,32 @@
+group: TRANCHE58
+# Tranche 58 de #22209 -- absorption de `source-output-ratchet.yml`.
+#
+# Le job d'origine est un job UNIQUE, advisory, sans effet de bord (ni label,
+# ni commentaire, ni artefact) : il se remplace donc par une entree de
+# registre, et le declencheur `pull_request` du workflow est retire.
+#
+# Le `name:` est le nom RENDU du check-run, verbatim : "Source-output ratchet
+# (advisory)". Il ne se renomme pas -- le mot `advisory` est ce que
+# `pr_gate.py` lit pour classer un check non bloquant (#22216 du 26/10).
+#
+# `blocking: false` : le workflow d'origine sort toujours en 0 (report-only,
+# par conception -- cf son en-tete), le verdict est donc publie sans jamais
+# rougir. `warn_rc` est VOLONTAIREMENT vide : rc=1 est une VRAIE decouverte
+# (cellule stale), pas un incident ; l'absorber dans `warn_rc` la
+# transformerait en succes et effacerait le signal.
+#
+# Le garde consomme le CORPS de la PR (`--body-file`) : c'est la porte
+# d'escape par cellule du ratchet ("Source-output ratchet: [12] exempte --
+# ..."), ecrite dans le body. Le canal `{pr_body_file}` etait reserve aux
+# commentaires (`--effects`) ; le moteur l'expose desormais a tout garde
+# (cf `fast_lane.py`).
+guards:
+  -
+    name: "Source-output ratchet (advisory)"
+    argv: ["python", "scripts/notebook_tools/check_source_output_ratchet.py", "{base_ref}", "--body-file", "{pr_body_file}", "--advisory"]
+    source: "source-output-ratchet.yml"
+    paths: ["**.ipynb", "scripts/notebook_tools/check_source_output_ratchet.py", ".github/workflows/source-output-ratchet.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true

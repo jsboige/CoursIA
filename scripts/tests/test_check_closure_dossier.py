@@ -209,6 +209,76 @@ def test_commentaire_renvoi_du_collant_ne_perime_pas():
         assert errors == [], f"{login}: {errors}"
 
 
+# --- #30054 : marqueurs de protocole neutres pour la posteriorite -----------
+
+def test_released_posterieur_ne_perime_pas():
+    # #30054 : une liberation de claim ne change pas l'etat du depot.
+    # Login humain (non-bot) : le predicat d'auteur ne peut pas masquer le
+    # defaut, seule la liste de marqueurs le fait.
+    snap = _snapshot(comments=[
+        _comment(_dossier_body(), created="2026-09-20T10:00:00Z"),
+        _comment("[RELEASED] lane myia-po-2023:CoursIA -- grain repris",
+                 created="2026-09-21T09:00:00Z"),
+    ])
+    verdict, errors, _ = evaluate(snap)
+    assert verdict == "CLOSE"
+    assert not any("dossier is stale" in e for e in errors)
+    assert errors == [], errors
+
+
+def test_claimed_posterieur_ne_perime_pas():
+    # #30054 : un claim est de la tenue de protocole, pas un fait sur le depot.
+    snap = _snapshot(comments=[
+        _comment(_dossier_body(), created="2026-09-20T10:00:00Z"),
+        _comment("[CLAIMED] lane myia-po-2023:CoursIA -- verification",
+                 created="2026-09-21T09:00:00Z"),
+    ])
+    verdict, errors, _ = evaluate(snap)
+    assert verdict == "CLOSE"
+    assert not any("dossier is stale" in e for e in errors)
+    assert errors == [], errors
+
+
+def test_info_secretary_posterieur_ne_perime_pas():
+    # #30054 : la ligne de visite du secretariat ne perime pas un dossier.
+    snap = _snapshot(comments=[
+        _comment(_dossier_body(), created="2026-09-20T10:00:00Z"),
+        _comment("[INFO][SECRETARY] c0588 : urne balayee",
+                 created="2026-09-21T09:00:00Z"),
+    ])
+    verdict, errors, _ = evaluate(snap)
+    assert verdict == "CLOSE"
+    assert not any("dossier is stale" in e for e in errors)
+    assert errors == [], errors
+
+
+def test_delivered_posterieur_perime_toujours():
+    # #30054 : choix volontaire -- une livraison est un fait sur le depot
+    # (elle peut ajouter une PR que le dossier ne mesure pas). Lane distincte
+    # de celle du dossier pour ne pas melanger avec l'auto-attestation.
+    snap = _snapshot(comments=[
+        _comment(_dossier_body(), created="2026-09-20T10:00:00Z"),
+        _comment("[DELIVERED] lane myia-po-2026:CoursIA -- tranche livree",
+                 created="2026-09-21T09:00:00Z"),
+    ])
+    verdict, errors, _ = evaluate(snap)
+    assert verdict == "REFUSED"
+    assert any("dossier is stale" in e for e in errors), errors
+
+
+def test_commentaire_libre_posterieur_perime_toujours():
+    # Controle negatif : une reprise de discussion humaine perime encore le
+    # dossier (#30054 n'elargit pas la neutralite aux commentaires libres).
+    snap = _snapshot(comments=[
+        _comment(_dossier_body(), created="2026-09-20T10:00:00Z"),
+        _comment("Le critere B reste ouvert, je reprends le fil.",
+                 created="2026-09-21T09:00:00Z"),
+    ])
+    verdict, errors, _ = evaluate(snap)
+    assert verdict == "REFUSED"
+    assert any("dossier is stale" in e for e in errors), errors
+
+
 # --- latest-wins : seul le dernier dossier compte (#18095) -------------------
 
 def test_dossier_malforme_puis_dossier_valide_ferme():

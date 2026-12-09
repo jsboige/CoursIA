@@ -266,3 +266,25 @@ def test_generer_donnees_iv_independance_du_rng_global():
     # PAS le RNG (l'organe est purement RandomState LOCAL).
     assert etat_avant[0] == etat_apres[0]
     assert np.array_equal(etat_avant[1], etat_apres[1])
+
+
+def test_dowhy_iv_run_refuters_reproductibles_et_rng_global_intact():
+    """Les refuteurs sont semees : deux appels avec le meme ``seed``
+    rendent les memes p-values (cause (e) de C.4 -- sans graine, dowhy
+    tire dans le RNG global et la prose du carnet ne peut pas citer une
+    valeur stable), et le RNG global numpy n'est pas touche (doctrine
+    module : RandomState LOCAL par fonction).
+    """
+    df = dio.generer_donnees_iv(n=1500, force=1.0, seed=42)
+    res_a = dio.dowhy_iv_run(df, n_rep=5, seed=42)
+    res_b = dio.dowhy_iv_run(df, n_rep=5, seed=42)
+    assert res_a.refutations == res_b.refutations
+    assert res_a.refutations["placebo_pvalue"] == res_b.refutations["placebo_pvalue"]
+    assert res_a.refutations["data_subset_pvalue"] == res_b.refutations["data_subset_pvalue"]
+
+    np.random.seed(9999)
+    etat_avant = np.random.get_state()
+    dio.dowhy_iv_run(df, n_rep=5, seed=42)
+    etat_apres = np.random.get_state()
+    assert etat_avant[0] == etat_apres[0]
+    assert np.array_equal(etat_avant[1], etat_apres[1])

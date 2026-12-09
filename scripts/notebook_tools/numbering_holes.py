@@ -59,7 +59,7 @@ if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 try:
-    from scripts.notebook_tools.naming_canon import parse_name
+    from scripts.notebook_tools.naming_canon import lang_of, parse_name
 except ImportError as e:  # pragma: no cover - garde d'invocation
     sys.stderr.write(
         "error: numbering_holes.py depends on naming_canon.parse_name. "
@@ -106,6 +106,16 @@ def _is_output_artifact(path: str) -> bool:
     return _OUTPUT_SUFFIX.search(_base(path)) is not None
 
 
+def _is_translation(path: str) -> bool:
+    """Miroirs i18n, sans confondre langue naturelle et noyau Python/CSharp."""
+    components = path.replace("\\", "/").split("/")
+    if lang_of(components[-1]) in {"en", "fr"}:
+        return True
+    return any(part.lower() == "translations" or
+               part.lower().endswith(("_en", "-en", "_fr", "-fr"))
+               for part in components[:-1])
+
+
 def git_ls_tree_ipynb(ref: str) -> list[str]:
     """Chemins `.ipynb` suivis d'une révision git, artfacts `_output` exclus.
 
@@ -140,10 +150,12 @@ def measure_paths(paths: list[str], prefix: str | None = None,
     la numérotation continue d'un sous-dossier à l'autre, sans confondre une
     sous-série de préfixe distinct.
 
-    Retourne un dict : `prefix`, `notebook_count` (tous les carnets), `matched`
+    Les miroirs de traduction sont exclus avant le choix du préfixe dominant.
+    Retourne un dict : `prefix`, `notebook_count` (carnets hors traductions), `matched`
     (ceux du préfixe mesuré), `max` (numéro nu max, ou None), `holes`,
     `orphan_letters`.
     """
+    paths = [p for p in paths if not _is_translation(p)]
     names = [parse_name(_base(p)) for p in paths]
     prefix_counts = Counter(n.series for n in names if n.series is not None)
     if prefix is None:
@@ -207,6 +219,140 @@ def compress_runs(nums: list[int]) -> str:
         out.append(str(nums[i]) if i == j else "%d-%d" % (nums[i], nums[j]))
         i = j + 1
     return ", ".join(out)
+
+
+_LEADING_NUM = re.compile(r"^(?P<n>\d+)(?P<accr>[a-z])?-")
+
+
+def _padding_key(path: str) -> tuple[str, str, str, str] | None:
+    """Groupe de tri et segment variable d'un carnet (mode `--padding`).
+
+    Quatre formes de nommage coexistent dans l'arbre, et le segment qui casse le
+    tri lexicographique n'est pas le même dans chacune :
+
+      - `CSP-01-Fundamentals` : le numéro de série lui-même ;
+      - `Audio-02-1-Chatterbox` : le SECOND segment, le numéro de série étant
+        l'étage (`02`) et non la progression ;
+      - `02-1-Chatterbox` : le second segment d'un index non préfixé ;
+      - `2.4-Arbres` : l'index pointé (`2` porte l'étage, `4` la progression).
+
+    Retourne `(dossier, clé de groupe, numéro tel qu'écrit, forme)` ou `None`
+    quand le nom ne porte pas de numérotation de progression. La grammaire de
+    tête vient du canon partagé (`parse_name`), jamais d'une regex locale.
+    """
+    name = parse_name(_base(path))
+    folder = path.rsplit("/", 1)[0] if "/" in path else ""
+    if name.series is not None and name.number is not None:
+        lead = _LEADING_NUM.match(name.title or "")
+        if lead:
+            return (folder, "%s-%s-*" % (name.series, name.number),
+                    lead.group("n") + (lead.group("accr") or ""), "second segment")
+        return folder, name.series, name.number + (name.accr or ""), "numéro de série"
+    if name.index is not None and "." in name.index:
+        etage, progress = name.index.split(".", 1)
+        return folder, "%s.*" % etage, progress, "index pointé"
+    lead = _LEADING_NUM.match(name.stem)
+    if lead and not name.index:
+        rest = name.stem[lead.end():]
+        second = _LEADING_NUM.match(rest)
+        if second:
+            return (folder, "%s-*" % lead.group("n"),
+                    second.group("n") + (second.group("accr") or ""), "second segment")
+    return None
+
+
+def measure_padding(paths: list[str]) -> dict:
+    """Groupes de carnets dont un segment à un chiffre casse le tri (mode `--padding`).
+
+    Le défaut n'existe que si le groupe dépasse 9 : sous dix, le tri
+    lexicographique reste l'ordre de progression et renommer serait du churn.
+    Un groupe est donc retenu quand son numéro maximal vaut au moins 10 **et**
+    qu'un segment y est écrit sans zéro de tête.
+    """
+    groups: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
+    unparsed = 0
+    for p in paths:
+        key = _padding_key(p)
+        if key is None:
+            unparsed += 1
+            continue
+        folder, group, number, form = key
+        groups.setdefault((folder, group), []).append((p, number, form))
+
+    drafts, excluded = [], []
+    for (folder, group), items in sorted(groups.items()):
+        def _digits(seg: str) -> str:
+            m = re.match(r"^\d+", seg)
+            return m.group(0) if m else ""
+
+        nums = [int(_digits(n)) for _, n, _ in items if _digits(n)]
+        if not nums:
+            continue
+        maximum = max(nums)
+        faulty = sorted({n for _, n, _ in items
+                         if _digits(n) and len(_digits(n)) == 1})
+        if maximum >= 10 and faulty:
+            files = []
+            for p, n, form in sorted(items, key=lambda it: int(_digits(it[1]) or 0)):
+                digits = _digits(n)
+                if not digits:
+                    continue
+                padded = "%02d" % int(digits) + n[len(digits):]
+                stem = _base(p)[:-len(".ipynb")]
+                if form == "numéro de série":
+                    new_stem = _replace_series_segment(stem, padded)
+                else:
+                    new_stem = _replace_progress_segment(stem, n, padded, form)
+                files.append({"path": p, "segment": n, "padded": new_stem + ".ipynb"})
+            drafts.append({"dir": folder, "group": group, "count": len(items),
+                           "max": maximum, "faulty": sorted(faulty), "files": files})
+        elif faulty:
+            excluded.append({"dir": folder, "group": group, "count": len(items),
+                             "max": maximum, "faulty": sorted(faulty)})
+    return {"groups": drafts, "excluded": excluded, "unparsed": unparsed,
+            "notebooks": len(paths)}
+
+
+def _replace_series_segment(stem: str, padded: str) -> str:
+    """`CSP-1-Fundamentals` -> `CSP-01-Fundamentals` (segment de série seul)."""
+    name = parse_name(stem)
+    head = "%s-%s" % (name.series, padded)
+    return head + (name.accr or "") + ("" if name.title is None else "-" + name.title)
+
+
+def _replace_progress_segment(stem: str, n: str, padded: str, form: str = "") -> str:
+    """Remplace le segment de progression, à sa place exacte dans le nom.
+
+    L'index pointé (`2.2-Chapitre`) porte l'étage AVANT le point : le segment de
+    progression est celui qui suit le premier point, jamais le premier chiffre
+    du nom (un remplacement naïf produit `02.2-...`, qui casse l'étage).
+    """
+    digits = re.match(r"^\d+", n)
+    if form == "index pointé" and "." in stem:
+        etage, rest = stem.split(".", 1)
+        token = re.match(r"\d+[a-z]?", rest)
+        if token is None:
+            return stem
+        return "%s.%s%s" % (etage, padded, rest[token.end():])
+    token = re.search(r"(?<![\d.])%s(?![\d])" % re.escape(digits.group(0)), stem)
+    if token is None:
+        return stem
+    return stem[:token.start()] + padded + stem[token.end():]
+
+
+def _fmt_padding(res: dict) -> str:
+    lines = [
+        "base=%s  carnets=%d  groupes=%d  groupes écartés=%d  noms non numérotés=%d"
+        % (res["base"], res["notebooks"], len(res["groups"]),
+           len(res["excluded"]), res["unparsed"]),
+        "",
+        "%-58s %-16s %5s  %-18s %s"
+        % ("Dossier", "Groupe", "Carnets", "Max", "Segments fautifs"),
+    ]
+    for g in res["groups"]:
+        lines.append("%-58s %-16s %5d  %-18s %s" % (
+            g["dir"], g["group"], g["count"], str(g["max"]), ",".join(g["faulty"])))
+    return "\n".join(lines) + "\n"
 
 
 def _fmt_human(inv: dict) -> str:
@@ -287,6 +433,43 @@ def self_test() -> int:
     print("  %s palier 07 (07a/07b, nu absent) exclu  -> trous=%s "
           "orphelines=%s" % ("OK " if ok else "KO ", m["holes"],
                              m["orphan_letters"]))
+    # Mode --padding : le défaut n'existe que si le groupe dépasse 9, et le
+    # segment fautif dépend de la forme du nom (série, second segment, index).
+    pad_cases = [
+        ("série dont le max dépasse 9",
+         ["S/S-%d-N%d.ipynb" % (i, i) for i in range(1, 11)], 1, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]),
+        ("série sous 10 = aucun défaut (contrôle négatif)",
+         ["S/S-%d-N%d.ipynb" % (i, i) for i in range(1, 10)], 0, []),
+        ("second segment paddé (Audio-02-1)",
+         ["S/Audio-02-%d-T.ipynb" % i for i in range(1, 11)], 1, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]),
+        ("index pointé (2.1 face à 2.10)",
+         ["S/2.%d-T.ipynb" % i for i in range(1, 11)], 1, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]),
+    ]
+    for label, paths, want_groups, want_faulty in pad_cases:
+        res = measure_padding(paths)
+        got = len(res["groups"])
+        faulty = res["groups"][0]["faulty"] if res["groups"] else []
+        ok = got == want_groups and faulty == want_faulty
+        if not ok:
+            ko += 1
+        print("  %s padding %-42s -> groupes=%d fautifs=%s"
+              % ("OK " if ok else "KO ", label, got, faulty))
+    # Le renommage proposé replace le seul segment fautif.
+    res = measure_padding(["D/Audio-02-1-Chatterbox.ipynb", "D/Audio-02-10-X.ipynb"])
+    names = [f["padded"] for f in res["groups"][0]["files"]]
+    ok = names == ["Audio-02-01-Chatterbox.ipynb", "Audio-02-10-X.ipynb"]
+    if not ok:
+        ko += 1
+    print("  %s padding renommage proposé -> %s" % ("OK " if ok else "KO ", names))
+    # Sur un index pointé, l'étage reste intact : `2.2-...` -> `2.02-...`.
+    res = measure_padding(["D/2.2-Chapitre.ipynb", "D/2.10-Chapitre.ipynb"])
+    names = [f["padded"] for f in res["groups"][0]["files"]]
+    attendu = ["2.%02d-Chapitre.ipynb" % n for n in (2, 10)]
+    ok = names == attendu
+    if not ok:
+        ko += 1
+    print("  %s padding index pointé reste à son étage -> %s" % ("OK " if ok else "KO ", names))
+
     # compress_runs : les plages consécutives sont repliées.
     for nums, want in [([18, 19, 20, 24, 25, 26], "18-20, 24-26"),
                        ([2], "2"), ([], ""), ([41, 44, 45], "41, 44-45")]:
@@ -298,7 +481,7 @@ def self_test() -> int:
               % ("OK " if ok else "KO ", nums, got, want))
     print("")
     print("%s : %d cas, %d échec(s)" % ("ECHEC" if ko else "SUCCES",
-                                        len(_CASES) + 5, ko))
+                                        len(_CASES) + 1 + len(pad_cases) + 2 + 4, ko))
     return 1 if ko else 0
 
 
@@ -313,6 +496,9 @@ def main() -> int:
                     help="révision mesurée (défaut origin/main)")
     ap.add_argument("--prefix", default=None,
                     help="préfixe de série explicite (exactement une racine)")
+    ap.add_argument("--padding", action="store_true",
+                    help="mode #28827 : groupes dont un segment à un chiffre "
+                         "casse le tri lexicographique (max >= 10)")
     ap.add_argument("--json", action="store_true",
                     help="sortie JSON machine (défaut : humain)")
     ap.add_argument("--self-test", action="store_true",
@@ -321,6 +507,19 @@ def main() -> int:
 
     if a.self_test:
         return self_test()
+    if a.padding:
+        if a.roots or a.prefix is not None:
+            ap.error("--padding mesure l'arbre entier : ni racine ni --prefix")
+        res = measure_padding(git_ls_tree_ipynb(a.base))
+        res["base"] = a.base
+        if a.json:
+            if hasattr(sys.stdout, "reconfigure"):
+                sys.stdout.reconfigure(encoding="utf-8")
+            sys.stdout.write(json.dumps(res, indent=2, sort_keys=True,
+                                        ensure_ascii=False) + "\n")
+        else:
+            sys.stdout.write(_fmt_padding(res))
+        return 0
     if a.prefix is not None and len(a.roots) != 1:
         ap.error("--prefix n'est valable qu'avec exactement une racine")
 

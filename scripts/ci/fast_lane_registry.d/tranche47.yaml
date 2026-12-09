@@ -8,7 +8,7 @@ guards:
     name: "Uncommented code (#26690)"
     argv: ["python", "scripts/notebook_tools/check_uncommented_code.py", "--diff", "{base_ref}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_uncommented_code.py", "scripts/notebook_tools/tests/test_check_uncommented_code.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_uncommented_code.py", "scripts/notebook_tools/tests/test_check_uncommented_code.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true

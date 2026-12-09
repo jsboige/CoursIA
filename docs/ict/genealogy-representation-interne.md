@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 # ICT — 4e fil de lecture : le problème de la représentation interne (généalogie de `p̂`, ICT-10 → ICT-17)
 
@@ -24,7 +24,7 @@ Chaque maillon répond à une **insuffisance du précédent**, repérée empiriq
 
 ### Maillon 2 — ICT-12 : `p̂` au service de l'action
 
-[`ICT-12-ValenceFieldsAndAnimats-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb) (strate 3, animats dans un champ de valence) promeut `p̂` de **prédiction** à **contrôle** : l'animat anticipateur vise *où la source sera*, et le verdict compare le gain en capture/fuite au coût en erreurs sur trajectoire erratique. Le maillon 2 ne change pas la *forme* de `p̂` (toujours scalaire instantané) mais change son **rôle** dans la boucle perception-action : `p̂` n'est plus seulement mesuré pour sa qualité prédictive, il est *consommé* par une politique. ICT-12 inaugure aussi l'**opérateur `W`** (workspace, cf. [`docs/ict/dissociations-matrix.md`](dissociations-matrix.md#pourquoi-cette-ossature-4-objets)) au sens où la prédiction devient disponible à la décision — sans être un *workspace* au sens Dehaene/Baars (cf. garde-fou 2).
+[`ICT-12-ValenceFieldsAndAnimats-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb) (strate 3, animats dans un champ de valence) promeut `p̂` de **prédiction** à **contrôle** : l'animat anticipateur vise *où la source sera*, et le verdict compare le gain en capture/fuite au coût en erreurs sur trajectoire erratique. Le maillon 2 ne change pas la *forme* de `p̂` (toujours scalaire instantané) mais change son **rôle** dans la boucle perception-action : `p̂` n'est plus seulement mesuré pour sa qualité prédictive, il est *consommé* par une politique. ICT-12 inaugure aussi l'**opérateur `W`** (workspace, cf. [`docs/ict/dissociations-matrix.md`](dissociations-matrix.md#pourquoi-cette-ossature-4-objets)) au sens où la prédiction devient disponible à la décision — sans être un *workspace* au sens Dehaene/Baars (cf. garde-fou 2).
 
 ### Maillon 3 — ICT-14 : la *free energy* attachée à `p̂`
 
@@ -63,7 +63,7 @@ L'audit GitHub cross-notebooks **ne trouve aucun transport formel** de `p̂` ver
 
 ### Garde-fou 2 — Le global workspace n'est PAS une version structurée de `p̂`
 
-[`ICT-24-WorkspaceIgnition-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb) (strate 5, axe Global Workspace Dehaene/Baars) mesure l'**opérateur `W_t`** — ce qui rend des composantes disponibles à d'autres mécanismes (décision, raisonnement, rapport, contrôle). `W_t` n'est **pas** `p̂` *structuré*. `p̂` = un *contenu* (représentation de la proie future) ; `W_t` = une *organisation de l'accès* (qui rend quoi disponible à quel mécanisme). Un contenu entre dans un workspace ; le workspace n'est pas ce contenu. La distinction est soulignée par la matrice de dissociations ([`docs/ict/dissociations-matrix.md`](dissociations-matrix.md)) : la dissociation `q_t` bon / `W_t` sélectif (pattern « bien représenté non globalement accessible », ICT-24) **est exactement le contraire** d'un workspace qui serait `p̂` structuré — c'est la preuve par dissociation que les deux grandeurs ne se réduisent pas l'une à l'autre.
+[`ICT-24-WorkspaceIgnition-Python`](../../MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (strate 5, axe Global Workspace Dehaene/Baars) mesure l'**opérateur `W_t`** — ce qui rend des composantes disponibles à d'autres mécanismes (décision, raisonnement, rapport, contrôle). `W_t` n'est **pas** `p̂` *structuré*. `p̂` = un *contenu* (représentation de la proie future) ; `W_t` = une *organisation de l'accès* (qui rend quoi disponible à quel mécanisme). Un contenu entre dans un workspace ; le workspace n'est pas ce contenu. La distinction est soulignée par la matrice de dissociations ([`docs/ict/dissociations-matrix.md`](dissociations-matrix.md)) : la dissociation `q_t` bon / `W_t` sélectif (pattern « bien représenté non globalement accessible », ICT-24) **est exactement le contraire** d'un workspace qui serait `p̂` structuré — c'est la preuve par dissociation que les deux grandeurs ne se réduisent pas l'une à l'autre.
 
 ## Lien avec les chantiers actifs
 
@@ -90,7 +90,7 @@ L'audit GitHub cross-notebooks **ne trouve aucun transport formel** de `p̂` ver
 ## Repères vérifiables
 
 - Série ICT : [`MyIA.AI.Notebooks/IIT/ICT-Series/`](../../MyIA.AI.Notebooks/IIT/ICT-Series/) ([Epic #4588](https://github.com/jsboige/CoursIA/issues/4588)).
-- Notebooks-ancrage du quatrième fil : [ICT-06](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb), [ICT-15](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb), [ICT-16](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb), [ICT-17](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb).
+- Notebooks-ancrage du quatrième fil : [ICT-06](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb), [ICT-15](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb), [ICT-16](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb), [ICT-17](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb).
 - Doc companion obstruction/recollement : [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) (§3 — cadrage `p̂`/`q_t` vs prégnance, post-A1 PR #7889).
 - Grille 3-régimes : [`docs/ict/synthese-invariants-dissociations-obstructions.md`](synthese-invariants-dissociations-obstructions.md) (le quatrième fil est orthogonal à cette grille).
 - Matrice de dissociations : [`docs/ict/dissociations-matrix.md`](dissociations-matrix.md) (la colonne `q_t` est indexée par le quatrième fil).

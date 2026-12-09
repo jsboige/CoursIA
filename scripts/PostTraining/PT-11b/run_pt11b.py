@@ -13,7 +13,11 @@ import papermill as pm
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description=(
+            "Run PT-11b notebook via papermill with LOAD_MODEL_AND_TRAIN=True."
+        )
+    )
     parser.add_argument("seed", type=int, nargs="?", default=42)
     # Repo root computed from this script's location:
     # scripts/PostTraining/PT-11b/run_pt11b.py -> <root>/scripts/PostTraining/PT-11b

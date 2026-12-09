@@ -25,7 +25,12 @@ PREEXEC = limit_memory if resource is not None else None
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description=(
+            "Rejouer le protocole multiway ; ecrire les observations brutes "
+            "en JSON."
+        )
+    )
     parser.add_argument("binary", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--raw", type=Path, required=True)

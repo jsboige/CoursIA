@@ -217,8 +217,16 @@ L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_a
 
 **Pratique.** Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
 
+**Environnement dédié de la série.** Les carnets Python de cette série déclarent le kernelspec `coursia-argumentanalysis`, qui pointe sur un env conda dédié (`coursia-argumentanalysis`, Python 3.13.16) portant `semantic-kernel==1.47.0`. Cet env est **séparé de l'env Python partagé du poste** : l'env partagé porte `agent-framework-foundry`, qui exige `azure-ai-projects>=2.2.0,<3.0`, alors que `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0` — les deux ne tiennent pas dans le même env.
+
 ```bash
 # 1. Installer les dépendances Python
+#    -- env dédié de la série (recommandé : crée l'env, installe les versions
+#    -- épinglées et enregistre le kernelspec coursia-argumentanalysis)
+bash scripts/setup_argumentanalysis_env.sh          # Linux/macOS
+.\scripts\setup_argumentanalysis_env.ps1             # Windows (PowerShell)
+
+#    -- ou, dans un env Python déjà à vous :
 pip install -r requirements.txt
 
 # 2. Configurer les clés
@@ -229,7 +237,7 @@ cp .env.example .env
 jupyter notebook Argumentation-00-Setup-Tweety-Python.ipynb
 ```
 
-- **Python** : un noyau Python 3 pour tous les carnets Python ; l'exécuteur 08b déclare un noyau dédié `coursia-py313-argu` — sélectionner le vôtre si vous ne l'avez pas. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision` et MNIST en local.
+- **Python** : les carnets Python de la série déclarent le noyau `coursia-argumentanalysis` (env conda dédié de la série, cf. § « Installation » ci-dessus) — le créer au préalable, ou sélectionner le vôtre si vous ne l'avez pas ; l'exécuteur 08b déclare en outre un noyau dédié `coursia-py313-argu`. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision` et MNIST en local.
 - **Java et Tweety** : JPype appelle la JVM. Le runtime (JDK 17 et JAR de Tweety) est préparé par le [carnet de configuration de la série Tweety](../Tweety/Tweety-01-Setup-Python.ipynb) et vit dans son dossier ; le carnet 00 de cette série le localise et le vérifie. Le script [install_jdk_portable.py](install_jdk_portable.py) est un repli qui télécharge un JDK 17 portable dans ce dossier. Aucun des deux ne s'installe côté système.
 - **Prouveurs externes** (05b) : SPASS est local dans `ext_tools/spass/` ; EProver est partagé avec les autres séries symboliques dans `../ext_tools/`. Une absence est signalée, jamais contournée.
 - **Jumeaux C#** : noyau .NET Interactive (`dotnet tool install --global Microsoft.dotnet-interactive`) ; le jumeau C# de 06b appelle en plus les modules Python via Python.NET. **Jumeaux Rust** : noyau Rust via evcxr, comme le décrit la [référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.
@@ -426,7 +434,7 @@ Un fil commun relie ces carnets : la **couverture réelle** d'une analyse vaut m
 | [GenAI](../../GenAI/README.md) | La restitution en trois actes (08d) retrouve la séparation lisibilité/honnêteté de GenAI Texte : le modèle génère, un scaffold déterministe garantit l'ancrage. |
 | [Argumentum](Argumentum/) | Sous-module épinglé du dépôt Argumentum, dont la taxonomie alimente les copies versionnées de `data/` et l'ontologie `argumentum_fallacies.owl` (OWL2/XML) lue par Onto-01. Les huit colonnes `crossLink_*` de son CSV complètent les relations OWL natives par des liens transverses entre nœuds (PredatesOn, Denounces, Leverages, Allows, Opposes, Inverts, Mirrors, IsRelatedTo). |
 | [Planners](../Planners/README.md) et [SmartContracts](../SmartContracts/README.md) | Même architecture hybride : un composant flou (modèle) et un composant tranchant (solveur, preuve, contrat) qui collaborent sans que l'un simule le travail de l'autre. |
-| [Causalité](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb) | Les méthodes quasi expérimentales outillent les études de l'Observatoire et aident à y lire une différence de différences sans confondre corrélation et causalité. |
+| [Causalité](../../Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) | Les méthodes quasi expérimentales outillent les études de l'Observatoire et aident à y lire une différence de différences sans confondre corrélation et causalité. |
 
 La [lecture transversale du dépôt](../../../docs/cadrage/grothendieckian-lens.md) propose une grille de lecture plus large : l'analyse d'argumentation comme changement de représentation vers le vérifiable, du langage naturel aux sémantiques formelles qu'on peut interroger. Chaque carnet de la série est un maillon d'une même chaîne — lire, formaliser, vérifier, restituer honnêtement.
 

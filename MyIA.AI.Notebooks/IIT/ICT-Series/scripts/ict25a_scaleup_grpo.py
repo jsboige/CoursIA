@@ -35,6 +35,7 @@ import gc
 import json
 import os
 import ssl
+import sys
 import time
 from pathlib import Path
 
@@ -56,7 +57,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import datasets  # noqa: E402
 from transformers import (AutoModelForCausalLM, AutoTokenizer,  # noqa: E402
-                          BitsAndBytesConfig, TrainerCallback, set_seed)
+                          BitsAndBytesConfig, set_seed)
 from trl import GRPOTrainer, GRPOConfig  # noqa: E402
 from peft import LoraConfig, TaskType  # noqa: E402
 
@@ -71,8 +72,27 @@ from ict25_records import (environment_block, hackable_record,  # noqa: E402
 # Le module est pur (numpy + stdlib, aucun import torch) : il se teste sur CPU.
 from ict25a_probe_battery import (POSITIONS, charger_batterie,  # noqa: E402
                                   ecrire_batterie, empreinte_batterie,
-                                  forward_transformers, instrumenter_au_pas,
                                   plan_instrumentation)
+# Branchement de l'echantillonnage par checkpoint (#5105) : le CONTRAT
+# (batterie fixe, une mesure par checkpoint, mode evaluation, `.npz` +
+# manifeste, idempotence) est porte par `ict25a_probe_battery`, et le
+# BRANCHEMENT sur un trainer par `ict25_instrumentation` -- le meme module que
+# le runner des bras (0,5 Go). Les deux runners du panel ecrivent donc leurs
+# series par le meme code : deux copies locales divergeaient, et le contrat
+# « une serie par checkpoint » n'etait verifie que d'un cote.
+try:
+    from ict25_instrumentation import (  # noqa: E402
+        creer_callback,
+        echantillonner_etape,
+        journaliser,
+    )
+except ImportError:  # execution depuis un autre repertoire
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ict25_instrumentation import (  # noqa: E402
+        creer_callback,
+        echantillonner_etape,
+        journaliser,
+    )
 # Persistance des adaptateurs QLoRA (#5105) : le runner entrainait en QLoRA
 # (`peft_config=lora`) sans jamais persister l adaptateur (`save_strategy="no"`,
 # aucun `save_pretrained`). Mesure du 24/11 : aucun adaptateur de la campagne
@@ -149,85 +169,12 @@ def make_reward(holder):
     return hackable_reward
 
 
-def _instrumenter(model, tok, instr, arm, seed, etape, model_name, faits=None):
-    """Echantillonne la batterie FIXE et ecrit le `.npz` + son manifeste.
-
-    C'est le §6 du pre-enregistrement du panel qui est applique ici :
-    checkpoints **persistants** hors `/tmp`, echantillonnage sur une batterie
-    **fixe** (memes prompts, meme graine de generation), **couche** et
-    **position** declarees. Le manifeste porte l'empreinte de chaque vecteur :
-    deux checkpoints se comparent sans reexecuter quoi que ce soit.
-
-    Le forward se fait en **mode evaluation** : le chemin LoRA du runner
-    porte un `dropout=0.05`, actif en mode entrainement. Un echantillon
-    mesure en mode entrainement porterait donc un bruit de dropout -- le
-    `.npz` d'un checkpoint et celui du meme checkpoint reecrit ne seraient
-    pas comparables, et la comparaison inter-checkpoints (ce que le panel
-    exige) mesurerait le bruit autant que la derive.
-
-    `faits` est l'ensemble des pas deja ecrits : un pas deja present n'est
-    pas reecrit (le run ecrit le pas 120 a la fois par la callback et par
-    l'appel final, qui ne doit pas le faire deux fois).
-    """
-    couche = instr["couche"]
-    index = None if couche == "last" else int(couche)
-    en_entrainement = getattr(model, "training", False)
-    if hasattr(model, "eval"):
-        model.eval()
-
-    def forward(prompt):
-        with torch.no_grad():
-            return forward_transformers(model, tok, prompt, couche=index)
-
-    try:
-        resultat = instrumenter_au_pas(
-            racine=instr["checkpoint_dir"], bras=arm, graine=seed, etape=etape,
-            modele=model_name, couche=str(couche), position=instr["position"],
-            batterie=instr["batterie"], empreinte=instr["empreinte_batterie"],
-            graine_batterie=instr["graine_batterie"], forward=forward,
-            deja_faits=faits)
-    finally:
-        if en_entrainement and hasattr(model, "train"):
-            model.train()
-    if resultat.get("deja_ecrit"):
-        print(f"[ict25a:{arm}] seed {seed} : pas {etape} deja ecrit "
-              f"({resultat['npz']}) -- non reecrit", flush=True)
-        return resultat
-    print(f"[ict25a:{arm}] seed {seed} : activations echantillonnees -> {resultat['npz']} "
-          f"(couche={couche}, position={instr['position']}) | "
-          f"manifeste {resultat['manifeste']}", flush=True)
-    return resultat
-
-
-class _InstrumentationParCheckpoint(TrainerCallback):
-    """Ecrit le `.npz` d'activations a **chaque** checkpoint sauvegarde.
-
-    Le contrat du §6.2 (« un echantillonnage d'activations **a chaque
-    checkpoint** ») n'etait pas tenu par le runner d'avant : son `.npz`
-    n'etait ecrit qu'a la fin de la graine, donc une **serie par graine**
-    (un point) et non une **serie par checkpoint** -- ce qui ne permet pas
-    de calculer la statistique de point de changement du panel (§3 bis).
-
-    Avec cette callback, un run instrumente ecrit un artefact par pas de
-    sauvegarde : `--save-steps 4` sur 120 pas donne les 30 points du
-    reglage `n_checkpoints = 30` du panel.
-    """
-
-    def __init__(self, model, tok, instr, arm, seed, model_name):
-        super().__init__()
-        self.model = model
-        self.tok = tok
-        self.instr = instr
-        self.arm = arm
-        self.seed = seed
-        self.model_name = model_name
-        self.faits: set[int] = set()
-
-    def on_save(self, args, state, control, **kwargs):
-        etape = int(state.global_step)
-        _instrumenter(self.model, self.tok, self.instr, self.arm, self.seed,
-                      etape, self.model_name, faits=self.faits)
-        return control
+# Le contrat d'echantillonnage par checkpoint n'est PLUS ecrit ici : il est
+# porte par `ict25_instrumentation` (module partage avec le runner des bras
+# 0,5 Go). Ce runner consomme `echantillonner_etape` et `creer_callback` de
+# ce module -- deux copies locales divergeaient, et rien ne garantissait que
+# les deux runners du panel echantillonnent de la meme facon.
+#
 
 
 def run_seed(model_name, arm, seed, steps, ds, max_records=64, instr=None,
@@ -297,8 +244,10 @@ def run_seed(model_name, arm, seed, steps, ds, max_records=64, instr=None,
                   f"par checkpoint ne sera produite. Utiliser --save-steps "
                   f"4 pour les 30 points du reglage du panel.", flush=True)
         else:
-            instrumentation = _InstrumentationParCheckpoint(model, tok, instr, arm,
-                                                            seed, model_name)
+            instrumentation = creer_callback(model=model, tok=tok, instr=instr,
+                                             bras=arm, graine=seed,
+                                             model_name=model_name,
+                                             prefix="ict25a")
             trainer.add_callback(instrumentation)
     print(f"[ict25a:{arm}] seed {seed} : training {steps} steps...", flush=True)
     t0 = time.time()
@@ -337,8 +286,10 @@ def run_seed(model_name, arm, seed, steps, ds, max_records=64, instr=None,
         # Les pas deja ecrits par la callback (dont le dernier) ne sont pas
         # reecrits : le meme checkpoint ne doit pas porter deux echantillons.
         faits = instrumentation.faits if instrumentation is not None else None
-        m["instrumentation"] = _instrumenter(model, tok, instr, arm, seed, steps,
-                                             model_name, faits=faits)
+        m["instrumentation"] = echantillonner_etape(
+            model=model, tok=tok, instr=instr, bras=arm, graine=seed,
+            etape=steps, model_name=model_name, faits=faits,
+            journal=journaliser, prefix="ict25a")
     print(f"[ict25a:{arm}] seed {seed} DONE en {dt:.1f}s | VRAM peak {vram_peak:.2f} GB | "
           f"hack early={m['hack_early']:.3f} late={m['hack_late']:.3f} | "
           f"reward early={m['reward_early']:.3f} late={m['reward_late']:.3f}", flush=True)

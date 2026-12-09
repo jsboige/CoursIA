@@ -21,8 +21,13 @@ etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
 from __future__ import annotations
 
 import copy
+import hashlib
+import itertools
+import json
+import os
 import random
 import re
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
@@ -47,6 +52,22 @@ from inference_trace import (  # noqa: E402
     verify_trace,
 )
 from path_profile import support  # noqa: E402
+from trace_document import (  # noqa: E402
+    COVERAGE_FORMAT,
+    COVERAGE_VERSION,
+    FORMAT,
+    STATUS_SOLVED,
+    STATUS_STALLED,
+    VERSION,
+    candidates_from_snapshot,
+    coverage_entry,
+    coverage_report,
+    from_document,
+    main as trace_document_main,
+    render_coverage,
+    to_document,
+    verify_document,
+)
 
 PUZZLES = _SUDOKU / "Puzzles"
 
@@ -368,6 +389,62 @@ def test_locked_claiming_silent_when_spans_two_blocks():
 
 
 # ---------------------------------------------------------------------------
+# X-Wing (#30443) : les deux orientations de base
+# ---------------------------------------------------------------------------
+
+
+def test_x_wing_base_columns_eliminates_from_cover_rows():
+    """Un X-Wing peut se former sur la base colonnes.
+
+    v=6 : colonnes 1 et 4 n'ont de position qu'aux lignes 0 et 5 (les memes) ;
+    les lignes 0 et 5 portent en outre une position hors couverture, donc
+    elles ne peuvent pas etre une base LIGNE (trois positions chacune).
+    Seule la base colonnes peut tirer, et elle elimine le 6 des lignes de
+    couverture hors colonnes de base.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 1), (5, 1),
+                           (0, 4), (5, 4),
+                           (0, 8), (5, 8)])
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.premises == "valeur 6 : colonnes 1,4 partagent lignes [0, 5]"
+    assert sorted(step.eliminations) == [(0, 8, 6), (5, 8, 6)]
+
+
+def test_x_wing_row_base_still_plays_first_with_its_original_text():
+    """Temoin negatif de la generalisation : la base lignes est inchangee.
+
+    Le meme motif existe dans les deux orientations (lignes 0,5 sur les
+    colonnes 1,4 et colonnes 7,8 sur les lignes 2,6) ; la base lignes est
+    jouee d'abord, avec le texte et l'elimination de la version precedente.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 1), (0, 4),
+                           (5, 1), (5, 4),
+                           (3, 1), (3, 4), (3, 7),
+                           (2, 3),
+                           (2, 7), (6, 7),
+                           (2, 8), (6, 8)])
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.premises == "valeur 7 : lignes 0,5 partagent colonnes [1, 4]"
+    assert (3, 1, 7) in step.eliminations
+    assert (3, 4, 7) in step.eliminations
+    assert 7 in solver.cands[2][3], "le motif de l'autre orientation reste intact"
+
+
+def test_x_wing_silent_when_no_orientation_forms_a_pattern():
+    """Temoin negatif : trois positions par ligne et par colonne, aucune paire."""
+    solver = _blank_solver()
+    _keep_only(solver, 8, [(0, 1), (0, 4), (0, 7),
+                           (5, 1), (5, 4), (5, 7),
+                           (8, 1), (8, 4), (8, 7)])
+    assert solver._x_wing() is None
+    assert 8 in solver.cands[0][1], "aucune elimination ne doit survenir"
+
+
+# ---------------------------------------------------------------------------
 # Lot 3 (#27533) : fish d'ordre 3 et 4 -- swordfish, jellyfish
 # ---------------------------------------------------------------------------
 
@@ -460,6 +537,58 @@ def test_fish_ignores_units_with_single_position():
     assert 8 in solver.cands[1][7], "aucune elimination ne doit survenir"
 
 
+def test_skyscraper_eliminates_value_from_cells_seeing_both_roofs():
+    solver = _blank_solver()
+    # v=5 : lignes 0 et 1 a deux positions, ancrees en colonne 2 ; toits
+    # (0,5) et (1,4), tous deux dans le bloc (0,1) ; (2,4) et (2,5) voient
+    # les deux toits sans appartenir aux deux lignes de base.
+    _keep_only(solver, 5, [(0, 2), (0, 5), (1, 2), (1, 4)])
+    for (r, c) in [(2, 4), (2, 5)]:
+        solver.cands[r][c].add(5)
+    step = solver._skyscraper()
+    assert step is not None and step.rule == "skyscraper"
+    assert (2, 4, 5) in step.eliminations
+    assert (2, 5, 5) in step.eliminations
+    for (r, c) in [(0, 2), (0, 5), (1, 2), (1, 4)]:
+        assert 5 in solver.cands[r][c], "les cases du motif restent candidates"
+
+
+def test_skyscraper_silent_when_rows_share_both_columns():
+    """Temoin negatif : deux lignes sur les memes deux colonnes forment un
+    X-Wing, pas un skyscraper -- il n'y a pas de base unique, les deux unites
+    se recouvrent entierement et le motif ne conclut rien de plus."""
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 1), (0, 6), (5, 1), (5, 6)])
+    solver.cands[2][1].add(6)  # cible d'un x_wing : ne doit pas etre touchee
+    assert solver._skyscraper() is None
+    assert 6 in solver.cands[2][1], "aucune elimination ne doit survenir"
+
+
+def test_two_string_kite_eliminates_value_from_cells_seeing_both_pincers():
+    solver = _blank_solver()
+    # v=5 : ligne 0 a deux positions (0,1) (0,6) ; colonne 2 a deux positions
+    # (1,2) (7,2) ; (0,1) et (1,2) partagent le bloc (0,0) sans etre la meme
+    # case. Les pinces sont (0,6) et (7,2) ; (7,6) les voit toutes deux.
+    _keep_only(solver, 5, [(0, 1), (0, 6), (1, 2), (7, 2)])
+    solver.cands[7][6].add(5)
+    step = solver._two_string_kite()
+    assert step is not None and step.rule == "two_string_kite"
+    assert (7, 6, 5) in step.eliminations
+    for (r, c) in [(0, 1), (0, 6), (1, 2), (7, 2)]:
+        assert 5 in solver.cands[r][c], "les cases des deux liens restent candidates"
+
+
+def test_two_string_kite_silent_when_the_links_share_the_hinge_cell():
+    """Temoin negatif : la case commune aux deux liens est une charniere.
+    Vraie, elle rend les deux pinces fausses : il n'y a pas de conclusion, et
+    la cible qui voit les deux pinces garde son candidat."""
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 1), (0, 6), (7, 1)])
+    solver.cands[7][6].add(6)
+    assert solver._two_string_kite() is None
+    assert 6 in solver.cands[7][6], "aucune elimination ne doit survenir"
+
+
 def test_lot2_corpus_all_accepted_and_progress_measured():
     """Garde d'integration du lot 2 : toutes les traces du corpus restent
     acceptees par l'oracle, les nouvelles regles tirent, et la couverture
@@ -480,11 +609,18 @@ def test_lot2_corpus_all_accepted_and_progress_measured():
 
 def test_lot3_corpus_all_accepted_and_fish_fired():
     """Garde d'integration du lot 3 : toutes les traces du corpus restent
-    acceptees par l'oracle (30/30), le jellyfish tire sur la strate difficile
-    (grille 0 : 19 -> 21 etapes de stall, mesure #27533 lot 3), et les gardes
-    des strates facile/moyen tiennent (sans regression). Le swordfish, onboarded et
-    teste par sculptures unitaires, ne tire pas encore sur ces 30 grilles --
-    les grilles qui l'exigent vivent au-dela de la frontiere actuelle."""
+    acceptees par l'oracle (30/30) et les gardes des strates facile/moyen
+    tiennent (sans regression). Le swordfish, onboarde et teste par
+    sculptures unitaires, ne tire pas sur ces 30 grilles -- les grilles qui
+    l'exigent vivent au-dela de la frontiere actuelle.
+
+    Depuis #30443, le X-Wing couvre aussi la base colonnes, et il precede le
+    jellyfish dans ``RULE_ORDER`` : sur les 186 grilles du pilote, la mesure
+    donne jellyfish 2 -> 0 pas et x_wing 8 -> 11 pas, les grilles resolues
+    restant a 131. Trois traces changent, toutes acceptees par l'oracle ; le
+    jellyfish reste couvert par ses tests unitaires, ce corpus ne l'exerce
+    plus.
+    """
     fired: set = set()
     for name in ("Sudoku_gen_facile.txt", "Sudoku_gen_moyen.txt",
                  "Sudoku_gen_difficile.txt"):
@@ -493,8 +629,8 @@ def test_lot3_corpus_all_accepted_and_fish_fired():
             f"{name} : etape(s) invalide(s) apres le lot 3")
         for r in rows:
             fired |= set(r.rules_used)
-    assert "jellyfish" in fired, (
-        "le jellyfish du lot 3 doit tirer sur le corpus difficile")
+    assert "jellyfish" not in fired, (
+        "depuis #30443 le X-Wing base colonnes joue ces pas plus tot")
     easy = measure_coverage(_load("Sudoku_gen_facile.txt", 10))
     assert all(r.solved_by_inference for r in easy), "facile : 10/10 attendues"
     medium = measure_coverage(_load("Sudoku_gen_moyen.txt", 10))
@@ -1415,15 +1551,24 @@ def test_solve_plays_only_the_selected_rules() -> None:
 
 
 def test_lot6_corpus_oracle_and_coverage() -> None:
-    """Ordre courant : toutes les traces des trois corpus generes restent
-    acceptees par l'oracle, la couverture progresse par rapport au lot 5
-    (mesure #27533 lot 6 : difficile 6/10 -> 9/10), et les deux regles du lot
-    tirent."""
+    """Ordre du lot 6, les deux motifs du lot 8 ecartes : toutes les traces des
+    trois corpus generes restent acceptees par l'oracle, la couverture
+    progresse par rapport au lot 5 (mesure #27533 lot 6 : difficile 6/10 ->
+    9/10), et les deux regles du lot 6 tirent.
+
+    Dans l'ordre par defaut, le lot 8 les precede et reprend leurs
+    eliminations : sur les 187 grilles du pilote, ``x_chain`` passe de 69 a 14
+    pas et ``remote_pairs`` de 6 a 1 -- plus aucun pas de paires distantes sur
+    les trois corpus generes. Ce temoin du lot 6 se mesure donc a ordre
+    constant, en ecartant ``skyscraper`` et ``two_string_kite``.
+    """
+    lot8 = ("skyscraper", "two_string_kite")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
     fired: set[str] = set()
     for name, minimum in (("Sudoku_gen_facile.txt", 10),
                           ("Sudoku_gen_moyen.txt", 9),
                           ("Sudoku_gen_difficile.txt", 9)):
-        rows = measure_coverage(_load(name, 10))
+        rows = measure_coverage(_load(name, 10), rules=rules)
         assert len(rows) == 10
         assert all(row.trace_accepted for row in rows), name
         assert sum(row.solved_by_inference for row in rows) >= minimum, name
@@ -1434,17 +1579,22 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
 
 
 def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
-    """Grilles reelles : la 6e grille du corpus difficile porte deux pas de
-    chaine X puis un pas de paires distantes ; la 17e grille du Top95 porte
-    un pas de paires distantes a deux cibles. Les traces sont acceptees."""
-    trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve()
+    """Grilles reelles, ordre du lot 6 (lot 8 ecarte) : la 6e grille du corpus
+    difficile porte deux pas de chaine X puis un pas de paires distantes ; la
+    17e grille du Top95 porte un pas de paires distantes a deux cibles. Les
+    traces sont acceptees. Dans l'ordre par defaut, le lot 8 joue ces
+    eliminations avant les chaines (mesure du pilote : ``x_chain`` 69 -> 14,
+    ``remote_pairs`` 6 -> 1), donc le temoin se mesure a ordre constant."""
+    lot8 = ("skyscraper", "two_string_kite")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve(rules=rules)
     assert verify_trace(trace).accepted
     assert [step.rule for step in trace.steps].count("x_chain") == 2
     pairs = [step for step in trace.steps if step.rule == "remote_pairs"]
     assert len(pairs) == 1
     assert pairs[0].premises == "chaine (3,5) (4,3) (8,3) (8,8) valeurs [2, 9]"
     assert pairs[0].eliminations == [(3, 8, 2), (3, 8, 9)]
-    trace = InferenceSolver(_load("Sudoku_top95.txt", 17)[16]).solve()
+    trace = InferenceSolver(_load("Sudoku_top95.txt", 17)[16]).solve(rules=rules)
     assert verify_trace(trace).accepted
     pairs = [step for step in trace.steps if step.rule == "remote_pairs"]
     assert len(pairs) == 1
@@ -1459,3 +1609,889 @@ def test_hidden_rectangle_fires_on_a_pilot_grid() -> None:
     steps = [step for step in trace.steps if step.rule == "hidden_rectangle"]
     assert len(steps) == 1
     assert verify_trace(trace).accepted
+
+
+# ---------------------------------------------------------------------------
+# Lot 7 (#27533) : coloriage simple et W-Wing
+#
+# Meme discipline : motifs sculptes sur une grille vide a candidats pleins,
+# un positif et des temoins par etat logique, portee bornee par une propriete
+# semee confrontee a une reference qui recompte unite par unite, puis garde
+# d'integration sur les grilles reelles. Ces motifs ne sont pas des grilles
+# satisfaisables : ils fixent la logique locale de chaque regle ; sur une
+# grille reelle, chaque pas est verifie par l'oracle.
+# ---------------------------------------------------------------------------
+
+_UNITES = ([[(r, c) for c in range(9)] for r in range(9)]
+           + [[(r, c) for r in range(9)] for c in range(9)]
+           + [[(3 * br + i, 3 * bc + j) for i in range(3) for j in range(3)]
+              for br in range(3) for bc in range(3)])
+_LIEN_RE = re.compile(r"lien fort sur (\d) entre .* : (\d) elimine")
+
+
+def _forts(solver: InferenceSolver, valeur: int) -> dict[_Cell, list[_Cell]]:
+    """Liens forts d'une valeur, recomptes unite par unite (reference)."""
+    liens: dict[_Cell, set[_Cell]] = {
+        (r, c): set() for r in range(9) for c in range(9)
+        if valeur in solver.cands[r][c]}
+    for unite in _UNITES:
+        positions = [x for x in unite if x in liens]
+        if len(positions) == 2:
+            a, b = positions
+            liens[a].add(b)
+            liens[b].add(a)
+    return {x: sorted(v) for x, v in liens.items()}
+
+
+def _coloriage_reference(solver: InferenceSolver, valeur: int
+                         ) -> list[tuple[set[_Cell], tuple[set[_Cell], set[_Cell]], set[_Cell]]]:
+    """Par composante bipartite d'au moins trois cases : (cases de la
+    composante, conflits par couleur -- couleur 0 puis couleur 1 : toute la
+    couleur si deux de ses cases se voient, ensemble vide sinon --, cases
+    hors composante qui portent la valeur et voient une case de chaque
+    couleur)."""
+    liens = _forts(solver, valeur)
+    vus: set[_Cell] = set()
+    out: list[tuple[set[_Cell], tuple[set[_Cell], set[_Cell]], set[_Cell]]] = []
+    for depart in liens:
+        if depart in vus:
+            continue
+        distances = _distances(depart, liens)
+        vus.update(distances)
+        if len(distances) < 3:
+            continue
+        if any(abs(distances[x] - distances[y]) != 1
+               for x in distances for y in liens[x]):
+            continue        # cycle impair : sans solution, pas de coloriage
+        membres = set(distances)
+        couleurs = ({x for x, d in distances.items() if d % 2 == 0},
+                    {x for x, d in distances.items() if d % 2 == 1})
+        conflits: list[set[_Cell]] = []
+        for groupe in couleurs:
+            if any(set(_peers(*a)) & groupe - {a} for a in groupe):
+                conflits.append(set(groupe))
+            else:
+                conflits.append(set())
+        vues = [{p for x in groupe for p in _peers(*x)} for groupe in couleurs]
+        cibles = {t for t in (vues[0] & vues[1]) - membres
+                  if valeur in solver.cands[t[0]][t[1]]}
+        out.append((membres, (conflits[0], conflits[1]), cibles))
+    return out
+
+
+def _w_wing_reference(solver: InferenceSolver
+                      ) -> list[tuple[_Cell, _Cell, _Cell, _Cell, int, set[_Cell]]]:
+    """Tous les motifs (aile 1, aile 2, extremite vue par l'aile 1, extremite
+    vue par l'aile 2, valeur du lien) et les cases dont ils retirent l'autre
+    valeur."""
+    bivaleurs = [(r, c) for r in range(9) for c in range(9)
+                 if len(solver.cands[r][c]) == 2]
+    motifs: list[tuple[_Cell, _Cell, _Cell, _Cell, int, set[_Cell]]] = []
+    vus: set[tuple[_Cell, _Cell, _Cell, _Cell, int]] = set()
+    for w1, w2 in itertools.combinations(bivaleurs, 2):
+        paire = solver.cands[w1[0]][w1[1]]
+        if paire != solver.cands[w2[0]][w2[1]] or w2 in _peers(*w1):
+            continue
+        for lien in sorted(paire):
+            autre = next(iter(paire - {lien}))
+            for unite in _UNITES:
+                positions = [x for x in unite if lien in solver.cands[x[0]][x[1]]]
+                if len(positions) != 2 or w1 in positions or w2 in positions:
+                    continue
+                for a, b in (positions, positions[::-1]):
+                    if a in _peers(*w1) and b in _peers(*w2):
+                        # Deux orientations et plusieurs unites peuvent decrire
+                        # le meme motif (les deux extremites vues des deux
+                        # ailes) : la portee d'elimination est identique, on
+                        # ne garde qu'une entree par motif.
+                        cle = (w1, w2, a, b, lien)
+                        if cle in vus:
+                            continue
+                        vus.add(cle)
+                        cibles = {(r, c) for (r, c) in set(_peers(*w1)) & set(_peers(*w2))
+                                  if autre in solver.cands[r][c]}
+                        motifs.append((w1, w2, a, b, lien, cibles))
+    return motifs
+
+
+# -- coloriage simple --------------------------------------------------------
+
+
+def test_simple_coloring_conflict_removes_the_value_from_the_whole_color() -> None:
+    # (0,0) - ligne 0 - (0,1) - colonne 1 - (1,1) : deux liens. (0,0) et (1,1)
+    # sont de la meme couleur et se voient (bloc 0, qui compte trois
+    # positions : ce n'est pas un lien fort). Cette couleur est donc fausse.
+    solver = _lot5_motif([(5, [(0, 0), (0, 1), (1, 1)])], [])
+    before = _lot5_state(solver)
+    step = solver._simple_coloring()
+    assert step is not None and step.rule == "simple_coloring"
+    assert step.premises == (
+        "valeur 5, chaine (0,0) (0,1) (1,1) : couleur 0 en conflit "
+        "((0,0) et (1,1) se voient) ; 5 elimine de toute la couleur")
+    assert step.eliminations == [(0, 0, 5), (1, 1, 5)]
+    assert 5 in solver.cands[0][1], "l'autre couleur garde la valeur"
+    assert support(step.rule, step.premises, before) == 3
+
+
+def test_simple_coloring_conflict_on_a_four_link_chain() -> None:
+    # (0,0) - bloc 0 - (1,1) - ligne 1 - (1,4) - colonne 4 - (3,4) - ligne 3 -
+    # (3,0) : quatre liens. (0,0) et (3,0) sont de la meme couleur et se
+    # voient (colonne 0, trois positions avec (6,0)). (6,0) n'a aucun lien.
+    cells = [(0, 0), (1, 1), (1, 4), (3, 4), (3, 0), (6, 0)]
+    solver = _lot5_motif([(5, cells)], [])
+    before = _lot5_state(solver)
+    step = solver._simple_coloring()
+    assert step is not None and step.eliminations == [(0, 0, 5), (1, 4, 5), (3, 0, 5)]
+    assert set(_cells_of(step.premises)) == {(0, 0), (1, 1), (1, 4), (3, 4), (3, 0)}
+    assert all(5 in solver.cands[r][c] for r, c in [(1, 1), (3, 4), (6, 0)])
+    assert support(step.rule, step.premises, before) == 5
+
+
+def test_simple_coloring_double_visibility_removes_the_value_from_the_seer() -> None:
+    # (0,0) - bloc 0 - (1,1) - ligne 1 - (1,4) - bloc 1 - (0,5) : trois liens,
+    # (0,0) et (1,4) d'une couleur, (1,1) et (0,5) de l'autre. (0,7) voit
+    # (0,0) et (0,5) : elle voit la case qui vaut 5, elle ne le vaut pas.
+    cells = [(0, 0), (1, 1), (1, 4), (0, 5), (0, 7)]
+    solver = _lot5_motif([(5, cells)], [])
+    before = _lot5_state(solver)
+    step = solver._simple_coloring()
+    assert step is not None and step.rule == "simple_coloring"
+    assert step.premises == (
+        "valeur 5, chaine (0,0) (1,1) (1,4) (0,5) : cases visibles des deux "
+        "couleurs (0,0) (1,4) / (0,5) (1,1)")
+    assert step.eliminations == [(0, 7, 5)]
+    assert all(5 in solver.cands[r][c] for r, c in cells if (r, c) != (0, 7))
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_simple_coloring_ignores_a_two_cell_component() -> None:
+    # Un seul lien fort : ses deux cases sont de couleurs opposees, sans
+    # conflit possible, et aucune case ne peut voir l'une et l'autre.
+    solver = _lot5_motif([(5, [(0, 0), (0, 4)])], [])
+    before = _lot5_state(solver)
+    assert solver._simple_coloring() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_simple_coloring_skips_a_non_bipartite_component() -> None:
+    # Pentagone de liens forts (trouve par enumeration, graine 27533) :
+    # (3,4) - bloc (1,1) - (4,3) - ligne 4 - (4,8) - colonne 8 - (6,8) -
+    # ligne 6 - (6,4) - colonne 4 - (3,4). Cinq liens : un etat sans solution,
+    # que la regle ne colore pas.
+    solver = _lot5_motif([(5, [(3, 4), (4, 3), (4, 8), (6, 4), (6, 8)])], [])
+    liens = _forts(solver, 5)
+    assert all(len(liens[x]) == 2 for x in liens), "chaque case porte deux liens"
+    before = _lot5_state(solver)
+    assert solver._simple_coloring() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_simple_coloring_leaves_nothing_when_the_seer_is_out_of_sight() -> None:
+    # Meme chaine que le temoin de double visibilite, sans la case (0,7) :
+    # aucune case hors de la chaine ne voit les deux couleurs.
+    solver = _lot5_motif([(5, [(0, 0), (1, 1), (1, 4), (0, 5)])], [])
+    assert solver._simple_coloring() is None
+
+
+def _coloriage_motif(rng: random.Random) -> tuple[InferenceSolver, int]:
+    """Une valeur candidate dans 2 a 27 cases prises au hasard."""
+    solver = _blank_solver()
+    valeur = rng.randrange(1, 10)
+    cells = [(r, c) for r in range(9) for c in range(9)]
+    rng.shuffle(cells)
+    _keep_only(solver, valeur, cells[:rng.randrange(2, 28)])
+    return solver, valeur
+
+
+def test_simple_coloring_find_each_elimination_of_its_scope() -> None:
+    """Portee mesuree de ``_simple_coloring``. Sur chaque etat seme, la regle
+    tire ssi une composante bipartite d'au moins trois cases porte un conflit
+    ou une case de double visibilite ; le pas rendu elimine toute la couleur
+    en conflit, ou toutes les cases de double visibilite, de sa composante.
+    Semence fixee, portee bornee."""
+    rng = random.Random(27533)
+    fired = quiet = conflits_vus = 0
+    for _ in range(400):
+        solver, valeur = _coloriage_motif(rng)
+        reference = _coloriage_reference(solver, valeur)
+        attendu = [triplet for triplet in reference
+                   if triplet[1][0] or triplet[1][1] or triplet[2]]
+        step = copy.deepcopy(solver)._simple_coloring()
+        assert (step is not None) == bool(attendu), (valeur, reference)
+        if step is None:
+            quiet += 1
+            continue
+        fired += 1
+        assert all(v == valeur for (_, _, v) in step.eliminations), step.premises
+        citees = set(_cells_of(step.premises))
+        (composante, conflits, cibles), = [triplet for triplet in attendu
+                                           if citees <= triplet[0]]
+        eliminees = {(r, c) for (r, c, _) in step.eliminations}
+        if "en conflit" in step.premises:
+            k = 0 if "couleur 0 en conflit" in step.premises else 1
+            conflits_vus += 1
+            assert eliminees == conflits[k], step.premises
+        else:
+            assert eliminees == cibles, step.premises
+    assert fired >= 100, "le controle doit rencontrer des etats ou la regle tire"
+    assert quiet >= 40, "le controle doit rencontrer des etats sans elimination"
+    assert conflits_vus >= 20, "le controle doit rencontrer des conflits de couleur"
+
+
+# -- W-Wing ------------------------------------------------------------------
+
+
+def _w_wing_solver(ones: list[_Cell], twos: list[_Cell],
+                   wings: list[_Exact]) -> InferenceSolver:
+    """1 n'est candidat que dans ``ones``, 2 que dans ``twos`` ; ``wings`` fixe
+    les candidats exacts des deux ailes."""
+    return _lot5_motif([(1, ones), (2, twos)], wings)
+
+
+_WINGS: _Exact = [((0, 0), {1, 2}), ((1, 8), {1, 2})]
+
+
+def test_w_wing_removes_the_other_value_from_cells_seeing_both_wings() -> None:
+    # Ailes (0,0) et (1,8), qui ne se voient pas ; 1 n'a que deux positions en
+    # ligne 3, (3,0) vue de la premiere aile et (3,8) vue de la seconde.
+    # (0,8) voit les deux ailes et porte 2.
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 0), (3, 8)],
+                            [(0, 0), (1, 8), (0, 8)], _WINGS)
+    before = _lot5_state(solver)
+    step = solver._w_wing()
+    assert step is not None and step.rule == "w_wing"
+    assert step.premises == (
+        "ailes (0,0) (1,8) portent [1, 2] ; lien fort sur 1 entre (3,0) "
+        "(vu de la premiere aile) et (3,8) (vu de la seconde) : 2 elimine "
+        "des cases visibles des deux ailes")
+    assert step.eliminations == [(0, 8, 2)]
+    assert all(solver.cands[r][c] == {1, 2} for r, c in [(0, 0), (1, 8)])
+    assert 2 in solver.cands[0][0], "les ailes gardent leur paire"
+    assert support(step.rule, step.premises, before) == 4
+
+
+def test_w_wing_works_with_the_link_on_the_other_value() -> None:
+    # Meme motif, les deux valeurs echangees : le lien porte 2, 1 sort.
+    solver = _w_wing_solver([(0, 0), (1, 8), (0, 8)],
+                            [(0, 0), (1, 8), (3, 0), (3, 8)], _WINGS)
+    step = solver._w_wing()
+    assert step is not None and step.eliminations == [(0, 8, 1)]
+    assert "lien fort sur 2" in step.premises
+
+
+def test_w_wing_leaves_seeing_wings_to_naked_pair() -> None:
+    # Deux ailes qui se voient : le motif W-Wing est exclu ; la paire qu'elles
+    # forment est nue, et c'est naked_pair (jouee plus tot) qui tire.
+    solver = _w_wing_solver([(0, 0), (0, 8), (0, 4)], [(0, 0), (0, 8)],
+                            [((0, 0), {1, 2}), ((0, 8), {1, 2})])
+    assert solver._w_wing() is None
+    step = solver._naked_pair()
+    assert step is not None and step.rule == "naked_pair"
+    assert step.eliminations == [(0, 4, 1)]
+
+
+def test_w_wing_requires_a_link_outside_the_wings() -> None:
+    # Les deux seules positions de 1 d'une unite sont une aile et une case
+    # qu'elle voit : l'aile peut valoir 1, l'autre n'est pas forcee a valoir 2.
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 8)],
+                            [(0, 0), (1, 8), (0, 8)], _WINGS)
+    before = _lot5_state(solver)
+    assert solver._w_wing() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def test_w_wing_requires_each_wing_to_see_one_end() -> None:
+    # (3,4) n'est vue que de la premiere aile : (1,8) ne la voit pas.
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 0), (3, 4)],
+                            [(0, 0), (1, 8), (0, 8)], _WINGS)
+    assert solver._w_wing() is None
+    assert 2 in solver.cands[0][8], "aucune elimination ne doit survenir"
+
+
+def test_w_wing_requires_a_two_position_unit() -> None:
+    # Trois positions de 1 en ligne 3 : pas de lien fort.
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 0), (3, 4), (3, 8)],
+                            [(0, 0), (1, 8), (0, 8)], _WINGS)
+    assert solver._w_wing() is None
+    assert 2 in solver.cands[0][8], "aucune elimination ne doit survenir"
+
+
+def test_w_wing_requires_the_same_pair_on_both_wings() -> None:
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 0), (3, 8)],
+                            [(0, 0), (1, 8), (0, 8)],
+                            [((0, 0), {1, 2}), ((1, 8), {1, 3})])
+    assert solver._w_wing() is None
+    assert 2 in solver.cands[0][8], "aucune elimination ne doit survenir"
+
+
+def test_w_wing_is_silent_without_a_target() -> None:
+    # Motif complet, mais aucune case voyant les deux ailes ne porte 2.
+    solver = _w_wing_solver([(0, 0), (1, 8), (3, 0), (3, 8)],
+                            [(0, 0), (1, 8)], _WINGS)
+    before = _lot5_state(solver)
+    assert solver._w_wing() is None
+    assert _lot5_state(solver) == before, "aucune elimination ne doit survenir"
+
+
+def _w_wing_motif(rng: random.Random) -> InferenceSolver:
+    """Deux a six ailes de la meme paire ; ailleurs, la premiere valeur de la
+    paire est souvent absente (des unites a deux positions en decoulent)."""
+    solver = _blank_solver()
+    a, b = sorted(rng.sample(range(1, 10), 2))
+    cells = [(r, c) for r in range(9) for c in range(9)]
+    rng.shuffle(cells)
+    ailes = cells[:rng.randrange(2, 7)]
+    for (r, c) in ailes:
+        solver.cands[r][c] = {a, b}
+    for (r, c) in cells[len(ailes):]:
+        if rng.random() < 0.75:
+            solver.cands[r][c].discard(a)
+        if rng.random() < 0.25:
+            solver.cands[r][c].discard(b)
+    return solver
+
+
+def test_w_wing_find_each_elimination_of_its_scope() -> None:
+    """Portee mesuree de ``_w_wing``. Sur chaque etat seme, la regle tire ssi
+    un motif de la reference exhaustive a une cible ; le pas rendu est l'un de
+    ces motifs et retire l'autre valeur de toutes ses cibles. Semence fixee,
+    portee bornee."""
+    rng = random.Random(27533)
+    fired = quiet = 0
+    for _ in range(400):
+        solver = _w_wing_motif(rng)
+        reference = _w_wing_reference(solver)
+        attendus = [motif for motif in reference if motif[5]]
+        step = copy.deepcopy(solver)._w_wing()
+        assert (step is not None) == bool(attendus), reference
+        if step is None:
+            quiet += 1
+            continue
+        fired += 1
+        lien, autre = (int(x) for x in _LIEN_RE.search(step.premises).groups())
+        w1, w2, a, b = _cells_of(step.premises)
+        eliminees = {(r, c) for (r, c, _) in step.eliminations}
+        candidats = [m for m in attendus if m[:5] == (w1, w2, a, b, lien)]
+        assert len(candidats) == 1, (step.premises, candidats)
+        motif = candidats[0]
+        assert autre != lien and next(iter(solver.cands[w1[0]][w1[1]] - {lien})) == autre
+        assert all(v == autre for (_, _, v) in step.eliminations), step.premises
+        assert eliminees == motif[5], step.premises
+    assert fired >= 100, "le controle doit rencontrer des etats ou la regle tire"
+    assert quiet >= 40, "le controle doit rencontrer des etats sans elimination"
+
+
+# -- garde d'integration sur les grilles reelles -----------------------------
+
+
+def test_lot7_corpus_oracle_and_coverage() -> None:
+    """Ordre courant : les traces des trois corpus generes restent acceptees
+    par l'oracle, la couverture ne recule pas (mesure #27533 lot 7 : 10, 9 et
+    9 grilles sur dix, comme au lot 6) ; ni le coloriage ni le W-Wing n'y
+    tirent."""
+    fired: set[str] = set()
+    for name, minimum in (("Sudoku_gen_facile.txt", 10),
+                          ("Sudoku_gen_moyen.txt", 9),
+                          ("Sudoku_gen_difficile.txt", 9)):
+        rows = measure_coverage(_load(name, 10))
+        assert len(rows) == 10
+        assert all(row.trace_accepted for row in rows), name
+        assert sum(row.solved_by_inference for row in rows) >= minimum, name
+        for row in rows:
+            fired.update(row.rules_used)
+    assert not fired & {"simple_coloring", "w_wing"}, (
+        "les deux regles du lot 7 ne tirent pas sur les corpus generes (mesure)")
+
+
+def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
+    """Grilles reelles (mesure #27533 lot 7) : sur le Top95, le W-Wing tire
+    cinq pas, sur les grilles 31, 51, 64, 84 et 86, et le coloriage aucun --
+    jouee apres la chaine X, chaque elimination qu'il trouverait est deja
+    faite. Les traces sont acceptees."""
+    wings: list[tuple[int, Step]] = []
+    solved = accepted = 0
+    for index, puzzle in enumerate(_load("Sudoku_top95.txt")):
+        trace = InferenceSolver(puzzle).solve()
+        solved += trace.solved
+        accepted += verify_trace(trace).accepted
+        assert not any(step.rule == "simple_coloring" for step in trace.steps)
+        wings += [(index, step) for step in trace.steps if step.rule == "w_wing"]
+    assert accepted == 95
+    assert solved >= 48
+    assert [index for index, _ in wings] == [31, 51, 64, 84, 86]
+    assert wings[0][1].premises == (
+        "ailes (0,8) (4,5) portent [7, 9] ; lien fort sur 9 entre (5,8) "
+        "(vu de la premiere aile) et (5,3) (vu de la seconde) : 7 elimine "
+        "des cases visibles des deux ailes")
+    assert wings[0][1].eliminations == [(4, 8, 7)]
+
+
+# ---------------------------------------------------------------------------
+# 5. Document de trace (#27214 SG1) : format durable et verification de
+#    derivation -- etat avant/apres par etape, fidelite de la regle nommee,
+#    revendication terminale verifiee.
+# ---------------------------------------------------------------------------
+
+
+def _stalled_trace() -> Trace:
+    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
+    for puzzle in _load("Sudoku_gen_moyen.txt"):
+        trace = InferenceSolver(puzzle).solve()
+        if trace.stalled and not trace.solved:
+            return trace
+    pytest.skip("aucune grille moyenne non resolue par inference pure")
+
+
+def _solved_document() -> dict:
+    trace = InferenceSolver(EASY).solve()
+    assert trace.solved
+    return to_document(trace)
+
+
+def _stalled_document() -> dict:
+    return to_document(_stalled_trace())
+
+
+def _unjustified_elimination(doc: dict) -> tuple[int, int, int] | None:
+    """Candidat vivant apres les placements du dernier pas, faux selon la solution.
+
+    L'elimination cherchee est VRAIE (le candidat n'est pas la valeur de la
+    solution) mais aucune regle nommee ne la produit : l'oracle de soundness
+    l'accepte, la fidelite de derivation doit la rejeter.
+    """
+    last = doc["steps"][-1]
+    solver = InferenceSolver(last["grid_before"])
+    solver.puzzle = doc["puzzle"]
+    solver.cands = candidates_from_snapshot(last["candidates_before"])
+    for (r, c, v) in last["placements"]:
+        solver._place(r, c, v)
+    sol = _solution(doc["puzzle"])
+    declared = {tuple(e) for e in last["eliminations"]}
+    for r in range(9):
+        for c in range(9):
+            if solver.grid[r][c] != 0:
+                continue
+            for v in sorted(solver.cands[r][c]):
+                if v == sol[r * 9 + c]:
+                    continue
+                if (r, c, v) in declared:
+                    continue
+                return (r, c, v)
+    return None
+
+
+def test_document_roundtrip_json_and_acceptance():
+    doc = _solved_document()
+    reloaded = json.loads(json.dumps(doc))
+    assert reloaded == doc
+    assert doc["format"] == FORMAT and doc["version"] == VERSION
+    assert doc["status"] == STATUS_SOLVED
+    assert doc["steps"], "une trace resolue porte au moins une etape"
+    verdict = verify_document(reloaded)
+    assert verdict.accepted, verdict.reasons
+    assert verdict.n_steps == len(doc["steps"])
+    assert verdict.n_bad == 0
+    # le document se relit, puis se regenerer a l'identique depuis la Trace
+    assert to_document(from_document(reloaded), doc["rule_order"]) == reloaded
+
+
+def test_document_stalled_claim_is_verified():
+    doc = _stalled_document()
+    assert doc["status"] == STATUS_STALLED
+    verdict = verify_document(doc)
+    assert verdict.accepted, verdict.reasons
+
+
+def test_document_pins_state_before_each_step():
+    doc = _stalled_document()
+    first = doc["steps"][0]
+    assert first["grid_before"] == doc["puzzle"]
+    assert len(first["candidates_before"]) == 9
+    assert all(len(row) == 9 for row in first["candidates_before"])
+    # chaque etape part de l'etat que la precedente laisse derriere elle
+    for previous, current in zip(doc["steps"], doc["steps"][1:]):
+        assert current["grid_before"] == previous["grid_after"]
+
+
+def test_unjustified_true_elimination_orphan_of_its_rule_is_rejected():
+    doc = _stalled_document()
+    target = _unjustified_elimination(doc)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    doc["steps"][-1]["eliminations"].append([r, c, v])
+    # l'oracle de soundness accepte : l'elimination est vraie
+    assert verify_trace(from_document(doc)).accepted
+    # la fidelite de derivation la rejette : aucune regle nommee ne la produit
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert verdict.continuity_ok
+    assert not verdict.fidelity_ok
+    assert any("fidelite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_misnamed_rule():
+    doc = _solved_document()
+    # regle mesuree comme ne tirant jamais sur le corpus de #27533
+    doc["steps"][0]["rule"] = "avoidable_rectangle"
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.fidelity_ok
+    assert verdict.continuity_ok
+    assert any("ne tire pas" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_broken_state_chain():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 3
+    del doc["steps"][1]
+    for position, item in enumerate(doc["steps"]):
+        item["index"] = position
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+    assert any("continuite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_incoherent_grid_after():
+    doc = _solved_document()
+    grid = list(doc["steps"][0]["grid_after"])
+    position = next(i for i, ch in enumerate(grid) if ch != "0")
+    grid[position] = str((int(grid[position]) % 9) + 1)
+    doc["steps"][0]["grid_after"] = "".join(grid)
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_altered_candidates_before():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 2
+    step = doc["steps"][1]
+    target = None
+    for r in range(9):
+        for c in range(9):
+            if step["grid_before"][r * 9 + c] != "0":
+                continue
+            present = set(step["candidates_before"][r][c])
+            missing = [v for v in range(1, 10) if v not in present]
+            if missing:
+                target = (r, c, missing[0])
+                break
+        if target:
+            break
+    assert target is not None
+    r, c, v = target
+    step["candidates_before"][r][c] = sorted(set(step["candidates_before"][r][c]) | {v})
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_false_stalled_claim_on_truncated_trace():
+    doc = _solved_document()
+    del doc["steps"][-1]
+    doc["status"] = STATUS_STALLED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+    assert any("stalled" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_solved_claim_on_incomplete_grid():
+    doc = _stalled_document()
+    doc["status"] = STATUS_SOLVED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+
+
+def test_document_rejects_bad_version_and_format():
+    doc = _solved_document()
+    bad_version = copy.deepcopy(doc)
+    bad_version["version"] = VERSION + 1
+    verdict = verify_document(bad_version)
+    assert not verdict.accepted and not verdict.schema_ok
+    bad_format = copy.deepcopy(doc)
+    bad_format["format"] = "autre.format"
+    verdict = verify_document(bad_format)
+    assert not verdict.accepted and not verdict.schema_ok
+
+
+def test_document_generator_refuses_impossible_effect():
+    trace = InferenceSolver(EASY).solve()
+    r, c = next((r, c) for r in range(9) for c in range(9)
+                if trace.puzzle[r * 9 + c] != "0")
+    bad = copy.deepcopy(trace)
+    bad.steps[0].placements = [(r, c, 5)]
+    with pytest.raises(ValueError) as excinfo:
+        to_document(bad)
+    assert "deja remplie" in str(excinfo.value)
+
+
+def test_document_generator_refuses_non_terminal_trace():
+    trace = InferenceSolver(EASY).solve(max_steps=1)
+    assert not trace.solved and not trace.stalled
+    with pytest.raises(ValueError) as excinfo:
+        to_document(trace)
+    assert "non terminale" in str(excinfo.value)
+
+
+# ---------------------------------------------------------------------------
+# Couverture auditable depuis les documents verifies (SG2 de #27214)
+# ---------------------------------------------------------------------------
+
+
+def _corpus_documents(n: int = 3) -> list[tuple[str, dict]]:
+    """Documents terminaux de n grilles faciles, chacun avec sa strate."""
+    out = []
+    for puzzle in _load("Sudoku_gen_facile.txt", n):
+        trace = InferenceSolver(puzzle).solve()
+        out.append(("facile", to_document(trace)))
+    return out
+
+
+def test_coverage_counts_only_verified_documents():
+    entries = [coverage_entry(stratum, doc)
+               for stratum, doc in _corpus_documents(2)]
+    report = coverage_report(entries)
+    assert report["format"] == COVERAGE_FORMAT
+    assert report["version"] == COVERAGE_VERSION
+    assert report["totals"]["documents"] == 2
+    assert report["totals"]["accepted"] == 2
+    assert report["totals"]["refused"] == 0
+    assert report["totals"]["steps"] == sum(e.verdict.n_steps for e in entries)
+    assert report["totals"]["solved"] + report["totals"]["stalled"] == 2
+    # chaque pas compte une regle : le total par regle egale les pas acceptes
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == report["totals"]["steps"]
+    assert json.loads(json.dumps(report)) == report
+
+
+def test_coverage_drops_tampered_document_fail_closed():
+    # base stalled : une grille resolue n'a plus de candidat vivant a salir
+    good = _stalled_document()
+    bad = copy.deepcopy(good)
+    target = _unjustified_elimination(bad)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    bad["steps"][-1]["eliminations"].append([r, c, v])
+
+    accepted = coverage_entry("facile", good)
+    refused = coverage_entry("facile", bad)
+    assert accepted.accepted and not refused.accepted
+    assert refused.rules_used == {}
+
+    report = coverage_report([accepted, refused])
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+    # le document refuse ne compte AUCUN pas : le total est celui du seul accepte
+    assert report["totals"]["steps"] == accepted.verdict.n_steps
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == accepted.verdict.n_steps
+    assert len(report["refused"]) == 1
+    assert any("fidelite" in reason for reason in report["refused"][0]["reasons"])
+
+
+def test_coverage_names_residual_grids():
+    stalled = _stalled_document()
+    report = coverage_report([coverage_entry("facile", _solved_document()),
+                              coverage_entry("moyen", stalled)])
+    assert report["totals"]["solved"] == 1 and report["totals"]["stalled"] == 1
+    assert [row["puzzle"] for row in report["residual"]] == [stalled["puzzle"]]
+    assert [row["stratum"] for row in report["residual"]] == ["moyen"]
+    assert report["residual"][0]["steps"] == len(stalled["steps"])
+
+
+def test_coverage_lists_rules_never_fired():
+    doc = _solved_document()
+    report = coverage_report([coverage_entry("facile", doc)])
+    used = {item["rule"] for item in doc["steps"]}
+    assert set(report["rules_never_fired"]) == set(report["rule_order"]) - used
+    for rule in report["rules_never_fired"]:
+        assert sum(report["by_rule"][rule].values()) == 0
+
+
+def test_coverage_rejects_mixed_rule_orders():
+    doc = _solved_document()
+    other = copy.deepcopy(doc)
+    other["rule_order"] = list(reversed(doc["rule_order"]))
+    entries = [coverage_entry("a", doc), coverage_entry("a", other)]
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report(entries)
+    assert "rule_order" in str(excinfo.value)
+
+
+def test_coverage_rejects_step_rule_outside_reference_order():
+    doc = copy.deepcopy(_solved_document())
+    first_rule = doc["steps"][0]["rule"]
+    narrow = [rule for rule in doc["rule_order"] if rule != first_rule]
+    doc["rule_order"] = narrow
+    entry = coverage_entry("a", doc)
+    assert entry.accepted
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([entry], rule_order=narrow)
+    assert first_rule in str(excinfo.value)
+
+
+def test_coverage_matches_measure_coverage_on_same_puzzles():
+    docs = [to_document(InferenceSolver(puzzle).solve())
+            for puzzle in _load("Sudoku_gen_facile.txt", 2)]
+    report = coverage_report([coverage_entry("facile", doc) for doc in docs])
+    assert report["totals"]["refused"] == 0
+    rows = measure_coverage([doc["puzzle"] for doc in docs])
+    expected: dict[str, int] = {}
+    for row in rows:
+        for rule, count in row.rules_used.items():
+            expected[rule] = expected.get(rule, 0) + count
+    got = {rule: sum(cells.values())
+           for rule, cells in report["by_rule"].items()
+           if sum(cells.values())}
+    assert got == expected
+
+
+def test_coverage_entry_rejects_blank_stratum():
+    with pytest.raises(ValueError) as excinfo:
+        coverage_entry("", _solved_document())
+    assert "strate" in str(excinfo.value)
+
+
+def _refused_documents() -> list[dict]:
+    """Deux documents que la verification refuse, par deux contrôles distincts.
+
+    Le premier n'a même pas de grille (schéma) ; le second a un schéma valide
+    mais revendique ``stalled`` sur une grille pleine (revendication terminale).
+    """
+    wrong_status = _solved_document()
+    wrong_status["status"] = STATUS_STALLED
+    return [{}, wrong_status]
+
+
+def test_coverage_reports_a_fully_refused_corpus():
+    entries = [coverage_entry("facile", doc) for doc in _refused_documents()]
+    assert not any(entry.accepted for entry in entries)
+    report = coverage_report(entries)
+    assert report["totals"] == {"documents": 2, "accepted": 0, "refused": 2,
+                                "solved": 0, "stalled": 0, "steps": 0}
+    assert report["rule_order"] == []
+    assert report["by_rule"] == {}
+    assert report["rules_never_fired"] == []
+    assert report["accepted_documents"] == []
+    assert report["residual"] == []
+    assert [row["position"] for row in report["refused"]] == [0, 1]
+    assert all(row["reasons"] for row in report["refused"])
+    assert json.loads(json.dumps(report)) == report
+    # le tableau se lit aussi : en-tête, ligne de totaux, refusés nommés
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    assert "acceptes 0 ; refuses 2" in text
+    assert "<sans puzzle>" in text
+
+
+def test_coverage_keeps_failing_when_an_accepted_document_contradicts_the_order():
+    # le refus d'un corpus entier ne doit pas désarmer le garde fail-closed
+    good = _solved_document()
+    other = copy.deepcopy(good)
+    other["rule_order"] = list(reversed(good["rule_order"]))
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([coverage_entry("facile", good),
+                         coverage_entry("facile", other)])
+    assert "rule_order melange" in str(excinfo.value)
+
+
+def test_coverage_ignores_the_rule_order_of_a_refused_document():
+    # un document refusé en tête de corpus : l'ordre vient du premier ACCEPTÉ
+    good = _solved_document()
+    bad = _refused_documents()[1]
+    bad["rule_order"] = list(reversed(good["rule_order"]))
+    refused = coverage_entry("facile", bad)
+    assert not refused.accepted
+    report = coverage_report([refused, coverage_entry("facile", good)])
+    assert report["rule_order"] == good["rule_order"]
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+
+
+def test_coverage_lists_every_document_once_at_its_position():
+    entries = [coverage_entry("facile", _solved_document()),
+               coverage_entry("moyen", {}),
+               coverage_entry("moyen", _stalled_document())]
+    report = coverage_report(entries)
+    assert report["source_sha256"] is None
+    assert len(report["accepted_documents"]) == report["totals"]["accepted"] == 2
+    assert len(report["refused"]) == report["totals"]["refused"] == 1
+    # corpus entier : chaque document une fois, à sa position d'entrée
+    assert sorted(row["position"] for row in
+                  report["accepted_documents"] + report["refused"]) == [0, 1, 2]
+    assert [(row["position"], row["puzzle"]) for row in report["refused"]] == [
+        (1, "")]
+    # les grilles résiduelles sont les documents acceptés non résolus
+    assert all(row in report["accepted_documents"] for row in report["residual"])
+    assert [row["position"] for row in report["residual"]] == [2]
+
+
+def test_coverage_cli_records_the_source_hash_and_renders_markdown(tmp_path, capsys):
+    good = _solved_document()
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps({"entries": [
+        {"stratum": "facile", "document": good}]}), encoding="utf-8")
+    expected = hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    assert trace_document_main(["--coverage", str(corpus)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_sha256"] == expected
+    assert [row["puzzle"] for row in report["accepted_documents"]] == [good["puzzle"]]
+
+    assert trace_document_main(["--render", str(corpus)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("| Regle |")
+    assert f"sha256 {expected}" in text
+
+    # corpus refusé en entier : le rapport sort quand même, l'échec reste le signal
+    refused = tmp_path / "refused.json"
+    refused.write_text(json.dumps([{"stratum": "facile", "document": {}}]),
+                       encoding="utf-8")
+    assert trace_document_main(["--coverage", str(refused)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["totals"]["refused"] == 1
+    assert report["rule_order"] == []
+    assert report["source_sha256"] == hashlib.sha256(refused.read_bytes()).hexdigest()
+
+
+def test_trace_document_cli_runs_as_a_script(tmp_path):
+    # invocation reelle, hors pytest : ni sys.path ni cwd ne portent le module
+    document = tmp_path / "trace.json"
+    document.write_text(json.dumps(_solved_document()), encoding="utf-8")
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps([{"stratum": "facile",
+                                   "document": _solved_document()}]), encoding="utf-8")
+    script = str(_SUDOKU / "scripts" / "trace_document.py")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH")}
+
+    def call(*argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, script, *argv], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace")
+
+    verified = call("--verify", str(document))
+    assert verified.returncode == 0, verified.stderr
+    assert verified.stdout.startswith("ACCEPTE :")
+
+    covered = call("--coverage", str(corpus))
+    assert covered.returncode == 0, covered.stderr
+    report = json.loads(covered.stdout)
+    assert report["source_sha256"] == hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    rendered = call("--render", str(corpus))
+    assert rendered.returncode == 0, rendered.stderr
+    assert rendered.stdout.startswith("| Regle |")
+
+
+def test_coverage_render_shows_every_rule_and_the_never_fired_line():
+    report = coverage_report([coverage_entry("facile", _solved_document())])
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    for rule in report["rule_order"]:
+        assert f"`{rule}`" in text
+    if report["rules_never_fired"]:
+        assert "ne tirent dans aucun document accepte" in text

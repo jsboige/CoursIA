@@ -1,8 +1,9 @@
-"""Lecture bornée des sessions FieldTrip de PharmacoMEG 1/f.
+"""Lecture des sessions FieldTrip de PharmacoMEG 1/f, par fenêtre ou en entier.
 
 Les tableaux complets MATLAB sont décompressés par scipy en mémoire : pour le
 jeu public, prévoir au moins 1 Go. Une fenêtre copiée est seule conservée par
-session. Les contrôles de métadonnées ne détectent ni artefacts ni traitements
+session ; un enregistrement entier garde en plus une copie de ses capteurs.
+Les contrôles de métadonnées ne détectent ni artefacts ni traitements
 antérieurs ; ils ne valident pas une interprétation physiologique.
 
 Par exemple, après avoir nommé les fichiers comme dans la notice Dataverse :
@@ -17,6 +18,8 @@ Par exemple, après avoir nommé les fichiers comme dans la notice Dataverse :
                                    normalize=True)
 
 Ces valeurs par fenêtre ne suffisent pas à établir un effet pharmacologique.
+:func:`load_recording` lit tous les gradiomètres d'une session, pour un
+traitement complet, et passe par les mêmes contrôles.
 
 """
 from __future__ import annotations
@@ -42,6 +45,39 @@ class SensorWindow:
     values: np.ndarray
 
 
+@dataclass(frozen=True)
+class Recording:
+    """Enregistrement entier des gradiomètres en teslas, et provenance de ses axes.
+
+    ``excluded`` nomme, avec son type et son unité, chaque canal du fichier qui
+    n'est pas un gradiomètre en T : ses valeurs sont chargées par scipy,
+    mais ne sont pas incluses dans le tableau retourné.
+    ``values`` garde le type de stockage du fichier ; une conversion avant
+    traitement, par exemple en double précision, appartient à l'appelant.
+    """
+
+    labels: tuple[str, ...]
+    sample_rate: float
+    time_origin: float
+    all_labels: tuple[str, ...]
+    excluded: tuple[tuple[str, str, str], ...]
+    values: np.ndarray
+
+
+@dataclass(frozen=True)
+class _Session:
+    """Session FieldTrip dont les métadonnées sont contrôlées, avant sélection."""
+
+    trial: np.ndarray
+    labels: tuple[str, ...]
+    header: dict[str, int]
+    types: np.ndarray
+    units: np.ndarray
+    rows: dict[str, int]
+    sample_rate: float
+    time_origin: float
+
+
 def _unique_labels(values: object, name: str) -> tuple[str, ...]:
     labels = tuple(np.asarray(values).reshape(-1).tolist())
     if not labels or any(not isinstance(x, str) or not x for x in labels):
@@ -51,19 +87,8 @@ def _unique_labels(values: object, name: str) -> tuple[str, ...]:
     return labels
 
 
-def load_sensor_window(path: str | Path, labels: tuple[str, ...], start: int,
-                       count: int) -> SensorWindow:
-    """Lit jusqu'à 16 capteurs et 10 secondes, sans conserver le tableau entier.
-
-    ``start`` et ``count`` sont exprimés en indices d'échantillons. Les canaux
-    sont joints à l'en-tête par étiquette, jamais par position. Les métadonnées
-    doivent annoncer uniquement des gradiomètres en T pour les canaux demandés ;
-    cela ne démontre pas que leur calibration ou leur traitement soient corrects.
-    """
-    if not labels or len(labels) > 16 or len(set(labels)) != len(labels):
-        raise ValueError("Choisir entre 1 et 16 étiquettes distinctes")
-    if not isinstance(start, int) or not isinstance(count, int) or start < 0 or count <= 0:
-        raise ValueError("Fenêtre invalide")
+def _read_session(path: str | Path) -> _Session:
+    """Charge une session et contrôle ses axes ; toute lecture du module passe ici."""
     try:
         data = loadmat(path, variable_names=['data'], struct_as_record=False,
                        squeeze_me=True)['data']
@@ -83,8 +108,6 @@ def load_sensor_window(path: str | Path, labels: tuple[str, ...], start: int,
         raise ValueError("Métadonnées de canaux incompatibles avec hdr.label")
     if not np.isfinite(fs) or fs <= 0 or fs != header_fs:
         raise ValueError("Fréquences d'échantillonnage incompatibles")
-    if count > 10 * fs or start + count > trial.shape[1]:
-        raise ValueError("Fenêtre hors limites ou supérieure à 10 secondes")
     if (time.ndim != 1 or time.size != trial.shape[1] or
             not (np.issubdtype(time.dtype, np.integer) or
                  np.issubdtype(time.dtype, np.floating)) or
@@ -92,23 +115,85 @@ def load_sensor_window(path: str | Path, labels: tuple[str, ...], start: int,
         raise ValueError("Axe de temps invalide")
     if not np.allclose(np.diff(time), 1.0 / fs, rtol=1e-7, atol=1e-10):
         raise ValueError("Axe de temps incompatible avec la fréquence")
-    hdr_index = {name: i for i, name in enumerate(hdr_labels)}
-    trial_index = {name: i for i, name in enumerate(trial_labels)}
-    if any(name not in hdr_index for name in trial_labels):
+    header = {name: i for i, name in enumerate(hdr_labels)}
+    if any(name not in header for name in trial_labels):
         raise ValueError("Étiquette trial absente de hdr")
+    return _Session(trial, trial_labels, header, types, units,
+                    {name: i for i, name in enumerate(trial_labels)}, fs, float(time[0]))
+
+
+def _is_sensor(session: _Session, name: str) -> bool:
+    """Vrai si l'en-tête annonce le canal comme gradiomètre en T."""
+    index = session.header[name]
+    return session.types[index] == 'meggrad' and session.units[index] == 'T'
+
+
+def _sensor_rows(session: _Session, labels: tuple[str, ...]) -> list[int]:
+    """Lignes de ``trial`` des capteurs demandés, joints à l'en-tête par leur nom."""
+    rows = []
     for name in labels:
-        if name not in trial_index:
+        if name not in session.rows:
             raise ValueError(f"Capteur absent : {name}")
-        index = hdr_index[name]
-        if types[index] != 'meggrad' or units[index] != 'T':
+        if not _is_sensor(session, name):
             raise ValueError(f"Type ou unité non pris en charge : {name}")
-    values = np.array(trial[[trial_index[name] for name in labels], start:start + count], copy=True)
+        rows.append(session.rows[name])
+    return rows
+
+
+def _sensor_values(trial: np.ndarray, rows: list[int], start: int, count: int) -> np.ndarray:
+    values = np.array(trial[rows, start:start + count], copy=True)
     if (not (np.issubdtype(values.dtype, np.integer) or
              np.issubdtype(values.dtype, np.floating)) or
             not np.all(np.isfinite(values))):
         raise ValueError("Signal non numérique ou non fini")
-    return SensorWindow(tuple(labels), fs, start, trial_labels, trial.shape[1],
-                        float(time[0]), values)
+    return values
+
+
+def load_sensor_window(path: str | Path, labels: tuple[str, ...], start: int,
+                       count: int) -> SensorWindow:
+    """Lit jusqu'à 16 capteurs et 10 secondes, sans conserver le tableau entier.
+
+    ``start`` et ``count`` sont exprimés en indices d'échantillons. Les canaux
+    sont joints à l'en-tête par étiquette, jamais par position. Les métadonnées
+    doivent annoncer uniquement des gradiomètres en T pour les canaux demandés ;
+    cela ne démontre pas que leur calibration ou leur traitement soient corrects.
+    """
+    if not labels or len(labels) > 16 or len(set(labels)) != len(labels):
+        raise ValueError("Choisir entre 1 et 16 étiquettes distinctes")
+    if not isinstance(start, int) or not isinstance(count, int) or start < 0 or count <= 0:
+        raise ValueError("Fenêtre invalide")
+    session = _read_session(path)
+    if count > 10 * session.sample_rate or start + count > session.trial.shape[1]:
+        raise ValueError("Fenêtre hors limites ou supérieure à 10 secondes")
+    values = _sensor_values(session.trial, _sensor_rows(session, labels), start, count)
+    return SensorWindow(tuple(labels), session.sample_rate, start, session.labels,
+                        session.trial.shape[1], session.time_origin, values)
+
+
+def load_recording(path: str | Path, labels: tuple[str, ...] | None = None) -> Recording:
+    """Lit l'enregistrement entier des gradiomètres, avec les contrôles de la fenêtre.
+
+    Sans ``labels``, tous les canaux annoncés ``meggrad`` en T sont retenus, dans
+    l'ordre du fichier ; avec ``labels``, ce choix ordonné, parmi ces mêmes canaux.
+    Les autres canaux ne figurent pas dans le résultat : ``excluded`` les nomme
+    avec leur type et leur unité. Le tableau complet est décompressé puis les capteurs
+    copiés : compter au moins deux fois la taille du tableau en mémoire.
+    """
+    if labels is not None and (not labels or len(set(labels)) != len(labels)):
+        raise ValueError("Choisir des étiquettes distinctes")
+    session = _read_session(path)
+    if session.trial.shape[1] == 0:
+        raise ValueError("Enregistrement sans échantillon")
+    sensors = tuple(name for name in session.labels if _is_sensor(session, name))
+    if not sensors:
+        raise ValueError("Aucun gradiomètre en T")
+    rows = _sensor_rows(session, sensors if labels is None else labels)
+    values = _sensor_values(session.trial, rows, 0, session.trial.shape[1])
+    excluded = tuple((name, str(session.types[session.header[name]]),
+                      str(session.units[session.header[name]]))
+                     for name in session.labels if not _is_sensor(session, name))
+    return Recording(sensors if labels is None else tuple(labels), session.sample_rate,
+                     session.time_origin, session.labels, excluded, values)
 
 
 def load_lsd_pair(lsd_path: str | Path, placebo_path: str | Path,

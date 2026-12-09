@@ -70,21 +70,25 @@ def test_le_rapport_ventile_le_checkout_par_runner_et_par_hote(monkeypatch, caps
         {
             "id": 1,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=40)).strftime(mcp.FMT),
         },
         {
             "id": 2,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=30)).strftime(mcp.FMT),
         },
         {
             "id": 3,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=20)).strftime(mcp.FMT),
         },
         {
             "id": 4,
             "name": "Garde",
+            "event": "pull_request",
             "created_at": (now - timedelta(seconds=10)).strftime(mcp.FMT),
         },
     ]
@@ -119,9 +123,12 @@ def test_le_rapport_ventile_le_checkout_par_runner_et_par_hote(monkeypatch, caps
     report = json.loads(capsys.readouterr().out)
     ventilation = report["ventilation_par_runner"]
 
-    # Aucun appel de plus : un listing des runs, un appel de jobs par run.
+    # Aucun appel de plus pour la ventilation : les pages de listing sont
+    # celles que la mesure fait de toute facon (la fenetre est bornee cote
+    # client, donc la liste est parcourue jusqu'a sa page vide), et un seul
+    # appel de jobs par run.
     assert len([url for url in appels if "/jobs?" in url]) == 4
-    assert len([url for url in appels if "/jobs?" not in url]) == 1
+    assert len([url for url in appels if "/jobs?" not in url]) == 2
 
     par_runner = {ligne["cle"]: ligne for ligne in ventilation["par_runner"]}
     assert par_runner["myia-po-2026-wsl-3"]["mediane"] == 0.8

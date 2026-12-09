@@ -1,7 +1,9 @@
 """Tests de `coordination/visit_coverage.py` : la couverture des visites (#27590).
 
-Chaque role a son code d'ecart et son cas voisin ; l'avancee a ses deux preuves
-(marqueur DELIVERED, commit cite) et leur voisin hors fenetre ; l'invariant du
+Chaque role a son code d'ecart et son cas voisin ; l'avancee a UNE preuve -- une
+PR effective fusionnee dans la fenetre (#29540, T1) -- et ses voisins negatifs
+(marqueur DELIVERED, commit cite, PR ouverte, issue absente de l'index, hors
+fenetre) ; l'invariant du
 16/11 a ses cas limites (marathon, claim propre) ; les codes de sortie de `main`
 sont exerces sur un dossier rejoue. La propriete du tapis simule le service
 reel : a chaque pas, la tete de `tapis_equilibre.ordre` a le niveau minimal du
@@ -79,23 +81,43 @@ def test_pr_de_revue_lit_le_numero_du_motif():
     assert vc.pr_de_revue(_etat()) is None
 
 
-# --- l'avancee dans la fenetre ----------------------------------------------
+# --- l'avancee dans la fenetre : une PR effective fusionnee (#29540, T1) ----
+# Mandat du 18/11 : « le seul vrai marqueur, c'est la PR ». L'index est celui
+# que l'historique du tapis tient : {issue: [date de fusion, numero de PR]}.
 
-def test_avancee_par_delivered_dans_la_fenetre():
+def _fusion(jours: float, pr: int = 900) -> list:
+    """Une entree d'historique : fusion il y a ``jours`` jours."""
+    return [(NOW - timedelta(days=jours)).isoformat().replace("+00:00", "Z"), pr]
+
+
+def test_avancee_par_pr_effective_fusionnee_dans_la_fenetre():
+    lec = lecture([issue(1), issue(2)])
+    index = {1: _fusion(3), 2: _fusion(9)}
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue=index) == \
+        "PR #900 fusionnee le 2026-11-10"
+    assert vc.avancee(etat(lec, 2), lec, NOW, par_issue=index) is None  # hors fenetre
+    # une issue absente de l'index n'a pas d'avancee mesuree
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={}) is None
+
+
+def test_un_marqueur_delivered_n_est_pas_une_avancee():
+    # 18/11 : ni marqueur ni amend ne valent service -- la PR fusionnee seule
     lec = lecture([issue(1, comments=[com(5 * 24, f"[DELIVERED] lane {AUTRE} -- PR #900")])])
-    e = etat(lec, 1)
-    assert vc.avancee(e, lec, NOW) == f"[DELIVERED] de {AUTRE} le 2026-11-08"
-    # le voisin hors fenetre (8 j) n'avance pas
-    lec = lecture([issue(2, comments=[com(8 * 24, f"[DELIVERED] lane {AUTRE} -- PR #900")])])
-    assert vc.avancee(etat(lec, 2), lec, NOW) is None
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={}) is None
+    # ... meme quand la PR est ouverte : une PR non fusionnee ne compte pas
+    lec = lecture([issue(1, comments=[com(5 * 24, f"[DELIVERED] lane {AUTRE} -- PR #900")])],
+                  prs=[{"number": 900, "title": "Fix(x,#1): y", "body": ""}])
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={}) is None
 
 
-def test_avancee_par_commit_cite_dans_la_fenetre():
+def test_un_commit_cite_n_est_pas_une_avancee():
+    # le squash cite sa PR, pas l'issue : un commit pouvait compter pour une
+    # issue que sa PR ne visait pas
     lec = lecture([issue(1), issue(2)],
                   citations={1: [commit("abc1234def567", 24 * 3)],
                              2: [commit("def5678abc123", 24 * 9)]})
-    assert vc.avancee(etat(lec, 1), lec, NOW) == "commit abc1234 du 2026-11-10"
-    assert vc.avancee(etat(lec, 2), lec, NOW) is None  # hors fenetre
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={}) is None
+    assert vc.avancee(etat(lec, 2), lec, NOW, par_issue={}) is None
 
 
 def test_une_visite_sans_preuve_n_avance_pas():
@@ -103,8 +125,64 @@ def test_une_visite_sans_preuve_n_avance_pas():
         issue(1, comments=[com(5, f"[CLAIMED] lane {AUTRE} -- je prends")]),
         issue(2, comments=[com(5, f"[INFO] lane {AUTRE} — candidate-delivered")]),
     ])
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={}) is None
+    assert vc.avancee(etat(lec, 2), lec, NOW, par_issue={}) is None  # [INFO] n'est pas retenu
+
+
+def test_sans_index_la_mesure_n_est_pas_faite():
+    # `par_issue` omis : non mesure, jamais un faux « rien n'a avance » -- le
+    # bilan le dit par `avancee.mesuree`
+    lec = lecture([issue(1)])
     assert vc.avancee(etat(lec, 1), lec, NOW) is None
-    assert vc.avancee(etat(lec, 2), lec, NOW) is None  # [INFO] n'est pas retenu
+    assert vc.bilan([etat(lec, 1)], lec, NOW)["avancee"]["mesuree"] is False
+    assert vc.bilan([etat(lec, 1)], lec, NOW, par_issue={1: _fusion(1)})["avancee"] == {
+        "mesuree": True, "issues_indexees": 1,
+        "source": "historique.json du tapis (PR effectives fusionnees)"}
+
+
+# --- la completude de l'historique : le chemin REEL de `main` (#29540, R3) ---
+
+def _historique(dossier: Path, complete: bool, par_issue=None) -> Path:
+    """Un historique v2 minimal : `remontee.complete` porte le signal."""
+    dossier.mkdir(parents=True, exist_ok=True)
+    (dossier / "historique.json").write_text(json.dumps({
+        "version": 2,
+        "remontee": {"complete": complete},
+        "par_issue": {str(k): v for k, v in (par_issue or {}).items()},
+    }), encoding="utf-8")
+    return dossier
+
+
+def test_sans_historique_la_mesure_n_est_pas_faite(tmp_path):
+    # Avant le correctif, l'index etait {} et `mesuree` disait vrai : toutes
+    # les visitees comptaient comme non avancees (mesure de la revue, R3).
+    assert vc.avancees_fusionnees(tmp_path) is None
+
+
+def test_une_remontee_incomplete_ne_fait_pas_une_mesure(tmp_path):
+    _historique(tmp_path, complete=False, par_issue={1: _fusion(3)})
+    assert vc.avancees_fusionnees(tmp_path) is None
+
+
+def test_une_remontee_complete_rend_l_index(tmp_path):
+    _historique(tmp_path, complete=True, par_issue={1: _fusion(3)})
+    assert vc.avancees_fusionnees(tmp_path) == {1: _fusion(3)}
+
+
+def test_le_bilan_dit_non_mesure_quand_l_historique_manque(tmp_path):
+    lec = lecture([issue(1)])
+    r = vc.bilan([_etat(1, visites=1)], lec, NOW,
+                 par_issue=vc.avancees_fusionnees(tmp_path))
+    assert r["avancee"]["mesuree"] is False
+    assert r["avancee"]["issues_indexees"] == 0
+
+
+def test_une_entree_de_cache_mal_formee_n_avance_pas_et_ne_leve_pas():
+    # R4 : une entree `dict` au lieu d'une liste faisait lever `KeyError: 0`.
+    lec = lecture([issue(1)])
+    assert vc.avancee(etat(lec, 1), lec, NOW, par_issue={1: {"date": 1}}) is None
+    r = vc.bilan([_etat(1, visites=1)], lec, NOW, par_issue={1: {"x": 1}})
+    assert r["visitees_non_avancees"] == 1  # sans preuve lue, jamais une exception
 
 
 # --- l'invariant du 16/11 ----------------------------------------------------
@@ -181,14 +259,17 @@ def test_le_texte_dit_le_nombre_cache_pour_chaque_liste_bornee():
 
 def test_bilan_compte_les_visitees_non_avancees():
     lec = lecture([issue(1, comments=[com(5, f"[CLAIMED] lane {AUTRE} -- je prends")])])
-    r = vc.bilan([etat(lec, 1)], lec, NOW)
+    r = vc.bilan([etat(lec, 1)], lec, NOW, par_issue={})
     assert (r["roles"]["worker"]["visitees_non_avancees"],
             r["roles"]["worker"]["sans_visite"]) == (1, 0)
-    # un commit cite dans la fenetre la fait avancer (sans fermer l'issue)
-    vue = {**commit("abc1234def", 10), "ferme": False}
+    # une PR effective fusionnee dans la fenetre la fait avancer (sans fermer
+    # l'issue) ; un commit cite ou un [DELIVERED], non (#29540, T1)
     lec = lecture([issue(1, comments=[com(5, f"[CLAIMED] lane {AUTRE} -- je prends")])],
-                  citations={1: [vue]})
-    assert vc.bilan([etat(lec, 1)], lec, NOW)["roles"]["worker"]["visitees_non_avancees"] == 0
+                  citations={1: [commit("abc1234def", 10)]})
+    assert vc.bilan([etat(lec, 1)], lec, NOW, par_issue={})["roles"]["worker"][
+        "visitees_non_avancees"] == 1
+    assert vc.bilan([etat(lec, 1)], lec, NOW, par_issue={1: _fusion(2)})["roles"]["worker"][
+        "visitees_non_avancees"] == 0
 
 
 def test_bilan_porte_la_pr_de_revue():
@@ -267,6 +348,40 @@ def test_main_rc1_invariant_viole(tmp_path, capsysbinary):
     assert code == 1
     assert r["invariant"]["viole"] and r["invariant"]["a_zero"] == [1]
     assert r["invariant"]["a_deux"] == [2]
+
+
+def test_main_dit_non_mesure_sans_historique(tmp_path, capsysbinary, monkeypatch):
+    # Le defaut de R3 etait dans le chemin REEL de `main` : l'index etait
+    # toujours fourni, donc `mesuree` disait vrai sur un historique absent.
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(tmp_path / "tapis"))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier), "--json"], run=_sans_reseau)
+    r = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
+    assert code == 0
+    assert r["avancee"] == {"mesuree": False, "issues_indexees": 0,
+                            "source": "historique.json du tapis "
+                                      "(PR effectives fusionnees)"}
+
+
+def test_main_mesure_avec_un_historique_complet(tmp_path, capsysbinary, monkeypatch):
+    store = _historique(tmp_path / "tapis", complete=True, par_issue={1: _fusion(3)})
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(store))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier), "--json"], run=_sans_reseau)
+    r = json.loads(capsysbinary.readouterr().out.decode("utf-8"))
+    assert code == 0
+    assert r["avancee"]["mesuree"] is True
+    assert r["avancee"]["issues_indexees"] == 1
+
+
+def test_le_texte_dit_quand_les_avancees_ne_sont_pas_mesurees(tmp_path, capsysbinary,
+                                                              monkeypatch):
+    monkeypatch.setenv("TAPIS_SIMPLE_DIR", str(tmp_path / "tapis"))
+    dossier = _dossier(tmp_path, [issue(1)])
+    code = vc.main(["--lecture", str(dossier)], run=_sans_reseau)
+    out = capsysbinary.readouterr().out.decode("utf-8")
+    assert code == 0
+    assert "Avancees NON MESUREES" in out
 
 
 def test_main_rc1_urgence_urne_sans_visite(tmp_path, capsysbinary):
@@ -380,3 +495,41 @@ def test_une_mesure_origami_en_panne_ne_parque_rien(monkeypatch):
     assert etats_[0].ecart is None
     assert vc.role(etats_[0]) == "worker"
     assert etat["measured"] is False
+
+
+# --- le seau anonyme : les lectures sans nom de lane (#31010) ----------------
+
+def test_le_bilan_rend_le_seau_anonyme_visible():
+    """Une lecture `[INFO] Visite` sans nom de lane vaut visite (pseudo-lane
+    « ? », #30981) mais ne se nomme nulle part : le bilan la rend visible, et
+    dit quelles issues n'ont que des visites anonymes."""
+    lec = lecture([
+        issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu")]),
+        issue(2, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu"),
+                           com(2.0, "[INFO] Visite -- triage 07/12 -- relu")]),
+        issue(3, comments=[com(1.0, "[CLAIMED] lane myia-po-2025:CoursIA-2 -- pris")]),
+    ])
+    anon = vc.bilan([], lec, NOW)["lectures_anonymes"]
+    assert anon["lectures"] == 3
+    assert anon["issues"] == 2            # #1 et #2 : les seules visites y sont anonymes
+    assert anon["numeros"] == [1, 2]
+    assert anon["fenetre_jours"] == 7     # la fenetre du tour, celle des visites
+
+
+def test_une_lecture_nommee_ne_compte_pas_dans_le_seau_anonyme():
+    """Le seau ne compte que ce qui n'a PAS de nom : une lecture signee reste
+    une visite attribuee a sa lane."""
+    lec = lecture([
+        issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu\n"
+                                  "lane: myia-po-2025:CoursIA-2")]),
+    ])
+    anon = vc.bilan([], lec, NOW)["lectures_anonymes"]
+    assert anon["lectures"] == 0
+    assert anon["issues"] == 0
+
+
+def test_le_texte_annonce_le_seau_anonyme():
+    lec = lecture([issue(1, comments=[com(1.0, "[INFO] Visite -- triage 07/12 -- lu")])])
+    texte = vc._texte(vc.bilan([], lec, NOW), "test")
+    assert "ANONYMES" in texte
+    assert "1 lecture(s)" in texte

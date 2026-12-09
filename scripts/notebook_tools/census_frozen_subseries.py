@@ -442,11 +442,14 @@ def open_issues(repo_root: Path) -> tuple[list[tuple[int, str]], bool]:
     `disponible` est False et l'issue porteuse est INCONNUE : le census le
     dit plutot que de pretendre qu'aucune issue ne porte la famille.
     """
-    proc = subprocess.run(
-        ["gh", "issue", "list", "--state", "open", "--limit", "1000",
-         "--json", "number,title"],
-        cwd=str(repo_root), capture_output=True, text=True, check=False,
-        encoding="utf-8", errors="replace")
+    try:
+        proc = subprocess.run(
+            ["gh", "issue", "list", "--state", "open", "--limit", "1000",
+             "--json", "number,title"],
+            cwd=str(repo_root), capture_output=True, text=True, check=False,
+            encoding="utf-8", errors="replace")
+    except OSError:
+        return [], False
     if proc.returncode != 0:
         return [], False
     try:
@@ -665,11 +668,11 @@ def _verdict(rapport: FamilyReport, seuil: datetime,
                        "etablie")
     derniere = datetime.fromisoformat(rapport.last_add)
     if derniere >= seuil:
-        return False, (f"dernier ajout le {rapport.last_add[:10]} : plus "
-                       f"recent que {seuil.date().isoformat()}")
+        return False, (f"dernier ajout le {derniere.isoformat()} : au seuil "
+                       f"ou après le seuil {seuil.isoformat()}")
     return True, (f"{len(rapport.members)} carnet(s), {n} concept(s), forme de "
                   f"sous-serie, dernier ajout le "
-                  f"{rapport.last_add[:10]} (> {seuil.date().isoformat()}), "
+                  f"{derniere.isoformat()} (avant le seuil {seuil.isoformat()}), "
                   f"aucune issue ouverte")
 
 

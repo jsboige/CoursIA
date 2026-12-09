@@ -1,0 +1,158 @@
+name: Flat directories census
+
+# Issue #30186 (demande user du 2026-12-03 : « structurer les repertoires aux
+# nombreux fichiers a plat (workflows, tests etc.) »), tranche **T0** — la
+# mesure avant la mutation.
+#
+# Ce que la job publie :
+#   1. le **census** des repertoires mesures (fichiers directs, sous-
+#      repertoires, plus gros sous-repertoire) ;
+#   2. le **cliquet** base-vs-PR : une PR ne peut pas *augmenter* le nombre
+#      de fichiers directs d'un repertoire dont la cible est la structure.
+#      Ranger un fichier dans un sous-repertoire fait baisser le compte :
+#      c'est vert, et c'est la seule maniere de le faire baisser.
+#
+# Le job est **ADVISORY** : il sort TOUJOURS en 0 et porte son verdict par des
+# annotations `::warning::` et par le resume de job. Raison : le canon (T1)
+# n'existe pas encore, et une PR legitime peut ajouter un script — un garde
+# qui rouge sur une PR ne doit jamais bloquer une livraison avant que sa
+# reference soit etablie. Le passage en bloquant est la suite de T1.
+#
+# L'organe ne fait AUCUNE mutation : il lit `git ls-tree` (refs) et
+# `git ls-files` (arbre de travail). Aucun checkout de code de fork
+# n'atteint ce job (garde same-repo).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/**'
+      - '.claude/agents/**'
+      - '.claude/rules/**'
+      - 'docs/reference/**'
+      - 'scripts/ci/**'
+      - 'scripts/coordination/**'
+      - 'scripts/notebook_tools/**'
+      - 'scripts/tests/**'
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: 'Base ref to measure against (default origin/main)'
+        required: false
+        default: 'origin/main'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flat-dirs-census-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  census:
+    name: Flat directories census (advisory)
+    # Forme hybride de debordement (identique a `creation-provenance-advisory`):
+    # PR meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ;
+    # tout le reste (forks, dispatch) retombe sur ubuntu-latest. La variable
+    # vaut `false` par defaut : le routage effectif est donc heberge.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    # Garde same-repo universelle : un fork n'atteint pas ce job.
+    if: >-
+      github.event.pull_request.head.repo.full_name == null
+      || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (sparse, scripts only)
+        uses: actions/checkout@v4
+        with:
+          # La TETE de la branche PR, jamais le merge ref : le cliquet mesure
+          # ce que la PR ecrit, pas le commit de fusion.
+          ref: ${{ github.event.pull_request.head.sha }}
+          # fetch-depth: 0 — l'organe lit deux arbres (base et tete) et
+          # resout un merge-base : un clone superficiel ne peut pas le faire.
+          fetch-depth: 0
+          filter: blob:none
+          # Pas de sparse-checkout : l'organe lit les ARBRES (git ls-tree),
+          # pas les blobs, mais les tests unitaires importent l'organe depuis
+          # l'arbre de travail -- un sparse mal ecrit le ferait echouer sur un
+          # ModuleNotFoundError silencieux du au checkout (incident #23762).
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Selection des outils et de la base
+        env:
+          # La base de la PR est figee par l'evenement ; en dispatch, on
+          # resout l'entree une seule fois avant toute mesure.
+          BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base_ref || 'origin/main' }}
+        run: |
+          base_sha=$(git rev-parse --verify --end-of-options "${BASE_REF}^{commit}")
+          ancestor=$(git merge-base "$base_sha" HEAD)
+          detector=scripts/ci/flat_dirs/check_flat_dirs.py
+          tests=scripts/ci/tests/test_check_flat_dirs.py
+          tools_prefix=scripts/ci
+          # Absents des deux arbres : branche ancienne. Si l'ancetre
+          # possedait un composant, sa suppression doit rester visible.
+          if [ -z "$(git ls-tree HEAD -- "$detector" "$tests")" ] &&
+             [ -z "$(git ls-tree "$ancestor" -- "$detector" "$tests")" ]; then
+            # Extraire hors du checkout : ls-files et l'index restent ceux
+            # de la PR, et les tests retrouvent le detecteur par chemin relatif.
+            tools_prefix=$(mktemp -d "$RUNNER_TEMP/flat-dirs.XXXXXXXX")
+            mkdir -p "$tools_prefix/flat_dirs" "$tools_prefix/tests"
+            git show "$base_sha:$detector" > "$tools_prefix/flat_dirs/check_flat_dirs.py"
+            git show "$base_sha:$tests" > "$tools_prefix/tests/test_check_flat_dirs.py"
+          fi
+          echo "FLAT_DIRS_TOOLS=$tools_prefix" >> "$GITHUB_ENV"
+          echo "FLAT_DIRS_BASE=$base_sha" >> "$GITHUB_ENV"
+
+      # Le self-test passe FIRST et gate la job : temoins positifs
+      # (croissance detectee, avec la preuve nommee) et temoins negatifs
+      # (rangement vert, politiques exclues respectees). Un organe qui ne
+      # detecte plus rien rendrait le meme verdict qu'un depot sain.
+      - name: Detector self-test (positive + negative control)
+        run: python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" --self-test
+
+      - name: Tests unitaires de l'organe
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest "$FLAT_DIRS_TOOLS/tests/test_check_flat_dirs.py" -q
+
+      - name: Census des repertoires a fichiers plats
+        run: |
+          {
+            echo '## Census des repertoires a fichiers plats'
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" --all 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Cliquet base-vs-PR (advisory)
+        run: |
+          # `pipefail` + `exit 0` se contrediraient : sous `bash -e`, un
+          # non-zero de l'organe tuerait l'etape AVANT le `exit 0`, et la
+          # job rendrait un rouge la ou sa doctrine dit « le verdict n'est
+          # jamais porte par la conclusion du check ». Le code de retour est
+          # desormais LU et annote, jamais laisse gouverner.
+          set -o pipefail
+          BASE="$FLAT_DIRS_BASE"
+          {
+            echo "## Cliquet « une PR n'aplatit pas un repertoire »"
+            echo
+            echo "Base : $BASE"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          python "$FLAT_DIRS_TOOLS/flat_dirs/check_flat_dirs.py" "$BASE" 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || rc="${PIPESTATUS[0]}"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -eq 1 ]; then
+            echo "::warning::flat-dirs: la PR ajoute des fichiers directs dans un repertoire dont la cible est la structure (issue #30186) -- rangez-les dans un sous-repertoire, ou attendez la tranche T1 qui definira les exemptions"
+          elif [ "$rc" -ne 0 ]; then
+            echo "::warning::flat-dirs: l'organe s'est interrompu avant de conclure (rc=$rc) -- mesure NON CONCLUANTE, jamais un constat sur la PR"
+          fi
+          exit 0

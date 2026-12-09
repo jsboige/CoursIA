@@ -150,7 +150,39 @@ import subprocess
 import sys
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
+
+# Les DECISIONS d'un run sortent dans `scripts/lean/lean_exec_command.py` :
+# le choix du backend et la forme de ses refus, la classe d'un refus
+# d'admission, le budget de threads de l'enfant, la forme des messages de la
+# file. L'organe garde ce qui parle au monde -- verrou, lease d'arbre,
+# registre des backends, sondes, spawn, horloge, journal -- et le module ne
+# lit aucun etat ne rend aucun code de sortie (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`).
+try:
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
+except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
 
 EXIT_OK = 0
 EXIT_CHILD = 1
@@ -965,113 +997,56 @@ def resolve_backend(
     - demande differente de l'epingle -> refus sauf --repin ET cache purge
       (.lake/build absent) : la bascule implicite coute 1-2 h de
       recompilation Mathlib (lean_server.py:86-89) et l'organe ne purge
-      JAMAIS un cache lui-meme."""
-    if lake_root is None:
-        return "native", "no lake root (pas de lakefile englobant)"
-    available = (
-        available if available is not None
-        else preflight_backends(requested, lake_root, None)
+      JAMAIS un cache lui-meme.
+
+    La DECISION elle-meme -- le choix du backend et la FORME de ses refus --
+    est dans `scripts/lean/lean_exec_command.py`. Ici restent les EFFETS :
+    la lecture du registre, la sonde du backend unique, l'ecriture de
+    l'epinglage."""
+    racine = lake_root is not None
+    if available is None:
+        available = (
+            preflight_backends(requested, lake_root, None) if racine else [])
+    registre: dict = {}
+    epingle: str | None = None
+    registre_erreur: str | None = None
+    if racine:
+        try:
+            registre = load_backends()
+        except (OSError, ValueError) as exc:
+            registre_erreur = str(exc)
+        else:
+            epingle = (registre.get(_lake_key(lake_root)) or {}).get(
+                "backend")
+    faits = dict(
+        racine_lake=racine,
+        demande=requested,
+        disponibles=available,
+        epingle=epingle,
+        repin=repin,
+        cache_present=_cache_present(lake_root) if racine else False,
+        registre_chemin=str(backends_registry_path()),
+        registre_erreur=registre_erreur,
+        dry=dry,
     )
-    key = _lake_key(lake_root)
-    try:
-        registry = load_backends()
-    except (OSError, ValueError) as exc:
-        return None, (
-            f"registre backends illisible ({backends_registry_path()}) : "
-            f"{exc} — aucun epinglage n'est decide ni reecrit tant que le "
-            "registre n'est pas repare (fail-closed, patron #16281)"
-        )
-    entry = registry.get(key) or {}
-    pinned = entry.get("backend")
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-    def _record(backend: str, origin: str) -> None:
-        """Unique point d'ecriture de l'epinglage premier-ecrivain. En
-        dry-run il ne fait rien : la decision reste intacte pour le run
-        reel qui suivra la previsualisation."""
-        if dry:
-            return
-        registry[key] = {"backend": backend, "pinned_at": now,
-                         "origin": origin}
-        save_backends(registry)
-
-    if requested == "auto":
-        if pinned:
-            if pinned not in available:
-                return None, (
-                    f"backend epingle={pinned} mais indisponible : "
-                    f"{available} — purgez le cache (.lake/build) et "
-                    f"--repin, ou retablissez le toolchain"
-                )
-            return pinned, f"epingle={pinned}"
-        if not available:
-            return None, (
-                "aucun backend lake disponible (wsl, native) : sondez "
-                "`lean_exec backends` pour le detail"
-            )
-        if _cache_present(lake_root):
-            # Cache d'origine INCONNUE (aucune epingle ne l'a enregistre) :
-            # l'auto-epinglage ne tranche pas entre plusieurs candidats —
-            # la bascule coute 1-2 h de recompilation Mathlib
-            # (lean_server.py:86-89) et l'organe ne purge JAMAIS un cache
-            # lui-meme. Exception mesuree : une machine a backend UNIQUE
-            # (runner CI posix, qui construit son cache nativement hors
-            # organe — proof-integrity rouges x7 sur #21655) ; sans second
-            # candidat il n'y a rien a trancher et aucune bascule n'est
-            # possible : l'auto-epinglage pose l'unique choix.
-            sole = sole_backend()
-            if sole is not None:
-                _record(sole, "sole-backend (cache origine inconnue)")
-                return sole, (
-                    f"cache origine inconnue, backend unique {sole} : "
-                    + ("auto-epinglage sans ambiguite" if not dry
-                       else "dry-run : NON epingle"))
-            return None, (
-                "cache .lake/build present sans epingle connue : origine "
-                "inconnue, l'auto-epinglage ne tranche pas — epinglez "
-                "explicitement --backend (assume la bascule) ou purgez le "
-                "cache avant l'auto-epinglage"
-            )
-        backend = available[0]
-        _record(backend, "default-policy")
-        return backend, (
-            f"default-policy -> {backend} (epingle posee)" if not dry
-            else f"default-policy -> {backend} (dry-run : NON epingle)")
-
-    if pinned and pinned != requested:
-        if not repin:
-            return None, (
-                f"backend epingle={pinned}, demande={requested} : changer "
-                "exige --repin ET un cache purge (rm -rf .lake/build) — "
-                "bascule implicite = 1-2 h de recompilation Mathlib "
-                "(lean_server.py:86-89, #15666 decision 2)"
-            )
-        if requested not in available:
-            return None, (
-                f"--repin vers {requested} mais ce backend est indisponible : "
-                f"{available}"
-            )
-        if _cache_present(lake_root):
-            return None, (
-                f"--repin ({pinned} -> {requested}) refuse : le cache "
-                ".lake/build existe encore — purgez-le d'abord, l'organe ne "
-                "purge JAMAIS lui-meme"
-            )
-        _record(requested, f"repin {pinned}->{requested} apres purge")
-        return requested, (
-            f"repin {pinned}->{requested} (cache purge verifie)" if not dry
-            else f"repin {pinned}->{requested} (dry-run : NON repose)")
-
-    if not pinned:
-        if requested not in available:
-            return None, (
-                f"backend {requested} demande mais indisponible : {available}"
-            )
-        _record(requested, "explicit-first-writer")
-        return requested, (
-            "explicit-first-writer (epingle posee)" if not dry
-            else "explicit-first-writer (dry-run : NON epingle)")
-    return pinned, f"epingle={pinned} (conforme a la demande)"
+    verdict = decider_backend(**faits)
+    if verdict.sonde_unique:
+        # La SONDE du backend unique est un effet : elle reste ici, et la
+        # decision est redonnee avec sa reponse.
+        verdict = decider_backend(
+            **faits, unique=sole_backend(), unique_sonde=True)
+    if verdict.epingle_a_poser is not None and not dry:
+        # Unique point d'ecriture de l'epinglage premier-ecrivain. En
+        # dry-run il ne fait rien : la decision reste intacte pour le run
+        # reel qui suivra la previsualisation.
+        backend, origine = verdict.epingle_a_poser
+        registre[_lake_key(lake_root)] = {
+            "backend": backend,
+            "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "origin": origine,
+        }
+        save_backends(registre)
+    return verdict.backend, verdict.detail
 
 
 def wsl_path_of(win_path) -> str | None:
@@ -1617,6 +1592,136 @@ def raison_depassement_memoire(
     )
 
 
+# ---------------------------------------------------------------------------
+# Admission machine-wide (T2 #15666, decoupee de `run_command` en tranche T7
+# de #26364) — la decision est pure, les effets restent dans `_attempt`.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AdmissionVerdict:
+    """Verdict nomme d'un passage d'admission.
+
+    ``kind`` vaut ``ok``, ou le nom du refus que ``_attempt`` renvoie :
+    ``telemetry`` (mesure impossible, fail-closed), ``insufficient`` (budget
+    nul), ``cap`` (cap machine-wide sur l'une des deux populations),
+    ``memory`` (borne memoire).
+    """
+    kind: str
+    reason: str | None = None
+    granted: int = 0
+    budgets: dict | None = None
+    population: int = 0
+    memory_transient: bool = False
+
+
+def evaluer_admission(
+    *,
+    native_pop: int,
+    population_source: str,
+    resources: dict,
+    registered: int,
+    jobs: int,
+    budget: int,
+    cap: int,
+    mem_per_job_mb: int,
+) -> AdmissionVerdict:
+    """Tranche l'admission machine-wide sur des mesures DEJA faites.
+
+    L'ordre des paliers est celui de l'organe depuis #15666 : comptage de
+    population (fail-closed), telemetrie (fail-closed), budget accorde, cap
+    sur la population native, cap sur les budgets enregistres, borne memoire
+    sur les deux populations. Le premier palier qui refuse gagne — l'ordre
+    est donc une regle, pas un detail : une telemetrie absente se nomme meme
+    quand le budget serait aussi insuffisant.
+
+    Les textes de refus sont ceux de l'ancien bloc inline, au caractere pres :
+    ce sont eux que lisent les runs refuses et leurs journaux, et
+    ``test_lean_exec_admission`` les epingle.
+
+    Fonction **pure** (aucune sonde, aucun verrou, aucune ecriture) : les
+    mesures sont fournies par l'appelant, qui garde les effets — verrou,
+    lease d'arbre, spawn, enregistrement. ``registered`` vient de
+    ``live_registered_budgets()``, une lecture seule.
+    """
+    if native_pop < 0:
+        # Fail-closed : impossible de compter = impossible de plafonner.
+        return AdmissionVerdict(
+            "telemetry", f"population unmeasurable ({population_source})")
+    missing = sorted(k for k, v in resources.items() if not v.get("ok"))
+    if missing:
+        return AdmissionVerdict(
+            "telemetry",
+            (
+                f"telemetry unavailable: {', '.join(missing)} "
+                f"(fail-closed, spec #15666 §2)"
+            ),
+            population=native_pop,
+        )
+    granted, budgets = compute_granted(jobs, resources, native_pop)
+    # Le cap machine-wide compte des PROCESSUS (`native_pop + budget <= cap`) :
+    # le budget est donc le nombre de compilations que ce run peut heberger.
+    # Une parallelisme accordee superieure au budget produirait un run CONCU
+    # pour violer son propre budget (#26480) : on aligne les deux grandeurs.
+    granted = effective_granted(granted, budget)
+    if granted < 1:
+        return AdmissionVerdict(
+            "insufficient",
+            (
+                f"insufficient budget (binding="
+                f"{budgets.get('binding')}): "
+                f"cpu={budgets['cpu']} ram={budgets['ram']} "
+                f"commit={budgets['commit']} "
+                f"disk_free={budgets['disk_free_gb']}GB"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if native_pop + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: native population "
+                f"{native_pop} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    if registered + budget > cap:
+        return AdmissionVerdict(
+            "cap",
+            (
+                f"machine-wide cap {cap}: live registered budgets "
+                f"{registered} + requested budget {budget} > cap"
+            ),
+            granted=granted, budgets=budgets, population=native_pop,
+        )
+    # La borne memoire se paie par COMPILATION : le produit
+    # `places engagees x mem_per_job_mb` doit tenir dans la memoire
+    # disponible ; sans cette regle, un run isole calcule sa propre borne RAM
+    # contre la memoire ENTIERE et chaque place simultanee la suppose libre
+    # (#28840).
+    avail_mb = int(resources["ram"].get("avail_mb") or 0)
+    for pop_name, pop in (("native population", native_pop),
+                          ("live registered budgets", registered)):
+        raison_memoire = raison_depassement_memoire(
+            pop + budget, avail_mb, mem_per_job_mb)
+        if raison_memoire is not None:
+            # Retentable seulement si la contention peut se liberer : le run
+            # tient dans la borne a lui seul, les autres runs occupent la
+            # memoire. Si son budget depasse la borne a lui seul, attendre ne
+            # changerait rien (refus structurel).
+            return AdmissionVerdict(
+                "memory",
+                (
+                    f"memory bound: {pop_name} {pop} + requested "
+                    f"budget {budget} -> {raison_memoire}"
+                ),
+                granted=granted, budgets=budgets, population=native_pop,
+                memory_transient=(
+                    budget <= cap_memoire(avail_mb, mem_per_job_mb)),
+            )
+    return AdmissionVerdict(
+        "ok", granted=granted, budgets=budgets, population=native_pop)
+
+
 def kill_pids(pids: list[int]) -> None:
     if os.name == "nt":
         k32 = ctypes.windll.kernel32
@@ -1838,7 +1943,7 @@ def run_command(
     queue_file: Path | None = None
     enqueued_at: float | None = None
     wait_deadline = (
-        time.monotonic() + wait_s if wait_s and wait_s > 0 else None
+        time.monotonic() + wait_s if attente_possible(wait_s) else None
     )
 
     # --- Admission machine-wide sous verrou (ferme count->spawn TOCTOU) ---
@@ -1857,103 +1962,40 @@ def run_command(
             # TREE_LEASE_BROKEN (semantique tree_lock.py:148-150) ; un sweep
             # premature avalerait ce signal.
             native_pop, native_src = scan_native_population()
-            if native_pop < 0:
-                # Fail-closed : impossible de compter = impossible de plafonner.
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"population unmeasurable ({native_src})",
-                )
-                return "telemetry"
-            resources = measure_resources()
-            missing = sorted(
-                k for k, v in resources.items() if not v.get("ok")
+            # Les sondes de ressources et le registre ne se paient que si le
+            # comptage de population a abouti : le refus fail-closed de
+            # population reste rendu sans elles.
+            resources = measure_resources() if native_pop >= 0 else {}
+            registered = 0
+            if native_pop >= 0:
+                registered, _live = live_registered_budgets()
+            verdict = evaluer_admission(
+                native_pop=native_pop,
+                population_source=native_src,
+                resources=resources,
+                registered=registered,
+                jobs=cfg["jobs"],
+                budget=budget,
+                cap=cap,
+                mem_per_job_mb=cfg["mem_per_job_mb"],
             )
-            if missing:
+            if verdict.kind != "ok":
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"telemetry unavailable: {', '.join(missing)} "
-                        f"(fail-closed, spec #15666 §2)"
-                    ),
-                    population_before={"native": native_pop},
+                    reason=verdict.reason,
                 )
-                return "telemetry"
-            granted, budgets = compute_granted(
-                cfg["jobs"], resources, native_pop)
-            # Le cap machine-wide compte des PROCESSUS (`native_pop + budget
-            # <= cap`) : le budget est donc le nombre de compilations que ce
-            # run peut heberger. Si la parallélisme accordee le depasse, le
-            # run est CONCU pour violer son propre budget -- et la
-            # supervision le tue des qu'il l'atteint (mesure #26480 :
-            # `7 lean/lake descendants > budget 3` pour `granted_jobs=6`).
-            # On aligne donc la parallélisme accordee sur les places
-            # reservees : les deux grandeurs ne doivent jamais se contredire.
-            granted = effective_granted(granted, budget)
+                if verdict.budgets is not None:
+                    result["granted_jobs"] = verdict.granted
+                    result["budgets"] = verdict.budgets
+                if verdict.kind == "memory":
+                    result["memory_transient"] = verdict.memory_transient
+                if native_pop >= 0:
+                    result["population_before"] = {"native": native_pop}
+                return verdict.kind
+            granted = verdict.granted
+            budgets = verdict.budgets or {}
             result["granted_jobs"] = granted
             result["budgets"] = budgets
-            if granted < 1:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"insufficient budget (binding="
-                        f"{budgets.get('binding')}): "
-                        f"cpu={budgets['cpu']} ram={budgets['ram']} "
-                        f"commit={budgets['commit']} "
-                        f"disk_free={budgets['disk_free_gb']}GB"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "insufficient"
-            registered, _live = live_registered_budgets()
-            if native_pop + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: native population "
-                        f"{native_pop} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
-            if registered + budget > cap:
-                result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=(
-                        f"machine-wide cap {cap}: live registered budgets "
-                        f"{registered} + requested budget {budget} > cap"
-                    ),
-                    population_before={"native": native_pop},
-                )
-                return "cap"
-            # La borne memoire, elle, se paie par COMPILATION : le produit
-            # `places engagees x mem_per_job_mb` doit tenir dans la memoire
-            # disponible. Sans cette regle, le cap de processus admet un
-            # nombre de compilations que la memoire ne peut pas heberger --
-            # et un run isole calcule sa propre borne RAM contre la memoire
-            # ENTIERE, donc chaque place simultanee la suppose libre
-            # (#28840).
-            mem_per_job_mb = cfg["mem_per_job_mb"]
-            avail_mb = int(resources["ram"].get("avail_mb") or 0)
-            for pop_name, pop in (("native population", native_pop),
-                                  ("live registered budgets", registered)):
-                raison_memoire = raison_depassement_memoire(
-                    pop + budget, avail_mb, mem_per_job_mb)
-                if raison_memoire is not None:
-                    # Retentable seulement si la contention peut se liberer :
-                    # le run tient dans la borne a lui seul, les autres runs
-                    # occupent la memoire. Si son budget depasse la borne a
-                    # lui seul, attendre ne changerait rien (refus structurel).
-                    result["memory_transient"] = (
-                        budget <= cap_memoire(avail_mb, mem_per_job_mb))
-                    result.update(
-                        status="refused", exit_code=EXIT_REFUSED,
-                        reason=(
-                            f"memory bound: {pop_name} {pop} + requested "
-                            f"budget {budget} -> {raison_memoire}"
-                        ),
-                        population_before={"native": native_pop},
-                    )
-                    return "memory"
             lean_backend, backend_detail = resolve_backend(
                 lake_root, requested=backend, repin=repin,
                 available=available)
@@ -1981,12 +2023,8 @@ def run_command(
             env = os.environ.copy()
             # Jamais plus de threads declares que le budget accorde ; la
             # demande explicite de l'appelant reste respectee en dessous.
-            declared = env.get("LEAN_NUM_THREADS")
-            try:
-                threads = min(int(declared), granted) if declared else granted
-            except ValueError:
-                threads = granted
-            env["LEAN_NUM_THREADS"] = str(threads)
+            env["LEAN_NUM_THREADS"] = str(threads_effectifs(
+                env.get("LEAN_NUM_THREADS"), granted))
             try:
                 spawn_cmd, spawn_env = backend_command(
                     bound_command(cmd, granted), lean_backend, env,
@@ -2120,11 +2158,11 @@ def run_command(
                 result["queue_wait_s"] = round(time.monotonic() - enqueued_at, 2)
             queue_file = None
             break
-        if kind in ("internal", "spawn", "backend"):
+        classe = classer_refus(
+            kind, bool(result.get("memory_transient")))
+        if classe == CLASSE_TERMINALE:
             return _emit(result, as_json)
-        retryable = kind in ("cap", "tree") or (
-            kind == "memory" and bool(result.get("memory_transient")))
-        if wait_deadline is None or not retryable:
+        if wait_deadline is None or classe != CLASSE_REJOUABLE:
             queue_remove(queue_file)
             queue_file = None
             return _emit(result, as_json)
@@ -2141,7 +2179,7 @@ def run_command(
             if queue_file is None:
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"queue full: {qreason}",
+                    reason=message_file_pleine(qreason),
                 )
                 return _emit(result, as_json)
             enqueued_at = time.monotonic()
@@ -2150,10 +2188,7 @@ def run_command(
             queue_file = None
             result.update(
                 status="refused", exit_code=EXIT_REFUSED,
-                reason=(
-                    f"wait timeout: {wait_s:.0f}s elapsed without admission "
-                    f"({kind})"
-                ),
+                reason=message_attente_echouee(wait_s, kind),
             )
             return _emit(result, as_json)
         time.sleep(0.5)

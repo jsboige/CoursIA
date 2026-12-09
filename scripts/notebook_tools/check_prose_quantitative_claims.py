@@ -640,6 +640,108 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "re-mesurable a la commande de la section « Verification du v6 »."
         ),
     ),
+    # v7 (tranche 5, 2026-11-30) : meme classe que la v5 et la v6 — le total
+    # du manifeste au snapshot du jour du geste et la taille du .tsv.gz sont
+    # des faits FIGES de la curation (le fichier est joint, et se recompte a
+    # la commande de la section « Verification du v7 »), pas des etats qui
+    # deriveraient a chaque ajout. Les supprimer reecrirait la preuve.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512\*\* lignes"),
+        raison=(
+            "« 16 512 lignes » = total du manifeste a la date de la v7 "
+            "(tranche 5, 2026-11-30) : fait fige de la curation, jamais un "
+            "etat du depot resynchronise a chaque version."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"16 512 lignes"),
+        raison=(
+            "« 16 512 lignes » = taille du .tsv.gz a la v7 (2026-11-30), "
+            "reformulee dans l'en-tete de format : mesure figee au snapshot, "
+            "re-mesurable a la commande de la section « Verification du v7 »."
+        ),
+    ),
+    # v10 (tranche 8, 2026-12-05) : meme classe que les v5, v6 et v7. Les
+    # neuf nombres de la section v10 mesurent la lecture L576 des 508 lignes
+    # de classe C -- un geste date, dont la commande de la section
+    # « Verification du v10 » recalcule chaque valeur a partir du manifeste
+    # joint, du JSON de verdicts et de `blobs()`. Ce ne sont pas des etats du
+    # depot qui deriveraient au prochain commit : les supprimer retirerait la
+    # preuve de ce que la lecture a trouve, pas un compteur a resynchroniser.
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"le manifeste v9 porte \*\*508\*\* lignes"),
+        raison=(
+            "« 508 lignes » = population mesuree au depart (lignes de classe C "
+            "du manifeste v9) : la mesure du lot, pas un total du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"exactement \*\*508\*\* lignes modifiées"),
+        raison=(
+            "« 508 lignes modifiees » = controle de l'application `--apply` sur "
+            "la tranche 8 : delta fige du geste, recalcule par le manifeste."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*7 842\*\* lignes ajoutées"),
+        raison=(
+            "« 7 842 lignes ajoutees » = cumul des diffs des branches "
+            "`superseded` mesure au 2026-12-05, re-mesurable par la tranche."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"sur 165 fichiers"),
+        raison=(
+            "« 165 fichiers » = fichiers touches par les diffs des 73 branches "
+            "`superseded` a cette lecture, pas un inventaire du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*1 584\*\* lignes \*\*absentes"),
+        raison=(
+            "« 1 584 lignes absentes » = suppressions portees par les branches "
+            "`superseded` et absentes de `main` : fait fige de la tranche 8."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*177 233\*\* lignes ajoutées"),
+        raison=(
+            "« 177 233 lignes ajoutees » = cumul des diffs des 433 branches "
+            "`arbitration_pending`, mesure du lot et non du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*42 392\*\* lignes"),
+        raison=(
+            "« 42 392 lignes absentes » = suppressions des branches en "
+            "arbitrage, mesure fige de la tranche 8."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"6 465 lignes absentes"),
+        raison=(
+            "« 6 465 lignes absentes » = la plus lourde branche en arbitrage "
+            "(`feature/27544-kernel-manifest`), citee comme exemple du lot."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/reference/branch-cleanup-manifest.README.md",
+        motif=re.compile(r"\*\*17 212\*\* lignes avant et après"),
+        raison=(
+            "« 17 212 lignes » = taille du manifeste mesuree avant et apres "
+            "`--apply` le 2026-12-05 : invariant du geste, re-mesurable."
+        ),
+    ),
     # Cartographie de la soumission externe yang-mills-group/OpenAI-YM-20261028
     # (PR #25826) : chaque nombre mesure le depot externe tel que fige au pin
     # audite (main 2026-11-05, clone verifie par scripts/ym_openai_20261028/
@@ -970,7 +1072,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
-            "Audio-02-9-AceStep-Music-Generation-Python.ipynb"
+            "Audio-02-09-Text-to-Song-Multilingue-Python.ipynb"
         ),
         motif=re.compile(r"Chaque section devrait contenir 2-6 lignes de texte"),
         raison=(
@@ -995,7 +1097,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"chaque bloc a 2 lignes maximum"),
         raison=(
@@ -1007,7 +1109,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/"
-            "Audio-04-2-Transcription-Pipeline-Python.ipynb"
+            "Audio-04-02-Transcription-Pipeline-Python.ipynb"
         ),
         motif=re.compile(r"2 lignes max"),
         raison=(
@@ -1470,6 +1572,74 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "des lignes de texte lues sur les trames du film, qui est fige. "
             "Pas un decompte de lignes de CoursIA."
         ),
+    ),
+    # Gabarit de SYNTAXE d'une clause d'asymetrie de famille (doc de l'organe
+    # d'alignement des carnets jumeaux, #29531). La clause RECONNAIT
+    # obligatoirement un compte en chiffres : le motif de l'organe de jumeaux
+    # est `(python|c#|csharp|rust) \(\d+ cellules\)` -- une clause sans compte
+    # n'est pas reconnue et ne declare rien. Les nombres de l'exemple sont
+    # donc un GABARIT, pas un etat du depot : la verification reelle se fait
+    # ailleurs, `check_twin_alignment.py` confrontant chaque declaration
+    # REELLE au nombre de cellules du carnet (une declaration qui cite un
+    # compte perime devient un finding `declaration_perimee`).
+    ArtifactExemption(
+        path="docs/reference/twin-alignment-organ.md",
+        motif=re.compile(r"(Python|C#) \(\d+ cellules\)"),
+        raison=(
+            "Gabarit de syntaxe de la clause d'asymetrie de famille : le "
+            "compte en chiffres y est OBLIGATOIRE (motif de l'organe de "
+            "jumeaux), donc l'exemple doit en montrer un. Ce nombre ne "
+            "decrit aucun etat du depot -- la mesure reelle est faite par "
+            "check_twin_alignment.py sur chaque declaration concrete."
+        ),
+    ),
+    # Inventaires externes de l'issue #18220, figés au 2026-12-07. Chaque
+    # motif est borné à des formulations du rapport visé : ces nombres sont les
+    # mesures du relevé épinglé, pas des compteurs vivants du dépôt CoursIA.
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-100-days-ai-engineer.md",
+        motif=re.compile(r"git ls-files.*132 fichiers suivis|102 fichiers|100 fichiers|93 fichiers|14 fichiers|13 fichiers|8 fichiers|7 fichiers|227 lignes|385 lignes|318 lignes|86 lignes|Week 14-15"),
+        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : comptes de fichiers et de lignes à la révision examinée, conservés comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
+        motif=re.compile(r"L404: # Fan out, one Haiku worker per 10 files|recense les titres ATX des 107 fichiers|10 fichiers non-Markdown suivis|`git ls-files` : 117 fichiers suivis|588 lignes\)|680 lignes\)|1002 lignes\)|sous ~200 lignes"),
+        raison="Mesures du dépôt externe dans le relevé #18220 figé au 2026-12-07 : nombres du commit externe cité, conservés comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-couverture-independante.md",
+        motif=re.compile(r"lecture de l’index complet.*14 fichiers|contrôle ciblé des 14 fichiers"),
+        raison="Mesure bornée du contrôle indépendant au 2026-12-07 : fichiers examinés dans la série nommée, preuve de méthode du relevé figé.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-generative-ai.md",
+        motif=re.compile(r"43 fichiers suivis|618 lignes|5 notebooks|3 cellules sans exécution|316 lignes|406 lignes|184 lignes|7 lignes de la table|18 fichiers image|8 fichiers \(7 PDF"),
+        raison="Mesures du dépôt externe Generative-AI- épinglé dans le relevé #18220 du 2026-12-07, conservées comme preuve historique de cette révision.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
+        motif=re.compile(r"64 carnets|2 cellules|1 cellule|206 cellules|4 notebooks|31 cellules|30 cellules|33 cellules|29 cellules|32 cellules|35 fichiers|3 lignes|0 cellule|2 fichiers|14 modules"),
+        raison="Mesures d'inventaire du dépôt externe ML & AI Engineering Cookbook, épinglées au relevé #18220 du 2026-12-07 comme preuves de cette passe.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-robot-learning-from-scratch.md",
+        motif=re.compile(r"7 lignes\)|16 fichiers|170 fichiers|les 170 fichiers"),
+        raison="Mesures du dépôt externe Robot Learning from Scratch dans le relevé #18220 figé au 2026-12-07, conservées comme preuve historique.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
+        motif=re.compile(r"plan annonce 4 parties / 17 notebooks|Volume mesuré : \*\*486 cellules markdown.*`RandomState`\\)|309 cellules\\)|27 cellules contiennent un appel".replace(r"\\)", r"\)")),
+        raison="Mesures des notebooks du dépôt externe Self-Improving Agent, révision citée dans le rapport #18220 figé au 2026-12-07.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-start-ai-engineering.md",
+        motif=re.compile(r"883 lignes|887 lignes"),
+        raison="Comptage des lignes du README externe à la révision examinée, consigné comme mesure historique du relevé #18220 au 2026-12-07.",
+    ),
+    ArtifactExemption(
+        path="docs/transients/2026-12-07-18220-zero-to-ai.md",
+        motif=re.compile(r"2 478 notebooks|4 523 blobs|1 277 fichiers|4 523 fichiers|97 notebooks|998 notebooks|996 sont identiques|484 notebooks|608 des 1 478 notebooks|1 480 notebooks|0 notebook|15 lignes|1 notebook"),
+        raison="Mesures de l'arbre externe zero-to-ai à la révision épinglée, conservées comme preuve du relevé #18220 du 2026-12-07 et non comme état courant de CoursIA.",
     ),
 )
 

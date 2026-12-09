@@ -12,7 +12,7 @@ guards:
     name: "Detect notebook changes (outputs-required)"
     argv: []
     source: "notebook-outputs-required.yml"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_notebook_outputs_required.py", ".github/workflows/notebook-outputs-required.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/check_notebook_outputs_required.py", ".github/workflows/notebook-outputs-required.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     absorbed: true
     commenters:
@@ -26,7 +26,7 @@ guards:
     name: "cell-source-parses"
     argv: ["python", "scripts/notebook_tools/check_cell_source_parses.py", "--target-py", "3.12", "--pr-diff", "{base_ref}", "HEAD"]
     source: "notebook-cell-source-parses.yml"
-    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_source_parses.py", ".github/workflows/notebook-cell-source-parses.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_source_parses.py", ".github/workflows/notebook-cell-source-parses.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true
@@ -36,7 +36,7 @@ guards:
     name: "Papermill ratchet (base vs PR)"
     argv: ["python", "scripts/notebook_tools/check_papermill_ratchet.py", "{base_ref}"]
     source: "notebook-papermill-ratchet.yml"
-    paths: ["**/*.ipynb", "scripts/notebook_tools/check_papermill_ratchet.py", ".github/workflows/notebook-papermill-ratchet.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ipynb", "scripts/notebook_tools/check_papermill_ratchet.py", ".github/workflows/notebook-papermill-ratchet.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true
@@ -46,7 +46,7 @@ guards:
     name: "Cell ID ratchet (base vs PR)"
     argv: ["python", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "{base_ref}"]
     source: "notebook-cell-id-ratchet.yml"
-    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "scripts/notebook_tools/fix_cell_ids.py", "scripts/notebook_tools/tests/test_cell_id_schema.py", ".github/workflows/notebook-cell-id-ratchet.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ipynb", "scripts/notebook_tools/check_cell_id_invalid_ratchet.py", "scripts/notebook_tools/fix_cell_ids.py", "scripts/notebook_tools/tests/test_cell_id_schema.py", ".github/workflows/notebook-cell-id-ratchet.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true
@@ -55,6 +55,6 @@ guards:
     name: "Companion coverage (ps1/sh + Setup bi-OS)"
     argv: ["python", "scripts/ci/check_companion_coverage.py"]
     source: "bios-companion-coverage.yml"
-    paths: ["**/*.ps1", "**/*.sh", "**/README*.md", "**/*[Ss]etup*.ipynb", "scripts/ci/check_companion_coverage.py", ".github/workflows/bios-companion-coverage.yml", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ps1", "**/*.sh", "**/README*.md", "**/*[Ss]etup*.ipynb", "scripts/ci/check_companion_coverage.py", ".github/workflows/bios-companion-coverage.yml", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true

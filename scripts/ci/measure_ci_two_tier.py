@@ -37,7 +37,9 @@ par ``gh auth token`` au moment de l'appel).
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -87,6 +89,18 @@ PAGE = 100
 
 
 def token() -> str:
+    """Jeton de l'API, dans l'ordre : environnement, puis trousseau ``gh``.
+
+    L'environnement d'abord : un job de CI porte deja un jeton dans
+    ``GITHUB_TOKEN``, et exiger ``gh auth token`` y echoue (aucune session
+    interactive). Mesure du 2026-12-03 : les quatre tests de transport de cet
+    organe tombaient sur ``['gh','auth','token','--user','jsboige']`` sorti en
+    1, alors que le jeton etait disponible dans l'environnement.
+    """
+    for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
     out = subprocess.run(
         ["gh", "auth", "token", "--user", "jsboige"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -105,6 +119,43 @@ def jeton() -> str:
     if _TOK is None:
         _TOK = token()
     return _TOK
+
+
+# Pannes de TRANSPORT, distinctes des refus d'API : la reponse s'est coupee en
+# route. Elles ne disent rien de la requete -- la rejouer est le seul remede,
+# et sans ce rejeu la mesure meurt sur un incident reseau d'une seconde.
+#
+# Incident fondateur (2026-12-03, lane myia-po-2023:CoursIA) : la re-mesure du
+# plafond de `Scripts Tests (CPU)` -- la requete que le workflow lui-meme
+# documente pour citer ou retirer ses 44 minutes -- est tombee sur
+# `http.client.IncompleteRead(447048 lus, 852999 attendus)`, puis a depasse son
+# budget de temps au passage suivant. L'organe de re-mesure ne pouvait plus
+# rejouer sa propre requete. Une lecture tronquee EST un cas normal d'une API
+# paginee sur un depot de cette taille : elle se rejoue, elle ne conclut pas.
+TRANSPORT_ERRORS = (
+    http.client.IncompleteRead,
+    http.client.RemoteDisconnected,
+    ConnectionError,
+    TimeoutError,
+    # Une reponse coupee sans `Content-Length` n'a pas leve d'IncompleteRead :
+    # elle arrive en JSON tronque. Le decodage est le seul temoin qui reste.
+    json.JSONDecodeError,
+)
+
+
+def _retryable(exc: BaseException) -> bool:
+    """Cette panne justifie-t-elle un rejeu ?
+
+    HTTPError herite de URLError : l'ordre de ces deux tests porte donc le
+    sens. Un 403/429 est un refus de debit, un 5xx une panne de l'API -- les
+    deux se rejouent. Un 404 ou un 422 est un verdict sur la requete : le
+    rejouer ne changerait rien et masquerait l'erreur.
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (403, 429) or 500 <= exc.code < 600
+    if isinstance(exc, TRANSPORT_ERRORS):
+        return True
+    return isinstance(exc, urllib.error.URLError)
 
 
 def api(path: str, tries: int = 4):
@@ -126,13 +177,14 @@ def api(path: str, tries: int = 4):
         try:
             with urllib.request.urlopen(req, timeout=90) as resp:
                 return json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            if exc.code in (403, 429) and attempt < tries - 1:
+        except (urllib.error.URLError, *TRANSPORT_ERRORS) as exc:
+            if _retryable(exc) and attempt < tries - 1:
                 time.sleep(delay)
                 delay *= 2
                 continue
             raise
     raise RuntimeError(path)
+
 
 
 def top_level_on(text: str) -> list[str]:
@@ -398,7 +450,11 @@ def mesurer_jobs(runs: list[dict], par_workflow: int, plafond: int) -> tuple[dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=(
+            "Mesure P0 du plan « CI a deux etages » (issue #25510)."
+        )
+    )
     ap.add_argument("--out", default="")
     ap.add_argument("--hours", type=int, default=24,
                     help="fenetre demandee en heures (la fenetre reellement "

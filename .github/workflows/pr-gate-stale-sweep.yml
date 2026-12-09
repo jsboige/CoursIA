@@ -663,6 +663,30 @@ jobs:
             echo '{}' > /tmp/wfnames.json
           fi
 
+          # #30533 -- l'IDENTITE du workflow `PR gate` (son id numerique), lue
+          # UNE fois pour tout le sweep. C'est elle qui permet de distinguer
+          # la jambe DU GATE d'une jambe `PR gate` rangee dans la suite d'un
+          # AUTRE workflow : ce sweep relance le run `PR gate` de pr-gate.yml,
+          # il ne peut pas relancer une jambe qui n'est pas la sienne.
+          #
+          # La carte `wfnames` ci-dessus ne peut PAS servir d'identite : elle
+          # ne porte que les 100 PREMIERS workflows (le depot en a 206 au
+          # 05/12) et elle est indexee par NOM.
+          #
+          # Fail-OPEN : sans cet id, la classe n'est pas detectee et le
+          # comportement anterieur est conserve (jamais plus strict).
+          PGWF_ERR=$(mktemp)
+          PGWF_CODE='aucun code HTTP'
+          PGWF_DETAIL='aucun message de gh'
+          if ! gh api "repos/$REPO/actions/workflows/pr-gate.yml" \
+               --jq '{id: (.id|tostring), path: .path}' \
+               > /tmp/prgate_wf.json 2>"$PGWF_ERR"; then
+            PGWF_CODE=$(grep -oE 'HTTP [0-9]+' "$PGWF_ERR" | tail -1 || true); [ -n "$PGWF_CODE" ] || PGWF_CODE='aucun code HTTP'
+            PGWF_DETAIL=$(tr '\n' ' ' < "$PGWF_ERR" | cut -c1-300); [ -n "$PGWF_DETAIL" ] || PGWF_DETAIL='aucun message de gh'
+            echo "::warning::[stale-sweep] identite du workflow \`PR gate\` illisible: endpoint=GET repos/$REPO/actions/workflows/pr-gate.yml code=$PGWF_CODE detail=$PGWF_DETAIL -- la classe 'patte etrangere' ne sera pas detectee (comportement anterieur conserve)"
+            echo '{}' > /tmp/prgate_wf.json
+          fi
+
           python3 - <<'PY' > /tmp/candidates.txt
           import json, os, re, sys
           from datetime import datetime, timezone
@@ -715,6 +739,29 @@ jobs:
               WFNAMES = {}
           if not isinstance(WFNAMES, dict):
               WFNAMES = {}
+
+          # #30533 -- l'IDENTITE du workflow `PR gate` (id numerique), lue
+          # UNE fois pour tout le sweep (fichier produit par l'appel
+          # `actions/workflows/pr-gate.yml` pose juste avant ce heredoc).
+          #
+          # C'est elle qui permet de distinguer la jambe DU GATE d'une jambe
+          # `PR gate` rangee dans la suite d'un AUTRE workflow : ce sweep
+          # relance le run `PR gate` de pr-gate.yml -- il ne peut pas
+          # relancer une jambe qui n'est pas la sienne, et le compte de
+          # « repare » serait alors un mensonge.
+          #
+          # Fail-OPEN : sans cet id, la classe n'est pas detectee et le
+          # comportement anterieur est conserve (jamais plus strict).
+          try:
+              with open(os.environ.get("SWEEP_PRGATE_WF_FILE",
+                                       "/tmp/prgate_wf.json"),
+                        encoding="utf-8") as f:
+                  PRGATE = json.load(f)
+          except (OSError, ValueError):
+              PRGATE = {}
+          if not isinstance(PRGATE, dict):
+              PRGATE = {}
+          PR_GATE_WF_ID = str(PRGATE.get("id") or "")
 
           def _advisory_key(k):
               """Branchement de la copie verbatim, en UN endroit : le nom du
@@ -1121,6 +1168,74 @@ jobs:
                         'cette jambe)', file=sys.stderr)
                   continue
 
+              # #30533 -- PATTE_ETRANGERE : la jambe rouge `PR gate` est le job
+              # d'un run qui n'est PAS celui de pr-gate.yml.
+              #
+              # Mesure (PR #30275, 05/12) : deux check-runs `PR gate` coexistent
+              # sur la tete `29d403297ec9` -- le job de pr-gate.yml (vert,
+              # suite 127763115239, run 47241954901) et une patte ROUGE dans la
+              # suite 127763114558, celle du run 47241954754 (workflow
+              # `Local path waiver guard`). GitHub combine en ET les check-runs
+              # requis homonymes : la patte rouge bloque la PR. Le run que ce
+              # sweep relance -- celui de pr-gate.yml, choisi par
+              # `select(.name == "PR gate")` -- est deja vert : le re-run est
+              # INERT, et la PR serait comptee comme reparee a tort.
+              #
+              # Elle echappe a SUITE_UNRERUNNABLE (ci-dessus) parce que son
+              # details_url porte bien `/runs/<id>/job/<id>` : elle a un run --
+              # celui d'un AUTRE workflow. Le run est donc identifiable, et son
+              # workflow aussi (la carte `workflows` du collecteur porte
+              # run_id -> workflow_id).
+              #
+              # La detection est bornee par DEUX conditions, sans quoi elle
+              # serait plus stricte que la gate qu'elle repare :
+              #   - le gate a un run SUR CETTE TETE (sinon c'est la classe
+              #     « gate absent », nommee ailleurs -- l'action dit
+              #     « red `PR gate` with NO workflow run ») ;
+              #   - le workflow du run de la jambe est CONNU (sinon on ne peut
+              #     pas trancher, et le comportement anterieur prime).
+              if PR_GATE_WF_ID:
+                  gate_run_present = any(
+                      isinstance(v, dict)
+                      and str(v.get("wf") or "") == PR_GATE_WF_ID
+                      for v in wfmap.values())
+                  etrangere = []
+                  if gate_run_present:
+                      for c in gate_legs:
+                          if (c.get("conclusion") or "") not in RED:
+                              continue
+                          m = _RUNJOB_RE.search(c.get("details_url") or "")
+                          if not m:
+                              # forme POSTEE : deja nommee par
+                              # SUITE_UNRERUNNABLE ci-dessus.
+                              continue
+                          run_id = m.group(1)
+                          v = wfmap.get(run_id)
+                          wf_id = ""
+                          if isinstance(v, dict) and v.get("wf") is not None:
+                              wf_id = str(v.get("wf"))
+                          if not wf_id:
+                              # workflow inconnu : on ne tranche pas
+                              continue
+                          if wf_id != PR_GATE_WF_ID:
+                              etrangere.append((c, run_id, wf_id))
+                  if etrangere:
+                      c, run_id, wf_id = max(
+                          etrangere,
+                          key=lambda t: t[0].get("started_at") or "")
+                      wf_name = WFNAMES.get(wf_id, "") or f"id {wf_id}"
+                      print(f'[stale-sweep] #{p["number"]}: PATTE_ETRANGERE '
+                            f'gate leg -- la jambe rouge `PR gate` est le job '
+                            f'du run {run_id} du workflow `{wf_name}`, pas celui '
+                            f'de pr-gate.yml ; le re-run du gate est INERT (il '
+                            f'ne touche pas une jambe rangee dans une autre '
+                            f'suite, et GitHub combine en ET les check-runs '
+                            f'requis homonymes) ; NON compte comme repare. '
+                            f'Geste : nouvelle tete (`gh pr update-branch`), '
+                            f'le dossier de prevalidation devient perime.',
+                            file=sys.stderr)
+                      continue
+
               # Tier: 0 = mature (verdict older than the dwell floor -> the
               # re-run converts to a merge), 1 = immature (the re-run can only
               # re-render the same dwell FAIL). The newest RED gate leg
@@ -1519,11 +1634,15 @@ jobs:
       #
       # Le checkout, ecarte de la re-aggregation pour ~40 s de runner par
       # sweep (#12728 : "No checkout on purpose"), revient ICI en SPARSE :
-      # scripts/pr_gate_missing.py est un fichier stdlib pur -- quelques
+      # scripts/ci/pr_gate_missing.py est un fichier stdlib pur -- quelques
       # secondes. La penurie de runners qui motivait le retrait total est
       # traitee a la source (pool dedie coursia-linux, #14283) et la cadence
       # est horaire : le cout n'est plus le meme, la promesse de fond (la
       # re-aggregation reste sans checkout) tient.
+      # scripts/ci/pr_gate_missing_texts.py porte les libelles et les textes de
+      # remede que scripts/ci/pr_gate_missing.py importe (#30300) : oublier cette
+      # ligne arrete la jambe gate-absent sur un ImportError, lu comme un
+      # simple warning -- plus rien n'est etiquete tant qu'elle manque.
       - name: Checkout sparse (gate-absent + tir-cadence organs)
         # if: always() -- la jambe tir (#15197) est elle-meme always() :
         # quand la re-aggregation echoue (garde NO-OP fail-closed
@@ -1540,11 +1659,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            scripts/pr_gate_missing.py
+            scripts/ci/pr_gate_missing.py
+            scripts/ci/pr_gate_missing_texts.py
             scripts/ci/pr_gate_stale_sweep_tir.py
           sparse-checkout-cone-mode: false
           # #15197 voie (i) : mesure du taux de tir schedule. Ajouté sous
-          # le même sparse-checkout que scripts/pr_gate_missing.py pour ne
+          # le même sparse-checkout que scripts/ci/pr_gate_missing.py pour ne
           # pas multiplier les checkouts (cf. "#12728: this sweep is a
           # 2-minute job", le checkout reste une pénalité mesurée).
 
@@ -1563,7 +1683,7 @@ jobs:
           # pose). The remediation is now CAUSE-DEPENDENT (#14477): a PR in
           # conflict with main gets the conflict remedy, NEVER the empty
           # re-push (measured inert on #14220).
-          python3 scripts/pr_gate_missing.py --repo "$REPO" $DRY || {
+          python3 scripts/ci/pr_gate_missing.py --repo "$REPO" $DRY || {
             echo "::warning::gate-absent sweep failed -- nothing labeled this pass"
             exit 0
           }

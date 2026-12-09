@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1346. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 1415. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -196,14 +196,14 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 
 | Série | Notions citées | Carnets cités / réels | Couverture |
 |---|---|---|---|
-| BioMedecine | 47 / 47 | 3 / 7 | 42 % |
-| Compression | 136 / 136 | 21 / 24 | 87 % |
-| GameTheory | 182 / 182 | 50 / 237 | 21 % |
-| IIT | 28 / 28 | 10 / 129 | 7 % |
+| BioMedecine | 47 / 47 | 3 / 14 | 21 % |
+| Compression | 136 / 136 | 21 / 25 | 84 % |
+| GameTheory | 182 / 182 | 50 / 245 | 20 % |
+| IIT | 62 / 62 | 10 / 143 | 6 % |
 | Planners | 111 / 111 | 26 / 31 | 83 % |
-| Probas | 135 / 135 | 32 / 101 | 31 % |
-| Search | 121 / 121 | 26 / 217 | 11 % |
-| SymbolicAI (`semanticweb`) | 23 / 23 | 8 / 34 | 23 % |
+| Probas | 135 / 135 | 34 / 111 | 30 % |
+| Search | 121 / 121 | 26 / 229 | 11 % |
+| SymbolicAI (`semanticweb`) | 47 / 47 | 8 / 41 | 19 % |
 | SymbolicAI (`tweety`) | 21 / 21 | 5 / 39 | 12 % |
 | Z3-Linq2Z3 *(pilote)* | 227 / 227 | 20 / 20 | complète |
 
@@ -219,9 +219,30 @@ deux, mesurées à la génération : un **prérequis** dont la notion appartient
 une autre série (une arête), ou une **notion** enseignée ou alignée de part et
 d'autre (un pont de notion). Le compte suit la taxonomie, pas un dessin.
 
+### Carte des liens inter-séries
+
+Une flèche pointillée est un prérequis dont la notion appartient à une autre
+série ; un trait plein relie deux séries qui partagent une notion citée ou
+alignée. Les deux se mesurent à la génération, sur la taxonomie seule.
+
+```{mermaid}
+flowchart TB
+    s0["GameTheory"]
+    s1["Probas"]
+    s2["Search"]
+    s3["Z3-Linq2Z3"]
+    s4["Planners"]
+    s0 ---|"3 notions"| s1
+    s0 ---|"Jeu a somme nulle"| s2
+    s0 ---|"Insatisfiabilité comme preuve…"| s3
+    s4 ---|"20 notions"| s2
+    s4 ---|"Ordonnancement d'atelier…"| s3
+    s2 ---|"Ordonnancement d'atelier…"| s3
+```
+
 ### Arêtes de prérequis inter-séries
 
-Aucune : sur 1346 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
+Aucune : sur 1415 référence(s) de prérequis lue(s), 0 non résolue(s), aucune ne résout dans une autre série —
 les prérequis référencés restent tous dans leur série d'origine.
 
 ### Notions qui relient les séries
@@ -233,8 +254,32 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-1 alignement(s) déclaré(s) entre séries :
+25 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
+| Prime de risque | GameTheory | Prime de risque | Probas | exact |
+| Insatisfiabilité comme preuve d'impossibilité | GameTheory | Insatisfiabilité comme preuve d'impossibilité | Z3-Linq2Z3 | exact |
+| Admissibilité et consistance des heuristiques | Planners | Admissibilité et consistance des heuristiques | Search | exact |
+| Comparaison de configurations de recherche | Planners | Comparaison de configurations de recherche | Search | close |
+| Problème dégénéré et banc d'essai significatif | Planners | Problème dégénéré et banc d'essai significatif | Search | exact |
+| Recherche A* | Planners | A* Search | Search | exact |
+| Recherche en profondeur (DFS) | Planners | Recherche en profondeur (DFS) | Search | exact |
+| Recherche informée | Planners | Recherche informée | Search | exact |
+| Recherche à coût uniforme (UCS) | Planners | Recherche à coût uniforme (UCS) | Search | exact |
+| Relations d'Allen entre intervalles | Planners | Relations d'Allen entre intervalles | Search | exact |
+| Validation d'une implémentation pédagogique par un moteur de référence | Planners | Validation d'une implémentation pédagogique par un moteur de référence | Search | exact |
+| Ordonnancement d'atelier (Job-Shop) | Planners | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |
+| Aversion au risque | Probas | Aversion au risque | GameTheory | exact |
+| Équivalent certain | Probas | Équivalent certain | GameTheory | exact |
+| Jeu a somme nulle | Search | Jeu à somme nulle | GameTheory | exact |
+| Contraintes globales | Search | Contraintes globales | Planners | exact |
+| Modèle CSP : variables, domaines, contraintes | Search | Modèle CSP : variables, domaines, contraintes | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (Job-Shop) | Planners | exact |
+| Problème des N-Reines | Search | Problème des N-Reines | Planners | exact |
+| Propagation de contraintes et retour arrière | Search | Propagation de contraintes et retour arrière | Planners | exact |
 | Recherche en largeur (BFS) | Search | Recherche en largeur (BFS) | Planners | exact |
+| Recherche gloutonne (Best-First) | Search | Recherche gloutonne (Best-First) | Planners | exact |
+| Recherche non informée | Search | Recherche non informée | Planners | exact |
+| Solveur CP-SAT (OR-Tools) | Search | Solveur CP-SAT (OR-Tools) | Planners | exact |
+| Ordonnancement d'atelier (Job-Shop) | Search | Ordonnancement d'atelier (job shop) | Z3-Linq2Z3 | close |

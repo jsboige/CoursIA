@@ -151,7 +151,12 @@ def collect() -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=(
+            "Construit le golden set des paires FR/EN du depot "
+            "(EPIC #1650, sequence 4)."
+        )
+    )
     ap.add_argument("--check", action="store_true",
                     help="verifie que le JSON commite est a jour (pas de drift)")
     args = ap.parse_args(argv)

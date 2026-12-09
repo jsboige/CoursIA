@@ -2,9 +2,14 @@
 
 Faithful adaptation of upstream notebook cell 6 (laya_finetune_typed_decisions_2xT4_kaggle),
 switched to the multilingual checkpoint and extended with an eval-items build from the test split.
+
+The build lives in `prepare(model_id, revision, out_dir)` so that the same organ serves
+another checkpoint or another output directory (PT-23 factorial on the encoder size).
+`python pt18_prep.py` builds the PT-18 artefacts with the PT-18 constants, unchanged.
 """
 import json
 import os
+from collections import Counter
 
 import torch
 from datasets import load_dataset
@@ -17,14 +22,8 @@ MODEL_ID = "convaiinnovations/laya-multilingual"
 REVISION = "e4e9ddf21a7b1903b7acffd8814ad4307bf63a67"  # pinned by laya/revisions.py
 OUT_DIR = "D:/dev/pt18_runs"
 
-model_dir = snapshot_download(MODEL_ID, revision=REVISION)
-_fix_tokenizer_config(model_dir)
-
-tok = AutoTokenizer.from_pretrained(os.path.join(model_dir, "tokenizer"))
-with open(os.path.join(model_dir, "rl_agent_config.json")) as f:
-    cfg = json.load(f)
-print("cfg keys:", sorted(cfg.keys()))
-print("max_len", cfg.get("max_len"), "head_max_len", cfg.get("head_max_len"))
+TOK = None
+CFG = None
 
 
 def build_training_item(state, q, gold_q):
@@ -46,7 +45,7 @@ def build_training_item(state, q, gold_q):
     label = target.index(max(target))
     k = len(render_options({"t": t, "crit": crit}))
 
-    seq, markers = build_sequence(tok, state, {"t": t, "ins": q["instructions"], "crit": crit}, cfg["max_len"], cfg["head_max_len"])
+    seq, markers = build_sequence(TOK, state, {"t": t, "ins": q["instructions"], "crit": crit}, CFG["max_len"], CFG["head_max_len"])
     if len(markers) != k:
         return None
     return {"ids": seq, "markers": markers, "qtype": QTYPES[t], "target": target, "label": label}
@@ -69,19 +68,35 @@ def build_split(split_name):
     return items, skipped, len(ds)
 
 
-os.makedirs(OUT_DIR, exist_ok=True)
-train_items, sk_tr, n_tr = build_split("train")
-eval_items, sk_ev, n_ev = build_split("test")
+def prepare(model_id=MODEL_ID, revision=REVISION, out_dir=OUT_DIR):
+    """Build and save <out_dir>/{train,eval}_items.pt for one pinned checkpoint."""
+    global TOK, CFG
+    model_dir = snapshot_download(model_id, revision=revision)
+    _fix_tokenizer_config(model_dir)
 
-from collections import Counter
+    TOK = AutoTokenizer.from_pretrained(os.path.join(model_dir, "tokenizer"))
+    with open(os.path.join(model_dir, "rl_agent_config.json")) as f:
+        CFG = json.load(f)
+    print("model", model_id, "revision", revision)
+    print("cfg keys:", sorted(CFG.keys()))
+    print("max_len", CFG.get("max_len"), "head_max_len", CFG.get("head_max_len"))
 
-for name, items in [("train", train_items), ("eval", eval_items)]:
-    qt = Counter(i["qtype"] for i in items)
-    seq_lens = [len(i["ids"]) for i in items]
-    print(f"{name}: {len(items)} items from {n_ev if name=='eval' else n_tr} cases, skipped {sk_ev if name=='eval' else sk_tr}")
-    print(f"  qtypes: {dict(qt)}")
-    print(f"  seq len: mean {sum(seq_lens)/len(seq_lens):.0f} max {max(seq_lens)}")
+    os.makedirs(out_dir, exist_ok=True)
+    train_items, sk_tr, n_tr = build_split("train")
+    eval_items, sk_ev, n_ev = build_split("test")
 
-torch.save(train_items, os.path.join(OUT_DIR, "train_items.pt"))
-torch.save(eval_items, os.path.join(OUT_DIR, "eval_items.pt"))
-print("saved to", OUT_DIR)
+    for name, items in [("train", train_items), ("eval", eval_items)]:
+        qt = Counter(i["qtype"] for i in items)
+        seq_lens = [len(i["ids"]) for i in items]
+        print(f"{name}: {len(items)} items from {n_ev if name=='eval' else n_tr} cases, skipped {sk_ev if name=='eval' else sk_tr}")
+        print(f"  qtypes: {dict(qt)}")
+        print(f"  seq len: mean {sum(seq_lens)/len(seq_lens):.0f} max {max(seq_lens)}")
+
+    torch.save(train_items, os.path.join(out_dir, "train_items.pt"))
+    torch.save(eval_items, os.path.join(out_dir, "eval_items.pt"))
+    print("saved to", out_dir)
+    return train_items, eval_items
+
+
+if __name__ == "__main__":
+    prepare()

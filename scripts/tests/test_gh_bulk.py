@@ -52,8 +52,11 @@ def test_issues_paginees_et_a_plat():
     assert [it["number"] for it in issues] == [1, 2, 3]
     assert "after=c1" in appels[1]
     assert issues[0]["labels"] == ["EPIC"] and issues[0]["comments_total"] == 4
+    # Le commentaire lu porte desormais le marqueur de TRONCATURE (#30742) :
+    # la lecture groupee coupe les corps longs, et le lecteur doit le dire
+    # plutot que de faire croire a un fil complet.
     assert issues[0]["comments"][0] == {"created_at": "2026-11-02T00:00:00Z", "author": "x",
-                                        "body": "[CLAIMED] lane a:b"}
+                                        "body": "[CLAIMED] lane a:b", "tronque": False}
 
 
 def test_un_504_relit_la_meme_page_en_plus_petit():
@@ -117,6 +120,32 @@ def test_prs_reponse_illisible():
     with pytest.raises(gh_bulk.LectureIncomplete) as exc:
         gh_bulk.lire_prs_ouvertes(lambda argv, timeout: "<html>")
     assert exc.value.lecture == "prs_ouvertes"
+
+
+def test_prs_deux_appels_sans_reponse_nomme_la_panne():
+    """Deux appels SANS REPONSE nomment le delai, pas un JSON illisible.
+
+    Le defaut mesure (02/12, 15:14Z) : deux timeouts consecutifs rendaient
+    « panne ou reponse illisible : Expecting value: line 1 column 1
+    (char 0) » -- le symptome d'un corps VIDE, qui envoyait le lecteur vers
+    la reponse au lieu de la panne (le budget reseau etait epuise).
+    """
+    def run(argv, timeout):
+        raise subprocess.TimeoutExpired(argv, timeout)
+
+    with pytest.raises(gh_bulk.LectureIncomplete) as exc:
+        gh_bulk.lire_prs_ouvertes(run)
+    assert exc.value.lecture == "prs_ouvertes" and exc.value.page == 1
+    assert "SANS REPONSE" in exc.value.cause, exc.value.cause
+    assert "illisible" not in exc.value.cause, exc.value.cause
+
+
+def test_prs_un_corps_non_json_nomme_la_reponse():
+    """Un corps qui n'est pas du JSON se distingue du silence du reseau."""
+    with pytest.raises(gh_bulk.LectureIncomplete) as exc:
+        gh_bulk.lire_prs_ouvertes(lambda argv, timeout: "<html>")
+    assert "reponse illisible" in exc.value.cause, exc.value.cause
+    assert "SANS REPONSE" not in exc.value.cause, exc.value.cause
 
 
 def test_lecture_des_prs_porte_le_plafond_des_corps():

@@ -2571,6 +2571,12 @@
       "prerequisites": [
         "dab405b7-edd3-4888-b3eb-63d518a6df5a",
         "88c3c1ce-c7f6-46eb-a46d-efa94c573f10"
+      ],
+      "matches": [
+        {
+          "concept": "fc660b16-3aa4-4134-8af0-8e8ac13e1dd2",
+          "kind": "exact"
+        }
       ]
     },
     {
@@ -3872,7 +3878,7 @@
         },
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
-          "cell_id": "35f088cb"
+          "cell_id": "02a2ec83"
         },
         {
           "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
@@ -5269,6 +5275,12 @@
       ],
       "prerequisites": [
         "af702c8c-190e-4e3e-bdc9-4a6d6199d1c2"
+      ],
+      "matches": [
+        {
+          "concept": "fef53498-ed70-41a7-beec-b0ca90783434",
+          "kind": "exact"
+        }
       ]
     },
     {

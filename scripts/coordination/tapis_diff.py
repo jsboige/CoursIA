@@ -28,6 +28,11 @@ visite, attribution et livraison complete -- vit dans
 PR) vit dans `coordination.tapis_preuve`. Les deux sont extraits de ce
 module pour tenir le plafond de lignes (19/11).
 
+**Quelles livraisons la preuve a le droit de lire (#24461, tranche 2)** : un
+`[DELIVERED]` **sans PR designee** (ou sans clause `paths:`) n'est lisible par
+aucun diff ; il ne leve donc pas la preuve de la livraison verifiable qui le
+precede, et une **revocation** desarme les livraisons qui la precedent.
+
 Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et le
 matcher de chemins sont ceux de `scripts/check_lane_claim.py`, l'organe qui
 fait autorite sur les claims.
@@ -43,7 +48,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import check_lane_claim
+from coordination.tapis_lisibles import (derniere, lanes_sans_perimetre, ligne,
+                                         perimetre, pr_designee)
+from coordination import tapis_livree
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
 from coordination.tapis_preuve import Preuve, comme_preuve, preuve_gh
@@ -55,16 +62,6 @@ A_VERIFIER = "a_verifier"
 
 NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
-
-
-def perimetre(ligne: str) -> list[str]:
-    """La clause `paths:` du marqueur -- le perimetre DECLARE de la livraison."""
-    return check_lane_claim._extract_paths_clause(ligne) or []
-
-
-def pr_designee(ligne: str) -> int | None:
-    """La PR designee par le marqueur (`[DELIVERED] ... PR #N`)."""
-    return check_lane_claim._extract_delivered_pr_ref(ligne)
 
 
 def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[str, str]:
@@ -116,11 +113,6 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
     return COUVRE, f"PR #{pr} : le diff couvre le perimetre ({len(couverts)})"
 
 
-def _dernier_delivered(evts) -> object | None:
-    livres = [e for e in evts if e.marque == "DELIVERED"]
-    return livres[-1] if livres else None
-
-
 def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     """L'ecart LIVREE, decide par le DIFF de la PR designee.
 
@@ -128,30 +120,42 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     LIVREE releve de la preuve. Un marqueur de livraison **designe** une PR ;
     l'ecart n'est pose que si le diff couvre le perimetre declare, et il est
     retire sinon -- l'issue reste alors dans la rotation.
+
+    **Une attestation ne designe aucune PR** : elle porte l'issue ENTIERE, et
+    le diff n'a rien a retirer. Elle ne l'emporte que si le diff n'a RIEN a
+    dire -- sinon c'est le diff qui juge (#30742).
     """
     if code not in (None, "LIVREE"):
         return code
     evts = evenements(comments)
-    ev = _dernier_delivered(evts)
+    ev = derniere(comments)
     if ev is None:
         if code == "LIVREE":
+            if tapis_livree.atteste_sans_pr(comments):
+                # Le fil atteste l'issue ENTIERE et ne designe aucune PR : le
+                # diff n'a rien a verifier, donc rien a retirer (#30742).
+                e.motif = tapis_livree.mot_evenement(comments)
+                return "LIVREE"
             e.ecart, e.motif = None, ""
-            e.notes.append(NOTE_INFO)
+            if any(x.marque == "DELIVERED" for x in evts):
+                e.notes.append("aucune livraison verifiable (marqueur sans PR "
+                               "designee ou sans perimetre declare, ou "
+                               "desarmee par une retractation) -- l'issue reste "
+                               "dans la rotation")
+            else:
+                e.notes.append(NOTE_INFO)
         return None
-    ligne = f"[{ev.marque}] {ev.reste}"
-    num, per = pr_designee(ligne), perimetre(ligne)
-    if not per:
-        if code == "LIVREE":
-            e.ecart, e.motif = None, ""
-            e.notes.append(f"PR #{num} : perimetre non declare -- "
-                           "l'issue reste dans la rotation")
-        return None
-    etat, detail = verdict(ligne, preuve(num) if num else None, attribution(evts))
+    marque, num = ligne(ev), pr_designee(ligne(ev))
+    etat, detail = verdict(marque, preuve(num), attribution(evts))
     if etat == COUVRE:
         e.motif = detail
         return "LIVREE"
     if code == "LIVREE":
         e.ecart, e.motif = None, ""
+    if "attribution globale" in detail and lanes_sans_perimetre(evts):
+        detail += (f" -- claim sans perimetre, lane "
+                   f"{', '.join(lanes_sans_perimetre(evts))} (amender par une "
+                   "clause de perimetre, ou relacher)")
     e.notes.append(f"{detail} -- l'issue reste dans la rotation")
     return None
 

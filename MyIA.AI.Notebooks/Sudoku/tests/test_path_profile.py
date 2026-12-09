@@ -259,6 +259,14 @@ def test_support_x_wing_compte_la_valeur_sur_les_deux_lignes() -> None:
                    _state(cells)) == 4
 
 
+def test_support_x_wing_compte_la_valeur_sur_les_deux_colonnes() -> None:
+    # #30443 : le X-Wing couvre aussi la base colonnes ; le compte porte sur
+    # les cases de la base (ici les colonnes 1 et 4), comme pour la base lignes.
+    cells = {(0, 1): {7}, (5, 1): {7}, (0, 4): {7}, (5, 4): {7}, (3, 1): {2}}
+    assert support("x_wing", "valeur 7 : colonnes 1,4 partagent lignes [0, 5]",
+                   _state(cells)) == 4
+
+
 def test_support_swordfish_compte_la_valeur_sur_les_lignes_de_base() -> None:
     cells = {(0, 1): {5}, (0, 4): {5}, (4, 4): {5}, (4, 8): {5}, (6, 1): {5},
              (6, 8): {5}, (2, 1): {5}}
@@ -294,6 +302,8 @@ def test_support_d_un_format_de_premises_inattendu_vaut_none() -> None:
     assert support("x_wing", "valeur 7 : lignes 2 et 6 partagent colonnes 1 et 4",
                    st) is None
     # Base et couverture de meme orientation : ce n'est pas un poisson.
+    assert support("x_wing", "valeur 7 : lignes 2,6 partagent lignes [1, 4]",
+                   st) is None
     assert support("swordfish",
                    "valeur 5 : lignes (3, 4, 6) couvrent les lignes [3, 4, 6]", st) is None
 
@@ -311,9 +321,25 @@ def test_support_d_un_recomptage_nul_vaut_none() -> None:
 def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
     """Aucun pas d'une regle connue ne rend ``support`` non defini.
 
-    Sur les six corpus du pilote, ``avoidable_rectangle`` ne tire pas : son
-    support est controle sur des premisses sculptees dans un test distinct.
-    Les autres regles doivent toutes apparaitre dans les traces.
+    Sur les six corpus du pilote, deux regles ne tirent pas : leur support est
+    controle sur des premisses sculptees dans un test distinct.
+
+    * ``avoidable_rectangle`` : aucun rectangle avec coin indice dans le
+      pilote (mesure du lot 6).
+    * ``simple_coloring`` : jouee apres ``x_chain``, elle ne tire aucun pas
+      sur les 187 grilles (mesure du lot 7) -- une case qui voit deux couleurs
+      opposees voit les deux bouts d'un chemin de liens forts de longueur
+      impaire, dont la chaine X retire deja la valeur. Jouee avant les
+      chaines, elle tire 37 pas -- 31 double visibilite, 6 conflits (3 en
+      difficile, 3 dans le Top95) -- et resout les memes 132 grilles.
+    * ``jellyfish`` : depuis #30443, le X-Wing base colonnes precede le
+      jellyfish dans ``RULE_ORDER`` et joue ce pas plus tot sur les grilles du
+      pilote (mesure : jellyfish 2 -> 0 pas, x_wing 8 -> 11, grilles resolues
+      inchangees a 131). Son support est controle sur des premisses sculptees
+      dans un test distinct, comme pour les deux regles precedentes.
+
+    Toutes les autres regles doivent apparaitre dans les traces -- dont
+    ``w_wing``, qui tire cinq pas sur le Top95.
     """
     rules_seen = set()
     for name in CORPUS_PILOTE:
@@ -322,7 +348,16 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 rules_seen.add(pas.rule)
                 assert support(pas.rule, pas.step.premises, pas.before) is not None
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
-    assert rules_seen == set(InferenceSolver.RULE_ORDER) - {"avoidable_rectangle"}
+    assert rules_seen == set(InferenceSolver.RULE_ORDER) - {
+        "avoidable_rectangle", "simple_coloring", "jellyfish"}
+
+
+@pytest.mark.parametrize("rule", ["simple_coloring", "w_wing"])
+def test_support_regles_lot7_compte_les_cases_distinctes(rule: str) -> None:
+    premises = ("valeur 5, chaine (0,0) (1,1) (1,4) (0,5) : cases visibles "
+                "des deux couleurs (0,0) (1,4) / (1,1) (0,5)")
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
 
 
 @pytest.mark.parametrize("rule", ["remote_pairs", "x_chain"])

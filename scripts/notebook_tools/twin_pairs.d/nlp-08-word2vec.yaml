@@ -8,3 +8,4 @@
   known_differences:
     - "Python emploie NumPy et Matplotlib ; C# utilise MathNet pour le tirage normal et BCL pour les gradients, avec un graphique SVG statique."
     - "Les générateurs aléatoires diffèrent, donc les pertes et voisinages observés ne sont pas identiques."
+    - "Tranche d'accents #16638 (01/12) : les carnets Python et C# ont ete retouches cote par cote sur les accents du markdown seul ; aucun ecart de contenu introduit."

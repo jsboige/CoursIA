@@ -231,12 +231,12 @@ def test_parse_collapse_justification_hyphenated_cell_id():
     The nbformat ids of this repo are `cell-<nom>`; a capture that stopped
     at the hyphen named a cell that does not exist, and the finding stayed
     unaddressed on exactly the notebooks the bypass targets (measured on
-    `Audio-02-3-MusicGen-Generation-Python.ipynb`, cell `cell-melody`).
+    `Audio-02-03-MusicGen-Generation-Python.ipynb`, cell `cell-melody`).
     """
     from check_output_collapse import (
         parse_collapse_justification, _unaddressed,
     )
-    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb"
+    nb = "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb"
     body = ("## Output-collapse justification\n"
             f"- {nb} cell cell-melody: allegement declare (sorties de progression)\n")
     j = parse_collapse_justification(body)
@@ -252,6 +252,27 @@ def test_parse_collapse_justification_hyphenated_cell_id():
          "base": 27566, "head": 1923},
     ]}]
     assert _unaddressed(bad, j) == []
+
+
+def test_justification_cellule_sans_id_et_delimiteurs():
+    from check_output_collapse import parse_collapse_justification, _unaddressed
+    from check_output_flood import _cell_key
+    key = _cell_key({}, 8)
+    bad = [{"notebook": "a/b.ipynb", "cells": [{"cell": key, "kind": "magnitude",
+            "factor": 10, "base": 1000, "head": 100}]}]
+    for ref in ("a/b.ipynb cell @8", "a/b.ipynb#@8"):
+        body = f"## Output-collapse justification\n- {ref}: allegement declare\n"
+        justifications = parse_collapse_justification(body)
+        assert _unaddressed(bad, justifications) == []
+        # Un autre carnet peut avoir lui aussi une cellule sans ID à la position 8.
+        autre_carnet = dict(bad[0], notebook="a/autre.ipynb")
+        reste = _unaddressed([*bad, autre_carnet], justifications)
+        assert [(f["notebook"], f["cell"]) for f in reste] == [("a/autre.ipynb", "@8")]
+        refused = f"## Output-collapse justification\n- {ref}: allegement declare, API key missing\n"
+        assert len(_unaddressed(bad, parse_collapse_justification(refused))) == 1
+    for invalid in ("@8oops", "@8-foo", "@abc", "@", "@8_foo", "@8.2", "@8/12", "@8@9"):
+        body = f"## Output-collapse justification\n- a/b.ipynb cell {invalid}: allegement declare\n"
+        assert len(_unaddressed(bad, parse_collapse_justification(body))) == 1
 
 
 def test_unaddressed_keeps_only_unjustified_cells():

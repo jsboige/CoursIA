@@ -4,7 +4,7 @@
 series: ML-ML.Net
 pedagogical_count: 30
 breakdown: ML.Net=30
-maturity: BETA=30
+maturity: BETA=29, DRAFT=1
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
@@ -104,7 +104,7 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 
 Le parcours débute par le notebook 1 qui présente l'écosystème ML.NET et construit votre premier pipeline en C# — un modèle de régression pour prédire le temps de trajet de taxis, suivi d'un classificateur pour détecter des transactions suspectes. Vous comprenez ainsi la structure de base : `MLContext` comme point d'entrée, le chargement de données, la définition du pipeline, et la prédiction.
 
-Le notebook 2 plonge dans la préparation des données — l'étape la plus chronophage en pratique. Vous apprendrez à manipuler `IDataView`, la structure colonnaire performante de ML.NET, à charger des fichiers CSV, à encoder des variables catégorielles, à gérer les valeurs manquantes, et à concaténer des features. Ce notebook utilise le dataset taxi-fare pour un exercice concret de prédiction de prix immobiliers.
+Le notebook 2 plonge dans la préparation des données — l'étape la plus chronophage en pratique. Vous apprendrez à manipuler `IDataView`, la structure colonnaire performante de ML.NET, à charger des fichiers CSV, à encoder des variables catégorielles, à gérer les valeurs manquantes, et à concaténer des features. Le notebook C# utilise le dataset taxi-fare pour préparer des données de prix de trajets ; son jumeau Python construit des données synthétiques en mémoire.
 
 ![Régression linéaire : prix d'une maison selon sa taille — droite apprise sur 4 points d'entraînement (cercles bleus) avec 15 points test (carrés orange), évaluation par hold-out et prédiction unique (étoile rouge, 2.5 kpi → 2.76)](assets/readme/ml-regression.png)
 *Figure extraite du jumeau Python ML-01-Introduction-Python (cellule 17, output 0). La relation linéaire entre la taille (en milliers de pieds carrés) et le prix (en centaines de milliers de dollars) est apprise sur un split entraînement/test explicite ; l'étoile rouge matérialise une prédiction ponctuelle (2.5 kpi → 2.76). Le pipeline ML.NET `IDataView` → `EstimatorChain` produit la même droite côté C# — limitation illustrative assumée : la figure documente le concept de régression linéaire et la mécanique split/prédiction, pas le code ML.NET lui-même (voir cellules 9-22 de `ML-01-Introduction-CSharp.ipynb`).*
@@ -349,7 +349,7 @@ Le [jumeau C#](ML-09c-MatrixProfile-Multidim-CSharp.ipynb) construit les signaux
 
 | Fichier          | Description                                                  |
 |------------------|--------------------------------------------------------------|
-| `taxi-fare.csv`  | Données courses taxi NYC (fourni localement, exclu du dépôt) |
+| `taxi-fare.csv` | Courses de taxi NYC pour ML-02 et ML-04 **C#** ; téléchargé si absent, non suivi dans CoursIA. Les jumeaux Python utilisent des données synthétiques en mémoire. |
 
 ## Installation
 
@@ -477,17 +477,25 @@ Certains trainers (LightGBM, SymSGD) nécessitent des packages NuGet supplément
 
 Vérifier dans ML-03 que tous les packages `#r "nuget:..."` du début du notebook sont bien exécutés avant d'appeler le trainer.
 
-### Le dataset taxi-fare.csv est introuvable
+### Accéder à `taxi-fare.csv` (ML-02 et ML-04 C#)
 
-Le dataset doit se trouver dans le même répertoire que le notebook. Vérifier :
+Les deux carnets C# cherchent le fichier relativement au **répertoire de travail du noyau**, pas nécessairement au dossier où se trouve le carnet. Pour le connaître, exécutez `System.IO.Directory.GetCurrentDirectory()` dans une cellule C#. La recherche essaie dans cet ordre :
 
-```csharp
-// En début de notebook, vérifier le chemin
-if (!File.Exists("taxi-fare.csv"))
-    Console.WriteLine("taxi-fare.csv non trouvé. Placer le fichier à côté du notebook.");
+1. `<répertoire courant>/data/taxi-fare.csv` ;
+2. `<répertoire courant>/taxi-fare.csv` ;
+3. si aucun des deux n'existe, téléchargement depuis [`dotnet/csharp-notebooks`](https://github.com/dotnet/csharp-notebooks/blob/main/machine-learning/data/taxi-fare.csv) vers **`<répertoire courant>/taxi-fare.csv`**. Le message affiché mentionne le dossier du notebook, mais c'est bien le répertoire courant qui détermine le chemin. Celui-ci doit être accessible en écriture et le réseau disponible.
+
+Sans réseau, copiez à l'avance le CSV dans l'un des deux emplacements depuis un support local. Si les deux existent, celui de `data/` est prioritaire. Le fichier est exclu du dépôt CoursIA : un clone ne le contient pas. Les notebooks Python ML-02 et ML-04 créent, eux, des données synthétiques en mémoire et ne lisent pas ce CSV.
+
+L'URL automatique vise `main`, une branche mobile : une exécution ultérieure peut recevoir une autre version. Pour conserver un exemplaire identifié, on peut télécharger la version ci-dessous **dans le répertoire de travail du noyau**, puis vérifier son empreinte avant de l'utiliser hors ligne :
+
+```bash
+# Depuis le répertoire de travail indiqué par Directory.GetCurrentDirectory()
+curl -fL 'https://raw.githubusercontent.com/dotnet/csharp-notebooks/7203f0e9cf6d36325f51a72190acd1386cc914db/machine-learning/data/taxi-fare.csv' -o taxi-fare.csv
+printf '%s  %s\n' '7945053060b903642a2ca5484a7edd0457ab4c01b4c9ac8f7d9df18d7bfd1b5c' 'taxi-fare.csv' | sha256sum -c -
 ```
 
-Le fichier `taxi-fare.csv` est fourni localement (exclu du dépôt via `.gitignore`). Placer le fichier dans le même répertoire que les notebooks.
+Cette référence fixe le commit amont `7203f0e9cf6d36325f51a72190acd1386cc914db` ; le fichier vérifié contient 25 143 609 octets. Conservez l'empreinte avec l'exemplaire si vous le déplacez ou partagez. S'il existe déjà un fichier dans `data/`, comparez aussi son empreinte ou retirez-le de ce chemin : il primerait sur le fichier téléchargé à la racine du répertoire courant.
 
 ### Les métriques de ML-04 semblent aberrantes (R² négatif, MAE très élevé)
 
