@@ -90,30 +90,22 @@ jobs:
           python-version: '3.11.18'
 
 
-      # #27727 tranche 1 : pip cache « main-only save » (pattern
-      # #19658 des caches lake-*) : `cache: pip` ecrivait une entree
-      # de ~610 Mo par ref de PR (mesure 2026-11-21 : 6.1 Go du
-      # quota de 10 Go, dont 5.3 Go de duplication pure) et
-      # evictait les caches lake-* en quelques heures.
-      - name: Restore pip cache
-        id: pip-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
+      # Pas de cache pip dans ce job (#29919) : il installe le seul fichier de
+      # requirements de la famille (`requirements-mgs-tsp.txt`). La
+      # restauration puisait dans une entree partagee par tous les workflows
+      # qui epinglent la meme version de Python (cle
+      # `pip-<os>-py<version>-<hash de tous les requirements.txt>` du depot).
+      # Mesure (run 47832496058 du 07/12) : cle exacte
+      # `pip-Linux-py3.11.18-d4d5217f...` touchee, 1 038 690 279 octets
+      # (~990 Mo) restaures en 11 s, pour une installation qui en a pris 8.
+      # Meme geste que le job Sudoku de `sudoku-tests.yml` (#29924) : sans
+      # restauration, l'enregistrement « main-only » de #27823 part avec elle
+      # (`steps.pip-cache` n'existe plus).
 
       - name: Install deps (requirements-mgs-tsp.txt)
         run: |
           python -m pip install --upgrade pip
           pip install -r MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt
-
-      - name: Save pip cache (main only)
-        if: github.ref == 'refs/heads/main' && steps.pip-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ steps.pip-cache.outputs.cache-primary-key }}
 
       - name: Run Search MGS TSP tests
         run: |

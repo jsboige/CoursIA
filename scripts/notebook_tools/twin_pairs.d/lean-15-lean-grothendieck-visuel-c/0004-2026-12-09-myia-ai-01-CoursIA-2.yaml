@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: f2164eecb67f159186bc1c0703190c1b68f27028
+csharp_sha: af689a70ceb59b1b3b7d1b3deec95cf7fedc07b3
+content_python_sha: 8a2ed9c00521a38f455e70673e7fc859d19dac4f60b392c848c4da9450375188
+content_csharp_sha: 3084398eab338d420385d12254261a2f5c13ee5e3545ca07a24a596987e7a102
+reason: 'Edition markdown complementaire de la tranche D-1 de #20844 (de-chronologisation)
+  : meme edition des deux cotes, retrait de « deposees par #17912 » (forme que l''organe
+  de chronologie ne voit pas).'
+audit_kind: manual
