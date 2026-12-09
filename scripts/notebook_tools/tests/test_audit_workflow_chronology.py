@@ -6,6 +6,14 @@ past-participe « livré »). Le test verifie la détection et la distinction cr
 que fait l'organe : un pointeur de carnet SANS numéro (« voir GT-3b ») et une prose
 française courante (« promesse livrée à Colonne ») ne sont PAS des marqueurs, alors
 qu'un renvoi de livraison (« GT-3b (#12213) », « livré sur main par #13350 ») l'est.
+
+Issue #31308 : la version collée des motifs était **aveugle** sur huit classes de
+forme (séparateur interposé, lien markdown, marqueur scindé, vocabulaire de
+livraison non collé, passé de livraison, origine de livraison, `PR` en casse
+mixte). Les tests positifs ci-dessous prennent **une forme par motif**, dans des
+occurrences réelles du corpus ; les tests négatifs gardent la frontière : le
+`PROVENANCE_UTILE` reste un candidat rendu (la classe reste humaine) et la prose
+sans numéro ne bouge pas.
 """
 from __future__ import annotations
 
@@ -117,6 +125,147 @@ class TestScanNotebook:
         # PR/issue de ce dépôt.
         p = _write(tmp_path, "g4.ipynb", [
             ("markdown", "l'équation (#123) reste vraie."),
+        ])
+        assert mod.scan_notebook(str(p)) == []
+
+
+class TestFormesMuettes:
+    """#31308 : les formes que la version collee des motifs laissait muettes.
+
+    Chaque test prend **une** forme relevee dans le corpus (serie
+    ``SymbolicAI/Lean`` et ``GameTheory``) et verifie qu'elle est rendue.
+    """
+
+    def test_separateur_interpose_issue_et_epic(self, tmp_path):
+        # « · **Issue** : #13353 · **Epic** : #13105 » : l'emphase et les
+        # deux-points s'interposent entre le mot-cle et le numero.
+        p = _write(tmp_path, "h1.ipynb", [
+            ("markdown", "· **Issue** : #13353 · **Epic** : #13105"),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "issue" in names
+        assert "epic" in names
+
+    def test_lien_markdown_est_detecte(self, tmp_path):
+        # « de l'EPIC [#13106](url) » : le crochet du lien s'interpose.
+        p = _write(tmp_path, "h2.ipynb", [
+            ("markdown", "de l'EPIC [#13106](url)"),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "epic" in names
+
+    def test_marqueur_scinde_est_detecte(self, tmp_path):
+        # Lean-03b, cellule 0 : le mot-cle et le numero sont deux items
+        # distincts du tableau ``source``, concatenes sans separateur par la
+        # lecture (« de l'Epic » + « **#15066 (…)**. »).
+        p = _write(tmp_path, "h3.ipynb", [
+            ("markdown", ["… de l'Epic", "**#15066 (Sendov)**."]),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "epic" in names
+
+    def test_vocabulaire_de_livraison_non_colle(self, tmp_path):
+        # « verdict du pilote #15520) », « du triptyque #2978 : »,
+        # « le mandat #13031 tranche B » : meme classe, hors vocabulaire
+        # EPIC/PR/issue.
+        p = _write(tmp_path, "h4.ipynb", [
+            ("markdown", "verdict du pilote #15520), du triptyque #2978 : "
+                          "le mandat #13031 tranche B"),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert names.count("livraison") == 3
+
+    def test_passe_de_livraison_suivi_d_un_numero(self, tmp_path):
+        # « greffes Art 1 et Art 2 deposees par #17912. »
+        p = _write(tmp_path, "h5.ipynb", [
+            ("markdown", "greffes Art 1 et Art 2 deposees par #17912."),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "livraison_participe" in names
+
+    def test_forme_accentuee_de_la_passe_de_livraison(self, tmp_path):
+        # « livré par #12749 », « portée par #28738 », « déposées par #17912 » :
+        # les formes accentuees doivent etre vues comme les formes sans
+        # accent (review ai-01 du 2026-12-09 sur #31309).
+        p = _write(tmp_path, "h5b.ipynb", [
+            ("markdown", "Ce carnet est livré par #12749, la suite est portée par #28738."),
+        ])
+        hits = mod.scan_notebook(str(p))
+        names = [n for _, n, _ in hits]
+        assert names.count("livraison_participe") == 2
+        # L'extrait cite garde ses accents : la normalisation preserve la
+        # longueur, donc les offsets du match restent valides sur l'original.
+        assert any("livré par #12749" in snippet for _, _, snippet in hits)
+
+    def test_origine_de_livraison(self, tmp_path):
+        # « Carnet issu de l'EPIC #19960 » — l'origine d'un grain.
+        p = _write(tmp_path, "h6.ipynb", [
+            ("markdown", "Carnet issu de #19960, grain du pli 4."),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "livraison_origine" in names
+
+    def test_pr_en_casse_mixte(self, tmp_path):
+        # `PR` etait le seul motif case-sensitive de l'organe.
+        p = _write(tmp_path, "h7.ipynb", [
+            ("markdown", "vu dans pr #12648, puis Pr #12649."),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert names.count("pr") == 2
+
+    def test_liste_de_references_entre_parentheses(self, tmp_path):
+        # « (issues #11673, #11709). »
+        p = _write(tmp_path, "h8.ipynb", [
+            ("markdown", "(issues #11673, #11709)."),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "issue" in names
+
+    def test_numeros_epaules_d_un_separateur_court(self, tmp_path):
+        # « l'Epic **#10763 » : le separateur interpose est court.
+        p = _write(tmp_path, "h9.ipynb", [
+            ("markdown", "clot la Phase 1 de l'Epic **#10763"),
+        ])
+        names = [n for _, n, _ in mod.scan_notebook(str(p))]
+        assert "epic" in names
+
+
+class TestFrontieres:
+    """#31308 : ce que l'élargissement ne doit PAS attraper."""
+
+    def test_provenance_utile_reste_un_candidat(self, tmp_path):
+        # Un renvoi de provenance est rendu comme candidat (la classe
+        # PROVENANCE_UTILE reste humaine) : l'élargissement ne le supprime
+        # pas, il ne le reclasse pas non plus.
+        p = _write(tmp_path, "i1.ipynb", [
+            ("markdown", "Verdict SOTA-OK (#10459) : l'annexe ci-dessous."),
+        ])
+        hits = mod.scan_notebook(str(p))
+        assert len(hits) == 1
+        assert hits[0][1] == "pr_paren"
+
+    def test_separateur_avec_des_mots_ne_franchit_pas_la_frontiere(self, tmp_path):
+        # Le separateur interpose n'admet aucune lettre : « le pilote du
+        # projet #12345 » n'est pas un renvoi de livraison.
+        p = _write(tmp_path, "i2.ipynb", [
+            ("markdown", "le pilote du projet #12345"),
+        ])
+        assert mod.scan_notebook(str(p)) == []
+
+    def test_numerique_sans_mot_cle_ne_vaut_pas_renvoi(self, tmp_path):
+        # Un numero nu n'est pas un marqueur de cet organe (univers trop
+        # large pour un audit manuel, cf #31308).
+        p = _write(tmp_path, "i3.ipynb", [
+            ("markdown", "la convention i18n #4980 s'applique a ce carnet."),
+        ])
+        assert mod.scan_notebook(str(p)) == []
+
+    def test_prose_sans_numero_inchangee(self, tmp_path):
+        # La frontiere historique tient toujours : ni pointeur de carnet sans
+        # numero, ni prose francaise courante.
+        p = _write(tmp_path, "i4.ipynb", [
+            ("markdown", "Représentation héritée de GT-3b ; promesse livrée "
+                          "à Colonne."),
         ])
         assert mod.scan_notebook(str(p)) == []
 

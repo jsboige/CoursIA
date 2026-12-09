@@ -1,6 +1,6 @@
 # Organ-first implementation — nommer l'organe natif avant de réimplémenter
 
-S'applique à toute PR qui ajoute ou modifie une implémentation de sémantique dans une série de notebooks, quand une **autre série du dépôt possède déjà l'organe** correspondant (librairie, lake, module, service).
+S'applique à toute PR qui ajoute ou modifie une implémentation de sémantique dans une série de notebooks, quand une **autre série du dépôt possède déjà l'organe** correspondant (librairie, lake, module, service). Justification, exemple fondateur, détecteur et renvois : [le détail](../../docs/reference/harness-rules-detail.md#organ-first-implementation).
 
 ## Règle
 
@@ -14,11 +14,9 @@ S'applique à toute PR qui ajoute ou modifie une implémentation de sémantique 
 
 Une réimplémentation locale sans ces cinq réponses = `CHANGES_REQUESTED` (reviewers humains et bots).
 
-C'est le geste de la checklist 6 axes d'`INTRINSIC` ([sota-not-workaround.md](sota-not-workaround.md)) transposé : on n'interdit pas la réimplémentation, on interdit de la faire **sans avoir nommé l'organe qu'on contourne**.
-
 ## Périmètre
 
-Toute série, pas seulement `IIT/` — le défaut existe partout (« un notebook Search qui refait du SMT plutôt que d'appeler Z3 »). La forme visée : **la série demandeuse pose le problème, l'organe natif calcule**, et l'écart entre organes est rapporté plutôt que moyenné.
+Toute série, pas seulement `IIT/`. La forme visée : **la série demandeuse pose le problème, l'organe natif calcule**, et l'écart entre organes est rapporté plutôt que moyenné.
 
 ## Porte de sortie (faux positif assumé)
 
@@ -26,10 +24,4 @@ Une **copie pédagogique déclarée** (montrer comment marche Dung en 30 lignes)
 
 ## Organe
 
-La règle ne vit que par son détecteur : `scripts/audit/detect_organ_duplication.py` (spec, contrôles et acceptance : **#16776**) — repère dans un diff les symboles qui collisionnent avec l'API publique des organes de séries (`grounded_extension`, `sparql_update`, `plan`, `posterior`, …), avec contrôle positif sur le cas Greffe2 et exemption des copies déclarées. Jusqu'à son merge, les reviewers appliquent les 5 questions à la main.
-
-## Voir aussi
-
-- #13564 — constat, occurrences, arbitrages, sign-off
-- #16776 — l'organe (détecteur) : spec, contrôles, acceptance
-- [sota-not-workaround.md](sota-not-workaround.md) — checklist 6 axes `INTRINSIC`, dont ce geste est le transposé
+La règle ne vit que par son détecteur : `scripts/audit/detect_organ_duplication.py` (spec, contrôles et acceptance : **#16776**). Jusqu'à son merge, les reviewers appliquent les 5 questions à la main.
