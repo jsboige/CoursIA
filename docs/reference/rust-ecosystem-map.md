@@ -1,6 +1,6 @@
 # Carte de l'écosystème Rust — correspondance bibliothèques → crates, série par série
 
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-12-09
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 1** [#26513](https://github.com/jsboige/CoursIA/issues/26513). Ce document est la table de correspondance que le pli 1 doit livrer. Il rend possibles le choix des carnets (pli 2) et le gabarit de portage (pli 3).
 
@@ -176,10 +176,10 @@ Six dépôts de J. Emanuel, tous en Rust, tous sous la **même** licence : le fi
 |---|---|---|---|---|---|
 | [franken_numpy](https://github.com/Dicklesworthstone/franken_numpy) | `4cfec83` (09/12 00:18Z) | 499/499 de `numpy.__all__` via PyO3 (`fnp_python`) | build local uniquement | 11 crates, 10 sous `#![forbid(unsafe_code)]`, 9 086 `#[test]`, CI 9 gates + 42 cibles de fuzz | absent |
 | [frankensympy](https://github.com/Dicklesworthstone/frankensympy) | `476184c` (08/12 03:37Z) | shell Python-compat sur noyau algébrique exact | build local uniquement | **pré-certification auto-déclarée** : « not a certified SymPy replacement » ; profils suivis dans `registries/claims.toml` (cible `sympy-1.14.0-cpython`) | absent |
-| [frankenscipy](https://github.com/Dicklesworthstone/frankenscipy) | `461089f` (08/12 03:44Z) | 19 crates, ~753 k lignes | build local uniquement | 11 458 tests ; surface 1 531 réelle (99,5 %) / 1 498 déclarée (97,4 %) / **904 comparée (58,8 %)** sur 33 modules SciPy ; `forbid(unsafe_code)` workspace | absent |
+| [frankenscipy](https://github.com/Dicklesworthstone/frankenscipy) | `461089f` (08/12 03:44Z) | 19 crates, ~753 k lignes | build local uniquement | 11 458 tests ; surface 1 531 réelle (99,5 %) / 1 498 déclarée (97,4 %) / **904 comparée (58,8 %)** sur les modules SciPy ; `forbid(unsafe_code)` workspace | absent |
 | [frankentorch](https://github.com/Dicklesworthstone/frankentorch) | `c0d00f1` (07/12 15:13Z) | 12 crates (`ft-core` … `ft-data`) | stable Rust 1.95+ (nightly seulement pour `std::simd`) | « Absolute Parity Doctrine » (drop-in PyTorch) ; **aucune parité certifiée** ; `asupersync` 0.7 | absent |
 | [frankensearch](https://github.com/Dicklesworthstone/frankensearch) | `f907bd1` (09/12 04:21Z) | CLI `fsfs` : recherche hybride deux étages (embedding rapide + MiniLM, BM25 + vectoriel, fusion RRF) | **Linux x86-64 GNU + Apple Silicon** ; MUSL/macos lite ; **aucune archive Windows** (exigerait la redist MSVC v14) ; glibc 2.39+ ; modèles ≈ 621 Mo | le plus actif des six (99 ★, poussé le jour de la mesure) | **publié** — `max_stable 0.8.0` (l'API le 09/12 ; le README revendique v1.13.0) |
-| [frankensim](https://github.com/Dicklesworthstone/frankensim) | `2d3fcd4` (09/12 19:47Z) | 201 crates `fs-*` (179 natifs + 22 standalone) | build local uniquement | 6 803 fichiers de tests d'intégration, 201/201 `CONTRACT.md` ; « no general CAD/CAE application or crates.io release is claimed » | absent |
+| [frankensim](https://github.com/Dicklesworthstone/frankensim) | `2d3fcd4` (09/12 19:47Z) | 201 crates `fs-*` (179 natifs + 22 standalone) | build local uniquement | fichiers de tests d'intégration exhaustifs, 201/201 `CONTRACT.md` ; « no general CAD/CAE application or crates.io release is claimed » | absent |
 
 **Carte par carte — décision motivée** :
 
