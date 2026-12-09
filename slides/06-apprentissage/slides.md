@@ -2207,7 +2207,7 @@ flowchart LR
 - Méthodes agglomératives.
 - Méthodes spectrales.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb">2.6-Clustering-KMeans-PCA.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-8-Clustering-Python.ipynb">ML-8-Clustering-Python.ipynb</a> (C#/ML.NET).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb">2.6-Clustering-KMeans-PCA.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb">ML-08-Clustering-CSharp.ipynb</a> (C#/ML.NET).</p>
 
 
 ---
