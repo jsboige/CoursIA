@@ -35,15 +35,9 @@ Par classe de tache deleguee (triage de PR, recensement, audit d'issues, labelin
 
 Toute tache dont la valeur depend du **rendu visuel** (galeries de figures README, plots de notebook, sorties d'images GenAI, layout de slides, diagrammes) voit son **QA visuel** confie a un agent **qui voit**. **Jamais** valide text-only : un `test -f` confirme l'**existence**, PAS le **rendu**.
 
-**La capacite appartient au MODELE, pas a la machine (correction user 2026-09-18).** Une lane est animee par un modele, qui change. Sous-agent lance depuis ai-01 : le proxy peut retirer les images, donc le **rendu se delegue** et le `Read` des captures reste a l'appelant. Table de capacite mesuree par modele : [detail](../../docs/reference/subagent-launch-detail.md#slim-29600-vision-modeles).
+**La capacite appartient au MODELE, pas a la machine** : c'est a l'agent de juger s'il peut prendre le grain sur ce dont il dispose a cet instant ; un agent qui ne voit pas **le dit et passe la main**, et il n'est pas fautif de rendre le grain. **`sk-agent`** est au mieux un complement, jamais la preuve qui remplace un regard. Le defaut a attraper (cf [sota-not-workaround.md](sota-not-workaround.md) Prong A) : figure reduite a des blocs plats / image blanche / placeholder / render casse **alors que le vrai outil etait invocable** → RECOVERABLE-MACHINE ou -LOCAL, **regenerer**, jamais consacrer.
 
-Consequence operationnelle : **c'est a l'agent de juger s'il peut prendre le grain**, sur ce dont il dispose a cet instant. Ni une table de routage par machine, ni un coordinateur distant ne le savent mieux que lui — et une table par machine se perime silencieusement au premier changement de modele. Un agent qui ne voit pas **le dit et passe la main** ; il ne valide pas text-only, et il n'est pas fautif de rendre le grain.
-
-**`sk-agent` en vision indirecte** : au mieux un complement, jamais la preuve qui remplace un regard ; verifier d'abord ce qu'il rend sur l'artefact vise ([detail](../../docs/reference/subagent-launch-detail.md#slim-29600-sk-agent)).
-
-Le defaut a attraper (cf [sota-not-workaround.md](sota-not-workaround.md) Prong A) : figure reduite a des blocs plats / image blanche / placeholder / render casse **alors que le vrai outil etait invocable** → RECOVERABLE-MACHINE ou -LOCAL, **regenerer**, jamais consacrer.
-
-Mapping `model` → moteur par machine, mecanisme concret (`Read` d'image / screenshot Playwright), couplage sweep-MiniMax ↔ jugement-ai-01, incident fondateur : [cluster-agents.md](../../docs/reference/cluster-agents.md).
+Table de capacite mesuree par modele, mecanisme concret (`Read` d'image / screenshot Playwright), mapping `model` → moteur par machine, couplage sweep-MiniMax ↔ jugement-ai-01 et incident fondateur : [detail](../../docs/reference/subagent-launch-detail.md#slim-29600-vision-tranche4b) et [cluster-agents.md](../../docs/reference/cluster-agents.md).
 
 ## Voir aussi
 
