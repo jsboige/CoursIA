@@ -159,7 +159,7 @@ from pathlib import Path
 # file. L'organe garde ce qui parle au monde -- verrou, lease d'arbre,
 # registre des backends, sondes, spawn, horloge, journal -- et le module ne
 # lit aucun etat ne rend aucun code de sortie (cliquet de taille
-# `scripts/ci/script_size_ceilings.json`).
+# `scripts/ci/script_size_ceilings.d/`).
 try:
     from lean_exec_command import (  # noqa: E402
         CLASSE_REJOUABLE,

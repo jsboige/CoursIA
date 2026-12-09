@@ -76,7 +76,7 @@ except ImportError:  # pragma: no cover - PyYAML est une dependance de CI
 # Les trois axes implicites de l'etape 4 de #17397 -- constantes, collecteurs,
 # agregat et les deux rendus -- sont extraits dans
 # `scripts/ci/self_hosted_axes.py` : le cliquet de taille
-# (`scripts/ci/script_size_ceilings.json`) tient cet organe sous le plafond des
+# (`scripts/ci/script_size_ceilings.d/`) tient cet organe sous le plafond des
 # scripts neufs, et l'axe forme un bloc separable. Modele `nit_markers.py` : une
 # extraction qui laisse l'organe au-dessus de son plafond ne rembourse rien.
 try:

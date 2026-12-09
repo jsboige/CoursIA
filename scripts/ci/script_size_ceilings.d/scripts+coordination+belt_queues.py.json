@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/belt_queues.py",
+  "lines": 876,
+  "note": "Greffe du cap par lane cible dans record (#21067, 07/12), revue du 07/12 : le cap MESURE et AVERTIT, il ne refuse plus -- le mandat user du 30/11 n'autorise que deux exclusions, par label, et un desequilibre se corrige par une decision datee. belt_queues.py passe de 826 a 876 lignes : l'avertissement ecrit sous avertissements_cap par record, la ligne cap de render_board (charge de la lane, jamais un filtre), l'impression de l'avertissement par le CLI, et parent recopie par normaliser_grains_tapis pour que la cle de FAMILLE du cap ne s'eteigne pas en silence sur le tapis rapide. Le cablage vit dans scripts/coordination/belt_cap.py (neuf, 129 lignes, sous le plafond des scripts neufs : aucune epingle) ; il dit aussi la PORTEE de la mesure -- PR ouvertes plus livraisons fusionnees sur sept jours, ou fusionnees seules quand les ouvertes sont illisibles -- parce que le mot en vol ne disait pas ce qui est compte. Epingle a la mesure de l'arbre de la PR : 876 lignes."
+}

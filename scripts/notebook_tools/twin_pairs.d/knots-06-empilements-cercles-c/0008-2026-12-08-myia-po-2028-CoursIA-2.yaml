@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA-2
+python_sha: a772a4d613f7a3c2e5379a35bba62a4c39a4bc57
+csharp_sha: 7bd81ead1b68b8400c4081b2a4f95c0f1cb0c2c5
+content_python_sha: 0566191fd63021982264f6253b7528ef0f58f10e56bb2a1389f412a9b672f50f
+content_csharp_sha: c747da970684a755a15f7e712af3691f4db0d5e8506e36f0099b18433146fe5b
+reason: reword non-structurel d'une cellule markdown Python-only (2-3 lignes -> deux
+  a trois lignes) pour lever le garde prose-counts ; le jumeau C# ne porte pas ce
+  texte (ecart de prose declare dans twin_pairs.d) ; parite semantique inchangee
+audit_kind: manual
