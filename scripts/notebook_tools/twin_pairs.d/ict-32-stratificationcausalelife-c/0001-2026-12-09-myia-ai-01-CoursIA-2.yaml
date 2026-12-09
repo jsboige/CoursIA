@@ -1,0 +1,15 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: cccdc268891930bf23d8eee44e0566f755af7779
+csharp_sha: 1fc207ef94e632ebee3a4aa91f61d9d459311eff
+content_python_sha: ebc960e348310f12df8d01520c2da0b0b61b292fa120cb3ebd05a148f9edbe49
+content_csharp_sha: 576c98b2e0a1c1273f9fd205ce702be905c5a64a4e6bcc40221b415446c09312
+reason: 'Premiere attestation de la paire : les deux cotes sont des ports natifs de
+  la meme semantique (organes ict.life et ict.causal_emergence pour le cote Python,
+  reecriture BCL alignee sur l''organe de la serie ICT-04b pour le cote C#). Le cote
+  C# est execute sur le noyau .net-csharp (12 cellules de code, 0 erreur) ; ses 11
+  sorties texte sont identiques a la reference Python (CRLF du noyau .NET normalise)
+  et chaque valeur affichee est portee par une assertion executable (63 assertions).
+  Le cote Python n''a recu qu''une edition markdown (lien Version C#) : cellules de
+  code et sorties inchangees.'
+audit_kind: measured
