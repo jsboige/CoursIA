@@ -191,6 +191,12 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # regle. Le reecrire invaliderait le test qui le couvre.
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/tests/test_check_kernel_suffix_canon.py",
+    # #27170 : echantillon VERBATIM d'un lot de commentaires reels de l'API
+    # (14 issues). Un `[CLAIMED] ... -- paths:` d'aout 2026 y cite le nom que
+    # portait le carnet CE JOUR-LA : le commentaire sur GitHub reste tel quel,
+    # la fixture doit le mirer, pas le moderniser -- la reecrire faisait
+    # diverger l'echantillon de la source qu'il sert a tester.
+    "scripts/tests/fixtures/claim_grammar/batch.json",
     # Citation d'incident dans une docstring (#15917, fonction
     # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
