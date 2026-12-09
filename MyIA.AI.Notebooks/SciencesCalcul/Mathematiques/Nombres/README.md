@@ -1,6 +1,6 @@
 # Nombres — la branche élémentaire de la théorie des nombres
 
-Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesure **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que les carnets aval les utilisent partout.
+Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P0 que la [carte des théories](../../README.md) mesurait **VIDE** : divisibilité, pgcd, Euclide et primalité n'avaient aucun carnet de premier cours, alors que les carnets suivants les utilisent.
 
 ## Objectifs
 
@@ -31,7 +31,8 @@ Le chaînage de la branche est celui de la carte : division et primalité → ca
 - l'algorithme d'Euclide écrit à la main, confronté à `math.gcd` et `sympy.gcd` sur un tableau de huit couples, et **compté** en divisions ;
 - la relation de Bézout, lue dans les restes successifs et vérifiée par multiplication, puis son usage : l'inverse modulaire ;
 - la primalité par trois voies indépendantes — crible, division, Miller–Rabin — et le tableau des témoins négatifs (341 pseudo-premier de Fermat, 561 et 1105 de Carmichael) qui montre pourquoi un test de Fermat ne suffit pas ;
-- le théorème fondamental, vérifié par remultiplication, et la séparation des deux problèmes : tester la primalité est facile, factoriser est dur.
+- le compte des nombres premiers jusqu'à `10^5`, obtenu par trois voies et confronté à une valeur publiée (suite A006880 de l'OEIS) ;
+- le théorème fondamental, vérifié par remultiplication et contre `sympy.factorint`, et l'écart de coût entre tester la primalité et factoriser par division.
 
 Prérequis : Python 3 et `sympy`, arithmétique élémentaire. Durée : environ 60 à 75 minutes, exercices compris.
 
