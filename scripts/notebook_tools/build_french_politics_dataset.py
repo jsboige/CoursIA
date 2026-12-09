@@ -141,10 +141,11 @@ def construire_circonscriptions(data_dir: str, out_path: str) -> Dict[str, int]:
         non_gauche = [voix for nuance, voix, _ in candidats if _bloc_de(nuance) != "gauche"]
         # Le candidat du NFP au T2 est celui de la liste commune (``UG``) quand
         # elle est presente. Sinon, c'est le candidat d'un parti du NFP qui
-        # s'est presente seul (Corse, dissidents). Tout autre candidat -- y
-        # compris un parti du NFP presente separement -- est un **adversaire** :
-        # c'est lui que la coalition doit depasser, pas la somme des voix de
-        # gauche hors NFP.
+        # s'est presente seul (dissidences d'outre-mer : Guadeloupe
+        # ``97104``, Martinique ``97203``, Saint-Pierre-et-Miquelon
+        # ``97501``). Tout autre candidat -- y compris un parti du NFP
+        # presente separement -- est un **adversaire** : c'est lui que la
+        # coalition doit depasser, pas la somme des voix de gauche hors NFP.
         liste_presente = [voix for nuance, voix, _ in candidats if nuance == NUANCE_LISTE_NFP]
         if liste_presente:
             candidat_nfp = max(liste_presente)
@@ -351,10 +352,13 @@ def construire_transfert(data_dir: str, out_path: str) -> Dict[str, object]:
         bloc[2] += gauche2
         bloc[3] += exprimes - gauche2
         apparies += 1
-        # Robustesse : en Corse (2A, 2B), la liste du NFP est codee ``REG`` au
-        # premier tour (alliance avec les nationalistes corses) : le bloc NFP
-        # n'y est pas identifiable au T1, ce qui fausse la comparaison des
-        # marges. On garde donc une variante hors Corse.
+        # Robustesse : en Corse (2A, 2B), le bloc NFP est identifiable au
+        # premier tour (chaque partie y garde sa nuance : ``COM``, ``SOC``,
+        # ``FI``, ``VEC``), mais aucune liste du NFP n'y est presente au second
+        # tour (les duels opposent une liste regionaliste ``REG`` ou la droite
+        # a ``RN``, ``ENS`` ou ``DVD``) : les voix du bloc au T2 y sont nulles
+        # (``t2_gauche = 0``), ce qui fausse la comparaison des marges. On
+        # garde donc une variante hors Corse.
         if departement not in DEPARTEMENTS_CORSE:
             bloc_hc = par_commune_hors_corse[commune]
             bloc_hc[0] += gauche1
@@ -483,9 +487,10 @@ def construire_transfert(data_dir: str, out_path: str) -> Dict[str, object]:
             "le transfert net est mesure, sa decomposition (gauche vers droite / droite vers gauche) ne l'est pas",
             "l'hypothese d'abstention proportionnelle est ce qui permet de lire le transfert net ; elle est forte",
             "les bornes de Goodman supposent un electeurat commun : elles ignorent l'abstention differenciee",
-            "en Corse (2A, 2B) la liste du NFP est codee REG au premier tour (alliance "
-            "nationaliste) : le bloc NFP n'y est pas identifiable, une variante hors Corse est "
-            "fournie pour departager",
+            "en Corse (2A, 2B), aucune liste du NFP n'est presente au second tour (les duels "
+            "opposent une liste regionaliste codee REG ou la droite a RN, ENS ou DVD) : les voix "
+            "du bloc y sont nulles au second tour, une variante hors Corse est fournie pour "
+            "departager",
         ],
     }
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)

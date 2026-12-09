@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: b625d248e4d01039807580a9078959902cc5d439
+csharp_sha: e74147c803332072303e0a3c384d3ed542dee017
+content_python_sha: d50792f072f44417f619b551932e51b55c6c22dea6bf23c306e8354d3efa2304
+content_csharp_sha: 2b7f015a196ad809313a42e0f69e962925108f4ff4024f998e157da3e5224d28
+reason: 'Deduplication des titres de section du cote C# SEUL, avant fusion de la tranche
+  : le carnet portait trois cellules de titre nues (## 2., ## 6., ## 8.) immediatement
+  suivies d''une cellule dont le corps repetait le meme titre ; les trois cellules
+  nues sont retirees (markdown seul, 40 -> 37 cellules). Verifie par diff contre origin/main
+  : c''est la SEULE difference du blob cote C#, aucune cellule de code, aucune sortie,
+  aucun execution_count, aucune metadonnee touchee ; le cote Python est byte-identique.
+  La lecture firsthand du 2026-12-07 (structure des deux carnets, moteurs invoques,
+  25/25 confrontations, exercices 1 a 4, troisieme organe de verification different
+  par construction) reste valable telle quelle, son objet n''ayant pas bouge ; les
+  deux carnets portent desormais la meme sequence de titres.'
+audit_kind: manual

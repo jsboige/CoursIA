@@ -40,6 +40,8 @@ Documentation vivante, active et liée depuis CLAUDE.md / `.claude/rules/`.
 | [reference/procedures-recurrentes.md](reference/procedures-recurrentes.md) | Workflow PR, dispatch, validation, pré-commit |
 | [reference/architecture_mcp_roo.md](reference/architecture_mcp_roo.md) | Cycle de vie, logs et diagnostic des serveurs MCP (l'inventaire des 15 outils roo-state-manager vit en amont : [HARNESS-OVERVIEW.md](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) §2) |
 | [reference/kernels-runtime.md](reference/kernels-runtime.md) | .NET, Python, WSL, conda envs |
+| [reference/series-environment.md](reference/series-environment.md) | Installation de l'environnement des séries `Search` et `SymbolicAI` (procédure + contrôle exécutable `scripts/environment/check_series_environment.py`) — issue #31231 |
+| [reference/exercise-key.md](reference/exercise-key.md) | Clé unique d'exercice — identité d'un exercice de TP hors classe et hors numérotation de classe, mesure sur le catalogue de cohorte (0 collision d'ancre sur 849 exercices) ; organe `scripts/notebook_tools/exercise_key.py` ; conception et garde inter-classes de l'issue #31232 |
 | [reference/kernel-gateway-bridge.md](reference/kernel-gateway-bridge.md) | Contrat du pont kernel_gateway — lanceur du Jupyter Kernel Gateway (invariants de sécurité, CLI, chaque point cite le code) — issue #28965 |
 | [reference/env-python-reparation.md](reference/env-python-reparation.md) | Réparation environnements Python |
 | [reference/STABLE_SNAPSHOT.md](reference/STABLE_SNAPSHOT.md) | Matrice d'état d'exécution des carnets — snapshot canonique, régénéré selon le plan H.7 (prescriptions P1/P4 de [regles-validation-detail.md](reference/regles-validation-detail.md)) ; déplacé de la racine du dépôt, fenêtre 1 de #13751 |
@@ -558,6 +560,15 @@ Lane des comptes rendus et audits **datés** : un transient y naît, s'y conserv
 | Fichier | Description |
 |---------|-------------|
 | [transients/README.md](transients/README.md) | Convention de la lane : nom daté `<YYYY-MM-DD>-<slug>.md`, en-tête gelé `> RAPPORT — <date> — <périmètre> — figé`, règle « née ici, sort par distillation », **critère de sortie de `docs/archive/`** (trois voies + interdiction d'entrée des rapports datés neufs, organe `--base`), périmètre et hors-périmètre. Lane **vide à dessein** à l'ouverture : la re-vérification des fichiers listés par #14623 a mesuré que la majorité n'est pas transiente |
+| [transients/2026-12-07-18220-couverture-independante.md](transients/2026-12-07-18220-couverture-independante.md) | Comparaison bornée des catalogues externes avec des preuves de couverture CoursIA relues; segmentation confirmée comme pli dans 04-Vision seulement; inventaires de profondeur variable, aucune absence globale déclarée (#18220) |
+| [transients/2026-12-07-18220-zero-to-ai.md](transients/2026-12-07-18220-zero-to-ai.md) | Inventaire du dépôt `zero-to-ai` : progression, modules, exercices et écarts de structure; contenus individuels non tous lus |
+| [transients/2026-12-07-18220-ai-agent-guidebook.md](transients/2026-12-07-18220-ai-agent-guidebook.md) | Inventaire des contenus Markdown du `ai-agent-guidebook` : titres et sections; artefacts non-Markdown hors périmètre |
+| [transients/2026-12-07-18220-generative-ai.md](transients/2026-12-07-18220-generative-ai.md) | Inventaire `Generative-AI-` : README, carnets et roadmaps; livres, médias et liens externes non lus |
+| [transients/2026-12-07-18220-ml-ai-engineering-cookbook.md](transients/2026-12-07-18220-ml-ai-engineering-cookbook.md) | Inventaire des carnets du ML & AI Engineering Cookbook; lecture détaillée des modules avancés, modules introductifs décrits depuis leurs guides |
+| [transients/2026-12-07-18220-100-days-ai-engineer.md](transients/2026-12-07-18220-100-days-ai-engineer.md) | Analyse du parcours 100 Days of AI Engineer, ses checklists, projets et divergences documentaires; contenus non tous lus intégralement |
+| [transients/2026-12-07-18220-robot-learning-from-scratch.md](transients/2026-12-07-18220-robot-learning-from-scratch.md) | Inventaire Robot Learning from Scratch : programme, exercices et livrables détaillés sur les fichiers inspectés; branche `solutions` et leçons non toutes ouvertes |
+| [transients/2026-12-07-18220-self-improving-agent-notebook.md](transients/2026-12-07-18220-self-improving-agent-notebook.md) | Analyse cellule par cellule des notebooks anglais Self-Improving Agent; carnets chinois, notes de lecture et application web hors périmètre |
+| [transients/2026-12-07-18220-start-ai-engineering.md](transients/2026-12-07-18220-start-ai-engineering.md) | Inventaire du README Start AI Engineering épinglé à une révision vérifiée; liens externes et autres fichiers du dépôt non audités |
 
 ## Archive (docs/archive/)
 

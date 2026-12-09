@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -230,3 +230,16 @@ Passages sortis de la règle toujours chargée (campagne d'amincissement #29600)
 *allow_force_pushes illisible sans droit admin — ancienne ligne 67 de la règle, verbatim.*
 
 **`allow_force_pushes` n'est PAS lisible sans droit admin** : un 404 sur `branches/main/protection` est **une question, pas une absence mesurée** (#9991) ; ce qu'une lane peut vérifier sans admin, c'est le **comportement** — un `push --force` sur `main` est rejeté par le serveur ([détail §1](../../docs/reference/git-workflow-detail.md)).
+
+### slim-29600-plancher-tranche4b
+
+Déporté de `.claude/rules/git-workflow.md` — amincissement #29600, tranche 4b (2026-12-09). Précisions verbatim ; la prescription reste dans la règle.
+
+Le plancher se mesure par `last_authoritative_committed_at` (le dernier commit qui **modifie le côté PR**). Sur une PR dont le **seul** rouge est `DWELL`, le geste gratuit est de rejouer la jambe (`gh run rerun <run_id> --job <job_id>`).
+
+Ce que chaque geste fait au plancher :
+
+- `gh pr update-branch` **sans conflit** : **inchangé** — fusion content-free, sautée.
+- `gh pr update-branch` **avec résolution de conflit** : **ré-armé** — l'arbre diffère de l'auto-merge.
+- rebase : **ré-armé** — fail-closed.
+- commit de contenu ordinaire : **ré-armé** — la tête change de date.

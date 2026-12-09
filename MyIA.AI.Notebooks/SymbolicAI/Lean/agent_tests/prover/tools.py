@@ -31,7 +31,8 @@ from .lean_utils import (
 )
 # D9 (#1453): admission of a discovered-lemma name (confirming sources,
 # ``[unconfirmed name]`` label) -- the module is stdlib-only.
-from .lemma_admission import admit_discovered_lemma, unconfirmed_notes
+from .lemma_admission import (admit_discovered_lemma, refusal_payload,
+                              unconfirmed_notes)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -746,31 +747,20 @@ class SearchTools:
         label is no longer handed down (``""`` below): the name is stored
         exactly as passed.
 
-        The name is stored CONFIRMED when the project's sources or the local
-        Mathlib index declare it. When neither does, it is still stored, with
-        an ``[unconfirmed name ...]`` label in the shared context and the
-        consulted sources in the result: those sources miss real names (the
-        index keeps no namespace and no Lean core), so refusing on their
-        silence would refuse ``Nat.add_zero``. Only a name that is not a
-        single Lean identifier is refused, with a JSON error.
+        The name is stored CONFIRMED when the project's sources, Lean's own
+        environment (the exact ``env.constants`` oracle of #31082) or the local
+        Mathlib index declare it. When the exact oracle is present and does not
+        declare the name, the name is REFUSED -- Lean's environment is the only
+        complete source, so its silence refutes. When no oracle exists for this
+        lake (absent, empty or of another key), the name is still stored, with
+        an ``[unconfirmed name ...]`` label and the consulted sources in the
+        result: those sources miss real names (the index keeps no namespace and
+        no Lean core), so refusing on their silence would refuse
+        ``Nat.add_zero``. Only a name that is not a single Lean identifier is
+        refused otherwise, with a JSON error.
         """
         decision = admit_discovered_lemma(name, self._filepath)
         if not decision["admitted"]:
-            if decision["reason"] == "invalid_identifier":
-                message = (
-                    f"Lemma {name!r} was not admitted: it is not a single Lean "
-                    f"declaration name. Pass one name per call -- dots are "
-                    f"allowed, spaces, commas and slashes are not "
-                    f"(example: 'Nat.add_zero')."
-                )
-            else:
-                message = "Lemma name is empty; nothing was admitted."
-            payload = {
-                "error": message,
-                "admitted": False,
-                "reason": decision["reason"],
-                "suggestions": [],
-            }
             if self._trace:
                 self._trace.log(
                     agent="SearchAgent", role="tool",
@@ -779,7 +769,8 @@ class SearchTools:
                     duration_s=0.0, tool_name="add_discovered_lemma",
                     tool_result="refused",
                 )
-            return json.dumps(payload, indent=2, ensure_ascii=False)
+            return json.dumps(refusal_payload(decision), indent=2,
+                              ensure_ascii=False)
 
         statement_text = statement
         unconfirmed = decision["source"] == "unconfirmed"
