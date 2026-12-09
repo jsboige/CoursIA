@@ -179,7 +179,7 @@ from frozen_campaigns import frozen_umbrella_exclusion  # noqa: E402
 # oldest-first, nommage des trous, compte par verdict, projections consomme,
 # forme du payload publie) sort dans
 # ``scripts/ci/adjoint_prevalidation_queue.py`` : l'organe ne doit pas
-# grossir (cliquet de taille ``scripts/ci/script_size_ceilings.json``). Le
+# grossir (cliquet de taille ``scripts/ci/script_size_ceilings.d/``). Le
 # module ne parle a personne -- ni reseau, ni horloge, ni disque, ni journal :
 # l'organe garde la lecture, le module garde la decision.
 try:
