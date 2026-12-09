@@ -343,9 +343,10 @@ def test_decoupe_identique_a_count_slidev_slides() -> None:
 def test_arbre_reel_sans_reference_cassee() -> None:
     census = ip.recenser(REPO / "slides", REPO / ip.DECLARATIONS)
     lignes = census["lignes"]
-    # Plancher cale sur l'arbre mesure : #30190 a retire du deck 02 quatre vignettes
-    # duplicata de pseudocode (s18, s27, s43, s45), reproduit en texte -- 603 -> 599.
-    assert len(lignes) > 590
+    # Plancher cale sur l'arbre mesure : #31300 (deck 06, socle retabli) a reduit
+    # l'arbre a 578 entrees ; #30190 l'avait amene a 599 (4 vignettes duplicata de
+    # pseudocode de deck 02, reproduites en texte : 603 -> 599).
+    assert len(lignes) > 570
     assert census["non_resolues"] == []
     assert census["distantes"] == []
     assert not any(l.porteur == ip.PORTEUR_INCONNU for l in lignes)
