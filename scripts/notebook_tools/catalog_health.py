@@ -22,7 +22,7 @@ Ce module separe les deux questions que le statut unique confondait :
     FINAL et 3 une appreciation scientifique non `UNASSESSED`.
 
 Le module ne reecrit rien : `generate_catalog.py` est epingle a sa taille
-(`scripts/ci/script_size_ceilings.json`) et cette tranche ne le modifie pas. Le
+(`scripts/ci/script_size_ceilings.d/`) et cette tranche ne le modifie pas. Le
 cablage du rendu suivra dans une PR dediee, apres la fusion de #29428.
 
 Usage :

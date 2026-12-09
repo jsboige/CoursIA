@@ -1,0 +1,5 @@
+{
+  "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/prover_gates.py",
+  "lines": 619,
+  "note": "Module NEUF de #26364 (tranche T7) : la couche de DECISION des portes du prover Lean, extraite de prover/provers.py. Stdlib-only (plus prover.lean_utils), donc importable sans agent_framework ni agent_framework_openai : sur un runner CI nu, les tests de portes s'executent au lieu d'etre sautes a la collecte. Le contrat de purete (aucun sous-processus, aucun reseau, aucune horloge, aucune impression, aucune ecriture) est verifie par un test sur l'arbre syntaxique du module. Aucune decision n'est dupliquee : prover/provers.py importe les portes depuis ce module et garde les coquilles d'orchestration."
+}
