@@ -47,12 +47,12 @@ Notation étudiants : moteur générique = [configs/README.md](dotnet/GradeBookA
 
 - **Notebooks** : un notebook ne se renomme pas sans un argument pédagogique écrit ; un finding d'audit automatisé se re-vérifie avant tout fix ; la sortie d'un audit va au dashboard, jamais dans l'arbre.
 - **Catalogue & README** : `COURSE_CATALOG.generated.*` et les blocs `CATALOG-STATUS` ne se régénèrent jamais à la main sur une branche feature, byte-identique à `main` ; toute prose de doc ajoutée ou réécrite est en français.
-- **Artefacts** : nouveau fichier de `scripts/results/` > 512 Ko = bloqué par CI (#15890) ; l'agrégé falsifiable se committe, les séries complètes restent hors dépôt.
+- **Artefacts** : nouveau fichier de `scripts/results/` > 512 Ko = bloqué par CI (#15890) ; l'agrégé falsifiable se committe, les séries complètes restent hors dépôt, avec le chemin cité dans le body.
 - **Lean / GameTheory** : docstrings FR par défaut, jumeau `_en` byte-identique hors commentaires.
 - **Python** : un commentaire `# codeql[rule-id]` est inerte ici — ne pas en ajouter, ne pas en déplacer.
 - **Sous-modules** : périmètre = les cinq dépôts de `.gitmodules` ; commiter DEDANS, pusher, PUIS bumper le pointeur parent.
-- **SOTA** : aucune sortie de contournement dégradée committée sans verdict écrit (SOTA-OK / RECOVERABLE-* / INTRINSIC) ; jamais maquiller une sortie — réparer la cause et ré-exécuter.
-- **Anti-régression** : jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée, trois tactiques tentées et PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json`.
+- **SOTA** : aucune sortie de contournement dégradée committée sans verdict écrit (SOTA-OK / RECOVERABLE-* / INTRINSIC) ; le moteur se démontre sur un problème non dégénéré ; jamais maquiller une sortie — réparer la cause et ré-exécuter.
+- **Anti-régression** : jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée, trois tactiques tentées et PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json`, jamais `grep -c sorry`.
 - **Code style** : pas d'emoji (code, fichiers générés, messages de commit) ; PEP 8 + type hints (Python 3.10+), .NET 9, notebooks committés avec leurs sorties.
 
 **Travailler sur ces domaines sans toucher les fichiers — reviewer une PR notebook, par exemple — demande de les `Read` explicitement** ; ce précis et le §C de ce fichier restent toujours chargés, pas une redondance.
