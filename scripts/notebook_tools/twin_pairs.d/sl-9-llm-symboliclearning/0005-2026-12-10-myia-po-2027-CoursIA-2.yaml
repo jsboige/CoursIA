@@ -1,13 +1,8 @@
 date: '2026-12-10'
 by: myia-po-2027:CoursIA-2
-python_sha: f0b7237d413dc0d922dc2b923222ebc1e7d2f3d7
+python_sha: 54b14611dc3a8c534dc747d7ccd5dc9a266e94fd
 csharp_sha: c8e4f2691e866d76b46c33a2a0200621ae622a46
-content_python_sha: 2f2b1c80d79c1a6b8c684472e384915da4e6a6a7a9112b0db244bd410e1d2401
+content_python_sha: 5edbc2e2ba93e7c71267952c791df81b88fd93d8427e7abfbb9cef90e28cf3ab
 content_csharp_sha: 6510544bf4f01739e3abc518e1c7c9d1b55b12af0a8c8f10471b6e0846f6fce0
-reason: 'Parite verifiee par lecture des deux carnets : la correction de la prose
-  Lecture (cellule 42) du carnet Python le rapproche du jumeau C# deja correct ; les
-  deux carnets proclament maintenant la meme lecture conditionnelle au generateur
-  (repli deterministe : aucune regle POSITIVE consistante, taux d''acceptation montant
-  40% -> 50%, couverture 0%) coherente avec le tableau identique des deux carnets
-  ; le mouvement d''un seul cote restaure la parite, il ne la rompt pas (#31003).'
+reason: 'Parite verifiee par lecture des deux carnets : prose Lecture Python alignee au jumeau C# deja correct, meme tableau en repli deterministe ; attestation re-scellee en dernier post-normalisation papermill sur le blob final 54b14611 (regle 8957), l entree 0005 initiale portait le blob pre-normalisation f0b7237d.'
 audit_kind: manual
