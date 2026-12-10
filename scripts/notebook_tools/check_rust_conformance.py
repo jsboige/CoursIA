@@ -31,8 +31,23 @@ Les deux controles exiges par le pli
 - **controle NEGATIF** : une sortie alteree doit etre detectee -- un test
   pertube la sortie commitee et exige que l'organe la signale.
 
+Couverture du registre (ajout #27933)
+-------------------------------------
+Le registre ne garde que les carnets qu'il **declare**. Un carnet Rust neuf,
+ou livre sans entree, n'etait donc garde par rien : l'absence de ce garde est
+le residu declare dans le body de #28488. Mesure du 10/12/2026 sur
+`origin/main`, 132 carnets `*-Rust.ipynb` suivis pour 129 entrees, soit 3
+carnets sans aucune grandeur-pivot controlee. Le controle de **couverture**
+ferme ce trou : tout carnet `*-Rust.ipynb` suivi par git sous
+`MyIA.AI.Notebooks/` doit etre declare par la cle `rust:` d'une entree, sinon
+l'organe rend rc=1 et nomme les manquants.
+
+Il ne tourne que sur le registre **entier** (pas en `--entry`) : un controle
+borne a un triplet n'a pas a rougir des trous des autres.
+
 Regles fail-CLOSED
 ------------------
+- un carnet Rust suivi mais non declare -> **couverture incomplete**, rc=1 ;
 - un cote declare sans extraction lisible -> **finding** (pas un silence) ;
 - un cote `absent:` est qualifie : cellule localisee verifiee, constat lexical
   sur les sorties sans cellule cible, ou absence non mesurable. Le constat
@@ -47,18 +62,22 @@ Usage
     python scripts/notebook_tools/check_rust_conformance.py            # tout le registre
     python scripts/notebook_tools/check_rust_conformance.py --entry sudoku-02-dancinglinks
     python scripts/notebook_tools/check_rust_conformance.py --json
+    python scripts/notebook_tools/check_rust_conformance.py --no-coverage
 
-Sortie : `0` si toutes les grandeurs declarees sont conformes, `1` si au moins
-une diverge (ou si une extraction declaree echoue), `2` si l'instrument lui-meme
-est en panne (registre illisible, notebook absent) **ou si la selection
-demarree n'a rien controle** (`--entry` sans correspondance, registre vide) :
-un controle qui ne mesure rien ne rend jamais un vert.
+Sortie : `0` si toutes les grandeurs declarees sont conformes **et** si le
+registre couvre tous les carnets Rust suivis, `1` si au moins une diverge, si
+une extraction declaree echoue ou si un carnet Rust n'est declare par aucune
+entree, `2` si l'instrument lui-meme est en panne (registre illisible, notebook
+absent) **ou si la selection demandee n'a rien controle** (`--entry` sans
+correspondance, registre vide) : un controle qui ne mesure rien ne rend jamais
+un vert.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -215,6 +234,57 @@ def twin_paths(registry_dir: Path = DEFAULT_REGISTRY) -> list[str]:
         raise RuntimeError(
             f"registre rust-conformance sans aucun chemin de carnet : {registry_dir}")
     return sorted(paths)
+
+
+RUST_NOTEBOOK_GLOB = ":(glob)MyIA.AI.Notebooks/**/*-Rust.ipynb"
+
+
+def tracked_rust_notebooks(repo_root: Path) -> list[str]:
+    """Carnets `*-Rust.ipynb` SUIVIS par git, chemins POSIX relatifs a la racine.
+
+    `git ls-files` et non un parcours du disque : un carnet non suivi (brouillon
+    local, sortie de tapis non commitee) n'est pas un livrable et ne doit pas
+    faire rougir la couverture. Repli `rglob` quand git est indisponible
+    (archive exportee, `git` absent du PATH) : le repli mesure alors l'ARBRE,
+    pas l'index, et l'annonce sur stderr pour que personne ne prenne ce compte
+    pour celui de git.
+    """
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "ls-files", "-z", "--", RUST_NOTEBOOK_GLOB],
+            capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        base = repo_root / "MyIA.AI.Notebooks"
+        if not base.is_dir():
+            raise RuntimeError(
+                f"ni git ni {base} : la couverture n'a rien pu mesurer") from exc
+        print(f"[couverture] git indisponible ({exc.__class__.__name__}) : repli "
+              f"sur le parcours disque de {base} (les carnets non suivis compteront)",
+              file=sys.stderr)
+        return sorted(p.relative_to(repo_root).as_posix()
+                      for p in base.rglob("*-Rust.ipynb"))
+    return sorted(name for name in proc.stdout.decode("utf-8", "replace").split("\0")
+                  if name)
+
+
+def check_coverage(entries: list[dict], repo_root: Path) -> dict:
+    """Carnets Rust suivis que le registre ne declare pas.
+
+    Une entree declare un carnet par sa cle `rust:` ; les cles de jumeaux
+    (`python:`, `csharp:`) ne couvrent rien -- c'est le carnet Rust qui est
+    l'objet de l'organe. Un `rust:` qui designe un fichier absent n'est pas une
+    couverture : `check_entry` le signale deja comme anomalie du triplet.
+    """
+    declared = {entry["rust"] for entry in entries
+                if isinstance(entry.get("rust"), str) and entry["rust"]}
+    scanned = tracked_rust_notebooks(repo_root)
+    uncovered = [path for path in scanned if path not in declared]
+    return {
+        "rust_notebooks": len(scanned),
+        "declared": len(declared),
+        "uncovered": uncovered,
+        "complete": not uncovered,
+    }
 
 
 def _values_match(left, right, tolerance: float,
@@ -394,7 +464,7 @@ def check_entry(entry: dict, repo_root: Path) -> dict:
 
 
 def run(registry_dir: Path, repo_root: Path,
-        only: str | None = None) -> tuple[int, dict]:
+        only: str | None = None, coverage: bool = False) -> tuple[int, dict]:
     """Controle complet du registre. Retourne (rc, rapport).
 
     **fail-CLOSED sur la selection.** Un `--entry` qui ne correspond a aucun
@@ -425,9 +495,24 @@ def run(registry_dir: Path, repo_root: Path,
                    "error": "registre vide"}
     results = [check_entry(entry, repo_root) for entry in entries]
     n_div = sum(1 for r in results if r["status"] != "OK")
-    return (1 if n_div else 0), {"entries": results,
-                                 "conformes": len(results) - n_div,
-                                 "divergences": n_div}
+    report = {"entries": results,
+              "conformes": len(results) - n_div,
+              "divergences": n_div}
+    rc = 1 if n_div else 0
+    if coverage:
+        try:
+            report["coverage"] = check_coverage(entries, repo_root)
+        except RuntimeError as exc:
+            # Fail-CLOSED sans traceback : une couverture NON MESURABLE n'est
+            # pas une couverture complete. rc=2 dit « je n'ai rien pu mesurer »
+            # -- ni le vert muet d'un garde desactive, ni le rouge forge d'un
+            # plantage.
+            report["error"] = f"couverture non mesurable : {exc}"
+            print(f"couverture non mesurable : {exc}", file=sys.stderr)
+            return 2, report
+        if not report["coverage"]["complete"]:
+            rc = 1
+    return rc, report
 
 
 def main(argv=None) -> int:
@@ -450,9 +535,16 @@ def main(argv=None) -> int:
                         help="ne controler qu'un triplet (nom ou fichier)")
     parser.add_argument("--json", action="store_true",
                         help="sortie structuree (JSON)")
+    parser.add_argument("--no-coverage", dest="coverage", action="store_false",
+                        help="ne pas exiger que tout carnet *-Rust.ipynb suivi "
+                             "soit declare par une entree")
     args = parser.parse_args(argv)
 
-    rc, report = run(Path(args.registry), Path(args.repo_root), args.entry)
+    # La couverture ne porte que sur le registre entier : un `--entry` borne a
+    # un triplet n'a pas a rougir des trous des autres.
+    coverage = args.coverage and args.entry is None
+    rc, report = run(Path(args.registry), Path(args.repo_root), args.entry,
+                     coverage=coverage)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -471,6 +563,15 @@ def main(argv=None) -> int:
                 print(f"       -> {failure}")
         for finding in entry["missing"]:
             print(f"   ANOMALIE  {finding}")
+    coverage_report = report.get("coverage")
+    if coverage_report is not None:
+        print(f"\nCouverture du registre : {coverage_report['rust_notebooks']} carnet(s) "
+              f"Rust suivi(s), {coverage_report['declared']} declare(s), "
+              f"{len(coverage_report['uncovered'])} non declare(s)")
+        for path in coverage_report["uncovered"]:
+            print(f"   NON DECLARE  {path}")
+    if report.get("error"):
+        print(f"\nERREUR  {report['error']}")
     print(f"\n{report['conformes']} conforme(s), {report['divergences']} divergence(s)")
     return rc
 

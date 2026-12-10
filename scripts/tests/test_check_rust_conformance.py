@@ -559,7 +559,8 @@ def test_absence_cli_dementie_et_sortie_json(tmp_path, capsys):
                       "rust": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
                       "csharp": {"absent": "raison contredite", "cell": 0,
                                  "pattern": r"result=(\d+)", "transform": "int"}}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["absent_checks"]["csharp"]["status"] == "contradicted"
@@ -629,10 +630,143 @@ def test_cli_refuse_configuration_invalide(tmp_path, capsys, reference, absence)
         "name": "mesure", "python": "py.ipynb", "csharp": "cs.ipynb",
         "rust": "rs.ipynb", "measures": [{"id": "r", "reference": "python",
             "sides": {"python": reference, "csharp": absence}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    # Ces temoins portent sur la SEMANTIQUE des mesures, dans un depot jetable
+    # qui n'est pas un checkout : la couverture du registre n'y a rien a
+    # mesurer, elle est donc explicitement hors jeu -- jamais un vert par
+    # defaut.
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["failures"]
+
+
+# --- couverture du registre (#27933) ----------------------------------------
+
+
+def test_la_couverture_du_registre_reel_est_complete():
+    """Le registre REEL declare TOUS les carnets Rust suivis par git.
+
+    Mesure a la livraison : 132 carnets suivis, 132 declares, 0 non declare.
+    Sans ce garde, un carnet Rust peut entrer dans le depot sans entree de
+    registre et rester invisible a l'organe : la conformite d'un triplet
+    importe peu s'il n'est pas dans le registre. La couverture est la borne du
+    silence, et ce temoin la tient.
+    """
+    rc, report = crc.run(REGISTRY, ROOT, coverage=True)
+
+    couverture = report["coverage"]
+    assert rc == 0, f"carnet(s) Rust non declare(s) : {couverture['uncovered']}"
+    assert couverture["complete"] is True
+    assert couverture["uncovered"] == []
+    assert couverture["rust_notebooks"] == couverture["declared"]
+    assert couverture["rust_notebooks"] >= 132, (
+        f"{couverture['rust_notebooks']} carnet(s) Rust suivi(s) : le parcours "
+        "a perdu des carnets, la couverture ne mesure plus tout le depot")
+
+
+def _depot_avec_deux_rust(tmp_path):
+    """Depot jetable, hors git : deux carnets Rust, un seul sera declare."""
+    root = tmp_path / "repo"
+    _mini_notebook(root / "MyIA.AI.Notebooks/serie/A-Rust.ipynb", "ok\n")
+    _mini_notebook(root / "MyIA.AI.Notebooks/serie/B-Rust.ipynb", "ok\n")
+    return root
+
+
+def _registre_un_seul_rust(tmp_path):
+    return _write_registry(tmp_path / "registry", [{
+        "name": "factice",
+        "python": "MyIA.AI.Notebooks/serie/A-Rust.ipynb",
+        "rust": "MyIA.AI.Notebooks/serie/A-Rust.ipynb",
+        "measures": [{
+            "id": "ok",
+            "reference": "python",
+            "sides": {
+                "python": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+                "rust": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+            },
+        }],
+    }])
+
+
+def test_un_carnet_rust_non_declare_rougit_la_couverture(tmp_path):
+    """NEGATIF : un carnet Rust suivi que le registre ne declare pas fait
+    rougir l'organe, et son chemin est NOMME -- un compte seul ne dirait pas
+    lequel ajouter.
+    """
+    root = _depot_avec_deux_rust(tmp_path)
+    registry = _registre_un_seul_rust(tmp_path)
+
+    rc, report = crc.run(registry, root, coverage=True)
+
+    assert rc == 1, "un carnet couvert par aucune entree doit rendre 1"
+    couverture = report["coverage"]
+    assert couverture["complete"] is False
+    assert couverture["rust_notebooks"] == 2
+    assert couverture["declared"] == 1
+    assert couverture["uncovered"] == ["MyIA.AI.Notebooks/serie/B-Rust.ipynb"]
+    # La conformite des triplets declares reste mesuree : le rouge vient du
+    # trou de couverture, pas d'une mesure fausse.
+    assert report["divergences"] == 0
+
+
+def test_no_coverage_desactive_le_garde(tmp_path):
+    """`--no-coverage` rend la mesure de conformite seule : la couverture n'est
+    ni calculee ni rendue dans le rapport. Le geste est explicite, jamais
+    implicite -- un vert obtenu en desactivant un garde se lit dans la commande.
+    """
+    root = _depot_avec_deux_rust(tmp_path)
+    registry = _registre_un_seul_rust(tmp_path)
+
+    rc, report = crc.run(registry, root, coverage=False)
+
+    assert rc == 0
+    assert "coverage" not in report
+
+
+def test_la_selection_par_entree_n_active_pas_le_garde(tmp_path, capsys):
+    """Controler UN triplet ne rend pas la couverture du registre entier :
+    sinon toute selection en mode CLI rougirait sur les carnets des autres
+    entrees, et l'organe deviendrait inutilisable pour son usage unitaire.
+    """
+    root = _depot_avec_deux_rust(tmp_path)
+    registry = _registre_un_seul_rust(tmp_path)
+
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root),
+                   "--entry", "factice", "--json"])
+
+    rapport = json.loads(capsys.readouterr().out)
+    assert rc == 0
+    assert "coverage" not in rapport
+    assert len(rapport["entries"]) == 1
+
+
+def test_une_couverture_non_mesurable_rend_2(tmp_path, capsys):
+    """Un depot ni git ni arbre de carnets ne permet PAS de mesurer la
+    couverture : l'organe rend 2 et nomme la cause.
+
+    Ni 0 (le vert muet d'un garde qui n'a rien regarde) ni un traceback (le
+    rouge forge d'un plantage, que le cablage lirait comme un defaut du
+    depot).
+    """
+    root = tmp_path / "repo"
+    _mini_notebook(root / "a.ipynb", "ok\n")
+    registry = _write_registry(tmp_path / "registry", [{
+        "name": "factice", "python": "a.ipynb", "rust": "a.ipynb",
+        "measures": [{
+            "id": "ok", "reference": "python",
+            "sides": {
+                "python": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+                "rust": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+            },
+        }],
+    }])
+
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+
+    rapport = json.loads(capsys.readouterr().out)
+    assert rc == 2, "une couverture non mesurable n'est pas une conformite"
+    assert "couverture non mesurable" in rapport["error"]
 
 
 if __name__ == "__main__":
