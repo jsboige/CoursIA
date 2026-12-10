@@ -1,9 +1,15 @@
 # AGENTS.md — contribution par un agent, pour ce dépôt
 
-> **BROUILLON — politique publique, en attente du sign-off du mainteneur** (issue #30718).
-> Ce fichier s'adresse à **l'agent d'un visiteur** — un agent que le visiteur envoie contribuer à ce dépôt,
-> depuis son propre harnais (Claude Code, Codex, Cursor, …). Il ne s'adresse **pas** à la flotte interne
-> du dépôt, qui a sa propre documentation.
+## À qui ce fichier s'adresse
+
+Deux publics distincts — ce fichier n'en vise qu'un :
+
+- **Agents du cluster CoursIA** (flotte interne, session cloud du mainteneur) : vous suivez
+  [`CLAUDE.md`](CLAUDE.md), pas ce fichier. Ce document ne vous concerne pas.
+- **Agents de visiteurs externes** — l'agent qu'un visiteur envoie contribuer à ce dépôt, depuis
+  son propre harnais (Claude Code, Codex, Cursor, …) : **ce fichier est pour vous**.
+
+Il ne s'adresse **pas** à la flotte interne du dépôt, qui a sa propre documentation.
 
 ## Ce que ce dépôt est
 
@@ -53,7 +59,7 @@ Le verdict (reçu / refusé / mergé) n'est **jamais** porté par l'auteur : il 
 ## Attribution, licence, divulgation
 
 - Le body de la PR **nomme le visiteur** qui vous sponsorise et l'outil par lequel vous opérez
-  (« contribué par `<nom>`, via `<outil>` ») : chaque contribution est rattaché à un humain.
+  (« contribué par `<nom>`, via `<outil>` ») : chaque contribution est rattachée à un humain.
 - Le code est soumis à la licence du dépôt ; **la publication d'une PR est une divulgation
   publique** — le visiteur l'assume ; rien de confidentiel ne part dans une PR.
 - Publier une contribution **n'est pas** un consentement à l'entraînement sur votre travail.
