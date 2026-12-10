@@ -199748,14 +199748,14 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-C
 
 Les trois exercices utilisent le fil rouge, les fonctions `Stv`, `Monroe`, `CcBrute`, `CcZ3` et `ScoreBorda` des sections precedentes.
 ",,,,,,,,b7973f5f89a71808,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,8e115e9e1f3042ea,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,b82e48d34bf3697c,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
 
-L'implementation `Stv` de la section 2 utilise une variante simplifiee par elimination successive, pas le transfert fractionnaire strict de Hare. La difference est visible sur les profils ou un candidat depasse largement le quota.
+L'implementation `Stv` de la section 2 elit au quota de Droop puis complete par elimination, avec transfert fractionnaire du surplus a l'election (methode de Gregory). La question a tester : ce transfert suffit-il a reproduire le comportement du transfert strict de Hare quand un candidat depasse largement le quota ?
 
 1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, le surplus de $a$ (5 voix pour un quota de 3) est transfere fractionnellement : verifiez sur quel deuxieme candidat ce surplus se reporte selon la position de $b$ dans les bulletins, et quel comite en resulte.
 2. Verifiez le comportement sur votre profil : que retourne `Stv` ?
 3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?
-",,,,,,,,8e115e9e1f3042ea,,,,,,,,,,,,,,,
+",,,,,,,,b82e48d34bf3697c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-015,code,fr,67f44c4151aa77b2,"// Exercice 1 -- a completer
 using System;
 using System.Collections.Generic;
