@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2027:CoursIA-2
+python_sha: f0b7237d413dc0d922dc2b923222ebc1e7d2f3d7
+csharp_sha: c8e4f2691e866d76b46c33a2a0200621ae622a46
+content_python_sha: 2f2b1c80d79c1a6b8c684472e384915da4e6a6a7a9112b0db244bd410e1d2401
+content_csharp_sha: 6510544bf4f01739e3abc518e1c7c9d1b55b12af0a8c8f10471b6e0846f6fce0
+reason: 'Parite verifiee par lecture des deux carnets : la correction de la prose
+  Lecture (cellule 42) du carnet Python le rapproche du jumeau C# deja correct ; les
+  deux carnets proclament maintenant la meme lecture conditionnelle au generateur
+  (repli deterministe : aucune regle POSITIVE consistante, taux d''acceptation montant
+  40% -> 50%, couverture 0%) coherente avec le tableau identique des deux carnets
+  ; le mouvement d''un seul cote restaure la parite, il ne la rompt pas (#31003).'
+audit_kind: manual
