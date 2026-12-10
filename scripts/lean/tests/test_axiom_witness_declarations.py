@@ -41,13 +41,25 @@ sys.path.insert(0, str(AGENT_TESTS))
 import lean_server  # noqa: E402
 
 
-def _lake(root: Path, files: dict[str, str]) -> Path:
+def _lake(root: Path, files: dict[str, str],
+          source_only: tuple[str, ...] = ()) -> Path:
+    """Un lac jouet. Les fichiers compiles recoivent leur olean, ceux de
+    ``source_only`` n'en ont aucun (le cas ``Check.lean`` : hors globs de la
+    lib, donc jamais construit -- #29546)."""
     lake = root / "fake_lake"
     lake.mkdir(parents=True)
     (lake / "lakefile.lean").write_text(
         "import Lake\nopen Lake DSL\n", encoding="utf-8")
     for name, body in files.items():
-        (lake / name).write_text(body, encoding="utf-8")
+        path = lake / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+        if not name.endswith(".lean") or name in source_only:
+            continue
+        olean = (lake / ".lake" / "build" / "lib" / "lean"
+                 / (name[:-len(".lean")] + ".olean"))
+        olean.parent.mkdir(parents=True, exist_ok=True)
+        olean.write_bytes(b"")
     return lake
 
 
@@ -57,9 +69,34 @@ def _verifier(monkeypatch, lake: Path, snippet_sink: dict) -> "lean_server.LeanV
     a ete envoyee a Lean."""
 
     def fake_organ_run(project, cmd_args, timeout, stdin_file=None):
-        snippet_sink["snippet"] = Path(stdin_file).read_text(encoding="utf-8")
+        snippet_sink["cmd_args"] = list(cmd_args)
+        snippet_sink["stdin_file"] = stdin_file
+        if stdin_file is not None:
+            snippet_sink["snippet"] = Path(stdin_file).read_text(encoding="utf-8")
         snippet_sink["project"] = project
         return 0, "", ""
+
+    monkeypatch.setattr(lean_server, "_organ_run", fake_organ_run)
+    verifier = lean_server.LeanVerifier()
+    verifier.project_dir = str(lake)
+    return verifier
+
+
+def _file_verifier(monkeypatch, lake: Path, sink: dict,
+                   output: str) -> "lean_server.LeanVerifier":
+    """Un verificateur dont l'organe Lean est remplace par la SORTIE que Lean
+    rendrait sur le fichier temoin.
+
+    C'est la seule chose qui prouve qu'une pin a ete MESUREE : le fichier
+    s'execute tel quel, donc la capture dit ce que Lean a reellement imprime
+    -- pas ce que l'analyseur textuel du source compte (#29546, garde R1).
+    """
+
+    def fake_organ_run(project, cmd_args, timeout, stdin_file=None):
+        sink["cmd_args"] = list(cmd_args)
+        sink["stdin_file"] = stdin_file
+        sink["project"] = project
+        return 0, output, ""
 
     monkeypatch.setattr(lean_server, "_organ_run", fake_organ_run)
     verifier = lean_server.LeanVerifier()
@@ -70,6 +107,48 @@ def _verifier(monkeypatch, lake: Path, snippet_sink: dict) -> "lean_server.LeanV
 # ---------------------------------------------------------------------------
 # Primitives pures
 # ---------------------------------------------------------------------------
+
+def test_les_noms_de_verdict_supportent_la_liste_repliee() -> None:
+    """Une liste d'axiomes plus longue que la colonne d'impression de Lean se
+    replie sur des lignes de suite QUI NE REPETENT PAS le prefixe
+    ``'name' depends on axioms:`` (mesure #8738 sur knot_lean, noms
+    ``native_decide``) -- la forme que le verrou de longueur dit explicitement.
+    Le nom doit quand meme etre reconnu : le confondre avec « non mesure »
+    serait un FAUX ROUGE sur un module sain, l'unique chose qu'une garde ne
+    doit jamais faire."""
+    wrapped = (
+        "'Foo.long_decl' depends on axioms: [propext, Classical.choice,\n"
+        "Quot.sound, Foo._native.native_decide.ax_1_1,\n"
+        "Foo._native.native_decide.ax_2_2]\n"
+        "'Foo.short_decl' does not depend on any axioms\n"
+    )
+    assert lean_server.axiom_verdict_names(wrapped) == [
+        "Foo.long_decl", "Foo.short_decl"]
+    # Un warning positionne entre les deux verdicts n'est pas un nom.
+    noisy = (
+        "Check.lean:2:0: warning: using 'exit' to interrupt Lean\n"
+        "'KLS.thick_mono' does not depend on any axioms\n"
+    )
+    assert lean_server.axiom_verdict_names(noisy) == ["KLS.thick_mono"]
+
+
+def test_la_relation_de_nom_mesuree_est_symetrique() -> None:
+    """La relation de nom doit reconnaitre la pin dans les DEUX formes : la
+    pin qualifiee quand Lean imprime resolu (egalite), la pin ecrite courte
+    quand Lean imprime qualifie (suffixe pointe dans l'autre sens). Les deux
+    cas sont sains ; un seul sens lirait une pin MESUREE comme non mesuree."""
+    assert lean_server.declaration_named_by("KLS.thick_Icc", ["KLS.thick_Icc"])
+    assert lean_server.declaration_named_by(
+        "thick_Icc", ["KLS.thick_Icc"]), (
+        "pin ecrite courte, verdict qualifie : meme declaration")
+    assert lean_server.declaration_named_by(
+        "KLS.thick_Icc", ["thick_Icc"]), (
+        "pin qualifiee, verdict resolu court : meme declaration")
+    assert not lean_server.declaration_named_by(
+        "KLS.thick_Icc", ["KLS.thick_Icc_2"])
+    assert not lean_server.declaration_named_by(
+        "KLS.thick_Icc", ["Other.thick_Icc"])
+
 
 def test_le_texte_ignore_la_prose_et_deduplique() -> None:
     """Une commande citee en commentaire n'est pas une commande, et un nom
@@ -190,6 +269,199 @@ def test_un_module_temoin_sonde_ses_commandes(
     assert result["success"] is True
     assert sink["snippet"].splitlines() == [
         "import Poincare", f"#print axioms {pin}"], sink["snippet"]
+
+
+def test_un_fichier_temoin_hors_globs_est_execute_comme_fichier(
+        tmp_path: Path, monkeypatch) -> None:
+    """#29546 : `Check.lean` des lacs `kls` et `sensitivity` est HORS des globs
+    de la lib -- `lake build` ne le compile pas, donc il n'a pas d'olean et
+    `import Check` ne resout rien (mesure CI : `<stdin>:1:0: error: unknown
+    module prefix 'Check'`, `build_failed_returncode_1`). La sonde doit alors
+    executer LE FICHIER, exactement comme le carnet (`lake env lean
+    Check.lean`) : ses commandes `#print axioms` sont la surface a gater."""
+    lake = _lake(tmp_path, {
+        "Check.lean": (
+            "import KLS.Defs\n"
+            "#print axioms KLS.thick_Icc\n"
+        ),
+        "KLS/Defs.lean": "theorem thick_Icc : True := trivial\n",
+    }, source_only=("Check.lean",))
+    sink: dict = {}
+    verifier = _file_verifier(
+        monkeypatch, lake, sink,
+        output="'KLS.thick_Icc' does not depend on any axioms\n")
+
+    result = verifier.check_axioms(
+        "Check", whitelist=["propext"], fail_on_sorry=True,
+        witness_declarations=["KLS.thick_Icc"],
+    )
+
+    assert result["declarations"] == ["KLS.thick_Icc"], result
+    assert result["witness_declarations"] == ["KLS.thick_Icc"], result
+    assert result["witness_measured"] == ["KLS.thick_Icc"], result
+    # La PREUVE est la commande envoyee a Lean : le fichier, pas un snippet.
+    assert sink["cmd_args"] == ["lake", "env", "lean", "Check.lean"], sink
+    assert result["witness_probe_file"], result
+    assert sink["stdin_file"] is None, (
+        "le fichier temoin s'execute tel quel : aucun snippet `import "
+        "<module>` ne part, c'est lui qui ne resout pas")
+    assert "snippet" not in sink, sink
+    assert result["success"] is True, result
+    assert "error" not in result, result
+
+
+def test_une_pin_portee_mais_non_mesuree_est_rouge(
+        tmp_path: Path, monkeypatch) -> None:
+    """Garde R1 (#29546, reserve P3 de la revue NanoClaw) : en mode fichier,
+    une pin portee n'est pas une pin mesuree. Le trou est reel et mesure
+    firsthand sur Lean 4.32.1 : un `#exit` au-dessus de la commande laisse le
+    process sortir en 0 avec le warning `using 'exit' to interrupt Lean` et
+    AUCUNE ligne de verdict -- la commande que l'analyseur textuel compte
+    n'est jamais arrivee a Lean. Sans la garde, ce fichier serait « portee,
+    rc 0, jamais mesuree, VERTE ». Elle doit etre rouge, et le champ `error`
+    doit nommer la pin."""
+    lake = _lake(tmp_path, {
+        "Check.lean": (
+            "import KLS.Defs\n"
+            "#exit\n"
+            "#print axioms KLS.thick_Icc\n"
+            "#print axioms KLS.thick_mono\n"
+        ),
+        "KLS/Defs.lean": "theorem thick_Icc : True := trivial\n",
+    }, source_only=("Check.lean",))
+    sink: dict = {}
+    # La capture que Lean rend VRAIMENT sur ce fichier : le warning de
+    # l'exit, un verdict pour LA SECONDE commande, rien pour la premiere.
+    verifier = _file_verifier(
+        monkeypatch, lake, sink,
+        output=(
+            "Check.lean:2:0: warning: using 'exit' to interrupt Lean\n"
+            "'KLS.thick_mono' does not depend on any axioms\n"))
+
+    result = verifier.check_axioms(
+        "Check", whitelist=["propext"], fail_on_sorry=True,
+        witness_declarations=["KLS.thick_Icc", "KLS.thick_mono"],
+    )
+
+    assert result["success"] is False, result
+    assert result["error"], result
+    assert "witness_pin_unmeasured" in result["error"], result["error"]
+    assert "KLS.thick_Icc" in result["error"], result["error"]
+    assert result["witness_unmeasured"] == ["KLS.thick_Icc"], result
+    assert result["witness_measured"] == ["KLS.thick_mono"], result
+    # Ce qui a tourne reste dit : la partie mesuree ne disparait pas derriere
+    # le FAIL, c'est le trou qui est nomme.
+    assert result["axioms"] == [], result
+    # Controle negatif de la garde elle-meme : la sortie COMPLETE (deux
+    # verdicts) doit rester verte -- la garde ne rouspite pas sur un fichier
+    # sain.
+    verifier_sain = _file_verifier(
+        monkeypatch, lake, sink,
+        output=(
+            "'KLS.thick_Icc' does not depend on any axioms\n"
+            "'KLS.thick_mono' does not depend on any axioms\n"))
+    result_sain = verifier_sain.check_axioms(
+        "Check", whitelist=["propext"], fail_on_sorry=True,
+        witness_declarations=["KLS.thick_Icc", "KLS.thick_mono"],
+    )
+    assert result_sain["success"] is True, result_sain
+    assert "error" not in result_sain, result_sain
+
+
+def test_un_verdict_avec_position_ou_axiomes_mesure_sa_pin(
+        tmp_path: Path, monkeypatch) -> None:
+    """La garde reconnait les DEUX formes du verdict sain (`does not depend on
+    any axioms` aussi bien que `depends on axioms: [...]` -- une declaration
+    sans axiome n'est pas une pin non mesuree), et tolere un eventuel prefixe
+    de position devant le nom : la capture reellement mesuree sur Lean 4.32.1
+    n'en porte pas, mais un futur format ne doit pas rouvrir le trou en
+    comptant une pin mesuree comme non mesuree."""
+    lake = _lake(tmp_path, {
+        "Check.lean": (
+            "import KLS.Defs\n"
+            "#print axioms KLS.thick_Icc\n"
+            "#print axioms KLS.thick_mono\n"
+        ),
+        "KLS/Defs.lean": "theorem thick_Icc : True := trivial\n",
+    }, source_only=("Check.lean",))
+    sink: dict = {}
+    verifier = _file_verifier(
+        monkeypatch, lake, sink,
+        output=(
+            "Check.lean:2:0: info: 'KLS.thick_Icc' depends on axioms: "
+            "[propext, Classical.choice, Quot.sound]\n"
+            "Check.lean:3:0: info: 'KLS.thick_mono' does not depend on "
+            "any axioms\n"))
+
+    result = verifier.check_axioms(
+        "Check", whitelist=["propext", "Classical.choice", "Quot.sound"],
+        fail_on_sorry=True,
+        witness_declarations=["KLS.thick_Icc", "KLS.thick_mono"],
+    )
+
+    assert result["success"] is True, result
+    assert result["witness_measured"] == [
+        "KLS.thick_Icc", "KLS.thick_mono"], result
+    assert "error" not in result, result
+
+
+def test_un_module_qui_declare_refuse_le_mode_fichier(
+        tmp_path: Path, monkeypatch) -> None:
+    """Garde R2 (#29546, reserve P3 de la revue NanoClaw) : l'absence
+    d'olean est une INFERENCE, pas une preuve d'absence du graphe de build --
+    un lac partiellement construit ou un `buildDir` personnalise donneraient
+    la meme absence, et la sonde changerait alors de forme SANS FAIL pendant
+    que les declarations enumerees du module ne seraient plus sondees du tout.
+    Un module qui DECLARE garde donc la sonde `import <module>` : elle echoue
+    bruyamment (`unknown module prefix`) si le module n'est pas construit,
+    elle ne change pas la forme de la porte en silence."""
+    lake = _lake(tmp_path, {
+        "Mixed.lean": (
+            "namespace Mixed\n"
+            "theorem mixed_decl : True := trivial\n"
+            "end Mixed\n"
+            "#print axioms Mixed.mixed_decl\n"
+        ),
+    }, source_only=("Mixed.lean",))
+    sink: dict = {}
+    verifier = _verifier(monkeypatch, lake, sink)
+
+    result = verifier.check_axioms(
+        "Mixed", whitelist=["propext"], fail_on_sorry=True,
+        witness_declarations=["Mixed.mixed_decl"],
+    )
+
+    # Le module declare : la sonde reste la sonde historique `import`, meme
+    # sans olean -- la preuve est la commande envoyee a Lean.
+    assert sink["cmd_args"] == ["lake", "env", "lean", "--stdin"], sink
+    assert result["witness_probe_file"] is None, result
+    assert result["declarations"] == ["Mixed.mixed_decl"], result
+    assert sink["snippet"].splitlines() == [
+        "import Mixed", "#print axioms Mixed.mixed_decl"], sink["snippet"]
+
+
+def test_un_module_compile_garde_la_sonde_stdin(
+        tmp_path: Path, monkeypatch) -> None:
+    """La bascule ne vaut que pour un module SANS olean : un module construit
+    garde la sonde historique (`import <module>` + commandes), sinon la porte
+    changerait de forme sur tous les lacs deja verts."""
+    lake = _lake(tmp_path, {
+        "Poincare.lean": (
+            "import Mathlib\n"
+            "#print axioms Topology.poincare_conjecture\n"
+        ),
+    })
+    sink: dict = {}
+    verifier = _verifier(monkeypatch, lake, sink)
+
+    result = verifier.check_axioms(
+        "Poincare", whitelist=["propext"], fail_on_sorry=False,
+        witness_declarations=["Topology.poincare_conjecture"],
+    )
+
+    assert sink["cmd_args"] == ["lake", "env", "lean", "--stdin"], sink
+    assert sink["snippet"].startswith("import Poincare\n"), sink["snippet"]
+    assert result["witness_probe_file"] is None, result
 
 
 def test_sans_pin_le_comportement_historique_est_inchange(
