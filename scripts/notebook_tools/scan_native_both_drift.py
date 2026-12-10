@@ -68,7 +68,7 @@ SOTA_PACKAGES_CS = [
     'Google.OrTools', 'OrTools', 'QuikGraph', 'QuickGraph',
     'GeneticSharp', 'MetaGeneticSharp',
     'Microsoft.SemanticKernel', 'SemanticKernel',
-    'Accord.MachineLearning', 'Accord.Statistics', 'Accord',
+    'Accord.MachineLearning', 'Accord.Statistics',
     'NumSharp', 'Infer.NET', 'Microsoft.ML', 'ML.NET',
     'DotNet.Graphics', 'SkiaSharp', 'OpenCvSharp', 'Emgu.CV',
     'Z3', 'MathNet.Numerics', 'TensorFlow.NET', 'TorchSharp',
@@ -124,13 +124,45 @@ def load_entries():
 
 
 def detect_libs(text):
-    """Retourne (py_libs_trouvees, cs_libs_trouvees) dans le texte."""
+    """Retourne les noms de paquets trouvés comme tokens, pas sous-chaînes."""
     if not text:
         return [], []
-    t = text.lower()
-    py = sorted({lib for lib in SOTA_PACKAGES_PY if lib.lower() in t})
-    cs = sorted({lib for lib in SOTA_PACKAGES_CS if lib.lower() in t})
+
+    def package_matches(lib, case_sensitive=False):
+        pattern = r'(?<![\w.-])' + re.escape(lib) + r'(?![\w.-])'
+        flags = 0 if case_sensitive else re.IGNORECASE
+        return re.search(pattern, text, flags) is not None
+
+    def longest_package_matches(packages):
+        found = [lib for lib in packages if package_matches(lib)]
+        return sorted(
+            lib for lib in found
+            if not any(
+                other != lib and other.lower().startswith(lib.lower() + '.')
+                and package_matches(other)
+                for other in found
+            )
+        )
+
+    py = longest_package_matches(SOTA_PACKAGES_PY)
+    cs = longest_package_matches(SOTA_PACKAGES_CS)
     return py, cs
+
+
+def _known_differences_text(value):
+    """Aplatit known_differences en texte tout en gardant les mappings YAML."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return '\n'.join(
+            f'{_known_differences_text(key)}: {_known_differences_text(item)}'
+            for key, item in value.items()
+        )
+    if isinstance(value, (list, tuple)):
+        return '\\n'.join(_known_differences_text(item) for item in value)
+    if value is None:
+        return ''
+    return str(value)
 
 
 def classify(e):
@@ -143,8 +175,8 @@ def classify(e):
         return 'NOT_CANDIDATE', [], [], False
     # p in {semantic, surface}, b = SOTA-OK
     kd = e.get('known_differences', [])
-    kd_text = '\n'.join(kd) if isinstance(kd, list) else str(kd)
-    brv = e.get('bridge_verdict_reason', '') or ''
+    kd_text = _known_differences_text(kd)
+    brv = _known_differences_text(e.get('bridge_verdict_reason', ''))
     full = kd_text + '\n' + brv
     py, cs = detect_libs(full)
     is_solver_free = bool(SOLVER_FREE_PATTERN.search(brv) or SOLVER_FREE_PATTERN.search(kd_text))
