@@ -232,11 +232,36 @@ public static class Actual
         return meilleure ?? new AcRia(0.0, dir, mech, pur, null, probability, 0.0, tr.Net.Labels);
     }
 
-    /// <summary>Purviews candidats d'un mecanisme (PyPhi : potential_purviews).</summary>
+    /// <summary>Purviews candidats d'un mecanisme (PyPhi : potential_purviews).
+    ///
+    /// PyPhi 1.2.0 enchaine quatre filtres (`Subsystem.potential_purviews`,
+    /// puis `Transition.potential_purviews`) : reducibilite par bloc sur la cm
+    /// du RESEAU ; purview contenu dans les noeuds du sous-systeme ; reducibilite
+    /// par bloc sur la cm DU SOUS-SYSTEME ; purview appartenant aux indices de
+    /// purview de la direction.
+    ///
+    /// Le port lit ce second filtre sur la cm du systeme de la DIRECTION
+    /// (`Transition.system[direction].cm` chez PyPhi), et non sur celle du
+    /// systeme de cause : les deux matrices coincident tant que la coupe est
+    /// nulle, et le choix de la direction prepare le cas d'une coupe reelle.
+    ///
+    /// Mesure contre l'organe (pyphi 1.2.0, transition PARTIELLE : reseau a
+    /// 4 noeuds, le noeud D externe a la transition) : la coupe d'une
+    /// `actual.Transition` est une `NullCut` (`cut_matrix` nulle), donc
+    /// `apply_cut` laisse la cm inchangee -- `cause_system.cm`,
+    /// `effect_system.cm` et `network.cm` sont la MEME matrice. Le second
+    /// filtre de la bibliotheque ecarte alors 0 purview, exactement comme
+    /// celui du port ; les deux Directions partagent la meme cm. Les ensembles
+    /// de purviews candidats sont identiques des deux cotes sur les six couples
+    /// (mecanisme, direction) mesures : il n'y a donc PAS de divergence du
+    /// port pour les transitions partielles.
+    /// </summary>
     public static List<int[]> PotentialPurviews(Transition tr, Dir dir, int[] mech)
     {
         var reseau = tr.Net.Cm;
-        var systeme = tr.CauseSystem.Cm;
+        // PyPhi : `Transition.system[direction].cm` -- le systeme de la
+        // DIRECTION (cause pour CAUSE, effet pour EFFECT).
+        var systeme = dir == Dir.Cause ? tr.CauseSystem.Cm : tr.EffectSystem.Cm;
         var indices = Enumerable.Range(0, tr.Net.N).ToArray();
         var noeuds = new HashSet<int>(tr.NodeIndices);
         var purviewIndices = new HashSet<int>(tr.PurviewIndices(dir));
@@ -248,7 +273,10 @@ public static class Actual
                                               dir == Dir.Cause ? mech : pur)) continue;
             // Filtre : le purview est contenu dans le sous-systeme.
             if (!pur.All(noeuds.Contains)) continue;
-            // Second filtre : la cm du sous-systeme (coupee) est plus pauvre.
+            // Second filtre : la cm du sous-systeme. Chez PyPhi 1.2.0, la coupe
+            // d'une `actual.Transition` etant nulle, cette cm vaut celle du
+            // reseau : ce filtre n'ecarte rien de plus que le premier (mesure
+            // contre pyphi 1.2.0 sur une transition partielle, 0 purge).
             if (Phi.BlockReducible(systeme, dir == Dir.Cause ? pur : mech,
                                               dir == Dir.Cause ? mech : pur)) continue;
             // Filtre : le purview appartient aux indices de purview de la direction.

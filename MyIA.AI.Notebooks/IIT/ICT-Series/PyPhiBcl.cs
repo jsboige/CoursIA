@@ -848,11 +848,14 @@ public static class Phi
     ///
     /// Autrement dit : il existe un etat `sigma` du reseau (libre sur les
     /// dimensions non conditionnees) dont la transition produit, noeud par
-    /// noeud, une probabilite comprise strictement entre 0 et 1 exclusive --
-    /// c'est-a-dire que `sigma` precede l'etat vise sur tous les noeuds du
-    /// sous-systeme a la fois. Un noeud ON exige `P(ON) &gt; 0`, un noeud OFF
-    /// exige `P(ON) &lt; 1` : c'est la MEME transition `sigma` qui doit
-    /// satisfaire les deux conditions simultanement.
+    /// noeud, une probabilite qui s'ecarte de MOINS d'une unite de l'etat
+    /// vise (`|P - etat| &lt; 1`) -- c'est-a-dire que `sigma` precede l'etat
+    /// vise sur tous les noeuds du sous-systeme a la fois. Le predicat n'est
+    /// donc PAS « une probabilite strictement entre 0 et 1 » : un noeud ON
+    /// admet `P(ON) = 1` (et meme `P(ON) = 0.999`), un noeud OFF admet
+    /// `P(ON) = 0` ; seuls sont exclus le cas d'un noeud ON a `P(ON) = 0` et
+    /// le cas d'un noeud OFF a `P(ON) = 1`. C'est la MEME transition `sigma`
+    /// qui doit satisfaire les conditions de tous les noeuds simultanement.
     ///
     /// Note de fidelite : pyphi leve `StateUnreachableError` depuis
     /// `validate.subsystem` (coupe un systeme) et depuis `actual.Transition`
