@@ -1,0 +1,18 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 3dda1c3ff9b9363978856ccdd97978923bed1a8f
+csharp_sha: 05c96814e272a3d97549a47bc9e4c02ba60d9030
+content_python_sha: c2b478832869e3b21d6a97fd6c371024f02f2f06d927b63f036588a663739281
+content_csharp_sha: e91c4bb7bac01d9cb9c7a70929161f17be26a255472b576701a22cda2b0df495
+rust_sha: 76ebff89c11c936e5ae345b5c114f1bbf43a7580
+content_rust_sha: d5efab3af4f4e75c8cf4109026b4ecc88bff4d0bf4754afdd68e50ba28976120
+reason: 'Lecture des trois cotes a la livraison du jumeau Rust (lot 8 Origami #27136)
+  : cote Rust neuf (Planners-02-PDDL-Basics-Rust.ipynb), execute sur un noyau evcxr
+  neuf, 15/15 cellules de code, 0 erreur ; cote Python : une seule ligne de navigation
+  modifiee (liens vers les jumeaux C# et Rust), code, sorties et execution_count inchanges
+  ; cote C# byte-identique a main. Parite relue grandeur par grandeur : plan Logistics
+  identique Python/Rust (7 etapes) et de cout 7 sur les trois cotes ; plan Gripper
+  de cout 5 (Rust, et Fast Downward du cote C#) ; ensemble des 6 objets du probleme
+  identique entre unified-planning et la crate pddl ; registre rust_conformance.d/planners-02-pddl-basics.yaml
+  5/5 conformes.'
+audit_kind: manual

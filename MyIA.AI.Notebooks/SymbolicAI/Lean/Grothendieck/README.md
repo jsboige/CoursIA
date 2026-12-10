@@ -84,6 +84,7 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
 | 07b | [La capacité en relief](GROTH-07b-Capacity-Relief-Python.ipynb) | Passer à deux variables et voir la capacité séparer des sous-espaces de même dimension ; réduire le calcul à l'ombre d'un ensemble de monômes ; vérifier la sous-modularité et le plateau ; lire la capacité comme un nombre de chemins disjoints (Menger) ; voir la pyramide graduée absorber tout un étage ; lire l'éventail des pentes que le théorème du trou interdit | Master ; algèbre linéaire sur F₂, flot maximal | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) · [jumeau C#](GROTH-08-Stacks-Enonce-Faux-CSharp.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -146,6 +147,22 @@ formalisation Lean, non démontré par ce calcul. Le carnet lit enfin le lemme s
 Stacks Project, qui invoque deux applications nommées, sans établir ici la compatibilité
 nécessaire dans ce cas particulier.
 
+**Du chapitre du Stacks Project à la déclaration qui l'implémente.** GROTH-09 prend le
+chapitre 7 (topologies de Grothendieck, des tags `00V2` à `00ZA`) et le lit sur trois faces :
+le tag cité dans l'archive `.tex`, l'énoncé verbatim, et la déclaration du lac
+`grothendieck_lean` qui le porte — `CategoryAndSites.lean` pour `top_covers`,
+`pullback_cover` et `transitivity`, `SheafCondition.lean` pour l'égaliseur,
+`Sheafification.lean` pour l'universalité du faisceau associé, `Subcanonical.lean` pour `00ZA`.
+Le pont n'est pas affirmé, il est résolu sur le disque à l'exécution : `10/10` ponts résolus,
+chaque ligne d'où vient la déclaration étant affichée. Côté calcul, un site fini à deux points
+montre la mécanique : sur `b`, les quatre sous-ensembles de flèches ne donnent que trois
+cribles — `{id_b}` n'en est pas un, `id_b ∘ u = u` y manque — et l'image inverse le long de
+`u` écarte cette candidate par un second chemin. Le préfaisceau constant rend `H⁰ = 4` faces
+que `F(U) = 2` sections ne recollent pas, là où le faisceau constant recolle ; sur `F⁺`,
+`|F(U)| = 2` devient `|F⁺(U)| = 4`, et la construction est vérifiée faisceau. Ce que le carnet
+ne fait pas est écrit dans le carnet : il ne démontre aucun théorème du texte et ne recompile
+pas le lac — le pont vaut vérification de correspondance, pas preuve.
+
 ## Installation — pratique, tous niveaux
 
 Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
@@ -153,7 +170,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 
 | Usage | Dépendances |
 |---|---|
-| GROTH-05b, GROTH-07 (Python) et GROTH-08 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API |
+| GROTH-05b, GROTH-07 (Python), GROTH-08 et GROTH-09 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 lit en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signale quand elle ne l'est pas |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |

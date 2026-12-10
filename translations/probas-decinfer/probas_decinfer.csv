@@ -3751,7 +3751,7 @@ Console.WriteLine(""  = : L'importance reste proche du prior"");",,,,,,,,42d69f2
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,8c3d3548,markdown,fr,d6e3974ce01b0d99,"### Lecture : élicitation contre révélation — deux sources de poids, deux vérités
 
 Le tableau confronte deux manières d'obtenir les poids du même décideur. Les **swing weights** (méthode des points) viennent d'une élicitation directe : Sécurité 35,7 %, Prix 32,1 % — ce que le décideur *dit*. L'inférence bayésienne observe 5 choix répétés et révèle : Sécurité 44,4 %, Prix 33,3 % — ce que le décideur *fait*. L'écart n'est pas une erreur de mesure : c'est l'écart classique entre préférence déclarée et préférence révélée, ici quantifié attribut par attribut. La mécanique est la conjugaison **Dirichlet–multinomiale** : prior uniforme (1,1,1,1) + comptage des choix (2 prix, 3 sécurité) = posterior (3,4,1,1) — lisible sans calcul, comme le Beta-Bernoulli du notebook précédent. Réserve honnête : **cinq observations** laissent un posterior très plat (Consommation et Confort retombent à 11,1 % sans avoir jamais été choisis — sont-ils négligeables, ou simplement jamais décisifs dans les choix proposés ?) ; l'inférence gagne à être nourrie.",,,,,,,,d6e3974ce01b0d99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,14d58a7b,code,fr,8e5550688f6e7691,"// Factor graph du modele d'apprentissage bayesien des poids
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,14d58a7b,code,fr,8065ede95aaae087,"// Factor graph du modele d'apprentissage bayesien des poids
 
 // Recreer un modele simplifie pour illustration
 double[] pcFG = { 1.0, 1.0, 1.0, 1.0 };
@@ -3764,6 +3764,7 @@ obsFG[obsRangeFG] = Variable.Discrete(poidsFG).ForEach(obsRangeFG);
 obsFG.ObservedValue = new[] { 0, 1, 1 };
 
 var enginePoidsFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(enginePoidsFG, ""DecInfer-03-Multi-Attribute-enginePoidsFG"");
 enginePoidsFG.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 
 // Rendu SVG reel du factor graph via Graphviz (meme demarche que Infer-3 / Infer-4).
@@ -3781,7 +3782,7 @@ Console.WriteLine(""  - La variable latente `poids` (simplex de dimension 4) est
 Console.WriteLine(""  - Chaque observation Discrete (choix_observes) conditionne ce prior."");
 Console.WriteLine(""  - Le posterior Dirichlet(2 3 1 1) traduit les 3 choix observes (index 1 dominant)."");
 
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,8e5550688f6e7691,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-03-Multi-Attribute-enginePoidsFG"").Display();",,,,,,,,8065ede95aaae087,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,43c800a8,markdown,fr,70f47346b83fb911,"## Exercice 4 : Decision Multi-Critères avec Incertitude
 
 ### Objectif
@@ -4681,7 +4682,7 @@ Le modèle Infer.NET ci-dessus peut être visualise sous forme de **factor graph
 - **Facteurs** (noeuds carres) : prior Bernoulli, likelihood conditionnelle
 
 La cellule suivante genere et affiche le factor graph si Graphviz est disponible.",,,,,,,,764d1dbae1600ba0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,1fbe36f1,code,fr,285461a9da80f60e,"// Generation et affichage du factor graph pour le reseau de diagnostic
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,1fbe36f1,code,fr,8587050a7a78197f,"// Generation et affichage du factor graph pour le reseau de diagnostic
 // Le modele Maladie -> Test est un exemple classique de reseau bayesien a deux noeuds
 
 Variable<bool> maladieDN = Variable.Bernoulli(0.15).Named(""Maladie"");
@@ -4694,6 +4695,7 @@ using (Variable.IfNot(maladieDN))
 
 // Configurer le moteur pour generer le factor graph
 InferenceEngine engineDN = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineDN, ""DecInfer-04-Decision-Networks-engineDN"");
 engineDN.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineDN.ShowFactorGraph = true;
 
@@ -4703,7 +4705,7 @@ Console.WriteLine($""Prior : P(Maladie) = {postDN.GetProbTrue():P1}"");
 Console.WriteLine();
 
 // Afficher le factor graph inline si disponible
-FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");",,,,,,,,285461a9da80f60e,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(700, modelScope: ""DecInfer-04-Decision-Networks-engineDN"").Display();",,,,,,,,8587050a7a78197f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,6156a898,markdown,fr,a86c264948d3b5c8,"### Interprétation du résultat de visualisation
 
 **Sortie obtenue** : `P(Maladie) = Bernoulli(0,15)`
@@ -4916,7 +4918,7 @@ Infer.NET calcule les **esperances** de ces distributions pour le scoring MAUT.
 | **Analyse de sensibilite** | Varier les poids pour voir si la decision change |
 | **Dominance stochastique** | Comparer les distributions completes, pas seulement les moyennes |
 | **Information supplementaire** | Modéliser une étude de terrain comme source d'information |",,,,,,,,92ba8c3491f0d36f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,0f297608,code,fr,677fdc254913882a,"// Generation du factor graph pour le modele MAUT d'un site (Site B comme exemple)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,0f297608,code,fr,9b02ad9596e91624,"// Generation du factor graph pour le modele MAUT d'un site (Site B comme exemple)
 // Ce modele montre 3 variables independantes : Cout, Securite, Nuisances
 
 Variable<double> coutMAUT = Variable.GaussianFromMeanAndVariance(300, 5000).Named(""Cout_SiteB"");
@@ -4924,6 +4926,7 @@ Variable<double> secMAUT = Variable.Beta(5, 5).Named(""Securite_SiteB"");
 Variable<double> nuisMAUT = Variable.GaussianFromMeanAndVariance(1, 0.5).Named(""Nuisances_SiteB"");
 
 var engineMAUT = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineMAUT, ""DecInfer-04-Decision-Networks-engineMAUT"");
 engineMAUT.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineMAUT.ShowFactorGraph = true;
 
@@ -4939,7 +4942,7 @@ Console.WriteLine($""  Nuisances ~ Gaussian({postNuis.GetMean():F1}, {Math.Sqrt(
 Console.WriteLine();
 
 // Afficher le factor graph
-FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");",,,,,,,,677fdc254913882a,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(700, modelScope: ""DecInfer-04-Decision-Networks-engineMAUT"").Display();",,,,,,,,9b02ad9596e91624,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,8d7fff68,markdown,fr,e6b33b38e0c46c67,"### Exercice 3 : Réseau de decision avec Infer.NET - Assurance qualité
 
 Une usine fabrique des composants electroniques. Chaque lot peut contenir des **pieces defectueuses** (variable de chance inobservable directement). L'agent de qualité peut :
@@ -7664,21 +7667,22 @@ La decision ""Remplacer Disque"" est robuste car :
 - P(Disque) = 78.3% → action optimale dans le cas le plus probable
 - Coût modere (-150) si c'etait OK
 - Evite le coût catastrophique (-1000) de ne rien faire si c'est Disque",,,,,,,,183d8bf2c65b15e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,bb2b66d2,code,fr,9815461a7c9d32ae,"// Visualisation du graphe de facteurs du systeme expert multi-sources.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,bb2b66d2,code,fr,b08b5726c0b1b13e,"// Visualisation du graphe de facteurs du systeme expert multi-sources.
 // 1) Infer.NET n'ecrit le .gv qu'a la PREMIERE compilation d'un moteur : on recree
 //    un moteur neuf (engineExpertFG) avec ShowFactorGraph = true avant la 1ere inference.
 // 2) Le rendu suppose Graphviz (dot) installe et dans le PATH.
 
 // (b) Recreer un moteur avec ShowFactorGraph = true AVANT la 1ere inference
 var engineExpertFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineExpertFG, ""DecInfer-06-Expert-Systems-engineExpertFG"");
 engineExpertFG.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineExpertFG.Algorithm = new ExpectationPropagation();
 engineExpertFG.ShowFactorGraph = true;
 engineExpertFG.Infer<Discrete>(panne);
 
 // (c) Afficher le graphe de facteurs
-FactorGraphHelper.GetLatestFactorGraphHtml(900).DisplayAs(""text/html"");
-",,,,,,,,9815461a7c9d32ae,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(900, modelScope: ""DecInfer-06-Expert-Systems-engineExpertFG"").Display();
+",,,,,,,,b08b5726c0b1b13e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,71adeaf1,markdown,fr,5a6576a3399d0616,"### Analyse du graphe de facteurs du système expert
 
 Le graphe de facteurs ci-dessus visualise la structure du modèle bayesien :
@@ -9569,13 +9573,14 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5d
 - L'agent ne connait pas l'etat exact (position du tigre)
 - Il maintient une **distribution de croyance** (belief)
 - La decision optimale depend du belief, pas de l'etat réel",,,,,,,,513f73d65ea76245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe0ab144,code,fr,f83399f81dfc41ba,"// Visualisation du factor graph pour le modèle de maintenance predictive
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe0ab144,code,fr,8ac2208ee5ceef83,"// Visualisation du factor graph pour le modèle de maintenance predictive
 // En activant ShowFactorGraph, Infer.NET genere un fichier .gv
 
 Console.WriteLine(""=== Factor Graph du Modèle de Maintenance ===\n"");
 
 // Creer un modèle simple pour visualiser la structure
 var engineViz = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineViz, ""DecInfer-07-Sequential-engineViz"");
 engineViz.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 
 if (ShowFactorGraph)
@@ -9608,13 +9613,13 @@ Console.WriteLine($""Posterior apres observation 'anormal': {vizPosterior}"");
 // Afficher le factor graph si disponible
 if (ShowFactorGraph && FactorGraphHelper.IsGraphvizAvailable())
 {
-    FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");
+    FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-07-Sequential-engineViz"").Display();
 }
 else if (ShowFactorGraph)
 {
     Console.WriteLine(""\nNote: Installez Graphviz pour visualiser le factor graph."");
     Console.WriteLine(""Fichier .gv genere dans le repertoire courant."");
-}",,,,,,,,f83399f81dfc41ba,,,,,,,,,,,,,,,
+}",,,,,,,,8ac2208ee5ceef83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ad02a50d,markdown,fr,ff614dac6204fdd2,"## 10bis. Belief State Updates avec Infer.NET
 
 L'exemple précédent calculait les mises a jour du belief ""a la main"". Avec Infer.NET, on peut automatiser cette inference bayesienne, ce qui devient precieux pour des modèles plus complexes.
@@ -10080,18 +10085,19 @@ Console.WriteLine($""  => Le moteur recouvre la forme analytique (cas conjugue f
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-2a769548,markdown,fr,547cd0f0bd6748c8,"### 3.1 Graphe de facteurs du bras (Prong-A)
 
 Le même modèle, rendu en graphe de facteurs par Graphviz via le `FactorGraphHelper` (pattern de la série, cf [DecInfer-02](DecInfer-02-Utility-Money.ipynb), [DecInfer-03](DecInfer-03-Multi-Attribute.ipynb)). Le noeud `theta` (Beta) alimente les facteurs Bernoulli des observations.",,,,,,,,547cd0f0bd6748c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-702b3d96,code,fr,646b98874f61aaee,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-702b3d96,code,fr,5ac31512bb9a2fac,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
 var thetaFG = Variable.Beta(1.0, 1.0).Named(""theta"");
 Range rFG = new Range(6).Named(""tirages"");
 var trialFG = Variable.Array<bool>(rFG).Named(""recompenses"");
 using (Variable.ForEach(rFG)) { trialFG[rFG] = Variable.Bernoulli(thetaFG); }
 var engFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engFG, ""DecInfer-08-Thompson-Sampling-engFG"");
 engFG.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 engFG.ShowProgress = false;
 engFG.ShowFactorGraph = true;
 var _fg = engFG.Infer<Beta>(thetaFG);
 Console.WriteLine(""Modele Beta-Bernoulli : theta (Beta) -> 6 facteurs Bernoulli (un par tirage observe)."");
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,646b98874f61aaee,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-08-Thompson-Sampling-engFG"").Display();",,,,,,,,5ac31512bb9a2fac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-50c9bbca,markdown,fr,a78595ec6489a6db,"### 3.2 Convergence du posterior
 
 A mesure que les observations s'accumulent, le posterior se concentre autour de la vraie moyenne. Le moteur recalcule le posterior a chaque lot d'observations.",,,,,,,,a78595ec6489a6db,,,,,,,,,,,,,,,
@@ -13453,3 +13459,16 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.i
 - Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
 - Russell & Norvig : AI, Chapter 16.6
 - Howard (1966) : Information Value Theory",,,,,,,,8e9ade41370e8034,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,applications-05,markdown,fr,68de287775e19372,"### Les quatre applications côte à côte
+
+Le carnet a déroulé quatre applications concrètes. Le tableau ci-dessous les met côte à côte, avec les valeurs que la cellule récapitulative imprime (`=== Tableau Recapitulatif : Valeur de l'Information ===`).
+
+| Application | Test | EVPI | EVSI | Efficacité | Verdict |
+|---|---|---|---|---|---|
+| Pétrole | Test sismique avant forage | 390 000 EUR | 253 000 EUR brut, **203 000 EUR net** | 65 % | Rentable |
+| Chasse au trésor | Détecteur de métal | 20 EUR | **7,8 EUR** | 39 % | Modérément utile |
+| Médecine, 3 états | Tests successifs (test rapide) | 355 EUR | 155 EUR | 44 % | **Dépistage rapide optimal** : rapport coût-efficacité de 3,1 EUR par EUR investi |
+| Médecine, maladie rare | Test 95/90 | 215 EUR | **0 EUR** | 0 % | Inutile même gratuit : le prior trop extrême ne se déplace pas |
+
+Deux lectures se dégagent de cette vue d'ensemble. L'**efficacité** (`EVSI / EVPI`) classe les tests par qualité d'information, mais elle ne tranche pas seule. Pour la médecine à 3 états, le récapitulatif imprime un second test que ce tableau ne retient pas : l'IRM, plus informative (EVSI de 273 EUR, 77 % d'efficacité) mais **non rentable**, son coût de 500 EUR dépassant sa valeur. Le test rapide, à 44 %, offre au contraire le meilleur rapport coût-efficacité — c'est le **dépistage rapide** qui est optimal. Et un test peut être informatif sans aucune valeur : sur la maladie rare, même gratuit, l'EVSI reste à 0 parce que le signal ne change jamais la décision.
+",,,,,,,,68de287775e19372,,,,,,,,,,,,,,,

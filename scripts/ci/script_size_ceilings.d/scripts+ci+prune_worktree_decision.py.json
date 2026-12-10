@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/prune_worktree_decision.py",
+  "lines": 883,
+  "note": "Module NEUF de #26364 (tranche T7) : la couche de DECISION de la purge des worktrees, extraite de `scripts/ci/prune_merged_worktrees.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees sur des fixtures enregistrees dans `scripts/tests/test_prune_worktree_decision.py`. Il porte son propre plafond (883 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele pr_gate_wait, meme tranche ; nit_markers #27882). Un organe propose, il ne fait pas autorite : ce module ne rend AUCUN code de sortie et AUCUN verdict de worktree ; `prune_merged_worktrees.main` reste le seul a decider du code de sortie, et `diagnose_worktree` le seul a decider d'un worktree. Tranche du rendu (#26364, second passage) : le rendu texte de la sortie y est desormais porte, teste dans scripts/tests/test_prune_worktree_render.py ; le plafond est releve en consequence, l organe baissant de 4723 a 4569 lignes."
+}

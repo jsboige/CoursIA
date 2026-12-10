@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: f3d06344623eb96044cb3167d91b103753f122de
+csharp_sha: de5eec940b7a90dbf90a7e0eb772a4178647be8b
+content_python_sha: 2ca7c3759c0cbc39878b9d5568c160fb8ec415b5458937cd4dc5d7a0b1e5258b
+content_csharp_sha: d19a1edc0ce2e6fbd9f54ab4a53ddc63d85eb7df0c7d724bd8ed58de24e33c6a
+reason: 'Correctifs markdown du pied (oracle dlx_certificates.py nomme par son chemin
+  reel, lien de « La suite du volet » vers la section 11 de Sudoku-08 Python) cote
+  Python et C# ; divergence des liens croises declaree dans le yaml de paire ; cellules
+  de code et sorties inchangees — rescelle apres correctifs de revue (c0308, #19297).'
+audit_kind: manual
