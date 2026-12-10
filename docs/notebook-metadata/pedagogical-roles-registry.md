@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-30
+> REFERENCE — vivante — dernière révision 2026-12-07
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -60,6 +60,95 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
   role: method_demo
   justification: "bake-off de méthode (benchmarks multi-configs), pas un exercice ; projet csproj reconstruit in-notebook (cell 3, #15570), modèle résolu relatif au harnais TOOLS — 0 chemin _scratch en code"
 ```
+
+## 3a. Série NLP — rôles relus firsthand (2026-12-07)
+
+Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#, lus firsthand. Les sections et stubs d’exercices (`TODO`) appuient le classement `open_subject`. Les index de cellules cités sont ceux du notebook à cette date ; les cellules d’exercice peuvent contenir des sorties de contrôles, qui ne sont pas prises pour des solutions.
+
+```yaml
+- notebook_path: NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb
+  role: open_subject
+  justification: "Sections 9, exercices 1-3 : lemmes, sujets elliptiques et recherche morphosyntaxique ; stubs aux cellules 39, 41, 43."
+
+- notebook_path: NLP/02_NGrammes_Modeles_De_Langue.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité jusqu’à n=4 ; stubs aux cellules 18, 28, 38."
+
+- notebook_path: NLP/03_CRF_Etiquetage_Sequentiel.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : décodage marginal, balayage d’hyperparamètres et feature gazetteer ; stubs aux cellules 45, 47, 49."
+
+- notebook_path: NLP/04_PCFG_CYK_Parsing.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : lissage des règles, comptage des dérivations et renforcement de la lecture nominale ; stubs aux cellules 26, 39, 44."
+
+- notebook_path: NLP/05-HMM-Viterbi.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : backward/MPM, balayage du lissage alpha et extension du corpus avec « couche » ; stubs aux cellules 32, 37, 42."
+
+- notebook_path: NLP/06-Recherche-Information-TFIDF-BM25.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : recalculer idf, calculer une contribution BM25 et implémenter Recall@k ; stubs aux cellules 26, 28, 30, sans sortie de stub."
+
+- notebook_path: NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : co-occurrence, PPMI et voisins cosinus ; stubs aux cellules 16, 18, 20, sans sortie de stub."
+
+- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : vérification du gradient skip-gram, échantillonnage négatif pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
+
+- notebook_path: NLP/09-FastText-Subword-Vectors.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût du vocabulaire de sous-mots ; stubs aux cellules 12, 20, 26."
+
+- notebook_path: NLP/10-Classement-Texte-NaiveBayes-FromScratch.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : variante Bernoulli, explication d’une prédiction et mesure après retrait des mots vides ; stubs aux cellules 10, 15, 20."
+
+- notebook_path: NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : mini-lots, banc déséquilibré et bigrammes avec régularisation ; stubs aux cellules 14, 19, 24."
+
+- notebook_path: NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : vocabulaire/OOV, lissage add-k et courbes de perplexité ; stubs aux cellules 18, 28, 38."
+
+- notebook_path: NLP/04_PCFG_CYK_Parsing-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : lissage add-one, comptage des dérivations et extension du treebank ; stubs aux cellules 26, 40, 45."
+
+- notebook_path: NLP/05-HMM-Viterbi-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : backward/MPM, balayage alpha et extension du corpus ; stubs aux cellules 32, 37, 42."
+
+- notebook_path: NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : recalculer IDF, contribution BM25 et Recall@k ; stubs aux cellules 13, 24, 32."
+
+- notebook_path: NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
+  role: open_subject
+  justification: "Sections 3, 6 et 8 demandent co-occurrence, PPMI et classement de voisins ; stubs aux cellules 10, 18, 23, avec sorties de garde présentes."
+
+- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : gradient skip-gram, échantillonnage pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
+
+- notebook_path: NLP/09-FastText-Subword-Vectors-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût des sous-mots ; stubs aux cellules 12, 20, 26."
+
+- notebook_path: NLP/10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : Bernoulli, contributions lexicales et mots vides ; stubs aux cellules 10, 15, 20."
+
+- notebook_path: NLP/11-Classement-Texte-RegressionLogistique-FromScratch-CSharp.ipynb
+  role: open_subject
+  justification: "Exercices 1-3 : mini-lots, banc déséquilibré et bigrammes ; stubs aux cellules 14, 19, 24."
+
+```
+
+Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le carnet `NLP/gateway/hmm-viterbi-service.ipynb` est un compagnon de service distinct, hors de ces 20 entrées : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n’est inféré pour ce carnet hors périmètre.
 
 ## 4. Extension du registre
 

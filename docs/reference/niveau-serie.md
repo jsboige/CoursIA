@@ -1,6 +1,6 @@
 # Règle de niveau de série — quand un dossier mérite d'exister
 
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-08
 
 **S'applique à** : toute création, suppression ou renommage d'un dossier porteur de carnets sous `MyIA.AI.Notebooks/`.
 **Origine** : issue #24197 (« Curriculum : consistance et clarté des séries », mandat direct du mainteneur du 2026-11-02), sections B et C. Son livrable 2 demande « une règle de niveau, courte et citable, pour B et pour C ».
@@ -32,7 +32,7 @@ Un carnet posé à la racine d'une série est **légitime** quand le README de c
 
 Une série **plate** — tous ses carnets à la racine, sans dossier intermédiaire — n'est pas un défaut : c'est un choix de niveau, et il se dit. Le README de la série annonce que la série est plate et dit pourquoi (le sujet est commun, la numérotation est continue, aucun sous-arc ne se dessine).
 
-> État (mesuré sur `origin/main` au 2026-11-13) : les séries plates sont **Sudoku** (39/39 carnets à la racine), **Complexity** (26/26) et **NLP** (12/12) ; les trois déclarent leur platitude dans leur README. RL (29/40 à la racine + sous-série PostTraining) et GameTheory (101/142 + sous-séries) ne sont pas plates — leur structure est déclarée par leurs sous-séries, la règle 2 ne leur demande rien.
+> État (mesuré sur `origin/main` au 2026-11-13, puis réconcilié avec l'arbre de la PR #31002) : les séries plates sont **Sudoku** (39/39 carnets à la racine) et **Complexity** (26/26). **NLP n'est pas plate** : 11 carnets numérotés à la racine, plus un carnet de service dans `gateway/`, hors parcours pédagogique. Son README distingue désormais le parcours principal et ce compagnon de service ; il ne déclare pas une série plate. RL (29/40 à la racine + sous-série PostTraining) et GameTheory (101/142 + sous-séries) ne sont pas plates — leur structure est déclarée par leurs sous-séries, la règle 2 ne leur demande rien.
 
 ## Règle 3 — la série jumelle
 
