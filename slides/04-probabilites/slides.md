@@ -638,107 +638,57 @@ class: fig
 
 # Construction dans l’ordre M, J, A, B, E
 
-<TeachingStep placement="end" size="md">
+<TeachingStep placement="end" size="md" class="f1-fusion">
 
 **Supposons qu’on choisisse l’ordre M, J, A, B, E**
 
-- $P(J \mid M) = P(J)$ ?
-
-<template #visual>
-<img src="./images/img_013.png" alt="Construction dans l'ordre M, J, A, B, E — étape 1 : MaryCalls puis JohnCalls" />
-</template>
-
-</TeachingStep>
-
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
+<v-click at="1">
 
 - $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ?
 
-<template #visual>
-<img src="./images/img_014.png" alt="Ordre M, J, A, B, E — étape 2 : JohnCalls dépend de MaryCalls" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="2">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
 - $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
-- $P(B \mid A, J, M) = P(B \mid A)$ ?
-- $P(B \mid A, J, M) = P(B)$ ?
 
-<template #visual>
-<img src="./images/img_015.png" alt="Ordre M, J, A, B, E — étape 3 : Alarm dépend de JohnCalls et MaryCalls" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="3">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
 - $P(B \mid A, J, M) = P(B \mid A)$ ? **Oui**
 - $P(B \mid A, J, M) = P(B)$ ? **Non**
-- $P(E \mid B, A, J, M) = P(E \mid A)$ ?
-- $P(E \mid B, A, J, M) = P(E \mid A, B)$ ?
 
-<template #visual>
-<img src="./images/img_016.png" alt="Ordre M, J, A, B, E — étape 4 : Burglary ne dépend que d'Alarm" />
-</template>
+</v-click>
 
-</TeachingStep>
+<v-click at="4">
 
----
-layout: default
-class: fig
----
-
-# Construction dans l’ordre M, J, A, B, E
-
-<TeachingStep placement="end" size="md">
-
-**Supposons qu’on choisisse l’ordre M, J, A, B, E**
-
-- $P(J \mid M) = P(J)$ ? **Non**
-- $P(A \mid J, M) = P(A \mid J)$ ? $P(A \mid J, M) = P(A)$ ? **Non**
-- $P(B \mid A, J, M) = P(B \mid A)$ ? **Oui**
-- $P(B \mid A, J, M) = P(B)$ ? **Non**
 - $P(E \mid B, A, J, M) = P(E \mid A)$ ? **Non**
 - $P(E \mid B, A, J, M) = P(E \mid A, B)$ ? **Oui**
 
+</v-click>
+
+<v-click at="5">
+
 Sachant que l’alarme sonne, apprendre un cambriolage rend le séisme moins probable : Earthquake garde deux parents.
 
+</v-click>
+
 <template #visual>
-<img src="./images/img_017.png" alt="Ordre M, J, A, B, E — réseau final : Earthquake dépend d'Alarm et de Burglary" />
+<div class="fusion-images">
+<img v-click="[1, 2]" src="./images/img_013.png" alt="Construction dans l'ordre M, J, A, B, E — étape 1 : MaryCalls puis JohnCalls" />
+<img v-click="[2, 3]" src="./images/img_014.png" alt="Ordre M, J, A, B, E — étape 2 : JohnCalls dépend de MaryCalls" />
+<img v-click="[3, 4]" src="./images/img_015.png" alt="Ordre M, J, A, B, E — étape 3 : Alarm dépend de JohnCalls et MaryCalls" />
+<img v-click="[4, 5]" src="./images/img_016.png" alt="Ordre M, J, A, B, E — étape 4 : Burglary ne dépend que d'Alarm" />
+<img v-click="5" src="./images/img_017.png" alt="Ordre M, J, A, B, E — réseau final : Earthquake dépend d'Alarm et de Burglary" />
+</div>
 </template>
+
+<style>
+.f1-fusion :deep(.ts-visual) { display: grid; grid-template: 1fr / 1fr; }
+.f1-fusion :deep(.fusion-images) { display: grid; grid-template: 1fr / 1fr; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.f1-fusion :deep(.fusion-images img) { grid-area: 1 / 1; align-self: center; justify-self: center; width: 100%; max-height: 100%; object-fit: contain; }
+</style>
 
 </TeachingStep>
 
@@ -1426,59 +1376,41 @@ class: fig
 
 # Indépendance conditionnelle dans un HMM
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
+<TeachingStep placement="below" size="lg" class="fig-xl f2-fusion">
 
 - **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent.
 
-<template #visual>
-<img src="./images/img_054.png" alt="HMM : l'état présent sépare les états passés des états futurs" />
-</template>
+<v-click at="1">
 
-</TeachingStep>
+- Le processus caché est markovien : le futur dépend du passé seulement par l’état présent.
 
----
-layout: default
-class: fig
----
+</v-click>
 
-# Indépendance conditionnelle dans un HMM
+<v-click at="2">
 
-<TeachingStep placement="below" size="lg" class="fig-xl">
+- L’observation courante est indépendante du reste sachant l’état courant.
 
-- **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent ;
-  - l’observation courante est indépendante de tout le reste sachant l’état courant.
+</v-click>
 
-<template #visual>
-<img src="./images/img_055.png" alt="HMM : l'observation courante ne dépend que de l'état courant" />
-</template>
+<v-click at="3">
 
-</TeachingStep>
-
----
-layout: default
-class: fig
----
-
-# Indépendance conditionnelle dans un HMM
-
-<TeachingStep placement="below" size="lg" class="fig-xl">
-
-- **Un HMM a deux propriétés d’indépendance importantes :**
-  - le processus caché est markovien : le futur ne dépend du passé qu’à travers le présent ;
-  - l’observation courante est indépendante de tout le reste sachant l’état courant.
-- **Quiz** : les observations sont-elles indépendantes entre elles quand on n’observe rien ?
-
-<v-click>
-
-- **Réponse : non.** Sans évidence, les observations restent corrélées à travers la chaîne cachée : voir $E_1$ renseigne sur $X_1$, donc sur $X_2$, donc sur $E_2$.
+- **Quiz :** sans évidence, les observations sont-elles indépendantes ? **Non.** Elles communiquent par la chaîne cachée : $E_1$ renseigne sur $X_1$, donc sur $X_2$, donc sur $E_2$.
 
 </v-click>
 
 <template #visual>
-<img src="./images/img_056.png" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+<div class="fusion-images">
+<img v-click="[1, 2]" src="./images/img_054.png" alt="HMM : l'état présent sépare les états passés des états futurs" />
+<img v-click="[2, 3]" src="./images/img_055.png" alt="HMM : l'observation courante ne dépend que de l'état courant" />
+<img v-click="3" src="./images/img_056.png" alt="HMM : les observations communiquent à travers la chaîne des états cachés" />
+</div>
 </template>
+
+<style>
+.f2-fusion :deep(.ts-visual) { display: grid; grid-template: 1fr / 1fr; }
+.f2-fusion :deep(.fusion-images) { display: grid; grid-template: 1fr / 1fr; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.f2-fusion :deep(.fusion-images img) { grid-area: 1 / 1; align-self: center; justify-self: center; width: 100%; max-height: 100%; object-fit: contain; }
+</style>
 
 </TeachingStep>
 
