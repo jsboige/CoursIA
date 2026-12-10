@@ -86,7 +86,17 @@ jobs:
     # heberge, sans toucher ce fichier. Limite : runs-on se resout a la
     # creation du job, les runs deja en file ne bougent pas.
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
-    timeout-minutes: 5
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 5 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 min contre un plafond de 10 ; 5,1 / 5,08
+    # min contre un plafond de 5). Une annulation au plafond ne dit rien de
+    # la duree REELLE du job : le ratio reporte (jusqu'a x15,37) est donc un
+    # PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires).
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4

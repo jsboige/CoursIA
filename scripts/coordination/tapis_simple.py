@@ -6,16 +6,23 @@ n'ont pas [...] une date de reprise explicitement plus tardive », puis « à
 [poids] égal, les issues les plus anciennes et les issues de consolidation
 devraient être servies en premier ».
 
-Une seule cle, la date depuis laquelle l'issue attend :
+Une seule cle, l'echeance (D.2 de #29540) :
 
-- la date de fusion de sa derniere PR **effective** -- le canon de
+- base : la date de fusion de sa derniere PR **effective** -- le canon de
   ``service_effectif.py`` : ``#N`` du titre (convention ``Type(scope,#N)``),
   ``Closes|Fixes|Resolves|Part of #N`` du corps, ou lien de fermeture GitHub
-  (``closingIssuesReferences``) ;
-- sans PR effective, sa date de creation.
+  (``closingIssuesReferences``) ; sans PR effective, sa date de creation ;
+- echeance : base + cadence -- 7 jours, ou celle du tampon -- ou la date de
+  reprise du tampon si elle est plus tardive.
 
-L'attente la plus longue passe en tete. A egalite (meme jour d'attente), une
-issue labellisee ``consolidation`` passe d'abord, puis la plus ancienne.
+L'echeance la plus ancienne passe en tete : sans tampon, c'est l'attente la plus
+longue, le decalage etant uniforme. A egalite (meme jour d'echeance), une issue
+labellisee ``consolidation`` passe d'abord, puis la plus ancienne.
+
+Tirage conservatif (D.4, point 2) : une echeance pas encore passee est **non
+echue**. Elle n'entre dans une liste qu'apres toutes les echues de cette liste,
+et seulement s'il reste de la place -- une issue avancee dans sa cadence ne
+passe devant aucune issue en souffrance. Le texte du tirage la marque.
 
 Ce qui ne compte pas : une simple mention ``#N`` dans un corps de PR, une
 reference croisee, une PR ouverte ou fermee sans fusion, un claim, un tirage,
@@ -27,14 +34,18 @@ Seule retenue : le tampon d'avancement, la date de reprise explicite. Depuis
 #29540 (T2), c'est le **tampon public** ``[TAMPON]``, en commentaire de l'issue
 (``tapis_tampon.py``), pose par les trois sieges de coordination ; il prevaut
 sur la date du Project des decisions (``planifier``), qui n'est plus l'etat du
-tapis. Il ne donne aucune priorite. Deux exclusions, par label :
+tapis. Il ne donne aucune priorite : seul ``prochain:`` a venir retient (avec
+``attend:``) ; ``cadence:`` deplace l'echeance sans retenir. Deux exclusions, par
+label :
 ``candidate-delivered`` (l'urne de cloture, rendue a part) et ``pause``. Les
 EPIC sont rendus dans une liste a part, ``conteneurs`` : leur tour venu, le
 coordinateur leur decoupe une issue fille.
 
 La **pose** -- ecrire une decision, dans le Project des decisions ou en marqueur
 ``[TAMPON]`` -- vit dans ``tapis_pose.py`` : ce module lit et ordonne, l'autre
-ecrit. La ligne de commande reste celle-ci, qui delegue.
+ecrit. Le texte du tirage est rendu par ``tapis_simple_texte.py`` (extraction
+pour tenir le plafond des lignes), re-exporte ici sous ``texte``. La ligne de
+commande reste celle-ci, qui delegue.
 
 L'historique des PR fusionnees vit dans ``store_dir()/historique.json`` : une
 remontee unique (les PR creees jusqu'a la plus vieille issue ouverte, par pages
@@ -77,12 +88,25 @@ except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_tampon
 
 try:
+    # La table des parents (lecture GraphQL, #29540 residu 3).
+    import tapis_parents
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_parents
+
+try:
     # La pose (ecriture). Importe ici, comme les autres freres : c'est cette
     # identite que ``main`` emploie, et un test qui remplace une fonction doit
     # viser ``tapis_simple.tapis_pose``, pas une seconde copie du module.
     import tapis_pose
 except ImportError:  # importe en paquet : coordination.tapis_simple
     from coordination import tapis_pose
+
+try:
+    # La sortie texte du tirage (le rendu de ``tirer``) : extraite pour tenir le
+    # plafond des scripts neufs. Le frere n'importe jamais ce module.
+    import tapis_simple_texte
+except ImportError:  # importe en paquet : coordination.tapis_simple
+    from coordination import tapis_simple_texte
 
 DEPOT = "jsboige/CoursIA"
 LABELS_URNE = {"candidate-delivered"}
@@ -273,26 +297,52 @@ def attente(issue: dict, par_issue: dict[int, list],
             parents: dict[int, int | None] | None = None) -> tuple[str, int | None]:
     """Depuis quand l'issue attend -- le canon ``service_effectif.attente``
     (#29540, T1) : sa derniere PR effective, ou celle d'une de ses filles
-    (mandat du 19/11), sinon sa creation. Le tirage ne passe pas encore la
-    table des parents : la propagation dans la CLE est la tranche T2."""
+    (mandat du 19/11), sinon sa creation. ``parents`` (fille -> parent) vient de
+    ``lister_parents`` ; sans elle, seule la PR de l'issue compte."""
     return service_effectif.attente(issue, par_issue, parents)
 
 
-def cle_de_tri(issue: dict, par_issue: dict[int, list]) -> tuple[str, int, str, int]:
-    """Le jour d'attente, puis la consolidation, puis la creation (mandat du 30/11)."""
-    depuis, _ = attente(issue, par_issue)
-    return (depuis[:10], 0 if est_consolidation(issue) else 1,
+CADENCE_DEFAUT_J = 7
+
+
+def echeance_de(issue: dict, par_issue: dict[int, list],
+               parents: dict[int, int | None] | None = None,
+               decision: dict | None = None) -> str:
+    """L'echeance de l'issue, a minuit (D.2 de #29540) :
+    ``max(tampon.prochain, base + cadence)``. La base est son attente -- derniere
+    PR effective, ou celle d'une fille, sinon creation ; la cadence est celle du
+    tampon, sinon ``CADENCE_DEFAUT_J``. Le tampon deplace l'echeance ; il ne
+    compte jamais comme avancee."""
+    base, _ = attente(issue, par_issue, parents)
+    decision = decision or {}
+    e = plus_jours(base, int(decision.get("cadence") or CADENCE_DEFAUT_J))
+    prochain = decision.get("prochain")
+    if prochain:
+        e = max(e, str(prochain)[:10] + "T00:00:00Z")
+    return e
+
+
+def cle_de_tri(issue: dict, par_issue: dict[int, list],
+               parents: dict[int, int | None] | None = None,
+               decisions: dict[int, dict] | None = None) -> tuple[str, int, str, int]:
+    """Le jour de l'echeance, puis la consolidation, puis la creation (D.2)."""
+    e = echeance_de(issue, par_issue, parents, (decisions or {}).get(issue["number"]))
+    return (e[:10], 0 if est_consolidation(issue) else 1,
             issue.get("createdAt") or "", issue["number"])
 
 
 def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
-    """Date avant laquelle le tampon retient l'issue, ou ``None``.
+    """Date avant laquelle le tampon retient l'issue, ou ``None`` (D.2, ``retenue``).
 
-    Une date ``prochain`` vaut tant que l'issue n'a pas recu de PR effective
-    depuis : une PR fusionnee a la date ou apres consomme la decision. Une
-    ``cadence`` (jours) prend alors le relais : l'issue est retenue jusqu'a
-    derniere PR + cadence. Le tampon ne donne aucune priorite : echu, l'issue
-    reprend sa place.
+    Seule la date de reprise retient : ``prochain:`` encore devant la derniere PR
+    effective, ou ``attend:``, qui pose la sentinelle -- ``attend:`` n'est pas lu
+    ici : ``tapis_tampon.decision`` le traduit en ``prochain: JAMAIS`` tant que sa
+    condition est ouverte, et ne pose aucun ``prochain`` quand elle est levee ;
+    il arrive donc dans le champ ``prochain``, le seul que cette fonction lise.
+    Une date ``prochain`` qu'une PR effective a rattrapee ne retient plus. La
+    ``cadence`` ne retient jamais : elle deplace l'echeance (``echeance_de``) --
+    une issue avancee dans sa cadence reste servable, apres toutes les echues
+    (D.4). Le tampon ne donne aucune priorite : echue, l'issue reprend sa place.
     """
     if not decision:
         return None
@@ -301,9 +351,6 @@ def echeance(decision: dict | None, derniere_pr: str | None) -> str | None:
         p = str(prochain)[:10] + "T00:00:00Z"
         if not derniere_pr or derniere_pr < p:
             return p
-    cadence = decision.get("cadence")
-    if cadence and derniere_pr:
-        return plus_jours(derniere_pr, int(cadence))
     return None
 
 
@@ -311,9 +358,15 @@ def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneur
              decisions: dict[int, dict] | None = None, maintenant: str | None = None,
              exact: Callable[[dict], bool] | None = None,
              prs_ouvertes: dict[int, list[int]] | None = None,
+             parents: dict[int, int | None] | None = None,
              ) -> tuple[list[dict], list[dict], list[int]]:
     """Rend les ``n`` premiers grains, les ``n_conteneurs`` premiers conteneurs et les
-    issues retenues par le tampon."""
+    issues retenues par le tampon. ``parents`` propage la derniere PR d'une fille
+    vers son parent dans la cle (mandat du 19/11, sans remontee recursive).
+
+    Les listes suivent l'echeance (D.2) : une issue non echue n'y entre donc
+    qu'apres toutes les echues de sa liste, et seulement s'il reste de la place
+    (D.4, tirage conservatif). Chaque entree porte ``echeance`` et ``echue``."""
     decisions = decisions or {}
     maintenant = maintenant or maintenant_iso()
     exact = exact or (lambda it: True)
@@ -321,9 +374,9 @@ def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneur
     servis: list[dict] = []
     conteneurs: list[dict] = []
     retenues: list[int] = []
-    for it in sorted(issues, key=lambda i: cle_de_tri(i, par_issue)):
+    for it in sorted(issues, key=lambda i: cle_de_tri(i, par_issue, parents, decisions)):
         num = it["number"]
-        depuis, pr = attente(it, par_issue)
+        depuis, pr = attente(it, par_issue, parents)
         derniere = depuis if pr is not None else None
         e = echeance(decisions.get(num), derniere)
         if e is not None and e > maintenant:
@@ -332,8 +385,10 @@ def ordonner(issues: list[dict], par_issue: dict[int, list], n: int, n_conteneur
         if len(servis) >= n and len(conteneurs) >= n_conteneurs:
             continue
         d = decisions.get(num) or {}
+        ech = echeance_de(it, par_issue, parents, d)
         entree = {"numero": num, "titre": it.get("title") or "",
                   "attente_depuis": depuis, "attente_jours": jours_entre(depuis, maintenant),
+                  "echeance": ech, "echue": ech <= maintenant,
                   "source": f"PR #{pr}" if pr is not None else "creation",
                   "derniere_pr_effective": ({"numero": pr, "fusion": depuis}
                                             if pr is not None else None),
@@ -372,6 +427,16 @@ def lister_issues() -> list[dict]:
     for it in issues:
         it["labels_noms"] = [lab.get("name", "") for lab in it.get("labels") or []]
     return issues
+
+
+def lister_parents(taille: int = 100, pages_max: int = 20) -> dict[int, int] | None:
+    """La table fille -> parent des issues ouvertes, ou ``None`` si illisible.
+
+    La lecture vit dans ``tapis_parents`` : elle recoit l'identite du lecteur en
+    premier argument, comme la pose -- un import mutuel fabriquerait une seconde
+    copie du module.
+    """
+    return tapis_parents.lister_parents(sys.modules[__name__], taille, pages_max)
 
 
 _Q_PRS = """query($o:String!,$r:String!,$a:String,$t:Int!){ repository(owner:$o,name:$r){
@@ -531,25 +596,28 @@ def concentration(etat: dict, maintenant: str, heures: int = 24) -> dict:
 
 
 def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: list[dict],
-               decisions: dict[int, dict], maintenant: str) -> dict:
+               decisions: dict[int, dict], maintenant: str,
+               parents: dict[int, int | None] | None = None) -> dict:
     """Ce que le mainteneur demande de surveiller : les issues qui attendent, et la
-    part d'issues recentes en tete (« le servicing d'issues récentes uniquement »)."""
+    part d'issues recentes en tete (« le servicing d'issues récentes uniquement »).
+    ``parents`` : meme table que ``ordonner``, pour que la couverture voie la PR
+    d'une fille comme une avancee de son parent."""
     limite = plus_jours(maintenant, -VIEILLE_JOURS)
     tenues = set(retenues)
     actives = [it for it in servables if it["number"] not in tenues]
     par_issue = etat["par_issue"]
-    sans_pr = sum(1 for it in actives if attente(it, par_issue)[1] is None)
-    longue = sum(1 for it in actives if attente(it, par_issue)[0] < limite)
-    tete = min(actives, key=lambda i: cle_de_tri(i, par_issue)) if actives else None
+    sans_pr = sum(1 for it in actives if attente(it, par_issue, parents)[1] is None)
+    longue = sum(1 for it in actives if attente(it, par_issue, parents)[0] < limite)
+    tete = min(actives, key=lambda i: cle_de_tri(i, par_issue, parents)) if actives else None
     courtes = sorted(n for n, d in decisions.items()
                      if d.get("cadence") and d["cadence"] < CADENCE_MIN)
     r = etat["remontee"]
     return {"actives": len(actives), "sans_pr_effective": sans_pr,
             "attente_plus_de_14j": longue, "retenues": len(tenues),
             "plus_longue_attente": ({"numero": tete["number"],
-                                     "depuis": attente(tete, par_issue)[0],
-                                     "source": ("creation" if attente(tete, par_issue)[1] is None
-                                                else f"PR #{attente(tete, par_issue)[1]}")}
+                                     "depuis": attente(tete, par_issue, parents)[0],
+                                     "source": ("creation" if attente(tete, par_issue, parents)[1] is None
+                                                else f"PR #{attente(tete, par_issue, parents)[1]}")}
                                     if tete else None),
             "grains_crees_depuis_14j": sum(1 for g in grains if g["creee"] >= limite),
             "grains": len(grains),
@@ -567,7 +635,9 @@ def couverture(servables: list[dict], etat: dict, retenues: list[int], grains: l
 def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
           n_conteneurs: int = 15, decisions: dict[int, dict] | None = None,
           etat_decisions: str = "aucune", maintenant: str | None = None,
-          prs_ouvertes: list[dict] | None = None, pages_max: int = 1000) -> dict:
+          prs_ouvertes: list[dict] | None = None, pages_max: int = 1000,
+          parents: dict[int, int | None] | None = None,
+          etat_parents: str = "non demandee") -> dict:
     maintenant = maintenant or maintenant_iso()
     decisions = decisions or {}
     etat = lire_historique(dossier)
@@ -585,70 +655,34 @@ def tirer(n: int, issues: list[dict], dossier: Path, lire_page: LirePage | None,
     servis, conteneurs, retenues = ordonner(
         servables, etat["par_issue"], n, n_conteneurs, decisions, maintenant,
         exact=lambda it: historique_exact(etat, it),
-        prs_ouvertes=index_prs_ouvertes(prs_ouvertes or []))
+        prs_ouvertes=index_prs_ouvertes(prs_ouvertes or []), parents=parents)
     urne.sort(key=lambda it: it.get("updatedAt") or "")
+    non_echues = sum(1 for g in servis + conteneurs if not g["echue"])
     return {"tapis": "simple",
-            "ordre": ("attente depuis la derniere PR effective fusionnee (sinon la creation) ; "
-                      "meme jour : consolidation, puis la plus ancienne ; retenue : le tampon"),
+            "ordre": ("echeance croissante -- la date de la derniere PR effective fusionnee "
+                      "-- la sienne, ou celle d'une fille quand la table des parents est "
+                      "lue -- sinon la creation, plus la cadence (7 jours, ou celle du "
+                      "tampon), ou la date de reprise du tampon si elle est plus tardive ; "
+                      "meme jour : consolidation, puis la plus ancienne ; non echue : "
+                      "servie apres toutes les echues de sa liste ; retenue : prochain a "
+                      "venir seulement"),
             "maintenant": maintenant, "ouvertes": len(issues), "urne": len(urne),
-            "pause": len(pause), "en_attente": len(retenues), "decisions": etat_decisions,
-            "pages_lues": pages,
+            "pause": len(pause), "en_attente": len(retenues), "non_echues": non_echues,
+            "decisions": etat_decisions,
+            "pages_lues": pages, "parents": etat_parents,
             "prs_ouvertes": (f"{len(prs_ouvertes)} lues" if prs_ouvertes is not None
                              else "ILLISIBLES (non rendues a cote des grains)"),
-            "couverture": couverture(servables, etat, retenues, servis, decisions, maintenant),
+            "couverture": couverture(servables, etat, retenues, servis, decisions, maintenant,
+                                     parents),
             "grains": servis, "conteneurs": conteneurs,
             "urne_plus_vieilles": [{"numero": it["number"], "titre": it.get("title") or ""}
                                    for it in urne[:20]]}
 
 
-def texte(r: dict) -> str:
-    c = r["couverture"]
-    h = c["historique"]
-    pl = c["plus_longue_attente"] or {}
-    mono = c["monoculture"]
-    hist = ("complet" if h["complet"] else
-            f"INCOMPLET (remontee jusqu'au {str(h['jusqu_a'] or 'debut')[:10]}, "
-            f"{h['non_exactes']} issues a l'attente surestimee)")
-    if h["erreur"]:
-        hist += f", panne : {h['erreur'][:120]}"
-    top = ", ".join(f"#{t['numero']} {t['fusions']} ({round(100 * t['part'])} %)"
-                    for t in mono["top"]) or "aucune"
-    lignes = [(f"Tapis simple, {r['maintenant']} : {r['ouvertes']} issues ouvertes, "
-               f"{r['urne']} dans l'urne, {r['pause']} en pause, {r['en_attente']} retenues "
-               f"par le tampon ; decisions : {r['decisions']} ; PR ouvertes : "
-               f"{r['prs_ouvertes']}."),
-              f"Ordre : {r['ordre']}.",
-              (f"Historique : {hist} ; {h['prs_lues']} PR fusionnees lues, filigrane "
-               f"{h['filigrane']}, {r['pages_lues']} pages ce tirage."),
-              (f"Couverture : {c['sans_pr_effective']} issues sans PR effective, "
-               f"{c['attente_plus_de_14j']} attendent depuis plus de 14 j sur {c['actives']} ; "
-               f"plus longue attente #{pl.get('numero')} (depuis "
-               f"{str(pl.get('depuis'))[:10]}, {pl.get('source')}) ; "
-               f"{c['grains_crees_depuis_14j']} grains sur {c['grains']} crees depuis "
-               f"moins de 14 j ; cadences sous 7 j : {c['cadences_sous_7j'] or 'aucune'}."),
-              (f"Monoculture {mono['heures']} h : {mono['fusions']} PR effectives fusionnees ; "
-               f"en tete : {top}."),
-              ""]
-    # Le journal du tampon public : un tampon ecarte n'est jamais silencieux.
-    for j in (r.get("tampons") or {}).get("journal") or ():
-        lignes.append(f"Tampon #{j['numero']} -- {j['verdict']} (lane {j['lane'] or '?'}, "
-                      f"{j['quand'] or '?'}) : {j['motif']}")
-    for titre, liste in (("Grains (files des workers)", r["grains"]),
-                         ("Conteneurs a decouper (coordinateur)", r["conteneurs"])):
-        lignes.append(titre + " :")
-        for i, g in enumerate(liste, 1):
-            marques = []
-            if g["consolidation"]:
-                marques.append("consolidation")
-            if not g["historique_exact"]:
-                marques.append("historique incomplet")
-            if g["prs_ouvertes"]:
-                marques.append("PR ouverte " + ", ".join(f"#{p}" for p in g["prs_ouvertes"][:3]))
-            m = f" [{' ; '.join(marques)}]" if marques else ""
-            lignes.append(f"{i:3d}. #{g['numero']} attend depuis {g['attente_depuis'][:10]} "
-                          f"({g['source']}), creee {g['creee'][:10]}{m} {g['titre'][:80]}")
-        lignes.append("")
-    return "\n".join(lignes)
+# La sortie texte du tirage vit dans tapis_simple_texte (extraction pour tenir
+# le plafond de lignes de ce module) ; l'alias garde les appelants intacts
+# (main, tests) : ``tapis_simple.texte`` est la fonction du frere.
+texte = tapis_simple_texte.texte
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -660,6 +694,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--pages-max", type=int, default=1000,
                    help="pages de 50 PR lues au plus pour tenir l'historique")
     t.add_argument("--json", action="store_true")
+    t.add_argument("--sans-parents", action="store_true",
+                   help="ne pas lire la table fille -> parent (mesure du delta, diagnostic)")
     hi = sous.add_parser("historique", help="tenir l'historique des PR fusionnees, sans tirer")
     hi.add_argument("--pages-max", type=int, default=1000)
     pl = sous.add_parser("planifier", help="poser la decision de prochain tirage")
@@ -733,8 +769,19 @@ def main(argv: list[str] | None = None) -> int:
     if tampons or journal:
         etat_dec += (f" ; {len(tampons)} tampon(s) [TAMPON], "
                      f"{sum(1 for j in journal if j['verdict'] != 'lu')} ecarte(s)")
+    parents = None if args.sans_parents else lister_parents()
+    if args.sans_parents:
+        etat_parents = "non demandee (--sans-parents)"
+    elif parents is None:
+        etat_parents = "ILLISIBLE -- tirage sans propagation fille -> parent"
+        print("avertissement : table des parents illisible (portee `repo` requise) ; le "
+              "tirage ne compte pas la PR d'une fille comme une avancee de son parent",
+              file=sys.stderr)
+    else:
+        etat_parents = f"{len(parents)} paire(s)"
     r = tirer(args.n, issues, store_dir(), lire_page_gh, args.conteneurs, decisions,
-              etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max)
+              etat_dec, prs_ouvertes=lister_prs_ouvertes_gh(), pages_max=args.pages_max,
+              parents=parents, etat_parents=etat_parents)
     r["tampons"] = {"lus": len(tampons), "journal": journal}
     print(json.dumps(r, ensure_ascii=False, indent=1) if args.json else texte(r))
     return 0

@@ -1,0 +1,18 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 49e2b251852603d24e3461b5bdd9de2f8f8c6f7f
+csharp_sha: a0eb0a175500bf0dd0b6f38b30277f7a34c449cb
+content_python_sha: b1c822b2adb4785aa56fc7e16cb90308dd96a941d642b4f9f5fd2f13b4fcfa37
+content_csharp_sha: 8e7f4474e1966d6730203a7cf9c023d060e7b603a28ce43f91b3e8de654cbd20
+reason: 'Relecture des deux cotes (myia-ai-01:CoursIA-2, 08/12) : l audit du 07/12
+  tient toujours - 30 cellules de part et d autre, types identiques aux memes indices
+  ; les 6 cellules de code du cote C# sont executees sur le kernel .net-csharp, 0
+  erreur, sorties presentes ; la cellule 12 rejoue la table EVENTS (15 evenements,
+  memes dates et libelles) et porte par assertion les effectifs par acte (3/7/5) et
+  les dates de bascule ; les cellules 15 et 18 rejouent les deux temoins du 20/11
+  ; les cellules 25/27/29 sont les trois exercices en stubs executables. Seule difference
+  depuis l audit du 07/12 : la lecture d ouverture du carnet C# a ete reecrite (correction
+  documentaire : elle decrivait une figure coloree que ce cote ne produit pas), aucune
+  cellule de code n a ete touchee. Les SHAs sont re-cellés sur l etat courant du carnet,
+  en derniere operation.'
+audit_kind: manual

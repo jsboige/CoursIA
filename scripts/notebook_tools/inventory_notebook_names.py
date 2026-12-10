@@ -111,6 +111,9 @@ _WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # qui publie le nom — la table ne s'elargit pas par sympathie, seulement
 # par mesure publiee, et un test relit chaque source.
 #
+# 2026-12-08 (#30552) : `coursia-argumentanalysis`, env conda dedie,
+# kernelspec pose par #31140 ; nom publie dans `docs/reference/kernels-runtime.md`.
+#
 # Familles canoniques : (prefixe, famille). Les langues du depot.
 # `conda` est python : l'unique noyau `conda-torch` du corpus declare
 # `language_info.name == python` (mesure du 2026-11-28).
@@ -150,6 +153,7 @@ _KERNEL_FAMILY_PREFIXES = (
 _KERNEL_LOCAL = (
     ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
+    ("coursia-argumentanalysis", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
     ("coursia-ml-training", "python", "docs/reference/kernels-runtime.md"),

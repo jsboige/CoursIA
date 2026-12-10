@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: c3127748721efea54f593661965ebafabe897356
+csharp_sha: 2422d1b01284874208e450d8a715c05a3af84e7e
+content_python_sha: bdc5ed698dd01a699dbbcaa80d04efa15d1b01f133fcf8469f72479eddd0efc3
+content_csharp_sha: d936002edab0db80463acdb42d342efa8d18a14ac2ec694efdfb3d7442fdba8a
+reason: 'Edition markdown de la tranche D-1 de #20844 (de-chronologisation) : les
+  deux cotes ont recu la meme edition ligne a ligne (retrait des renvois de livraison
+  « (issue #29488) » cote C#, « (PR #17912) » des deux cotes). Re-audit firsthand
+  : la parite semantique declaree reste inchangee ; aucune cellule code, aucune sortie,
+  aucun compteur touches.'
+audit_kind: manual

@@ -53,7 +53,7 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 00 | [Configuration de Tweety](Argumentation-00-Setup-Tweety-Python.ipynb) | Vérifier Python, la passerelle JPype, la JVM et les JAR de Tweety, puis résoudre un modus ponens avec le vrai solveur ; si la JVM manque, le carnet échoue bruyamment plutôt que de simuler un verdict | Découverte | — |
+| 00 | Configuration de Tweety : [Python](Argumentation-00-Setup-Tweety-Python.ipynb) · [C#](Argumentation-00-Setup-Tweety-CSharp.ipynb) | Vérifier Python, la passerelle JPype, la JVM et les JAR de Tweety, puis résoudre un modus ponens avec le vrai solveur ; si la JVM manque, le carnet échoue bruyamment plutôt que de simuler un verdict. Le jumeau C# mesure le socle .NET (accueil IKVM, assemblage Tweety recompilé en bytecode .NET), interroge le **même** solveur Tweety et retrouve les mêmes valeurs ; il échoue bruyamment plutôt que de simuler un verdict | Découverte | [00b](Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb) |
 | 01 | Modèle de Toulmin : [Python](Argumentation-01-Toulmin-Model-Python.ipynb) · [C#](Argumentation-01-Toulmin-Model-CSharp.ipynb) · [Rust](Argumentation-01-Toulmin-Model-Rust.ipynb) | Déployer un argument en six pièces (prétention, données, garantie, appui, modalisateur, réfutation), auditer sa complétude, traduire les réfutations en attaques de Dung et trouver l'arbitre qui fait basculer le verdict | Découverte | [01b](Argumentation-01b-Schemes-Walton-Python.ipynb) |
 | 02 | [Détection des sophismes](Argumentation-02-Fallacies-Detection-Python.ipynb) | Charger la taxonomie Argumentum et sa sœur des vertus, descendre dans l'arbre des familles, détecter les passages fallacieux par mots-clés de façon déterministe, puis comparer à l'entonnoir agentique où un modèle navigue dans la taxonomie et laisse une trace ; après 00 pour l'environnement | Découverte | [02b](Argumentation-02b-Argumentum-Cards-Python.ipynb) |
 | 03 | Sémantiques de Dung : [Python](Argumentation-03-Dung-AF-Semantics-Python.ipynb) · [C#](Argumentation-03-Dung-AF-Semantics-CSharp.ipynb) · [Rust](Argumentation-03-Dung-AF-Semantics-Rust.ipynb) | Reconstruire en Python pur le cadre d'argumentation abstrait et ses sémantiques grounded, preferred et stable sur un cas où elles divergent, réparer l'absence d'extension stable par les semi-stables et l'idéale, et relire l'appel au solveur de Tweety fait en 05 | Découverte | [03b](Argumentation-03b-Value-Based-AF-Python.ipynb) · [03c](Argumentation-03c-Ranking-Semantics-Python.ipynb) · [03d](Argumentation-03d-ADF-Semantiques-Python.ipynb) |
@@ -81,6 +81,12 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 ## Approfondissements — approfondissement
 
 **Licence et recherche.** Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce que le parcours principal suppose déjà. Les jumeaux C# et Rust d'une lettre figurent sur sa ligne : ils réécrivent le même moteur dans un autre langage et ne sont pas un approfondissement supplémentaire.
+
+### Autour de 00 — le raisonnement sous le solveur
+
+| Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
+|---|---|---|---|---|
+| 00b | Entaillement from-scratch : [C#](Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb) | Écrire de zéro un entailleur propositionnel — parseur et table de vérité, sans aucune dépendance — puis le confronter au **vrai** solveur de Tweety par le pont IKVM : les deux moteurs doivent statuer pareil sur les mêmes questions, et cette concordance est une assertion exécutable. Trois exercices (trouver le contre-modèle, propager au lieu d'énumérer, détecter une base inconsistante) prolongent le socle mesuré par le 00. **Carnet C#-only** : n'ayant pas de jumeau Python, il n'occupe aucune entrée du registre des paires | Le carnet 00 et son pont IKVM ; la logique propositionnelle | Approfondissement |
 
 ### Autour de 01 — argumentation informelle
 
@@ -217,8 +223,16 @@ L'ancienne chaîne d'agents Semantic Kernel est conservée dans [`_archive/`](_a
 
 **Pratique.** Ouvrir les carnets depuis un clone du dépôt et exécuter les commandes dans ce répertoire. `requirements.txt` couvre le socle commun (Semantic Kernel, `openai`, `jpype1`, `python-sat`, `python-dotenv`, `nest-asyncio`, `requests`) ; plusieurs carnets demandent des dépendances supplémentaires, indiquées dans leurs cellules et dans les tables ci-dessus.
 
+**Environnement dédié de la série.** Les carnets Python de cette série déclarent le kernelspec `coursia-argumentanalysis`, qui pointe sur un env conda dédié (`coursia-argumentanalysis`, Python 3.13.16) portant `semantic-kernel==1.47.0`. Cet env est **séparé de l'env Python partagé du poste** : l'env partagé porte `agent-framework-foundry`, qui exige `azure-ai-projects>=2.2.0,<3.0`, alors que `semantic-kernel==1.47.0` épingle `azure-ai-projects==1.0.0` — les deux ne tiennent pas dans le même env.
+
 ```bash
 # 1. Installer les dépendances Python
+#    -- env dédié de la série (recommandé : crée l'env, installe les versions
+#    -- épinglées et enregistre le kernelspec coursia-argumentanalysis)
+bash scripts/setup_argumentanalysis_env.sh          # Linux/macOS
+.\scripts\setup_argumentanalysis_env.ps1             # Windows (PowerShell)
+
+#    -- ou, dans un env Python déjà à vous :
 pip install -r requirements.txt
 
 # 2. Configurer les clés
@@ -229,7 +243,7 @@ cp .env.example .env
 jupyter notebook Argumentation-00-Setup-Tweety-Python.ipynb
 ```
 
-- **Python** : un noyau Python 3 pour tous les carnets Python ; l'exécuteur 08b déclare un noyau dédié `coursia-py313-argu` — sélectionner le vôtre si vous ne l'avez pas. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision` et MNIST en local.
+- **Python** : les carnets Python de la série déclarent le noyau `coursia-argumentanalysis` (env conda dédié de la série, cf. § « Installation » ci-dessus) — le créer au préalable, ou sélectionner le vôtre si vous ne l'avez pas ; l'exécuteur 08b déclare en outre un noyau dédié `coursia-py313-argu`. Selon les carnets : `pandas`, `matplotlib`, `ipywidgets`, `jupyter_ui_poll`, `cryptography`, spaCy, `rdflib`, `scikit-learn`, `networkx`, PySAT ; le carnet 11 utilise `torch`, `torchvision` et MNIST en local.
 - **Java et Tweety** : JPype appelle la JVM. Le runtime (JDK 17 et JAR de Tweety) est préparé par le [carnet de configuration de la série Tweety](../Tweety/Tweety-01-Setup-Python.ipynb) et vit dans son dossier ; le carnet 00 de cette série le localise et le vérifie. Le script [install_jdk_portable.py](install_jdk_portable.py) est un repli qui télécharge un JDK 17 portable dans ce dossier. Aucun des deux ne s'installe côté système.
 - **Prouveurs externes** (05b) : SPASS est local dans `ext_tools/spass/` ; EProver est partagé avec les autres séries symboliques dans `../ext_tools/`. Une absence est signalée, jamais contournée.
 - **Jumeaux C#** : noyau .NET Interactive (`dotnet tool install --global Microsoft.dotnet-interactive`) ; le jumeau C# de 06b appelle en plus les modules Python via Python.NET. **Jumeaux Rust** : noyau Rust via evcxr, comme le décrit la [référence des noyaux](../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) ; le carnet n'emploie que la bibliothèque standard.

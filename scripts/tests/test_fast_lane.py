@@ -190,7 +190,9 @@ LIVE_READ_REGISTRY = REPO_ROOT / "scripts" / "notebook_tools" / "live_read_regis
 
 
 def _live_read_cells() -> list[dict]:
-    return json.loads(LIVE_READ_REGISTRY.read_text(encoding="utf-8"))["cells"]
+    from check_live_read_freshness import load_registry
+
+    return load_registry(LIVE_READ_REGISTRY)["cells"]
 
 
 def test_le_garde_live_read_declenche_sur_la_seule_source_lue():
@@ -265,6 +267,47 @@ def test_un_registre_illisible_echoue_ferme(tmp_path):
     """Fail-closed : un registre illisible ne doit pas rendre le garde muet."""
     with pytest.raises(RuntimeError):
         live_read_source_paths(tmp_path / "absent.json")
+
+
+def test_le_registre_se_charge_dans_le_chemin_du_job_sans_import_par_nom():
+    """Le chemin d'execution REEL du job doit rendre les sources `.lean`.
+
+    Le job (`always-on-guards.yml`) n'a que `scripts/ci` dans son `sys.path` :
+    l'organe live-read, qui vit dans `scripts/notebook_tools/`, n'y est donc pas
+    importable PAR SON NOM. Un `from check_live_read_freshness import
+    load_registry` echoue alors, l'`ImportError` est rattrape par l'appelant,
+    et le garde retombe sur `MyIA.AI.Notebooks/**/*.ipynb` -- qui ne selectionne
+    AUCUNE des sources `.lean` du registre : le vecteur du bug fondateur #22001
+    revenait par la porte du chargement (mesure Hermes du 06/12, log du job
+    `146230081784`).
+
+    Le test rejoue ce chemin-la dans un sous-processus ou
+    `scripts/notebook_tools` est RETIRE du `sys.path` : le garde doit malgre
+    tout rendre ses sources, sans jamais retomber sur le motif large.
+    """
+    code = (
+        "import json, sys\n"
+        "sys.path = [p for p in sys.path if 'notebook_tools' not in p]\n"
+        f"sys.path.insert(0, {str(CI_DIR)!r})\n"
+        "import importlib.util\n"
+        "try:\n"
+        "    spec = importlib.util.find_spec('check_live_read_freshness')\n"
+        "except ImportError:\n"
+        "    spec = None\n"
+        "import fast_lane_registry as r\n"
+        "print(json.dumps({'par_nom': spec is not None, 'paths': r.TRANCHE20[0].paths}))\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", code],
+                          capture_output=True, text=True, encoding="utf-8")
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["par_nom"] is False, (
+        "le sous-processus doitReproduire le job : l'organe n'y est pas "
+        "importable par son nom")
+    assert LIVE_READ_WILDCARD not in payload["paths"], (
+        "le garde a retombe sur le motif large : les sources declarees ne sont "
+        "pas selectionnees")
+    assert any(p.endswith(".lean") for p in payload["paths"]), payload["paths"]
 
 
 def test_un_registre_illisible_ne_rend_que_le_garde_live_read_bavard(tmp_path, monkeypatch, capsys):

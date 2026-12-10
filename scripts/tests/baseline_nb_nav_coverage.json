@@ -3,14 +3,6 @@
     "GameTheory/SocialChoice": [
       "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
     ],
-    "GenAI/Audio/02-Advanced": [
-      "GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb"
-    ],
-    "GenAI/Audio/04-Applications": [
-      "GenAI/Audio/04-Applications/Audio-04-15-MERT2-Music-Understanding-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
-      "GenAI/Audio/04-Applications/Audio-04-08-Lecture-Analytique-Python.ipynb"
-    ],
     "GenAI/Audio/04-Applications/04-Musique": [
       "GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb"
     ],
@@ -32,18 +24,13 @@
     ],
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
-      "IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
-      "IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb",
-      "IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb",
-      "IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb",
       "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
-      "IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
-      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb",
-      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-12b-LearnedValence-Python.ipynb"
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
@@ -53,12 +40,23 @@
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
       "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
     ],
+    "IIT/ICT-Series/lentilles": [
+      "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb"
+    ],
+    "InformationCalcul/Complexity": [
+      "InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
+    ],
     "InformationCalcul/Compression/Compression_lean": [
       "InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
     ],
     "InformationCalcul/Cryptography": [
       "InformationCalcul/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
       "InformationCalcul/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
+    ],
+    "InformationCalcul/InformationTheory": [
+      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
@@ -73,10 +71,10 @@
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb"
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
     ],
     "Probas/PyMC": [
-      "Probas/PyMC/PyMC-16-Kalman-Filter.ipynb",
       "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
@@ -98,10 +96,21 @@
       "QuantConnect/research/research_fifty_two_week_high.ipynb"
     ],
     "RL": [
+      "RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
       "RL/RL-06b-Actor-Critic-CSharp.ipynb",
       "RL/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
       "RL/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
       "RL/RL-17-Reward-Tampering-CSharp.ipynb"
+    ],
+    "SciencesCalcul/Geographie": [
+      "SciencesCalcul/Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb",
+      "SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb"
+    ],
+    "SciencesCalcul/Mathematiques": [
+      "SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb"
+    ],
+    "SciencesCalcul/Mathematiques/Geometry": [
+      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
     ],
     "SciencesCalcul/Physique/Chaines": [
       "SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
@@ -114,7 +123,7 @@
       "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
       "SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
       "SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
-      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"
+      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb"
     ],
     "Search/Part1-Foundations": [
       "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
@@ -131,20 +140,12 @@
     "SymbolicAI/ArgumentAnalysis": [
       "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
     ],
-    "SymbolicAI/Lean/Analyse": [
-      "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya.ipynb",
-      "SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya_en.ipynb"
-    ],
-    "SciencesCalcul/Mathematiques/Geometry": [
-      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
-    ],
     "SymbolicAI/SMT/Z3-Linq2Z3": [
       "SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb"
     ],
     "SymbolicAI/SemanticWeb": [
       "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
-      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb",
-      "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb"
+      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
     ],
     "SymbolicAI/SymbolicLearning": [
       "SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-CSharp.ipynb",
@@ -158,177 +159,17 @@
     ],
     "cross-series/AgentSystems": [
       "cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-CSharp.ipynb"
-    ],
-    "GameTheory": [
-      "GameTheory/GameTheory-03-Topology2x2-CSharp.ipynb",
-      "GameTheory/GameTheory-03d-Deux-Especes-de-Fleches-Python.ipynb",
-      "GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb",
-      "GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb",
-      "GameTheory/GameTheory-05-ZeroSum-Minimax-CSharp.ipynb",
-      "GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb",
-      "GameTheory/GameTheory-07-ExtensiveForm-CSharp.ipynb",
-      "GameTheory/GameTheory-09-BackwardInduction-CSharp.ipynb",
-      "GameTheory/GameTheory-09b-Commitment-Stackelberg-Python.ipynb",
-      "GameTheory/GameTheory-10-ForwardInduction-SPE-CSharp.ipynb",
-      "GameTheory/GameTheory-11-BayesianGames-CSharp.ipynb",
-      "GameTheory/GameTheory-11e-Global-Games-Python.ipynb",
-      "GameTheory/GameTheory-12-ReputationGames-CSharp.ipynb",
-      "GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb",
-      "GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb",
-      "GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
-      "GameTheory/GameTheory-17c-Lean-Lemons-Certificat-Lean.ipynb",
-      "GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb"
-    ],
-    "GenAI/Integrations-DotNet/Aspire": [
-      "GenAI/Integrations-DotNet/Aspire/01-Aspire-Orchestration-GenAi.ipynb",
-      "GenAI/Integrations-DotNet/Aspire/05-Aspire-Tests-Integration.ipynb",
-      "GenAI/Integrations-DotNet/Aspire/06-Aspire-GardeFous-Roslyn.ipynb",
-      "GenAI/Integrations-DotNet/Aspire/07-Aspire-SemanticFleet-MultiConnector.ipynb",
-      "GenAI/Integrations-DotNet/Aspire/10-Aspire-AppHost-Frontend.ipynb"
-    ],
-    "GenAI/PostTraining": [
-      "GenAI/PostTraining/PT_01_intro_post_training.ipynb",
-      "GenAI/PostTraining/PT_02_sft_baseline.ipynb",
-      "GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb",
-      "GenAI/PostTraining/PT_04_grpo_deepseek_r1.ipynb",
-      "GenAI/PostTraining/PT_05_rlvr_verifiable_rewards.ipynb",
-      "GenAI/PostTraining/PT_06_eval_comparative.ipynb",
-      "GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb",
-      "GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb",
-      "GenAI/PostTraining/PT_11a_grpo_qwen35_rlvr.ipynb",
-      "GenAI/PostTraining/PT_11b_grpo_qwen_rlvr_on_verifiers.ipynb",
-      "GenAI/PostTraining/PT_11c_grpo_qwen17_rlvr.ipynb",
-      "GenAI/PostTraining/PT_11d_multiseed_qwen35_4x100.ipynb",
-      "GenAI/PostTraining/PT_12_multistep_delayed_credit.ipynb",
-      "GenAI/PostTraining/PT_16_vericoding_formal_verification.ipynb"
-    ],
-    "GenAI/Texte": [
-      "GenAI/Texte/13b_Agent_Evaluation.ipynb"
-    ],
-    "GenAI/Texte/TransformerVariants": [
-      "GenAI/Texte/TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb"
-    ],
-    "IIT/ICT-Series/lentilles": [
-      "IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-22-LLMSubstrat-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-40a-TriangulationCausale-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
-      "IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb"
-    ],
-    "ML/DataScienceWithAgents/03-Deep-Learning": [
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb",
-      "ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb"
-    ],
-    "ML/DataScienceWithAgents/05-Wavelet-Scattering": [
-      "ML/DataScienceWithAgents/05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/05-Wavelet-Scattering/WS-00b-Ondelettes-2D-from-scratch.ipynb",
-      "ML/DataScienceWithAgents/05-Wavelet-Scattering/WS-01-Denoising-SOTA.ipynb",
-      "ML/DataScienceWithAgents/05-Wavelet-Scattering/WS-02-Scattering-SOTA.ipynb"
-    ],
-    "ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star": [
-      "ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12b-Sequential-Orchestration.ipynb",
-      "ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12c-Agent-Handoff.ipynb",
-      "ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day5-DS-Star/Lab12d-Token-Usage.ipynb"
-    ],
-    "Probas/Applications": [
-      "Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb"
-    ],
-    "Probas/Applications/Percolation": [
-      "Probas/Applications/Percolation/Percolation-01-Supercritique-Python.ipynb",
-      "Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb",
-      "Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb",
-      "Probas/Applications/Percolation/Percolation-04-Sharpness-Python.ipynb"
-    ],
-    "Probas/DecisionTheory/Actuariat": [
-      "Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb",
-      "Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb",
-      "Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb"
-    ],
-    "Probas/DecisionTheory/DecInfer": [
-      "Probas/DecisionTheory/DecInfer/DecInfer-02b-Lean-Coherence.ipynb"
-    ],
-    "RL/PostTraining": [
-      "RL/PostTraining/RLPT-00-Reward-Model-Bradley-Terry-Python.ipynb",
-      "RL/PostTraining/RLPT-00c-Anatomie-Reward-Hacking-Python.ipynb",
-      "RL/PostTraining/RLPT-00d-Reward-Trainer-TRL-Python.ipynb",
-      "RL/PostTraining/RLPT-00g-PPO-TRL-Experimental-Python.ipynb",
-      "RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb",
-      "RL/PostTraining/RLPT-04-DPO-Offline-contre-GRPO-Online-Python.ipynb"
-    ],
-    "Search/Part3-Cas-pratiques": [
-      "Search/Part3-Cas-pratiques/App-11-Picross-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-13-TSP-Metaheuristics-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-17-VRP-Logistics-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-Python.ipynb",
-      "Search/Part3-Cas-pratiques/App-01-NQueens-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-02-GraphColoring-Statistical-Validity-Python.ipynb",
-      "Search/Part3-Cas-pratiques/App-02-GraphColoring-CSharp.ipynb",
-      "Search/Part3-Cas-pratiques/App-08-MiniZinc-CSharp.ipynb"
-    ],
-    "SymbolicAI/Lean/Serre100": [
-      "SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb",
-      "SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb",
-      "SymbolicAI/Lean/Serre100/02-valeurs-zeta-multiples-finies.ipynb",
-      "SymbolicAI/Lean/Serre100/03-cohomologie-cech-espaces-finis.ipynb",
-      "SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb",
-      "SymbolicAI/Lean/Serre100/05-table-de-caracteres.ipynb",
-      "SymbolicAI/Lean/Serre100/06-bulles-minkowski.ipynb",
-      "SymbolicAI/Lean/Serre100/07-zeros-fonctions-l-gaps-gue.ipynb",
-      "SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb",
-      "SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb",
-      "SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb",
-      "SymbolicAI/Lean/Serre100/12-formes-quadratiques-binaires-nombre-classes.ipynb",
-      "SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb",
-      "SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb",
-      "SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb",
-      "SymbolicAI/Lean/Serre100/16-fonctions-l-dirichlet-progression-premiers.ipynb",
-      "SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb",
-      "SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb",
-      "SymbolicAI/Lean/Serre100/19-arbres-ping-pong-sl2.ipynb",
-      "SymbolicAI/Lean/Serre100/20-sylow-p-sous-groupes.ipynb",
-      "SymbolicAI/Lean/Serre100/20c-cohomologie-groupe-calculee.ipynb",
-      "SymbolicAI/Lean/Serre100/21-operateurs-hecke-formes-modulaires.ipynb",
-      "SymbolicAI/Lean/Serre100/22-vecteurs-witt-frobenius.ipynb",
-      "SymbolicAI/Lean/Serre100/23-e8-viazovska.ipynb",
-      "SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-global.ipynb",
-      "SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb",
-      "SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb",
-      "SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb",
-      "SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb",
-      "SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb",
-      "SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb"
-    ],
-    "SymbolicAI/Planners/02-Classical": [
-      "SymbolicAI/Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb",
-      "SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb"
-    ],
-    "SymbolicAI/Tweety": [
-      "SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
-      "SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
-      "SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
-      "SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
-      "SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb",
-      "SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb"
     ]
   },
   "instrument": "2026-11-02.1",
   "provenance": {
     "behind_origin_main": 0,
-    "branch": "feature/24224-nav-coverage-cablage",
+    "branch": "main",
     "dirty": false,
-    "head": "29eafba8f795b424507644c9b384c77cf376f2e1",
+    "head": "0f9889b395eee527c0a20626372b038d32109c55",
     "instrument": "2026-11-02.1",
-    "non_main": true,
-    "origin_main": "a8fb65e3e04bd1480b31dc4a42a65a8de033717f",
-    "written_at": "2026-12-01T00:37:42Z"
+    "non_main": false,
+    "origin_main": "0f9889b395eee527c0a20626372b038d32109c55",
+    "written_at": "2026-12-07T18:44:31Z"
   }
 }
