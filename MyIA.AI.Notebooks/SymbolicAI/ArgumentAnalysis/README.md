@@ -53,7 +53,7 @@ Deux limites doivent être sues d'entrée : un détecteur signale des passages �
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 00 | [Configuration de Tweety](Argumentation-00-Setup-Tweety-Python.ipynb) | Vérifier Python, la passerelle JPype, la JVM et les JAR de Tweety, puis résoudre un modus ponens avec le vrai solveur ; si la JVM manque, le carnet échoue bruyamment plutôt que de simuler un verdict | Découverte | — |
+| 00 | Configuration de Tweety : [Python](Argumentation-00-Setup-Tweety-Python.ipynb) · [C#](Argumentation-00-Setup-Tweety-CSharp.ipynb) | Vérifier Python, la passerelle JPype, la JVM et les JAR de Tweety, puis résoudre un modus ponens avec le vrai solveur ; si la JVM manque, le carnet échoue bruyamment plutôt que de simuler un verdict. Le jumeau C# mesure le socle .NET (accueil IKVM, assemblage Tweety recompilé en bytecode .NET), interroge le **même** solveur Tweety et retrouve les mêmes valeurs ; il échoue bruyamment plutôt que de simuler un verdict | Découverte | [00b](Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb) |
 | 01 | Modèle de Toulmin : [Python](Argumentation-01-Toulmin-Model-Python.ipynb) · [C#](Argumentation-01-Toulmin-Model-CSharp.ipynb) · [Rust](Argumentation-01-Toulmin-Model-Rust.ipynb) | Déployer un argument en six pièces (prétention, données, garantie, appui, modalisateur, réfutation), auditer sa complétude, traduire les réfutations en attaques de Dung et trouver l'arbitre qui fait basculer le verdict | Découverte | [01b](Argumentation-01b-Schemes-Walton-Python.ipynb) |
 | 02 | [Détection des sophismes](Argumentation-02-Fallacies-Detection-Python.ipynb) | Charger la taxonomie Argumentum et sa sœur des vertus, descendre dans l'arbre des familles, détecter les passages fallacieux par mots-clés de façon déterministe, puis comparer à l'entonnoir agentique où un modèle navigue dans la taxonomie et laisse une trace ; après 00 pour l'environnement | Découverte | [02b](Argumentation-02b-Argumentum-Cards-Python.ipynb) |
 | 03 | Sémantiques de Dung : [Python](Argumentation-03-Dung-AF-Semantics-Python.ipynb) · [C#](Argumentation-03-Dung-AF-Semantics-CSharp.ipynb) · [Rust](Argumentation-03-Dung-AF-Semantics-Rust.ipynb) | Reconstruire en Python pur le cadre d'argumentation abstrait et ses sémantiques grounded, preferred et stable sur un cas où elles divergent, réparer l'absence d'extension stable par les semi-stables et l'idéale, et relire l'appel au solveur de Tweety fait en 05 | Découverte | [03b](Argumentation-03b-Value-Based-AF-Python.ipynb) · [03c](Argumentation-03c-Ranking-Semantics-Python.ipynb) · [03d](Argumentation-03d-ADF-Semantiques-Python.ipynb) |
@@ -81,6 +81,12 @@ Les carnets 09, 10 et 11 n'ont aucun prérequis de contenu et s'exécutent hors 
 ## Approfondissements — approfondissement
 
 **Licence et recherche.** Chaque lettre ajoute une dimension à son numéro porteur et suppose en plus ce que le parcours principal suppose déjà. Les jumeaux C# et Rust d'une lettre figurent sur sa ligne : ils réécrivent le même moteur dans un autre langage et ne sont pas un approfondissement supplémentaire.
+
+### Autour de 00 — le raisonnement sous le solveur
+
+| Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus | Public |
+|---|---|---|---|---|
+| 00b | Entaillement from-scratch : [C#](Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb) | Écrire de zéro un entailleur propositionnel — parseur et table de vérité, sans aucune dépendance — puis le confronter au **vrai** solveur de Tweety par le pont IKVM : les deux moteurs doivent statuer pareil sur les mêmes questions, et cette concordance est une assertion exécutable. Trois exercices (trouver le contre-modèle, propager au lieu d'énumérer, détecter une base inconsistante) prolongent le socle mesuré par le 00. **Carnet C#-only** : n'ayant pas de jumeau Python, il n'occupe aucune entrée du registre des paires | Le carnet 00 et son pont IKVM ; la logique propositionnelle | Approfondissement |
 
 ### Autour de 01 — argumentation informelle
 
