@@ -1,0 +1,157 @@
+# Conformité différentielle de Chaines-12-Boosts-Et-L-Unite-Une (portage Rust, std uniquement).
+#
+# Portage livré par la lane myia-po-2027:CoursIA-2 : les 11 cellules code du
+# jumeau Python (indices 3, 5, 8, 11, 14, 16, 20, 24, 26, 28, 30) sont portées
+# en Rust std (arithmétique exacte via un type Frac local + matrices Vec<Vec<Frac>>,
+# sans crate). Une mesure par cellule qui imprime côté Python, égalité stricte
+# du texte (les cellules 24/26/28 sont les stubs d'exercice « Exercice a completer »,
+# identiques des deux côtés). Pas de consolidation : chaque cellule Rust reconstruit
+# localement l'état dont elle a besoin, pour conserver le mappage 1:1 avec le Python.
+- name: "Chaines-12-Boosts-Et-L-Unite-Une"
+  family: "SciencesCalcul/Physique/Chaines"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3 (24 rotations du cube, 48 appariements a bloc nul, compte des blocs nuls), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5 (echange ordre<->direction, le bloc NON nul, le parting), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8 (eq. 83 : G=(3/2) eta, residu d'algebre nul, K1^2 = projection), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11 (eq. 84 : exp(theta K) au point (5/4, 3/4), isometrie de groupe, coquille), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14 (eq. 85 : cartes entieres de diag(4,-1) aux bornes 10, 1000, 100000), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16 (contraste : diag(1,-2) aux bornes 10, 100, famille de Pell), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20 (census §56 cite : les lignes de flche et les comptes), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24 (exercice 1, stub 'Exercice a completer'), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26 (exercice 2, stub 'Exercice a completer'), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28 (exercice 3, stub 'Exercice a completer'), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30 (releve final : les 12 checks du carnet + Total 12/12), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

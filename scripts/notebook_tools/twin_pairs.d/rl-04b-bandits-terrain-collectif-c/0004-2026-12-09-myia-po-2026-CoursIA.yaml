@@ -1,0 +1,17 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 27d5e8361282be5c0733428a988ea6d981b2f74d
+csharp_sha: 56b3990b552fb4a2b06267fb8828f7a4664bddaa
+content_python_sha: 150aee112a3700eae03ef3f6109f71b6156993461b343619333ca184ce300e13
+content_csharp_sha: d076cfb37846e4e9a47e869e0085f58b672f89889ffcff17dceca61cb84d8d1a
+reason: 'Lecture firsthand de la paire avant rescellement, sur la tete fusionnee avec
+  origin/main : le seul changement du cote Python est une phrase markdown de l''en-tete.
+  Elle decrivait le jumeau C# de RL-04 comme portant « encore le parcours complet
+  des deux reunis sur un seul carnet » ; le capstone C# de cette PR s''arrete desormais
+  au terrain stationnaire, comme l''accretion RL-04b, et la phrase le dit. Aucune
+  cellule de code, aucune sortie : la derniere execution du carnet Python reste la
+  sienne, et son empreinte de contenu ne bouge que par ce texte. Le cote C# de la
+  paire est celui de main (socle rl04_bandits.csx charge par #load, atteste le 08/12)
+  ; la fusion de main dans la branche l''a apporte sans le modifier, et le rescellement
+  couvre les deux cotes a la tete fusionnee.'
+audit_kind: manual
