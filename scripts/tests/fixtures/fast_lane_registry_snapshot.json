@@ -1749,6 +1749,7 @@
     "**.ipynb",
     "scripts/notebook_tools/check_live_read_freshness.py",
     "scripts/notebook_tools/live_read_registry.json",
+    "scripts/notebook_tools/live_read_registry.d/**",
     "scripts/notebook_tools/tests/test_live_read_freshness.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
