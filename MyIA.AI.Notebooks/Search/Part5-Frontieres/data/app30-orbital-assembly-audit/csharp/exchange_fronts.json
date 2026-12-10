@@ -16,7 +16,7 @@
           "certified": true,
           "makespan": 69,
           "propellant": 789,
-          "wall_s": 0.0152,
+          "wall_s": 0.0149,
           "audit_valid": true
         },
         {
@@ -27,7 +27,7 @@
           "certified": true,
           "makespan": 71,
           "propellant": 690,
-          "wall_s": 0.0147,
+          "wall_s": 0.0157,
           "audit_valid": true
         },
         {
@@ -38,7 +38,7 @@
           "certified": true,
           "makespan": 73,
           "propellant": 684,
-          "wall_s": 0.0154,
+          "wall_s": 0.0155,
           "audit_valid": true
         },
         {
@@ -49,7 +49,7 @@
           "certified": true,
           "makespan": 75,
           "propellant": 681,
-          "wall_s": 0.0155,
+          "wall_s": 0.0148,
           "audit_valid": true
         },
         {
@@ -60,7 +60,7 @@
           "certified": true,
           "makespan": 77,
           "propellant": 676,
-          "wall_s": 0.0157,
+          "wall_s": 0.0153,
           "audit_valid": true
         },
         {
@@ -71,7 +71,7 @@
           "certified": true,
           "makespan": 78,
           "propellant": 675,
-          "wall_s": 0.0156,
+          "wall_s": 0.0152,
           "audit_valid": true
         },
         {
@@ -82,7 +82,7 @@
           "certified": true,
           "makespan": 80,
           "propellant": 672,
-          "wall_s": 0.016,
+          "wall_s": 0.0161,
           "audit_valid": true
         },
         {
@@ -102,9 +102,9 @@
           "status": "OPTIMAL",
           "feasible": true,
           "certified": true,
-          "makespan": 83,
+          "makespan": 85,
           "propellant": 672,
-          "wall_s": 0.0152,
+          "wall_s": 0.0161,
           "audit_valid": true
         },
         {
@@ -113,9 +113,9 @@
           "status": "OPTIMAL",
           "feasible": true,
           "certified": true,
-          "makespan": 83,
+          "makespan": 87,
           "propellant": 672,
-          "wall_s": 0.0155,
+          "wall_s": 0.0156,
           "audit_valid": true
         },
         {
@@ -126,7 +126,7 @@
           "certified": true,
           "makespan": 83,
           "propellant": 672,
-          "wall_s": 0.0156,
+          "wall_s": 0.0161,
           "audit_valid": true
         },
         {
@@ -135,9 +135,9 @@
           "status": "OPTIMAL",
           "feasible": true,
           "certified": true,
-          "makespan": 83,
+          "makespan": 91,
           "propellant": 672,
-          "wall_s": 0.0162,
+          "wall_s": 0.0149,
           "audit_valid": true
         },
         {
@@ -148,7 +148,7 @@
           "certified": true,
           "makespan": 83,
           "propellant": 672,
-          "wall_s": 0.0153,
+          "wall_s": 0.0152,
           "audit_valid": true
         }
       ]
@@ -169,7 +169,7 @@
           "certified": true,
           "makespan": 89,
           "propellant": 1136,
-          "wall_s": 0.0151,
+          "wall_s": 0.0156,
           "audit_valid": true
         },
         {
@@ -180,7 +180,7 @@
           "certified": true,
           "makespan": 91,
           "propellant": 1135,
-          "wall_s": 0.0153,
+          "wall_s": 0.0161,
           "audit_valid": true
         },
         {
@@ -191,7 +191,7 @@
           "certified": true,
           "makespan": 93,
           "propellant": 1033,
-          "wall_s": 0.0149,
+          "wall_s": 0.0155,
           "audit_valid": true
         },
         {
@@ -202,7 +202,7 @@
           "certified": true,
           "makespan": 95,
           "propellant": 1032,
-          "wall_s": 0.0155,
+          "wall_s": 0.0157,
           "audit_valid": true
         },
         {
@@ -213,7 +213,7 @@
           "certified": true,
           "makespan": 97,
           "propellant": 1025,
-          "wall_s": 0.016,
+          "wall_s": 0.0152,
           "audit_valid": true
         },
         {
@@ -224,7 +224,7 @@
           "certified": true,
           "makespan": 98,
           "propellant": 1025,
-          "wall_s": 0.015,
+          "wall_s": 0.0156,
           "audit_valid": true
         },
         {
@@ -235,7 +235,7 @@
           "certified": true,
           "makespan": 101,
           "propellant": 1018,
-          "wall_s": 0.0159,
+          "wall_s": 0.0155,
           "audit_valid": true
         },
         {
@@ -246,7 +246,7 @@
           "certified": true,
           "makespan": 101,
           "propellant": 1018,
-          "wall_s": 0.032,
+          "wall_s": 0.0157,
           "audit_valid": true
         },
         {
@@ -257,7 +257,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1012,
-          "wall_s": 0.0144,
+          "wall_s": 0.0153,
           "audit_valid": true
         },
         {
@@ -268,7 +268,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1012,
-          "wall_s": 0.0151,
+          "wall_s": 0.0162,
           "audit_valid": true
         },
         {
@@ -279,7 +279,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1012,
-          "wall_s": 0.0162,
+          "wall_s": 0.0304,
           "audit_valid": true
         },
         {
@@ -290,7 +290,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1012,
-          "wall_s": 0.015,
+          "wall_s": 0.0144,
           "audit_valid": true
         },
         {
@@ -301,7 +301,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1012,
-          "wall_s": 0.0153,
+          "wall_s": 0.0158,
           "audit_valid": true
         }
       ]
@@ -322,7 +322,7 @@
           "certified": true,
           "makespan": 99,
           "propellant": 1109,
-          "wall_s": 0.0312,
+          "wall_s": 0.0315,
           "audit_valid": true
         },
         {
@@ -333,7 +333,7 @@
           "certified": true,
           "makespan": 101,
           "propellant": 1104,
-          "wall_s": 0.0312,
+          "wall_s": 0.0309,
           "audit_valid": true
         },
         {
@@ -344,7 +344,7 @@
           "certified": true,
           "makespan": 103,
           "propellant": 1090,
-          "wall_s": 0.0311,
+          "wall_s": 0.0319,
           "audit_valid": true
         },
         {
@@ -355,7 +355,7 @@
           "certified": true,
           "makespan": 105,
           "propellant": 1080,
-          "wall_s": 0.0312,
+          "wall_s": 0.0314,
           "audit_valid": true
         },
         {
@@ -366,7 +366,7 @@
           "certified": true,
           "makespan": 106,
           "propellant": 1074,
-          "wall_s": 0.0315,
+          "wall_s": 0.0316,
           "audit_valid": true
         },
         {
@@ -377,7 +377,7 @@
           "certified": true,
           "makespan": 109,
           "propellant": 1069,
-          "wall_s": 0.0315,
+          "wall_s": 0.0302,
           "audit_valid": true
         },
         {
@@ -388,7 +388,7 @@
           "certified": true,
           "makespan": 111,
           "propellant": 1067,
-          "wall_s": 0.0305,
+          "wall_s": 0.0307,
           "audit_valid": true
         },
         {
@@ -399,7 +399,7 @@
           "certified": true,
           "makespan": 113,
           "propellant": 1065,
-          "wall_s": 0.0314,
+          "wall_s": 0.032,
           "audit_valid": true
         },
         {
@@ -410,7 +410,7 @@
           "certified": true,
           "makespan": 115,
           "propellant": 1064,
-          "wall_s": 0.015,
+          "wall_s": 0.0302,
           "audit_valid": true
         },
         {
@@ -421,7 +421,7 @@
           "certified": true,
           "makespan": 117,
           "propellant": 1064,
-          "wall_s": 0.0316,
+          "wall_s": 0.0165,
           "audit_valid": true
         },
         {
@@ -432,7 +432,7 @@
           "certified": true,
           "makespan": 117,
           "propellant": 1064,
-          "wall_s": 0.0147,
+          "wall_s": 0.0155,
           "audit_valid": true
         },
         {
@@ -443,7 +443,7 @@
           "certified": true,
           "makespan": 117,
           "propellant": 1064,
-          "wall_s": 0.0155,
+          "wall_s": 0.0156,
           "audit_valid": true
         },
         {
@@ -454,7 +454,7 @@
           "certified": true,
           "makespan": 122,
           "propellant": 1064,
-          "wall_s": 0.0153,
+          "wall_s": 0.0158,
           "audit_valid": true
         }
       ]
@@ -475,7 +475,7 @@
           "certified": true,
           "makespan": 114,
           "propellant": 1413,
-          "wall_s": 0.0309,
+          "wall_s": 0.0308,
           "audit_valid": true
         },
         {
@@ -486,7 +486,7 @@
           "certified": true,
           "makespan": 116,
           "propellant": 1407,
-          "wall_s": 0.0312,
+          "wall_s": 0.0307,
           "audit_valid": true
         },
         {
@@ -497,7 +497,7 @@
           "certified": true,
           "makespan": 118,
           "propellant": 1396,
-          "wall_s": 0.0306,
+          "wall_s": 0.0305,
           "audit_valid": true
         },
         {
@@ -508,7 +508,7 @@
           "certified": true,
           "makespan": 120,
           "propellant": 1390,
-          "wall_s": 0.0309,
+          "wall_s": 0.0311,
           "audit_valid": true
         },
         {
@@ -519,7 +519,7 @@
           "certified": true,
           "makespan": 122,
           "propellant": 1380,
-          "wall_s": 0.0299,
+          "wall_s": 0.0313,
           "audit_valid": true
         },
         {
@@ -530,7 +530,7 @@
           "certified": true,
           "makespan": 123,
           "propellant": 1380,
-          "wall_s": 0.0317,
+          "wall_s": 0.0304,
           "audit_valid": true
         },
         {
@@ -541,7 +541,7 @@
           "certified": true,
           "makespan": 126,
           "propellant": 1373,
-          "wall_s": 0.0303,
+          "wall_s": 0.031,
           "audit_valid": true
         },
         {
@@ -550,9 +550,9 @@
           "status": "OPTIMAL",
           "feasible": true,
           "certified": true,
-          "makespan": 127,
+          "makespan": 128,
           "propellant": 1373,
-          "wall_s": 0.0306,
+          "wall_s": 0.0304,
           "audit_valid": true
         },
         {
@@ -563,7 +563,7 @@
           "certified": true,
           "makespan": 130,
           "propellant": 1369,
-          "wall_s": 0.0307,
+          "wall_s": 0.0312,
           "audit_valid": true
         },
         {
@@ -574,7 +574,7 @@
           "certified": true,
           "makespan": 132,
           "propellant": 1369,
-          "wall_s": 0.0307,
+          "wall_s": 0.0304,
           "audit_valid": true
         },
         {
@@ -585,7 +585,7 @@
           "certified": true,
           "makespan": 134,
           "propellant": 1367,
-          "wall_s": 0.0312,
+          "wall_s": 0.0321,
           "audit_valid": true
         },
         {
@@ -596,7 +596,7 @@
           "certified": true,
           "makespan": 136,
           "propellant": 1365,
-          "wall_s": 0.0319,
+          "wall_s": 0.0307,
           "audit_valid": true
         },
         {
@@ -607,7 +607,7 @@
           "certified": true,
           "makespan": 137,
           "propellant": 1365,
-          "wall_s": 0.0306,
+          "wall_s": 0.0316,
           "audit_valid": true
         }
       ]
