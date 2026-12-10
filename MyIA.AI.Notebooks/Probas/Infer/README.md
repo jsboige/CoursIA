@@ -74,7 +74,7 @@ Le trait distinctif d'Infer.NET : le modèle déclaratif est **compilé** (via R
 | 14 | [Infer-14-Recommenders](Infer-14-Recommenders.ipynb) | 60 min | Factorisation, Click Model |
 | 15 | [Infer-15-Sparse-Gaussian-Process](Infer-15-Sparse-Gaussian-Process.ipynb) | 55 min | Processus gaussiens, noyau RBF, classification non-linéaire, sparse GP |
 | 16 | [Infer-16-Kalman-Filter](Infer-16-Kalman-Filter.ipynb) | 55 min | Filtre de Kalman, système dynamique linéaire gaussien, conjugaison, EP exacte |
-| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, algorithme du forward exact HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
+| 16b | [Infer-16b-Modeles-Bayesiens-Dynamiques](Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb) | 55 min | **Capstone comparaison de moteurs** : EP d'Infer.NET vs oracle indépendant (forme fermée Kalman, lisseur exact forward-backward du HMM) sur données communes + contrôles négatifs — le jumeau .NET de `PyMC-16b` |
 | 17 | [Infer-17-Change-Point](Infer-17-Change-Point.ipynb) | 50 min | Détection de rupture, DiscreteUniform, ForEach + If/IfNot sur plage, EP, Poisson |
 | 18 | [Infer-18-Survival-Analysis](Infer-18-Survival-Analysis.ipynb) | 50 min | Analyse de survie, Exponentielle conjuguée (Gamma), Weibull par transformée, S(t) forme fermée, censure à droite exécutée (statistiques suffisantes `Gamma(nObs, lambda)` vs Kaplan–Meier) |
 
@@ -892,7 +892,7 @@ Le **filtre de Kalman** (Kalman, 1960) est l'analogue à état **continu** du HM
 Le **capstone** de la série .NET : une seule trajectoire/séquence commune alimente **deux moteurs indépendants** — l'inférence EP d'Infer.NET et un **oracle écrit à la main** — et la mesure met en évidence ce que le moteur approximate :
 
 - **Cas conjugué (Kalman)** : EP d'Infer.NET vs oracle en **forme fermée** (Riccati, sans Infer.NET) → écart au bruit machine près (EP exact quand la conjugaison porte) ;
-- **Cas non conjugué (HMM 3 régimes)** : EP (approximatif) vs **algorithme du forward** (exact, C# pur) → distance L1 mesurée + accord sur l'état modal ;
+- **Cas non conjugué (HMM 3 régimes)** : EP (approximatif) vs **lisseur exact forward-backward du HMM** (C# pur) → distance L1 mesurée + accord sur l'état modal ;
 - **Contrôles négatifs** : une dynamique/transition faussée fait **sauter** la métrique (le faux modèle est visible) — le témoin qui prouve que la comparaison discrimine.
 
 C'est le jumeau .NET du capstone [`PyMC-16b`](../PyMC/) : même discipline (données communes, oracle indépendant, contrôles), deux moteurs, deux écosystèmes.
