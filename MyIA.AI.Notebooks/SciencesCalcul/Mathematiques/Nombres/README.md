@@ -16,16 +16,16 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 
 | Palier | Carnets |
 |---|---|
-| **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) — ce dossier |
+| **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) et son [jumeau Rust](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb) — ce dossier |
 | P1 | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) (inversion de Möbius, indicatrice d'Euler), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
 | P2 | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
 | P3 | carnets `Serre100` (14, 24) |
 
 Le contenu de chaque palier est celui que la [carte des théories](../../README.md) lui donne, section 5 ; ce dossier n'ouvre que le palier P0. Selon la carte, le chaînement de la branche est : division et primalité → calcul modulaire et fonctions arithmétiques → équations et partitions → réciprocité et local-global. Les trois branches (élémentaire, algébrique, analytique) partagent les notions de divisibilité, de congruences et de caractères, puis divergent.
 
-## Le carnet P0
+## Les carnets du palier P0
 
-[NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) construit quatre opérations élémentaires, et les **mesure** au lieu de les affirmer :
+La version Python, [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb), construit quatre opérations élémentaires, et les **mesure** au lieu de les affirmer :
 
 - la division euclidienne et son invariant `a = b*q + r`, `0 <= r < |b|`, avec la normalisation que `divmod` ne fait pas quand le diviseur est négatif ;
 - l'algorithme d'Euclide écrit à la main, confronté à `math.gcd` et `sympy.gcd` sur un tableau de huit couples, et **compté** en divisions ;
@@ -35,6 +35,19 @@ Le contenu de chaque palier est celui que la [carte des théories](../../README.
 - le théorème fondamental, vérifié par remultiplication et contre `sympy.factorint`, et l'écart de coût entre tester la primalité et factoriser par division.
 
 Prérequis : Python 3 et `sympy`, arithmétique élémentaire. Durée : environ 60 à 75 minutes, exercices compris.
+
+### Le jumeau Rust
+
+[La version Rust](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb) suit la même structure, section par section, et mesure les mêmes quantités : mêmes restes, mêmes comptes de divisions, même tableau des témoins négatifs. Elle n'est pas une traduction littérale : la bibliothèque standard de Rust n'a ni fonction pgcd ni bibliothèque de calcul formel, et le carnet n'utilise aucune dépendance. Les témoins que la version Python empruntait sont donc écrits sur place ou remplacés :
+
+- un second algorithme du pgcd (le pgcd binaire) et la vérification par définition tiennent lieu de `math.gcd` et `sympy.gcd` ;
+- la division euclidienne écrite à la main est contrôlée par `div_euclid` et `rem_euclid`, que la bibliothèque standard fournit ;
+- sans `sympy.factorint`, la décomposition en facteurs premiers est vérifiée par remultiplication, chaque facteur étant déclaré premier par Miller–Rabin ;
+- sans `sympy.isprime`, le compte des nombres premiers garde pour seul témoin extérieur la valeur publiée de l'OEIS.
+
+S'y lisent des mesures propres au langage : le reste de `%` suit le signe du dividende, un débordement arithmétique arrête le calcul en mode débogage, et le refus d'un inverse modulaire est une valeur de type `Result`.
+
+Prérequis : le noyau Jupyter `rust` (evcxr) ; aucune dépendance hors de la bibliothèque standard. Durée : environ 60 à 75 minutes, exercices compris.
 
 ## Conventions
 
