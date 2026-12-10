@@ -11,12 +11,16 @@ fichier qui le tient :
     une configuration morte ;
   - une cle de pin sans `axiom-target-modules` n'a aucun module cible : elle
     est inerte, donc interdite ;
-  - les deux lacs de la PR couvrent TOUTES leurs commandes : c'est la
-    propriete qui rend le lac temoin reellement audite ;
-  - les autres lacs sans pin sont recenses (une ligne par lac, nombre de
-    commandes non couvertes) et compares a un instantane : une hausse est une
-    commande nouvelle qu'il faut epingler, ou un instantane a mettre a jour
-    en connaissance de cause (voir l'issue de suivi).
+  - les lacs epingles couvrent TOUTES leurs commandes : c'est la propriete
+    qui rend le lac temoin reellement audite. Un lac epingle parce qu'il
+    portait deja des commandes vivantes peut les ecrire en forme courte sous
+    un `open` : la couverture se lit donc par la relation de nommage du step
+    (`pin == commande`, ou `pin` finit par `.` + commande), avec une
+    resolution unique cote manifeste ;
+  - les lacs sans pin sont recenses (une ligne par lac, nombre de commandes
+    non couvertes) et compares a un instantane : une hausse est une commande
+    nouvelle qu'il faut epingler, ou un instantane a mettre a jour en
+    connaissance de cause (voir l'issue de suivi #29546).
 
 Le recensement lit les sources, jamais Lean : `_enumerate_module_declarations`
 et `print_axioms_commands` sont de purs analyseurs. Il marche la flotte
@@ -40,21 +44,28 @@ from check_target_coverage import discover_modules, filter_i18n_siblings  # noqa
 
 MANIFEST = REPO_ROOT / "scripts" / "lean" / "ci_lakes.json"
 
-# Lacs dont la PR #29362 epingle les commandes temoins.
-_PINNED_BY_THIS_PR = {"differential", "differential_poincare"}
-
-# Instantane du residu mesure le 2026-12-03 : commandes `#print axioms`
-# vivantes qui nomment une declaration que leur module ne declare pas, dans
-# les lacs gates SANS cle `axiom-declarations`. Voir l'issue de suivi --
-# epingler ces lacs demande de connaitre le verdict d'axiome de leurs temoins,
-# que cette PR ne peut pas mesurer sans chaine Lean.
-_UNPINNED_CENSUS = {
-    "busybeaver": 4,
-    "compression": 54,
-    "covering": 2,
-    "kls": 5,
-    "sensitivity": 7,
+# Lacs dont la couverture des commandes temoins est complete et verifiee ici.
+# Les deux premiers viennent de #29362 ; les cinq suivants sont le reliquat
+# declare de cette issue, epingle par #29546 (2026-12-09).
+_COMPLETE_COVERAGE_LAKES = {
+    "busybeaver",
+    "compression",
+    "covering",
+    "differential",
+    "differential_poincare",
+    "kls",
+    "sensitivity",
 }
+
+# Instantane du residu : commandes `#print axioms` vivantes qui nomment une
+# declaration que leur module ne declare pas, dans les lacs gates SANS cle
+# `axiom-declarations`. Vide depuis #29546 : les cinq lacs qui portaient le
+# residu mesure le 2026-12-03 (busybeaver 4, compression 54, covering 2,
+# kls 5, sensitivity 7) sont epingles, et leur couverture est verifiee par
+# `test_les_lacs_epingles_couvrent_toutes_leurs_commandes`. Une entree qui
+# reapparait est une commande nouvelle a epingler, ou un instantane a mettre
+# a jour dans le meme commit que l'issue de suivi.
+_UNPINNED_CENSUS: dict[str, int] = {}
 
 
 def _manifest() -> dict:
@@ -127,23 +138,59 @@ def test_chaque_pin_est_une_commande_vivante_du_lac() -> None:
             f"{sorted(set(pins) - carried)}")
 
 
-def test_les_deux_lacs_de_la_pr_couvrent_toutes_leurs_commandes() -> None:
-    """La propriete de la PR : sur `differential` et `differential_poincare`,
-    chaque commande temoin de chaque source est epinglee -- dans les deux
-    sens, sans pin morte. C'est ce qui fait passer la porte de 'rien a
-    inspecter' a 'les commandes ont tourne'."""
+def _naming_pins(command: str, pins: list[str]) -> list[str]:
+    """Les pins qui nomment `command` -- la relation du step, rejouee ici."""
+    return [p for p in pins if p == command or p.endswith("." + command)]
+
+
+def test_les_lacs_epingles_couvrent_toutes_leurs_commandes() -> None:
+    """Chaque commande temoin de chaque source est couverte, sans pin morte.
+
+    La couverture se lit par la relation de nommage du step (`pin ==
+    commande`, ou `pin` finit par `.` + commande) : `differential` ecrit ses
+    commandes qualifiees, `compression` les ecrit courtes sous un `open`, et
+    exiger l'egalite litterale des deux ensembles ne mesurerait que la forme
+    d'ecriture.
+
+    Trois proprietes : (1) chaque commande est nommee par exactement une pin
+    -- deux pins pour une commande seraient une ambiguite, zero une commande
+    non auditee ; (2) une pin qui n'est pas la commande elle-meme resout a UNE
+    declaration du lac (une pin qualifiee qui viserait la mauvaise
+    declaration echouerait a l'execution) ; (3) aucune pin morte.
+    """
     by_lake = {lake["lake"]: lake for lake in _lakes()}
-    for name in sorted(_PINNED_BY_THIS_PR):
+    for name in sorted(_COMPLETE_COVERAGE_LAKES):
         lake = by_lake[name]
         project = REPO_ROOT / lake["project-path"]
         commands: list[str] = []
+        declared: set[str] = set()
         for module in _gated_modules(lake):
             commands.extend(_commands(project, module))
-        assert set(commands), f"lac '{name}' : aucune commande (temoin perdu)"
-        assert set(commands) == set(_pins(lake)), (
-            f"lac '{name}' : commandes non epinglees "
-            f"{sorted(set(commands) - set(_pins(lake)))} / pins mortes "
-            f"{sorted(set(_pins(lake)) - set(commands))}")
+            declared.update(
+                lean_server._enumerate_module_declarations(project, module))
+        pins = _pins(lake)
+        assert commands, f"lac '{name}' : aucune commande (temoin perdu)"
+        assert len(pins) == len(set(pins)), (
+            f"lac '{name}' : pin repetee dans le manifeste")
+        uncovered = [c for c in set(commands) if not _naming_pins(c, pins)]
+        assert not uncovered, (
+            f"lac '{name}' : commandes non epinglees {sorted(uncovered)}")
+        dead = [p for p in pins
+                if not any(p == c or p.endswith("." + c) for c in commands)]
+        assert not dead, f"lac '{name}' : pins mortes {sorted(dead)}"
+        for command in set(commands):
+            matches = _naming_pins(command, pins)
+            assert len(matches) == 1, (
+                f"lac '{name}' : commande '{command}' nommee par "
+                f"{sorted(matches)}")
+            pin = matches[0]
+            if pin == command:
+                continue
+            holders = sorted(d for d in declared
+                             if d == pin or pin.endswith("." + d))
+            assert len(holders) == 1, (
+                f"lac '{name}' : pin '{pin}' (commande '{command}') ne "
+                f"resout pas a une declaration unique du lac : {holders}")
 
 
 def test_census_des_commandes_non_couvertes() -> None:
@@ -175,10 +222,10 @@ def test_census_des_commandes_non_couvertes() -> None:
         f"  mesure  : {json.dumps(census, sort_keys=True)}\n"
         f"  attendu : {json.dumps(_UNPINNED_CENSUS, sort_keys=True)}\n"
         "Epingler les lacs nouveaux (cle `axiom-declarations`) ou mettre a "
-        "jour l'instantane ET l'issue de suivi de #29362 dans le meme commit.")
+        "jour l'instantane ET l'issue de suivi de #29546 dans le meme commit.")
 
 
-@pytest.mark.parametrize("name", ["differential", "differential_poincare"])
+@pytest.mark.parametrize("name", sorted(_COMPLETE_COVERAGE_LAKES))
 def test_les_pins_de_la_pr_sont_portees_par_au_moins_un_module(name: str) -> None:
     """Le controle que le step fera a l'execution, refait ici sans Lean : une
     pin ecrite sur le manifeste doit etre portee par un module cible (sinon la

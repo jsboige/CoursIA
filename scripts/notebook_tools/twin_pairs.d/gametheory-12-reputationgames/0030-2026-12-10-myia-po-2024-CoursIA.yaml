@@ -1,0 +1,14 @@
+date: '2026-12-10'
+by: myia-po-2024:CoursIA
+python_sha: 41edad44b8774e8d0faa45ec333e3af549524ab2
+csharp_sha: fcda18627de444f2772f3ec73ae9c6842ee650ad
+content_python_sha: 020345da6c518cb55600f1a40f42e7bed0e97a0ce34c07eab1fa5c65ba15c158
+content_csharp_sha: 3557841276df48e057556b12438c9937265086c60f018cf438832e6393fc2ee7
+reason: 'Cellule de references ajoutee en tete (ancrage BOOK_MAPPING #19274), identique
+  octet par octet entre jumeaux (id 52ada502 / 280baff8) : Python 35->36 cellules,
+  C# 28->29. Cote C# 12 seulement, 14 champs de sortie re-serialises chaine->liste
+  (data.text/plain x10, stream text x2, data.text/html x1, data.image/svg+xml x1)
+  par la reecriture nbformat de l organe jupyter-papermill : contenu concatene identique,
+  sources de code, execution_count et sorties egales apres jointure, 0 cellule retiree,
+  ids de base conserves.'
+audit_kind: manual

@@ -1,6 +1,6 @@
 # Claude Code Extension Points
 
-> REFERENCE — vivante — dernière révision 2026-12-03
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 ## Agents (`.claude/agents/`)
 
@@ -103,6 +103,10 @@ Table déportée de `CLAUDE.md` §Règles modulaires (tranche #11554, verdict de
 | GenAI | `genai-config` | — |
 | Lean / GameTheory | `wsl-kernels` · `lean-merge-discipline` · `lean-i18n` · `lean-lakes-doctrine` | Docstrings FR par défaut, traduction en jumeau `_en` (paire `Foo`/`Foo_en`, byte-identité hors commentaires) — détail : [`lean-i18n.md`](../../.claude/rules/lean-i18n.md). Pour les lakes, le site suit le consommateur ; partage par jonction Mathlib et CI — [`lean-lakes-doctrine.md`](../../.claude/rules/lean-lakes-doctrine.md). |
 | Python | `codeql-suppressions-inertes` | Un commentaire `# codeql[rule-id]` est **inerte** sur ce dépôt (CodeQL en *default setup*) : ne pas en ajouter, ne pas en déplacer. |
+| Sous-modules | `submodule-maintenance` | Périmètre = les **cinq** dépôts lus dans `.gitmodules`, jamais un souvenir. Commiter DEDANS, pusher, PUIS bumper le pointeur parent. Une dérive de gitlink mesurée = PR de bump due ; les sous-modules suivis (Z3.Linq, Argumentum) reçoivent leurs bumps Dependabot tagués `Grain:` par ai-01. |
+| SOTA | `sota-not-workaround` | Aucune sortie de contournement dégradée committée sans verdict écrit parmi SOTA-OK / RECOVERABLE-LOCAL / RECOVERABLE-MACHINE / RECOVERABLE-USER-HAND / INTRINSIC (ce dernier sur grille 6 axes nominative) ; moteur démontré sur un problème **non dégénéré** ; jamais maquiller une sortie — réparer la cause et ré-exécuter (registre `docs/ledgers/3801-sota-axe2.md`). |
+| Anti-régression | `anti-regression` | Jamais remplacer une preuve ou une implémentation existante par `sorry`/stub sans erreur citée + trois tactiques tentées + PR dédiée ; `sorry` se comptent par `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Le précis de la règle reste au `CLAUDE.md` §D. |
+| Code style | `code-style` | Pas d'emoji (code, fichiers générés, **messages de commit**) ; PEP 8 + type hints (Python 3.10+) ; .NET 9 ; notebooks committés avec leurs sorties. Le précis reste au `CLAUDE.md` §E. |
 
 **Deux classes, et la distinction change ce qu'un agent a en contexte.** Les règles **path-gated** (celles qui portent un frontmatter `paths:`) ne se chargent que si la session touche les fichiers visés ; toutes les autres sont **auto-chargées** à chaque session. **La liste des path-gated ne se recopie pas ici** : elle se recalcule, et une copie en dur diverge au premier ajout/rétraction d'un frontmatter — `grep -l '^paths:' .claude/rules/*.md` est la source, pas cette phrase.
 
