@@ -1,0 +1,12 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA-2
+python_sha: 077886f145b577067e73a98fe9bad0650fe1278d
+csharp_sha: 68ceef9c2307255c31dd81cdba6d23355686baa2
+content_python_sha: af1f119c6e5ef54833ec52e91000928cf8e1b659ed02de4dc619cdda1d64c8ba
+content_csharp_sha: ec91d4ff23690df050e6aa7a673694756c45b06e8c3031b3513f546fd536200c
+reason: 'nav : le Python porte un lien Suivant vers Sudoku-23 (tranche 1, PR #31422)
+  ; le jumeau C# n''en porte pas car il n''existe PAS de jumeau C# de Sudoku-23 (seul
+  le .Python existe, verifie par ls) — divergence de couverture de serie INTENTIONNAL,
+  pas une derive de contenu ; re-secellement apres audit firsthand (lignes nav des
+  deux cotes lues)'
+audit_kind: manual
