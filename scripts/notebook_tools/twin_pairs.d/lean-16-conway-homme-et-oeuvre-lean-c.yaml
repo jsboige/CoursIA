@@ -1,4 +1,4 @@
-- name: "Lean-16-Conway-Homme-et-Oeuvre C#"
+- name: "Lean-16-Conway-Homme-et-Oeuvre-Lean C#"
   family: SymbolicAI/Lean
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb
