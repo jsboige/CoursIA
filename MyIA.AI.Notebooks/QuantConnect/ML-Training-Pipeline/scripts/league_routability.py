@@ -19,8 +19,11 @@ Mesures, pour chaque poche : Sharpe de fenêtre (critère de classement), Sharpe
 semaines à la dernière semaine (le score de la règle `releg`), pire baisse de la série
 composée, corrélation moyenne et maximale au panier de référence (sortie de
 `league_relegation.decide` à la dernière semaine commune, la poche exclue d'elle-même),
-position de la maximale au seuil d'entrée. Le module classe et décrit : aucune ligne de
-son tableau ne vaut décision d'entrée.
+couverture de ces deux chiffres (paires mesurées sur paires au panier), position de la
+maximale au seuil d'entrée. Un challenger n'est recevable que si toutes ses paires au
+panier sont mesurées (`MIN_CORR_COVERAGE`) : sous le seuil avec des paires manquantes, il
+est rendu « non prouvé ». Le module classe et décrit : aucune ligne de son tableau ne vaut
+décision d'entrée.
 
 Fail-closed : poche candidate sans entrée au manifeste, entrée sans poche, champ manquant,
 valeur hors énumération, preuve absente ou mal formée.
@@ -50,6 +53,10 @@ CLASS_ORDER = ("R1", "R2", "R3", "R0")
 CLASS_LABEL = {"R1": "routable", "R2": "adaptable", "R3": "autre exécution", "R0": "exclue"}
 FACTS = ("instruments", "short", "borrowing")
 EVIDENCE = re.compile(r"^[^\s:][^:]*:\d+(-\d+)?\b")
+# Part des paires au panier qui doivent être mesurées pour qu'un challenger soit recevable.
+# 1.0 : toutes. Le maximum d'une partie des paires minore le vrai maximum ; une paire
+# manquante pourrait dépasser le seuil (réserve de revue du 10/12 sur #31412).
+MIN_CORR_COVERAGE = 1.0
 
 
 def route_class(entry: dict) -> str:
@@ -132,25 +139,61 @@ def pearson_common(a: dict[str, float], b: dict[str, float], start: str,
 
 def basket_correlation(returns: dict[str, dict[str, float]], member: str,
                        basket: list[str], start: str, end: str) -> dict:
-    """Corrélation moyenne et maximale de `member` aux poches du panier, lui exclu."""
+    """Corrélation moyenne et maximale de `member` aux poches du panier, lui exclu.
+
+    Une paire non mesurée (moins de trois semaines communes, série constante) ne compte
+    pas dans la moyenne ni dans le maximum : elle est rendue dans `unmeasured`, et la
+    couverture `n / total` dit sur quelle part du panier portent les deux chiffres.
+    """
+    others = [o for o in basket if o != member]
     cells = {}
-    for other in basket:
-        if other == member:
-            continue
+    for other in others:
         rho, _ = pearson_common(returns[member], returns[other], start, end)
         if rho is not None:
             cells[other] = rho
+    total = len(others)
+    out = {"n": len(cells), "total": total,
+           "coverage": (len(cells) / total) if total else None,
+           "unmeasured": sorted(set(others) - set(cells))}
     if not cells:
-        return {"mean": None, "max": None, "argmax": None, "n": 0}
+        return {"mean": None, "max": None, "argmax": None, **out}
     argmax = max(sorted(cells), key=lambda k: cells[k])
     return {"mean": float(np.mean(list(cells.values()))), "max": cells[argmax],
-            "argmax": argmax, "n": len(cells)}
+            "argmax": argmax, **out}
 
 
-def threshold_position(rho: float | None, threshold: float = lc.ENTRY_MAX_CORR) -> str:
+def threshold_position(rho: float | None, threshold: float = lc.ENTRY_MAX_CORR,
+                       n: int | None = None, total: int | None = None) -> str:
+    """Position du maximum au seuil ; « non prouvée » si des paires manquent sous le seuil.
+
+    Au-dessus du seuil, une seule paire mesurée suffit à le prouver. Sous le seuil, le
+    maximum d'une partie des paires ne fait que minorer le vrai maximum.
+    """
     if rho is None:
         return "non mesurée"
-    return f"sous {threshold:g}" if rho <= threshold else f"au-dessus de {threshold:g}"
+    partial = n is not None and total is not None and n < total
+    pairs = f" ({n}/{total} paires)" if partial else ""
+    if rho > threshold:
+        return f"au-dessus de {threshold:g}{pairs}"
+    return f"non prouvée sous {threshold:g}{pairs}" if partial else f"sous {threshold:g}"
+
+
+def receivable_split(rows: list[dict], threshold: float = lc.ENTRY_MAX_CORR,
+                     min_coverage: float = MIN_CORR_COVERAGE) -> tuple[list[str], list[str]]:
+    """Challengers R1/R2 hors panier sous le seuil : (prouvés, non prouvés).
+
+    Prouvé : maximum mesuré sous le seuil **et** couverture au moins `min_coverage`.
+    Non prouvé : maximum mesuré sous le seuil, couverture insuffisante.
+    """
+    proven, unproven = [], []
+    for r in rows:
+        if r["class"] not in ("R1", "R2") or r["in_basket"] or r["corr_max"] is None:
+            continue
+        if r["corr_max"] > threshold:
+            continue
+        cov = r["corr_coverage"]
+        (proven if cov is not None and cov >= min_coverage else unproven).append(r["id"])
+    return proven, unproven
 
 
 def rank(returns: dict[str, dict[str, float]], manifest: dict[str, dict],
@@ -178,19 +221,20 @@ def rank(returns: dict[str, dict[str, float]], manifest: dict[str, dict],
             "sharpe_window": lr.sharpe(col), "sharpe_52w": score52[member],
             "max_drawdown": max_drawdown(col),
             "corr_mean": corr["mean"], "corr_max": corr["max"], "corr_argmax": corr["argmax"],
-            "corr_n": corr["n"], "position": threshold_position(corr["max"]),
+            "corr_n": corr["n"], "corr_total": corr["total"],
+            "corr_coverage": corr["coverage"], "corr_unmeasured": corr["unmeasured"],
+            "position": threshold_position(corr["max"], n=corr["n"], total=corr["total"]),
             "in_basket": member in basket,
         })
     rows.sort(key=lambda r: (CLASS_ORDER.index(r["class"]), -r["sharpe_window"], r["id"]))
     counts = {c: sum(r["class"] == c for r in rows) for c in CLASS_ORDER}
+    receivable, unproven = receivable_split(rows)
     return {"window": {"start": start, "end": end, "weeks": int(window.shape[0])},
             "basket_week": panel.weeks[last], "basket": basket, "size": size,
-            "threshold": lc.ENTRY_MAX_CORR, "counts": counts,
+            "threshold": lc.ENTRY_MAX_CORR, "min_coverage": MIN_CORR_COVERAGE,
+            "counts": counts,
             "basket_r1": sum(r["in_basket"] and r["class"] == "R1" for r in rows),
-            "receivable": [r["id"] for r in rows
-                           if r["class"] in ("R1", "R2") and not r["in_basket"]
-                           and r["corr_max"] is not None
-                           and r["corr_max"] <= lc.ENTRY_MAX_CORR],
+            "receivable": receivable, "unproven": unproven,
             "rows": rows}
 
 
@@ -206,12 +250,15 @@ def report(res: dict) -> str:
         "",
         f"Effectifs : R1 {c['R1']}, R2 {c['R2']}, R3 {c['R3']}, R0 {c['R0']} ; poches du "
         f"panier en R1 : {res['basket_r1']} sur {res['size']}.",
-        f"Challengers R1/R2 hors panier sous le seuil {res['threshold']:g} : "
+        f"Challengers R1/R2 hors panier sous le seuil {res['threshold']:g}, couverture des "
+        f"paires au moins {res['min_coverage']:.0%} : "
         + (", ".join(f"`{m}`" for m in res["receivable"]) or "aucun") + ".",
+        "Sous le seuil sur une couverture insuffisante (non prouvés) : "
+        + (", ".join(f"`{m}`" for m in res["unproven"]) or "aucun") + ".",
         "",
         "| Classe | Poche | Instruments | Sharpe fenêtre | Sharpe 52 sem. | Pire baisse | "
-        "Corr. moy. panier | Corr. max. panier (poche) | Seuil | Panier |",
-        "|---|---|---|---:|---:|---:|---:|---|---|---|",
+        "Corr. moy. panier | Corr. max. panier (poche) | Paires mesurées | Seuil | Panier |",
+        "|---|---|---|---:|---:|---:|---:|---|---:|---|---|",
     ]
     for r in res["rows"]:
         flags = [f for f, on in (("court", r["short"]), ("emprunt", r["borrowing"]),
@@ -222,8 +269,8 @@ def report(res: dict) -> str:
         lines.append(
             f"| {r['class']} {CLASS_LABEL[r['class']]} | `{r['id']}` | {inst} | "
             f"{r['sharpe_window']:.2f} | {r['sharpe_52w']:+.2f} | {r['max_drawdown']:.1%} | "
-            f"{_num(r['corr_mean'], '+.2f')} | {cmax} | {r['position']} | "
-            f"{'oui' if r['in_basket'] else '-'} |")
+            f"{_num(r['corr_mean'], '+.2f')} | {cmax} | {r['corr_n']}/{r['corr_total']} | "
+            f"{r['position']} | {'oui' if r['in_basket'] else '-'} |")
     return "\n".join(lines) + "\n"
 
 

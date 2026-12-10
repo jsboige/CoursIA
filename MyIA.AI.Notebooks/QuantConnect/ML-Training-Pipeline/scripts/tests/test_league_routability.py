@@ -131,14 +131,91 @@ def test_basket_correlation_excludes_self_and_reports_argmax():
     returns = {"m": base, "twin": twin, "other": other}
     res = rt.basket_correlation(returns, "m", ["m", "twin", "other"], weeks[0], weeks[-1])
     assert res["n"] == 2 and res["argmax"] == "twin" and res["max"] > 0.99
+    assert res["total"] == 2 and res["coverage"] == 1.0 and res["unmeasured"] == []
     assert res["mean"] == pytest.approx((res["max"] + rt.pearson_common(
         base, other, weeks[0], weeks[-1])[0]) / 2)
+
+
+def test_basket_correlation_reports_unmeasured_pairs_and_coverage():
+    weeks = _weeks(30)
+    rng = np.random.default_rng(2)
+    member = {w: float(rng.standard_normal()) for w in weeks}
+    known = {w: float(rng.standard_normal()) for w in weeks}
+    flat = {w: 0.0 for w in weeks}                  # écart-type nul : non mesurée
+    short = {w: 1.0 for w in weeks[:2]}             # deux semaines communes : non mesurée
+    returns = {"m": member, "known": known, "flat": flat, "short": short}
+    res = rt.basket_correlation(returns, "m", ["m", "known", "flat", "short"],
+                                weeks[0], weeks[-1])
+    assert res["n"] == 1 and res["total"] == 3
+    assert res["coverage"] == pytest.approx(1 / 3)
+    assert res["unmeasured"] == ["flat", "short"]
+    assert res["argmax"] == "known" and res["mean"] == res["max"]
+    none = rt.basket_correlation({"m": member, "flat": flat}, "m", ["m", "flat"],
+                                 weeks[0], weeks[-1])
+    assert none["max"] is None and none["coverage"] == 0.0 and none["unmeasured"] == ["flat"]
+    alone = rt.basket_correlation({"m": member}, "m", ["m"], weeks[0], weeks[-1])
+    assert alone["total"] == 0 and alone["coverage"] is None
 
 
 def test_threshold_position_inclusive():
     assert rt.threshold_position(0.7) == "sous 0.7"
     assert rt.threshold_position(0.71) == "au-dessus de 0.7"
     assert rt.threshold_position(None) == "non mesurée"
+
+
+def test_threshold_position_partial_coverage():
+    assert rt.threshold_position(0.2, n=9, total=9) == "sous 0.7"
+    assert rt.threshold_position(0.2, n=1, total=9) == "non prouvée sous 0.7 (1/9 paires)"
+    # au-dessus, une seule paire mesurée suffit à le prouver
+    assert rt.threshold_position(0.9, n=1, total=9) == "au-dessus de 0.7 (1/9 paires)"
+
+
+def _row(ident: str, cls: str = "R1", in_basket: bool = False,
+         corr_max: float | None = 0.1, coverage: float | None = 1.0) -> dict:
+    return {"id": ident, "class": cls, "in_basket": in_basket, "corr_max": corr_max,
+            "corr_coverage": coverage}
+
+
+def test_receivable_split_requires_full_coverage():
+    rows = [_row("full"), _row("partial", coverage=0.5), _row("r2", "R2"),
+            _row("above", corr_max=0.8), _row("above_partial", corr_max=0.8, coverage=0.1),
+            _row("unmeasured", corr_max=None, coverage=0.0), _row("r3", "R3"),
+            _row("r0", "R0"), _row("held", in_basket=True), _row("edge", corr_max=0.7),
+            _row("no_pairs", coverage=None)]
+    proven, unproven = rt.receivable_split(rows)
+    assert proven == ["full", "r2", "edge"]
+    assert unproven == ["partial", "no_pairs"]
+    assert rt.MIN_CORR_COVERAGE == 1.0
+    # un seuil de couverture abaissé admet la poche partielle, jamais une au-dessus du seuil
+    assert rt.receivable_split(rows, min_coverage=0.5)[0] == ["full", "partial", "r2", "edge"]
+
+
+def test_rank_refuses_receivable_on_partially_unmeasured_basket(monkeypatch):
+    """Un challenger dont une seule paire au panier est mesurée n'est pas recevable."""
+    returns = _returns(14, seed=5)
+    manifest = {k: _entry(k) for k in returns}
+    base = rt.rank(returns, manifest, size=10)
+    assert base["receivable"] and base["unproven"] == []
+    target = base["receivable"][0]
+    keep = base["basket"][0]
+    real = rt.pearson_common
+
+    def masked(a, b, start, end):
+        # paires de `target` mesurées seulement avec la première poche du panier
+        if a is returns[target] and b is not returns[keep]:
+            return None, 0
+        return real(a, b, start, end)
+
+    monkeypatch.setattr(rt, "pearson_common", masked)
+    res = rt.rank(returns, manifest, size=10)
+    row = next(r for r in res["rows"] if r["id"] == target)
+    assert row["corr_n"] == 1 and row["corr_total"] == 10
+    assert row["corr_coverage"] == pytest.approx(0.1)
+    assert len(row["corr_unmeasured"]) == 9 and keep not in row["corr_unmeasured"]
+    assert row["corr_max"] is not None and row["corr_max"] <= lc.ENTRY_MAX_CORR
+    assert target not in res["receivable"] and res["unproven"] == [target]
+    assert row["position"] == "non prouvée sous 0.7 (1/10 paires)"
+    assert "non prouvés) : `" + target + "`" in rt.report(res)
 
 
 def test_rank_orders_by_class_then_window_sharpe():
@@ -166,7 +243,7 @@ def test_rank_basket_is_decide_initial_selection():
     expected = sorted(lr.decide(lr.build_panel(returns, pool, start, end), size=10)["holdings"])
     assert res["basket"] == expected
     for r in res["rows"]:
-        assert r["corr_n"] == (9 if r["in_basket"] else 10)
+        assert r["corr_n"] == r["corr_total"] == (9 if r["in_basket"] else 10)
 
 
 def test_receivable_are_r1_r2_outside_basket_under_threshold():
@@ -179,6 +256,7 @@ def test_receivable_are_r1_r2_outside_basket_under_threshold():
         r = rows[m]
         assert r["class"] in ("R1", "R2") and not r["in_basket"]
         assert r["corr_max"] <= lc.ENTRY_MAX_CORR
+        assert r["corr_coverage"] >= rt.MIN_CORR_COVERAGE and r["corr_unmeasured"] == []
     for m, r in rows.items():
         if r["class"] == "R3":
             assert m not in res["receivable"]
