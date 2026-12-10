@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA
+python_sha: 3760c15a2cbdcb24edb6605ba4eb3873f9609de9
+csharp_sha: 8dc2cc9721fcce35513a4560b2dd22fd84bcd6e8
+content_python_sha: 46af16b6f79aa3a0b66fc72861d7f75f7af920608085777395c810a198d4b56f
+content_csharp_sha: d5d2c7f319c637e5e8c4c52fd40d81066ac3829723208455033fce1f650f3ea0
+reason: 'Reprise de la passation: carnet C# re-execute sur kernel .net-csharp apres
+  les correctifs R1-R4 (8/8 cellules, 0 erreur, banniere probeAddresses retiree, metadonnees
+  papermill au basename). Sorties reelles committees.'
+audit_kind: manual
