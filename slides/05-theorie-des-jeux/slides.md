@@ -14,14 +14,26 @@ layout: cover
 
 INTELLIGENCE ARTIFICIELLE -- V
 
-**Analyse stratégique**
-
-- Jeux Bayesiens
+- Analyse stratégique
+- Jeux Bayésiens
 - Théorie des mécanismes
-  - Jeux differentiels
+- Jeux différentiels
 
 ---
-layout: dense
+
+# Plan du cours
+
+- Introduction
+- Résolution de problèmes
+- Bases de connaissances et logique
+- Incertitude et modèles probabilistes
+- **Théorie des jeux** ← *vous êtes ici*
+- Apprentissage
+- Traitement du langage naturel
+- Présentation projets
+
+---
+layout: default
 ---
 
 # Environnement multi-agent : d'un seul décideur à plusieurs
@@ -32,47 +44,60 @@ layout: dense
 - **Plusieurs décideurs** : théorie des jeux.
   - But commun ou buts propres : collaboration et/ou adversité.
   - Information parfaite ou imparfaite.
-- **À un tour** : joueurs, actions, récompenses.
-- **Exemple** : Morra (deux doigts) — étude des interdépendances stratégiques.
+- **À un tour** : joueurs, actions, récompenses. Exemple : Morra à deux doigts.
+  - Sur plusieurs tours, il faut aussi préciser qui observe quoi, et quand.
 
 ---
-layout: dense
+layout: default
 ---
 
-# Quand un problème devient-il stratégique ?
+# Interdépendances stratégiques : un objectif double
 
-- **Un décideur, plusieurs effecteurs.** Il faut coordonner ou synchroniser leurs actions. La planification peut être centralisée (état commun) ou distribuée.
-- **Plusieurs décideurs.** Chacun choisit à partir des informations dont il dispose. Le résultat dépend des choix de tous, que leurs objectifs coïncident ou non.
-- **Pour modéliser un tour**, nommer les joueurs, leurs actions et leurs gains. Pour modéliser plusieurs tours, préciser aussi qui observe quoi, et quand.
+Un problème devient **stratégique** quand le résultat de chacun dépend des choix de tous, que leurs objectifs coïncident ou non.
 
-Deux questions traversent le cours : **comment jouer sous des règles données ?** et **quelles règles adopter pour obtenir un meilleur résultat ?**
+- **Design d'agent** (optimisation de stratégie) : les règles sont données — quelle est la meilleure stratégie ?
+- **Design de mécanisme** (*mechanism design*) : on choisit les règles — quelles sont les bonnes règles ?
 
----
-layout: dense
----
-
-# Objectif double : optimiser sa stratégie, concevoir les règles
-
-- **Optimisation de stratégie (design d'agent)** : les règles sont données — quelle est la meilleure stratégie ?
-- **Conception de mécanisme (mechanism design)** : on choisit les règles — quelles sont les bonnes règles ?
-
-**Pourquoi une théorie ? Trois justifications**
+**Pourquoi une théorie ?**
 
 - Les maths deviennent vite compliquées : la théorie fournit des outils de comptabilité.
-- Identifier les situations analogues et comprendre les schémas habituels.
-- Optimiser des stratégies.
+- Elle aide à reconnaître les situations analogues et les schémas habituels.
 
 ---
-layout: dense
+layout: default
 ---
 
-# Une solution : un profil rationnel, c'est-à-dire une stratégie par joueur
+# Optimiser sa stratégie : une solution est un profil rationnel
 
-- Une **solution** = un profil rationnel = une assignation de stratégies.
 - Une stratégie est **pure** (un choix) ou **mixte** (randomisée).
-- **Von Neumann → maximin** : les jeux à somme nulle.
-- **Changer l’ordre des coups change la valeur** : $U(E,O) \leq U \leq U(O,E)$, entre jouer en second et jouer en premier.
-- **Exemple** (Morra) : $p = 7/12$, $U(E) = -1/12$.
+- Une **solution** = un profil rationnel = une assignation de stratégies, une par joueur.
+- **Von Neumann → maximin** : dans un jeu à somme nulle, chaque joueur maximise le gain qu'il est sûr d'obtenir contre la pire réponse adverse.
+- **Changer les règles change la valeur** : rendre le jeu séquentiel l'encadre, $U(E,O) \leq U \leq U(O,E)$. Jouer en premier dévoile son choix ; jouer en second profite de l'information.
+
+---
+layout: image-overlay
+---
+
+# Morra : que garantit une stratégie ?
+
+Chaque joueur montre un ou deux doigts ; E veut un total pair, O un total impair. Si l'adversaire connaît d'avance votre choix, il prend le total qui lui convient (a, b).
+
+<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:290px; width:auto; max-width:100%; object-fit:contain;">
+
+**Le maximin.** En pur, $-3 \leq U \leq 2$. En mixte, les deux bornes se rejoignent : avec $p = 7/12$ sur « one », $U(E) = -1/12$ (e, f). [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
+
+---
+layout: default
+---
+
+# Sommaire
+
+- **Analyse stratégique** : jeux simultanés, stratégies mixtes, jeux séquentiels et répétés, jeux combinatoires, formes avancées, stratégies infinies.
+- **Jeux bayésiens** : information incomplète, équilibres bayésiens parfaits, signalisation, regret contrefactuel (CFR).
+- **Jeux coopératifs**, puis **conception de mécanismes** : enchères, votes, négociation.
+- **Jeux différentiels** : équilibres, méthodes calculatoires.
+- **Prolongements** : apprentissage multi-agents, jeux de programmes, jeux composés.
+- **Du cours aux notebooks** : la série GameTheory et ses sous-séries — métajeux, dynamiques, coalitions, choix social.
 
 ---
 layout: section
@@ -1621,6 +1646,12 @@ layout: default
 *Notebooks : [GameTheory-14-DifferentialGames-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb) (équilibres, LQ) · [GameTheory-09c-Stackelberg-SecurityGame-Python](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb) (Stackelberg). Poursuite-évasion par RRT : pas de notebook dédié.*
 
 ---
+layout: section
+---
+
+# Prolongements : apprendre, prouver, composer
+
+---
 layout: dense
 ---
 
@@ -1717,24 +1748,12 @@ layout: default
 
 | Si l’on change… | La question devient… | Porte d’entrée |
 | --- | --- | --- |
-| **la représentation** | Quelles propriétés survivent à une abstraction ou à la composition de deux jeux ? | [Métajeux · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-18-Capstone-Metajeux-Python.ipynb) |
+| **la représentation** | Quelles propriétés survivent à une abstraction ou à la composition de deux jeux ? | [Métajeux · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-03c-Capstone-Metajeux-Python.ipynb) |
 | **le temps ou les agents** | La coopération tient-elle si l’on rejoue, si l’on voit le code adverse ou si raisonner coûte ? | [Dynamiques · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-06l-Capstone-Dynamics-Python.ipynb) |
 | **l’unité de décision** | Que peut obtenir un groupe en se formant, et comment répartir le surplus ? | [Coalitions · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb) |
 | **la règle collective** | Comment voter ou apparier sans effacer les préférences ni créer de mauvaises incitations ? | [Choix social · synthèse](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-16l-Capstone-Choix-Social-Python.ipynb) |
 
 On commence par les décisions individuelles, puis on change une hypothèse à la fois. Les synthèses font le lien avec les expériences et les preuves ; le [guide de la série](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/README.md) détaille les parcours et leurs prérequis.
-
----
-layout: image-overlay
----
-
-# Morra : que garantit une stratégie ?
-
-Chaque joueur montre un ou deux doigts ; l’un veut un total pair, l’autre un total impair. Si l’adversaire sait à l’avance quel nombre vous allez montrer, il peut choisir le total qui lui convient.
-
-<img src="./images/img_001.png" alt="Variantes séquentielles de Morra et valeur garantie quand le premier joueur choisit un mélange" style="display:block; margin:8px auto; height:285px; width:auto; max-width:100%; object-fit:contain;">
-
-**Le maximin** choisit le mélange qui maximise le gain garanti contre la pire réponse. [Modéliser Morra](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb) · [Calculer le minimax](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb).
 
 ---
 layout: section

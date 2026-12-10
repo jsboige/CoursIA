@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 7371f0a71332881c31591872454b16cf5511b325
+csharp_sha: 5ca281002e9d9ef674364d570d3bc5f49bfb38ba
+content_python_sha: 4fefbfb31995adcdf6fc2823b8662310dbd6260987ac7f7e2dec750a0c8f2c6a
+content_csharp_sha: 0dca3ce0218b0639fb1cca258bc1c40d432d2392384f2dcabe194dbede60851b
+reason: correction de l'attribution de la circonscription 98703 (Polynesie francaise,
+  pas Corse) ; ordre des operations -- le rejeu Python (papermill end_time 2026-12-08T22:12:41,
+  horodatage naif) est anterieur au merge de main (23:08:17Z, commit 0382b17d88c2) qui
+  a reecrit la forme des sorties C# (#31241) ; la source Python n'a pas bouge au merge
+  et le blob C# scelle est byte-identique avant/apres, donc aucun chiffre n'en depend ;
+  limite -- le carnet C# ne porte aucune metadonnee d'execution, sa preuve d'execution
+  est structurelle (les sorties correspondent a la source) et non instrumentee
+audit_kind: manual

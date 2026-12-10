@@ -47,6 +47,7 @@ Trois vitesses, selon d'où vous arrivez :
 | 7 | [IIT-07-Integration-Par-Coupes-Lean](IIT-07-Integration-Par-Coupes-Lean.ipynb) | Marche 1 de l'escalier Lean du lake `iit_lean` : coupe et motifs (`projT`/`projF`), verdict relationnel `cutIndep`/`decomposable`/`integrated`, `product_decomposable` instancié sur un système concret, la butée du broadcast | 45-60 min |
 | 8 | [IIT-08-Parite-De-Bout-En-Bout-Lean](IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb) | Marche 2 de l'escalier Lean du lake `iit_lean` : la parité comme outil calculé (récurrence tête + queue, cas `n = 0`), les faits tout-faux / tout-vrai généralisés par les lemmes du lake, le bit unique et l'état constant — puis le système `broadcast` et ses orbites sur les 8 états de n = 3 (point fixe en un pas) | 45-60 min |
 | 9 | [IIT-09-Capstone-Integre-et-Trivial-Lean](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) | Marche 3, capstone de l'escalier Lean du lake `iit_lean` : le défaut cardinal mesuré par énumération (2 pour le broadcast, 0 pour l'identité), le mécanisme du théorème B compté sur les 8 états, le couple B + C réuni en théorèmes, et la mise en regard bornée avec les Φ de IIT-06-L — le grade honnête du proxy | 45-60 min |
+| 10 | [IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python](IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb) | Le modèle bouclé en miniature : le même bloc jouet de 4 nœuds, mesuré avec PyPhi en CPU — substrat récurrent (cycle fermé, Φ > 0) contre calcul déplié en T passes (DAG feed-forward, Φ = 0) ; brique 1 de l'issue #29816 (F-Lens indexée par (couche, passe)) | 45-60 min |
 
 ## Parcours recommandés
 
@@ -94,6 +95,7 @@ pour qui veut le couple énoncé formellement, et ne s'intercale pas entre 8 et 
 | Focus moitié formelle | Notebook 6 puis 7 (l'objection Aaronson : mesurée en Φ_DM/PyPhi, puis énoncée en Lean — première marche de l'escalier du lake `iit_lean`) |
 | Focus le couple qui a mordu IIT | Notebook 7 puis 8b — la variante qui porte les théorèmes (la coupe et le verdict, puis le broadcast : B intégré pour toute coupe + C à dynamique triviale, l'artefact du proxy mis en équation) |
 | Focus escalier Lean complet | Notebook 7 puis 8, puis 9 — les trois marches assemblées : le verdict, l'outil parité et son système, puis le capstone qui mesure le défaut cardinal et réunit B et C. 8b peut tenir la place de 8 (variante optionnelle) sans changer la suite |
+| Focus modèles bouclés | Notebook 2 puis 10 (l'organe `sia`/`ces` d'IIT-02, puis le contraste récurrent/déplié qui fonde l'instrumentation d'un LLM bouclé — issue #29816) |
 
 ### Parcours d'apprentissage
 
@@ -350,6 +352,22 @@ Marche 3 — le capstone de l'escalier du lake [`iit_lean`](iit_lean/README.md) 
 | Grade honnête | Ce que le proxy ne capture pas : ni information effective sous perturbation, ni MIP, ni valeur numérique de Φ ; la source est un billet de blog (2014), le lake crée l'objet formel |
 | Exercices | le défaut de l'identité sur l'autre coupe, le système constant (image singleton), la question laissée ouverte — un intégré à dynamique riche ? |
 
+### IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb
+
+Le modèle bouclé en miniature (issue #29816) : un seul bloc jouet de 4 nœuds (anneau à portes AND/OR, repris d'IIT-02 §6.1), mesuré **deux fois** avec le même organe PyPhi. En **substrat récurrent** (cycle fermé) il a Φ > 0 ; **déplié** en T copies indexées par le temps (un DAG feed-forward) il a Φ = 0. Le contraste, mesuré et non asserté, pose la question d'objet de l'IIT appliquée aux LLM bouclés : *substrat ou trajectoire de calcul ?*
+
+| Section | Contenu |
+|---------|---------|
+| Ce que le carnet démontre | Le même bloc, deux objets, deux Φ : récurrent (Φ > 0) vs déplié (Φ = 0) — mesuré par `pyphi.compute.sia` |
+| Le bloc jouet | L'anneau 4 nœuds à portes AND/OR non-linéaires d'IIT-02 §6.1, son `cm` (cycle fermé) |
+| Le substrat récurrent | Big Φ du bloc en boucle > 0, coupe MIP |
+| Le dépliage | T copies du bloc, arêtes uniquement `t → t+1`, aucune remontée → DAG ; état = trajectoire réelle du bloc sur T passes |
+| Le calcul déplié | Big Φ = 0 à T=2 puis T=3 — la propriété structurelle du feed-forward (MIP trivial) |
+| Le contraste mesuré | Tableau substrat vs déplié (T=2, T=3), écart |
+| Le vrai problème pour les LLM bouclés | La F-Lens indexée par (couche, passe) instrumente le calcul *déplié* (feed-forward, Φ=0), pas le substrat (récurrent, Φ>0) |
+| Limites | `sia` = proxy IIT 3.x ; Φ=0 du DAG structurel ; Φ>0 du substrat lié aux portes non-linéaires ; jouet ≠ LLM (pas d'extrapolation des nombres) |
+| Exercices | stabilité du Φ du substrat sur l'état ; détecter un cycle orienté dans `cm` (la *cause* du Φ=0) ; le témoin négatif A→B→C (Φ=0) |
+
 ## Théorie IIT
 
 La Théorie de l'Information Intégrée (IIT) propose une approche mathématique de la conscience :
@@ -461,6 +479,7 @@ IIT/
 ├── IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # Notebook 8 : la parité, de bout en bout — lake iit_lean (Lean 4)
 ├── IIT-08b-Parite-et-Broadcast-Lean.ipynb # Notebook 8b : parité et broadcast — théorèmes B et C, lake iit_lean (Lean 4)
 ├── IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # Notebook 9 : le capstone — intégré pour toute coupe, trivial en deux pas, lake iit_lean (Lean 4)
+├── IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb # Notebook 10 : modèle bouclé — Φ substrat récurrent (Φ>0) vs calcul déplié (Φ=0), PyPhi CPU
 ├── iit_lean/                   # Lake Lean 4 de l'escalier — namespace `IIT`, sans Mathlib (voir son README)
 ├── ICT-Series/                 # Extension expérimentale ICT (Epic #4588) — voir son README
 │   ├── ICT-0-Framing.md        # Cadrage de la série ICT
@@ -605,7 +624,7 @@ Voir la licence du repository principal.
 
 <!-- CATALOG-STATUS
 series: IIT
-pedagogical_count: 136
-breakdown: ICT-Series=125, root=11
-maturity: BETA=136
+pedagogical_count: 161
+breakdown: ICT-Series=149, root=12
+maturity: BETA=157, ALPHA=2, DRAFT=2
 -->

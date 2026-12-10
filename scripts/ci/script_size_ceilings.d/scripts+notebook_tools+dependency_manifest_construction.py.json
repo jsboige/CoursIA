@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/dependency_manifest_construction.py",
+  "lines": 869,
+  "note": "Manifeste des dependances par famille de noyau : source unique des paquets de l'image CPU (#27544). Module existant (730 lignes sur origin/main), pas un script neuf -- le plafond des scripts neufs (800) le saisit des qu'il le depasse, d'ou cet epinglage. Releve dans cette PR (#29061, #27544 + #28878) : 730 -> 834 (+104) -- l'exclusivite des bornes PEP 440 (helpers _tighter_lower/_tighter_upper ; un intervalle >=2.0 / <2.0 est VIDE, pas un point : l'ancienne borne superieure exclusive se perdait) et les arbitrages declares de conflit (politique versionnee conflict_resolutions). Second releve dans la meme PR : 834 -> 869 (+35) -- la branche 'retenir l'intersection des bornes' de _propose_resolution ecrivait >= et < quelle que soit l'exclusivite ; les helpers _strictest_lower/_strictest_upper replient les bornes du lot sur les comparateurs existants, exclusivite comprise, et la version publiee porte l'operateur de chaque borne (cette chaine part dans requirements-learning.txt). Epingle a la taille mesuree 869 : le cliquet le fera BAISSER."
+}

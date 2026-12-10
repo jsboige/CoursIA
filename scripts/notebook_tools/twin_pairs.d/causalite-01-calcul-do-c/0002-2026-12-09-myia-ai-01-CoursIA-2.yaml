@@ -1,0 +1,22 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 8c5882b879492286626bd393e6f8ef701ce6898d
+csharp_sha: 66e1a5ed46002bc7830a59b444b6330735ca1ae1
+content_python_sha: 6c2c9102534f40d09d5d8faf301b1a15cd8e186b7dcf6615da81f92230330632
+content_csharp_sha: 98bcd39c0fa3f295dbf3df822e48dd12527300feb9d9a39b08d99fc640db7ad5
+reason: 'Rescellage apres la correction de prose (#30791). La cellule d''ouverture
+  du jumeau ne fige plus de compteur quantitatif (la garde prose-counts le refuse,
+  issue #9377) et le carnet a ete RE-EXECUTE apres cette edition, aucune sortie n''etant
+  commitee a la main : 16 cellules de code, 0 erreur, bandeau de probe retire par
+  l''outil canonique, metadata.papermill.*_path reduit au basename. Cote Python inchange
+  (blob 8c5882b87949, une seule ligne de navigation ajoutee). Les valeurs mesurees
+  sont identiques a celles de l''attestation 0001 -- comparaison integrale des sorties
+  des deux executions -- : effet naif 3,496 ; effet backdoor ajuste 2,006 pour un
+  effet vrai de 2,0 ; placebo 0,013 ; front-door 0,911 ; ponderation inverse +0,797
+  contre un naif a +1,029 avec E[Z|S=1] = +0,578 ; transport stratifie +0,749 pour
+  un RCT source de +0,396 ; verdicts d''intervention opposes +0,800 contre +0,000
+  ; attribution attr_do +0,4986 contre attr_see +0,8415, soit +0,3429 ; efficience
+  Shapley L3 0,6829 et 0,1944. Ce que cette attestation n''etablit pas : la reproduction
+  bit a bit des tirages, le generateur du jumeau (xorshift64* seede) differe du PCG64
+  de numpy.'
+audit_kind: measured
