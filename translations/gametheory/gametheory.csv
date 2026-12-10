@@ -61613,29 +61613,29 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,336c4
    **Réponse.** Sous fiabilité locale sur la clause adverse (`box r → r`), `fairBot_unexploitable` exclut que FairBot coopère pendant que l'adversaire dévie ; et `opponent_cooperates_of_sound` va plus loin : la version russe appliquée à la clause adverse force l'adversaire fiable à coopérer — la fiabilité transforme « pas exploitable » en « coopération garantie ».
 
    </details>",,,,,,,,7d09ed332e71644b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,1a2345862c528bf6,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,d24555291d690b08,"## Pour aller plus loin
 
 **Carnet suivant.** [Dynamics-05-Agents-Bornes-Python](Dynamics-05-Agents-Bornes-Python.ipynb) - les agents-programmes à budget explicite, versant calcul fini de la série.
 
-**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb) (L3, logique de la prouvabilité).
+**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
 
-**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,1a2345862c528bf6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,e5d304bd4fc6bb0e,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
+**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,d24555291d690b08,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,a3a1ec75fcbbd724,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< Dynamics-03 (C#)](Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb) | [compagnon formel 04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version Python](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) | [Version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
 
 Ce carnet est le jumeau C# de [Dynamics-04c (Python)](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) : même fil pédagogique, mêmes résultats mesurés, moteur de Kripke réécrit de zéro en C# sur la seule BCL.
 
-Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** du post d'Alignment Forum *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026), lu dans sa copie archivée au gisement bibliographique (`GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`).
+Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** de deux textes d'Alignment Forum, lus dans leur copie archivée au gisement bibliographique : le post *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026 — `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`), et le billet d'Andrew Critch qui énonce et prouve le **lemme de Payor**, *Modal Fixpoint Cooperation without Löb's Theorem* (5 février 2023 — `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`).
 
 Le carnet fait trois choses, et une seule de chaque :
 
-1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en citant la source primaire — aucune preuve formelle n'est refaite ici ;
+1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en les distinguant : le premier est la **clause** d'un bot, le second une **règle**. Les preuves formelles — coopération sous la clause, lemme — vivent dans le module Lean `ProgramGames.Payor`, pas ici ;
 2. **implémente** le bot dans l'esprit du moteur jouet de [Dynamics-04](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) ;
 3. **mesure** la profondeur de réfutation par cadres de Kripke, avec un moteur déclaré en **copie pédagogique** du laboratoire [Tweety-03b](../../SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb) §3.
 
-La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.",,,,,,,,e5d304bd4fc6bb0e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-001,markdown,fr,d54299d5fe47061d,"## 1. Le tournoi et la question
+La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) et [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.",,,,,,,,a3a1ec75fcbbd724,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-001,markdown,fr,2b25a484044db081,"## 1. Le tournoi et la question
 
 Le tournoi de MIRI est un dilemme du prisonnier **one-shot** où chaque programme lit le code de l'autre — ou plutôt une description de son comportement en logique de la prouvabilité de Gödel-Löb (GL). FairBot est défini par « je coopère avec toi si tu coopères avec moi, prouvablement » :
 
@@ -61643,13 +61643,13 @@ $$F(X) \leftrightarrow \Box\, X(F)$$
 
 Malgré la circularité apparente, deux FairBots coopèrent : c'est la **coopération löbienne**, qui passe par le théorème de Löb.
 
-Critch a proposé une autre voie, le **lemme de Payor** : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
+Une autre voie existe : le **lemme de Payor**, que Critch met à la place du théorème de Löb. Le post en tire une autre définition de FairBot : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
 
 $$P \leftrightarrow \Box(\Box P \to Q)$$
 
 avec $P \equiv F(X)$ et $Q \equiv X(F)$. La question de ce carnet : **pourquoi cette forme se réfute-t-elle plus facilement sur un cadre de Kripke ?** Le post répond « deux mondes au lieu de quatre » ; nous allons le mesurer.
 
-Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,d54299d5fe47061d,,,,,,,,,,,,,,,
+Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,2b25a484044db081,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-002,code,fr,3476e9b709a2dbf7,"// --- Paiements du dilemme du prisonnier (meme convention que Dynamics-04) ---
 int T = Dilemme.T, R = Dilemme.R, P_PAIEMENT = Dilemme.P_PAIEMENT, S = Dilemme.S;
 Controles.Verifie(T > R && R > P_PAIEMENT && P_PAIEMENT > S, ""parametres PD non canoniques"");
@@ -61694,22 +61694,46 @@ public static class Dilemme
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-003,markdown,fr,7e00a7934cf78586,"### Lecture : la matrice tient la structure du dilemme
 
 La sortie donne exactement quatre paiements — `C/C → 3`, `C/D → 0`, `D/C → 5`, `D/D → 1` — et les deux assertions en tête de cellule fixent l'ordre strict `T > R > P > S` ainsi que la préférence pour la coopération mutuelle sur l'alternance. C'est cette matrice que les bots ci-dessous vont jouer, sans itération ni réputation : tout se décide avant le coup, sur la seule lecture du code adverse.",,,,,,,,7e00a7934cf78586,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-004,markdown,fr,82e9ee75b4793d37,"## 2. Le lemme de Payor, et ce que ce carnet n'en fait pas
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-004,markdown,fr,b470a8cae2a17054,"## 2. Le lemme de Payor, et la clause du FairBot payorien
 
-**Lemme de Payor.** Pour toute formule $A$ et tout $B$ : $\vdash \Box(\Box A \to B) \to A$.
+**Lemme de Payor** (Critch, 2023). Pour toute formule $x$ : **si $\vdash \Box(\Box x \to x) \to x$, alors $\vdash x$.**
 
-L'attribution est double, et le post la donne telle quelle : James Payor raconte dans le fil être arrivé à `□(□A→B)→A` en raisonnant sur les étapes de l'algorithme, et c'est **Andrew Critch** qui propose de s'en servir à la place du théorème de Löb pour prouver la coopération de soi — « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». Le nom est resté au lemme, l'usage au post.
+C'est une **règle** : elle transforme une hypothèse en conclusion et n'affirme rien seule. Ses seules règles **modales** sont la nécessitation et la distribution : « *necessitation and distributivity* ». Ni axiome 4, ni point fixe, ni théorème de Löb.
 
-La preuve est **arithmétique** — elle dérive du théorème de Löb — et n'est pas refaite ici : le carnet travaille exclusivement du côté **sémantique**, où le lemme se lit comme une contrainte sur les cadres. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ y est valide exactement sur les cadres transitifs et **bien fondés**.
+Deux sources primaires, lues dans leur copie archivée au gisement bibliographique :
+
+- **Andrew Critch**, *Modal Fixpoint Cooperation without Löb's Theorem* (Alignment Forum, 5 février 2023) : il énonce le lemme, le prouve en six lignes et en déduit la coopération de trois agents. C'est la source du **lemme**.
+- **transhumanist_atom_understander**, *Payorian cooperation is easy with Kripke frames* (Alignment Forum, 9 mars 2026) : « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». C'est la source de la partie **sémantique** de ce carnet : il définit le FairBot payorien par sa **clause**, à deux variables, où $P$ lit « le FairBot coopère » et $Q$ « son adversaire coopère » :
+
+$$P \leftrightarrow \Box(\Box P \to Q)$$
+
+**La clause n'est pas le lemme.** La forme nue $\Box(\Box A \to B) \to A$ est la clause du bot privée de sa réciproque. James Payor raconte dans le fil être arrivé à `□(□A → B) → A` « *by thinking about what the algorithm steps should be* » : c'est une **condition de coopération**, pas un théorème. Prendre $A$ faux et $B$ vrai suffit à le voir : aucune théorie cohérente, où $\Box$ lit sa propre prouvabilité, ne prouve $\Box(\Box \bot \to \top) \to \bot$, puisque l'antécédent y est prouvable. Le module Lean en donne un contre-modèle de Kripke (`payor_bare_form_not_valid`), et `payor_hypothesis_not_derivable` montre que l'hypothèse du lemme — c'est l'instance $B := A$ — n'y est pas dérivable quand $A$ est un atome.
+
+Le lien entre les deux : quand l'adversaire est le FairBot lui-même ($Q := P$), la clause devient $P \leftrightarrow \Box(\Box P \to P)$. Sa réciproque, $\Box(\Box P \to P) \to P$, est l'hypothèse du lemme, qui conclut $\vdash P$. C'est le cas diagonal que le module isole (`payor_self_cooperation`).
+
+La preuve du lemme, dans la source de Critch :
+
+1. $\vdash x \to (\Box x \to x)$, par tautologie ;
+2. $\vdash \Box x \to \Box(\Box x \to x)$, de 1 par nécessitation et distribution ;
+3. $\vdash \Box(\Box x \to x) \to x$, par hypothèse ;
+4. $\vdash \Box x \to x$, de 2 et 3 par modus ponens ;
+5. $\vdash \Box(\Box x \to x)$, de 4 par nécessitation ;
+6. $\vdash x$, de 5 et 3 par modus ponens.
+
+Elle est **mécanisée** dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) (`payorLemma`) : sans axiome, sur une relation de dérivabilité minimale — tautologies, modus ponens, axiome K, nécessitation — et non dans l'interface `ModalProvability` du module voisin, qui dégénère dès qu'elle porte le schéma de Löb.
+
+Ce carnet, lui, reste du côté **sémantique** : il n'exécute pas la preuve ci-dessus, il **réfute par calcul borné** la défection du FairBot payorien — supposer $\neg P$ sous la clause, avec les prémisses de l'adversaire, mène à une contradiction sur le cadre exploré. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ est valide exactement sur les cadres transitifs et **bien fondés** ; la réfutation payorienne n'en a pas besoin.
 
 Déclarations de provenance :
 
 - **copie pédagogique** : le moteur de Kripke de la cellule suivante est une copie déclarée du §3 du laboratoire Tweety-03b (mêmes types d'AST, même clause de forcing), motif = un carnet est autonome et ne peut pas importer un autre carnet ;
-- **citation** : l'énoncé du lemme et les dérivations du post sont cités, jamais re-démontrés — le côté mécanisé vit dans le lake `game_theory_lean` (niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
-- **archive** : la copie du post lue pour ce carnet est celle du gisement bibliographique, pas une page web revisitée.",,,,,,,,82e9ee75b4793d37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,8efc0abb,markdown,fr,00cec428e02ba08c,"### Du calcul borné à la preuve
+- **citation** : la preuve du lemme est citée d'après sa source, les dérivations du post sont citées, jamais re-démontrées ici — le côté mécanisé vit dans le lake `game_theory_lean` (module `ProgramGames.Payor`, niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
+- **archive** : les deux sources sont lues dans leur copie du gisement bibliographique, pas sur une page web revisitée.
+",,,,,,,,b470a8cae2a17054,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,8efc0abb,markdown,fr,6c0ea94afd25ea81,"### Du calcul borné à la preuve
 
-Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor lui-même (`□(□A→B)→A`) n'y est pas prouvé.",,,,,,,,00cec428e02ba08c,,,,,,,,,,,,,,,
+Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor y est énoncé et prouvé dans sa forme de règle (`payorLemma`) — si $\vdash \Box(\Box x \to x) \to x$ alors $\vdash x$ — sur une relation de dérivabilité minimale, sans axiome non plus.
+",,,,,,,,6c0ea94afd25ea81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-005,code,fr,dc07a271495cea75,"// --- Moteur de Kripke : AST gelee + forcing recursif ---
 // COPIE PEDAGOGIQUE DECLAREE du §3 de Tweety-03b-Modal-Lab-Lean-Python.ipynb :
 // memes types d'AST, meme clause de forcing. Motif : un carnet est autonome.
@@ -62345,9 +62369,10 @@ if (CompteMondes(CAS[""Lob : H <-> []H""], 1) == null)
 {
     Console.WriteLine(""Exercice 3 — CompteMondes et le releve restent a completer."");
 }",,,,,,,,0fc4ef914f26cfcc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-026,markdown,fr,7db671500d1968c9,"## À retenir
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-026,markdown,fr,63f682c4fed31a9b,"## À retenir
 
 - La clause de Payor est `P ↔ □(□P→Q)` : le bot se demande ce qu'il peut prouver **de sa propre coopération**, pas seulement celle de l'adversaire. C'est la boîte intérieure qui fait la différence avec la clause löbienne `F(X) ↔ □X(F)`.
+- Le **lemme** de Payor est une règle : si `⊢ □(□x→x)→x` alors `⊢ x`, par nécessitation et distribution, sans théorème de Löb. La **clause**, elle, est la définition d'un bot. Les confondre fait prendre pour théorème une forme qui ne l'est pas : `□(□A→B)→A` a un contre-modèle dès que $A$ est faux et $B$ vrai.
 - Sur un cadre de Kripke, cette clause se réfute en **deux** mondes contre un autre Payorien, et en **un** contre CooperateBot. Les deux profondeurs sont mesurées et vérifiées par assertions.
 - Contre DefectBot, la réfutation **ne conclut pas** : elle rend un modèle à deux mondes. Ce `sat` est la frontière de l'hypothèse de cohérence, pas une preuve que le bot trahit.
 - La route löbienne demande, dans le post, quatre mondes et une auxiliaire `L ↔ (□L→H)`. Ce carnet la **cite** sans la re-mesurer : le dérouleur n'a ni l'axiome de Löb ni la bonne-fondation, et rend `incomplet` sur `H ↔ □H`. Un `incomplet` est un résultat honnête ; le maquiller en `sat` ou en `unsat` ne le serait pas.
@@ -62372,25 +62397,26 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke
 
 ## Pour aller plus loin
 
-- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames.pdf`.
+- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`.
+- Le billet qui énonce et prouve le lemme : Andrew Critch, *Modal Fixpoint Cooperation without Löb's Theorem*, Alignment Forum, 5 février 2023 — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`.
 - Dans ce dépôt : `Dynamics-04b-FairBot-Loeb-Lean` pour la route löbienne et sa mécanisation partielle, `Dynamics-05-Agents-Bornes-Python` pour les agents bornés, `Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python` pour le coût du raisonnement et l'Open Problem 3.
 - Le moteur de Kripke de la section 2 est une copie pédagogique déclarée de `SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python` : le lire pour la logique modale générale dont ce carnet n'utilise qu'un fragment.
-- Version Python du même carnet : [Dynamics-04c (Python)](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb).",,,,,,,,7db671500d1968c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,48dd27a7,markdown,fr,3eec58889c6e7c6e,"# Dynamics 04c — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
+- Version Python du même carnet : [Dynamics-04c (Python)](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb).",,,,,,,,63f682c4fed31a9b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,48dd27a7,markdown,fr,e749a06e4e20b7a7,"# Dynamics 04c — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< 04b-FairBot-Loeb](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version C#](Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb) | [Version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
 
-Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** du post d'Alignment Forum *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026), lu dans sa copie archivée au gisement bibliographique (`GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`).
+Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** de deux textes d'Alignment Forum, lus dans leur copie archivée au gisement bibliographique : le post *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026 — `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`), et le billet d'Andrew Critch qui énonce et prouve le **lemme de Payor**, *Modal Fixpoint Cooperation without Löb's Theorem* (5 février 2023 — `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`).
 
 Le carnet fait trois choses, et une seule de chaque :
 
-1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en citant la source primaire — aucune preuve formelle n'est refaite ici ;
+1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en les distinguant : le premier est la **clause** d'un bot, le second une **règle**. Les preuves formelles — coopération sous la clause, lemme — vivent dans le module Lean `ProgramGames.Payor`, pas ici ;
 2. **implémente** le bot dans l'esprit du moteur jouet de [Dynamics-04](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) ;
 3. **mesure** la profondeur de réfutation par cadres de Kripke, avec un moteur déclaré en **copie pédagogique** du laboratoire [Tweety-03b](../../SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb) §3.
 
-La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.
-",,,,,,,,3eec58889c6e7c6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,20c90a7d,markdown,fr,d54299d5fe47061d,"## 1. Le tournoi et la question
+La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) et [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.
+",,,,,,,,e749a06e4e20b7a7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,20c90a7d,markdown,fr,2b25a484044db081,"## 1. Le tournoi et la question
 
 Le tournoi de MIRI est un dilemme du prisonnier **one-shot** où chaque programme lit le code de l'autre — ou plutôt une description de son comportement en logique de la prouvabilité de Gödel-Löb (GL). FairBot est défini par « je coopère avec toi si tu coopères avec moi, prouvablement » :
 
@@ -62398,13 +62424,13 @@ $$F(X) \leftrightarrow \Box\, X(F)$$
 
 Malgré la circularité apparente, deux FairBots coopèrent : c'est la **coopération löbienne**, qui passe par le théorème de Löb.
 
-Critch a proposé une autre voie, le **lemme de Payor** : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
+Une autre voie existe : le **lemme de Payor**, que Critch met à la place du théorème de Löb. Le post en tire une autre définition de FairBot : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
 
 $$P \leftrightarrow \Box(\Box P \to Q)$$
 
 avec $P \equiv F(X)$ et $Q \equiv X(F)$. La question de ce carnet : **pourquoi cette forme se réfute-t-elle plus facilement sur un cadre de Kripke ?** Le post répond « deux mondes au lieu de quatre » ; nous allons le mesurer.
 
-Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,d54299d5fe47061d,,,,,,,,,,,,,,,
+Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,2b25a484044db081,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,954ac335,code,fr,c79f194e428729e2,"# --- Paiements du dilemme du prisonnier (meme convention que Dynamics-04) ---
 T, R, P_PAIEMENT, S = 5, 3, 1, 0
 assert T > R > P_PAIEMENT > S, ""parametres PD non canoniques""
@@ -62422,22 +62448,46 @@ for me in (""C"", ""D""):
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,2a4315d5,markdown,fr,7e00a7934cf78586,"### Lecture : la matrice tient la structure du dilemme
 
 La sortie donne exactement quatre paiements — `C/C → 3`, `C/D → 0`, `D/C → 5`, `D/D → 1` — et les deux assertions en tête de cellule fixent l'ordre strict `T > R > P > S` ainsi que la préférence pour la coopération mutuelle sur l'alternance. C'est cette matrice que les bots ci-dessous vont jouer, sans itération ni réputation : tout se décide avant le coup, sur la seule lecture du code adverse.",,,,,,,,7e00a7934cf78586,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,35a85e8b,markdown,fr,77f345f7ebb63b1e,"## 2. Le lemme de Payor, et ce que ce carnet n'en fait pas
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,35a85e8b,markdown,fr,a97299661b3f88ea,"## 2. Le lemme de Payor, et la clause du FairBot payorien
 
-**Lemme de Payor.** Pour toute formule $A$ et tout $B$ : $\vdash \Box(\Box A \to B) \to A$.
+**Lemme de Payor** (Critch, 2023). Pour toute formule $x$ : **si $\vdash \Box(\Box x \to x) \to x$, alors $\vdash x$.**
 
-L'attribution est double, et le post la donne telle quelle : James Payor raconte dans le fil être arrivé à `□(□A→B)→A` en raisonnant sur les étapes de l'algorithme, et c'est **Andrew Critch** qui propose de s'en servir à la place du théorème de Löb pour prouver la coopération de soi — « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». Le nom est resté au lemme, l'usage au post.
+C'est une **règle** : elle transforme une hypothèse en conclusion et n'affirme rien seule. Ses seules règles **modales** sont la nécessitation et la distribution : « *necessitation and distributivity* ». Ni axiome 4, ni point fixe, ni théorème de Löb.
 
-La preuve est **arithmétique** — elle dérive du théorème de Löb — et n'est pas refaite ici : le carnet travaille exclusivement du côté **sémantique**, où le lemme se lit comme une contrainte sur les cadres. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ y est valide exactement sur les cadres transitifs et **bien fondés**.
+Deux sources primaires, lues dans leur copie archivée au gisement bibliographique :
+
+- **Andrew Critch**, *Modal Fixpoint Cooperation without Löb's Theorem* (Alignment Forum, 5 février 2023) : il énonce le lemme, le prouve en six lignes et en déduit la coopération de trois agents. C'est la source du **lemme**.
+- **transhumanist_atom_understander**, *Payorian cooperation is easy with Kripke frames* (Alignment Forum, 9 mars 2026) : « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». C'est la source de la partie **sémantique** de ce carnet : il définit le FairBot payorien par sa **clause**, à deux variables, où $P$ lit « le FairBot coopère » et $Q$ « son adversaire coopère » :
+
+$$P \leftrightarrow \Box(\Box P \to Q)$$
+
+**La clause n'est pas le lemme.** La forme nue $\Box(\Box A \to B) \to A$ est la clause du bot privée de sa réciproque. James Payor raconte dans le fil être arrivé à `□(□A → B) → A` « *by thinking about what the algorithm steps should be* » : c'est une **condition de coopération**, pas un théorème. Prendre $A$ faux et $B$ vrai suffit à le voir : aucune théorie cohérente, où $\Box$ lit sa propre prouvabilité, ne prouve $\Box(\Box \bot \to \top) \to \bot$, puisque l'antécédent y est prouvable. Le module Lean en donne un contre-modèle de Kripke (`payor_bare_form_not_valid`), et `payor_hypothesis_not_derivable` montre que l'hypothèse du lemme — c'est l'instance $B := A$ — n'y est pas dérivable quand $A$ est un atome.
+
+Le lien entre les deux : quand l'adversaire est le FairBot lui-même ($Q := P$), la clause devient $P \leftrightarrow \Box(\Box P \to P)$. Sa réciproque, $\Box(\Box P \to P) \to P$, est l'hypothèse du lemme, qui conclut $\vdash P$. C'est le cas diagonal que le module isole (`payor_self_cooperation`).
+
+La preuve du lemme, dans la source de Critch :
+
+1. $\vdash x \to (\Box x \to x)$, par tautologie ;
+2. $\vdash \Box x \to \Box(\Box x \to x)$, de 1 par nécessitation et distribution ;
+3. $\vdash \Box(\Box x \to x) \to x$, par hypothèse ;
+4. $\vdash \Box x \to x$, de 2 et 3 par modus ponens ;
+5. $\vdash \Box(\Box x \to x)$, de 4 par nécessitation ;
+6. $\vdash x$, de 5 et 3 par modus ponens.
+
+Elle est **mécanisée** dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) (`payorLemma`) : sans axiome, sur une relation de dérivabilité minimale — tautologies, modus ponens, axiome K, nécessitation — et non dans l'interface `ModalProvability` du module voisin, qui dégénère dès qu'elle porte le schéma de Löb.
+
+Ce carnet, lui, reste du côté **sémantique** : il n'exécute pas la preuve ci-dessus, il **réfute par calcul borné** la défection du FairBot payorien — supposer $\neg P$ sous la clause, avec les prémisses de l'adversaire, mène à une contradiction sur le cadre exploré. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ est valide exactement sur les cadres transitifs et **bien fondés** ; la réfutation payorienne n'en a pas besoin.
 
 Déclarations de provenance :
 
 - **copie pédagogique** : le moteur de Kripke de la cellule suivante est une copie déclarée du §3 du laboratoire Tweety-03b (mêmes classes, même clause de forcing), motif = un carnet est autonome et ne peut pas importer un autre carnet ;
-- **citation** : l'énoncé du lemme et les dérivations du post sont cités, jamais re-démontrés — le côté mécanisé vit dans le lake `game_theory_lean` (niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
-- **archive** : la copie du post lue pour ce carnet est celle du gisement bibliographique, pas une page web revisitée.",,,,,,,,77f345f7ebb63b1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,e91b0b22,markdown,fr,00cec428e02ba08c,"### Du calcul borné à la preuve
+- **citation** : la preuve du lemme est citée d'après sa source, les dérivations du post sont citées, jamais re-démontrées ici — le côté mécanisé vit dans le lake `game_theory_lean` (module `ProgramGames.Payor`, niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
+- **archive** : les deux sources sont lues dans leur copie du gisement bibliographique, pas sur une page web revisitée.
+",,,,,,,,a97299661b3f88ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,e91b0b22,markdown,fr,6c0ea94afd25ea81,"### Du calcul borné à la preuve
 
-Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor lui-même (`□(□A→B)→A`) n'y est pas prouvé.",,,,,,,,00cec428e02ba08c,,,,,,,,,,,,,,,
+Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor y est énoncé et prouvé dans sa forme de règle (`payorLemma`) — si $\vdash \Box(\Box x \to x) \to x$ alors $\vdash x$ — sur une relation de dérivabilité minimale, sans axiome non plus.
+",,,,,,,,6c0ea94afd25ea81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,f890b2f8,code,fr,c3ae92ba5078357b,"# --- Moteur de Kripke : AST gelee + forcing recursif ---
 # COPIE PEDAGOGIQUE DECLAREE du §3 de Tweety-03b-Modal-Lab-Lean-Python.ipynb :
 # memes dataclasses, meme clause de forcing. Motif : un carnet est autonome.
@@ -62863,9 +62913,10 @@ def compte_mondes(premisses, borne):
 releve = None  # TODO etudiant
 
 print(""Exercice 3 — compte_mondes et le releve restent a completer."")",,,,,,,,da4e3b4bc84e31b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,8c7a4c71,markdown,fr,d5185c839935d225,"## À retenir
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,8c7a4c71,markdown,fr,05e0d420e09849ca,"## À retenir
 
 - La clause de Payor est `P ↔ □(□P→Q)` : le bot se demande ce qu'il peut prouver **de sa propre coopération**, pas seulement de celle de l'adversaire. C'est la boîte intérieure qui fait la différence avec la clause löbienne `F(X) ↔ □X(F)`.
+- Le **lemme** de Payor est une règle : si `⊢ □(□x→x)→x` alors `⊢ x`, par nécessitation et distribution, sans théorème de Löb. La **clause**, elle, est la définition d'un bot. Les confondre fait prendre pour théorème une forme qui ne l'est pas : `□(□A→B)→A` a un contre-modèle dès que $A$ est faux et $B$ vrai.
 - Sur un cadre de Kripke, cette clause se réfute en **deux** mondes contre un autre Payorien, et en **un** contre CooperateBot. Les deux profondeurs sont mesurées et vérifiées par `assert`.
 - Contre DefectBot, la réfutation **ne conclut pas** : elle rend un modèle à deux mondes. Ce `sat` est la frontière de l'hypothèse de cohérence, pas une preuve que le bot trahit.
 - La route löbienne demande, dans le post, quatre mondes et une auxiliaire `L ↔ (□L→H)`. Ce carnet la **cite** sans la re-mesurer : le dérouleur n'a ni l'axiome de Löb ni la bonne-fondation, et rend `incomplet` sur `H ↔ □H`. Un `incomplet` est un résultat honnête ; le maquiller en `sat` ou en `unsat` ne le serait pas.
@@ -62890,24 +62941,25 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke
 
 ## Pour aller plus loin
 
-- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames.pdf`.
+- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`.
+- Le billet qui énonce et prouve le lemme : Andrew Critch, *Modal Fixpoint Cooperation without Löb's Theorem*, Alignment Forum, 5 février 2023 — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`.
 - Dans ce dépôt : `Dynamics-04b-FairBot-Loeb-Lean` pour la route löbienne et sa mécanisation partielle, `Dynamics-05-Agents-Bornes-Python` pour les agents bornés, `Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python` pour le coût du raisonnement et l'Open Problem 3.
-- Le moteur de Kripke de la section 2 est une copie pédagogique déclarée de `SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python` : le lire pour la logique modale générale dont ce carnet n'utilise qu'un fragment.",,,,,,,,d5185c839935d225,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,af371f91,markdown,fr,34340b25210f834a,"# Dynamics 04c (Rust) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
+- Le moteur de Kripke de la section 2 est une copie pédagogique déclarée de `SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python` : le lire pour la logique modale générale dont ce carnet n'utilise qu'un fragment.",,,,,,,,05e0d420e09849ca,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,af371f91,markdown,fr,ed8ce53e806f9219,"# Dynamics 04c (Rust) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< 04b-FairBot-Loeb](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version Python](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) | [Version C#](Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
 
-Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** du post d'Alignment Forum *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026), lu dans sa copie archivée au gisement bibliographique (`GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`).
+Ce carnet sert la tranche T-2 du plan de consolidation de l'[issue #26985](https://github.com/jsboige/CoursIA/issues/26985), née du Concern de l'issue #26954 : l'état de l'art ouvert de la théorie des jeux (OSGT) n'était cité nulle part dans le dépôt. Il reprend la **coopération payorienne** de deux textes d'Alignment Forum, lus dans leur copie archivée au gisement bibliographique : le post *« Payorian cooperation is easy with Kripke frames »* (transhumanist_atom_understander, 9 mars 2026 — `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`), et le billet d'Andrew Critch qui énonce et prouve le **lemme de Payor**, *Modal Fixpoint Cooperation without Löb's Theorem* (5 février 2023 — `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`).
 
 Le carnet fait trois choses, et une seule de chaque :
 
-1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en citant la source primaire — aucune preuve formelle n'est refaite ici ;
+1. **énonce** le FairBot payorien `P ↔ □(□P → Q)` et le lemme de Payor, en les distinguant : le premier est la **clause** d'un bot, le second une **règle**. Les preuves formelles — coopération sous la clause, lemme — vivent dans le module Lean `ProgramGames.Payor`, pas ici ;
 2. **implémente** le bot dans l'esprit du moteur jouet de [Dynamics-04](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) ;
 3. **mesure** la profondeur de réfutation par cadres de Kripke, avec un moteur déclaré en **copie pédagogique** du laboratoire [Tweety-03b](../../SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb) §3.
 
-La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.
-",,,,,,,,34340b25210f834a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,eea312ad,markdown,fr,d54299d5fe47061d,"## 1. Le tournoi et la question
+La frontière mesure/preuve est tenue partout : les réfutations sont des **calculs bornés**, pas des théorèmes ; le côté formel vit dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) et [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) (niveau L2) et dans [Dynamics-04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) pour la partie löbienne.
+",,,,,,,,ed8ce53e806f9219,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,eea312ad,markdown,fr,2b25a484044db081,"## 1. Le tournoi et la question
 
 Le tournoi de MIRI est un dilemme du prisonnier **one-shot** où chaque programme lit le code de l'autre — ou plutôt une description de son comportement en logique de la prouvabilité de Gödel-Löb (GL). FairBot est défini par « je coopère avec toi si tu coopères avec moi, prouvablement » :
 
@@ -62915,13 +62967,13 @@ $$F(X) \leftrightarrow \Box\, X(F)$$
 
 Malgré la circularité apparente, deux FairBots coopèrent : c'est la **coopération löbienne**, qui passe par le théorème de Löb.
 
-Critch a proposé une autre voie, le **lemme de Payor** : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
+Une autre voie existe : le **lemme de Payor**, que Critch met à la place du théorème de Löb. Le post en tire une autre définition de FairBot : au lieu de vérifier que l'adversaire coopère, on vérifie que *sa propre coopération prouvable implique* celle de l'adversaire :
 
 $$P \leftrightarrow \Box(\Box P \to Q)$$
 
 avec $P \equiv F(X)$ et $Q \equiv X(F)$. La question de ce carnet : **pourquoi cette forme se réfute-t-elle plus facilement sur un cadre de Kripke ?** Le post répond « deux mondes au lieu de quatre » ; nous allons le mesurer.
 
-Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,d54299d5fe47061d,,,,,,,,,,,,,,,
+Les paiements sont ceux du moteur de Dynamics-04.",,,,,,,,2b25a484044db081,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,2f07cdf9,code,fr,69a814e2764fae6b,"// --- Paiements du dilemme du prisonnier (meme convention que Dynamics-04) ---
 // Les constantes sont au niveau ITEM : une `fn` imbriquee ne capture pas un
 // `let` de cellule.
@@ -62952,22 +63004,46 @@ let _ = ();",,,,,,,,69a814e2764fae6b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,ab7b735a,markdown,fr,7e00a7934cf78586,"### Lecture : la matrice tient la structure du dilemme
 
 La sortie donne exactement quatre paiements — `C/C → 3`, `C/D → 0`, `D/C → 5`, `D/D → 1` — et les deux assertions en tête de cellule fixent l'ordre strict `T > R > P > S` ainsi que la préférence pour la coopération mutuelle sur l'alternance. C'est cette matrice que les bots ci-dessous vont jouer, sans itération ni réputation : tout se décide avant le coup, sur la seule lecture du code adverse.",,,,,,,,7e00a7934cf78586,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,704081cd,markdown,fr,2cc5936b6915504e,"## 2. Le lemme de Payor, et ce que ce carnet n'en fait pas
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,704081cd,markdown,fr,7a18eb6519e3e459,"## 2. Le lemme de Payor, et la clause du FairBot payorien
 
-**Lemme de Payor.** Pour toute formule $A$ et tout $B$ : $\vdash \Box(\Box A \to B) \to A$.
+**Lemme de Payor** (Critch, 2023). Pour toute formule $x$ : **si $\vdash \Box(\Box x \to x) \to x$, alors $\vdash x$.**
 
-L'attribution est double, et le post la donne telle quelle : James Payor raconte dans le fil être arrivé à `□(□A→B)→A` en raisonnant sur les étapes de l'algorithme, et c'est **Andrew Critch** qui propose de s'en servir à la place du théorème de Löb pour prouver la coopération de soi — « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». Le nom est resté au lemme, l'usage au post.
+C'est une **règle** : elle transforme une hypothèse en conclusion et n'affirme rien seule. Ses seules règles **modales** sont la nécessitation et la distribution : « *necessitation and distributivity* ». Ni axiome 4, ni point fixe, ni théorème de Löb.
 
-La preuve est **arithmétique** — elle dérive du théorème de Löb — et n'est pas refaite ici : le carnet travaille exclusivement du côté **sémantique**, où le lemme se lit comme une contrainte sur les cadres. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ y est valide exactement sur les cadres transitifs et **bien fondés**.
+Deux sources primaires, lues dans leur copie archivée au gisement bibliographique :
+
+- **Andrew Critch**, *Modal Fixpoint Cooperation without Löb's Theorem* (Alignment Forum, 5 février 2023) : il énonce le lemme, le prouve en six lignes et en déduit la coopération de trois agents. C'est la source du **lemme**.
+- **transhumanist_atom_understander**, *Payorian cooperation is easy with Kripke frames* (Alignment Forum, 9 mars 2026) : « *Instead of Löb's theorem, we use what he calls ""Payor's lemma""* ». C'est la source de la partie **sémantique** de ce carnet : il définit le FairBot payorien par sa **clause**, à deux variables, où $P$ lit « le FairBot coopère » et $Q$ « son adversaire coopère » :
+
+$$P \leftrightarrow \Box(\Box P \to Q)$$
+
+**La clause n'est pas le lemme.** La forme nue $\Box(\Box A \to B) \to A$ est la clause du bot privée de sa réciproque. James Payor raconte dans le fil être arrivé à `□(□A → B) → A` « *by thinking about what the algorithm steps should be* » : c'est une **condition de coopération**, pas un théorème. Prendre $A$ faux et $B$ vrai suffit à le voir : aucune théorie cohérente, où $\Box$ lit sa propre prouvabilité, ne prouve $\Box(\Box \bot \to \top) \to \bot$, puisque l'antécédent y est prouvable. Le module Lean en donne un contre-modèle de Kripke (`payor_bare_form_not_valid`), et `payor_hypothesis_not_derivable` montre que l'hypothèse du lemme — c'est l'instance $B := A$ — n'y est pas dérivable quand $A$ est un atome.
+
+Le lien entre les deux : quand l'adversaire est le FairBot lui-même ($Q := P$), la clause devient $P \leftrightarrow \Box(\Box P \to P)$. Sa réciproque, $\Box(\Box P \to P) \to P$, est l'hypothèse du lemme, qui conclut $\vdash P$. C'est le cas diagonal que le module isole (`payor_self_cooperation`).
+
+La preuve du lemme, dans la source de Critch :
+
+1. $\vdash x \to (\Box x \to x)$, par tautologie ;
+2. $\vdash \Box x \to \Box(\Box x \to x)$, de 1 par nécessitation et distribution ;
+3. $\vdash \Box(\Box x \to x) \to x$, par hypothèse ;
+4. $\vdash \Box x \to x$, de 2 et 3 par modus ponens ;
+5. $\vdash \Box(\Box x \to x)$, de 4 par nécessitation ;
+6. $\vdash x$, de 5 et 3 par modus ponens.
+
+Elle est **mécanisée** dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) (`payorLemma`) : sans axiome, sur une relation de dérivabilité minimale — tautologies, modus ponens, axiome K, nécessitation — et non dans l'interface `ModalProvability` du module voisin, qui dégénère dès qu'elle porte le schéma de Löb.
+
+Ce carnet, lui, reste du côté **sémantique** : il n'exécute pas la preuve ci-dessus, il **réfute par calcul borné** la défection du FairBot payorien — supposer $\neg P$ sous la clause, avec les prémisses de l'adversaire, mène à une contradiction sur le cadre exploré. L'axiome de Löb $\Box(\Box A \to A) \to \Box A$ est valide exactement sur les cadres transitifs et **bien fondés** ; la réfutation payorienne n'en a pas besoin.
 
 Déclarations de provenance :
 
 - **copie pédagogique** : le moteur de Kripke de la cellule suivante est une copie déclarée du §3 du laboratoire Tweety-03b (mêmes variantes d'un enum récursif, même clause de forcing), motif = un carnet est autonome et ne peut pas importer un autre carnet ;
-- **citation** : l'énoncé du lemme et les dérivations du post sont cités, jamais re-démontrés — le côté mécanisé vit dans le lake `game_theory_lean` (niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
-- **archive** : la copie du post lue pour ce carnet est celle du gisement bibliographique, pas une page web revisitée.",,,,,,,,2cc5936b6915504e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,25080c6e,markdown,fr,00cec428e02ba08c,"### Du calcul borné à la preuve
+- **citation** : la preuve du lemme est citée d'après sa source, les dérivations du post sont citées, jamais re-démontrées ici — le côté mécanisé vit dans le lake `game_theory_lean` (module `ProgramGames.Payor`, niveau L2) et, pour la partie löbienne, dans le carnet 04b ;
+- **archive** : les deux sources sont lues dans leur copie du gisement bibliographique, pas sur une page web revisitée.
+",,,,,,,,7a18eb6519e3e459,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,25080c6e,markdown,fr,6c0ea94afd25ea81,"### Du calcul borné à la preuve
 
-Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor lui-même (`□(□A→B)→A`) n'y est pas prouvé.",,,,,,,,00cec428e02ba08c,,,,,,,,,,,,,,,
+Les réfutations de ce carnet sont des **calculs bornés** : elles ne valent que pour le cadre exploré. Le côté preuve est mécanisé en Lean, dans [`ProgramGames.Payor`](../game_theory_lean/ProgramGames/Payor.lean) : la coopération du FairBot payorien contre CooperateBot, et contre un autre Payorien, y est établie sur **tout** cadre de Kripke, sans aucune propriété de la relation de visibilité et sans axiome. Le lemme de Payor y est énoncé et prouvé dans sa forme de règle (`payorLemma`) — si $\vdash \Box(\Box x \to x) \to x$ alors $\vdash x$ — sur une relation de dérivabilité minimale, sans axiome non plus.
+",,,,,,,,6c0ea94afd25ea81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,71d1f11c,code,fr,2167ab163b3c069f,"// --- Moteur de Kripke : AST gelee + forcing recursif ---
 // COPIE PEDAGOGIQUE DECLAREE du §3 de Tweety-03b-Modal-Lab-Lean-Python.ipynb :
 // meme AST (un enum recursif au lieu des dataclasses gelees) et meme clause de
@@ -64193,9 +64269,10 @@ fn compte_mondes(_premisses: &[Formule], _borne: usize) -> Option<usize> {
 let releve: Option<Vec<(usize, usize)>> = None; // TODO etudiant
 
 println!(""Exercice 3 — compte_mondes et le releve restent a completer."");",,,,,,,,e065779211a4f75b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,e1eacc69,markdown,fr,f195463fc299274c,"## À retenir
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb,e1eacc69,markdown,fr,9d7849dc6ea49007,"## À retenir
 
 - La clause de Payor est `P ↔ □(□P→Q)` : le bot se demande ce qu'il peut prouver **de sa propre coopération**, pas seulement de celle de l'adversaire. C'est la boîte intérieure qui fait la différence avec la clause löbienne `F(X) ↔ □X(F)`.
+- Le **lemme** de Payor est une règle : si `⊢ □(□x→x)→x` alors `⊢ x`, par nécessitation et distribution, sans théorème de Löb. La **clause**, elle, est la définition d'un bot. Les confondre fait prendre pour théorème une forme qui ne l'est pas : `□(□A→B)→A` a un contre-modèle dès que $A$ est faux et $B$ vrai.
 - Sur un cadre de Kripke, cette clause se réfute en **deux** mondes contre un autre Payorien, et en **un** contre CooperateBot. Les deux profondeurs sont mesurées et vérifiées par `assert`.
 - Contre DefectBot, la réfutation **ne conclut pas** : elle rend un modèle à deux mondes. Ce `sat` est la frontière de l'hypothèse de cohérence, pas une preuve que le bot trahit.
 - La route löbienne demande, dans le post, quatre mondes et une auxiliaire `L ↔ (□L→H)`. Ce carnet la **cite** sans la re-mesurer : le dérouleur n'a ni l'axiome de Löb ni la bonne-fondation, et rend `incomplet` sur `H ↔ □H`. Un `incomplet` est un résultat honnête ; le maquiller en `sat` ou en `unsat` ne le serait pas.
@@ -64220,9 +64297,10 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke
 
 ## Pour aller plus loin
 
-- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames.pdf`.
+- Le post d'origine et sa discussion : *Payorian cooperation is easy with Kripke frames*, Alignment Forum — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2026-03-09 - transhumanist_atom_understander - Payorian cooperation is easy with Kripke frames - Alignment Forum LaCP6WyNzX8kiZn3w.pdf`.
+- Le billet qui énonce et prouve le lemme : Andrew Critch, *Modal Fixpoint Cooperation without Löb's Theorem*, Alignment Forum, 5 février 2023 — archive du gisement, `GameTheory/Cooperation, Institutions and LLM Agents/2023-02-05 - Critch - Modal Fixpoint Cooperation without Lobs Theorem - Alignment Forum 2WpPRrqrFQa6n2x3W.pdf`.
 - Dans ce dépôt : `Dynamics-04b-FairBot-Loeb-Lean` pour la route löbienne et sa mécanisation partielle, `Dynamics-05-Agents-Bornes-Python` pour les agents bornés, `Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python` pour le coût du raisonnement et l'Open Problem 3.
-- Le moteur de Kripke de la section 2 est une copie pédagogique déclarée de `SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python` : le lire pour la logique modale générale dont ce carnet n'utilise qu'un fragment.",,,,,,,,f195463fc299274c,,,,,,,,,,,,,,,
+- Le moteur de Kripke de la section 2 est une copie pédagogique déclarée de `SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python` : le lire pour la logique modale générale dont ce carnet n'utilise qu'un fragment.",,,,,,,,9d7849dc6ea49007,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-05-Agents-Bornes-CSharp.ipynb,eee3d080,markdown,fr,9b08a0834964d427,"# Dynamics 05 — Agents-programmes à budget explicite : compagnon C#
 
 **Navigation** : [<< Dynamics-04-Open-Source-Game-Theory-Python](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) | [Index](README.md) | [companion Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) | [Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python >>](Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb)
@@ -167304,7 +167382,7 @@ Ni l’un ni l’autre. Un gain de planification se mesure en évaluant une poli
 ",,,,,,,,01294cc195231481,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb,b7d2c584,markdown,fr,c76459d8a114b485,"**Navigation** : [Version Python](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Version C#](GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | [Carnet de référence RL — 17](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md)
 ",,,,,,,,c76459d8a114b485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,4ffc559fcbf70235,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,3f46e69d3bc5a62f,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
 
 **Navigation** : [<< 22-Jeux stochastiques](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Index](README.md)
 
@@ -167340,13 +167418,13 @@ théorèmes qui donnent à ce plan son statut — il existe, et rien ne fait mie
 **Prérequis.** La double lecture témoin/théorème des carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb), et du carnet
-[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) ; le point de
+[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
 vue « règles = programme à gardes » de la librairie `ProgramGames` du même lake. Aucun
 prérequis fiscal : toutes les règles du jouet sont déclarées ci-dessous.
 
 > **Avertissement.** Modèle pédagogique à montants symboliques (1 unité = 1 000 $) — ceci
 > n'est pas un conseil fiscal, et le jouet écarte délibérément la plupart des règles réelles
-> (voir §5).",,,,,,,,4ffc559fcbf70235,,,,,,,,,,,,,,,
+> (voir §5).",,,,,,,,3f46e69d3bc5a62f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c01,markdown,fr,20c95b1f5df97bf3,"## 1. Des règles fiscales à un jeu formel
 
 Une règle fiscale dit « qui a le droit de déplacer combien, vers où, en payant quoi ». Chacun de
@@ -167682,7 +167760,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
     """"""
     # TODO etudiant
     return None  # TODO etudiant",,,,,,,,4f3852b25bd5720d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,ea5a991f4c5a62be,"## 4. Témoin et théorème — la double lecture d'une faille
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,d5000e6318187f8c,"## 4. Témoin et théorème — la double lecture d'une faille
 
 | Question | Recherche bornée (§2) | Théorème Lean (§3) |
 |---|---|---|
@@ -167693,7 +167771,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 C'est la dualité travaillée aux carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb),
-et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) : un **témoin**
+et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
 démontre la possibilité par l'exemple, un **théorème** démontre l'universel — et
 `backdoor_optimal` est la **jonction** des deux : le témoin atteint exactement la borne, donc
 il est optimal. La recherche seule ne pourrait jamais conclure à l'optimalité (il reste
@@ -167706,7 +167784,7 @@ Le contraste avec la conception de mécanismes est net : un mécanisme **DSIC** 
 [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb)) est un mécanisme
 **prouvé sans faille de manipulation**. Ici, le théorème prouve le contraire — les règles du
 jouet **ont** une faille — et la même technique formelle sert aux deux verdicts. La question
-« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,ea5a991f4c5a62be,,,,,,,,,,,,,,,
+« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,d5000e6318187f8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c21,markdown,fr,32705ac6b15c6496,"## 5. Ce que la recherche bornée ne sait pas — limites honnêtes
 
 **Bornes de recherche.** Profondeur ≤ 4, montants ≤ plafond : « optimal » au §2 veut dire
@@ -167753,7 +167831,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 Le BFS répond « oui, en voici une » ; `roth_ceiling` répond « et voici jusqu'où elle peut
 aller ». Qu'est-ce qui manque aux deux pour répondre « ... et le législateur peut la fermer » ?
 (Indice : §6 — il manque le coup du législateur dans le jeu.)",,,,,,,,926f465da4dd7655,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,cc6b8c9a8f30528d,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,4ae3a4503b76c4ef,"## À retenir
 
 - Une règle fiscale se lit comme un jeu formel : état, coups à gardes, sémantique exécutable
   (`step`/`run`).
@@ -167825,14 +167903,14 @@ Le §3 ne devient donc pas faux ; il devient daté, ce qui est précisément le 
   de la théorie des jeux, et le fil des sous-séries.
 - [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) — témoins et
   impossibilité : la même dualité, du côté de la preuve négative.
-- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) — cohérence et témoin, le
+- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
   vocabulaire formel employé ici.
 - [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) — un mécanisme
   prouvé **sans** faille de manipulation : le contraste exact avec les règles du jouet.
 - [GameTheory-13e](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — l'adversaire
   apprend : ce que devient le §6 quand la règle est un joueur.
 - Le module [`Toy.lean`](game_theory_lean/LegalLoophole/Toy.lean), sa racine
-  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,cc6b8c9a8f30528d,,,,,,,,,,,,,,,
+  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,4ae3a4503b76c4ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb,gt-cfr-intro,markdown,fr,a958f2fb3cd984d7,"# Service Kernel Gateway — CFR OpenSpiel
 
 Service du **pli 0** de l'Epic #19571 : exposer le carnet phare
@@ -203138,3 +203216,26 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb,8c31b428,ma
 
 - [Metajeux-02-Casser-la-Composition](Metajeux/Metajeux-02-Casser-la-Composition-Python.ipynb) — le carnet précédent du « troisième voyage » : comment une forme partagée modifie le cadre de jeu
 - Lecture d'une **matrice de confusion** (précision, rappel, F1) : l'outil de mesure central que ce banc construit sur un corpus minimal",,,,,,,,2de0412e5a8c0232,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb,8ea5ff5a,markdown,fr,4155f981323bd2d0,"### Le compagnon formel — `game_theory_lean/ProgramGames/Payor.lean`
+
+Ce que la section précédente compte comme « cité, non re-mesuré » a une contrepartie formelle dans le lake `game_theory_lean`, module `ProgramGames/Payor.lean`. Il prouve deux choses. La partie **sémantique** reprend celle du billet : des mondes, une relation de visibilité, des propositions lues comme des prédicats de mondes. La partie **syntaxique** énonce et prouve le lemme de Payor, dans sa forme de règle. Il ne prouve pas `□(□A → B) → A`, et pour cause : ce n'est pas un théorème, c'est la clause d'un bot privée de sa réciproque (section 2).
+
+**Le cadre.** `KripkeFrame` porte deux champs, `World` et `sees` ; `knec p w` se lit « `p` est vrai en tout monde visible de `w` » ; `knec_imp` distribue la nécessité sur le modus ponens sous la boîte. Aucune autre propriété du cadre n'est supposée.
+
+**Les deux clauses.** `payorClause P Q w` est `P w ↔ knec (fun v => knec P v → Q v) w` : le bot coopère si sa coopération prouvable implique celle de l'adversaire. `payorOpponentClause` échange les rôles, et la structure `PayorDuel` rassemble les prémisses du billet à la racine — la clause du camp ligne (`row`) et celle de l'adversaire sous une nécessité (`col`).
+
+**Les théorèmes de coopération.**
+
+- `payor_fair_to_cooperateBot` : contre un adversaire dont la coopération est nécessaire à la racine (`knec Q w`), le FairBot payorien coopère ;
+- `payor_mutual_cooperation` : deux FairBots payoriens coopèrent. C'est la descente d'**un seul** monde que la section 5 compare aux quatre mondes de la route löbienne — `□P` en `w1` donne `P` en `w2` ;
+- `payor_mutual_cooperation_symm` et `PayorDuel.rowCooperates` en donnent la forme symétrique et la forme « duel ».
+
+**Ce qui rend le titre vrai.** `payor_mutual_needs_opponent` exhibe un cadre témoin, `twoWorldFrame` (`World := Fin 2`, seul `1` visible depuis `0`), où le camp ligne satisfait sa clause, dévie, et où la clause adverse n'est **pas** nécessaire : sans la seconde prémisse, la coopération ne suit pas. Et `payor_bare_form_not_valid` montre que la forme nue `□(□A → B) → A` n'est pas valide sur ce même cadre : c'est la clause du bot privée de sa réciproque, pas un théorème (section 2).
+
+**Le lemme, en syntaxe.** `ModalForm` est la syntaxe des formules modales ; `Der` la dérivabilité dans le système minimal K — tautologies, modus ponens, axiome K, nécessitation — ; `Prov` un système de preuve vu par ses seules forces de nécessitation et de distribution, tout ce que le lemme demande. `payorLemma` suit les six lignes de la source. `Prov.prod` fait du produit de deux systèmes un système de preuve, ce qui autorise à lire `□_E` comme un système à part entière ; `payor_cooperation` en déduit le théorème de la source : trois agents dont chacun satisfait `⊢ □_i(□_E E → E) → X_i` coopèrent tous les trois. `payor_self_cooperation` isole le cas diagonal qui relie le lemme à la clause du FairBot.
+
+**Pourquoi une relation `Der` minimale, et non l'interface du module voisin.** L'interface `ProgramGames.FairBot`, dès qu'elle porte le schéma de Löb, rend toute instance triviale (`every_instance_boxes_everything`) : un énoncé du lemme y serait vrai de vacuité. Sur `Der`, il ne l'est pas : `Der.sound` établit que tout ce que `Der` dérive vaut en tout monde de tout cadre de Kripke, donc un contre-modèle réfute une dérivation — `payor_hypothesis_not_derivable` montre ainsi que l'hypothèse du lemme n'est pas dérivable, et `der_fal_not` que la constante fausse ne l'est pas. Le cadre témoin, lui, est montré GL : `twoWorldFrame_trans` établit la transitivité de la visibilité et `twoWorldFrame_converse_wf` la bonne-fondation de la relation converse. Le contre-modèle vit donc dans un cadre de prouvabilité légitime, pas dans un cadre arbitraire.
+
+**Sur la preuve.** Le module termine par seize `#print axioms` : dix déclarations ne dépendent d'aucun axiome — les quatre théorèmes de coopération, `payorLemma`, `Prov.box`, `Prov.prod`, `payor_cooperation`, `payor_self_cooperation` et `Der.sound` — et six dépendent de `propext` seul : le témoin `payor_mutual_needs_opponent`, les deux propriétés GL du cadre témoin (`twoWorldFrame_trans`, `twoWorldFrame_converse_wf`) et les trois contre-modèles `payor_bare_form_not_valid`, `payor_hypothesis_not_derivable`, `der_fal_not`.
+
+Ce que le carnet mesure (`sat`, `assert`, modèles à deux mondes) et ce que le module prouve ne sont pas la même chose : le premier est un calcul borné, reproductible ici ; le second une preuve close, valable sur tout cadre. Les deux se lisent ensemble — la section 3 pour l'instrument, ce module pour l'énoncé.",,,,,,,,4155f981323bd2d0,,,,,,,,,,,,,,,
