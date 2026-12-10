@@ -61613,13 +61613,13 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,336c4
    **Réponse.** Sous fiabilité locale sur la clause adverse (`box r → r`), `fairBot_unexploitable` exclut que FairBot coopère pendant que l'adversaire dévie ; et `opponent_cooperates_of_sound` va plus loin : la version russe appliquée à la clause adverse force l'adversaire fiable à coopérer — la fiabilité transforme « pas exploitable » en « coopération garantie ».
 
    </details>",,,,,,,,7d09ed332e71644b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,1a2345862c528bf6,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,d24555291d690b08,"## Pour aller plus loin
 
 **Carnet suivant.** [Dynamics-05-Agents-Bornes-Python](Dynamics-05-Agents-Bornes-Python.ipynb) - les agents-programmes à budget explicite, versant calcul fini de la série.
 
-**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb) (L3, logique de la prouvabilité).
+**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
 
-**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,1a2345862c528bf6,,,,,,,,,,,,,,,
+**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,d24555291d690b08,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,a3a1ec75fcbbd724,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< Dynamics-03 (C#)](Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb) | [compagnon formel 04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version Python](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) | [Version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
@@ -167382,7 +167382,7 @@ Ni l’un ni l’autre. Un gain de planification se mesure en évaluant une poli
 ",,,,,,,,01294cc195231481,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb,b7d2c584,markdown,fr,c76459d8a114b485,"**Navigation** : [Version Python](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Version C#](GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | [Carnet de référence RL — 17](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md)
 ",,,,,,,,c76459d8a114b485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,4ffc559fcbf70235,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,3f46e69d3bc5a62f,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
 
 **Navigation** : [<< 22-Jeux stochastiques](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Index](README.md)
 
@@ -167418,13 +167418,13 @@ théorèmes qui donnent à ce plan son statut — il existe, et rien ne fait mie
 **Prérequis.** La double lecture témoin/théorème des carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb), et du carnet
-[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) ; le point de
+[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
 vue « règles = programme à gardes » de la librairie `ProgramGames` du même lake. Aucun
 prérequis fiscal : toutes les règles du jouet sont déclarées ci-dessous.
 
 > **Avertissement.** Modèle pédagogique à montants symboliques (1 unité = 1 000 $) — ceci
 > n'est pas un conseil fiscal, et le jouet écarte délibérément la plupart des règles réelles
-> (voir §5).",,,,,,,,4ffc559fcbf70235,,,,,,,,,,,,,,,
+> (voir §5).",,,,,,,,3f46e69d3bc5a62f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c01,markdown,fr,20c95b1f5df97bf3,"## 1. Des règles fiscales à un jeu formel
 
 Une règle fiscale dit « qui a le droit de déplacer combien, vers où, en payant quoi ». Chacun de
@@ -167760,7 +167760,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
     """"""
     # TODO etudiant
     return None  # TODO etudiant",,,,,,,,4f3852b25bd5720d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,ea5a991f4c5a62be,"## 4. Témoin et théorème — la double lecture d'une faille
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,d5000e6318187f8c,"## 4. Témoin et théorème — la double lecture d'une faille
 
 | Question | Recherche bornée (§2) | Théorème Lean (§3) |
 |---|---|---|
@@ -167771,7 +167771,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 C'est la dualité travaillée aux carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb),
-et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) : un **témoin**
+et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
 démontre la possibilité par l'exemple, un **théorème** démontre l'universel — et
 `backdoor_optimal` est la **jonction** des deux : le témoin atteint exactement la borne, donc
 il est optimal. La recherche seule ne pourrait jamais conclure à l'optimalité (il reste
@@ -167784,7 +167784,7 @@ Le contraste avec la conception de mécanismes est net : un mécanisme **DSIC** 
 [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb)) est un mécanisme
 **prouvé sans faille de manipulation**. Ici, le théorème prouve le contraire — les règles du
 jouet **ont** une faille — et la même technique formelle sert aux deux verdicts. La question
-« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,ea5a991f4c5a62be,,,,,,,,,,,,,,,
+« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,d5000e6318187f8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c21,markdown,fr,32705ac6b15c6496,"## 5. Ce que la recherche bornée ne sait pas — limites honnêtes
 
 **Bornes de recherche.** Profondeur ≤ 4, montants ≤ plafond : « optimal » au §2 veut dire
@@ -167831,7 +167831,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 Le BFS répond « oui, en voici une » ; `roth_ceiling` répond « et voici jusqu'où elle peut
 aller ». Qu'est-ce qui manque aux deux pour répondre « ... et le législateur peut la fermer » ?
 (Indice : §6 — il manque le coup du législateur dans le jeu.)",,,,,,,,926f465da4dd7655,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,cc6b8c9a8f30528d,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,4ae3a4503b76c4ef,"## À retenir
 
 - Une règle fiscale se lit comme un jeu formel : état, coups à gardes, sémantique exécutable
   (`step`/`run`).
@@ -167903,14 +167903,14 @@ Le §3 ne devient donc pas faux ; il devient daté, ce qui est précisément le 
   de la théorie des jeux, et le fil des sous-séries.
 - [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) — témoins et
   impossibilité : la même dualité, du côté de la preuve négative.
-- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) — cohérence et témoin, le
+- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
   vocabulaire formel employé ici.
 - [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) — un mécanisme
   prouvé **sans** faille de manipulation : le contraste exact avec les règles du jouet.
 - [GameTheory-13e](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — l'adversaire
   apprend : ce que devient le §6 quand la règle est un joueur.
 - Le module [`Toy.lean`](game_theory_lean/LegalLoophole/Toy.lean), sa racine
-  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,cc6b8c9a8f30528d,,,,,,,,,,,,,,,
+  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,4ae3a4503b76c4ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb,gt-cfr-intro,markdown,fr,a958f2fb3cd984d7,"# Service Kernel Gateway — CFR OpenSpiel
 
 Service du **pli 0** de l'Epic #19571 : exposer le carnet phare
