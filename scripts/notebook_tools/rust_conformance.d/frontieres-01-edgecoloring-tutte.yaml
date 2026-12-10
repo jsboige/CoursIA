@@ -19,12 +19,17 @@
 #
 # ECART DE FOND, mesure et NON moyenne : la cellule d'echantillonnage des
 # graphes cubiques sans pont donne 44 apex / 4 non apex cote Python, et
-# 46 apex / 2 non apex cote C# ET cote Rust, pour les memes 48 instances
-# echantillonnees. Deux cotes sur trois concordent : la divergence porte sur le
-# cote Python, et la grandeur `apex` n'est donc pas declaree ici -- la declarer
-# ferait echouer l'organe sur un ecart reel, l'omettre en silence serait pire.
-# Seul le compte d'instances (commun aux trois) est mesure. Le point est porte
-# au fil de l'issue #27933.
+# 46 apex / 2 non apex cote C# ET cote Rust, sur 48 instances tirees de part et
+# d'autre. Les trois carnets impriment la meme graine (42) et le meme compte
+# (48), mais les echantillonneurs sont DISTINCTS (Python : generateurs
+# `networkx` ; Rust : `StdRng` et `random_regular_graph` propres ; C# : autre),
+# et une meme graine sur des generateurs differents ne tire pas les memes
+# graphes. Rien ici n'etablit donc que les trois ensembles d'instances
+# coincident : seul le COMPTE est commun, et c'est la seule chose que cette
+# entree mesure sur ce point. Deux cotes sur trois concordent sur l'apex, mais
+# un ecart de comptage n'est pas une divergence de resultat ; la grandeur `apex`
+# n'est donc pas declaree -- la declarer ferait echouer l'organe sur un ecart
+# reel, l'omettre en silence serait pire. Le point est porte au fil de #27933.
 - name: "Frontieres-01 Coloration d'aretes de Tutte"
   family: Frontieres
   python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-01-EdgeColoring-Tutte-Python.ipynb
@@ -260,8 +265,12 @@
           pattern: '14\s+False\s+True\s+(True)'
           transform: text
     # --- les exercices restent des exercices -------------------------------
+    # Gel DELIBERE : ces entrees attestent que la cellule d'exercice imprime son
+    # repli au lieu de lever (regle C.1, aucune erreur volontaire). Remplir
+    # l'exercice met a jour ces entrees dans le meme geste (Python d'abord) --
+    # le rouge dit alors « le triplet a bouge », pas « regression ».
     - id: exercice_1_stub
-      description: "L'Exercice 1 reste un stub"
+      description: "L'Exercice 1 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -278,7 +287,7 @@
           pattern: '(Exercice a completer)'
           transform: text
     - id: exercice_2_stub
-      description: "L'Exercice 2 reste un stub"
+      description: "L'Exercice 2 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -295,7 +304,7 @@
           pattern: '(Exercice a completer)'
           transform: text
     - id: exercice_3_stub
-      description: "L'Exercice 3 reste un stub"
+      description: "L'Exercice 3 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:

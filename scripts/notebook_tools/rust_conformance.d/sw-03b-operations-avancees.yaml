@@ -273,8 +273,17 @@
           pattern: 'Triplets de la liste\s*: (\d+)'
           transform: int
     # --- les exercices restent des exercices -------------------------------
+    # Gel DELIBERE, et non un oubli de mesure : ces trois entrees attestent que
+    # la cellule d'exercice imprime son repli (`print("Exercice a completer")`)
+    # au lieu de lever -- c'est la regle C.1 (aucune erreur volontaire), et
+    # c'est une propriete du carnet, pas de sa solution. Le jour ou un etudiant
+    # ou une lane remplit l'exercice, ces entrees et leurs jumelles doivent
+    # etre mises a jour DANS LE MEME GESTE (Python d'abord, C# et Rust
+    # ensuite) : le rouge qui apparait alors dit « le triplet a bouge », pas
+    # « regression ». Tout le registre fonctionne ainsi -- une entree est une
+    # attestation d'un etat mesure, pas un invariant eternel.
     - id: exercice_1_stub
-      description: "L'Exercice 1 reste un stub"
+      description: "L'Exercice 1 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -291,7 +300,7 @@
           pattern: '(Exercice a completer)'
           transform: text
     - id: exercice_2_stub
-      description: "L'Exercice 2 reste un stub"
+      description: "L'Exercice 2 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -308,7 +317,7 @@
           pattern: '(Exercice a completer)'
           transform: text
     - id: exercice_3_stub
-      description: "L'Exercice 3 reste un stub"
+      description: "L'Exercice 3 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:

@@ -45,9 +45,20 @@ l'organe rend rc=1 et nomme les manquants.
 Il ne tourne que sur le registre **entier** (pas en `--entry`) : un controle
 borne a un triplet n'a pas a rougir des trous des autres.
 
+Les chemins se comparent a l'**egalite stricte**, sans normalisation : une cle
+prefixee `./`, une casse differente sur un systeme insensible ou un separateur
+Windows produiraient un faux rouge. C'est l'erreur du bon cote -- une cle qui
+ne correspond a aucun chemin suivi est aussi rendue a part (`orphan`), donc le
+rouge se diagnostique sans desactiver le garde. Ne pas « corriger » un tel
+rouge en coupant la couverture : corriger la cle.
+
 Regles fail-CLOSED
 ------------------
 - un carnet Rust suivi mais non declare -> **couverture incomplete**, rc=1 ;
+- un scan qui ne voit **aucun** carnet Rust -> **couverture non mesurable**,
+  rc=2 : dans un depot qui en compte des dizaines, une liste vide est une
+  panne d'instrument (glob, racine, checkout clairseme), pas un registre
+  complet. Le zero ne rend jamais un vert ;
 - un cote declare sans extraction lisible -> **finding** (pas un silence) ;
 - un cote `absent:` est qualifie : cellule localisee verifiee, constat lexical
   sur les sorties sans cellule cible, ou absence non mesurable. Le constat
@@ -273,15 +284,26 @@ def check_coverage(entries: list[dict], repo_root: Path) -> dict:
     Une entree declare un carnet par sa cle `rust:` ; les cles de jumeaux
     (`python:`, `csharp:`) ne couvrent rien -- c'est le carnet Rust qui est
     l'objet de l'organe. Un `rust:` qui designe un fichier absent n'est pas une
-    couverture : `check_entry` le signale deja comme anomalie du triplet.
+    couverture : `check_entry` le signale deja comme anomalie du triplet, et il
+    est rendu a part (`orphan`) pour que le triplet suivi / declare / manquant
+    se lise sans confondre une cle morte avec un carnet couvert.
     """
     declared = {entry["rust"] for entry in entries
                 if isinstance(entry.get("rust"), str) and entry["rust"]}
     scanned = tracked_rust_notebooks(repo_root)
+    if not scanned:
+        # Un zero n'est pas une mesure. Ce depot compte des dizaines de carnets
+        # Rust ; `git ls-files` muet veut dire glob, racine ou checkout
+        # clairseme en panne, pas « registre complet ». Meme doctrine que le
+        # reste du fichier : un instrument qui n'a rien vu rend 2, jamais 0.
+        raise RuntimeError(
+            f"couverture non mesurable : 0 carnet Rust suivi (glob "
+            f"{RUST_NOTEBOOK_GLOB!r}, racine {str(repo_root)!r})")
     uncovered = [path for path in scanned if path not in declared]
     return {
         "rust_notebooks": len(scanned),
         "declared": len(declared),
+        "orphan": sorted(declared.difference(scanned)),
         "uncovered": uncovered,
         "complete": not uncovered,
     }
@@ -570,6 +592,10 @@ def main(argv=None) -> int:
               f"{len(coverage_report['uncovered'])} non declare(s)")
         for path in coverage_report["uncovered"]:
             print(f"   NON DECLARE  {path}")
+        for path in coverage_report["orphan"]:
+            # Cle `rust:` qui ne designe aucun carnet suivi : elle ne couvre
+            # rien et ne doit pas se lire comme un carnet declare.
+            print(f"   CLE MORTE   {path}")
     if report.get("error"):
         print(f"\nERREUR  {report['error']}")
     print(f"\n{report['conformes']} conforme(s), {report['divergences']} divergence(s)")

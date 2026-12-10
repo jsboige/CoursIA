@@ -217,8 +217,12 @@
           pattern: 'A permutation pres \(3! = 6\) : (\d+) classes'
           transform: int
     # --- les exercices restent des exercices -------------------------------
+    # Gel DELIBERE : ces entrees attestent que la cellule d'exercice imprime son
+    # repli au lieu de lever (regle C.1, aucune erreur volontaire). Remplir
+    # l'exercice met a jour ces entrees dans le meme geste (Python d'abord) --
+    # le rouge dit alors « le triplet a bouge », pas « regression ».
     - id: exercice_1_stub
-      description: "L'Exercice 1 reste un stub"
+      description: "L'Exercice 1 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -235,7 +239,7 @@
           pattern: '(Exercice 1 a completer)'
           transform: text
     - id: exercice_2_stub
-      description: "L'Exercice 2 reste un stub"
+      description: "L'Exercice 2 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:
@@ -252,7 +256,7 @@
           pattern: '(Exercice 2 a completer)'
           transform: text
     - id: exercice_3_stub
-      description: "L'Exercice 3 reste un stub"
+      description: "L'Exercice 3 reste un stub (gel delibere, cf. commentaire du bloc)"
       tolerance: 0
       reference: python
       sides:

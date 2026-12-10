@@ -769,5 +769,65 @@ def test_une_couverture_non_mesurable_rend_2(tmp_path, capsys):
     assert "couverture non mesurable" in rapport["error"]
 
 
+def test_un_scan_vide_rend_2_et_ne_rend_pas_un_vert_muet(tmp_path, capsys):
+    """NEGATIF : git repond, ne voit AUCUN carnet Rust, et l'organe ne doit pas
+    en conclure « registre complet ».
+
+    C'est la panne d'instrument la plus silencieuse du garde : checkout
+    clairseme, glob mal resolu, racine fautive -- `ls-files` rend alors une
+    liste vide sans erreur. Le cas « ni git ni arbre » etait deja couvert par
+    `test_une_couverture_non_mesurable_rend_2` ; celui-ci couvre le scan qui
+    REUSSIT en ne voyant rien, et qui rendait auparavant rc=0.
+    """
+    root = _depot_avec_deux_rust(tmp_path)
+    for notebook in root.rglob("*-Rust.ipynb"):
+        notebook.unlink()
+    registry = _registre_un_seul_rust(tmp_path)
+
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+
+    rapport = json.loads(capsys.readouterr().out)
+    assert rc == 2, "un scan qui ne voit rien n'est pas une couverture complete"
+    assert "couverture non mesurable" in rapport["error"]
+    assert "0 carnet Rust suivi" in rapport["error"]
+
+
+def test_une_cle_rust_sans_carnet_est_rendue_a_part(tmp_path):
+    """Une cle `rust:` qui ne designe aucun carnet suivi ne couvre rien : elle
+    est rendue dans `orphan` plutot que comptee comme une couverture.
+    """
+    root = _depot_avec_deux_rust(tmp_path)
+    registry = _write_registry(tmp_path / "registry", [{
+        "name": "factice",
+        "python": "MyIA.AI.Notebooks/serie/A-Rust.ipynb",
+        "rust": "MyIA.AI.Notebooks/serie/A-Rust.ipynb",
+        "measures": [{
+            "id": "ok", "reference": "python",
+            "sides": {
+                "python": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+                "rust": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+            },
+        }],
+    }, {
+        "name": "fantome",
+        "python": "MyIA.AI.Notebooks/serie/A-Rust.ipynb",
+        "rust": "MyIA.AI.Notebooks/serie/disparu-Rust.ipynb",
+        "measures": [{
+            "id": "ok", "reference": "python",
+            "sides": {
+                "python": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+                "rust": {"cell": 0, "pattern": "(ok)", "transform": "text"},
+            },
+        }],
+    }])
+
+    _rc, report = crc.run(registry, root, coverage=True)
+
+    couverture = report["coverage"]
+    assert couverture["declared"] == 2
+    assert couverture["orphan"] == ["MyIA.AI.Notebooks/serie/disparu-Rust.ipynb"]
+    assert couverture["uncovered"] == ["MyIA.AI.Notebooks/serie/B-Rust.ipynb"]
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
