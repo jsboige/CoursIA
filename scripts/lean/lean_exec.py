@@ -1867,6 +1867,23 @@ def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
     return orphans
 
 
+def _horloge_murale() -> float:
+    """Horloge murale : pour les estampilles datees, et rien d'autre.
+
+    Elle peut reculer (NTP, VM hebergee suspendue) ou avancer d'une heure :
+    une duree mesuree avec elle peut donc devenir negative, et un
+    controle de timeout peut expirer un run sain (#31379)."""
+    return time.time()
+
+
+def _horloge_monotone() -> float:
+    """Horloge monotone : seule horloge admise pour une duree.
+
+    Elle ne recule jamais : une duree mesuree avec elle est toujours
+    positive et elle ne peut pas faire expirer un run sain (#31379)."""
+    return time.monotonic()
+
+
 def run_command(
     cmd: list[str],
     timeout_s: float | None = None,
@@ -1887,7 +1904,10 @@ def run_command(
     budget = budget_override if budget_override is not None else cfg["budget"]
     caller = caller or os.environ.get("LEAN_EXEC_CALLER") or "unknown"
     run_id = uuid.uuid4().hex[:12]
-    started = time.time()
+    # Deux prises de depart, deux horloges : `started` est l'estampille
+    # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
+    started = _horloge_murale()
+    started_mono = _horloge_monotone()
 
     result: dict = {
         "run_id": run_id,
@@ -2194,13 +2214,15 @@ def run_command(
         time.sleep(0.5)
 
     return _supervise_run(proc, job, confined, granted, budget, timeout_s,
-                          started, result, child_out_fh, child_err_fh,
-                          child_in_fh, tree_lease, run_id, as_json)
+                          started, started_mono, result, child_out_fh,
+                          child_err_fh, child_in_fh, tree_lease, run_id,
+                          as_json)
 
 
 def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                    confined: bool, granted: int, budget: int,
-                   timeout_s: float | None, started: float, result: dict,
+                   timeout_s: float | None, started: float,
+                   started_mono: float, result: dict,
                    child_out_fh, child_err_fh, child_in_fh, tree_lease,
                    run_id: str, as_json: bool) -> int:
     """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
@@ -2215,7 +2237,9 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                 child_exit = proc.wait(timeout=2.0)
                 break
             except subprocess.TimeoutExpired:
-                if timeout_s is not None and time.time() - started > timeout_s:
+                if timeout_s is not None and (
+                    _horloge_monotone() - started_mono > timeout_s
+                ):
                     status = "timeout"
                     killed = True
                     orphans = _terminate_run_tree(proc, job, confined)
@@ -2273,7 +2297,7 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
         "child_exit_code": child_exit,
         "killed": killed,
         "orphans": orphans,
-        "duration_s": round(time.time() - started, 2),
+        "duration_s": round(_horloge_monotone() - started_mono, 2),
     })
     if orphans:
         result["exit_code"] = EXIT_ORPHANS

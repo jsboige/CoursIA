@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 241
-breakdown: root=159, SocialChoice=29, Dynamics=27, Metajeux=17, Coalitions=8, gateway=1
-maturity: BETA=231, DRAFT=7, ALPHA=3
+pedagogical_count: 250
+breakdown: root=153, SocialChoice=34, Dynamics=28, Metajeux=17, GameTheory-17-MultiAgent-RL=9, Coalitions=8, gateway=1
+maturity: BETA=240, ALPHA=5, DRAFT=5
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -766,9 +766,9 @@ Abréviations : **OR94** Osborne & Rubinstein, *A Course in Game Theory* (1994) 
 | 09 | [BackwardInduction](GameTheory-09-BackwardInduction-Python.ipynb) | OR94 §6.1 ; LBS ch. 4 |
 | 10 | [ForwardInduction-SPE](GameTheory-10-ForwardInduction-SPE-Python.ipynb) | OR94 §6.2 « Subgame Perfect Equilibrium », puis ch. 6 (pp. 110-114) ; LBS ch. 4 |
 | 11 | [BayesianGames](GameTheory-11-BayesianGames-Python.ipynb) | OR94 §2.6 et ch. 12 §12.3 ; LBS ch. 7 (§7.1.3 *Epistemic Types*) ; SLB ch. 6 |
-| 12 | [ReputationGames](GameTheory-12-ReputationGames-Python.ipynb) | LBS ch. 6 « Repeated and Stochastic Games » et ch. 7 ; SLB ch. 6 |
+| 12 | [ReputationGames](GameTheory-12-ReputationGames-Python.ipynb) | OR94 ch. 12 « Sequential Equilibrium » §12.3.2 « Modeling Reputation » (p. 238-243), socle ch. 8 §8.5 « Trigger Strategies: Nash Folk Theorems » (p. 143) ; LBS ch. 6 « Repeated and Stochastic Games » (§6.1 p. 49, §6.2 p. 50, §6.3 p. 53) et ch. 7 ; SLB ch. 6 |
 | 13 | [ImperfectInfo-CFR](GameTheory-13-ImperfectInfo-CFR-Python.ipynb) | OR94 ch. 11-12 ; SLB ch. 5 |
-| 14 | [DifferentialGames](GameTheory-14-DifferentialGames-Python.ipynb) | aucun chapitre : les jeux différentiels sont hors du champ des manuels archivés ; référence du carnet, Isaacs (1965) |
+| 14 | [DifferentialGames](GameTheory-14-DifferentialGames-Python.ipynb) | aucun chapitre des trois manuels généraux (OR94, LBS, SLB) ; le gisement porte un rayon dédié dont deux cours couvrent le sujet : Bressan (2010) §4.1-4.2 (p. 25, 29), §5.2 (p. 39) et §6 (p. 41) ; Cardaliaguet (2010) ch. 3 §3.1.3 (p. 29). Œuvre fondatrice non déposée au gisement : Isaacs (1965) |
 | 15 | [CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) | OR94 ch. 13 « The Core » et ch. 14 ; Brandt et al. ch. 16 ; SLB ch. 12 |
 | 16 | [MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | SLB ch. 10-11 ; Brandt et al. ch. 14 |
 | 17 | [MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | SLB ch. 7 « Learning and Teaching » |
