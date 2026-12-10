@@ -1,4 +1,4 @@
-# Lentilles — trente et un carnets, cinq escaliers de lecture d'un substrat
+# Lentilles — trente-deux carnets, cinq escaliers de lecture d'un substrat
 
 Dossier de la [série ICT](../README.md) qui rassemble les carnets mesurant chacun **une lecture d'un substrat** : la géométrie factorisée d'un F-Lens, l'auto-localisation d'un S-Lens, les catastrophes de features d'un dictionnaire SAE, l'ignition du workspace, la bifurcation d'une représentation sous inoculation. Ces carnets partagent un objet — les traces internes d'un modèle — et diffèrent par l'instrument qui les lit. Le rangement suit cet instrument : un escalier par famille de lentilles.
 
@@ -40,9 +40,9 @@ Le modèle de langue lui-même comme substrat : ce qu'il porte (persona, workspa
 
 **Pourquoi ICT-22 et ICT-22b sont ici, et non dans l'escalier SAE.** La carte v2 de #20298 les rangeait avec les SAE ; relus par leur contenu, aucun des deux ne mesure le dictionnaire : ICT-22 installe le LLM comme substrat et se sert des features SAE comme d'une entrée, ICT-22b outille l'intervention causale sur les activations de ce substrat, indépendamment de la lentille qui les a nommées. Ils suivent donc le substrat, et l'escalier SAE garde les six carnets dont l'instrument **est** le dictionnaire. Le choix est écrit ici, comme l'arbitrage le demandait, plutôt que déduit du nom de fichier — les deux carnets portent d'ailleurs « LLMSubstrat » et « CausalInterventionEngine », qui disent la même chose que cette table.
 
-## Escalier F-Lens et S-Lens — treize carnets
+## Escalier F-Lens et S-Lens — quatorze carnets
 
-La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36h) montent des instruments externes sur le même terrain factorisé. Celles qui transposent le papier LSD (36c à 36h) se lisent dans l'ordre de l'[escalier « papier LSD »](#lescalier-papier-lsd--ordre-de-lecture-de-36c-à-36h) donné après la table, et non dans celui des lettres.
+La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise l'espace des représentations, le S-Lens demande si la représentation porte la bonne référence, et les accrétions lettrées (36b à 36i) montent des instruments externes sur le même terrain factorisé. Celles qui transposent le papier LSD (36c à 36h) se lisent dans l'ordre de l'[escalier « papier LSD »](#lescalier-papier-lsd--ordre-de-lecture-de-36c-à-36h) donné après la table, et non dans celui des lettres.
 
 | Carnet | Ce qu'il mesure |
 |---|---|
@@ -54,6 +54,7 @@ La géométrie interne lue par sous-espaces et par sondes : le F-Lens factorise 
 | [ICT-36f-FLens-SpecParam-Python](ICT-36f-FLens-SpecParam-Python.ipynb) | **Pont F-Lens × specparam** — l'instrument spectral du papier LSD |
 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **Pont F-Lens × interaction substance × musique** — le plan factoriel de l'hypothèse H3 et la complexité par région, dans les instruments du papier LSD |
 | [ICT-36h-FLens-RFNestedCV-Python](ICT-36h-FLens-RFNestedCV-Python.ipynb) · [jumeau C#](ICT-36h-FLens-RFNestedCV-CSharp.ipynb) | **Pont F-Lens × décodeur Random Forest** — le décodeur du paragraphe « Machine learning » du papier LSD et l'honnêteté de sa validation croisée |
+| [ICT-36i-FLens-TroisSpectres-Python](ICT-36i-FLens-TroisSpectres-Python.ipynb) | **Trois spectres sur un même processus** — dimension des croyances, exposant temporel et spectre de valeurs propres mesurés côte à côte, un témoin exact par instrument |
 | [ICT-37-FLens-BeliefState-Python](ICT-37-FLens-BeliefState-Python.ipynb) | **F-Lens, mode belief-state** — probing linéaire et géométrie prédictive held-out |
 | [ICT-38-SLens-SelfLocation-Python](ICT-38-SLens-SelfLocation-Python.ipynb) | **S-Lens — la représentation porte-t-elle la bonne référence ?** Quand la valeur à produire se trouve à un emplacement déterminé par la question |
 | [ICT-39-CompositionRegards-Python](ICT-39-CompositionRegards-Python.ipynb) · [jumeau C#](ICT-39-CompositionRegards-CSharp.ipynb) | **Composition de regards** — distinguer la lecture avant (`get`/`play`) de la demande arrière (`put`/`coplay`) |
@@ -76,6 +77,8 @@ Le papier pose trois hypothèses. **H1** : le LSD déplace les fréquences de pi
 | 4 | [ICT-36e-FLens-SNR-Python](ICT-36e-FLens-SNR-Python.ipynb) | **La complexité face au plancher de bruit** : nombre de facteurs fixe, le bruit monte, et HFD et LZC montent avec lui. C'est la seconde voie, concurrente de la première |
 | 5 | [ICT-36h-FLens-RFNestedCV-Python](ICT-36h-FLens-RFNestedCV-Python.ipynb) | **Décoder la condition** (LSD contre placebo) par forêt aléatoire sous validation croisée imbriquée : une précision rapportée se juge contre une nulle par permutation, le biais d'une validation non imbriquée et les fuites entre sujets |
 | 6 | [ICT-36g-FLens-InteractionTransmodal-Python](ICT-36g-FLens-InteractionTransmodal-Python.ipynb) | **L'interaction substance × musique (H3) en dernier**, comme l'analyse exploratoire du papier : son plan factoriel et sa calibration, puis la lecture du résultat de complexité par région |
+
+**ICT-36i se lit après l'escalier** et n'y est pas une étape : il ne transpose pas un instrument du papier, il mesure ensemble, sur les mêmes processus synthétiques, la dimension des croyances, l'exposant temporel et la pente du spectre de valeurs propres, pour établir lesquels de ces trois instruments disent la même chose et lesquels ne la disent pas.
 
 **Ce que ces carnets établissent.** Chacun travaille sur des signaux synthétiques où la vérité est exacte, et y retrouve ce que le protocole y met. La jambe synthétique **valide l'instrument** ; elle ne reproduit aucun résultat du papier. Aucun de ces carnets ne recalcule de statistique du papier sur des enregistrements MEG.
 
@@ -108,6 +111,6 @@ Un seul carnet aujourd'hui : l'escalier est ouvert, et il est nommé comme tel p
 
 - **Le capstone 16** (`ICT-16-Capstone-Lentilles-Accord`) : à la racine de la série, point d'entrée du dossier, livré après G4 (#28195).
 - **Les carnets transverses** — le banc de recollement (ICT-34), la synthèse cross-substrat, la strate 7 (ICT-46) — qui ne mesurent pas une lentille unique et restent à la racine.
-- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente et un carnets partagent une seule installation.
+- **Le package `ict/`** : il sert tout le dossier depuis `../ict/`, et reste hors de ce répertoire pour que les trente-deux carnets partagent une seule installation.
 
 Le retour vers la [série ICT](../README.md) se fait depuis n'importe quel carnet.

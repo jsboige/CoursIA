@@ -12,7 +12,7 @@ vivent dans `nav_chain_keys.py`.
 
 Scission de `fix_nav_chain_orphans.py` (#29348) : le module d'entree
 depassait le plafond des 800 lignes fixe pour un script neuf
-(`scripts/ci/script_size_ceilings.json`, `new_script_max_lines`).
+(`scripts/ci/script_size_ceilings.d/`, `new_script_max_lines`).
 """
 from __future__ import annotations
 
