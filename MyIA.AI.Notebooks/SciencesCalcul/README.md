@@ -51,7 +51,7 @@ L'arc d'apprentissage de Lean, dans l'ordre :
 10. [Lean-09-SK-Multi-Agents-Lean-Python](../SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 11. [Lean-10-LeanDojo](../SymbolicAI/Lean/Lean-10-LeanDojo.ipynb)
 12. [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](../SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb)
-13. [VERIF-01-Confiance-Preuves-Native](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Native.ipynb)
+13. [VERIF-01-Confiance-Preuves-Lean](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb)
 
 ### Apprendre un sujet avec Lean
 
@@ -80,7 +80,7 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100](../SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Native-Companion](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
 ## Carte des théories
 
@@ -157,7 +157,7 @@ Le chaînage est : division et primalité → calcul modulaire et fonctions arit
 
 | Palier | Carnets existants |
 |---|---|
-| P0 — Euclide et primalité | **VIDE** comme premier cours autonome ; ces opérations sont utilisées dans les carnets suivants. |
+| P0 — Euclide et primalité | [NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python](Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) et [Rust](Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb). Division euclidienne, algorithme d'Euclide et Bézout, crible et primalité par trois voies, décomposition en facteurs premiers. |
 | P1 — congruences et fonctions arithmétiques | [28-inversion-mobius-phi-euler](../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) ; [01b-chevalley-warning-divisibilite-solutions](../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb). |
 | P2 — résidus, équations et partitions | [11-corps-quadratiques-reciprocite-quadratique](../SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) ; [13-jacobi-kronecker-reciprocite-II](../SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb) ; [15-quatre-carres-lagrange](../SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb) ; [26-trois-carres-legendre](../SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb) ; [27-pell-fermat](../SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb) ; [29-reciprocite-quadratique-legendre](../SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb) ; [30-fonction-partition-nombres-pentagonaux](../SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb). |
 | P3 — réciprocité et local-global | [14-formes-quadratiques-composition-gauss](../SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb) ; [24-hasse-minkowski-principe-local-global](../SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-global.ipynb). |
@@ -255,7 +255,7 @@ Le chaînage est : représenter un nœud → le distinguer par invariants → re
 
 Les comptes de sous-séries mesurent **tous** les fichiers `.ipynb` sous `origin/main`, après exclusion des seuls suffixes `_en.ipynb`. Les comptes par palier reprennent les placements détaillés ci-dessus, y compris les réemplois d'un même carnet dans plusieurs théories ou paliers lorsqu'il couvre réellement ces sujets. Un total par théorie compte une fois chaque chemin placé dans son escalier ; les illustrations explicitement hors escalier ne sont pas ajoutées. Les paliers vides valent zéro. Ces deux conventions évitent de présenter les réemplois comme des carnets nouveaux ou les variantes de noyau comme des notions nouvelles.
 
-Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés.
+Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés. Depuis, `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python`, puis son jumeau `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust`, ont été ajoutés au palier P0 de la branche élémentaire (section 5) : les comptes de cette branche et les deux lignes de synthèse qui la reprennent sont remesurés avec eux.
 
 ### Comptes par théorie et par palier
 
@@ -279,7 +279,7 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 |  | P1 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb` |
 |  | P2 | 0 | VIDE |
 |  | P3 | 3 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb` — applications seulement, formes canoniques et produit scalaire toujours absents |
-| Nombres — élémentaire | P0 | 0 | VIDE |
+| Nombres — élémentaire | P0 | 2 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb` |
 |  | P1 | 2 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb` |
 |  | P2 | 7 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb` |
 |  | P3 | 2 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-global.ipynb` |
@@ -317,10 +317,10 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 | Anneaux et corps | 4 | 17 | 1 (P0) | anneaux, morphismes, idéaux et quotients généraux |
 | Théorie de Galois | 4 | 5 | 2 (P0, P1) | correspondance de Galois ; **capstone sans accès propre** |
 | Algèbre linéaire | 4 | 5 | 1 (P2) | produit scalaire, spectral et formes canoniques ; **capstones applicatifs sans accès complet** |
-| Théorie des nombres — élémentaire | 4 | 11 | 1 (P0) | Euclide et primalité comme premier cours |
+| Théorie des nombres — élémentaire | 4 | 13 | 0 | hommages et illustrations encore seuls à P2–P3 |
 | Théorie des nombres — algébrique | 4 | 11 | 0 | entiers algébriques et anneaux d'entiers généraux |
 | Théorie des nombres — analytique | 4 | 15 | 0 | introduction autonome à la théorie analytique |
-| **Théorie des nombres — trois branches, dédoublonnée** | **12 paliers de branche** | **34** | **1** | premières notions encore dispersées dans les illustrations |
+| **Théorie des nombres — trois branches, dédoublonnée** | **12 paliers de branche** | **36** | **0** | illustrations encore seules à P2–P3 |
 | Analyse | 4 | 28 | 0 | parcours progressif limites–continuité–dérivation ; 7 carnets périphériques hors escalier |
 | Géométrie | 4 | 18 | 0 | variétés différentielles ; rampe de géométrie hyperbolique |
 | Topologie et catégories | 4 | 7 | 1 (P0) | première topologie générale ; sites, topos et schémas non enseignés depuis leurs définitions |

@@ -37,10 +37,12 @@ from pathlib import Path
 
 if __package__:
     from .catalog_technologies import technology_for, technology_summary_lines
+    from .capability_contract import contracts_for_entry
     from .curriculum_qualification import load_manifest, qualification_for
     from . import rename_ledger_io
 else:
     from catalog_technologies import technology_for, technology_summary_lines
+    from capability_contract import contracts_for_entry
     from curriculum_qualification import load_manifest, qualification_for
     import rename_ledger_io
 
@@ -1592,6 +1594,10 @@ def analyze_notebook(
             "execution": measure_execution_cost(code_cells, requirements),
             "creation": classify_creation_cost(gm),
         },
+        # Contrat de capacite (#30992) : les contrats COMPLETS du registre qui
+        # exposent ce carnet (vide si aucun). Ajoute sans reecrire les champs
+        # existants ; le generateur est fail-ouvert (registre absent -> []).
+        "capability_contracts": contracts_for_entry(rel_str),
         "owner_logique": OWNER_MAP.get(serie, ""),
         "last_validation": gm.get("last_validation", ""),
         "last_validator": gm.get("last_validator", ""),
