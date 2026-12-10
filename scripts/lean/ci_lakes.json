@@ -429,6 +429,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "CompressionLean.buildCanon_demo,CompressionLean.buildCanon_refuses_incomplete,CompressionLean.buildCanon_refuses_nonKraft,CompressionLean.buildCanon_singleton,CompressionLean.buildCanon_two,CompressionLean.buildCanon_zero_alphabet,CompressionLean.canonPairs_fst,CompressionLean.costL_duplicatedLeaf,CompressionLean.costL_eq_costW,CompressionLean.costL_ge_huffman,CompressionLean.costL_singleton_empty_word,CompressionLean.demoCanon_lengths,CompressionLean.demoCanon_roundtrip,CompressionLean.demoTree_roundtrip,CompressionLean.duplicatedLeaf_not_nodup,CompressionLean.encodeMsg_none_of_absent,CompressionLean.le_foldr_max,CompressionLean.leafWeights_toWTree,CompressionLean.len_le_maxLen,CompressionLean.map_congr_pointwise,CompressionLean.mem_canonOrder,CompressionLean.mem_ofLength,CompressionLean.no_LTree_zero,CompressionLean.one_bit_singleton_has_no_total_tree,CompressionLean.pairs_not_nil,CompressionLean.same_multiset_different_message,CompressionLean.sum_cost_prefix",
       "paths": [
         "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean",
         "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean",
@@ -444,6 +445,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "Sensitivity.huang_degree_theorem,Sensitivity.or3_blockSensitivity,Sensitivity.orOfAnds_strict_separation,Sensitivity.tribes32_blockSensitivity_ge_three,Sensitivity.tribes32_local_separation,Sensitivity.tribes32_sensitivity_eq_three,Sensitivity.tribes32_sensitivity_zero",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/**.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/lakefile.lean",
@@ -616,6 +618,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "PA196.Arithmetic.halting_unprovable,PA196.Arithmetic.nonhalting_unprovable,PA196.Arithmetic.two_sided_independence,PA196.machine_nonhalting",
       "axiom-fail-on-sorry": "true",
       "axiom-include-i18n-siblings": "false",
       "paths": [
@@ -632,6 +635,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "Covering.covering_24_14_4,Covering.covering_25_15_5",
       "axiom-fail-on-sorry": "true",
       "axiom-include-i18n-siblings": "false",
       "paths": [
@@ -669,6 +673,7 @@
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
+      "axiom-declarations": "KLS.convexOn_half_sq,KLS.gaussProfile_logConcave,KLS.thick_Icc,KLS.thick_mono,KLS.thick_subset",
       "paths": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean",

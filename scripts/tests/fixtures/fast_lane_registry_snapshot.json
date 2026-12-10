@@ -3648,6 +3648,46 @@
    "iterate_paths": [],
    "pre_argv": [],
    "commenters": []
+  },
+  {
+   "name": "curriculum-prereq-gaps-advisory",
+   "argv": [
+    "python",
+    "scripts/curriculum/prereq_map_derive.py",
+    "--gaps",
+    "--json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "docs/curriculum/taxonomy/**",
+    "$curriculum_covered_notebook_paths",
+    "scripts/curriculum/prereq_map_derive.py",
+    "scripts/curriculum/tests/test_prereq_gap_bridges.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [
+    "python",
+    "scripts/curriculum/prereq_map_derive.py",
+    "--gaps-delta",
+    "{base_json}",
+    "{head_json}"
+   ],
+   "swap_paths": [
+    "docs/curriculum/taxonomy"
+   ],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
   }
  ],
  "TRANCHE52": [

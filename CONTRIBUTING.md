@@ -40,6 +40,10 @@ Les exercices ouverts à la contribution sont étiquetés [`good first issue`](h
 
 Un défi qui ne porte pas ces trois parties n'est pas encore prêt : signalez-le en commentaire plutôt que de deviner ce qui est attendu. Si vous voulez proposer un défi vous-même, utilisez le gabarit : il garantit qu'un autre contributeur pourra le reprendre sans vous.
 
+### 4. Aider votre agent à contribuer
+
+Vous pouvez aussi faire contribuer **votre propre agent** (Claude Code, Codex, Cursor, …) : lisez [AGENTS.md](AGENTS.md), qui dit à votre agent ce que ce dépôt est, **quels types de PR** il est en mesure de livrer (jumeaux, re-exécutions, preuves Lean, figures, liens, traductions), et **quelle preuve** chaque PR doit citer. Le détail, type par type, est dans le [catalogue des PR d'agents visiteurs](docs/reference/catalogue-pr-types-agents-visiteurs.md). Votre agent y a droit comme n'importe quel contributeur : une issue d'abord, une branche, une PR de un seul sujet, une revue par la flotte du dépôt.
+
 ## Comment vos contributions sont traitées
 
 CoursIA est maintenu par une flotte d'agents IA coordonnée, sous supervision humaine. Le premier triage d'une issue ou d'une Pull Request, ainsi qu'une partie des réponses, peuvent donc être assurés par un agent.
