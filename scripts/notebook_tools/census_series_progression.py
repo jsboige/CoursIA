@@ -361,14 +361,25 @@ def census_series(repo: Path, prefix: str,
     return report
 
 
-def census(repo: Path) -> list[SeriesReport]:
-    """Toutes les series de l'arbre, tries par severite (desc) puis nom."""
+def census(repo: Path, only: set[str] | None = None) -> list[SeriesReport]:
+    """Les series de l'arbre, triees par severite (desc) puis nom.
+
+    `only` borne la **mesure**, pas seulement l'affichage : les prefixes non
+    demandes ne sont jamais mesures. Le cout du recensement est un
+    `git log --follow` par carnet de sous-serie ; mesurer tout l'arbre pour
+    n'en garder qu'une serie rendait `--series` inutilisable (mesure du
+    2026-12-09, #30722 : trente minutes sans une ligne de sortie, arbre
+    toujours parcouru). Les prefixes demandes qui n'existent pas sont rendus
+    vides, ce que l'appelant signale.
+    """
     paths = all_ipynb(repo)
     by_prefix: dict[str, list[str]] = defaultdict(list)
     for p in paths:
         name = parse_name(p.rsplit("/", 1)[-1])
         if name.series is not None:
             by_prefix[name.series].append(p)
+    if only is not None:
+        by_prefix = {k: v for k, v in by_prefix.items() if k in only}
     reports = [census_series(repo, prefix, ps)
                for prefix, ps in by_prefix.items()]
     reports.sort(key=lambda r: (-r.severity, r.series))
@@ -408,11 +419,13 @@ def main() -> int:
     args = ap.parse_args()
 
     repo = Path(args.repo).resolve()
-    reports = census(repo)
-    if args.series:
-        wanted = set(args.series)
-        reports = [r for r in reports if r.series in wanted]
-        reports.sort(key=lambda r: (-r.severity, r.series))
+    wanted = set(args.series) if args.series else None
+    reports = census(repo, wanted)
+    if wanted is not None:
+        missing = sorted(wanted - {r.series for r in reports})
+        for prefix in missing:
+            print("avertissement : aucune serie numerotee de prefixe %r" % prefix,
+                  file=sys.stderr)
 
     if args.json:
         print(json.dumps({"repo": str(repo),
