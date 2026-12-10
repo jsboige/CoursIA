@@ -1684,6 +1684,103 @@ def _is_coordinate_tuple(prose: str, match_pos: int, match_end: int) -> bool:
     return bool(re.fullmatch(r"\d\s*(?:,\s*\d)+", inner))
 
 
+# ---------------------------------------------------------------------------
+# #31378 -- ensembles d'indices: {1,2} est une coalition, pas le decimal 1.2
+# ---------------------------------------------------------------------------
+
+# Le contenu d'une accolade, s'il est une liste de nombres a UN chiffre
+# separes par des virgules ('{1,2}', '{1, 2, 3}'), est un ENSEMBLE d'indices.
+# Un seul chiffre par groupe, comme `_is_coordinate_tuple` : '{0,01}' garde
+# ainsi la lecture du decimal 0,01, et '{64,256,1024}' celle d'un entier
+# groupe par milliers.
+_BRACE_INTEGER_LIST_RE = re.compile(r"\d(?:\s*,\s*\d)+")
+
+# Une etiquette de pluriel devant une liste de nombres a un chiffre, suivie
+# d'un signe egal ('Joueurs 0,1 = ...'). C'est la tete de chaine d'une
+# affectation d'etiquette : le pluriel nomme une collection de joueurs, et la
+# ligne enchaine ensuite d'autres paires ('joueurs 0,1 = gauches, 2,3 =
+# droits') qui n'ont plus d'etiquette devant elles.
+_INDEX_LIST_ASSIGNMENT_RE = re.compile(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ']*s\s+\d\s*,\s*\d\s*=")
+
+
+def _is_brace_set_of_integers(prose: str, match_pos: int, match_end: int) -> bool:
+    """#31378: a numeric match inside a brace group whose whole content is a
+    comma-separated list of INTEGERS ('{1,2}', '{1,2,3}') denotes a SET of
+    indices (players, coalitions, cells), not a francophone decimal.
+
+    The founding FP: GameTheory-15c md[16] 'le joueur 1 est critique dans
+    {1,2} et {1,3}' -- the winning coalitions are flattened by `_normalize_num`
+    into the '1.2' / '1.3' decimals, then reported as fabricated because no
+    output prints them. The nine findings of that notebook were all of this
+    family.
+
+    The discriminator mirrors `_is_coordinate_tuple`'s: every group of the
+    list must be ONE digit, so a decimal written inside braces ('{0,01}')
+    or a thousands group ('{64,256,1024}') keeps its own reading and stays
+    checked. A LaTeX exponent group ('D^{0,563}') is not a set literal and
+    is excluded as well.
+
+    The three-element form ('{1,2,3}') was already handled by famille E
+    (composite token); the two-element form is what reaches this filter.
+    """
+    open_pos = prose.rfind("{", 0, match_pos)
+    if open_pos < 0:
+        return False
+    # A LaTeX exponent group ('D^{0,563}') groups a value, it does not
+    # denote a set.
+    if open_pos > 0 and prose[open_pos - 1] == "^":
+        return False
+    # A '}' between the '{' and the match means the match sits outside that
+    # group ('{1,2} puis 3,4' must not filter the second pair).
+    if prose.find("}", open_pos + 1, match_pos) >= 0:
+        return False
+    close_pos = prose.find("}", match_end)
+    if close_pos < 0:
+        return False
+    # LaTeX escapes the braces ('\\{2,3\\}'): the backslashes are delimiters,
+    # not content, so they are removed before the group is read.
+    inner = prose[open_pos + 1:close_pos].replace("\\", "").strip()
+    return bool(_BRACE_INTEGER_LIST_RE.fullmatch(inner))
+
+
+def _is_labeled_index_list(prose: str, match_pos: int, match_end: int) -> bool:
+    """#31378: a comma-separated pair of ONE-DIGIT integers, immediately
+    followed by an equal sign, on a line that assigns a label to a
+    collection of indices ('Joueurs 0,1 = gants gauches, joueurs 2,3 =
+    gants droits') is an enumeration of players, not a measurement.
+
+    The founding FP: GameTheory-15c md[10] (Python twin) and md[11] (C#
+    twin) -- the player pairs are flattened by `_normalize_num` into the
+    '0.1' / '2.3' decimals, then reported as fabricated.
+
+    Three conditions, all required:
+      - every group of the list is a SINGLE digit, so a decimal group
+        ('0,85') and a thousands group ('2,801') keep their own reading;
+      - the list is immediately followed by '=', so it sits on the left of
+        an assignment -- it names something rather than measures it;
+      - the line carries the head of the chain, a plural label attached to
+        such a pair ('Joueurs 0,1 = ...'). The second pair of the chain
+        ('..., 2,3 = droits') has no label of its own and is caught by the
+        same line-level evidence.
+
+    A measurement introduced by a singular label ('la precision 2,5 = une
+    mesure annoncee') carries no such chain head and stays checked.
+    """
+    if not re.match(r"\s*=", prose[match_end:match_end + 4]):
+        return False
+    raw = prose[match_pos:match_end].strip()
+    groups = [group.strip() for group in raw.split(",")]
+    if len(groups) < 2:
+        return False
+    if not all(group.isdigit() and len(group) == 1 for group in groups):
+        return False
+    line_start = prose.rfind("\n", 0, match_pos) + 1
+    line_end = prose.find("\n", match_end)
+    if line_end < 0:
+        line_end = len(prose)
+    return bool(_INDEX_LIST_ASSIGNMENT_RE.search(prose[line_start:line_end]))
+
+
 def _is_scalar(value: object) -> bool:
     """Return whether value is a finite JSON scalar supported by claims."""
     if isinstance(value, bool):
@@ -2235,6 +2332,12 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # #14905 (two distinct causes, two distinct filters):
             # (2,2) is a grid coordinate, not the decimal 2.2.
             if _is_coordinate_tuple(prose, match_pos, match_end):
+                continue
+            # #31378: {1,2} is a coalition, 'Joueurs 2,3 = ...' an
+            # enumeration of players -- neither is the decimal 1.2 / 2.3.
+            if _is_brace_set_of_integers(prose, match_pos, match_end):
+                continue
+            if _is_labeled_index_list(prose, match_pos, match_end):
                 continue
             # Family D: hyperparameters / specifications are inputs, never
             # printed by the code cell that follows them.

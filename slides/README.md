@@ -190,7 +190,38 @@ Images pleine-largeur : layout `image-overlay` avec texte par-dessus, **JAMAIS**
 
 **Reparation** : le correctif amont unocss/unocss#5375 (`overwrite()` au lieu de `update()`) est paru dans UnoCSS **66.11.0** (publiee le 2026-10-12), tiree par le lockfile depuis le retrait de l'override -- `magic-string` resout de nouveau en 1.4.3 sans casser le build. Historique des parades : `build.cssMinify: false` dans un `vite.config.ts` du theme (#19981, retire avec le fichier : il desactivait la minification de tout le site construit pour masquer une dependance fautive), puis l'override `"magic-string@^1": "1.4.2"` dans `slides/package.json` (#20060), retire quand le correctif est arrive (suivi dans #20051). Le defect revient si une version d'UnoCSS anterieure a 66.11.0 reentre dans l'arbre : symptome et tickets ci-dessus.
 
-**Ou vit un `vite.config.*`** : Slidev ne lit un `vite.config.*` que dans ses **racines** (le theme, les addons, la racine du deck) -- un `slides/vite.config.ts` serait **ignore**. Une configuration destinee aux 19 decks vit donc dans le theme (`theme-ia101/`), jamais a la racine de `slides/`.
+**Ou vit un `vite.config.*`** : Slidev ne lit un `vite.config.*` que dans ses **racines** (le theme, les addons, la racine du deck) -- un `slides/vite.config.ts` serait **ignore**. Une configuration destinee aux 19 decks vit donc dans le theme (`theme-ia101/`), jamais a la racine de `slides/`. Verifie a nouveau le 2026-12-09 : une configuration deposee dans `slides/` n'est pas chargee (aucun effet mesurable), celle deposee dans un dossier de deck l'est.
+
+### Plusieurs decks en parallele : un cache Vite par port (`EPERM ... deps_temp_*`)
+
+**Symptome** : au lancement d'un second ou troisieme deck, le serveur affiche
+
+```
+[vite] (client) error while updating dependencies:
+Error: EPERM: operation not permitted, rename
+  '...\node_modules\@slidev\cli\node_modules\.vite\deps_temp_c0e1169f' -> '...\.vite\deps'
+```
+
+et laisse derriere lui des dossiers `deps_temp_*` orphelins.
+
+**Cause** : des que Slidev se croit installe globalement -- ce qui est notre cas, le binaire vivant sous `slides/node_modules` -- il **force** `cacheDir` sur `node_modules/@slidev/cli/node_modules/.vite`. Tous les serveurs lances depuis `slides/` partagent donc le meme dossier d'optimisation ; sur Windows, deux re-optimisations simultanees se disputent le renommage `deps_temp_*` -> `deps`. Mesure du 2026-12-09 : trois decks servis en parallele, quatre `deps_temp_*` orphelins.
+
+**Reparation** : `theme-ia101/vite.config.ts` fixe un `cacheDir` **derive du port** (`node_modules/.vite-deck-<port>`), donc un cache par serveur ; relancer un deck sur le meme port reutilise le sien. Verifie sur deux serveurs concurrents lances avec `--force` : deux caches distincts, zero `EPERM`. La configuration est empaquetee par Vite, donc `import.meta.url` y designe le bundle et non le fichier : la racine se derive de l'argument d'entree (`process.argv`), pas de `import.meta`.
+
+### `Failed to patch FloatingVue ... reading 'Popper'` au chargement
+
+**Symptome** : chaque page de deck affiche une erreur console, sans effet visible sur le rendu :
+
+```
+Failed to patch FloatingVue TypeError: Cannot read properties of undefined (reading 'Popper')
+  at .../@shikijs/vitepress-twoslash/dist/client.mjs
+```
+
+**Cause amont**, ni nos decks ni le theme : `@slidev/client` importe le client `@shikijs/vitepress-twoslash` et l'installe a chaque demarrage ; jusqu'a la 4.5.0, ce client patche le composant `VMenu` de floating-vue via `components.Popper.extends`, une forme que **floating-vue 5** (bati sur `@floating-ui`) n'expose plus. L'erreur est **rattrapee** : le patch de glisser-deposer ne s'applique pas, le deck s'affiche normalement. Aucun deck n'utilise twoslash.
+
+**Reparation** : `@shikijs/vitepress-twoslash` **4.6.1** reecrit ce patch sur `this.$refs.popper`, compatible floating-vue 5 ; le paquet est epingle a cette version dans `slides/package.json` (la plage declaree par Slidev, `^4.4.3`, l'autorisait deja). Verifie : 0 erreur console au chargement du deck 05, 122 messages sans erreur.
+
+**Reste a faire** : la correction ne s'applique qu'aux serveurs **relances** (le client est lu au demarrage) ; un serveur deja ouvert garde la version precedente jusqu'a son prochain lancement.
 
 ### Verification visuelle obligatoire avant merge
 

@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/debt_ledger_publish.py",
+  "lines": 270,
+  "note": "Module NEUF de #26364 (T7) : la couche de DECISION de la PUBLICATION du registre, extraite de `scripts/coordination/debt_ledger.py`dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees une par une dans `scripts/tests/test_debt_ledger_publish.py`. Il porte son propre plafond (270 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele nit_markers #27882, b0_funnel #27319). Un organe propose, il ne fait pas autorite : ce module ne LIT aucun etat (ni disque, ni reseau, ni horloge) et n'ecrit rien ; `debt_ledger._publish_attempt`reste la seule a decider, a parler a git et a repondre."
+}

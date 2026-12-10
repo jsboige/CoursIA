@@ -1,6 +1,6 @@
 # PR Review Discipline — Contexte, incident, anti-patterns
 
-> REFERENCE — vivante — dernière révision 2026-12-08
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Document de référence détaillant les seuils auto-loaded de [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md).
 
@@ -421,3 +421,7 @@ Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : 
 **Conservation.** Les six prescriptions de l'ancienne règle — seuil et fournée, repli par cherry-pick, constat local en une ligne, élargissement proposé par le reviewer, refus conditionné à l'extension écartée sans motif, bloc d'état daté — sont reprises ci-dessus ; seul le seuil chiffré est remplacé par le critère de substance, qui le rend caduc. Aucune obligation n'est perdue, et la garde `campaign-thin` en ajoute une.
 
 **Pourquoi le détail est ici.** La surface autochargée garde l'obligation, le critère et le nom de la garde ; le verbatim, les exceptions et la recette de suivi restent au tier 2. Deux raisons convergent : le cliquet `scripts/ci/check_harness_weight_delta.py` refuse toute croissance de la surface chargée à chaque session, et réécrire le §A bis ne pouvait donc pas être neutre en octets ; et la règle `harness-hygiene` place le détail durable dans `docs/`, référencé en une ligne depuis le harnais. Bloc déplacé : `.claude/rules/pr-review-discipline.md`, §A bis, lignes 42 à 53 de `origin/main` → cette section.
+
+## Voir aussi
+
+- [harness-rules-detail.md](harness-rules-detail.md) — détail des règles `public-contribution-triage`, `harness-hygiene` et `organ-first-implementation` (amincissement #29600), dont le triage bienveillant des contributions publiques

@@ -1,0 +1,14 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA
+python_sha: 0b993424a9003a4aad39069fde5c6759597d078e
+csharp_sha: 627b55ff0b23690f6be418aa033c50896ce9523d
+content_python_sha: 550e22749eaf07c7041e438032790e1148b5707177aeb9c57652b4896ed52ae6
+content_csharp_sha: 83e5caa1d8d69ff827ad2c5e44d3d2ccce34a4b6e438dd41d5aad2eb859588bc
+reason: 'Reexecution Python 24/24 du 2026-12-09T01:51Z apres la reserve P1 d''Hermes
+  (sortie de la cellule 64 perimee). Relu cellule par cellule : 0 ecart de source
+  entre la tete precedente et la nouvelle ; seul le flux de la cellule 64 change de
+  contenu (Exercice a completer : 8-puzzle avec un planificateur PDDL, en place de
+  unified-planning disponible) ; cellules 29 et 47 : stdout scinde en deux flux a
+  contenu concatene identique ; cote C# inchange ; check_twin_alignment rejoue apres
+  reexecution : 0 ecart non declare, 1 declare.'
+audit_kind: manual

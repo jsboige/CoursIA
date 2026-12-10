@@ -29,6 +29,22 @@ script Windows télécharge et extrait une archive dans le répertoire choisi,
 tandis que les gestionnaires Unix déterminent eux-mêmes les chemins installés.
 Le script bash ne prétend donc pas pouvoir choisir leur destination.
 
+## Contrôle par série
+
+`check_series_environment.py` (Python, une seule version) complète les
+scripts ci-dessus : il ne pose rien sur la machine, il **dit ce qui manque**
+pour exécuter les carnets d'une série donnée (`Search`, `SymbolicAI`, …).
+
+```bash
+python scripts/environment/check_series_environment.py --liste
+python scripts/environment/check_series_environment.py --serie Search
+python scripts/environment/check_series_environment.py --serie SymbolicAI --part Lean
+```
+
+Lecture seule ; codes de sortie `0` (rien ne manque), `1` (des éléments
+manquent), `2` (usage). Procédure d'installation associée :
+[`docs/reference/series-environment.md`](../../docs/reference/series-environment.md).
+
 ## Usage
 
 ### Windows (PowerShell)

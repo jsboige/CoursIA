@@ -403,6 +403,28 @@ def _commit_charge():
     return _commit_charge_global_memory()
 
 
+def _commit_status():
+    """Lit la marge de commit via l'organe canonique ICT-25."""
+    import importlib.util
+
+    module_path = (Path(__file__).resolve().parents[2]
+                   / "MyIA.AI.Notebooks" / "IIT" / "ICT-Series"
+                   / "scripts" / "ict25_commit_guard.py")
+    spec = importlib.util.spec_from_file_location(
+        "ict25_commit_guard_runtime", module_path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    try:
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        return module.commit_status()
+    except (OSError, ImportError, RuntimeError, ValueError, AttributeError):
+        return None
+    finally:
+        sys.modules.pop(spec.name, None)
+
+
 def _commit_charge_pct():
     """Charge de commit en pourcentage, ou ``None`` si illisible.
 
@@ -794,6 +816,9 @@ def main(argv=None):
                     help="plafond DUR de memoire commitee du job (processus et "
                          "enfants). 0 = desactive. Au-dela, les allocations "
                          "echouent au lieu de swapper (cf #21661)")
+    ap.add_argument("--min-commit-headroom-gib", type=float, default=0.0,
+                    help="arrete le job si la marge de commit passe sous ce "
+                         "plancher pendant le run. 0 = desactive")
     ap.add_argument("--max-commit-charge-pct", type=int, default=0,
                     help="refuse le demarrage si la charge de commit de la "
                          "machine depasse ce pourcentage. 0 = desactive. "
@@ -854,6 +879,8 @@ def main(argv=None):
     if args.gpu_entity and not (args.gpu_holder and args.gpu_workload):
         ap.error("--gpu-entity exige --gpu-holder et --gpu-workload : la "
                  "reservation doit dire QUI lance QUOI sur le device")
+    if args.min_commit_headroom_gib < 0:
+        ap.error("--min-commit-headroom-gib doit etre positif ou nul")
 
     cmd = args.cmd
     if cmd and cmd[0] == "--":
@@ -1183,6 +1210,11 @@ def main(argv=None):
 
     peak_rss, min_free, reason = 0, free0, None
     next_report = t0 + args.report_every if args.report_every > 0 else None
+    commit_floor = int(args.min_commit_headroom_gib * GiB)
+    if commit_floor:
+        _say(fh, f"surveillance commit active : plancher "
+                 f"{args.min_commit_headroom_gib:.1f} GiB (ICT-25 commit_status)")
+
     try:
         while proc.poll() is None:
             time.sleep(args.poll)
@@ -1197,6 +1229,17 @@ def main(argv=None):
                 reason = (f"plancher machine franchi : RAM libre "
                           f"{free / GiB:.1f} GiB < {args.reserve_gib:.1f} GiB")
                 break
+            if commit_floor:
+                status = _commit_status()
+                if status is None:
+                    reason = ("plancher de marge de commit illisible : "
+                              "ICT-25 commit_status() n'a rendu aucune mesure")
+                    break
+                if status.avail_bytes < commit_floor:
+                    reason = (f"plancher de marge de commit franchi : "
+                              f"{status.avail_gb:.1f} GiB < "
+                              f"{args.min_commit_headroom_gib:.1f} GiB")
+                    break
             if next_report is not None and time.time() >= next_report:
                 _say(fh, f"suivi : RSS {rss / GiB:.1f} GiB, libre {free / GiB:.1f} GiB, "
                          f"{int(time.time() - t0)} s")
