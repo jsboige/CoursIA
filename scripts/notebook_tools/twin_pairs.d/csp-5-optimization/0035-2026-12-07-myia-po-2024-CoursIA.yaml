@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA
+python_sha: c750c6efa85f1cd93f4ee37cadbdc1e5f4057426
+csharp_sha: 6b7c663d937d42a723fbfed8e24c639ab7bc2e6d
+content_python_sha: 21fee8faa2e4a671d9710249a9b9a5da2219dac9c784c610ce53638c080a1fa8
+content_csharp_sha: 5efd3c01c38e6f3522d811f6575e2be0bd55f675d27fc9c11d5eda9213612ee1
+reason: 'Cote Python relu et re-execute apres l''alignement de conformite (#30253)
+  : cellule 43 (entrees propres, verifier_placement avant le succes, affichage canonique
+  des bacs), cellule 45 (interpretation fusionnee avec l''enonce de l''exercice 2b),
+  26/26 cellules sans erreur. Cote C# relu : 24 cellules dont 11 de code, toutes executees,
+  la seule mention de conflits est le stub de l''EXERCICE 2 non resolu, aucun affichage
+  de bacs, fichier inchange par cette PR -- l''asymetrie est celle du carnet Rust,
+  hors de cette paire.'
+audit_kind: manual

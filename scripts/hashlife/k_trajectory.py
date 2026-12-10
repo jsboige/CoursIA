@@ -65,6 +65,17 @@ import zlib
 from pathlib import Path
 from typing import Sequence
 
+# #26364 (tranche T7) : la COUPE DE DECISION de la conversion des mesures en
+# rangees publiees sort dans `scripts/ci/k_trajectory_seed_landscape.py` :
+# l'organe ne doit pas grossir (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`). Le module est PUR : ni reseau,
+# ni disque, ni horloge, ni journal.
+try:
+    import k_trajectory_seed_landscape as seed_landscape
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import k_trajectory_seed_landscape as seed_landscape
+
 
 # ---------------------------------------------------------------------------
 # Représentation des trajectoires
@@ -2140,6 +2151,72 @@ def _traj_states_to_grid(traj_states: list[list[Cell]]) -> list[list[list[Cell]]
     return [[list(state)] for state in traj_states]
 
 
+def _mesure_lz(
+    rule: int,
+    preset: str,
+    traj_grid: list[list[list[Cell]]],
+    context_sizes: Sequence[int],
+) -> list[dict]:
+    """La MESURE LZ : complexite de la trajectoire 1-D par fenetre.
+
+    Reutilise la fonction existante `measure_k_trajectory` (K_trajectory sur
+    la trajectoire 1-D). Le resultat porte, par fenetre W : `n`, `W`,
+    `k_trajectory` et `k_over_n`.
+    """
+    return measure_k_trajectory(
+        f"wolfram_R{rule}_preset_{preset}", traj_grid, n_values=context_sizes
+    )
+
+
+def _mesure_ksf(
+    traj_states: list[list[Cell]],
+    context_sizes: Sequence[int],
+) -> dict[int, list[int]]:
+    """La MESURE KSF : deltas K(W_t | contexte) par taille de contexte.
+
+    La KSF (Kolmogorov structure function) est calculee directement sur
+    traj_states (generee depuis le preset explicite). On ne passe PAS par
+    ksf_trajectory car celui-ci regenere sa propre trajectoire avec un seed
+    random -- la mesure porterait alors sur une autre trajectoire que celle
+    publiee.
+    """
+    ksf_values_per_W: dict[int, list[int]] = {}
+    for W in context_sizes:
+        ksf_values_per_W[W] = []
+        for t in range(W, len(traj_states)):
+            ctx_states = traj_states[t - W:t]
+            cur_state = traj_states[t]
+            ctx_bytes = pack_states_1d(ctx_states)
+            ctx_plus_cur_bytes = pack_states_1d(ctx_states + [cur_state])
+            k_ctx = lz_compressed_length(ctx_bytes)
+            k_full = lz_compressed_length(ctx_plus_cur_bytes)
+            # K(W_t | context) = K(ctx || W_t) - K(ctx)
+            ksf_values_per_W[W].append(k_full - k_ctx)
+    return ksf_values_per_W
+
+
+def _mesure_blocks(
+    traj_states: list[list[Cell]],
+    block_sizes: Sequence[int],
+) -> list[dict]:
+    """La MESURE blocks : distributions par bloc (entropie et LZ76).
+
+    Pour chaque taille de bloc W, deux distributions sont mesurees : celle
+    de l'entropie de Shannon (trace) et celle de la complexite LZ76
+    normalisee (statistique de verdict, port pli 8). Elles sont rendues
+    BRUTES : le module de decision decide du nom et de l'ordre des cles
+    publiees.
+    """
+    mesures: list[dict] = []
+    for W in block_sizes:
+        mesures.append({
+            "W": W,
+            "entropy": block_entropy_distribution(traj_states, W),
+            "complexity": block_complexity_distribution(traj_states, W),
+        })
+    return mesures
+
+
 def measure_seed_instrument_landscape(
     rules: Sequence[int] = (0, 4, 30, 110),
     presets: Sequence[str] = ("single-cell", "wolfram-0001000", "wolfram-defect", "random-dense"),
@@ -2183,117 +2260,24 @@ def measure_seed_instrument_landscape(
             traj_states = wolfram_trajectory_from_state(init_state, rule, n_steps)
             traj_grid = _traj_states_to_grid(traj_states)
             for instrument in instruments:
-                row: dict = {
-                    "rule": rule,
-                    "preset": preset,
-                    "n_cells": n_cells,
-                    "n_steps": n_steps,
-                    "instrument": instrument,
-                }
-                if instrument == "lz":
-                    # LZ fenetre : K_trajectory sur la trajectoire 1-D
-                    # Reutilise la fonction existante measure_k_trajectory.
-                    lz_results = measure_k_trajectory(
-                        f"wolfram_R{rule}_preset_{preset}", traj_grid, n_values=context_sizes
-                    )
-                    # lz_results : liste de {n, W, k_trajectory, k_over_n}
-                    row["lz_W"] = {str(r["W"]): r["k_trajectory"] for r in lz_results}
-                    row["lz_k_over_n"] = {
-                        str(r["W"]): r["k_over_n"] for r in lz_results
-                    }
-                    last_w = max(int(r["W"]) for r in lz_results)
-                    last_r = next(r for r in lz_results if int(r["W"]) == last_w)
-                    first_r = min(lz_results, key=lambda r: int(r["W"]))
-                    row["k_last"] = last_r["k_trajectory"]
-                    row["k_first"] = first_r["k_trajectory"]
-                    row["k_last_over_first"] = (
-                        row["k_last"] / row["k_first"] if row["k_first"] > 0 else 0.0
-                    )
-                    row["summary"] = (
-                        f"LZ K_last={row['k_last']} K_first={row['k_first']} "
-                        f"ratio={row['k_last_over_first']:.3f}"
-                    )
-                elif instrument == "ksf":
-                    # KSF : Kolmogorov structure function, calculee directement
-                    # sur traj_states (generee depuis le preset explicite).
-                    # On ne passe PAS par ksf_trajectory car celui-ci regenere
-                    # sa propre trajectoire avec un seed random.
-                    ksf_values_per_W: dict[int, list[int]] = {}
-                    for W in context_sizes:
-                        ksf_values_per_W[W] = []
-                        for t in range(W, len(traj_states)):
-                            ctx_states = traj_states[t - W:t]
-                            cur_state = traj_states[t]
-                            ctx_bytes = pack_states_1d(ctx_states)
-                            ctx_plus_cur_bytes = pack_states_1d(ctx_states + [cur_state])
-                            k_ctx = lz_compressed_length(ctx_bytes)
-                            k_full = lz_compressed_length(ctx_plus_cur_bytes)
-                            # K(W_t | context) = K(ctx || W_t) - K(ctx)
-                            ksf_values_per_W[W].append(k_full - k_ctx)
-                    ksf_W_means = {
-                        W: (sum(vs) / len(vs) if vs else 0.0)
-                        for W, vs in ksf_values_per_W.items()
-                    }
-                    # Port pli 7 (correctif #19826) : ksf_mean est en OCTETS,
-                    # les seuils et reperes sont en BITS par cellule (facteur
-                    # 8). La valeur de verdict est ksf_bits_per_cell au plus
-                    # grand contexte -- la seule unite commensurable.
-                    ksf_W_bits_per_cell = {
-                        W: mean_bytes * 8.0 / n_cells
-                        for W, mean_bytes in ksf_W_means.items()
-                    }
-                    row["ksf_W"] = {str(W): v for W, v in ksf_W_means.items()}
-                    row["ksf_W_bits_per_cell"] = {
-                        str(W): round(v, 4) for W, v in ksf_W_bits_per_cell.items()
-                    }
-                    last_w = max(ksf_W_means.keys())
-                    first_w = min(ksf_W_means.keys())
-                    row["ksf_last"] = ksf_W_means[last_w]  # octets (trace)
-                    row["ksf_first"] = ksf_W_means[first_w]  # octets (trace)
-                    row["ksf_last_minus_first"] = row["ksf_last"] - row["ksf_first"]
-                    row["ksf_last_bits_per_cell"] = round(
-                        ksf_W_bits_per_cell[last_w], 4
-                    )
-                    row["summary"] = (
-                        f"KSF W={last_w}: {row['ksf_last_bits_per_cell']:.3f} "
-                        f"bits/cellule ({row['ksf_last']:.3f} octets)"
-                    )
-                elif instrument == "blocks":
-                    # Block decomposition -- port pli 8 (correctif #19836) :
-                    # la statistique de verdict est la complexite LZ76
-                    # normalisee par bloc (sensible a l'arrangement), pas
-                    # l'entropie de Shannon (invariante a l'arrangement :
-                    # H('0101..01') == H(desordre equilibre)). L'entropie
-                    # reste mesuree pour tracabilite.
-                    block_stats: list[dict] = []
-                    for W in block_sizes:
-                        ent = block_entropy_distribution(traj_states, W)
-                        cpx = block_complexity_distribution(traj_states, W)
-                        block_stats.append({
-                            "W": W,
-                            "entropy_mean": ent["mean"],
-                            "entropy_std": ent["std"],
-                            "complexity_mean": cpx["mean"],  # LZ76 normalisee
-                            "complexity_std": cpx["std"],  # LZ76 normalisee
-                            "n_blocks": cpx["n_blocks"],
-                        })
-                    row["blocks_W"] = block_stats
-                    last_w = max(b["W"] for b in block_stats)
-                    last_b = next(b for b in block_stats if b["W"] == last_w)
-                    # Mesures de verdict : mean/std de la complexite LZ76 au
-                    # plus grand W. Les anciennes cles blocks_*_at_W32
-                    # portaient l'entropie de Shannon -- remplacees, pas
-                    # re-remplies, pour ne pas laisser deux sens sous un nom.
-                    row["blocks_lz76_mean_at_Wmax"] = last_b["complexity_mean"]
-                    row["blocks_lz76_std_at_Wmax"] = last_b["complexity_std"]
-                    row["summary"] = (
-                        f"Blocks LZ76 mean@W{last_w}={last_b['complexity_mean']:.3f} "
-                        f"std@W{last_w}={last_b['complexity_std']:.3f} "
-                        f"(n_blocks={last_b['n_blocks']})"
-                    )
+                # La MESURE vit ici ; la CONVERSION en rangees publiees vit
+                # dans scripts/ci/k_trajectory_seed_landscape.py.
+                if instrument == seed_landscape.INSTRUMENT_LZ:
+                    mesures = _mesure_lz(rule, preset, traj_grid, context_sizes)
+                elif instrument == seed_landscape.INSTRUMENT_KSF:
+                    mesures = _mesure_ksf(traj_states, context_sizes)
+                elif instrument == seed_landscape.INSTRUMENT_BLOCKS:
+                    mesures = _mesure_blocks(traj_states, block_sizes)
                 else:
-                    raise ValueError(f"Instrument inconnu: {instrument}")
-                rows.append(row)
+                    raise seed_landscape.unknown_instrument(instrument)
+                rows.append(seed_landscape.landscape_row(
+                    instrument,
+                    mesures,
+                    rule=rule,
+                    preset=preset,
+                    n_cells=n_cells,
+                    n_steps=n_steps,
+                ))
     return rows
 
 

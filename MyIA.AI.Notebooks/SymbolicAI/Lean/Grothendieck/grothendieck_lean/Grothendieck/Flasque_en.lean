@@ -196,7 +196,7 @@ carries that distinction.
 | `IsFlasqueSieves` | **absent** | none — Stacks only has `TopCat.Sheaf.IsFlasque` | Flasqueness at the level of **sieves**: every compatible family on *any* sieve — covering or not — amalgamates. This is the **site** version, absent from Stacks as from Mathlib. |
 | `isFlasqueSieves_iff` | **absent** | none | A mere unfolding of the class: it has no counterpart as long as the site version exists nowhere else. |
 | `nonempty_obj_of_isFlasqueSieves` | **absent** | none | The subtlety of the **empty sieve** — a global section must exist for *every* object — is a site requirement. Mathlib sidesteps it by making the restriction towards the empty open trivially epic; Stacks, which only knows the topological version, has no counterpart. |
-| `isSheaf_of_isFlasqueSieves_of_isSeparated` | **partiel** | `Mathlib.CategoryTheory.Sites.SheafOfTypes` (`Presieve.IsSeparated.isSheaf`) | The "uniqueness" half is **the same** one Stacks and Mathlib share; the "existence" half is ours (`IsFlasqueSieves.amalgamates`). The chaining is explicit here, where Mathlib keeps it implicit. |
+| `isSheaf_of_isFlasqueSieves_of_isSeparated` | **partiel** | `CechVanishingCriteria/OnABasisDegreeOne.lean:242` (`eq_of_res_eq`) and `:251` (`exists_res_eq_of_compatible`) ; `Mathlib.CategoryTheory.Sites.SheafOfTypes` (`Presieve.IsSeparated.isSheaf`) | The "uniqueness" half is **the same** one Stacks and Mathlib share: Stacks states it as the **separatedness** of a sheaf of abelian groups (`eq_of_res_eq`), Mathlib as `Presieve.IsSeparated.isSheaf`; the "existence" half is ours (`IsFlasqueSieves.amalgamates`), Stacks giving it for a **sheaf** (`exists_res_eq_of_compatible`) and not for a sieve. The chaining is explicit here, where Mathlib keeps it implicit. |
 | `isFlasqueSieves_const_of_subsingleton` | **absent** | `CechToCohomology/DegreeOneFlasqueVanishing.lean:211` (`isFlasque_of_injective`) | Stacks makes the **injective sheaf** the source of flasqueness; we make the **constant subsingleton sheaf** the source of site flasqueness. The two routes are distinct and do not overlap. |
 | `pushforward_isFlasque_bridge` | **couvert** | `GodementResolution/Basic.lean:291` (`TopCat.Sheaf.IsFlasque.pushforward_isFlasque`) | The very same Mathlib lemma on both sides: Stacks relies on `pushforward_isFlasque` to establish that the iterates `(f_* f^*)^(n+1) F` are flasque (`GodementResolution/Basic.lean:276`, `isFlasque_iterate_modulePullbackPushforward`). |
 | `isFlasque_skyscraper_bridge` | **partiel** | `CechToCohomology/DegreeOneFlasqueVanishing.lean:211` (`isFlasque_of_injective`) ; `GodementResolution/Basic.lean:231` (`flasque_of_discrete_sheaf`) | Stacks reaches flasqueness through the **surjectivity of restriction maps** — an injective sheaf has surjective restrictions — and establishes the neighbouring case "a sheaf on a discrete space is flasque". The **skyscraper** itself does not appear there. |
@@ -205,8 +205,9 @@ carries that distinction.
 `Topology/Sheaves/Cohomology/GodementResolution/Basic.lean`,
 `Topology/Sheaves/Cohomology/GodementResolution/Stalk.lean`,
 `Topology/Sheaves/Cohomology/GodementResolution/StalkHomotopy.lean`,
-`Topology/Sheaves/Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean`
-and `Topology/Sheaves/Cohomology/CechAcyclicity/InjectiveSheavesRestrictOnto.lean`.
+`Topology/Sheaves/Cohomology/CechToCohomology/DegreeOneFlasqueVanishing.lean`,
+`Topology/Sheaves/Cohomology/CechAcyclicity/InjectiveSheavesRestrictOnto.lean`
+and `Topology/Sheaves/Cohomology/CechVanishingCriteria/OnABasisDegreeOne.lean`.
 An "absent" verdict means *no statement of that name in the files read*,
 never "this notion does not exist at Stacks".
 -/

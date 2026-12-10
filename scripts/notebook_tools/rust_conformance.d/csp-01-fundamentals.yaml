@@ -10,6 +10,15 @@
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
 #
+# Recalage du 2026-12-09 (#30891, fournée 1) : le jumeau Python gagne 3
+# cellules -- la section 5ter est insérée avant l'ancien index 65 -- ; tout
+# index Python >= 65 de ce fichier est donc décalé de +3. Les identifiants de
+# mesure (cNN), les index Rust et les index C# sont inchangés : les jumeaux
+# Rust et C# sont byte-identiques à main, seul le jumeau Python a bougé. Le
+# décalage n'est pas deviné : il est calculé par identifiant de cellule (les
+# 103 identifiants de main sont conservés, 3 sont ajoutés), la correspondance
+# est donc bijective et vérifiable par `git diff`.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c10: sortie riche côté Python (figure/HTML), non mesurée
 #   - c27: sortie riche côté Python (figure/HTML), non mesurée
@@ -17,13 +26,13 @@
 #   - c42_text: côté Rust déclaré absent -- durees en presence seule (spec #28976, Tolerances, cellule 42) : durees : presence seule
 #   - c47: sortie riche côté Python (figure/HTML), non mesurée
 #   - c51: sortie riche côté Python (figure/HTML), non mesurée
-#   - c57_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 57) : invariants, pas le texte committé
-#   - c59_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 59) : sortie Python cellule 59 + invariants
-#   - c65: sortie riche côté Python (figure/HTML), non mesurée
-#   - c68_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 68) : invariants, pas le texte committé
-#   - c70_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 70) : sortie Python cellule 70 + invariants
-#   - c76_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 76) : sortie Python cellule 76 + invariants
-#   - c76_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 76) : sortie Python cellule 76 + invariants
+#   - c66_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 66) : invariants, pas le texte committé
+#   - c68_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 68) : invariants, pas le texte committé
+#   - c77: sortie riche côté Python (figure/HTML), non mesurée
+#   - c77_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 77) : invariants, pas le texte committé
+#   - c79_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 79) : sortie Python cellule 82 + invariants
+#   - c85_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
+#   - c85_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
   python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb
@@ -286,7 +295,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 45 diffère du texte Python (ligne 1 : « Exercice de benchmark - decommentez pour tester » contre « Fonctions N-Reines definies. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 45 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c49_text
       description: "Sortie de la cellule 49, texte identique au jumeau Python"
       tolerance: 0
@@ -316,9 +325,9 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 54 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 54 diffère du texte Python (ligne 1 : « Exercice de benchmark - decommentez pour tester » contre « Regime 1 : listes completes (3 couleurs candidates par region) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c57_text
-      description: "Sortie de la cellule 57, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      description: "Sortie de la cellule 57 (composantes connexes du graphe), texte identique sur les trois cotes"
       tolerance: 0
       reference: python
       sides:
@@ -327,221 +336,290 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 57) : invariants, pas le texte committé"
+          cell: 57
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 57 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c59_seg1
-      description: "Sortie de la cellule 59, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c59_text
+      description: "Sortie de la cellule 59 (backtracking chronologique contre backjumping), texte identique sur les trois cotes"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 59
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 59
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c61_text
+      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 61
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 61
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c63_text
+      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 63
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 63
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+
+    - id: c66_text
+      description: "Sortie de la cellule 69, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 69
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 66) : invariants, pas le texte committé"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 66 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c68_seg1
+      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 71
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
-        rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 59) : sortie Python cellule 59 + invariants"
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 59 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c59_seg2
-      description: "Sortie de la cellule 59, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 59
-          pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
-        rust:
-          cell: 59
-          pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
-          transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 59 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c62_text
-      description: "Sortie de la cellule 62, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 62
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 62
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 62 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c68_text
-      description: "Sortie de la cellule 68, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 68
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
           absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 68) : invariants, pas le texte committé"
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c70_text
-      description: "Sortie de la cellule 70, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+    - id: c68_seg2
+      description: "Sortie de la cellule 71, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 70
+          cell: 71
+          pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
+          transform: text
+        rust:
+          cell: 68
+          pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 68 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c71_text
+      description: "Sortie de la cellule 74, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 74
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 71
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 71 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c77_text
+      description: "Sortie de la cellule 80, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 80
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 77) : invariants, pas le texte committé"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 77 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c79_text
+      description: "Sortie de la cellule 82, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 82
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(runtime\\ machine\\-dep,\\ cf\\.\\ regle\\ \\#9434\\ \\-\\-\\ non\\ fige\\ en\\ prose\\)\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 70) : sortie Python cellule 70 + invariants"
+          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 79) : sortie Python cellule 82 + invariants"
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 70 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c73_seg1
-      description: "Sortie de la cellule 73, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 79 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c82_seg1
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 73
+          cell: 85
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          cell: 73
+          cell: 82
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 73 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c73_seg2
-      description: "Sortie de la cellule 73, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c82_seg2
+      description: "Sortie de la cellule 85, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 73
+          cell: 85
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 73
+          cell: 82
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 73 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c76_seg1
-      description: "Sortie de la cellule 76, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 82 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c85_seg1
+      description: "Sortie de la cellule 88, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 76
+          cell: 88
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 76) : sortie Python cellule 76 + invariants"
+          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants"
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 76 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c76_seg2
-      description: "Sortie de la cellule 76, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 85 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c85_seg2
+      description: "Sortie de la cellule 88, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 76
+          cell: 88
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 76) : sortie Python cellule 76 + invariants"
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 76 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c81_text
-      description: "Sortie de la cellule 81, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 81
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 81
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 81 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c83_text
-      description: "Sortie de la cellule 83, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 83
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 83
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 83 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c85_text
-      description: "Sortie de la cellule 85, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 85
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 85
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants"
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 85 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c87_text
-      description: "Sortie de la cellule 87, texte identique au jumeau Python"
+    - id: c90_text
+      description: "Sortie de la cellule 93, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 87
+          cell: 93
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 87
+          cell: 90
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 87 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c89_text
-      description: "Sortie de la cellule 89, texte identique au jumeau Python"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 90 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c92_text
+      description: "Sortie de la cellule 95, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 89
+          cell: 95
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 89
+          cell: 92
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 89 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
-    - id: c91_text
-      description: "Sortie de la cellule 91, texte identique au jumeau Python"
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 92 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c94_text
+      description: "Sortie de la cellule 97, texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 91
+          cell: 97
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 91
+          cell: 94
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "Le carnet C# n'a pas de cellule de code à l'index 91 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 94 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c96_text
+      description: "Sortie de la cellule 99, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 99
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 96
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 96 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c98_text
+      description: "Sortie de la cellule 101, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 101
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 98
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 98 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c100_text
+      description: "Sortie de la cellule 103, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 103
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 100
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 100 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

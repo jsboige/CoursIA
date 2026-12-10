@@ -227,6 +227,19 @@ python scripts/league_local_series.py etf-rotation --end <fin exclue> \
     --out <traces>/28992-etf-rotation/strategy --closes-dir <traces>/28992-etf-rotation/closes
 ```
 
+### Stabilité de la corrélation
+
+`scripts/league_corr_stability.py` demande si une corrélation lue dans le passé reste utile au trimestre suivant, sur le pool et aux décisions trimestrielles de la relégation (section suivante). Il pose deux questions séparées :
+
+- **P, persistance** : à chaque décision, les paires du quintile bas de corrélation passée (104 semaines, au moins 52 communes) restent-elles moins corrélées que l'ensemble des paires sur le trimestre suivant ? Le script rend l'écart moyen, sa rétention (la part de l'écart passé qui subsiste) et le plafond de bruit de cette rétention, c'est-à-dire la rétention attendue si les corrélations vraies ne bougeaient pas ;
+- **Q, qualité** : les poches peu corrélées au reste du pool font-elles, seules, un Sharpe plus faible au trimestre suivant ? Le script rend la corrélation de Spearman entre la corrélation passée moyenne d'une poche et son Sharpe du trimestre suivant, puis la même lecture avec le score de formation.
+
+Chaque question est testée par inversion de signe sur les valeurs par décision, avec Holm sur les deux. Une série plate sur une fenêtre (poche en liquide) n'a pas de corrélation : ses paires sortent de la décision, et le rapport donne le nombre de paires et de poches mesurables. Protocole et grille pré-inscrits dans #31325 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_corr_stability.py --traces-root <dossier des traces> --json mesure.json
+```
+
 ## Relégation trimestrielle des poches
 
 `scripts/league_relegation.py` rejoue, sur les mêmes séries hebdomadaires, un panier de M poches où les plus faibles au Sharpe des 52 dernières semaines cèdent leur place à des challengers à chaque fin de trimestre. Le panier est comparé à quatre règles : détenir tout le pool, garder les meilleures choisies une fois, sortir une poche de son enveloppe historique, remplacer au hasard (témoin négatif). Le protocole, les seuils et les verdicts sont pré-inscrits dans #30403 ; la mesure et son verdict sont dans le body de la PR qui a livré le script.
@@ -250,6 +263,52 @@ python scripts/league_fixed_cost.py --traces-root <dossier des traces> --json me
 ```bash
 python scripts/league_commission_floor.py --traces-root <dossier des traces> --json mesure.json
 ```
+
+## Bande de rebalancement exacte
+
+`scripts/league_band.py` rejoue les mêmes paniers avec une bande de tolérance β : à chaque décision, une ligne tenue n'est pas ajustée tant que son poids reste dans `1/M ± β/M` ; les sorties sont vendues, les entrées achetées, et le reste de l'allocation va à parts égales aux lignes qui passent déjà un ordre. β = 0 redonne le rebalancement complet, β = ∞ la version exacte des seuls échanges que `league_commission_floor.py` approchait. Le script rend le coût de dérive (Sharpe brut perdu face au rebalancement complet), les ordres par an, la perte nette L(β, R_c) au minimum par ordre et son seuil R_c^10 par largeur de bande, l'erreur de l'approximation des seuls échanges, et un témoin négatif qui saute autant d'ajustements sur des lignes tirées au hasard. Il rend aussi, hors pré-inscription, le seuil du plancher seul (perte mesurée à β fixé, dérive exclue), le poids maximal atteint par une ligne et le témoin rejoué à β = 0,5. Protocole et grille de lecture pré-inscrits dans #30699 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_band.py --traces-root <dossier des traces> --json mesure.json
+```
+
+### Plafond de position
+
+`scripts/league_band_cap.py` ajoute à la bande un plafond κ, exprimé en multiples de 1/M. À chaque décision, une ligne tenue restée dans la bande mais au-dessus de κ/M revient à 1/M (`league_band.execute(cap=κ)`). κ = ∞ redonne la bande seule, à l'identique. Le script croise β et κ sur `releg_10` et `tout` et rend, pour chaque case :
+
+- les ordres par an ;
+- le coût de dérive ;
+- la perte nette à R_c = 1 000 ;
+- le poids maximal d'une ligne ;
+- la part des lignes ramenées par le plafond.
+
+Il confronte ensuite « courir sous plafond » (β = ∞, κ = 2) à la bande bornée (β = 0,5) par un bootstrap apparié par blocs de la différence de Sharpe. Un témoin négatif réajuste autant de lignes, mais tirées au hasard. Le contrôle positif (κ = ∞ contre les valeurs relevées avant la mesure) arrête la lecture en cas d'écart, avec le code de sortie 3. Protocole et lectures pré-inscrits dans #31105 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_band_cap.py --traces-root <dossier des traces> --json mesure.json
+```
+
+### Persistance des scores
+
+`scripts/league_persistence.py` pose la question qui précède toute relégation au score : le classement passé des poches prédit-il leur trimestre suivant ? À chaque fin de trimestre, il calcule la corrélation de rang (IC de Spearman) entre le Sharpe des h dernières semaines (h = 13, 26, 52, 104, 156) et le Sharpe des 13 semaines suivantes, sur toutes les poches du pool, puis teste la moyenne des IC par un test t (un IC par décision), avec Holm sur les horizons dans chaque sens. Il rend un verdict parmi PERSISTANCE, ANTI-PERSISTANCE, MIXTE et SANS PERSISTANCE MESUREE, puis, en descriptif, l'IC à 52 semaines d'avenir, l'IC sur le rendement cumulé et l'écart entre tiers supérieur et inférieur. Les tests vérifient la calibration de la grille sur du bruit pur. Protocole, amendement de l'inférence et grille pré-inscrits dans #31210 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_persistence.py --traces-root <dossier des traces> --json mesure.json
+```
+
+### Roulement par variété
+
+`scripts/league_variety.py` garde la règle `enveloppe` de la relégation (sorties au critère de risque, ancienneté minimale, frais) et ne change que le choix des entrantes : à chaque sortie, la remplaçante est prise sur le banc pour sa plus faible corrélation moyenne avec les poches présentes, lue sur les 104 dernières semaines connues à la décision. Il compare cette règle à l'entrée au score et à un témoin qui tire les entrantes au hasard, puis rend, en descriptif, la corrélation moyenne du panier, les remplacements par an, l'écart avec `tout` et `fixe`, et une variante qui construit aussi le panier initial par variété. Les crochets `entry` et `initial` de `league_relegation.simulate` portent la règle ; sans eux, la relégation reste celle de #30403. Protocole et grille pré-inscrits dans #31253 ; résultats dans le body de la PR qui a livré le script.
+
+```bash
+python scripts/league_variety.py --traces-root <dossier des traces> --json mesure.json
+```
+
+Trois points de lecture :
+
+- **Deux fenêtres.** Le panel couvre la fenêtre commune du pool (clé `window` du JSON) ; la première décision attend les 52 semaines de formation de `league_relegation` (`FORMATION`), et l'évaluation (clé `evaluation`) commence la semaine suivante. Sur le pool de #30852 : panel du 2018-05-11 au 2026-06-26, première décision le 2019-06-28, évaluation du 2019-07-05 au 2026-06-26, 28 décisions.
+- **Paire non mesurable : arrêt, pas exclusion.** Dès qu'une candidate du banc a moins de 52 semaines communes avec une poche du panier, `greedy_entrants` lève une erreur et la mesure s'arrête ; la candidate n'est pas écartée en silence. Sur un pool dont toutes les poches couvrent la fenêtre commune, le cas ne se présente pas : la mesure de #31253 va à son terme. Un pool à entrantes récentes demanderait de choisir d'abord, dans une pré-inscription, entre exclure la candidate et arrêter.
+- **La corrélation du panier est lue dans l'échantillon.** La corrélation moyenne rendue en descriptif se lit dans la même fenêtre passée de 104 semaines que celle que la règle minimise. Sa baisse confirme le mécanisme, sans mesurer si la faible corrélation tient au trimestre suivant.
 
 ## Cadence
 

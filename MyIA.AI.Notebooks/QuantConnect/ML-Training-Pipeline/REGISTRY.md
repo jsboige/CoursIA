@@ -4,6 +4,8 @@
 
 Auto-generated: 2026-05-03 22:29
 
+Updated: 2026-12-06 — M20 DLinear, prévision du rendement mensuel des six poches UCITS sous le canari (pré-inscription #30577, harnais #30756, ombre #29376, lane myia-po-2024:CoursIA-3) : **VOIDE_FUITE** — le placebo DLinear nourri de caractéristiques décalées de 3 mois bat la persistance à la conjonction §C sur deux poches (EVAE.PA p=0,039, EGRO.PA p=0,012) : la règle gelée vide l'expérience. Le modèle à jour rend 1 couple BEATS sur 12 (EGRO.PA vs persistance, p=0,011) et 11 INCONCLUSIVE ; ses edges de MSE (+1,7 % à +32,1 % vs momentum 13612W, +44,8 % à +62,9 % vs persistance) sont du même ordre que ceux du placebo (+10,5 % à +26,6 %, +49,7 % à +58,6 %) : l'avantage tient à une prévision resserrée près de zéro face à des baselines bruitées, pas à l'information du mois. Le sign-test cluster 6/6 (p=0,016) aux deux baselines ne se lit pas sous un placebo qui gagne. Aucune couche prévision sur le canari ; le verdict stratégie reste l'ombre de douze mois de #29376 ; voir section M20 ci-dessous.
+
 Updated: 2026-11-03 — P15293 outillage (lane myia-po-2027:CoursIA-2) : **garde d'entrée contre les graines nées mortes** — `--abort-if-no-signal N` abandonne l'entraînement si aucun des N premiers pas ne porte de gradient (`grad_norm` fini et > 0 ; un `nan` ou une valeur négative est une mesure invalide — comptée comme observation, jamais comme signal) ; motif mesuré : graine 42 du bras 8B née morte (`grad_norm` nul sur 12 pas tracés), tuée après 6 h 30 de GPU sans rien produire, rien au pré-eval ne l'annonçant (reward 0,05, longueur 1 033). Désactivée par défaut → protocole des runs déjà mesurés inchangé. Verdict (`aborted`, `no_signal_guard`) dans l'artefact JSON ; les runs arrêtés n'ont pas de post-eval et sont exclus des deltas de `summarize`. Décision = fonction pure, couverte par `selftest` (33 cas, dont câblage du callback) — validable sans GPU. Correctif d'env au passage : `find_hf_snapshot` lit `HF_HUB_CACHE` / `HF_HOME` (le cache local était invisible, message « aucun snapshot HF » sur un cache plein). Détail dans `docs/P15293_GRPO_8B_14B.md`.
 
 Updated: 2026-10-04 — M13 Markov-Switching HAR revalidation cluster 7 actifs appariée par origine (port #18190, Epic #1454, lane myia-po-2023:CoursIA) : **NO BEATS cluster** — 0/21 couples BEATS, 20/21 NO BEATS, 1/21 INCONCLUSIVE (h=10, un actif), aux deux jambes (brute et dé-biaisée). Le verdict publié de M13 (sign-test binomial sur le **Sharpe**, 39/84 combos traités comme indépendants, p=0,7774) n'est ni réfuté ni confirmé par cette passe : elle porte sur une **autre métrique** (MSE) et ajoute la lecture §C qui manquait. Deux réserves sur ce verdict publié : quatre graines d'un EM déterministe sur la même fenêtre ne sont pas quatre réplications indépendantes (le dénominateur 84 sur-déclare la puissance), et aucune jambe DM ni rapport de biais n'existait. L'appariement par origine est ici l'**identité** (0 refus shared-target sur 21 agrégats, gap max 0,0, longueurs appariées 538–1890) : les deux jambes partagent la même série `rv` et le même découpage, donc le garde **prouve** la coïncidence des jours au lieu de la supposer — contrairement à M15, où il a refusé deux fois avant toute mesure valide et a mis au jour un défaut de convention réel. Défaut latent corrigé au passage : la cible de la jambe HAR servait aux **deux** prévisions (`ms_pred = ms_fc.reindex(target.index)`), toute divergence entre les cibles réalisées des deux jambes était silencieusement ignorée ; chaque jambe porte désormais sa propre cible et le join refuse sur mismatch (`target_tol=1e-8`). Agrégat et preuves de folds/dates/DM : `scripts/results/m13_ms_har_cluster_aligned.json` (13 819 octets, sha256 `72db2e77ece296b1`), artefact complet hors dépôt (152 346 octets, sha256 `e78561eb06a7…`) ; détail dans `docs/M13_MS_HAR.md`.
@@ -75,6 +77,66 @@ Updated: 2026-10-10 — P15294 verdict de paire 2B vs 0.8B (issue #15294 accepta
 Updated: 2026-10-26 — P15293 bras >= 8-9B entrée §C (issue #15293, lane myia-ai-01:CoursIA-2) : **aucun verdict BEATS à ce budget — acceptance non remplie** (un backbone complet à trois graines + un smoke). Bras Qwen3-8B : graines 0, 1, 7 complètes aux agrégats committés, toutes progressent à l'éval held-out 160 générations (0,04375→0,10625 · 0,0625→0,14375 · 0,0375→0,05) ; graines 42 et 99 interrompues sans agrégat (motifs #1454 — non chiffrées ici). Smoke Qwen3-14B (3 steps, budget 384) ancré : **aucun signal** — loss et grad_norm nuls, pre/post eval identiques (reward_mean 0,03125 sur 32 générations), entropy 0,2297 à la step 3, saturation **partielle et fluctuante** (clipped_ratio 1,0/1,0/0,78125, mean_terminated_length 318,71) ; coût 3 183 s / 3 steps = 1 061 s/step, soit ~29,5 h par graine de 100 steps. Détail `docs/P15293_GRPO_8B_14B.md` + agrégats `scripts/results/m19_minicpm5_grpo/`.
 
 Total checkpoints: 70 (20 legacy ARCHIVED + 50 panier baselines)
+
+## M20 DLinear — prévision mensuelle des six poches sous le canari (2026-12-06) — #29376
+
+Pré-inscription gelée avant tout calcul : `docs/M20_CANARY_PREINSCRIPTION.md` (#30577) ;
+harnais et tests sans réseau : `scripts/m20_canary_forecast.py` (#30756). Mesure exécutée
+le 2026-12-06 (`--as-of 2026-12-06`), aucun paramètre réglé après coup.
+
+**Fenêtre** : 21 origines de fin de mois, de 2025-02-28 (première fin de mois portant
+13 mois d'historique commun, la même que la première rotation possible de #29376) à
+2026-10-30 (cible : le mois de novembre 2026) ; 5 folds expanding de 5/4/4/4/4 origines ;
+graines 0, 1, 7, 42, 99 ; DLinear `seq_len=22`, 100 epochs, meilleur epoch choisi sur les
+20 % finaux du train. Baselines : momentum 13612W de #29376 et persistance.
+
+**Verdict : VOIDE_FUITE.** Le placebo (DLinear sur caractéristiques décalées de 3 mois)
+bat la persistance à la conjonction §C (edge ≥ 2σ et `dm_p_median` < 0,050) sur `EVAE.PA`
+et `EGRO.PA`. Un signal périmé qui gagne démontre que le bruit du bloc domine : la
+pré-inscription vide l'expérience, aucun BEATS ne se lit.
+
+| Jambe | Poche | vs momentum 13612W (edge MSE · DM p médian · verdict) | vs persistance |
+|---|---|---|---|
+| modèle | `MMS.PA` | 1,69 ± 9,99 % · p 0,865 · **INCONCLUSIVE** | 44,78 ± 5,61 % · p 0,303 · **INCONCLUSIVE** |
+| modèle | `EVAE.PA` | 26,46 ± 1,49 % · p 0,375 · **INCONCLUSIVE** | 62,06 ± 0,77 % · p 0,086 · **INCONCLUSIVE** |
+| modèle | `EQUA.PA` | 32,08 ± 3,30 % · p 0,170 · **INCONCLUSIVE** | 62,93 ± 1,80 % · p 0,076 · **INCONCLUSIVE** |
+| modèle | `EGRO.PA` | 27,70 ± 1,75 % · p 0,066 · **INCONCLUSIVE** | 59,96 ± 0,97 % · p 0,011 · **BEATS** |
+| modèle | `PAEEM.PA` | 27,95 ± 3,32 % · p 0,188 · **INCONCLUSIVE** | 56,05 ± 2,02 % · p 0,092 · **INCONCLUSIVE** |
+| modèle | `PTPXE.PA` | 11,83 ± 6,96 % · p 0,740 · **INCONCLUSIVE** | 51,71 ± 3,81 % · p 0,283 · **INCONCLUSIVE** |
+| placebo 3 mois | `MMS.PA` | 10,46 ± 3,73 % · p 0,506 · **INCONCLUSIVE** | 49,70 ± 2,09 % · p 0,170 · **INCONCLUSIVE** |
+| placebo 3 mois | `EVAE.PA` | 18,77 ± 3,88 % · p 0,175 · **INCONCLUSIVE** | 58,09 ± 2,00 % · p 0,039 · **BEATS** |
+| placebo 3 mois | `EQUA.PA` | 19,44 ± 2,81 % · p 0,183 · **INCONCLUSIVE** | 56,02 ± 1,54 % · p 0,079 · **INCONCLUSIVE** |
+| placebo 3 mois | `EGRO.PA` | 25,28 ± 4,52 % · p 0,078 · **INCONCLUSIVE** | 58,62 ± 2,50 % · p 0,012 · **BEATS** |
+| placebo 3 mois | `PAEEM.PA` | 26,55 ± 5,27 % · p 0,224 · **INCONCLUSIVE** | 55,20 ± 3,21 % · p 0,091 · **INCONCLUSIVE** |
+| placebo 3 mois | `PTPXE.PA` | 11,12 ± 6,34 % · p 0,722 · **INCONCLUSIVE** | 51,33 ± 3,47 % · p 0,236 · **INCONCLUSIVE** |
+
+Edge de MSE en % de la MSE de la baseline, moyenne ± écart-type sur 5 graines ; DM : test
+de Diebold-Mariano HAC + HLN, p médian sur les graines.
+
+**Lecture (contexte, pas verdict).**
+
+- Les edges du modèle à jour et du placebo sont du même ordre sur les 12 couples
+  (poche × baseline) ; aux deux jambes, l'edge est positif partout. L'avantage de MSE
+  vient d'une prévision resserrée près de zéro face à deux baselines dont la variance
+  est celle d'un rendement mensuel (persistance) ou d'un signal de momentum mis à
+  l'échelle — tout prédicteur rétréci l'obtient, informé ou non.
+- Biais signé du modèle entre −0,014 et 0,000 (rendement mensuel), baselines entre
+  −0,000 et +0,003. Jambe recentrée (hors biais) : 0/6 BEATS vs momentum, 1/6 vs
+  persistance (`EGRO.PA`).
+- Le sign-test binomial exact du cluster rend 6/6 poches à edge positif, p = 0,016, aux
+  deux baselines ; sous un placebo qui gagne, ce chiffre mesure le rétrécissement, pas
+  une information.
+- Convergent avec M4 (#12695, NO BEATS hors biais sur les ETF quotidiens en euros) et
+  avec la leçon M5 (#19725, VOIDE_FUITE par placebo périmé).
+
+**Conséquence** : aucune couche de prévision ML ne s'ajoute au canari. La rotation gelée
+de #29376 continue en ombre ; son verdict stratégie reste celui des douze mois hors
+échantillon (`BEATS` au bootstrap par blocs sur les rendements nets journaliers).
+
+Manifeste : `scripts/results/m20_canary_forecast.json` (agrégats, design, origines,
+verdicts ; sans les séries). Série complète hors dépôt :
+`G:\Mon Drive\MyIA\Dev\Trading\ML-Training-Pipeline\m20_canary_forecast_full_2026-12-06.json`
+(sha256 et taille au manifeste).
 
 ## P15294 Hermes GRPO — Qwen3.5-0.8B 2/2 seeds (2026-10-08) — issue #15294
 

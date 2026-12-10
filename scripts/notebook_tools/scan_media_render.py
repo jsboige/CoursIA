@@ -176,14 +176,19 @@ def _count_outputs(nb: dict) -> tuple[dict[str, int], dict[str, int]]:
     for cell in nb.get("cells", []):
         for out in cell.get("outputs", []):
             data = out.get("data", {}) or {}
+            output_data_uris: set[str] = set()
             for mime, payload in data.items():
                 if MIME_SEPARATED_RE.match(mime):
                     mimes[mime] = mimes.get(mime, 0) + 1
+                if mime.lower() == "text/plain":
+                    continue
                 p = "".join(payload) if isinstance(payload, list) else str(payload)
-                for m in DATA_URI_RE.finditer(p):
-                    media_type = _verify_media_payload(m.group(2))
+                for match in DATA_URI_RE.finditer(p):
+                    media_type = _verify_media_payload(match.group(2))
                     if media_type:
-                        data_uris[media_type] = data_uris.get(media_type, 0) + 1
+                        output_data_uris.add(media_type)
+            for media_type in output_data_uris:
+                data_uris[media_type] = data_uris.get(media_type, 0) + 1
     return data_uris, mimes
 
 
@@ -204,7 +209,7 @@ def _resolve_sidecar(path: str, nb_file: Path, repo: Path) -> str | None:
         rel = c.relative_to(repo).as_posix()
         try:
             proc = subprocess.run(
-                ["git", "ls-files", "--error-unmatch", "--", rel],
+                ["git", "-c", "core.quotePath=false", "ls-files", "--error-unmatch", "--", rel],
                 cwd=repo,
                 capture_output=True,
                 text=True, encoding="utf-8", errors="replace",
@@ -272,7 +277,7 @@ def discover_tracked_notebooks(repo: Path) -> list[Path]:
     Fallback sur le glob disque si git est indisponible."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), "ls-files"],
             capture_output=True, text=True, encoding="utf-8", timeout=30,
         )
     except (subprocess.SubprocessError, OSError):

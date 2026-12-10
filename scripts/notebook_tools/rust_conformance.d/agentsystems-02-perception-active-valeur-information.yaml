@@ -1,8 +1,10 @@
-# Triplet AgentSystems-02 : jumeau Python + portage Rust (issue #27949, lot #27948).
-# Les deux carnets ont exactement la meme structure 18 cellules (meme indices) :
+# Triplet AgentSystems-02 : jumeau Python + portage Rust (issue #27949, lot #27948) + jumeau C#.
+# Les trois carnets ont exactement la meme structure 21 cellules (meme indices) :
 # les cotes se correspondent par index. Cote Rust = evcxr, std seul (aucun :dep).
-# Le cote C# n'existe pas au depot a la generation de ce registre (PR #27671
-# ouverte, non fusionnee) : paire Python + Rust seulement.
+# Le jumeau C# a ete ajoute apres la generation de ce registre (PR #27671) ; la
+# mesure `c17_text` le couvre, les trois premieres restent Python/Rust : leur
+# comparaison est un texte de cellule entiere, et la cellule 9 cote C# porte en
+# plus sa ligne `Coût actif = ... : CONFORME`, propre au langage.
 # Cellules 13-15 (exercices etudiants) : sorties commitees VIDES des deux cotes
 # (stubs None sans println) - non comparables, absentes du registre.
 # Flottants : uniquement +, *, / et comparaisons IEEE754 dans le meme ordre que
@@ -13,6 +15,7 @@
 - name: "AgentSystems-02-Perception-Active-Valeur-Information"
   family: "cross-series/AgentSystems"
   python: MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb
+  csharp: MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-CSharp.ipynb
   rust: MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-Rust.ipynb
   measures:
     - id: c3_text
@@ -54,3 +57,20 @@
           cell: 9
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17 (cas limite : catalogue vide -> 0 achat, decision a priori, cout 0.0 ; catalogue epuise apres 1 achat -> 1 achat, posterieur 0.0769, cout 10.0), texte identique dans les trois jumeaux"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf

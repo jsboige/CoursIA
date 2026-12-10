@@ -399,7 +399,14 @@ MOTIF_PATTERNS = [
     (_anchored_motif("Navigation"), "Navigation"),
     (_anchored_motif("Objectifs?"), "Objectif(s)"),
     (_anchored_motif("Pr[eé]requis"), "Prerequis"),
-    (re.compile(r"^#{1,6}\s*Enonc[eé]", re.I | re.M), "Enonce"),
+    # « Énoncé » : `re.I` replie la CASSE mais pas la LETTRE accentuee -- `E` ne
+    # matche pas `É` (deux lettres differentes, pas deux casses). Sans la
+    # variante accentuee en tete, un carnet dont le titre est « ### Énoncé »
+    # comptait ZERO motif : la base « ### Enonce » (1) contre la tete
+    # « ### Énoncé » (0) se lisait comme une perte de motif, et la lane devait
+    # desaccentuer sa prose pour faire taire le garde (#31203). La classe
+    # `[EÉ]` couvre les deux graphies, cote base comme cote tete.
+    (re.compile(r"^#{1,6}\s*[EÉ]nonc[eé]", re.I | re.M), "Enonce"),
 ]
 
 # Bloc frontmatter YAML `---\n...\n---` en TETE de cellule markdown (#8904/#8919).

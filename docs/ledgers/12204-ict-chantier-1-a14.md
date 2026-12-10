@@ -37,12 +37,12 @@ Une statuation ne s'appuie pas sur la mesure d'un autre sans relire (G.1). Tout 
 
 | Témoin | Cellules code | `execution_count` | Erreurs | Sorties |
 |---|---|---|---|---|
-| `IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/ICT-12d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
+| `IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb` | 9 | `1..9` contigus | 0 | toutes les cellules sauf une ont une sortie ; la dernière est une cellule sans sortie (aucune erreur), pas une cellule non exécutée |
 | `IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb` | 8 | `1..8` contigus | 0 | 8 sur 8 |
 
 **Tests des deux modules** — `python -m pytest tests/test_inhibited_action.py tests/test_inhibited_invention.py -q` depuis `MyIA.AI.Notebooks/IIT/ICT-Series/` : **35 passed en 38,24 s**, 0 échec.
 
-## 3. Attestation 1 — `ICT-12d` : l'action qu'on peut produire et qu'on s'interdit
+## 3. Attestation 1 — `ICT-08d` : l'action qu'on peut produire et qu'on s'interdit
 
 **Sources** : `ict/inhibited_action.py` — `InhibitedEnvironment` (l. 50), `adaptive_animat` (l. 166), `action_entropy` (l. 218), `rigidification_test` (l. 243), `goal_seeking_efficacy_test` (l. 279, avec `greedy_toward` l. 300 et `target_fraction` l. 307), `controllability_estimation_test` (l. 330), `irreversibility_debt_bridge` (l. 373). Le module **n'importe que `numpy` et `typing`** (l. 40-42) : il ne dépend d'aucun autre module du paquet.
 
@@ -105,7 +105,7 @@ Les deux balayages **se referment** : la sortie dépend de la dose dans les deux
 
 **Condition de rétrogradation** (format [A8](12204-ict-chantier-1-a8.md)) :
 
-- **(a) la loi ne tient plus sur re-exécution** — si `rigidified` ou `lost_control` tombe sur les 5 seeds d'ICT-12d, ou si le contrôle négatif d'ICT-30 cesse de s'échapper (vocabulaire final `< n_states` sans inhibition) ;
+- **(a) la loi ne tient plus sur re-exécution** — si `rigidified` ou `lost_control` tombe sur les 5 seeds d'ICT-08d, ou si le contrôle négatif d'ICT-30 cesse de s'échapper (vocabulaire final `< n_states` sans inhibition) ;
 - **(b) perte d'un témoin** — retrait d'un des deux carnets ou d'un des deux modules, ou sorties vidées (mesure : `execution_count` non contigu, ou erreur dans `outputs`) ;
 - **(c) inversion d'un balayage dose-réponse** — si `growth 0.060` remonte à `4.00`, ou si `decay 0.000` atteint `n_states`, la dose-réponse ne porte plus le témoin et l'attestation 2 tombe.
 

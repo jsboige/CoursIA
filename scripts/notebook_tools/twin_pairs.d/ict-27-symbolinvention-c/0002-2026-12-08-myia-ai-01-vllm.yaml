@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-ai-01:vllm
+python_sha: 3760c15a2cbdcb24edb6605ba4eb3873f9609de9
+csharp_sha: 6f1e2ee1b90567b84412bdf41d98d3b865e84f4c
+content_python_sha: 46af16b6f79aa3a0b66fc72861d7f75f7af920608085777395c810a198d4b56f
+content_csharp_sha: 37a83f8bf5e77812898d17efa6cb4d5c9099cb099e083e435ea9887524b48823
+reason: 'Rescellement apres deux corrections portees par le blob C# (#31073, c0286/c0287)
+  : (1) frappe de metadata.coursia.id, (2) culture invariante sur les coordonnees
+  SVG de la cellule 9 (cercles, chemin, ticks), puis re-execution reelle du carnet
+  en noyau .net-csharp (8/8 cellules, 0 erreur, detecteurs decimal-comma et empty-display
+  a 0). Les valeurs du graphique sont inchangees a l''arrondi F1 pres (memes nombres,
+  separateur point).'
+audit_kind: manual

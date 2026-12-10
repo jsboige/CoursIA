@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2028:CoursIA
+python_sha: 43129cf9b3a0df8ec24d5912f1112000862faa7c
+csharp_sha: 74b18ac739bd6b73ab44ecf01613fd76f036f6ac
+content_python_sha: e79c6f9d3958a1dcdfcedc7c5a9f24576bac4c4b1446776dec789bd2f99cedc9
+content_csharp_sha: 914b2451a202c1255d99217339e1a72ebfbf873c18556ec1091c44fb08a5f456
+reason: 'Reprise de la correction de la projection NLP-07 sur une base courante :
+  le carnet Python est confronte aux cosinus mesures (temoin sans centrage, table
+  de quatre representations), rejoue sur le noyau python3 du siege ; le carnet C#
+  n''est pas modifie.'
+audit_kind: measured

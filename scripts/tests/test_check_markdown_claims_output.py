@@ -55,10 +55,12 @@ import check_markdown_claims_output as _cmco  # noqa: E402
 from check_markdown_claims_output import (  # noqa: E402
     _fuzzy_present,
     _rounds_to_claim,
+    _is_brace_set_of_integers,
     _is_coordinate_tuple,
     _is_imperative_list_value,
     _is_input_specification,
     _is_labeled_enumeration_value,
+    _is_labeled_index_list,
     _is_legend_equation,
     _is_math_parameter_definition,
     _is_monetary_value,
@@ -1964,6 +1966,167 @@ class TestCoordinateTupleFilter:
 
 
 # -----------------------------------------------------------------------
+# #31378 -- ensembles d'indices: {1,2} et 'Joueurs 2,3 = ...'
+# -----------------------------------------------------------------------
+
+
+class TestIndexEnumerationFilter:
+    """#31378: '{1,2}' is a coalition of players, 'Joueurs 2,3 = ...' an
+    enumeration of indices -- neither is the francophone decimal 1.2 / 2.3.
+
+    Founding FP: GameTheory-15c (CooperativeGames) md[16] 'le joueur 1 est
+    critique dans {1,2} et {1,3}' and md[10] 'Joueurs 0,1 = gants gauches,
+    joueurs 2,3 = gants droits' -- the nine findings of that notebook were
+    all of this family, and the notebook's verdict was FABRICATION_DETECTED
+    although every relational claim was supported.
+    """
+
+    def test_founding_coalition_pair(self):
+        src = "le joueur 1 est critique dans {1,2} et {1,3}."
+        pos = src.find("1,2")
+        end = pos + len("1,2")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_second_brace_is_filtered_too(self):
+        src = "le joueur 1 est critique dans {1,2} et {1,3}."
+        pos = src.find("1,3")
+        end = pos + len("1,3")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_decimal_inside_braces_is_not_filtered(self):
+        """'{0.75}' carries its dot: it is a decimal, not an index list."""
+        src = "l'intervalle {0.75} reste mesure."
+        pos = src.find("0.75")
+        end = pos + len("0.75")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_two_digit_group_inside_braces_is_not_filtered(self):
+        """'{0,01}' keeps the decimal reading: one digit per group is the
+        discriminator, as in `_is_coordinate_tuple` ('(0,75)' stays a
+        decimal)."""
+        src = "pour rho={0,01, 0,1, 1, 10, 100}."
+        pos = src.find("0,01")
+        end = pos + len("0,01")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_latex_exponent_group_is_not_filtered(self):
+        """'D^{0,563}' groups an exponent, it does not denote a set."""
+        src = "le rapport $D^{0,563}$ doit etre discute."
+        pos = src.find("0,563")
+        end = pos + len("0,563")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_unbraced_pair_is_not_filtered(self):
+        src = "la valeur annoncee 1,2 doit se retrouver dans la sortie."
+        pos = src.find("1,2")
+        end = pos + len("1,2")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_brace_closed_before_match_is_not_filtered(self):
+        """A '}' between the '{' and the match means the match is outside."""
+        src = "{1,2} puis la mesure 3,4 vaut 0,8."
+        pos = src.find("3,4")
+        end = pos + len("3,4")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_latex_escaped_braces_are_filtered(self):
+        """'\\{2,3\\}' is a LaTeX set literal: the backslashes are delimiters,
+        not content (GameTheory-15c-CSharp md[13])."""
+        src = "la stabilite $\\{2,3\\}$ est satisfaite."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_founding_player_enumeration(self):
+        src = "Joueurs 2,3 = gants droits."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert _is_labeled_index_list(src, pos, end)
+
+    def test_singular_label_stays_a_decimal(self):
+        """'la precision 2,5 = ...' is a measurement, not an index list."""
+        src = "la precision 2,5 = une mesure annoncee."
+        pos = src.find("2,5")
+        end = pos + len("2,5")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_list_without_equal_sign_is_not_filtered(self):
+        src = "Joueurs 2,3 sont les porteurs des gants droits."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_two_digit_group_stays_a_decimal(self):
+        src = "Joueurs 0,85 = une mesure."
+        pos = src.find("0,85")
+        end = pos + len("0,85")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_side_by_side_with_french_decimal(self, tmp_path: Path):
+        """Acceptance #31378-2: the coalition notation AND a real decimal in
+        the SAME cell -- the notation is not a number, the decimal keeps its
+        reading and still flags when absent from the output."""
+        nb = _mk_nb([
+            _code_cell("print('rien a voir')", [_stream_output("aucun nombre")]),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2} et {1,3}, "
+                "et le taux reel annonce est de 0,75."
+            ),
+        ])
+        nb_path = tmp_path / "side_by_side.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+        norms = {f["normalized"] for f in res["findings"]}
+        assert norms == {"0.75"}, res["findings"]
+
+    def test_coalition_notebook_is_clean(self, tmp_path: Path):
+        """The founding notebook's own shape: coalitions in braces and a
+        player enumeration, with no magnitude cited -- CLEAN after the fix."""
+        nb = _mk_nb([
+            _code_cell(
+                "print('coalitions gagnantes : 3')",
+                [_stream_output("coalitions gagnantes : 3")],
+            ),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2} et {1,3}, "
+                "et le joueur 2 dans {2,3}.\n"
+            ),
+            _code_cell(
+                "print('v(1,2) = 1')",
+                [_stream_output("v(1,2) = 1")],
+            ),
+            _md_cell(
+                "Joueurs 0,1 = gants gauches, joueurs 2,3 = gants droits.\n"
+            ),
+        ])
+        nb_path = tmp_path / "coalitions.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "CLEAN", (
+            f"Expected CLEAN after the #31378 index-enumeration filters, "
+            f"got {res['verdict']} with findings: {res['findings']}"
+        )
+
+    def test_real_fabrication_still_detected(self, tmp_path: Path):
+        """CONTROLE POSITIF: a genuine magnitude absent from the output must
+        STILL be flagged next to a coalition notation."""
+        nb = _mk_nb([
+            _code_cell("print('loss=0.23')", [_stream_output("loss=0.23")]),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2}, et la precision "
+                "mesuree est de 0,75."
+            ),
+        ])
+        nb_path = tmp_path / "fabrication.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+        norms = {f["normalized"] for f in res["findings"]}
+        assert norms == {"0.75"}, res["findings"]
+
+
+# -----------------------------------------------------------------------
 # c.415 (#11873) -- integration: REAL fabrication still detected
 # -----------------------------------------------------------------------
 
@@ -3131,3 +3294,152 @@ class TestTimestampToken:
         reported = {c["normalized"] for c in result["findings"]}
         reported |= {c["normalized"] for c in result.get("derived_claims", [])}
         assert "0.73" in reported, result
+
+class TestCompositeNumericToken24289:
+    """#24289 famille E -- un jeton COMPOSITE n'est pas une mesure.
+
+    Mesure de calibration du 2026-12-07 sur le corpus
+    ``MyIA.AI.Notebooks/GameTheory/**`` (246 carnets, hors ``_archive``) :
+    le tokeniseur ``NUMERIC_RE`` accepte un nombre suivi de groupes
+    supplementaires ("1,2,3", "3.1.0", "45,22.5"). Apres normalisation,
+    ces jetons deviennent "1.2.3" / "3.1.0" / "45.22.5" -- des chaines
+    qui ne sont pas des nombres et qui ne peuvent donc JAMAIS figurer
+    dans une sortie : le verdict de fabrication y est decide d'avance.
+
+    Ces jetons designent dans le corpus mesure :
+
+    * une LISTE de labels ou de poids (coalitions, rangs, vecteurs de
+      poids, vecteurs de strategies) ;
+    * un numero de VERSION (pythonnet, QuikGraph, MSI, torch, cmake) ;
+    * un COUPLE de valeurs (profil de production Cournot / Stackelberg).
+
+    Chaque famille a son faux positif donne (le finding qui doit
+    disparaitre) et son faux negatif donne (la valeur perimee qui doit
+    rester signalee).
+    """
+
+    def _scan_tmp(self, tmp_path, cells):
+        nb = _mk_nb(cells)
+        p = tmp_path / "fixture24289composite.ipynb"
+        p.write_text(json.dumps(nb, ensure_ascii=False), encoding="utf-8")
+        return check_notebook(p)
+
+    # --- faux positif : la liste de labels n'est pas une mesure -----
+
+    def test_liste_de_labels_pas_une_mesure(self, tmp_path):
+        """FP donne (GameTheory-02d-Epistemique c.12) : « la suite des
+        iteres est `{0,1,2} -> {0,1} -> {0}` » -- le tokeniseur lit
+        "0,1,2" comme un seul nombre, alors que la prose designe trois
+        mondes du modele, pas une grandeur."""
+        cells = [
+            _code_cell("build()", [_stream_output("iteres : 3 pas\n")]),
+            _md_cell(
+                "La suite des iteres est `{0,1,2}` : elle se stabilise sur "
+                "l\'ensemble vide en trois pas."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+        assert not result.get("derived_claims"), result.get("derived_claims")
+
+    def test_numero_de_version_pas_une_mesure(self, tmp_path):
+        """FP donne (GameTheory-06-EvolutionTrust c.44) : « pythonnet
+        3.1.0 (NuGet) » -- un numero de version de paquet, pas une
+        mesure annoncee par la cellule de code."""
+        cells = [
+            _code_cell("setup()", [_stream_output("prerequis installes\n")]),
+            _md_cell(
+                "**Prerequis** : `pip install axelrod` (Python pure, leger) + "
+                "`pythonnet` 3.1.0 (NuGet). Le notebook resout la "
+                "bibliotheque par le chargeur partage."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+
+    # --- faux negatif : la mesure perimee reste signalee ---------------
+
+    def test_mesure_reelle_absente_des_sorties_reste_detectee(self, tmp_path):
+        """Controle negatif : l\'exception ne porte que sur les jetons
+        composites. Une valeur reelle absente des sorties, dans la meme
+        cellule, doit toujours etre signalee -- la liste voisine ne
+        l\'absout pas."""
+        cells = [
+            _code_cell("measure()", [_stream_output("mesure : 12.5\n")]),
+            _md_cell(
+                "Les instances sont `{0,1,2}` et la mesure retenue vaut "
+                "0,73, qui reste a verifier."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    def test_mesure_reelle_avec_suffixe_reste_detectee(self, tmp_path):
+        """Controle negatif : un nombre suivi d\'une unite (0,73 s) reste
+        un claim controle -- le suffixe ne rend pas le jeton composite."""
+        cells = [
+            _code_cell("measure()", [_stream_output("duree : 1.0 s\n")]),
+            _md_cell(
+                "Le temps releve vaut 0,73 s, ce qui reste a expliquer."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    def test_mesure_groupee_par_milliers_reste_detectee(self, tmp_path):
+        """Controle negatif : « 3,145,728 » est un groupement par
+        milliers -- une MESURE, pas un composite. Elle reste signalee si
+        elle est absente des sorties."""
+        cells = [
+            _code_cell("measure()", [_stream_output("total : 100\n")]),
+            _md_cell(
+                "Le corpus compte 3,145,728 elements, valeur a controler."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "3145.728" for f in result["findings"]), result
+
+
+    # --- famille F : un renvoi bibliographique au pluriel --------------
+
+    def test_renvoi_biblio_pluriel_pas_une_mesure(self, tmp_path):
+        """FP donne (Dynamics-08-Institutions-Transparentes c.15) : « Les
+        theoremes 3.4 et 3.7 de l'article » -- la regle #30161 ne
+        reconnaissait que le SINGULIER (« Theoreme 12.1 »), si bien que le
+        pluriel echappait au filtre. Un renvoi a un endroit du document
+        reste un renvoi."""
+        cells = [
+            _code_cell("certify()", [_stream_output("lemmas : 2 verifiees\n")]),
+            _md_cell(
+                "Les theoremes 3.4 et 3.7 de l'article prevvoient "
+                "respectivement `(D, D)` pour le modele borne."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+        assert not result["findings"], result["findings"]
+
+    def test_mesure_apres_un_renvoi_pluriel_reste_detectee(self, tmp_path):
+        """Controle negatif : l'exception porte sur le RENVOI, pas sur la
+        ligne. Une valeur reelle absente des sorties, ecrite apres un
+        renvoi au pluriel, doit toujours etre signalee."""
+        cells = [
+            _code_cell("certify()", [_stream_output("lemmas : 2 verifiees\n")]),
+            _md_cell(
+                "Les theoremes 3.4 et 3.7 sont cites ; le taux d'echec "
+                "mesure vaut 0,73, qui reste a controler."),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.73" for f in result["findings"]), result
+
+    # --- predicat isole -----------------------------------------------
+
+    def test_predicat_composite(self):
+        """Le predicat reconnait un composite et laisse passer un
+        nombre unique, y compris groupe par milliers."""
+        for raw in ("1,2,3", "0,1,2", "5,3,2", "3.1.0", "2.5.0", "45,22.5"):
+            assert _cmco._is_composite_numeric_token(raw), raw
+        for raw in ("12", "0,5", "12.5", "0.73", "3,145,728", "19,798.0862",
+                    "0,001", "1,8260"):
+            assert not _cmco._is_composite_numeric_token(raw), raw
+

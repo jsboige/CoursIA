@@ -344,12 +344,18 @@ def test_l_instant_de_la_derniere_retractation():
 @pytest.mark.parametrize("revoque", [False, True], ids=["sans-revocation", "revocation"])
 def test_une_revocation_desarme_les_livraisons_anterieures(monkeypatch, revoque):
     """Le sens est porte par l'ordre : une retractation posterieure aux deux
-    livraisons les desarme. Sans elle, le meme fil est livre."""
+    livraisons les desarme. Sans elle, le meme fil est livre.
+
+    #30742 : la retractation est placee APRES l'attestation, pour que le
+    contraste porte sur ce qu'il porte -- une retractation desarme l'etat
+    anterieur. L'ordre inverse (retractation puis attestation) laissait
+    l'attestation reignante : la grammaire rend l'etat du DERNIER evenement.
+    """
     fil = _fil([_claim([A, B]), _livree(101, [A]), _livree(102, [B])])
+    fil.append(_commentaire(INFO, "2026-11-13T00:00:00Z"))
     if revoque:
         fil.append(_commentaire(f"[NOT-DELIVERED] lane {AUTRE} -- PR #101 et PR #102",
-                                "2026-11-13T00:00:00Z"))
-    fil.append(_commentaire(INFO, "2026-11-15T00:00:00Z"))
+                                "2026-11-15T00:00:00Z"))
     servis, ecartees, *_ = _qualifier(monkeypatch, fil, _deux_pr_fusionnees())
     if revoque:
         assert [e.numero for e in servis] == [7], "l'issue reste dans la rotation"
@@ -479,11 +485,19 @@ def test_un_claim_global_mele_garde_la_lecture_de_la_voie_unique(derniere):
 @FENETRES
 def test_un_ecart_leve_reprend_la_decision_du_grain_nu(monkeypatch, visible):
     """Comme dans `test_tapis_reprise_livree` : la livraison non prouvee ne
-    masque pas l'occupation. Une PR ouverte d'une autre lane tient l'issue."""
+    masque pas l'occupation. Une PR ouverte d'une autre lane tient l'issue.
+
+    #30742 : le grain nu de la comparaison est le fil SANS marqueur de
+    livraison (le claim seul) -- c'est la decision de reference. Un fil qui
+    porte une attestation (`[INFO] candidate-delivered`) et rien d'autre est
+    un cas different : l'attestation porte l'issue ENTIERE et ne designe
+    aucune PR, donc le diff n'a rien a retirer (voir
+    `test_tapis_reprise_livree`).
+    """
     fermees = Sondes({101: ((A,), "CLOSED", False), 102: ((B,), "CLOSED", False)})
     prs = [_pr_ouverte(99, AUTRE)]
     _, marque, *_ = _qualifier(monkeypatch, _repertorie(), fermees, visible, prs)
-    _, nu, *_ = _qualifier(monkeypatch, _fil([INFO]), fermees, visible, prs)
+    _, nu, *_ = _qualifier(monkeypatch, _fil([_claim([A, B])]), fermees, visible, prs)
     assert marque[7]["code"] == nu[7]["code"] == "OCCUPEE"
     assert marque[7]["motif"] == nu[7]["motif"], "un marqueur ne change que la note"
 

@@ -49,27 +49,27 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-1-TTS-Expressif-Controle-Emotion-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-2-XTTS-Voice-Cloning-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-3-MusicGen-Generation-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-5-Multi-Model-TTS-Gateway-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-6-MIDI-Generation-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",
     # Tranche B — Audio/04-Applications (9)
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-1-Educational-Audio-Content-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-12-Compilation-Audio-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-2-Transcription-Pipeline-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-4-Audio-Video-Sync-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-5-LiveCoding-LLM-Music-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-6-Audiobook-Pipeline-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-9-Voice-Casting-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-04-Audio-Video-Sync-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-05-LiveCoding-LLM-Music-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb",
     # Tranche C — Image + Video (4)
     "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-1-Educational-Content-Generation.ipynb",
     "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-3-Production-Integration.ipynb",
     "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-5-Video-Audio-Conjoint.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-9-Text-to-Song-Multilingue-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb",
     # Tranche D — hors serie media (7)
     "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb",
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb",
@@ -155,6 +155,63 @@ def test_plain_html_without_data_uri_is_not_media(tmp_path):
     assert r.data_uris == {}
     # display(HTML(...)) n'est pas une primitive media : aucun appel media.
     assert r.verdict() == "NO_MEDIA_PRIMITIVE"
+
+
+def test_data_uri_in_text_plain_only_is_not_rendered(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {"text/plain": f"data:image/png;base64,{PNG_1PX}"},
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.verdict() == "NO_MEDIA_RENDERED"
+
+
+def test_data_uri_shared_by_html_and_text_plain_counted_once(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "text/html": f'<img src="data:image/png;base64,{PNG_1PX}">',
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {"image": 1}
+
+
+def test_separated_media_mime_is_still_counted_with_text_plain(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "image/png": [PNG_1PX],
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.mimes_separated == {"image/png": 1}
+    assert r.verdict() == "MEDIA_RENDERED"
 
 
 # ---------------------------------------------------------------------------

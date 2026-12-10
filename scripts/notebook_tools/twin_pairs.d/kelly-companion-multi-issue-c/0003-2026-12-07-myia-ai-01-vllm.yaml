@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-ai-01:vllm
+python_sha: 568ed8b9c1567e32d5b2810171d2437421add3ca
+csharp_sha: df63b9fc5611d9c873693d2645bb535bd44bc163
+content_python_sha: dc827141da6ac25bb41930433abd3825c951d627446c6dc011f0b62e8405712d
+content_csharp_sha: 8a9658eafc9c4cf10dd601aba9207cceed217bb733e087285a61cd73750d0f07
+reason: 'Revue du coordinateur appliquee (#31020, tete 48d10c352b4d) : puce de la
+  cellule 6 corrigee dans les deux jumeaux (c''est shrink-2 qui est la plus eloignee
+  de l''optimum, 84,63 % contre 97,19 % pour l''equal-split, comme le disent les sorties),
+  bloc de livraison retire de la cellule 8 des deux jumeaux, et jumeau C# re-execute
+  (kernel .net-csharp, 4/4 cellules) pour que la cellule 1 d''enregistrement du formateur
+  emette une sortie et epingle la culture invariante. Valeurs numeriques inchangees
+  ; les sorties s''ecrivent desormais en points.'
+audit_kind: manual

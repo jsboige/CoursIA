@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA-2
+python_sha: f8fe91c2c6bad39bcbf655bca54fb6a1fda645aa
+csharp_sha: a4dd866f7c5cdd88de930429345b1168531acdfa
+content_python_sha: 43dea8b2bdaf0fe39b36e32e05a38cdf1e35f736680cd562f047222ec5613154
+content_csharp_sha: bc1f74c22bfa652269b621f10d4678659c81c1229df38c70266467c45d76c3f0
+reason: 'Re-seal apres strip du banner probeAddresses .NET Interactive : le commit
+  de renommage b25e7da098 avait reintroduit le banner (106 lignes text/html) sur le
+  jumeau C#, la resolution de merge 45fb629b09 l''a retire ; le contenu semantique
+  du jumeau C# est identique a main (diff = 5 lignes de renommage : titre, lien source,
+  navigation, notes metadata).'
+audit_kind: manual

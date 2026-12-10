@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 8c2018bb166945b905d5493c3a52308620bb764e
+csharp_sha: c0b4741335e84c0ca9082a617da3b3aa27be6842
+content_python_sha: c1051fddfc7be1144c5c29ca1b966165b7ca718d4cf86de88eeb6b8183026798
+content_csharp_sha: 76d1bcbd5f07374cdd483d967558856c44525a8f2f0d8da506600118f4ddb78c
+reason: 'Edition markdown seule du demi Python : ajout de la cellule de navigation
+  vers SL-12c (volet 2 de la decision (a) sur #29329). Cellules non-markdown (code
+  + sorties) et identifiants de cellules identiques a origin/main ; demi C# intact.'
+audit_kind: manual

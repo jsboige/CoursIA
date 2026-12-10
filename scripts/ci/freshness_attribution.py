@@ -128,3 +128,16 @@ def message(verdict: str, geste: str) -> str:
         return ("derive NON ATTRIBUABLE : la base n'a pas pu etre lue (git log "
                 "muet ou reference absente). Geste : %s" % geste)
     return "page a jour"
+
+
+def echapper(texte: str) -> str:
+    """Echappe un texte pour une commande de workflow GitHub (`::notice`).
+
+    `%`, CR et LF sont encodes ; le texte tient sur une seule ligne. Partage
+    par les deux detecteurs advisory du modele des pages a proprietaire (le
+    census Pyodide et les pages Lean derivees), qui parlent au runner par une
+    annotation : une definition, deux consommateurs (#30822).
+    """
+    return (texte.replace("%", "%25")
+                .replace("\r", "%0D")
+                .replace("\n", "%0A"))

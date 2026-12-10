@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-SemanticKernel
-pedagogical_count: 25
-breakdown: SemanticKernel=25
-maturity: BETA=20, TEMPLATE=3, DRAFT=2
+pedagogical_count: 26
+breakdown: SemanticKernel=26
+maturity: BETA=21, TEMPLATE=3, DRAFT=2
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Génération de texte](../Texte/README.md)
@@ -36,7 +36,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | 05 | [SK-5-VectorStores](05-SemanticKernel-VectorStores.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
 | 06 | [SK-6-ProcessFramework](06-SemanticKernel-ProcessFramework.ipynb) | Workflows, Orchestration, State | 40 min | — |
 | 07 | [SK-7-MultiModal](07-SemanticKernel-MultiModal.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
-| 08 | [SK-8-MCP](08-SemanticKernel-MCP.ipynb) | Model Context Protocol, Interopérabilité | 50 min | — |
+| 08 | [SK-8-MCP](08-SemanticKernel-MCP.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) |
 | 09 | [SK-9-Building-CLR](09-SemanticKernel-Building-CLR.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
 | 10 | [SK-10-NotebookMaker](10-SemanticKernel-NotebookMaker.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) · [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) |
 | 11 | [SK-11-A2A](11-SemanticKernel-A2A.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
@@ -48,6 +48,14 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | MCP et Semantic Kernel | [SK-8](08-SemanticKernel-MCP.ipynb) | [SK-8 C#](08-SemanticKernel-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
 
 ## Approfondissements
+
+### Autour de 08 — MCP
+
+Ces carnets approfondissent le palier 08 (MCP) sans être des étapes requises. Le carnet 08 branche un serveur MCP **local** via le transport `stdio` ; le carnet 08a consomme un serveur MCP **public distant** via le transport **Streamable HTTP** — le seul qui traverse un Jupyter sous Windows — sur le serveur data.gouv.fr, sans clé API.
+
+| Notebook | Apport | Prérequis | Durée |
+|----------|--------|-----------|-------|
+| [SK-8a-MCP-Remote-HTTP](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) | Transport Streamable HTTP : `initialize`/`tools/list`/`tools/call` à la main, agent `MCPStreamableHttpPlugin` déterministe sans LLM qui cite ses sources, comparaison MCP vs REST mesurée | [08](08-SemanticKernel-MCP.ipynb) ; réseau (aucune clé) | 45 min |
 
 ### Autour de 10 — NotebookMaker
 

@@ -188,6 +188,10 @@ def _git_archive_entries(root: Path, base: str) -> list[tuple[str, str, str]] | 
         proc = subprocess.run(
             [
                 "git",
+                # `core.quotePath=false` (#28809) : une entree deplacee dont
+                # le nom est accentue sortirait citee, donc non reconnue.
+                "-c",
+                "core.quotePath=false",
                 "-C",
                 str(root),
                 "diff",

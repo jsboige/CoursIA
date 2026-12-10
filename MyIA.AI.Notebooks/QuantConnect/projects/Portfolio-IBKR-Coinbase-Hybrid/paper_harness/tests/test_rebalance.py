@@ -94,6 +94,160 @@ def test_a_zero_target_sells_the_whole_holding_whatever_its_size():
     assert [(o.symbol, o.quantity) for o in orders] == [("B", -2)]
 
 
+def test_an_entry_under_the_band_is_bought():
+    # A line not held whose whole target (2 % of equity) is under a 3 % band:
+    # a rebalance would skip it, an entry must not (#30751).
+    orders = plan_orders({"A": 0.02, "B": 0.98}, {}, {"A": 100.0, "B": 100.0}, 100_000.0, band=3e-2)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", 20), ("B", 980)]
+    # A position recorded at zero is an entry too.
+    orders = plan_orders({"A": 0.02}, {"A": 0}, {"A": 100.0}, 100_000.0, band=3e-2)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", 20)]
+
+
+def test_an_entry_below_the_minimum_notional_is_still_skipped():
+    # Two shares = 200, under the 500 a broker would accept: the band exemption
+    # does not lift the minimum notional.
+    assert plan_orders({"A": 0.02}, {}, {"A": 100.0}, 10_000.0, band=3e-2, min_notional=500.0) == []
+
+
+def test_the_relative_band_scales_with_the_line():
+    # A 5 % line: target 50 shares of 10.0 out of 10 000. A 30 % relative band
+    # skips a trade under 150 and lets a larger one through, both ways.
+    kw = dict(prices={"A": 10.0}, equity=10_000.0)
+    assert plan_orders({"A": 0.05}, {"A": 45}, band_relative=0.3, **kw) == []
+    assert [o.quantity for o in plan_orders({"A": 0.05}, {"A": 30}, band_relative=0.3, **kw)] == [20]
+    assert plan_orders({"A": 0.05}, {"A": 60}, band_relative=0.3, **kw) == []
+    assert [o.quantity for o in plan_orders({"A": 0.05}, {"A": 65}, band_relative=0.3, **kw)] == [-15]
+    # The absolute 3 % band (300 here) is 60 % of this line: it skips the large gap too.
+    assert plan_orders({"A": 0.05}, {"A": 30}, band=3e-2, **kw) == []
+    # With both bands given, the larger threshold applies.
+    assert plan_orders({"A": 0.05}, {"A": 30}, band=3e-2, band_relative=0.3, **kw) == []
+
+
+def test_a_sell_inside_the_relative_band_can_still_fund_the_buys():
+    # Equity 10 000 = 600 in A + 5 000 in B + 4 400 cash. A is held 10 shares
+    # above its target (100 < 150 of a 30 % band on a 500 line): skipped by the
+    # band. Buying the 450 missing shares of B costs 4 500, 100 more than the
+    # cash, so the skipped sell of A is released to fund it.
+    args = ({"A": 0.05, "B": 0.95}, {"A": 60, "B": 500}, {"A": 10.0, "B": 10.0}, 10_000.0)
+    assert [(o.symbol, o.quantity) for o in plan_orders(*args, band_relative=0.3)] == [("B", 450)]
+    orders = plan_orders(*args, band_relative=0.3, cash=4_400.0)
+    assert [(o.symbol, o.quantity) for o in orders] == [("A", -10), ("B", 450)]
+
+
+@pytest.mark.parametrize("bad", [-0.1, float("nan"), float("inf")])
+def test_a_negative_or_non_finite_relative_band_is_refused(bad):
+    with pytest.raises(ValueError, match="band_relative"):
+        plan_orders({"A": 0.5}, {}, {"A": 10.0}, 1000.0, band_relative=bad)
+
+
+# Four lines of 25 % at 10.0 out of 10 000, a 30 % relative band (750 per line).
+# A is 300 above its target and B 200 below: both kept. C is 1 000 below:
+# outside the band. D is not held: an entry. Cash = 10 000 - 6 600 = 3 400.
+_FOUR = ({"A": 0.25, "B": 0.25, "C": 0.25, "D": 0.25}, {"A": 280, "B": 230, "C": 150},
+         {s: 10.0 for s in "ABCD"}, 10_000.0)
+
+
+def _plan(orders):
+    return [(o.symbol, o.quantity) for o in orders]
+
+
+def test_the_band_residual_goes_to_the_lines_that_trade():
+    # Off, C and D go to their 25 % target and the -100 the kept lines leave
+    # (300 above, 200 below) is not covered. On, the lines that trade share it:
+    # (1 - 0.28 - 0.23) / 2 = 24.5 % each, the exact band rule of #30699.
+    assert _plan(plan_orders(*_FOUR, band_relative=0.3)) == [("C", 100), ("D", 250)]
+    orders = plan_orders(*_FOUR, band_relative=0.3, redistribute_residual=True)
+    assert _plan(orders) == [("C", 95), ("D", 245)]
+    assert [o.target_weight for o in orders] == pytest.approx([0.245, 0.245])
+    held = {"A": 2_800.0, "B": 2_300.0, "C": 1_500.0, "D": 0.0}
+    for o in orders:
+        held[o.symbol] += o.notional if o.quantity > 0 else -o.notional
+    assert sum(held.values()) == pytest.approx(10_000.0)
+
+
+def test_the_band_residual_keeps_the_buys_within_the_cash():
+    # Off, the two buys (3 500) exceed the 3 400 of cash: the kept sell of A is
+    # released to fund them. On, the buys spend the 3 400 and A stays kept.
+    assert _plan(plan_orders(*_FOUR, band_relative=0.3, cash=3_400.0)) == [
+        ("A", -30), ("C", 100), ("D", 250)]
+    orders = plan_orders(*_FOUR, band_relative=0.3, cash=3_400.0, redistribute_residual=True)
+    assert _plan(orders) == [("C", 95), ("D", 245)]
+
+
+@pytest.mark.parametrize("kw", [{}, {"band": 0.0, "band_relative": 0.0}, {"min_notional": 500.0}])
+def test_without_a_band_the_residual_option_changes_nothing(kw):
+    assert plan_orders(*_FOUR, redistribute_residual=True, **kw) == plan_orders(*_FOUR, **kw)
+
+
+def test_the_band_residual_never_raises_the_total_exposure():
+    # Targets summing to 60 % (a volatility target, a scaled exposure): A is
+    # kept 500 below its 2 000, B and C are entries. They receive the 500 on
+    # top of their 2 000 each, and the planned total stays at 6 000.
+    args = ({"A": 0.2, "B": 0.2, "C": 0.2}, {"A": 150}, {s: 10.0 for s in "ABC"}, 10_000.0)
+    assert _plan(plan_orders(*args, band_relative=0.3)) == [("B", 200), ("C", 200)]
+    orders = plan_orders(*args, band_relative=0.3, redistribute_residual=True)
+    assert _plan(orders) == [("B", 225), ("C", 225)]
+    assert 1_500.0 + sum(o.notional for o in orders) == pytest.approx(6_000.0)
+
+
+def test_an_exit_alone_leaves_the_band_residual_in_cash():
+    # A is kept 200 below its target; B is an exit. No line with a positive
+    # target trades, so the plan is the one without the option.
+    args = ({"A": 0.5}, {"A": 480, "B": 100}, {"A": 10.0, "B": 10.0}, 10_000.0)
+    assert _plan(plan_orders(*args, band_relative=0.3, redistribute_residual=True)) == [("B", -100)]
+    assert plan_orders(*args, band_relative=0.3, redistribute_residual=True) == plan_orders(
+        *args, band_relative=0.3)
+
+
+def test_the_band_residual_scale_is_floored_at_zero():
+    # No cash: A and B are kept 500 above their 4 500 each. The entry C would
+    # need 1 000 the kept lines already hold, so it receives nothing rather
+    # than a negative target: (1 - 0.5 - 0.5) / 1 = 0.
+    args = ({"A": 0.45, "B": 0.45, "C": 0.1}, {"A": 500, "B": 500}, {s: 10.0 for s in "ABC"}, 10_000.0)
+    assert _plan(plan_orders(*args, band_relative=0.3)) == [("C", 100)]
+    assert plan_orders(*args, band_relative=0.3, redistribute_residual=True) == []
+
+
+# Four lines of 25 % at 10.0 out of 10 000. A and B are 700 below their 2 500,
+# C 600 below: all three kept by a 750 band. D is an entry and the only line
+# that trades: it would receive the whole 2 000 residual, scale 1.8 (#31150).
+_ONE_ENTRY = ({"A": 0.25, "B": 0.25, "C": 0.25, "D": 0.25}, {"A": 180, "B": 180, "C": 190},
+              {s: 10.0 for s in "ABCD"}, 10_000.0)
+
+
+@pytest.mark.parametrize("kw, capped", [
+    ({"band_relative": 0.3}, 325),               # 2 500 + 0.3 x 2 500
+    ({"band": 0.08}, 330),                       # 2 500 + 0.08 x 10 000
+    ({"band": 0.08, "band_relative": 0.3}, 330),  # the larger tolerance
+])
+def test_the_bounded_residual_stops_at_the_edge_of_the_line_band(kw, capped):
+    assert _plan(plan_orders(*_ONE_ENTRY, **kw)) == [("D", 250)]
+    assert _plan(plan_orders(*_ONE_ENTRY, redistribute_residual=True, **kw)) == [("D", 450)]
+    orders = plan_orders(*_ONE_ENTRY, redistribute_residual=True, bound_residual=True, **kw)
+    assert _plan(orders) == [("D", capped)]
+    assert orders[0].target_weight == pytest.approx(capped / 1_000)
+
+
+def test_the_bound_leaves_a_residual_under_the_edge_unchanged():
+    # In _FOUR the kept lines leave -100: scale 0.98, below the edge. The bound
+    # caps a boost, it never touches a scale below 1.
+    unbounded = plan_orders(*_FOUR, band_relative=0.3, redistribute_residual=True)
+    assert plan_orders(*_FOUR, band_relative=0.3, redistribute_residual=True,
+                       bound_residual=True) == unbounded
+
+
+@pytest.mark.parametrize("kw", [{}, {"band": 0.0, "band_relative": 0.0}, {"min_notional": 500.0}])
+def test_without_a_band_the_bounded_residual_changes_nothing(kw):
+    assert plan_orders(*_ONE_ENTRY, redistribute_residual=True, bound_residual=True,
+                       **kw) == plan_orders(*_ONE_ENTRY, **kw)
+
+
+def test_the_bound_alone_is_refused():
+    with pytest.raises(ValueError, match="bound_residual requires redistribute_residual"):
+        plan_orders(*_FOUR, band_relative=0.3, bound_residual=True)
+
+
 def test_plan_keeps_a_cash_reserve_for_fees():
     orders = plan_orders({"A": 1.0}, {}, {"A": 10.0}, equity=1000.0, cash_reserve=0.01)
     assert orders[0].quantity == 99

@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: b3c91c19ee2217bfad10f1f82a34a7392508b0a8
+csharp_sha: a9c6ba009617e1fd6eca71f6e5864fa21b6c3121
+content_python_sha: 9c6550093c4f28c5a9c2f3067839ab8a290ff75db3c6c9d90d1b362b31c7bb24
+content_csharp_sha: 6ae22be3497994ad133b1d81f3a06fa1f98e38f7c17028850ff473dc97e7eaea
+reason: 'Conversion du rendu TP3 G07 (PR #31027) : trois exercices resolus convertis
+  en exemples guides credites et trois exercices neufs avec indices, cote Python uniquement
+  ; le jumeau C# garde son contenu pedagogique, aucune mise a jour C# dans cette PR.
+  Contient aussi la reparation arviz>=1.0 (round_to=None) de la cellule de prevalence
+  hierarchique.'
+audit_kind: manual

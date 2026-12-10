@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: 9ec40a610cb43a99b949e97ee33f31055a32d1dd
+csharp_sha: fda9f85883067407728dc03b005b283e2dc4e919
+content_python_sha: 7e440d03b8eacaa315eaa384d17e34d021910b12a1222f0dcfcaf1beea1d7ad5
+content_csharp_sha: 0981522ba8c51164ced96edd198d16513aa495878a6cb4196e00595b7904c672
+reason: 'Rejeu firsthand des deux variantes du capstone RL-20 sur les sorties committes
+  de main : RLPT-00b mesure a 0,585 / 83,7 % / 11,4 points (les deux variantes portaient
+  0,574 / 82,1 % / 12,5) et RLPT-00 a 0,665 des deux cotes (le Python portait 0,657).
+  Les deux carnets ont ete re-executes sur leurs sources (Python : noyau python, C#
+  : noyau .net-csharp, 9/9 cellules, 0 erreur), les cellules de prose 11, 22, 23 et
+  26 alignees sur les colonnes mesurees, et les sorties committes des deux variantes
+  portent les memes valeurs.'
+audit_kind: measured
