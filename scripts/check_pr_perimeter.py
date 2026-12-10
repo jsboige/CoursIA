@@ -118,6 +118,30 @@ from pr_perimeter_assertion import (  # noqa: E402
     _word_form_is_indef_non_pr_subject,
 )
 
+# #31348 : le MASQUE des rubriques exclues (`_EXCLUDED_SCOPE_HEADING`,
+# `_strip_closed_inline_comments`, `_mask_excluded_sections`) et le
+# detecteur de fence dont il depend (`_fence_line_indices`) sortent dans
+# `scripts/ci/pr_perimeter_mask.py` : le cliquet de taille
+# `scripts/ci/script_size_ceilings.d/` redevient un signal utile.
+#
+# Le masque est RELU ici, depuis le module pur : une seule definition, deux
+# consommateurs -- jamais deux copies qui divergeraient.
+try:
+    from pr_perimeter_mask import (  # noqa: E402
+        _fence_line_indices,
+        _mask_excluded_sections,
+        # re-export : la suite de tests atteint le helper par l'organe.
+        _strip_closed_inline_comments,  # noqa: F401
+    )
+except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    from pr_perimeter_mask import (  # noqa: E402
+        _fence_line_indices,
+        _mask_excluded_sections,
+        _strip_closed_inline_comments,  # noqa: F401
+    )
+
+
 # Keys whose direction is known by construction. value: "lower" means a lower
 # number is tighter (sorry-baseline: accepting MORE sorries = looser);
 # "higher" means a higher number is tighter (a density floor).
@@ -559,62 +583,6 @@ def _markers_all_quoted(line: str) -> bool:
     return True
 
 
-def _fence_line_indices(text: str) -> tuple[set[int], int | None]:
-    """Return (in_fence_indices, orphan_opener_line).
-
-    The set contains the 0-based indices of lines that sit INSIDE a markdown
-    fence. The int is the 0-based index of the orphan opener line -- the
-    delimiter that was opened but never closed, so the fence runs to EOF --
-    and None when every fence is closed (#11723). In CommonMark terms the
-    fence running to EOF is the correct rendering behaviour (and what GitHub
-    does), but it has a perverse downstream consequence: every line after
-    the orphan opener is excluded from the scan, and the gate becomes a
-    silent no-op for the rest of the body. Localizing the opener lets
-    `--scan-thread` distinguish "no candidates found" from "no candidates
-    read" AND point the author at the exact line to close, which is exactly
-    the false-negative shape #11678's founder case measured.
-
-    Mirrors the existing _quote_spans exemption idea: a fence is transcription,
-    never an author's own claim. Workers document their L898 cross-lane
-    verification in fences (command output verbatim), and that transcription
-    carries file counts ("0 fichiers en commun") that would otherwise be
-    mis-extracted as authorial perimeter assertions. Issue #11670 founder
-    case: PR #11664 body contains L898 proof in a fenced block; the line
-    "0 fichiers en commun avec les autres PR" sits inside the fence without
-    the fence delimiters on the line itself, so the line-level scanner used
-    by `--scan-thread` would otherwise surface it. The check is line-based
-    and O(n) once per text.
-
-    Fence delimiters are lines starting with three or more backticks OR
-    three or more tildes. The closing delimiter matches either family.
-    Delimiter lines themselves are NOT in the returned set (only the lines
-    they enclose).
-    """
-    indices: set[int] = set()
-    in_fence = False
-    orphan_opener: int | None = None
-    for idx, raw_line in enumerate(text.splitlines()):
-        stripped = raw_line.lstrip()
-        # A closing delimiter closes the fence BEFORE we record this line:
-        # the delimiter itself is not part of the fenced body.
-        if in_fence and (stripped.startswith("`" * 3) or stripped.startswith("~" * 3)):
-            in_fence = False
-            orphan_opener = None
-            continue
-        if not in_fence:
-            # Open the fence on the next iteration.
-            if (stripped.startswith("`" * 3) and len(stripped) >= 3) or (
-                stripped.startswith("~" * 3) and len(stripped) >= 3
-            ):
-                in_fence = True
-                orphan_opener = idx
-            continue
-        # We're inside a fence (opening was on a previous line, no closing on
-        # this one). Add this line to the set.
-        indices.add(idx)
-    return indices, orphan_opener
-
-
 def _paragraph_prefix(text: str, idx: int) -> str:
     """#13335: the markdown paragraph ABOVE line `idx` -- contiguous non-empty
     lines joined by newlines, read top-down. A blank line is a paragraph
@@ -662,10 +630,12 @@ def _paragraph_block(text: str, idx: int) -> str:
     return "\n".join(l.strip() for l in lines[low:hi + 1])
 
 
-def _extract_line_candidates(text: str) -> list[tuple[int, str]]:
+def _extract_line_candidates(text: str, *, masked: bool = False) -> list[tuple[int, str]]:
     """Index-carrying core of extract_perimeter_assertions: returns
     (line_index, stripped_line) pairs so callers can re-attach body context
     (#13335 paragraph prefix) without re-parsing."""
+    if not masked:
+        text = _mask_excluded_sections(text)
     fence_indices, _unterminated = _fence_line_indices(text)
     candidates: list[tuple[int, str]] = []
     for idx, raw_line in enumerate(text.splitlines()):
@@ -735,21 +705,24 @@ def extract_perimeter_assertions_with_context(text: str) -> list[tuple[str, str]
     """#13335: candidates paired with their enclosing paragraph prefix, for
     wrap-invariant classification. Same candidate set as
     extract_perimeter_assertions -- only the context differs."""
+    text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
-def extract_perimeter_assertions_with_block(text: str) -> list[tuple[str, str, str]]:
+def extract_perimeter_assertions_with_block(text: str, *, _masked: bool = False) -> list[tuple[str, str, str]]:
     """#13791: candidates paired with (paragraph prefix, enclosing paragraph
     BLOCK). The block extends the #13335 prefix to the lines BELOW the
     candidate -- the unit an additive enumeration ("- 1 fichier modifie" /
     "- 1 fichier de test modifie" on two bullets, founder #13736) spans.
     Same candidate set; only the carried context differs."""
+    if not _masked:
+        text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx), _paragraph_block(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
@@ -1649,12 +1622,13 @@ def select_candidates(
             _, opener = _fence_line_indices(body)
             if opener is not None:
                 orphan_opener = opener
+        masked_body = _mask_excluded_sections(body)
         body_candidates = [
             Candidate(
                 text, item["kind"], item["author"], "body",
-                context=ctx, block=blk, body_text=body,
+                context=ctx, block=blk, body_text=masked_body,
             )
-            for text, ctx, blk in extract_perimeter_assertions_with_block(body)
+            for text, ctx, blk in extract_perimeter_assertions_with_block(masked_body, _masked=True)
         ]
         if n_files is not None and any(
             not _is_incidental_assertion(c.text, c.context)

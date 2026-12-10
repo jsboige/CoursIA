@@ -1,0 +1,14 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: 8b4f08154d5f58b35c4698678e1c80bbb365c5dc
+csharp_sha: c9b6ac2c723e96b24972139defe500b6e46ed298
+content_python_sha: e7e5867662cfce86e5fe4e328f5c50c454dd588d3dda53393dc85a6eb705ac91
+content_csharp_sha: e0515b031d11fd12128bab3d1471fd5e5327a2814433bea5ee8f73ef8353aa41
+reason: 'Rebaseline final apres reparation de l''ecriture MCP de la cellule 6 (source
+  reecrite en lignes reelles, en-tete ''## 3.'' retrouve, scan_cell_ordering.py 0
+  finding). Le contenu pedagogique est celui de l''edition precedente : la precision
+  du renvoi cryptarithme (TWO+TWO=FOUR = enonce du deck, pose comme exercice dans
+  Z3-10 ; SEND+MORE=MONEY = enonce que Z3-10 resout et dont il prouve l''unicite)
+  et la section 5ter (18 solutions / 102 noeuds sans rupture contre 6 solutions /
+  34 noeuds avec WA fixee) sont inchanges. Aucun changement de code ni de sortie.'
+audit_kind: manual

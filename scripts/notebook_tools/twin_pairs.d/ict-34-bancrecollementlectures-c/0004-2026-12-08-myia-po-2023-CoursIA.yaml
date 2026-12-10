@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 791c6cb67ea55b86fe8d4dfc85f35f43a00d7fe6
+csharp_sha: 47ce8a579ee5167837294cb205c7bc7c34b2dfd1
+content_python_sha: b05260a9b6cc3577e96ca38764b289f8bfd4bac4b260c0f0b0af4689e7f7a081
+content_csharp_sha: d9d9a0f8779b2fddbbb447ca16606610880ed734a86be3247461fd685ea7f4fe
+reason: 'Lecture des deux cotes (audit manuel) pour la re-attestation apres deux modifications
+  markdown du seul cote Python. Depuis le blob Python atteste le 2026-12-05 (8cbb4aa4cd51)
+  : seules les cellules markdown 0, 6, 9, 12 et 25 ont change -- six phrases de prose
+  alignees sur les sorties par #30604 (df9c8c79b94), portees par le jumeau C# a l''identique
+  (cellules 6, 12, 25) ou a un mot pres (cellule 9) ; et la ligne de navigation de
+  la cellule 0 (lien entrant Version C#). Les neuf cellules de code, leurs sources,
+  leurs sorties et leurs numeros d''execution (1 a 9) sont identiques au blob atteste
+  ; le jumeau C# n''a pas bouge (blob 47ce8a579ee5, 9 cellules de code, 0 erreur).
+  Ecart de prose residuel en cellule 9, sans effet sur les valeurs : le jumeau C#
+  ecrit ''sur-vocent'' pour ''sur-votent''.'
+audit_kind: manual
