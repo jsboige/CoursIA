@@ -130,7 +130,7 @@ Le [jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) pilote le vrai
 
 ### Notebook 2 - Fonctionnalités avancées
 
-Le [jumeau C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) pilote le même moteur Stable-Baselines3 depuis .NET par un pont Python.NET : les wrappers, la sauvegarde/chargement, les environnements vectorisés et les callbacks sont écrits en C#, l'algorithme et l'environnement restant ceux de la bibliothèque. Il use `DummyVecEnv` en lieu de `SubprocVecEnv`, qui deadlocks à travers le pont.
+Le [jumeau C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) pilote le même moteur Stable-Baselines3 depuis .NET par un pont Python.NET : les wrappers, la sauvegarde/chargement, les environnements vectorisés et les callbacks sont écrits en C#, l'algorithme et l'environnement restant ceux de la bibliothèque. Il utilise `DummyVecEnv` en lieu de `SubprocVecEnv`, qui se suspend à travers le pont.
 
 | Section | Contenu |
 |---------|---------|
