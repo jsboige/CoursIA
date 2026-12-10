@@ -1,0 +1,1575 @@
+{
+  "total_gh_calls": 171,
+  "by_phase": {
+    "amont": 80,
+    "boucle_tirage": 91
+  },
+  "by_subphase": {
+    "autre_amont": 124,
+    "chargement_pool": 3,
+    "lecture_claims": 42,
+    "reseau_prs_mergees": 2
+  },
+  "by_shape": {
+    "gh api --method": 7,
+    "gh api --paginate": 4,
+    "gh api graphql": 21,
+    "gh api repos/jsboige/CoursIA/issues?state=open&sort=updated&direction=desc&per_page=30": 1,
+    "gh api search/issues?q=repo:jsboige/CoursIA+type:issue+state:open&per_page=1": 1,
+    "gh issue list --search": 1,
+    "gh issue view": 17,
+    "gh pr list --search": 95,
+    "gh pr view": 23,
+    "gh repo view": 1
+  },
+  "by_caller": {
+    "_fetch_pr_files": 14,
+    "_gh": 8,
+    "_newest_remote_issue_update": 1,
+    "_pr_last_lane_activity": 9,
+    "_reopen_events": 1,
+    "_run_bounded": 25,
+    "fetch_raw": 1,
+    "latest_claim_stamp": 17,
+    "measure_open_issue_count": 1,
+    "merged_pr_signal": 45,
+    "open_cover_signal": 45,
+    "run_gh": 4
+  },
+  "by_probe": {
+    "-": 80,
+    "_reopen_events": 1,
+    "merged_pr_signal": 45,
+    "open_cover_signal": 45
+  },
+  "by_issue": {
+    "-": 170,
+    "29532": 1
+  },
+  "loop_calls": [
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29532,
+      "shape": "gh api --paginate",
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_delivery_event_from_comments",
+        "delivery_event",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "merged_pr_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "merged_pr_signal",
+        "counted_merged_pr_probe",
+        "delivered_signal_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    },
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "open_cover_signal",
+      "issue": null,
+      "shape": "gh pr list --search",
+      "stack": [
+        "open_cover_signal",
+        "open_cover_signal_complete",
+        "counted_cover_probe",
+        "open_cover_reason",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    }
+  ],
+  "lane": "myia-ai-01:CoursIA-2",
+  "grains": 50,
+  "legacy": true,
+  "neutralised": [
+    "merged_prs_index",
+    "_precharge_reopen_events",
+    "_complete_open_prs"
+  ],
+  "injection": {},
+  "picker_argv": [
+    "--diagnostic",
+    "--belt",
+    "--json",
+    "--grains",
+    "50",
+    "--lane",
+    "myia-ai-01:CoursIA-2",
+    "--no-check-claims"
+  ],
+  "picker_rc": 0,
+  "duration_s": 275.0,
+  "generated_at_utc": "2026-12-10T06:26:19Z"
+}

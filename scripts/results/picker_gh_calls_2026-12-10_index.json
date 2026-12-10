@@ -1,0 +1,111 @@
+{
+  "total_gh_calls": 97,
+  "by_phase": {
+    "amont": 96,
+    "boucle_tirage": 1
+  },
+  "by_subphase": {
+    "autre_amont": 38,
+    "chargement_pool": 3,
+    "garde_rouge_wip": 17,
+    "lecture_claims": 31,
+    "reseau_prs_mergees": 2,
+    "reseau_prs_ouvertes": 2,
+    "reseau_reouverture": 4
+  },
+  "by_shape": {
+    "gh api --method": 7,
+    "gh api --paginate": 8,
+    "gh api graphql": 25,
+    "gh api repos/jsboige/CoursIA": 1,
+    "gh api repos/jsboige/CoursIA/actions/workflows/scripts-tests.yml/runs?branch=main&event=push&status=completed&per_page=10": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148838761494/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148838761993/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148866397116/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148869878801/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148890611565/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148912726677/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148912726838/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148918823630/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148920940270/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148920940308/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148929940530/annotations": 1,
+    "gh api repos/jsboige/CoursIA/check-runs/148942904856/annotations": 1,
+    "gh api repos/jsboige/CoursIA/issues/31433/timeline": 1,
+    "gh api search/issues?q=repo:jsboige/CoursIA+type:issue+state:open&per_page=1": 1,
+    "gh issue list": 1,
+    "gh issue list --search": 1,
+    "gh issue view": 17,
+    "gh pr list": 1,
+    "gh pr list --search": 5,
+    "gh pr view": 15,
+    "gh repo view": 1
+  },
+  "by_caller": {
+    "<lambda>": 3,
+    "_fetch_pr_files": 14,
+    "_gh": 8,
+    "_gh_json": 2,
+    "_reopen_events": 5,
+    "_run_bounded": 28,
+    "fetch_main_head_probe": 1,
+    "fetch_raw": 2,
+    "latest_claim_stamp": 17,
+    "measure_open_issue_count": 1,
+    "read_annotations": 12,
+    "run_gh": 4
+  },
+  "by_probe": {
+    "-": 92,
+    "_reopen_events": 5
+  },
+  "by_issue": {
+    "-": 91,
+    "17284": 1,
+    "17578": 1,
+    "17712": 1,
+    "29532": 1,
+    "31433": 1,
+    "7291": 1
+  },
+  "loop_calls": [
+    {
+      "phase": "boucle_tirage",
+      "subphase": "autre_amont",
+      "probe": "_reopen_events",
+      "issue": 29532,
+      "shape": "gh api --paginate",
+      "stack": [
+        "_reopen_events",
+        "_delivery_voided_by_reopen",
+        "_delivery_event_from_comments",
+        "delivery_event",
+        "belt_pick_with_replacements",
+        "main",
+        "main",
+        "<module>"
+      ]
+    }
+  ],
+  "lane": "myia-ai-01:CoursIA-2",
+  "grains": 50,
+  "legacy": false,
+  "neutralised": [],
+  "injection": {
+    "index_file": ".tmp/merged_corpus_90d.json",
+    "corpus_size": 10530
+  },
+  "picker_argv": [
+    "--diagnostic",
+    "--belt",
+    "--json",
+    "--grains",
+    "50",
+    "--lane",
+    "myia-ai-01:CoursIA-2",
+    "--no-check-claims"
+  ],
+  "picker_rc": 0,
+  "duration_s": 323.3,
+  "generated_at_utc": "2026-12-10T06:21:42Z"
+}
