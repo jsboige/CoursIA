@@ -12,12 +12,19 @@ sont pures ou ne lisent que le disque, le générateur ne fait que de la mise en
 forme. Le bloc a été extrait quand le générateur a franchi le plafond des
 800 lignes du cliquet de taille des scripts (#26364) — le voici sous ce
 plafond, et le générateur aussi.
+
+Depuis #31419, le module porte aussi le RELEVÉ des trous d'introduction et
+des ponts manquants du graphe des prérequis, avec son mode DELTA (base contre
+tête) et son interface en ligne de commande. L'organe reste ici, dans le
+module qui possède déjà la sémantique de la taxonomie : c'est la règle
+organ-first qui l'impose, pas un choix de commodité.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -318,3 +325,390 @@ def real_inventory(series: dict, root: Path = REPO_ROOT) -> set[str]:
     }
     real |= {n for n in relocated if (root / n).is_file()}
     return real
+
+
+# ------------------------------------------- trous d'introduction, ponts (#31419) --
+#
+# Le graphe des prérequis porte deux propriétés que la page publiée ne dit
+# pas : l'arc est-il RÉELLEMENT orienté (un carnet n'exige-t-il pas une notion
+# qu'aucun carnet précédent n'enseigne ?) et les séries sont-elles reliées là
+# où elles parlent de la même chose ?
+#
+# Le relevé est ADVISORY : il constate, il ne corrige pas. Combler un trou
+# d'introduction, c'est déplacer un contenu d'un carnet vers un autre — un
+# geste pédagogique qui appartient à la série concernée, pas à un garde.
+
+def normalize_label(label: str) -> str:
+    """Normalise un libellé de notion : casse et espaces.
+
+    La comparaison de deux notions se fait sur leur nom canonique, pas sur
+    leur identifiant : deux taxonomies indépendantes donnent des UUID
+    différents à la même notion.
+    """
+    return " ".join((label or "").strip().lower().split())
+
+
+def arc_positions(series_list: list[dict]) -> dict[str, tuple[str, tuple[int, ...]]]:
+    """Position de chaque carnet dans l'arc narratif : (série, clé décimale).
+
+    La clé est le `decimal_path` de l'arbre de la série, comparé
+    NUMÉRIQUEMENT (`dec_key`) : `1.10` vient après `1.2`, ce qu'un tri de
+    chaînes inverserait.
+    """
+    arc: dict[str, tuple[str, tuple[int, ...]]] = {}
+    for series in series_list:
+        for entry in tree_notebooks(series):
+            path = (entry.get("repository_path") or "").replace("\\", "/")
+            if path:
+                arc[path] = (series["key"], dec_key(entry.get("decimal_path")))
+    return arc
+
+
+def concept_producers(series_list: list[dict]) -> dict[str, set[str]]:
+    """Concept id → carnets qui l'enseignent (toutes séries confondues)."""
+    producers: dict[str, set[str]] = {}
+    for series in series_list:
+        for concept_id, notebooks in (series.get("taught") or {}).items():
+            bucket = producers.setdefault(concept_id, set())
+            for notebook in notebooks:
+                bucket.add(notebook.replace("\\", "/"))
+    return producers
+
+
+def series_labels(series_list: list[dict]) -> dict[str, list[tuple[str, str]]]:
+    """Notion normalisée → [(série, concept id)] pour les notions partagées."""
+    index: dict[str, list[tuple[str, str]]] = {}
+    for series in series_list:
+        for concept in series["concepts"]:
+            label = normalize_label(concept.get("label_fr"))
+            if label and concept.get("id"):
+                index.setdefault(label, []).append((series["key"], concept["id"]))
+    return index
+
+
+def bridge_coverage(bridges: list[dict]) -> set[tuple[str, str, str]]:
+    """Couples (série A, série B, concept id) reliés par un pont.
+
+    Le pont est symétrique : une notion de X citée dans un carnet de Y relie
+    les deux séries dans les deux sens.
+    """
+    coverage: set[tuple[str, str, str]] = set()
+    for bridge in bridges:
+        source, target = bridge["from_key"], bridge["to_key"]
+        notion = bridge["notion_id"]
+        coverage.add((source, target, notion))
+        coverage.add((target, source, notion))
+    return coverage
+
+
+def introduction_gaps(
+    series_list: list[dict],
+    by_id: dict,
+    by_path: dict,
+) -> list[dict]:
+    """Relève les trous d'introduction de l'arc narratif.
+
+    Pour chaque concept consommé dans un carnet, on regarde ses prérequis
+    déclarés. Un prérequis est un trou quand AUCUN carnet ANTÉRIEUR de la
+    même série ne l'enseigne, et que le carnet lui-même ne l'enseigne pas non
+    plus (prérequis auto-déclaré : le carnet pose et consomme le concept,
+    ce n'est pas un trou d'arc).
+
+    La taxonomie déclare ses prérequis à l'intérieur d'une série : un
+    prérequis d'une autre série n'existe pas dans le corpus (mesure au
+    10/12/2026 : 1415 références, 0 inter-séries). Le rapprochement se fait
+    donc sur l'arc de la série du consommateur.
+    """
+    arc = arc_positions(series_list)
+    producers = concept_producers(series_list)
+    gaps: list[dict] = []
+
+    for series in series_list:
+        for concept in series["concepts"]:
+            concept_id = concept.get("id")
+            if not concept_id:
+                continue
+            consumers = sorted(
+                path.replace("\\", "/")
+                for path in (series.get("taught") or {}).get(concept_id, {})
+            )
+            for reference in concept.get("prerequisites") or []:
+                target = by_id.get(reference) or by_path.get(reference)
+                if target is None:
+                    continue
+                target_series, target_concept = target
+                sources = producers.get(target_concept["id"], set())
+                if not sources:
+                    continue
+                for consumer in consumers:
+                    position = arc.get(consumer)
+                    if position is None:
+                        continue
+                    consumer_series, consumer_key = position
+                    if consumer_series != series["key"]:
+                        continue
+                    earlier = [
+                        path
+                        for path in sources
+                        if path in arc
+                        and arc[path][0] == consumer_series
+                        and arc[path][1] < consumer_key
+                    ]
+                    if earlier:
+                        continue
+                    if consumer in sources:
+                        continue  # prérequis auto-déclaré : pas un trou d'arc
+                    later = sorted(
+                        path
+                        for path in sources
+                        if path in arc
+                        and arc[path][0] == consumer_series
+                        and arc[path][1] > consumer_key
+                    )
+                    elsewhere = sorted(
+                        path for path in sources if arc.get(path, ("", ()))[0] != consumer_series
+                    )
+                    gaps.append(
+                        {
+                            "kind": "gap_introduction",
+                            "serie": series["key"],
+                            "carnet": consumer,
+                            "concept": concept.get("label_fr") or concept_id,
+                            "prereq": target_concept.get("label_fr") or target_concept["id"],
+                            "prereq_serie": target_series["key"],
+                            "producteurs_anterieurs": len(earlier),
+                            "producteurs_posterieurs": len(later),
+                            "producteurs_autres_series": len(elsewhere),
+                            "candidat_introduction": later[0] if later else "",
+                        }
+                    )
+    gaps.sort(
+        key=lambda g: (
+            g["serie"],
+            g["carnet"],
+            g["concept"],
+            g["prereq"],
+        )
+    )
+    return gaps
+
+
+def missing_bridges(
+    series_list: list[dict],
+    bridges: list[dict],
+) -> list[dict]:
+    """Relève les ponts manquants entre séries.
+
+    Deux séries traitent la même notion sans alignement (`matches`) ni renvoi
+    (citation croisée) : le graphe des prérequis ne peut alors pas relier
+    les deux arcs, et le lecteur ne voit pas que les deux séries parlent du
+    même objet.
+    """
+    coverage = bridge_coverage(bridges)
+    index = series_labels(series_list)
+    missing: list[dict] = []
+
+    for label, entries in sorted(index.items()):
+        series_keys = {series_key for series_key, _ in entries}
+        if len(series_keys) < 2:
+            continue
+        linked = False
+        for left in series_keys:
+            for right in series_keys:
+                if left >= right:
+                    continue
+                if any(
+                    (left, right, concept_id) in coverage
+                    for concept_id in {cid for _, cid in entries}
+                ):
+                    linked = True
+        if linked:
+            continue
+        missing.append(
+            {
+                "kind": "pont_manquant",
+                "notion": label,
+                "series": sorted(series_keys),
+                "conceptes": [
+                    {"serie": series_key, "id": concept_id}
+                    for series_key, concept_id in sorted(entries)
+                ],
+            }
+        )
+    return missing
+
+
+def gap_survey(
+    series_list: list[dict] | None = None,
+    by_id: dict | None = None,
+    by_path: dict | None = None,
+    bridges: list[dict] | None = None,
+) -> dict:
+    """Relevé complet : trous d'introduction et ponts manquants."""
+    if series_list is None:
+        series_list, by_id, by_path = load_series()
+    if bridges is None:
+        bridges = derive_notion_bridges(series_list, by_id)
+    gaps = introduction_gaps(series_list, by_id, by_path)
+    missing = missing_bridges(series_list, bridges)
+    return {
+        "series": [series["key"] for series in series_list],
+        "concepts": sum(len(series["concepts"]) for series in series_list),
+        "ponts_existants": len(bridges),
+        "trous_introduction": gaps,
+        "ponts_manquants": missing,
+        "total": len(gaps) + len(missing),
+    }
+
+
+def gap_key(row: dict) -> tuple[str, str, str, str]:
+    """Clé stable d'un trou : série, carnet, concept, prérequis."""
+    return (row["serie"], row["carnet"], row["concept"], row["prereq"])
+
+
+def bridge_key(row: dict) -> tuple[str, tuple[str, ...]]:
+    """Clé stable d'un pont manquant : notion, tuple des séries."""
+    return (row["notion"], tuple(row["series"]))
+
+
+def gap_delta(base: dict, head: dict) -> dict:
+    """Compare deux relevés : ce que la PR INTRODUIT et ce qu'elle COMBLE.
+
+    Le delta borne la dette au périmètre de la PR : un trou déjà présent sur
+    la base n'est pas reproché à la PR qui le laisse en place. C'est la
+    propriété qui rend le verdict signalable sans être un blocage.
+    """
+    base_gaps = {gap_key(row) for row in base.get("trous_introduction", [])}
+    head_gaps = {gap_key(row) for row in head.get("trous_introduction", [])}
+    base_bridges = {bridge_key(row) for row in base.get("ponts_manquants", [])}
+    head_bridges = {bridge_key(row) for row in head.get("ponts_manquants", [])}
+    return {
+        "mode": "delta",
+        "introduits": sorted(head_gaps - base_gaps),
+        "combles": sorted(base_gaps - head_gaps),
+        "ponts_manquants_introduits": sorted(head_bridges - base_bridges),
+        "ponts_manquants_combles": sorted(base_bridges - head_bridges),
+    }
+
+
+def _gap_line(row: dict) -> str:
+    return (
+        f"trou d'introduction : {row['serie']} :: {row['carnet']} "
+        f":: concept « {row['concept']} » requiert « {row['prereq']} » "
+        f"(série {row['prereq_serie']}) sans producteur antérieur "
+        f"({row['producteurs_anterieurs']} antérieur(s), "
+        f"{row['producteurs_posterieurs']} postérieur(s), "
+        f"{row['producteurs_autres_series']} autre(s) série(s))"
+    )
+
+
+def _bridge_line(row: dict) -> str:
+    return (
+        f"pont manquant : notion « {row['notion']} » traitée par "
+        f"{', '.join(row['series'])} sans alignement ni renvoi"
+    )
+
+
+def render_gap_survey(survey: dict) -> str:
+    """Rendu texte du relevé, lisible dans un check advisory."""
+    lines = [
+        "[curriculum-prereq-gaps] relevé des trous d'introduction et ponts manquants",
+        f"séries : {len(survey['series'])} "
+        f"({', '.join(survey['series'])})",
+        f"concepts : {survey['concepts']} | ponts existants : "
+        f"{survey['ponts_existants']}",
+        f"trous d'introduction : {len(survey['trous_introduction'])}",
+        f"ponts manquants : {len(survey['ponts_manquants'])}",
+    ]
+    for row in survey["trous_introduction"]:
+        lines.append("  " + _gap_line(row))
+    for row in survey["ponts_manquants"]:
+        lines.append("  " + _bridge_line(row))
+    if not survey["total"]:
+        lines.append("  (aucun trou d'introduction, aucun pont manquant)")
+    return "\n".join(lines) + "\n"
+
+
+def render_gap_delta(delta: dict) -> str:
+    """Rendu texte du delta base/tête."""
+    lines = [
+        "[curriculum-prereq-gaps] delta base/tête : "
+        f"{len(delta['introduits'])} trou(s) introduit(s), "
+        f"{len(delta['combles'])} comblé(s), "
+        f"{len(delta['ponts_manquants_introduits'])} pont(s) manquant(s) "
+        f"introduit(s), "
+        f"{len(delta['ponts_manquants_combles'])} pont(s) manquant(s) comblé(s)"
+    ]
+    for key in delta["introduits"]:
+        lines.append("  introduit : " + " :: ".join(key))
+    for key in delta["combles"]:
+        lines.append("  comble : " + " :: ".join(key))
+    return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------------ interface --
+
+def main(argv: list[str] | None = None) -> int:
+    """Interface en ligne de commande du relevé (#31419).
+
+    Deux modes :
+
+    - `--gaps` : le census de l'arbre courant ;
+    - `--gaps-delta BASE HEAD` : la comparaison de deux relevés JSON (mode
+      delta de la voie rapide : base contre tête de PR).
+
+    En mode `--json`, la sortie standard porte le JSON et RIEN D'AUTRE : la
+    voie rapide capture la sortie standard du garde comme charge utile de la
+    phase base / phase tête. Un message sur stderr suffirait à le polluer.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "Relève les trous d'introduction et les ponts manquants du graphe "
+            "des prérequis (#31419) -- advisory, non bloquant."
+        )
+    )
+    parser.add_argument(
+        "--gaps",
+        action="store_true",
+        help="relever les trous d'introduction et les ponts manquants",
+    )
+    parser.add_argument(
+        "--gaps-delta",
+        nargs=2,
+        metavar=("BASE_JSON", "HEAD_JSON"),
+        default=None,
+        help="comparer deux relevés JSON (mode delta base/tête)",
+    )
+    parser.add_argument("--json", action="store_true", help="écrire le relevé en JSON")
+    args = parser.parse_args(argv if argv is not None else sys.argv[1:])
+
+    if args.gaps_delta:
+        base_path, head_path = args.gaps_delta
+        base = json.loads(Path(base_path).read_text(encoding="utf-8"))
+        head = json.loads(Path(head_path).read_text(encoding="utf-8"))
+        delta = gap_delta(base, head)
+        if args.json:
+            print(json.dumps(delta, ensure_ascii=False, indent=2))
+        else:
+            sys.stdout.write(render_gap_delta(delta))
+        # Un trou INTRODUIT par la PR est un signal ; un trou hérité de la
+        # base ne l'est pas (verdict borné au delta).
+        introduced = len(delta["introduits"]) + len(delta["ponts_manquants_introduits"])
+        return 1 if introduced else 0
+
+    if not args.gaps:
+        parser.print_help()
+        return 0
+
+    survey = gap_survey()
+    if args.json:
+        print(json.dumps(survey, ensure_ascii=False, indent=2))
+    else:
+        sys.stdout.write(render_gap_survey(survey))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
