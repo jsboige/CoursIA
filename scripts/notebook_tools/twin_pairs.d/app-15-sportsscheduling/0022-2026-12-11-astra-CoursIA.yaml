@@ -1,9 +1,9 @@
 date: '2026-12-11'
 by: astra:CoursIA
-python_sha: aa347533dea2916ec3d795d9d54fbe25d7dc88c7
-csharp_sha: c6757d288da1a43faedf751a11c4b83c36e90a73
-content_python_sha: de8b4a88843d43df9a1cc7750a00040e934fc6aa4732f7d27520d79f9db59a0d
-content_csharp_sha: 65abd93e75fca0b34c9252073ef745165f8ec5a2a4c5c97bcd21bf24b904738e
+python_sha: 5ce935c0853b8179142d222840786a22e44bd5ef
+csharp_sha: 9aef144b884e6f2f577c3211bf781feeac108a71
+content_python_sha: a3c12bafab9e6c6a625004f4cbcdb1810db2ff82d9b9485400797761882a6feb
+content_csharp_sha: d06aceac101f923b93357b5e9da00db2af81a662fa5df410374fb098ee2d3e2e
 reason: Les deux noyaux utilisent les mêmes centroïdes communaux de 2026. Rejeu MCP
   de 23 cellules Python et 15 cellules C#, quatre figures vérifiées de chaque côté.
   À six villes, 13 distances entières sur 15 changent, et le total passe de 7 390
@@ -11,5 +11,8 @@ reason: Les deux noyaux utilisent les mêmes centroïdes communaux de 2026. Reje
   En aller-retour à quatre villes, chaque équipe visite chaque adversaire une fois
   et le total passe de 5 840 à 5 854 km. Contrôle des sept calendriers imprimés, des
   24 résolutions C# et de la lecture des scores TV. ScottPlot 5.0.55 et son rendu
-  HTML sont conservés.
+  HTML sont conservés. Les deux lectures du benchmark distinguent les variables initialisées,
+  le temps limité de la recherche et le statut du solveur. Les programmes, les sorties
+  publiées et les huit figures sont identiques à la tête précédente 6bc27c2c8a. La
+  normalisation C# y avait retiré la bannière de découverte du noyau.
 audit_kind: manual
