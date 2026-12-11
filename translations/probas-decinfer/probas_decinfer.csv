@@ -223,43 +223,47 @@ La transitivite est preservee car :
 - Donc A ≻ C (10 > 7), ce qui est verifie
 
 > **Note technique** : L'indifference B ~ C illustre un point subtil de la théorie. Avec une utilite concave (sqrt), la loterie B a le même attrait que le montant certain C = 49, bien que E[B] = 98 >> 49. C'est exactement l'**aversion au risque** : l'agent prefere 49 certain a une esperance de 98 avec risque.",,,,,,,,467731efb4eb87d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,5a1fd559,code,fr,c6f7e3153d55e6b4,"// Exercice : Verification de l'axiome d'independance
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,5a1fd559,code,fr,d9e945f6b7678baa,"// Exercice 1 : axiome d'independance
 
-// TODO 1 : Definir trois loteries et une fonction d'utilite
-// Indice : var A = new Loterie<double>((1.0, 100));
-//          var B = new Loterie<double>((0.5, 150), (0.5, 50));
-//          var C = new Loterie<double>((1.0, 30));
+var A = new Loterie<double>((1.0, 100));
+var B = new Loterie<double>((0.5, 150), (0.5, 50));
+var C = new Loterie<double>((1.0, 30));
 
-// TODO 2 : Verifier que A > B avec votre fonction d'utilite
-// Indice : utilisez UtiliteEsperee(Loterie, U) definie precedemment
+// loteries composees : 0.6*A + 0.4*C et 0.6*B + 0.4*C
+var L1 = new Loterie<double>((0.6, 100), (0.4, 30));
+var L2 = new Loterie<double>((0.3, 150), (0.3, 50), (0.4, 30));
 
-// TODO 3 : Construire les loteries composees L1 et L2
-// L1 = [0.6:A, 0.4:C] => Loterie avec outcomes de A (prob x0.6) et de C (prob x0.4)
-// L2 = [0.6:B, 0.4:C] => Loterie avec outcomes de B (prob x0.6) et de C (prob x0.4)
+void Tester(string nom, Func<double, double> U)
+{
+    double uA = UtiliteEsperee(A, U);
+    double uB = UtiliteEsperee(B, U);
+    double u1 = UtiliteEsperee(L1, U);
+    double u2 = UtiliteEsperee(L2, U);
 
-// TODO 4 : Calculer E[U(L1)] et E[U(L2)] et verifier L1 > L2
+    Console.WriteLine(nom);
+    Console.WriteLine($""U(A) = {uA:F2}, U(B) = {uB:F2}, A > B : {uA > uB}"");
+    Console.WriteLine($""U(L1) = {u1:F2}, U(L2) = {u2:F2}, L1 > L2 : {u1 > u2}"");
+}
 
-// TODO 5 : Repeter avec U(x) = x^2 (convexe, amateur de risque)
-// Indice : verifier que l'axiome tient toujours meme quand la fonction d'utilite change
+Tester(""sqrt(x)"", x => Math.Sqrt(x));
+Tester(""x^2"", x => x * x);
 
-Console.WriteLine(""Exercice a completer : verification de l'axiome d'independance"");",,,,,,,,c6f7e3153d55e6b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,79e8dc58,markdown,fr,f1d2c9a8e149bacf,"### Exemple 1 : Verification de l'axiome d'indépendance
+// avec sqrt : A > B et L1 > L2
+// avec x^2 : B > A et L2 > L1
+// L1 et L2 ont la meme partie C, donc la comparaison L1/L2 suit celle de A/B.
+// C'est l'axiome d'independance.",,,,,,,,d9e945f6b7678baa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,79e8dc58,markdown,fr,cc91ae0431fd77e4,"### Exercice 1 : Vérifier l'axiome de continuité
 
-**Objectif** : Verifiez empiriquement l'axiome d'indépendance de Von Neumann-Morgenstern en construisant des loteries composees.
+**Objectif** : Vérifier l'axiome de continuité sur une loterie intermédiaire B, par calcul numérique.
 
-**Contexte** : L'axiome d'indépendance stipule que si A > B, alors pour toute loterie C et probabilite p : [p:A, (1-p):C] > [p:B, (1-p):C]. Vous allez tester cette propriete avec différentes fonctions d'utilite.
+**Contexte** : Si A > B > C, il existe une probabilité p telle que l'agent est indifférent entre B et la loterie composée p : A + (1 - p) : C. On prend A = 100 avec certitude, B = 50 % de 150 et 50 % de 50, C = 30 avec certitude.
 
-**étapes** :
-1. Definissez trois loteries A, B, C et une fonction d'utilite
-2. Verifiez que A > B avec votre fonction d'utilite
-3. Construisez les loteries composees L1 = [0.6:A, 0.4:C] et L2 = [0.6:B, 0.4:C]
-4. Montrez que L1 > L2 (l'axiome est respecte)
-5. Testez avec une fonction d'utilite convexe (amateur de risque) et observez si la propriete tient toujours
+**Étapes** :
+1. Trouvez p par dichotomie (précision 1e-6) tel que `p * U(100) + (1 - p) * U(30) = E[U(B)]`, pour U(x) = sqrt(x).
+2. Retrouvez ce p par le calcul direct (résolvez l'équation en p) et comparez.
+3. Refaites avec U(x) = x^2. Pourquoi p change-t-il ? Que vaut p pour un agent neutre au risque ?
 
-**Indices** :
-- **Indice 1** : Utilisez la classe `Loterie<double>` définie precedemment
-- **Indice 2** : Une fonction convexe comme U(x) = x^2 correspond a un amateur de risque
-- **Indice 3** : L'axiome d'indépendance est toujours respecte quand on utilise une fonction d'utilite valide",,,,,,,,f1d2c9a8e149bacf,,,,,,,,,,,,,,,
+**Indice** : `UtiliteEsperee(new Loterie<double>((p, 100), (1 - p, 30)), U)` ; U est croissante, donc cette espérance l'est aussi en p.",,,,,,,,cc91ae0431fd77e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,05b1962d,markdown,fr,3fb8ff2e05940a7a,"## 4. Theoreme de Representation
 
 ### Le theoreme fondamental
@@ -449,7 +453,7 @@ $$E[U(\text{ne pas traiter})] = 0.659 \times 0 + 0.341 \times 100 = 0 + 34.1 = 3
 > **Decision** : L'ecart de 39.1 unites d'utilite en faveur du traitement est substantiel. même si le patient pourrait etre sain (34% de chance), le cout asymetrique des erreurs (0 vs 60) rend le traitement rationnel.
 
 Cette structure ""inference bayesienne + maximisation d'utilite esperee"" est le paradigme fondamental de l'**agent rationnel** en IA.",,,,,,,,787a6a616b57e4ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,e9f1808c,code,fr,8eb57dce35fc1cae,"// Exercice : Decision medicale avec test sequentiel
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,e9f1808c,code,fr,e102da0ac3305984,"// Exercice : Decision medicale avec test sequentiel
 
 // Parametres du second test (IRM)
 double sensibiliteIRM = 0.95;
@@ -460,39 +464,79 @@ double coutIRM = 500;  // Cout en unite d'utilite
 // U(traiter, malade) = 80, U(traiter, sain) = 60
 // U(pas_traiter, malade) = 0, U(pas_traiter, sain) = 100
 
-// TODO 1 : Creer le modele Infer.NET avec deux tests sequentiels
-// Indice : Variable<bool> malade = Variable.Bernoulli(0.3);
-//          Premier test (sensibilite=0.9, specificite=0.8) deja observe positif
-//          Second test (IRM) conditionne sur malade
 
-// TODO 2 : Calculer les posteriors pour les deux scenarios du second test
-// - Scenario A : IRM positif => P(malade | test1+,IRM+)
-// - Scenario B : IRM negatif => P(malade | test1+,IRM-)
+// Exercice 2 : decision medicale avec IRM
 
-// TODO 3 : Calculer E[U(traiter)] et E[U(pas_traiter)] pour chaque scenario
-// (soustraire le cout de l'IRM aux utilites)
+// meilleure utilite entre traiter et ne pas traiter, p = proba d'etre malade
+double MeilleurEU(double p)
+{
+    double traiter = p * 80 + (1 - p) * 60;
+    double pasTraiter = p * 0 + (1 - p) * 100;
+    return Math.Max(traiter, pasTraiter);
+}
 
-// TODO 4 : Calculer l'utilite esperee de la strategie ""faire l'IRM puis decider""
-// et la comparer a la strategie ""decider immediatement sans IRM""
-// Formule : E[U(avec IRM)] = P(IRM+) x max(EU|IRM+) + P(IRM-) x max(EU|IRM-) - coutIRM
+// modele : les deux tests dependent de ""malade""
+Variable<bool> m = Variable.Bernoulli(0.3);
+Variable<bool> test1 = Variable.New<bool>();
+Variable<bool> irm = Variable.New<bool>();
 
-Console.WriteLine(""Exercice a completer : decision medicale avec test sequentiel"");",,,,,,,,8eb57dce35fc1cae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,b943e16e,markdown,fr,e6f4acccc073a9c2,"## Exercice 2 : Decision medicale avec test séquentiel
+using (Variable.If(m))
+{
+    test1.SetTo(Variable.Bernoulli(0.9));
+    irm.SetTo(Variable.Bernoulli(sensibiliteIRM));
+}
+using (Variable.IfNot(m))
+{
+    test1.SetTo(Variable.Bernoulli(1 - 0.8));
+    irm.SetTo(Variable.Bernoulli(1 - specificiteIRM));
+}
 
-**Objectif** : Etendez le modèle de decision medicale pour gerer deux tests séquentiels et determinez si le second test est nécessaire.
+var moteur = new InferenceEngine();
+moteur.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 
-**Contexte** : Un medecin peut realiser un second test complementaire (IRM) après un premier test sanguin positif. L'IRM a une sensibilite de 95% et une specificite de 90%, mais coute 500 EUR d'utilite. La decision finale (traiter ou non) doit integrer les résultats des deux tests.
+test1.ObservedValue = true;
 
-**étapes** :
-1. Definissez un modèle Infer.NET avec deux tests conditionnels sur la variable `malade`
-2. Calculez le posterior P(malade | test1+, test2+) et P(malade | test1+, test2-)
-3. Pour chaque scénario du second test, calculez l'utilite esperee de traiter vs ne pas traiter
-4. Determinez si le second test est justifie en comparant E[U(avec test)] vs E[U(sans test)]
+// avant l'IRM
+double p1 = moteur.Infer<Bernoulli>(m).GetProbTrue();
+double pIrmPositif = moteur.Infer<Bernoulli>(irm).GetProbTrue();
+
+// apres une IRM positive, puis negative
+irm.ObservedValue = true;
+double pA = moteur.Infer<Bernoulli>(m).GetProbTrue();
+irm.ObservedValue = false;
+double pB = moteur.Infer<Bernoulli>(m).GetProbTrue();
+
+// avec IRM (on enleve le cout) contre sans IRM
+double euAvecIRM = pIrmPositif * MeilleurEU(pA) + (1 - pIrmPositif) * MeilleurEU(pB) - coutIRM;
+double euSansIRM = MeilleurEU(p1);
+
+Console.WriteLine($""P(malade | test1+) = {p1:P1}"");
+Console.WriteLine($""P(malade | test1+, IRM+) = {pA:P1}"");
+Console.WriteLine($""P(malade | test1+, IRM-) = {pB:P1}"");
+Console.WriteLine($""E[U] sans IRM = {euSansIRM:F1}"");
+Console.WriteLine($""E[U] avec IRM = {euAvecIRM:F1}"");
+Console.WriteLine(euAvecIRM > euSansIRM ? ""Il faut faire l'IRM"" : ""Pas d'IRM"");
+
+// resultats : 65.9 %, 94.8 % et 9.7 %
+// sans IRM : 73.2, avec IRM : 82.8 - 500 = -417.2, donc pas d'IRM
+// l'IRM change la decision mais ne rapporte que 9.7 en moyenne,
+// et elle coute 500 alors que les utilites vont de 0 a 100.",,,,,,,,e102da0ac3305984,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,b943e16e,markdown,fr,34d2c82cd0f41bba,"## Exercice 2 : Décision médicale avec un second test moins bon
+
+**Objectif** : Reprendre le calcul de valeur de l'information avec un second test différent, et trouver à partir de quel coût il cesse d'être justifié.
+
+**Contexte** : Après un premier test sanguin positif (sensibilité 90 %, spécificité 80 %), le médecin peut demander un **scanner** : sensibilité 85 %, spécificité 75 %, coût 150 (unités d'utilité). Les utilités de traitement sont inchangées (U(traiter, malade) = 80, U(traiter, sain) = 60, U(pas traiter, malade) = 0, U(pas traiter, sain) = 100) et la prévalence reste 0.3.
+
+**Étapes** :
+1. Définissez un modèle Infer.NET avec les deux tests conditionnels sur `malade`, premier test observé positif.
+2. Calculez P(malade | test1+, scanner+) et P(malade | test1+, scanner-).
+3. Pour chaque issue du scanner, donnez la décision et son utilité espérée.
+4. Le scanner est-il justifié ? Donnez le **coût maximal** pour lequel il l'est encore.
 
 **Indices** :
-- **Indice 1** : L'esperance sur le second test utilise la loi des probabilites totales : P(test2+) x E[U|test2+] + P(test2-) x E[U|test2-]
-- **Indice 2** : Le cout du test (-500) s'ajoute a l'utilite de chaque outcome quand on fait le test
-- **étape 3** : Utilisez `Variable.Case` ou `Variable.If` pour conditionner le second test sur la variable malade",,,,,,,,e6f4acccc073a9c2,,,,,,,,,,,,,,,
+- **Indice 1** : l'espérance sur les issues du scanner se calcule avec la probabilité prédictive d'un scanner positif, obtenue en inférant `scanner` avant de l'observer.
+- **Indice 2** : le coût maximal est l'utilité espérée avec information moins l'utilité espérée sans second test, coût non déduit.
+- **Indice 3** : comparez avec l'exemple guidé : un test moins bon et moins cher change-t-il la décision finale ?",,,,,,,,34d2c82cd0f41bba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,06cfc37b,markdown,fr,c00f2956ae395db0,"## 5. Calibration par Mise a l'Indifference
 
 ### Le problème pratique
@@ -534,26 +578,95 @@ Vous avez une voiture de 10 000 EUR. Probabilite de vol = 5%.
 Une assurance coute 600 EUR. Devez-vous la prendre ?
 
 La reponse depend de votre fonction d'utilite ! Un agent neutre au risque compare les valeurs esperees (ne pas prendre l'assurance : E = 9500, prendre : 9400). Un agent averse au risque peut preferer l'assurance malgre une valeur esperee moindre.",,,,,,,,c00f2956ae395db0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,3c2870f9,code,fr,811b9a87c28a7145,"// Calibration de l'utilite pour la decision d'assurance
-// Exercice 3 : Decision d'assurance avec aversion au risque
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,3c2870f9,code,fr,bf86c34fe540e7e3,"// Calibration de l'utilité pour la décision d'assurance
+// Exercice 3a : Décision d'assurance avec aversion au risque
 
-// Supposons une utilite logarithmique (aversion au risque classique)
-// U(x) = log(x + 1) normalise sur [0, 10000]
+// ============================================================
+// SITUATION : une voiture vaut 10 000 EUR.
+// Probabilité de vol : 5 % (la voiture vaudrait alors 0).
+// Une assurance coûte 600 EUR. Faut-il la prendre ?
+// ============================================================
 
-// TODO 1 : Implementer la fonction Utilite(x) logarithmique normalisee
-// Indice : if (x <= 0) return 0;
-//         return Math.Log(x + 1) / Math.Log(10001);
+// ------------------------------------------------------------
+// TODO 1 : la fonction d'utilité
+// ------------------------------------------------------------
+// L'utilité mesure ce que vaut une somme d'argent pour l'agent.
+// On utilise le logarithme car l'argent a un rendement décroissant :
+// perdre 600 EUR sur 10 000 est peu douloureux,
+// perdre 10 000 EUR (tomber à 0) l'est beaucoup plus.
+// On divise par Math.Log(10001) pour normaliser l'utilité entre 0 et 1 :
+//   Utilite(0)     = 0  (pire cas)
+//   Utilite(10000) = 1  (meilleur cas)
+double Utilite(double x)
+{
+    if (x <= 0) return 0;                      // évite le log d'une valeur nulle ou négative
+    return Math.Log(x + 1) / Math.Log(10001);
+}
 
-// TODO 2 : Calculer l'utilite esperee SANS assurance (loterie [0.95:10000, 0.05:0])
-// Indice : double EU_sansAssurance = (1 - 0.05) * Utilite(10000) + 0.05 * Utilite(0);
+// Probabilité que la voiture soit volée
+double pVol = 0.05;
 
-// TODO 3 : Calculer l'utilite esperee AVEC assurance (certitude de 10000 - prime = 9400)
-// Indice : double EU_avecAssurance = Utilite(9400);
+// ------------------------------------------------------------
+// TODO 2 : utilité espérée SANS assurance
+// ------------------------------------------------------------
+// Sans assurance, deux scénarios sont possibles :
+//   - 95 % des cas : pas de vol  → on garde 10 000 EUR
+//   - 5 %  des cas : vol         → on se retrouve avec 0 EUR
+// L'utilité espérée est la moyenne des utilités,
+// pondérée par la probabilité de chaque scénario.
+double EU_sansAssurance = (1 - pVol) * Utilite(10000)   // scénario « pas de vol »
+                        + pVol * Utilite(0);            // scénario « vol »
 
-// TODO 4 : Comparer et decider
-// TODO 5 : Calculer la prime maximale acceptable
-Console.WriteLine(""Exercice 2 a completer : calibration de l'utilite pour decision d'assurance"");
-",,,,,,,,811b9a87c28a7145,,,,,,,,,,,,,,,
+// ------------------------------------------------------------
+// TODO 3 : utilité espérée AVEC assurance
+// ------------------------------------------------------------
+// Avec l'assurance, le résultat est certain, vol ou non :
+// on paie 600 EUR et il reste 10 000 - 600 = 9 400 EUR.
+// Il n'y a plus d'incertitude, donc pas de moyenne à calculer.
+double EU_avecAssurance = Utilite(9400);
+
+// Affichage des deux utilités pour les comparer
+Console.WriteLine($""E[U] sans assurance = {EU_sansAssurance:F4}"");
+Console.WriteLine($""E[U] avec assurance = {EU_avecAssurance:F4}"");
+
+// ------------------------------------------------------------
+// TODO 4 : décider
+// ------------------------------------------------------------
+// Règle de l'agent rationnel : choisir l'option qui maximise l'utilité espérée.
+// Même si l'assurance coûte plus que la perte espérée (600 > 500),
+// un agent averse au risque valorise la certitude.
+if (EU_avecAssurance > EU_sansAssurance)
+    Console.WriteLine(""Décision : PRENDRE l'assurance"");
+else
+    Console.WriteLine(""Décision : NE PAS prendre l'assurance"");
+
+// ------------------------------------------------------------
+// TODO 5 : prime maximale acceptable
+// ------------------------------------------------------------
+// Question : quel est le prix le plus élevé de l'assurance pour lequel
+// l'agent reste indifférent entre la prendre et ne pas la prendre ?
+// Cette prime P vérifie :  Utilite(10000 - P) = EU_sansAssurance
+// L'équation ne se résout pas simplement, donc on cherche P par BISSECTION
+// (comme le jeu « devine le nombre » : on teste le milieu de l'intervalle
+// et on élimine la moitié qui ne convient pas, en répétant).
+
+double lo = 0;       // prime minimale possible : 0 EUR (assurance gratuite)
+double hi = 10000;   // prime maximale possible : 10 000 EUR (toute la valeur de la voiture)
+
+for (int i = 0; i < 100; i++)
+{
+    double mid = (lo + hi) / 2;     // on teste la prime située au milieu
+
+    // Avec cette prime, l'assurance est-elle encore avantageuse ?
+    if (Utilite(10000 - mid) > EU_sansAssurance)
+        lo = mid;    // oui → l'agent accepterait de payer davantage
+    else
+        hi = mid;    // non → la prime est trop élevée
+}
+
+double primeMax = (lo + hi) / 2;    // après 100 itérations, lo et hi sont quasi égaux
+Console.WriteLine($""Prime maximale acceptable ≈ {primeMax:F0} EUR"");
+",,,,,,,,bf86c34fe540e7e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,1c6c5c9c,markdown,fr,8b45aff8ee513efc,"### Analyse attendue : pourquoi une prime si élevée ?
 
 En completant l'exercice ci-dessus, vous devriez trouver qu'avec une utilite logarithmique, l'agent accepterait de payer jusqu'a **3691 EUR** pour assurer une voiture de 10 000 EUR contre un risque de vol de 5%.
@@ -673,7 +786,7 @@ L'agent averse au risque est indifferent entre :
 - Jouer la loterie [50% : +1000, 50% : -500] dont E = 250 EUR
 
 > **Note Infer.NET** : Le moteur approxime la distribution bimodale par une Gaussienne (moyenne 250, variance élevée). Cette approximation suffit pour le calcul de E[X] mais pas pour les moments superieurs. Pour des calculs d'utilite précis, il vaut mieux calculer E[U] manuellement comme montre ci-dessus.",,,,,,,,ebeab902fc1144bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,71e38e30,code,fr,03af093794a4be3f,"// Visualisation du factor graph pour le modele de loterie
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,71e38e30,code,fr,d5c62d9e3ac45e2d,"// Visualisation du factor graph pour le modele de loterie
 // Generation du graphe pour la loterie gagne/gain
 
 Variable<bool> gagne2 = Variable.Bernoulli(0.5).Named(""gagne"");
@@ -688,17 +801,31 @@ using (Variable.IfNot(gagne2))
     gain2.SetTo(Variable.Constant(-500.0));
 }
 
+// Un premier modele a deja ecrit son Model_*.gv dans ce dossier ; apres la compilation
+// ci-dessous il y en aura deux, et le helper refuse d'en choisir un par date
+// (defaut #25276). On note les fichiers deja la, pour designer explicitement
+// celui que cette compilation produit.
+var gvAvant = new System.Collections.Generic.HashSet<string>(
+    System.IO.Directory.GetFiles(System.IO.Directory.GetCurrentDirectory(), ""Model_*.gv""));
+
 var moteurViz = new InferenceEngine();
 moteurViz.ShowFactorGraph = true;
 moteurViz.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 moteurViz.Infer<Gaussian>(gain2);
 
 Console.WriteLine(""Factor graph de la loterie genere."");
-Console.WriteLine(""Structure : P(gagne=0.5) -> Facteur conditionnel -> gain (+1000 ou -500)"");",,,,,,,,03af093794a4be3f,,,,,,,,,,,,,,,
+Console.WriteLine(""Structure : P(gagne=0.5) -> Facteur conditionnel -> gain (+1000 ou -500)"");
+
+// Le .gv de la loterie est celui qui n'existait pas avant la compilation.
+var gvLoterie = System.IO.Directory.GetFiles(System.IO.Directory.GetCurrentDirectory(), ""Model_*.gv"")
+    .Single(f => !gvAvant.Contains(f));",,,,,,,,d5c62d9e3ac45e2d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,822d7ac1,markdown,fr,c863f9959f96bb3c,Affichage du graphe de facteurs du modèle de loterie avec utilite.,,,,,,,,c863f9959f96bb3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,a723979f,code,fr,1fb0ba188352a589,"// Affichage du factor graph du modele de loterie
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,a723979f,code,fr,b5f86f11f590d988,"// Affichage du factor graph du modele de loterie
 // Le graphe montre la structure conditionnelle : gagne (Bernoulli) -> gain (deterministe selon l'etat)
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,1fb0ba188352a589,,,,,,,,,,,,,,,
+// Selection explicite du .gv de la loterie (variable gvLoterie de la cellule precedente) :
+// GetLatestFactorGraphHtml() ne choisirait pas entre les deux Model_*.gv du dossier (defaut #25276).
+FactorGraphHelper.ConvertAndGetGvHtml(gvLoterie).DisplayAs(""text/html"");
+",,,,,,,,b5f86f11f590d988,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,32f3e9bd,markdown,fr,e67055aa537c9770,"## 7. Exemple guide : Calibrer Votre Fonction d'Utilite
 
 ### Enonce
@@ -836,132 +963,220 @@ Le résultat montre un coefficient rho = 0.25 pour un equivalent certain de 400 
 > **Note technique** : La loterie utilise `epsilon = 1` au lieu de 0 car CRRA n'est pas définie en 0 pour rho >= 1. Cela affecte legerement les résultats numériques mais pas l'interpretation qualitative.
 
 Le notebook suivant (DecInfer-02) approfondira ces fonctions d'utilite et leurs proprietes.",,,,,,,,81983bd175b3c717,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,38977f13,markdown,fr,5b26b759a8d246cf,"## Exercice 3 : Comparer CARA et CRRA — Primes de risque
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,38977f13,markdown,fr,60002684d88529f9,"## Exemple guidé — Primes de risque CARA contre CRRA (contribution de `julianapgir`, PR #28124)
 
-### Objectif
+L'exercice demandait d'implémenter les deux familles d'utilité et de comparer leurs primes de risque sur la même loterie. Le rendu définit `U_CARA` et `U_CRRA` (avec le cas limite rho = 1), cherche l'équivalent certain par dichotomie dans `CalculerCE`, en déduit la prime de risque, et recommence pour une richesse de 1 000 EUR et pour rho = 2.
 
-Implementer et comparer deux familles de fonctions d'utilite classiques en economie pour une même loterie, et analyser comment leurs primes de risque différent.
+**Approche** : la loterie et son équivalent certain sont les mêmes, seule la fonction d'utilité change ; refaire le calcul à une autre richesse rend visible ce qui distingue les deux familles (prime indépendante de la richesse pour CARA, proportionnelle pour CRRA). Code conservé tel quel.",,,,,,,,60002684d88529f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,2a15f646,code,fr,a732f5bf9d51a456,"// Exercice 3 : Comparer les primes de risque CARA vs CRRA
 
-### Contexte
+// ============================================================
+// SITUATION : l'agent possède 10 000 EUR et se voit proposer une loterie :
+// 50 % de gagner 2000 EUR, 50 % de perdre 500 EUR.
+// On calcule, pour deux types d'agents (CARA et CRRA), la somme CERTAINE
+// qu'il accepterait à la place de la loterie (l'équivalent certain, CE),
+// puis la prime de risque = valeur espérée - CE.
+// ============================================================
 
-Deux grandes familles de fonctions d'utilite sont utilisées en pratique :
-
-- **CARA** (Constant Absolute Risk Aversion) : U(x) = -exp(-alpha * x)
-  - L'aversion absolue au risque est constante : A(x) = -U''(x)/U'(x) = alpha
-  - La prime de risque ne depend pas de la richesse initiale
-
-- **CRRA** (Constant Relative Risk Aversion) : U(x) = x^(1-rho) / (1-rho)
-  - L'aversion relative au risque est constante : R(x) = -x * U''(x)/U'(x) = rho
-  - La prime de risque est proportionnelle a la richesse
-
-### Travail a realiser
-
-Considerez la loterie suivante : **50% de chance de gagner 2000 EUR, 50% de perdre 500 EUR** (richesse initiale = 10 000 EUR).
-
-1. **Implementer CARA** : définir U_CARA(x, alpha) = -exp(-alpha * x) et calculer l'equivalent certain CE_CARA pour alpha = 0.001
-2. **Implementer CRRA** : définir U_CRRA(x, rho) = x^(1-rho)/(1-rho) et calculer l'equivalent certain CE_CRRA pour rho = 2.0
-3. **Calculer les primes de risque** : Prime = E[gain] - CE pour chaque fonction
-4. **Comparer** les primes de risque et interpreter la différence
-5. **Bonus** : Tester avec une richesse initiale différente (ex: 1000 EUR) et observer comment la prime CARA reste constante mais CRRA change
-
-**Indices** :
-- **Indice 1** : Pour trouver l'equivalent certain, utilisez une recherche par dichotomie sur l'intervalle [perteBasse - 100, gainHaut + 100]
-- **Indice 2** : Pour CRRA, traitez le cas rho = 1 separement avec `Math.Abs(rho - 1) < 1e-6` et utilisez `Math.Log(x)` dans ce cas
-- **étape 3** : Prime de risque = E[gain] - CE. Si la prime est positive, l'agent est averse au risque",,,,,,,,5b26b759a8d246cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,2a15f646,code,fr,49bf32ef4dc0df43,"// Exercice 3 : Comparer les primes de risque CARA vs CRRA
-// Richesse initiale et parametres de la loterie
+// Richesse initiale et paramètres de la loterie
 double richesseInitiale = 10000.0;
 double gainHaut = 2000.0;   // Gain si issue favorable
-double perteBasse = -500.0; // Perte si issue defavorable
+double perteBasse = -500.0; // Perte si issue défavorable
 double proba = 0.5;
 
-// Valeur esperee de la loterie
+// Valeur espérée de la loterie (le gain moyen, sans tenir compte du risque)
 double valeurEsperee = proba * gainHaut + (1 - proba) * perteBasse;
 Console.WriteLine($""Loterie : {proba:P0} de +{gainHaut:N0} EUR, {(1-proba):P0} de {perteBasse:N0} EUR"");
-Console.WriteLine($""Valeur esperee du gain : {valeurEsperee:N0} EUR"");
+Console.WriteLine($""Valeur espérée du gain : {valeurEsperee:N0} EUR"");
 Console.WriteLine($""Richesse initiale : {richesseInitiale:N0} EUR"");
 Console.WriteLine();
 
-// TODO 1 : Implementer la fonction d'utilite CARA
-// Indice : utilisez une Func<double, double, double>
+// ------------------------------------------------------------
+// TODO 1 : utilité CARA (aversion absolue au risque constante)
+// U(x) = -exp(-alpha * x)
+// alpha mesure l'aversion au risque : plus alpha est grand, plus l'agent est prudent.
+// ------------------------------------------------------------
+Func<double, double, double> U_CARA = (x, alpha) => -Math.Exp(-alpha * x);
 
-// TODO 2 : Implementer la fonction d'utilite CRRA
-// Indice : U_CRRA(x, rho) = x^(1-rho) / (1-rho) si rho != 1
+// ------------------------------------------------------------
+// TODO 2 : utilité CRRA (aversion relative au risque constante)
+// U(x) = x^(1-rho) / (1-rho)   si rho != 1
+// U(x) = ln(x)                 si rho = 1  (cas limite, traité à part)
+// ------------------------------------------------------------
+Func<double, double, double> U_CRRA = (x, rho) =>
+{
+    if (Math.Abs(rho - 1) < 1e-6) return Math.Log(x);   // cas rho = 1
+    return Math.Pow(x, 1 - rho) / (1 - rho);
+};
 
-// TODO 3 : Calculer l'equivalent certain CE pour chaque fonction
-// Indice : recherche par dichotomie dans [perteBasse - 100, gainHaut + 100]
+// ------------------------------------------------------------
+// TODO 3 : équivalent certain (CE) par dichotomie
+// Le CE est le gain certain tel que :  U(richesse + CE) = E[U(richesse + loterie)]
+// Étape 1 : on calcule l'utilité espérée de la loterie (moyenne pondérée des deux issues).
+// Étape 2 : on cherche le CE par dichotomie (on teste le milieu de l'intervalle
+//           et on élimine la moitié qui ne convient pas, en répétant).
+// U est croissante : si U(richesse + milieu) est trop petite, le CE est plus grand.
+// ------------------------------------------------------------
+double CalculerCE(Func<double, double> U, double richesse)
+{
+    // Utilité espérée de la loterie
+    double eu = proba * U(richesse + gainHaut) + (1 - proba) * U(richesse + perteBasse);
 
-// TODO 4 : Calculer et afficher les primes de risque
-// Indice : Prime de risque = valeurEsperee - CE
+    double bas = perteBasse - 100;   // borne basse de la recherche
+    double haut = gainHaut + 100;    // borne haute de la recherche
 
-// TODO 5 (BONUS) : Repeter avec richesseInitiale = 1000 EUR
-// Indice : observer comment la prime CARA reste constante mais CRRA change
+    for (int i = 0; i < 200; i++)
+    {
+        double milieu = (bas + haut) / 2;
+        if (U(richesse + milieu) < eu) bas = milieu;   // CE testé trop petit → on monte
+        else haut = milieu;                            // CE testé trop grand → on descend
+    }
+    return (bas + haut) / 2;
+}
 
-Console.WriteLine(""Exercice a completer : fonctions CARA et CRRA, calcul des equivalents certains et primes de risque"");",,,,,,,,49bf32ef4dc0df43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,a1b2c3d4,markdown,fr,e327158e8c51e7cb,"## Exercice 4 : Equivalent certain et deduction de l'aversion au risque
+// Paramètres d'aversion au risque
+double alphaCARA = 0.001;
+double rhoCRRA = 2.0;
 
-### Objectif
+// ------------------------------------------------------------
+// TODO 4 : calculer et afficher les primes de risque
+// Prime de risque = valeur espérée - CE
+// Si la prime est positive, l'agent est averse au risque : il accepte
+// de renoncer à une partie de la valeur espérée pour éviter l'incertitude.
+// ------------------------------------------------------------
+void Analyser(double richesse)
+{
+    double ceCARA = CalculerCE(x => U_CARA(x, alphaCARA), richesse);
+    double ceCRRA = CalculerCE(x => U_CRRA(x, rhoCRRA), richesse);
 
-Pour un ensemble de loteries dont on observe l'**equivalent certain**, deduire le coefficient d'aversion au risque (rho pour CRRA) de l'agent, puis tester la **coherence** de ces choix avec un unique profil d'utilite (axiome de representation).
+    double primeCARA = valeurEsperee - ceCARA;
+    double primeCRRA = valeurEsperee - ceCRRA;
 
-### Contexte
+    Console.WriteLine($""--- Richesse initiale = {richesse:N0} EUR ---"");
+    Console.WriteLine($""CARA (alpha = {alphaCARA}) : CE = {ceCARA:F1} EUR, prime de risque = {primeCARA:F1} EUR"");
+    Console.WriteLine($""CRRA (rho = {rhoCRRA})   : CE = {ceCRRA:F1} EUR, prime de risque = {primeCRRA:F1} EUR"");
+    Console.WriteLine();
+}
 
-Un investisseur declare etre indifferent entre une somme certaine et chacune des loteries suivantes :
+Analyser(richesseInitiale);
 
-- **Loterie A** : 50% de chance de gagner 2 000 EUR, 50% de 0  ↔  equivalent certain observe X*_A = 800 EUR
-- **Loterie B** : 50% de chance de gagner 5 000 EUR, 50% de 0  ↔  equivalent certain observe X*_B = 1 500 EUR
-- **Loterie C** : 80% de chance de gagner 2 000 EUR, 20% de 0  ↔  equivalent certain observe X*_C = 1 400 EUR
+// ------------------------------------------------------------
+// TODO 5 (BONUS) : même calcul avec une richesse initiale de 1000 EUR
+// Observation attendue :
+//  - CARA : la prime ne change pas (l'aversion absolue ne dépend pas de la richesse)
+//  - CRRA : la prime augmente beaucoup (la même perte pèse plus sur une petite richesse)
+// ------------------------------------------------------------
+Analyser(1000.0);
 
-On suppose une fonction d'utilite CRRA : U(x) = x^(1-rho) / (1-rho).
+// ------------------------------------------------------------
+// INTERPRÉTATION
+// ------------------------------------------------------------
+Console.WriteLine(""Interprétation :"");
+Console.WriteLine(""- CARA : la prime de risque est la même quelle que soit la richesse."");
+Console.WriteLine(""- CRRA : la prime dépend de la richesse ; à richesse faible, la loterie"");
+Console.WriteLine(""  représente une part plus grande du patrimoine, donc la prime est plus élevée."");",,,,,,,,a732f5bf9d51a456,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,a1b2c3d4,markdown,fr,16ca824d427253a5,"## Exemple guidé — Équivalent certain et déduction de l'aversion au risque (CRRA) (contribution de `julianapgir`, PR #28124)
 
-> **Etapes :**
+L'exercice demandait de déduire le rho CRRA de trois équivalents certains observés, par bissection, puis de tester la cohérence des trois valeurs. Le rendu implémente `UtiliteCRRA` et `DeduireRho` (bissection sur [0.01, 0.99]), calcule la prime de risque de chaque loterie, mesure l'écart entre les trois rho et prédit l'équivalent certain de la loterie C avec le rho de A.
 
-1. Implementez la fonction `UtiliteCRRA(x, rho)`.
-2. Pour chaque loterie, resolvez numeriquement le rho verifiant U(X*) = E[U(loterie)] (methode de bissection sur [0.01, 0.99]).
-3. Calculez la **prime de risque** = E[gain] - equivalent certain pour chaque loterie.
-4. Comparez les trois rho deduits : sont-ils coherents ? Que revele une incoherence ?
+**Approche** : l'incohérence est lue sur les nombres (trois rho distincts, même probabilité pour A et B mais des rapports équivalent certain / gain différents), pas sur une intuition ; la réponse rédigée qui suit la cellule nuance elle-même sa conclusion (trois points ne suffisent pas à conclure à une violation des axiomes VNM). Code conservé tel quel.",,,,,,,,16ca824d427253a5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,e5f6g7h8,code,fr,e94a3a8115d76300,"// Exercice 4 : Équivalent certain et déduction de l'aversion au risque (CRRA)
 
-> **Indices :**
+// ============================================================
+// IDÉE : un investisseur nous dit « cette somme certaine m'est égale
+// à cette loterie ». À partir de cette indifférence, on retrouve rho,
+// le coefficient qui mesure son aversion au risque.
+// Si l'agent suit un unique profil CRRA, les trois loteries doivent
+// donner le même rho. Sinon, ses choix sont incohérents avec ce profil.
+// ============================================================
 
-- **Indice 1** : pour une loterie {proba : gain, (1-proba) : 0}, comme U(0) = 0, l'indifference se simplifie en U(X*) = proba * U(gain).
-- **Indice 2** : un agent rationnel (axiomes VNM) possede un unique rho ; si les trois rho divergent, c'est une violation des axiomes (effet de certitude / theorie des perspectives).
-- **Indice 3** : comparez la Loterie A (50%) et la Loterie C (80%) sur le meme gain de 2 000 EUR — le passage de 50% a 80% devrait faire baisser la prime de risque de maniere prevvisible sous CRRA.
-",,,,,,,,e327158e8c51e7cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,e5f6g7h8,code,fr,4019b1703b9e7f93,"// Exercice 4 : Equivalent certain et deduction de l'aversion au risque (CRRA)
-
-// Trois loteries avec leurs equivalents certains observes
+// Trois loteries avec leurs équivalents certains observés
 double gainA = 2000.0; double probaA = 0.5; double eqCertainA = 800.0;
 double gainB = 5000.0; double probaB = 0.5; double eqCertainB = 1500.0;
 double gainC = 2000.0; double probaC = 0.8; double eqCertainC = 1400.0;
 
-// TODO 1 : Fonction d'utilite CRRA
-// Indice : U(x) = x^(1-rho) / (1-rho)  (rho != 1). U(0) = 0.
+// ------------------------------------------------------------
+// TODO 1 : fonction d'utilité CRRA
+// U(x) = x^(1-rho) / (1-rho)    (rho != 1)
+// Pour rho < 1 (cas de cet exercice), U(0) = 0, ce qui simplifie les calculs.
+// Plus rho est grand, plus l'agent est prudent.
+// ------------------------------------------------------------
 double UtiliteCRRA(double x, double rho)
 {
-    return 0.0;  // TODO : a completer
+    if (x <= 0) return 0.0;                          // U(0) = 0
+    if (Math.Abs(rho - 1.0) < 1e-6) return Math.Log(x);   // cas limite rho = 1
+    return Math.Pow(x, 1 - rho) / (1 - rho);
 }
 
-// TODO 2 : Deduire rho par bissection sur [0.01, 0.99]
-// Indice : U(X*) = proba * U(gain)  (car U(0)=0)
+// ------------------------------------------------------------
+// TODO 2 : déduire rho par bissection sur [0.01, 0.99]
+// L'indifférence s'écrit :  U(X*) = proba * U(gain)   (car U(0) = 0)
+// On cherche le rho qui rend cette égalité vraie.
+//
+// Principe de la bissection (jeu « devine le nombre ») :
+// on teste le milieu de l'intervalle, on regarde de quel côté
+// se trouve la solution, et on élimine l'autre moitié, en répétant.
+//
+// Comment décider du côté :
+//  - Si U(X*) > proba*U(gain), l'équivalent certain observé est plus
+//    élevé que ce que prédit ce rho : l'agent est MOINS averse que
+//    ce rho → il faut un rho plus petit.
+//  - Sinon, l'agent est PLUS averse → il faut un rho plus grand.
+// ------------------------------------------------------------
 double DeduireRho(double gain, double proba, double eqCertain)
 {
-    return 0.0;  // TODO : a completer
+    double rhoMin = 0.01, rhoMax = 0.99;
+
+    for (int i = 0; i < 200; i++)
+    {
+        double rho = (rhoMin + rhoMax) / 2;               // on teste le milieu
+
+        double uCertain = UtiliteCRRA(eqCertain, rho);    // utilité de la somme certaine
+        double uLoterie = proba * UtiliteCRRA(gain, rho); // utilité espérée de la loterie
+
+        if (uCertain > uLoterie) rhoMax = rho;   // rho trop grand → on garde la moitié basse
+        else rhoMin = rho;                       // rho trop petit → on garde la moitié haute
+    }
+    return (rhoMin + rhoMax) / 2;
 }
 
-// TODO 3 : Prime de risque = E[gain] - equivalent certain
+// ------------------------------------------------------------
+// TODO 3 : prime de risque = valeur espérée - équivalent certain
+// C'est ce que l'agent accepte de « perdre » par rapport à la valeur
+// espérée pour éviter l'incertitude.
+// ------------------------------------------------------------
 double PrimeRisque(double gain, double proba, double eqCertain)
 {
-    return 0.0;  // TODO : a completer
+    double valeurEsperee = proba * gain;    // la seconde issue vaut 0
+    return valeurEsperee - eqCertain;
 }
 
-Console.WriteLine(""=== Exercice 4 : Deduction de l'aversion au risque ==="");
-Console.WriteLine($""(A) rho deduit : {DeduireRho(gainA, probaA, eqCertainA):F3} | prime de risque : {PrimeRisque(gainA, probaA, eqCertainA):F0} EUR"");
-Console.WriteLine($""(B) rho deduit : {DeduireRho(gainB, probaB, eqCertainB):F3} | prime de risque : {PrimeRisque(gainB, probaB, eqCertainB):F0} EUR"");
-Console.WriteLine($""(C) rho deduit : {DeduireRho(gainC, probaC, eqCertainC):F3} | prime de risque : {PrimeRisque(gainC, probaC, eqCertainC):F0} EUR"");
+Console.WriteLine(""=== Exercice 4 : Déduction de l'aversion au risque ==="");
+Console.WriteLine($""(A) rho déduit : {DeduireRho(gainA, probaA, eqCertainA):F3} | prime de risque : {PrimeRisque(gainA, probaA, eqCertainA):F0} EUR"");
+Console.WriteLine($""(B) rho déduit : {DeduireRho(gainB, probaB, eqCertainB):F3} | prime de risque : {PrimeRisque(gainB, probaB, eqCertainB):F0} EUR"");
+Console.WriteLine($""(C) rho déduit : {DeduireRho(gainC, probaC, eqCertainC):F3} | prime de risque : {PrimeRisque(gainC, probaC, eqCertainC):F0} EUR"");
 Console.WriteLine();
-Console.WriteLine(""Question : les trois rho sont-ils coherents ?"");
-Console.WriteLine(""Indice : une incoherence revele une violation des axiomes VNM (effet de certitude)."");
-",,,,,,,,4019b1703b9e7f93,,,,,,,,,,,,,,,
+
+// ------------------------------------------------------------
+// TODO 4 : test de cohérence
+// Si l'agent a un seul profil CRRA, les trois rho doivent être (presque) égaux.
+// On mesure l'écart entre le plus grand et le plus petit.
+// ------------------------------------------------------------
+double rhoA = DeduireRho(gainA, probaA, eqCertainA);
+double rhoB = DeduireRho(gainB, probaB, eqCertainB);
+double rhoC = DeduireRho(gainC, probaC, eqCertainC);
+
+double ecart = Math.Max(rhoA, Math.Max(rhoB, rhoC)) - Math.Min(rhoA, Math.Min(rhoB, rhoC));
+Console.WriteLine($""Écart max entre les trois rho : {ecart:F3}"");
+Console.WriteLine(ecart < 0.05
+    ? ""Cohérent : un seul rho explique les trois choix.""
+    : ""Incohérent : aucun rho unique n'explique les trois choix."");
+
+// Vérification concrète : avec le rho de A, quel équivalent certain
+// prédit-on pour la loterie C ? On compare à l'observé (1400).
+// Pour U(0)=0 : CE = gain * proba^(1/(1-rho))
+double cePredC = gainC * Math.Pow(probaC, 1.0 / (1.0 - rhoA));
+Console.WriteLine($""Avec le rho de A, CE prédit pour C : {cePredC:F0} EUR (observé : {eqCertainC:F0} EUR)"");",,,,,,,,e94a3a8115d76300,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,d0552d66,markdown,fr,e0ccc8dddf7f246e,"## 8. Resume
 
 | Concept | Description |
@@ -1487,7 +1702,7 @@ Le tableau compare les comportements CARA vs CRRA pour différents niveaux de ri
 - **CRRA** : ARA decroit avec la richesse, mais RRA constante (2.0)
 
 > **Implication pratique** : Avec CARA, un pauvre et un milliardaire exigent la même prime de risque en euros. Avec CRRA, ils exigent la même prime en pourcentage de leur richesse. CRRA est plus realiste pour les grandes decisions financieres.",,,,,,,,3c7d2f5abaa1525e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,affb077d,markdown,fr,7ce988831515895a,"## Exercice 1 : Dominance stochastique et sélection de portefeuille
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,affb077d,markdown,fr,546603b4fb365173,"## Exercice 1 : Dominance stochastique et sélection de portefeuille
 
 **Objectif** : Utilisez la dominance stochastique pour eliminer des investissements domines sans connaitre la fonction d'utilite exacte.
 
@@ -1501,9 +1716,9 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb
 
 **Indices** :
 - **Indice 1** : Pour FSD, comparez les CDFs : F_A domine F_B si F_A(x) <= F_B(x) pour tout x
-- **Indice 2** : Utilisez la classe `DiscreteLottery` définie precedemment et sa méthode `CDF()`
+- **Indice 2** : Utilisez la classe `DiscreteLottery` et sa méthode `CDF()`, définies plus bas en section 5 (cellule « Definition de la classe DiscreteLottery ») : exécutez cette cellule avant votre solution
 - **Indice 3** : Pour SSD, comparez les integrales des CDFs : integrale(F_A) <= integrale(F_B) pour tout x
-- **Étape 2** : Comparez toutes les 6 paires possibles parmi 4 fonds",,,,,,,,7ce988831515895a,,,,,,,,,,,,,,,
+- **Étape 2** : Comparez toutes les 6 paires possibles parmi 4 fonds",,,,,,,,546603b4fb365173,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,30c028bf,code,fr,39edbc1c42617d05,"// Exercice : Dominance stochastique et selection de portefeuille
 
 // Quatre fonds avec distributions discretes de rendement annuel (%)
@@ -2164,7 +2379,7 @@ Le modèle Infer.NET a mis a jour nos croyances sur la propension au risque de l
 - Permet d'incorporer des connaissances prealables (prior informatif)
 - Converge vers le vrai paramètre avec plus d'observations
 - Fournit une distribution complete, pas seulement une moyenne",,,,,,,,22fcdfd4725496ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,536fb4f3,code,fr,3f0a0af62a649dc1,"// Visualisation du Factor Graph pour l'inference du profil de risque
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,536fb4f3,code,fr,38b07fa727bafd72,"// Visualisation du Factor Graph pour l'inference du profil de risque
 
 // Recreer le modele et l'engine pour generer le factor graph
 int[] choixData = { 0, 0, 1, 0, 1, 0, 0, 0, 1, 0 };
@@ -2182,7 +2397,9 @@ engineFG.ShowFactorGraph = true;
 try
 {
     var _ = engineFG.Infer<Beta>(probRisqueFG);
-    FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");
+    // Variante dual-mime : le SVG est emis a la fois en image/svg+xml et en text/html,
+    // de sorte qu'il reste visible quand le rendu HTML est bloque (cf. #26783).
+    FactorGraphHelper.GetLatestFactorGraphDisplay(700).Display();
     
     Console.WriteLine(""Le factor graph montre :"");
     Console.WriteLine(""  - probRisque : variable latente Beta (cercle)"");
@@ -2193,7 +2410,7 @@ catch (Exception ex)
 {
     Console.WriteLine(""Factor graph non genere (Graphviz requis)."");
     Console.WriteLine($""Erreur : {ex.Message}"");
-}",,,,,,,,3f0a0af62a649dc1,,,,,,,,,,,,,,,
+}",,,,,,,,38b07fa727bafd72,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,c5cfce09,markdown,fr,1f036b09e7244917,"### Lecture : le factor graph, carte du modèle bayésien
 
 Le graphe affiché n'est pas une illustration décorative : c'est le modèle **tel que le compilateur d'Infer.NET le voit**. On y lit la structure complète de l'inférence de la section 9 : la variable latente `probRisque` (cercle), alimentée par son facteur *prior* Beta(2, 2) (carré), chaque observation `choix[i]` (les 10 choix observés), et les facteurs Bernoulli qui relient le tout. Les arcs portent le sens de la **génération** — la probabilité latente *produit* les choix — mais l'inférence circule en sens inverse : ayant observé les choix, le moteur renvoie la distribution révisée de `probRisque`. C'est le même posterior que la cellule précédente, vu cette fois comme un **programme** : `ShowFactorGraph = true` demande au compilateur d'exposer son graphe intermédiaire, avant même que l'algorithme d'inférence ne s'exécute.
@@ -2387,7 +2604,7 @@ Pour un agent à utilité espérée, les deux choix sont **liés** : les issues 
 Le décideur humain, lui, ne simplifie pas : la **certitude** a un statut psychologique à part (effet de conséquence commune), et le passage de 1 % à 0 % de ruine pèse plus que ne le dit la probabilité. Ce que Saint-Petersbourg était à la valeur espérée, Allais l'est à l'utilité espérée : la limite **descriptive** du modèle.
 
 Faut-il jeter l'utilité espérée pour autant ? Non — et le carnet entier dit pourquoi : elle reste le standard **normatif** (comment décider de façon cohérente), le socle des sections 5 à 9 (primes, dominance, calibration, inférence). Les théories descriptives qui la corrigent — pondération des probabilités, théorie des perspectives de Kahneman-Tversky — modifient la forme fonctionnelle, pas la méthode : on mesure toujours des utilités face à des loteries. La leçon d'Allais tient en un périmètre d'emploi : l'EU est la bonne machine pour **décider**, pas toujours pour **prédire** ce qu'un humain fera.",,,,,,,,0375ad7cdf4ecd5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,466e4868,markdown,fr,c3bbb45f0e5c28e9,"## 10. Resume et Navigation
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,466e4868,markdown,fr,54df5cc3eaf6c06c,"## 10. Resume et Navigation
 
 ### Concepts clés
 
@@ -2401,23 +2618,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb
 | **Équivalent certain** | CE tel que U(CE) = E[U(L)] |
 | **Dominance stochastique** | Comparaison sans connaitre U exactement |
 | **Part α∗(W) en actif risqué** | CRRA : constante ; CARA : exposition EUR constante ; HARA : exposition EUR croissante |
-| **Paradoxe d'Allais** | Violation comportementale de l'axiome d'indépendance |
-
-### Pour aller plus loin
-
-| Si vous voulez... | Consultez... |
-|-------------------|-------------|
-| Decisions multi-critères | [DecInfer-03-Multi-Attribute](DecInfer-03-Multi-Attribute.ipynb) |
-| Réseaux de decision | [DecInfer-04-Decision-Networks](DecInfer-04-Decision-Networks.ipynb) |
-| Valeur de l'information | [DecInfer-05-Value-Information](DecInfer-05-Value-Information.ipynb) |
-
-### References
-
-- Arrow (1965) : Aspects of the Theory of Risk Bearing
-- Pratt (1964) : Risk Aversion in the Small and in the Large
-- Bernoulli (1738) : Specimen Theoriae Novae de Mensura Sortis
-- Allais (1953) : Le comportement de l'homme rationnel devant le risque
-- Merton (1969) : Lifetime Portfolio Sélection under Uncertainty (allocation CRRA constante)",,,,,,,,c3bbb45f0e5c28e9,,,,,,,,,,,,,,,
+| **Paradoxe d'Allais** | Violation comportementale de l'axiome d'indépendance |",,,,,,,,54df5cc3eaf6c06c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,81b16659,markdown,fr,f0ca949eb0b95fc4,"# DecInfer-03-Multi-Attribute : Utilite Multi-Attributs
 **Série** : Programmation Probabiliste avec Infer.NET (4/10)  
 **Durée estimee** : 50 minutes  
@@ -3550,7 +3751,7 @@ Console.WriteLine(""  = : L'importance reste proche du prior"");",,,,,,,,42d69f2
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,8c3d3548,markdown,fr,d6e3974ce01b0d99,"### Lecture : élicitation contre révélation — deux sources de poids, deux vérités
 
 Le tableau confronte deux manières d'obtenir les poids du même décideur. Les **swing weights** (méthode des points) viennent d'une élicitation directe : Sécurité 35,7 %, Prix 32,1 % — ce que le décideur *dit*. L'inférence bayésienne observe 5 choix répétés et révèle : Sécurité 44,4 %, Prix 33,3 % — ce que le décideur *fait*. L'écart n'est pas une erreur de mesure : c'est l'écart classique entre préférence déclarée et préférence révélée, ici quantifié attribut par attribut. La mécanique est la conjugaison **Dirichlet–multinomiale** : prior uniforme (1,1,1,1) + comptage des choix (2 prix, 3 sécurité) = posterior (3,4,1,1) — lisible sans calcul, comme le Beta-Bernoulli du notebook précédent. Réserve honnête : **cinq observations** laissent un posterior très plat (Consommation et Confort retombent à 11,1 % sans avoir jamais été choisis — sont-ils négligeables, ou simplement jamais décisifs dans les choix proposés ?) ; l'inférence gagne à être nourrie.",,,,,,,,d6e3974ce01b0d99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,14d58a7b,code,fr,8e5550688f6e7691,"// Factor graph du modele d'apprentissage bayesien des poids
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,14d58a7b,code,fr,8065ede95aaae087,"// Factor graph du modele d'apprentissage bayesien des poids
 
 // Recreer un modele simplifie pour illustration
 double[] pcFG = { 1.0, 1.0, 1.0, 1.0 };
@@ -3563,6 +3764,7 @@ obsFG[obsRangeFG] = Variable.Discrete(poidsFG).ForEach(obsRangeFG);
 obsFG.ObservedValue = new[] { 0, 1, 1 };
 
 var enginePoidsFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(enginePoidsFG, ""DecInfer-03-Multi-Attribute-enginePoidsFG"");
 enginePoidsFG.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 
 // Rendu SVG reel du factor graph via Graphviz (meme demarche que Infer-3 / Infer-4).
@@ -3580,7 +3782,7 @@ Console.WriteLine(""  - La variable latente `poids` (simplex de dimension 4) est
 Console.WriteLine(""  - Chaque observation Discrete (choix_observes) conditionne ce prior."");
 Console.WriteLine(""  - Le posterior Dirichlet(2 3 1 1) traduit les 3 choix observes (index 1 dominant)."");
 
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,8e5550688f6e7691,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-03-Multi-Attribute-enginePoidsFG"").Display();",,,,,,,,8065ede95aaae087,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb,43c800a8,markdown,fr,70f47346b83fb911,"## Exercice 4 : Decision Multi-Critères avec Incertitude
 
 ### Objectif
@@ -4480,7 +4682,7 @@ Le modèle Infer.NET ci-dessus peut être visualise sous forme de **factor graph
 - **Facteurs** (noeuds carres) : prior Bernoulli, likelihood conditionnelle
 
 La cellule suivante genere et affiche le factor graph si Graphviz est disponible.",,,,,,,,764d1dbae1600ba0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,1fbe36f1,code,fr,285461a9da80f60e,"// Generation et affichage du factor graph pour le reseau de diagnostic
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,1fbe36f1,code,fr,8587050a7a78197f,"// Generation et affichage du factor graph pour le reseau de diagnostic
 // Le modele Maladie -> Test est un exemple classique de reseau bayesien a deux noeuds
 
 Variable<bool> maladieDN = Variable.Bernoulli(0.15).Named(""Maladie"");
@@ -4493,6 +4695,7 @@ using (Variable.IfNot(maladieDN))
 
 // Configurer le moteur pour generer le factor graph
 InferenceEngine engineDN = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineDN, ""DecInfer-04-Decision-Networks-engineDN"");
 engineDN.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineDN.ShowFactorGraph = true;
 
@@ -4502,7 +4705,7 @@ Console.WriteLine($""Prior : P(Maladie) = {postDN.GetProbTrue():P1}"");
 Console.WriteLine();
 
 // Afficher le factor graph inline si disponible
-FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");",,,,,,,,285461a9da80f60e,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(700, modelScope: ""DecInfer-04-Decision-Networks-engineDN"").Display();",,,,,,,,8587050a7a78197f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,6156a898,markdown,fr,a86c264948d3b5c8,"### Interprétation du résultat de visualisation
 
 **Sortie obtenue** : `P(Maladie) = Bernoulli(0,15)`
@@ -4715,7 +4918,7 @@ Infer.NET calcule les **esperances** de ces distributions pour le scoring MAUT.
 | **Analyse de sensibilite** | Varier les poids pour voir si la decision change |
 | **Dominance stochastique** | Comparer les distributions completes, pas seulement les moyennes |
 | **Information supplementaire** | Modéliser une étude de terrain comme source d'information |",,,,,,,,92ba8c3491f0d36f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,0f297608,code,fr,677fdc254913882a,"// Generation du factor graph pour le modele MAUT d'un site (Site B comme exemple)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,0f297608,code,fr,9b02ad9596e91624,"// Generation du factor graph pour le modele MAUT d'un site (Site B comme exemple)
 // Ce modele montre 3 variables independantes : Cout, Securite, Nuisances
 
 Variable<double> coutMAUT = Variable.GaussianFromMeanAndVariance(300, 5000).Named(""Cout_SiteB"");
@@ -4723,6 +4926,7 @@ Variable<double> secMAUT = Variable.Beta(5, 5).Named(""Securite_SiteB"");
 Variable<double> nuisMAUT = Variable.GaussianFromMeanAndVariance(1, 0.5).Named(""Nuisances_SiteB"");
 
 var engineMAUT = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineMAUT, ""DecInfer-04-Decision-Networks-engineMAUT"");
 engineMAUT.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineMAUT.ShowFactorGraph = true;
 
@@ -4738,7 +4942,7 @@ Console.WriteLine($""  Nuisances ~ Gaussian({postNuis.GetMean():F1}, {Math.Sqrt(
 Console.WriteLine();
 
 // Afficher le factor graph
-FactorGraphHelper.GetLatestFactorGraphHtml(700).DisplayAs(""text/html"");",,,,,,,,677fdc254913882a,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(700, modelScope: ""DecInfer-04-Decision-Networks-engineMAUT"").Display();",,,,,,,,9b02ad9596e91624,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb,8d7fff68,markdown,fr,e6b33b38e0c46c67,"### Exercice 3 : Réseau de decision avec Infer.NET - Assurance qualité
 
 Une usine fabrique des composants electroniques. Chaque lot peut contenir des **pieces defectueuses** (variable de chance inobservable directement). L'agent de qualité peut :
@@ -6212,7 +6416,7 @@ EVSI > 0  <=>  (EVPI > 0) AND (test informatif) AND (posterieurs changent decisi
 - Infer.NET calcule automatiquement les posterieurs bayesiens
 - Elimine les calculs manuels de la règle de Bayes
 - Permet de se concentrer sur la modélisation du problème",,,,,,,,7b76d1122272175f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,8654b22c,markdown,fr,63ba0266c7186ba8,"## 8. Resume
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,8654b22c,markdown,fr,794e369aab077b2e,"## 8. Resume
 
 | Concept | Formule | Interprétation |
 |---------|---------|----------------|
@@ -6224,24 +6428,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.i
 
 1. L'information doit être **pertinente** (changer les posterieurs)
 2. Les posterieurs doivent **changer la decision**
-3. Le coût de l'information doit être inferieur a l'EVSI
-
-***
-
-## Pour aller plus loin
-
-| Si vous voulez... | Consultez... |
-|-------------------|-------------|
-| Decisions robustes | [DecInfer-06-Expert-Systems](DecInfer-06-Expert-Systems.ipynb) |
-| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
-
-***
-
-## References
-
-- Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
-- Russell & Norvig : AI, Chapter 16.6
-- Howard (1966) : Information Value Theory",,,,,,,,63ba0266c7186ba8,,,,,,,,,,,,,,,
+3. Le coût de l'information doit être inferieur a l'EVSI",,,,,,,,794e369aab077b2e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,c7ce7f7f,markdown,fr,b5c03a9c8b6f58f1,"### Exercice 3 : VoI pour un Portfolio d'Investissement
 
 **Objectif** : Calculez l'EVPI et l'EVSI pour un problème de decision d'investissement avec 3 états economiques et 3 actions possibles.
@@ -7480,21 +7667,22 @@ La decision ""Remplacer Disque"" est robuste car :
 - P(Disque) = 78.3% → action optimale dans le cas le plus probable
 - Coût modere (-150) si c'etait OK
 - Evite le coût catastrophique (-1000) de ne rien faire si c'est Disque",,,,,,,,183d8bf2c65b15e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,bb2b66d2,code,fr,9815461a7c9d32ae,"// Visualisation du graphe de facteurs du systeme expert multi-sources.
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,bb2b66d2,code,fr,b08b5726c0b1b13e,"// Visualisation du graphe de facteurs du systeme expert multi-sources.
 // 1) Infer.NET n'ecrit le .gv qu'a la PREMIERE compilation d'un moteur : on recree
 //    un moteur neuf (engineExpertFG) avec ShowFactorGraph = true avant la 1ere inference.
 // 2) Le rendu suppose Graphviz (dot) installe et dans le PATH.
 
 // (b) Recreer un moteur avec ShowFactorGraph = true AVANT la 1ere inference
 var engineExpertFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineExpertFG, ""DecInfer-06-Expert-Systems-engineExpertFG"");
 engineExpertFG.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 engineExpertFG.Algorithm = new ExpectationPropagation();
 engineExpertFG.ShowFactorGraph = true;
 engineExpertFG.Infer<Discrete>(panne);
 
 // (c) Afficher le graphe de facteurs
-FactorGraphHelper.GetLatestFactorGraphHtml(900).DisplayAs(""text/html"");
-",,,,,,,,9815461a7c9d32ae,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(900, modelScope: ""DecInfer-06-Expert-Systems-engineExpertFG"").Display();
+",,,,,,,,b08b5726c0b1b13e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb,71adeaf1,markdown,fr,5a6576a3399d0616,"### Analyse du graphe de facteurs du système expert
 
 Le graphe de facteurs ci-dessus visualise la structure du modèle bayesien :
@@ -9385,13 +9573,14 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,5d
 - L'agent ne connait pas l'etat exact (position du tigre)
 - Il maintient une **distribution de croyance** (belief)
 - La decision optimale depend du belief, pas de l'etat réel",,,,,,,,513f73d65ea76245,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe0ab144,code,fr,f83399f81dfc41ba,"// Visualisation du factor graph pour le modèle de maintenance predictive
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,fe0ab144,code,fr,8ac2208ee5ceef83,"// Visualisation du factor graph pour le modèle de maintenance predictive
 // En activant ShowFactorGraph, Infer.NET genere un fichier .gv
 
 Console.WriteLine(""=== Factor Graph du Modèle de Maintenance ===\n"");
 
 // Creer un modèle simple pour visualiser la structure
 var engineViz = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engineViz, ""DecInfer-07-Sequential-engineViz"");
 engineViz.Compiler.CompilerChoice = Microsoft.ML.Probabilistic.Compiler.CompilerChoice.Roslyn;
 
 if (ShowFactorGraph)
@@ -9424,13 +9613,13 @@ Console.WriteLine($""Posterior apres observation 'anormal': {vizPosterior}"");
 // Afficher le factor graph si disponible
 if (ShowFactorGraph && FactorGraphHelper.IsGraphvizAvailable())
 {
-    FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");
+    FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-07-Sequential-engineViz"").Display();
 }
 else if (ShowFactorGraph)
 {
     Console.WriteLine(""\nNote: Installez Graphviz pour visualiser le factor graph."");
     Console.WriteLine(""Fichier .gv genere dans le repertoire courant."");
-}",,,,,,,,f83399f81dfc41ba,,,,,,,,,,,,,,,
+}",,,,,,,,8ac2208ee5ceef83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,ad02a50d,markdown,fr,ff614dac6204fdd2,"## 10bis. Belief State Updates avec Infer.NET
 
 L'exemple précédent calculait les mises a jour du belief ""a la main"". Avec Infer.NET, on peut automatiser cette inference bayesienne, ce qui devient precieux pour des modèles plus complexes.
@@ -9896,18 +10085,19 @@ Console.WriteLine($""  => Le moteur recouvre la forme analytique (cas conjugue f
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-2a769548,markdown,fr,547cd0f0bd6748c8,"### 3.1 Graphe de facteurs du bras (Prong-A)
 
 Le même modèle, rendu en graphe de facteurs par Graphviz via le `FactorGraphHelper` (pattern de la série, cf [DecInfer-02](DecInfer-02-Utility-Money.ipynb), [DecInfer-03](DecInfer-03-Multi-Attribute.ipynb)). Le noeud `theta` (Beta) alimente les facteurs Bernoulli des observations.",,,,,,,,547cd0f0bd6748c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-702b3d96,code,fr,646b98874f61aaee,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-702b3d96,code,fr,5ac31512bb9a2fac,"// Rendu SVG reel du graphe de facteurs du Beta-Bernoulli (Graphviz)
 var thetaFG = Variable.Beta(1.0, 1.0).Named(""theta"");
 Range rFG = new Range(6).Named(""tirages"");
 var trialFG = Variable.Array<bool>(rFG).Named(""recompenses"");
 using (Variable.ForEach(rFG)) { trialFG[rFG] = Variable.Bernoulli(thetaFG); }
 var engFG = new InferenceEngine();
+FactorGraphHelper.ConfigureEngine(engFG, ""DecInfer-08-Thompson-Sampling-engFG"");
 engFG.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 engFG.ShowProgress = false;
 engFG.ShowFactorGraph = true;
 var _fg = engFG.Infer<Beta>(thetaFG);
 Console.WriteLine(""Modele Beta-Bernoulli : theta (Beta) -> 6 facteurs Bernoulli (un par tirage observe)."");
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");",,,,,,,,646b98874f61aaee,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""DecInfer-08-Thompson-Sampling-engFG"").Display();",,,,,,,,5ac31512bb9a2fac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb,cell-50c9bbca,markdown,fr,a78595ec6489a6db,"### 3.2 Convergence du posterior
 
 A mesure que les observations s'accumulent, le posterior se concentre autour de la vraie moyenne. Le moteur recalcule le posterior a chaque lot d'observations.",,,,,,,,a78595ec6489a6db,,,,,,,,,,,,,,,
@@ -11134,7 +11324,7 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb,c7
 - La conclusion de la course statique — « le regret cumule est plus faible pour ε-greedy **dans ce cas simple** » — est maintenant **demontree** au lieu d'assertee : le meme duel, rejoue sur un substrat qui bascule, inverse le classement
 
 **Reproductibilite :** seeds 0, 1, 7, 42, 99 ; a seed fixe, les deux strategies affrontent la meme sequence de bruit (bandit re-cree par strategie avec le meme generateur) — les differences mesurees viennent des politiques, pas du hasard du tirage.",,,,,,,,dd8532f771c5d935,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb,fdb57963,markdown,fr,3dcf8b37748afb0d,"# DecInfer-07b-Preuves formelles — Indice de Gittins
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb,fdb57963,markdown,fr,4cf770406cd2e329,"# DecInfer-07b-Preuves formelles — Indice de Gittins
 **Companion notebook** — [DecInfer-07 : Decision séquentielle](DecInfer-07-Sequential.ipynb)
 
 **Navigation** : [<< DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) | [Index](README.md)
@@ -11187,10 +11377,10 @@ Ce notebook formalise les concepts clés en Lean 4 :
 
 | Notebook | Contenu |
 |----------|---------|
-| [**DecPyMC-07 (Python)**](../DecPyMC/DecPyMC-07-Sequential.ipynb) | Implementation : bandits, Gittins, UCB, Thompson Sampling |
+| [**DecPyMC-07b (Python)**](../DecPyMC/DecPyMC-07b-Bandits.ipynb) | Implementation : bandits, Gittins, UCB, Thompson Sampling |
 | **DecInfer-07b (Lean)** (ce notebook) | Formalisation : types, lemmes, théorème d'optimalité |
 
-### Durée estimee : 60 minutes",,,,,,,,3dcf8b37748afb0d,,,,,,,,,,,,,,,
+### Durée estimee : 60 minutes",,,,,,,,4cf770406cd2e329,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb,4dc004ad,markdown,fr,2aca656e6a8b36f5,"***
 
 ## 1. Types de base — Bandits manchots
@@ -13122,3 +13312,163 @@ MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-P
 Les trois sources primaires citées en tête du notebook sont archivées dans la bibliographie partagée (chemins indiqués dans l'introduction) ; les PDF ne sont pas versionnés.
 
 **Retour** : [<< DecInfer 08-Thompson-Sampling](DecInfer-08-Thompson-Sampling.ipynb) | [Index DecInfer](README.md)",,,,,,,,136e7b01a36b2c98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,3b27f40e,markdown,fr,92e6c76026d6f34d,"### Exemple guidé — Vérification de l'axiome d'indépendance (contribution de `julianapgir`, PR #28124)
+
+L'exercice demandait de construire les loteries composées 0.6 A + 0.4 C et 0.6 B + 0.4 C et de vérifier que leur classement suit celui de A et B, avec deux fonctions d'utilité. Le rendu factorise le test dans une fonction locale `Tester` appelée avec `sqrt` puis `x^2` : chaque utilité inverse le classement de A et B, et les loteries composées suivent.
+
+**Approche** : une seule fonction de test, deux utilités de courbure opposée ; la partie commune C ne peut pas influencer le classement, c'est précisément ce que l'axiome affirme. Code conservé tel quel.",,,,,,,,92e6c76026d6f34d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,405f5c0a,code,fr,f6780818213bbbac,"// Exercice 1 : vérification de l'axiome de continuité
+
+// TODO 1 : définir A, B, C et la loterie composée p*A + (1-p)*C
+// Indice : new Loterie<double>((p, 100), (1 - p, 30))
+
+// TODO 2 : trouver p par dichotomie avec U(x) = Math.Sqrt(x)
+// TODO 3 : retrouver p par le calcul direct et comparer
+// TODO 4 : refaire avec U(x) = x * x, puis pour un agent neutre au risque
+
+double pContinuite = 0.0;  // TODO etudiant : probabilité d'indifférence trouvée
+Console.WriteLine(""Exercice 1 a completer : axiome de continuite"");
+",,,,,,,,f6780818213bbbac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,4a0ca9c5,markdown,fr,d2264ea4d1906df1,"## Exemple guidé — Décision médicale avec test séquentiel (contribution de `julianapgir`, PR #28124)
+
+L'exercice demandait d'étendre le modèle de décision médicale à un second test (IRM) et de dire s'il est justifié. Le rendu construit un modèle Infer.NET où les deux tests dépendent de `malade`, observe le premier positif, infère successivement le posterior et la probabilité d'une IRM positive, puis compare l'utilité espérée avec et sans IRM à l'aide d'une fonction `MeilleurEU(p)` qui donne la meilleure action pour une probabilité donnée.
+
+**Approche** : l'utilité espérée avec IRM est une moyenne sur les deux issues du test, moins son coût. Le résultat est sans appel avec les valeurs de l'énoncé : l'IRM change la décision mais rapporte moins qu'elle ne coûte. Code conservé tel quel.",,,,,,,,d2264ea4d1906df1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,966d8629,code,fr,9fa4db6b0cd8c340,"// Exercice 2 : décision médicale avec un second test moins bon (scanner)
+
+// Paramètres du second test (scanner)
+double sensibiliteScanner = 0.85;
+double specificiteScanner = 0.75;
+double coutScanner = 150;  // Coût en unité d'utilité
+
+// TODO 1 : modèle Infer.NET avec les deux tests conditionnels sur malade, test1 observé positif
+// TODO 2 : P(malade | test1+, scanner+) et P(malade | test1+, scanner-)
+// TODO 3 : décision et utilité espérée pour chaque issue du scanner
+// TODO 4 : le scanner est-il justifié ; coût maximal acceptable
+
+double coutMaxScanner = 0.0;  // TODO etudiant : coût maximal du scanner
+Console.WriteLine(""Exercice 2 a completer : decision avec scanner"");
+",,,,,,,,9fa4db6b0cd8c340,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,f71e922d,markdown,fr,fb264a9bd5107684,"### Exemple guidé — Décision d'assurance avec aversion au risque (contribution de `julianapgir`, PR #28124)
+
+L'exemple ci-dessus demandait, pour U(x) = log(x + 1) normalisée sur [0, 10 000], de comparer l'utilité espérée avec et sans assurance (coût 600 EUR, vol de probabilité 5 %) et de trouver la prime maximale acceptable. Le rendu implémente `Utilite`, calcule les deux utilités espérées, en déduit la décision, puis cherche par bissection la prime à partir de laquelle l'agent préfère rester sans assurance.
+
+**Approche** : la décision se lit sur deux utilités espérées, pas sur les valeurs espérées ; la prime maximale est le point d'indifférence. Code conservé tel quel.",,,,,,,,fb264a9bd5107684,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,222a770e,markdown,fr,9f69b1aff8423818,"**Interprétation (Exercice 3).** Pour la même loterie, la prime de risque CARA (635,7 EUR) est identique pour une richesse de 10 000 EUR et de 1 000 EUR, car l'aversion absolue au risque est constante. La prime CRRA passe de 145,3 EUR (richesse 10 000) à 892,9 EUR (richesse 1 000) : l'aversion relative étant constante, la même loterie pèse davantage sur un petit patrimoine. Avec rho = 2 et 1 000 EUR, l'équivalent certain est négatif (−142,9 EUR) : l'agent paierait pour éviter la loterie.",,,,,,,,9f69b1aff8423818,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,bea22243,markdown,fr,4ad2941978741bbd,"## Exercice 3 : Sensibilité de la prime de risque au paramètre d'aversion
+
+### Objectif
+
+L'exemple guidé compare CARA et CRRA pour un seul jeu de paramètres. On mesure maintenant comment la prime de risque dépend du paramètre d'aversion, dans chaque famille.
+
+### Travail à réaliser
+
+Loterie : 50 % de chance de gagner 2 000 EUR, 50 % de perdre 500 EUR ; richesse initiale 10 000 EUR.
+
+1. Pour CARA, calculez la prime de risque pour `alpha` dans {0.00005, 0.0001, 0.0002, 0.0005} et affichez-la dans un tableau.
+2. Pour CRRA, même chose pour `rho` dans {0.2, 0.5, 0.9, 1.0, 2.0} (le cas rho = 1 est le logarithme).
+3. Comment la prime évolue-t-elle avec le paramètre dans chaque famille ? Refaites le calcul CRRA pour une richesse de 20 000 EUR et une loterie deux fois plus grande (+4 000 / -1 000 EUR) : que constatez-vous ?
+
+> **Indices :**
+
+- **Indice 1** : réutilisez `CalculerCE` : il prend en compte la richesse et la loterie courantes ; dupliquez-le avec les nouvelles valeurs pour la question 3.
+- **Indice 2** : avec `alpha` en unités d'EUR^-1, `-Math.Exp(-alpha * x)` change d'échelle très vite : bornez la dichotomie à `[perte - 100, gain + 100]`.
+- **Indice 3** : pour rho = 1, `U(x) = Math.Log(x)`.",,,,,,,,4ad2941978741bbd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,fa86ff06,code,fr,be25522522488ee2,"// Exercice 3 : sensibilité de la prime de risque au paramètre d'aversion
+
+// TODO 1 : primes CARA pour alpha dans {0.00005, 0.0001, 0.0002, 0.0005}
+// Indice : U_CARA(x, alpha) = -Math.Exp(-alpha * x)
+
+// TODO 2 : primes CRRA pour rho dans {0.2, 0.5, 0.9, 1.0, 2.0}
+
+// TODO 3 : prime CRRA a richesse 20 000 et loterie x2 (+4000 / -1000)
+
+double[] primesCARA = new double[0];  // TODO etudiant : primes de risque CARA
+Console.WriteLine(""Exercice 3 a completer : sensibilite de la prime de risque"");
+",,,,,,,,be25522522488ee2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,703a86f2,markdown,fr,b75530ef73a82a70,"**Lecture du rendu (Exercice 4, contribution de `julianapgir`, PR #28124).**
+
+Cela réfute l'hypothèse « CRRA avec un seul rho ». Cela peut aussi signaler un effet de certitude (théorie des perspectives), comme le suggère l'énoncé, mais trois points ne suffisent pas à conclure à une violation des axiomes VNM : une autre fonction d'utilité, non CRRA, pourrait les ajuster.",,,,,,,,b75530ef73a82a70,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,f0d22a54,markdown,fr,0132d650f46ad684,"## Exercice 4 : Équivalent certain et aversion au risque, autre investisseur
+
+### Objectif
+
+Pour un nouvel ensemble de loteries dont l'investisseur déclare l'**équivalent certain**, déduire le coefficient rho (CRRA) de l'investisseur, calculer les primes de risque, puis tester la **cohérence** des choix avec un profil unique.
+
+### Contexte
+
+Un investisseur déclare être indifférent entre une somme certaine et chacune des loteries suivantes :
+
+- **Loterie A** : 50 % de chance de gagner 1 000 EUR, 50 % de 0  <-> équivalent certain observé de 700 EUR
+- **Loterie B** : 60 % de chance de gagner 1 500 EUR, 40 % de 0  <-> équivalent certain observé de 900 EUR
+- **Loterie C** : 90 % de chance de gagner 2 000 EUR, 10 % de 0  <-> équivalent certain observé de 1 800 EUR
+
+On suppose une fonction d'utilité CRRA : U(x) = x^(1-rho) / (1-rho), avec U(0) = 0.
+
+> **Étapes :**
+
+1. Implémentez la fonction `UtiliteCRRA(x, rho)`.
+2. Pour chaque loterie, résolvez numériquement le rho vérifiant U(X*) = E[U(loterie)] (bissection sur [0.01, 0.99]).
+3. Calculez la **prime de risque** = E[gain] - équivalent certain pour chaque loterie.
+4. Comparez les trois rho déduits : sont-ils cohérents ? Avec le rho de la loterie A, quel équivalent certain prédirait-on pour la loterie C ?
+
+> **Indices :**
+
+- **Indice 1** : pour une loterie {proba : gain, (1 - proba) : 0}, comme U(0) = 0, l'indifférence se simplifie en U(X*) = proba * U(gain).
+- **Indice 2** : une bissection converge en une cinquantaine d'itérations sur cet intervalle ; vérifiez le sens de comparaison avant de choisir la moitié conservée.
+- **Indice 3** : comparez les loteries A et B : probabilités et gains diffèrent tous les deux ; la formule fermée `CE = gain * proba^(1 / (1 - rho))` permet de contrôler le résultat numérique.",,,,,,,,0132d650f46ad684,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb,88543c66,code,fr,ac95bb03bf1b5feb,"// Exercice 4 : équivalent certain et déduction de l'aversion au risque (CRRA), autre investisseur
+
+// TODO 1 : fonction d'utilité CRRA, U(x) = x^(1-rho) / (1-rho), U(0) = 0
+// Indice : double UtiliteCRRA(double x, double rho)
+
+// TODO 2 : déduire rho par bissection sur [0.01, 0.99]
+// Indice : U(X*) = proba * U(gain)
+
+// TODO 3 : prime de risque = E[gain] - équivalent certain
+
+// TODO 4 : comparer les trois rho et prédire l'équivalent certain de C avec le rho de A
+
+double rhoLoterieA = 0.0;  // TODO etudiant : rho déduit de la loterie A
+Console.WriteLine(""Exercice 4 a completer : deduction de l'aversion au risque"");
+",,,,,,,,ac95bb03bf1b5feb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb,b5756c45,markdown,fr,22d4a2ef9dcdce3d,"## Pour aller plus loin
+
+| Si vous voulez... | Consultez... |
+|-------------------|-------------|
+| Decisions multi-critères | [DecInfer-03-Multi-Attribute](DecInfer-03-Multi-Attribute.ipynb) |
+| Réseaux de decision | [DecInfer-04-Decision-Networks](DecInfer-04-Decision-Networks.ipynb) |
+| Valeur de l'information | [DecInfer-05-Value-Information](DecInfer-05-Value-Information.ipynb) |
+
+## References
+
+- Arrow (1965) : Aspects of the Theory of Risk Bearing
+- Pratt (1964) : Risk Aversion in the Small and in the Large
+- Bernoulli (1738) : Specimen Theoriae Novae de Mensura Sortis
+- Allais (1953) : Le comportement de l'homme rationnel devant le risque
+- Merton (1969) : Lifetime Portfolio Sélection under Uncertainty (allocation CRRA constante)",,,,,,,,22d4a2ef9dcdce3d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,c4c1d4f4,markdown,fr,8e9ade41370e8034,"## Pour aller plus loin
+
+| Si vous voulez... | Consultez... |
+|-------------------|-------------|
+| Decisions robustes | [DecInfer-06-Expert-Systems](DecInfer-06-Expert-Systems.ipynb) |
+| Decisions séquentielles | [DecInfer-07-Sequential](DecInfer-07-Sequential.ipynb) |
+
+## References
+
+- Raiffa & Schlaifer (1961) : Applied Statistical Decision Theory
+- Russell & Norvig : AI, Chapter 16.6
+- Howard (1966) : Information Value Theory",,,,,,,,8e9ade41370e8034,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb,applications-05,markdown,fr,68de287775e19372,"### Les quatre applications côte à côte
+
+Le carnet a déroulé quatre applications concrètes. Le tableau ci-dessous les met côte à côte, avec les valeurs que la cellule récapitulative imprime (`=== Tableau Recapitulatif : Valeur de l'Information ===`).
+
+| Application | Test | EVPI | EVSI | Efficacité | Verdict |
+|---|---|---|---|---|---|
+| Pétrole | Test sismique avant forage | 390 000 EUR | 253 000 EUR brut, **203 000 EUR net** | 65 % | Rentable |
+| Chasse au trésor | Détecteur de métal | 20 EUR | **7,8 EUR** | 39 % | Modérément utile |
+| Médecine, 3 états | Tests successifs (test rapide) | 355 EUR | 155 EUR | 44 % | **Dépistage rapide optimal** : rapport coût-efficacité de 3,1 EUR par EUR investi |
+| Médecine, maladie rare | Test 95/90 | 215 EUR | **0 EUR** | 0 % | Inutile même gratuit : le prior trop extrême ne se déplace pas |
+
+Deux lectures se dégagent de cette vue d'ensemble. L'**efficacité** (`EVSI / EVPI`) classe les tests par qualité d'information, mais elle ne tranche pas seule. Pour la médecine à 3 états, le récapitulatif imprime un second test que ce tableau ne retient pas : l'IRM, plus informative (EVSI de 273 EUR, 77 % d'efficacité) mais **non rentable**, son coût de 500 EUR dépassant sa valeur. Le test rapide, à 44 %, offre au contraire le meilleur rapport coût-efficacité — c'est le **dépistage rapide** qui est optimal. Et un test peut être informatif sans aucune valeur : sur la maladie rare, même gratuit, l'EVSI reste à 0 parce que le signal ne change jamais la décision.
+",,,,,,,,68de287775e19372,,,,,,,,,,,,,,,

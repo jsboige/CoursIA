@@ -12,7 +12,7 @@ import sys
 import os
 import subprocess
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci"))
 
 from orphan_branch_scan import classify_branch, STATUS_SAME, STATUS_DIFF, STATUS_ABSENT  # noqa: E402
 
@@ -96,7 +96,8 @@ def test_content_diff_pathspec_is_root_anchored_from_subdirectory(tmp_path):
 
     def git(*args):
         return subprocess.run(
-            ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+            ["git", *args], cwd=repo, check=True, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
         )
 
     git("init", "-q")
@@ -116,13 +117,14 @@ def test_content_diff_pathspec_is_root_anchored_from_subdirectory(tmp_path):
 
     module_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "orphan_branch_scan.py",
+        os.path.join("ci", "orphan_branch_scan.py"),
     )
     result = subprocess.run(
         [sys.executable, "-c",
          f"import runpy; content_diff = runpy.run_path({module_path!r})['content_diff']; "
          f"print(content_diff('feature', '{tip}'))"],
         cwd=repo / "scripts", capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
     )
 
     assert result.returncode == 0, result.stderr

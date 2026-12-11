@@ -1,0 +1,10 @@
+- name: "Z3-Python-16b Meal Planner Data External"
+  family: SMT/Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb
+  parity_level: surface
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Paire solver-free by design des deux cotes : ce carnet est la couche de donnees (Ciqual x RecipeML) qui alimente les carnets solveur de la serie, et son premier commentaire C# se declare `0 Z3 : purement data-engineering`. Aucune asymetrie de machinerie : les deux cotes n'utilisent que la bibliotheque standard (Python : xml.etree.ElementTree, json, re, unicodedata, collections ; C# : System.Xml, System.Text.Json, System.Text.RegularExpressions, System.Linq). Mesure du 2026-12-05 sur origin/main ec99c4a8d0e : liste des imports et des references de paquet des cellules de code."
+  known_differences:
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 25 cellules (10 code, 15 markdown), executees 10/10, 0 sortie error. C# : 24 cellules (10 code, 14 markdown), executees 10/10, 0 sortie error. Les 10 cellules de code correspondent une a une par etape du plan (installation, Ciqual en flux, rapprochement lexical, analyse des quantites et de RecipeML, unites vers grammes, agregation, cache JSON, trois exercices)."
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : implementations independantes, aucun point d'entree partage. Code : 384 lignes cote Python, 434 cote C# (somme des lignes des cellules de code) ; les trois exercices de data-engineering portent des enonces differents (indices 22, 23, 24 cote Python ; 18, 20, 22 cote C#). Markdown : aucune cellule identique sur 15 cote Python et 14 cote C# (source normalisee egale, appariement multiset) ; le C# ajoute une section `## Objectifs d'apprentissage`. La parite porte sur le plan et les etapes, pas sur la lettre de la prose."

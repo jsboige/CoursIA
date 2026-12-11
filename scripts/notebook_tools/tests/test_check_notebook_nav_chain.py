@@ -601,6 +601,30 @@ class TestSeriesChain:
         assert report["findings"] == []
         assert len(report["chains"][0]["steps"]) == 3
 
+    def test_table_depuis_un_sous_dossier(self, tmp_path):
+        dossier, readme = _serie_chaine(tmp_path, ["S-01", "S-02"])
+        enfant = dossier / "examens"
+        enfant.mkdir()
+        table = (
+            "| Étape | Carnets |\n|---|---|\n"
+            "| 1 | [Premier](../S-01.ipynb) · [Jumeau](../S-01-CSharp.ipynb) |\n"
+            "| 2 | [Second](../S-02.ipynb) |\n"
+        )
+        index = enfant / readme.name
+        index.write_text(table, encoding="utf-8")
+        report, rc, errors = cnc.run_series_chain([str(index)])
+        assert errors == []
+        assert rc == 0
+        assert report["findings"] == []
+        steps = cnc.readme_steps(index, {"rows": table.splitlines()[2:]})
+        assert [step["notebook"] for step in steps] == [dossier / "S-01.ipynb", dossier / "S-02.ipynb"]
+        assert steps[0]["twins"] == [dossier / "S-01-CSharp.ipynb"]
+
+        (dossier / "S-02.ipynb").unlink()
+        report, rc, _ = cnc.run_series_chain([str(index)])
+        assert rc == 1
+        assert [item["kind"] for item in report["findings"]] == ["chain_step_missing"]
+
     def test_marche_sans_barre(self, tmp_path):
         """La classe fondatrice : une marche sans aucune barre."""
         _, readme = _serie_chaine(tmp_path, ["S-01", "S-02", "S-03"],

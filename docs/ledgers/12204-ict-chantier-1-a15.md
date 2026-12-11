@@ -19,7 +19,7 @@ Elle **ne promeut pas** l'entrée. C'est le résultat, pas un renoncement : prom
 
 ## 1. Le défaut de méthode, constaté avant de statuer
 
-`grep -rn "institutionnaliser" docs/ledgers/` ne rend, comme pour `inhiber` en A14, que la **ligne d'état** recopiée de tranche en tranche (« `institutionnaliser` (DAO seulement) ») et les constats « aucune attestation nouvelle ». Ni loi, ni forme de témoin, ni dette n'est écrite pour cette opération : la table des 14 opérations numérotées vit dans [`docs/transients/2026-08-24-12204-ict-chantier-1-audit-froid.md`](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md) et ne la contient pas.
+`grep -rn "institutionnaliser" docs/ledgers/` ne rend, comme pour `inhiber` en A14, que la **ligne d'état** recopiée de tranche en tranche (« `institutionnaliser` (DAO seulement) ») et les constats « aucune attestation nouvelle ». Ni loi, ni forme de témoin, ni dette n'est écrite pour cette opération : la table des 14 opérations numérotées vit dans [`docs/ledgers/12204-ict-chantier-1-audit-froid.md`](12204-ict-chantier-1-audit-froid.md) et ne la contient pas.
 
 La définition est donc écrite **ici**, dérivée de ce que les deux candidats mesurent réellement. Si le chantier la juge mal calibrée, c'est elle qu'il amende — et la promotion tombe avec elle.
 
@@ -115,7 +115,7 @@ La pesée porte sur **la paire de candidats**, et elle est rapide parce qu'un de
 ## 7. Ce que cette tranche ne fait pas
 
 - **Elle n'exécute pas la condition (a).** Monter `n_a` de 1 à 5 demande de relancer la génération d'épisodes du bras 2 et de réécrire les sorties de `SC-02b` — un geste de série (`notebook-python`), pas de ledger. Il est nommé ici pour être pris, pas contourné. Depuis le 2026-11-27, la condition porte en outre sa clause de participation (§6) : `C4` n'était atteignable sur aucun de ses 12 épisodes. Cette mesure-là est désormais prise **dans le carnet** : la section « Portée de l'observateur » et sa cellule de mesure sont committées (issue #28925, PR #28926, fusionnée le 2026-11-28), la clause ne repose donc plus sur le corps d'une issue ouverte.
-- **Elle ne corrige pas le lien mort du corps de l'EPIC** vers `docs/ledgers/12204-ict-chantier-1-audit-froid.md` : le fichier vit à [`docs/transients/2026-08-24-12204-ict-chantier-1-audit-froid.md`](../transients/2026-08-24-12204-ict-chantier-1-audit-froid.md). Déjà signalé en A14 §7, non corrigé ici : deux tranches le nomment, aucune ne l'a fait — c'est un défaut à réparer par une édition séparée du body.
+- **Le lien mort du corps de l'EPIC** vers `docs/ledgers/12204-ict-chantier-1-audit-froid.md` n'était pas corrigé par cette tranche non plus (déjà signalé en A14 §7 : deux tranches le nommaient, aucune ne l'avait fait). **Résolu le 2026-12-03 (#14623)** par le reclassement du rapport à [`docs/ledgers/12204-ict-chantier-1-audit-froid.md`](12204-ict-chantier-1-audit-froid.md) : le renvoi du corps de l'EPIC est redevenu correct.
 - **Elle ne relit pas** les mesures des tranches antérieures (témoins d'A9, verdicts d'A11) : citées comme contexte, jamais comme preuve.
 
 ## 8. État de la table après A15

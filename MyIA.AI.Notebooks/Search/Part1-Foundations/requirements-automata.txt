@@ -5,8 +5,16 @@
 # La valeur precedente (7.2.0) n'a jamais ete publiee sur PyPI -- la ligne 7.x
 # est 7.0.0, 7.0.1, 7.1.0 -- donc >=7.2.0 etait insatisfaisable la ou l'index
 # plafonne la majeure. 9.2.0 est la version de reference utilisee en CI.
+# Plafond mesure le 2026-12-04 : `fastapi` nu resout `opentelemetry-api 1.46.0`,
+# qui a rendu keyword-only `version`/`schema_url` de `_logs.get_logger` ; fastapi
+# 0.165.1 les passe en positionnel (`fastapi/telemetry/_asgi.py`) -> TypeError ->
+# 500 sur CHAQUE requete du service (run 47390444926 : 2 tests rouges, 500 au lieu
+# de 200/422). Reproduction locale : fastapi 0.165.1 + opentelemetry-api 1.45.3
+# -> 18 passed. Meme cause et meme remede que la famille GenAI Texte.
+# Retirer le plafond quand fastapi acceptera la nouvelle signature.
 automata-lib>=7.1.0
-fastapi
+fastapi>=0.115,<1
+opentelemetry-api<1.46
 httpx
 uvicorn
 pytest

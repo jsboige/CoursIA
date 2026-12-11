@@ -265,6 +265,17 @@ def _module_source_path(project: Path, module_name: str) -> Optional[Path]:
     return None
 
 
+def _module_olean_path(project: Path, module_name: str) -> Path:
+    """Where ``lake build`` would write ``module_name``'s olean (#29546).
+
+    Un fichier temoin vit parfois HORS des globs de la lib (``Check.lean`` des
+    lacs ``kls`` et ``sensitivity``) : il n'a alors pas d'olean, et
+    ``import <module>`` ne resout rien. Ce chemin dit lequel des deux cas on a.
+    """
+    return (project / ".lake" / "build" / "lib" / "lean"
+            / (module_name.replace(".", "/") + ".olean"))
+
+
 def _enumerate_module_declarations(project: Path, module_name: str) -> List[str]:
     """Return fully-qualified declaration names declared in ``module_name``.
 
@@ -455,6 +466,157 @@ def _classify_empty_enumeration(project: Path, module_name: str) -> str:
         # blaming a parser that did its job.
         return EMPTY_ALL_PRIVATE
     return EMPTY_PARSE_GAP
+
+
+# --------------------------------------------------------------------------
+# Live `#print axioms` commands of a module source (#29362)
+# --------------------------------------------------------------------------
+#
+# A command is neither a declaration head (`_DECL_HEAD_RE`) nor a `sorry`
+# token (`_BARE_SORRY_RE`), so a build-witness file -- imports plus commands --
+# enumerates to NOTHING and `check_axioms(module)` never runs what it carries.
+# Measured on `differential_lean` (3 commands per sibling) and
+# `differential_poincare_lean` (1), where the CI gate described the witness
+# instead of executing it. The same hole exists for a command naming a
+# declaration the module does not itself declare (an imported theorem):
+# measured on `sensitivity`/`kls` (`Check`, 7 and 5 commands), `busybeaver` (4),
+# `covering` (2) and `compression` (27 per sibling).
+#
+# Matched on the comment-STRIPPED text, like both regexes above: prose that
+# quotes the command (`... (`#print axioms`)`) is not a command. A regex that
+# anchored on the `#` alone would also catch `#print axioms` inside a docstring
+# example -- stripping first is what keeps the two apart.
+_PRINT_AXIOMS_CMD_RE = re.compile(
+    r"^[ \t]*#print[ \t]+axioms[ \t]+(?P<name>" + _LEAN_ID + r")",
+    re.MULTILINE,
+)
+
+
+def print_axioms_commands_in_text(text: str) -> List[str]:
+    """Names passed to the live ``#print axioms`` commands of a Lean source.
+
+    The text is comment-stripped here, so a docstring that quotes the
+    command is not one. Names come back AS WRITTEN (a short name under an
+    ``open`` stays short), in source order, without duplicates. Kept apart
+    from ``print_axioms_commands`` so a caller that already holds the source
+    (a drift census over a whole lake, a test) applies the SAME rule.
+    """
+    stripped = _get_strip_lean_comments()(text)
+    names: List[str] = []
+    for m in _PRINT_AXIOMS_CMD_RE.finditer(stripped):
+        if m.group("name") not in names:
+            names.append(m.group("name"))
+    return names
+
+
+def print_axioms_commands(project: Path, module_name: str) -> List[str]:
+    """Names passed to the live ``#print axioms`` commands of ``module_name``.
+
+    Returned AS WRITTEN in the source -- a short name under an ``open`` stays
+    short. An unlocatable source yields ``[]``: "carries no command" is not a
+    verdict on that module, the enumeration reports the gap through
+    ``_classify_empty_enumeration``.
+    """
+    src = _module_source_path(project, module_name)
+    if src is None:
+        return []
+    return print_axioms_commands_in_text(
+        src.read_text(encoding="utf-8", errors="replace")
+    )
+
+
+def declarations_named_by_commands(
+    commands: List[str], declarations: List[str]
+) -> List[str]:
+    """The subset of ``declarations`` that the ``commands`` name.
+
+    A declaration ``d`` is named by a command ``c`` when ``c == d`` or when
+    ``c`` is a dotted suffix of ``d`` (``d.endswith('.' + c)``): the command
+    was written short under an ``open``, and the caller holds the qualified
+    form -- the only one that resolves after a bare ``import <module>``, which
+    does not carry the file's ``open`` scope. Order of ``declarations`` is
+    preserved, so a manifest list keeps its reading order.
+    """
+    out: List[str] = []
+    for decl in declarations:
+        if any(decl == c or decl.endswith("." + c) for c in commands):
+            out.append(decl)
+    return out
+
+
+# The name relation, in its own primitive (#29546, revue NanoClaw reserve P3).
+# ``declarations_named_by_commands`` asks the SAME question from the SOURCE
+# side (which commands does this module name?); this one asks it from the
+# MEASUREMENT side (which declaration did Lean actually print a verdict for?).
+# Both answers must agree, otherwise a pin is "carried" but never measured --
+# the hole a file-mode probe opens, since the file runs as it is written and
+# Lean prints a verdict only for the commands it REACHED.
+def declaration_named_by(name: str, candidates: List[str]) -> bool:
+    """Whether ``name`` denotes one of ``candidates``.
+
+    Exact match, or either dotted suffix of the other (``a.endswith('.' + b)``
+    in both directions). The source side needs one direction only -- the
+    command is written short, the pin is qualified -- so
+    ``declarations_named_by_commands`` keeps it. The measurement side needs
+    both: Lean prints the RESOLVED name, which may be more qualified than the
+    pin (a pin written short under an ``open``) or as qualified as the source
+    wrote it. A one-direction relation would read a measured pin as
+    unmeasured -- a FALSE RED on a healthy module, which is the one thing a
+    guard must never do.
+    """
+    return any(name == c or name.endswith("." + c) or c.endswith("." + name)
+               for c in candidates)
+
+
+# The two HEALTHY shapes of a `#print axioms` verdict, with the declaration
+# name captured. Measured firsthand on Lean 4.32.1 (WSL, 2026-12-09):
+#
+#     'KLS.thick_mono' does not depend on any axioms
+#     'Classical.choice' depends on axioms: [Classical.choice]
+#
+# Three properties of the match, each one a hole it keeps closed:
+#
+#   - It stops at the OPENING bracket: a list longer than Lean's print
+#     column WRAPS onto continuation lines that do not repeat the
+#     ``'name' depends on axioms:`` prefix (measured on
+#     ``knot_lean/Knots.Invariant``, #8738 -- the ``native_decide`` axiom
+#     names). Requiring the closing ``]`` on the name's line would read a
+#     measured pin as unmeasured: a FALSE RED on a healthy module.
+#   - It is UNANCHORED at the start: the verdict line carries NO position
+#     prefix today (the position belongs to the warnings,
+#     ``Probe5.lean:3:17: warning: ...``), but a future spelling must not
+#     turn a measured pin into an unmeasured one.
+#   - It runs on the WHOLE capture with ``finditer``, not line by line --
+#     the same reason ``_extract_axioms`` does (#8738).
+#
+# The same two shapes are recognised by ``_AXIOM_VERDICT_RE`` (the complement
+# filter); this one carries the NAME, which is what the measurement side
+# needs.
+_AXIOM_NAMED_VERDICT_RE = re.compile(
+    r"'(?P<name>[^'\n]+)'\s+"
+    r"(?:depends on axioms:\s*\[|does not depend on any axioms)"
+)
+
+
+def axiom_verdict_names(raw_output: str) -> List[str]:
+    """Names Lean printed a verdict for in a ``#print axioms`` capture.
+
+    A verdict is the ONLY proof that a pinned command RAN: in the import
+    probe the pin is injected as ``#print axioms <pin>``, so "carried" and
+    "measured" are the same act; in the file probe (#29546) the file runs as
+    written, and a command Lean never reached (a ``#exit`` above it, a
+    command inside a multi-line string) leaves no line behind -- the capture
+    then shows a hole that only the names can see.
+
+    Names come back as Lean printed them, in order of appearance, without
+    duplicates.
+    """
+    names: List[str] = []
+    for m in _AXIOM_NAMED_VERDICT_RE.finditer(raw_output or ""):
+        name = m.group("name")
+        if name not in names:
+            names.append(name)
+    return names
 
 
 class LeanVerifier:
@@ -734,6 +896,7 @@ class LeanVerifier:
         fail_on_sorry: bool = False,
         timeout: int = 300,
         declarations: list = None,
+        witness_declarations: list = None,
     ) -> dict:
         """Check axioms used by a module via ``#print axioms``.
 
@@ -778,10 +941,32 @@ class LeanVerifier:
                 just proved, so the file's other — workflow-legitimate —
                 sorries never false-positive). Default None = enumerate the
                 module as before.
+            witness_declarations: Optional names probed IN ADDITION to the
+                enumeration (#29362, the CI gate's manifest key
+                `axiom-declarations`). The enumeration only ever sees what
+                the module DECLARES, so a live `#print axioms <name>` command
+                it carries is never run -- neither in a witness file that
+                declares nothing, nor when the command names an imported
+                theorem. Only the names THIS module's source names by such a
+                command are probed (``print_axioms_commands`` +
+                ``declarations_named_by_commands``); they are appended to the
+                enumerated ones, skipping duplicates. Unlike ``declarations``
+                this never REPLACES the enumeration: a module that declares
+                keeps its full audit, and a name the module never carried is
+                not probed on it (it would resolve against nothing and fail
+                the module). A carried name that does not resolve makes
+                ``lean --stdin`` exit non-zero -- fail-closed, like an
+                enumerated ``unknown constant``. Default None. Rejected with
+                ``declarations``: that argument already names exactly what to
+                probe, an "addition" to a closed list has no meaning.
 
         Returns:
             dict with 'success', 'axioms', 'forbidden', 'has_sorry',
             'fail_on_sorry', 'declarations', 'enumerated', 'raw_output'.
+            With ``witness_declarations``, 'declarations' lists the enumerated
+            names followed by the witness ones the enumeration did not already
+            contain, and 'witness_declarations' lists the witness names this
+            module's source carried (the caller's inert-pin detector).
             When the enumeration comes back empty, 'empty_reason' says which of
             the four cases it is (see ``_classify_empty_enumeration``); only
             ``declaration_free_module`` is a pass.
@@ -810,7 +995,19 @@ class LeanVerifier:
             if root is not None:
                 project = root
 
+        witness_carried: List[str] = []
         if declarations is not None:
+            if witness_declarations:
+                # `declarations` est une liste FERMEE : l'appelant a nomme
+                # exactement quoi sonder (#21298). Un "supplement" a une liste
+                # fermee n'a pas de sens, et l'ignorer en silence ferait
+                # croire a une sonde qui n'a pas eu lieu.
+                raise ValueError(
+                    "witness_declarations ne se combine pas avec declarations : "
+                    "declarations nomme deja exactement quoi sonder (#21298). "
+                    "Pour sonder les commandes temoins EN PLUS de "
+                    "l'enumeration, omettre declarations."
+                )
             # Pinned list (#21298): caller-scoped check — skip both the module
             # enumeration and the empty-enumeration classification below (the
             # caller named what it wants probed; the module's OTHER
@@ -827,6 +1024,28 @@ class LeanVerifier:
                 }
         else:
             declarations = _enumerate_module_declarations(project, module_name)
+            # Ce que le module DECLARE, avant l'ajout des pins temoins : la
+            # bascule en mode fichier (ci-dessous) se decide sur ce seul
+            # ensemble. Il faut le garder separe de `declarations`, qui garde
+            # les pins.
+            enumerated_declarations = list(declarations)
+            if witness_declarations:
+                # Commandes temoins de la source (#29362) : elles sont sondees
+                # EN PLUS de l'enumeration, jamais a sa place, et seulement
+                # celles que CE module nomme -- chaque sonde est
+                # `import <module>`, un nom que le module n'importe pas ne
+                # resoudrait rien. Une declaration temoin que l'enumeration
+                # contient deja n'est pas dupliquee (deux `#print axioms`
+                # identiques = deux verdicts pour un).
+                witness_carried = declarations_named_by_commands(
+                    print_axioms_commands(project, module_name),
+                    list(witness_declarations),
+                )
+                seen = set(declarations)
+                for witness in witness_carried:
+                    if witness not in seen:
+                        seen.add(witness)
+                        declarations.append(witness)
         if not declarations:
             # An empty enumeration is not one situation but two (see
             # ``_classify_empty_enumeration``): the gate could not run, or the
@@ -846,6 +1065,7 @@ class LeanVerifier:
                 "declarations": [],
                 "enumerated": False,
                 "empty_reason": empty_reason,
+                "witness_declarations": witness_carried,
                 "raw_output": "",
             }
             if empty_reason == EMPTY_DECLARATION_FREE:
@@ -868,28 +1088,71 @@ class LeanVerifier:
                 return {**base, "success": False, "error": empty_reason}
             return {**base, "success": True}
 
-        # Migration #15666 (mode stdin) : le snippet passe par un fichier
-        # branche sur l'entree standard de l'enfant confine — le pipe d'un
-        # spawn confine herite mal sous Windows, un handle fichier jamais
-        # (meme famille que la capture par fichiers de la mesure case 1).
-        stdin_lines = [f"import {module_name}"] + [
-            f"#print axioms {decl}" for decl in declarations
-        ]
-        stdin_input = "\n".join(stdin_lines) + "\n"
-        snippet_f = tempfile.NamedTemporaryFile(
-            "w", delete=False, suffix=".lean", encoding="utf-8")
-        snippet_f.write(stdin_input)
-        snippet_f.close()
-        try:
-            rc, out, err = _organ_run(
-                str(project), ["lake", "env", "lean", "--stdin"], int(timeout),
-                stdin_file=snippet_f.name,
-            )
-        finally:
+        # Un fichier temoin (`Check.lean` des lacs kls/sensitivity) est ecrit
+        # POUR etre execute tel quel -- `lake env lean Check.lean`, comme le
+        # fait le carnet -- et les lakefiles le laissent HORS des globs de la
+        # lib : `lake build` ne le compile donc pas, et `import <module>` ne
+        # resout rien (#29546, jambes kls_lean et sensitivity_lean rouges des
+        # que leurs commandes ont ete epinglees : `build_failed_returncode_1`,
+        # `<stdin>:1:0: error: unknown module prefix 'Check'`). La sonde
+        # execute alors LE FICHIER : ses commandes `#print axioms` sont la
+        # surface a gater, et le reste du fichier est l'affaire du lac.
+        #
+        # Trois conditions, toutes exigees (revue NanoClaw, reserve P3) :
+        #
+        #   1. le module PORTE des pins (sans pin, ce chemin n'a pas de sens) ;
+        #   2. le module n'a pas d'olean (donc absent du graphe de build) --
+        #      l'absence de l'olean est une INFERENCE, on l'asserte ;
+        #   3. le module ne DECLARE rien (revue P3 : « le refuser quand
+        #      `_enumerate_module_declarations` n'est pas vide »). Un module
+        #      qui declare a un audit COMPLET a faire : la sonde `import` le
+        #      sondait declaration par declaration, et le mode fichier
+        #      supprimerait ces declarations de l'audit en silence (le
+        #      fichier serait execute, mais ses declarations ne seraient plus
+        #      sondees du tout -- aucun snippet ne partirait). Refuser le mode
+        #      fichier ici rend ce silence IMPOSSIBLE : un module qui declare
+        #      garde la sonde `import`, qui echoue bruyamment (`unknown module
+        #      prefix`) si le module n'est pas construit. Les deux fichiers
+        #      temoins de la flotte (kls, sensitivity) sont de ce cas :
+        #      0 declaration chacun, mesure sur les sources de la tete.
+        witness_probe_file = None
+        if witness_carried and module_name and not enumerated_declarations:
+            if not _module_olean_path(project, module_name).exists():
+                witness_probe_file = _module_source_path(project, module_name)
+
+        if witness_probe_file is not None:
             try:
-                Path(snippet_f.name).unlink()
-            except OSError:
-                pass
+                probe_rel = witness_probe_file.relative_to(project)
+            except ValueError:  # source hors du lake (rglob fallback)
+                probe_rel = witness_probe_file
+            rc, out, err = _organ_run(
+                str(project), ["lake", "env", "lean", str(probe_rel)],
+                int(timeout),
+            )
+        else:
+            # Migration #15666 (mode stdin) : le snippet passe par un fichier
+            # branche sur l'entree standard de l'enfant confine — le pipe d'un
+            # spawn confine herite mal sous Windows, un handle fichier jamais
+            # (meme famille que la capture par fichiers de la mesure case 1).
+            stdin_lines = [f"import {module_name}"] + [
+                f"#print axioms {decl}" for decl in declarations
+            ]
+            stdin_input = "\n".join(stdin_lines) + "\n"
+            snippet_f = tempfile.NamedTemporaryFile(
+                "w", delete=False, suffix=".lean", encoding="utf-8")
+            snippet_f.write(stdin_input)
+            snippet_f.close()
+            try:
+                rc, out, err = _organ_run(
+                    str(project), ["lake", "env", "lean", "--stdin"],
+                    int(timeout),
+                    stdin_file=snippet_f.name,
+                )
+            finally:
+                try:
+                    Path(snippet_f.name).unlink()
+                except OSError:
+                    pass
 
         if rc == -1 or rc == -2:
             # Timeout ou organe refuse : echec visible, pas de verdict
@@ -908,6 +1171,9 @@ class LeanVerifier:
                     else f"lean_exec refused: {err or '(no reason)'}"
                 ),
                 "raw_output": out or "",
+                "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
                 **({"organ_refused": True, "organ_refused_reason": err or "(no reason)"}
                    if rc == -2 else {}),
             }
@@ -933,6 +1199,9 @@ class LeanVerifier:
                 "declarations": declarations,
                 "enumerated": True,
                 "raw_output": output,
+                "witness_declarations": witness_carried,
+                "witness_probe_file": (
+                    str(witness_probe_file) if witness_probe_file else None),
                 "error": f"build_failed_returncode_{rc}",
             }
 
@@ -946,9 +1215,37 @@ class LeanVerifier:
             if normalize_axiom_name(a) not in normalized_whitelist and a != "sorryAx"
         ]
         has_sorry = "sorryAx" in axioms
-        success = len(forbidden) == 0 and not (fail_on_sorry and has_sorry)
 
-        return {
+        # Garde R1 (#29546, reserve P3 de la revue NanoClaw) : en mode fichier,
+        # une pin portee n'est pas une pin mesuree. La sonde import injecte
+        # chaque pin par son nom -- portee et mesuree sont la meme chose, et un
+        # nom que `lean` ne resout pas fait sortir le process en non-zero
+        # (fail-closed, garde rc ci-dessus). Le mode fichier, lui, execute le
+        # fichier TEL QU'IL EST ECRIT : une commande que l'analyseur textuel
+        # compte mais que Lean n'execute pas (un `#exit` au-dessus -- mesure
+        # firsthand sur Lean 4.32.1 : `warning: using 'exit' to interrupt
+        # Lean`, rc 0, AUCUNE ligne de verdict -- ou une commande couchee dans
+        # une chaine multi-lignes) serait "portee", returncode 0, jamais
+        # mesuree, VERTE. Chaque pin portee doit ici avoir un verdict dans la
+        # capture -- une ligne saine dont le nom la nomme (relation exacte ou
+        # suffixe pointe, celle de `declarations_named_by_commands`).
+        witness_unmeasured: List[str] = []
+        witness_measured: List[str] = list(witness_carried)
+        if witness_probe_file is not None and witness_carried:
+            verdict_names = axiom_verdict_names(output)
+            witness_unmeasured = [
+                pin for pin in witness_carried
+                if not declaration_named_by(pin, verdict_names)
+            ]
+            witness_measured = [
+                pin for pin in witness_carried if pin not in witness_unmeasured
+            ]
+
+        success = (len(forbidden) == 0
+                   and not (fail_on_sorry and has_sorry)
+                   and not witness_unmeasured)
+
+        result = {
             "success": success,
             "axioms": axioms,
             "forbidden": forbidden,
@@ -958,7 +1255,26 @@ class LeanVerifier:
             "declarations": declarations,
             "enumerated": True,
             "raw_output": output,
+            "witness_declarations": witness_carried,
+            "witness_measured": witness_measured,
+            "witness_probe_file": (
+                str(witness_probe_file) if witness_probe_file else None),
         }
+        if witness_unmeasured:
+            # Une pin non mesuree n'est pas un verdict d'integrite : c'est un
+            # trou de mesure. Le champ `error` dit la cause (le step l'imprime
+            # et echoue la jambe), et les axioms restent dans le resultat --
+            # la partie mesuree reste lisible, le FAIL vient du trou, pas d'un
+            # axiome interdit.
+            result["error"] = (
+                f"witness_pin_unmeasured: {len(witness_unmeasured)}/"
+                f"{len(witness_carried)} pinned witness command(s) carried "
+                f"by the file have no verdict in its output -- Lean never "
+                f"executed them (unmeasured: "
+                f"{', '.join(witness_unmeasured)})"
+            )
+            result["witness_unmeasured"] = witness_unmeasured
+        return result
 
     def search_lean(self, module_name: str, goal: str, tactic: str = "exact?") -> dict:
         """Search Mathlib using Lean's suggestion tactics (exact?, apply?, library_search).

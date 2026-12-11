@@ -4,7 +4,7 @@ pagetitle: "Droit — des règles écrites aux calculs contrôlés"
 
 [↑ Parcours de notebooks](../../README.md)
 
-Que fait la mécanisation à une règle écrite ? Le droit énonce des conditions et des exceptions dans une langue naturelle ; le calcul, lui, exige des objets discrets, des gardes booléennes et des paramètres explicites. Cette série prend des textes réglementaires, les traduit en **hypothèses de modélisation déclarées** — jamais en énoncés juridiques —, puis mesure ce que la machine trouve : frontières de conformité, chaînes maximales, témoins. Là où [Physique](../../Physique/README.md) et [Bio & Médecine](../Biologie/README.md) contrôlent un modèle du monde, le droit contrôle un modèle d'une **norme** : la question n'est pas « le phénomène est-il bien cela ? » mais « la lecture retenue du texte est-elle celle-là ? ».
+Que fait la mécanisation à une règle écrite ? Le droit énonce des conditions et des exceptions dans une langue naturelle ; le calcul, lui, exige des objets discrets, des gardes booléennes et des paramètres explicites. Cette série prend des textes réglementaires, les traduit en **hypothèses de modélisation déclarées** — jamais en énoncés juridiques —, puis mesure ce que la machine trouve : frontières de conformité, chaînes maximales, témoins. Là où [Physique](../Physique/README.md) et [Bio & Médecine](../Biologie/README.md) contrôlent un modèle du monde, le droit contrôle un modèle d'une **norme** : la question n'est pas « le phénomène est-il bien cela ? » mais « la lecture retenue du texte est-elle celle-là ? ».
 
 La série naît d'une recette avec maîtrise d'ouvrage (issue [#29888](https://github.com/jsboige/CoursIA/issues/29888)) : ce pilote en est la **phase 0**, livrée pour être examinée. Aucune donnée juridique n'est importée dans le dépôt : les articles sont cités par numéro, leur texte consulté à la source (voir « Sources et licences »).
 
@@ -22,11 +22,11 @@ Une règle propre à cette série : **le carnet ne rend aucun verdict juridique*
 
 ## Le pilote — successions de CDD
 
-[Droit-01 — Successions de CDD, recherche bornée](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) prend le terrain le plus net de la recette : l'enchaînement de contrats à durée déterminée sur un poste, régi par les articles L. 1242-2, L. 1243-11, L. 1244-1 et L. 1244-3 du code du travail. Le délai de carence s'y compte « en jours d'ouverture de l'entreprise » — un objet discret et borné, donc calculable en entier.
+[Droit-01 — Successions de CDD, recherche bornée](Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) · [jumeau C#](Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb) prend le terrain le plus net de la recette : l'enchaînement de contrats à durée déterminée sur un poste, régi par les articles L. 1242-2, L. 1243-11, L. 1244-1 et L. 1244-3 du code du travail. Le délai de carence s'y compte « en jours d'ouverture de l'entreprise » — un objet discret et borné, donc calculable en entier.
 
 Le carnet mesure : la **frontière de carence** (l'écart minimal requis entre deux contrats, pour chaque couple de motifs et chaque lecture de l'exemption L. 1244-1), et la **plus longue chaîne de CDD conformes** dans un horizon de 24 jours d'ouverture, avec témoin et taux de couverture. Deux lectures du texte sont formalisées — l'une exempte les cas L. 1244-1 de la carence, l'autre l'exige toujours — et l'écart entre elles est mesuré, pas tranché. Le contrôle indépendant confronte la programmation dynamique à une force brute sans mémoïsation et à des verdicts établis à la main ; le contre-témoin, une variante amnésique de la DP, est réfuté par la force brute. Trois exercices accompagnent le carnet (carence de branche L. 1244-4, verdict d'un calendrier, propriété des écarts cumulés — le pont vers les preuves de la phase A).
 
-La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, la phase A suivra le geste de [GameTheory-23 — Loopholes fiscaux](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Python-Lean.ipynb) — articles écrits en règles exécutables, recherche bornée, puis propriétés prouvées dans un assistant de preuve.
+La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, la phase A suivra le geste de [GameTheory-23 — Loopholes fiscaux](../../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) — articles écrits en règles exécutables, recherche bornée, puis propriétés prouvées dans un assistant de preuve.
 
 ## Sources et licences
 

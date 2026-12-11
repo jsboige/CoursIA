@@ -24,24 +24,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_acceptance, tapis_assiette,
-                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_nature,
-                         tapis_origami, tapis_attente, tapis_borne, tapis_cle, tapis_sature,
-                         tapis_service, tapis_voie_leger)
+                         tapis_dernier_grain, tapis_ecarts_fond, tapis_equilibre, tapis_fenetre,
+                         tapis_nature, tapis_origami, tapis_attente, tapis_borne, tapis_cle,
+                         tapis_sature, tapis_service, tapis_voie_leger, tapis_livree)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
+from coordination.tapis_tri_service import PART_CONTENEURS, servir  # le service du tapis
 from coordination.tapis_marqueurs import (
-    _FENCE_RE, _INFO_LIVRE_RE, _MARQUEUR_RE, VISITE, Evt, _age, _dt, _iso, _rouverte,
+    _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
 from coordination.tapis_hors_flotte import ecart_hors_flotte
 from coordination.tapis_labels import ecart_label
 from coordination.tapis_service import texte  # sortie texte, aussi lue par les tests
 from coordination.tapis_visites import evenements_info
+# Le predicat du plafond hebdomadaire des EPICs (#30488) : le MEME module que
+# le controle de claim appelle (`scripts/coordination/plafond_epic.py`), dans
+# la forme d'import que la fermeture statique voit -- une seule regle.
+from coordination import plafond_epic
 
-# Part au plus des conteneurs (EPIC, parapluie) : la lane recoit des grains, pas des Epics ;
-# ils completent la liste apres les grains, avec leur procedure --paths (#26926).
-PART_CONTENEURS = 0.25
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
-PLAFOND_EPIC_J = 7
+PLAFOND_EPIC_J = plafond_epic.PLAFOND_EPIC_J
 PROFONDEUR_FAMILLE = 5
 LABEL_CONSOLIDATION = "consolidation"
 # Les labels d'un conteneur declare vivent dans `tapis_nature` (regle
@@ -116,17 +118,21 @@ def _gel(n: int, body: str, evts: list[Evt], ancetres: list[int]) -> str | None:
     return "en-tete [FROZEN] du fil (degel : [UNFROZEN] d'une lane habilitee)" if gele else None
 
 
-def _livree(it: dict, e: Etat, evts: list[Evt]) -> str | None:
-    dernier = (it.get("comments") or [])[-1:]
-    if dernier and _INFO_LIVRE_RE.search(_FENCE_RE.sub("", dernier[0].get("body") or "")):
-        return "dernier commentaire [INFO] candidate-delivered"
+def _livree(it: dict, e: Etat, evts: list[Evt], maintenant: datetime | None = None) -> str | None:
+    """L'ecart LIVREE, decide par la GRAMMAIRE canonique des livraisons.
+
+    Source UNIQUE : `coordination.delivery_grammar` (#30742), lue par
+    `coordination.tapis_livree` : le parseur etroit ne voyait ni le dossier
+    `[CLOSURE PREFLIGHT]` ni une attestation posee ailleurs que dans le
+    dernier commentaire -- une issue livree pouvait etre servie comme un
+    grain neuf. La reprise posterieure rouvre le fil : elle est cotee la-bas.
+
+    `maintenant` est l'instant de la decision : il porte la regle
+    d'EXPIRATION du dossier VIVANT (KEEP), 48 h, comme le PICKER (#31094).
+    """
     if e.conteneur or e.consolidation:
         return None  # un [DELIVERED] y livre une tranche, pas l'issue
-    livres = [ev for ev in evts if ev.marque == "DELIVERED"]
-    if livres and livres[-1].paths is None and not _rouverte(evts, livres[-1].quand):
-        ev = livres[-1]
-        return f"[DELIVERED] sans paths: de {ev.lane or '?'} le {_iso(ev.quand)[:10]}"
-    return None
+    return tapis_livree.motif(it.get("comments") or [], evts, maintenant)
 
 
 def _mergee(n: int, evts: list[Evt], citations: dict, limite: datetime) -> str | None:
@@ -151,28 +157,22 @@ def _couverte(n: int, lane: str, prs_par_issue: dict[int, list[dict]]) -> str | 
 def _plafond(e: Etat, evts: list[Evt], naissances: list[tuple[int, str | None]],
              lane: str, maintenant: datetime) -> str | None:
     """Plafond hebdo des conteneurs hors consolidation (#22500 point 3) : le
-    tapis ne sert pas un EPIC que le gate L898 refuserait. Une visite = un
-    marqueur d'une AUTRE lane (#25443) ou la creation d'une fille ouverte.
+    tapis ne sert pas un EPIC que le gate L898 refuserait.
 
-    **Effet declare** (#27590, revue du 21/11) : l'ensemble lu ici est
-    `VISITE` -- une **lecture** d'une autre lane (`VISITE-INFO`) y compte donc
-    aussi. Un conteneur recemment regarde par une autre lane est un
-    conteneur chaud : l'ecarter pendant la fenetre du plafond est le meme
-    geste que l'ecarter pour un claim vivant. Ce comportement est couvert par
-    un test (`test_un_info_visite_ecarte_le_conteneur_chaud`).
+    Le predicat ET le rapport sont dans `scripts/coordination/plafond_epic.py` -- le module
+    que le controle de claim appelle aussi (#30488) : une visite passee et
+    close de la lane qui tire arme le plafond, comme celle d'une autre lane
+    (#25443 tranche 2). Le tapis lisait la tranche 1 -- « une visite par
+    semaine et par AUTRE lane » -- et servait donc un EPIC que le controle
+    refusait (mesure : #14407, tirage du 2026-12-04).
     """
     if not e.conteneur or e.consolidation:
         return None
-    limite = maintenant - timedelta(days=PLAFOND_EPIC_J)
-    visites = [(ev.quand, f"visite de {ev.lane}") for ev in evts if ev.marque in VISITE
-               and ev.lane and ev.lane != lane and ev.quand > limite]
-    visites += [(d, f"sous-issue #{n} creee") for n, cree in naissances
-                if (d := _dt(cree)) and d > limite]
-    if not visites:
-        return None
-    quand, quoi = max(visites)
-    age = round((maintenant - quand).total_seconds() / 86400, 1)
-    return f"plafond EPIC (#22500) : {quoi} il y a {age} j (< {PLAFOND_EPIC_J} j)"
+    visites = [plafond_epic.Visite(ev.quand, ev.marque, ev.lane)
+               for ev in evts if ev.lane]
+    filles = [(d, f"sous-issue #{n} creee") for n, cree in naissances
+              if (d := _dt(cree))]
+    return plafond_epic.motif(visites, filles, lane, maintenant)
 
 
 def _reclamee(e: Etat, evts: list[Evt], lane: str, maintenant: datetime) -> None:
@@ -202,7 +202,7 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         ("EPAISSE", lambda: tapis_sature.epuise(e, it.get("comments") or [])),
         # LIVREE se tait pendant la REPRISE : la preuve a retire l'ecart, les
         # regles suivantes sont rejouees (`tapis_reprise_livree`, #28114).
-        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts)),
+        ("LIVREE", lambda: None if ctx.get("livree_muette") else _livree(it, e, evts, ctx["maintenant"])),
         ("MERGEE", lambda: None if e.conteneur or e.consolidation else _mergee(
             e.numero, evts, ctx["citations"], ctx["limite"])),
         # La pause passe AVANT les ecarts de recul (COUVERTE) : une
@@ -273,9 +273,12 @@ def etats(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
         # Raccord du classement (c3274) : une prise en charge nominative est
         # une visite, une citation Git n'en est pas une ; l'etat de grain
         # distingue l'absence ETABLIE de l'absence NON MESURABLE (fil partiel).
+        # Le fil complet se lit par la FENETRE (`tapis_fenetre.suffit`), qui
+        # tient compte de la TRONCATURE : sans elle, l'absence d'un `Grain:`
+        # dans une fenetre coupee se lirait comme une absence ETABLIE.
         e.etat_grain = tapis_dernier_grain.depuis_evenements(
-            evts, lecture.citations.get(n, []), numero=n, fil_complet=(total <= lus),
-            depuis=depuis).etat
+            evts, lecture.citations.get(n, []), numero=n,
+            fil_complet=tapis_fenetre.suffit(it), depuis=depuis).etat
         e.derniere_visite, e.visites_total, e.visites = tapis_dernier_grain.compter_grains(evts, depuis)
         _decider(e, it, evts, ancetres, ctx)
         if e.ecart is None and total > lus:
@@ -321,6 +324,9 @@ def ordonner(etats_: list[Etat], lane: str, maintenant: datetime, grains: int,
     Invariant de couverture (#27590, dispatch `c0013-tapis-coverage-20`) : une
     issue **jamais visitée** ne cède jamais sa place à une issue deja visitée ;
     le conteneur jamais visite que le quota ecarte passe en second temps.
+
+    Arbitrage I7 (coordinateur, 10/12, #28831) : un **conteneur de
+    consolidation** passe en tete (la clef est dans `tapis_tri_service`).
     """
     graine = graine or graine_defaut(lane, maintenant)
     servables = [e for e in etats_ if _servable(e)]
@@ -333,33 +339,10 @@ def ordonner(etats_: list[Etat], lane: str, maintenant: datetime, grains: int,
               if e.visites == 0 and not tapis_equilibre.est_marathon(e)}
     tour = tapis_equilibre.ordre(etats_, [e for e in servables if not e.mon_claim],
                                  graine, maintenant, rotation=rotation)
-    quota = max(1, int(grains * PART_CONTENEURS))
-    reportes: list[Etat] = []
-    for e in tour:  # un conteneur ne passe que dans son quota
-        if len(file) >= grains:
-            break
-        if e.visites > 0 and (jamais - pris):
-            # Une issue deja visitée ne prend pas la place d'une jamais visitée.
-            continue
-        if e.conteneur and quota <= 0:
-            reportes.append(e)  # jamais visitée : elle passe en second temps
-            continue
-        quota -= e.conteneur
-        file.append(e)
-        pris.add(e.numero)
-    for e in reportes:  # second temps : les conteneurs jamais visités
-        if len(file) >= grains:
-            break
-        file.append(e)
-        pris.add(e.numero)
-    file += [e for e in tour if e.numero not in pris][:max(grains - len(file), 0)]
-    # Vos claims, puis les issues JAMAIS VISITEES, puis les grains, puis les
-    # conteneurs (#26926) : un conteneur demande une lecture et un --paths, il
-    # ne passe jamais devant un grain. Mais un conteneur jamais visite passe
-    # devant un grain deja visite : l'invariant de couverture (#27590) prime
-    # sur l'ordre de service (mesure du 25/11 : six issues en violation).
-    return sorted(file[:max(grains, 0)],
-                  key=lambda e: (not e.mon_claim, e.numero not in jamais, e.conteneur))
+    # Le service (quota des conteneurs, second temps, tri final) et la clef
+    # qui porte l'arbitrage I7 (#28831) sont dans `tapis_tri_service`.
+    conso = tapis_equilibre.familles_consolidation(etats_)
+    return servir(tour, file, grains, jamais, conso)
 
 
 def rapport(lecture: gh_bulk.Lecture, etats_: list[Etat], file: list[Etat], lane: str,

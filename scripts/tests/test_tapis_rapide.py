@@ -106,11 +106,23 @@ def test_parapluie_gele_en_dur_et_ses_enfants():
     assert etat(lec, 3).ecart is None
 
 
-def test_livree_par_le_dernier_commentaire_seulement():
+def test_livree_par_le_dernier_evenement_de_livraison():
+    """#30742 : la grammaire retient le DERNIER EVENEMENT, pas le dernier
+    commentaire.
+
+    L'invariant remplace -- le parseur etroit ne lisait l'attestation que dans
+    le DERNIER commentaire -- produisait le faux `servable` mesure sur #29987
+    et #11556 : une issue livree, suivie d'une remarque ordinaire, etait
+    servie comme un grain neuf. Un commentaire ordinaire n'est pas un
+    evenement de livraison : il n'efface donc pas l'attestation. Ce qui
+    l'efface, c'est une REPRISE posterieure (`tapis_livree.motif`) ou une
+    retractation.
+    """
     info = com(10, "Grain: x\n[INFO] candidate-delivered -- lane myia-po-2028:CoursIA")
     lec = lecture([issue(1, comments=[info]),
                    issue(2, comments=[info, com(2, "Une remarque sans marqueur.")])])
-    assert etat(lec, 1).ecart == "LIVREE" and etat(lec, 2).ecart is None
+    assert etat(lec, 1).ecart == "LIVREE"
+    assert etat(lec, 2).ecart == "LIVREE"
 
 
 def test_delivered_sans_paths_contre_avec_paths_sur_consolidation():
@@ -217,7 +229,11 @@ def test_une_remise_de_main_sans_condition_ne_gele_plus():
     assert etat(lec, 3).ecart == "RECLAMEE"    # un claim posterieur reprend
     assert etat(lec, 4).ecart is None          # ma propre lane : comme les autres
     assert etat(lec, 5).ecart is None          # un [NOT-DELIVERED] la rouvre
-    assert etat(lec, 6).ecart is None          # un conteneur rendu aussi
+    # Un CONTENEUR reste sous le plafond hebdomadaire (#22500) : une remise de
+    # main l'arme, comme le lit le controle de claim (« rendu de main sur
+    # l'EPIC il y a X j ») -- #30488. Un GRAIN rendu redevient servable ; un
+    # conteneur rendu est un conteneur chaud, la semaine durant.
+    assert etat(lec, 6).ecart == "PLAFOND"
 
 
 def test_pause_explicite_ecarte_sans_delai():
@@ -315,6 +331,71 @@ def test_livree_info_avec_lane_avant_le_mot():
     assert etat(lec, 3).ecart is None  # le mot n'est pas sur la ligne du tag
 
 
+def _dossier_ferme(verdict: str) -> str:
+    """Un dossier `[CLOSURE PREFLIGHT]` minimal, avec son verdict."""
+    return "\n".join([
+        "[CLOSURE PREFLIGHT]",
+        "schema: 1",
+        "lane: myia-po-2025:CoursIA-2",
+        "issue: 17900",
+        f"verdict: {verdict}",
+        "acceptance:",
+        "  - critere A -> PR #17901",
+        "residue: none",
+        "open-prs: 0",
+        "comments-reviewed: 0",
+        "[/CLOSURE PREFLIGHT]",
+    ])
+
+
+def test_le_mot_du_dossier_suit_le_verdict_lu():
+    """Un dossier de verdict KEEP ne doit pas dire « la livraison est acquise » :
+    le mot affiche suit le verdict lu dans le corps du dossier.
+
+    Les deux verdicts ecarte l'issue du tapis, mais ils ne disent pas la meme
+    chose : CLOSE = la cloture est acquise, KEEP = elle est EN COURS. Le mot
+    affiche a la lane portait le mot CLOSE sur les deux -- le dossier KEEP
+    etait lu par le tapis rapide comme une livraison acquise.
+    """
+    lec = lecture([issue(1, comments=[com(10, _dossier_ferme("CLOSE"))]),
+                   issue(2, comments=[com(10, _dossier_ferme("KEEP"))])])
+    e_close, e_keep = etat(lec, 1), etat(lec, 2)
+    assert e_close.ecart == "LIVREE" and e_keep.ecart == "LIVREE"
+    assert "verdict CLOSE" in e_close.motif
+    assert "KEEP" in e_keep.motif
+    assert "verdict CLOSE" not in e_keep.motif
+    assert "VIVANT" in e_keep.motif
+
+
+def test_une_attestation_neglee_arme_ni_le_tapis_ni_le_label():
+    """Le lookbehind anti-negation porte par `DELIVERED_MARKER_RE` et
+    `ATTESTATION_MARKER_RE` touche aussi `delivery_state`, que le POSEUR DE
+    LABEL lit (`lane_marker=False`, `dossier=False`). Seule la voie du tapis
+    etait testee : le chemin du label a son temoin, sur la MEME grammaire.
+    """
+    from coordination import delivery_grammar
+    nie = "[INFO] signal x:y -- not candidate-delivered"
+    assert delivery_grammar.delivery_state([nie], lane_marker=False,
+                                           dossier=False) == "none"
+    assert delivery_grammar.delivery_state([nie]) == "none"
+    assert delivery_grammar.delivery_state(["[INFO] candidate-delivered"]) == "attested"
+
+
+def test_un_corps_coupe_ne_se_lit_pas_comme_une_absence_etablie():
+    """La troncature d'un corps rend le fil INCOMPLET. L'absence d'un `Grain:`
+    dans la fenetre est alors NON MESURABLE, pas etablie. C'est la fenetre
+    qui le sait (`tapis_fenetre.suffit` : elle tient compte de la troncature),
+    pas le seul compte de commentaires.
+    """
+    from coordination import tapis_dernier_grain as tdg
+    coupe = {"created_at": _h(10), "author": "jsboige",
+             "body": "[INFO] visite", "tronque": True}
+    lec = lecture([issue(1, comments=[coupe]),
+                   issue(2, comments=[com(10, "[INFO] visite")])])
+    assert etat(lec, 1).etat_grain == tdg.NON_MESURABLE
+    assert etat(lec, 2).etat_grain == tdg.JAMAIS
+
+
 def test_plafond_epic_visite_par_une_autre_lane():
     """Le tapis ne sert pas un EPIC que le gate L898 refuserait (#22500) :
     visite d'une AUTRE lane de moins de 7 jours -- ici perimee pour RECLAMEE
@@ -327,9 +408,12 @@ def test_plafond_epic_visite_par_une_autre_lane():
                    issue(12, labels=["EPIC"], comments=[vieux])])
     e10 = etat(lec, 10)
     assert e10.ecart == "PLAFOND"
-    assert e10.motif == f"plafond EPIC (#22500) : visite de {AUTRE} il y a 3.0 j (< 7 j)"
+    # Le rapport nomme la REPRISE : l'instant ou le plafond se leve (#30488).
+    assert e10.motif == (f"plafond EPIC (#22500) : visite de {AUTRE} il y a 3.0 j "
+                         f"(< 7 j) -- reprise le 2026-11-17T12:00Z")
     assert etat(lec, 11).ecart == "PLAFOND"  # un [DELIVERED] est une visite
-    assert etat(lec, 11).motif == f"plafond EPIC (#22500) : visite de {AUTRE} il y a 5.0 j (< 7 j)"
+    assert etat(lec, 11).motif == (f"plafond EPIC (#22500) : visite de {AUTRE} "
+                                   f"il y a 5.0 j (< 7 j) -- reprise le 2026-11-15T12:00Z")
     assert etat(lec, 12).ecart is None  # la visite a plus de PLAFOND_EPIC_J jours
 
 
@@ -347,8 +431,9 @@ def test_plafond_epic_filles_et_exemptions():
     ])
     e20 = etat(lec, 20)
     assert e20.ecart == "PLAFOND"
-    assert e20.motif == "plafond EPIC (#22500) : sous-issue #21 creee il y a 2.0 j (< 7 j)"
-    assert etat(lec, 22).ecart is None   # mes visites n'arment pas (#25443)
+    assert e20.motif == ("plafond EPIC (#22500) : sous-issue #21 creee il y a 2.0 j "
+                         "(< 7 j) -- reprise le 2026-11-18T12:00Z")
+    assert etat(lec, 22).ecart is None   # ma visite EN COURS n'arme pas (#25443)
     assert etat(lec, 23).ecart is None   # consolidation exempte
     assert etat(lec, 24).ecart is None   # PLAFOND ne vise que les conteneurs
 
@@ -572,7 +657,15 @@ def test_cli_lecture_en_panne_tire_sur_le_cache_de_secours(tmp_path, monkeypatch
 def test_conteneur_servi_apres_les_grains_avec_sa_procedure_paths():
     """Un conteneur ne passe jamais devant un grain, et sa commande porte
     `--paths` : sans elle, check_lane_claim refuse le conteneur entier des
-    qu'une autre lane y tient un claim borne (6 sur #19297, 16/11)."""
+    qu'une autre lane y tient un claim borne (6 sur #19297, 16/11).
+
+    ARBITRAGE I7 (coordinateur, 10/12, #28831) : l'EPIC de cet test porte le
+    label `consolidation` -- c'est donc un **conteneur de consolidation**, et
+    lui passe en TETE (le mandat du 18/11 et G-VAR-1 placent la consolidation
+    en premier). La regle du conteneur (#26926) reste entiere pour un
+    conteneur ORDINAIRE : la procedure `--paths` est portee par le
+    conteneur, ou qu'il soit servi.
+    """
     borne = com(2, f"[OVERRIDE] lane {AUTRE} -- paths: MyIA.AI.Notebooks/Search/**, "
                    "MyIA.AI.Notebooks/Sudoku/Sudoku-12-Long-Chemin-De-Fichier.ipynb")
     lec = lecture([issue(1, titre="[EPIC] racine", labels=["consolidation"], comments=[borne]),
@@ -580,15 +673,16 @@ def test_conteneur_servi_apres_les_grains_avec_sa_procedure_paths():
                   prs=[{"number": 900, "title": "Fix(x,#1): y", "body": ""}])
     etats_ = tr.etats(lec, LANE, NOW)
     file = tr.ordonner(etats_, LANE, NOW, 8)
-    assert [e.conteneur for e in file] == [False, False, True]
+    assert [e.conteneur for e in file] == [True, False, False], (
+        "un conteneur de CONSOLIDATION passe en tete (arbitrage I7, #28831)")
     r = tr.rapport(lec, etats_, file, LANE, NOW, "g")
-    g = r["grains"][-1]
+    g = next(g for g in r["grains"] if g["numero"] == 1)
     assert g["avant_d_editer"] == f"python scripts/check_lane_claim.py 1 --lane {LANE} " \
                                   "--paths <vos chemins>"
     assert "gh issue view 1 --comments" in g["procedure"]
     assert g["chemins_occupes"][0]["paths"].endswith("Sudoku-12-Long-Chemin-De-Fichier.ipynb")
     assert g["prs_ouvertes"] == [900]
-    assert "--paths" not in r["grains"][0]["avant_d_editer"]  # un grain : la commande nue
+    assert "--paths" not in r["grains"][1]["avant_d_editer"]  # un grain : la commande nue
     sortie = tr.texte(r, "test")
     assert "[CONTENEUR]" in sortie and "Sudoku-12-Long-Chemin-De-Fichier.ipynb" in sortie
 
@@ -804,7 +898,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # (`tapis_relache.motif`, extrait le 27/11) et les CHEMINS (`_vise`). Rien a
 # extraire sans deplacer le probleme, mesure : `_vise` (13 lignes) vers
 # `tapis_relache.py` le porterait a 103 pour un plafond de 100, et vers
-# `claim_grammar.py` a 2346 pour son entree de `script_size_ceilings.json`.
+# `claim_grammar.py` a 2346 pour son entree de `script_size_ceilings.d/`.
 #
 # 22/11) ; tapis_blocs.py la trente-quatrieme (les TAILLES du bloc : le quota
 # des conteneurs, la part des grains, le nombre de blocs -- extraites de
@@ -833,7 +927,41 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # sont supprimes, et leurs tests avec eux. Le vocabulaire des motifs
 # d'echec d'outil est conserve dans docs/reference/tapis-rapide.md.
 
-@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 495),
+# 10/12 (#28831) : tapis_tri_service.py la trente-cinquieme (la CLEF DE TRI
+# DU SERVICE : claims, jamais visitees, conteneurs -- et l'ARBITRAGE I7, qui
+# exempte les conteneurs de CONSOLIDATION de la composante `conteneur`).
+# Extraite de tapis_rapide.py pour tenir le plafond : le module du tirage
+# passe de 500 a 478 lignes (le service entier -- quota des conteneurs,
+# second temps, tri final -- y passe avec la clef).
+# `PART_CONTENEURS` est reexportee par tapis_rapide.py : `tapis_blocs.py`
+# la lit toujours de la, son adresse ne change pas.
+#
+# 07/12 (#30978) : tapis_dernier_grain.py passe de 260 a 278 lignes (+18 : la
+# lecture SANS LANE compte desormais comme une visite -- la constante
+# `LANE_SANS_LANE`, la boucle de `compter_grains` qui range ces lectures sous
+# cette pseudo-lane, et la phrase de docstring qui le dit ; la doctrine des
+# grains est INCHANGEE, un marqueur de grain sans lane reste ecarte, et
+# `tapis_compte.compter` comptait deja ces lectures). Rien a extraire : le
+# comportement tient dans le compteur, et l'extraire le disperserait entre
+# deux modules pour gagner huit lignes.
+#
+# 07/12 (#30742) : tapis_rapide.py passe de 494 a 497 lignes (+3 : le fil
+# complet se lit desormais par la FENETRE, `tapis_fenetre.suffit`, qui tient
+# compte de la TRONCATURE d'un corps -- l'absence d'un `Grain:` dans une
+# fenetre coupee se lisait comme une absence ETABLIE (JAMAIS) au lieu de NON
+# MESURABLE ; le correctif tient en une ligne de code, le reste est le
+# commentaire qui le dit). Releve mesure sur l'arbre de la PR.
+#
+# 07/12 (#31094) : tapis_rapide.py passe de 497 a 500 lignes (+3 : l'INSTANT
+# de la decision descend jusqu'a la regle LIVREE -- le dossier de cloture
+# VIVANT (verdict KEEP) expire apres 48 h, comme dans le PICKER ; le
+# parametre `maintenant` de `_livree` et la phrase de docstring qui le dit).
+# Rien a extraire : la regle tient dans l'appel a la couture `tapis_livree`,
+# qui est deja le SEAM de la grammaire des livraisons ; la mesurer ici
+# disperserait la couture en deux modules pour gagner trois lignes.
+# Releve mesure sur l'arbre de la PR.
+@pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 500),
+                                              ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),
@@ -871,7 +999,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_perimetre.py", 110),
                                               ("tapis_preuve.py", 110),
                                               ("tapis_public.py", 40),
-                                              ("tapis_dernier_grain.py", 260),
+                                              ("tapis_dernier_grain.py", 278),
                                               ("tapis_citations.py", 40),
                                               ("belt_equite.py", 110),
                                               ("tapis_tete.py", 30),

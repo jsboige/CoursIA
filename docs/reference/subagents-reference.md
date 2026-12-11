@@ -82,6 +82,7 @@ Les skills sont les slash-commands de `.claude/skills/`, plus un module de réf�
 | Skill | Quand l'utiliser | Track / Epic |
 |-------|------------------|--------------|
 | `/coordinate` | Reprise session coordination (mémoire + RooSync + issues → briefing + dispatch). `--dispatch`, `--focus`, `--reply-all` | ai-01 chaque wakeup |
+| `/proactive-coordination` | **Règles de coordination du cycle worker** : ordre de session, plancher multi-grain, pool global et tapis, variété, never-idle, leçons ancrées. Corps de `rules/proactive-coordination.md` (déplacé en #29600), chargé au début du cycle | #29600 amincissement |
 | `/review-student-prs` | **Recycler les TP étudiants** : review + exécution + merge intelligent (exercice résolu → exemple + nouvel exercice à la suite). `--class`, `--timeslot`, `--dry-run` | EPITA-IS / ECE / PrCon, #1455 |
 | `/build-notebook` | Créer/améliorer/corriger un notebook avec scoring qualité itératif (`new\|improve\|fix`) | nouvelles séries (#1454 RL/PPO, GenAI) |
 | `/enrich-notebooks` | Markdown pédagogique (interprétations, transitions). `--execute`, `--fix-errors`, `--iterate` | #1455, GenAI |

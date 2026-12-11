@@ -10,6 +10,6 @@ guards:
     name: "pcm-single-source-guard"
     argv: ["python", "scripts/quantconnect/check_pcm_single_source.py"]
     source: "native"
-    paths: ["MyIA.AI.Notebooks/QuantConnect/**/*.py", "scripts/quantconnect/check_pcm_single_source.py", "scripts/quantconnect/pcm_single_source.json", "scripts/quantconnect/tests/test_check_pcm_single_source.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["MyIA.AI.Notebooks/QuantConnect/**/*.py", "scripts/quantconnect/check_pcm_single_source.py", "scripts/quantconnect/pcm_single_source.json", "scripts/quantconnect/tests/test_check_pcm_single_source.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true

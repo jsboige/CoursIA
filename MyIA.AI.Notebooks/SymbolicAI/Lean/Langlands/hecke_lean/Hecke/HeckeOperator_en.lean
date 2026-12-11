@@ -20,6 +20,15 @@ unchanged; the Apache-2.0 license is preserved (see `NOTICE.md`).
 
 The Petersson product and cusp forms are outside the scope of this first
 tranche (downstream grain).
+
+**Reading**: Senia Sheydvasser, *A Gentle Introduction to Modular Forms, Part II*,
+The Deranged Mathematician, 26/08/2026 —
+<https://derangedmathematician.substack.com/p/a-gentle-introduction-to-modular-b92>
+(free introduction only; the article body is paywalled and is not reproduced here):
+the article argues that modular forms arise in number theory far more often than
+one expects, after observing that their theory for `PSL(2, ℤ)` still gave no
+example where they prove anything. The formula of `coeffHeckeT` is its computable
+face: through it, the operator constrains the Fourier coefficients.
 -/
 
 set_option autoImplicit false

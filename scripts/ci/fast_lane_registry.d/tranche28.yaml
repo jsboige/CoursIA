@@ -5,6 +5,6 @@ guards:
     name: "dwell-narrative-pin"
     argv: ["python", "-m", "pytest", "-q", "scripts/tests/test_dwell_rule_matches_organ.py"]
     source: "native"
-    paths: [".claude/rules/git-workflow.md", "docs/reference/git-workflow-detail.md", "scripts/tests/test_dwell_rule_matches_organ.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: [".claude/rules/git-workflow.md", "docs/reference/git-workflow-detail.md", "scripts/tests/test_dwell_rule_matches_organ.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true

@@ -125,15 +125,114 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+#13737 tranche 4 : le cluster coordination est reloge dans scripts/coordination/.
+# Les predicats de claim (`claim_cap_advice`, `lift_grammar`) y vivent.
+_SCRIPTS_COORD_DIR = Path(__file__).resolve().parent / "coordination"
+if str(_SCRIPTS_COORD_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_COORD_DIR))
+
 # Shared lane reader (#9485) -- see scripts/grain_tag.py.
 from grain_tag import extract_lane, lane_marker_residues
 from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
 # Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
 from lift_grammar import est_levee_b0
+# Predicat du plafond hebdomadaire des EPICs (#30488) -- partage avec le
+# tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
+# deux organes ; l'import est dans la forme que la fermeture statique voit.
+from coordination import plafond_epic
 
 # Provenance Git des tetes de PR (#21436) -- see scripts/pr_provenance.py.
 import pr_provenance
+
+# Registre des renommages : lecteur partage (#30717), gele + `rename-ledger.d/`.
+_NB_TOOLS = str(Path(__file__).resolve().parent / "notebook_tools")
+if _NB_TOOLS not in sys.path:
+    sys.path.insert(0, _NB_TOOLS)
+import rename_ledger_io  # noqa: E402
+
+# --- Couche de lecture : deux seaux, separes site par site (#17437) --------
+#
+# Le seau est PAR COMPTE : toutes les lanes sortent sous `jsboige` et vident le
+# meme quota -- les lectures de cette lane ont ete refusees le 03/12 vers 12:04Z
+# pendant que les 9 Apps installees restaient a 0 appel. Une App porte un seau
+# PAR INSTALLATION : les LECTURES de ce module peuvent donc partir ailleurs.
+#
+# L'ECRITURE ne bascule pas, et ce n'est pas une precaution de style : un jeton
+# d'installation ne peut pas commenter (`Resource not accessible by
+# integration`, 403 mesure). Ce module ecrit son `[CLAIMED]`, son `[RELEASED]`
+# et son `[DELIVERED]` : une bascule globale casserait le geste central de
+# l'organe. D'ou deux fonctions distinctes, employees site par site -- chaque
+# site dit dans quel seau il lit ou ecrit, et la relecture le voit.
+#
+# Les deux rendent l'environnement herite quand il n'y a rien a poser :
+# c'est-a-dire le comportement d'avant #17437. Une couche de lecture en panne
+# degrade le QUOTA, jamais le verdict.
+
+#: [module | None] -- une seule resolution de `gh_identity` par processus.
+_GH_IDENTITY: list = []
+#: [env | None] -- une seule forge de jeton de lecture par processus.
+_READ_ENV: list = []
+
+
+def _gh_identity():
+    """`scripts/ci/gh_identity.py`, importe a la demande.
+
+    Tardif et defensif : l'organe forge un jeton (coffre, sous-processus), donc
+    il ne doit rien couter au chemin qui n'appelle jamais GitHub (une lecture
+    d'aide, un test hors ligne). S'il est injoignable, la lecture retombe sur
+    l'identite de base et l'organe rend son verdict quand meme.
+    """
+    if _GH_IDENTITY:
+        return _GH_IDENTITY[0]
+    module = None
+    try:
+        ci_dir = Path(__file__).resolve().parent / "ci"
+        if str(ci_dir) not in sys.path:
+            sys.path.insert(0, str(ci_dir))
+        import gh_identity  # noqa: PLC0415
+        module = gh_identity
+    except Exception:  # noqa: BLE001 -- couche de lecture optionnelle
+        module = None
+    _GH_IDENTITY.append(module)
+    return module
+
+
+def _read_env() -> dict | None:
+    """L'environnement des LECTURES : jeton de l'App de la lane, ou None.
+
+    `gh_identity.read_env()` copie l'environnement et y pose `GH_TOKEN` = jeton
+    d'installation ; sans App exploitable, il annonce le repli sur stderr une
+    fois par processus et rend l'environnement inchange (None ici = heritage).
+    """
+    if _READ_ENV:
+        return _READ_ENV[0]
+    env = None
+    module = _gh_identity()
+    if module is not None:
+        try:
+            env = module.read_env()
+        except Exception:  # noqa: BLE001
+            env = None
+    _READ_ENV.append(env)
+    return env
+
+
+def _write_env() -> dict:
+    """L'environnement des ECRITURES : le jeton du compte, jamais celui de l'App.
+
+    Rend une COPIE de `os.environ` (gh resout alors l'identite de base, comme
+    avant #17437). Le seul geste utile est l'ecartement : si un jeton d'App
+    avait ete pose dans l'environnement du processus, il est retire ici pour
+    qu'il ne puisse pas atteindre un POST -- c'est la propriete que le 403
+    mesure impose.
+    """
+    env = dict(os.environ)
+    if _READ_ENV and _READ_ENV[0]:
+        jeton = _READ_ENV[0].get("GH_TOKEN")
+        if jeton and env.get("GH_TOKEN") == jeton:
+            env.pop("GH_TOKEN", None)
+    return env
 
 # #19643 / c.1753 -- borne sur l'appel `gh pr list` interne (autrefois sans
 # `timeout=`). Le picker belt (pick_idle_grain.py:2355) appelle ce script
@@ -421,7 +520,10 @@ def _mask_fenced_blocks(body: str) -> str:
 # replaces the previous scope with EPIC-WIDE (legacy unscoped semantics) --
 # deliberate, fail-CLOSED: an amendment that names no scope is not permissive.
 _OPEN = {"CLAIMED", "CLAIMED-AMEND"}
-_CLOSE = {"RELEASED", "CANCELLED", "ABANDONED", "DONE", "DELIVERED"}
+# Le vocabulaire de CLOTURE est celui de l'organe du plafond (#30488) : une
+# seule definition, verifiee par `scripts/tests/test_plafond_epic.py` (le
+# predicat du plafond est partage avec le tirage -- `scripts/coordination/plafond_epic.py`).
+_CLOSE = plafond_epic.CLOSE
 # #20128 -- vocabulaire de RECONNAISSANCE, distinct de `_CLOSE` ci-dessus (celui
 # que le reduceur LIT). Il sert au seul AVERTISSEMENT (#12624/#15982) : reconnaitre
 # qu'un token veut LEVER, synonymes compris, pour le DIRE a son auteur.
@@ -831,7 +933,7 @@ def _parse_claim_events(comment: dict,
         # #30136 -- une `[OVERRIDE]` de LEVEE B.0 n'est pas un acte de claim :
         # lue comme un arbitrage epic-wide, elle verrouillait toute la surface
         # aux autres lanes (5 PRs ouvertes bloquees au 03/12). Le predicat
-        # (`scripts/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
+        # (`scripts/coordination/lift_grammar.py`) est fail-CLOSED : sans preuve (surface
         # PR + absence de clause `paths:` + forme de levee dans la tete), le
         # marqueur reste un arbitrage et son effet est conserve.
         if marker in _OVERRIDE and est_levee_b0(masked_body, url, paths):
@@ -1250,7 +1352,7 @@ def _claim_live_paths(ev: ClaimEvent) -> list[str] | None:
 # l'appelant et injectes (`pr_files`), comme `pr_states`. Sans injection,
 # l'univers est l'arbre local -- aucun verdict ne change.
 
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 _RENAME_LEDGER_CACHE: dict[str, dict[str, str]] = {}
 
 
@@ -1264,7 +1366,8 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
     lisait un scope renomme comme MORT. Le registre est le seul temoin
     cense du deplacement : sans lui, un glob mort n'a pas de resolution.
 
-    TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`, avec une ligne d'en-tete.
+    Lecteur PARTAGE `notebook_tools/rename_ledger_io.py` (#30717) : fichier
+    gele puis `rename-ledger.d/*.tsv`, TSV `ancien<TAB>nouveau<TAB>date<TAB>lane`.
     Lecture best-effort : registre absent ou illisible -> dict VIDE (aucune
     resolution, donc le fail-CLOSED reste).
     """
@@ -1274,17 +1377,10 @@ def _rename_ledger_map(repo_root: str | None = None) -> dict[str, str]:
         return cached
     mapping: dict[str, str] = {}
     try:
-        with open(os.path.join(root, LEDGER_RELPATH), "r",
-                  encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                cols = line.rstrip("\n").split("\t")
-                if len(cols) < 2:
-                    continue
-                old, new = cols[0].strip(), cols[1].strip()
-                if not old or not new or old == new or old == "ancien":
-                    continue
-                mapping[old] = new
-    except OSError:
+        for row in rename_ledger_io.iter_rows(root):
+            if row.ancien and row.nouveau and row.ancien != row.nouveau:
+                mapping[row.ancien] = row.nouveau
+    except (OSError, ValueError):
         mapping = {}
     _RENAME_LEDGER_CACHE[root] = mapping
     return mapping
@@ -1614,10 +1710,11 @@ def _rest_issue_payload(issue: str, repo: str | None = None) -> dict:
             # Flag CLI de gh : pagination cote client, pages concatenees.
             cmd.append("--paginate")
         cmd.append(f"repos/{slug}/{path}")
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             cmd,
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_read_env(),
         )
         if proc.returncode != 0:
             raise RuntimeError(
@@ -1780,6 +1877,7 @@ def _gh_issue_comments(issue: str) -> dict:
     snapshot_payload = _snapshot_issue_payload(issue)
     if snapshot_payload is not None:
         return snapshot_payload
+    # LECTURE (#17437) : seau de l'App de la lane.
     proc = subprocess.run(
         [
             "gh", "issue", "view", str(issue),
@@ -1799,7 +1897,7 @@ def _gh_issue_comments(issue: str) -> dict:
         # locale (cp1252), which raises UnicodeDecodeError on issue bodies
         # carrying bytes at cp1252-undefined positions (0x81/0x8D/0x8F/0x90/
         # 0x9D -- common in the UTF-8 of ICT symbols) and kills the guard.
-        capture_output=True, text=True, shell=False,
+        capture_output=True, text=True, shell=False, env=_read_env(),
         encoding="utf-8", errors="replace",
     )
     if proc.returncode != 0:
@@ -1999,10 +2097,11 @@ def _fetch_pr_files(pr_ref: int) -> list[str] | None:
         return _PR_FILES_CACHE[pr_ref]
     files: list[str] | None = None
     try:
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             ["gh", "pr", "view", str(pr_ref), "--json", "files"],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",  # #12811
+            encoding="utf-8", errors="replace", env=_read_env(),  # #12811
         )
         if proc.returncode == 0:
             payload = json.loads(proc.stdout)
@@ -2150,12 +2249,13 @@ def _fetch_pr_state(pr_ref: int) -> tuple[str | None, str | None]:
     if pr_ref in _PR_STATE_CACHE:
         return _PR_STATE_CACHE[pr_ref]
     try:
+        # LECTURE (#17437) : seau de l'App de la lane.
         proc = subprocess.run(
             [
                 "gh", "pr", "view", str(pr_ref),
                 "--json", "state,mergedAt",
             ],
-            capture_output=True, text=True, shell=False,
+            capture_output=True, text=True, shell=False, env=_read_env(),
             encoding="utf-8", errors="replace",  # #12811
         )
     except Exception as exc:  # pragma: no cover -- defensive
@@ -2264,10 +2364,11 @@ def _issue_comment_count(issue: str, repo: str | None = None) -> int:
     un appelant qui ne peut pas compter ne peut pas constater un succes.
     """
     slug = repo or _repo_slug()
+    # LECTURE (#17437) : seau de l'App de la lane, sur les deux transports.
     proc = subprocess.run(
         ["gh", "api", f"repos/{slug}/issues/{issue}", "--jq", ".comments"],
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", env=_read_env(),
     )
     if proc.returncode == 0:
         try:
@@ -2292,7 +2393,7 @@ def _issue_comment_count(issue: str, repo: str | None = None) -> int:
     proc = subprocess.run(
         cmd,
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",
+        encoding="utf-8", errors="replace", env=_read_env(),
     )
     if proc.returncode == 0:
         try:
@@ -2327,13 +2428,14 @@ def _post_comment_rest(issue: str, body: str, repo: str | None = None) -> None:
         json.dump({"body": body}, fh)
         payload_path = fh.name
     try:
+        # ECRITURE (#17437) : jeton du compte, jamais celui de l'App.
         proc = subprocess.run(
             [
                 "gh", "api", f"repos/{slug}/issues/{issue}/comments",
                 "--method", "POST", "--input", payload_path,
             ],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_write_env(),
         )
     finally:
         Path(payload_path).unlink(missing_ok=True)
@@ -2374,10 +2476,12 @@ def _post_comment(issue: str, body: str, repo: str | None = None) -> None:
     ) as fh:
         fh.write(body)
         path = fh.name
+    # ECRITURE (#17437) : jeton du compte, jamais celui de l'App -- un jeton
+    # d'installation ne peut pas commenter (403 mesure sur `/user` & co).
     proc = subprocess.run(
         ["gh", "issue", "comment", str(issue), "--body-file", path],
         capture_output=True, text=True, shell=False,
-        encoding="utf-8", errors="replace",  # #12811
+        encoding="utf-8", errors="replace", env=_write_env(),  # #12811
     )
     Path(path).unlink(missing_ok=True)
     if proc.returncode != 0:
@@ -2577,6 +2681,7 @@ def _gh_repo_name_with_owner() -> str:
             ["gh", "repo", "view", "--json", "nameWithOwner",
              "-q", ".nameWithOwner"],
             timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
         )
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(
@@ -2610,7 +2715,8 @@ def _gh_graphql(query: str, variables: dict[str, str] | None = None) -> dict:
     try:
         # #21436 -- transport borne : la pile du tapis bloquait ICI, dans la
         # reprise sur expiration de `subprocess.run` (Windows).
-        proc = _run_bounded(cmd, timeout=_GH_OPEN_PRS_TIMEOUT_S)
+        proc = _run_bounded(cmd, timeout=_GH_OPEN_PRS_TIMEOUT_S,
+                            env=_read_env())  # LECTURE (#17437)
     except subprocess.TimeoutExpired as exc:
         raise OpenPrsIncompleteError(
             "delai de l'appel GraphQL depasse",
@@ -2669,6 +2775,7 @@ def _gh_pr_files_rest(owner: str, name: str, number: int,
                 f"repos/{owner}/{name}/pulls/{number}/files?per_page=100",
             ],
             timeout=_GH_OPEN_PRS_TIMEOUT_S,
+            env=_read_env(),  # LECTURE (#17437)
         )
     except subprocess.TimeoutExpired as exc:
         # #21742 -- un delai ici EST une incompletude (la liste des fichiers
@@ -3686,7 +3793,7 @@ def _pr_last_lane_activity(pr_number: int, lane: str):
         proc = subprocess.run(
             ["gh", "pr", "view", str(pr_number), "--json", "commits,comments"],
             capture_output=True, text=True, shell=False,
-            encoding="utf-8", errors="replace",
+            encoding="utf-8", errors="replace", env=_read_env(),  # LECTURE (#17437)
             timeout=_GH_PR_ACTIVITY_TIMEOUT_S,
         )
     except subprocess.TimeoutExpired:
@@ -4133,7 +4240,7 @@ def _scope_zero_coverage_warning(
         repo_root = os.getcwd()
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -4313,7 +4420,7 @@ def _git_tracked_files(repo_root: str | None = None) -> list[str] | None:
         return memo
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -5366,34 +5473,6 @@ def _epic_cap_pool() -> tuple[list[dict], str | None]:
     return pool, read_error
 
 
-def _without_in_progress_visit(events: list, lane: str) -> list:
-    """Retire de `events` la visite EN COURS de `lane`.
-
-    Une visite est **close** par un marqueur de cloture -- `_CLOSE` du module
-    (`[DELIVERED]`, `[RELEASED]`, `[CANCELLED]`, `[ABANDONED]`, `[DONE]`) :
-    c'est le vocabulaire que l'organe des claims lit deja pour reduire une
-    prise en une absence de prise.
-
-    Ce qui est retire : les evenements de `lane` posterieurs a son dernier
-    marqueur de cloture -- le `[CLAIMED]` de la minute, l'`[OVERRIDE]` que le
-    coordinateur vient de lui rendre. Ce qui reste : tout ce qui precede ou
-    coincide avec la cloture, y compris la cloture elle-meme -- une visite
-    passee et close continue d'armer le plafond, datee par son marqueur.
-
-    Sans marqueur de cloture, toute la visite de la lane est en cours : rien
-    n'est retire pour elle, et le filtre n'a plus rien a dire.
-    """
-    closes = [ev.created_at for ev in events
-              if ev.lane == lane
-              and (ev.get("marker") or "").upper() in _CLOSE]
-    if not closes:
-        # Pas de cloture : toute la visite de la lane est en cours.
-        return [ev for ev in events if ev.lane != lane]
-    last_close = max(closes)
-    return [ev for ev in events
-            if not (ev.lane == lane and ev.created_at > last_close)]
-
-
 def _claim_visit_excluding(comments: list[dict],
                             exclude_lane: str | None,
                             ) -> tuple[str | None, str | None]:
@@ -5438,16 +5517,28 @@ def _claim_visit_excluding(comments: list[dict],
     sortent du MEME evenement : la cause nomme ce que la lane a fait (prise,
     rendu de main, livraison...) au lieu d'appeler « claim » un `[RELEASED]`
     (#22687 constat 1).
+
+    #30488 : le FILTRE (retirer la visite en cours) et le CHOIX de la visite
+    qui arme le plafond sont dans `scripts/coordination/plafond_epic.py` -- le module que
+    le tirage (`scripts/coordination/tapis_rapide.py`) appelle aussi. Les deux
+    organes lisaient la regle dans leur propre copie, et le tirage lisait la
+    tranche 1 de #25443 : il servait un EPIC que ce controle refusait.
     """
     events = [ev for ev in _sort_events(
         {"comments": [c for c in comments if isinstance(c, dict)]})
         if ev.lane and ev.created_at]
-    if exclude_lane:
-        events = _without_in_progress_visit(events, exclude_lane)
-    if not events:
+    visites = [plafond_epic.Visite(ev.created_at,
+                                   (ev.get("marker") or "").upper() or "",
+                                   ev.lane)
+               for ev in events]
+    # `armants=None` : le controle lit TOUS les marqueurs du fil (une
+    # `[OVERRIDE]`, un `[FROZEN]` y comptent). Le tirage, lui, ne lit que
+    # `plafond_epic.ARMANT` -- declaration du 21/11 (#27590) : une remise de
+    # main n'est pas une visite.
+    visite = plafond_epic.visite_armee(visites, exclude_lane, armants=None)
+    if visite is None:
         return None, None
-    ev = max(events, key=lambda e: e.created_at)
-    return ev.created_at, ((ev.get("marker") or "").upper() or None)
+    return visite.quand, (visite.marque or None)
 
 
 # --- #22500 point 3 -- exemption du grain DISPATCHE par le coordinateur ---

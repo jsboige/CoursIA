@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 05f112a24f7587ba276051ad95c7cfd1eb525f2f
+csharp_sha: c0a208dbf0f93f24fe7a26e1de96e95953349f67
+content_python_sha: 10efade8666115b73a3e082168632bfb41bfc3a9b6a08b3d8168c54aafed9d15
+content_csharp_sha: 225f0d85227009fc8a1aca222538a9270f3f5b6e33c49f74556507596ac0daeb
+reason: 'Mouvement asymetrique assume : le Python est byte-identique a l attestation
+  precedente (blob 05f112a2, contenu 10efade8, delta vide), seul le C# a bouge. La
+  PR #30510 ne touche que les liens de fratrie des jumeaux C# : mouvement non structurel
+  mesure (delta cells 0, code 0, exercices 0, stubs 0). Ecrit a la main parce que
+  --update refuse un drift asymetrique ; les SHA sont mesures par --fingerprint et
+  _content_sha, pas composes.'
+audit_kind: manual

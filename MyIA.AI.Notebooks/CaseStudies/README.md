@@ -4,9 +4,9 @@ pagetitle: "CaseStudies - Études de cas interdisciplinaires"
 
 <!-- CATALOG-STATUS
 series: CaseStudies
-pedagogical_count: 9
-breakdown: Reseau-Electrique-Intelligent=3, Audit-Algorithme=2, Diagnostic-Medical=2, Planification-Oncologie=2
-maturity: BETA=9
+pedagogical_count: 10
+breakdown: Reseau-Electrique-Intelligent=3, Audit-Algorithme=2, Diagnostic-Medical=2, Planification-Oncologie=2, root=1
+maturity: BETA=9, ALPHA=1
 -->
 
 Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les études de cas combinent des outils hétérogènes en Python : résolution de contraintes avec Z3 et OR-Tools, recherche A*, algorithmes génétiques, graphes de connaissances avec rdflib, modélisation probabiliste avec Pyro et explicabilité d'un modèle scikit-learn par SHAP et LIME. Les carnets utilisent le noyau Python et peuvent être exécutés avec Jupyter (`jupyter nbconvert --execute --inplace <carnet.ipynb>`) ou via le serveur MCP Jupyter.
@@ -19,7 +19,7 @@ Le marqueur `CATALOG-STATUS` présente le décompte agrégé des carnets. Les é
 
 Études de cas interdisciplinaires combinant plusieurs domaines de l'IA dans des projets appliqués.
 
-**Prototype complémentaire — planification révisable.** [Boucle révisable](boucle_revisable.py) compose observation, croyance de disponibilité et planification avec l'adaptateur Fast Downward de la série SymbolicAI/Planners. Une perturbation contrôlée permet de comparer un plan figé à une replanification. Le scénario est déterministe et construit pour illustrer la révision : il ne démontre pas une amélioration générale, et le remplacement de la croyance n'est pas une révision AGM. Depuis la racine du dépôt, exécuter `python MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py` avec Fast Downward installé ; le résultat indique les tâches terminées, les tentatives et les appels au planificateur. Chaque action d'un plan est tentée une seule fois, sans nouvel essai : le compte des tentatives est donc le même dans les deux bras, et la comparaison se lit sur les tâches terminées et sur les appels au planificateur.
+**Prototype complémentaire — planification révisable.** [Boucle révisable](boucle_revisable.py) compose observation, croyance de disponibilité et planification avec l'adaptateur Fast Downward de la série SymbolicAI/Planners. Une perturbation contrôlée permet de comparer un plan figé à une replanification. Le scénario est déterministe et construit pour illustrer la révision : il ne démontre pas une amélioration générale, et le remplacement de la croyance n'est pas une révision AGM. Depuis la racine du dépôt, exécuter `python MyIA.AI.Notebooks/CaseStudies/boucle_revisable.py` avec Fast Downward installé ; le résultat indique les tâches terminées, les tentatives et les appels au planificateur. Chaque action d'un plan est tentée une seule fois, sans nouvel essai : le compte des tentatives est donc le même dans les deux bras, et la comparaison se lit sur les tâches terminées et sur les appels au planificateur. Le carnet [05 — Prototype complémentaire : la boucle révisable](05-Boucle-Revisable-Python.ipynb) porte cette démonstration de bout en bout, avec ses sorties : il importe le module sans le recopier, joue les deux bras, rend lisible le journal d'événements (observation, révision, actions), éprouve quatre cas du solveur et vérifie les quatre propriétés mesurées. Le numéro 05 le place à la suite de l'arc 01–04 sans l'y intégrer : ce n'est ni un devoir ni un gabarit étudiant.
 
 La force des études de cas réside dans leur capacité à **fusionner les techniques apprises en silos** : un solveur SMT (Search), un algorithme génétique (Sudoku), une ontologie OWL (SemanticWeb) et un modèle bayésien (Probas) ne valent pas grand chose isolément face à une question réelle. C'est leur combinaison, orchestrée autour d'un problème métier (diagnostic médical, protocole oncologique, dispatch énergétique), qui transforme un catalogue d'outils en **système décisionnel cohérent**. Les études de cas illustrent ce passage : les premières composent des techniques complémentaires pour construire un système, tandis que l'audit examine les décisions d'un modèle existant.
 

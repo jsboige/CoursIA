@@ -27,7 +27,7 @@ La série ICT a déjà rencontré Thom — mais en **pointillés** :
   **lacet de prédation** (cycle d'hystérésis à 2 catastrophes avec
   perception J et capture K, aire signée non nulle, représentant interne
   `p̂`).
-- [ICT-12-ValenceFieldsAndAnimats-Python](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb)
+- [ICT-08a-ValenceFieldsAndAnimats-Python](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)
   prolonge en mesurant les rôles actantiels (capture, évasion, irréversibilité,
   switching) — l'animat anticipateur `p̂` y gagne en balistique, perd en
   erratique.
@@ -62,8 +62,8 @@ récupérer — avec le distinguo explicite matrice (c.728y+34) vs synthèse
 |---|---|---|---|
 | **Saillance** $s$ | Ce qui est perceptiblement présent dans l'écoulement | conceptuel, déjà nommé | socle strate 6 (Nom = saillance 0-valent) |
 | **Prégnance** $\pi$ | Ce qui donne de l'importance (charge, valence) | conceptuel, déjà nommé | socle strate 6 (Verbe = prégnance 1-4 actants) |
-| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
-| **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
+| **Représentation** $q$ | Ce que le système croit de la cause/du futur ; `p̂` = cas simple (croyance réduite à un point) | [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb), [ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb), [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb) | déjà mesurée (cf. lacet de prédation Ch.4 §C) |
+| **Workspace** $W$ | Ce qui rend des composantes disponibles à d'autres mécanismes | [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (livré Gates 22-23, dissociation documentée) | transversal |
 
 Le présent document ne reproduit pas la matrice
 [`docs/ict/dissociations-matrix.md`](../../../docs/ict/dissociations-matrix.md)
@@ -546,7 +546,7 @@ d'hystérésis » — image topologique d'une anticipation structurelle.
 **Usage ICT strate 5-7.** Le **cycle d'hystérésis** est l'objet mesuré par
 [ICT-06-CatastropheGrammar-Python](ICT-06-CatastropheGrammar-Python.ipynb)
 (lacet de prédation = cycle à 2 catastrophes J/K) et
-[ICT-12c-PregnanceAnimat-Python](ICT-12-ValenceFieldsAndAnimats/ICT-12c-PregnanceAnimat-Python.ipynb)
+[ICT-08c-PregnanceAnimat-Python](ICT-08-ValenceFieldsAndAnimats/ICT-08c-PregnanceAnimat-Python.ipynb)
 (prégnance = potentiel gradient). Les **« rivières »** de Diener sont une
 **anticipation visuelle** du cycle d'hystérésis : même quand l'attracteur
 ponctuel est encore stable, les courbes stables du futur cycle
@@ -971,7 +971,7 @@ $h(Z)$ est une courbe du plan BP.
    opérationnellement la notion de **préprogramme** centrale en strate 7
    (§Ch.8 §B (bis) *Genres = préprogramme*) : le génome « canalise
    l'attracteur » du métabolisme sans codage précis. La lecture
-   [ICT-13](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb)
+   [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)
    (préprogrammes morphologiques du dilemme itéré) et l'opposition
    discret/champ s'enracinent ici : un **préprogramme est un profil
    d'amplitudes d'oscillateurs**, non une suite d'instructions.
@@ -995,7 +995,7 @@ $h(Z)$ est une courbe du plan BP.
 4. **SNS = espace de contrôle quotienté.** Lire le SNC comme un
    quotient $h(Z)$ de l'espace de contrôle local fournit un cadre pour
    [ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb)
-   / [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb)
+   / [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
    : un **workspace** $W$ est, morphologiquement, une projection-quotient
    qui sélectionne quelles activités locales deviennent globalement
    communicables (arcs rapides $S_gT$) et lesquelles restent locales
@@ -1135,7 +1135,7 @@ qualités sensorielles : odeur/couleur/son), itérables deux à trois
    capture et oriente le substrat, **modifiable par accident local**, et
    créant des **στερητικὰς διαθέσεις** (dispositions privatives) chez
    ses actants. Pont
-   [ICT-13](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb) :
+   [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) :
    les préprogrammes morphologiques du dilemme itéré sont des
    **genres** au sens thomien — des obstacles-crible qui sélectionnent
    quelles stratégies (substrat) peuvent s'exprimer, laissant des
@@ -1331,7 +1331,7 @@ extension, pas une redite.
   linguistique, valence Tesnière, transitivité prototypique).
 - **Ch.3 — Modélisation mathématique et Philosophie** : cf. §Strate 6
   (généralisation, invention de l'instrument) + usages
-  [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb)
+  [ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)
   (coplis, prolongement analytique).
 - **Ch.4 — Embryologie et dynamique** : cf. §Socle transversal
   [Ch.4 §C](#socle-transversal--la-dynamique-de-prédation-ch4-c-et-lorigine-du-représentant-interne-p)
@@ -1362,9 +1362,9 @@ extension, pas une redite.
   — fondements théoriques complémentaires.
 - [ICT-06](ICT-06-CatastropheGrammar-Python.ipynb)
   — catastrophe fronce + lacet de prédation + `p̂`.
-- [ICT-12](ICT-12-ValenceFieldsAndAnimats/ICT-12-ValenceFieldsAndAnimats-Python.ipynb)
+- [ICT-12](ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb)
   — animats actantiels, mesure de la valence.
-- [ICT-13](ICT-13-AxelrodStrategicMorphodynamics-Python.ipynb)
+- [ICT-13](ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb)
   — préprogrammes morphologiques du dilemme itéré.
 - [ICT-14](ICT-14-FreeEnergySurprise-Python.ipynb)
   — jambe représentationnelle (surprise, free energy).
@@ -1374,7 +1374,7 @@ extension, pas une redite.
   — triade moyen / fin / enjeu, dissociation $\sigma$ / Levin.
 - [ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb)
   — Gray-Scott S4, mesure espace de champ.
-- [ICT-24](ICT-24-WorkspaceIgnition-Python.ipynb)
+- [ICT-24](lentilles/ICT-24-WorkspaceIgnition-Python.ipynb)
   — workspace $W$ (Gates 22-23 livrés, dissociation documentée).
 - [ICT-Argumentation-BeliefTrajectories-Python](ICT-Argumentation-BeliefTrajectories-Python.ipynb)
   — 5 classes Argumentum (espèces thomiennes).

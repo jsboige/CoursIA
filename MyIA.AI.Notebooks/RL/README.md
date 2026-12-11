@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 55
-breakdown: root=41, PostTraining=12, gateway=2
-maturity: BETA=53, DRAFT=2
+pedagogical_count: 59
+breakdown: root=45, PostTraining=12, gateway=2
+maturity: BETA=57, ALPHA=1, DRAFT=1
 -->
 
 Comment un agent apprend-il à décider quand personne ne lui donne la bonne réponse ? Le reinforcement learning (apprentissage par renforcement) répond par l'essai et l'erreur : l'agent agit, observe la conséquence de son action, et ajuste sa politique. C'est le paradigme derrière AlphaGo, le contrôle de robots, et l'alignement des modèles de langue par retour humain.
@@ -28,7 +28,7 @@ La série couvre les **fondements théoriques** (bandits, MDP, équation de Bell
 Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pour tout le dépôt dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 - **Vous découvrez le RL** : suivez la table du [socle du parcours principal](#socle-du-parcours-principal), du carnet 01 au carnet 19, sans ouvrir les approfondissements.
-- **Vous creusez un palier** : ouvrez les [approfondissements](#approfondissements) de la marche qui vous intéresse — `01b` et `01c` autour de 01, `06b` à `06f` autour de 06, `07b` autour de 07.
+- **Vous creusez un palier** : ouvrez les [approfondissements](#approfondissements) de la marche qui vous intéresse — `01b` et `01c` autour de 01, `04b` autour de 04, `06b` à `06f` autour de 06, `07b` autour de 07.
 - **Vous cherchez la recherche en cours** : la sous-série [PostTraining](PostTraining/README.md) a son propre README, et les ponts vers les autres séries sont en fin de page.
 
 ## Objectifs d'apprentissage
@@ -56,7 +56,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | python3 / .net-csharp | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie ; le jumeau C# pilote le même moteur par un pont Python.NET et mesure la parité | 25-30 min | [Autour de 01](#autour-de-01) |
 | 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | python3 | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé | 35-40 min | |
 | 03 | [RL-03-Experience-Replay-HER-Python](RL-03-Experience-Replay-HER-Python.ipynb) | python3 | Hindsight Experience Replay sur `parking-v0` : ré-étiqueter des échecs en succès par changement d'objectif, avec SAC et DDPG comme moteurs off-policy | 40-45 min | |
-| 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) | python3 / .net-csharp | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice ; jumeau C# en BCL .NET, figures SVG composées à la main, cinq exercices non résolus | 30-35 min | |
+| 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) | python3 / .net-csharp | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice ; trois exercices non résolus côté Python, la suite (terrains non stationnaires, collectif d'imitateurs) dans 04b ; jumeau C# en BCL .NET, figures SVG composées à la main, découpé comme son homologue Python : il s'arrête au terrain stationnaire et renvoie à 04b | 25-30 min | [Autour de 04](#autour-de-04) |
 | 05 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | python3 / .net-csharp | Formalisation MDP, équation de Bellman, value et policy iteration exactes, puis Q-Learning tabulaire et ses variantes (SARSA, expected, n-step) sur FrozenLake et CliffWalking ; jumeau C# BCL .NET, sans Gymnasium | 45-50 min | |
 | 06 | [RL-06-DQN-Policy-Gradient-Python](RL-06-DQN-Policy-Gradient-Python.ipynb) | python3 | DQN complet en PyTorch pur (replay buffer, target network) et REINFORCE, sur le même environnement : la comparaison off-policy / on-policy | 50-55 min | [Autour de 06](#autour-de-06) |
 | 07 | [RL-07-Apprentissage-Multi-Agent-Python](RL-07-Apprentissage-Multi-Agent-Python.ipynb) | python3 | Apprentissage multi-agent avec PettingZoo : API AEC, apprentissage indépendant (IQL) sur des jeux coopératifs, auto-jeu sur TicTacToe | 45-50 min | [Autour de 07](#autour-de-07) |
@@ -65,7 +65,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | 10 | [RL-10-Reward-Shaping-Curriculum-Python](RL-10-Reward-Shaping-Curriculum-Python.ipynb) · [C#](RL-10-Reward-Shaping-Curriculum-CSharp.ipynb) | python3 / .net-csharp | Récompense sparse : shaping potential-based (Ng et al. 1999) contre shaping naïf, curriculum par phases, et ce que le shaping enseigne du reward model appris | 45-50 min | |
 | 11 | [RL-11-POMDP-Croyances-Python](RL-11-POMDP-Croyances-Python.ipynb) · [jumeau C#](RL-11-POMDP-Croyances-CSharp.ipynb) | python3 | Observabilité partielle : Tiger Problem, suivi de croyance par filtre bayésien, approximation Q-MDP, et les limites du tabulaire sur un état caché | 45-50 min | |
 | 12 | [RL-12-Distributional-RL-C51-Python](RL-12-Distributional-RL-C51-Python.ipynb) | python3 | RL distributionnel : C51 depuis zéro, distribution du retour sur support à atomes fixes, projection catégorielle de la cible de Bellman, politique sensible au risque (CVaR) | 50-55 min | |
-| 13 | [RL-13-Curiosite-RND-Python](RL-13-Curiosite-RND-Python.ipynb) | python3 | Exploration profonde par curiosité : Random Network Distillation, cible figée contre prédicteur, bonus de nouveauté, et le piège d'exploitation qu'elle fait sortir | 35-40 min | |
+| 13 | [RL-13-Curiosite-RND-Python](RL-13-Curiosite-RND-Python.ipynb) · [C#](RL-13-Curiosite-RND-CSharp.ipynb) | python3 / .net-csharp | Exploration profonde par curiosité : Random Network Distillation, cible figée contre prédicteur, bonus de nouveauté, et le piège d'exploitation qu'elle fait sortir ; jumeau C# BCL .NET, sans paquet NuGet, contrôlé sur vingt graines | 35-40 min | |
 | 14 | [RL-14-RL-Hierarchique-Options-Python](RL-14-RL-Hierarchique-Options-Python.ipynb) | python3 | Abstraction temporelle : options `(I, π, β)` de Sutton, Precup et Singh, gridworld à quatre pièces, crédit sur longue horizon, formalisme semi-MDP enseigné sur place | 50 min | |
 | 15 | [RL-15-GRPO-Comparatif-Multi-Graines-Python](RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb) | python3 | GRPO contre PPO sur CartPole-v1 : avantage relatif intra-groupe contre GAE bootstrappé, six graines appariées, verdict tri-conditionnel (seuil à deux écarts-types, Wilcoxon apparié, intervalle bootstrap des différences), rejoué sur deux cadrans du substrat (récompense dense, puis différée). **Deux verdicts du run committé** : dense → PPO devant GRPO (six graines sur six, p = 0,0312) ; différée → GRPO devant PPO (+5,50σ), GRPO identique graine par graine aux deux cadrans (invariance à la chronologie du signal) ; portée et limites documentées dans le carnet. Exige un GPU CUDA | 40-45 min | |
 | 16 | [RL-16-Dream-RSI-Python](RL-16-Dream-RSI-Python.ipynb) · [jumeau C#](RL-16-Dream-RSI-CSharp.ipynb) | python3 | Exploration explicite et programmable (la politique est du code), historique de découverte utilisé comme simulateur-replay, évaluation off-policy à coût nul, boucle d'auto-amélioration avec incumbent ; monde jouet circle-packing en bibliothèque standard, ablation replay brut contre guidance sémantique | 40-45 min | |
@@ -83,6 +83,12 @@ Les lettres restent des extensions facultatives de leur parent : leurs identifia
 |---|----------|--------|---------|-------|
 | 01b | [RL-01b-Synthese-Logique-Bitwise-Python](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) | python3 | Synthèse logique d'un contrôleur CartPole : lire le bit de signe IEEE-754 de l'observation, en tirer un contrôleur à quatre règles, le confronter au PPO appris (taux de désaccord), étude de rupture et ablation | 20-25 min |
 | 01c | [RL-01c-Distillation-Politique-Prolog-Python](RL-01c-Distillation-Politique-Prolog-Python.ipynb) | python3 | Distiller une politique PPO en programme Prolog exécuté par le vrai moteur SWI-Prolog (image Docker officielle, version journalisée dans la sortie) : enseignant PPO à graine fixe, recensement exhaustif de T-bar, induction gloutonne type FOIL, liste de décision avec cuts, one-pass contre DAgger | 45-60 min |
+
+#### Autour de 04
+
+| # | Notebook | Kernel | Ce qu'on y apprend | Durée |
+|---|----------|--------|---------|-------|
+| 04b | [RL-04b-Bandits-Terrain-Collectif-Python](RL-04b-Bandits-Terrain-Collectif-Python.ipynb) · [C#](RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb) | python3 / .net-csharp | Le troisième facteur, la nature du terrain : permutation du meilleur bras, paliers irréguliers, dérive continue, adversaire réactif borné, et l'inversion de classement qu'ils provoquent ; puis le collectif d'imitateurs (essaim de votants pondérés) confronté à un agent Maynard-Cross Learning, à budget égalisé ; jumeau C# en BCL .NET, figures SVG composées à la main | 25-30 min |
 
 #### Autour de 06
 
@@ -110,7 +116,7 @@ Les anciens carnets `RL-17` et `RL-18` — `k_server_wfa` et le secrétaire matr
 
 ## Contenu détaillé du parcours principal
 
-Les carnets du socle numérotés de 01 à 13 sont détaillés ci-dessous, section par section, avec les figures extraites de leurs sorties réelles — la provenance exacte de chaque figure (cellule source, poids, alt-text) est consignée dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md). Les sections 6b à 6f détaillent séparément les approfondissements de leur parent. Les carnets 14 à 19 sont décrits dans la table ci-dessus, et le capstone `RL-20`, à la racine de la série, dans la section PostTraining ; la sous-série `PostTraining/` est décrite dans son [README](PostTraining/README.md).
+Les carnets du socle numérotés de 01 à 13 sont détaillés ci-dessous, section par section, avec les figures extraites de leurs sorties réelles — la provenance exacte de chaque figure (cellule source, poids, alt-text) est consignée dans [`assets/readme/MANIFEST.md`](assets/readme/MANIFEST.md). Les sections 4b et 6b à 6f détaillent séparément les accrétions et approfondissements de leur parent. Les carnets 14 à 19 sont décrits dans la table ci-dessus, et le capstone `RL-20`, à la racine de la série, dans la section PostTraining ; la sous-série `PostTraining/` est décrite dans son [README](PostTraining/README.md).
 ### Notebook 1 - Introduction avec PPO et CartPole
 
 Le [jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) pilote le vrai moteur Stable-Baselines3 depuis .NET par un pont Python.NET : la boucle d'évaluation, le suivi des épisodes, les mesures et les figures SVG sont écrits en C#, l'algorithme et l'environnement restent ceux de la bibliothèque. Il mesure l'écart entre sa propre boucle et `evaluate_policy`, vérifie qu'un entraînement découpé en tranches donne les mêmes poids qu'un appel unique, et propose trois exercices non résolus sur l'algorithme, le taux d'apprentissage et le budget.
@@ -148,11 +154,23 @@ Le [jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) pilote le vrai
 |---------|---------|
 | Multi-armed bandit | Problème fondamental exploration vs exploitation |
 | Stratégies naïves | Aléatoire, greedy, epsilon-greedy |
-| Stratégies intelligentes | Decaying epsilon-greedy, Thompson Sampling |
+| Stratégies intelligentes | Decaying epsilon-greedy, UCB ; Thompson Sampling en exercice |
 | Analyse | Comparaison regret, visualisation des estimations |
+
+Le carnet s'arrête sur le terrain stationnaire, et le dit : ses bras largement séparés rendent l'exploration coûteuse sans la rendre utile. La suite -- terrains non stationnaires et collectif d'imitateurs -- est l'accrétion [04b](#notebook-4b---le-terrain-et-le-collectif).
 
 <p align="center"><img src="assets/readme/rl4-bandits.png" width="640" alt="Bandits multi-bras : fréquence de sélection du meilleur bras (moyenne mobile 50) sur 2000 pas, comparant Greedy, epsilon-greedy (0.1 et 0.01), UCB (c=2) et une politique aléatoire, avec la baseline 1/10 en pointillés."></p>
 <p align="center"><em>Sortie d'exécution du notebook 4 — convergence vers le meilleur bras : sur cet horizon de 2000 pas, Greedy monte vite vers ~80% de sélections correctes, epsilon-greedy(0.1) se stabilise vers ~70%, tandis qu'epsilon-greedy(0.01) et UCB(c=2) progressent encore (~50%) ; la politique aléatoire reste à la baseline 1/10.</em></p>
+
+### Notebook 4b - Le Terrain et le Collectif
+
+| Section | Contenu |
+|---------|---------|
+| Terrains non stationnaires | Permutation du meilleur bras, paliers irréguliers, dérive continue, adversaire réactif borné |
+| Inversion de classement | Ce que le substrat fait au classement des agents |
+| Exercice 4 | Un terrain hybride qui dérive et saute, à protocole en trois étapes |
+| Collectif d'imitateurs | Essaim de votants pondérés contre agent Maynard-Cross Learning, à budget égalisé |
+| Verdict | Le collectif ne devance ni Greedy ni UCB sur les terrains neufs : un verdict mesuré |
 
 ### Notebook 5 - MDP, Programmation Dynamique et Q-Learning
 

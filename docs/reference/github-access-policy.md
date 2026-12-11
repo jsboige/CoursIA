@@ -1,6 +1,6 @@
 # Politique d'accès GitHub — comptes, Apps et quotas
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-04
 
 **Source :** #27124 (conception, arbitrage user 17/11) · parent #17315 (saturation du quota GraphQL, incident du 21/09).
 **Statut :** PROPOSITION. Ce document conçoit la politique ; il n'accomplit aucun geste d'administration. Les points qui engagent le mainteneur sont listés en §6 et restent au registre des questions user jusqu'à tranchage.
@@ -53,6 +53,8 @@ Le point d'entrée est **unique** : `scripts/ci/gh_identity.py`.
 
 **L'écriture n'est pas concernée.** La résolution du jeton d'écriture (`post_dossier.resolve_write_token()`) isole `jsboige` en **retirant** `GH_TOKEN` de l'environnement qu'elle construit : un jeton App ne peut donc pas se substituer à l'écriture par accident. C'est pourquoi le jeton App est posé **par appel** ou **par bloc**, jamais dans l'environnement global d'un processus qui écrit aussi.
 
+**Le cas d'un organe qui écrit aussi** — `check_lane_claim.py` (#17437). Ses **dix** sites de lecture (fil d'issue en GraphQL et son repli REST, fichiers et état d'une PR, comptage de commentaires sur les deux transports, `owner/name` du dépôt, requête GraphQL, liste paginée des fichiers, activité d'une lane) passent `read_env()` ; ses **deux** sites d'écriture (`gh issue comment`, `gh api --method POST`) passent un `_write_env()` qui rend une copie de l'environnement et en **écarte** le jeton App s'il s'y trouvait. Le choix est fait site par site, et il est délibéré : une bascule globale donnerait un 403 au geste central de l'organe (poser son `[CLAIMED]`). Le contrat est tenu par un test qui énumère les appels `gh` sur l'**AST** du module — un site ajouté sans choisir son seau fait échouer la suite au lieu de retomber silencieusement dans le seau partagé — et les deux fonctions sont **muettes en cas de panne** de la couche de lecture : le quota se dégrade, jamais le verdict.
+
 **Mesure** (24/11, `myia-ai-01`) : une passe de lecture faite à travers la couche partagée fait baisser **le compteur de l'App d'exactement une unité** (`core` 4998 → 4997) et laisse le seau `jsboige` inchangé par cette passe. La lecture est donc bien facturée à l'installation, et non au compte partagé.
 
 **Limite connue** : un jeton d'installation ne peut pas appeler `/user` (GitHub répond `Resource not accessible by integration`). Un organe qui a besoin de l'identité du porteur **ne doit pas** tourner en mode lecture.
@@ -87,7 +89,7 @@ Sous login partagé, l'attribution ne peut pas venir du compte GitHub : elle vie
 | Phase | Contenu | Prérequis | Ce qui change concrètement |
 |---|---|---|---|
 | P0 | **ce document** | — | rien : la politique est écrite, les arbitrages sont posés |
-| P1 | App lecture-seule (passe de masse) | GO §6.1 — **posé** (dispatch du 24/11) | **en cours** : le mode lecture existe (`gh_identity`, §3.1) ; **branchés** — la couche de lecture partagée (`gh_bulk`, qui porte le tapis rapide et la couverture de visite), le tirage central (`belt_queues`) et l'organe « approuvée sans dossier » (`approved_without_dossier`) ; **restent à brancher** — `check_lane_claim` en lot (il écrit aussi : ses lectures seules sont à traiter) et le sweep B.0 (`check_unaddressed_nits --audit`). Objectif inchangé : les sweeps basculent sur un quota installation séparé ; `jsboige` ne paie plus les fan-out |
+| P1 | App lecture-seule (passe de masse) | GO §6.1 — **posé** (dispatch du 24/11) | **en cours** : le mode lecture existe (`gh_identity`, §3.1) ; **branchés** — la couche de lecture partagée (`gh_bulk`, qui porte le tapis rapide et la couverture de visite), le tirage central (`belt_queues`), l'organe « approuvée sans dossier » (`approved_without_dossier`) et, depuis le 04/12, `check_lane_claim` (lectures seules, écritures sur le compte — §3.1) ; **reste à brancher** — le sweep B.0 (`check_unaddressed_nits --audit`). Objectif inchangé : les sweeps basculent sur un quota installation séparé ; `jsboige` ne paie plus les fan-out |
 | P2 | trailer `Lane:` | GO §6.2 | hook commit-msg + une ligne au §E du CLAUDE.md (PR gouvernance) |
 | — | **Ce qui reste sur `jsboige`** : toute l'écriture courante des workers et les gates par PR (le coordinateur review et fusionne sous `myia-ai-01`, §1) | — | inchangé — mesuré non-goulot après #19966 et le dossier-à-la-demande |
 

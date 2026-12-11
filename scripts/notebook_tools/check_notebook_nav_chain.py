@@ -61,6 +61,19 @@ n'en a aucune : le juger produirait un finding par notebook, tous faux. Ces
 dossiers sont ecartes, **comptes et publies** (`not_judged`), jamais ecartes en
 silence.
 
+**Artefacts generes.** Un carnet GENERE n'est pas un cran de chaine : il n'a
+pas de place dans un fil pedagogique, et le compter comme orpheline produirait
+un finding par artefact, tous faux. La regle de reconnaissance est **deja ecrite
+et mesuree** dans `nav_chain_keys.py` (`ARTIFACT_RE`, mesure du 2026-11-29 du
+fixer nav-chain) : elle est **reusee** ici, pas recopiee -- les deux organes
+doivent voir le meme perimetre, sinon le fixer et le garde jugeraient deux
+perimetres differents. Mesure sur l'arbre courant : la regle attrape
+**exactement 6** carnets, **zero** faux positif sur 2 497 carnets
+git-tracked. Les artefacts sont **comptes et publies** (`excluded_artifacts`),
+jamais ecartes en silence (decision du coordinateur du 2026-12-09 sur #29329,
+option (a) : « une regle mecanique ecrite dans l'organe », jamais une liste
+de noms).
+
 L'arete est reconnue a **trois portees**, chacune ajoutee apres mesure d'un faux
 orphelin (detail dans `_looks_nav` et `NAV_LINE_MARKERS`) : le texte du lien, la
 ligne entiere, la cellule. Ce qui n'est **pas** une arete, volontairement : une
@@ -162,10 +175,17 @@ from check_notebook_navlinks import (  # noqa: E402
 
 BASELINE_PATH = REPO_ROOT / "scripts" / "tests" / "baseline_nb_nav_chain.json"
 
+# Regle de reconnaissance d'un carnet GENERE (artefact). Elle n'est PAS ecrite
+# ici : elle vit dans `nav_chain_keys.py`, socle partage du fixer nav-chain
+# (mesure du 2026-11-29). On l'importe plutot que de la recopier -- deux
+# organes qui recopient la meme regle finissent par diverger (#29329, decision
+# du coordinateur du 2026-12-09 : une regle mecanique, ecrite UNE fois).
+from nav_chain_keys import ARTIFACT_RE  # noqa: E402
+
 # Version de l'instrument, ecrite dans la provenance du baseline (#22121). A
 # incrementer quand la FORME des findings change : un baseline ecrit par une
 # version anterieure ne se compare pas a l'identique.
-INSTRUMENT_VERSION = "2026-10-23.1"
+INSTRUMENT_VERSION = "2026-12-09.1"
 
 # Vocabulaire de navigation. Base sur celui de check_notebook_navlinks.py (ou il
 # sert a CLASSER un lien casse), **complete par mesure** : il sert ici a decider
@@ -503,8 +523,8 @@ def readme_steps(readme_path: Path, table: dict):
         if not targets:
             continue
         steps.append({
-            "notebook": (readme_path.parent / targets[0].lstrip("./")).resolve(),
-            "twins": [(readme_path.parent / t.lstrip("./")).resolve() for t in targets[1:]],
+            "notebook": _resolve_target(readme_path, targets[0]),
+            "twins": [_resolve_target(readme_path, target) for target in targets[1:]],
         })
     return steps
 
@@ -625,6 +645,29 @@ def run_series_chain(readme_args, table_selector=None):
         findings.extend(found)
     rc = 2 if errors else (1 if findings else 0)
     return {"chains": chains, "findings": findings}, rc, errors
+
+
+def is_artifact(nb_path: Path) -> bool:
+    """Vrai si le carnet est un ARTEFACT genere (hors fil pedagogique).
+
+    La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
+    mesure du 2026-11-29) : motif de NOM etroit, jamais une liste de noms.
+    `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+    """
+    return ARTIFACT_RE.search(nb_path.stem) is not None
+
+
+def split_artifacts(notebooks):
+    """Separe les carnets generes des carnets du fil pedagogique.
+
+    Retourne (judges, artifacts) : un artefact n'est pas un cran de chaine,
+    il n'a donc ni point d'entree ni arête a porter. Il reste PUBLIE
+    (`excluded_artifacts`) -- une exclusion comptee, jamais silencieuse.
+    """
+    judged, artifacts = [], []
+    for nb in notebooks:
+        (artifacts if is_artifact(nb) else judged).append(nb)
+    return judged, artifacts
 
 
 def build_graph(notebooks):
@@ -1133,10 +1176,16 @@ def main(argv=None):
     # Le graphe est TOUJOURS global : l'ensemble des entrees d'une serie depend
     # des liens entrants venus de n'importe ou. --family / notebook ne font que
     # restreindre le RAPPORT, jamais le calcul.
-    notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
-    if not notebooks:
+    all_notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
+    if not all_notebooks:
         print("error: aucun notebook trouve sous MyIA.AI.Notebooks/", file=sys.stderr)
         return 2
+
+    # Artefacts generes : hors du fil pedagogique (#29329). Ils sont retires
+    # du GRAPHE (donc ni point d'entree, ni arete, ni membre de serie) et
+    # PUBLIES. Le scan des 404, lui, les garde : un lien casse dans un fichier
+    # du depot reste un lien casse.
+    notebooks, artifacts = split_artifacts(all_notebooks)
 
     # Le filtre est exprime en chemins REPO-RELATIFS POSIX : c'est la cle sous
     # laquelle `analyse` publie ses series. Comparer des Path a ces chaines
@@ -1162,7 +1211,7 @@ def main(argv=None):
     # Scan des 404 de nav : s'execute APRES le graphe (les liens casses ne sont
     # pas des noeuds du graphe, mais bien des findings a rapporter). Filtre
     # applique a la selection de rapport comme pour le graphe.
-    broken_nav = scan_broken_nav(notebooks)
+    broken_nav = scan_broken_nav(all_notebooks)
     if series_filter is not None:
         # `f["notebook"]` est déjà repo-relatif POSIX (cf. scan_broken_nav), donc
         # `_rel(Path(...).parent)` appelait `relative_to(REPO_ROOT)` sur un chemin
@@ -1233,17 +1282,25 @@ def main(argv=None):
         return 0
 
     findings = report["findings"]
+    excluded = sorted(_rel(nb) for nb in artifacts)
     if args.json:
         json.dump({"total_findings": len(findings),
                    "findings": findings,
                    "wrapped": report["wrapped"],
                    "not_judged": report["not_judged"],
+                   "excluded_artifacts": excluded,
                    "series": report["series"],
                    "scanned": len(notebooks)}, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
     elif not args.quiet:
         # Les exclusions sont PUBLIEES, jamais silencieuses : un dossier ecarte
-        # faute de convention de navigation n'est pas un dossier sain.
+        # faute de convention de navigation n'est pas un dossier sain, et un
+        # carnet genere ecarte du fil non plus.
+        if excluded:
+            print(f"INFO: {len(excluded)} carnet(s) GENERE(s) hors du fil "
+                  f"pedagogique (artefacts, exclus du graphe) : "
+                  f"{', '.join(excluded[:4])}"
+                  f"{' ...' if len(excluded) > 4 else ''}")
         by_reason = defaultdict(int)
         for s in report["not_judged"]:
             by_reason[s["reason"]] += 1

@@ -304,6 +304,152 @@ def _response_schema(labels: Sequence[str]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- #
+# Lecture d'une sortie tronquee par le budget de tokens
+# --------------------------------------------------------------------------- #
+
+
+def _skip_blancs(text: str, index: int) -> int:
+    """Index du premier caractere non blanc a partir de ``index``."""
+    while index < len(text) and text[index] in " \t\r\n":
+        index += 1
+    return index
+
+
+def _lire_chaine_json(text: str, index: int) -> tuple[str | None, int, str]:
+    """Lit une chaine JSON a partir de ``index``.
+
+    Rend ``(valeur, index apres la chaine, texte brut)``. ``valeur`` vaut
+    ``None`` quand la chaine n'est **pas terminee** (sortie coupee en plein
+    milieu) ; le texte brut est alors le prefixe reellement ecrit.
+    """
+    if index >= len(text) or text[index] != '"':
+        return None, index, ""
+    i = index + 1
+    while i < len(text):
+        char = text[i]
+        if char == "\\":
+            i += 2
+            continue
+        if char == '"':
+            brut = text[index : i + 1]
+            try:
+                return json.loads(brut), i + 1, brut
+            except json.JSONDecodeError:
+                return None, i + 1, brut
+        i += 1
+    return None, len(text), text[index:]
+
+
+def _balayer_objet_tronque(text: str) -> dict[str, dict[str, Any]]:
+    """Balaye un objet JSON **coupe** et rend ses membres.
+
+    Rend ``{"membres": {...}, "tronquees": {...}}`` : les membres **complets**
+    dans ``membres`` (valeur decodee par ``json.loads``, echappements
+    compris), et dans ``tronquees`` le prefixe ecrit des membres dont la
+    valeur a ete coupee.
+
+    La lecture est **stricte** : un membre dont la valeur n'est pas terminee
+    n'est pas un membre complet -- il est range a part. Rien n'est invente :
+    la valeur rendue est celle du modele, ou elle n'existe pas.
+    """
+    membres: dict[str, Any] = {}
+    tronquees: dict[str, str] = {}
+    i = _skip_blancs(text, 0)
+    if i >= len(text) or text[i] != "{":
+        return {"membres": membres, "tronquees": tronquees}
+    i += 1
+    while True:
+        i = _skip_blancs(text, i)
+        if i >= len(text) or text[i] == "}":
+            return {"membres": membres, "tronquees": tronquees}
+        nom, i, _ = _lire_chaine_json(text, i)
+        if nom is None:
+            return {"membres": membres, "tronquees": tronquees}
+        i = _skip_blancs(text, i)
+        if i >= len(text) or text[i] != ":":
+            return {"membres": membres, "tronquees": tronquees}
+        i = _skip_blancs(text, i + 1)
+        if i >= len(text):
+            return {"membres": membres, "tronquees": tronquees}
+        if text[i] == '"':
+            valeur, fin, brut = _lire_chaine_json(text, i)
+            i = fin
+            if valeur is None:
+                tronquees[nom] = brut
+                return {"membres": membres, "tronquees": tronquees}
+            membres[nom] = valeur
+        else:
+            fin = i
+            while fin < len(text) and text[fin] not in ",}":
+                fin += 1
+            fragment = text[i:fin].strip()
+            if not fragment:
+                return {"membres": membres, "tronquees": tronquees}
+            try:
+                membres[nom] = json.loads(fragment)
+            except json.JSONDecodeError:
+                tronquees[nom] = fragment
+                return {"membres": membres, "tronquees": tronquees}
+            i = fin
+        i = _skip_blancs(text, i)
+        if i >= len(text):
+            return {"membres": membres, "tronquees": tronquees}
+        if text[i] == ",":
+            i += 1
+            continue
+        return {"membres": membres, "tronquees": tronquees}
+
+
+def _decoder_prefixe(brut: str) -> str:
+    """Decode le prefixe ecrit d'une chaine JSON coupee.
+
+    Le prefixe est referme artificiellement pour que ``json.loads`` decode
+    ses echappements, comme ceux d'une justification complete. Un
+    echappement inacheve par la coupure (``\\u00e``) n'est pas decodable :
+    il est retire. Un prefixe qui reste illisible est rendu tel quel.
+    """
+    texte = brut[1:] if brut.startswith('"') else brut
+    while texte.endswith("\\"):
+        texte = texte[:-1]
+    for retranchement in range(6):
+        candidat = texte[: len(texte) - retranchement] if retranchement else texte
+        try:
+            return json.loads('"' + candidat + '"', strict=False)
+        except json.JSONDecodeError:
+            continue
+    return texte
+
+
+def _lire_sortie_tronquee(content: str, finish_reason: str) -> dict[str, Any] | None:
+    """Lit l'etiquette et la raison d'une sortie **coupee par le budget**.
+
+    Une sortie dont le ``finish_reason`` vaut ``length`` a ete coupee : son
+    JSON est incomplet, mais les membres deja ecrits le sont entierement.
+    Quand l'etiquette a ete ecrite entierement, elle est la decision du
+    modele : elle est rendue, avec la raison -- coupee ou non -- et
+    ``raison_complete`` qui dit laquelle.
+
+    Rend ``None`` quand l'etiquette n'a pas ete ecrite entierement, ou
+    quand la sortie n'est pas tronquee : l'appelant rejoue alors l'appel,
+    puis leve. Une etiquette par defaut n'est jamais inventee.
+    """
+    if finish_reason != "length":
+        return None
+    scan = _balayer_objet_tronque(content)
+    etiquette = scan["membres"].get("label")
+    if not isinstance(etiquette, str):
+        return None
+    raison = scan["membres"].get("raison")
+    if isinstance(raison, str):
+        return {"label": etiquette, "raison": raison, "raison_complete": True}
+    return {
+        "label": etiquette,
+        "raison": _decoder_prefixe(scan["tronquees"].get("raison", "")),
+        "raison_complete": False,
+    }
+
+
+# --------------------------------------------------------------------------- #
 # Lecture d'un .env (aucune cle codee en dur)
 # --------------------------------------------------------------------------- #
 
@@ -438,16 +584,26 @@ class LocalLLMAnnotator:
     ) -> dict[str, Any]:
         """Etiquette un texte ; retourne la reponse tracee.
 
-        Retourne un dict : ``label``, ``raison``, ``served_model`` (tel que
-        l'endpoint le declare -- c'est le **nom servi**, pas le nom demande),
-        ``prompt_tokens``, ``completion_tokens``, ``attempts`` et les
-        parametres.
+        Retourne un dict : ``label``, ``raison``, ``raison_complete`` (faux
+        quand la justification a ete coupee par le budget),
+        ``finish_reason``, ``served_model`` (tel que l'endpoint le declare --
+        c'est le **nom servi**, pas le nom demande), ``prompt_tokens``,
+        ``completion_tokens``, ``attempts`` et les parametres.
 
         Un modele qui epuise son budget de tokens peut renvoyer un message
         **vide** (``content=None``) : l'appel est alors rejoue avec un
         budget double, et le nombre de tentatives est trace. Un item qui
         echoue apres ``max_attempts`` leve : un etiquetage par defaut
         rendrait la campagne silencieusement fausse.
+
+        Un modele qui **boucle** sur sa justification peut renvoyer une
+        sortie **tronquee** (``finish_reason="length"``) : le JSON est
+        incomplet, mais l'etiquette, elle, a ete ecrite entierement avant
+        la coupure. Elle est alors lue dans la sortie tronquee -- c'est la
+        decision du modele, pas une invention -- et la raison, coupee, est
+        **tracee** comme telle (``raison_complete=False``). Rejouer la
+        meme requete deterministe ne rendrait rien : c'est la boucle, pas
+        le budget, qui empeche la sortie de se completer.
         """
         rubric = build_rubric_reversed() if variant == "controle" else build_rubric()
         prompt = build_prompt(text, rubric=rubric, variant=variant)
@@ -480,14 +636,22 @@ class LocalLLMAnnotator:
                 )
                 budget *= 2
                 continue
-            try:
-                parsed = json.loads(content)
-            except json.JSONDecodeError as exc:
-                last_error = f"sortie non JSON du modele : {str(content)[:300]!r}"
-                budget *= 2
-                continue
-            label = parsed.get("label")
+            finish_reason = str(choices[0].get("finish_reason") or "")
             allowed = [entry.label for entry in rubric]
+            complete = True
+            try:
+                parsed: Any = json.loads(content)
+            except json.JSONDecodeError:
+                # Sortie non JSON : le budget a-t-il coupe une etiquette
+                # deja entierement ecrite ? Si oui, elle est lue (et la
+                # coupure tracee) ; sinon l'appel est rejoue, puis leve.
+                parsed = _lire_sortie_tronquee(content, finish_reason)
+                if parsed is None:
+                    last_error = f"sortie non JSON du modele : {str(content)[:300]!r}"
+                    budget *= 2
+                    continue
+                complete = bool(parsed.get("raison_complete"))
+            label = parsed.get("label")
             if label not in allowed:
                 raise RuntimeError(
                     f"etiquette hors taxonomie : {label!r} (autorisees : {allowed})"
@@ -496,6 +660,8 @@ class LocalLLMAnnotator:
             return {
                 "label": label,
                 "raison": parsed.get("raison", ""),
+                "raison_complete": complete,
+                "finish_reason": finish_reason,
                 "served_model": raw.get("model", ""),
                 "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
                 "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
@@ -645,6 +811,11 @@ def annotate_items(
     ``workers > 1`` parallelise les appels HTTP (le endpoint local les
     sert en lot) ; l'ordre des enregistrements suit l'ordre des items, donc
     la sortie ne depend pas de l'ordre d'arrivee des reponses.
+
+    ``raison_complete`` est trace dans chaque enregistrement : faux quand la
+    justification du modele a ete coupee par le budget de tokens (l'etiquette,
+    elle, est complete) -- un lecteur du fichier voit la coupure sans avoir
+    a relancer la campagne.
     """
     results = _map_label(annotator, items, variant, workers)
     records: list[dict[str, Any]] = []
@@ -668,6 +839,7 @@ def annotate_items(
             "max_tokens": result["max_tokens"],
             "attempts": result.get("attempts", 1),
             "raison": result["raison"],
+            "raison_complete": bool(result.get("raison_complete", True)),
         }
         if label_of is not None:
             record["reference_label"] = label_of(item)

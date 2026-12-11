@@ -6,6 +6,8 @@ classify_maturity.
 """
 
 import json
+import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -3161,6 +3163,223 @@ class TestBuildGitMetadataRenameReconnection:
             "un renommage non rattache doit etre compte comme orphelin, "
             "jamais silencieusement perdu"
         )
+
+
+# --- renommage non exact (R085 / R099) : seul le registre raccorde (#26198) ---
+
+
+class TestRenommageNonExactChaineReelle:
+    """Un deplacement de dossier n'est presque jamais un renommage exact.
+
+    Mesure du 2026-12-04 (#26198) : le deplacement s'accompagne d'une
+    retouche du carnet (liens, en-tete), le score de similarite tombe sous
+    100 -- `R085` sur `Argument_Analysis -> ArgumentAnalysis`, `R099` sur
+    `CSP -> Part3-Cas-pratiques`. La passe de production ne garde que le
+    renommage EXACT, pour rester hors-ligne sur le clone partiel de la CI
+    (#24230) : elle rend `D ancien` + `A nouveau`, et l'historique anterieur
+    reste sous l'ancien nom. Le seuil par defaut de git voit le renommage,
+    mais il compare le CONTENU des blobs -- il n'est pas jouable la ou la
+    passe tourne. Seul le registre retablit le lien, sans lecture de blob.
+
+    Le depot est REEL (git, dossier temporaire) : les scores sont ceux que
+    git calcule, jamais des valeurs ecrites dans le test.
+    """
+
+    N = 200
+    NOMS = ["niv.ipynb", "niv-a.ipynb", "niv-a-b.ipynb", "niv-a-b-c.ipynb"]
+
+    @staticmethod
+    def _git(args, cwd, env=None):
+        resultat = subprocess.run(
+            ["git", "-c", "core.quotePath=false", "-c", "commit.gpgsign=false"]
+            + args,
+            cwd=cwd, env=env,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        assert resultat.returncode == 0, resultat.stderr
+        return resultat.stdout
+
+    @classmethod
+    def _carnet(cls, lignes):
+        """Un carnet dont la source de code porte exactement `lignes`."""
+        return json.dumps({
+            "cells": [{"cell_type": "code", "source": lignes, "metadata": {},
+                       "outputs": [], "execution_count": None}],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5,
+        }, indent=1) + "\n"
+
+    @classmethod
+    def _commit(cls, depot, message, date):
+        env = dict(os.environ)
+        env["GIT_AUTHOR_DATE"] = date
+        env["GIT_COMMITTER_DATE"] = date
+        cls._git(["add", "-A"], depot)
+        cls._git(["commit", "-q", "-m", message], depot, env=env)
+
+    @classmethod
+    def _construire(cls, tmp_path, retouches):
+        """Un carnet cree, puis renomme trois fois en etant retouche a chaque fois.
+
+        `retouches` donne, pour chaque etape, le nombre de lignes changees.
+        Mesures du 2026-12-04 sur cette fixture : une ligne changee sur 200
+        laisse un score de 94, trente lignes font tomber le score a 76 --
+        dans les deux cas un renommage NON EXACT, que la passe de production
+        coupe. Les noms successifs PROLONGENT le nom precedent : c'est la
+        forme que la passe reconnait comme un renommage non explique (le
+        nouveau nom prolonge l'ancien).
+        """
+        depot = tmp_path / "depot"
+        serie = depot / "MyIA.AI.Notebooks" / "Serie"
+        serie.mkdir(parents=True)
+        cls._git(["init", "-q"], depot)
+        cls._git(["config", "user.email", "test@example.org"], depot)
+        cls._git(["config", "user.name", "Test"], depot)
+        cls._git(["config", "core.autocrlf", "false"], depot)
+
+        noms = cls.NOMS[:len(retouches) + 1]
+        dates = ["2026-01-05T10:00:00", "2026-02-05T10:00:00",
+                 "2026-03-05T10:00:00", "2026-04-05T10:00:00"]
+        lignes = [f"x{i} = {i}\n" for i in range(cls.N)]
+        (serie / noms[0]).write_text(cls._carnet(lignes), encoding="utf-8")
+        cls._commit(depot, "feat: carnet initial", dates[0])
+
+        premiere = 0
+        for etape, changees in enumerate(retouches, start=1):
+            cls._git(["mv", f"MyIA.AI.Notebooks/Serie/{noms[etape - 1]}",
+                      f"MyIA.AI.Notebooks/Serie/{noms[etape]}"], depot)
+            for i in range(premiere, premiere + changees):
+                lignes[i] = f"x{i} = {i}  # etape {etape}\n"
+            premiere += changees
+            (serie / noms[etape]).write_text(cls._carnet(lignes), encoding="utf-8")
+            cls._commit(depot, f"feat: renomme en {noms[etape]}", dates[etape])
+        return depot
+
+    @classmethod
+    def _scores(cls, drapeaux, depot):
+        """Les scores `R###` que rend une passe, du plus recent au plus ancien."""
+        sortie = cls._git(
+            ["log", *drapeaux, "--name-status", "--format=COMMIT:%h",
+             "--", "MyIA.AI.Notebooks"],
+            depot,
+        )
+        return [int(score) for score in re.findall(r"^R(\d{3})\t", sortie, re.M)]
+
+    def test_le_seuil_par_defaut_voit_ce_que_la_passe_de_production_coupe(
+        self, tmp_path,
+    ):
+        """Controle : le renommage non exact existe (R085, R099) et la passe
+        de production ne le voit pas. Sans ce constat, le registre ne
+        raccorderait rien et le test suivant ne prouverait rien."""
+        import generate_catalog as gc
+
+        depot = self._construire(tmp_path, (1, 30, 1))
+
+        seuil_defaut = self._scores([], depot)
+        assert len(seuil_defaut) == 3, (
+            "le seuil par defaut doit voir les trois renommages : "
+            f"{seuil_defaut}"
+        )
+        assert all(0 < score < 100 for score in seuil_defaut), (
+            f"aucun de ces renommages n'est exact : {seuil_defaut}"
+        )
+        faible, *forts = sorted(seuil_defaut)
+        assert forts and all(score >= 90 for score in forts), (
+            f"une seule ligne changee laisse un score proche de 100 : {seuil_defaut}"
+        )
+        assert faible < 95, (
+            f"trente lignes changees font tomber le score sous 95 : {seuil_defaut}"
+        )
+
+        passe = self._scores([gc.GIT_LOG_RENAME_FLAG], depot)
+        assert passe == [], (
+            "la passe de production ne rend aucun renommage : chacun d'eux "
+            "est coupe en une suppression et un ajout"
+        )
+        sortie = self._git(
+            ["log", gc.GIT_LOG_RENAME_FLAG, "--name-status",
+             "--format=COMMIT:%h", "--", "MyIA.AI.Notebooks"],
+            depot,
+        )
+        assert re.search(r"^D\tMyIA\.AI\.Notebooks/Serie/niv\.ipynb$", sortie, re.M)
+        assert re.search(r"^A\tMyIA\.AI\.Notebooks/Serie/niv-a\.ipynb$", sortie, re.M)
+
+    def test_le_registre_raccorde_une_chaine_de_trois_renommages_non_exacts(
+        self, tmp_path, monkeypatch,
+    ):
+        """Sans registre, le carnet n'a qu'une revision -- celle du dernier
+        renommage -- et l'historique coupe est signale. Trois lignes datees
+        lui rendent ses quatre commits."""
+        import generate_catalog as gc
+
+        depot = self._construire(tmp_path, (1, 30, 1))
+        monkeypatch.setattr(gc, "REPO_ROOT", depot)
+
+        sans = gc.build_git_metadata()
+        entry = sans["Serie/niv-a-b-c.ipynb"]
+        assert entry["revisions"] == 1, (
+            "l'historique est coupe : seuls les commits du nom courant comptent"
+        )
+        assert entry["first_commit"] == "2026-04-05", (
+            "la date mesuree est celle du dernier renommage"
+        )
+        assert entry.get("history_unresolved_rename") is True, (
+            "un renommage que rien n'explique doit rester visible"
+        )
+
+        self._ecrire_registre(depot, [
+            ("niv.ipynb", "niv-a.ipynb", "2026-02-05"),
+            ("niv-a.ipynb", "niv-a-b.ipynb", "2026-03-05"),
+            ("niv-a-b.ipynb", "niv-a-b-c.ipynb", "2026-04-05"),
+        ])
+
+        avec = gc.build_git_metadata()
+        assert set(avec) == {"Serie/niv-a-b-c.ipynb"}, (
+            "les anciens ne portent plus d'entree : leur historique appartient "
+            "au carnet renomme"
+        )
+        entry = avec["Serie/niv-a-b-c.ipynb"]
+        assert entry["revisions"] == 4, "creation et trois renommages"
+        assert entry["first_commit"] == "2026-01-05", (
+            "la date de creation est celle d'AVANT le premier renommage"
+        )
+        assert entry["last_validation"] == "2026-04-05"
+        assert not entry.get("history_unresolved_rename")
+
+    def test_une_ligne_de_registre_une_trop_tardive_ne_raccorde_que_son_morceau(
+        self, tmp_path, monkeypatch,
+    ):
+        """Une seule ligne pour deux renommages : l'historique remonte
+        jusqu'au renommage que la ligne n'explique pas, pas au-dela. Le
+        registre se lit ligne par ligne -- une chaine incomplete est une
+        chaine qui s'arrete, jamais une chaine inventee."""
+        import generate_catalog as gc
+
+        depot = self._construire(tmp_path, (1, 30))
+        monkeypatch.setattr(gc, "REPO_ROOT", depot)
+        self._ecrire_registre(depot, [
+            ("niv-a.ipynb", "niv-a-b.ipynb", "2026-03-05"),
+        ])
+
+        meta = gc.build_git_metadata()
+        entry = meta["Serie/niv-a-b.ipynb"]
+        assert entry["revisions"] == 2, (
+            "le renommage explique (niv-a -> niv-a-b) et le commit sous "
+            "niv-a ; la creation sous niv reste hors de portee"
+        )
+        assert entry["first_commit"] == "2026-02-05"
+
+    @staticmethod
+    def _ecrire_registre(depot, aretes):
+        """Ecrit le registre des renommages du depot de test."""
+        registre = depot / "docs" / "reference" / "rename-ledger.tsv"
+        registre.parent.mkdir(parents=True, exist_ok=True)
+        racine = "MyIA.AI.Notebooks/Serie"
+        lignes = ["ancien\tnouveau\tdate\tlane"]
+        for ancien, nouveau, date in aretes:
+            lignes.append(
+                f"{racine}/{ancien}\t{racine}/{nouveau}\t{date}\tmyia-po-2023:CoursIA"
+            )
+        registre.write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
 
 # --- build_git_metadata : la passe ne doit dependre d'aucun blob (#24230) ---

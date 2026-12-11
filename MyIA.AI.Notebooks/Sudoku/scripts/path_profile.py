@@ -175,12 +175,25 @@ _CELL_RE = re.compile(r"\((\d),(\d)\)")
 _POINTING_RE = re.compile(r"^valeur (\d) alignee dans le bloc \((\d),(\d)\)$")
 _CLAIMING_RE = re.compile(r"^valeur (\d) de la (ligne|colonne) (\d) confinee au bloc "
                           r"\((\d),(\d)\)$")
-_FISH_RE = re.compile(r"^valeur (\d) : lignes ([\d,]+) partagent colonnes \[([\d,\s]+)\]$")
+# X-Wing : base lignes et, depuis #30443, base colonnes (« valeur 7 :
+# colonnes 1,4 partagent lignes [2, 6] »). Le compte porte sur les cases de la
+# BASE, comme pour les poissons generalises ci-dessous.
+_FISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
+                      r"partagent (lignes|colonnes) \[([\d,\s]+)\]$")
 # Poissons generalises de ``inference_trace._fish`` (n = 3, 4), base lignes ou
 # colonnes : « valeur 5 : lignes (0, 4, 5, 6) couvrent les colonnes [0, 1, 4, 8] ».
 _GFISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) \(([\d,\s]+)\) "
                        r"couvrent les (lignes|colonnes) \[([\d,\s]+)\]$")
 _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
+# Poissons a ailerons du lot 10 (#27533) : « valeur 9 : lignes 1,7 en
+# couvertures 0,7, aileron(s) dans le bloc (0,0) ». Le compte porte sur les
+# cases de la BASE, comme pour les poissons ordinaires : l'aileron est une case
+# du motif, pas une case de base, et le meler au compte rendrait deux mesures
+# incomparables sous le meme nom.
+_FINNED_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
+                        r"en couvertures [\d,]+, aileron\(s\) dans le bloc "
+                        r"\(\d,\d\)$")
+_FINNED_RULES = frozenset({"finned_x_wing", "finned_swordfish"})
 
 # Regles dont les premisses citent les cases du pas, sans recomptage d'unite.
 # Les ailes du lot 4 (#27533) en relevent : pivot et deux pinces y sont nommes,
@@ -189,12 +202,15 @@ _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
 # Le lot 6 : paires distantes et chaine X (leurs cases).
 # Le lot 7 : coloriage simple (les cases de la chaine coloree) et W-Wing
 # (les deux ailes et les deux cases du lien fort).
+# Le lot 8 : skyscraper (bases et toits) et two-string kite (les quatre cases
+# des deux liens forts).
 _PREMISE_CELLS = frozenset({
     "naked_single", "hidden_single", "naked_pair", "naked_triple", "naked_quad",
     "hidden_pair", "hidden_triple", "hidden_quad",
     "xy_wing", "xyz_wing",
     "remote_pairs", "xy_chain", "x_chain",
     "simple_coloring", "w_wing",
+    "skyscraper", "two_string_kite",
     "unique_rectangle", "hidden_rectangle", "avoidable_rectangle",
 })
 
@@ -228,14 +244,27 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
                                             else (other * 9 + idx)]))
 
     m = _FISH_RE.match(premises)
-    if m and rule == "x_wing":
+    if m and rule == "x_wing" and m.group(2) != m.group(4):
         v = int(m.group(1))
-        rows = [int(t) for t in m.group(2).split(",")]
-        return _measured(sum(1 for r in rows for c in range(9)
+        units = [int(t) for t in m.group(3).split(",")]
+        if m.group(2) == "lignes":
+            return _measured(sum(1 for r in units for c in range(9)
+                                 if v in before[r * 9 + c]))
+        return _measured(sum(1 for c in units for r in range(9)
                              if v in before[r * 9 + c]))
 
     m = _GFISH_RE.match(premises)
     if m and rule in _GFISH_RULES and m.group(2) != m.group(4):
+        v = int(m.group(1))
+        bases = [int(t) for t in m.group(3).split(",")]
+        if m.group(2) == "lignes":
+            return _measured(sum(1 for r in bases for c in range(9)
+                                 if v in before[r * 9 + c]))
+        return _measured(sum(1 for c in bases for r in range(9)
+                             if v in before[r * 9 + c]))
+
+    m = _FINNED_RE.match(premises)
+    if m and rule in _FINNED_RULES:
         v = int(m.group(1))
         bases = [int(t) for t in m.group(3).split(",")]
         if m.group(2) == "lignes":

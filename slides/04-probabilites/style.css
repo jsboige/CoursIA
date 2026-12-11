@@ -115,3 +115,20 @@
 /* Le theme remet a zero fond et marge de `pre code` mais pas la bordure du code en ligne :
    sans cette regle, chaque ligne d'un bloc de code porte son propre cadre. */
 .slidev-layout pre code { border: 0; }
+
+/* EquP: resserrer les deux equations affichees (diapo « Equations de Bellman ») */
+.slidev-layout.eq-tight .katex-display { margin: 0.45em 0; }
+
+/* Fusions F1/F2 (PR #31387) : plusieurs images empilees dans la meme boite
+   visuelle, une par etape de clic. Selecteurs a trois classes : ils doivent
+   passer devant le scoped du composant (".ts-visual[data-v-...]", deux
+   unitees). Les blocs <style> en ligne portaient ":deep()", syntaxe de SFC
+   scopee : en CSS global (bloc <style> de slides.md non scope) ce selecteur
+   est invalide et les regles ne s'appliquaient jamais -- d'ou le debordement
+   mesure par la revue. Regles plaines ici, ou elles s'appliquent. */
+.slidev-layout .f1-fusion .ts-visual,
+.slidev-layout .f2-fusion .ts-visual { display: grid; grid-template: 1fr / 1fr; }
+.slidev-layout .f1-fusion .fusion-images,
+.slidev-layout .f2-fusion .fusion-images { display: grid; grid-template: 1fr / 1fr; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.slidev-layout .f1-fusion .fusion-images img,
+.slidev-layout .f2-fusion .fusion-images img { grid-area: 1 / 1; align-self: center; justify-self: center; width: 100%; max-height: 100%; object-fit: contain; }

@@ -349,7 +349,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 # Exécution des tests
 tester_agent_diagnostic()
 print(""\n Tests de l'agent de diagnostic terminés"")",,,,,,,,356e17ed1c19283b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,19479276,markdown,fr,04a9fcfaab862a24,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,19479276,markdown,fr,1c6e2bf9e69cf1f4,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
 
 **Objectif** : Ajouter une méthode `calculer_score_risque` a la classe `DiagnosticAgent` qui combine les indicateurs cliniques en un score numérique composite.
 
@@ -360,7 +360,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 - **Indice 2** : Normalisez chaque indicateur entre 0 et 1 avant de les combiner
 - **Étape 1** : Définir les seuils de normalisation pour chaque indicateur
 - **Étape 2** : Calculer le score pondere (ex: 40% glycémie, 40% HbA1c, 20% symptomes)
-- **Étape 3** : Tester sur les 3 patients de reference et verifier la coherence avec la classification",,,,,,,,04a9fcfaab862a24,,,,,,,,,,,,,,,
+- **Étape 3** : Tester sur les 3 patients de référence et vérifier la cohérence avec la classification",,,,,,,,1c6e2bf9e69cf1f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,2ed6fb70,code,fr,3b7f1f9dcc3f915c,"# Exercice 1 : Score de risque composite
 # TODO etudiant : Implementer une methode calculer_score_risque(patient) -> float
 # TODO etudiant : Normaliser chaque indicateur entre 0 et 1
@@ -643,18 +643,18 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 # Exécution des tests
 tester_performance_astar()
 print(""\n Tests de performance A* terminés"")",,,,,,,,9b798edeee57c6fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,a595e9f8,markdown,fr,edeadd526bd5203e,"### Exercice 2 : Comparer différentes heuristiques pour A*
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,a595e9f8,markdown,fr,e99edff9f9f44b71,"### Exercice 2 : Comparer différentes heuristiques pour A*
 
-**Objectif** : Implementer une heuristique alternative pour l'algorithme A* et comparer le nombre d'itérations et la qualite du diagnostic.
+**Objectif** : Implementer une heuristique alternative pour l'algorithme A* et comparer le nombre d'itérations et la qualité du diagnostic.
 
-**Contexte** : L'heuristique actuelle mesure le « clutter » résiduel — la somme des inadéquations cliniques (`_coherence_hypothese`) des hypothèses encore candidates. Une heuristique basee uniquement sur l'HbA1c pourrait etre plus rapide mais moins precise.
+**Contexte** : L'heuristique actuelle mesure le « clutter » résiduel — la somme des inadéquations cliniques (`_coherence_hypothese`) des hypothèses encore candidates. Une heuristique basee uniquement sur l'HbA1c pourrait être plus rapide mais moins precise.
 
 **Indices** :
 - **Indice 1** : Implementez une heuristique `h_simple(etat)` qui n'utilise que l'HbA1c du patient
 - **Indice 2** : Comparez le nombre d'itérations et le niveau de confiance final
 - **Étape 1** : Définir la nouvelle heuristique dans une sous-classe de `AStarDiagnostic`
 - **Étape 2** : Executer la recherche sur les 3 patients de test
-- **Étape 3** : Comparer les résultats (itérations, confiance, hypotheses) avec l'heuristique originale",,,,,,,,edeadd526bd5203e,,,,,,,,,,,,,,,
+- **Étape 3** : Comparer les résultats (itérations, confiance, hypotheses) avec l'heuristique originale",,,,,,,,e99edff9f9f44b71,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,265df02e,code,fr,d4823c4286534539,"# Exercice 2 : Heuristique alternative pour A*
 # TODO etudiant : Creer une sous-classe de AStarDiagnostic avec une heuristique simplifiee
 # TODO etudiant : Executer la recherche sur les 3 patients de test
@@ -1246,9 +1246,9 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 # Exécution des tests
 tester_validation_z3()
 print(""\n Tests de validation Z3 terminés"")",,,,,,,,210292a35e4ec6e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,ac893b9b,markdown,fr,a8233dfbff7079e7,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,ac893b9b,markdown,fr,193a03298a58ec17,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
 
-**Objectif** : Etendre le solveur Z3 pour inclure de nouvelles contraintes d'interaction entre medicaments et verifier que le protocole est sur.
+**Objectif** : Etendre le solveur Z3 pour inclure de nouvelles contraintes d'interaction entre medicaments et vérifier que le protocole est sur.
 
 **Contexte** : Les interactions medicamenteuses sont une source majeure de risques. L'insuline combinee a certains antidiabetiques oraux augmente le risque d'hypoglycemie severe.
 
@@ -1257,7 +1257,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 - **Indice 2** : Utilisez `Implies()` et `And()` pour exprimer les conditions
 - **Étape 1** : Ajouter la variable booleenne `hypoglycemie_risque` au modèle
 - **Étape 2** : Définir les contraintes d'interaction
-- **Étape 3** : Tester avec un patient qui a des antecedents d'hypoglycemie et verifier que le solveur refuse certaines combinaisons",,,,,,,,a8233dfbff7079e7,,,,,,,,,,,,,,,
+- **Étape 3** : Tester avec un patient qui a des antecedents d'hypoglycemie et vérifier que le solveur refuse certaines combinaisons",,,,,,,,193a03298a58ec17,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Python.ipynb,9acbed9a,code,fr,c033bd599c8db3dc,"# Exercice 3 : Contraintes d'interaction medicamenteuse avec Z3
 # TODO etudiant : Etendre la classe Z3ConstraintSolver avec des contraintes d'interaction
 # TODO etudiant : Ajouter une contrainte sur la dose d'insuline si metformine aussi prescrite
@@ -2123,7 +2123,7 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 Ce cas d'étude assemble **trois paradigmes d'IA** distincts, chacun porté par une librairie Python dédiée : **RDFLib** (représentation des connaissances et raisonnement sur l'ontologie des médicaments), **OR-Tools** et son solveur **CP-SAT** (optimisation combinatoire pour planifier les cures sous contraintes de capacité), et **Pyro** (inférence bayésienne probabiliste sur le profil du patient). Pyro repose sur **PyTorch** comme backend tensoriel. Les dépendances sont pré-provisionnées via `CaseStudies/requirements.txt` : aucun `pip install` n'est requis, les imports se font directement à la cellule suivante.",,,,,,,,5276363db9e755d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,82097291,code,fr,15a066e610185e31,"# Dependances pre-provisionnees (rdflib ortools pyro-ppl torch pandas matplotlib seaborn).
 # Aucun install requis : voir CaseStudies/requirements.txt ; imports directs en cellule suivante.",,,,,,,,15a066e610185e31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,5d84957e,markdown,fr,1ef206f7fa8d42c1,Import des bibliotheques necessaires.,,,,,,,,1ef206f7fa8d42c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,5d84957e,markdown,fr,8271e5bf68ba48d3,Import des bibliothèques necessaires.,,,,,,,,8271e5bf68ba48d3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,d4253621,code,fr,361ab60bd89681a2,"import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -2177,7 +2177,7 @@ for med_name, props in medicaments.items():
         g.add((med_uri, ONCO.incompatible_avec, ONCO[inc]))
 
 print(f""Ontologie chargée avec {len(g)} triplets."")",,,,,,,,fb4f949712e3f486,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,3c78ffc1,markdown,fr,c519d63fe0a6b9e6,Verification de prescription basee sur l'ontologie.,,,,,,,,c519d63fe0a6b9e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,3c78ffc1,markdown,fr,33ff42ad81874aeb,Vérification de prescription basee sur l'ontologie.,,,,,,,,33ff42ad81874aeb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,34abf4d3,code,fr,64e2a7b945e4c8d1,"def verifier_prescription(protocole_noms, patient_insuffisance_renale):
     alertes = []
     
@@ -2213,9 +2213,9 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 # TODO etudiant : Tester verifier_prescription avec les nouvelles combinaisons
 result = None  # TODO etudiant : remplacer par votre ontologie etendue
 print(""Exercice a completer : ontologie etendue"")",,,,,,,,8b3931a0628218db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,6753eaa0,markdown,fr,2ac54510e0f11c38,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,6753eaa0,markdown,fr,e97611c67cf4b635,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
 
-**Objectif** : Ajouter de nouveaux medicaments a l'ontologie RDF et implementer une verification d'interactions etendue.
+**Objectif** : Ajouter de nouveaux medicaments a l'ontologie RDF et implementer une vérification d'interactions etendue.
 
 **Contexte** : L'ontologie actuelle contient 4 medicaments. En pratique, les protocoles oncologiques combinent davantage de molecules, et les interactions croisees sont critiques.
 
@@ -2224,7 +2224,7 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 - **Indice 2** : Verifiez qu'un protocole [""Cisplatine"", ""Carboplatine""] declenche bien une alerte d'incompatibilite
 - **Étape 1** : Ajouter les nouveaux medicaments au dictionnaire `medicaments`
 - **Étape 2** : Peupler le graphe RDF avec les nouveaux triplets
-- **Étape 3** : Tester la fonction `verifier_prescription` avec des combinaisons incluant les nouveaux medicaments",,,,,,,,2ac54510e0f11c38,,,,,,,,,,,,,,,
+- **Étape 3** : Tester la fonction `verifier_prescription` avec des combinaisons incluant les nouveaux medicaments",,,,,,,,e97611c67cf4b635,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,eeaeb406,markdown,fr,0bb2a59db62f0b31,"### 1.2. Planification des Cures (OR-Tools CP-SAT)
 
 En service d'oncologie de jour, **plusieurs protocoles de chimiothérapie se
@@ -2343,7 +2343,7 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 # TODO etudiant : Comparer les posterieurs dans un tableau
 result = None  # TODO etudiant : remplacer par votre analyse
 print(""Exercice a completer : sensibilite au prior"")",,,,,,,,cb5da8bc4f7b5023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,0c540f63,markdown,fr,f9d45b9c97639385,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,0c540f63,markdown,fr,0d7692b58ed7bafb,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
 
 **Objectif** : Etudier comment le choix du prior sur les profils (Resistant/Normal/Sensible) influence le diagnostic posterieur.
 
@@ -2351,10 +2351,10 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 
 **Indices** :
 - **Indice 1** : Modifiez `profil_probs` dans la méthode `model()` pour tester : `[0.33, 0.34, 0.33]` (uniforme), `[0.05, 0.90, 0.05]` (peu de sensibles)
-- **Indice 2** : Relancez l'inference SVI et comparez les probabilites a posteriori du profil
+- **Indice 2** : Relancez l'inference SVI et comparez les probabilités a posteriori du profil
 - **Étape 1** : Créer une fonction qui accepte le prior en paramètre
 - **Étape 2** : Tester 3 configurations de prior différentes
-- **Étape 3** : Afficher les posterieurs dans un tableau comparatif",,,,,,,,f9d45b9c97639385,,,,,,,,,,,,,,,
+- **Étape 3** : Afficher les posterieurs dans un tableau comparatif",,,,,,,,0d7692b58ed7bafb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,b3f68345,markdown,fr,9adf1db011de8ba6,## Partie 2 : Le Médecin Probabiliste (Pyro),,,,,,,,9adf1db011de8ba6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,b8e1e297,code,fr,b29f552a3579c73d,"class OncoModel:
     def __init__(self):
@@ -2439,18 +2439,18 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Onc
 # TODO etudiant : Tester avec plusieurs modifications successives
 result = None  # TODO etudiant : remplacer par votre contrat avec audit
 print(""Exercice a completer : journal d'audit"")",,,,,,,,f7c69905c0506c5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,09692326,markdown,fr,fffe1d887a161ad6,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,09692326,markdown,fr,465112d65fc9ff78,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
 
-**Objectif** : Etendre la classe `OncoContract` pour maintenir un historique des modifications et detecter les tentatives de fraude.
+**Objectif** : Etendre la classe `OncoContract` pour maintenir un historique des modifications et détecter les tentatives de fraude.
 
-**Contexte** : Le contrat actuel enregistre un seul plan. En pratique, les plans peuvent etre modifiés plusieurs fois, et il faut tracer qui a fait quoi et quand.
+**Contexte** : Le contrat actuel enregistre un seul plan. En pratique, les plans peuvent être modifiés plusieurs fois, et il faut tracer qui a fait quoi et quand.
 
 **Indices** :
 - **Indice 1** : Ajoutez un attribut `self.historique = []` qui stocke chaque modification
 - **Indice 2** : Chaque entree du journal doit contenir : horodatage, auteur, action, hash du plan
 - **Étape 1** : Ajouter l'attribut `historique` et le mettre a jour a chaque appel de `enregistrer_plan`
 - **Étape 2** : Implementer une méthode `afficher_historique()` qui affiche le journal
-- **Étape 3** : Tester en modifiant le plan plusieurs fois et verifier que l'historique est complet",,,,,,,,fffe1d887a161ad6,,,,,,,,,,,,,,,
+- **Étape 3** : Tester en modifiant le plan plusieurs fois et vérifier que l'historique est complet",,,,,,,,465112d65fc9ff78,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,d6d5c2a5,code,fr,eddc54cdad06d482,"# --- TODO etudiant : simulation predictive de l'avenir avec le profil infere ---
 # Indice :
 #   - predictive = Predictive(onco_model.model, guide=onco_model.guide,
@@ -2796,46 +2796,46 @@ contract.signer(""patient"", ""key456"")
 
 print(contract.verifier_execution(plan_final))
 print(contract.verifier_execution({""J1"": ""Cisplatine 100mg""})) # Tentative de fraude",,,,,,,,caea860fbffe0f15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,ec8f6e4b692762e6,"**Navigation** : [Index](../../README.md)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
 **Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
 inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
-de reseau electrique.
-",,,,,,,,ec8f6e4b692762e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,39775315f98a2f7a,"## Contexte metier
+de réseau electrique.
+",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
 
-Un opérateur de reseau electrique doit, pour chaque heure, decider quelles centrales activer
+Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
 et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
-tout en minimisant le cout economique et les emissions de CO2. Ce problème est rendu difficile
+tout en minimisant le coût economique et les emissions de CO2. Ce problème est rendu difficile
 par :
 
 - **l'incertitude** sur la production renouvelable (eolien, solaire) et sur la demande ;
 - **les contraintes dures** : capacites min/max des centrales, temps de montee/descente,
   reserve tournante (securite n-1) ;
-- **les objectifs multiples conflictuels** : cout, emissions, fiabilite.
+- **les objectifs multiples conflictuels** : coût, emissions, fiabilite.
 
 Une seule technique ne suffit pas : un solveur déterministe ignore l'incertitude, un modèle
 probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas materialise
-leur **composition ordonnee** : filtrer les dispatches impossibles (contraintes), modeliser
-l'aleatoire (incertitude), puis optimiser (multi-objectif).
-",,,,,,,,39775315f98a2f7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,e77e2d9477f5c0cc,"## Architecture en 4 couches
+leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
+l'aléatoire (incertitude), puis optimiser (multi-objectif).
+",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,8756d39ff2c9257b,"## Architecture en 4 couches
 
 | Couche | Rôle | Technique | Partie |
 |--------|------|-----------|--------|
 | **Contraintes dures** | Filtrer les dispatches impossibles | OR-Tools CP-SAT | Partie 1 |
-| **Incertitude** | Modeliser l'aleatoire renouvelable | Modèle bayesien | Partie 2 |
+| **Incertitude** | Modéliser l'aléatoire renouvelable | Modèle bayesien | Partie 2 |
 | **Optimisation** | Choisir le meilleur compromis | Multi-objectif pondere | Partie 3 |
 | **Decision** | Synthese + comparaison | Workflow + scoring | Partie 4 |
 
 Ce notebook est une **fondation** : le jumeau numérique (couche 0) est operationnel et les
 4 couches de solveurs (CP-SAT, bayésien, multi-objectif, analyse comparative) sont
 implémentees et exécutées (Parties 1 à 4). Les 3 exercices d'extension
-(Exercices 1 à 3) sont volontairement laissés en stub pour les étudiants.",,,,,,,,e77e2d9477f5c0cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,9d7015d71895302d,"## 0. Installation et jumeau numérique
+(Exercices 1 à 3) sont volontairement laissés en stub pour les étudiants.",,,,,,,,8756d39ff2c9257b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,3db25d2bb609b8d8,"## 0. Installation et jumeau numérique
 
-Le jumeau numérique represente un reseau electrique : un ensemble de centrales (avec cout,
+Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
 capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
 renouvelable stochastique.
 Le jumeau encode ces briques dans deux structures : chaque centrale est un `PowerPlant`
@@ -2843,7 +2843,7 @@ Le jumeau encode ces briques dans deux structures : chaque centrale est un `Powe
 kg/MWh — et le réseau porte la demande horaire ainsi que la prévision renouvelable,
 donnée à la fois par sa moyenne attendue et par son écart-type. C'est cet écart-type
 qui devient l'entrée de la couche probabiliste (Partie 2).
-",,,,,,,,9d7015d71895302d,,,,,,,,,,,,,,,
+",,,,,,,,3db25d2bb609b8d8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c4,code,fr,42bc5238e4681d04,"# Installation des dependances (solveurs des Parties 1-4)
 # %pip install ortools numpy scipy  # decommenter pour execution complete
 
@@ -2900,17 +2900,17 @@ for h in range(len(net.demand_mw)):
     print(f'  H{h}: demande {net.demand_mw[h]} MW, renouvelable {net.renewable_forecast_mean[h]} '
           f'+/- {net.renewable_forecast_std[h]}, demande nette {net.net_demand(h):.1f} MW')
 ",,,,,,,,42bc5238e4681d04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,8273d1d852cf155f,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,6ea660a301fa831a,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
 
 **Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
 heure et chaque centrale pilotable, une variable binaire (activee) et une variable entière (niveau en MW)
 (niveau de production), soumises aux contraintes :
 
-- somme des productions = demande nette (equilibre offre/demande) ;
+- somme des productions = demande nette (équilibre offre/demande) ;
 - `pmin <= production <= pmax` quand la centrale est activee ;
-- reserve tournante : capacite excédentaire disponible >= marge de securite.
+- reserve tournante : capacité excédentaire disponible >= marge de securite.
 
-L'objectif primaire : minimiser le cout total.
+L'objectif primaire : minimiser le coût total.
 Pourquoi un solveur ? L'espace de décision est exponentiel : chaque couple
 heure × centrale porte un choix actif/éteint, soit 2^18 = 262 144 configurations
 pour cette instance (6 heures × 3 centrales), avant même de fixer les niveaux de
@@ -2922,7 +2922,7 @@ réel se modélise pareil, en changeant simplement les tailles.
 Le paramètre `cost_weights` prépare la Partie 4 : `(1, 0)` minimise le coût
 seul, `(0, 1)` le CO2 seul — ce sont les deux stratégies comparées en fin de
 carnet.
-",,,,,,,,8273d1d852cf155f,,,,,,,,,,,,,,,
+",,,,,,,,6ea660a301fa831a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c6,code,fr,db659b2ca0f8f104,"# Partie 1 : modele CP-SAT du dispatch (unit commitment)
 from ortools.sat.python import cp_model
 
@@ -2994,26 +2994,26 @@ if dispatch:
 else:
     print('Aucune solution faisable (capacite < demande)')
 ",,,,,,,,db659b2ca0f8f104,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,576ab6a4e6e307d2,"### Exercice 1 : Reserve tournante (securite n-1)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
 
 Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
 des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
 plus grande centrale en service (critere n-1).
 
-**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit etre
+**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
 `>= max(pmax_i pour i active)`.
-",,,,,,,,576ab6a4e6e307d2,,,,,,,,,,,,,,,
+",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c8,code,fr,c4f05382aa86dd66,"# Exercice 1 : contrainte de reserve tournante n-1
 def solve_dispatch_with_spinning_reserve(network: PowerNetwork):
     """"""Dispatch CP-SAT avec reserve tournante n-1.""""""
     result = None  # TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
     return result
 ",,,,,,,,c4f05382aa86dd66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,6e2c74c56deacf67,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,ae545f5095a337b8,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
 
-**Théorie** : la production renouvelable est aleatoire. On modelise l'ecart
-`demande - renouvelable` comme une variable aleatoire et on infere sa distribution, pour
-quantifier le **risque de defaillance** (probabilite que la demande nette depasse la capacite
+**Théorie** : la production renouvelable est aléatoire. On modelise l'écart
+`demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
+quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
 pilotable disponible).
 Le raisonnement tient en trois étapes, matérialisées par `failure_risk` :
 (1) la production renouvelable réelle suit une loi normale N(moyenne annoncée,
@@ -3028,7 +3028,7 @@ La taille de z dit tout : sur ce réseau, elle va d'environ 12 (H5) à 36 (H2)
 demande. L'écart-type joue le rôle d'un **prior** sur la qualité de la
 prévision : c'est lui, et non le niveau de demande, qui pilote le risque —
 ce que l'Exercice 2 confirme en le faisant varier.
-",,,,,,,,6e2c74c56deacf67,,,,,,,,,,,,,,,
+",,,,,,,,ae545f5095a337b8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c10,code,fr,4a63888690dc2381,"# Partie 2 : modele bayesien de l'incertitude renouvelable
 from math import sqrt, erfc
 
@@ -3072,9 +3072,9 @@ def sensitivity_to_renewable_std(network: PowerNetwork, factors=(0.5, 1.0, 2.0))
     result = None  # TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
     return result
 ",,,,,,,,44fc2e192030efaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,0fe1e4332e7e126c,"## Partie 3 : L'Optimiseur Multi-Objectif
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,5a20fd92a64cfa59,"## Partie 3 : L'Optimiseur Multi-Objectif
 
-**Théorie** : on veut minimiser simultanement le **cout** economique, les **emissions** CO2
+**Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
 et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
 mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
 cherche le dispatch minimisant S, en explorant le front de Pareto.
@@ -3086,7 +3086,7 @@ le mieux possible. Ensuite la **scalarisation** : la somme pondérée ramène tr
 objectifs à un seul nombre, donc à un problème déjà soluble par la Partie 1. Son
 prix : un vecteur de poids ne produit qu'un seul point de compromis ; explorer
 tout le front de Pareto exigerait de faire varier les poids systématiquement.
-",,,,,,,,0fe1e4332e7e126c,,,,,,,,,,,,,,,
+",,,,,,,,5a20fd92a64cfa59,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c14,code,fr,95a4c109eb7277a8,"# Partie 3 : score multi-objectif (cout + CO2 + risque)
 def dispatch_metrics(dispatch, network):
     """"""Calcule cout total, CO2 total et risque max d'un dispatch CP-SAT.""""""
@@ -3117,33 +3117,33 @@ score_min_cost = multi_objective_score(dispatch, net, weights=(1.0, 1.0, 1.0),
                                        norms={'cost': 200000, 'co2': 2000000, 'max_risk': 1.0})
 print(f'Score multi-objectif du dispatch min-cout (composantes normalisees par reference, 0 = meilleur): {score_min_cost:.3f}')
 ",,,,,,,,95a4c109eb7277a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,f8b1bdfad1cf7033,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,3e47251ecf8c0e4e,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
 
-Ajoutez un troisieme objectif : **equite territoriale** (eviter qu'une même region subisse
+Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
 toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
 `region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
 Ancre réelle : la transition énergétique ne se joue pas qu'en tonnes de CO2
 agrégées — la concentration des émissions sur un territoire donné conditionne
 l'acceptabilité locale des infrastructures. C'est une dimension classique de
 justice énergétique.
-",,,,,,,,f8b1bdfad1cf7033,,,,,,,,,,,,,,,
+",,,,,,,,3e47251ecf8c0e4e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c16,code,fr,ba42fd7f8f0eebf0,"# Exercice 3 : objectif d'equite territoriale
 def territorial_equity_score(dispatch, network: PowerNetwork) -> float:
     """"""Mesure de concentration de la pollution par region (0 = equitable).""""""
     score = None  # TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
     return score
 ",,,,,,,,ba42fd7f8f0eebf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,8c727c5125b31716,"## Partie 4 : Decision finale et analyse comparative
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,97e647dc24aad79b,"## Partie 4 : Decision finale et analyse comparative
 
 **Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
-Pareto) sur les 3 axes cout/CO2/fiabilite + l'equite territoriale. Le tableau comparatif
-ci-dessous est produit a partir des Parties 1-3 deja executees.
+Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif
+ci-dessous est produit a partir des Parties 1-3 déjà executees.
 Concrètement, une « stratégie » est un réglage de `cost_weights` dans le solveur
 de la Partie 1 : Économique = (1, 0), Écologique = (0, 1), Compromis = (1, 3)
 — le CO2 y compte triple. Chacune produit un dispatch complet sur les 6 heures ;
 la Partie 3 en mesure coût, CO2 et risque, puis le score agrégé. La décision
 finale se lit en comparant la dernière colonne du tableau.
-",,,,,,,,8c727c5125b31716,,,,,,,,,,,,,,,
+",,,,,,,,97e647dc24aad79b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c18,code,fr,792901bce26b0d76,"# Partie 4 : analyse comparative des strategies de dispatch
 def comparative_analysis(network):
     """"""Compare 3 strategies CP-SAT (economique, ecologique, compromis).""""""
@@ -3183,7 +3183,7 @@ print()
 best = min(analysis.items(), key=lambda kv: kv[1]['score'])
 print(f'Strategie optimale (score multi-objectif minimal) : {best[0]}')
 ",,,,,,,,792901bce26b0d76,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,690cd56f4b8b09df,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,bce9b46f2e0efffc,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Minimiser le coût seul choisit la centrale la plus émissive.** Le dispatch optimal coûte 63 600 € sur l'horizon, avec le charbon qui porte 270 à 340 MW et l'hydroélectricité plate à ses 150 MW ; le gaz, deux fois plus cher au MWh, n'est jamais appelé. L'ordre de mérite économique est aussi l'ordre des émissions : c'est le déséquilibre que les deux couches suivantes corrigent.
@@ -3191,7 +3191,7 @@ MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Elec
 - **Un score multi-objectif ne décide pas à votre place, il rend le compromis chiffré.** Le dispatch économique score 1,596, l'écologique 1,560 : l'écologique l'emporte en divisant les émissions par 1,8 (1 638 000 kg contre 918 000) pour un coût majoré de 68 % (63 600 € contre 106 800 €), soit environ 0,06 € par kilogramme de CO2 évité. Avec des poids égaux, le compromis pondéré retombe exactement sur la stratégie écologique — le poids du CO2 écrase les autres dans les normes retenues.
 - **Les limites du jumeau font partie du résultat.** Aucune contrainte de rampe (vitesse de montée entre deux heures), aucun coût de démarrage, aucune corrélation inter-horaire de l'incertitude, ni stockage, ni réseau de transport. Un chiffre lu sans ces limites se lit de travers : le modèle arbitre un problème d'ordonnancement simplifié, pas un réseau réel.
 
-**Etat de la fondation** : jumeau numérique opérationnel (couche 0) **+ 4 couches de solveurs
+**État de la fondation** : jumeau numérique opérationnel (couche 0) **+ 4 couches de solveurs
 implémentées** (CP-SAT en Partie 1, bayésien en Partie 2, multi-objectif en Partie 3, analyse comparative en Partie 4 — toutes avec sorties réelles).
 Les 3 exercices d'extension (Exercices 1 à 3) restent en stub pour les étudiants.
 
@@ -3235,50 +3235,50 @@ Parce qu'une somme pondérée de fonctions convexes atteint son minimum sur la *
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière, pas un réglage.
 - **Le cas réel** : un opérateur arbitre sur plusieurs marchés et sous contraintes de réseau, pas sur un coût moyen. Comparer les hypothèses du jumeau à un problème de production réel est le meilleur test de ce que le modèle sait dire.
-",,,,,,,,690cd56f4b8b09df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,ec8f6e4b692762e6,"**Navigation** : [Index](../../README.md)
+",,,,,,,,bce9b46f2e0efffc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c0,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
 # CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
 
 **Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
 inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
-de reseau electrique.
-",,,,,,,,ec8f6e4b692762e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,39775315f98a2f7a,"## Contexte metier
+de réseau electrique.
+",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c1,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
 
-Un opérateur de reseau electrique doit, pour chaque heure, decider quelles centrales activer
+Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
 et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
-tout en minimisant le cout economique et les emissions de CO2. Ce problème est rendu difficile
+tout en minimisant le coût economique et les emissions de CO2. Ce problème est rendu difficile
 par :
 
 - **l'incertitude** sur la production renouvelable (eolien, solaire) et sur la demande ;
 - **les contraintes dures** : capacites min/max des centrales, temps de montee/descente,
   reserve tournante (securite n-1) ;
-- **les objectifs multiples conflictuels** : cout, emissions, fiabilite.
+- **les objectifs multiples conflictuels** : coût, emissions, fiabilite.
 
 Une seule technique ne suffit pas : un solveur déterministe ignore l'incertitude, un modèle
 probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas materialise
-leur **composition ordonnee** : filtrer les dispatches impossibles (contraintes), modeliser
-l'aleatoire (incertitude), puis optimiser (multi-objectif).
-",,,,,,,,39775315f98a2f7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,6be88eb045c8b268,"## Architecture en 4 couches
+leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
+l'aléatoire (incertitude), puis optimiser (multi-objectif).
+",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c2,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
 
 | Couche | Rôle | Technique | Partie |
 |--------|------|-----------|--------|
 | **Contraintes dures** | Filtrer les dispatches impossibles | OR-Tools CP-SAT | Partie 1 |
-| **Incertitude** | Modeliser l'aleatoire renouvelable | Modèle bayesien | Partie 2 |
+| **Incertitude** | Modéliser l'aléatoire renouvelable | Modèle bayesien | Partie 2 |
 | **Optimisation** | Choisir le meilleur compromis | Multi-objectif pondere | Partie 3 |
 | **Decision** | Synthese + comparaison | Workflow + scoring | Partie 4 |
 
 Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0) est operationnel ;
 les implementations des 4 couches sont les exercices a realiser — le corrige
 (`../solution/`) les exécute de bout en bout, outputs a l'appui.
-",,,,,,,,6be88eb045c8b268,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,6b090dc678608f7b,"## 0. Installation et jumeau numérique
+",,,,,,,,c9340b0a3593252a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c3,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
 
-Le jumeau numérique represente un reseau electrique : un ensemble de centrales (avec cout,
+Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
 capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
 renouvelable stochastique.
-",,,,,,,,6b090dc678608f7b,,,,,,,,,,,,,,,
+",,,,,,,,935fe80cee397c0a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c4,code,fr,995405eeb47c182d,"# Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
 # %pip install ortools numpy scipy  # decommenter pour execution complete
 
@@ -3335,18 +3335,18 @@ for h in range(len(net.demand_mw)):
     print(f'  H{h}: demande {net.demand_mw[h]} MW, renouvelable {net.renewable_forecast_mean[h]} '
           f'+/- {net.renewable_forecast_std[h]}, demande nette {net.net_demand(h):.1f} MW')
 ",,,,,,,,995405eeb47c182d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,8d9b687eef6ddd05,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c5,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
 
 **Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
 heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
 (niveau de production), soumises aux contraintes :
 
-- somme des productions = demande nette (equilibre offre/demande) ;
+- somme des productions = demande nette (équilibre offre/demande) ;
 - `pmin <= production <= pmax` quand la centrale est activee ;
-- reserve tournante : capacite excédentaire disponible >= marge de securite.
+- reserve tournante : capacité excédentaire disponible >= marge de securite.
 
-L'objectif primaire : minimiser le cout total.
-",,,,,,,,8d9b687eef6ddd05,,,,,,,,,,,,,,,
+L'objectif primaire : minimiser le coût total.
+",,,,,,,,0d2525b013682285,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c6,code,fr,fafacfc49f56aa32,"# Partie 1 : modele CP-SAT du dispatch (unit commitment)
 # TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
 # Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
@@ -3361,28 +3361,28 @@ def solve_dispatch_cp(network, cost_weights=None):
 dispatch = solve_dispatch_cp(net)
 print('Dispatch CP-SAT :', dispatch)
 ",,,,,,,,fafacfc49f56aa32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,576ab6a4e6e307d2,"### Exercice 1 : Reserve tournante (securite n-1)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c7,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
 
 Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
 des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
 plus grande centrale en service (critere n-1).
 
-**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit etre
+**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
 `>= max(pmax_i pour i active)`.
-",,,,,,,,576ab6a4e6e307d2,,,,,,,,,,,,,,,
+",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c8,code,fr,c4f05382aa86dd66,"# Exercice 1 : contrainte de reserve tournante n-1
 def solve_dispatch_with_spinning_reserve(network: PowerNetwork):
     """"""Dispatch CP-SAT avec reserve tournante n-1.""""""
     result = None  # TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
     return result
 ",,,,,,,,c4f05382aa86dd66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,ed30e480a1f1903a,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c9,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
 
-**Théorie** : la production renouvelable est aleatoire. On modelise l'ecart
-`demande - renouvelable` comme une variable aleatoire et on infere sa distribution, pour
-quantifier le **risque de defaillance** (probabilite que la demande nette depasse la capacite
+**Théorie** : la production renouvelable est aléatoire. On modelise l'écart
+`demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
+quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
 pilotable disponible).
-",,,,,,,,ed30e480a1f1903a,,,,,,,,,,,,,,,
+",,,,,,,,9f6c823cb7ca560c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c10,code,fr,929a6af1ccaa8240,"# Partie 2 : modele bayesien de l'incertitude renouvelable
 # TODO etudiant : P(demande nette reelle > capacite pilotable).
 # Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
@@ -3415,13 +3415,13 @@ def sensitivity_to_renewable_std(network: PowerNetwork, factors=(0.5, 1.0, 2.0))
     result = None  # TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
     return result
 ",,,,,,,,44fc2e192030efaa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,e3e38641a12b1a19,"## Partie 3 : L'Optimiseur Multi-Objectif
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c13,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
 
-**Théorie** : on veut minimiser simultanement le **cout** economique, les **emissions** CO2
+**Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
 et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
 mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
 cherche le dispatch minimisant S, en explorant le front de Pareto.
-",,,,,,,,e3e38641a12b1a19,,,,,,,,,,,,,,,
+",,,,,,,,ef33087a77bd5aea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c14,code,fr,364239a63c036fdc,"# Partie 3 : score multi-objectif (cout + CO2 + risque)
 # TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
 def dispatch_metrics(dispatch, network):
@@ -3440,24 +3440,24 @@ def multi_objective_score(dispatch, network, weights=(1.0, 1.0, 1.0), norms=None
 
 print('Score multi-objectif :', multi_objective_score(dispatch, net))
 ",,,,,,,,364239a63c036fdc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,1595f10bff5b4f90,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c15,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
 
-Ajoutez un troisieme objectif : **equite territoriale** (eviter qu'une même region subisse
+Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
 toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
 `region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
-",,,,,,,,1595f10bff5b4f90,,,,,,,,,,,,,,,
+",,,,,,,,280b61604c0ac4f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c16,code,fr,ba42fd7f8f0eebf0,"# Exercice 3 : objectif d'equite territoriale
 def territorial_equity_score(dispatch, network: PowerNetwork) -> float:
     """"""Mesure de concentration de la pollution par region (0 = equitable).""""""
     score = None  # TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
     return score
 ",,,,,,,,ba42fd7f8f0eebf0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,5ddf5a4915a3c5f4,"## Partie 4 : Decision finale et analyse comparative
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c17,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
 
 **Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
-Pareto) sur les 3 axes cout/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
+Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
 le graphique radar seront produits une fois les Parties 1-3 executees.
-",,,,,,,,5ddf5a4915a3c5f4,,,,,,,,,,,,,,,
+",,,,,,,,484c44b0a39d3e7e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c18,code,fr,9d4189683fa4b7ce,"# Partie 4 : analyse comparative des strategies de dispatch
 # TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
 def comparative_analysis(network):
@@ -3468,7 +3468,7 @@ def comparative_analysis(network):
 
 print('Analyse comparative :', comparative_analysis(net))
 ",,,,,,,,9d4189683fa4b7ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,01c2125352528341,"## À retenir
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb,c19,markdown,fr,d2344998a15b3b43,"## À retenir
 
 - **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
 - **Les `None` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent vides parce que chaque fonction rend encore son marqueur de repli. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
@@ -3514,9 +3514,10 @@ Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ;
 
 - **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
 - **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Jumeau C#** → [Reseau-Electrique-Intelligent-CSharp](Reseau-Electrique-Intelligent-CSharp.ipynb) — le même carnet, porté en C#.
 - **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
 - **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
-",,,,,,,,01c2125352528341,,,,,,,,,,,,,,,
+",,,,,,,,d2344998a15b3b43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-e74315e1,markdown,fr,da1a97770d5ad237,Configuration et imports du notebook.,,,,,,,,da1a97770d5ad237,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,cell-1511bccd,markdown,fr,6140829a143f5b9f,Tests automatises a completer.,,,,,,,,6140829a143f5b9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/Planification-Oncologie-Python.ipynb,cell-49e71cf1,markdown,fr,dda530df52f9756a,"## Bilan — trois paradigmes IA pour un plan de cure sûr et explicable
@@ -3568,7 +3569,7 @@ gère l'incertitude, et la cryptographie garantit l'audit. Cette triplette
 déployés en milieu médical — et plus largement dans tout domaine où l'erreur
 a un coût humain.
 ",,,,,,,,dda530df52f9756a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,edaa001d,markdown,fr,04a9fcfaab862a24,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,edaa001d,markdown,fr,1c6e2bf9e69cf1f4,"### Exercice 1 : Etendre l'agent de diagnostic avec un score de risque
 
 **Objectif** : Ajouter une méthode `calculer_score_risque` a la classe `DiagnosticAgent` qui combine les indicateurs cliniques en un score numérique composite.
 
@@ -3579,34 +3580,34 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 - **Indice 2** : Normalisez chaque indicateur entre 0 et 1 avant de les combiner
 - **Étape 1** : Définir les seuils de normalisation pour chaque indicateur
 - **Étape 2** : Calculer le score pondere (ex: 40% glycémie, 40% HbA1c, 20% symptomes)
-- **Étape 3** : Tester sur les 3 patients de reference et verifier la coherence avec la classification",,,,,,,,04a9fcfaab862a24,,,,,,,,,,,,,,,
+- **Étape 3** : Tester sur les 3 patients de référence et vérifier la cohérence avec la classification",,,,,,,,1c6e2bf9e69cf1f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,256f7ac0,code,fr,3b7f1f9dcc3f915c,"# Exercice 1 : Score de risque composite
 # TODO etudiant : Implementer une methode calculer_score_risque(patient) -> float
 # TODO etudiant : Normaliser chaque indicateur entre 0 et 1
 # TODO etudiant : Tester sur les 3 patients (Alice, Bob, Claire)
 result = None  # TODO etudiant : remplacer par votre calcul
 print(""Exercice a completer : score de risque composite"")",,,,,,,,3b7f1f9dcc3f915c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,8f2a7f37,markdown,fr,681612e714054421,"### Exercice 2 : Comparer différentes heuristiques pour A*
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,8f2a7f37,markdown,fr,8c4ff880dde119a2,"### Exercice 2 : Comparer différentes heuristiques pour A*
 
-**Objectif** : Implementer une heuristique alternative pour l'algorithme A* et comparer le nombre d'itérations et la qualite du diagnostic.
+**Objectif** : Implementer une heuristique alternative pour l'algorithme A* et comparer le nombre d'itérations et la qualité du diagnostic.
 
-**Contexte** : L'heuristique actuelle utilise une combinaison lineaire d'evidences cliniques. Une heuristique basee uniquement sur l'HbA1c pourrait etre plus rapide mais moins precise.
+**Contexte** : L'heuristique actuelle utilise une combinaison linéaire d'evidences cliniques. Une heuristique basee uniquement sur l'HbA1c pourrait être plus rapide mais moins precise.
 
 **Indices** :
 - **Indice 1** : Implementez une heuristique `h_simple(etat)` qui n'utilise que l'HbA1c du patient
 - **Indice 2** : Comparez le nombre d'itérations et le niveau de confiance final
 - **Étape 1** : Définir la nouvelle heuristique dans une sous-classe de `AStarDiagnostic`
 - **Étape 2** : Executer la recherche sur les 3 patients de test
-- **Étape 3** : Comparer les résultats (itérations, confiance, hypotheses) avec l'heuristique originale",,,,,,,,681612e714054421,,,,,,,,,,,,,,,
+- **Étape 3** : Comparer les résultats (itérations, confiance, hypotheses) avec l'heuristique originale",,,,,,,,8c4ff880dde119a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,5b185d57,code,fr,d4823c4286534539,"# Exercice 2 : Heuristique alternative pour A*
 # TODO etudiant : Creer une sous-classe de AStarDiagnostic avec une heuristique simplifiee
 # TODO etudiant : Executer la recherche sur les 3 patients de test
 # TODO etudiant : Comparer les resultats avec l'heuristique originale
 result = None  # TODO etudiant : remplacer par votre comparaison
 print(""Exercice a completer : heuristique alternative A*"")",,,,,,,,d4823c4286534539,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,dc640dc9,markdown,fr,a8233dfbff7079e7,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,dc640dc9,markdown,fr,193a03298a58ec17,"### Exercice 3 : Ajouter des contraintes d'interaction medicamenteuse au solveur Z3
 
-**Objectif** : Etendre le solveur Z3 pour inclure de nouvelles contraintes d'interaction entre medicaments et verifier que le protocole est sur.
+**Objectif** : Etendre le solveur Z3 pour inclure de nouvelles contraintes d'interaction entre medicaments et vérifier que le protocole est sur.
 
 **Contexte** : Les interactions medicamenteuses sont une source majeure de risques. L'insuline combinee a certains antidiabetiques oraux augmente le risque d'hypoglycemie severe.
 
@@ -3615,7 +3616,7 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Pyth
 - **Indice 2** : Utilisez `Implies()` et `And()` pour exprimer les conditions
 - **Étape 1** : Ajouter la variable booleenne `hypoglycemie_risque` au modèle
 - **Étape 2** : Définir les contraintes d'interaction
-- **Étape 3** : Tester avec un patient qui a des antecedents d'hypoglycemie et verifier que le solveur refuse certaines combinaisons",,,,,,,,a8233dfbff7079e7,,,,,,,,,,,,,,,
+- **Étape 3** : Tester avec un patient qui a des antecedents d'hypoglycemie et vérifier que le solveur refuse certaines combinaisons",,,,,,,,193a03298a58ec17,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb,296e6787,code,fr,c033bd599c8db3dc,"# Exercice 3 : Contraintes d'interaction medicamenteuse avec Z3
 # TODO etudiant : Etendre la classe Z3ConstraintSolver avec des contraintes d'interaction
 # TODO etudiant : Ajouter une contrainte sur la dose d'insuline si metformine aussi prescrite
@@ -3647,9 +3648,9 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Onco
 # TODO etudiant : Tester verifier_prescription avec les nouvelles combinaisons
 result = None  # TODO etudiant : remplacer par votre ontologie etendue
 print(""Exercice a completer : ontologie etendue"")",,,,,,,,8b3931a0628218db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ae5963c7,markdown,fr,2ac54510e0f11c38,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ae5963c7,markdown,fr,e97611c67cf4b635,"### Exercice 1 : Etendre l'ontologie avec de nouveaux medicaments et interactions
 
-**Objectif** : Ajouter de nouveaux medicaments a l'ontologie RDF et implementer une verification d'interactions etendue.
+**Objectif** : Ajouter de nouveaux medicaments a l'ontologie RDF et implementer une vérification d'interactions etendue.
 
 **Contexte** : L'ontologie actuelle contient 4 medicaments. En pratique, les protocoles oncologiques combinent davantage de molecules, et les interactions croisees sont critiques.
 
@@ -3658,14 +3659,14 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Onco
 - **Indice 2** : Verifiez qu'un protocole [""Cisplatine"", ""Carboplatine""] declenche bien une alerte d'incompatibilite
 - **Étape 1** : Ajouter les nouveaux medicaments au dictionnaire `medicaments`
 - **Étape 2** : Peupler le graphe RDF avec les nouveaux triplets
-- **Étape 3** : Tester la fonction `verifier_prescription` avec des combinaisons incluant les nouveaux medicaments",,,,,,,,2ac54510e0f11c38,,,,,,,,,,,,,,,
+- **Étape 3** : Tester la fonction `verifier_prescription` avec des combinaisons incluant les nouveaux medicaments",,,,,,,,e97611c67cf4b635,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,ce9bfce9,code,fr,cb5da8bc4f7b5023,"# Exercice 2 : Sensibilite au prior du profil patient
 # TODO etudiant : Creer une version parametrable du modele avec profil_probs en argument
 # TODO etudiant : Tester 3 configurations de prior differentes
 # TODO etudiant : Comparer les posterieurs dans un tableau
 result = None  # TODO etudiant : remplacer par votre analyse
 print(""Exercice a completer : sensibilite au prior"")",,,,,,,,cb5da8bc4f7b5023,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,0243637f,markdown,fr,f9d45b9c97639385,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,0243637f,markdown,fr,0d7692b58ed7bafb,"### Exercice 2 : Sensibilite du modèle bayesien au prior sur le profil patient
 
 **Objectif** : Etudier comment le choix du prior sur les profils (Resistant/Normal/Sensible) influence le diagnostic posterieur.
 
@@ -3673,28 +3674,28 @@ MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Onco
 
 **Indices** :
 - **Indice 1** : Modifiez `profil_probs` dans la méthode `model()` pour tester : `[0.33, 0.34, 0.33]` (uniforme), `[0.05, 0.90, 0.05]` (peu de sensibles)
-- **Indice 2** : Relancez l'inference SVI et comparez les probabilites a posteriori du profil
+- **Indice 2** : Relancez l'inference SVI et comparez les probabilités a posteriori du profil
 - **Étape 1** : Créer une fonction qui accepte le prior en paramètre
 - **Étape 2** : Tester 3 configurations de prior différentes
-- **Étape 3** : Afficher les posterieurs dans un tableau comparatif",,,,,,,,f9d45b9c97639385,,,,,,,,,,,,,,,
+- **Étape 3** : Afficher les posterieurs dans un tableau comparatif",,,,,,,,0d7692b58ed7bafb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,302de264,code,fr,f7c69905c0506c5d,"# Exercice 3 : Journal d'audit pour le contrat intelligent
 # TODO etudiant : Etendre OncoContract avec un attribut historique
 # TODO etudiant : Implementer afficher_historique() qui liste toutes les modifications
 # TODO etudiant : Tester avec plusieurs modifications successives
 result = None  # TODO etudiant : remplacer par votre contrat avec audit
 print(""Exercice a completer : journal d'audit"")",,,,,,,,f7c69905c0506c5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,d2746864,markdown,fr,fffe1d887a161ad6,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb,d2746864,markdown,fr,465112d65fc9ff78,"### Exercice 3 : Ajouter un journal d'audit au contrat intelligent
 
-**Objectif** : Etendre la classe `OncoContract` pour maintenir un historique des modifications et detecter les tentatives de fraude.
+**Objectif** : Etendre la classe `OncoContract` pour maintenir un historique des modifications et détecter les tentatives de fraude.
 
-**Contexte** : Le contrat actuel enregistre un seul plan. En pratique, les plans peuvent etre modifiés plusieurs fois, et il faut tracer qui a fait quoi et quand.
+**Contexte** : Le contrat actuel enregistre un seul plan. En pratique, les plans peuvent être modifiés plusieurs fois, et il faut tracer qui a fait quoi et quand.
 
 **Indices** :
 - **Indice 1** : Ajoutez un attribut `self.historique = []` qui stocke chaque modification
 - **Indice 2** : Chaque entree du journal doit contenir : horodatage, auteur, action, hash du plan
 - **Étape 1** : Ajouter l'attribut `historique` et le mettre a jour a chaque appel de `enregistrer_plan`
 - **Étape 2** : Implementer une méthode `afficher_historique()` qui affiche le journal
-- **Étape 3** : Tester en modifiant le plan plusieurs fois et verifier que l'historique est complet",,,,,,,,fffe1d887a161ad6,,,,,,,,,,,,,,,
+- **Étape 3** : Tester en modifiant le plan plusieurs fois et vérifier que l'historique est complet",,,,,,,,465112d65fc9ff78,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/Reseau-Electrique-Intelligent-Python.ipynb,smartgrid-interp-dispatch-c835,markdown,fr,c673610eca873548,"### Interprétation : le dispatch min-coût et ses limites
 
 Le statut **OPTIMAL** confirme que CP-SAT a trouvé le dispatch de coût minimal satisfaisant toutes les contraintes (équilibre offre/demande, capacités min/max). Lecture du résultat :
@@ -4128,3 +4129,383 @@ Il protège contre l'altération silencieuse d'une décision : toute modificatio
 
 **Retour au sommaire** : [Index CaseStudies](../../README.md)
 ",,,,,,,,e44f44698d34d604,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-000,markdown,fr,f916c8ba3c624d21,"**Navigation** : [Index](../../README.md)
+# CC3 : SmartGrid - Ordonnancement de la production energetique sous incertitude
+
+**Étude de cas interdisciplinaire** combinant programmation par contraintes (OR-Tools CP-SAT),
+inference probabiliste (modèle bayesien), optimisation multi-objectif et un jumeau numérique
+de réseau electrique.
+",,,,,,,,f916c8ba3c624d21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-001,markdown,fr,c96d73d6d6ceee5f,"## Contexte metier
+
+Un opérateur de réseau electrique doit, pour chaque heure, decider quelles centrales activer
+et a quel niveau de production (le *unit commitment* / dispatch) afin de satisfaire la demande
+tout en minimisant le coût economique et les emissions de CO2. Ce problème est rendu difficile
+par :
+
+- **l'incertitude** sur la production renouvelable (eolien, solaire) et sur la demande ;
+- **les contraintes dures** : capacites min/max des centrales, temps de montee/descente,
+  reserve tournante (securite n-1) ;
+- **les objectifs multiples conflictuels** : coût, emissions, fiabilite.
+
+Une seule technique ne suffit pas : un solveur déterministe ignore l'incertitude, un modèle
+probabiliste seul ne respecte pas les contraintes physiques. Cette étude de cas materialise
+leur **composition ordonnée** : filtrer les dispatches impossibles (contraintes), modéliser
+l'aléatoire (incertitude), puis optimiser (multi-objectif).
+",,,,,,,,c96d73d6d6ceee5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-002,markdown,fr,c9340b0a3593252a,"## Architecture en 4 couches
+
+| Couche | Rôle | Technique | Partie |
+|--------|------|-----------|--------|
+| **Contraintes dures** | Filtrer les dispatches impossibles | OR-Tools CP-SAT | Partie 1 |
+| **Incertitude** | Modéliser l'aléatoire renouvelable | Modèle bayesien | Partie 2 |
+| **Optimisation** | Choisir le meilleur compromis | Multi-objectif pondere | Partie 3 |
+| **Decision** | Synthese + comparaison | Workflow + scoring | Partie 4 |
+
+Ce squelette est une **fondation a completer** : le jumeau numérique (couche 0) est operationnel ;
+les implementations des 4 couches sont les exercices a realiser — le corrige
+(`../solution/`) les exécute de bout en bout, outputs a l'appui.
+",,,,,,,,c9340b0a3593252a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-003,markdown,fr,935fe80cee397c0a,"## 0. Installation et jumeau numérique
+
+Le jumeau numérique represente un réseau electrique : un ensemble de centrales (avec coût,
+capacites, facteur d'emission) et une demande horaire a satisfaire, avec une production
+renouvelable stochastique.
+",,,,,,,,935fe80cee397c0a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-004,code,fr,f97e20a532e42370,"// Installation des dependances (solveurs des Parties 1-4 ; a completer par l etudiant)
+// %pip install ortools numpy scipy  # decommenter pour execution complete
+// Cette version utilise uniquement la bibliothèque standard .NET.
+using System;
+using System.Linq;
+using System.Globalization;
+
+public class PowerPlant
+{
+    public string Name { get; set; }
+    public double Pmin { get; set; }          // puissance minimale stable (MW)
+    public double Pmax { get; set; }          // puissance maximale (MW)
+    public double CostPerMw { get; set; }     // cout variable (EUR/MWh)
+    public double Co2PerMw { get; set; }      // emission (kg/MWh)
+    public bool IsRenewable { get; set; }
+
+    public PowerPlant(string name, double pmin, double pmax, double costPerMw, double co2PerMw, bool isRenewable = false)
+    {
+        Name = name;
+        Pmin = pmin;
+        Pmax = pmax;
+        CostPerMw = costPerMw;
+        Co2PerMw = co2PerMw;
+        IsRenewable = isRenewable;
+    }
+}
+
+public class PowerNetwork
+{
+    public PowerPlant[] Plants { get; set; }
+    public double[] DemandMw { get; set; }               // demande par heure (MW)
+    public double[] RenewableForecastMean { get; set; }   // production renouvelable moyenne attendue (MW)
+    public double[] RenewableForecastStd { get; set; }    // incertitude (ecart-type, MW)
+
+    public PowerNetwork(PowerPlant[] plants, double[] demandMw, double[] renewableForecastMean, double[] renewableForecastStd)
+    {
+        Plants = plants;
+        DemandMw = demandMw;
+        RenewableForecastMean = renewableForecastMean;
+        RenewableForecastStd = renewableForecastStd;
+    }
+
+    public double TotalCapacity() => Plants.Sum(p => p.Pmax);
+    public double NetDemand(int hour) => Math.Max(0.0, DemandMw[hour] - RenewableForecastMean[hour]);
+}
+
+PowerNetwork DemoNetwork()
+{
+    var plants = new[]
+    {
+        new PowerPlant(""Charbon"", 50, 400, 30, 900),
+        new PowerPlant(""Gaz"", 20, 250, 60, 400),
+        new PowerPlant(""Hydro"", 0, 150, 10, 0, false)
+    };
+    return new PowerNetwork(
+        plants,
+        new double[] { 500, 520, 480, 540, 600, 580 },
+        new double[] { 80, 60, 40, 50, 120, 150 },
+        new double[] { 15, 12, 10, 12, 25, 30 });
+}
+
+var net = DemoNetwork();
+// Références figées de la sortie du jumeau Python ; les valeurs ci-dessous sont calculées depuis le réseau.
+var expectedDemand = new double[] { 500, 520, 480, 540, 600, 580 };
+var expectedMean = new double[] { 80, 60, 40, 50, 120, 150 };
+var expectedStd = new double[] { 15, 12, 10, 12, 25, 30 };
+var expectedNet = new double[] { 420, 460, 440, 490, 480, 430 };
+if (net.Plants.Length != 3 || net.TotalCapacity() != 800 ||
+    net.DemandMw.Length != 6 || net.RenewableForecastMean.Length != 6 || net.RenewableForecastStd.Length != 6)
+    throw new InvalidOperationException(""Configuration du réseau différente de la référence."");
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    if (net.DemandMw[h] != expectedDemand[h] || net.RenewableForecastMean[h] != expectedMean[h] ||
+        net.RenewableForecastStd[h] != expectedStd[h] || net.NetDemand(h) != expectedNet[h])
+        throw new InvalidOperationException($""Écart à la référence pour H{h}."");
+}
+Console.WriteLine(FormattableString.Invariant($""Reseau : {net.Plants.Length} centrales, capacite totale {net.TotalCapacity()} MW""));
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    Console.WriteLine(FormattableString.Invariant($""  H{h}: demande {net.DemandMw[h]} MW, renouvelable {net.RenewableForecastMean[h]} +/- {net.RenewableForecastStd[h]}, demande nette {net.NetDemand(h):F1} MW""));
+}
+",,,,,,,,f97e20a532e42370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-005,markdown,fr,e9039b705d870976,"**Lecture ancrée — Jumeau numérique du réseau (4)**
+
+La sortie de cette cellule de démonstration présente la configuration complète du réseau électrique 
+numérique utilisé comme cas d'étude. Le message ""Reseau : 3 centrales, capacite totale 800 MW"" indique 
+que le jumeau numérique comprend trois centrales de production : Charbon (400 MW, coût 30 EUR/MWh, 
+900 kg CO2/MWh), Gaz (250 MW, coût 60 EUR/MWh, 400 kg CO2/MWh) et Hydro (150 MW, coût 10 EUR/MWh, 
+0 kg CO2/MWh). La capacité totale de 800 MW représente la puissance maximale disponible pour répondre 
+à la demande horaire. Les lignes suivantes détaillent, pour chacune des 6 heures de la période d'étude, 
+la demande brute en mégawatts, la production renouvelable prévue avec son incertitude (moyenne et écart-type), 
+et la demande nette à couvrir par les centrales pilotables. Par exemple, à l'heure 0, une demande de 500 MW 
+est partiellement couverte par 80 MW de production renouvelable (avec une incertitude de ±15 MW), 
+laissant une demande nette de 420 MW à satisfaire par les centrales thermiques et hydrauliques.",,,,,,,,e9039b705d870976,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-006,markdown,fr,0d2525b013682285,"## Partie 1 : Le Dispatcher sous Contraintes (OR-Tools CP-SAT)
+
+**Théorie** : le *unit commitment* est un problème NP-difficile. On modelise, pour chaque
+heure et chaque centrale pilotable, une variable binaire (activee) et une variable continue
+(niveau de production), soumises aux contraintes :
+
+- somme des productions = demande nette (équilibre offre/demande) ;
+- `pmin <= production <= pmax` quand la centrale est activee ;
+- reserve tournante : capacité excédentaire disponible >= marge de securite.
+
+L'objectif primaire : minimiser le coût total.
+",,,,,,,,0d2525b013682285,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-007,code,fr,f49e809c0fe960f5,"// Partie 1 : modele CP-SAT du dispatch (unit commitment)
+// TODO etudiant : implementer solve_dispatch_cp avec ortools.sat.python.cp_model.
+// Pour chaque heure et centrale pilotable : binaire `on` + entier `p`.
+// Contraintes : equilibre offre/demande nette + bornes pmin <= p <= pmax.
+// Objectif : minimiser le cout total.
+object SolveDispatchCp(PowerNetwork network, double[] costWeights = null)
+{
+    object result = null; // TODO etudiant
+    return result;
+}
+
+var dispatch = SolveDispatchCp(net);
+if (dispatch != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Dispatch CP-SAT : "" + (dispatch?.ToString() ?? ""null""));
+",,,,,,,,f49e809c0fe960f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-008,markdown,fr,846d737019d7f452,"**Optimisation multi-objectif**
+
+Le problème de dispatch électrique abordé dans ce notebook se caractérise par sa nature multi-objectif, 
+où plusieurs critères doivent être optimisés simultanément. Le premier critère, économique, vise à 
+minimiser le coût total de production en privilégiant les centrales les moins chères (Hydro à 10 EUR/MWh, 
+Charbon à 30 EUR/MWh, Gaz à 60 EUR/MWh). Le deuxième critère, environnemental, cherche à réduire 
+l'empreinte carbone en limitant l'utilisation des centrales les plus polluantes (Charbon à 900 kg CO2/MWh, 
+Gaz à 400 kg CO2/MWh). Le troisième critère, la gestion du risque, prend en compte l'incertitude 
+associée à la production renouvelable, modélisée par des distributions de probabilité avec écart-type. 
+Le réseau de démonstration illustré précédemment montre comment ces différents objectifs peuvent entrer 
+en conflit : la centrale à charbon, bien que la moins chère, est également la plus polluante, tandis que 
+l'hydroélectricité, propre et bon marché, a une capacité limitée. La solution optimale doit donc trouver 
+un compromis entre ces différentes dimensions.",,,,,,,,846d737019d7f452,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-009,markdown,fr,15d38fceec5a0d4e,"### Exercice 1 : Reserve tournante (securite n-1)
+
+Ajoutez au modèle CP-SAT une contrainte de **reserve tournante** : a chaque heure, la somme
+des capacites disponibles (non utilisees) des centrales activees doit couvrir la perte de la
+plus grande centrale en service (critere n-1).
+
+**Indice** : pour chaque heure, la reserve = `sum(pmax_i - prod_i pour i active)` doit être
+`>= max(pmax_i pour i active)`.
+",,,,,,,,15d38fceec5a0d4e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-010,code,fr,ee1f05aee6df9eef,"// Exercice 1 : contrainte de reserve tournante n-1
+object SolveDispatchWithSpinningReserve(PowerNetwork network)
+{
+    object result = null; // TODO etudiant : etendre solve_dispatch_cp avec la reserve n-1
+    return result;
+}
+",,,,,,,,ee1f05aee6df9eef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-011,markdown,fr,9f6c823cb7ca560c,"## Partie 2 : Le Previsionniste Probabiliste (modèle bayesien)
+
+**Théorie** : la production renouvelable est aléatoire. On modelise l'écart
+`demande - renouvelable` comme une variable aléatoire et on infere sa distribution, pour
+quantifier le **risque de defaillance** (probabilité que la demande nette depasse la capacité
+pilotable disponible).
+",,,,,,,,9f6c823cb7ca560c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-012,code,fr,4c3b388533203875,"// Partie 2 : modele bayesien de l'incertitude renouvelable
+// TODO etudiant : P(demande nette reelle > capacite pilotable).
+// Modele l'ecart offre/demande comme une gaussienne et utilise sa survivor function.
+object FailureRisk(PowerNetwork network, int hour)
+{
+    object risk = null; // TODO etudiant : calculer via la survivor function d'une gaussienne
+    return risk;
+}
+
+Console.WriteLine(""Risque de defaillance (a completer par letudiant) :"");
+for (int h = 0; h < net.DemandMw.Length; h++)
+{
+    var risk = FailureRisk(net, h);
+    if (risk != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+    Console.WriteLine(FormattableString.Invariant($""  H{h}: risque = {risk?.ToString() ?? ""null""}""));
+}
+",,,,,,,,4c3b388533203875,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-013,markdown,fr,0ac4b8e36de99097,"**Lecture du résultat — risque de défaillance (squelette étudiant)**
+
+Les six valeurs `null` affichées ci-dessus sont attendues : la fonction `FailureRisk` renvoie encore le marqueur `null` tant que son calcul n'est pas complété. Elles ne représentent ni un risque nul ni une erreur d'exécution. Après avoir implémenté la probabilité de dépassement de la capacité pilotable, réexécutez la Partie 2 avant de comparer les heures dans l'exercice suivant.
+
+### Exercice 2 : Sensibilite au prior sur la variabilite eolienne
+
+Analysez comment le risque de defaillance (Partie 2) evolue quand on modifie l'incertitude
+du renouvelable (multipliez `RenewableForecastStd` par 0.5, 1.0, 2.0). Quelle heure
+devient la plus risqueuse ? Concluez sur la robustesse du dispatch determine en Partie 1.
+",,,,,,,,0ac4b8e36de99097,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-014,code,fr,e07b5e70fdb5b65a,"// Exercice 2 : analyse de sensibilite au prior d'incertitude
+object SensitivityToRenewableStd(PowerNetwork network, double[] factors = null)
+{
+    factors = factors ?? new double[] { 0.5, 1.0, 2.0 };
+    object result = null; // TODO etudiant : boucler sur les facteurs, retourner {factor: max_risk}
+    return result;
+}
+",,,,,,,,e07b5e70fdb5b65a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-015,markdown,fr,7e93f5980c1b1370,"**Architecture en quatre couches**
+
+L'architecture logicielle proposée pour résoudre le problème de SmartGrid repose sur une décomposition 
+en quatre couches fonctionnelles distinctes. La couche 1, dédiée au dispatch sous contraintes, utilise 
+l'outil OR-Tools CP-SAT pour effectuer un unit commitment optimal en tenant compte des contraintes 
+physiques et techniques du réseau. La couche 2, le prévisionniste probabiliste, implémente un modèle 
+bayésien pour estimer l'incertitude associée à la production renouvelable, permettant ainsi une prise de 
+décision éclairée face à la variabilité des énergies vertes. La couche 3, l'optimiseur multi-objectif, 
+aggrège les différents critères (coût, CO2, risque) en un score unique permettant de comparer les 
+stratégies de dispatch entre elles. Enfin, la couche 4, l'analyse comparative, évalue les différentes 
+stratégies en fonction de leur performance sur l'ensemble des critères, fournissant ainsi une base 
+objective pour la prise de décision finale. Cette séparation des préoccupations permet une modularité 
+accrue et facilite la maintenance et l'évolution du système.
+",,,,,,,,7e93f5980c1b1370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-016,markdown,fr,ef33087a77bd5aea,"## Partie 3 : L'Optimiseur Multi-Objectif
+
+**Théorie** : on veut minimiser simultanément le **coût** economique, les **emissions** CO2
+et le **risque** de defaillance. Ces objectifs sont conflictuels (le charbon est bon marche
+mais très emissif). On construit un score pondere `S = a*cout + b*co2 + c*risque` et on
+cherche le dispatch minimisant S, en explorant le front de Pareto.
+",,,,,,,,ef33087a77bd5aea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-017,code,fr,b7bf2d8478b111d4,"// Partie 3 : score multi-objectif (cout + CO2 + risque)
+// TODO etudiant : normaliser chaque objectif puis combiner par somme ponderee.
+System.Collections.Generic.Dictionary<string, double> DispatchMetrics(object dispatchResult, PowerNetwork network)
+{
+    if (dispatchResult == null)
+        return new System.Collections.Generic.Dictionary<string, double>
+        {
+            [""cost""] = double.PositiveInfinity,
+            [""co2""] = double.PositiveInfinity,
+            [""max_risk""] = 1.0
+        };
+    System.Collections.Generic.Dictionary<string, double> metrics = null; // TODO etudiant : boucler sur heures + plants
+    return metrics;
+}
+
+object MultiObjectiveScore(object dispatchResult, PowerNetwork network, double[] weights = null, double[] norms = null)
+{
+    weights = weights ?? new double[] { 1.0, 1.0, 1.0 };
+    object score = null; // TODO etudiant
+    return score;
+}
+
+var multiScore = MultiObjectiveScore(dispatch, net);
+if (multiScore != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Score multi-objectif : "" + (multiScore?.ToString() ?? ""null""));
+",,,,,,,,b7bf2d8478b111d4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-018,markdown,fr,280b61604c0ac4f4,"### Exercice 3 : Ajouter un troisieme objectif (equite territoriale)
+
+Ajoutez un troisieme objectif : **equite territoriale** (éviter qu'une même région subisse
+toutes les centrales les plus polluantes). Supposons que chaque centrale a un attribut
+`region`. Mesurez la concentration regionale de la pollution et ajoutez-la au score.
+",,,,,,,,280b61604c0ac4f4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-019,markdown,fr,7e3effa7137e8831,"**Analyse comparative et prise de décision**
+
+La dernière partie du notebook effectue une analyse comparative des différentes stratégies de dispatch 
+en évaluant leur performance selon les trois critères principaux : coût économique, émission de CO2, et 
+niveau de risque lié à l'incertitude renouvelable. Cette évaluation multi-critères permet de mettre en 
+évidence les compromis inhérents à chaque approche : une stratégie minimisant le coût peut engendrer 
+des émissions de CO2 élevées, tandis qu'une stratégie environnementalement optimale peut être plus 
+coûteuse ou plus risquée. L'analyse comparative fournit aux décideurs une vision globale des 
+conséquences de chaque choix, leur permettant de sélectionner la stratégie la plus adaptée aux priorités 
+du moment (par exemple, minimiser les coûts en période de faible demande, ou réduire l'empreinte carbone 
+lorsque les ressources renouvelables sont abondantes). Cette approche systémique illustre comment 
+l'intelligence artificielle et les méthodes d'optimisation peuvent supporter des décisions complexes 
+dans le domaine de la gestion des réseaux électriques.
+",,,,,,,,7e3effa7137e8831,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-020,code,fr,b63ffa8630f618f7,"// Exercice 3 : objectif d'equite territoriale
+double? TerritorialEquityScore(object dispatchResult, PowerNetwork network)
+{
+    double? score = null; // TODO etudiant : mesurer la concentration (ex: variance/entropy regionale des co2)
+    return score;
+}
+",,,,,,,,b63ffa8630f618f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-021,markdown,fr,484c44b0a39d3e7e,"## Partie 4 : Decision finale et analyse comparative
+
+**Synthese** : on compare les stratégies (CP-SAT pur, multi-objectif weighted-sum, front de
+Pareto) sur les 3 axes coût/CO2/fiabilite + l'equite territoriale. Le tableau comparatif et
+le graphique radar seront produits une fois les Parties 1-3 executees.
+",,,,,,,,484c44b0a39d3e7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-022,code,fr,0343cd639ad06e88,"// Partie 4 : analyse comparative des strategies de dispatch
+// TODO etudiant : comparer 3 strategies (min cout / min CO2 / compromis).
+object ComparativeAnalysis(PowerNetwork network)
+{
+    object analysis = null; // TODO etudiant : re-solve 3x, normaliser, scorer
+    return analysis;
+}
+
+var analysis = ComparativeAnalysis(net);
+if (analysis != null) throw new InvalidOperationException(""Le stub doit retourner null."");
+Console.WriteLine(""Analyse comparative : "" + (analysis?.ToString() ?? ""null""));
+",,,,,,,,0343cd639ad06e88,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-CSharp.ipynb,cell-023,markdown,fr,194317c0c5836f5c,"## À retenir
+
+- **La composition a un ordre, et l'inverser dégrade le résultat.** On filtre d'abord les dispatches impossibles (CP-SAT), puis on modélise l'incertitude (bayésien), puis on optimise (multi-objectif). Inverser produit soit un système trop rigide — des contraintes qui ignorent l'aléatoire — soit trop flou : une décision prise sans contraintes physiques.
+- **Les `null` du squelette sont une information, pas un bug.** Le dispatch, le risque, le score et l'analyse comparative s'affichent avec leur marqueur de repli parce que chaque fonction le rend encore. L'emplacement est en place, la logique manque — et c'est exactement ce que les trois exercices demandent d'écrire.
+- **Chaque couche répond à une question que la précédente ne sait pas poser.** CP-SAT dit *quel dispatch est physiquement possible et le moins cher* ; le modèle bayésien dit *quelle est la probabilité que ce dispatch échoue* ; le score multi-objectif dit *lequel choisir quand le coût n'est pas le seul critère*. Remplir une couche ne remplace pas les autres.
+- **Un score multi-objectif ne décide pas à votre place.** Il normalise des objectifs hétérogènes (coût, CO2, risque) et rend le compromis visible et discutable. Les poids et les normes que vous choisirez détermineront largement la stratégie retenue — c'est une responsabilité de modélisation, pas un réglage cosmétique.
+- **Le jumeau numérique est l'actif à réutiliser.** Le réseau de trois centrales, les six heures de demande et les incertitudes renouvelables sont fournis : votre travail consiste à faire parler les solveurs sur ce banc d'essai, puis à comparer les stratégies sur les mêmes chiffres.
+
+## Vérifiez votre compréhension
+
+**1. La fonction de dispatch renvoie `null`. Pourquoi un solveur qui n'a rien optimisé ne peut-il pas afficher un plan à zéro ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'un plan nul n'est pas un plan valide : il violerait l'équilibre offre/demande à chaque heure. Afficher des zéros ferait croire à un résultat physique alors que le modèle n'a simplement pas été construit. La valeur de repli (`null`) signifie « pas encore optimisé » — une distinction que tout système de décision doit conserver, sous peine de présenter une absence de calcul comme une réponse.
+</details>
+
+**2. Les six valeurs de risque de défaillance valent `null`. Que faudrait-il pour qu'elles deviennent des probabilités interprétables ?**
+
+<details>
+<summary>Réponse</summary>
+
+Trois choses : une loi de probabilité pour l'écart de production renouvelable (ici une gaussienne centrée sur l'écart annoncé), une demande nette par heure, et une règle de comparaison avec la capacité pilotable disponible. Le risque est alors la probabilité que la production renouvelable effective plus la capacité pilotable tombent sous la demande nette. Sans le premier ingrédient, il n'y a rien à évaluer.
+</details>
+
+**3. Pourquoi la contrainte de réserve tournante de l'exercice 1 change-t-elle le résultat économique du dispatch ?**
+
+<details>
+<summary>Réponse</summary>
+
+Parce qu'elle impose de garder de la capacité disponible — non produite — pour couvrir la perte d'une unité. Cette capacité non utilisée se paie : le dispatch ne peut plus se contenter de la centrale la moins chère à chaque heure et doit parfois démarrer un moyen plus coûteux pour disposer de la réserve. La sûreté a un prix, et le modèle le rend visible.
+</details>
+
+**4. Si le score pondéré désigne la stratégie écologique comme « optimale », cela signifie-t-il que l'opérateur doit la choisir ?**
+
+<details>
+<summary>Réponse</summary>
+
+Non. Le score ne fait qu'appliquer les poids et les normes qu'on lui a donnés ; changer ces valeurs peut changer la stratégie désignée. Il rend l'arbitrage explicite et reproductible, ce qui est déjà beaucoup — mais la décision reste politique et économique, pas algorithmique. Confondre les deux revient à faire décider par un paramètre ce qui relève d'un choix assumé.
+</details>
+
+## Pour aller plus loin
+
+- **Le corrigé du même cas** : [`../solution/Reseau-Electrique-Intelligent-Python.ipynb`](../solution/Reseau-Electrique-Intelligent-Python.ipynb) — à consulter après avoir écrit votre version, pour comparer les modélisations plutôt que le code ligne à ligne.
+- **Le cas précédent de la série** : [`Planification-Oncologie-Python`](../../Planification-Oncologie/student/Planification-Oncologie-Python.ipynb) applique la même architecture par couches à la planification de cures, avec une ontologie RDF, un solveur CP-SAT et un modèle probabiliste.
+- **Séries d'origine des briques** : [Search](../../../Search/README.md) pour la programmation par contraintes et la recherche, [Probas](../../../Probas/README.md) pour les modèles bayésiens et la propagation d'incertitude, [SymbolicAI](../../../SymbolicAI/README.md) pour la représentation des connaissances.
+- **Prolongements directs du jumeau** : contraintes de rampe et coûts de démarrage s'ajoutent en CP-SAT ; une corrélation inter-horaire change la loi du modèle probabiliste ; un stockage ajoute une variable d'état entre les heures. Chacun est un exercice de modélisation à part entière.
+
+## Vérification de parité
+
+Les assertions du jumeau numérique comparent exactement la capacité, les données horaires et les demandes nettes aux valeurs de référence Python : tout écart déclenche une erreur. Pour les quatre couches incomplètes, les marqueurs `null` correspondent aux marqueurs `None` de la source ; ils ne constituent pas des résultats numériques.
+",,,,,,,,194317c0c5836f5c,,,,,,,,,,,,,,,

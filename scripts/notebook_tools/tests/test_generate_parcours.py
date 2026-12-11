@@ -400,6 +400,17 @@ def _parse_duree_to_minutes(s: str) -> int:
     raise ValueError(f"duree_estimee non reconnue: {s!r}")
 
 
+_KERNEL_TWIN_RE = re.compile(r"-(CSharp|FSharp|Rust)\.ipynb$")
+
+
+def _format_minutes_as_duree(minutes: int) -> str:
+    """Inverse of ``_parse_duree_to_minutes`` on the closed enum (``45min``, ``1h``, ``1h15``)."""
+    hours, rest = divmod(minutes, 60)
+    if hours == 0:
+        return f"{rest}min"
+    return f"{hours}h" if rest == 0 else f"{hours}h{rest}"
+
+
 def _expected_total_minutes(manifest, catalog, branch_or_accretion_ids,
                             *, notebook_paths=None):
     """Sum of oracle-parsed minutes for the notebooks in the given groups.
@@ -519,8 +530,13 @@ class TestActuariatManifest:
         catalog_paths = {entry["path"] for entry in catalog}
         selected = [path for group in manifest["branches"] + manifest["accretions"]
                     for path in group["notebooks"]]
+        # Les jumeaux de noyau (C#, Rust, F#) sont des variantes d'une lecon,
+        # pas des lecons : le parcours suit le noyau Python et ne les selectionne
+        # pas (le jumeau C# de DecPyMC-06, #30991, est entre au catalogue par la
+        # regeneration #30616 et a rougi main, #31428).
         dec_pymc = {path for path in catalog_paths
-                    if path.startswith("Probas/DecisionTheory/DecPyMC/")}
+                    if path.startswith("Probas/DecisionTheory/DecPyMC/")
+                    and not _KERNEL_TWIN_RE.search(path)}
 
         assert len(selected) == len(set(selected))
         assert dec_pymc <= set(selected)
@@ -579,13 +595,13 @@ class TestActuariatManifest:
         assert compiled["duration_minutes"] == expected_duration
         assert compiled["known_duration_minutes"] == expected_duration
         assert [len(group["notebooks"]) for group in compiled["groups"]] == [
-            6, 5, 5, 3, *([3] * len(accretions))
+            6, 7, 5, 3, *([3] * len(accretions))
         ]
         assert compiled["groups"][3]["prerequisites"] == ["actuariat"]
         assert [notebook["path"] for notebook in compiled["groups"][3]["notebooks"]] == [
             "GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
             "GameTheory/GameTheory-15d-Shapley-Groupes-Python.ipynb",
-            "GameTheory/GameTheory-17b-Asymmetric-Information-Python.ipynb",
+            "GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17b-Asymmetric-Information-Python.ipynb",
         ]
         assert all(notebook["execution_constraints"] for group in compiled["groups"]
                    for notebook in group["notebooks"])
@@ -610,10 +626,13 @@ class TestActuariatManifest:
         speed_run = ["fondations-probabilistes", "decision-sous-incertitude",
                      "actuariat", "theorie-des-jeux"]
         baseline = _expected_total_minutes(manifest, catalog, speed_run)
-        # +15 min on DecPyMC-02 (45min -> 1h)
+        # +15 min on DecPyMC-02, relative to whatever the catalogue holds now:
+        # a hard-coded target ("45min -> 1h") went inert once the regeneration
+        # #30616 set DecPyMC-02 to 1h itself (#31428).
         target = next(entry for entry in catalog
                       if entry["path"] == "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb")
-        target["duree_estimee"] = "1h"
+        target["duree_estimee"] = _format_minutes_as_duree(
+            _parse_duree_to_minutes(target["duree_estimee"]) + 15)
         after = _expected_total_minutes(manifest, catalog, speed_run)
         assert after == baseline + 15, (
             f"L oracle ne suit pas le catalogue : baseline={baseline}, apres+15min={after}"
@@ -1100,6 +1119,225 @@ class TestAiEngineerManifest:
             f"le vertical n'apporte que {len(own)} carnets propres "
             f"(minimum 30) : il recopie le parcours LLM Engineer au lieu "
             f"de traverser un autre pan de la bibliotheque"
+        )
+
+
+class TestDotnetDeveloperManifest:
+    """Tests pour le manifeste Developpeur .NET (EPIC #29556, cinquième
+    vertical).
+
+    Le constat du 06/12 (#30911) : 606 entrées du catalogue declarent un
+    noyau C# (27 % du cursus) alors que les quatre parcours verticaux n'en
+    proposent que neuf. Ce manifeste prend le probleme par l'autre bout --
+    il n'invente aucun carnet, il assemble ceux qui existent deja.
+
+    Couvre : (a) tous les carnets cites existent sur disque et sont dans le
+    catalogue ; (b) le manifeste compile en 5 branches + 2 detours ; (c) les
+    branches chainent sans cycle ; (d) la duree tient en moins de 50 h ;
+    (e) les branches principales sont du C# et les detours du Python, et le
+    detour n'est pas vide ; (f) la transition de noyau est declaree ;
+    (g) le compiled.json committe reflete la selection COMPLETE.
+    """
+    manifest_path = gp.REPO_ROOT / "docs" / "curriculum" / "dotnet-developer.json"
+
+    def _manifest(self):
+        return json.loads(self.manifest_path.read_text(encoding="utf-8"))
+
+    def _compiled(self):
+        manifest = self._manifest()
+        catalog = _catalog_with_pending_renames(manifest)
+        return gp.compile_parcours(
+            catalog, manifest,
+            [b["id"] for b in manifest["branches"]],
+            [a["id"] for a in manifest["accretions"]],
+        )
+
+    def test_all_selected_notebooks_exist_on_disk(self):
+        manifest = self._manifest()
+        selected = [path for group in manifest["branches"] + manifest["accretions"]
+                    for path in group["notebooks"]]
+        assert len(selected) == len(set(selected)), "chemin duplique dans le manifeste"
+        missing = [p for p in selected
+                   if not (gp.REPO_ROOT / "MyIA.AI.Notebooks" / p).is_file()]
+        assert not missing, f"chemins introuvables sur disque : {missing}"
+
+    def test_all_paths_are_in_catalog(self):
+        """Le manifeste ne reference pas un carnet absent du catalogue.
+
+        Un manifeste indexe des carnets que le catalogue publie ; indexer un
+        orphelin ferait diverger le parcours de `COURSE_CATALOG.generated.json`,
+        dont la regeneration releve d'un autre grain.
+        """
+        manifest = self._manifest()
+        catalog = _catalog_with_pending_renames(manifest)
+        catalog_paths = {entry["path"] for entry in catalog}
+        selected = [path for group in manifest["branches"] + manifest["accretions"]
+                    for path in group["notebooks"]]
+        missing = [p for p in selected if p not in catalog_paths]
+        assert not missing, f"chemins absents du catalogue (regenerer ou drop) : {missing}"
+
+    def test_compiles_five_branches_and_two_detours(self):
+        manifest = self._manifest()
+        branches = [b["id"] for b in manifest["branches"]]
+        accretions = [a["id"] for a in manifest["accretions"]]
+        assert len(branches) == 5
+        assert len(accretions) == 2
+        compiled = self._compiled()
+        assert len(compiled["groups"]) == len(branches) + len(accretions)
+        assert [g["id"] for g in compiled["groups"][:len(branches)]] == branches
+        assert all(group["notebooks"] for group in compiled["groups"]), (
+            "un groupe du parcours est vide")
+
+    def test_branches_chain_without_cycle(self):
+        """Les branches forment une pile : une racine sans prerequis, puis
+        chaque branche ne depend que de branches deja declarees.
+
+        Une pile annoncee dans la description mais absente des `prerequisites`
+        laisserait le generateur rendre un ordre arbitraire ; un cycle le
+        ferait echouer sans dire ou.
+        """
+        manifest = self._manifest()
+        seen: list[str] = []
+        for index, branch in enumerate(manifest["branches"]):
+            if index == 0:
+                assert not branch.get("prerequisites"), (
+                    f"la racine {branch['id']} declare des prerequis")
+            else:
+                assert branch.get("prerequisites"), (
+                    f"la branche {branch['id']} ne chaine sur rien")
+                unknown = [p for p in branch["prerequisites"] if p not in seen]
+                assert not unknown, (
+                    f"{branch['id']} depend de branches non declarees avant "
+                    f"elle : {unknown}")
+            seen.append(branch["id"])
+        for accretion in manifest["accretions"]:
+            assert accretion["branch"] in seen, (
+                f"le detour {accretion['id']} pointe une branche inconnue "
+                f"({accretion['branch']})")
+
+    def test_total_duration_under_50_hours(self):
+        """Le parcours complet tient en moins de 50 h declarees.
+
+        La borne porte sur `known_duration_minutes` et non sur
+        `duration_minutes` : un carnet du parcours (ML-04-Evaluation-CSharp)
+        declare `2h+` dans le catalogue, chaine que le lecteur de duree de
+        `generate_parcours` ne peut pas resoudre, donc le total exact reste
+        inconnu (`duration_minutes: null`). Le test suivant nomme ce carnet
+        et la valeur a normaliser ; ce n'est pas une raison de l'ecarter du
+        parcours, l'evaluation etant le coeur de la branche ML.NET.
+        """
+        compiled = self._compiled()
+        assert compiled["known_duration_minutes"] < 50 * 60, (
+            f"duree declaree {compiled['known_duration_minutes']} min >= 50 h, "
+            f"le parcours n'est plus un itineraire mais une encyclopedie")
+
+    def test_the_one_undatable_notebook_is_named(self):
+        """Un seul carnet n'a pas de duree exploitable, et il est nomme.
+
+        `ML-04-Evaluation-CSharp` declare `2h+` : la valeur est un ordre de
+        grandeur, pas une duree, et le lecteur (`generate_parcours`) refuse
+        de l'inventer. Si cette assertion rougit, deux gestes possibles et
+        aucun autre : soit le catalogue a normalise la valeur -- regenerer
+        `dotnet-developer.compiled.json` et retirer cette assertion ; soit un
+        autre carnet est devenu indatable -- le nommer ici, il n'y a pas de
+        troisieme cas tolere en silence.
+        """
+        compiled = self._compiled()
+        undated = [(group["id"], notebook["path"])
+                   for group in compiled["groups"]
+                   for notebook in group["notebooks"]
+                   if notebook["duration_minutes"] is None]
+        assert undated == [("ml-net", "ML/ML.Net/ML-04-Evaluation-CSharp.ipynb")], (
+            f"carnets sans duree exploitable : {undated}")
+        manifest = self._manifest()
+        catalog = _catalog_with_pending_renames(manifest)
+        entry = next(e for e in catalog
+                     if e["path"] == "ML/ML.Net/ML-04-Evaluation-CSharp.ipynb")
+        assert entry["duree_estimee"] == "2h+", (
+            f"le catalogue declare desormais "
+            f"{entry['duree_estimee']!r} pour ML-04 : regenerer le compiled du "
+            f"parcours et retirer l'exception de ce test")
+
+    def test_main_branches_are_csharp_and_detours_python(self):
+        """Le vertical est en C# par construction : tout carnet de branche
+        principale porte un noyau .NET, tout carnet de detour est du Python.
+
+        La lecture porte sur le noyau REELLEMENT enregistre (cle `kernel` du
+        compiled), jamais sur un prefixe de chemin : `GenAI/SemanticKernel/`
+        heberge indifferemment des carnets Python et C#. Les deux assertions
+        finales rendent le garde non vacu : un parcours qui se dit C# doit en
+        livrer dans chaque branche, et le detour Python doit exister vraiment.
+        """
+        manifest = self._manifest()
+        compiled = self._compiled()
+        branch_ids = {b["id"] for b in manifest["branches"]}
+        families = {
+            group["id"]: {notebook["kernel"].split(" ", 1)[0]
+                          for notebook in group["notebooks"]}
+            for group in compiled["groups"]
+        }
+        wrong = {gid: sorted(fams) for gid, fams in families.items()
+                 if gid in branch_ids and fams != {".NET"}}
+        assert not wrong, (
+            f"branches principales non exclusivement C# : {wrong}")
+        detours = {gid: sorted(fams) for gid, fams in families.items()
+                   if gid not in branch_ids}
+        assert detours == {a["id"]: ["Python"] for a in manifest["accretions"]}, (
+            f"detours qui ne sont pas exclusivement Python : {detours}")
+        empty = [gid for gid, fams in families.items()
+                 if gid in branch_ids and not fams]
+        assert not empty, f"branche principale sans carnet : {empty}"
+
+    def test_kernel_transitions_are_declared(self):
+        """Le parcours traverse .NET puis revient au Python par les detours :
+        la transition est declaree, et la declaration est exacte.
+
+        `assert_kernel_continuity` exige `familles - {Python} <= declared`.
+        Une declaration plus large que le reel (par exemple `["Python"]`
+        ajoute par symetrie) mentirait dans un manifeste publie.
+        """
+        manifest = self._manifest()
+        compiled = self._compiled()
+        families = {notebook["kernel"].split(" ", 1)[0]
+                    for group in compiled["groups"]
+                    for notebook in group["notebooks"]}
+        foreign = families - {"Python"}
+        declared = set(manifest.get("declared_kernel_transitions", []))
+        assert foreign == declared, (
+            f"familles non Python rencontrees {sorted(foreign)} != "
+            f"declarees {sorted(declared)}")
+        assert declared, "declaration vide : la garde ne mordrait sur rien"
+        assert_kernel_continuity(compiled, manifest["declared_kernel_transitions"])
+        with pytest.raises(AssertionError, match="sans déclaration"):
+            assert_kernel_continuity(compiled, [])
+
+    def test_committed_compiled_json_reflects_full_selection(self):
+        """Le `compiled.json` committe doit refleter la selection COMPLETE.
+
+        Le defaut fondateur du pli 1 (revue ai-01 du 2026-10-09) etait un
+        compiled livre sans aucune `--accretion` : la page paraissait
+        complete et les detours manquaient. Le test compare la selection
+        (ids, kinds, prerequis, chemins), pas les champs derives du
+        catalogue, qui bougent avec lui.
+        """
+        manifest = self._manifest()
+        committed = json.loads(
+            (gp.REPO_ROOT / "docs" / "curriculum" / "dotnet-developer.compiled.json")
+            .read_text(encoding="utf-8"))
+        generated = self._compiled()
+
+        def selection(compiled):
+            return [
+                (group["id"], group["kind"], tuple(group["prerequisites"]),
+                 tuple(notebook["path"] for notebook in group["notebooks"]))
+                for group in compiled["groups"]
+            ]
+
+        assert selection(committed) == selection(generated), (
+            "le compiled.json committe ne correspond pas a la selection du "
+            "manifeste : regenerer avec `python scripts/notebook_tools/"
+            "generate_parcours.py --manifest docs/curriculum/dotnet-developer.json`, "
+            "suivi de TOUTES les `--branch` et de TOUTES les `--accretion`"
         )
 
 

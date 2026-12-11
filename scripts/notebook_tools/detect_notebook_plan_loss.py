@@ -439,16 +439,32 @@ def path_exists_at_ref(nb_path: Path, ref: str) -> bool:
     return out.returncode == 0
 
 
-def ref_resolves(ref: str) -> bool:
+def ref_resolves(ref: str, worktree: Path | None = None) -> bool:
     """True si le ref git existe (``git cat-file -e <ref>``). Cf. #8655."""
     try:
         out = subprocess.run(
-            ["git", "cat-file", "-e", ref],
+            ["git", *(["-C", str(worktree)] if worktree else []), "cat-file", "-e", ref],
             capture_output=True, check=False,
         )
     except (FileNotFoundError, OSError):
         return False
     return out.returncode == 0
+
+
+def resolve_base(base_ref: str, head_ref: str | None, worktree: Path) -> str:
+    """Point de branchement du carnet ; a defaut, conserver la base fournie."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(worktree), "merge-base", base_ref, head_ref or "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", check=False,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+        raison = out.stderr.strip() or f"exit {out.returncode}"
+    except (FileNotFoundError, OSError) as exc:
+        raison = str(exc)
+    print(f"[MERGE-BASE] indisponible ({raison}) -- comparaison sur la base fournie {base_ref}", file=sys.stderr)
+    return base_ref
 
 
 def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> dict:
@@ -469,12 +485,20 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
             return {"notebook": str(nb_path), "error": f"head_ref {head_ref} unreadable"}
         head_label = head_ref
 
-    if not ref_resolves(base_ref):
+    worktree = _worktree_root_for(nb_path)
+    if worktree is None or not ref_resolves(base_ref, worktree):
         return {"notebook": str(nb_path), "error": f"base_ref {base_ref} introuvable (ref git invalide)"}
+
+    compare_ref = resolve_base(base_ref, head_ref, worktree)
+    # Si la base a cree le carnet apres la bifurcation, conserver la
+    # comparaison avec sa pointe, comme le detecteur Markdown voisin.
+    if (compare_ref != base_ref and not path_exists_at_ref(nb_path, compare_ref)
+            and path_exists_at_ref(nb_path, base_ref)):
+        compare_ref = base_ref
 
     # Notebook NOUVEAU (absent a la base) : exempt. Cf. detect_md_content_loss.scan_notebook
     # -- meme politique, distinction preservee par path_exists_at_ref.
-    if not path_exists_at_ref(nb_path, base_ref):
+    if not path_exists_at_ref(nb_path, compare_ref):
         head_h = extract_headings(nb_head)
         # Meme jeu de cles de stats que les branches comparees : le render
         # texte de main() indexe base_md_cells/head_md_cells/cell_count_stable
@@ -499,7 +523,7 @@ def scan_notebook(nb_path: Path, base_ref: str, head_ref: str | None = None) -> 
             },
         }
 
-    nb_base = read_notebook_at_ref(nb_path, base_ref)
+    nb_base = read_notebook_at_ref(nb_path, compare_ref)
     if nb_base is None:
         return {"notebook": str(nb_path), "error": f"base_ref {base_ref} unreadable"}
 

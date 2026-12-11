@@ -49,6 +49,12 @@ on:
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/**'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/**'
+      # #29450 : dossier Lean/tests cable dans le run partage (marqueur
+      # CI-EXCLUDED leve). 32 tests verts, 3,9 s, stdlib + pytest seuls ;
+      # `python -I -m pytest` depuis la racine du depot, cwd-independant
+      # (ancres __file__). La suite veille son parent Lean/ (derivation
+      # parent-dir de changed_scripts_tests.py), d'ou ce filtre paths.
+      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/tests/**'
       # #11349 native_decide ratchet rewire (mirror of the push paths above).
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
@@ -106,6 +112,12 @@ on:
       # sans ce chemin, une PR qui ne touche que le harness n'executerait
       # jamais sa suite (le motif #10416 du bloc ArgumentAnalysis).
       - 'MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/**'
+      # #30077 : le module d'equite, son rapport et son test vivent sous
+      # cross-series/ et non sous scripts/** -- sans ces chemins, une PR qui ne
+      # touche qu'eux n'executerait jamais la suite (le motif #10416).
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/app/fairness.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/scripts/fairness_report.py'
+      - 'MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py'
       - 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/tests/**'
       - 'dotnet/GradeBookApp/**'
       # #21104 pli 0 Origami (mirror of the push path above).
@@ -942,17 +954,9 @@ jobs:
             MyIA.AI.Notebooks/QuantConnect/projects/Option-Wheel/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/BitcoinRegimeGate-QC/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/Portfolio-IBKR-Coinbase-Hybrid/paper_harness/tests \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_probe_verdict_absence.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_lean_utils.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_organ_refused.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_reverify_forces_compile.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_persist_organ_refused.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_structural_proof_gate.py \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_mathlib_index.py \
+            MyIA.AI.Notebooks/cross-series/matching-cv/tests/unit/test_fairness.py \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py \

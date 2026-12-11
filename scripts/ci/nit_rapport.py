@@ -2,7 +2,7 @@
 
 #27874 — comme #27881 (la grammaire des marqueurs, `nit_markers.py`), le bloc
 de rapport est extrait pour que l'organe ne grossisse pas : le cliquet de
-taille (`scripts/ci/script_size_ceilings.json`) est epingle, et la cible T5
+taille (`scripts/ci/script_size_ceilings.d/`) est epingle, et la cible T5
 declaree dans la note du plafond — « separer la grammaire des marqueurs,
 l'evaluation et le rapport » — est atteinte ici.
 
@@ -15,7 +15,98 @@ que `mod._BLOB_UNCOMPARABLE` reste lisible par les tests existants.
 Aucun import reseau ici : ce module est pur (formatage + print).
 """
 
+import re
+
 BLOB_UNCOMPARABLE = "uncomparable"
+
+
+# #30341/#30346 — un diff COLLE dans un commentaire n'est pas une phrase.
+#
+# `classify` lit des marqueurs de reserve ; un bloc de correctif ne porte aucun
+# de ces marqueurs, donc l'organe le range dans `unevaluated` et rend `rc=0`.
+# C'est exactement ce qui s'est produit sur les deux `[SAV]` de la lane
+# `astra:CoursIA` : un diff verifie par `git apply --check` cote emetteur,
+# jamais pousse a la tete, et un verdict vert. Le coordinateur a tranche
+# (DM ai-01 du 2026-12-04 19:52Z) : « je ne fusionne pas une phrase que la
+# sortie commitee contredit ».
+#
+# Ce module ne DECIDE pas si le diff est applicable -- il n'a ni arbre ni
+# reseau. Il signale la FORME : un commentaire non evalue qui contient un
+# diff. La regle est ecrite par son faux negatif : une mention en prose
+# (`voir diff --git ...`) ou un bloc fence d'un autre langage ne doivent PAS
+# lever l'avertissement, sinon le signal se noie et plus personne ne le lit.
+_DIFF_FENCE = re.compile(r"^(`{3,}|~{3,})[ \t]*([A-Za-z0-9_+.-]*)[ \t]*$")
+_DIFF_GIT = re.compile(r"^diff --git a/(\S+) b/(\S+)[ \t]*$")
+
+
+def diff_payload_files(body: str) -> list[str]:
+    """Chemins (`b/...`) des diffs colles dans des blocs fences, dedupliques.
+
+    Un bloc compte comme diff si sa PREMIERE ligne non vide commence par
+    `diff --git `. Le fence peut etre ``` ou ```` et porter une info-string
+    (`diff`) : les `[SAV]` de la flotte utilisent quatre backticks pour que
+    le diff puisse lui-meme contenir trois backticks.
+    """
+    files: list[str] = []
+    seen: set[str] = set()
+
+    def _emit(block: list[str]) -> None:
+        first = next((b.strip() for b in block if b.strip()), "")
+        if not first.startswith("diff --git "):
+            return
+        for b in block:
+            g = _DIFF_GIT.match(b)
+            if g and g.group(2) not in seen:
+                seen.add(g.group(2))
+                files.append(g.group(2))
+
+    fence: str | None = None
+    block: list[str] = []
+    for line in (body or "").split("\n"):
+        m = _DIFF_FENCE.match(line)
+        if fence is None:
+            if m:
+                fence, block = m.group(1), []
+            continue
+        if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) \
+                and not m.group(2):
+            _emit(block)
+            fence, block = None, []
+            continue
+        block.append(line)
+    # Un corps tronque (fence jamais referme) ne doit pas rendre le diff
+    # invisible : c'est la forme qu'un copier-coller interrompu produit.
+    if fence is not None:
+        _emit(block)
+    return files
+
+
+def print_diff_warnings(result: dict) -> None:
+    """Avertir, sans rien bloquer, qu'un commentaire non evalue porte un diff.
+
+    `rc` et `blocked` sont inchanges : ce bloc ne participe a aucun verdict.
+    Il dit ce que l'organe ne peut pas dire a la place du relecteur -- le diff
+    est-il DEJA applique a la tete ? Un commentaire anterieur au dernier commit
+    peut avoir ete pousse depuis ; un commentaire posterieur, non.
+    """
+    rows = result.get("diff_payload_warnings") or []
+    if not rows:
+        return
+    print()
+    print(f"  --- A VERIFIER : {len(rows)} commentaire(s) NON EVALUE(S) "
+          f"porte(nt) un diff ---")
+    print("  Un diff colle n'est pas une phrase de levee : cet organe ne")
+    print("  l'evalue pas. Verifier qu'il est APPLIQUE a la tete avant merge.")
+    for r in rows:
+        mark = " [APRES LE DERNIER COMMIT]" if r.get("after_last_commit") else ""
+        n = len(r.get("files") or [])
+        print()
+        print(f"  * {r.get('author')} — {r.get('at')}{mark} : {n} fichier(s)")
+        for f in (r.get("files") or [])[:5]:
+            print(f"      {f}")
+        if n > 5:
+            print(f"      ... (+{n - 5} fichier(s))")
+    print()
 
 
 def ok_line(pr: int, result: dict) -> str:

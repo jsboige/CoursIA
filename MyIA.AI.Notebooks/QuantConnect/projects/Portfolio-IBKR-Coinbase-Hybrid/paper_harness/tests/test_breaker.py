@@ -126,3 +126,24 @@ def test_cycle_cli_passes_the_cash_reserve():
     assert ibkr_cycle._parse(["--cash-reserve", "0.01"]).cash_reserve == 0.01
     with pytest.raises(SystemExit):
         ibkr_cycle._parse(["--cash-reserve", "1.0"])
+
+
+def test_cycle_cli_relative_band_is_off_by_default():
+    pytest.importorskip("ib_insync")
+    from paper_harness import ibkr_cycle
+    from paper_harness.orchestrator import CycleConfig
+
+    assert CycleConfig(signal_to_line={}).band_relative == 0.0
+    assert ibkr_cycle._parse([]).band_relative == 0.0
+    assert ibkr_cycle._parse(["--band-relative", "0.3"]).band_relative == 0.3
+    assert CycleConfig(signal_to_line={}).band_residual is False
+    assert ibkr_cycle._parse([]).band_residual is False
+    assert ibkr_cycle._parse(["--band-residual"]).band_residual is True
+    assert CycleConfig(signal_to_line={}).band_residual_bound is False
+    assert ibkr_cycle._parse([]).band_residual_bound is False
+    assert ibkr_cycle._parse(["--band-residual", "--band-residual-bound"]).band_residual_bound is True
+    with pytest.raises(SystemExit):
+        ibkr_cycle._parse(["--band-residual-bound"])
+    for bad in ("-0.1", "nan", "inf"):
+        with pytest.raises(SystemExit):
+            ibkr_cycle._parse(["--band-relative", bad])

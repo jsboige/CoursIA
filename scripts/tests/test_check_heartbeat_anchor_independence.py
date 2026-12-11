@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import sys
 from pathlib import Path
 
@@ -56,6 +57,10 @@ def fake_api(workflows, runs_by_id, jobs_by_run, files_by_path=None):
 
 def run(monkeypatch, api, advisory_text, tmp_path, runs=3):
     monkeypatch.setattr(chi, "_gh_json", api)
+    # #30592 : le mode de debordement vient d'abord de l'environnement -- une
+    # variable CI_OVERFLOW_LOCAL posee sur la machine du developpeur ne doit
+    # pas changer le verdict d'un test qui exerce le repli API.
+    monkeypatch.delenv("CI_OVERFLOW_LOCAL", raising=False)
     path = tmp_path / "advisory.yml"
     path.write_text(advisory_text, encoding="utf-8")
     verdict = chi.evaluate("o/r", [path], runs, rs.CallStats())
@@ -271,6 +276,7 @@ def test_overflow_mode_is_named_not_inferred(monkeypatch, tmp_path):
         return api(args, token=token, stats=stats)
 
     monkeypatch.setattr(chi, "_gh_json", api_with_var_true)
+    monkeypatch.delenv("CI_OVERFLOW_LOCAL", raising=False)
     path = tmp_path / "advisory.yml"
     path.write_text(ADVISORY, encoding="utf-8")
     verdict = chi.evaluate("o/r", [path], 3, rs.CallStats())
@@ -284,3 +290,104 @@ def test_blind_api_is_unknown_not_red(monkeypatch, tmp_path):
     verdict = run(monkeypatch, api, ADVISORY, tmp_path)
     assert verdict.verdict == "UNKNOWN"
     assert chi.main.__module__ == chi.__name__
+
+
+def _no_leg_api():
+    """Workflow dont l'ancre est 100 % self-hosted : aucune jambe hebergee."""
+    return fake_api(
+        workflows=[wf_entry("A", 11)],
+        runs_by_id={11: [{"id": 1, "event": "pull_request"}]},
+        jobs_by_run={1: [["self-hosted", "coursia-linux"]]},
+        files_by_path={".github/workflows/a.yml": ON_PR},
+    )
+
+
+def _api_with_failing_variable(api):
+    """L'API ne repond pas pour la variable et consigne l'echec, comme le
+    fait `_gh_json` en production (le compteur etait la seule trace)."""
+    def wrapped(args, token=None, stats=None):
+        if args[0].endswith("/actions/variables/CI_OVERFLOW_LOCAL"):
+            stats.record(args[0], 1,
+                         "HTTP 403: Resource not accessible by integration")
+            return None
+        return api(args, token=token, stats=stats)
+    return wrapped
+
+
+def test_overflow_env_wins_over_the_api(monkeypatch, tmp_path):
+    """#30592 : en CI le mode vient du CONTEXTE du workflow. L'API peut
+    repondre faux ou echouer pendant que le contexte dit vrai -- c'est le
+    contexte qui fait foi, c'est lui que GitHub evalue dans les `runs-on`."""
+    monkeypatch.setattr(chi, "_gh_json", _api_with_failing_variable(_no_leg_api()))
+    monkeypatch.setenv("CI_OVERFLOW_LOCAL", "true")
+    path = tmp_path / "advisory.yml"
+    path.write_text(ADVISORY, encoding="utf-8")
+    verdict = chi.evaluate("o/r", [path], 3, rs.CallStats())
+    assert verdict.verdict == "NO_HOSTED_LEG"
+    assert verdict.ci_overflow_local is True
+    assert verdict.ci_overflow_source == "env"
+
+
+def test_overflow_unreadable_is_never_false(monkeypatch, tmp_path):
+    """Cas fondateur #30592 : l'appel REST echoue (lecture en echec en CI
+    pendant un debordement). L'ancien code rendait `False` -- indiscernable
+    d'une variable a false, donc l'exemption #23016 ne se declenchait
+    jamais et le pas sortait en rouge sur toute la duree d'un debordement."""
+    monkeypatch.setattr(chi, "_gh_json", _api_with_failing_variable(_no_leg_api()))
+    monkeypatch.delenv("CI_OVERFLOW_LOCAL", raising=False)
+    path = tmp_path / "advisory.yml"
+    path.write_text(ADVISORY, encoding="utf-8")
+    stats = rs.CallStats()
+    verdict = chi.evaluate("o/r", [path], 3, stats)
+    assert verdict.verdict == "NO_HOSTED_LEG"
+    assert verdict.ci_overflow_local is None
+    assert verdict.ci_overflow_source == "unreadable"
+    assert stats.failed == 1
+    assert "illisible" in chi.render_text(verdict)
+
+
+def test_overflow_env_parsing_is_strict(monkeypatch):
+    """Une valeur presente mais ni true ni false ne se devine pas ; une
+    variable absente du contexte (chaine vide) retombe sur l'API."""
+    monkeypatch.setattr(
+        chi, "_gh_json",
+        lambda args, token=None, stats=None: {
+            "name": "CI_OVERFLOW_LOCAL", "value": "true"})
+    stats = rs.CallStats()
+    assert chi.read_overflow_mode("o/r", stats, env={"CI_OVERFLOW_LOCAL": " True "}) == (True, "env")
+    assert chi.read_overflow_mode("o/r", stats, env={"CI_OVERFLOW_LOCAL": "FALSE"}) == (False, "env")
+    assert chi.read_overflow_mode("o/r", stats, env={"CI_OVERFLOW_LOCAL": "peut-etre"}) == (None, "unreadable")
+    assert chi.read_overflow_mode("o/r", stats, env={"CI_OVERFLOW_LOCAL": ""}) == (True, "api")
+    assert chi.read_overflow_mode("o/r", stats, env={}) == (True, "api")
+
+
+def test_main_reports_the_blind_mode_as_blind_not_red(monkeypatch, tmp_path, capsys):
+    """Aucune jambe ET mode illisible : rc 3 (aveugle), pas rc 1 (rouge) --
+    et l'echec d'appel est rendu dans le JSON (#30592)."""
+    monkeypatch.setattr(chi, "_gh_json", _api_with_failing_variable(_no_leg_api()))
+    monkeypatch.delenv("CI_OVERFLOW_LOCAL", raising=False)
+    path = tmp_path / "advisory.yml"
+    path.write_text(ADVISORY, encoding="utf-8")
+    rc = chi.main(["--advisory", str(path), "--json"])
+    assert rc == 3
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["verdict"] == "NO_HOSTED_LEG"
+    assert payload["ci_overflow_local"] is None
+    assert payload["ci_overflow_source"] == "unreadable"
+    assert payload["call_failures"][0]["rc"] == 1
+    assert "variables/CI_OVERFLOW_LOCAL" in payload["call_failures"][0]["endpoint"]
+
+
+def test_linux_advisory_passes_the_overflow_context_and_maps_blind_to_warning():
+    """#30592 : le defaut etait un CABLAGE, pas une logique -- le pas doit
+    alimenter l'organe par le contexte du workflow, et traiter le rc 3
+    comme un avertissement, jamais comme un rouge."""
+    root = Path(__file__).resolve().parents[2]
+    text = (root / ".github/workflows/linux-runner-starvation-advisory.yml").read_text(
+        encoding="utf-8")
+    marker = "- name: Verifier que le heartbeat a une jambe GitHub-hosted (#23195)"
+    assert text.count(marker) == 1
+    step = text.split(marker, 1)[1]
+    assert "CI_OVERFLOW_LOCAL: ${{ vars.CI_OVERFLOW_LOCAL }}" in step
+    assert '"$rc" -eq 3' in step
+    assert "::warning::" in step

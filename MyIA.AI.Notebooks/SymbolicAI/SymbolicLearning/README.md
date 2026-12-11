@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SymbolicLearning
-pedagogical_count: 28
-breakdown: SymbolicLearning=28
-maturity: BETA=26, ALPHA=2
+pedagogical_count: 29
+breakdown: SymbolicLearning=29
+maturity: BETA=27, ALPHA=2
 -->
 
 ## Découverte — apprendre à partir de connaissances, pas seulement de données
@@ -80,7 +80,7 @@ Un README de série se lit à plusieurs vitesses : le parcours par les numéros 
 | 06 | [Moteurs ILP modernes : Aleph, Metagol, Popper et dILP](SL-06-ModernILP-Python.ipynb) · [jumeau C#](SL-06-ModernILP-CSharp.ipynb) | Faire tourner les moteurs réels sur une même tâche récursive, distinguer leurs paradigmes (entailment inverse, méta-interprétation, contraintes, descente de gradient), lire l'invention de prédicats auxiliaires, et choisir un moteur selon la tâche (exactitude symbolique ou robustesse au bruit). | Licence · carnet 04 | — |
 | 07 | [Intégration neuro-symbolique](SL-07-NeuroSymbolic-Python.ipynb) | Rendre la logique différentiable : t-normes et t-conormes, prédicats neuronaux, un mini DeepProbLog, puis la vraie bibliothèque LTNtorch ; les règles guident l'entraînement et la satisfaction des formules se lit dans la perte. | Licence · carnets 01 à 05, intuition des réseaux de neurones | — |
 | 08 | [ILP moderne et knowledge graphs](SL-08-KnowledgeGraphs-ILP-Python.ipynb) · [jumeau C#](SL-08-KnowledgeGraphs-ILP-CSharp.ipynb) | Extraire des règles d'un graphe de connaissances RDF (rdflib) à la manière d'AMIE (support, confiance, confiance PCA), les valider, les appliquer pour compléter le graphe, et recouper le résultat par un chaînage avant Datalog sous clingo. | Licence · carnet 04, rudiments de RDF | — |
-| 09 | [LLMs et apprentissage symbolique : génération et vérification d'hypothèses](SL-09-LLM-SymbolicLearning-Python.ipynb) | Utiliser un LLM comme proposeur d'hypothèses : vérification formelle des règles proposées, retour des erreurs pour une nouvelle génération, pipeline complet des exemples aux règles validées ; comparer le prompt direct au raisonnement pas à pas et mesurer la stabilité des règles d'une exécution à l'autre. | Licence · carnets 01 à 04, notions de LLM | — |
+| 09 | [LLMs et apprentissage symbolique : génération et vérification d'hypothèses](SL-09-LLM-SymbolicLearning-Python.ipynb) · [jumeau C#](SL-09-LLM-SymbolicLearning-CSharp.ipynb) | Utiliser un LLM comme proposeur d'hypothèses : vérification formelle des règles proposées, retour des erreurs pour une nouvelle génération, pipeline complet des exemples aux règles validées ; comparer le prompt direct au raisonnement pas à pas et mesurer la stabilité des règles d'une exécution à l'autre. | Licence · carnets 01 à 04, notions de LLM | — |
 | 10 | [Apprentissage actif d'automates (L* d'Angluin)](SL-10-ActiveAutomataLearning-Python.ipynb) · [jumeau C#](SL-10-ActiveAutomataLearning-CSharp.ipynb) | Apprendre un automate sans voir sa table : L* pose des requêtes d'appartenance et d'équivalence à un oracle, tient une table d'observation fermée et consistante et converge vers l'automate minimal (Myhill-Nerode) ; variations Maler-Pnueli et Rivest-Schapire, puis oracle bruité, où l'agrégation de plusieurs observations récupère le langage. | Licence · carnets 01 et 03 | — |
 | 11 | [Capstone : un pipeline neuro-symbolique de bout en bout](SL-11-Capstone-NeuroSymbolic-Python.ipynb) | Assembler la série en un pipeline : extraction de triplets par un LLM, oracle de validation symbolique, graphe de connaissances, mining de règles, chaînage avant avec provenance, confrontation du LLM seul au graphe raisonné. Un exercice rejoue le poison, un fait faux accepté par l'oracle, et le bloque par une contrainte de cardinalité. | Licence · carnets 01 à 10 | — |
 | 12 | [Differentiable Logic Gate Networks](SL-12-DifferentiableLogicGateNetworks-Python.ipynb) | Remplacer les neurones par des portes logiques différentiables (bibliothèque difflogic), entraîner par descente de gradient, discrétiser en un circuit booléen pur et l'évaluer sur MNIST en 20 × 20 pixels. | Recherche · PyTorch | [Synthèse spectrale, reproduction](#autour-de-12--synthèse-spectrale-et-reproduction) |

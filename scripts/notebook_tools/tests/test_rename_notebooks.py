@@ -216,6 +216,37 @@ class TestHistoryAndCatalogScannedOut(unittest.TestCase):
             plan = rn.scan_referents(_forms(), repo)
             self.assertEqual(sorted(plan.rewrites), ["docs/reference/live.md"])
 
+    def test_le_registre_des_renommages_n_est_pas_reecrit(self):
+        """#31009 : le REGISTRE est l'historique du geste. Le marqueur
+        ``docs/reference/rename-ledger.d`` couvrait une forme DIRECTOIRE qui
+        n'existe pas a l'arbre ; le registre lui-meme est un FICHIER
+        (``docs/reference/rename-ledger.tsv``) et n'etait pas exclu. Sa ligne
+        porte l'ancien nom ET le nouveau -- l'ancien nom y est un fait passe,
+        pas un nom a mettre a jour."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, rn.LEDGER_RELPATH,
+                   f"{OLD}\t{OLD.replace('S-01-Alpha', 'S-01-Alpha-Python')}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "ledger")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn(rn.LEDGER_RELPATH, plan.rewrites)
+
+    def test_les_rapports_dates_figes_ne_sont_pas_reecrits(self):
+        """#31009 : ``docs/transients`` porte des rapports DATE et FIGES ; ils
+        citent les noms de carnets tels qu'ils s'appelaient le jour de l'audit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write(repo, "docs/transients/2026-08-13-audit.md", f"voir {OLD}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "transient")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertNotIn("docs/transients/2026-08-13-audit.md", plan.rewrites)
+
     def test_history_marker_must_be_a_directory_not_the_file(self):
         self.assertTrue(rn._is_history("docs/archive/sub/x.md"))
         self.assertFalse(rn._is_history("docs/archive.md"))
@@ -599,6 +630,50 @@ class TestNoyauRust(unittest.TestCase):
         self.assertEqual(
             rn.target_violation("Tweety-05b-Rust-Argumentation-Rust.ipynb"),
             "mot de noyau en infixe du titre")
+
+
+class TestNoyauDiaTts(unittest.TestCase):
+    """#31009 : l'environnement python `dia-tts` etait un NOYAU HORS TABLE.
+    `kernel_to_suffix` renvoyait None, `--propose` ecrivait « A TRANCHER »
+    et la regle de padding etait sautee : le carnet ne pouvait pas se nommer
+    canoniquement, et la garde de coherence ne le controlait pas
+    (`unknown_kernel`, verdict `info`). Arbitrage (voie 2) : l'environnement
+    entre dans la table des familles python des DEUX organes."""
+
+    def test_le_noyau_dia_tts_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("dia-tts"), "python")
+        self.assertEqual(rn.kernel_to_suffix("DIA-TTS"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le carnet de l'arbre : `Audio-02-8-Expressive-TTS-Python.ipynb`.
+        # Le zero-pad de l'ORDINAL DE SERIE ne s'applique que si la serie
+        # franchit 9 dans le meme dossier (`pad_ordinal`) : le tri
+        # lexicographique doit rester correct. La serie Audio va jusqu'a 13.
+        self.assertEqual(
+            rn.canonical_target("Audio-02-8-Expressive-TTS-Python.ipynb", "python"),
+            "Audio-02-8-Expressive-TTS-Python.ipynb")
+        self.assertEqual(
+            rn.canonical_target("Audio-02-8-Expressive-TTS-Python.ipynb",
+                                "python", pad_ordinal=True),
+            "Audio-02-08-Expressive-TTS-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation("Audio-02-08-Expressive-TTS-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+                            "Audio-02-8-Expressive-TTS-Python.ipynb",
+                      _nb([_md("Base.")], kernelspec="dia-tts"))
+            # Un carnet d'ordinal 13 dans le MEME dossier : la serie franchit
+            # 9, donc l'ordinal a un chiffre est zero-padde (02-08).
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/"
+                            "Audio-02-13-Foo-Python.ipynb",
+                      _nb([_md("Base.")], kernelspec="python3"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/Audio/02-Advanced", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("Audio-02-08-Expressive-TTS-Python.ipynb", table)
 
 
 class TestCodeCellNeverRewritten(unittest.TestCase):
@@ -1087,7 +1162,8 @@ class TestTwoCommitDiscipline(unittest.TestCase):
             try:
                 with mock.patch.object(rn, "run_organs", return_value=0):
                     rc = rn.main(["--mapping", str(tsv), "--apply",
-                                 "--lane", "test-lane"])
+                                 "--lane", "test-lane",
+                                 "--ledger-slug", "test-slug"])
             finally:
                 os.chdir(cwd)
             self.assertEqual(rc, 0)
@@ -1099,11 +1175,15 @@ class TestTwoCommitDiscipline(unittest.TestCase):
             c2 = _git(repo, "diff", "--name-status", "HEAD~1", "HEAD")
             self.assertNotIn(f"R100\t{OLD}\t{NEW}", c2)
             self.assertIn("M\tMyIA.AI.Notebooks/S/README.md", c2)
-            self.assertIn("A\tdocs/reference/rename-ledger.tsv", c2)
+            # #30717 : un fichier par deplacement, jamais le fichier gele
+            self.assertIn("A\tdocs/reference/rename-ledger.d/", c2)
+            self.assertNotIn("A\tdocs/reference/rename-ledger.tsv", c2)
             # le notebook renomme n'est PAS re-serialise au commit 2
             self.assertNotIn(f"M\t{NEW}", c2)
             # le registre porte la paire et la lane
-            ledger = (repo / rn.LEDGER_RELPATH).read_text(encoding="utf-8")
+            written = list((repo / "docs/reference/rename-ledger.d").glob("*-test-slug.tsv"))
+            self.assertEqual(len(written), 1)
+            ledger = written[0].read_text(encoding="utf-8")
             self.assertIn(f"{OLD}\t{NEW}", ledger)
             self.assertIn("test-lane", ledger)
 
@@ -1336,20 +1416,33 @@ class TestRebaseHelper(unittest.TestCase):
     def test_append_ledger_repares_a_missing_trailing_newline(self):
         """#16231 : une entree ajoutee a un registre qui ne finit pas par un
         saut de ligne serait concatenee a la derniere, qui deviendrait
-        illisible pour tout lecteur."""
+        illisible pour tout lecteur.
+
+        #30717 : le registre ecrit est desormais le fichier du deplacement
+        sous `rename-ledger.d/` ; le fichier gele n'est jamais touche."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             _init_repo(repo)
-            ledger = repo / rn.LEDGER_RELPATH
-            ledger.parent.mkdir(parents=True, exist_ok=True)
-            ledger.write_text(
+            frozen = repo / rn.LEDGER_RELPATH
+            frozen.parent.mkdir(parents=True, exist_ok=True)
+            frozen.write_text(
                 "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane",
                 encoding="utf-8", newline="")
-            rn.append_ledger([("C", "D")], "lane-x", repo)
-            lines = ledger.read_text(encoding="utf-8").splitlines()
+            target = repo / rn.LEDGER_DIR_RELPATH / "2026-12-06-x.tsv"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane",
+                encoding="utf-8", newline="")
+            rn.append_ledger([("C", "D")], "lane-x", repo,
+                             slug="x", date="2026-12-06")
+            lines = target.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 3)
             self.assertEqual(lines[1], "A\tB\t2026-11-11\tlane")
             self.assertTrue(lines[2].startswith("C\tD\t"))
+            # le fichier gele est reste intact, saut de ligne final compris
+            self.assertEqual(
+                frozen.read_text(encoding="utf-8"),
+                "ancien\tnouveau\tdate\tlane\nA\tB\t2026-11-11\tlane")
 
 
 class TestPropose(unittest.TestCase):

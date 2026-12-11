@@ -29,9 +29,10 @@ Deux decisions de conception, toutes deux mesurees.
   O3 phrase        -> l'issue DECLARE-t-elle la creation ?
 
 O2 ne declare « absent » que si le nom cite n'est dans le depot SOUS AUCUN
-nom : le registre des renommages (`docs/reference/rename-ledger.tsv`) est
-consulte, parce qu'un carnet renomme existe deja sous son nouveau nom
-(#24887). Un registre absent ne change rien.
+nom : le registre des renommages (`docs/reference/rename-ledger.tsv` puis
+`docs/reference/rename-ledger.d/`, #30717) est consulte, parce qu'un carnet
+renomme existe deja sous son nouveau nom (#24887). Un registre absent ne
+change rien.
 
 Un VETO de reparation (audit, correction, renumerotation, collision, prose)
 l'emporte sur les trois : un grain de reparation n'est JAMAIS ecarte. Le sens
@@ -135,6 +136,13 @@ import sys
 from collections.abc import Iterable, Sequence
 from functools import lru_cache
 
+# Registre des renommages, lecteur partage (#30717) : fichier gele +
+# `docs/reference/rename-ledger.d/*.tsv`.
+_NOTEBOOK_TOOLS_DIR = pathlib.Path(__file__).resolve().parents[1] / "notebook_tools"
+if str(_NOTEBOOK_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_NOTEBOOK_TOOLS_DIR))
+import rename_ledger_io  # noqa: E402
+
 VERDICT_CREATION = "creation"
 VERDICT_REPAIR = "repair"
 VERDICT_NEUTRAL = "neutre"
@@ -225,36 +233,31 @@ def _tokens(text: str) -> list[str]:
 # desormais comme cela ». Sans lui, un grain qui cite le nom d'un carnet
 # renomme est pris pour une creation de carnet neuf : le carnet existe, mais
 # sous un autre nom (#24887).
-LEDGER_RELPATH = "docs/reference/rename-ledger.tsv"
+LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 
 
 @lru_cache(maxsize=8)
 def _rename_ledger(root: str) -> tuple[tuple[str, str], ...]:
     """Les couples (ancien chemin, nouveau chemin) du registre de renommage.
 
-    Le registre est un TSV `ancien / nouveau / date / lane`. Un registre
+    Le registre est un TSV `ancien / nouveau / date / lane`, porte par le
+    fichier gele et le repertoire `rename-ledger.d/` (lecteur partage
+    `scripts/notebook_tools/rename_ledger_io.py`, #30717). Un registre
     absent, illisible ou sans ligne exploitable donne une table VIDE : aucun
     renommage n'est alors resolu et le classement garde exactement le
     comportement d'avant. Aucune invention, aucune tolerance.
     """
-    path = pathlib.Path(root) / LEDGER_RELPATH
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        rows = rename_ledger_io.iter_rows(root)
+        out: list[tuple[str, str]] = []
+        for row in rows:
+            if not row.ancien or not row.nouveau or row.ancien == row.nouveau:
+                continue
+            if not (row.ancien.endswith(".ipynb") and row.nouveau.endswith(".ipynb")):
+                continue
+            out.append((row.ancien, row.nouveau))
     except Exception:  # noqa: BLE001 - registre absent = aucune resolution
         return ()
-    out: list[tuple[str, str]] = []
-    for index, line in enumerate(lines):
-        parts = line.split("\t")
-        if len(parts) < 2:
-            continue
-        old, new = parts[0].strip(), parts[1].strip()
-        if index == 0 and old.lower() in ("ancien", "old"):
-            continue  # en-tetes
-        if not old or not new or old == new:
-            continue
-        if not (old.endswith(".ipynb") and new.endswith(".ipynb")):
-            continue
-        out.append((old, new))
     return tuple(out)
 
 

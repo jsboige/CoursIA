@@ -167,30 +167,133 @@ jobs:
       - name: Regenerate catalog (.json + .md) + README markers
         run: |
           set -euo pipefail
-          # No --json-only here: refresh BOTH root artifacts (.json AND .md).
-          # --git-tracked-only keeps CI output deterministic (ignores untracked).
-          python scripts/notebook_tools/generate_catalog.py --git-tracked-only
-          python scripts/notebook_tools/expand_catalog_markers.py
-          # Health dashboard (#4210 acceptance #4): derive
-          # docs/archive/reference/HEALTH_DASHBOARD.md from the freshly-regenerated
-          # catalog so it never drifts again (See #7422, #9982).
-          python scripts/notebook_tools/generate_health_dashboard.py
-          # Learning paths (parcours, #7422): derive the 5 curriculum pages
-          # under docs/curriculum/ from the freshly-regenerated catalog so
-          # they never drift again (See #7422).
-          python scripts/notebook_tools/generate_parcours.py
-          # `_quarto.yml` `project.render`: same defect class as the catalogue
-          # -- a generated file that drifts on `main` because nothing refreshes
-          # it on a cadence. Owned by THIS automation since #19901 (arbitration
-          # ai-01, review 5469480925): a per-PR guard cannot guarantee
-          # freshness, it reads the PR head tree and never sees the merge, so
-          # it was made advisory instead of mandatory.
-          python scripts/ci/regen_quarto_render.py
-          # Translation golden set (#22216, review 2026-10-26): FR/EN pair
-          # index -- same defect class as the catalogue, drift enters through
-          # any merge that adds or removes a pair. The per-PR guard is
-          # ADVISORY (TRANCHE26), freshness is owned here.
-          python scripts/translation/build_golden_set.py
+          BRANCH="chore/catalog-refresh-pending"
+
+          # Every artifact generator of the delivery in one function: the
+          # re-root loop below may have to run the whole set more than once.
+          regen() {
+            # No --json-only here: refresh BOTH root artifacts (.json AND .md).
+            # --git-tracked-only keeps CI output deterministic (ignores untracked).
+            python scripts/notebook_tools/generate_catalog.py --git-tracked-only
+            python scripts/notebook_tools/expand_catalog_markers.py
+            # Health dashboard (#4210 acceptance #4): derive
+            # docs/archive/reference/HEALTH_DASHBOARD.md from the freshly-regenerated
+            # catalog so it never drifts again (See #7422, #9982).
+            python scripts/notebook_tools/generate_health_dashboard.py
+            # Learning paths (parcours, #7422): derive the 5 curriculum pages
+            # under docs/curriculum/ from the freshly-regenerated catalog so
+            # they never drift again (See #7422).
+            python scripts/notebook_tools/generate_parcours.py
+            # `_quarto.yml` `project.render`: same defect class as the catalogue
+            # -- a generated file that drifts on `main` because nothing refreshes
+            # it on a cadence. Owned by THIS automation since #19901 (arbitration
+            # ai-01, review 5469480925): a per-PR guard cannot guarantee
+            # freshness, it reads the PR head tree and never sees the merge, so
+            # it was made advisory instead of mandatory.
+            python scripts/ci/regen_quarto_render.py
+            # Translation golden set (#22216, review 2026-10-26): FR/EN pair
+            # index -- same defect class as the catalogue, drift enters through
+            # any merge that adds or removes a pair. The per-PR guard is
+            # ADVISORY (TRANCHE26), freshness is owned here.
+            python scripts/translation/build_golden_set.py
+          }
+
+          # Re-root guard (#28962). The job spends tens of minutes between the
+          # Prepare step and the push (runner queue, full checkout, pip). If
+          # `main` advances in that window, the head about to be pushed is a
+          # child of an older main; whenever the advance touched a generated
+          # file (`_quarto.yml`, `docs/curriculum/*.md`, the catalogue, a README
+          # marker) the PR is CONFLICTING the instant it is pushed -- and a
+          # conflicting PR gets NO `pull_request` workflow run, because those
+          # run on the merge ref GitHub cannot build. The required `PR gate`
+          # then does not exist at the head.
+          #
+          # Measured 2026-12-05, delivery PR #30616: head `705e411ec9` pushed
+          # 18:39:47Z from base `7febc74a` (main at 17:03Z) while main already
+          # carried `c8fd01d989` (18:36Z, `_quarto.yml`). Result:
+          # `actions/runs?head_sha=705e411` = 0 run, and the stale-gate sweep
+          # posted `PR gate: FAIL -- platform did not deliver: no always-on
+          # check observed` (#9858). The delivery then waits for a human on a PR
+          # that cannot satisfy its own required check; the freshness organ
+          # (`check_catalog_freshness.py --delivery`) stays rc=1 meanwhile.
+          #
+          # Regenerate on the fresh base instead of rebasing the bot commit
+          # (same reason as #10373: that commit is a materialized view, there is
+          # no curated state to preserve). Bounded to three attempts, then a
+          # NAMED failure.
+          #
+          # AMENDMENT 2026-12-09 (lane myia-ai-01:CoursIA-2, issue #28962) :
+          # the condition "main did not move during the regeneration" is
+          # UNREACHABLE at the fleet's merge velocity, and it is what kills
+          # the cron. Measured on origin/main : 534 commits between 2026-12-05
+          # and 2026-12-09 (median gap 4 min), so P(no commit in a 30-min
+          # window) = 9 % ; the measured regeneration window is ~30 min per
+          # attempt (runs 47649563735, 47651763317, 47837830035 : three
+          # attempts, 1 h 34 min, exit 1 on the third). The three attempts
+          # were not a safety net but a countdown : the delivery could not
+          # succeed, and the catalogue on main froze (last generation
+          # 2026-12-04).
+          #
+          # The condition is replaced by TWO measures taken on the CURRENT
+          # main, each answering the question that actually matters:
+          #
+          #   (a) MERGEABILITY -- does the delivery merge cleanly with the
+          #       current main? A conflict is the only case in which the push
+          #       produces a conflicting PR, hence a PR with no
+          #       `pull_request` run and therefore no required `PR gate`
+          #       (#28962, measured 2026-12-05).
+          #   (b) NO PHANTOM -- does the delivery publish a path that the
+          #       current main has deleted or renamed? Those are the 142
+          #       "chemins fantomes" of the audit of 2026-12-08 ; additions
+          #       and modifications do not create a phantom, a deletion does.
+          #
+          # A movement of main that satisfies both is ACCEPTED : the delivery
+          # is then stale by the commits of the window, which the next run
+          # corrects -- a bounded, DECLARED staleness instead of no delivery
+          # at all. The merge probe is `git merge-tree --write-tree` (a
+          # three-way merge of the delivery into the current main ; exit 0
+          # clean, 1 conflict, 128+ unusable). The phantom probe is the
+          # freshness organ in its new `--revision` mode, which reads the TWO
+          # exports (JSON and Markdown) against the tree of that revision.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            base="$(git rev-parse origin/main)"
+            git checkout -f -B "$BRANCH" "$base"
+            regen
+            git fetch origin main
+            head="$(git rev-parse origin/main)"
+            if [ "$head" = "$base" ]; then
+              echo "::notice title=Catalog::regenerated on $base, still current after generation (attempt $attempt/3)"
+              break
+            fi
+
+            # (a) Mergeability probe. `git stash create` snapshots the
+            # regenerated tree WITHOUT touching the index nor the working
+            # tree (the commit step below stages its own list, untouched).
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            probe="$(git stash create "sonde de fusion (temporaire)" 2>/dev/null || true)"
+            merge_rc=0
+            if [ -n "$probe" ]; then
+              git merge-tree --write-tree "$probe" "$head" >/dev/null 2>&1 || merge_rc=$?
+            fi
+
+            # (b) Phantom probe -- the two exports, against the current main.
+            # An unmeasurable probe (exit 2) is a failure, not a clean bill :
+            # the guard is fail-CLOSED, like everywhere else in this repo.
+            phantom_rc=0
+            python scripts/ci/check_catalog_freshness.py --revision "$head" || phantom_rc=$?
+
+            if [ "$merge_rc" -eq 0 ] && [ "$phantom_rc" -eq 0 ]; then
+              echo "::notice title=Catalog::main moved during the regeneration (${base} -> ${head}) but the delivery merges cleanly and publishes no phantom path -- delivered ; it is stale by the commits of the window, and the next run corrects it."
+              break
+            fi
+            echo "::warning title=Catalog base moved::main advanced from $base to $head during regeneration (merge_rc=$merge_rc, phantom_rc=$phantom_rc) -- re-rooting (attempt $attempt/3)"
+            if [ "$attempt" = "3" ]; then
+              echo "::error title=Catalog base unstable::after three regeneration attempts the delivery still conflicts with the current main (merge_rc=$merge_rc) or publishes a phantom path (phantom_rc=$phantom_rc) -- re-run this workflow."
+              exit 1
+            fi
+          done
 
       # Le graphe du cursus est un artefact dérivé du catalogue, validé par
       # SHACL. Étape à part : un export refusé par les formes est nommé dans

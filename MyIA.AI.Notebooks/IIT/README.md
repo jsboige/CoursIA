@@ -39,7 +39,7 @@ Trois vitesses, selon d'où vous arrivez :
 | # | Notebook | Ce qu'on y apprend | Durée |
 |---|----------|---------|-------|
 | 1 | [IIT-01-IntroToPyPhi-Python](IIT-01-IntroToPyPhi-Python.ipynb) | Réseau XOR 3-nœuds : TPM, calcul de Φ, CES, états inaccessibles, causation, complexe majeur | 60-90 min |
-| 2 | [IIT-02-AdvancedTopics-Python](IIT-02-AdvancedTopics-Python.ipynb) | MIP et bipartitions, répertoires cause-effet, MICE, big Φ sur réseau 4-nœuds, coarse-graining | 60-90 min |
+| 2 | [IIT-02-AdvancedTopics-Python](IIT-02-AdvancedTopics-Python.ipynb) · [jumeau C#](IIT-02-AdvancedTopics-CSharp.ipynb) | MIP et bipartitions, répertoires cause-effet, MICE, big Φ sur réseau 4-nœuds, coarse-graining | 60-90 min |
 | 3 | [IIT-03-CoarseGrainingMacroPhi-Python](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) | Module `pyphi.macro` : information efficace (Hoel), énumération des regroupements, comparaison Φ micro/macro, causal emergence | 45-60 min |
 | 4 | [IIT-04-Le-Probleme-de-Frontiere-Python](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) | Le problème de frontière : faire varier le découpage du même substrat, maximiseur de Φ, complexe majeur (`major_complex`), double dissociation Φ vs EI | 45-60 min |
 | 5 | [IIT-05-Lentilles-et-Dissociations-Python](IIT-05-Lentilles-et-Dissociations-Python.ipynb) | Six théories de la conscience (GWT, GNW, FEP, AST, SMT, HOT) comme mesures exécutables sur un même substrat : dissociation accès vs autoréférence, orthogonalité AST/SMT, contre-claim FEP | 60-75 min |
@@ -47,6 +47,7 @@ Trois vitesses, selon d'où vous arrivez :
 | 7 | [IIT-07-Integration-Par-Coupes-Lean](IIT-07-Integration-Par-Coupes-Lean.ipynb) | Marche 1 de l'escalier Lean du lake `iit_lean` : coupe et motifs (`projT`/`projF`), verdict relationnel `cutIndep`/`decomposable`/`integrated`, `product_decomposable` instancié sur un système concret, la butée du broadcast | 45-60 min |
 | 8 | [IIT-08-Parite-De-Bout-En-Bout-Lean](IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb) | Marche 2 de l'escalier Lean du lake `iit_lean` : la parité comme outil calculé (récurrence tête + queue, cas `n = 0`), les faits tout-faux / tout-vrai généralisés par les lemmes du lake, le bit unique et l'état constant — puis le système `broadcast` et ses orbites sur les 8 états de n = 3 (point fixe en un pas) | 45-60 min |
 | 9 | [IIT-09-Capstone-Integre-et-Trivial-Lean](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) | Marche 3, capstone de l'escalier Lean du lake `iit_lean` : le défaut cardinal mesuré par énumération (2 pour le broadcast, 0 pour l'identité), le mécanisme du théorème B compté sur les 8 états, le couple B + C réuni en théorèmes, et la mise en regard bornée avec les Φ de IIT-06-L — le grade honnête du proxy | 45-60 min |
+| 10 | [IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python](IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb) | Le modèle bouclé en miniature : le même bloc jouet de 4 nœuds, mesuré avec PyPhi en CPU — substrat récurrent (cycle fermé, Φ > 0) contre calcul déplié en T passes (DAG feed-forward, Φ = 0) ; brique 1 de l'issue #29816 (F-Lens indexée par (couche, passe)) | 45-60 min |
 
 ## Parcours recommandés
 
@@ -94,6 +95,7 @@ pour qui veut le couple énoncé formellement, et ne s'intercale pas entre 8 et 
 | Focus moitié formelle | Notebook 6 puis 7 (l'objection Aaronson : mesurée en Φ_DM/PyPhi, puis énoncée en Lean — première marche de l'escalier du lake `iit_lean`) |
 | Focus le couple qui a mordu IIT | Notebook 7 puis 8b — la variante qui porte les théorèmes (la coupe et le verdict, puis le broadcast : B intégré pour toute coupe + C à dynamique triviale, l'artefact du proxy mis en équation) |
 | Focus escalier Lean complet | Notebook 7 puis 8, puis 9 — les trois marches assemblées : le verdict, l'outil parité et son système, puis le capstone qui mesure le défaut cardinal et réunit B et C. 8b peut tenir la place de 8 (variante optionnelle) sans changer la suite |
+| Focus modèles bouclés | Notebook 2 puis 10 (l'organe `sia`/`ces` d'IIT-02, puis le contraste récurrent/déplié qui fonde l'instrumentation d'un LLM bouclé — issue #29816) |
 
 ### Parcours d'apprentissage
 
@@ -130,7 +132,7 @@ Le sixième notebook exécute l'échange Aaronson/Tononi de mai 2014 des deux c�
 Quatre directions que le parcours linéaire ne fait que traverser, chacune avec sa porte d'entrée déjà dans ce README :
 
 - **La controverse Aaronson, en trois jambes.** L'échange de mai 2014 se lit d'abord **mesuré** — [IIT-06](IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb) exécute Φ_DM sur corps finis (Vandermonde, le hack W) et PyPhi (grille XOR au Φ maximal, réseau « riche » à Φ nul) — puis **énoncé** — [IIT-08b](IIT-08b-Parite-et-Broadcast-Lean.ipynb) porte les théorèmes B (intégré pour toute coupe) et C (dynamique triviale) — puis **compté** — [IIT-09](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb) mesure le défaut cardinal par énumération et réunit le couple sur le même objet. Le lake [`iit_lean`](iit_lean/README.md) en est la source formelle.
-- **Le débat empirique des théories rivales.** Les six lentilles d'[IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) opèrent sur substrat jouet ; le pont falsifiable IIT ↔ GWT l'exécute sur traces réelles de LLM : [ICT-24](ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb) conclut à une dissociation — pics d'intégration et événements d'ignition workspace non co-localisés sur S4. La section « Portée scientifique et débats » ci-dessous cadre le même débat côté théorie.
+- **Le débat empirique des théories rivales.** Les six lentilles d'[IIT-05](IIT-05-Lentilles-et-Dissociations-Python.ipynb) opèrent sur substrat jouet ; le pont falsifiable IIT ↔ GWT l'exécute sur traces réelles de LLM : [ICT-24](ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) conclut à une dissociation — pics d'intégration et événements d'ignition workspace non co-localisés sur S4. La section « Portée scientifique et débats » ci-dessous cadre le même débat côté théorie.
 - **L'échelle et l'émergence.** [IIT-03](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) examine honnêtement la *causal emergence* de Hoel — quand et pourquoi le Φ macro ne dépasse le Φ micro que sur des réseaux probabilistes ; [IIT-04](IIT-04-Le-Probleme-de-Frontiere-Python.ipynb) déplace la question vers la frontière (Φ vs EI selon le découpage du même substrat) ; l'annexe « Ponts causaux » relie le même geste à Pearl : l'information effective se mesure sous distribution d'intervention, c'est-à-dire sous `do`.
 - **La moitié formelle, pour qui veut les théorèmes.** L'escalier Lean se monte marche par marche — la coupe et le verdict relationnel ([IIT-07](IIT-07-Integration-Par-Coupes-Lean.ipynb)), la parité et le broadcast ([IIT-08](IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb), ou sa variante [IIT-08b](IIT-08b-Parite-et-Broadcast-Lean.ipynb) qui porte les théorèmes), le capstone ([IIT-09](IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb)) — sans Mathlib, kernel `lean4-wsl`.
 
@@ -350,6 +352,22 @@ Marche 3 — le capstone de l'escalier du lake [`iit_lean`](iit_lean/README.md) 
 | Grade honnête | Ce que le proxy ne capture pas : ni information effective sous perturbation, ni MIP, ni valeur numérique de Φ ; la source est un billet de blog (2014), le lake crée l'objet formel |
 | Exercices | le défaut de l'identité sur l'autre coupe, le système constant (image singleton), la question laissée ouverte — un intégré à dynamique riche ? |
 
+### IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb
+
+Le modèle bouclé en miniature (issue #29816) : un seul bloc jouet de 4 nœuds (anneau à portes AND/OR, repris d'IIT-02 §6.1), mesuré **deux fois** avec le même organe PyPhi. En **substrat récurrent** (cycle fermé) il a Φ > 0 ; **déplié** en T copies indexées par le temps (un DAG feed-forward) il a Φ = 0. Le contraste, mesuré et non asserté, pose la question d'objet de l'IIT appliquée aux LLM bouclés : *substrat ou trajectoire de calcul ?*
+
+| Section | Contenu |
+|---------|---------|
+| Ce que le carnet démontre | Le même bloc, deux objets, deux Φ : récurrent (Φ > 0) vs déplié (Φ = 0) — mesuré par `pyphi.compute.sia` |
+| Le bloc jouet | L'anneau 4 nœuds à portes AND/OR non-linéaires d'IIT-02 §6.1, son `cm` (cycle fermé) |
+| Le substrat récurrent | Big Φ du bloc en boucle > 0, coupe MIP |
+| Le dépliage | T copies du bloc, arêtes uniquement `t → t+1`, aucune remontée → DAG ; état = trajectoire réelle du bloc sur T passes |
+| Le calcul déplié | Big Φ = 0 à T=2 puis T=3 — la propriété structurelle du feed-forward (MIP trivial) |
+| Le contraste mesuré | Tableau substrat vs déplié (T=2, T=3), écart |
+| Le vrai problème pour les LLM bouclés | La F-Lens indexée par (couche, passe) instrumente le calcul *déplié* (feed-forward, Φ=0), pas le substrat (récurrent, Φ>0) |
+| Limites | `sia` = proxy IIT 3.x ; Φ=0 du DAG structurel ; Φ>0 du substrat lié aux portes non-linéaires ; jouet ≠ LLM (pas d'extrapolation des nombres) |
+| Exercices | stabilité du Φ du substrat sur l'état ; détecter un cycle orienté dans `cm` (la *cause* du Φ=0) ; le témoin négatif A→B→C (Φ=0) |
+
 ## Théorie IIT
 
 La Théorie de l'Information Intégrée (IIT) propose une approche mathématique de la conscience :
@@ -388,7 +406,7 @@ flowchart TD
 L'IIT n'est pas qu'une spéculation philosophique : elle a engendré des outils utilisés en clinique et alimente l'un des débats les plus vifs des neurosciences.
 
 - **Mesure clinique de la conscience.** Le *Perturbational Complexity Index* (PCI), inspiré des principes de l'IIT, est utilisé pour évaluer la conscience chez des patients non communicants (coma, état végétatif, anesthésie). Le protocole "zap-and-zip" (stimulation TMS + EEG, compression de la réponse) distingue empiriquement les états conscients des états inconscients — une retombée concrète et reproductible d'une théorie de la conscience.
-- **Une théorie concurrente.** L'IIT s'oppose frontalement aux théories de type *Global Workspace* (Dehaene, Baars), qui font de la conscience une diffusion globale de l'information plutôt qu'une intégration causale locale. Des programmes de tests adversariaux (collaboration Templeton) confrontent leurs prédictions sur des données réelles. La série [ICT](ICT-Series/README.md) (strate 5) opérationnalise ce débat dans le dépôt : un pont **IIT ↔ GWT falsifiable** testé sur traces d'activations réelles de LLM (module `ict/workspace.py`, mesures d'espace de travail global sur trajectoires SAE) — [ICT-24](ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb) (Gates 22-23, #5875) conclut à une **dissociation** : les pics d'intégration créditée et les événements d'ignition workspace ne co-localisent pas sur S4, les deux théories capturant des choses différentes (négatif honnête tout aussi informatif qu'une co-localisation).
+- **Une théorie concurrente.** L'IIT s'oppose frontalement aux théories de type *Global Workspace* (Dehaene, Baars), qui font de la conscience une diffusion globale de l'information plutôt qu'une intégration causale locale. Des programmes de tests adversariaux (collaboration Templeton) confrontent leurs prédictions sur des données réelles. La série [ICT](ICT-Series/README.md) (strate 5) opérationnalise ce débat dans le dépôt : un pont **IIT ↔ GWT falsifiable** testé sur traces d'activations réelles de LLM (module `ict/workspace.py`, mesures d'espace de travail global sur trajectoires SAE) — [ICT-24](ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (Gates 22-23, #5875) conclut à une **dissociation** : les pics d'intégration créditée et les événements d'ignition workspace ne co-localisent pas sur S4, les deux théories capturant des choses différentes (négatif honnête tout aussi informatif qu'une co-localisation).
 - **Enjeu pour l'IA.** L'IIT prédit qu'un réseau purement *feed-forward* (comme l'inférence d'un LLM classique) a un Phi nul : il calcule sans "être" conscient, faute de boucles causales intégrées. Cette thèse est centrale dans les discussions sur la conscience artificielle.
 - **Controverse.** Le calcul exact de Phi est computationnellement intractable au-delà de petits réseaux (d'où le coarse-graining du notebook), et la théorie a fait l'objet d'une critique publique retentissante (lettre ouverte de 2023 la qualifiant de "pseudoscience") — un cas d'école pour discuter des critères de scientificité d'une théorie de l'esprit.
 
@@ -461,6 +479,7 @@ IIT/
 ├── IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # Notebook 8 : la parité, de bout en bout — lake iit_lean (Lean 4)
 ├── IIT-08b-Parite-et-Broadcast-Lean.ipynb # Notebook 8b : parité et broadcast — théorèmes B et C, lake iit_lean (Lean 4)
 ├── IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # Notebook 9 : le capstone — intégré pour toute coupe, trivial en deux pas, lake iit_lean (Lean 4)
+├── IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb # Notebook 10 : modèle bouclé — Φ substrat récurrent (Φ>0) vs calcul déplié (Φ=0), PyPhi CPU
 ├── iit_lean/                   # Lake Lean 4 de l'escalier — namespace `IIT`, sans Mathlib (voir son README)
 ├── ICT-Series/                 # Extension expérimentale ICT (Epic #4588) — voir son README
 │   ├── ICT-0-Framing.md        # Cadrage de la série ICT
@@ -532,7 +551,7 @@ La strate 5 est désormais **ancrée sur un substrat réel** : ICT-21 extrait de
 (*sparse autoencoders*) sur les activations d'un LLM (Qwen), et le module `ict/workspace.py` réalise
 un **pont falsifiable IIT ↔ GWT** — mesurer un « espace de travail global »
 (*ignition*, *broadcast*) sur les mêmes traces que celles où l'on mesure l'intégration. La
-confrontation empirique est établie dans [ICT-24](ICT-Series/ICT-24-WorkspaceIgnition-Python.ipynb) (Gates 22-23,
+confrontation empirique est établie dans [ICT-24](ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb) (Gates 22-23,
 #5875), qui conclut à une **dissociation** — les deux théories rivales de la section « Portée scientifique »
 ci-dessus ne co-localisent pas leurs prédictions sur S4 (négatif honnête).
 
@@ -605,7 +624,7 @@ Voir la licence du repository principal.
 
 <!-- CATALOG-STATUS
 series: IIT
-pedagogical_count: 132
-breakdown: ICT-Series=121, root=11
-maturity: BETA=132
+pedagogical_count: 161
+breakdown: ICT-Series=149, root=12
+maturity: BETA=157, ALPHA=2, DRAFT=2
 -->

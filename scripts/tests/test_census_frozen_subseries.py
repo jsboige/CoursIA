@@ -6,7 +6,7 @@ numerotee** (prefixe de serie + numero + accretion) et non le repertoire.
 Ce qui est teste ici, et pourquoi :
 
 1. **L'unite.** `Lean-13`, `Lean-13b` .. `Lean-13h` sont **une** famille ;
-   `ICT-12` et `ICT-12b` .. `ICT-12e` en sont une autre. Un carnet sans
+   `ICT-08` et `ICT-08b` .. `ICT-08e` en sont une autre. Un carnet sans
    prefixe de serie appartient a la famille du dossier qui le porte. La
    comparaison du numero est **numerique** : `Audio-04` et `Audio-4` ne
    font pas deux familles.
@@ -42,6 +42,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "notebook_tools"
 
 import census_frozen_subseries as census  # noqa: E402
 
+
+def test_issues_sans_gh_sont_inconnues_et_non_vides(monkeypatch, tmp_path):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert census.open_issues(tmp_path) == ([], False)
+
+
+def test_issues_vides_sont_une_mesure_valide(monkeypatch, tmp_path):
+    monkeypatch.setattr(census.subprocess, "run", lambda *a, **kw:
+                        subprocess.CompletedProcess(a, 0, "[]", ""))
+    assert census.open_issues(tmp_path) == ([], True)
+
+
+def test_plan_ignore_exemple_et_accepte_lien_avec_fragment():
+    famille = census.family_of(Path("Foo-07b-Thing.ipynb"))
+    membre = census.Member(path="Foo-07b-Thing.ipynb", accr="b", lang=None, concept="x")
+    exemple = "```md\n[exemple](Foo-07b-Thing.ipynb)\n```"
+    assert census.plan_in(exemple, famille, [membre]) == (False, None)
+    trouve, preuve = census.plan_in(exemple + "\n[leçon](Foo-07b-Thing.ipynb#exercice)", famille, [membre])
+    assert trouve and "#exercice" in preuve
+    assert census.plan_in('[x](Foo-07b-Thing.ipynb "titre")', famille, [membre])[0]
+    assert not census.plan_in('[x](https://example.org/Foo-07b-Thing.ipynb)', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n| 07b | exemple |\n~~~', famille, [membre])[0]
+    assert not census.plan_in('~~~md\n~~~not-a-close\n| 07b | exemple |\n~~~  ', famille, [membre])[0]
+    assert not census.plan_in('    | 07b | code indente |', famille, [membre])[0]
+    assert census.plan_in('[x](https://[invalid)\n[ok](Foo-07b-Thing.ipynb)', famille, [membre])[0]
+
 SCRIPT = Path(__file__).resolve().parent.parent / "notebook_tools" / "census_frozen_subseries.py"
 
 #: Le "jour" du test : fixe, pour que l'anciennete soit deterministe.
@@ -59,9 +85,9 @@ RECENT = "2026-11-29T08:00:00+00:00"
     ("Lean-13b-CHSH-Tsirelson-Native.ipynb", "Lean-13"),
     ("Lean-13c-CHSH-Landau-Saturation.ipynb", "Lean-13"),
     ("Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb", "Lean-13"),
-    ("ICT-12-ValenceFieldsAndAnimats-Python.ipynb", "ICT-12"),
-    ("ICT-12b-LearnedValence-Python.ipynb", "ICT-12"),
-    ("ICT-12e-Value-of-Information-Animat-Python.ipynb", "ICT-12"),
+    ("ICT-08-ValenceFieldsAndAnimats-Python.ipynb", "ICT-08"),
+    ("ICT-08b-LearnedValence-Python.ipynb", "ICT-08"),
+    ("ICT-08e-Value-of-Information-Animat-Python.ipynb", "ICT-08"),
     ("Complexity-03g-Barrieres.ipynb", "Complexity-03"),
 ])
 def test_la_famille_reunit_le_prefixe_et_le_numero(nom, attendu):
@@ -71,15 +97,15 @@ def test_la_famille_reunit_le_prefixe_et_le_numero(nom, attendu):
 
 
 def test_le_prefixe_de_serie_prime_sur_le_dossier():
-    """`ICT-12` est dans un dossier `ICT-Series` : le prefixe gagne.
+    """`ICT-08` est dans un dossier `ICT-Series` : le prefixe gagne.
 
     Le dossier ne porte pas de numero, mais le prefixe de serie est dans le
     NOM du carnet : c'est lui qui fait la famille.
     """
     famille = census.family_of(
-        Path("IIT/ICT-Series/ICT-12-ValenceFieldsAndAnimats/"
-             "ICT-12b-LearnedValence-Python.ipynb"))
-    assert famille.label == "ICT-12"
+        Path("IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/"
+             "ICT-08b-LearnedValence-Python.ipynb"))
+    assert famille.label == "ICT-08"
 
 
 def test_sans_prefixe_la_famille_est_le_dossier():
@@ -165,7 +191,7 @@ def test_une_lettre_d_accretion_fait_la_forme_de_sous_serie(tmp_path):
 def test_un_sous_repertoire_propre_fait_la_forme_de_sous_serie(tmp_path):
     """Seconde forme de la descendance : le carnet est seul dans son dossier.
 
-    `ICT-12-ValenceFieldsAndAnimats/` ne porte qu'un carnet : c'est un
+    `ICT-08-ValenceFieldsAndAnimats/` ne porte qu'un carnet : c'est un
     sous-repertoire, pas un dossier de serie.
     """
     racine = _mini_depot(tmp_path)
@@ -202,8 +228,8 @@ def test_les_jumeaux_font_un_seul_concept():
 
 
 def test_les_concepts_distincts_ne_sont_pas_apparies():
-    assert (census.concept_of(Path("ICT-12-ValenceFieldsAndAnimats-Python.ipynb"))
-            != census.concept_of(Path("ICT-12b-LearnedValence-Python.ipynb")))
+    assert (census.concept_of(Path("ICT-08-ValenceFieldsAndAnimats-Python.ipynb"))
+            != census.concept_of(Path("ICT-08b-LearnedValence-Python.ipynb")))
 
 
 # --------------------------------------------------------------------------
@@ -478,3 +504,27 @@ def test_le_cli_rend_le_json_et_la_ligne(tmp_path):
         capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace")
     assert sortie.stdout.strip().count("\n") == 0
+
+
+@pytest.mark.parametrize(
+    ('instant', 'figee', 'relation'),
+    [
+        ('2026-12-04T10:59:59.999999+01:00', True, 'avant le seuil'),
+        ('2026-12-04T11:00:00+01:00', False, 'au seuil ou après le seuil'),
+        ('2026-12-04T11:00:00.000001+01:00', False, 'au seuil ou après le seuil'),
+    ],
+)
+def test_verdict_explique_la_relation_exacte_au_seuil(instant, figee, relation):
+    """Même jour et fuseaux différents : le texte doit suivre la comparaison réelle."""
+    seuil = datetime(2026, 12, 4, 10, 0, tzinfo=timezone.utc)
+    famille = census.family_of(Path('SerieA-01b-Exemple-Python.ipynb'))
+    assert famille is not None
+    membre = census.Member(path='SerieA-01b-Exemple-Python.ipynb', accr='b',
+                           lang='Python', concept='exemple', birth=instant,
+                           a_accretion=True)
+    rapport = census.FamilyReport(family=famille, members=[membre])
+    verdict, raison = census._verdict(rapport, seuil, max_notebooks=2)
+    assert verdict is figee
+    assert relation in raison
+    assert instant in raison
+    assert seuil.isoformat() in raison

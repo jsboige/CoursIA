@@ -720,7 +720,7 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 # la declaration l'enregistre dans la meme PR (rouge mesure a tete constante,
 # 1 failed / 34 passed, avant cet enregistrement). Total apres fusion : 10.
 # 2026-10-12 (#1650 tranche Image 01-Foundation PR1, serie Image axe E) : +2
-# paires T4 -- Image/01-Foundation/01-1-OpenAI-DALL-E-3_en + 01-2-GPT-5-
+# paires T4 -- Image/01-Foundation/01-1-Generation-Image-Texte-API_en + 01-2-GPT-5-
 # Image-Generation_en (37 cellules md traduites, rendu --require-translated
 # 0 fallback). Total apres resolution du merge origin/main : 10 + 2 = 12.
 # 2026-10-12 (PR #20453, #1650 tranche Fort-Boyard, T4): +1 paire T4 --
@@ -836,7 +836,7 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 #   ete ecrits contre un arbre a 25 paires ; l'arbre fusionne porte
 #   25 + 2 + 1 = 28 (mesure discover_pairs post-merge), comme le 2026-11-04.
 # 2026-11-26 (PR #27477 jalon 3) : +1 paire -- le carnet Lean-43 de la Greffe B
-#   arrive avec son jumeau : Lean-43-Borne-Couverture-C24-14-4-Lean_en.
+#   arrive avec son jumeau : Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.
 #   28 + 1 = 29.
 EXPECTED_PAIR_COUNT = 29
 

@@ -11,6 +11,6 @@ guards:
     name: "lake-direct-invocation-guard"
     argv: ["python", "scripts/lean/check_lake_direct_invocation.py", "--all", "--check"]
     source: "native"
-    paths: ["**/*.py", "scripts/lean/check_lake_direct_invocation.py", "scripts/lean/lake_direct_allowlist.json", "scripts/lean/tests/test_check_lake_direct_invocation.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.py", "scripts/lean/check_lake_direct_invocation.py", "scripts/lean/lake_direct_allowlist.json", "scripts/lean/tests/test_check_lake_direct_invocation.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     absorbed: true

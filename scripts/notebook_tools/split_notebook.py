@@ -35,9 +35,14 @@ Garanties, toutes fail-closed (rc 2, rien ecrit) :
    ou declaree abandonnee (retiree de toute plage). Une cellule oubliee ou
    placee deux fois arrete.
 2. IDENTITE -- le JSON de la source doit survivre a une lecture-ecriture a
-   l'octet pres ; sinon l'organe refuse, car il ne saurait pas ecrire sans
-   reformater. La preuve se rejoue apres ecriture : chaque cellule de
-   sortie venant de la source est comparee a son original.
+   l'octet pres, **a un unique saut de ligne final pres** : `NotebookHelper.save()`
+   en ajoute un, et 1694 des 2367 carnets du depot le portent (mesure du
+   2026-12-03). Sans cette tolerance, l'organe refusait la majorite du corpus,
+   y compris les carnets qu'il a lui-meme produits puis sauves par l'outil
+   d'edition. La convention d'EOF de la source est conservee a l'ecriture.
+   Sinon l'organe refuse, car il ne saurait pas ecrire sans reformater. La
+   preuve se rejoue apres ecriture : chaque cellule de sortie venant de la
+   source est comparee a son original.
 3. PAS DE CODE NEUF -- une cellule declaree par le plan est markdown. Une
    cellule de code non executee ne se commite pas (H.3) ; le code vient de
    la source et la re-execution reste due a la cellule modifiee (C.2).
@@ -52,7 +57,8 @@ Garanties, toutes fail-closed (rc 2, rien ecrit) :
    au carnet source exige `--allow-in-place MOTIF` (c'est le cas du capstone
    qui garde le nom d'origine) ; une sortie qui remplace un fichier existant
    exige `--overwrite MOTIF`. Le dry-run annonce chaque remplacement par
-   `ECRASE`.
+   `ECRASE`, y compris celui du carnet source : ces deux motifs se donnent
+   aussi en dry-run, ou ils ne declenchent aucune ecriture.
 6. TOUT OU RIEN -- `--apply` ecrit chaque sortie dans un fichier d'attente
    voisin (`.split-tmp`), relit ces fichiers et rejoue la preuve d'identite
    sur eux. Les cibles ne sont remplacees qu'une fois toutes les preuves
@@ -98,18 +104,30 @@ def load_plan(path: Path) -> dict[str, Any]:
         plan = json.loads(text)
     if not isinstance(plan, dict) or not isinstance(plan.get("outputs"), list) or not plan["outputs"]:
         raise PlanError("le plan doit porter `source` et une liste `outputs` non vide")
+    # Un plan YAML lit `rewritten: 2: |` comme une cle ENTIERE ; les indices de
+    # cellule se comparant en texte, la reecriture etait alors ignoree en silence.
+    if isinstance(plan.get("rewritten"), dict):
+        plan["rewritten"] = {str(k): v for k, v in plan["rewritten"].items()}
     return plan
 
 
-def read_source(path: Path) -> tuple[str, dict[str, Any]]:
+def read_source(path: Path) -> tuple[str, dict[str, Any], bool]:
+    """Lit la source. Retourne (brut, notebook, saut_de_ligne_final).
+
+    Un unique saut de ligne final est tolere et rappele a l'appelant, qui le
+    reproduit a l'ecriture : c'est la convention de `NotebookHelper.save()`.
+    Tout autre ecart (indentation, ordre des cles, double saut) est refuse.
+    """
     raw = path.read_bytes().decode("utf-8")
     nb = json.loads(raw)
-    if json.dumps(nb, indent=1, ensure_ascii=False) != raw:
+    final_newline = raw.endswith("\n")
+    body = raw[:-1] if final_newline else raw
+    if _serialize(nb) != body.encode("utf-8"):
         raise PlanError(
             "identite JSON non verifiee : la source ne survit pas a une "
             "lecture-ecriture indent=1 ; ecrire la reformaterait"
         )
-    return raw, nb
+    return raw, nb, final_newline
 
 
 def _digest(cell: dict[str, Any]) -> str:
@@ -241,23 +259,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--apply", action="store_true", help="ecrire les sorties (defaut : dry-run)")
     ap.add_argument("--allow-drop", metavar="MOTIF", help="motif obligatoire pour `dropped`")
     ap.add_argument("--allow-in-place", metavar="MOTIF", dest="in_place",
-                    help="autoriser une sortie egale au carnet source (avec --apply)")
+                    help="motif obligatoire pour une sortie egale au carnet source "
+                         "(avec --apply ; annoncee par le dry-run)")
     ap.add_argument("--overwrite", metavar="MOTIF", dest="overwrite",
-                    help="autoriser le remplacement d'un fichier existant (avec --apply)")
+                    help="motif obligatoire pour le remplacement d'un fichier existant "
+                         "(avec --apply ; annonce par le dry-run)")
     args = ap.parse_args(argv)
 
     try:
         plan = load_plan(args.plan)
         plan_dir = args.plan.resolve().parent
         source_path = (plan_dir / plan["source"]).resolve()
-        _, nb = read_source(source_path)
+        _, nb, final_newline = read_source(source_path)
         dropped = [int(i) for i in plan.get("dropped", []) or []]
         if dropped and not args.allow_drop:
             raise PlanError(f"{len(dropped)} cellule(s) abandonnee(s) sans --allow-drop MOTIF")
-        if args.in_place and not args.apply:
-            raise PlanError("--allow-in-place n'a de sens qu'avec --apply")
-        if args.overwrite and not args.apply:
-            raise PlanError("--overwrite n'a de sens qu'avec --apply")
         outputs = build(plan, nb, plan_dir, source_path, bool(args.in_place),
                         bool(args.overwrite) or not args.apply)
     except (PlanError, OSError, ValueError) as exc:
@@ -296,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
         for out in ordered:
             stage = out["path"].with_name(out["path"].name + ".split-tmp")
             out["path"].parent.mkdir(parents=True, exist_ok=True)
-            stage.write_bytes(_serialize(out["nb"]))
+            stage.write_bytes(_serialize(out["nb"]) + (b"\n" if final_newline else b""))
             staged.append((stage, out["path"]))
             reread = json.loads(stage.read_bytes().decode("utf-8"))
             for cell, i in zip(reread["cells"], out["provenance"]):

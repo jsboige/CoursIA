@@ -77,20 +77,36 @@ reference `AxiomMath/Stacks`, file
 (`GodementResolution.lean`); the full table sits in the FR twin, section
 « Correspondance Stacks ». The summary: **the two objects share a name but
 not a content** — Stacks' *Godement presheaf* is `god R M (V) = ∏_{W ≤ V} M(W)`,
-a product of **sections** over the sub-opens (`:149`, sections `GodSections`
+a product of **sections** over the sub-opens (`:152`, sections `GodSections`
 `:99`), while the lake's canonical complex has stage 0 equal to the product of
 the **stalks** `∏_{x ∈ U} Fₓ` (`Grothendieck/Godement.lean:58`). So
 `sectionsFunctorAdditive` and `godementSectionsComplex` are **divergent**,
 `godementCohomologyObj` and the two calibration theorems are **absent** at
 Stacks (which defines no Godement cohomology group, and proves exactness of
 the Čech complex of `god` by a contracting homotopy instead, `homotopyMap`
-`:457`, `homotopyMap_id` `:554`), and `godementZerothCohomologyIso` is
-**partial**: Stacks has the same mechanism — the embedding `godUnit` `:181`,
+`:461`, `homotopyMap_id` `:558`), and `godementZerothCohomologyIso` is
+**partial**: Stacks has the same mechanism — the embedding `godUnit` `:185`,
 whose component at `V` is the identity, and the monomorphism `mono_godUnit`
-`:200` — but obtains only a mono, where this lake obtains an iso. What Stacks
+`:204` — but obtains only a mono, where this lake obtains an iso. What Stacks
 establishes and this module does not: the vanishing of the higher Čech
-cohomology of `god` (`isZero_cechCohomology_god` `:594`), the route by which
+cohomology of `god` (`isZero_cechCohomology_god` `:598`), the route by which
 Stacks reaches the effaceability of 01EN.
+
+### Per-statement correspondence
+
+Each statement of the FR twin carries the reference **in its own
+docstring**; this module redeclares none of them (OK-CONSUMER), so the
+English counterpart is the per-statement list below. The anchors are
+measured on `AxiomMath/Stacks` commit `0fda22615cc6`.
+
+- `sectionsFunctorAdditive` — **divergent**: `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:152` (`god`), `:166` (`god_obj`). Same word, two objects: in Stacks these are the sections of the **Godement presheaf** (the family of sections of `M` over the `W ≤ V`); here it is the **evaluation** `F ↦ F(U)` of a presheaf of abelian groups on an open. This is the most important point of the group: the divergence is written in both directions.
+- `instance_Additive` — **divergent**: `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:152` (`god`). Same divergence as `sectionsFunctorAdditive`: the additivity instance carries the lake's evaluation `F ↦ F(U)`, not Stacks' sections of the Godement presheaf, whose product is additive by structure.
+- `godementSectionsComplex` — **divergent**: `CechDerivedEffaceability/GodementResolution.lean:152` (`god`), `:461` (`homotopyMap`), `:558` (`homotopyMap_id`). Here we map the lake's **canonical complex** (Part 92) through the evaluation; in Stacks one takes the **Cech complex** of the `god` presheaf and proves it contractible. The degree-0 terms differ (stalks versus sections over subopens), and so do the higher degrees.
+- `godementCohomologyObj` — **absent**: `CechDerivedEffaceability/GodementResolution.lean:598` (`isZero_cechCohomology_god`) — **another route**. Stacks defines **no** Godement cohomology group: it uses the `god` presheaf to establish the effaceability of the Cech δ functor (Stacks 01EN), and proves that the Cech cohomology of `god` vanishes in positive degree. Here `Hⁿ_God(U,F)` is the homology of the complex of sections: the definition exists here, not in Stacks. The statement is **declared absent** in Stacks, and we keep it.
+- `godementSectionsComplex_X` — **absent**: none. A definitional re-indexing towards the notations of Parts 89-92; no counterpart. The statement is **declared absent** in Stacks, and we keep it.
+- `godementSectionsComplex_d_zero` — **absent**: none. Likewise: Stacks defines no Godement differential (it has the Cech complex, not a canonical complex). The statement is **declared absent** in Stacks, and we keep it.
+- `exact_app_toGodement_godementCanonicalDZero` — **absent**: `CechDerivedEffaceability/GodementResolution.lean:461` (`homotopyMap`) and `:558` (`homotopyMap_id`) — **another route**. The exactness of step B **evaluated at an open** has no counterpart in Stacks; Stacks proves the exactness of the Cech complex of `god` through a **contracting homotopy** (`homotopyMap`, `homotopyMap_id`). Two routes to one exactness: ours is pointwise and free; Stacks' is global on the Cech complex. The statement is **declared absent** in Stacks, and we keep it.
+- `godementZerothCohomologyIso` — **partial**: `CechDerivedEffaceability/GodementResolution.lean:185` (`godUnit`), `:197` (`godUnit_app_apply`), `:204` (`mono_godUnit`). Stacks has the **same mechanism** — the inclusion of a section and of its restrictions, whose component indexed by `V` is the identity — and draws a **mono** `M ⟶ god R M` from it. Our version draws an **iso** `F(U) ≅ H⁰_God(U,F)` from it, on different objects.
 
 ## References
 

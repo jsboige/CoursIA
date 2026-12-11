@@ -148,7 +148,8 @@ def _is_checkable_target(target: str, text: str = "") -> bool:
 
     Prend aussi le `text` du link pour filtrer les faux positifs :
     - operators modaux Tweety/KaTeX `[](phi)`, `[](p=>q)` (texte vide)
-    - self-references code-as-doc `[`Theorem.cs`](Theorem.cs)` (texte == cible)
+    - self-references code-as-doc `[`Theorem.cs`](Theorem.cs)` (texte == cible),
+      sauf les liens vers un notebook qui restent des liens de navigation
     """
     if not target:
         return False
@@ -169,7 +170,10 @@ def _is_checkable_target(target: str, text: str = "") -> bool:
     if "/" not in base and "." not in Path(base).name:
         return False
     # FP 3 : self-reference code-as-doc `[`Theorem.cs`](Theorem.cs)` (texte == cible).
-    if text is not None and text.strip().strip("`") == target.strip():
+    # Un libelle egal a une cible .ipynb reste un lien de navigation, a verifier.
+    target_path = target.split("#", 1)[0]
+    if (text is not None and text.strip().strip("`") == target.strip()
+            and Path(target_path).suffix.lower() != ".ipynb"):
         return False
     # FP 4 : chemins URL-encodes (%2F = /) : liens web encodes, pas working-tree.
     if "%" in target:

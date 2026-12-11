@@ -84,13 +84,13 @@ def motif_de(cause: object) -> str:
 
 
 def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
-                graine: str, depot, cause: object,
-                echeance: float | None = None) -> tuple[dict, int]:
+                graine: str, depot, cause: object) -> tuple[dict, int]:
     """Le repli chronologique : il ANNONCE son age, et il REFUSE au-dela de 12 h.
 
     En deca de la borne, le repli reste servi -- et il le dit (stderr). Au
     dela, rien n'est servi : le rapport dit « re-tirez ». Un tirage rendu en
     repli ne consomme pas le tirage unique de la session.
+    #28114 (I6 amendé) : hors du budget reseau ; borne unique, l'AGE du cache.
     """
     from coordination import tapis_repli
     age_h, lu_a = age_cache(jours)
@@ -104,7 +104,7 @@ def repli_borne(lane: str, grains: int, maintenant: datetime, jours: int,
             f"rien n'est servi, re-tirez")
     try:
         rapport, code = tapis_repli.replir(
-            lane, grains, maintenant, jours, graine, depot, echeance=echeance,
+            lane, grains, maintenant, jours, graine, depot,
             cause=cause if isinstance(cause, dict) else None)
     except gh_bulk.LectureIncomplete as exc:
         print(f"{NOTE_REPLI} REFUSE : cause={motif}; cache_age={age_h:.1f} h; "

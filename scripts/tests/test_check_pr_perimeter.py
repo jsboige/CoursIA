@@ -920,6 +920,27 @@ def test_perimeter_workflow_declares_pull_request_trigger_with_edited():
     )
 
 
+def test_strip_closed_inline_comment_keeps_visible_title_text():
+    # #31270 : un commentaire inline FERME sur un titre laisse le texte visible.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note --> visible") == "## Titre  visible"
+
+
+def test_strip_two_closed_inline_comments_on_one_line():
+    # #31270 : deux commentaires fermes sur la meme ligne sont tous les deux retires.
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "a <!-- c1 --> b <!-- c2 --> c") == "a  b  c"
+
+
+def test_strip_unclosed_inline_comment_leaves_line_intact():
+    # #31270 : un commentaire NON ferme laisse la ligne intacte (comme l'ancienne regex).
+    perim = __import__("check_pr_perimeter")
+    assert perim._strip_closed_inline_comments(
+        "## Titre <!-- note ouverte") == "## Titre <!-- note ouverte"
+
+
 # ---------------------------------------------------------------------------
 # Consequence model (#11648): supersession per author + blocking scope
 # ---------------------------------------------------------------------------
@@ -3359,7 +3380,7 @@ def test_13610_symbol_predicate_unit_pair():
 # The two propres are deliberately NOT scripts/check_pr_perimeter.py, so the
 # #12201 self-hosting exemption (skip equality on a PR that edits the guard)
 # never fires -- here we exercise the ordinary subtraction path.
-_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-7-TTS-Voice-Benchmark-Python.ipynb"
+_CARRIED_13637 = "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-07-TTS-Voice-Benchmark-Python.ipynb"
 _FILES_13637 = [
     {"path": _CARRIED_13637, "additions": 2708, "deletions": 2708},
     {"path": "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
@@ -3410,7 +3431,7 @@ def test_13637_report_renders_carried_note_and_stale_signal():
     lines = format_report(report, None).splitlines()
     assert any("Périmètre effectif : 2 fichier(s)" in l for l in lines)
     assert any("dont 1 charrié(s)" in l for l in lines)
-    assert any("Audio-04-7-TTS-Voice-Benchmark-Python.ipynb" in l for l in lines)
+    assert any("Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l for l in lines)
     assert any("STALE-BASE" in l for l in lines)
     assert any("2 j" in l for l in lines), "48 h must render as ~2 j (days bound)"
 
@@ -3437,9 +3458,9 @@ def test_13637_report_omits_age_when_unresolvable():
     # merged -- the displaced defect #13637 step 1+3 exists to close.
     cardinal = [l for l in lines if l.lstrip().startswith("— dont")]
     assert len(cardinal) == 1
-    assert "Audio-04-7-TTS-Voice-Benchmark-Python.ipynb" not in cardinal[0]
+    assert "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" not in cardinal[0]
     assert any(
-        "Audio-04-7-TTS-Voice-Benchmark-Python.ipynb" in l
+        "Audio-04-07-TTS-Voice-Benchmark-Python.ipynb" in l
         and l.lstrip().startswith("— charrié(s) de main")
         for l in lines
     ), "carried paths must be enumerated on the dedicated line"
@@ -4647,3 +4668,119 @@ def test_a_readable_diff_is_never_re_fetched(monkeypatch):
     monkeypatch.setattr(perim, "_run_gh_rc", fake_run_gh_rc)
     assert perim._pr_diff_text(22341) == "diff --git a/z b/z\n"
     assert len(calls) == 1
+
+
+def _verdict_30267(body):
+    files = [{'path': f'f{i}.py', 'additions': 1, 'deletions': 0} for i in range(5)]
+    items = [{'kind': 'PR body', 'author': 'a', 'source': 'body', 'body': body}]
+    candidats, _ = select_candidates(items, n_files=len(files))
+    blocs, signaux = [], []
+    for c in candidats:
+        for problem in check_assertion(files, c.text, block=c.block, body_hint=c.body_text):
+            (blocs if c.blocking and not is_downgradable_mismatch(c, problem) else signaux).append(problem)
+    return candidats, blocs, signaux
+
+
+def test_30267_hors_perimetre_ne_bloque_pas():
+    candidats, blocs, _ = _verdict_30267('## Hors périmètre\nNe renomme pas 2114 fichiers.\n')
+    assert candidats == [] and blocs == []
+
+
+def test_30267_hors_perimetre_ne_valide_pas_compte_errone():
+    candidats, blocs, signaux = _verdict_30267('## Périmètre\n4 fichiers modifiés.\n\n## Hors périmètre\n5 fichiers exclus.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('titre', ['Hors périmètre', 'Hors perimetre', 'Hors scope', 'Out of scope', 'Out-of-scope', 'Excluded from scope', 'Outside the scope'])
+def test_30267_sections_sous_titres_et_fin(titre):
+    body = f'## {titre}\n2114 fichiers exclus.\n### Détails\n7 fichiers hors sujet.\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_titres_fictifs_dans_fence_et_retour_hierarchique():
+    body = '```md\n## Hors périmètre\n```\n4 fichiers modifiés.\n## Hors périmètre\n5 fichiers exclus.\n### Périmètre\n5 fichiers exclus encore.\n# Suite\n3 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.', '3 fichiers modifiés.']
+    assert len(blocs) == 2
+
+
+def test_30267_titre_setext():
+    candidats, blocs, _ = _verdict_30267('Hors périmètre\n---------------\n2114 fichiers exclus.\n\nPérimètre\n----------\n4 fichiers modifiés.\n')
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_separateur_apres_item_ne_rouvre_pas_perimetre():
+    body = '## Hors périmètre\n- premier point\n---\n- 5 fichiers exclus\n## Périmètre\n4 fichiers modifiés.\n'
+    candidats, blocs, signaux = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs and not signaux
+
+
+@pytest.mark.parametrize('body', [
+    '<!--\n## Hors périmètre\n-->\n\n4 fichiers modifiés.',
+    '    Hors périmètre\n---\n\n4 fichiers modifiés.',
+    '\tHors périmètre\n---\n\n4 fichiers modifiés.',
+])
+def test_30267_titre_litteral_ne_masque_pas_assertion(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_titre_avec_commentaire_ferme_rend_assertion_visible():
+    body = '## Hors périmètre\n2114 fichiers exclus.\n\n## Périmètre <!-- note -->\n4 fichiers modifiés.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_cite_inline_nouvre_pas_bloc():
+    body = 'Référence de syntaxe `<!--`.\n\n## Hors périmètre\n2114 fichiers exclus.\n'
+    candidats, blocs, _ = _verdict_30267(body)
+    assert candidats == [] and not blocs
+
+
+@pytest.mark.parametrize('body', [
+    'Juste une mention du\nHors périmètre\n---\n\n4 fichiers modifiés.',
+    '<pre>\n## Hors périmètre\n</pre>\n\n4 fichiers modifiés.',
+    '<script>\n## Hors périmètre\n</script>\n\n4 fichiers modifiés.',
+])
+def test_30267_setext_multiligne_ou_html_litteral(body):
+    candidats, blocs, _ = _verdict_30267(body)
+    assert any(c.text == '4 fichiers modifiés.' for c in candidats)
+    assert blocs
+
+
+def test_30267_lignes_cr_preservent_indice():
+    from check_pr_perimeter import _extract_line_candidates
+    texte = "## Hors périmètre\r2114 fichiers exclus.\r## Périmètre\r4 fichiers modifiés."
+    assert _extract_line_candidates(texte) == [(3, "4 fichiers modifiés.")]
+
+
+def test_30267_commentaire_multiligne_avant_rubrique_exclue():
+    # #30267: le commentaire multiligne precede le titre « Hors périmètre ».
+    # Avant la fermeture correcte, le garde restait « dans le commentaire »
+    # jusqu'en fin de body : aucune rubrique n'etait detectee, le compte
+    # exclus (2114) n'etait pas masque, et deux erreurs s'affichaient.
+    body = ('<!--\nnote de bas de page\n-->\n'
+            '## Hors périmètre\n2114 fichiers exclus.\n\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs
+
+
+def test_30267_commentaire_multiligne_dans_rubrique_exclue():
+    # #30267: le commentaire multiligne est dans la rubrique « Hors périmètre
+    # », avant le retour à « Périmètre ». Avant la fermeture correcte, le
+    # retour à « Périmètre » n'etait pas detecte, la rubrique exclue restait
+    # active et le compte de 4 fichiers etait masque (code 0, aucune assertion).
+    body = ('## Hors périmètre\n<!--\ncommentaire dans la rubrique exclue\n-->\n'
+            '## Périmètre\n4 fichiers modifiés.\n')
+    candidats, blocs, _ = _verdict_30267(body)
+    assert [c.text for c in candidats] == ['4 fichiers modifiés.']
+    assert blocs

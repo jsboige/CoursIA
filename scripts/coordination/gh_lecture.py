@@ -9,13 +9,15 @@ Trois choses qui etaient dans `coordination.gh_bulk`, extraites le 19/11 :
 - `Lecture` : le conteneur des trois lectures, et ce qu'elles ont coute ;
 - `issue()` : la mise a plat d'une issue GraphQL aux champs de `issues.json`.
 
-Le module ne depend de rien : `gh_bulk` les reintroduit, donc tous les
-consommateurs (`gh_bulk.Lecture`, `gh_bulk.LectureIncomplete`) continuent de
-fonctionner, et le tiroir de la lecture garde une seule adresse.
+Le module ne depend que du format de la troncature (`coordination.fil_tronque`,
+qui ne depend de rien) : `gh_bulk` reintroduit les trois, et le tiroir de la
+lecture garde une seule adresse.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+
+from coordination import fil_tronque
 
 
 class LectureIncomplete(RuntimeError):
@@ -52,6 +54,12 @@ def issue(node: dict) -> dict:
     absent ne vaut pas 0 -- il vaut « la taille de la fenetre est inconnue »,
     donc la fenetre n'est pas prouvee complete (fail-CLOSED,
     `coordination.tapis_fenetre`).
+
+    Les corps sont **tronques** par la lecture groupee, et la troncature est
+    **marquee** (`coordination.fil_tronque`) : une fenetre peut compter tous
+    les commentaires et en avoir tronque un -- le marqueur de cloture peut
+    disparaitre du corps lu. La fenetre est alors complete en NOMBRE, pas en
+    CONTENU : elle n'est pas le fil complet (#30742).
     """
     com = node.get("comments") or {}
     return {"number": node["number"], "title": node.get("title") or "",
@@ -59,6 +67,4 @@ def issue(node: dict) -> dict:
             "updated_at": node.get("updatedAt") or "",
             "labels": [lab["name"] for lab in (node.get("labels") or {}).get("nodes") or []],
             "comments_total": com.get("totalCount"),
-            "comments": [{"created_at": c.get("createdAt") or "",
-                          "author": (c.get("author") or {}).get("login") or "",
-                          "body": (c.get("body") or "")[:600]} for c in com.get("nodes") or []]}
+            "comments": [fil_tronque.commentaire(c) for c in com.get("nodes") or []]}

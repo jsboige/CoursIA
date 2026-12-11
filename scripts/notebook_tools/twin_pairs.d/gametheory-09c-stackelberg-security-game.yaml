@@ -6,4 +6,5 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "La source énumère exactement sept allocations et calcule les meilleures réponses ; PuLP est un import optionnel non invoqué. Le C# applique la même énumération avec la BCL."
   known_differences:
+    - "2026-12-03 (#18874 tranche 2, lane myia-po-2028:CoursIA) : cote Python seul edite -- migration des `print()` litteraux vers des cellules markdown de lecture ; les `print()` calcules restent dans le code. La cellule code 24 (synthese finale) est restructuree en trois etapes commentees (`# 1)` departage SSE, `# 2)` sweep p_fn, `# 3)` sensibilite V_A[T1]) et ne conserve que les impressions calculees (allocations, t*, utilites, compteurs Bondi et sensibilite). Re-execution papermill complete et contigue (10 cellules de code, ec 1..10, 0 erreur), kernel `python3`, sorties regenerees ; metadata.papermill normalise. Jumeau C# byte-identique : l'enumeration des sept allocations et la parite semantic (SOTA-OK) sont inchangees -- attestation, pas reparation (cf #8957)."
     - "Les allocations sont représentées par des listes Python et des masques de bits C#."

@@ -41,7 +41,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | Répertoire | Devenir |
 |-----------|---------|
 | ~~`cooperative_games_lean`~~ | **Supprimé** (rm #6587) → [`game_theory_lean/CooperativeGames/`](game_theory_lean/CooperativeGames/) |
-| ~~`social_choice_lean`~~ | Absorbé (#6058, 2026-07-11) puis descendu en lake autonome (#24183, T3) → [`SocialChoice/social_choice_core_lean/`](SocialChoice/social_choice_core_lean/) — ne subsistent que 3 markdown tombstone |
+| `social_choice_lean/` | Lake retiré (#24183, T3) ; coquille documentaire toujours présente avec 3 Markdown. Le guide de parcours est intégré dans [`docs/curriculum/symbolic-formalization.md`](../../docs/curriculum/symbolic-formalization.md#lean-pour-le-choix-social--trois-parcours), les choix de conception et le portage dans le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources). Retrait des Markdown et du répertoire différé jusqu’à reprise des liens entrants et mise à jour de la navigation du hub et du site. |
 | ~~`repeated_games_lean`~~ | Absorbé (#6146) → [`game_theory_lean/RepeatedGames/`](game_theory_lean/RepeatedGames/) — coquille retirée du disque (#4362) |
 
 Note : `SymbolicAI/Lean/examples/llm_assisted_proof.lean` (2 sorry) est un exemple pédagogique, pas du code de production. `asymmetric_information_lean` porte 2 *naive* sorry (prose/docstrings) pour 0 vrai sorry de code.
@@ -76,7 +76,7 @@ Une cinquième suit dans le même mouvement : `LegalLoophole` (grain #25686, 10�
 Lexifina) — modèle jouet « règles fiscales comme jeu formel » : 3 comptes, 4 coups, sémantique
 exécutable `step`/`run` sur `Option`, **volontairement sans Mathlib** (compilable en quelques
 secondes par `lean` seul). Ce n'est pas une absorption : lib neuve, compagnon du carnet
-`GameTheory-23-Loopholes-Fiscaux-Python-Lean`. Contrairement aux huit autres elle n'est pas
+`GameTheory-23-Loopholes-Fiscaux-Lean-Python`. Contrairement aux huit autres elle n'est pas
 `@[default_target]` — la jambe CI `gametheory` la couvre via les globs `game_theory_lean/**.lean`
 du manifeste.
 
@@ -142,8 +142,10 @@ MechanismDesign, SortedListCounting) ont été absorbés byte-identique dans
 R100) vers le lake autonome
 [`SocialChoice/social_choice_core_lean/`](SocialChoice/social_choice_core_lean/). **Ce
 répertoire n'est plus un lake** — la coquille technique
-(`lakefile.lean`, `lean-toolchain`, `lake-manifest.json`) a été retirée ; ne subsistent que
-3 markdown (`README`, `STATUS`, `LEAN_PREREQUISITES`) conservés comme tombstone.
+(`lakefile.lean`, `lean-toolchain`, `lake-manifest.json`) a été retirée. Trois Markdown
+(`README`, `STATUS`, `LEAN_PREREQUISITES`) restent en place pendant la reprise des références
+entrantes ; les contenus pédagogiques du guide et du README ont été intégrés dans le curriculum
+et le [README canonique du lake](SocialChoice/social_choice_core_lean/README.md#choix-de-conception-et-sources).
 
 > Contenu du lake autonome (mesuré le 2026-11-26 : 10 FR + 9 `_en` + umbrella + 1 smoke) :
 > Arrow (Geanakoplos 2005), paradoxe libéral de Sen, électeur médian / Split Cycle / clones,

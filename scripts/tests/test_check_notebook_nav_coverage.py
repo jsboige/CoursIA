@@ -178,6 +178,39 @@ def test_baseline_suppresses_known_deficit_and_flags_only_new(tmp_path):
     assert new_folders[0]["new"] == ["Serie/03-c.ipynb"]
 
 
+def test_baseline_unionne_les_fragments_sans_modifier_le_fichier_gele(tmp_path):
+    frozen = tmp_path / "baseline_nb_nav_coverage.json"
+    frozen.write_text(json.dumps({"deficit": {"Serie": ["Serie/02-b.ipynb"]}}),
+                      encoding="utf-8")
+    fragments = tmp_path / "baseline_nb_nav_coverage.d"
+    fragments.mkdir()
+    (fragments / "lane-a.json").write_text(json.dumps({
+        "deficit": {"Serie": ["Serie/03-c.ipynb"], "Autre": ["Autre/01.ipynb"]}}),
+        encoding="utf-8")
+    (fragments / "lane-b.json").write_text(json.dumps({
+        "deficit": {"Serie": ["Serie/03-c.ipynb", "Serie/04-d.ipynb"]}}),
+        encoding="utf-8")
+
+    merged = cov.load_baseline(frozen)
+
+    assert merged["deficit"] == {
+        "Serie": ["Serie/02-b.ipynb", "Serie/03-c.ipynb", "Serie/04-d.ipynb"],
+        "Autre": ["Autre/01.ipynb"],
+    }
+    assert json.loads(frozen.read_text(encoding="utf-8"))["deficit"] == {
+        "Serie": ["Serie/02-b.ipynb"]}
+
+
+def test_baseline_fragmente_malforme_devient_non_evaluable(tmp_path):
+    frozen = tmp_path / "baseline_nb_nav_coverage.json"
+    frozen.write_text(json.dumps({"deficit": {}}), encoding="utf-8")
+    fragments = tmp_path / "baseline_nb_nav_coverage.d"
+    fragments.mkdir()
+    (fragments / "broken.json").write_text("{}", encoding="utf-8")
+
+    assert cov.load_baseline(frozen) is None
+
+
 def test_baseline_is_a_set_not_a_count(tmp_path):
     """Un echange (un carnet sorti, un autre entre) n'est pas « rien n'a change »."""
     _folder(tmp_path, bars=("01-a",), nobars=("02-b",))
@@ -226,3 +259,40 @@ def test_json_output_is_machine_readable(tmp_path):
     assert payload["folders_deficit"] == 1
     assert payload["findings"][0]["folder"] == "Serie"
     assert payload["new_notebooks"] == ["Serie/02-b.ipynb"]
+
+
+def test_le_baseline_ne_porte_pas_de_cle_dupliquee():
+    """#30318 : une cle dupliquee dans le baseline est silencieuse pour `json.load`.
+
+    Le baseline est maintenu par **fusion de texte** : chaque PR de renommage
+    edite les chemins que le renommage deplace, et une fusion de deux versions
+    peut donc concatener deux listes de cles et produire la meme cle deux fois.
+    `json.load` n'en garde que la **derniere** occurrence : le premier bloc est
+    lu puis jette sans bruit -- le deficit reellement maintenu par l'organe
+    n'est plus celui qu'on lit dans le fichier.
+
+    Le test relit le fichier avec un `object_pairs_hook` qui compte les cles
+    repetees, et refuse la repetition. Il porte aussi la decision de
+    maintenance : le fichier reste edite a la main (chaque renommage doit
+    suivre), donc la garantie est un test, pas une regeneration.
+    """
+    raw = cov.BASELINE_PATH.read_text(encoding="utf-8")
+    duplicates = []
+
+    def hook(pairs):
+        counts = {}
+        for key, _ in pairs:
+            counts[key] = counts.get(key, 0) + 1
+        duplicates.extend(key for key, n in counts.items() if n > 1)
+        return dict(pairs)
+
+    json.loads(raw, object_pairs_hook=hook)
+    assert not duplicates, (
+        "cles dupliquees dans le baseline (une occurrence est lue et jettee "
+        f"silencieusement par json.load) : {sorted(set(duplicates))}")
+
+    # Le contenu utile est bien celui que l'organe lit : pas de perte.
+    doc = json.loads(raw)
+    assert set(doc) >= {"deficit", "instrument", "provenance"}
+    assert all(isinstance(v, list) for v in doc["deficit"].values())
+

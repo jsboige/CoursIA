@@ -29,6 +29,9 @@ projets plus ambitieux (`calibration_lean`, `JeuDeLaVie/conway_lean`, `sensitivi
 | [`MathLibExamples/LinearAlgebra.lean`](MathLibExamples/LinearAlgebra.lean) | [`MathLibExamples/LinearAlgebra_en.lean`](MathLibExamples/LinearAlgebra_en.lean) | 0 | La marche Axler — algèbre linéaire exécutable, paliers successifs |
 | [`MathLibExamples/CartierMiller.lean`](MathLibExamples/CartierMiller.lean) | [`MathLibExamples/CartierMiller_en.lean`](MathLibExamples/CartierMiller_en.lean) | 0 | Certificat de télescopage, identité préfixe et identité du point de quart sous une récurrence locale ; base `j = 1728` via `WeierstrassCurve` |
 | [`MathLibExamples/CartierMillerCoefficients.lean`](MathLibExamples/CartierMillerCoefficients.lean) | [`MathLibExamples/CartierMillerCoefficients_en.lean`](MathLibExamples/CartierMillerCoefficients_en.lean) | 0 | La suite binomiale du point de quart et sa récurrence à tout indice ; congruence en `ZMod p` pour tout premier `p ≡ 1 (mod 4)` |
+| [`MathLibExamples/CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean) | [`MathLibExamples/CartierMillerQuarterPoint_en.lean`](MathLibExamples/CartierMillerQuarterPoint_en.lean) | 0 | Le facteur `8⁻ⁿ` entre les deux énoncés du point de quart : `a_n · 8ⁿ = C(2n,n)`, l'équivalence sous `τ ≡ C(2n,n)`, et le contre-exemple chiffré `p = 97`, `n = 24` |
+| [`MathLibExamples/CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) | [`MathLibExamples/CartierMillerTrace_en.lean`](MathLibExamples/CartierMillerTrace_en.lean) | 0 | La trace de Frobenius de la courbe `j = 1728` sur l'objet de Mathlib : comptage des points, `a_p = -∑ x, χ (x³ + x)`, et le cas chiffré `p = 97` calculé par le noyau |
+| [`MathLibExamples/CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) | [`MathLibExamples/CartierMillerSerre_en.lean`](MathLibExamples/CartierMillerSerre_en.lean) | 0 | La formule de Serre sur `j = 1728` : pour tout premier `p ≥ 5`, le coefficient de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans `ZMod p` ; raccord à l'opérateur polynomial, cas `p = 97` |
 
 ## Après le jeu : un premier module
 
@@ -52,8 +55,9 @@ lake ni remplacer le parcours d'installation du jeu.
 
 ## La couche Cartier–Miller
 
-Une paire de modules prolonge la série sur un même objet, le point de quart
-d'une courbe elliptique. Ils se lisent dans cet ordre.
+Cinq modules prolongent la série sur un même objet, le point de quart
+d'une courbe elliptique, puis le scalaire de Cartier de sa courbe `j = 1728`.
+Ils se lisent dans cet ordre.
 
 [`CartierMiller.lean`](MathLibExamples/CartierMiller.lean) déduit l'identité
 préfixe et l'identité du point de quart d'une récurrence locale reçue en
@@ -64,20 +68,55 @@ construit ensuite la suite binomiale elle-même et prouve sa récurrence à tout
 indice, dans un corps où `8` est inversible. Les identités deviennent alors des
 théorèmes sur cette suite explicite, et la congruence du point de quart vaut en
 `ZMod p` pour tout premier `p ≡ 1 (mod 4)`.
+[`CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean)
+isole le seul terme qui sépare cette suite du coefficient central :
+`a_n · 8ⁿ = C(2n,n)`. Sous la congruence corrigée `τ ≡ C(2n,n)`, l'énoncé du
+manuscrit `τ ≡ a_n` équivaut à `8ⁿ ≡ 1` ou `C(2n,n) ≡ 0`. Son exemple chiffré
+(`p = 97`, `n = 24`) en est le contre-exemple le plus net : `8²⁴ ≡ -1` et
+`C(48,24) ≡ 18`, donc `a_24 ≡ 79 ≡ -18` — aucun `τ` ne porte les deux résidus.
+[`CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) construit
+enfin la trace de Frobenius elle-même, sur l'objet de Mathlib et non sur une
+convention locale. Les points de `WeierstrassCurve.Affine.Point` de la courbe
+`y² = x³ + x`, point à l'infini compris, ont le cardinal de l'équation ; d'où
+`a_p = -∑ x, χ (x³ + x)` pour tout premier impair, et `a_p = 0` quand
+`p ≡ 3 (mod 4)`. Son exemple chiffré est celui du manuscrit, `p = 97` : le noyau
+calcule `a_97 = 18`, le résidu de la trace est donc `C(48,24) ≡ 18`, et non
+`a_24 ≡ 79`.
+[`CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) relie
+cette trace à l'opérateur de Cartier. Pour tout premier `p ≥ 5`, le coefficient
+de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans
+`ZMod p` (`serre_e1728`). La preuve écrit le caractère quadratique comme une
+puissance, somme les monômes sur le corps, et utilise que `∑ x, x^m` est nulle
+sauf lorsque `p - 1` divise `m`, où elle vaut `-1` pour `m ≠ 0` ; comme le degré
+`3 (p - 1) / 2` reste sous `2 (p - 1)`, un seul exposant survit. Le même
+coefficient est le terme de degré `1` de l'image de `X² (X³ + X)^((p - 1) / 2)`
+par `CartierMillerOperator.cartier`. En `p = 97`, il vaut `18` : le module
+transporte la trace déjà calculée par le noyau, sans recalcul du polynôme.
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
 de la somme des coefficients à l'évaluation de Cartier–Miller, l'égalité de `a_n`
-avec la trace de Frobenius de la courbe, et tout énoncé sur les courbes
-elliptiques au-delà de la base de Weierstrass. Les énoncés sont transcrits des
+avec la trace de Frobenius de la courbe, et, au-delà de la base de Weierstrass,
+du comptage des points et de la congruence de `CartierMillerSerre`, tout énoncé
+sur les courbes elliptiques. La trace est
+construite et calculée en `p = 97`, mais sa congruence avec `C(2n,n)` n'y est
+établie que pour cette valeur : le cas général demande la théorie de la
+multiplication complexe, absente de Mathlib. Le module `CartierMillerSerre` ne
+construit pas l'action géométrique de Cartier sur les différentielles — le
+scalaire de `dx / y` y est représenté par un coefficient polynomial — et ne prouve
+ni la formule générale de Serre, ni le cas exceptionnel `τ = χ`, ni l'identité
+explicite du manuscrit. Les énoncés sont transcrits des
 transcriptions du dépôt d'un manuscrit de travail non révisé par les pairs ;
 l'oracle numérique de `scripts/cartier_miller/` corrobore les calculs par
 l'exécution, il ne les prouve pas.
 
 ```sh
 lake build MathLibExamples.CartierMillerCoefficients MathLibExamples.CartierMillerCoefficients_en
+lake build MathLibExamples.CartierMillerQuarterPoint MathLibExamples.CartierMillerQuarterPoint_en
+lake build MathLibExamples.CartierMillerTrace MathLibExamples.CartierMillerTrace_en
+lake build MathLibExamples.CartierMillerSerre MathLibExamples.CartierMillerSerre_en
 ```
 
-Les deux cibles importent Mathlib, comme `Basic.lean`.
+Les huit cibles importent Mathlib, comme `Basic.lean`.
 
 ## Résultats clés
 
@@ -104,12 +143,16 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
 
 ## Notes
 
-- **Rôle assumé : smoke-test / environnement de validation** — ce lake vérifie
-  que la toolchain et Mathlib résolvent les quatre automatiseurs du quotidien.
-  Aucun notebook n'importe le module `MathLibExamples` : les notebooks de la
-  série importent Mathlib directement ; `Lean-26-Munkres-Tribute.ipynb` utilise
-  ce lake comme **environnement d'exécution** du kernel `lean4-wsl` (résolution
-  des olean Mathlib), sans consommer son contenu.
+- **Rôle assumé : smoke-test, environnement de validation, et — depuis Lean-44 —
+  un module consommé** : ce lake vérifie que la toolchain et Mathlib résolvent
+  les quatre automatiseurs du quotidien ; `Lean-26-Munkres-Tribute.ipynb` s'en
+  sert comme **environnement d'exécution** du kernel `lean4-wsl` (résolution des
+  olean Mathlib), sans consommer son contenu ;
+  `Lean-44-Trace-Frobenius-1728-Lean.ipynb` est le **premier carnet à en importer
+  un module** (`import MathLibExamples.CartierMillerTrace`). Le carnet vit dans le
+  dossier de la série `SymbolicAI/Lean/`, un niveau au-dessus du lake : la
+  doctrine des lakes (R1 — le site suit le consommateur) place le lake dans le
+  dossier de la série dont les carnets l'importent, jamais l'inverse.
 - Partie de la série pédagogique SymbolicAI/Lean
 
 ## Conclusion
@@ -117,15 +160,21 @@ Lean, et ce module est le terrain d'entraînement minimal pour l'acquérir.
 Un **lake de référence** avec un smoke-test minimal de schémas d'utilisation basique de Mathlib
 (`MathLibExamples/Basic.lean`, 0 `sorry`, `lake build MathLibExamples` SUCCESS) :
 un **smoke-test** de l'installation Mathlib — et l'environnement d'exécution
-Mathlib du kernel `lean4-wsl` pour Lean-26 — pas un compagnon module-à-notebook.
-Il est volontairement minimal : un point de départ pour les étudiants, pas un
-aperçu exhaustif.
+Mathlib du kernel `lean4-wsl` pour Lean-26. Depuis Lean-44, il est aussi le
+support d'une couche consommée : la trace de Frobenius de la courbe `j = 1728`
+est exposée par `Lean-44-Trace-Frobenius-1728-Lean.ipynb`, premier carnet à
+importer un module du lake. Il reste volontairement minimal : un point de départ
+pour les étudiants, pas un aperçu exhaustif.
 
 ### Où aller ensuite
 
 - **Prise en main Mathlib côté notebook** : `Lean-06-Mathlib-Essentials-Lean.ipynb`
   (tactiques exercées sur Mathlib importé directement) et
   `Lean-26-Munkres-Tribute.ipynb` (cours 18.901 de Munkres, exécuté sur ce lake).
+- **La couche Cartier–Miller exposée** : `Lean-44-Trace-Frobenius-1728-Lean.ipynb`
+  importe `MathLibExamples.CartierMillerTrace` et la déroule de bout en bout —
+  comptage des points, identité `a_p = -∑ x, χ (x³ + x)`, cas supersingulier,
+  exemple `p = 97` du manuscrit.
 - **Projets Lean plus complets** : [`calibration_lean/`](../calibration_lean/),
   [`conway_lean/`](../JeuDeLaVie/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
   — projets Lean de production bâtis sur Mathlib.

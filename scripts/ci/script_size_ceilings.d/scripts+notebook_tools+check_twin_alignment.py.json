@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/check_twin_alignment.py",
+  "lines": 835,
+  "note": "Alignement de structure des carnets jumeaux : module NEUF, cree le 01/12 (#29531, fille 1 de l'EPIC, PR #29852). Depasse le plafond des scripts neufs (800) des sa creation : epingle ici avec son motif, pour que le cliquet le fasse BAISSER. Epinglage plutot que scission dans la PR qui livre l'instrument : l'organe est advisory par construction (code de sortie 0, le payload est le verdict et non la couleur du job) et son resultat est note par la PR qui le livre -- une scission dans la meme PR ferait diverger l'instrument livre de l'instrument mesure. La scission reste due (extraction de la lecture des carnets et du rendu du rapport, qui tiennent la moitie du fichier) ; elle fera l'objet d'une issue distincte, comme pour le pilote de consolidation (#29154). Releve du 03/12 dans la PR de traitement des deux rouges de contenu (#29852) : la taille reelle est 835 lignes, celle de la livraison ; aucune ligne de l'organe n'est ajoutee par ce correctif, qui ne touche que le fichier de plafonds et la declaration d'arete."
+}

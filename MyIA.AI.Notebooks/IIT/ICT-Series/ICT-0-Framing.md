@@ -307,6 +307,17 @@ pour revenir à des calculs IIT stricts sur de petits systèmes.
 ```
 IIT/
 ├── ICT-0-Framing.md                       # ce document
+├── ICT-01-PhiTrajectories-Python.ipynb            # ✅ trajectoires de Φ (vrai PyPhi)
+├── ICT-02-SelfSortingMorphogenesis-Python.ipynb   # ✅ premier livrable (#4588)
+├── ICT-03-RobustnessDelayedGratification-Python.ipynb  # ✅ étude quantitative
+├── ICT-04-ChimericArraysKinAggregation-Python.ipynb  # ✅ jeu de règles riche : agrégation « kin » émergente
+├── ICT-05-CausalEmergence-Python.ipynb            # ✅ émergence causale micro/macro (vrai pyphi.macro)
+├── ICT-06-SortingToTPM-CausalEmergence-Python.ipynb  # ✅ pont tri → TPM → émergence causale (CE 2.0)
+├── ICT-07-ScaleFreeSignatures-Python.ipynb        # ✅ signatures scale-free & criticalité (loi de Borel τ=3/2)
+├── ICT-08-AttractorLandscapesEWS-Python.ipynb     # ✅ strate 2 : paysages d'attracteurs + early-warning signals
+├── ICT-09-AgencyRegeneration-Python.ipynb         # ✅ strate 2 : agence = régénération réaction-diffusion (Gray-Scott)
+├── ICT-10-CatastropheGrammar-Python.ipynb        # ✅ charnière strate 2→3 : grammaire des catastrophes (fronce, pli, lacet de prédation)
+├── lentilles/ICT-22b-CausalInterventionEngine-Python.ipynb # ✅ moteur d'intervention causal — 5 ops, contrôles appariés, format Gate 24 (accrétion du palier 22, #15479)
 ├── ICT-02-PhiTrajectories-Python.ipynb            # ✅ trajectoires de Φ (vrai PyPhi)
 ├── ICT-03-SelfSortingMorphogenesis-Python.ipynb   # ✅ premier livrable (#4588)
 ├── ICT-03b-RobustnessDelayedGratification-Python.ipynb  # ✅ étude quantitative
@@ -317,7 +328,6 @@ IIT/
 ├── ICT-05-AttractorLandscapesEWS-Python.ipynb     # ✅ strate 2 : paysages d'attracteurs + early-warning signals
 ├── ICT-05b-AgencyRegeneration-Python.ipynb         # ✅ strate 2 : agence = régénération réaction-diffusion (Gray-Scott)
 ├── ICT-06-CatastropheGrammar-Python.ipynb        # ✅ charnière strate 2→3 : grammaire des catastrophes (fronce, pli, lacet de prédation)
-├── ICT-20-FeatureCatastrophes/ICT-22b-CausalInterventionEngine-Python.ipynb # ✅ moteur d'intervention causal — 5 ops, contrôles appariés, format Gate 24 (accrétion du palier 22, #15479)
 └── ict/
     ├── self_sorting.py      # ✅ modèle vue-cellule (Cell, SelfSortingArray, scheduler)
     ├── kin_sorting.py       # ✅ règles enrichies : réparation bidirectionnelle + affinité kin

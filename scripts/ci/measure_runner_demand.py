@@ -28,6 +28,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -48,6 +49,17 @@ _RUNNER_SLOT_SUFFIX = re.compile(r"^(?P<host>.+)-\d+$")
 
 class MeasurementError(RuntimeError):
     """The instrument cannot prove that its result is complete or coherent."""
+
+
+class RateLimitError(MeasurementError):
+    """Plateforme rate-limit: le plafond d'API n'est plus joignable, l'instrument
+    lui-meme est sain (#18763).
+
+    Sous-classe de MeasurementError : les gestionnaires fail-loud existants
+    continuent de l'attraper. Les appelants qui doivent distinguer un etat
+    transitoire de la plateforme d'un instrument casse branchent sur cette
+    sous-classe (verdict degrade au lieu d'un rouge).
+    """
 
 
 def parse_time(value: str) -> datetime:
@@ -86,21 +98,48 @@ def host_of(runner_name: object) -> str | None:
     return match.group("host") if match else None
 
 
+_TRANSIENT_HTTP = re.compile(r"HTTP 5\d\d")
+GH_API_ATTEMPTS = 3
+GH_API_BACKOFF_SECONDS = 2.0
+
+
 def gh_api(endpoint: str) -> object:
-    completed = subprocess.run(
-        ["gh", "api", endpoint],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if completed.returncode != 0:
+    """Lit un endpoint de l'API GitHub, en rejouant un 5xx transitoire.
+
+    Mesure fondatrice (04/12) : deux passes consecutives sur une fenetre de
+    quatre heures sont mortes sur un ``HTTP 502`` isole, a deux endroits
+    differents de la collecte (``runs/47314241541/jobs``, puis
+    ``runs/47306386070/jobs``), alors que les deux endpoints repondaient
+    normalement deux minutes plus tard. Un 5xx ne dit rien des donnees : la
+    page se rejoue, elle ne conclut pas quatre heures de collecte.
+
+    Un ``rate limit`` garde son chemin immediat (``RateLimitError``) : rejouer
+    un quota epuise le consomme, il ne le rend pas.
+    """
+    detail = ""
+    for attempt in range(1, GH_API_ATTEMPTS + 1):
+        completed = subprocess.run(
+            ["gh", "api", endpoint],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        if completed.returncode == 0:
+            try:
+                return json.loads(completed.stdout)
+            except json.JSONDecodeError as exc:
+                raise MeasurementError(
+                    f"gh api returned invalid JSON for {endpoint}"
+                ) from exc
         detail = completed.stderr.strip() or completed.stdout.strip()
+        if "rate limit" in detail.lower():
+            raise RateLimitError(f"gh api rate-limited for {endpoint}: {detail}")
+        if attempt < GH_API_ATTEMPTS and _TRANSIENT_HTTP.search(detail):
+            time.sleep(GH_API_BACKOFF_SECONDS * attempt)
+            continue
         raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
-    try:
-        return json.loads(completed.stdout)
-    except json.JSONDecodeError as exc:
-        raise MeasurementError(f"gh api returned invalid JSON for {endpoint}") from exc
+    raise MeasurementError(f"gh api failed for {endpoint}: {detail}")
 
 
 def _run_endpoint(repo: str, start: datetime, end: datetime, page: int) -> str:
@@ -153,10 +192,13 @@ def _collect_run_slice(
             )
         rows.extend(chunk)
         page += 1
-    if len(rows) != total:
-        raise MeasurementError(
-            f"actions/runs pagination mismatch: total_count={total}, collected={len(rows)}"
-        )
+    # Un sur-ensemble est une derive, pas un defaut : un run cree dans la
+    # fenetre pendant la pagination rend le total_count de la PREMIERE page
+    # une borne basse stale, tandis que les pages suivantes sont servies sur
+    # le jeu grossi (#18763 : total_count=459, collected=460). Les lignes en
+    # surplus sont toutes des runs valables de la fenetre ; collect_runs les
+    # reborne par created_at. Un deficit est impossible : la boucle s'arrete
+    # des que len(rows) >= total.
     return rows
 
 
@@ -366,6 +408,8 @@ def _timing_group() -> dict:
         "timed_jobs": 0,
         "incomplete_or_untimed_jobs": 0,
         "timestamp_skew_jobs": 0,
+        "skipped_jobs": 0,
+        "cancelled_without_runner": 0,
         "queue_waits": [],
         "runtimes": [],
     }
@@ -395,6 +439,8 @@ def _render_timing_groups(groups: dict[str, dict], key: str) -> list[dict]:
             "timed_jobs": group["timed_jobs"],
             "incomplete_or_untimed_jobs": group["incomplete_or_untimed_jobs"],
             "timestamp_skew_jobs": group["timestamp_skew_jobs"],
+            "skipped_jobs": group["skipped_jobs"],
+            "cancelled_without_runner": group["cancelled_without_runner"],
             "timing_coverage": (
                 round(group["timed_jobs"] / group["jobs"], 6)
                 if group["jobs"] else None
@@ -667,9 +713,11 @@ def analyze(snapshot: dict) -> dict:
     label_data: dict[str, dict] = defaultdict(_timing_group)
     runner_data: dict[str, dict] = defaultdict(_timing_group)
     total_jobs = timed_jobs = incomplete_jobs = skipped_without_start = 0
+    skipped_jobs = cancelled_without_runner = published_check_runs = 0
     timestamp_skew_jobs = 0
     runner_minutes = queue_minutes = 0.0
     timed_records: list[dict] = []
+    unrun_cancelled_sojourns: list[float] = []
 
     seen_runs: set[int] = set()
     for run in runs:
@@ -692,8 +740,6 @@ def analyze(snapshot: dict) -> dict:
         if not isinstance(jobs, list):
             raise MeasurementError(f"run {run['id']} has no jobs list")
         for job in jobs:
-            total_jobs += 1
-            workflow_data[workflow]["jobs"] += 1
             raw_labels = job.get("labels")
             if not isinstance(raw_labels, list) or any(
                 not isinstance(label, str) for label in raw_labels
@@ -701,16 +747,56 @@ def analyze(snapshot: dict) -> dict:
                 raise MeasurementError(f"job {job.get('id')} labels must be a list of strings")
             labels = sorted({label for label in raw_labels if label})
             if not labels:
-                labels = ["<unlabelled>"]
+                # `runs-on` est obligatoire pour un job : un objet sans etiquette
+                # n'est pas un job de runner. L'endpoint `/actions/runs/{id}/jobs`
+                # expose, a cote des vrais jobs, les check-runs publies par l'API
+                # (`app: github-actions`, aucun runner, `started_at ==
+                # completed_at`). Mesure du 2026-12-04 09:00Z-13:00Z : 2 712 de ces
+                # objets, tous portant le verdict d'une garde publiee par le job
+                # « PR gate » ; ils n'attendent aucun creneau et ne doivent pas
+                # entrer dans les denominateurs de la demande de runners. Un objet
+                # sans etiquette qui ressemble a un job execute est une population
+                # inconnue : fail-closed plutot qu'un classement silencieux.
+                started_any = job.get("started_at")
+                completed_any = job.get("completed_at")
+                interval = (
+                    _duration_minutes(
+                        str(started_any), str(completed_any),
+                        f"job {job.get('id')} published check run",
+                    )
+                    if started_any and completed_any else 0.0
+                )
+                if job.get("runner_name") or (interval or 0.0) > 0.0:
+                    raise MeasurementError(
+                        f"job {job.get('id')} has no runs-on label but looks like a "
+                        f"runner job (runner={job.get('runner_name')!r}, "
+                        f"interval_minutes={interval!r})"
+                    )
+                published_check_runs += 1
+                continue
+            total_jobs += 1
+            workflow_data[workflow]["jobs"] += 1
             runner = str(job.get("runner_name") or "<unassigned>")
             groups = [label_data[label] for label in labels] + [runner_data[runner]]
 
             started, completed = job.get("started_at"), job.get("completed_at")
             created_job = job.get("created_at")
+            if str(job.get("conclusion") or "") == "skipped":
+                # Un job `skipped` n'a pas de duree mesurable, quels que soient les
+                # horodatages que GitHub lui a remplis : souvent created = started =
+                # completed, parfois completed < started de quelques secondes. Il
+                # reste dans incomplete_or_untimed_jobs -- jamais une duree zero --
+                # et gagne son propre compteur.
+                incomplete_jobs += 1
+                skipped_jobs += 1
+                if not started:
+                    skipped_without_start += 1
+                for group in groups:
+                    group["skipped_jobs"] += 1
+                    _record_job(group, "incomplete", None, None)
+                continue
             if not started:
                 incomplete_jobs += 1
-                if job.get("conclusion") == "skipped":
-                    skipped_without_start += 1
                 for group in groups:
                     _record_job(group, "incomplete", None, None)
                 continue
@@ -721,6 +807,27 @@ def analyze(snapshot: dict) -> dict:
                 continue
             if not created_job:
                 raise MeasurementError(f"started job {job.get('id')} has no created_at")
+            if (
+                str(job.get("conclusion") or "") == "cancelled"
+                and not job.get("runner_name")
+                and started == created_job
+            ):
+                # GitHub horodate started_at = created_at (a la seconde) un job
+                # annule avant qu'un runner ne l'ait pris, et l'API le rend avec
+                # runner_id 0 et zero etape. Sa duree n'est pas du travail runner
+                # et son attente n'est pas mesurable : il sort des quantiles, et
+                # son sejour jusqu'a l'annulation est publie a part.
+                incomplete_jobs += 1
+                cancelled_without_runner += 1
+                sojourn = _duration_minutes(
+                    created_job, completed, f"job {job.get('id')} cancelled sojourn"
+                )
+                if sojourn is not None:
+                    unrun_cancelled_sojourns.append(sojourn)
+                for group in groups:
+                    group["cancelled_without_runner"] += 1
+                    _record_job(group, "incomplete", None, None)
+                continue
             work = _duration_minutes(started, completed, f"job {job.get('id')} runtime")
             wait = _duration_minutes(created_job, started, f"job {job.get('id')} queue wait")
             if work is None or wait is None:
@@ -769,6 +876,9 @@ def analyze(snapshot: dict) -> dict:
             "incomplete_or_untimed_jobs": incomplete_jobs,
             "timestamp_skew_jobs": timestamp_skew_jobs,
             "skipped_without_start": skipped_without_start,
+            "skipped_jobs": skipped_jobs,
+            "cancelled_without_runner": cancelled_without_runner,
+            "published_check_runs": published_check_runs,
             "timing_coverage": round(timed_jobs / total_jobs, 6) if total_jobs else None,
         },
         "runner": {
@@ -776,6 +886,28 @@ def analyze(snapshot: dict) -> dict:
             "runner_minutes_per_wall_hour": round(runner_minutes / window_hours, 3),
             "average_runner_equivalents": round(runner_minutes / (window_hours * 60.0), 6),
             "queue_minutes_for_timed_jobs": round(queue_minutes, 3),
+        },
+        "unrun_jobs": {
+            "skipped": skipped_jobs,
+            "cancelled_without_runner": cancelled_without_runner,
+            "cancelled_without_runner_sojourn_minutes": {
+                percentile: (round(value, 3) if value is not None else None)
+                for percentile, value in (
+                    ("p50", _percentile(unrun_cancelled_sojourns, 0.5)),
+                    ("p90", _percentile(unrun_cancelled_sojourns, 0.9)),
+                    (
+                        "max",
+                        max(unrun_cancelled_sojourns)
+                        if unrun_cancelled_sojourns else None,
+                    ),
+                )
+            },
+            "reading": (
+                "Un job `skipped`, ou annule sans runner nomme avec "
+                "started_at == created_at, n'a jamais occupe de creneau : sa "
+                "duree n'est pas du travail runner, son attente n'est pas "
+                "mesurable, et il reste dans incomplete_or_untimed_jobs."
+            ),
         },
         "provenance": {
             "same_repo": provenance["same_repo"],

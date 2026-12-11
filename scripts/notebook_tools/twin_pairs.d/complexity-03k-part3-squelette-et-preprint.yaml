@@ -1,0 +1,12 @@
+- name: "Complexity-03k Part3 Squelette et preprint"
+  family: Complexity
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part3-SqueletteEtPreprint-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Part3-SqueletteEtPreprint-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Aucun moteur externe des deux cotes : le volet execute un jouet inspire de Karger-Klein-Tarjan (Boruvka, echantillon, filtre) et le trace de l'interieur, ecrit a la main en Python comme en C# ; une bibliotheque de graphes ne rendrait ni la trace ni les comparaisons qui font l'objet du carnet."
+  known_differences:
+    - "Frontiere de parite : ce volet ne mesure que des graphes aleatoires ; aucune table combinatoire n'y est executee, et la parite n'y est donc que statistique. Seule la profondeur maximale de la trace du jouet coincide (5 des deux cotes) ; le nombre d'etapes, lui, depend du generateur."
+    - "Les instances aleatoires different : les deux langages n'ont pas le meme generateur -- 87 etapes cote Python contre 77 cote C# ; 16161 verdicts contre 15727 ; 211766 comparaisons de parcours de chemin contre 216599 ; total 22,42 comparaisons par arete pour le jouet contre 12,30 pour Kruskal cote Python, 22,73 contre 12,31 cote C#. La lecture est la meme : la croissance vient du parcours de chemin."
+    - "Les figures sont tracees par matplotlib cote Python et rendues en barres de texte cote C#, un noyau .net-csharp n'ayant pas de bibliotheque de trace."
+    - "La colonne de temps depend du moteur d'execution et de la machine."

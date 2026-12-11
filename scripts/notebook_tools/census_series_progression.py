@@ -14,7 +14,7 @@ sous-serie (sous-dossier), il rend :
    numero (`07b`..`07h`) ;
 3. les **trous** de numerotation du parcours principal ;
 4. les sous-series **d'un ou deux carnets**, avec la date du dernier commit
-   qui touche le carnet (croise avec le recensement de #29529).
+   de contenu (hors sorties et métadonnées), ou inconnue si ambiguë.
 
 **Regle organ-first** : la grammaire des noms vient de `naming_canon` (canon
 #5081), les trous de `numbering_holes` ; on les reutilise, on ne les reecrit
@@ -30,10 +30,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field, asdict
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -145,10 +147,112 @@ def rename_origin(repo: Path, path: str) -> str | None:
     return origin
 
 
+def _notebook_sources(repo: Path, rev: str, name: str) -> tuple | None:
+    try:
+        notebook = json.loads(_git(repo, "show", f"{rev}:{name}"))
+        return tuple((c["cell_type"], "".join(c["source"])) for c in notebook["cells"])
+    except (ValueError, TypeError, KeyError):
+        return None
+
+
+def _normalize_renamed_refs(repo: Path, sha: str, cells: tuple) -> tuple:
+    """Substitue simultanément les références dont le renommage est prouvé.
+
+    Un nom nu est utilisable seulement s'il désigne un unique chemin dans
+    l'arbre parent. Les chemins qualifiés d'un autre dossier restent intacts.
+    """
+    out = _git(repo, "-c", "core.quotePath=false", "diff-tree", "-r", "-M",
+               "--name-status", "--no-commit-id", sha + "^", sha)
+    pairs = [p for line in out.splitlines() if len(p := line.split("\t")) == 3
+             and p[0].startswith("R")]
+    if not pairs:
+        return cells
+    names = defaultdict(int)
+    suffixes = defaultdict(int)
+    for path in _git(repo, "-c", "core.quotePath=false", "ls-tree", "-r",
+                     "--name-only", sha + "^").splitlines():
+        names[Path(path).name] += 1
+        parts = path.split("/")
+        for i in range(len(parts) - 1):
+            suffixes["/".join(parts[i:])] += 1
+    substitutions: dict[str, str] = {}
+    for _, old, new in pairs:
+        substitutions[old] = new
+        old_parts, new_parts = old.split("/"), new.split("/")
+        for i in range(1, len(old_parts) - 1):
+            suffix = "/".join(old_parts[i:])
+            if suffixes[suffix] == 1 and old_parts[i:-1] == new_parts[i:-1]:
+                substitutions[suffix] = "/".join(new_parts[i:])
+        if names[Path(old).name] == 1:
+            substitutions[Path(old).name] = Path(new).name
+    if not substitutions:
+        return cells
+    pattern = re.compile(r"(?<![\w/.-])(?:" + "|".join(
+        re.escape(k) for k in sorted(substitutions, key=len, reverse=True)) + r")(?![\w.-])")
+    def normalize(text: str) -> str:
+        text = pattern.sub(lambda m: substitutions[m.group()], text)
+        for _, old, new in pairs:
+            if names[Path(old).name] == 1:
+                token = re.compile(r"([\"']notebook[\"']\s*:\s*[\"'])"
+                                   + re.escape(Path(old).stem) + r"([\"'])")
+                text = token.sub(lambda m: m.group(1) + Path(new).stem + m.group(2), text)
+        return text
+    return tuple((kind, normalize(text)) for kind, text in cells)
+
+
 def last_content_commit(repo: Path, path: str) -> str | None:
-    """Date ISO (committer) du dernier commit touchant le carnet."""
-    out = _git(repo, "log", "-1", "--format=%cI", "--", path)
-    return out.strip() or None
+    """Date du dernier changement de sources, ou None si non mesurable.
+
+    Les campagnes de densité identifiées sont ignorées uniquement si elles
+    ne modifient aucun code. L'historique incomplet ou illisible reste inconnu.
+    """
+    history = _git(repo, "-c", "core.quotePath=false", "log", "--follow",
+                   "--format=COMMIT%x09%H%x09%cI%x09%s",
+                   "--name-status", "--", path)
+    current = path
+
+    blocks = history.split("COMMIT\t")[1:]
+    for block in blocks:
+        lines = block.splitlines()
+        fields = lines[0].split("\t", 2)
+        if len(fields) != 3:
+            return None
+        sha, date, subject = fields
+        old = current
+        added = False
+        for line in lines[1:]:
+            parts = line.split("\t")
+            if len(parts) == 3 and parts[0].startswith("R") and parts[2] == current:
+                old = parts[1]
+            elif len(parts) == 2 and parts[0] == "A" and parts[1] == current:
+                added = True
+        after = _notebook_sources(repo, sha, current)
+        if after is None:
+            return None
+        if added:
+            return date
+        before = _notebook_sources(repo, sha + "^", old)
+        if before is None:
+            return None
+        # Une passe de renommage peut aussi mettre à jour des liens ou des
+        # chaînes dans un carnet tiers : ne retirer que les substitutions
+        # attestées par des renames du même commit.
+        if after == before:
+            current = old
+            continue
+        before = _normalize_renamed_refs(repo, sha, before)
+        if after != before:
+            before_code = tuple(x for x in before if x[0] == "code")
+            after_code = tuple(x for x in after if x[0] == "code")
+            # Campagnes identifiées : #13410 (densité) et #17040 (reprise).
+            # Un changement de code dans ces campagnes reste du contenu.
+            if (re.search(r"#(?:13410|17040)\b", subject)
+                    and "densit" in subject.lower() and before_code == after_code):
+                current = old
+                continue
+            return date
+        current = old
+    return None
 
 
 # --- mesure par serie -------------------------------------------------------
@@ -232,12 +336,12 @@ def find_tiny_subseries(repo: Path, subs: dict[str, list[str]],
     tiny: list[TinySubseries] = []
     for path, notebooks in subs.items():
         if 1 <= len(notebooks) <= max_notebooks:
-            dates = [d for d in (last_content_commit(repo, n) for n in notebooks)
-                     if d]
+            dates = [last_content_commit(repo, n) for n in notebooks]
             tiny.append(TinySubseries(
                 path=path,
                 notebook_count=len(notebooks),
-                last_content_commit=max(dates) if dates else None,
+                last_content_commit=max(dates, key=datetime.fromisoformat)
+                if all(dates) else None,
             ))
     tiny.sort(key=lambda t: (t.notebook_count, t.path))
     return tiny
@@ -257,14 +361,25 @@ def census_series(repo: Path, prefix: str,
     return report
 
 
-def census(repo: Path) -> list[SeriesReport]:
-    """Toutes les series de l'arbre, tries par severite (desc) puis nom."""
+def census(repo: Path, only: set[str] | None = None) -> list[SeriesReport]:
+    """Les series de l'arbre, triees par severite (desc) puis nom.
+
+    `only` borne la **mesure**, pas seulement l'affichage : les prefixes non
+    demandes ne sont jamais mesures. Le cout du recensement est un
+    `git log --follow` par carnet de sous-serie ; mesurer tout l'arbre pour
+    n'en garder qu'une serie rendait `--series` inutilisable (mesure du
+    2026-12-09, #30722 : trente minutes sans une ligne de sortie, arbre
+    toujours parcouru). Les prefixes demandes qui n'existent pas sont rendus
+    vides, ce que l'appelant signale.
+    """
     paths = all_ipynb(repo)
     by_prefix: dict[str, list[str]] = defaultdict(list)
     for p in paths:
         name = parse_name(p.rsplit("/", 1)[-1])
         if name.series is not None:
             by_prefix[name.series].append(p)
+    if only is not None:
+        by_prefix = {k: v for k, v in by_prefix.items() if k in only}
     reports = [census_series(repo, prefix, ps)
                for prefix, ps in by_prefix.items()]
     reports.sort(key=lambda r: (-r.severity, r.series))
@@ -304,11 +419,13 @@ def main() -> int:
     args = ap.parse_args()
 
     repo = Path(args.repo).resolve()
-    reports = census(repo)
-    if args.series:
-        wanted = set(args.series)
-        reports = [r for r in reports if r.series in wanted]
-        reports.sort(key=lambda r: (-r.severity, r.series))
+    wanted = set(args.series) if args.series else None
+    reports = census(repo, wanted)
+    if wanted is not None:
+        missing = sorted(wanted - {r.series for r in reports})
+        for prefix in missing:
+            print("avertissement : aucune serie numerotee de prefixe %r" % prefix,
+                  file=sys.stderr)
 
     if args.json:
         print(json.dumps({"repo": str(repo),

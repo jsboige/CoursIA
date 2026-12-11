@@ -1,0 +1,86 @@
+# Conformité différentielle de Complexity-07c-LeBilanMathocalypse (portage Rust nb_coder).
+#
+# Écrite À LA MAIN le 2026-12-03, après mesure des sorties COMMITÉES des trois
+# jumeaux : les entrées voisines de la série (07b, 03*, 08*) ont été produites
+# par nb_coder_integrate à la livraison, celle-ci manquait. Correspondance
+# écrite par index de cellule (le portage garde la structure du jumeau
+# Python) ; égalité stricte du texte sur les cellules dont l'impression est
+# déterministe.
+#
+# Ce qui N'EST PAS comparé, et pourquoi :
+#   - les durées murales de la cellule 9 (n=400 à n=3200) et l'« exposant
+#     empirique » qui en dérive : ce sont des mesures de temps, elles
+#     diffèrent par construction entre les deux moteurs (Python 1.86, Rust
+#     1.92). Le préfixe théorique et la garde de témoins de la même cellule,
+#     eux, sont comparés.
+#   - les cellules 14, 16 et 18 : cellules d'exercice, elles n'impriment rien
+#     des deux côtés — rien à comparer.
+# Le côté C# a une autre structure de cellules (2, 5, 7, 9, 11, 13, 15) et
+# d'autres libellés : chaque côté est déclaré ABSENT avec la raison mesurée,
+# et la comparaison stricte porte sur Python et Rust.
+- name: "Complexity-07c-LeBilanMathocalypse"
+  family: "InformationCalcul/Complexity"
+  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2 -- taux de resolution, compute et ordre de grandeur, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 imprime un texte different (« 372/4000 = 9.3 % ; 1116 heures ... » contre « Taux de resolution : 0.093 ... » cote Python) : cote declare absent, mesure a la generation ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5 -- mini-zoo des problemes ouverts, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 imprime les memes cinq entrees AVEC le meme statut (« conjecture ouverte -> prouvee par la vague »), mais sous une autre forme : en-tete « 5 entrees du mini-zoo (Mesure) : » absent, colonnes jointes par « ; » et enrichies d'annotations, pied « 4/5 entrees modifiees » au lieu de « Conjectures/questions bougees : 4/5 (Mesure) » -- 457 caracteres sur 11 lignes contre 420 sur 7 cote Python (mesure du 2026-12-03 sur les sorties commitees). Cote declare absent parce que le texte n'est pas identique, pas parce que le statut manque ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7 -- facteurs asymptotiques du matmul, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 est un exercice non complete (« Exercice 1 a completer ») : cote declare absent, mesure a la generation ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_prefix
+      description: "Cellule 9, tout ce qui precede les mesures de temps -- facteurs theoriques de la barriere cassee et garde des temoins 3SUM (les durees murales et l'exposant empirique qui en derive sont des mesures de temps, hors comparaison)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)(?m:^n=\\s+400)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)(?m:^n=\\s+400)"
+          transform: text
+        csharp:
+          absent: "Le bloc arithmetique de la cellule C# est reparti sur les cellules 11 et 13, avec d'autres libelles (« 1E+006 », « facteur n^0.0008= ») : cote declare absent, mesure a la generation ; la comparaison stricte porte sur Python et Rust."

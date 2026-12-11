@@ -12,6 +12,10 @@ disponible, et un pool d'il y a quelques heures vaut mieux qu'un tirage vide.
 Au-dela de `TTL_S` -- la MEME borne que la voie lourde (#29256) -- il ne vaut
 plus rien : le repli rend alors l'echec de lecture, comme avant ce module.
 
+Le repli est **hors du budget reseau de la commande** (#28114, I6 amendé) :
+l'echeance borne les lectures RESEAU, le repli n'en fait aucune ; sa seule
+borne est l'AGE du cache (12 h), mesure sur le disque local.
+
 Le **curseur** du repli est persiste dans le dossier du cache : sans lui,
 chaque tour rendrait les memes grains et le pool ne serait jamais couvert.
 """
@@ -24,7 +28,7 @@ from datetime import datetime
 from pathlib import Path
 
 from coordination import (gh_bulk, gh_selection, tapis_age, tapis_ancre, tapis_blocs,
-                          tapis_borne, tapis_occupation, tapis_origami, tapis_repli_cache,
+                          tapis_occupation, tapis_origami, tapis_repli_cache,
                           tapis_rotation, tapis_universel)
 
 #: Re-export : le cache est extrait dans `tapis_repli_cache` (24/11) ; les adresses restent.
@@ -114,8 +118,7 @@ def _servir_bloc(dossier, lane, grains, maintenant, grains_, conteneurs,
 
 
 def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str,
-           depot, echeance: float | None = None,
-           cause: dict | None = None) -> tuple[dict, int]:
+           depot, cause: dict | None = None) -> tuple[dict, int]:
     """Le repli : (rapport, 0) -- ou l'echec de lecture, leve.
 
     Sans cache local (absent, illisible, trop vieux), le repli est IMPOSSIBLE :
@@ -128,13 +131,9 @@ def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
     `cause` : **pourquoi** le repli a ete declenche (le rapport la publie :
     `repli.cause` et `cause_repli`) -- un repli sans motif nomme est un
     tirage degrade qu'on ne peut pas expliquer (dispatch `c0035b`).
-    `echeance` : la BORNE de commande (I6) -- apres l'echeance, le repli ne
-    sert RIEN.
+
+    #28114 (I6 amendé) : hors du budget reseau ; borne unique, l'AGE du cache.
     """
-    # BORNE de commande (#28114, I6) : apres l'echeance, le repli ne sert RIEN.
-    if tapis_borne.expire(echeance):
-        raise gh_bulk.LectureIncomplete("selection", "repli",
-                                        "budget de commande epuise")
     dossier = gh_bulk.dossier_cache_defaut()
     cache, metas, citations, prs = _cache(dossier, jours)
     etats_ = tapis_universel.etats_leger(metas, citations, maintenant)

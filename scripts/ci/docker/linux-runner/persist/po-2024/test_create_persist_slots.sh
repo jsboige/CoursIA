@@ -56,7 +56,32 @@ done
 case "$fmt" in
   *NanoCpus*) printf '%s\n' "${PERSIST_STUB_STATE:-4294967296 512 3000000000 true}" ;;
   *Config.Env*) printf '%s\n' "ACTIONS_RUNNER_INPUT_LABELS=${PERSIST_STUB_LABELS:-self-hosted,coursia-persistent,coursia-linux}" ;;
-  *Mounts*) printf '%s\n' "${PERSIST_STUB_TOOLCACHE:-/var/lib/docker/volumes/coursia-runner-toolcache/_data}" ;;
+  *Mounts*)
+    case "$fmt" in
+      '{{range .Mounts}}{{if eq .Destination "/opt/hostedtoolcache"}}{{.Type}}|{{.Name}}|{{.Destination}}{{end}}{{end}}')
+        if [ "${PERSIST_STUB_TOOLCACHE_PRESENT:-1}" = "1" ]; then
+          printf '%s|%s|%s\n' \
+            "${PERSIST_STUB_TOOLCACHE_TYPE:-volume}" \
+            "${PERSIST_STUB_TOOLCACHE_NAME-coursia-runner-toolcache}" \
+            "${PERSIST_STUB_TOOLCACHE_DEST:-/opt/hostedtoolcache}"
+        fi
+        ;;
+      '{{range .Mounts}}{{if eq .Destination "/opt/hostedtoolcache"}}{{.Source}}{{end}}{{end}}')
+        # Format precedent : modele le chemin de Source correspondant aux
+        # metadonnees pilotees ci-dessus, sous le data-root demande.
+        if [ "${PERSIST_STUB_TOOLCACHE_PRESENT:-1}" = "1" ]; then
+          if [ "${PERSIST_STUB_TOOLCACHE_TYPE:-volume}" = "volume" ]; then
+            printf '%s/volumes/%s/_data\n' \
+              "${PERSIST_STUB_DATA_ROOT:-/var/lib/docker}" \
+              "${PERSIST_STUB_TOOLCACHE_NAME-coursia-runner-toolcache}"
+          else
+            printf '%s\n' "${PERSIST_STUB_BIND_SOURCE:-/srv/hostedtoolcache}"
+          fi
+        fi
+        ;;
+      *) printf 'format Mounts inattendu: %s\n' "$fmt" >&2; exit 97 ;;
+    esac
+    ;;
   *Config.Image*) printf '%s\n' "${PERSIST_STUB_IMAGE:-coursia-linux-runner:2.338.0}" ;;
 esac
 exit 0
@@ -64,7 +89,7 @@ STUB
 chmod +x "$TMP2/docker"
 
 # --- 1. le mode dry-run imprime la specification, sans creer ---------------
-out="$(PATH="$TMP:$PATH" "$SCRIPT" --dry-run 2>&1)"
+out="$(PATH="$TMP:$PATH" bash "$SCRIPT" --dry-run 2>&1)"
 rc=$?
 
 if [ "$rc" -eq 0 ]; then
@@ -106,7 +131,7 @@ else
 fi
 
 # --- 3. le mode check signale un slot absent -------------------------------
-out_check="$(PATH="$TMP:$PATH" "$SCRIPT" --check 2>&1)"
+out_check="$(PATH="$TMP:$PATH" bash "$SCRIPT" --check 2>&1)"
 rc_check=$?
 if [ "$rc_check" -eq 1 ]; then
   ok "--check sort en 1 quand un slot est absent"
@@ -125,7 +150,7 @@ else
 fi
 
 # --- 4. le mode check accepte un slot conforme et detecte une derive cpus --
-out_ok="$(PATH="$TMP2:$PATH" "$SCRIPT" --check 2>&1)"
+out_ok="$(PATH="$TMP2:$PATH" bash "$SCRIPT" --check 2>&1)"
 rc_ok=$?
 if [ "$rc_ok" -eq 0 ]; then
   ok "--check sort en 0 sur un slot conforme (caps et labels exacts)"
@@ -140,7 +165,7 @@ else
   printf '%s\n' "$out_ok" | sed 's/^/    /'
 fi
 
-out_cpus="$(PATH="$TMP2:$PATH" PERSIST_STUB_STATE="4294967296 512 0 true" "$SCRIPT" --check 2>&1)"
+out_cpus="$(PATH="$TMP2:$PATH" PERSIST_STUB_STATE="4294967296 512 0 true" bash "$SCRIPT" --check 2>&1)"
 rc_cpus=$?
 if [ "$rc_cpus" -eq 1 ]; then
   ok "--check sort en 1 quand le cap cpus derive"
@@ -157,7 +182,7 @@ fi
 # --- 5. un slot ARRETE est une derive (point 1 du crible #21985) ------------
 # `running=false` : les caps et les labels sont conformes, mais le slot ne peut
 # pas executer de job. `--check` doit donc sortir en 1 et nommer la derive.
-out_stopped="$(PATH="$TMP2:$PATH" PERSIST_STUB_STATE="4294967296 512 3000000000 false" "$SCRIPT" --check 2>&1)"
+out_stopped="$(PATH="$TMP2:$PATH" PERSIST_STUB_STATE="4294967296 512 3000000000 false" bash "$SCRIPT" --check 2>&1)"
 rc_stopped=$?
 if [ "$rc_stopped" -eq 1 ]; then
   ok "--check sort en 1 quand un slot present est arrete"
@@ -173,14 +198,49 @@ else
 fi
 
 # --- 5bis. le toolcache doit etre le volume partage -------------------------
-out_tc="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE="/opt/hostedtoolcache" "$SCRIPT" --check 2>&1)"
-rc_tc=$?
-if [ "$rc_tc" -eq 1 ] && printf '%s' "$out_tc" | grep -qi "toolcache"; then
-  ok "--check sort en 1 et nomme un montage toolcache hors volume partage"
+# Le Source Docker varie selon le data-root de l'hote. --check doit accepter
+# le volume nomme aux deux emplacements sans dependance au prefixe absolu.
+out_tc_root="$(PATH="$TMP2:$PATH" PERSIST_STUB_DATA_ROOT="/mnt/docker-data" bash "$SCRIPT" --check 2>&1)"
+rc_tc_root=$?
+if [ "$rc_tc_root" -eq 0 ]; then
+  ok "--check accepte le volume partage sous un data-root alternatif"
 else
-  ko "--check sort en $rc_tc sur un montage toolcache hors volume (attendu 1, derive nommee)"
+  ko "--check sort en $rc_tc_root sous un data-root alternatif (attendu 0)"
+  printf '%s\n' "$out_tc_root" | sed 's/^/    /'
 fi
-out_img="$(PATH="$TMP2:$PATH" PERSIST_STUB_IMAGE="ghcr.io/jsboige/coursia-runner:latest" "$SCRIPT" --check 2>&1)"
+
+out_tc_wrong="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE_NAME="autre-volume" bash "$SCRIPT" --check 2>&1)"
+rc_tc_wrong=$?
+if [ "$rc_tc_wrong" -eq 1 ] && printf '%s' "$out_tc_wrong" | grep -qi "toolcache"; then
+  ok "--check refuse et nomme un volume toolcache au mauvais nom"
+else
+  ko "--check sort en $rc_tc_wrong sur un volume toolcache au mauvais nom (attendu 1)"
+fi
+
+out_tc_dest="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE_DEST="/srv/hostedtoolcache" bash "$SCRIPT" --check 2>&1)"
+rc_tc_dest=$?
+if [ "$rc_tc_dest" -eq 1 ] && printf '%s' "$out_tc_dest" | grep -qi "toolcache"; then
+  ok "--check refuse et nomme une destination toolcache incorrecte"
+else
+  ko "--check sort en $rc_tc_dest sur une destination toolcache incorrecte (attendu 1)"
+fi
+
+out_tc_bind="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE_TYPE="bind" PERSIST_STUB_TOOLCACHE_NAME="" bash "$SCRIPT" --check 2>&1)"
+rc_tc_bind=$?
+if [ "$rc_tc_bind" -eq 1 ] && printf '%s' "$out_tc_bind" | grep -qi "toolcache"; then
+  ok "--check refuse et nomme un montage bind toolcache"
+else
+  ko "--check sort en $rc_tc_bind sur un montage bind toolcache (attendu 1)"
+fi
+
+out_tc_absent="$(PATH="$TMP2:$PATH" PERSIST_STUB_TOOLCACHE_PRESENT=0 bash "$SCRIPT" --check 2>&1)"
+rc_tc_absent=$?
+if [ "$rc_tc_absent" -eq 1 ] && printf '%s' "$out_tc_absent" | grep -qi "toolcache"; then
+  ok "--check refuse et nomme un montage toolcache absent"
+else
+  ko "--check sort en $rc_tc_absent quand le montage toolcache est absent (attendu 1)"
+fi
+out_img="$(PATH="$TMP2:$PATH" PERSIST_STUB_IMAGE="ghcr.io/jsboige/coursia-runner:latest" bash "$SCRIPT" --check 2>&1)"
 rc_img=$?
 if [ "$rc_img" -eq 1 ] && printf '%s' "$out_img" | grep -qi "image"; then
   ok "--check sort en 1 et nomme une image non conforme"
@@ -189,7 +249,7 @@ else
 fi
 
 # --- 6. le nombre de slots est parametrable --------------------------------
-out2="$(PATH="$TMP:$PATH" COURSIA_PERSIST_SLOTS=3 "$SCRIPT" --dry-run 2>&1)"
+out2="$(PATH="$TMP:$PATH" COURSIA_PERSIST_SLOTS=3 bash "$SCRIPT" --dry-run 2>&1)"
 if printf '%s' "$out2" | grep -qF "myia-po-2024-linux-persist-3"; then
   ok "COURSIA_PERSIST_SLOTS=3 cree un troisieme slot prevu"
 else

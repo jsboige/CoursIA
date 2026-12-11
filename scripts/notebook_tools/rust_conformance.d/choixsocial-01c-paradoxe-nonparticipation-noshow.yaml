@@ -1,0 +1,192 @@
+# Conformite differentielle de ChoixSocial-01c (paradoxe de la non-participation / no-show).
+#
+# Ecrite a la livraison par la lane myia-ai-01:CoursIA-2 (tranche F2 de #30490).
+#
+# CORRESPONDANCE : par index de cellule, cote Python <-> cote Rust. Les deux cotes ont la
+# MEME structure (16 cellules, 7 cellules code aux memes index 2, 4, 7, 9, 12, 13, 14) et leurs
+# sorties sont identiques au caractere pres (mesurees sur les sorties commitees de `main`).
+#
+# Le jumeau C# existe mais n'a PAS la meme structure (18 cellules, 8 cellules code) : la cellule de
+# configuration C# occupe l'index 2, ses cellules de contenu sont decalees d'une unite par rapport au
+# Python et au Rust. La correspondance C# est donc ecrite CELLULE PAR CELLULE dans chaque grandeur
+# ci-dessous, et non reprise d'un index.
+#
+# Six grandeurs sont comparees sur les TROIS cotes ; quatre le sont sur les deux cotes Python et Rust
+# seulement, le cote C# y etant declare ABSENT avec sa divergence mesuree ; une grandeur (la figure)
+# n'existe que sur un cote. Chaque absence est un fait DECLARE, motive par la divergence reellement
+# mesuree sur les sorties commitees -- l'organe echoue si l'absence est dementie (il retrouve alors la
+# valeur de la reference sur le cote declare absent).
+#
+# Ce que l'absence NE dit pas : elle ne dit pas que le carnet C# est faux. Le jumeau C# calcule les
+# memes grandeurs ; il les ecrit avec une convention de texte differente (casse des noms de regles,
+# accents des verbes, typage du stub d'exercice) et sa trace est plus longue (avertissement `CS1701`).
+- name: "ChoixSocial-01c Paradoxe de la non-participation (no-show)"
+  family: SocialChoice
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb
+  measures:
+    - id: c2_regles
+      description: "Sortie de la cellule 2, les trois regles de vote definies (libelle compare au caractere pres)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(Règles définies : .*)"
+          transform: text_lf
+        rust:
+          cell: 2
+          pattern: "(Règles définies : .*)"
+          transform: text_lf
+        csharp:
+          cell: 4
+          absent: "Le jumeau C# existe (cellule 4) et porte la meme regle, mais le libelle diverge : le Python et le Rust ecrivent `borda, irv, est_no_show`, le C# ecrit `Borda, Irv, EstNoShow` (casse des noms de regles). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c4_profils_total
+      description: "Sortie de la cellule 4, nombre de profils testes par la recherche exhaustive (ecriture a la francaise identique sur les trois cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(Profils testés\\s*: 2,779,920)"
+          transform: text_lf
+        rust:
+          cell: 4
+          pattern: "(Profils testés\\s*: 2,779,920)"
+          transform: text_lf
+        csharp:
+          cell: 6
+          pattern: "(Profils testés\\s*: 2,779,920)"
+          transform: text_lf
+    - id: c4_no_show_borda
+      description: "Sortie de la cellule 4, nombre de no-show de Borda trouves (zero sur les trois cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(No-show de Borda trouvés: 0)"
+          transform: text_lf
+        rust:
+          cell: 4
+          pattern: "(No-show de Borda trouvés: 0)"
+          transform: text_lf
+        csharp:
+          cell: 6
+          pattern: "(No-show de Borda trouvés: 0)"
+          transform: text_lf
+    - id: c7_trace_sans_v
+      description: "Sortie de la cellule 7, trace IRV du scenario SANS v (eliminations, transferts et gagnant)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(\\A== SANS v \\(4 votants\\) ==.*?élimine A \\(2 voix\\).*?GAGNANT sans v : C)"
+          transform: text_lf
+        rust:
+          cell: 7
+          pattern: "(\\A== SANS v \\(4 votants\\) ==.*?élimine A \\(2 voix\\).*?GAGNANT sans v : C)"
+          transform: text_lf
+        csharp:
+          cell: 9
+          absent: "Le jumeau C# existe (cellule 9) et la trace a la meme structure, mais le texte diverge : les accents des verbes sont absents (`elimine`, `majorite` la ou le Python et le Rust ecrivent `élimine`, `majorité`). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c7_trace_avec_v
+      description: "Sortie de la cellule 7, trace IRV du scenario AVEC v (eliminations, transferts et gagnant)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(== AVEC v \\(5 votants\\).*?élimine C \\(1 voix\\).*?GAGNANT avec v : A)"
+          transform: text_lf
+        rust:
+          cell: 7
+          pattern: "(== AVEC v \\(5 votants\\).*?élimine C \\(1 voix\\).*?GAGNANT avec v : A)"
+          transform: text_lf
+        csharp:
+          cell: 9
+          absent: "Le jumeau C# existe (cellule 9) et la trace a la meme structure, mais le texte diverge : les accents des verbes sont absents (`elimine`, `majorite` la ou le Python et le Rust ecrivent `élimine`, `majorité`). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c7_verdict
+      description: "Sortie de la cellule 7, verdict final du paradoxe de non-participation (identique sur les trois cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(NO-SHOW PARADOX : CONFIRMÉ)"
+          transform: text_lf
+        rust:
+          cell: 7
+          pattern: "(NO-SHOW PARADOX : CONFIRMÉ)"
+          transform: text_lf
+        csharp:
+          cell: 9
+          pattern: "(NO-SHOW PARADOX : CONFIRMÉ)"
+          transform: text_lf
+    - id: c9_figure
+      description: "Sortie de la cellule 9, rendu de la figure (l'effet du bulletin de v sur l'ordre des eliminations) -- une seule cote porte cette grandeur"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(<Figure size 900x340 with 2 Axes>)"
+          transform: text
+        rust:
+          cell: 9
+          absent: "Le portage Rust n'imprime rien en sortie de cette cellule : la figure matplotlib du jumeau Python n'a pas de pendant cote Rust (la cellule est vide dans les sorties commitees). Absence constatee, cote declare ABSENT."
+        csharp:
+          cell: 11
+          absent: "Le jumeau C# ne rend pas une figure : il ecrit un resume textuel (`Figure generee : 2 scenarios (sans / avec v), barre rouge = candidat elimine au tour 1.`) suivi d'un avertissement de compilation `warning CS1701`. Ce n'est pas la meme grandeur que la representation matplotlib du jumeau Python ; cote declare ABSENT."
+    - id: c12_ex1
+      description: "Sortie de la cellule 12, stub de l'exercice 1 (verifier un profil a la main) -- valeur de retour identique sur les deux cotes compares"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(\\ANone\\s*\\Z)"
+          transform: text_lf
+        rust:
+          cell: 12
+          pattern: "(\\ANone\\s*\\Z)"
+          transform: text_lf
+        csharp:
+          cell: 14
+          absent: "Le jumeau C# existe (cellule 14) mais le stub de l'exercice 1 rend `False` la ou le Python et le Rust rendent `None` (le C# typed sa variable : la valeur affichee n'est pas la meme grandeur). Divergence mesuree sur les sorties commitees ; cote declare ABSENT de la comparaison stricte."
+    - id: c13_ex2
+      description: "Sortie de la cellule 13, stub de l'exercice 2 (trouver son propre no-show IRV) -- texte identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(no-show trouvé : à compléter)"
+          transform: text_lf
+        rust:
+          cell: 13
+          pattern: "(no-show trouvé : à compléter)"
+          transform: text_lf
+        csharp:
+          cell: 15
+          pattern: "(no-show trouvé : à compléter)"
+          transform: text_lf
+    - id: c14_ex3
+      description: "Sortie de la cellule 14, stub de l'exercice 3 (le scrutin a deux tours) -- texte identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(à compléter)"
+          transform: text_lf
+        rust:
+          cell: 14
+          pattern: "(à compléter)"
+          transform: text_lf
+        csharp:
+          cell: 16
+          pattern: "(à compléter)"
+          transform: text_lf

@@ -20,6 +20,16 @@ calculables ajoutés (section `Examples` en fin de module). Les preuves et
 
 Le produit de Petersson et les cusp forms sont hors du périmètre de cette
 première tranche (grain aval).
+
+**Lecture** : Senia Sheydvasser, *A Gentle Introduction to Modular Forms, Part II*,
+The Deranged Mathematician, 26/08/2026 —
+<https://derangedmathematician.substack.com/p/a-gentle-introduction-to-modular-b92>
+(introduction libre seulement ; le corps est sous paywall et n'est pas repris ici) :
+l'article y soutient que les formes modulaires surgissent en théorie des nombres
+bien plus souvent qu'on ne l'attend, après avoir constaté que leur théorie pour
+`PSL(2, ℤ)` ne livrait encore aucun exemple où elles prouvent quelque chose. La
+formule de `coeffHeckeT` en est la face calculable : c'est par elle que l'opérateur
+contraint les coefficients de Fourier.
 -/
 
 set_option autoImplicit false

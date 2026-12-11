@@ -19,6 +19,8 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
+import types
 from pathlib import Path
 
 import pytest
@@ -55,6 +57,32 @@ def test_pem_en_echec_retombe_sur_le_coffre(monkeypatch, tmp_path, erreur):
     monkeypatch.setattr(gh_identity.subprocess, "run", echec)
     monkeypatch.setattr(gh_identity, "_forge_depuis_le_coffre", lambda *args: "coffre")
     assert gh_identity.lecture_token("lane", key_dir=tmp_path) == "coffre"
+
+
+def test_coffre_muet_est_borne_et_retombe_sur_l_identite_de_base(monkeypatch, capsys):
+    """#30469 : un coffre qui ne repond pas ne tient plus l'appelant.
+
+    `open_vault()` n'a pas d'echeance et lit le blob du Drive : mesure du
+    2026-12-04, 182,3 s avant l'echec. La lecture bornee rend `None` (App ID
+    absent), donc le repli sur l'identite de base s'applique.
+    """
+    module = types.ModuleType("agent_keyring")
+
+    def open_vault(**kwargs):
+        time.sleep(3)
+        return object()
+
+    module.open_vault = open_vault
+    module.find_entry = lambda *args, **kwargs: None
+    module.DEFAULT_GROUP = "Agents"
+    monkeypatch.setitem(sys.modules, "agent_keyring", module)
+
+    debut = time.monotonic()
+    assert gh_identity._app_id_coffre("lane", timeout=0.2) is None
+    ecoule = time.monotonic() - debut
+
+    assert ecoule < 2.0, f"la lecture du coffre n'est pas bornee ({ecoule:.1f} s)"
+    assert "coffre muet" in capsys.readouterr().err
 
 
 def test_cache_distinct_par_depot(monkeypatch, tmp_path):

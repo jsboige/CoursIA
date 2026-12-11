@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import importlib.util
@@ -85,6 +86,10 @@ def test_default_perimeter_is_the_notebooks_root(tmp_path: Path) -> None:
     assert not included("MyIA.AI.Notebooks/GameTheory/Variant_en.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/GameTheory/Variant-Rust.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/Search/_archive/legacy.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template-Python.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert included("MyIA.AI.Notebooks/InformationCalcul/Template-Matching.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert included("MyIA.AI.Notebooks/InformationCalcul/How-To-Use-A-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
 
 
 def test_vendored_partner_course_tree_is_excluded() -> None:
@@ -118,12 +123,12 @@ def test_class_thresholds_verdicts_and_dashboard_summary(tmp_path: Path) -> None
     assert report["classes"]["behemoth"]["count"] == 1
     assert report["classes"]["behemoth"]["without_verdict"] == 0
     assert report["classes"]["large"]["count"] == 1
-    assert report["classes"]["small"]["count"] == 1
+    assert report["classes"]["small"]["count"] == 3
     assert report["classes_primary"]["behemoth"]["count"] == 1
     assert report["classes_primary"]["large"]["count"] == 0
-    assert report["classes_primary"]["small"]["count"] == 1
+    assert report["classes_primary"]["small"]["count"] == 2
     assert dashboard_line(report) == ("taille : béhémoths 1 (sans verdict 0) · gros 0 (sans verdict 0) · "
-                                     "trop petits 1 (sans verdict 1) · médiane 30 · p95 100 · carnets 3")
+                                     "trop petits 2 (sans verdict 2) · médiane 30 · p95 100 · carnets 3")
 
 
 def test_absent_verdicts_file_yields_no_verdict_and_no_error(tmp_path: Path) -> None:
@@ -183,25 +188,68 @@ def test_primary_classes_are_mutually_exclusive(tmp_path: Path) -> None:
         <= report["notebook_count"]
 
 
-def test_cell_count_clause_is_reported_apart_from_the_small_class(tmp_path: Path) -> None:
+def test_small_class_uses_or_and_reports_its_two_diagnostics(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     _repo(repo)
     root = repo / "MyIA.AI.Notebooks"
-    # Peu de cellules, mais une charge au-dessus du seuil : le carnet n'est
-    # pas trop petit ; le critere cellules est mesure, pas fusionne.
-    _write_notebook(root / "sparse.ipynb", [_cell("markdown", "word " * 40)])
+    # Douze cellules mais charge au-dessus du seuil : classé petit par cellules.
+    _write_notebook(root / "sparse.ipynb", [_cell("markdown", "word " * 4) for _ in range(12)])
     _write_notebook(root / "tiny.ipynb", [_cell("markdown", "word")])
     ref = _commit(repo)
 
     report = census(ref, "MyIA.AI.Notebooks/", None, 3, 100, 0.95, 75, 3, 12, str(repo))
+    compatible = census(ref, "MyIA.AI.Notebooks/", None, 3, 100, 0.95, 75, 3, -1, str(repo))
 
-    loads = sorted(row["source_load"] for row in report["notebooks"])
-    threshold = report["median_source_load"] / 3
-    assert loads[0] <= threshold
-    assert loads[1] > threshold
-    assert report["classes"]["small"]["count"] == 1
+    assert report["median_source_load"] == 24
+    assert report["classes"]["small"]["count"] == 2
     assert report["small_by_cells"]["count"] == 2
+    assert report["small_by_load"]["count"] == 1
+    assert report["classes_primary"]["small"]["count"] == 1
+    assert compatible["classes"]["small"]["count"] == 1
+    assert compatible["small_by_cells"]["count"] == 0
+    assert compatible["small_by_load"]["paths"] == report["small_by_load"]["paths"]
     assert "MyIA.AI.Notebooks/sparse.ipynb" in report["small_by_cells"]["paths"]
+
+
+def test_small_class_inclusive_boundaries_and_negative_disable_option() -> None:
+    classify = MODULE.classify
+    at_load_threshold = {"source_load": 10, "cells": 13}
+    over_load_threshold = {"source_load": 11, "cells": 13}
+    at_cell_threshold = {"source_load": 11, "cells": 12}
+    zero_cells = {"source_load": 11, "cells": 0}
+
+    assert classify(at_load_threshold, 30, 100, 3, 100, 75, 3, 12)["small_by_load"]
+    assert classify(at_load_threshold, 30, 100, 3, 100, 75, 3, 12)["small"]
+    assert classify(over_load_threshold, 30, 100, 3, 100, 75, 3, 12)["small"] is False
+    assert classify(at_cell_threshold, 30, 100, 3, 100, 75, 3, 12)["small_by_cells"]
+    assert classify(at_cell_threshold, 30, 100, 3, 100, 75, 3, 12)["small"]
+    zero_threshold = classify(zero_cells, 30, 100, 3, 100, 75, 3, 0)
+    assert zero_threshold["small_by_cells"]
+    assert zero_threshold["small"]
+    disabled = classify(zero_cells, 30, 100, 3, 100, 75, 3, -1)
+    assert disabled["small_by_cells"] is False
+    assert disabled["small"] is False
+
+
+def test_cli_json_and_dashboard_preserve_charge_only_option(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    _repo(repo)
+    root = repo / "MyIA.AI.Notebooks"
+    _write_notebook(root / "few-cells.ipynb", [_cell("markdown", "word " * 40)])
+    _write_notebook(root / "small.ipynb", [_cell("markdown", "tiny")])
+    ref = _commit(repo)
+
+    result = subprocess.run(
+        [sys.executable, str(MODULE_PATH), "--repository", str(repo), "--ref", ref,
+         "--small-cells", "-1", "--json", "--dashboard-line", "--verdicts", ""],
+        check=True, capture_output=True, text=True,
+    )
+    line, json_report = result.stdout.split("\n", maxsplit=1)
+    report = json.loads(json_report)
+    assert line == dashboard_line(report)
+    assert report["classes"]["small"]["count"] == report["small_by_load"]["count"]
+    assert report["small_by_cells"]["count"] == 0
+    assert report["notebooks"]
 
 
 def test_invalid_notebook_json_fails_closed(tmp_path: Path, monkeypatch) -> None:

@@ -5,7 +5,7 @@ guards:
     name: "Obsolete chat model advisory (#22783)"
     argv: ["python", "scripts/notebook_tools/check_obsolete_chat_model.py", "{changed_paths}"]
     source: "native"
-    paths: ["**.ipynb", "scripts/notebook_tools/check_obsolete_chat_model.py", "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_obsolete_chat_model.py", "scripts/notebook_tools/tests/test_check_obsolete_chat_model.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: false
     iterates_paths: true
     absorbed: true

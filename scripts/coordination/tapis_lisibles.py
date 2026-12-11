@@ -15,7 +15,7 @@ seconde. Extrait de `tapis_diff.py` pour tenir son plafond de lignes (03/12).
 
 Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et la
 retractation sont celles de `scripts/check_lane_claim.py` et de
-`scripts/delivery_grammar.py`, les organes qui font autorite.
+`scripts/coordination/delivery_grammar.py`, les organes qui font autorite.
 """
 from __future__ import annotations
 
@@ -24,6 +24,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# #13737 tranche 4 : `delivery_grammar` est reloge dans ce repertoire.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lane_claim
 import delivery_grammar
 from coordination.tapis_marqueurs import _JAMAIS, _dt, OUVRE, evenements

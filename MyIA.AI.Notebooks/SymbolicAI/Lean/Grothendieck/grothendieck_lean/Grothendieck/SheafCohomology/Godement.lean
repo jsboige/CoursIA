@@ -84,18 +84,21 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 variable {X : TopCat.{u}}
 
 /-- Le foncteur « sections sur `U` » : `F ↦ F(U)`, action champ par champ.
-Écrit à la main (aucune dépendance à un évaluateur générique du pin). -/
+Écrit à la main (aucune dépendance à un évaluateur générique du pin).
+*Correspondance Stacks* — divergent : `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:152` (`god`), `:166` (`god_obj`). Meme mot, deux objets : chez Stacks ce sont les sections du **preshaisceau de Godement** (famille de sections de `M` sur les `W ≤ V`) ; ici c'est l'**evaluation** `F ↦ F(U)` d'un prefaisceau de groupes abeliens sur un ouvert. C'est le point le plus important du groupe : l'ecart est ecrit dans les deux sens. -/
 @[simps]
 def sectionsFunctorAdditive (U : Opens X) :
     X.Presheaf AddCommGrpCat.{u} ⥤ AddCommGrpCat.{u} where
   obj F := F.obj (Opposite.op U)
   map f := f.app (Opposite.op U)
 
+/-- *Correspondance Stacks* — divergent : `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:152` (`god`). Meme divergence que `sectionsFunctorAdditive` : l'instance d'additivite porte sur l'evaluation `F ↦ F(U)` du lac, non sur les sections du preshaisceau de Godement de Stacks, dont le produit est additif par structure. -/
 instance (U : Opens X) : (sectionsFunctorAdditive (X := X) U).Additive where
   map_add := rfl
 
 /-- **Le complexe des sections du complexe canonique** : l'image de
-`godementCanonicalComplex F` (Partie 92) par le foncteur sections. -/
+`godementCanonicalComplex F` (Partie 92) par le foncteur sections.
+*Correspondance Stacks* — divergent : `CechDerivedEffaceability/GodementResolution.lean:152` (`god`), `:461` (`homotopyMap`), `:558` (`homotopyMap_id`). Ici on image le **complexe canonique** du lac (Partie 92) par l'evaluation ; chez Stacks on prend le **complexe de Cech** du preshaisceau `god` et on en prouve la contractibilite. Les degres 0 different (tiges contre sections sur les sous-ouverts) ; les degres superieurs aussi. -/
 noncomputable def godementSectionsComplex (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) :
     CochainComplex AddCommGrpCat.{u} ℕ :=
@@ -106,7 +109,8 @@ noncomputable def godementSectionsComplex (U : Opens X)
 l'homologie en degré `n` du complexe des sections du complexe canonique
 ([God58] II §5.1). C'est la définition historique — la voie P95 la
 consomme ; le théorème de comparaison avec le `Hⁿ` par Ext du module
-`SheafCohomology.Basic` est une frontière au-delà. -/
+`SheafCohomology.Basic` est une frontière au-delà.
+*Correspondance Stacks* — absent : `CechDerivedEffaceability/GodementResolution.lean:598` (`isZero_cechCohomology_god`) — **autre route**. Stacks ne definit **aucun** groupe de cohomologie de Godement : il se sert du preshaisceau `god` pour etablir l'effacabilite du foncteur δ de Cech (Stacks 01EN), et prouve que la cohomologie Cech de `god` s'annule en degre positif. Ici `Hⁿ_God(U,F)` est l'homologie du complexe des sections : la definition existe chez nous, pas chez Stacks. L'enonce est **declare absent** chez Stacks, et on le garde. -/
 noncomputable def godementCohomologyObj (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     AddCommGrpCat.{u} :=
@@ -114,7 +118,8 @@ noncomputable def godementCohomologyObj (U : Opens X)
 
 /-- Recalage définitionnel de l'étage de degré `n` du complexe des
 sections : c'est le groupe `CⁿF(U)` — pont vers les notations des
-Parties 89-92. -/
+Parties 89-92.
+*Correspondance Stacks* — absent : aucun. Recalage definitionnel vers les notations des Parties 89-92 ; aucun pendant. L'enonce est **declare absent** chez Stacks, et on le garde. -/
 theorem godementSectionsComplex_X (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) (n : ℕ) :
     (godementSectionsComplex (X := X) U F).X n =
@@ -137,7 +142,8 @@ n'est requise que par la brique 3 (suite exacte longue). -/
 composante en `U` de `d⁰`** : le champ `d` de `mapHomologicalComplex` est
 l'image fonctorielle (définitionnel), le foncteur sections agit champ par
 champ (`map_app`), et la Partie 92 a recalé `d 0 1 = godementCanonicalDZero`.
-Pont entre le complexe des sections et les notations des Parties 89-92. -/
+Pont entre le complexe des sections et les notations des Parties 89-92.
+*Correspondance Stacks* — absent : aucun. Idem : Stacks ne definit pas de differentielle de Godement (il dispose du Cech, pas d'un complexe canonique). L'enonce est **declare absent** chez Stacks, et on le garde. -/
 theorem godementSectionsComplex_d_zero (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) :
     (godementSectionsComplex (X := X) U F).d 0 1 =
@@ -152,7 +158,8 @@ la suite de sections `F(U) → C⁰F(U) → C¹F(U)` est exacte en `C⁰F(U)`.
 L'évaluation en un ouvert est un foncteur exact (limites et colimites des
 préfaisceaux sont ponctuelles), donc transporte l'exactitude du pas B par
 `Functor.exact_tfae` — là où la lecture par tiges de la Partie 93(a)
-exigeait AB5, la lecture par sections d'un ouvert fixé est gratuite. -/
+exigeait AB5, la lecture par sections d'un ouvert fixé est gratuite.
+*Correspondance Stacks* — absent : `CechDerivedEffaceability/GodementResolution.lean:461` (`homotopyMap`) et `:558` (`homotopyMap_id`) — **autre route**. L'exactitude du pas B **evaluee en un ouvert** n'a pas de pendant chez Stacks ; Stacks prouve l'exactitude du complexe de Cech de `god` par une **homotopie de contraction** (`homotopyMap`, `homotopyMap_id`). Deux routes pour une exactitude : la notre est ponctuelle et gratuite ; celle de Stacks est globale sur le Cech. L'enonce est **declare absent** chez Stacks, et on le garde. -/
 theorem exact_app_toGodement_godementCanonicalDZero
     (F : X.Presheaf AddCommGrpCat.{u}) (hF : TopCat.Presheaf.IsSheaf F)
     (U : Opens X) :
@@ -190,7 +197,8 @@ est epi (`exact_app_toGodement_godementCanonicalDZero`,
 `Exact.epi_kernelLift`) et mono (l'unité de Godement est mono, Partie 90,
 et composer à droite avec `kernel.ι` préserve le mono) — un iso en
 `AddCommGrpCat` balancée. Aucune faisheification : le mur identifié au
-plan P95 n'appartient qu'à la brique 3 (suite exacte longue). -/
+plan P95 n'appartient qu'à la brique 3 (suite exacte longue).
+*Correspondance Stacks* — partiel : `CechDerivedEffaceability/GodementResolution.lean:185` (`godUnit`), `:197` (`godUnit_app_apply`), `:204` (`mono_godUnit`). Stacks a le **meme mecanisme** — l'inclusion d'une section et de ses restrictions, dont la composante indexee par `V` est l'identite — et en tire un **mono** `M ⟶ god R M`. Notre version en tire un **iso** `F(U) ≅ H⁰_God(U,F)`, sur des objets differents. -/
 noncomputable def godementZerothCohomologyIso (U : Opens X)
     (F : X.Presheaf AddCommGrpCat.{u}) (hF : TopCat.Presheaf.IsSheaf F) :
     godementCohomologyObj U F 0 ≅ F.obj (Opposite.op U) := by
@@ -278,7 +286,7 @@ le nom « Godement », mais ce ne sont **pas** les mêmes objets :
 
 - chez Stacks, le **préshaisceau de Godement** `god R M` est défini par
   `god R M (V) = ∏_{W ≤ V} M(W)` — un produit de **sections** sur les
-  sous-ouverts (`CechDerivedEffaceability/GodementResolution.lean:149`, ses
+  sous-ouverts (`CechDerivedEffaceability/GodementResolution.lean:152`, ses
   sections `GodSections` `:99`) ;
 - dans le lac, le **complexe canonique** a pour étage 0 le produit des
   **tiges** `∏_{x ∈ U} Fₓ` (`Grothendieck/Godement.lean:58` et `:76`, préshaisceau
@@ -288,17 +296,17 @@ Le module qui suit est donc **divergent** sur le degré 0, et il le dit.
 
 | Énoncé | Classe | Référent Stacks | Ce que notre version ajoute / ce qui diverge |
 |---|---|---|---|
-| `sectionsFunctorAdditive` (+ instance `Additive`) | divergent | `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:149` (`god`), `:165` (`god_obj`) | Même mot, deux objets : chez Stacks ce sont les sections du **préshaisceau de Godement** (famille de sections de `M` sur les `W ≤ V`) ; ici c'est l'**évaluation** `F ↦ F(U)` d'un préfaisceau de groupes abéliens sur un `TopCat`. Notre version ajoute l'instance `Additive` explicite, dont Stacks n'a pas besoin (son produit est additif par structure). |
-| `godementSectionsComplex` | divergent | `CechDerivedEffaceability/GodementResolution.lean:149` (`god`), `:457` (`homotopyMap`), `:554` (`homotopyMap_id`) | Ici on image le **complexe canonique** du lac (Partie 92) par l'évaluation ; chez Stacks on prend le **complexe de Čech du préshaisceau `god`** et on en prouve la contractibilité. Les degrés 0 diffèrent (tiges contre sections sur les sous-ouverts) ; les degrés supérieurs aussi (complexe canonique contre Čech). |
-| `godementCohomologyObj` | absent | `CechDerivedEffaceability/GodementResolution.lean:594` (`isZero_cechCohomology_god`) | Stacks ne définit **aucun** groupe de cohomologie de Godement : il se sert du préshaisceau `god` pour établir l'effaçabilité du foncteur δ de Čech (Stacks 01EN), et prouve que la cohomologie Čech de `god` s'annule en degré positif. Ici `Hⁿ_God(U,F)` est l'homologie du complexe des sections : la définition existe chez nous, pas chez Stacks. |
+| `sectionsFunctorAdditive` (+ instance `Additive`) | divergent | `CechDerivedEffaceability/GodementResolution.lean:99` (`GodSections`), `:152` (`god`), `:166` (`god_obj`) | Même mot, deux objets : chez Stacks ce sont les sections du **préshaisceau de Godement** (famille de sections de `M` sur les `W ≤ V`) ; ici c'est l'**évaluation** `F ↦ F(U)` d'un préfaisceau de groupes abéliens sur un `TopCat`. Notre version ajoute l'instance `Additive` explicite, dont Stacks n'a pas besoin (son produit est additif par structure). |
+| `godementSectionsComplex` | divergent | `CechDerivedEffaceability/GodementResolution.lean:152` (`god`), `:461` (`homotopyMap`), `:558` (`homotopyMap_id`) | Ici on image le **complexe canonique** du lac (Partie 92) par l'évaluation ; chez Stacks on prend le **complexe de Čech du préshaisceau `god`** et on en prouve la contractibilité. Les degrés 0 diffèrent (tiges contre sections sur les sous-ouverts) ; les degrés supérieurs aussi (complexe canonique contre Čech). |
+| `godementCohomologyObj` | absent | `CechDerivedEffaceability/GodementResolution.lean:598` (`isZero_cechCohomology_god`) | Stacks ne définit **aucun** groupe de cohomologie de Godement : il se sert du préshaisceau `god` pour établir l'effaçabilité du foncteur δ de Čech (Stacks 01EN), et prouve que la cohomologie Čech de `god` s'annule en degré positif. Ici `Hⁿ_God(U,F)` est l'homologie du complexe des sections : la définition existe chez nous, pas chez Stacks. |
 | `godementSectionsComplex_X` | absent | aucun | Recalage définitionnel vers les notations des Parties 89-92 ; aucun pendant. |
 | `godementSectionsComplex_d_zero` | absent | aucun | Idem : Stacks ne définit pas de différentielle de Godement (il dispose du Čech, pas d'un complexe canonique). |
-| `exact_app_toGodement_godementCanonicalDZero` | absent | `CechDerivedEffaceability/GodementResolution.lean:457` et `:554` — **autre route** | L'exactitude du pas B **évaluée en un ouvert** n'a pas de pendant chez Stacks ; Stacks prouve l'exactitude du complexe de Čech de `god` par une **homotopie de contraction** (`homotopyMap`, `homotopyMap_id`). Deux routes pour une exactitude : la nôtre est ponctuelle et gratuite ; celle de Stacks est globale sur le Čech. |
-| `godementZerothCohomologyIso` | partiel | `CechDerivedEffaceability/GodementResolution.lean:181` (`godUnit`), `:193` (`godUnit_app_apply`), `:200` (`mono_godUnit`) | Stacks a le **même mécanisme** — l'inclusion d'une section et de ses restrictions, dont la composante indexée par `V` est l'identité — et en tire un **mono** `M ⟶ god R M`. Notre version en tire un **iso** `F(U) ≅ H⁰_God(U,F)`, mais sur des objets différents (sections du complexe canonique contre sections du préshaisceau de Godement). |
+| `exact_app_toGodement_godementCanonicalDZero` | absent | `CechDerivedEffaceability/GodementResolution.lean:461` et `:558` — **autre route** | L'exactitude du pas B **évaluée en un ouvert** n'a pas de pendant chez Stacks ; Stacks prouve l'exactitude du complexe de Čech de `god` par une **homotopie de contraction** (`homotopyMap`, `homotopyMap_id`). Deux routes pour une exactitude : la nôtre est ponctuelle et gratuite ; celle de Stacks est globale sur le Čech. |
+| `godementZerothCohomologyIso` | partiel | `CechDerivedEffaceability/GodementResolution.lean:185` (`godUnit`), `:197` (`godUnit_app_apply`), `:204` (`mono_godUnit`) | Stacks a le **même mécanisme** — l'inclusion d'une section et de ses restrictions, dont la composante indexée par `V` est l'identité — et en tire un **mono** `M ⟶ god R M`. Notre version en tire un **iso** `F(U) ≅ H⁰_God(U,F)`, mais sur des objets différents (sections du complexe canonique contre sections du préshaisceau de Godement). |
 
 **Ce que Stacks établit et que ce module n'établit pas** : l'annulation de la
 cohomologie Čech du préshaisceau de Godement en degré positif
-(`isZero_cechCohomology_god`, `:594`) et la **contractibilité** du complexe
+(`isZero_cechCohomology_god`, `:598`) et la **contractibilité** du complexe
 de Čech de `god` (`homotopyMap`, `homotopyMap_id`) — la route par laquelle
 Stacks atteint l'effaçabilité de 01EN. Ce module ne porte pas ces deux
 résultats : ils sont du ressort du Čech, pas du complexe des sections.

@@ -11,7 +11,7 @@ guards:
     name: "control-chars-in-cells-guard"
     argv: ["python", "scripts/ci/check_control_chars_in_cells.py", "--diff", "{base_ref}...HEAD"]
     source: "native"
-    paths: ["**/*.ipynb", "scripts/ci/check_control_chars_in_cells.py", "scripts/tests/test_check_control_chars_in_cells.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.ipynb", "scripts/ci/check_control_chars_in_cells.py", "scripts/tests/test_check_control_chars_in_cells.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true

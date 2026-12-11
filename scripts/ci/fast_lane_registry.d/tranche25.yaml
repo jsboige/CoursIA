@@ -5,7 +5,7 @@ guards:
     name: "lean-added-axioms-cliquet"
     argv: ["python", "scripts/lean/check_added_axioms_cliquet.py", "--base", "{base_ref}", "--head", "HEAD"]
     source: "native"
-    paths: ["**/*.lean", "scripts/lean/check_added_axioms_cliquet.py", "scripts/lean/tests/test_check_added_axioms_cliquet.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py"]
+    paths: ["**/*.lean", "scripts/lean/check_added_axioms_cliquet.py", "scripts/lean/tests/test_check_added_axioms_cliquet.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
     blocking: true
     needs_base: true
     absorbed: true

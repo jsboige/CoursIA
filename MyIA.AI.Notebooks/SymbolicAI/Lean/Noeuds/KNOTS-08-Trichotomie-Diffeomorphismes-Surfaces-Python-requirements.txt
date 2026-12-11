@@ -1,0 +1,27 @@
+# KNOTS-08 — les trois alternatives de Thurston : diffeomorphismes de surface — dependances Python
+# Install: pip install -r KNOTS-08-Trichotomie-Diffeomorphismes-Surfaces-Python-requirements.txt
+#
+# Le calcul est fait par deux bibliotheques de calcul reel : flipper pour les
+# classes de mapping d'une surface, leur type de Nielsen-Thurston, leur
+# dilatation et son polynome minimal, les laminations invariantes et le tore de
+# mapping ; snappy pour la triangulation hyperbolique de ce tore, son volume et
+# son identification dans la table des manifolds. Les trois figures de la
+# section 10 sont tracees par matplotlib et numpy : la geometrie du dessin
+# (plongement du tore, visibilite des courbes) est dans la cellule, les classes
+# et les laminations viennent de flipper.
+#
+# Versions de l'execution enregistree dans le carnet : flipper 0.15.6,
+# realalg 0.3.7, snappy 3.3.2, matplotlib 3.10.8.
+
+# flipper — classes de mapping, laminations invariantes, tore de mapping
+flipper>=0.15
+
+# realalg — corps algebrique des nombres reels (dilatations, intersections)
+realalg>=0.3
+
+# snappy — geometrie hyperbolique : volume, identification, isometrie
+snappy>=3.2
+
+# matplotlib — les trois figures de la section 10 (le tore, les orbites sur le
+# reseau, la complexite)
+matplotlib>=3.8
