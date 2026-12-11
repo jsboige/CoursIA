@@ -12153,7 +12153,7 @@ Source canonique archivee :
 A 0.8B avec 20-40 steps et lr 5e-6, l'optimisation n'est pas assez efficace pour basculer en forme
 forte : c'est ce qu'on va vérifier empiriquement sur les series déjà loguees par le run A.
 ",,,,,,,,2f6f89217eb569f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c11g-code,markdown,fr,96dacb4a49e747bc,"### 2.0.0 Verdict empirique : formes forte et faible sur Run A
+MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c11g-code,markdown,fr,787ea6b2189ede95,"### 2.0.0 Verdict empirique : formes forte et faible sur Run A
 
 La mesure ci-dessous est une **transcription + arithmetique** sur les litteraux déjà committes
 des cellules 5 (baseline `g_ex = 0.66`) et 8 (Run A GRPO, `a_ex = 0.78`, `recopie = 0.00`) —
@@ -12190,8 +12190,9 @@ print(f""grad_norm cumule  : {sum(abs(g) for g in grad_step):.3e}"")  # 0.000e+0
 
 Le verdict suivant (cellule 2.0.1) exploite ce résultat pour la conclusion methodologique ;
 la distinction forme forte / forme faible suit Gao et al. (2023) et la source
-Sohl-Dickstein (2022) archivee. La re-exécution end-to-end du notebook entier reste a faire
-sur une lane GPU (cellules 4/8/17/20 CUDA) -- PR separee.",,,,,,,,96dacb4a49e747bc,,,,,,,,,,,,,,,
+Sohl-Dickstein (2022) archivee. Limite de ce carnet : la re-execution end-to-end du pipeline complet (cellules 4/8/17/20)
+requiert un GPU CUDA, disponible sur les machines d'entrainement ; les litteraux mesures
+ici restent ceux du run A archive.",,,,,,,,787ea6b2189ede95,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/RL/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb,rlpt3-c12g-md,markdown,fr,363cdfdc02267bf2,"### 2.0.1 Lecture du verdict : a cette échelle, l'efficacite d'optimisation manque
 
 Le verdict est le plus prudent qui soit : **forme forte non demontrable sur Run A** (proxy

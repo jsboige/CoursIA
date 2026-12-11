@@ -1,0 +1,16 @@
+date: '2026-12-09'
+by: myia-po-2028:CoursIA-2
+python_sha: 504337b6514e84fd346f34dd003208991126718c
+csharp_sha: 7af8e1be7a5211f90f253528b7bec911335e676e
+content_python_sha: 6de9ce64697e7fa8d58355537776fc86e525f280c65004a981da13de57e7f554
+content_csharp_sha: 3a56e5dcacf98fbecb6266c42b962e88890b9eed209d3bf63a49bf213d199c6f
+rust_sha: 2edf3611b616c11ab86f75f14abfa99586638283
+content_rust_sha: 6518870d1233742f91bde34d0a1abc07d9c0fc425f982d59264349addde2eb72
+reason: 'Vignette de grille ajoutee au seul cote Python : cellule raw en index 0 portant
+  le front matter ''image: assets/vignettes/<stem>.png'', le PNG etant REPRIS d''une
+  sortie image/png deja commitee (aucune re-execution, aucune nouvelle sortie). Mesure
+  sur les deux cotes a HEAD vs origin/main : cote Python +1 cellule, +0 cellule de
+  code, +0 sortie image/png, +0 execution_count nul ; cote C# 0 image/png dans ses
+  sorties et carnet byte-identique a la base, donc aucune figure a reprendre de ce
+  cote. Derive ASYMETRIQUE attendue de la seule presence d''une figure cote Python.'
+audit_kind: manual
