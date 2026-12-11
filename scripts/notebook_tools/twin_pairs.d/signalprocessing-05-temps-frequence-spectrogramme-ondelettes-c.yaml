@@ -1,0 +1,11 @@
+- name: "SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes C#"
+  family: InformationCalcul/SignalProcessing
+  python: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le sujet est solver-free : les deux côtés calculent directement les transformées et mesures du carnet, sans moteur externe spécialisé atteignable qui soit omis. C# utilise System.Numerics.Complex et une TFD radix-2/Bluestein écrite dans le carnet ; cette implémentation est explicite et vérifiée contre les mesures affichées."
+  known_differences:
+    - "Portage manuel de la source Python en C# BCL uniquement, 32 cellules dans le même ordre, avec les analyses (a), (b), (c), assertions et scalogramme regroupés dans une seule cellule d'ondelette. Les cellules étudiant restent des stubs exécutables. Exécution du jumeau sur .net-csharp après la dernière modification : 11 cellules code, 0 échec. Les sorties mesurées de la cellule ondelette sont contrôlées par assertions dans cette même cellule."
+    - "La source utilise numpy (np.fft, np.hanning) et matplotlib ; le jumeau implémente FFT radix-2 et Bluestein avec System.Numerics.Complex, et dessine des heatmaps SVG rasterisées grossièrement avec la bibliothèque standard .NET. La résolution visuelle diffère (raster SVG réduit), tandis que les mesures numériques et la lecture pédagogique des bandes et taches sont préservées."
+    - "Les mesures exécutées pour l'ondelette sont identiques aux valeurs attendues de la source : bandes à −6 dB [31,167], [16,83], [8,41], [4,20], [2,10] Hz ; largeurs relatives 137.4 %, 135.4 %, 134.7 %, 133.3 %, 133.3 % ; échelles de pic 35, 17, 15, 9 pour 25, 50, 60, 100 Hz ; notes aux échelles 17 et 5 ; maximum grandes échelles 1.263 à 0.39 s, soit 43 % du pic au milieu de note."
