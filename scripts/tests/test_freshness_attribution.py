@@ -35,6 +35,7 @@ Le quatrieme ferme le sens inverse : « je n'ai pas pu mesurer » n'est jamais
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -48,6 +49,7 @@ from freshness_attribution import (  # noqa: E402
     VERDICTS,
     attribuer,
     base_lisible,
+    echapper,
     entrees_touchees,
     fichiers_propres,
     message,
@@ -153,6 +155,53 @@ def test_controle_negatif_une_pr_qui_ajoute_un_carnet_est_causee(depot):
     verdict = attribuer(True, fichiers, MOTIFS)
     assert verdict["verdict"] == "causee"
     assert verdict["bloquant"] is True
+
+
+@pytest.mark.parametrize("quote_path", ["true", "false"])
+def test_carnet_accentue_attribue_dans_ordre_des_commits(depot, quote_path):
+    _git(depot, "config", "core.quotePath", quote_path)
+    carnet = "MyIA.AI.Notebooks/GenAI/SemanticKernel/Créateur de mail personnalisé.ipynb"
+    _commit(depot, carnet, "v1", "ajout du carnet")
+    _commit(depot, "notes.md", "notes", "autre fichier")
+    _commit(depot, carnet, "v2", "mise à jour du carnet")
+
+    fichiers = fichiers_propres(depot, "main")
+    assert fichiers == [carnet, "notes.md"]
+    assert attribuer(True, fichiers, MOTIFS) == {
+        "verdict": "causee", "bloquant": True, "fichiers_entree": [carnet],
+    }
+
+
+@pytest.mark.skipif(os.name != "posix", reason="noms de fichiers propres à POSIX")
+def test_noms_git_conservent_separateurs_blancs_et_octets(depot):
+    carnet = os.fsdecode(b"dossier/ligne\navec\tretour\r-\xff.ipynb")
+    voisin = " carnet.ipynb "
+    _commit(depot, carnet, "{}", "carnet")
+    _commit(depot, voisin, "notes", "fichier dont le suffixe est différent")
+
+    fichiers = fichiers_propres(depot, "main")
+    assert fichiers == [voisin, carnet]
+    assert attribuer(True, fichiers, MOTIFS)["fichiers_entree"] == [carnet]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="octet hors UTF-8 dans un nom Git")
+def test_pyodide_restitue_le_nom_git_en_json_utf8(depot):
+    nom = os.fsdecode(b"module-\xff.ipynb")
+    _commit(depot, nom, "{}", "ajout d'une entrée du census")
+    # Les artefacts du census sont absents de ce dépôt : la dérive doit bloquer.
+    resultat = subprocess.run(
+        [sys.executable, os.path.join(RACINE, "scripts/ci/check_pyodide_census_fresh.py"),
+         "--repo", str(depot), "--base", "main", "--json"],
+        env={**os.environ, "PYTHONIOENCODING": "utf-8:strict"}, capture_output=True)
+    assert resultat.returncode == 1
+    attribution = json.loads(resultat.stdout.decode("utf-8"))["attribution"]
+    assert attribution == {"verdict": "causee", "bloquant": True, "fichiers_entree": [nom]}
+
+
+@pytest.mark.skipif(os.name != "posix", reason="octet hors UTF-8 dans un nom Git")
+def test_annotation_du_nom_git_tient_sur_une_ligne_utf8():
+    nom = os.fsdecode(b"caf\xc3\xa9-\xff%\n.ipynb")
+    assert echapper(nom) == r"café-\udcff%25%0A.ipynb"
 
 
 def test_controle_positif_une_fusion_de_base_perimee_est_heritee(depot, tmp_path):
