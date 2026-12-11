@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/dependency_manifest_build.py",
+  "lines": 788,
+  "note": "Couche de DECISION de la construction du manifeste des dependances (#26364, tranche T7, second passage) : module NEUF extrait de scripts/notebook_tools/dependency_manifest_construction.py dans cette PR. Il porte son propre plafond (788 lignes, sous le plafond des scripts neufs) pour que la decision puisse grossir sans faire grossir l'organe. Le module est PUR : ni reseau, ni disque, ni horloge, ni journal -- il calcule le manifeste a partir des mesures que l'organe lui injecte (les lecteurs read_notebook, read_companions, read_requirements, read_constraints), et un test le verifie sur son ARBRE SYNTAXTIQUE (imports, appels et attributs interdits). Il n'importe jamais l'organe. Le contrat observable est inchange : memes entrees, memes cles dans le meme ordre, memes messages, meme code de sortie -- controle par un harnais d'equivalence (l'organe d'origin/main contre l'organe d'apres, sur des depots synthetiques) et par les 29 tests de scripts/tests/test_dependency_manifest_build.py."
+}
