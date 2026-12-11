@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: aa347533dea2916ec3d795d9d54fbe25d7dc88c7
+csharp_sha: c6757d288da1a43faedf751a11c4b83c36e90a73
+content_python_sha: de8b4a88843d43df9a1cc7750a00040e934fc6aa4732f7d27520d79f9db59a0d
+content_csharp_sha: 65abd93e75fca0b34c9252073ef745165f8ec5a2a4c5c97bcd21bf24b904738e
+reason: Les deux noyaux utilisent les mêmes centroïdes communaux de 2026. Rejeu MCP
+  de 23 cellules Python et 15 cellules C#, quatre figures vérifiées de chaque côté.
+  À six villes, 13 distances entières sur 15 changent, et le total passe de 7 390
+  à 7 395 km. Le calendrier peut répartir différemment les déplacements entre visiteurs.
+  En aller-retour à quatre villes, chaque équipe visite chaque adversaire une fois
+  et le total passe de 5 840 à 5 854 km. Contrôle des sept calendriers imprimés, des
+  24 résolutions C# et de la lecture des scores TV. ScottPlot 5.0.55 et son rendu
+  HTML sont conservés.
+audit_kind: manual
