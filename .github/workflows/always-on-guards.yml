@@ -751,13 +751,24 @@ jobs:
             exit 0
           fi
 
-          gh pr view "$PR_NUMBER" --json title,body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || true
+          gh pr view "$PR_NUMBER" --json title,body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || PR_VIEW_OK=0
           [ -s /tmp/pr_full.err ] && { echo "--- gh pr view stderr ---"; cat /tmp/pr_full.err; } || true
 
           # Campaign cohort: only open PRs with the same explicit issue link and
-          # Grain lane can contribute; unavailable bulk reads fail closed to no finding.
+          # Grain lane can contribute. Une lecture indisponible n'est PAS une
+          # cohorte vide : elle ne decide rien (voir la garde ci-dessous).
           gh pr list --state open --limit 1000 --json number,body,additions,deletions \
-            > /tmp/open_prs.json 2>/tmp/open_prs.err || printf '[]\n' > /tmp/open_prs.json
+            > /tmp/open_prs.json 2>/tmp/open_prs.err || PR_LIST_OK=0
+          # #27012 (famille #14849) : un fetch en echec ne doit pas RETIRER
+          # les labels advisory. Une cohorte vide -- ou un pr_full.json absent --
+          # rend le verdict non-thin, donc la branche de repli retire les trois
+          # labels et efface les sections collantes : sur une PANNE, pas sur un
+          # verdict. Meme posture que le job GENRE depuis #14849 : labels laisses
+          # dans l'etat du dernier run assessable, warning visible, sortie 0.
+          if [ "${PR_VIEW_OK:-1}" != "1" ] || [ "${PR_LIST_OK:-1}" != "1" ]; then
+            echo "::warning::[trivial-diff] lecture en echec (PR ${PR_NUMBER} ou cohorte des PRs ouvertes) -- labels et sections laisses intacts, rejouer la jambe."
+            exit 0
+          fi
           PR_NUMBER="$PR_NUMBER" python3 - <<'PY'
           import json
           import os
