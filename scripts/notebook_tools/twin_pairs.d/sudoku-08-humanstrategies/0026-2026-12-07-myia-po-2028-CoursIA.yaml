@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-po-2028:CoursIA
+python_sha: c2d48c0e26ab400dfe8d28ab3ccdc74566a3cc5e
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 84ec2334f5363126e425bb203ddce7b71be8bbc197c476df3ac3204a8bb8c3bd
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+reason: 'Relecture des deux cotes : Python ne bouge que par prose sur 2 cellules markdown
+  (59 et 63 : compte de regles et lecture de couverture, 23 -> 27) et 4 sorties re-executees
+  a execution_count constant (29, 31, 37 = horodatages de benchmark ; 62 = temoin
+  difficile 15 -> 17 etapes, moyenne 56.9 -> 57.5) ; 0 cellule de code modifiee ;
+  C# byte-identique a main, les deux regles a ailerons du lot 10 (#27533, PR #30994)
+  n y sont pas portees -- divergence de contenu declaree, pas une regression, la paire
+  reste semantic.'
+audit_kind: manual

@@ -55,10 +55,12 @@ import check_markdown_claims_output as _cmco  # noqa: E402
 from check_markdown_claims_output import (  # noqa: E402
     _fuzzy_present,
     _rounds_to_claim,
+    _is_brace_set_of_integers,
     _is_coordinate_tuple,
     _is_imperative_list_value,
     _is_input_specification,
     _is_labeled_enumeration_value,
+    _is_labeled_index_list,
     _is_legend_equation,
     _is_math_parameter_definition,
     _is_monetary_value,
@@ -1961,6 +1963,167 @@ class TestCoordinateTupleFilter:
         assert result["verdict"] == "FABRICATION_DETECTED", result
         norms = {f["normalized"] for f in result["findings"]}
         assert "0.09" in norms, result
+
+
+# -----------------------------------------------------------------------
+# #31378 -- ensembles d'indices: {1,2} et 'Joueurs 2,3 = ...'
+# -----------------------------------------------------------------------
+
+
+class TestIndexEnumerationFilter:
+    """#31378: '{1,2}' is a coalition of players, 'Joueurs 2,3 = ...' an
+    enumeration of indices -- neither is the francophone decimal 1.2 / 2.3.
+
+    Founding FP: GameTheory-15c (CooperativeGames) md[16] 'le joueur 1 est
+    critique dans {1,2} et {1,3}' and md[10] 'Joueurs 0,1 = gants gauches,
+    joueurs 2,3 = gants droits' -- the nine findings of that notebook were
+    all of this family, and the notebook's verdict was FABRICATION_DETECTED
+    although every relational claim was supported.
+    """
+
+    def test_founding_coalition_pair(self):
+        src = "le joueur 1 est critique dans {1,2} et {1,3}."
+        pos = src.find("1,2")
+        end = pos + len("1,2")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_second_brace_is_filtered_too(self):
+        src = "le joueur 1 est critique dans {1,2} et {1,3}."
+        pos = src.find("1,3")
+        end = pos + len("1,3")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_decimal_inside_braces_is_not_filtered(self):
+        """'{0.75}' carries its dot: it is a decimal, not an index list."""
+        src = "l'intervalle {0.75} reste mesure."
+        pos = src.find("0.75")
+        end = pos + len("0.75")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_two_digit_group_inside_braces_is_not_filtered(self):
+        """'{0,01}' keeps the decimal reading: one digit per group is the
+        discriminator, as in `_is_coordinate_tuple` ('(0,75)' stays a
+        decimal)."""
+        src = "pour rho={0,01, 0,1, 1, 10, 100}."
+        pos = src.find("0,01")
+        end = pos + len("0,01")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_latex_exponent_group_is_not_filtered(self):
+        """'D^{0,563}' groups an exponent, it does not denote a set."""
+        src = "le rapport $D^{0,563}$ doit etre discute."
+        pos = src.find("0,563")
+        end = pos + len("0,563")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_unbraced_pair_is_not_filtered(self):
+        src = "la valeur annoncee 1,2 doit se retrouver dans la sortie."
+        pos = src.find("1,2")
+        end = pos + len("1,2")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_brace_closed_before_match_is_not_filtered(self):
+        """A '}' between the '{' and the match means the match is outside."""
+        src = "{1,2} puis la mesure 3,4 vaut 0,8."
+        pos = src.find("3,4")
+        end = pos + len("3,4")
+        assert not _is_brace_set_of_integers(src, pos, end)
+
+    def test_latex_escaped_braces_are_filtered(self):
+        """'\\{2,3\\}' is a LaTeX set literal: the backslashes are delimiters,
+        not content (GameTheory-15c-CSharp md[13])."""
+        src = "la stabilite $\\{2,3\\}$ est satisfaite."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert _is_brace_set_of_integers(src, pos, end)
+
+    def test_founding_player_enumeration(self):
+        src = "Joueurs 2,3 = gants droits."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert _is_labeled_index_list(src, pos, end)
+
+    def test_singular_label_stays_a_decimal(self):
+        """'la precision 2,5 = ...' is a measurement, not an index list."""
+        src = "la precision 2,5 = une mesure annoncee."
+        pos = src.find("2,5")
+        end = pos + len("2,5")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_list_without_equal_sign_is_not_filtered(self):
+        src = "Joueurs 2,3 sont les porteurs des gants droits."
+        pos = src.find("2,3")
+        end = pos + len("2,3")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_two_digit_group_stays_a_decimal(self):
+        src = "Joueurs 0,85 = une mesure."
+        pos = src.find("0,85")
+        end = pos + len("0,85")
+        assert not _is_labeled_index_list(src, pos, end)
+
+    def test_side_by_side_with_french_decimal(self, tmp_path: Path):
+        """Acceptance #31378-2: the coalition notation AND a real decimal in
+        the SAME cell -- the notation is not a number, the decimal keeps its
+        reading and still flags when absent from the output."""
+        nb = _mk_nb([
+            _code_cell("print('rien a voir')", [_stream_output("aucun nombre")]),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2} et {1,3}, "
+                "et le taux reel annonce est de 0,75."
+            ),
+        ])
+        nb_path = tmp_path / "side_by_side.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+        norms = {f["normalized"] for f in res["findings"]}
+        assert norms == {"0.75"}, res["findings"]
+
+    def test_coalition_notebook_is_clean(self, tmp_path: Path):
+        """The founding notebook's own shape: coalitions in braces and a
+        player enumeration, with no magnitude cited -- CLEAN after the fix."""
+        nb = _mk_nb([
+            _code_cell(
+                "print('coalitions gagnantes : 3')",
+                [_stream_output("coalitions gagnantes : 3")],
+            ),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2} et {1,3}, "
+                "et le joueur 2 dans {2,3}.\n"
+            ),
+            _code_cell(
+                "print('v(1,2) = 1')",
+                [_stream_output("v(1,2) = 1")],
+            ),
+            _md_cell(
+                "Joueurs 0,1 = gants gauches, joueurs 2,3 = gants droits.\n"
+            ),
+        ])
+        nb_path = tmp_path / "coalitions.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "CLEAN", (
+            f"Expected CLEAN after the #31378 index-enumeration filters, "
+            f"got {res['verdict']} with findings: {res['findings']}"
+        )
+
+    def test_real_fabrication_still_detected(self, tmp_path: Path):
+        """CONTROLE POSITIF: a genuine magnitude absent from the output must
+        STILL be flagged next to a coalition notation."""
+        nb = _mk_nb([
+            _code_cell("print('loss=0.23')", [_stream_output("loss=0.23")]),
+            _md_cell(
+                "Le joueur 1 est critique dans {1,2}, et la precision "
+                "mesuree est de 0,75."
+            ),
+        ])
+        nb_path = tmp_path / "fabrication.ipynb"
+        nb_path.write_text(json.dumps(nb), encoding="utf-8")
+        res = check_notebook(nb_path)
+        assert res["verdict"] == "FABRICATION_DETECTED", res
+        norms = {f["normalized"] for f in res["findings"]}
+        assert norms == {"0.75"}, res["findings"]
 
 
 # -----------------------------------------------------------------------

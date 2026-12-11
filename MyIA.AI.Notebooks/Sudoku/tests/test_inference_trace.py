@@ -537,6 +537,110 @@ def test_fish_ignores_units_with_single_position():
     assert 8 in solver.cands[1][7], "aucune elimination ne doit survenir"
 
 
+# ---------------------------------------------------------------------------
+# Lot 10 (#27533) : fish avec ailerons -- finned X-Wing et finned Swordfish
+# ---------------------------------------------------------------------------
+
+
+def test_finned_x_wing_eliminates_in_the_fin_block():
+    """Fish a ailerons, base lignes : l'aileron est la position hors couvertures.
+
+    v=7 : lignes 0 et 4, couvertures colonnes 0 et 1, aileron (0,2) dans le
+    bloc (0,0) avec les couvertures. Aileron faux, le motif est un X-Wing et
+    la valeur sort des colonnes 0 et 1 hors bases ; aileron vrai, elle sort du
+    reste de son bloc. Les deux cas tuent les memes quatre cases.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 0), (0, 1), (0, 2),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(7)
+    solver.cands[2][1].add(7)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert sorted(step.eliminations) == [(1, 0, 7), (2, 1, 7)]
+    assert 7 in solver.cands[0][2], "l'aileron n'est jamais elimine"
+    assert 7 in solver.cands[4][0], "une case de base n'est pas eliminee"
+
+
+def test_finned_x_wing_column_base_orientation():
+    """Le meme motif transpose : base COLONNES, couvertures lignes.
+
+    Etat : colonne 0 en (0,0),(1,0),(2,0) ; colonnes 1, 2 et 4 en (0,*) et
+    (1,*) ; les cases des lignes 0 et 1 dans le bloc (0,0) portent 6. Le scan
+    a base lignes ne conclut pas (chaque colonne de couverture candidate
+    n'apparait qu'a une place par ligne), alors que la base colonnes 0 et 1
+    tient un fish a ailerons dont (2,0) est l'aileron : la valeur sort des
+    couvertures lignes 0 et 1 dans le bloc, et l'aileron reste candidat.
+
+    Ordonnancement : l'organe enumere les combinaisons de bases dans l'ordre
+    des indices ; les colonnes {0,1} passent avant {0,4}, et les deux sont des
+    motifs valides. Le test verifie donc l'ORIENTATION et la regle de cible,
+    pas une combinaison particuliere.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 0), (1, 0), (2, 0),
+                           (0, 4), (1, 4)])
+    for (r, c) in [(0, 1), (0, 2), (1, 1), (1, 2)]:
+        solver.cands[r][c].add(6)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert "colonnes" in step.premises, step.premises
+    assert step.eliminations, "le motif doit eliminer au moins une case"
+    for (r, c, v) in step.eliminations:
+        assert v == 6
+        assert (r // 3, c // 3) == (0, 0), "cible hors du bloc de l'aileron"
+        assert (r, c) not in {(0, 0), (1, 0), (2, 0)}, "cible sur une base"
+    assert 6 in solver.cands[2][0], "l'aileron n'est jamais elimine"
+
+
+def test_finned_swordfish_eliminates_in_the_fin_block():
+    """Fish a ailerons d'ordre 3 : bases lignes 0, 4 et 8, couvertures 1, 2 et
+    3, aileron (0,4) dans le bloc (0,1) qui porte la couverture 3."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (0, 4),
+                           (4, 1), (4, 2), (4, 3),
+                           (8, 1), (8, 2), (8, 3)])
+    for (r, c) in [(1, 3), (2, 3)]:
+        solver.cands[r][c].add(5)
+    step = solver._finned_swordfish()
+    assert step is not None and step.rule == "finned_swordfish"
+    assert sorted(step.eliminations) == [(1, 3, 5), (2, 3, 5)]
+    assert 5 in solver.cands[0][4], "l'aileron n'est jamais elimine"
+
+
+def test_finned_x_wing_silent_when_fins_span_two_boxes():
+    """Temoin negatif : les ailerons hors couvertures tombent dans deux blocs.
+
+    v=5, bases lignes 0 et 4, couvertures 0 et 1 ; (0,6) est hors couverture
+    dans le bloc (0,2), mais aucune unite de couverture n'y passe : rien a
+    eliminer. L'autre lecture ({0,6} en couvertures) met les ailerons dans
+    deux blocs et ne conclut pas.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (0, 6),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(5)   # cible d'une conclusion fausse : doit rester
+    assert solver._finned_x_wing() is None
+    assert 5 in solver.cands[1][0], "aucune elimination ne doit survenir"
+
+
+def test_finned_x_wing_silent_on_a_plain_fish():
+    """Temoin negatif : sans aileron, le motif reste au poisson ordinaire.
+
+    Meme etat qu'un X-Wing nu : le scan a ailerons ne produit aucune etape,
+    et ``x_wing`` tire -- l'ordre de RULE_ORDER place les poissons ordinaires
+    avant celui-ci.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 3, [(0, 1), (0, 4), (5, 1), (5, 4)])
+    solver.cands[2][1].add(3)
+    assert solver._finned_x_wing() is None
+    assert 3 in solver.cands[2][1], "aucune elimination ne doit survenir"
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.eliminations == [(2, 1, 3)]
+
+
 def test_skyscraper_eliminates_value_from_cells_seeing_both_roofs():
     solver = _blank_solver()
     # v=5 : lignes 0 et 1 a deux positions, ancrees en colonne 2 ; toits
@@ -1551,19 +1655,22 @@ def test_solve_plays_only_the_selected_rules() -> None:
 
 
 def test_lot6_corpus_oracle_and_coverage() -> None:
-    """Ordre du lot 6, les deux motifs du lot 8 ecartes : toutes les traces des
-    trois corpus generes restent acceptees par l'oracle, la couverture
-    progresse par rapport au lot 5 (mesure #27533 lot 6 : difficile 6/10 ->
-    9/10), et les deux regles du lot 6 tirent.
+    """Ordre du lot 6, les motifs des lots posterieurs (8 et 10) ecartes :
+    toutes les traces des trois corpus generes restent acceptees par l'oracle,
+    la couverture progresse par rapport au lot 5 (mesure #27533 lot 6 :
+    difficile 6/10 -> 9/10), et les deux regles du lot 6 tirent.
 
-    Dans l'ordre par defaut, le lot 8 les precede et reprend leurs
+    Dans l'ordre par defaut, les lots 8 et 10 les precedent et reprennent leurs
     eliminations : sur les 187 grilles du pilote, ``x_chain`` passe de 69 a 14
-    pas et ``remote_pairs`` de 6 a 1 -- plus aucun pas de paires distantes sur
-    les trois corpus generes. Ce temoin du lot 6 se mesure donc a ordre
-    constant, en ecartant ``skyscraper`` et ``two_string_kite``.
+    pas et ``remote_pairs`` de 6 a 1 sous le seul lot 8 ; sur les trois corpus
+    generes du temoin, le lot 10 fait passer ``x_chain`` de 6 a 1 et
+    ``remote_pairs`` de 1 a 0 (mesure du 07/12). Ce temoin du lot 6 se mesure
+    donc a ordre constant, en ecartant ``skyscraper``, ``two_string_kite``,
+    ``finned_x_wing`` et ``finned_swordfish``.
     """
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     fired: set[str] = set()
     for name, minimum in (("Sudoku_gen_facile.txt", 10),
                           ("Sudoku_gen_moyen.txt", 9),
@@ -1579,14 +1686,17 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
 
 
 def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
-    """Grilles reelles, ordre du lot 6 (lot 8 ecarte) : la 6e grille du corpus
-    difficile porte deux pas de chaine X puis un pas de paires distantes ; la
-    17e grille du Top95 porte un pas de paires distantes a deux cibles. Les
-    traces sont acceptees. Dans l'ordre par defaut, le lot 8 joue ces
-    eliminations avant les chaines (mesure du pilote : ``x_chain`` 69 -> 14,
-    ``remote_pairs`` 6 -> 1), donc le temoin se mesure a ordre constant."""
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    """Grilles reelles, ordre du lot 6 (lots 8 et 10 ecartes) : la 6e grille du
+    corpus difficile porte deux pas de chaine X puis un pas de paires
+    distantes ; la 17e grille du Top95 porte un pas de paires distantes a deux
+    cibles. Les traces sont acceptees. Dans l'ordre par defaut, les lots 8 et
+    10 jouent ces eliminations avant les chaines (pilote : ``x_chain`` 69 -> 14
+    et ``remote_pairs`` 6 -> 1 pour le lot 8 ; trois corpus generes :
+    ``x_chain`` 6 -> 1 et ``remote_pairs`` 1 -> 0 des que le lot 10 entre dans
+    l'ordre), donc le temoin se mesure a ordre constant."""
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve(rules=rules)
     assert verify_trace(trace).accepted
     assert [step.rule for step in trace.steps].count("x_chain") == 2

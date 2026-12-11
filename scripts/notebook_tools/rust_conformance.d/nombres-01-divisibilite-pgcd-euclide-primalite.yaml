@@ -1,0 +1,449 @@
+# NOMBRES-01 divisibilite, pgcd, Euclide et primalite : le meme nombre d'un cote a l'autre.
+#
+#   Python : math + sympy (temoins externes : math.gcd, sympy.gcd,
+#   sympy.isprime, sympy.factorint)  |  Rust : std seul, noyau evcxr `rust`,
+#   aucune dependance.
+#
+# Les carnets Python et Rust portent la meme structure (41 cellules, 15 de
+# code aux memes indices 2, 4, 7, 9, 12, 14, 17, 19, 22, 25, 27, 30, 33, 35,
+# 37) : le carnet Rust est un portage cellule a cellule.
+#
+# Ce que ce registre compare : les grandeurs arithmetiques que les deux
+# carnets impriment — pgcd et restes successifs de (1071, 462), compte de
+# divisions, arret de l'algorithme sans valeur absolue sur le carre
+# [-300, 300]^2, coefficients de Bezout et verification par multiplication,
+# inverses modulaires et refus, nombre de premiers jusqu'a 5000, desaccords
+# entre les trois voies, compte pi(10^n) contre la valeur publiee de l'OEIS
+# pour n = 1 a 5, bases premieres a 341 / 561 / 1105 qui passent le test de
+# Fermat, plus petit compose qui passe les sept temoins de Miller-Rabin, et
+# divisions tentees par la factorisation d'un echantillon.
+#
+# Ce qu'il ne compare pas, et pourquoi (declare dans
+# `twin_pairs.d/nombres-01-divisibilite-pgcd-euclide-primalite.yaml`) :
+#
+# - les temoins externes `sympy` n'existent pas cote Rust : la sortie de la
+#   cellule 27 n'a pas les lignes `sympy.isprime` / `sympy.factorint`, celle
+#   de la cellule 30 porte « facteurs premiers » au lieu de « identique a
+#   sympy.factorint », et la cellule 19 imprime deux lignes de desaccord au
+#   lieu de trois ;
+# - la colonne `sympy` du tableau pi(10^n) est remplacee cote Rust par la
+#   colonne du test par division, mais les colonnes `crible`, `publie` et
+#   `accord` se comparent ;
+# - le reste brut de `-17` et `17` : Python mesure `divmod`, Rust mesure `%` ;
+#   les deux prosaes en tirent des phrases differentes ;
+# - les sorties propres a Rust (`accord avec div_euclid / rem_euclid de std`,
+#   `debug_assertions`, `g divise a et b sur les 8 couples`), les exercices
+#   (types et horloge propres au langage), les durees et les versions.
+- name: "NOMBRES-01 Divisibilite Pgcd Euclide Primalite"
+  family: "SciencesCalcul/Mathematiques/Nombres"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb
+  measures:
+    - id: pgcd_1071_462
+      description: "Algorithme d'Euclide ecrit a la main : pgcd de (1071, 462)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'pgcd\(1071, 462\) = (\d+)'
+          transform: digits
+        rust:
+          cell: 7
+          pattern: 'pgcd\(1071, 462\) = (\d+)'
+          transform: digits
+    - id: restes_1071_462
+      description: "Suite des restes successifs de (1071, 462), zero final compris"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'restes successifs : (\[[^\]]*\])'
+          transform: text
+        rust:
+          cell: 7
+          pattern: 'restes successifs : (\[[^\]]*\])'
+          transform: text
+    - id: divisions_1071_462
+      description: "Nombre de divisions de (1071, 462) : la longueur de la suite de restes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'divisions : (\d+)'
+          transform: digits
+        rust:
+          cell: 7
+          pattern: 'divisions : (\d+)'
+          transform: digits
+    - id: arret_couples
+      description: "Euclide sans valeur absolue : couples de [-300, 300]^2 ou il s'arrete"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'sans normalisation : (\d+) couples'
+          transform: digits
+        rust:
+          cell: 7
+          pattern: 'sans normalisation : (\d+) couples'
+          transform: digits
+    - id: arret_pgcd_negatifs
+      description: "Euclide sans valeur absolue : couples rendant un pgcd negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'pgcd negatif : (\d+)'
+          transform: digits
+        rust:
+          cell: 7
+          pattern: 'pgcd negatif : (\d+)'
+          transform: digits
+    - id: arret_valeur_absolue_fausse
+      description: "Euclide sans valeur absolue : couples ou |resultat| differe du vrai pgcd"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'valeur absolue fausse : (\d+)'
+          transform: digits
+        rust:
+          cell: 7
+          pattern: 'valeur absolue fausse : (\d+)'
+          transform: digits
+    - id: concordance_pgcd
+      description: "Tableau des huit couples : verdict de concordance des voies de pgcd"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 9
+          pattern: 'toutes les voies concordent : (\w+)'
+          transform: text
+        rust:
+          cell: 9
+          pattern: 'les deux algorithmes concordent : (\w+)'
+          transform: text
+    - id: bezout_coefficient_u
+      description: "Remontee de Bezout de (1071, 462) : coefficient u"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: '1071\*\((-?\d+)\) \+ 462\*\((-?\d+)\) = 21'
+          transform: int
+        rust:
+          cell: 12
+          pattern: '1071\*\((-?\d+)\) \+ 462\*\((-?\d+)\) = 21'
+          transform: int
+    - id: bezout_verification
+      description: "Remontee de Bezout : verification a*u + b*v == g par multiplication"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 12
+          pattern: 'verification : (\w+)'
+          transform: text
+        rust:
+          cell: 12
+          pattern: 'verification : (\w+)'
+          transform: text
+    - id: inverse_3_7
+      description: "Inverse modulaire de 3 modulo 7"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '3 \* (\d+) mod 7 = 1'
+          transform: digits
+        rust:
+          cell: 14
+          pattern: '3 \* (\d+) mod 7 = 1'
+          transform: digits
+    - id: inverse_10_17
+      description: "Inverse modulaire de 10 modulo 17"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '10 \* (\d+) mod 17 = 1'
+          transform: digits
+        rust:
+          cell: 14
+          pattern: '10 \* (\d+) mod 17 = 1'
+          transform: digits
+    - id: inverse_refus_pgcd
+      description: "Refus d'inverse pour 6 modulo 9 : pgcd annonce"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "n'est pas inversible modulo 9 : pgcd = (\\d+)"
+          transform: digits
+        rust:
+          cell: 14
+          pattern: "n'est pas inversible modulo 9 : pgcd = (\\d+)"
+          transform: digits
+    - id: premiers_5000
+      description: "Crible d'Eratosthene : nombre de premiers jusqu'a 5000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'premiers <= 5000 : (\d+)'
+          transform: digits
+        rust:
+          cell: 17
+          pattern: 'premiers <= 5000 : (\d+)'
+          transform: digits
+    - id: desaccords_division
+      description: "Trois voies de primalite : desaccords crible / test par division"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'desaccords crible / division[^:\n]*:\s*(\d+)'
+          transform: digits
+        rust:
+          cell: 19
+          pattern: 'desaccords crible / division[^:\n]*:\s*(\d+)'
+          transform: digits
+    - id: desaccords_miller_rabin
+      description: "Trois voies de primalite : desaccords crible / Miller-Rabin"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'desaccords crible / Miller-Rabin\s*:\s*(\d+)'
+          transform: digits
+        rust:
+          cell: 19
+          pattern: 'desaccords crible / Miller-Rabin\s*:\s*(\d+)'
+          transform: digits
+    - id: pi_10
+      description: "Compte pi(10) : crible, Miller-Rabin, troisieme voie et valeur publiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b1\s+10\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b1\s+10\s+(\d+)'
+          transform: digits
+    - id: pi_100
+      description: "Compte pi(100) : crible, Miller-Rabin, troisieme voie et valeur publiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b2\s+100\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b2\s+100\s+(\d+)'
+          transform: digits
+    - id: pi_1000
+      description: "Compte pi(1000) : crible, Miller-Rabin, troisieme voie et valeur publiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b3\s+1000\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b3\s+1000\s+(\d+)'
+          transform: digits
+    - id: pi_10000
+      description: "Compte pi(10000) : crible, Miller-Rabin, troisieme voie et valeur publiee"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b4\s+10000\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b4\s+10000\s+(\d+)'
+          transform: digits
+    - id: pi_100000_crible
+      description: "Compte pi(100000) lu dans le crible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b5\s+100000\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b5\s+100000\s+(\d+)'
+          transform: digits
+    - id: pi_100000_publie
+      description: "Compte pi(100000) de la suite OEIS A006880, recopie dans le carnet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: '\b5\s+100000\s+\d+\s+\d+\s+\d+\s+(\d+)'
+          transform: digits
+        rust:
+          cell: 22
+          pattern: '\b5\s+100000\s+\d+\s+\d+\s+\d+\s+(\d+)'
+          transform: digits
+    - id: fermat_341
+      description: "Bases premieres a 341 qui passent le test de Fermat en base 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'bases premieres a 341 qui passent : (\d+) sur (\d+)'
+          transform: digits
+        rust:
+          cell: 25
+          pattern: 'bases premieres a 341 qui passent : (\d+) sur (\d+)'
+          transform: digits
+    - id: fermat_561
+      description: "Bases premieres a 561 (nombre de Carmichael) qui passent le test de Fermat"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'bases premieres a 561 qui passent : (\d+) sur (\d+)'
+          transform: digits
+        rust:
+          cell: 25
+          pattern: 'bases premieres a 561 qui passent : (\d+) sur (\d+)'
+          transform: digits
+    - id: fermat_1105
+      description: "Bases premieres a 1105 (nombre de Carmichael) qui passent le test de Fermat"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'bases premieres a 1105 qui passent : (\d+) sur (\d+)'
+          transform: digits
+        rust:
+          cell: 25
+          pattern: 'bases premieres a 1105 qui passent : (\d+) sur (\d+)'
+          transform: digits
+    - id: fermat_premiers_5000
+      description: "Premiers jusqu'a 5000 qui passent le test de Fermat en base 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'premiers <= 5000 qui passent Fermat base 2 : (\d+) sur (\d+)'
+          transform: digits
+        rust:
+          cell: 25
+          pattern: 'premiers <= 5000 qui passent Fermat base 2 : (\d+) sur (\d+)'
+          transform: digits
+    - id: psi7_chiffres_binaires
+      description: "Plus petit compose qui passe les sept temoins : largeur en bits"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '341550071728321 : (\d+) chiffres binaires'
+          transform: digits
+        rust:
+          cell: 27
+          pattern: '341550071728321 : (\d+) chiffres binaires'
+          transform: digits
+    - id: psi7_miller_rabin
+      description: "Verdict de Miller-Rabin sur le plus petit passeur des sept temoins"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 27
+          pattern: 'Miller-Rabin \(sept temoins\) : (\w+)'
+          transform: text
+        rust:
+          cell: 27
+          pattern: 'Miller-Rabin \(sept temoins\) : (\w+)'
+          transform: text
+    - id: psi7_divisions
+      description: "Divisions tentees pour factoriser le passeur des sept temoins (cellule 30 cote Python, 27 cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: '341550071728321 = \{[^}]*\}\s+\((\d+) divisions tentees\)'
+          transform: digits
+        rust:
+          cell: 27
+          pattern: '\((\d+) divisions tentees\)'
+          transform: digits
+    - id: factorisation_360
+      description: "Factorisation par division de 360 : divisions tentees"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: '360 = \{[^}]*\}\s+\((\d+) divisions tentees\)'
+          transform: digits
+        rust:
+          cell: 30
+          pattern: '\b360\s+facteurs=\[[^\]]*\]\s+divisions tentees=\s*(\d+)'
+          transform: digits
+    - id: factorisation_360_remultiplication
+      description: "Factorisation de 360 : la remultiplication rend n"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 30
+          pattern: 'remultiplie : (\w+)'
+          transform: text
+        rust:
+          cell: 30
+          pattern: 'remultiplie : (\w+)'
+          transform: text
+    - id: factorisation_360_facteurs_premiers
+      description: "Factorisation de 360 : chaque facteur est declare premier"
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 30
+          pattern: 'identique a sympy\.factorint : (\w+)'
+          transform: text
+        rust:
+          cell: 30
+          pattern: 'facteurs premiers : (\w+)'
+          transform: text

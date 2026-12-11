@@ -65,7 +65,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 5, pattern: 'Puzzles charges: (\d+)', transform: int}
+        python: {cell: 6, pattern: 'Puzzles charges: (\d+)', transform: int}
         rust: {cell: 5, pattern: 'Puzzles charges: (\d+)', transform: int}
         csharp:
           absent: "« Puzzles charges » : 0 occurrence dans les sorties du carnet C# (38 cellules, autre structure), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -74,7 +74,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 5, pattern: 'Grille de test:\n(.*?)\n\s*Erreurs initiales:', transform: text}
+        python: {cell: 6, pattern: 'Grille de test:\n(.*?)\n\s*Erreurs initiales:', transform: text}
         rust: {cell: 5, pattern: 'Grille de test:\n(.*?)\n\s*Erreurs initiales:', transform: text}
         csharp:
           absent: "« Grille de test » : 0 occurrence dans les sorties du carnet C# (il imprime le puzzle dans son propre format « | 9     2 | … »), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -83,7 +83,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 5, pattern: 'Erreurs initiales: (\d+)', transform: int}
+        python: {cell: 6, pattern: 'Erreurs initiales: (\d+)', transform: int}
         rust: {cell: 5, pattern: 'Erreurs initiales: (\d+)', transform: int}
         csharp:
           absent: "« Erreurs initiales » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -92,7 +92,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 8, pattern: 'Puzzle initial \((\d+) cellules vides\)', transform: int}
+        python: {cell: 9, pattern: 'Puzzle initial \((\d+) cellules vides\)', transform: int}
         rust: {cell: 8, pattern: 'Puzzle initial \((\d+) cellules vides\)', transform: int}
         csharp:
           absent: "« cellules vides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -101,7 +101,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 8, pattern: '(Resolu: False)\nErreurs finales: \d+\nTemps:', transform: text}
+        python: {cell: 9, pattern: '(Resolu: False)\nErreurs finales: \d+\nTemps:', transform: text}
         rust: {cell: 8, pattern: '(Resolu: False)\nErreurs finales: \d+\nTemps:', transform: text}
         csharp:
           absent: "« Resolu » : 0 occurrence dans les sorties du carnet C# (il imprime « Nombre d'erreurs réstantes »), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -110,7 +110,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 11, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        python: {cell: 12, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         rust: {cell: 11, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         csharp:
           absent: "La cellule C# 11 imprime « Exercice a completer » sans le nom de la fonction (0 occurrence de « Exercice weighted_fitness » dans ses sorties), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -119,7 +119,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 13, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
+        python: {cell: 14, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         rust: {cell: 13, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         csharp:
           absent: "« permutations valides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -128,7 +128,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 13, pattern: '(Resolu: True\nErreurs finales: 0)\nTemps:', transform: text}
+        python: {cell: 14, pattern: '(Resolu: True\nErreurs finales: 0)\nTemps:', transform: text}
         rust: {cell: 13, pattern: '(Resolu: True\nErreurs finales: 0)\nTemps:', transform: text}
         csharp:
           absent: "« Resolu » : 0 occurrence dans les sorties du carnet C# (il imprime « Nombre d'erreurs réstantes: N ») ; sa résolution est portée par la mesure c13_grille_solution, mesuré à la rédaction."
@@ -137,7 +137,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 13, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
+        python: {cell: 14, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
         rust: {cell: 13, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
         csharp: {cell: 33, pattern: 'Sudoku renvoyé:\n(.*?)\nNombre d', transform: digits}
     - id: c16_cellules_non_resolu
@@ -145,7 +145,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 16, pattern: '(Resolu: False), Erreurs: \d+, Temps:', transform: text}
+        python: {cell: 17, pattern: '(Resolu: False), Erreurs: \d+, Temps:', transform: text}
         rust: {cell: 16, pattern: '(Resolu: False), Erreurs: \d+, Temps:', transform: text}
         csharp:
           absent: "« Resolu » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -154,7 +154,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 16, pattern: '(Resolu: True, Erreurs: 0), Temps:', transform: text}
+        python: {cell: 17, pattern: '(Resolu: True, Erreurs: 0), Temps:', transform: text}
         rust: {cell: 16, pattern: '(Resolu: True, Erreurs: 0), Temps:', transform: text}
         csharp:
           absent: "« Resolu » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -163,7 +163,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 16, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
+        python: {cell: 17, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         rust: {cell: 16, pattern: '(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         csharp:
           absent: "« permutations valides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -172,7 +172,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 19, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        python: {cell: 20, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         rust: {cell: 19, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         csharp:
           absent: "La cellule C# 19 imprime « Exercice a completer » sans le nom de la fonction (0 occurrence de « Exercice swap_mutation » dans ses sorties), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -181,7 +181,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: '(Puzzle 1: OK), [\d.]+ ?m?s, \d+ gen', transform: text}
+        python: {cell: 22, pattern: '(Puzzle 1: OK), [\d.]+ ?m?s, \d+ gen', transform: text}
         rust: {cell: 21, pattern: '(Puzzle 1: OK), [\d.]+ ?m?s, \d+ gen', transform: text}
         csharp:
           absent: "« Puzzle 1 » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -190,7 +190,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: '\(3 puzzles\) ===\n(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
+        python: {cell: 22, pattern: '\(3 puzzles\) ===\n(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         rust: {cell: 21, pattern: '\(3 puzzles\) ===\n(Ligne 0: 24 permutations valides\nLigne 1: 24 permutations valides\nLigne 2: 24 permutations valides\nLigne 3: 24 permutations valides\nLigne 4: 24 permutations valides\nLigne 5: 24 permutations valides\nLigne 6: 24 permutations valides\nLigne 7: 24 permutations valides\nLigne 8: 24 permutations valides)\n', transform: text}
         csharp:
           absent: "« permutations valides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -199,7 +199,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: 'Puzzle 1: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
+        python: {cell: 22, pattern: 'Puzzle 1: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
         rust: {cell: 21, pattern: 'Puzzle 1: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
         csharp:
           absent: "« permutations valides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -208,7 +208,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 21, pattern: 'Puzzle 2: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
+        python: {cell: 22, pattern: 'Puzzle 2: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
         rust: {cell: 21, pattern: 'Puzzle 2: [^\n]*\n(Ligne 0: 720 permutations valides\nLigne 1: 120 permutations valides\nLigne 2: 120 permutations valides\nLigne 3: 120 permutations valides\nLigne 4: 5000 permutations valides\nLigne 5: 120 permutations valides\nLigne 6: 120 permutations valides\nLigne 7: 120 permutations valides\nLigne 8: 720 permutations valides)\n', transform: text}
         csharp:
           absent: "« permutations valides » : 0 occurrence dans les sorties du carnet C#, mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -217,7 +217,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 25, pattern: '(Resolu: True, Erreurs: 0)\nGenerations:', transform: text}
+        python: {cell: 26, pattern: '(Resolu: True, Erreurs: 0)\nGenerations:', transform: text}
         rust: {cell: 25, pattern: '(Resolu: True, Erreurs: 0)\nGenerations:', transform: text}
         csharp:
           absent: "« Resolu » : 0 occurrence dans les sorties du carnet C# ; il n'a pas de solveur par permutations de blocs (cellule 26 : « TODO: Implementez SudokuBlockChromosome pour tester »), mesuré à la rédaction."
@@ -226,7 +226,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 25, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
+        python: {cell: 26, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
         rust: {cell: 25, pattern: 'Resultat:\n(.*?)\n\s*\Z', transform: digits}
         csharp:
           absent: "Le carnet C# n'a pas de solveur par permutations de blocs (cellule 26 : « TODO: Implementez SudokuBlockChromosome pour tester » ; 0 occurrence de « Resultat: » dans ses sorties), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -235,7 +235,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 27, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        python: {cell: 28, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         rust: {cell: 27, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         csharp:
           absent: "La cellule C# 29 imprime « Exercice a completer » sans le nom de l'opérateur (0 occurrence de « uniform_crossover » dans les sorties du carnet C#), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
@@ -244,7 +244,7 @@
       tolerance: 0
       reference: python
       sides:
-        python: {cell: 32, pattern: '\A\s*(.*?)\s*\Z', transform: text}
+        python: {cell: 33, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         rust: {cell: 32, pattern: '\A\s*(.*?)\s*\Z', transform: text}
         csharp:
           absent: "« Temps GA pire cas » et « Ratio GA / OR-Tools » : 0 occurrence dans les sorties du carnet C# (il n'a pas d'exercice Prong B), mesuré à la rédaction ; la comparaison porte sur Python et Rust."
