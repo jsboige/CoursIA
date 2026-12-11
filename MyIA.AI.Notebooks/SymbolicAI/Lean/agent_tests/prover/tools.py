@@ -70,6 +70,12 @@ from .size_guard import (
 # nu (sans agent_framework, sans Lean 4, sans reseau).
 from . import replace_lines_policy
 
+# Décisions pures de l'organe d'édition d'un sorry (#26364, tranche T7). Le
+# module est stdlib-only et sans import relatif : il se charge par chemin de
+# fichier comme par le paquet, donc ses tests tournent sur un runner nu
+# (sans agent_framework, sans Lean 4, sans réseau).
+from . import replace_sorry_policy
+
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
@@ -2175,7 +2181,7 @@ class TacticTools:
         like `exact _` immediately and gives the agent a fresh diagnostic.
         """
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return replace_sorry_policy.no_file_configured()
         loop_err = self._check_tool_loop("file_replace_sorry", f"{sorry_line}:{replacement[:80]}")
         if loop_err:
             return loop_err
@@ -2185,35 +2191,30 @@ class TacticTools:
         try:
             # Context boundary: only allow replacing the target sorry
             if self._sorry_ctx:
-                target = self._sorry_ctx.sorry_line
-                if abs(sorry_line - target) > self._context_boundary:
-                    return json.dumps({
-                        "error": f"BLOCKED: line {sorry_line} is too far from target sorry at line {target}. "
-                                 f"Only modify lines within ±{self._context_boundary} of the sorry.",
-                    }, ensure_ascii=False)
+                refusal = replace_sorry_policy.context_boundary_refusal(
+                    sorry_line, self._sorry_ctx.sorry_line, self._context_boundary)
+                if refusal is not None:
+                    return refusal
 
             content = Path(self._filepath).read_text(encoding="utf-8")
             lines = content.split("\n")
 
-            if sorry_line < 1 or sorry_line > len(lines):
-                return json.dumps({"error": f"Line {sorry_line} out of range"})
+            refusal = replace_sorry_policy.line_out_of_range_refusal(
+                sorry_line, len(lines))
+            if refusal is not None:
+                return refusal
 
             sorry_text = lines[sorry_line - 1]
             if "sorry" not in sorry_text:
                 # P5 fix: search nearby for the actual sorry (line numbers shift)
-                candidates = []
-                for i, line in enumerate(lines):
-                    if "sorry" in line:
-                        candidates.append((abs(i + 1 - sorry_line), i + 1))
-                if candidates:
-                    candidates.sort()
-                    actual_line = candidates[0][1]
-                    sorry_line = actual_line
-                    sorry_text = lines[sorry_line - 1]
-                else:
-                    return json.dumps({"error": f"Line {sorry_line} doesn't contain 'sorry' and no sorry found nearby: {sorry_text[:80]}"})
+                actual_line = replace_sorry_policy.nearest_sorry_line(lines, sorry_line)
+                if actual_line is None:
+                    return replace_sorry_policy.no_sorry_nearby_refusal(
+                        sorry_line, sorry_text)
+                sorry_line = actual_line
+                sorry_text = lines[sorry_line - 1]
 
-            indent = len(sorry_text) - len(sorry_text.lstrip())
+            indent = replace_sorry_policy.indentation_of(sorry_text)
 
             # #24545: the session may move on to another sorry. If the latch
             # belongs to a DIFFERENT line, drop it now -- the deadline branch
@@ -2238,78 +2239,42 @@ class TacticTools:
                                  f"decision, not a proof (#12658)."),
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": (f"BLOCKED by def-body guard: the sorry at line "
-                              f"{sorry_line} IS the body of a definition "
-                              f"(def/abbrev/instance/structure/inductive/"
-                              f"class, after its ':='). Filling a definition "
-                              f"body is a design decision, not a proof — a "
-                              f"human must decide what the object IS (#12658)."),
-                    "replaced": sorry_text.strip(),
-                }, ensure_ascii=False)
+                return replace_sorry_policy.def_body_guard_refusal(
+                    sorry_line, sorry_text)
 
             # Preserve relative indentation: find min indent in replacement,
             # strip it, then re-base to the sorry line's indent level.
-            raw_lines = replacement.rstrip().split("\n")
-            # Find minimum indentation among non-empty lines
-            non_empty = [l for l in raw_lines if l.strip()]
-            min_indent = min((len(l) - len(l.lstrip()) for l in non_empty), default=0)
-
-            replacement_lines = []
-            for line in raw_lines:
-                if line.strip():
-                    # Remove the original base indent, add the sorry's indent
-                    relative_indent = len(line) - len(line.lstrip()) - min_indent
-                    new_indent = " " * (indent + max(0, relative_indent))
-                    replacement_lines.append(new_indent + line.strip())
-                # Skip blank lines within replacement
+            replacement_lines = replace_sorry_policy.rebase_replacement(
+                replacement, indent)
 
             old_line = lines[sorry_line - 1]
-            inline_decl = re.match(
-                r"^(\s*(?:theorem|lemma)\s+[^\n]*?\s*:=\s*)(?:by\s+)?sorry\s*(?:--.*)?$",
-                old_line,
-            )
-            if inline_decl:
-                if not replacement_lines or re.match(
-                    r"(?:theorem|lemma|def|abbrev|instance|axiom)\b",
-                    replacement_lines[0].lstrip(),
-                ):
-                    return json.dumps({
-                        "error": "BLOCKED: replace the inline sorry with proof tactics, not a declaration",
-                        "replaced": old_line.strip(),
-                    }, ensure_ascii=False)
-                if replacement_lines[0] == "by":
-                    replacement_lines = replacement_lines[1:]
-                elif replacement_lines[0].startswith("by "):
-                    replacement_lines[0] = replacement_lines[0][3:]
-                if not replacement_lines:
-                    return json.dumps({"error": "BLOCKED: inline sorry requires proof tactics"})
-                body_indent = min(len(line) - len(line.lstrip()) for line in replacement_lines)
-                proof_indent = " " * (indent + 2)
-                replacement_lines = [
-                    inline_decl.group(1).rstrip() + " by",
-                    *(proof_indent + line[body_indent:] for line in replacement_lines),
-                ]
-            lines[sorry_line - 1:sorry_line] = replacement_lines
-            new_content = "\n".join(lines)
+            plan = replace_sorry_policy.inline_declaration_plan(
+                old_line, replacement_lines, indent)
+            if plan.refusal is not None:
+                return plan.refusal
+            replacement_lines = list(plan.replacement_lines)
+
+            new_content = replace_sorry_policy.spliced_content(
+                content, sorry_line, replacement_lines)
 
             # File size guard: block full-file rewrites
             size_error = self._check_file_size_guard(new_content, "file_replace_sorry")
             if size_error:
-                return json.dumps({"error": size_error}, ensure_ascii=False)
+                return replace_sorry_policy.size_guard_refusal(size_error)
 
             # Stub guard: reject `exact _`, `admit`, bare `_`, ... before writing.
             stub_error = self._check_stub_guard(replacement, "file_replace_sorry")
             if stub_error:
-                return json.dumps({"error": stub_error,
-                                   "replaced": old_line.strip()},
-                                  ensure_ascii=False)
+                return replace_sorry_policy.stub_guard_refusal(
+                    stub_error, old_line.strip())
 
             sorry_count = count_real_sorries(new_content)
 
             # Axiom guard: block edits that introduce new `axiom` declarations.
             new_axiom_count = _count_axiom_declarations(new_content)
-            if new_axiom_count > self._original_axiom_count:
+            refusal = replace_sorry_policy.axiom_guard_refusal(
+                new_axiom_count, self._original_axiom_count, old_line.strip())
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="axiom_guard",
@@ -2317,21 +2282,16 @@ class TacticTools:
                                 f"Replacing sorry with axiom is not a valid proof. REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by axiom guard: {new_axiom_count} axioms > original {self._original_axiom_count}. "
-                             f"Replacing `lemma ... := by sorry` with `axiom ...` is not a valid proof. "
-                             f"Decompose the goal with `have` sub-goals instead.",
-                    "replaced": old_line.strip(),
-                    "axiom_count": new_axiom_count,
-                    "original_axiom_count": self._original_axiom_count,
-                }, ensure_ascii=False)
+                return refusal
 
             # Sorry-relocation guard (same as file_replace_lines).
             if self._original_content and sorry_count < self._original_sorry_count:
                 is_reloc, sorry_defs, called = _check_sorry_relocation(
                     new_content, self._original_content, replacement
                 )
-                if is_reloc:
+                refusal = replace_sorry_policy.relocation_guard_refusal(
+                    is_reloc, sorry_defs, called, sorry_count, old_line.strip())
+                if refusal is not None:
                     if self._trace:
                         self._trace.log(
                             agent="TacticTools", role="relocation_guard",
@@ -2340,35 +2300,23 @@ class TacticTools:
                                     f"global: {self._original_sorry_count}->{sorry_count}. REVERTING.",
                             duration_s=0.01,
                         )
-                    return json.dumps({
-                        "error": f"BLOCKED by sorry-relocation guard: replacement calls fresh sorry "
-                                 f"definition(s): {called}. Sorry relocation is not a proof. "
-                                 f"Prove the sorry inline with real tactics.",
-                        "replaced": old_line.strip(),
-                        "global_sorry": sorry_count,
-                        "fresh_sorry_defs": list(sorry_defs),
-                        "called_sorry_defs": list(called),
-                    }, ensure_ascii=False)
+                    return refusal
 
             # Sorry guard: same semantics as file_replace_lines. Allow up to
             # `_decomposition_budget` extra sorries on top of the original
             # count (decomposition into sub-goals is structural progress).
             ceiling = self._original_sorry_count + self._decomposition_budget
-            if sorry_count > ceiling:
+            refusal = replace_sorry_policy.sorry_guard_refusal(
+                sorry_count, ceiling, self._original_sorry_count,
+                self._decomposition_budget, old_line.strip())
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="sorry_guard",
                         content=f"BLOCKED file_replace_sorry: {sorry_count} > ceiling {ceiling} (orig={self._original_sorry_count}+budget={self._decomposition_budget}). REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by sorry guard: {sorry_count} sorry > ceiling {ceiling}. "
-                             f"You have a {self._decomposition_budget}-sorry decomposition budget on top of the {self._original_sorry_count} originals; you've exhausted it. "
-                             f"Discharge some sub-sorries before adding more.",
-                    "replaced": old_line.strip(),
-                    "sorry_count": sorry_count,
-                    "ceiling": ceiling,
-                }, ensure_ascii=False)
+                return refusal
             if sorry_count > self._original_sorry_count and self._trace:
                 self._trace.log(
                     agent="TacticTools", role="decomposition_progress",
@@ -2394,8 +2342,8 @@ class TacticTools:
             if build_check:
                 build_err = self._build_check_or_revert(content, "file_replace_sorry")
                 if build_err is not None:
-                    build_err["replaced"] = old_line.strip()
-                    return json.dumps(build_err, ensure_ascii=False)
+                    return replace_sorry_policy.build_failure_result(
+                        build_err, old_line.strip())
 
                 self._last_build_ok_content = new_content
                 self._last_build_ok_sorry_count = sorry_count
@@ -2406,14 +2354,9 @@ class TacticTools:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_content
 
-            return json.dumps({
-                "replaced": old_line.strip(),
-                "new_lines": len(replacement_lines),
-                "new_sorry_count": sorry_count,
-                "best_sorry_count": self._best_sorry_count,
-                "build_check": "passed" if build_check else "skipped",
-                "snapshot_updated": build_check,
-            }, ensure_ascii=False)
+            return replace_sorry_policy.success_result(
+                old_line.strip(), len(replacement_lines), sorry_count,
+                self._best_sorry_count, build_check)
         except Exception as e:
             # Mid-edit exception: see file_replace_lines for rationale.
             # ``content`` is the pre-edit file read at the top of the
@@ -2425,7 +2368,7 @@ class TacticTools:
                 self._revert_to_sandbox_if_active(content)
             except Exception:
                 pass
-            return json.dumps({"error": str(e)})
+            return replace_sorry_policy.unexpected_failure(str(e))
 
     def _quick_build_check(self) -> bool:
         """Quick build check using the shared verifier.
