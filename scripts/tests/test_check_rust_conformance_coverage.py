@@ -59,7 +59,11 @@ def _mini_notebook(path: Path, output_text: str) -> Path:
 def test_la_couverture_du_registre_reel_est_complete():
     """Le registre REEL declare TOUS les carnets Rust suivis par git.
 
-    Mesure a la livraison : 132 carnets suivis, 132 declares, 0 non declare.
+    Mesure du 11/12/2026 sur l'arbre fusionne avec `main` : 133 carnets
+    suivis, 133 declares, 0 non declare -- le carnet SW-11 (#31245), arrive
+    sur `main` apres l'ouverture de #31448, y est declare par une entree. A
+    la livraison du 10/12/2026, la branche portait 132 carnets pour 132
+    declares ; le plancher ci-dessous reste 132, le compte n'est pas fige.
     Sans ce garde, un carnet Rust peut entrer dans le depot sans entree de
     registre et rester invisible a l'organe : la conformite d'un triplet
     importe peu s'il n'est pas dans le registre. La couverture est la borne du
