@@ -148,13 +148,24 @@ class Loader:
     def grep_services(self, pattern: str) -> list[str]:
         """Chemins (relatifs au dépôt) où `pattern` apparaît sous `services/`."""
         if self.as_of:
-            paths = self._git_paths("grep", "-l", "-z", "-i", "-E", pattern,
+            # L'ERE de `git grep` est lue octet par octet sur certaines builds
+            # (Git for Windows 2.50) : `\b` n'y borne jamais une lettre non ASCII,
+            # et `\bcafé\b` ne trouve rien là où `re` le trouve dans l'arbre.
+            # `git grep` ne sert donc qu'à lister les candidats, sans les `\b` ;
+            # chaque candidat est confirmé par la même expression que l'arbre.
+            rx = re.compile(pattern, re.IGNORECASE)
+            paths = self._git_paths("grep", "-l", "-z", "-i", "-E",
+                                    pattern.replace(r"\b", ""),
                                     self.as_of, "--", SERVICES_PATH)
             out = []
             prefix = f"{self.as_of}:"
             for line in paths:
-                if line.startswith(prefix) and line[len(prefix):]:
-                    out.append(line[len(prefix):])
+                rel = line[len(prefix):] if line.startswith(prefix) else ""
+                if not rel:
+                    continue
+                text = self.read(rel)
+                if text is not None and rx.search(text):
+                    out.append(rel)
             return sorted(set(out))
         hits = []
         base = self.repo / SERVICES_PATH
