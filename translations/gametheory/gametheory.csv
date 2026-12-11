@@ -58320,18 +58320,18 @@ au-dessus ($\delta = 0.6$), la coopération perpétuelle domine. C'est la vérif
  numérique du pont `ICT-13` (#4879) : le seuil dérivé à la main dans le 6c et le lemme
 `coop_ge_deviate_iff` du lake racontent le même phénomène — l'un en flottants, l'autre
 en `iff` prouvé sur les réels de Mathlib.",,,,,,,,849cd6f792ac4274,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,ed46141a,markdown,fr,31a6da582eda5e2f,"### Exercice 1 — tracer la frontière du seuil
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,ed46141a,markdown,fr,06ac8938f1d7f639,"### Exercice 1 — tracer la frontière du seuil
 
 Le lemme `coop_ge_deviate_iff` dit que la frontière est **exactement** la droite
 $\delta^* = (T-R)/(T-P)$. Complétez `frontiere` pour qu'elle retourne, pour chaque
 $\delta$ d'une grille, l'écart $V_C - V_D$ — puis vérifiez numériquement que le
 changement de signe arrive bien à $\delta^*$ pour **plusieurs** PD valides (par
-exemple $(T,R,P,S) = (3,2,1,0)$, $(5,3,2,1)$, $(4,3,1,0)$ — vérifiez au passage que
+exemple $(T,R,P,S) = (3,2,1,0)$, $(5,3,2,0)$, $(4,3,1,0)$ — vérifiez au passage que
 chacun satisfait $T > R > P > S$ et $2R > T+S$).
 
 *Indice : l'écart $V_C - V_D$ est monotone croissant en $\delta$ dès que $T > P$ ;
 une recherche par dichotomie sur la grille suffit à localiser le zéro à $10^{-6}$
-près.*",,,,,,,,31a6da582eda5e2f,,,,,,,,,,,,,,,
+près.*",,,,,,,,06ac8938f1d7f639,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,01868e2a,code,fr,a3ac37da1c27e445,"def frontiere(T, R, P, delta):
     """"""Ecart V_C - V_D pour un PD (T, R, P, S) et un facteur d'escompte delta.
 
@@ -153736,18 +153736,18 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Scr
 Concrètement, `bridgeStrategy_isBNE` oblige le noyau à calculer l'espérance de chaque joueur
 sous les croyances du prior et à vérifier qu'aucune déviation unilatérale n'améliore — la
 définition même du BNE, exécutée terme à terme sur l'instance close plutôt qu'assertée.",,,,,,,,f631f5b572306212,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,108df02b,markdown,fr,ca3f58e47057bb7a,"## Exercice 1 — screening : votre propre profil
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,108df02b,markdown,fr,a0975037c44262db,"## Exercice 1 — screening : votre propre profil
 
-On considère le profil `(p_H, p_L) = (30, 80)` et le contrat `⟨120, 40⟩`.
+On considère le profil `(p_H, p_L) = (30, 80)` et le contrat `⟨120, 40⟩` — attention : il est rentable sur `high` (+400) et perdant sur `low` (−5 600).
 
 **Objectif** :
 1. Définir `profilExo1` et `contratExo1`, puis évaluer le profit attendu sur `high` et sur `low`.
-2. Vérifier par `decide` que ce contrat perd sur les deux types.
+2. Vérifier par `decide` le signe du profit sur chaque type — lequel des deux rend le contrat rentable ?
 3. En une phrase : ce contrat seul peut-il appartenir à un menu Nash ? (Indice : direction de `creamSkimProfitable`.)
 
 **Indices** : `RiskProfile` exige la preuve `30 < 80` (`by omega`) ; le profit sur un type s'obtient par `#eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high`.
-",,,,,,,,ca3f58e47057bb7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,489366703ec8cea7,"-- TODO etudiant : definir le profil (30, 80)
+",,,,,,,,a0975037c44262db,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,f0d880ac0a5e39ed,"-- TODO etudiant : definir le profil (30, 80)
 -- def profilExo1 : AsymmetricInformation.Screening.RiskProfile := ⟨30, 80, by omega⟩
 
 -- TODO etudiant : definir le contrat (couverture 120, prime 40)
@@ -153756,12 +153756,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Scr
 -- TODO etudiant : evaluer le profit sur high puis sur low
 -- Indice : #eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high
 
--- TODO etudiant : montrer par decide que le contrat perd sur les deux types
--- Indice : example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high < 0 := by decide
+-- TODO etudiant : verifier par decide le signe du profit sur chacun des deux types
+-- Indice : une inegalite par type, ecrite dans le sens lu a l'etape precedente, parmi
+--   example : 0 < AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t := by decide
+--   example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t < 0 := by decide
+-- (t vaut .high ou .low ; decide echoue si l'inegalite ecrite est fausse)
 
 -- ancre d'execution (cellule valide meme non completee) :
-#check AsymmetricInformation.Screening.expectedProfit
-",,,,,,,,489366703ec8cea7,,,,,,,,,,,,,,,
+#check AsymmetricInformation.Screening.expectedProfit",,,,,,,,f0d880ac0a5e39ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,fe07ed9d,markdown,fr,4a8c4d984663aad9,"## Exercice 2 — signaling : l'intervalle ne dépend que de l'écart
 
 On remplace la productivité `(4, 10)` par `(3, 9)` — le **même écart** `yHigh − yLow = 6`.
@@ -176955,11 +176957,11 @@ else
     }
     Console.WriteLine($""Conclusion : {resultat_B}"");
 }",,,,,,,,28f765583a30bb2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-027,markdown,fr,212bfc8b89e1ffdb,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
+MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-027,markdown,fr,70aa09d5b980cabb,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 
-La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire **4 chambres dans chaque strate**. Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).
+La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire jusqu'a **4 chambres par strate** (`min(4, |strate|)`, soit 20 ordres au total, les strates extremes n'ayant que 1 et 3 membres). Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).
 
-En .NET, les 7 strates et les 20 ordres tires sont figes en litteral (le tirage `random.sample` avec `seed=2025` de CPython n'est pas reproductible par `System.Random`) ; les ordres tires sont des lignes, la colonne de chaque chambre reste a determiner par l'etudiant.",,,,,,,,212bfc8b89e1ffdb,,,,,,,,,,,,,,,
+En .NET, les 7 strates et les 20 ordres tires sont figes en litteral (le tirage `random.sample` avec `seed=2025` de CPython n'est pas reproductible par `System.Random`) ; les ordres tires sont des lignes, la colonne de chaque chambre reste a determiner par l'etudiant.",,,,,,,,70aa09d5b980cabb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-028,code,fr,019522a14a145fec,"// Exercice C : densite IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 using System;
 using System.Collections.Generic;
@@ -177422,9 +177424,9 @@ G_B = ((2, 1, 4, 3), (3, 4, 1, 2))  # un G arbitraire (non IDENTITE)
 ecarts_B = None  # TODO etudiant
 resultat_B = None  # TODO etudiant
 ",,,,,,,,e49df37fb6fbe09d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,9e960407,markdown,fr,205c003dcdb37bac,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
+MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,9e960407,markdown,fr,c0c135bc02c97843,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 
-La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire **4 chambres dans chaque strate**. Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).",,,,,,,,205c003dcdb37bac,,,,,,,,,,,,,,,
+La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire jusqu'a **4 chambres par strate** (`min(4, |strate|)`, soit 20 ordres au total, les strates extremes n'ayant que 1 et 3 membres). Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).",,,,,,,,c0c135bc02c97843,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,e4ccfd20,code,fr,427259a273023fc5,"# Exercice C : densite IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 import random
 random.seed(2025)  # graine differente de la section 6 (seed=42)
@@ -199748,14 +199750,14 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-C
 
 Les trois exercices utilisent le fil rouge, les fonctions `Stv`, `Monroe`, `CcBrute`, `CcZ3` et `ScoreBorda` des sections precedentes.
 ",,,,,,,,b7973f5f89a71808,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,9d7e29479a1590ad,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,b82e48d34bf3697c,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
 
-L'implementation `Stv` de la section 2 utilise une variante simplifiee par elimination successive, pas le transfert fractionnaire strict de Hare. La difference est visible sur les profils ou un candidat depasse largement le quota.
+L'implementation `Stv` de la section 2 elit au quota de Droop puis complete par elimination, avec transfert fractionnaire du surplus a l'election (methode de Gregory). La question a tester : ce transfert suffit-il a reproduire le comportement du transfert strict de Hare quand un candidat depasse largement le quota ?
 
-1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, la variante par elimination doit elire $\{a, ?\}$ ; le transfert fractionnaire stricte peut elire $\{a, b\}$ grace au surplus transfere au candidat en deuxieme position des votants qui soutenaient $a$.
+1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, le surplus de $a$ (5 voix pour un quota de 3) est transfere fractionnellement : verifiez sur quel deuxieme candidat ce surplus se reporte selon la position de $b$ dans les bulletins, et quel comite en resulte.
 2. Verifiez le comportement sur votre profil : que retourne `Stv` ?
 3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?
-",,,,,,,,9d7e29479a1590ad,,,,,,,,,,,,,,,
+",,,,,,,,b82e48d34bf3697c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-015,code,fr,67f44c4151aa77b2,"// Exercice 1 -- a completer
 using System;
 using System.Collections.Generic;
@@ -200543,13 +200545,13 @@ print(f""\nGARDE STV : {n_comites_verifies} comites verifies sur 200 profils ale
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,87303ef0,markdown,fr,5a60f7e8f4102508,"## Exercices
 
 Les trois exercices utilisent le fil rouge, les fonctions `stv`, `monroe`, `cc_brute`, `cc_z3` et `score_borda` des sections precedentes.",,,,,,,,5a60f7e8f4102508,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,a81cd459,markdown,fr,25b48ef2c0512f0b,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,a81cd459,markdown,fr,b4c60e05058d08b5,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
 
-L'implementation `stv` de la section 2 utilise une variante simplifiee par elimination successive, pas le transfert fractionnaire strict de Hare. La difference est visible sur les profils ou un candidat depasse largement le quota.
+L'implementation `stv` de la section 2 elit au quota de Droop puis complete par elimination, avec transfert fractionnaire du surplus a l'election (methode de Gregory). La question a tester : ce transfert suffit-il a reproduire le comportement du transfert strict de Hare quand un candidat depasse largement le quota ?
 
-1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, la variante par elimination doit elire $\{a, ?\}$ ; le transfert fractionnaire stricte peut elire $\{a, b\}$ grace au surplus transfere au candidat en deuxieme position des votants qui soutenaient $a$.
+1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, le surplus de $a$ (5 voix pour un quota de 3) est transfere fractionnellement : verifiez sur quel deuxieme candidat ce surplus se reporte selon la position de $b$ dans les bulletins, et quel comite en resulte.
 2. Verifiez le comportement sur votre profil : que retourne `stv` ?
-3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?",,,,,,,,25b48ef2c0512f0b,,,,,,,,,,,,,,,
+3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?",,,,,,,,b4c60e05058d08b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,e46c12ae,code,fr,fb5b60c5c8599bf2,"# Exercice 1 -- a completer
 # 1. Profil type : R_ex = [('a', 'b', 'c')] * 5 + [('b', 'a', 'c')]
 # 2. elus = stv(R_ex, 2) ; print(elus)
