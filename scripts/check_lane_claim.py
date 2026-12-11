@@ -7327,6 +7327,15 @@ def check_issues_batch(
         buf_out = io.StringIO()
         buf_err = io.StringIO()
         rc = 2  # default si la branche n'aboutit pas
+        # La DECISION (code, human, blocker_named, occupied_paths,
+        # stderr_tail et l'ORDRE des cles du payload) est dans le module pur
+        # `coordination/lane_claim_batch.py`. Le verdict nait ici, AVANT les
+        # lectures, et le module le remplit EN PLACE : l'organe mesure (`rc`,
+        # les deux flux, `duration`) et demande chaque decision. Une decision
+        # qui leve laisse dans le verdict ce qui a deja ete decide -- le code
+        # de sortie en tete (#26364, T7 : l'ordre de l'organe d'avant
+        # l'extraction).
+        result = lane_claim_batch.new_issue_verdict(issue)
         try:
             _phase(f"#{issue} fetch+check ({idx + 1}/{len(issues)})")
             if from_json:
@@ -7334,9 +7343,10 @@ def check_issues_batch(
                     payload = json.loads(
                         Path(from_json).read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError) as exc:
-                    result = lane_claim_batch.build_failure_verdict(
-                        issue, lane_claim_batch.FAILURE_FROM_JSON, str(exc),
-                        round(_time.monotonic() - issue_t0, 4))
+                    lane_claim_batch.fail_issue_verdict(
+                        result, lane_claim_batch.FAILURE_FROM_JSON, str(exc))
+                    result["duration"] = round(
+                        _time.monotonic() - issue_t0, 4)
                     results[issue] = result
                     continue
             else:
@@ -7352,9 +7362,10 @@ def check_issues_batch(
                     try:
                         payload = _gh_issue_comments(issue)
                     except (RuntimeError, ValueError) as exc:
-                        result = lane_claim_batch.build_failure_verdict(
-                            issue, lane_claim_batch.FAILURE_GH, str(exc),
-                            round(_time.monotonic() - issue_t0, 4))
+                        lane_claim_batch.fail_issue_verdict(
+                            result, lane_claim_batch.FAILURE_GH, str(exc))
+                        result["duration"] = round(
+                            _time.monotonic() - issue_t0, 4)
                         results[issue] = result
                         continue
             _phase(f"#{issue} check running")
@@ -7375,21 +7386,15 @@ def check_issues_batch(
                     check_open_pr_paths=True,
                     serve_bounded=serve_bounded,
                 )
-            captured = buf_out.getvalue()
-            err_captured = buf_err.getvalue()
-            # La DECISION (code, human, blocker_named, occupied_paths,
-            # stderr_tail et l'ORDRE des cles du payload) est dans le
-            # module pur `coordination/lane_claim_batch.py` : l'organe
-            # mesure (`duration`) et demande le verdict.
-            result = lane_claim_batch.build_issue_verdict(
-                issue, rc, captured, err_captured,
-                round(_time.monotonic() - issue_t0, 4))
+            lane_claim_batch.decide_issue_verdict(
+                result, rc, buf_out.getvalue(), buf_err.getvalue())
         except Exception as exc:  # noqa: BLE001 - diagnostic best-effort
-            result = lane_claim_batch.build_failure_verdict(
-                issue, lane_claim_batch.FAILURE_EXCEPTION,
-                type(exc).__name__,
-                round(_time.monotonic() - issue_t0, 4),
-                buf_err.getvalue())
+            lane_claim_batch.fail_issue_verdict(
+                result, lane_claim_batch.FAILURE_EXCEPTION,
+                type(exc).__name__)
+        lane_claim_batch.close_issue_verdict(
+            result, round(_time.monotonic() - issue_t0, 4),
+            buf_err.getvalue())
         results[issue] = result
         _phase(f"#{issue} done code={result['code']} exit={rc} "
                f"dur={result['duration']}s")

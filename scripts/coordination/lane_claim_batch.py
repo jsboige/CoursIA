@@ -257,14 +257,31 @@ def find_verdict_line(text: str) -> str:
     return ""
 
 
-def build_issue_verdict(
-    issue: str,
+def new_issue_verdict(issue: str) -> dict[str, Any]:
+    """Le verdict d'une issue AVANT son check : six cles, rien n'est decide.
+
+    `exit` et `code` sont inconnus, `human` est vide. Le verdict nait avant
+    les lectures et se remplit EN PLACE, decision par decision
+    (`decide_issue_verdict`, `fail_issue_verdict`, `close_issue_verdict`) :
+    ce qui a deja ete decide survive a une decision ulterieuse qui leverait.
+    """
+    return {
+        "issue": issue,
+        "exit": None,
+        "code": None,
+        "human": "",
+        "duration": 0.0,
+        "stderr_tail": "",
+    }
+
+
+def decide_issue_verdict(
+    verdict: dict[str, Any],
     rc: int,
     stdout_text: str,
     stderr_text: str,
-    duration: float,
-) -> dict[str, Any]:
-    """Le payload de verdict d'UNE issue -- cles et ORDRE des cles.
+) -> None:
+    """Decide EN PLACE le verdict d'une issue dont le check a rendu `rc`.
 
     C'est la forme que le tapis lit (`code`, `exit`, `human`, `duration`,
     `stderr_tail`, `blocker_named`, `occupied_paths`) et que la CLI imprime
@@ -285,16 +302,20 @@ def build_issue_verdict(
     montre qu'un resume nourri du seul stdout lit faux (un `NOT_SCOPED`
     parti sur stderr y devient `ERROR`).
 
-    `duration` est fourni par l'appelant : l'horloge est un EFFET, il
-    reste dans l'organe.
+    L'ORDRE des affectations est celui de l'organe d'avant l'extraction :
+    `exit` d'abord -- le code de sortie est une MESURE, il ne depend
+    d'aucune decision -- puis chaque decision a mesure qu'elle nait. Une
+    decision qui LEVE laisse dans `verdict` ce qui a deja ete decide ;
+    l'organe note l'echec par `fail_issue_verdict`.
     """
     captured = stdout_text or ""
     err_captured = stderr_text or ""
     evidence = captured + "\n" + err_captured
 
-    code = summarize_run_check_output(evidence, rc)
-    blocker_named = names_a_blocker(evidence, stdout_json=captured)
-    occupied_paths = occupied_paths_from_summary(captured)
+    verdict["exit"] = rc
+    verdict["code"] = summarize_run_check_output(evidence, rc)
+    verdict["blocker_named"] = names_a_blocker(evidence, stdout_json=captured)
+    verdict["occupied_paths"] = occupied_paths_from_summary(captured)
 
     # #22983 -- la voie batch doit rendre le MEME verdict que le
     # reduiteur historique du picker : `exit 2` + un resume JSON qui
@@ -304,10 +325,10 @@ def build_issue_verdict(
     # liste. La clause ne peut qu'ABAISSER `ERROR` vers `BLOCKED`,
     # jamais l'inverse.
     bloquantes: list[str] = []
-    if code == CODE_ERROR and rc == _EXIT_AMBIGU:
+    if verdict["code"] == CODE_ERROR and rc == _EXIT_AMBIGU:
         bloquantes = blocking_lanes_from_summary(captured)
         if bloquantes:
-            code = CODE_BLOCKED
+            verdict["code"] = CODE_BLOCKED
 
     # Human: stdout d'abord (verdict canonique), stderr en repli --
     # jamais un melange, pour qu'une erreur de diagnostic sur stderr
@@ -329,32 +350,16 @@ def build_issue_verdict(
         # minimale. Le `code` est deja informatif ; on le
         # garde comme reponse humaine. Le `stderr_tail`
         # contient le detail (scope typo, transport, etc).
-        human = f"({code})"
-    if not human:
-        human = code
-
-    return {
-        "issue": issue,
-        "exit": rc,
-        "code": code,
-        "human": human,
-        "duration": duration,
-        # Stderr tail : 200 derniers chars (les WARN longs -- #11239,
-        # #12624, scope dead -- sont diagnostiques sans inonder).
-        "stderr_tail": err_captured[-200:].strip() if err_captured else "",
-        "blocker_named": blocker_named,
-        "occupied_paths": occupied_paths,
-    }
+        human = f"({verdict['code']})"
+    verdict["human"] = human or verdict["code"]
 
 
-def build_failure_verdict(
-    issue: str,
+def fail_issue_verdict(
+    verdict: dict[str, Any],
     kind: str,
     detail: str,
-    duration: float,
-    stderr_text: str = "",
-) -> dict[str, Any]:
-    """Le payload de verdict d'une issue dont le CHECK n'a pas abouti.
+) -> None:
+    """Note EN PLACE le verdict d'une issue dont le CHECK n'a pas abouti.
 
     Trois origines, trois libelles -- tous trois des verdicts `ERROR` :
 
@@ -365,9 +370,12 @@ def build_failure_verdict(
       de l'exception, jamais son message : le message peut porter une
       donnee du grain).
 
-    La forme est celle d'un echec de LECTURE : six cles, pas les huit du
-    verdict complet -- `blocker_named` et `occupied_paths` n'ont pas de
-    sens quand aucun check n'a rendu de verdict.
+    Ce qui a deja ete decide RESTE, `exit` en tete : une decision qui leve
+    APRES que `_run_check` a rendu son code de sortie laisse ce code dans
+    le verdict -- c'est le comportement de l'organe d'avant l'extraction
+    (#26364). Une LECTURE qui echoue laisse les six cles du verdict neuf :
+    `blocker_named` et `occupied_paths` n'ont pas de sens quand aucun
+    check n'a rendu de verdict.
     """
     if kind == FAILURE_FROM_JSON:
         human = f"{FAILURE_FROM_JSON}: {detail}"
@@ -377,15 +385,26 @@ def build_failure_verdict(
         human = f"(batch indisponible: {detail})"
     else:
         raise ValueError(f"origine d'echec inconnue : {kind!r}")
+    verdict["code"] = CODE_ERROR
+    verdict["human"] = human
+
+
+def close_issue_verdict(
+    verdict: dict[str, Any],
+    duration: float,
+    stderr_text: str,
+) -> None:
+    """Clot EN PLACE le verdict : la duree mesuree et la queue de stderr.
+
+    `duration` est fourni par l'appelant : l'horloge est un EFFET, elle
+    reste dans l'organe. La queue de stderr : 200 derniers chars (les WARN
+    longs -- #11239, #12624, scope dead -- sont diagnostiques sans inonder) ;
+    un stderr vide laisse la queue vide.
+    """
+    verdict["duration"] = duration
     err_captured = stderr_text or ""
-    return {
-        "issue": issue,
-        "exit": None,
-        "code": CODE_ERROR,
-        "human": human,
-        "duration": duration,
-        "stderr_tail": err_captured[-200:].strip() if err_captured else "",
-    }
+    if err_captured:
+        verdict["stderr_tail"] = err_captured[-200:].strip()
 
 
 def build_batch_output(

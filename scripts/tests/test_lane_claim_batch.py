@@ -217,17 +217,33 @@ ORDRE_ATTENDU = ("issue", "exit", "code", "human", "duration", "stderr_tail",
                  "blocker_named", "occupied_paths")
 
 
+def _verdict(issue, rc, stdout_text, stderr_text="", duration=0.2):
+    """Le verdict COMPLET d'une issue, comme l'organe l'assemble : le verdict
+    neuf, les decisions du check, puis la cloture (duree, queue de stderr)."""
+    verdict = lane_claim_batch.new_issue_verdict(issue)
+    lane_claim_batch.decide_issue_verdict(verdict, rc, stdout_text, stderr_text)
+    lane_claim_batch.close_issue_verdict(verdict, duration, stderr_text)
+    return verdict
+
+
+def _echec(issue, kind, detail, duration=0.1, stderr_text=""):
+    """Le verdict d'un echec, comme l'organe l'assemble quand le check leve."""
+    verdict = lane_claim_batch.new_issue_verdict(issue)
+    lane_claim_batch.fail_issue_verdict(verdict, kind, detail)
+    lane_claim_batch.close_issue_verdict(verdict, duration, stderr_text)
+    return verdict
+
+
 def test_le_payload_a_l_ordre_des_cles_attendu():
     """L'ordre des cles du payload est fixe (contrat du JSON rendu)."""
-    verdict = lane_claim_batch.build_issue_verdict(
-        "42", 0, "CLEAR: x\n", "", 1.5)
+    verdict = _verdict("42", 0, "CLEAR: x\n", "", 1.5)
     assert tuple(verdict) == ORDRE_ATTENDU
 
 
 def test_un_verdict_libre_nomme_le_verdict():
     """Le champ `human` porte la phrase du verdict, pas un code nu."""
-    verdict = lane_claim_batch.build_issue_verdict(
-        "42", 0, "CLEAR: no other lane claims #42\n", "", 1.5)
+    verdict = _verdict(
+        "42", 0, "CLEAR: no other lane claims #42\n", "")
     assert verdict["code"] == "FREE"
     assert verdict["exit"] == 0
     assert verdict["human"] == "CLEAR: no other lane claims #42"
@@ -237,7 +253,7 @@ def test_un_verdict_libre_nomme_le_verdict():
 
 def test_un_verdict_sans_phrase_rend_le_code_entre_parentheses():
     """Pas de ligne-verdict : le code entre parentheses."""
-    verdict = lane_claim_batch.build_issue_verdict("42", 2, "", "", 0.1)
+    verdict = _verdict("42", 2, "", "", 0.1)
     assert verdict["code"] == "ERROR"
     assert verdict["human"] == "(ERROR)"
 
@@ -245,7 +261,7 @@ def test_un_verdict_sans_phrase_rend_le_code_entre_parentheses():
 def test_les_lanes_bloquantes_dominent_le_libelle_humain():
     """#22983 -- meme libelle que le reducteur historique du picker."""
     stdout = _RESUME_BLOQUANT + "\nCLEAR: no other lane claims #42\n"
-    verdict = lane_claim_batch.build_issue_verdict("42", 2, stdout, "", 0.2)
+    verdict = _verdict("42", 2, stdout, "", 0.2)
     assert verdict["code"] == "BLOCKED"
     assert verdict["human"] == "BLOQUE par myia-po-2099:CoursIA"
     assert verdict["blocker_named"] is True
@@ -254,7 +270,7 @@ def test_les_lanes_bloquantes_dominent_le_libelle_humain():
 def test_error_ne_descend_jamais_vers_free():
     """La clause n'ABAISSE que ERROR vers BLOCKED, jamais l'inverse."""
     stdout = _RESUME_BLOQUANT + "\n"
-    verdict = lane_claim_batch.build_issue_verdict("42", 0, stdout, "", 0.2)
+    verdict = _verdict("42", 0, stdout, "", 0.2)
     assert verdict["code"] == "FREE"
 
 
@@ -263,19 +279,18 @@ def test_les_lanes_bloquantes_ne_abaissent_qu_un_exit_2():
     stdout = _RESUME_BLOQUANT + "\nCLEAR: no other lane claims #42\n"
     # exit 1 : le code de sortie tranche deja (BLOCKED), le libelle humain
     # reste celui de la ligne-verdict -- le resume n'a rien a ajouter.
-    verdict = lane_claim_batch.build_issue_verdict("42", 1, stdout, "", 0.2)
+    verdict = _verdict("42", 1, stdout, "", 0.2)
     assert verdict["code"] == "BLOCKED"
     assert verdict["human"] == "CLEAR: no other lane claims #42"
     # exit 2 : c'est le resume qui nomme le bloquant, et le libelle change.
-    abaisse = lane_claim_batch.build_issue_verdict("42", 2, stdout, "", 0.2)
+    abaisse = _verdict("42", 2, stdout, "", 0.2)
     assert abaisse["code"] == "BLOCKED"
     assert abaisse["human"] == "BLOQUE par myia-po-2099:CoursIA"
 
 
 def test_le_resume_est_lu_sur_les_deux_flux():
     """#22916 -- le verdict `NOT_SCOPED` part sur stderr."""
-    verdict = lane_claim_batch.build_issue_verdict(
-        "42", 2, "", "NOT_SCOPED: scope mort\n", 0.2)
+    verdict = _verdict("42", 2, "", "NOT_SCOPED: scope mort\n")
     assert verdict["code"] == "BLOCKED"
     assert verdict["human"] == "NOT_SCOPED: scope mort"
 
@@ -283,14 +298,14 @@ def test_le_resume_est_lu_sur_les_deux_flux():
 def test_le_stderr_tail_est_borne_a_200_caracteres():
     """Les WARN longs sont diagnostiques sans inonder."""
     stderr = "x" * 500
-    verdict = lane_claim_batch.build_issue_verdict("42", 0, "", stderr, 0.2)
+    verdict = _verdict("42", 0, "", stderr, 0.2)
     assert len(verdict["stderr_tail"]) == 200
 
 
 def test_le_humain_est_borne_a_200_caracteres():
     """Une ligne-verdict longue est tronquee."""
     stdout = "CLEAR: " + "y" * 400 + "\n"
-    verdict = lane_claim_batch.build_issue_verdict("42", 0, stdout, "", 0.2)
+    verdict = _verdict("42", 0, stdout, "", 0.2)
     assert len(verdict["human"]) == 200
 
 
@@ -299,8 +314,7 @@ def test_le_humain_est_borne_a_200_caracteres():
 
 def test_un_echec_de_lecture_a_six_cles():
     """Pas de verdict rendu : ni `blocker_named` ni `occupied_paths`."""
-    verdict = lane_claim_batch.build_failure_verdict(
-        "42", lane_claim_batch.FAILURE_FROM_JSON, "boom", 0.1)
+    verdict = _echec("42", lane_claim_batch.FAILURE_FROM_JSON, "boom")
     assert tuple(verdict) == ("issue", "exit", "code", "human", "duration",
                              "stderr_tail")
     assert verdict["code"] == "ERROR"
@@ -310,18 +324,16 @@ def test_un_echec_de_lecture_a_six_cles():
 
 def test_les_trois_origines_d_echec_sont_nommees():
     """Trois libelles, trois origines : jamais un message melange."""
-    assert (lane_claim_batch.build_failure_verdict(
-        "42", lane_claim_batch.FAILURE_GH, "rate limit", 0.1)["human"]
-        == "gh: rate limit")
-    assert (lane_claim_batch.build_failure_verdict(
-        "42", lane_claim_batch.FAILURE_EXCEPTION, "RuntimeError", 0.1)["human"]
-        == "(batch indisponible: RuntimeError)")
+    assert (_echec("42", lane_claim_batch.FAILURE_GH, "rate limit")["human"]
+            == "gh: rate limit")
+    assert (_echec("42", lane_claim_batch.FAILURE_EXCEPTION, "RuntimeError")["human"]
+            == "(batch indisponible: RuntimeError)")
 
 
 def test_une_origine_d_echec_inconnue_est_refusee():
     """Une origine non declaree ne rend pas un verdict silencieux."""
     try:
-        lane_claim_batch.build_failure_verdict("42", "inconnu", "x", 0.1)
+        _echec("42", "inconnu", "x")
     except ValueError:
         return
     raise AssertionError("une origine d'echec inconnue doit lever")
@@ -395,6 +407,68 @@ def test_le_batch_de_l_organe_annonce_un_echec_de_lecture(tmp_path):
     assert verdict["code"] == "ERROR"
     assert verdict["human"].startswith("from-json: ")
     assert verdict["exit"] is None
+    assert tuple(verdict) == ("issue", "exit", "code", "human", "duration",
+                             "stderr_tail")
+
+
+def _batch_sans_reseau(monkeypatch, run_check) -> dict:
+    """Le verdict d'une issue, sans reseau : le payload et le check sont faux."""
+    monkeypatch.setattr(clc, "_run_check", run_check)
+    monkeypatch.setattr(clc, "_snapshot_issue_payload",
+                        lambda issue: {"number": int(issue)})
+    return clc.check_issues_batch(["42"], "ma:lane")["results"]["42"]
+
+
+def _run_check_libre(payload, lane, **kwargs):
+    print("CLEAR: no other lane claims #42")
+    return 0
+
+
+def _decision_qui_leve(*args, **kwargs):
+    raise RuntimeError("resume casse")
+
+
+# --- Le verdict d'une issue SURVIT a une decision qui leve -------------------
+# Comportement de l'organe d'avant l'extraction (#26364, tranche T7) : le
+# verdict nait AVANT le check et se remplit decision par decision. Ce qui a
+# deja ete decide -- le code de sortie en tete -- ne disparait pas parce
+# qu'une decision ulterieuse leve.
+
+
+def test_une_decision_qui_leve_garde_le_code_de_sortie_du_check(monkeypatch):
+    """Le code de sortie est une MESURE : la decision qui leve ne l'efface pas."""
+    monkeypatch.setattr(lane_claim_batch, "summarize_run_check_output",
+                        _decision_qui_leve)
+    verdict = _batch_sans_reseau(monkeypatch, _run_check_libre)
+    assert verdict["exit"] == 0
+    assert verdict["code"] == "ERROR"
+    assert verdict["human"] == "(batch indisponible: RuntimeError)"
+
+
+def test_une_decision_qui_leve_garde_ce_qui_a_deja_ete_decide(monkeypatch):
+    """Les decisions deja posees restent, dans leur ordre ; celle qui a leve
+    n'est pas inventee."""
+    monkeypatch.setattr(lane_claim_batch, "occupied_paths_from_summary",
+                        _decision_qui_leve)
+    verdict = _batch_sans_reseau(monkeypatch, _run_check_libre)
+    assert verdict["exit"] == 0
+    assert verdict["code"] == "ERROR"
+    assert verdict["blocker_named"] is False
+    assert tuple(verdict) == ("issue", "exit", "code", "human", "duration",
+                             "stderr_tail", "blocker_named")
+
+
+def test_un_check_qui_leve_ne_porte_aucun_code_de_sortie(monkeypatch):
+    """Temoin : le check lui-meme a leve, aucun code de sortie n'a ete
+    mesure -- `exit` reste inconnu et le verdict garde ses six cles."""
+
+    def check_qui_leve(payload, lane, **kwargs):
+        raise KeyError("check casse")
+
+    verdict = _batch_sans_reseau(monkeypatch, check_qui_leve)
+    assert verdict["exit"] is None
+    assert verdict["code"] == "ERROR"
+    assert verdict["human"] == "(batch indisponible: KeyError)"
     assert tuple(verdict) == ("issue", "exit", "code", "human", "duration",
                              "stderr_tail")
 
