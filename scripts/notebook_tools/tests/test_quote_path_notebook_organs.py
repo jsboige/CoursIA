@@ -33,48 +33,9 @@ import check_cell_id_invalid_ratchet as cell_id_gate
 import check_exec_ratchet as exec_gate
 import check_papermill_ratchet as pm_gate
 
-ORGANS_DIR = Path(__file__).resolve().parent.parent
+# Le garde et le réparateur de #28809 parcourent le même inventaire.
+from fix_quote_path_calls import SCRIPTS_ROOT, apply_insertions, invariant_files, plan_for
 
-# #28809 : le residu HORS notebook_tools porte le meme invariant -- tout appel
-# git qui emet un chemin doit desactiver le citement (core.quotePath=false).
-# Reprise de l'invariant AST de #28808, appliquee aux organes en dehors de
-# scripts/notebook_tools/ (ci/, lean/, racine scripts/).
-SCRIPTS_ROOT = Path(__file__).resolve().parent.parent.parent
-# #28809, etape 2 : l'invariant porte sur des REPERTOIRES entiers, pas sur une
-# liste de noms. Une liste cueillie a la main s'arrete ou s'est arrete le
-# recensement du jour : le 03/12, 3 fichiers etaient nommes par le secretariat
-# et le balayage du repertoire en trouvait 9. Un organe nouveau sous l'un de
-# ces repertoires entre dans l'invariant sans que personne n'ait a y penser.
-_INVARIANT_DIRS = [
-    SCRIPTS_ROOT / "ci",
-    SCRIPTS_ROOT / "lean",
-    SCRIPTS_ROOT / "coordination",
-]
-# La racine de `scripts/` n'est pas une liste d'organes : elle est parcourue
-# en entier par `_invariant_files()` (#28809). Une liste de noms y avait deja
-# laisse deux fichiers dehors.
-# Repertoires sans source (bytecode, environnements) : pas des organes.
-_SKIP_DIRS = {"__pycache__", "venv", ".venv", "node_modules"}
-
-
-def _invariant_files():
-    """Tout `.py` des organes de carnets, des repertoires vises et de la racine."""
-    # `scripts/notebook_tools` est parcouru EN ENTIER, sous-repertoires compris :
-    # un balayage de la seule racine laissait passer `tests/` -- ou un temoin
-    # negatif a trouve deux appels fautifs le 03/12. Un invariant qui s'arrete
-    # a un niveau est la meme faute que la liste de noms, un cran plus bas.
-    files = []
-    for base in [ORGANS_DIR, *_INVARIANT_DIRS]:
-        if base.exists():
-            files.extend(sorted(
-                p for p in base.rglob("*.py")
-                if not any(part in _SKIP_DIRS for part in p.parts)))
-    # La RACINE de `scripts/` est parcourue aussi : l'acceptation de #28809 la
-    # nomme comme un repertoire a part entiere, pas comme deux organes choisis.
-    files.extend(sorted(
-        p for p in SCRIPTS_ROOT.glob("*.py")
-        if not any(part in _SKIP_DIRS for part in p.parts)))
-    return files
 
 # #28809 : `anti_entropy_register.py` declare ses commandes en TUPLES, executees
 # par un runner local. L'identite publique de l'instrument derive du litteral
@@ -195,7 +156,7 @@ def _offenders_of(path):
 
 @pytest.mark.parametrize(
     "path",
-    _invariant_files(),
+    invariant_files(),
     ids=lambda p: p.relative_to(SCRIPTS_ROOT).as_posix(),
 )
 def test_path_emitting_git_calls_disable_path_quoting(path):
@@ -276,6 +237,70 @@ def test_witness_helper_porte_le_drapeau(tmp_path):
     assert _probe(tmp_path, avec) == []
 
 
+@pytest.mark.parametrize("option", ["-z", "core.quotePath=false"])
+def test_witness_un_nom_apres_double_tiret_ne_protege_pas(tmp_path, option):
+    source = f'import subprocess\nsubprocess.run(["git", "ls-files", "--", {option!r}])'
+    assert [o.kind for o in _probe(tmp_path, source)] == ["literal"]
+
+
+def test_witness_fixer_du_helper_avec_appels_surs_et_mixtes(tmp_path):
+    source = (
+        'import subprocess\n'
+        'def git(*args):\n'
+        '    return subprocess.run(["git", *args])\n'
+        'git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "cours")\n'
+        'git("-c", "core.quotePath=false", "ls-files")\n'
+    )
+    path = tmp_path / "audit.py"
+    path.write_text(source, encoding="utf-8")
+    assert plan_for(path) == ([], [], [])
+
+    source += 'git("show", "--name-only", "--", "-z", "core.quotePath=false")\n'
+    path.write_text(source, encoding="utf-8")
+    offenders, insertions, manual = plan_for(path)
+    assert [o.kind for o in offenders] == ["helper"]
+    assert len(insertions) == 1
+    assert manual == []
+    path.write_text(apply_insertions(source, insertions), encoding="utf-8")
+    assert plan_for(path) == ([], [], [])
+
+
+@pytest.mark.parametrize(("source", "args"), [
+    ('git("ls-files", "--exclude", "-z")', ["ls-files", "--exclude", "-z"]),
+    ('opt = "--exclude"\ngit("ls-files", opt, "-z")', ["ls-files", "--exclude", "-z"]),
+    ('git("-c", "core.quotePath=false", "-c", "core.quotePath=true", "ls-files")',
+     ["-c", "core.quotePath=false", "-c", "core.quotePath=true", "ls-files"]),
+    ('git("ls-files", "-c", "core.quotePath=false", "Été.md")',
+     ["ls-files", "-c", "core.quotePath=false", "Été.md"]),
+])
+def test_helper_fautif_quand_git_cite_le_chemin(repo, source, args):
+    git_ok(repo, "config", "core.quotePath", "true")
+    (repo / "Été.md").write_text("cours", encoding="utf-8")
+    commit(repo, "cours")
+    output = git_ok(repo, *args).stdout
+    assert output.startswith('"') and output.endswith('"\n')
+
+    path = repo / "organe.py"
+    path.write_text(
+        'import subprocess\ndef git(*args):\n    return subprocess.run(["git", *args])\n'
+        + source, encoding="utf-8")
+    offenses, insertions, manual = plan_for(path)
+    assert [o.kind for o in offenses] == ["helper"]
+    assert len(insertions) == 1
+    assert manual == []
+
+
+def test_double_tiret_comme_valeur_de_dash_c(repo):
+    dossier = repo / "--"
+    dossier.mkdir()
+    (dossier / "Été.md").write_text("cours", encoding="utf-8")
+    git_ok(repo, "config", "core.quotePath", "true")
+    commit(repo, "cours")
+    assert git_ok(repo, "-C", "--", "ls-files").stdout.startswith('"')
+    source = 'import subprocess\nsubprocess.run(["git", "-C", "--", "ls-files"])'
+    assert [o.kind for o in _probe(repo, source)] == ["literal"]
+
+
 def test_witness_runner_exempte_seulement_s_il_injecte(tmp_path):
     """L'exemption d'un runner se mesure sur son corps, jamais sur son nom."""
     source = (
@@ -302,7 +327,7 @@ def test_witness_litteral_direct_echappe_pas_au_runner(tmp_path):
 def test_witness_le_runner_declare_est_le_seul_exempte():
     """`INJECTING_RUNNERS` nomme des fichiers reels, et leur runner injecte."""
     for filename, runner in INJECTING_RUNNERS.items():
-        path = next(p for p in _invariant_files() if p.name == filename)
+        path = next(p for p in invariant_files() if p.name == filename)
         offenders = _offenders_of(path)
         assert [o.kind for o in offenders] == [], (
             f"{filename} : exemption de `{runner}` perimee, "
