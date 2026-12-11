@@ -6,9 +6,9 @@ pagetitle: "RL - Reinforcement Learning"
 
 <!-- CATALOG-STATUS
 series: RL
-pedagogical_count: 59
-breakdown: root=45, PostTraining=12, gateway=2
-maturity: BETA=57, ALPHA=1, DRAFT=1
+pedagogical_count: 65
+breakdown: root=51, PostTraining=12, gateway=2
+maturity: BETA=63, ALPHA=1, DRAFT=1
 -->
 
 Comment un agent apprend-il à décider quand personne ne lui donne la bonne réponse ? Le reinforcement learning (apprentissage par renforcement) répond par l'essai et l'erreur : l'agent agit, observe la conséquence de son action, et ajuste sa politique. C'est le paradigme derrière AlphaGo, le contrôle de robots, et l'alignement des modèles de langue par retour humain.
