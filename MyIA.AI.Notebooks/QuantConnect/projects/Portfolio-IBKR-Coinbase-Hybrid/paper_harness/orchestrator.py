@@ -72,6 +72,8 @@ class CycleConfig:
     lookback: int = 21
     band: float = 0.03
     band_relative: float = 0.0
+    band_residual: bool = False
+    band_residual_bound: bool = False
     min_notional: float = 0.0
     cash_reserve: float = 0.002
     exposure_scale: float = 1.0
@@ -179,6 +181,8 @@ def run_cycle(
     plan = plan_orders(
         weights, held, prices, equity,
         band=cfg.band, band_relative=cfg.band_relative,
+        redistribute_residual=cfg.band_residual,
+        bound_residual=cfg.band_residual_bound,
         min_notional=cfg.min_notional, cash_reserve=cfg.cash_reserve,
         cash=cash, cash_need=getattr(broker, "worst_cash_need", None),
     )

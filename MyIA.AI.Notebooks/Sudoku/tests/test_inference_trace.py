@@ -21,10 +21,13 @@ etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
 from __future__ import annotations
 
 import copy
+import hashlib
 import itertools
 import json
+import os
 import random
 import re
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
@@ -50,12 +53,18 @@ from inference_trace import (  # noqa: E402
 )
 from path_profile import support  # noqa: E402
 from trace_document import (  # noqa: E402
+    COVERAGE_FORMAT,
+    COVERAGE_VERSION,
     FORMAT,
     STATUS_SOLVED,
     STATUS_STALLED,
     VERSION,
     candidates_from_snapshot,
+    coverage_entry,
+    coverage_report,
     from_document,
+    main as trace_document_main,
+    render_coverage,
     to_document,
     verify_document,
 )
@@ -526,6 +535,110 @@ def test_fish_ignores_units_with_single_position():
     solver.cands[1][7].add(8)  # cible potentielle : ne doit pas etre touchee
     assert solver._swordfish() is None
     assert 8 in solver.cands[1][7], "aucune elimination ne doit survenir"
+
+
+# ---------------------------------------------------------------------------
+# Lot 10 (#27533) : fish avec ailerons -- finned X-Wing et finned Swordfish
+# ---------------------------------------------------------------------------
+
+
+def test_finned_x_wing_eliminates_in_the_fin_block():
+    """Fish a ailerons, base lignes : l'aileron est la position hors couvertures.
+
+    v=7 : lignes 0 et 4, couvertures colonnes 0 et 1, aileron (0,2) dans le
+    bloc (0,0) avec les couvertures. Aileron faux, le motif est un X-Wing et
+    la valeur sort des colonnes 0 et 1 hors bases ; aileron vrai, elle sort du
+    reste de son bloc. Les deux cas tuent les memes quatre cases.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 7, [(0, 0), (0, 1), (0, 2),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(7)
+    solver.cands[2][1].add(7)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert sorted(step.eliminations) == [(1, 0, 7), (2, 1, 7)]
+    assert 7 in solver.cands[0][2], "l'aileron n'est jamais elimine"
+    assert 7 in solver.cands[4][0], "une case de base n'est pas eliminee"
+
+
+def test_finned_x_wing_column_base_orientation():
+    """Le meme motif transpose : base COLONNES, couvertures lignes.
+
+    Etat : colonne 0 en (0,0),(1,0),(2,0) ; colonnes 1, 2 et 4 en (0,*) et
+    (1,*) ; les cases des lignes 0 et 1 dans le bloc (0,0) portent 6. Le scan
+    a base lignes ne conclut pas (chaque colonne de couverture candidate
+    n'apparait qu'a une place par ligne), alors que la base colonnes 0 et 1
+    tient un fish a ailerons dont (2,0) est l'aileron : la valeur sort des
+    couvertures lignes 0 et 1 dans le bloc, et l'aileron reste candidat.
+
+    Ordonnancement : l'organe enumere les combinaisons de bases dans l'ordre
+    des indices ; les colonnes {0,1} passent avant {0,4}, et les deux sont des
+    motifs valides. Le test verifie donc l'ORIENTATION et la regle de cible,
+    pas une combinaison particuliere.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 6, [(0, 0), (1, 0), (2, 0),
+                           (0, 4), (1, 4)])
+    for (r, c) in [(0, 1), (0, 2), (1, 1), (1, 2)]:
+        solver.cands[r][c].add(6)
+    step = solver._finned_x_wing()
+    assert step is not None and step.rule == "finned_x_wing"
+    assert "colonnes" in step.premises, step.premises
+    assert step.eliminations, "le motif doit eliminer au moins une case"
+    for (r, c, v) in step.eliminations:
+        assert v == 6
+        assert (r // 3, c // 3) == (0, 0), "cible hors du bloc de l'aileron"
+        assert (r, c) not in {(0, 0), (1, 0), (2, 0)}, "cible sur une base"
+    assert 6 in solver.cands[2][0], "l'aileron n'est jamais elimine"
+
+
+def test_finned_swordfish_eliminates_in_the_fin_block():
+    """Fish a ailerons d'ordre 3 : bases lignes 0, 4 et 8, couvertures 1, 2 et
+    3, aileron (0,4) dans le bloc (0,1) qui porte la couverture 3."""
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 1), (0, 2), (0, 3), (0, 4),
+                           (4, 1), (4, 2), (4, 3),
+                           (8, 1), (8, 2), (8, 3)])
+    for (r, c) in [(1, 3), (2, 3)]:
+        solver.cands[r][c].add(5)
+    step = solver._finned_swordfish()
+    assert step is not None and step.rule == "finned_swordfish"
+    assert sorted(step.eliminations) == [(1, 3, 5), (2, 3, 5)]
+    assert 5 in solver.cands[0][4], "l'aileron n'est jamais elimine"
+
+
+def test_finned_x_wing_silent_when_fins_span_two_boxes():
+    """Temoin negatif : les ailerons hors couvertures tombent dans deux blocs.
+
+    v=5, bases lignes 0 et 4, couvertures 0 et 1 ; (0,6) est hors couverture
+    dans le bloc (0,2), mais aucune unite de couverture n'y passe : rien a
+    eliminer. L'autre lecture ({0,6} en couvertures) met les ailerons dans
+    deux blocs et ne conclut pas.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 5, [(0, 0), (0, 1), (0, 6),
+                           (4, 0), (4, 1)])
+    solver.cands[1][0].add(5)   # cible d'une conclusion fausse : doit rester
+    assert solver._finned_x_wing() is None
+    assert 5 in solver.cands[1][0], "aucune elimination ne doit survenir"
+
+
+def test_finned_x_wing_silent_on_a_plain_fish():
+    """Temoin negatif : sans aileron, le motif reste au poisson ordinaire.
+
+    Meme etat qu'un X-Wing nu : le scan a ailerons ne produit aucune etape,
+    et ``x_wing`` tire -- l'ordre de RULE_ORDER place les poissons ordinaires
+    avant celui-ci.
+    """
+    solver = _blank_solver()
+    _keep_only(solver, 3, [(0, 1), (0, 4), (5, 1), (5, 4)])
+    solver.cands[2][1].add(3)
+    assert solver._finned_x_wing() is None
+    assert 3 in solver.cands[2][1], "aucune elimination ne doit survenir"
+    step = solver._x_wing()
+    assert step is not None and step.rule == "x_wing"
+    assert step.eliminations == [(2, 1, 3)]
 
 
 def test_skyscraper_eliminates_value_from_cells_seeing_both_roofs():
@@ -1542,19 +1655,22 @@ def test_solve_plays_only_the_selected_rules() -> None:
 
 
 def test_lot6_corpus_oracle_and_coverage() -> None:
-    """Ordre du lot 6, les deux motifs du lot 8 ecartes : toutes les traces des
-    trois corpus generes restent acceptees par l'oracle, la couverture
-    progresse par rapport au lot 5 (mesure #27533 lot 6 : difficile 6/10 ->
-    9/10), et les deux regles du lot 6 tirent.
+    """Ordre du lot 6, les motifs des lots posterieurs (8 et 10) ecartes :
+    toutes les traces des trois corpus generes restent acceptees par l'oracle,
+    la couverture progresse par rapport au lot 5 (mesure #27533 lot 6 :
+    difficile 6/10 -> 9/10), et les deux regles du lot 6 tirent.
 
-    Dans l'ordre par defaut, le lot 8 les precede et reprend leurs
+    Dans l'ordre par defaut, les lots 8 et 10 les precedent et reprennent leurs
     eliminations : sur les 187 grilles du pilote, ``x_chain`` passe de 69 a 14
-    pas et ``remote_pairs`` de 6 a 1 -- plus aucun pas de paires distantes sur
-    les trois corpus generes. Ce temoin du lot 6 se mesure donc a ordre
-    constant, en ecartant ``skyscraper`` et ``two_string_kite``.
+    pas et ``remote_pairs`` de 6 a 1 sous le seul lot 8 ; sur les trois corpus
+    generes du temoin, le lot 10 fait passer ``x_chain`` de 6 a 1 et
+    ``remote_pairs`` de 1 a 0 (mesure du 07/12). Ce temoin du lot 6 se mesure
+    donc a ordre constant, en ecartant ``skyscraper``, ``two_string_kite``,
+    ``finned_x_wing`` et ``finned_swordfish``.
     """
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     fired: set[str] = set()
     for name, minimum in (("Sudoku_gen_facile.txt", 10),
                           ("Sudoku_gen_moyen.txt", 9),
@@ -1570,14 +1686,17 @@ def test_lot6_corpus_oracle_and_coverage() -> None:
 
 
 def test_lot6_rules_fire_on_pilot_grids_and_the_oracle_accepts() -> None:
-    """Grilles reelles, ordre du lot 6 (lot 8 ecarte) : la 6e grille du corpus
-    difficile porte deux pas de chaine X puis un pas de paires distantes ; la
-    17e grille du Top95 porte un pas de paires distantes a deux cibles. Les
-    traces sont acceptees. Dans l'ordre par defaut, le lot 8 joue ces
-    eliminations avant les chaines (mesure du pilote : ``x_chain`` 69 -> 14,
-    ``remote_pairs`` 6 -> 1), donc le temoin se mesure a ordre constant."""
-    lot8 = ("skyscraper", "two_string_kite")
-    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in lot8)
+    """Grilles reelles, ordre du lot 6 (lots 8 et 10 ecartes) : la 6e grille du
+    corpus difficile porte deux pas de chaine X puis un pas de paires
+    distantes ; la 17e grille du Top95 porte un pas de paires distantes a deux
+    cibles. Les traces sont acceptees. Dans l'ordre par defaut, les lots 8 et
+    10 jouent ces eliminations avant les chaines (pilote : ``x_chain`` 69 -> 14
+    et ``remote_pairs`` 6 -> 1 pour le lot 8 ; trois corpus generes :
+    ``x_chain`` 6 -> 1 et ``remote_pairs`` 1 -> 0 des que le lot 10 entre dans
+    l'ordre), donc le temoin se mesure a ordre constant."""
+    later = ("skyscraper", "two_string_kite",
+             "finned_x_wing", "finned_swordfish")
+    rules = tuple(r for r in InferenceSolver.RULE_ORDER if r not in later)
     trace = InferenceSolver(_load("Sudoku_gen_difficile.txt", 6)[5]).solve(rules=rules)
     assert verify_trace(trace).accepted
     assert [step.rule for step in trace.steps].count("x_chain") == 2
@@ -2225,3 +2344,264 @@ def test_document_generator_refuses_non_terminal_trace():
     with pytest.raises(ValueError) as excinfo:
         to_document(trace)
     assert "non terminale" in str(excinfo.value)
+
+
+# ---------------------------------------------------------------------------
+# Couverture auditable depuis les documents verifies (SG2 de #27214)
+# ---------------------------------------------------------------------------
+
+
+def _corpus_documents(n: int = 3) -> list[tuple[str, dict]]:
+    """Documents terminaux de n grilles faciles, chacun avec sa strate."""
+    out = []
+    for puzzle in _load("Sudoku_gen_facile.txt", n):
+        trace = InferenceSolver(puzzle).solve()
+        out.append(("facile", to_document(trace)))
+    return out
+
+
+def test_coverage_counts_only_verified_documents():
+    entries = [coverage_entry(stratum, doc)
+               for stratum, doc in _corpus_documents(2)]
+    report = coverage_report(entries)
+    assert report["format"] == COVERAGE_FORMAT
+    assert report["version"] == COVERAGE_VERSION
+    assert report["totals"]["documents"] == 2
+    assert report["totals"]["accepted"] == 2
+    assert report["totals"]["refused"] == 0
+    assert report["totals"]["steps"] == sum(e.verdict.n_steps for e in entries)
+    assert report["totals"]["solved"] + report["totals"]["stalled"] == 2
+    # chaque pas compte une regle : le total par regle egale les pas acceptes
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == report["totals"]["steps"]
+    assert json.loads(json.dumps(report)) == report
+
+
+def test_coverage_drops_tampered_document_fail_closed():
+    # base stalled : une grille resolue n'a plus de candidat vivant a salir
+    good = _stalled_document()
+    bad = copy.deepcopy(good)
+    target = _unjustified_elimination(bad)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    bad["steps"][-1]["eliminations"].append([r, c, v])
+
+    accepted = coverage_entry("facile", good)
+    refused = coverage_entry("facile", bad)
+    assert accepted.accepted and not refused.accepted
+    assert refused.rules_used == {}
+
+    report = coverage_report([accepted, refused])
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+    # le document refuse ne compte AUCUN pas : le total est celui du seul accepte
+    assert report["totals"]["steps"] == accepted.verdict.n_steps
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == accepted.verdict.n_steps
+    assert len(report["refused"]) == 1
+    assert any("fidelite" in reason for reason in report["refused"][0]["reasons"])
+
+
+def test_coverage_names_residual_grids():
+    stalled = _stalled_document()
+    report = coverage_report([coverage_entry("facile", _solved_document()),
+                              coverage_entry("moyen", stalled)])
+    assert report["totals"]["solved"] == 1 and report["totals"]["stalled"] == 1
+    assert [row["puzzle"] for row in report["residual"]] == [stalled["puzzle"]]
+    assert [row["stratum"] for row in report["residual"]] == ["moyen"]
+    assert report["residual"][0]["steps"] == len(stalled["steps"])
+
+
+def test_coverage_lists_rules_never_fired():
+    doc = _solved_document()
+    report = coverage_report([coverage_entry("facile", doc)])
+    used = {item["rule"] for item in doc["steps"]}
+    assert set(report["rules_never_fired"]) == set(report["rule_order"]) - used
+    for rule in report["rules_never_fired"]:
+        assert sum(report["by_rule"][rule].values()) == 0
+
+
+def test_coverage_rejects_mixed_rule_orders():
+    doc = _solved_document()
+    other = copy.deepcopy(doc)
+    other["rule_order"] = list(reversed(doc["rule_order"]))
+    entries = [coverage_entry("a", doc), coverage_entry("a", other)]
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report(entries)
+    assert "rule_order" in str(excinfo.value)
+
+
+def test_coverage_rejects_step_rule_outside_reference_order():
+    doc = copy.deepcopy(_solved_document())
+    first_rule = doc["steps"][0]["rule"]
+    narrow = [rule for rule in doc["rule_order"] if rule != first_rule]
+    doc["rule_order"] = narrow
+    entry = coverage_entry("a", doc)
+    assert entry.accepted
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([entry], rule_order=narrow)
+    assert first_rule in str(excinfo.value)
+
+
+def test_coverage_matches_measure_coverage_on_same_puzzles():
+    docs = [to_document(InferenceSolver(puzzle).solve())
+            for puzzle in _load("Sudoku_gen_facile.txt", 2)]
+    report = coverage_report([coverage_entry("facile", doc) for doc in docs])
+    assert report["totals"]["refused"] == 0
+    rows = measure_coverage([doc["puzzle"] for doc in docs])
+    expected: dict[str, int] = {}
+    for row in rows:
+        for rule, count in row.rules_used.items():
+            expected[rule] = expected.get(rule, 0) + count
+    got = {rule: sum(cells.values())
+           for rule, cells in report["by_rule"].items()
+           if sum(cells.values())}
+    assert got == expected
+
+
+def test_coverage_entry_rejects_blank_stratum():
+    with pytest.raises(ValueError) as excinfo:
+        coverage_entry("", _solved_document())
+    assert "strate" in str(excinfo.value)
+
+
+def _refused_documents() -> list[dict]:
+    """Deux documents que la verification refuse, par deux contrôles distincts.
+
+    Le premier n'a même pas de grille (schéma) ; le second a un schéma valide
+    mais revendique ``stalled`` sur une grille pleine (revendication terminale).
+    """
+    wrong_status = _solved_document()
+    wrong_status["status"] = STATUS_STALLED
+    return [{}, wrong_status]
+
+
+def test_coverage_reports_a_fully_refused_corpus():
+    entries = [coverage_entry("facile", doc) for doc in _refused_documents()]
+    assert not any(entry.accepted for entry in entries)
+    report = coverage_report(entries)
+    assert report["totals"] == {"documents": 2, "accepted": 0, "refused": 2,
+                                "solved": 0, "stalled": 0, "steps": 0}
+    assert report["rule_order"] == []
+    assert report["by_rule"] == {}
+    assert report["rules_never_fired"] == []
+    assert report["accepted_documents"] == []
+    assert report["residual"] == []
+    assert [row["position"] for row in report["refused"]] == [0, 1]
+    assert all(row["reasons"] for row in report["refused"])
+    assert json.loads(json.dumps(report)) == report
+    # le tableau se lit aussi : en-tête, ligne de totaux, refusés nommés
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    assert "acceptes 0 ; refuses 2" in text
+    assert "<sans puzzle>" in text
+
+
+def test_coverage_keeps_failing_when_an_accepted_document_contradicts_the_order():
+    # le refus d'un corpus entier ne doit pas désarmer le garde fail-closed
+    good = _solved_document()
+    other = copy.deepcopy(good)
+    other["rule_order"] = list(reversed(good["rule_order"]))
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([coverage_entry("facile", good),
+                         coverage_entry("facile", other)])
+    assert "rule_order melange" in str(excinfo.value)
+
+
+def test_coverage_ignores_the_rule_order_of_a_refused_document():
+    # un document refusé en tête de corpus : l'ordre vient du premier ACCEPTÉ
+    good = _solved_document()
+    bad = _refused_documents()[1]
+    bad["rule_order"] = list(reversed(good["rule_order"]))
+    refused = coverage_entry("facile", bad)
+    assert not refused.accepted
+    report = coverage_report([refused, coverage_entry("facile", good)])
+    assert report["rule_order"] == good["rule_order"]
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+
+
+def test_coverage_lists_every_document_once_at_its_position():
+    entries = [coverage_entry("facile", _solved_document()),
+               coverage_entry("moyen", {}),
+               coverage_entry("moyen", _stalled_document())]
+    report = coverage_report(entries)
+    assert report["source_sha256"] is None
+    assert len(report["accepted_documents"]) == report["totals"]["accepted"] == 2
+    assert len(report["refused"]) == report["totals"]["refused"] == 1
+    # corpus entier : chaque document une fois, à sa position d'entrée
+    assert sorted(row["position"] for row in
+                  report["accepted_documents"] + report["refused"]) == [0, 1, 2]
+    assert [(row["position"], row["puzzle"]) for row in report["refused"]] == [
+        (1, "")]
+    # les grilles résiduelles sont les documents acceptés non résolus
+    assert all(row in report["accepted_documents"] for row in report["residual"])
+    assert [row["position"] for row in report["residual"]] == [2]
+
+
+def test_coverage_cli_records_the_source_hash_and_renders_markdown(tmp_path, capsys):
+    good = _solved_document()
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps({"entries": [
+        {"stratum": "facile", "document": good}]}), encoding="utf-8")
+    expected = hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    assert trace_document_main(["--coverage", str(corpus)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_sha256"] == expected
+    assert [row["puzzle"] for row in report["accepted_documents"]] == [good["puzzle"]]
+
+    assert trace_document_main(["--render", str(corpus)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("| Regle |")
+    assert f"sha256 {expected}" in text
+
+    # corpus refusé en entier : le rapport sort quand même, l'échec reste le signal
+    refused = tmp_path / "refused.json"
+    refused.write_text(json.dumps([{"stratum": "facile", "document": {}}]),
+                       encoding="utf-8")
+    assert trace_document_main(["--coverage", str(refused)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["totals"]["refused"] == 1
+    assert report["rule_order"] == []
+    assert report["source_sha256"] == hashlib.sha256(refused.read_bytes()).hexdigest()
+
+
+def test_trace_document_cli_runs_as_a_script(tmp_path):
+    # invocation reelle, hors pytest : ni sys.path ni cwd ne portent le module
+    document = tmp_path / "trace.json"
+    document.write_text(json.dumps(_solved_document()), encoding="utf-8")
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps([{"stratum": "facile",
+                                   "document": _solved_document()}]), encoding="utf-8")
+    script = str(_SUDOKU / "scripts" / "trace_document.py")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH")}
+
+    def call(*argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, script, *argv], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace")
+
+    verified = call("--verify", str(document))
+    assert verified.returncode == 0, verified.stderr
+    assert verified.stdout.startswith("ACCEPTE :")
+
+    covered = call("--coverage", str(corpus))
+    assert covered.returncode == 0, covered.stderr
+    report = json.loads(covered.stdout)
+    assert report["source_sha256"] == hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    rendered = call("--render", str(corpus))
+    assert rendered.returncode == 0, rendered.stderr
+    assert rendered.stdout.startswith("| Regle |")
+
+
+def test_coverage_render_shows_every_rule_and_the_never_fired_line():
+    report = coverage_report([coverage_entry("facile", _solved_document())])
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    for rule in report["rule_order"]:
+        assert f"`{rule}`" in text
+    if report["rules_never_fired"]:
+        assert "ne tirent dans aucun document accepte" in text

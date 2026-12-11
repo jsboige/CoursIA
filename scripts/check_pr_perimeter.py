@@ -92,7 +92,7 @@ from typing import Optional
 # d'assertion (le compte revendique, la somme additive, la voie en mots, la
 # frontiere d'exclusivite, la forme des messages) sort dans
 # `scripts/ci/pr_perimeter_assertion.py` : l'organe ne doit pas grossir
-# (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+# (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import pr_perimeter_assertion
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
@@ -117,6 +117,52 @@ from pr_perimeter_assertion import (  # noqa: E402
     _word_form_count,
     _word_form_is_indef_non_pr_subject,
 )
+
+# #31348 : le MASQUE des rubriques exclues (`_EXCLUDED_SCOPE_HEADING`,
+# `_strip_closed_inline_comments`, `_mask_excluded_sections`) et le
+# detecteur de fence dont il depend (`_fence_line_indices`) sortent dans
+# `scripts/ci/pr_perimeter_mask.py` : le cliquet de taille
+# `scripts/ci/script_size_ceilings.d/` redevient un signal utile.
+#
+# Le masque est RELU ici, depuis le module pur : une seule definition, deux
+# consommateurs -- jamais deux copies qui divergeraient.
+try:
+    from pr_perimeter_mask import (  # noqa: E402
+        _fence_line_indices,
+        _mask_excluded_sections,
+        # re-export : la suite de tests atteint le helper par l'organe.
+        _strip_closed_inline_comments,  # noqa: F401
+    )
+except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    from pr_perimeter_mask import (  # noqa: E402
+        _fence_line_indices,
+        _mask_excluded_sections,
+        _strip_closed_inline_comments,  # noqa: F401
+    )
+
+# #26364 (tranche T7) : la COUCHE DE DECISION du CANAL sort dans
+# `scripts/ci/pr_perimeter_signal.py` -- le BLOQUANT ou le SIGNAL de chaque
+# probleme (#11648, #11985, #13946), le reglement de la NON-MESURE (#14292),
+# le CODE DE SORTIE et la FORME du rapport. L'organe ne decide plus : il
+# mesure (reseau), confront (module pur) et imprime.
+try:
+    import pr_perimeter_signal
+except ImportError:  # meme shim que pr_perimeter_mask (tests hors scripts/ci/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_perimeter_signal
+
+# Les symboles de la decision sont RELUS ici, depuis le module pur : une
+# seule definition, deux consommateurs -- jamais deux copies qui
+# divergeraient. Les trois re-exports sont la compatibilite de surface
+# (la suite de tests existante atteint ces symboles par l'organe).
+from pr_perimeter_signal import (  # noqa: E402
+    COUNT_MISMATCH_PREFIX,  # noqa: F401
+    _format_signal_explanation,  # noqa: F401
+    _is_downgradable_mismatch as is_downgradable_mismatch,  # noqa: F401
+    _unmeasurable_reason as unmeasurable_perimeter,  # noqa: F401
+)
+
 
 # Keys whose direction is known by construction. value: "lower" means a lower
 # number is tighter (sorry-baseline: accepting MORE sorries = looser);
@@ -559,62 +605,6 @@ def _markers_all_quoted(line: str) -> bool:
     return True
 
 
-def _fence_line_indices(text: str) -> tuple[set[int], int | None]:
-    """Return (in_fence_indices, orphan_opener_line).
-
-    The set contains the 0-based indices of lines that sit INSIDE a markdown
-    fence. The int is the 0-based index of the orphan opener line -- the
-    delimiter that was opened but never closed, so the fence runs to EOF --
-    and None when every fence is closed (#11723). In CommonMark terms the
-    fence running to EOF is the correct rendering behaviour (and what GitHub
-    does), but it has a perverse downstream consequence: every line after
-    the orphan opener is excluded from the scan, and the gate becomes a
-    silent no-op for the rest of the body. Localizing the opener lets
-    `--scan-thread` distinguish "no candidates found" from "no candidates
-    read" AND point the author at the exact line to close, which is exactly
-    the false-negative shape #11678's founder case measured.
-
-    Mirrors the existing _quote_spans exemption idea: a fence is transcription,
-    never an author's own claim. Workers document their L898 cross-lane
-    verification in fences (command output verbatim), and that transcription
-    carries file counts ("0 fichiers en commun") that would otherwise be
-    mis-extracted as authorial perimeter assertions. Issue #11670 founder
-    case: PR #11664 body contains L898 proof in a fenced block; the line
-    "0 fichiers en commun avec les autres PR" sits inside the fence without
-    the fence delimiters on the line itself, so the line-level scanner used
-    by `--scan-thread` would otherwise surface it. The check is line-based
-    and O(n) once per text.
-
-    Fence delimiters are lines starting with three or more backticks OR
-    three or more tildes. The closing delimiter matches either family.
-    Delimiter lines themselves are NOT in the returned set (only the lines
-    they enclose).
-    """
-    indices: set[int] = set()
-    in_fence = False
-    orphan_opener: int | None = None
-    for idx, raw_line in enumerate(text.splitlines()):
-        stripped = raw_line.lstrip()
-        # A closing delimiter closes the fence BEFORE we record this line:
-        # the delimiter itself is not part of the fenced body.
-        if in_fence and (stripped.startswith("`" * 3) or stripped.startswith("~" * 3)):
-            in_fence = False
-            orphan_opener = None
-            continue
-        if not in_fence:
-            # Open the fence on the next iteration.
-            if (stripped.startswith("`" * 3) and len(stripped) >= 3) or (
-                stripped.startswith("~" * 3) and len(stripped) >= 3
-            ):
-                in_fence = True
-                orphan_opener = idx
-            continue
-        # We're inside a fence (opening was on a previous line, no closing on
-        # this one). Add this line to the set.
-        indices.add(idx)
-    return indices, orphan_opener
-
-
 def _paragraph_prefix(text: str, idx: int) -> str:
     """#13335: the markdown paragraph ABOVE line `idx` -- contiguous non-empty
     lines joined by newlines, read top-down. A blank line is a paragraph
@@ -662,10 +652,12 @@ def _paragraph_block(text: str, idx: int) -> str:
     return "\n".join(l.strip() for l in lines[low:hi + 1])
 
 
-def _extract_line_candidates(text: str) -> list[tuple[int, str]]:
+def _extract_line_candidates(text: str, *, masked: bool = False) -> list[tuple[int, str]]:
     """Index-carrying core of extract_perimeter_assertions: returns
     (line_index, stripped_line) pairs so callers can re-attach body context
     (#13335 paragraph prefix) without re-parsing."""
+    if not masked:
+        text = _mask_excluded_sections(text)
     fence_indices, _unterminated = _fence_line_indices(text)
     candidates: list[tuple[int, str]] = []
     for idx, raw_line in enumerate(text.splitlines()):
@@ -735,21 +727,24 @@ def extract_perimeter_assertions_with_context(text: str) -> list[tuple[str, str]
     """#13335: candidates paired with their enclosing paragraph prefix, for
     wrap-invariant classification. Same candidate set as
     extract_perimeter_assertions -- only the context differs."""
+    text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
-def extract_perimeter_assertions_with_block(text: str) -> list[tuple[str, str, str]]:
+def extract_perimeter_assertions_with_block(text: str, *, _masked: bool = False) -> list[tuple[str, str, str]]:
     """#13791: candidates paired with (paragraph prefix, enclosing paragraph
     BLOCK). The block extends the #13335 prefix to the lines BELOW the
     candidate -- the unit an additive enumeration ("- 1 fichier modifie" /
     "- 1 fichier de test modifie" on two bullets, founder #13736) spans.
     Same candidate set; only the carried context differs."""
+    if not _masked:
+        text = _mask_excluded_sections(text)
     return [
         (line, _paragraph_prefix(text, idx), _paragraph_block(text, idx))
-        for idx, line in _extract_line_candidates(text)
+        for idx, line in _extract_line_candidates(text, masked=True)
     ]
 
 
@@ -803,54 +798,6 @@ def _check_unterminated_fence(text: str) -> bool:
     """
     _, unterminated = _fence_line_indices(text)
     return unterminated is not None
-
-
-def _format_signal_explanation(candidates: list[Candidate]) -> str:
-    """#11796: the trailing explanation of a SIGNAL block must match the
-    composition of the candidates. The original wording printed "assertion
-    d'un tiers : a lever par son auteur" UNCONDITIONALLY -- which is wrong
-    when every signal is an INCIDENTAL count from the AUTHOR's own body
-    (PRs #11786 / #11775): the author cannot "lever" their own incidental
-    count, the count is what it is.
-
-    Three shapes:
-
-    - body+incidental only -> the author wrote it, but the count is not a
-      perimeter claim (LOCATIVE_PREP, threshold, zero, etc.). Nothing to
-      lever; the reviewer notes it.
-    - thread only -> a reviewer/bot posted a false perimeter claim. The
-      reviewer is the only one who can correct their own review.
-    - mixed -> both shapes, each cited with its actual reason.
-
-    FN safety: this function only formats; it does not change which
-    candidates are blocking (that's `Candidate.blocking`). A candidate that
-    is `blocking=True` never enters `signals` in `main()` -- so by
-    construction, every candidate here is either body+incidental or thread.
-    """
-    has_body_incidental = any(
-        c.source == "body" for c in candidates
-    )
-    has_thread = any(c.source == "thread" for c in candidates)
-
-    if has_body_incidental and not has_thread:
-        return (
-            "Compte(s) INCIDENTAL du body de l'auteur (inventaire, scan scope, "
-            "seuil cite, attestation de zero -- #11712) : pas une assertion "
-            "de perimetre. Le reviewer qui merge le considere. Ne tient "
-            "pas la PR."
-        )
-    if has_thread and not has_body_incidental:
-        return (
-            "Assertion d'un tiers (reviewer ou bot) non editable par "
-            "l'auteur : a lever par son auteur (poster une assertion "
-            "corrigee). Ne tient pas la PR."
-        )
-    # Mixed: name both shapes with their actual reason.
-    return (
-        "Mix : compte(s) INCIDENTAL du body de l'auteur (ci-dessus, pas "
-        "une assertion de perimetre) + assertion(s) d'un tiers (a lever "
-        "par leur auteur). Ne tient pas la PR."
-    )
 
 
 def _render_carried_note(carried: Optional[CarriedNote]) -> list[str]:
@@ -1427,38 +1374,6 @@ def is_pr_own_file(pr: int, path: str, head: Optional[str] = None, base_ref: str
     return None
 
 
-def unmeasurable_perimeter(
-    files: list[dict], carried: Optional[CarriedNote]
-) -> Optional[str]:
-    """#14292: when the effective file list is EMPTY, no count can be true.
-
-    An empty list is the ABSENCE of measurement (closed/emptied PR, base that
-    absorbed the whole diff), not a measurement of zero -- confronting body
-    counts against it can only fabricate a verdict (#11956's honest "5
-    fichiers" failed against a non-measurement). Distinguishes the two causes
-    `_classify_carried` already separates:
-
-    - the API list itself is empty (PR fermée/vidée, base qui a tout absorbé);
-    - the API list is NOT empty but every file is carried from main
-      (``carried.charries`` non-empty, ``propres == []``) -- the STALE-BASE
-      extreme.
-
-    Returns the reason when unmeasurable, None when the perimeter is
-    measurable (negative control: a real list never yields a reason).
-    """
-    if files:
-        return None
-    if carried is not None and carried.charries:
-        return (
-            "liste API non vide mais tout charrié de main (périmètre propre vide, "
-            "cf. STALE-BASE) : la tête est déjà d'accord avec main sur chaque fichier"
-        )
-    return (
-        "liste API vide (PR fermée ou vidée, base qui a tout absorbé) : "
-        "aucune confrontation de compte n'est possible"
-    )
-
-
 def fetch_report(pr: int) -> Report:
     # ``gh pr view --json files`` caps at 100 entries (single page), so the
     # guard used to confront bodies against a TRUNCATED list on >100-file PRs:
@@ -1526,27 +1441,6 @@ def _first_confrontable_count(text: str) -> Optional[int]:
         None,
     )
     return int(mm.group(1)) if mm else None
-
-
-# A count-mismatch problem starts with this prefix (the wording is ours, in
-# check_assertion). Used by the #11985 body-level downgrade to reclassify ONLY
-# count mismatches -- exclusivity violations (#11268-2) and unverifiable
-# wordings keep their blocking force in every case.
-COUNT_MISMATCH_PREFIX = "l'assertion pretend"
-
-
-def is_downgradable_mismatch(cand: "Candidate", problem: str) -> bool:
-    """#11985 regle 1: a blocking count-mismatch from a body that ALSO
-    declares the effective count elsewhere is reclassified to SIGNAL. The
-    rule never disarms: it fires only on count mismatches (never on the
-    #11268-2 workflow criterion) and only when a DECLARATIVE candidate of the
-    same body states the effective count -- an incidental scan scope carrying
-    the right number by coincidence does not validate a wrong header."""
-    return (
-        cand.blocking
-        and cand.body_declares_effective_count
-        and problem.startswith(COUNT_MISMATCH_PREFIX)
-    )
 
 
 @dataclass
@@ -1649,12 +1543,13 @@ def select_candidates(
             _, opener = _fence_line_indices(body)
             if opener is not None:
                 orphan_opener = opener
+        masked_body = _mask_excluded_sections(body)
         body_candidates = [
             Candidate(
                 text, item["kind"], item["author"], "body",
-                context=ctx, block=blk, body_text=body,
+                context=ctx, block=blk, body_text=masked_body,
             )
-            for text, ctx, blk in extract_perimeter_assertions_with_block(body)
+            for text, ctx, blk in extract_perimeter_assertions_with_block(masked_body, _masked=True)
         ]
         if n_files is not None and any(
             not _is_incidental_assertion(c.text, c.context)
@@ -1730,9 +1625,11 @@ def main() -> int:
     args = ap.parse_args()
 
     report = fetch_report(args.pr)
+    detected: list[str] = []
     if args.assertion:
-        report.problems.extend(check_assertion(report.files, args.assertion))
-    signals: list[str] = []
+        detected.extend(check_assertion(report.files, args.assertion))
+    candidates: list[Candidate] = []
+    findings: list[tuple[Candidate, list[str]]] = []
     orphan_opener: int | None = None
     if args.scan_thread:
         candidates, body_orphan = select_candidates(
@@ -1741,95 +1638,51 @@ def main() -> int:
         if body_orphan is not None:
             orphan_opener = body_orphan
         for cand in candidates:
-            # #13946: pass the candidate's full body text as ``body_hint``
-            # so the « touche N » fallback can search across paragraphs --
-            # the perimeter declaration often sits in a SEPARATE paragraph
-            # from the hors-scope forecast the body uses to disambiguate.
-            # The fallback is only consulted when COUNT_CLAIM + word-form
-            # fall through after the hors-scope filter.
-            for p in check_assertion(
-                report.files, cand.text, block=cand.block, body_hint=cand.body_text
-            ):
-                line = f"[{cand.kind} / {cand.author}] {p}"
-                # Every catch stays visible either way -- the detector is not
-                # disarmed, only its consequence is placed where it can be
-                # acted on (#11648). #11985 regle 1: a count mismatch from a
-                # body that declares the effective count elsewhere is a
-                # signal, not a block -- the body asserts its perimeter
-                # correctly; the mismatched count denotes another object
-                # (atomicity argument, produced artifact, scan residue).
-                if cand.blocking and not is_downgradable_mismatch(cand, p):
-                    report.problems.append(line)
-                else:
-                    signals.append(line)
-
-    # #14292: an EMPTY effective list is the absence of measurement, not a
-    # zero. Count problems confronting a body against it are fabricated --
-    # reclassify them as signals (the detection stays visible, only the exit
-    # code moves -- same safety order as #11985/#11712).
-    unmeasurable = unmeasurable_perimeter(report.files, report.carried)
-    if unmeasurable:
-        signals.extend(report.problems)
-        report.problems = []
-
-    blocking = list(report.problems)
-    if not args.justified and not args.scan_thread:
-        for m in report.moves:
-            if m.direction == "LOOSEN":
-                blocking.append(
-                    f"desserrement de {m.key} ({m.old} -> {m.new}) sans --baseline-justified "
-                    "=> CHANGES_REQUESTED sauf justification ecrite dans la PR (#11268-3)"
+            # #13946 : le texte COMPLET du body est passe en `body_hint`
+            # pour que le repli « touche N » cherche dans les paragraphes --
+            # la declaration du perimetre est souvent dans un paragraphe
+            # different de la prevision hors scope. Le repli n'est consulte
+            # que lorsque COUNT_CLAIM et la voie en mots echouent apres le
+            # filtre hors scope.
+            findings.append(
+                (
+                    cand,
+                    check_assertion(
+                        report.files,
+                        cand.text,
+                        block=cand.block,
+                        body_hint=cand.body_text,
+                    ),
                 )
+            )
 
+    # #26364 (tranche T7) : la DECISION -- le canal de chaque probleme, le
+    # reglement de la non-mesure (#14292), le code de sortie et la forme du
+    # rapport -- vit dans `scripts/ci/pr_perimeter_signal.py`. L'organe
+    # mesure (reseau), confront (module pur) et imprime.
+    verdict = pr_perimeter_signal.decide_verdict(
+        detected_problems=detected,
+        findings=findings,
+        moves=report.moves,
+        files=report.files,
+        carried=report.carried,
+        candidates=candidates,
+        orphan_opener=orphan_opener,
+        justified=bool(args.justified),
+        scan_thread=bool(args.scan_thread),
+    )
+
+    report.problems = verdict.report_problems
     print(format_report(report, args.assertion))
-    if unmeasurable:
-        print("")
-        print(f"PERIMETRE NON MESURABLE: {unmeasurable}")
-        print("  -> les comptes du body restent visibles sous SIGNAL ci-dessous ;")
-        print("     seule la consequence bouge, pas la detection (#14292).")
-    if signals:
-        print("")
-        print("SIGNAL (non bloquant -- assertion d'un tiers non editable par l'auteur,")
-        print("        ou compte INCIDENTAL du body : inventaire, perimetre de scan,")
-        print("        seuil cite, attestation de zero -- #11712) :")
-        for sg in signals:
-            print(f"  ~~ {sg}")
-        # #11796: the trailing explanation must match the composition of the
-        # signals. All body+incidental -> "not a perimeter claim, just a
-        # note"; all thread -> "tier to correct"; mixed -> both. The old
-        # blanket phrase was wrong for the all-body case (#11786 / #11775).
-        # #14292: candidates n'existe que sous --scan-thread ; la voie
-        # --assert d'une PR non mesurable produit des signals sans lui.
-        if args.scan_thread:
-            print(f"  -> {_format_signal_explanation(candidates)}")
-    if orphan_opener is not None:
-        # #11678: the body scanned had an unterminated fence. CommonMark
-        # renders it to EOF (correct behaviour, what GitHub does), but the
-        # downstream perimeter scan sees an empty second half. Emit a
-        # non-blocking notice so the reviewer can ask the author to close
-        # the fence or split the body. A scan with 0 candidates and an
-        # unterminated fence is a different shape from a scan with 0
-        # candidates and a clean read -- the former is suspect, the latter
-        # is just clean. #11723: the notice names the orphan opener's line
-        # (1-based for the human reading the PR body in a browser/editor) --
-        # a signal that does not localize gets watched, not acted on.
-        print("")
-        print(f"UNFINISHED_FENCE: orphan opener at line {orphan_opener + 1} (1-based)")
-        print("  -> le body de la PR contient une fence ``` ou ~~~ non fermee,")
-        print(f"     ouverte a la ligne {orphan_opener + 1} et jamais fermee.")
-        print("     CommonMark la rend jusqu'en fin de body, ce qui est correct ;")
-        print("     mais le scan de perimetre a ignore toutes les lignes qu'elle")
-        print("     enferme. Demander a l'auteur de fermer la fence (ou de la")
-        print("     supprimer) avant de considerer la PR comme scannee.")
-    if blocking:
-        print("")
-        print("VERDICT: FAIL")
-        for b in blocking:
-            print(f"  !! {b}")
-        return 1
-    print("")
-    print("VERDICT: OK")
-    return 0
+    for ligne in verdict.unmeasurable_lines():
+        print(ligne)
+    for ligne in verdict.signal_lines():
+        print(ligne)
+    for ligne in verdict.fence_lines():
+        print(ligne)
+    for ligne in verdict.verdict_lines():
+        print(ligne)
+    return verdict.exit_code
 
 
 if __name__ == "__main__":

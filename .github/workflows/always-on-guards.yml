@@ -263,7 +263,7 @@ jobs:
         run: pip install --quiet pyyaml Pillow pytest
 
       - name: "Vérifier les motifs des listings Quarto (#25680)"
-        run: python scripts/check_quarto_listings.py
+        run: python scripts/ci/check_quarto_listings.py
 
       # -----------------------------------------------------------------
       # BODY LIVE (#15697) : les organes qui lisent le corps (tag Grain:,
@@ -438,6 +438,13 @@ jobs:
           # ne doivent pas compter dans le budget G-VAR-2 de la lane).
           gh pr list --state merged --search "merged:$TODAY" --limit 500 \
             --json number,body,mergedAt,labels,files,baseRefName > /tmp/merged.json 2>/tmp/merged_fetch.err || true
+          # #27012 (R1) : le compte BRUT, avant le filtre jq ci-dessous,
+          # decide l'alerte de troncature de l'organe. Sans lui, une page
+          # pleine de 30 dont 2 PR empilees donne 28 entrees filtrees et
+          # l'alerte se tait. R1 a ete livre sur la copie dormante
+          # variation-light-genre.yml, seule a passer --raw-count : le job
+          # vivant ne le passait pas, l'alerte restait inerte en production.
+          RAW_COUNT=$(jq 'length' /tmp/merged.json 2>/dev/null || echo 0)
           [ -s /tmp/merged_fetch.err ] && { echo "--- gh pr list (merged) stderr ---"; cat /tmp/merged_fetch.err; } || true
           # #18940 : filtre --base main. Les PRs sans baseRefName (donnees
           # historiques) sont preservees (retrocompat) ; les PRs empilees
@@ -458,6 +465,7 @@ jobs:
           # tier declare).
           python3 scripts/variation_light_cap.py \
             --replay /tmp/merged.json \
+            --raw-count "${RAW_COUNT}" \
             --check-pr "$PR_NUMBER" \
             --body-file /tmp/pr_body.txt \
             --labels-file /tmp/pr_labels.json > /tmp/status.json 2>/tmp/cap.err || true
@@ -542,6 +550,9 @@ jobs:
           # #18940 : baseRefName ajoute pour permettre le filtre --base main.
           gh pr list --state merged --search "merged:$TODAY" --limit 500 \
             --json number,body,mergedAt,labels,files,baseRefName > /tmp/merged.json 2>/tmp/merged_fetch.err || true
+          # #27012 (R1) : compte BRUT avant le filtre -- voir justification
+          # au site 1.
+          RAW_COUNT=$(jq 'length' /tmp/merged.json 2>/dev/null || echo 0)
           [ -s /tmp/merged_fetch.err ] && { echo "--- gh pr list (merged) stderr ---"; cat /tmp/merged_fetch.err; } || true
           # #18940 : filtre --base main. Voir justification au site 1.
           jq '[.[] | select((.baseRefName == "main") or (.baseRefName == null))]' /tmp/merged.json > /tmp/merged.main.json 2>>/tmp/merged_fetch.err || cp /tmp/merged.json /tmp/merged.main.json
@@ -581,6 +592,7 @@ jobs:
 
           python3 scripts/variation_light_cap.py \
             --replay /tmp/merged.json \
+            --raw-count "${RAW_COUNT}" \
             --genre-signals \
             --lane "${LANE}" \
             --body-file /tmp/pr_body.txt \
@@ -713,7 +725,7 @@ jobs:
       # lever un warning par sa trivialite (en contre-exemple, une correction
       # de 2 lignes d'un bug critique serait acceptable) ». Le contre-exemple
       # interdit la taille comme critere PRINCIPAL -> croisement de trois
-      # signaux dans scripts/check_trivial_diff.py : genre META (light-genre
+      # signaux dans scripts/ci/check_trivial_diff.py : genre META (light-genre
       # G-VAR-2) ET volume sous le bar ancre ET aucune exception ecrite
       # (forme #15719). Le fix 2-lignes d'un bug reel echappe par la jambe
       # GENRE (tooling/notebook-*/qc/lean ne sont pas META) -- sans exception.
@@ -760,7 +772,7 @@ jobs:
           json.dump(result, open('/tmp/campaign_prs.json', 'w', encoding='utf-8'))
           PY
 
-          python3 scripts/check_trivial_diff.py --pr-json /tmp/pr_full.json \
+          python3 scripts/ci/check_trivial_diff.py --pr-json /tmp/pr_full.json \
             --campaign-prs-file /tmp/campaign_prs.json > /tmp/trivial.json 2>/tmp/trivial.err || true
 
           echo "--- detector output ---"

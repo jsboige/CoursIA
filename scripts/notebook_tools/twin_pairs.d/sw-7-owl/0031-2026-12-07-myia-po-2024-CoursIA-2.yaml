@@ -1,0 +1,13 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA-2
+python_sha: 1b1d9b240da374a7e496e46e981df93ddbaa004b
+csharp_sha: d382c44a1ac03d788d280d6f5e2b5ea2a8bd9484
+content_python_sha: c34f1ad1574ed2cb1f13f7b21d2ee1566b9cb71edfe9a0f0a107c84452c06f8a
+content_csharp_sha: 578b92cf778542749714bed04e8f5bde9218bc0538948a91179a0d1e8dc90a0c
+reason: 'Cote Python seul (#30989) : les cinq appels d''exemple passent sync_reasoner(debug=0),
+  car owlready2 ecrivait sur stderr la ligne java -cp avec le chemin absolu de la
+  machine. Delta mesure : 5 lignes source, 0 cellule ajoutee ou supprimee, aucun resultat
+  de raisonnement modifie (types inferes identiques cellule par cellule), sorties
+  regenerees par papermill 19/19 cellules, 0 erreur. Cote C# intact : dotNetRDF n''emet
+  pas cette trace, rien a aligner.'
+audit_kind: manual

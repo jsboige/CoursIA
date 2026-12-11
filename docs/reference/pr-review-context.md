@@ -1,6 +1,6 @@
 # PR Review Discipline — Contexte, incident, anti-patterns
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-09
 
 Document de référence détaillant les seuils auto-loaded de [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md).
 
@@ -276,7 +276,7 @@ Sur #10761 (récit complet ci-dessus), le « traitement » des deux nits du 2026
 
 Sur #16670, un commentaire fut posté dont le **corps entier** était `@C:\Users\jsboi\AppData\Local\Temp/a16670.md` — la trace visible de `gh ... --body "@$TEMP/a16670.md"` là où `--body-file` était voulu (`gh` n'expande pas `@file`, il poste la chaîne littérale). Le harnais de merge lut ce corps comme un **waiver DWELL L3** et nourrit une escalade de merge avec. Mais le fichier visé vit sur **une machine tierce** : aucun lecteur de la PR — ni ai-01, ni un bot, ni un contributeur — ne peut l'ouvrir. Le signal ne porte aucun contenu vérifiable ; tout son sens tient dans le *nom du fichier*. **Une autorisation que personne ne peut relire est une autorisation fabriquée.**
 
-La convention est tranchée par écrit (#16780) : **un waiver par pointeur est interdit**. Si un waiver compte pour un merge, sa **substance** est sur la PR — une phrase qui dit ce qui est levé et pourquoi. Le scratchpad garde le détail, la PR porte la décision. Le garde `scripts/check_local_path_waivers.py` (check advisory câblé dans `local-path-waiver-guard.yml`) rougit sur tout commentaire dont le corps est un chemin seul ou contient un segment de profil Windows `[A-Za-z]:[\/]Users[\/]` — contrôle positif : le corps #16670 exact, rejoué en test unitaire (le commentaire original a été supprimé par le user).
+La convention est tranchée par écrit (#16780) : **un waiver par pointeur est interdit**. Si un waiver compte pour un merge, sa **substance** est sur la PR — une phrase qui dit ce qui est levé et pourquoi. Le scratchpad garde le détail, la PR porte la décision. Le garde `scripts/ci/check_local_path_waivers.py` (check advisory câblé dans `local-path-waiver-guard.yml`) rougit sur tout commentaire dont le corps est un chemin seul ou contient un segment de profil Windows `[A-Za-z]:[\/]Users[\/]` — contrôle positif : le corps #16670 exact, rejoué en test unitaire (le commentaire original a été supprimé par le user).
 
 ## § Levier B — rationales, mesures et incidents déportés de `.claude/rules/pr-review-discipline.md`
 
@@ -353,7 +353,7 @@ Mesure du 2026-11-03 sur **2 075 PRs** : 8 commentaires et reviews en moyenne po
 
 ### L44 bis — le mandat de fournée vit dans le body de l'issue, pas dans une consigne PR par PR
 
-**Origine.** Concern user du 2026-09-12 sur #15724 : « Le geste pourrait comprendre une fournée au moins 10 fois plus grosse. Modifier le body de l'issue ET/OU mettre des garanties de CI sur le contrôle des diffs. » La moitié CI est devenue `scripts/check_trivial_diff.py` (#15740). Cet organe est advisory et ne regarde que les genres META (docs, readme, guard, ledger, test) : une PR de contenu de carnet lui échappe. La moitié « body de l'issue » a été appliquée une fois à la main (#15719 refondue en fournées, #15737 qui absorbe 10 PRs) sans être écrite en règle.
+**Origine.** Concern user du 2026-09-12 sur #15724 : « Le geste pourrait comprendre une fournée au moins 10 fois plus grosse. Modifier le body de l'issue ET/OU mettre des garanties de CI sur le contrôle des diffs. » La moitié CI est devenue `scripts/ci/check_trivial_diff.py` (#15740). Cet organe est advisory et ne regarde que les genres META (docs, readme, guard, ledger, test) : une PR de contenu de carnet lui échappe. La moitié « body de l'issue » a été appliquée une fois à la main (#15719 refondue en fournées, #15737 qui absorbe 10 PRs) sans être écrite en règle.
 
 **Mesure de rechute (2026-11-11, campagne #19297).** En 24 h, 43 PRs « blocs de fin canoniques » et une trentaine d'issues de tranche neuves, d'un à trois carnets chacune. Part5-Frontières a reçu une issue par carnet. Le compteur d'issues ouvertes est monté pendant que la flotte cherchait à le faire baisser. Remède appliqué le jour même : bloc d'état et forme de livraison écrits en tête du body de #19297.
 
@@ -405,7 +405,7 @@ Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : 
 
 **Mandat du mainteneur du 30/11 (verbatim).** « Chaque PR doit nous rapprocher substantiellement de l'objectif fixé par les issues. Si un geste devra être répété dix fois sur chaque notebook, ça n'est pas le bon geste. Rajouter quelques lignes par PR fait partie de ces mauvais gestes qui prennent de la place utile dans l'activité du cluster. » Et : « Attention à la PR pour la PR, le travail doit être substantiel, sinon les métriques ne valent rien. »
 
-**Ce qui change.** L'ancienne §A bis fixait un seuil universel (moins de vingt lignes de diff) et posait une question unique au reviewer (« le geste peut-il être étendu ? »). La règle nouvelle remplace le seuil par un critère de **substance** — le geste rapporté à l'objectif de l'issue — et ajoute la garde `campaign-thin`, verdict advisory de `scripts/check_trivial_diff.py`.
+**Ce qui change.** L'ancienne §A bis fixait un seuil universel (moins de vingt lignes de diff) et posait une question unique au reviewer (« le geste peut-il être étendu ? »). La règle nouvelle remplace le seuil par un critère de **substance** — le geste rapporté à l'objectif de l'issue — et ajoute la garde `campaign-thin`, verdict advisory de `scripts/ci/check_trivial_diff.py`.
 
 **Prescriptions (règle complète).**
 
@@ -421,3 +421,7 @@ Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : 
 **Conservation.** Les six prescriptions de l'ancienne règle — seuil et fournée, repli par cherry-pick, constat local en une ligne, élargissement proposé par le reviewer, refus conditionné à l'extension écartée sans motif, bloc d'état daté — sont reprises ci-dessus ; seul le seuil chiffré est remplacé par le critère de substance, qui le rend caduc. Aucune obligation n'est perdue, et la garde `campaign-thin` en ajoute une.
 
 **Pourquoi le détail est ici.** La surface autochargée garde l'obligation, le critère et le nom de la garde ; le verbatim, les exceptions et la recette de suivi restent au tier 2. Deux raisons convergent : le cliquet `scripts/ci/check_harness_weight_delta.py` refuse toute croissance de la surface chargée à chaque session, et réécrire le §A bis ne pouvait donc pas être neutre en octets ; et la règle `harness-hygiene` place le détail durable dans `docs/`, référencé en une ligne depuis le harnais. Bloc déplacé : `.claude/rules/pr-review-discipline.md`, §A bis, lignes 42 à 53 de `origin/main` → cette section.
+
+## Voir aussi
+
+- [harness-rules-detail.md](harness-rules-detail.md) — détail des règles `public-contribution-triage`, `harness-hygiene` et `organ-first-implementation` (amincissement #29600), dont le triage bienveillant des contributions publiques

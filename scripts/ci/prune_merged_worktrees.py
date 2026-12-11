@@ -299,9 +299,9 @@ from typing import Optional
 
 # #26364 (tranche T7) : la COUCHE DE DECISION de la purge (l'ordre de
 # traitement de la passe `--apply`, la borne `--max-removals`, les motifs de
-# refus, le compte des evenements, la forme du rapport) sort dans
-# `scripts/ci/prune_worktree_decision.py` : l'organe ne doit pas grossir
-# (cliquet de taille `scripts/ci/script_size_ceilings.json`).
+# refus, le compte des evenements, la forme du rapport, le RENDU texte de la
+# passe) sort dans `scripts/ci/prune_worktree_decision.py` : l'organe ne doit
+# pas grossir (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import prune_worktree_decision as prune_decision
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
@@ -3886,177 +3886,23 @@ def render_text(
     apply_results: Optional[list[dict]] = None,
     gh_unavailable_reason: Optional[str] = None,
 ) -> str:
-    """Rendu texte canonique (lisible humain) (#14476).
+    """Rendu texte canonique (lisible humain).
 
-    `apply_results` est la liste exacte retournee par `apply_removal` :
-    `[{path, branch, pr_number, applied, stderr}, ...]`. En mode `--apply`,
-    on imprime `REMOVED` UNIQUEMENT pour les entrees dont `applied=True`.
-    Si `git worktree remove` a echoue (worktree sale par exemple), on
-    imprime `FAILED` avec le stderr -- c'est lisible, factuel, et JAMAIS
-    mensonger sur ce qui a effectivement quitte le disque.
-
-    `gh_unavailable_reason` (#21753) : quand la sonde d'identite gh a
-    echoue, la premiere ligne est une banniere explicite -- une passe
-    degradee ne doit JAMAIS se lire comme un constat de PRs ouvertes.
+    Le RENDU est une fonction PURE du module de decision
+    (`prune_worktree_decision.render_text`) : ce module reconnait le motif
+    `max-removals-reached:` que `plan_apply` produit, et decide seul de
+    l'etiquette `DEFERRED` comme de la banniere de degradation. L'organe
+    garde la surface -- le rapport et les tests l'appellent par ce nom --
+    et n'y ajoute rien.
     """
-    # Indexation par path pour une reconciliation O(1)
-    applied_by_path = {}
-    if apply_results is not None:
-        for r in apply_results:
-            applied_by_path[r["path"]] = r
-
-    lines: list[str] = []
-    if gh_unavailable_reason is not None:
-        degraded_n = sum(
-            1 for s in statuses
-            if s.refusal_reason == "no_gh_unverifiable"
-        )
-        lines.append(
-            f"gh unavailable on this seat — PR lookups skipped, "
-            f"{degraded_n} worktrees in degraded mode "
-            f"({gh_unavailable_reason})"
-        )
-    counts = {
-        "REMOVE": 0, "REFUSE": 0, "SKIP_CURRENT": 0, "FAILED": 0,
-        "DEFERRED": 0,
-    }
-    for s in statuses:
-        counts[s.decision] = counts.get(s.decision, 0) + 1
-        branch_part = f"branch={s.branch}" if s.branch else "no_branch"
-        # Gitignores non-cache signales (#14509) : informatifs, jamais
-        # bloquants pour la DECISION (git les ignore aussi lors du retrait).
-        # PREMISSE CORRECTEE (#29365) : « git les ignore » est vrai pour le
-        # REFUS de git, faux pour sa SUPPRESSION -- le retrait efface le
-        # repertoire recursivement et SUIT un lien ignore, vidant sa cible.
-        # Un lien ignore est donc detache avant le retrait
-        # (`unlink_ignored_links`) ; l'information seule ne suffit plus.
-        ignored_part = ""
-        if s.ignored_extra:
-            shown = ", ".join(s.ignored_extra[:3])
-            if len(s.ignored_extra) > 3:
-                shown += ", ..."
-            ignored_part = f"  ignored={shown}"
-        if s.decision == "REMOVE":
-            pr_part = (
-                f"pr=#{s.pr_number}({s.pr_state})"
-                if s.pr_state and s.pr_number else ""
-            )
-            if not pr_part and s.content_on_main:
-                # #20067 : dire *quelle jambe* a franchi la garde. Les deux
-                # preuves ne sont pas equivalentes -- une ascendance et un
-                # patch-id sont deux faits distincts, et un lecteur qui les
-                # confond lit un squash-merge comme une ascendance.
-                leg = s.content_on_main_by or "?"
-                pr_part = f"content_on_main({leg})"
-            if not pr_part and s.content_preserved_by:
-                # #26805 : la preservation ne vient pas de main mais de la
-                # branche distante. Le dire, c'est distinguer « retire parce
-                # que main contient deja le contenu » de « retire parce que
-                # origin contient deja le contenu ».
-                pr_part = f"preserved_on_origin({s.content_preserved_by})"
-            # v1.3 : suffixe de visibilite quand le retrait passera par un
-            # deverrouillage (lock d'agent a pid mort).
-            lock_part = (
-                f"  dead_lock_unlocked(pid={s.lock_pid})"
-                if s.dead_lock_unlocked else ""
-            )
-            # #DISK 26/11 : un retrait de ce type depose une archive de la
-            # tete. Le lecteur doit le voir sur la ligne, pas seulement dans
-            # le JSON -- c'est ce qui distingue un retrait reversible d'une
-            # suppression.
-            arch_part = (
-                f"  archive=pr_open({s.pr_open_age_days}j)"
-                if s.pr_open_archived else ""
-            )
-            if dry_run:
-                lines.append(
-                    f"WOULD REMOVE {s.path}  {branch_part}  {pr_part}"
-                    f"{arch_part}{ignored_part}{lock_part}".rstrip()
-                )
-            else:
-                # Mode --apply : vraie realite du disque.
-                result = applied_by_path.get(s.path)
-                if result is None or result.get("applied"):
-                    lines.append(
-                        f"REMOVED     {s.path}  {branch_part}  {pr_part}"
-                        f"{arch_part}{ignored_part}{lock_part}".rstrip()
-                    )
-                elif (result.get("stderr") or "").startswith(
-                        "max-removals-reached:"):
-                    # #DISK 28/11 : `--max-removals N` a borne la passe a N
-                    # retraits ; ce verdict REMOVE est au-dela de la borne.
-                    # Ni retire ni un echec : il reste en place pour la passe
-                    # suivante. DEFERRED est une etiquette a part -- le compte
-                    # FAILED (echec d'application reel) reste propre.
-                    lines.append(
-                        f"DEFERRED    {s.path}  {branch_part}  {pr_part}"
-                        f"{ignored_part}  max-removals-reached"
-                    )
-                    counts["DEFERRED"] = counts.get("DEFERRED", 0) + 1
-                else:
-                    # `git worktree remove` a echoue : on dit FAILED + cause.
-                    # Counts['FAILED'] n'est pas une decision de WorktreeStatus,
-                    # c'est un evenement d'application ; ne s'ajoute pas a
-                    # refused qui reste REFUSE semantique.
-                    stderr = result.get("stderr") or "unknown error"
-                    lines.append(
-                        f"FAILED      {s.path}  {branch_part}  {pr_part}"
-                        f"{ignored_part}  apply_error={stderr[:120]}"
-                    )
-                    counts["FAILED"] = counts.get("FAILED", 0) + 1
-        elif s.decision == "REFUSE":
-            # Attribution lane (#3895) quand le marqueur .lane-owner existe.
-            lane_part = f"  lane={s.lane_owner}" if s.lane_owner else ""
-            lines.append(
-                f"REFUSE      {s.path}  {branch_part}  reason={s.refusal_reason}"
-                f"{lane_part}{ignored_part}"
-            )
-        elif s.decision == "SKIP_CURRENT":
-            lines.append(f"SKIP        {s.path}  reason=current_worktree")
-    lines.append("---")
-    summary = (
-        f"total={len(statuses)}  "
-        f"removable={counts.get('REMOVE', 0)}  "
-        f"refused={counts.get('REFUSE', 0)}  "
-        f"failed={counts.get('FAILED', 0)}  "
-        f"skipped={counts.get('SKIP_CURRENT', 0)}"
-    )
-    # Le terme deferred n'apparait que quand la borne a deferre un verdict :
-    # sans `--max-removals`, la ligne de resume est byte-identique a l'avant.
-    if counts.get("DEFERRED"):
-        summary += f"  deferred={counts['DEFERRED']}"
-    lines.append(summary)
-    # Decompte par classe de refus (#3895) : la donnee qui rend un taux de
-    # refus actionnable (quelle classe domine, par lane attribuee).
-    refused_classes = refusal_reason_breakdown(statuses)
-    if refused_classes:
-        lines.append(
-            "refusals: "
-            + "  ".join(f"{cls}={n}" for cls, n in refused_classes.items())
-        )
-    return "\n".join(lines)
+    return prune_decision.render_text(
+        statuses, dry_run=dry_run, apply_results=apply_results,
+        gh_unavailable_reason=gh_unavailable_reason)
 
 
 # ----------------------------------------------------------------------------
 # Observabilite des refus (#3895, roo-extensions)
 # ----------------------------------------------------------------------------
-
-def refusal_reason_breakdown(statuses: list) -> dict:
-    """Compte les refus par CLASSE de raison (avant le ':' de detail).
-
-    `unpushed_commits:2` et `untolerated_untracked:3` portent un detail
-    variable par worktree ; seule la classe s'aggregate. Tri : compte
-    decroissant puis cle alphabetique -- rendu texte stable, JSON
-    deterministe (un meme etat rend toujours la meme sortie).
-    """
-    counts: dict = {}
-    for s in statuses:
-        if s.decision != "REFUSE" or not s.refusal_reason:
-            continue
-        cls = s.refusal_reason.split(":", 1)[0]
-        counts[cls] = counts.get(cls, 0) + 1
-    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
-
 
 def lane_refusal_breakdown(statuses: list) -> dict:
     """Refus attribues par lane (marqueur .lane-owner, #3895), meme tri.
@@ -4090,7 +3936,7 @@ def build_warn_line(statuses: list,
     if refused <= 0:
         return None
     host = host or os.environ.get("COMPUTERNAME") or "unknown-host"
-    classes = refusal_reason_breakdown(statuses)
+    classes = prune_decision.refusal_reason_breakdown(statuses)
     top_classes = " ".join(f"{k}={v}" for k, v in list(classes.items())[:3])
     parts = [
         f"[WARN][prune-task] {host} refused={refused}/{len(statuses)}",
@@ -4610,7 +4456,7 @@ def main() -> int:
             remote_tip_stats=REMOTE_TIP_STATS,
             organ=organ_identity(),
             locks=locks_summary(statuses),
-            refusal_reasons=refusal_reason_breakdown(statuses),
+            refusal_reasons=prune_decision.refusal_reason_breakdown(statuses),
             lane_refusals=lane_refusal_breakdown(statuses),
             refused=refused_count,
             apply_results=apply_results,

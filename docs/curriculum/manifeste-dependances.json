@@ -8761,7 +8761,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17c-TorchLens-InspectionRepresentations-Python.ipynb"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -21362,7 +21362,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire",
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [

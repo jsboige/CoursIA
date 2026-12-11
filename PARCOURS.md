@@ -26,7 +26,7 @@ l'est pas**. La matière première est l'inventaire des embryons de parcours
 
 ### Parcours verticaux (par métier)
 
-Quatre parcours **verticaux** complètent les six parcours narratifs : là où ceux-ci
+Cinq parcours **verticaux** complètent les six parcours narratifs : là où ceux-ci
 traversent le dépôt en suivant un fil, les verticaux le traversent en suivant un
 **métier**. Ils sont déclarés en JSON — chaque branche énumère des carnets **existants**,
 exécutés avec leurs sorties, et ne crée aucun carnet nouveau :
@@ -37,6 +37,7 @@ exécutés avec leurs sorties, et ne crée aucun carnet nouveau :
 | LLM Engineer | [`llm-engineer.json`](docs/curriculum/llm-engineer.json) | 8 | 39 | l'arc profond du texte-modèle : tokenisation, RAG, inférence, agents, adaptation |
 | ML Engineer | [`ml-engineer.json`](docs/curriculum/ml-engineer.json) | 7 | 25 | apprentissage classique, de la donnée à la mise en service |
 | Recherche | [`recherche-vertical.json`](docs/curriculum/recherche-vertical.json) | 7 | 33 | reproduire un mécanisme publié, découvrir une loi, prouver un théorème |
+| Développeur .NET | [`dotnet-developer.json`](docs/curriculum/dotnet-developer.json) | 5 | 39 | écrire le produit d'IA en C# de bout en bout : ML.NET, Infer.NET, Semantic Kernel, Aspire, Z3 — les étapes sans jumeau C# deviennent des détours Python déclarés |
 
 Chaque manifeste a son jumeau compilé (`*.compiled.json`), qui fige les transitions de
 noyau déclarées et sert aux tests de cohérence du parcours.

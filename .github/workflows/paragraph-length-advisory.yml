@@ -73,7 +73,17 @@ jobs:
     # #22954 : borne explicite. Mesure du 2026-10-29 sur les 4 derniers
     # runs verts de ce job : max 1.1 min. Marge large (le defaut
     # d'Actions est 6 h, et un job fige tient son slot tout ce temps).
-    timeout-minutes: 10
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 10 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 min contre un plafond de 10 ; 5,1 / 5,08
+    # min contre un plafond de 5). Une annulation au plafond ne dit rien de
+    # la duree REELLE du job : le ratio reporte (jusqu'a x15,37) est donc un
+    # PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires).
+    timeout-minutes: 25
     if: (github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
 
     steps:

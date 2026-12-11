@@ -123,6 +123,18 @@ class TestLinkTargetProtection:
         assert "modèles" in cured
         assert "](PyMC-09-Model-Selection.ipynb)" in cured
 
+    def test_name_span_label_keeps_target_protected(self):
+        # #31363 : un libelle en forme de NOM (`[Version C#]` : deux capitales,
+        # aucun mot-outil FR) prend la branche `title` de `_mask_filename_label`,
+        # qui rendait `ph_label + target`. Le `](` disparaissait alors du texte
+        # soumis a `_LINK_TARGET_RE`, donc la cible n'etait plus protegee et
+        # `Reseau` y etait cure -- un href qui ne resout plus.
+        line = ("feuille · [Version C#](Structures-02-Repliement-Reseau-Energie"
+                "-Isoperimetrie-CSharp.ipynb)")
+        cured, n = rac._cure_line(line)
+        assert cured == line
+        assert n == 0
+
 
 # ---------------------------------------------------------------------------
 # 3. preservation casse + dictionnaire conservateur

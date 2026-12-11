@@ -380,11 +380,12 @@ def _siege_circonscription(
     n2 = circonscription.votes_nfp_t2
     if n1 <= 0:
         # Aucune base NFP identifiable au premier tour : la liste y est codee
-        # ``REG`` (alliance avec les nationalistes corses). Concretement, en
-        # Corse (circonscription 98703), la liste du NFP est une liste
-        # regionaliste : ses voix de premier tour ne sont pas identifiables
-        # comme NFP, donc le siege ne peut etre attribue a la coalition par le
-        # modele. Ce siege est compte a part dans le controle officiel.
+        # ``REG`` (liste regionale). Concretement, en Polynesie francaise
+        # (circonscription 98703, 3e circonscription du departement 987), le
+        # candidat est porte par une liste regionale : ses voix de premier tour
+        # ne sont pas identifiables comme NFP, donc le siege ne peut etre
+        # attribue a la coalition par le modele. Ce siege est compte a part
+        # dans le controle officiel.
         return False
     part_nfp = force / n1
     if part_nfp > 1.0:

@@ -1,0 +1,10 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 962041040300e4dab38adaa3b8063fb428335bfc
+csharp_sha: b4be0bbe98f0ed6725b2947ed5a421b87cab445d
+content_python_sha: 310ea82b4df20d7956e5efa23b625807ee1c990bca7526b17b54cf61c0335525
+content_csharp_sha: e02e729d145a5f91d94180c404b40396a44698081a29cac63949a9cd7842b421
+reason: Ajout de metadata.coursia.id (nb-ab4b2ebebe) au carnet C# apres le rouge CI
+  'Every PR-added notebook carries a stable id' ; 3 lignes de metadonnees, 29 cellules
+  et 11 sorties inchangees (execution_count 1..11), aucune valeur calculee touchee.
+audit_kind: manual

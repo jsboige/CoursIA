@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-po-2028:claudish
+python_sha: 9bbaa1eb75540957fbd2ce3d5d3917bcfccb2fb0
+csharp_sha: 274a828e67ebae9c9b859ac27d145a68b2beab3f
+content_python_sha: 3d94b6343b70ef41d97ca23063f5397bf31e891d45c3556e1385dc16a2959afe
+content_csharp_sha: 0eb1826018950787afefdf7bb7a5e11e01acd975d07c981701fa77dc91b3dc18
+reason: 'relecture integrale des deux carnets cellule par cellule : 17 cellules Python
+  (6 code, 11 markdown, 3 avec sorties) contre 18 C# (6 code, 12 markdown, 3 avec
+  sorties) ; toutes les sections Python sont portees ; la cellule markdown C# 17 ajoutee
+  au commit c8e47f1ab6 restitue verbatim le paragraphe Issue de rattachement et la
+  section References et provenance de la cellule 16 Python (436 caracteres identiques,
+  comparaison texte a texte) ; aucune cellule de code ni sortie touchee ; seule asymetrie
+  restante : la section C#-only Attestation de parite, propre au portage et declaree
+  au registre.'
+audit_kind: manual

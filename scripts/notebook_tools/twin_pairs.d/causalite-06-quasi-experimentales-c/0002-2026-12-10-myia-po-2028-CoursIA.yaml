@@ -1,0 +1,15 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 0176895c80a62d266fcf022b8280233cd187ac8b
+csharp_sha: 8b29e949a2a011d10b0c1b32c8f3164e861aea4e
+content_python_sha: 841bd06b70832a7513c8064f3f5aa4d1b59195b8e10d6df6907dc52f4c8d7097
+content_csharp_sha: fc71b42c5a5360b5e701f47d5b92efa1e45de3e45c099281b932e97c66e5ca1b
+reason: 'Jumeau C# neuf de Causalite-06 (issue #30792), deuxieme attestation apres
+  correction de l''exercice 3 (indice porte sans ajout) et re-execution complete : 22
+  cellules de code executees par Papermill (noyau .net-csharp), 0 erreur, 0 stderr,
+  sorties identiques a celles de la premiere execution ; 20 mesures A retenir identiques
+  au carnet Python par diff strict des sorties ; 81 sites d''assertion ; generateur
+  numpy reproduit bit a bit (MT19937, graines 42/7/123/0). Source Python executee en
+  direct sur le siege (21 cellules, 0 erreur) : sorties identiques aux sorties
+  commitees, en-tete de versions excepte.'
+audit_kind: manual

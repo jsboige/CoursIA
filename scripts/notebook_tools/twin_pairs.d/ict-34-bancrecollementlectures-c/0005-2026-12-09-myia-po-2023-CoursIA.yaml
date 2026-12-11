@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: 791c6cb67ea55b86fe8d4dfc85f35f43a00d7fe6
+csharp_sha: 1f90c014ebed86e91a16e729432b31b2df3c844b
+content_python_sha: b05260a9b6cc3577e96ca38764b289f8bfd4bac4b260c0f0b0af4689e7f7a081
+content_csharp_sha: 4e837d48ead171185a57c1af50191d0a0ab92317c82a1c6b165cd01f4e2c7736
+reason: '2026-12-09 : branche rafraichie sur main (gh pr update-branch, merge 5f25161e60b)
+  puis paires rebaselinee sur l''arbre de fusion. La PR ne change qu''une ligne markdown
+  du carnet Python (lien [Version C#] ajoute au masthead) ; 9/9 cellules de code executees,
+  0 execution_count null. Le blob C# a bouge sur main par le sweep discovery .NET
+  #31241 (25 carnets), pas par cette PR : l''attestation 0004 enregistrait le blob
+  d''avant le sweep (47ce8a579ee5), rebaseline sur 1f90c014ebed.'
+audit_kind: manual

@@ -153,6 +153,37 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+# Les DECISIONS d'un run sortent dans `scripts/lean/lean_exec_command.py` :
+# le choix du backend et la forme de ses refus, la classe d'un refus
+# d'admission, le budget de threads de l'enfant, la forme des messages de la
+# file. L'organe garde ce qui parle au monde -- verrou, lease d'arbre,
+# registre des backends, sondes, spawn, horloge, journal -- et le module ne
+# lit aucun etat ne rend aucun code de sortie (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`).
+try:
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
+except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from lean_exec_command import (  # noqa: E402
+        CLASSE_REJOUABLE,
+        CLASSE_TERMINALE,
+        attente_possible,
+        classer_refus,
+        decider_backend,
+        message_attente_echouee,
+        message_file_pleine,
+        threads_effectifs,
+    )
+
 EXIT_OK = 0
 EXIT_CHILD = 1
 EXIT_TIMEOUT = 124
@@ -966,113 +997,56 @@ def resolve_backend(
     - demande differente de l'epingle -> refus sauf --repin ET cache purge
       (.lake/build absent) : la bascule implicite coute 1-2 h de
       recompilation Mathlib (lean_server.py:86-89) et l'organe ne purge
-      JAMAIS un cache lui-meme."""
-    if lake_root is None:
-        return "native", "no lake root (pas de lakefile englobant)"
-    available = (
-        available if available is not None
-        else preflight_backends(requested, lake_root, None)
+      JAMAIS un cache lui-meme.
+
+    La DECISION elle-meme -- le choix du backend et la FORME de ses refus --
+    est dans `scripts/lean/lean_exec_command.py`. Ici restent les EFFETS :
+    la lecture du registre, la sonde du backend unique, l'ecriture de
+    l'epinglage."""
+    racine = lake_root is not None
+    if available is None:
+        available = (
+            preflight_backends(requested, lake_root, None) if racine else [])
+    registre: dict = {}
+    epingle: str | None = None
+    registre_erreur: str | None = None
+    if racine:
+        try:
+            registre = load_backends()
+        except (OSError, ValueError) as exc:
+            registre_erreur = str(exc)
+        else:
+            epingle = (registre.get(_lake_key(lake_root)) or {}).get(
+                "backend")
+    faits = dict(
+        racine_lake=racine,
+        demande=requested,
+        disponibles=available,
+        epingle=epingle,
+        repin=repin,
+        cache_present=_cache_present(lake_root) if racine else False,
+        registre_chemin=str(backends_registry_path()),
+        registre_erreur=registre_erreur,
+        dry=dry,
     )
-    key = _lake_key(lake_root)
-    try:
-        registry = load_backends()
-    except (OSError, ValueError) as exc:
-        return None, (
-            f"registre backends illisible ({backends_registry_path()}) : "
-            f"{exc} — aucun epinglage n'est decide ni reecrit tant que le "
-            "registre n'est pas repare (fail-closed, patron #16281)"
-        )
-    entry = registry.get(key) or {}
-    pinned = entry.get("backend")
-    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-    def _record(backend: str, origin: str) -> None:
-        """Unique point d'ecriture de l'epinglage premier-ecrivain. En
-        dry-run il ne fait rien : la decision reste intacte pour le run
-        reel qui suivra la previsualisation."""
-        if dry:
-            return
-        registry[key] = {"backend": backend, "pinned_at": now,
-                         "origin": origin}
-        save_backends(registry)
-
-    if requested == "auto":
-        if pinned:
-            if pinned not in available:
-                return None, (
-                    f"backend epingle={pinned} mais indisponible : "
-                    f"{available} — purgez le cache (.lake/build) et "
-                    f"--repin, ou retablissez le toolchain"
-                )
-            return pinned, f"epingle={pinned}"
-        if not available:
-            return None, (
-                "aucun backend lake disponible (wsl, native) : sondez "
-                "`lean_exec backends` pour le detail"
-            )
-        if _cache_present(lake_root):
-            # Cache d'origine INCONNUE (aucune epingle ne l'a enregistre) :
-            # l'auto-epinglage ne tranche pas entre plusieurs candidats —
-            # la bascule coute 1-2 h de recompilation Mathlib
-            # (lean_server.py:86-89) et l'organe ne purge JAMAIS un cache
-            # lui-meme. Exception mesuree : une machine a backend UNIQUE
-            # (runner CI posix, qui construit son cache nativement hors
-            # organe — proof-integrity rouges x7 sur #21655) ; sans second
-            # candidat il n'y a rien a trancher et aucune bascule n'est
-            # possible : l'auto-epinglage pose l'unique choix.
-            sole = sole_backend()
-            if sole is not None:
-                _record(sole, "sole-backend (cache origine inconnue)")
-                return sole, (
-                    f"cache origine inconnue, backend unique {sole} : "
-                    + ("auto-epinglage sans ambiguite" if not dry
-                       else "dry-run : NON epingle"))
-            return None, (
-                "cache .lake/build present sans epingle connue : origine "
-                "inconnue, l'auto-epinglage ne tranche pas — epinglez "
-                "explicitement --backend (assume la bascule) ou purgez le "
-                "cache avant l'auto-epinglage"
-            )
-        backend = available[0]
-        _record(backend, "default-policy")
-        return backend, (
-            f"default-policy -> {backend} (epingle posee)" if not dry
-            else f"default-policy -> {backend} (dry-run : NON epingle)")
-
-    if pinned and pinned != requested:
-        if not repin:
-            return None, (
-                f"backend epingle={pinned}, demande={requested} : changer "
-                "exige --repin ET un cache purge (rm -rf .lake/build) — "
-                "bascule implicite = 1-2 h de recompilation Mathlib "
-                "(lean_server.py:86-89, #15666 decision 2)"
-            )
-        if requested not in available:
-            return None, (
-                f"--repin vers {requested} mais ce backend est indisponible : "
-                f"{available}"
-            )
-        if _cache_present(lake_root):
-            return None, (
-                f"--repin ({pinned} -> {requested}) refuse : le cache "
-                ".lake/build existe encore — purgez-le d'abord, l'organe ne "
-                "purge JAMAIS lui-meme"
-            )
-        _record(requested, f"repin {pinned}->{requested} apres purge")
-        return requested, (
-            f"repin {pinned}->{requested} (cache purge verifie)" if not dry
-            else f"repin {pinned}->{requested} (dry-run : NON repose)")
-
-    if not pinned:
-        if requested not in available:
-            return None, (
-                f"backend {requested} demande mais indisponible : {available}"
-            )
-        _record(requested, "explicit-first-writer")
-        return requested, (
-            "explicit-first-writer (epingle posee)" if not dry
-            else "explicit-first-writer (dry-run : NON epingle)")
-    return pinned, f"epingle={pinned} (conforme a la demande)"
+    verdict = decider_backend(**faits)
+    if verdict.sonde_unique:
+        # La SONDE du backend unique est un effet : elle reste ici, et la
+        # decision est redonnee avec sa reponse.
+        verdict = decider_backend(
+            **faits, unique=sole_backend(), unique_sonde=True)
+    if verdict.epingle_a_poser is not None and not dry:
+        # Unique point d'ecriture de l'epinglage premier-ecrivain. En
+        # dry-run il ne fait rien : la decision reste intacte pour le run
+        # reel qui suivra la previsualisation.
+        backend, origine = verdict.epingle_a_poser
+        registre[_lake_key(lake_root)] = {
+            "backend": backend,
+            "pinned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "origin": origine,
+        }
+        save_backends(registre)
+    return verdict.backend, verdict.detail
 
 
 def wsl_path_of(win_path) -> str | None:
@@ -1893,6 +1867,23 @@ def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
     return orphans
 
 
+def _horloge_murale() -> float:
+    """Horloge murale : pour les estampilles datees, et rien d'autre.
+
+    Elle peut reculer (NTP, VM hebergee suspendue) ou avancer d'une heure :
+    une duree mesuree avec elle peut donc devenir negative, et un
+    controle de timeout peut expirer un run sain (#31379)."""
+    return time.time()
+
+
+def _horloge_monotone() -> float:
+    """Horloge monotone : seule horloge admise pour une duree.
+
+    Elle ne recule jamais : une duree mesuree avec elle est toujours
+    positive et elle ne peut pas faire expirer un run sain (#31379)."""
+    return time.monotonic()
+
+
 def run_command(
     cmd: list[str],
     timeout_s: float | None = None,
@@ -1913,7 +1904,10 @@ def run_command(
     budget = budget_override if budget_override is not None else cfg["budget"]
     caller = caller or os.environ.get("LEAN_EXEC_CALLER") or "unknown"
     run_id = uuid.uuid4().hex[:12]
-    started = time.time()
+    # Deux prises de depart, deux horloges : `started` est l'estampille
+    # datee (affichee, ecrite), `started_mono` sert a mesurer (#31379).
+    started = _horloge_murale()
+    started_mono = _horloge_monotone()
 
     result: dict = {
         "run_id": run_id,
@@ -1969,7 +1963,7 @@ def run_command(
     queue_file: Path | None = None
     enqueued_at: float | None = None
     wait_deadline = (
-        time.monotonic() + wait_s if wait_s and wait_s > 0 else None
+        time.monotonic() + wait_s if attente_possible(wait_s) else None
     )
 
     # --- Admission machine-wide sous verrou (ferme count->spawn TOCTOU) ---
@@ -2049,12 +2043,8 @@ def run_command(
             env = os.environ.copy()
             # Jamais plus de threads declares que le budget accorde ; la
             # demande explicite de l'appelant reste respectee en dessous.
-            declared = env.get("LEAN_NUM_THREADS")
-            try:
-                threads = min(int(declared), granted) if declared else granted
-            except ValueError:
-                threads = granted
-            env["LEAN_NUM_THREADS"] = str(threads)
+            env["LEAN_NUM_THREADS"] = str(threads_effectifs(
+                env.get("LEAN_NUM_THREADS"), granted))
             try:
                 spawn_cmd, spawn_env = backend_command(
                     bound_command(cmd, granted), lean_backend, env,
@@ -2188,11 +2178,11 @@ def run_command(
                 result["queue_wait_s"] = round(time.monotonic() - enqueued_at, 2)
             queue_file = None
             break
-        if kind in ("internal", "spawn", "backend"):
+        classe = classer_refus(
+            kind, bool(result.get("memory_transient")))
+        if classe == CLASSE_TERMINALE:
             return _emit(result, as_json)
-        retryable = kind in ("cap", "tree") or (
-            kind == "memory" and bool(result.get("memory_transient")))
-        if wait_deadline is None or not retryable:
+        if wait_deadline is None or classe != CLASSE_REJOUABLE:
             queue_remove(queue_file)
             queue_file = None
             return _emit(result, as_json)
@@ -2209,7 +2199,7 @@ def run_command(
             if queue_file is None:
                 result.update(
                     status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"queue full: {qreason}",
+                    reason=message_file_pleine(qreason),
                 )
                 return _emit(result, as_json)
             enqueued_at = time.monotonic()
@@ -2218,22 +2208,21 @@ def run_command(
             queue_file = None
             result.update(
                 status="refused", exit_code=EXIT_REFUSED,
-                reason=(
-                    f"wait timeout: {wait_s:.0f}s elapsed without admission "
-                    f"({kind})"
-                ),
+                reason=message_attente_echouee(wait_s, kind),
             )
             return _emit(result, as_json)
         time.sleep(0.5)
 
     return _supervise_run(proc, job, confined, granted, budget, timeout_s,
-                          started, result, child_out_fh, child_err_fh,
-                          child_in_fh, tree_lease, run_id, as_json)
+                          started, started_mono, result, child_out_fh,
+                          child_err_fh, child_in_fh, tree_lease, run_id,
+                          as_json)
 
 
 def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                    confined: bool, granted: int, budget: int,
-                   timeout_s: float | None, started: float, result: dict,
+                   timeout_s: float | None, started: float,
+                   started_mono: float, result: dict,
                    child_out_fh, child_err_fh, child_in_fh, tree_lease,
                    run_id: str, as_json: bool) -> int:
     """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
@@ -2248,7 +2237,9 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                 child_exit = proc.wait(timeout=2.0)
                 break
             except subprocess.TimeoutExpired:
-                if timeout_s is not None and time.time() - started > timeout_s:
+                if timeout_s is not None and (
+                    _horloge_monotone() - started_mono > timeout_s
+                ):
                     status = "timeout"
                     killed = True
                     orphans = _terminate_run_tree(proc, job, confined)
@@ -2306,7 +2297,7 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
         "child_exit_code": child_exit,
         "killed": killed,
         "orphans": orphans,
-        "duration_s": round(time.time() - started, 2),
+        "duration_s": round(_horloge_monotone() - started_mono, 2),
     })
     if orphans:
         result["exit_code"] = EXIT_ORPHANS

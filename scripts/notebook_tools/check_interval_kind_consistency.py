@@ -29,6 +29,14 @@ exactement le mecanisme du defaut : #15156 a change la source sans re-executer,
 donc la sortie committée a cesse de correspondre a la source qui la porte --
 un manquement C.2/H.1, detectable statiquement, sans executer le notebook.
 
+`az.hdi(` compte parmi les demandes explicites, mais a une condition : que la
+sortie porte une colonne HDI et que la cellule ne contient pas `az.summary`.
+Quand un resume est present, un calcul HDI voisin ne prouve pas l'origine des
+colonnes : le resume sans `ci_kind` garde sa lecture ETI par defaut. Sous
+arviz_stats 1.1.0 le vrai HDI d'un resume se calcule par `az.hdi` : `az.summary(..., ci_kind="hdi")` y rend des quantiles a queues
+egales sous un nom de HDI (#31207), et l'appel a `az.hdi` est la forme honnete
+que ce garde doit reconnaitre.
+
 **Rejete -- prose <-> sortie.** Mesure sur l'arbre entier (`origin/main@
 d14b1ac098`) : sur les **18** cellules du depot qui portent une colonne
 d'intervalle, **16 n'ont aucune revendication `HDI`/`ETI` en amont**. Le garde
@@ -89,6 +97,10 @@ CALLERS = re.compile(r"\baz\.(summary|plot_dist|plot_posterior|plot_forest"
 KIND_HDI = re.compile(r"""ci_kind\s*=\s*['"]hdi['"]""", re.I)
 KIND_ETI = re.compile(r"""ci_kind\s*=\s*['"]eti['"]""", re.I)
 LEGACY_HDI_PROB = re.compile(r"\bhdi_prob\s*=")
+#: Fonctions qui rendent un HDI par construction : les appeler, c'est demander un
+#: HDI, quel que soit le nom de leur argument de niveau (`prob` sous arviz_stats,
+#: ou positionnel -- `hdi_prob` y est refuse depuis arviz_stats 1.0).
+HDI_FUNCTION = re.compile(r"\baz\.(hdi|plot_hdi|hdpi)\s*\(", re.I)
 CI_PROB = re.compile(r"\bci_prob\s*=")
 
 #: Dossiers hors corpus pedagogique (libs vendorees, lakes externes).
@@ -145,6 +157,11 @@ def examine(nb_path: Path) -> tuple[list[dict], dict]:
     Un desaccord est enregistre quand la famille attendue -- celle que la
     source demande, ou le defaut de la bibliotheque si elle ne demande rien --
     n'apparait dans AUCUNE colonne de sortie de la cellule.
+
+    Trois lectures de la source, par ordre de priorite : les types nommes
+    (`ci_kind=`, `hdi_prob=`) ; a defaut, une fonction a HDI (`az.hdi`,
+    `az.plot_hdi`, `az.hdpi`) quand la sortie porte une colonne HDI et que la
+    cellule ne contient pas de resume ; a defaut, le defaut de la bibliotheque.
     """
     try:
         doc = json.loads(nb_path.read_text(encoding="utf-8"))
@@ -167,6 +184,11 @@ def examine(nb_path: Path) -> tuple[list[dict], dict]:
         counts["cells"] += 1
         source = _cell_source(cell)
         declared = declared_kinds(source)
+        if (not declared and "hdi" in shown_kinds and HDI_FUNCTION.search(source)
+                and not re.search(r"\baz\.summary\s*\(", source)):
+            # En presence d'un resume, le HDI calcule a cote ne prouve pas que
+            # ses colonnes proviennent de ce calcul plutot que du resume.
+            declared = {"hdi"}
         if len(declared) > 1:
             counts["ambiguous"] += 1
             continue

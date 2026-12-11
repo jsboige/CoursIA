@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 40
-breakdown: SemanticWeb=40
-maturity: BETA=37, ALPHA=3
+pedagogical_count: 47
+breakdown: SemanticWeb=47
+maturity: BETA=40, ALPHA=7
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -49,7 +49,9 @@ flowchart BT
 | SW-03 | [SW-03-GraphOperations-CSharp](SW-03-GraphOperations-CSharp.ipynb) | Lire/écrire des graphes, fusionner, sélectionner par pattern, requêter les triplets avec LINQ, manipuler les listes RDF | 50 min | FONDATION |
 | SW-03 (Py) | [SW-03-GraphOperations-Python](SW-03-GraphOperations-Python.ipynb) | Les mêmes opérations de graphes avec rdflib | 50 min | MIROIR |
 | SW-03 (Rust) | [SW-03-GraphOperations-Rust](SW-03-GraphOperations-Rust.ipynb) | Les mêmes opérations de graphes avec les crates oxigraph (oxrdf, oxttl, oxrdfxml) — streaming natif et listes RDF à la main | 50 min | MIROIR |
-| SW-03b | [SW-03b-Operations-Avancees-CSharp](SW-03b-Operations-Avancees-CSharp.ipynb) | Les opérations avancées de dotNetRDF : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF | 40 min | ACCRETION |
+| SW-03b | [SW-03b-Operations-Avancees-CSharp](SW-03b-Operations-Avancees-CSharp.ipynb) | Les opérations avancées de dotNetRDF : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF | 45 min | ACCRETION |
+| SW-03b (Py) | [SW-03b-Operations-Avancees-Python](SW-03b-Operations-Avancees-Python.ipynb) | Les mêmes opérations avancées avec rdflib : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
+| SW-03b (Rust) | [SW-03b-Operations-Avancees-Rust](SW-03b-Operations-Avancees-Rust.ipynb) | Les mêmes opérations avancées avec la famille oxigraph (crates `oxrdf`, `oxttl`, `ureq`) : ressource distante par URI, filtrage des triplets pendant le parse, littéraux typés, endpoint SPARQL, persistance du graphe, inspection d'une liste RDF | 45 min | MIROIR |
 | SW-04 | [SW-04-SPARQL-CSharp](SW-04-SPARQL-CSharp.ipynb) | SPARQL : SELECT, FILTER, jointures implicites, OPTIONAL, UNION, ORDER BY / LIMIT | 45 min | FONDATION |
 | SW-04 (Py) | [SW-04-SPARQL-Python](SW-04-SPARQL-Python.ipynb) | SPARQL avec rdflib | 45 min | MIROIR |
 | SW-05 | [SW-05-LinkedData-CSharp](SW-05-LinkedData-CSharp.ipynb) | Les endpoints publics DBpedia et Wikidata, le client SPARQL distant, les requêtes fédérées avec SERVICE, le catalogue public français en DCAT | 50 min | FONDATION |
@@ -68,6 +70,7 @@ flowchart BT
 | SW-10 (Rust) | [SW-10-RDFStar-Rust](SW-10-RDFStar-Rust.ipynb) | La même matière avec la famille oxigraph (oxrdf, oxttl, oxrdfxml, oxjsonld) et un moteur SPARQL en mémoire (`oxigraph::Store`) — quoted triples derrière la feature `rdf-12`, réification et graphes nommés en attendant | 45 min | MIROIR |
 | SW-11 | [SW-11-Python-KnowledgeGraphs](SW-11-Python-KnowledgeGraphs.ipynb) | Construire un graphe de connaissances (import CSV), l'interroger en SPARQL et le visualiser ; kglab, l'analyse, la qualité et le graphe du cursus se pratiquent dans les carnets d'accrétion SW-11b à SW-11e | 40 min | STANDARD |
 | SW-11 (C#) | [SW-11-CSharp-KnowledgeGraphs](SW-11-CSharp-KnowledgeGraphs.ipynb) | Le KG côté .NET : construction dotNetRDF, SPARQL, parcours BFS, qualité, centralité | 45 min | JUMEAU |
+| SW-11 (Rust) | [SW-11-KnowledgeGraphs-Rust](SW-11-KnowledgeGraphs-Rust.ipynb) | Le même KG en Rust : construction en mémoire `oxrdf`, moteur SPARQL `oxigraph::Store`, parcours BFS, agrégation SPARQL `GROUP_CONCAT(STR(?g))` (l'`GROUP_CONCAT` d'oxigraph 0.5 n'agrège que les littéraux chaîne — un argument IRI renvoie une chaîne vide, conforme spec, mesuré et documenté), qualité et centralité | 45 min | MIROIR |
 | SW-11b | [SW-11b-Analyse-Graphe-Python](SW-11b-Analyse-Graphe-Python.ipynb) | Analyser un graphe de connaissances : conversion RDF vers NetworkX, rendus matplotlib et pyvis, sous-graphe filtré par SPARQL, mesures de centralité | 40 min | STANDARD |
 | SW-11c | [SW-11c-GraphQuality-Python](SW-11c-GraphQuality-Python.ipynb) | Mesurer la qualité d'un graphe : complétude par propriété, contrôles de cohérence, statistiques structurelles — les mesures sont pratiquées sur un graphe de référence, puis sur un graphe volontairement amputé et corrompu | 45 min | STANDARD |
 | SW-11d | [SW-11d-CurriculumGraph-Python](SW-11d-CurriculumGraph-Python.ipynb) | Le cursus du dépôt vu comme graphe de connaissances : le catalogue généré projeté en RDF, hiérarchie des sous-séries et prérequis entre concepts interrogés en SPARQL, qualification sur deux axes, contrat SHACL prouvé par un carnet cassé, graphe exposé comme service HTTP | 30 min | STANDARD |
@@ -92,7 +95,7 @@ flowchart BT
 
 > **Ce que vaut la colonne « Durée »** : une **estimation** de lecture guidée, pas une mesure — elle ne compte ni la préparation de l'environnement ni les reprises. Les carnets Rust y ajoutent la compilation Cargo du **premier** lancement des crates, qui n'est payée qu'une fois (cache Cargo ensuite). Pour SW-14, sur deux exécutions le 2026-11-30 en kernel evcxr : **3 min 13 s** et **3 min 25 s** pour la cellule d'installation (`oxigraph`, `oxrdf`, `oxttl`, `shacl`, `reasonable`), **4 min 8 s** et **5 min 6 s** pour le carnet entier, exécution comprise. C'est l'écart entre les 60 min annoncés et les 40 min du jumeau Python : le même contenu, plus la compilation.
 
-> **Parité .NET ⇄ Python** : la double pile est un choix pédagogique assumé de la série — un même raisonnement rendu par deux runtimes (dotNetRDF côté C# typé, rdflib côté Python expressif), la parité devenant un objet d'étude en soi. Les jumeaux C# sont comptés dans le `pedagogical_count` de la sous-série ; les statuts du tableau les distinguent des carnets d'origine.
+> **Parité .NET ⇄ Python** : la double pile est un choix pédagogique assumé de la série — un même raisonnement rendu par deux runtimes (dotNetRDF côté C# typé, rdflib côté Python expressif), la parité devenant un objet d'étude en soi. Les jumeaux C# sont comptés dans le `pedagogical_count` de la sous-série ; les statuts du tableau les distinguent des carnets d'origine. La branche d'accrétions de SW-11, de [SW-11b](SW-11b-Analyse-Graphe-Python.ipynb) à [SW-11e](SW-11e-KGWorkshop-Python.ipynb), est **Python-only** : ces quatre carnets s'appuient sur des outils de l'écosystème Python et n'ont pas de jumeau C# ; la parité de SW-11 reste portée par son jumeau C#.
 
 Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`, `university.owl`, `pizza.owl`, shapes SHACL, exemples SPARQL), `assets/readme/` (figures de ce README), `movie_kg_interactive.html` (livrable interactif pyvis du SW-11b) et `RDF.Net-Legacy/` (l'archive). Pour le format RDF actuel, voir SW-2.
 
