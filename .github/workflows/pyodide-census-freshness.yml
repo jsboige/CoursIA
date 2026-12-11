@@ -48,6 +48,7 @@ on:
       - 'docs/reference/pyodide-lock.json'
       - 'docs/reference/pyodide-wheel-cache.json'
       - 'scripts/notebook_tools/pyodide_eligibility.py'
+      - 'scripts/notebook_tools/pyodide_target_stdlib.py'
       - 'scripts/ci/check_pyodide_census_fresh.py'
       - 'scripts/ci/freshness_attribution.py'
       - 'scripts/tests/test_check_pyodide_census_fresh.py'

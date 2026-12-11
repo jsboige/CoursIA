@@ -21,7 +21,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 | # | Carnet | Ce qu'on y apprend | État |
 |---|--------|------------------|------|
 | 01 | [Hachage, chiffrement symétrique et HMAC](Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb) (#27084) | Les briques : fonctions de hachage, chiffrement symétrique, intégrité HMAC — la confiance dans un canal | sur main |
-| 02 | [Du canal bruité au canal adversarial](Cryptography-02-Du-Canal-Bruite-au-Canal-Adversarial-CSharp.ipynb) (#27127) | Le passage du bruit à l'adversaire : authentifier, détecter l'altération, ne plus supposer un canal bienveillant | en PR |
+| 02 | [Du canal bruité au canal adversarial](Cryptography-02-Du-Canal-Bruite-au-Canal-Adversarial-CSharp.ipynb) (#27127, #31580) | Le passage du bruit à l'adversaire : authentifier, détecter l'altération, ne plus supposer un canal bienveillant — puis la confidentialité **calculée** : bruiter la statistique au lieu de chiffrer | sur main |
 | 03 | [Chiffrement homomorphe et preuves ZK](Cryptography-03-Chiffrement-Homomorphe-et-Preuves-ZK-CSharp.ipynb) (#27235) | La crypto avancée : calculer sur des données chiffrées, prouver sans révéler | sur main |
 | 04 | [Le post-quantique](Cryptography-04-Post-Quantique-CSharp.ipynb) | Quand Shor casse RSA et ECC : ce qui tombe, ce qui survit, la migration vers la crypto post-quantique | sur main |
 
@@ -29,14 +29,14 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 Le fil de la sous-série est **le durcissement progressif de la confiance** : on part d'un canal que l'on suppose honnête (01, les briques), on lui adjoint un adversaire (02), on apprend à lui cacher à la fois la donnée et le fait de l'avoir (03), puis on se prépare au jour où les fondations algébriques d'aujourd'hui s'effondrent sous l'algorithme de Shor (04). Chaque carnet s'appuie sur le précédent et se lit par son numéro.
 
-Le carnet 04 est le premier **relogé sous le hub** Information et calcul, le carnet 03 l'a rejoint, et les carnets 01 et 02 y convergent chacun par leur PR.
+Le carnet 04 est le premier **relogé sous le hub** Information et calcul, le carnet 03 l'a rejoint, puis les carnets 01 et 02 les ont rejoints à leur tour.
 
 ## Approfondissements — où le fil s'approfondit
 
 La sous-série n'a **aucun palier lettré** : les carnets de la table sont les étapes du parcours principal, et l'approfondissement se joue à l'intérieur de chacun. Trois voies le portent.
 
 - **L'implémentation from-scratch.** Tout est écrit en C# / BCL .NET, sans paquet NuGet : les primitives sont construites à la main — Schnorr et RSA jouet avec leurs témoins négatifs, homomorphisme multiplicatif démontré par rejeu — plutôt qu'appelées d'une bibliothèque.
-- **Le relogement sous le hub.** Les carnets 04 puis 03 ont rejoint le hub [Information et calcul](../README.md), et 01 et 02 y convergent chacun par leur PR : la sous-série devient un pilier du hub au lieu d'un satellite.
+- **Le relogement sous le hub.** Les carnets 04 puis 03 ont rejoint le hub [Information et calcul](../README.md), puis 01 et 02 à leur tour : la sous-série devient un pilier du hub au lieu d'un satellite.
 - **Le pont vers le déployé.** La section « Ponts » ci-dessous confronte les mêmes équations à un vérificateur qui ne peut pas faire confiance au calculateur : c'est l'approfondissement naturel de ce que les carnets construisent en jouet.
 
 ## Ponts — la même famille, côté chaîne
