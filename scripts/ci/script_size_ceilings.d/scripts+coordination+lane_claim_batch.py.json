@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/lane_claim_batch.py",
+  "lines": 420,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUCHE DE DECISION du mode batch de `scripts/check_lane_claim.py`, extraite de l'organe. Fonctions PURES -- ni reseau, ni disque, ni horloge, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- qui portent le remappage des codes de sortie en codes de verdict (FREE / BLOCKED / IMPLICIT / ERROR), la lecture du resume JSON (lanes bloquantes, chemins occupes), la reconnaissance d'une ligne-verdict et d'un bloquant nomme, l'assemblage du payload de verdict d'une issue (cles ET ORDRE) et la forme du JSON rendu. Le module n'importe jamais l'organe : la fleche est a sens unique. Il porte son PROPRE plafond (420 lignes), sous le plafond des scripts neufs (800) : il est epingle ici, avec son motif, pour que le cliquet le fasse BAISSER a la tranche suivante. Equivalence prouvee hors depot : 13 cas rejoues sur l'organe d'AVANT et celui d'APRES, 26 executions, 0 ecart au caractere pres (code de sortie, stdout, stderr, artefacts ecrits) ; le temoin negatif (module sabote) fait voir 16 ecarts."
+}
