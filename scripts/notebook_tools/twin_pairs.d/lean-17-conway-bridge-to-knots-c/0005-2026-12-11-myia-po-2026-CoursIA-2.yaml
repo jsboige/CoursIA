@@ -1,0 +1,14 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 916178ba0b06b6b1d56b92f549d3e6b6725f8848
+csharp_sha: 5662dec4525237fc8b4ef7293526b29cdf8a54d0
+content_python_sha: 5dcbd22cbb046511345b8f8c95f097bdde32350c0f86cc396ee04d22787021f7
+content_csharp_sha: 7ba540cf91c21ce68d6b66f79c76d5ccfccbe546da162d2ace9e6c8165b52696
+reason: 'Lecture firsthand des deux carnets apres reexecution C# : 13 cellules dont
+  6 de code contre 14/6 en Python. K11n34 topologiquement slice mais non slice lisse
+  ; K11n42 slice lisse. Le volume 11.21912 provient de la mesure SnapPy dans la cellule
+  5 Python ; le C# la rapporte sans pretendre la recalculer. Les differences structurelles
+  de regroupement et de ressources sont documentees dans known_differences. Six cellules
+  code C# executees sans erreur ; sorties verifiees, bandeau .NET retire par l''organe
+  canonique.'
+audit_kind: manual

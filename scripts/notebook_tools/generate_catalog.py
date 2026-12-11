@@ -67,6 +67,17 @@ except ImportError:  # meme shim que catalog_git_metadata
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import catalog_markdown_report as catalog_md
 
+# #26364 (tranche T7) : la COUCHE DE DECISION de la commande `main` sort
+# dans `scripts/ci/catalog_main.py` : l'organe garde la surface argv et les
+# effets (git, disque, sortie), le module pur decide (le rapport d'audit,
+# la politique de panne git, la fusion des metadonnees, la ligne de scan,
+# l'ordre et les filtres, le resume de statut, le plan de publication).
+try:
+    import catalog_main as catalog_cli
+except ImportError:  # meme shim que catalog_markdown_report
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_main as catalog_cli
+
 # `truncate_at_word` vit desormais dans le module de rendu ; il est
 # reexporte ici parce que `generate_parcours.py` et ses tests l'importent
 # depuis cet organe.
@@ -2315,12 +2326,12 @@ def main():
     )
     parser.add_argument(
         "--status", type=str, default=None,
-        choices=["READY", "DEMO", "RESEARCH", "BROKEN"],
+        choices=list(catalog_cli.STATUS_VALUES),
         help="Filter entries by status",
     )
     parser.add_argument(
         "--maturity", type=str, default=None,
-        choices=["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"],
+        choices=list(catalog_cli.MATURITY_VALUES),
         help="Filter entries by maturity level",
     )
     parser.add_argument(
@@ -2349,19 +2360,12 @@ def main():
         try:
             rapport = audit_rename_reconnection()
         except GitMetadataUnavailable as exc:
-            print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-            raise SystemExit(2)
-        print("=== AUDIT DU RACCORD DES RENOMMAGES ===")
-        print(f"cibles du registre (carnets presents) : {rapport['cibles']}")
-        print(f"AVANT -- premiere revision posterieure au renommage : {rapport['avant']}")
-        print(f"APRES -- premiere revision posterieure au renommage : {rapport['apres']}")
-        print(f"cibles sans aucune revision dans l'historique brut : {rapport['sans_revision']}")
-        print(f"renommages NON RACCORDES : {len(rapport['non_raccordes'])}")
-        for rel in rapport["non_raccordes"]:
-            print(f"    {rel}")
-        print(f"renommages ORPHELINS (aucun carnet actuel identifiable) : {len(rapport['orphelins'])}")
-        for rel in rapport["orphelins"]:
-            print(f"    {rel}")
+            decision = catalog_cli.audit_git_failure(str(exc))
+            for ligne in decision.stderr_lines:
+                print(ligne, file=sys.stderr)
+            raise SystemExit(decision.exit_code)
+        for ligne in catalog_cli.audit_report_lines(rapport):
+            print(ligne)
         return
 
     scan_exclusions: Counter[str] = Counter()
@@ -2369,38 +2373,20 @@ def main():
     try:
         git_meta = build_git_metadata()
     except GitMetadataUnavailable as exc:
-        print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-        print(
-            "  Sans elles, chaque notebook perd last_validation/last_validator, "
-            "scientific_review retombe a UNREVIEWED, et _merge_curated_fields "
-            "restaure justement les deux champs qui auraient revele la panne "
-            "(#14831). Le catalogue produit serait vert et faux.",
-            file=sys.stderr,
-        )
-        if not args.allow_degraded_git:
-            print(
-                "  Abandon sans ecrire de catalogue. Utiliser --allow-degraded-git "
-                "pour generer malgre tout (hors depot git, par exemple).",
-                file=sys.stderr,
-            )
-            sys.exit(2)
-        print(
-            "  --allow-degraded-git: poursuite avec des metadonnees git vides.",
-            file=sys.stderr,
-        )
+        decision = catalog_cli.catalog_git_failure(
+            str(exc), allow_degraded_git=args.allow_degraded_git)
+        for ligne in decision.stderr_lines:
+            print(ligne, file=sys.stderr)
+        if decision.exit_code is not None:
+            sys.exit(decision.exit_code)
         git_meta = {}
     forensic_meta = build_forensic_metadata()
     head_sha = get_head_sha()
-    # Merge forensic metadata into git_meta (forensic wins on overlap for forensic-only keys)
-    for rel, fmeta in forensic_meta.items():
-        gm = git_meta.setdefault(rel, {})
-        for k, v in fmeta.items():
-            if k not in gm or not gm.get(k):
-                gm[k] = v
-        gm["head_sha"] = head_sha
-    # HEAD SHA is shared across all entries (same git checkout)
-    for rel in git_meta:
-        git_meta[rel]["head_sha"] = head_sha
+    # Merge forensic metadata into git_meta (forensic wins on overlap for
+    # forensic-only keys), and attach the HEAD SHA to every entry (same git
+    # checkout). La fusion elle-meme est une DECISION : elle vit dans le
+    # module pur, qui rend un nouveau dict et ne touche pas aux recus.
+    git_meta = catalog_cli.merge_git_metadata(git_meta, forensic_meta, head_sha)
     entries = scan_all_notebooks(
         pedagogical=pedagogical, series_filter=args.series,
         git_meta=git_meta, git_tracked_only=args.git_tracked_only,
@@ -2410,13 +2396,8 @@ def main():
     # Compte des exclusions par motif (#15606 point 2) : la règle d'exclusion
     # du scan est ÉMISE à chaque run pour que l'écart arbre/catalogue se
     # réconcilie sans document humain — la réponse ne se périme pas.
-    total_excl = sum(scan_exclusions.values())
-    print(
-        f"Scan: {len(entries)} notebooks indexes, "
-        f"{total_excl} exclus par la regle (cf scripts/notebook_tools/README.md, Catalogue)"
-    )
-    for motif, n in sorted(scan_exclusions.items(), key=lambda kv: (-kv[1], kv[0])):
-        print(f"  excluded {n:>4}  {motif}")
+    for ligne in catalog_cli.scan_summary_lines(len(entries), scan_exclusions):
+        print(ligne)
 
     # Preserve curated git fields from origin/main for entries not
     # touched on the current branch (prevents stale-branch blanching)
@@ -2434,51 +2415,38 @@ def main():
     # massive spurious reorder diffs (~1300 lines) on every regen even when no entry
     # changed. Sorting by path makes the output identical across platforms = the core
     # of idempotent regeneration.
-    entries.sort(key=lambda e: e.get("path", ""))
+    entries = catalog_cli.order_entries(entries)
 
-    if args.status:
-        entries = [e for e in entries if e["status"] == args.status]
-
-    if args.maturity:
-        entries = [e for e in entries if e.get("maturity") == args.maturity]
+    entries = catalog_cli.filter_entries(
+        entries, status=args.status, maturity=args.maturity)
 
     if args.check:
-        status_counts = {}
-        maturity_counts = {}
-        for e in entries:
-            status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturity_counts[m] = maturity_counts.get(m, 0) + 1
-        print(f"\nCatalog Status Summary ({len(entries)} notebooks)")
-        print("=" * 40)
-        for status in ["READY", "DEMO", "RESEARCH", "BROKEN"]:
-            count = status_counts.get(status, 0)
-            print(f"  {status:<12} {count:>4}")
-        print("-" * 40)
-        for maturity in ["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"]:
-            count = maturity_counts.get(maturity, 0)
-            print(f"  {maturity:<12} {count:>4}")
-        print("=" * 40)
-        print(f"  {'TOTAL':<12} {len(entries):>4}")
+        for ligne in catalog_cli.status_summary_lines(entries):
+            print(ligne)
         return
 
     out_dir = Path(args.output_dir)
+    json_path = out_dir / catalog_cli.JSON_FILENAME
+    md_path = out_dir / catalog_cli.MARKDOWN_FILENAME
 
-    if not args.md_only:
-        json_path = out_dir / "COURSE_CATALOG.generated.json"
-        # write_bytes (not write_text): Path.write_text opens in text mode,
-        # which translates \n to os.linesep on Windows -> CRLF artifacts and
-        # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
-        json_path.write_bytes(
-            json.dumps(entries, indent=2, ensure_ascii=False).encode("utf-8")
-        )
-        print(f"JSON: {json_path} ({len(entries)} entries)")
-
-    if not args.json_only:
-        md_path = out_dir / "COURSE_CATALOG.generated.md"
-        report = generate_markdown_report(entries)
-        md_path.write_bytes(report.encode("utf-8"))
-        print(f"MD:  {md_path}")
+    # Le plan de publication est une DECISION (quels artefacts, dans quel
+    # ordre, et la ligne qui les nomme) ; l'ECRITURE reste ici.
+    for publication in catalog_cli.publication_plan(
+        json_path=str(json_path),
+        md_path=str(md_path),
+        json_only=args.json_only,
+        md_only=args.md_only,
+        entry_count=len(entries),
+    ):
+        if publication.kind == "json":
+            # write_bytes (not write_text): Path.write_text opens in text mode,
+            # which translates \n to os.linesep on Windows -> CRLF artifacts and
+            # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
+            json_path.write_bytes(catalog_cli.catalog_json_bytes(entries))
+        else:
+            report = generate_markdown_report(entries)
+            md_path.write_bytes(report.encode("utf-8"))
+        print(publication.message)
 
 
 if __name__ == "__main__":

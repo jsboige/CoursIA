@@ -1,0 +1,23 @@
+
+# Jauge-03b — Localisation de la transition du U(1) compact en dimension 4.
+# Paire Python/C# : meme parcours pedagogique (plaquette, susceptibilite par
+# plaquette, balayage pre-enregistre sur deux volumes, localisation du maximum),
+# deux realisations independantes du simulateur Monte Carlo.
+#
+# Naissance du jumeau : 2026-12-11 (myia-ai-01:CoursIA-2), grain #31016.
+# `--update` en DERNIERE operation (cf #8957).
+
+- name: "Jauge-03b Transition U1 Compact"
+  family: SciencesCalcul/Physique/Jauge
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: |
+    Le jumeau C# refait le meme parcours avec la seule bibliotheque standard : reseau periodique en indexation mixte, agrafes par direction de liens, action de Wilson, balayage de Metropolis en echiquier, susceptibilite par plaquette estimee par blocs, redistribution bootstrap du maximum, fonctions de Bessel I0 et I1 par leur serie entiere. Le carnet Python s'appuie sur numpy, scipy et matplotlib ; aucune de ces bibliotheques n'est remplacee par une sortie de repli : chaque identite et chaque verdict est recalcule, en double precision des deux cotes. Meme verdict, instruments differents.
+  known_differences:
+    - "Generateur aleatoire : le carnet Python sème PCG64 (numpy) ; le jumeau sème System.Random. Meme valeur de graine, memes reseaux, memes couplages, memes balayages, mais les tirages n'ont pas la meme suite : les taux d'acceptation se reproduisent aux vingt points de grille, et les grandeurs stochastiques different dans les incertitudes."
+    - "Coexistence de phases au point de transition (mesure, 2026-12-11) : au point beta = 1.0111 en L = 6, quatre graines donnent chi_p entre 0.91 et 5.10 dans le jumeau, et entre 0.40 et 4.38 dans la source ; la barre d'erreur par blocs sous-estime cette dispersion d'un ordre de grandeur. Consequence : le maximum de L = 6 se pose sur 1.0111 dans le jumeau et sur 0.9833 dans la source, soit un pas de grille, et le signe du rapport des hauteurs n'est pas decide a ce budget (2.22 dans le jumeau, 0.32 dans la source). La localisation reste coherente : maximum interieur pour les deux tailles, separation au plus un pas de grille."
+    - "Attestation de parite (2026-12-11) : la derniere cellule du jumeau confronte 11 grandeurs attendues, qui concordent, et 5 divergences declarees, chacune avec sa cause et son plafond ; le signe du rapport des hauteurs n'y est pas affirme, la sonde de graines en donne la raison."
+    - "Exercices : les trois exercices sont des stubs qui affichent un message, sans erreur volontaire ; le carnet s'execute de bout en bout."
+    - "Assertions executables (2026-12-11) : les assertions Exige doublent les verdicts des sections 1 a 6 et font lever l'execution si l'une echoue ; le carnet Python affiche ses booleens."
