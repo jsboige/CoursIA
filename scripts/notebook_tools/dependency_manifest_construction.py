@@ -82,7 +82,11 @@ def build_manifest(repo_root: Path) -> dict:
     _VERSION_FALLBACK_CALLS.clear()
     policy = load_policy(repo_root)
     tracked = git_ls_files(repo_root)
-    census, census_error = _census(repo_root)
+
+    def _recensement() -> tuple[dict | None, str]:
+        """Le recensement et son resume, lus quand le module les demande."""
+        census, census_error = _census(repo_root)
+        return _census_summary(census), census_error
 
     manifest = manifest_build.build_manifest(
         policy=policy,
@@ -93,9 +97,11 @@ def build_manifest(repo_root: Path) -> dict:
             repo_root, relative, group
         ),
         read_constraints=lambda relative: _python_constraints(repo_root, relative),
-        generated_from=git_sha(repo_root),
-        library_census=_census_summary(census),
-        library_census_error=census_error,
+        # #26364 (T7) : le recensement puis le SHA de HEAD sont LUS quand le
+        # module les demande, une fois toutes les lectures faites -- l'ordre de
+        # l'organe d'avant l'extraction. Une lecture qui leve court avant eux.
+        generated_from=lambda: git_sha(repo_root),
+        read_census=_recensement,
     )
     # Le nombre de replis de normalisation est une MESURE : le compteur vit
     # dans l'organe natif des versions, il est lu apres la decision.

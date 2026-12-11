@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -129,6 +130,13 @@ def test_le_module_de_decision_n_importe_que_des_modules_purs():
         elif isinstance(noeud, ast.ImportFrom):
             assert (noeud.module or "") in MODULES_AUTORISES, (
                 f"le module de decision n'importe pas {noeud.module}")
+            if noeud.module == "pathlib":
+                # Seuls les chemins LEXICAUX passent : ni `Path`, ni un chemin
+                # concret, qui touchent le disque.
+                for alias in noeud.names:
+                    assert alias.name in ("PurePath", "PurePosixPath"), (
+                        "le module de decision n'importe de pathlib que des "
+                        f"chemins purs, pas {alias.name}")
 
 
 def test_le_module_de_decision_n_appelle_rien_qui_lit_le_monde():
@@ -278,6 +286,30 @@ def test_le_classement_lit_les_deux_conventions(nom: str, attendu: bool):
     assert dmb.is_dependency_file(chemin) is attendu
 
 
+def test_un_chemin_a_contre_barres_est_classe_comme_l_organe_d_avant():
+    """Le classement de l organe d avant l extraction lisait ``Path(path).name``,
+    qui suit le SEPARATEUR de la plateforme (#26364, T7).
+
+    Sur Windows, un chemin a contre-barres nomme bien son fichier, et les
+    fichiers de serie y passent. L extraction avait fige le lecteur en
+    ``PurePosixPath`` : ``requirements.txt`` et ``environment.yml`` donnaient
+    par un chemin Windows sortaient du manifeste.
+    """
+    cas = [
+        # (chemin, attendu sur Windows, attendu ailleurs)
+        ("SymbolicAI\\Lean\\Noeuds\\requirements.txt", True, False),
+        ("C:\\depot\\environment.yml", True, False),
+        ("C:\\depot\\environment-cpu.yaml", True, False),
+        ("SymbolicAI\\Lean\\Noeuds\\KNOTS-02-Invariants-Python-requirements.txt",
+         True, True),
+        ("SymbolicAI\\Lean\\Noeuds\\KNOTS-02-Invariants-Python.ipynb", False, False),
+        ("SymbolicAI\\Lean\\Noeuds\\requirements.md", False, False),
+    ]
+    for chemin, sur_windows, ailleurs in cas:
+        attendu = sur_windows if os.name == "nt" else ailleurs
+        assert dmb.is_dependency_file(chemin) is attendu, chemin
+
+
 # --- 4. les bornes PEP 440 ----------------------------------------------------
 
 
@@ -384,9 +416,8 @@ def _manifeste(
         read_companions=read_companions,
         read_requirements=read_requirements,
         read_constraints=read_constraints,
-        generated_from="0" * 40,
-        library_census={},
-        library_census_error="",
+        generated_from=lambda: "0" * 40,
+        read_census=lambda: ({}, ""),
     )
 
 
@@ -528,3 +559,63 @@ def test_le_manifeste_decide_porte_les_memes_cles():
         "library_census",
         "library_census_error",
     ]
+
+
+# --- 6. l'ORDRE des mesures : lectures, puis recensement, puis SHA ------------
+
+
+def test_le_module_demande_le_sha_et_le_recensement_apres_les_lectures():
+    """L'ORDRE de l'organe d'avant l'extraction, decide par le module : le
+    recensement #23073 puis le SHA de HEAD sont demandes APRES toutes les
+    lectures (#26364, T7) -- par des APPELABLES, jamais comme des valeurs
+    prises d'avance."""
+    appels: list[str] = []
+    fichier = "MyIA.AI.Notebooks/Search/requirements.txt"
+
+    manifeste = dmb.build_manifest(
+        policy=_policy(),
+        tracked=[fichier],
+        read_notebook=lambda relative: appels.append(f"carnet {relative}"),
+        read_companions=lambda names: appels.append("compagnons") or [],
+        read_requirements=lambda relative, group: (
+            appels.append(f"exigences {relative}") or []),
+        read_constraints=lambda relative: (
+            appels.append(f"contraintes {relative}") or []),
+        generated_from=lambda: appels.append("sha") or "0" * 40,
+        read_census=lambda: (appels.append("recensement") or {}, ""),
+    )
+
+    assert appels[-2:] == ["recensement", "sha"]
+    assert f"exigences {fichier}" in appels[:-2]
+    assert manifeste["generated_from"] == "0" * 40
+    assert manifeste["library_census"] == {}
+
+
+def test_l_organe_lit_le_sha_et_le_recensement_seulement_apres_les_lectures(
+    tmp_path, monkeypatch,
+):
+    """Une lecture qui LEVE court avant le recensement et le SHA : l'organe
+    d'avant l'extraction ne les lisait qu'une fois toutes les lectures
+    faites (#26364, T7), et il ne faisait pas tourner le recensement pour
+    rien."""
+    import dependency_manifest_construction as organe
+
+    appels: list[str] = []
+    fichier = "MyIA.AI.Notebooks/Search/requirements.txt"
+    monkeypatch.setattr(organe, "load_policy", lambda root: _policy())
+    monkeypatch.setattr(
+        organe, "git_ls_files", lambda root: appels.append("ls-files") or [fichier])
+
+    def _lecture_qui_leve(root, relative, group):
+        appels.append("exigences")
+        raise OSError(f"illisible : {relative}")
+
+    monkeypatch.setattr(organe, "read_requirements", _lecture_qui_leve)
+    monkeypatch.setattr(
+        organe, "_census", lambda root: (appels.append("recensement") or None, ""))
+    monkeypatch.setattr(
+        organe, "git_sha", lambda root: appels.append("sha") or "0" * 40)
+
+    with pytest.raises(OSError, match="illisible"):
+        organe.build_manifest(tmp_path)
+    assert appels == ["ls-files", "exigences"]

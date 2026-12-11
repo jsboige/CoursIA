@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from pathlib import PurePosixPath
+from pathlib import PurePath, PurePosixPath
 from typing import Callable
 
 import dependency_manifest_lecture as lecture
@@ -41,8 +41,13 @@ def is_dependency_file(path: str) -> bool:
     Deux conventions coexistent : le fichier de serie et le fichier rattache a
     un carnet. Lire l'une sans l'autre laisse une serie hors du manifeste
     (#28878) : les deux sont lues ici, en un seul endroit.
+
+    ``path`` vient parfois d'un appelant qui l'ecrit avec le separateur de
+    sa plateforme : le nom du fichier se lit avec le separateur de la
+    PLATEFORME (``PurePath``), comme l'organe d'avant l'extraction lisait
+    ``Path(path).name``. ``PurePosixPath`` y est aveugle sous Windows.
     """
-    name = PurePosixPath(path).name
+    name = PurePath(path).name
     if not name.endswith(_DEPENDENCY_FILE_SUFFIXES):
         return False
     if name.startswith(("requirements", "environment")):
@@ -258,15 +263,19 @@ def build_manifest(
     read_companions: Callable[[set[str]], list[tuple[str, str]]],
     read_requirements: Callable[[str, str], list[lecture.Requirement]],
     read_constraints: Callable[[str], list[tuple[str, str]]],
-    generated_from: str,
-    library_census: dict | None,
-    library_census_error: str,
+    generated_from: Callable[[], str],
+    read_census: Callable[[], tuple[dict | None, str]],
 ) -> dict:
     """Construit le manifeste complet (donnees brutes, sans rendu).
 
     Les lecteurs read_notebook, read_companions, read_requirements et
     read_constraints sont ceux de l organe : ils lisent le monde et rendent la
     mesure ; ce module n en fait qu un usage.
+
+    L ORDRE des mesures est celui de l organe d avant l extraction :
+    ``read_census`` (le recensement et son erreur) puis ``generated_from``
+    (le SHA de HEAD) sont des APPELABLES, demandes une fois toutes les
+    lectures faites -- une lecture qui leve court avant eux.
     """
     gpu_re = re.compile("|".join(policy["gpu"]["markers"]), re.IGNORECASE)
     heavy = policy["heavy_distributions"]["entries"]
@@ -685,7 +694,9 @@ def build_manifest(
 
     # --- divergences canonique/observe (organe #23073) ----------------------
     # Le recensement est une MESURE de l organe (#23073) : il ne decide rien.
-    # L organe le lit et le passe ici.
+    # L organe le lit et le passe ici -- APRES les lectures.
+    library_census, library_census_error = read_census()
+
     infra_files = [
         f
         for f in dependency_files
@@ -694,7 +705,7 @@ def build_manifest(
 
     return {
         "schema_version": lecture.SCHEMA_VERSION,
-        "generated_from": generated_from,
+        "generated_from": generated_from(),
         "policy": lecture.POLICY_RELPATH,
         "counts": {
             "tracked_files": len(tracked),
