@@ -1,0 +1,24 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 822d72d7201c10672ba826ebf2cfea3fd8a80f72
+csharp_sha: 6fdd271b3fcbf93c9d841c7318b2441789847391
+content_python_sha: 5303cd675f7a4f09a98d686a5220d4f22959c3a68dbda08168b01e2f82e847bf
+content_csharp_sha: 66a7bc754f8d3979bda5f260783ee60ef4bc20e582ea412c192cbd273f4ac34d
+reason: 'Relecture des 25 cellules de chacun des deux jumeaux pour #31464. Les deux
+  appels Python qui ajoutaient le parent du dossier courant sont remplacés par la
+  résolution de la racine avant le premier import du module factor_geometry. Les onze
+  cellules rejouées par Papermill depuis lentilles puis un niveau plus bas reproduisent
+  les onze sorties du parent rejoué depuis lentilles. Les deux jumeaux obtiennent
+  5/5 sur le contrat de distance de Ruzsa, y compris les uniformes sur des cosets.
+  Ils placent tous deux le spectre orthogonal dans la bande nulle de vingt tirages
+  et la configuration de recouvrement 0,5 hors de cette bande. Le générateur NumPy
+  PCG64 donne 0,331660 dans [0,276650 ; 0,361326] puis 1,281399 ; le C# BCL et son
+  xorshift64* donnent 0,299172 dans [0,289409 ; 0,338164] puis 1,662745. La seule
+  sortie Python qui diffère de l’archive porte sur le bit de poids faible des float64
+  (cellule 9) : les proportions passent de 0,6565/0,3435 à 0,659/0,341, la distance
+  de 0,064937 à 0,066838. La synthèse Python et le C# citent la mesure historique
+  ; les deux carnets expliquent la sensibilité à la mantisse. La sortie C# propre
+  à cette quantification est 0,059163. Les verdicts et les emplacements des trois
+  exercices concordent. Le C# est relu sur son blob inchangé, le rejeu de cette tranche
+  est celui du Python.'
+audit_kind: manual
