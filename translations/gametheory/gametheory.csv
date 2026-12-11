@@ -153747,7 +153747,7 @@ On considère le profil `(p_H, p_L) = (30, 80)` et le contrat `⟨120, 40⟩` �
 
 **Indices** : `RiskProfile` exige la preuve `30 < 80` (`by omega`) ; le profit sur un type s'obtient par `#eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high`.
 ",,,,,,,,a0975037c44262db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,489366703ec8cea7,"-- TODO etudiant : definir le profil (30, 80)
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,f0d880ac0a5e39ed,"-- TODO etudiant : definir le profil (30, 80)
 -- def profilExo1 : AsymmetricInformation.Screening.RiskProfile := ⟨30, 80, by omega⟩
 
 -- TODO etudiant : definir le contrat (couverture 120, prime 40)
@@ -153756,12 +153756,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Scr
 -- TODO etudiant : evaluer le profit sur high puis sur low
 -- Indice : #eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high
 
--- TODO etudiant : montrer par decide que le contrat perd sur les deux types
--- Indice : example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high < 0 := by decide
+-- TODO etudiant : verifier par decide le signe du profit sur chacun des deux types
+-- Indice : une inegalite par type, ecrite dans le sens lu a l'etape precedente, parmi
+--   example : 0 < AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t := by decide
+--   example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t < 0 := by decide
+-- (t vaut .high ou .low ; decide echoue si l'inegalite ecrite est fausse)
 
 -- ancre d'execution (cellule valide meme non completee) :
-#check AsymmetricInformation.Screening.expectedProfit
-",,,,,,,,489366703ec8cea7,,,,,,,,,,,,,,,
+#check AsymmetricInformation.Screening.expectedProfit",,,,,,,,f0d880ac0a5e39ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,fe07ed9d,markdown,fr,4a8c4d984663aad9,"## Exercice 2 — signaling : l'intervalle ne dépend que de l'écart
 
 On remplace la productivité `(4, 10)` par `(3, 9)` — le **même écart** `yHigh − yLow = 6`.
