@@ -1064,7 +1064,7 @@ def _entree_verrou(pid: int, session_id: str, maintenant: float | None,
 
 def _reprendre_verrou_residuel(path: Path, verrous: dict, lane: str, pid: int,
                                session_id: str, maintenant: float | None,
-                               etat_pid, nom: str) -> Path:
+                               etat_pid, nom: str) -> Path | None:
     """Reprise explicite du verrou d'une session RESIDUELLE.
 
     Le geste provisoire de la decision c0276 : une COPIE du verrou est
@@ -1081,7 +1081,7 @@ def _reprendre_verrou_residuel(path: Path, verrous: dict, lane: str, pid: int,
         backup.write_text(json.dumps(verrous, ensure_ascii=False, indent=1),
                           encoding="utf-8")
     except OSError:
-        backup = path  # la copie a echoue : on ne touche a rien
+        return None  # sans copie verifiee, le verrou original reste intact
     verrous[lane] = _entree_verrou(pid, session_id, maintenant, etat_pid, nom)
     _ecrire_verrou(path, verrous)
     return backup
@@ -1183,16 +1183,28 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
                     # et remplacee par celle de la session qui reprend. Une
                     # copie de sauvegarde est ecrite AVANT, pour que la preuve
                     # survive au geste.
-                    _reprendre_verrou_residuel(path, verrous, lane, mon_pid,
-                                               ma_session, maintenant,
-                                               etat_pid, mon_nom)
+                    backup = _reprendre_verrou_residuel(
+                        path, verrous, lane, mon_pid, ma_session, maintenant,
+                        etat_pid, mon_nom)
+                    if backup is None:
+                        return [Check(
+                            "session-residuelle",
+                            AMBER,
+                            f"reprise refusee : copie de sauvegarde impossible ; "
+                            f"le verrou de la lane {lane} reste intact",
+                            "retablir l'ecriture dans le dossier du verrou, puis "
+                            "relancer la reprise explicite",
+                            {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                             "silence_h": round(heures, 2), "reprise": False,
+                             "sauvegarde": "echec", "verrou_intact": True},
+                        )]
                     return [Check(
                         "session-residuelle",
                         AMBER,
                         f"verrou repris sur option explicite : la session "
                         f"'{sess_autre}' du processus {autre} est muette depuis "
                         f"{heures:.1f} h (transcript non ecrit) -- le porteur "
-                        f"residual ne pilote pas la lane ; l'entree precedente "
+                        f"residuel ne pilote pas la lane ; l'entree precedente "
                         f"est sauvegardee et remplacee par celle de cette session",
                         "publier la preuve de ce geste sur le dashboard de la lane "
                         "(transcript muet, un seul cron dans la session qui reprend)",

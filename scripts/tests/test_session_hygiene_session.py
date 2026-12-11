@@ -225,6 +225,36 @@ def test_reprise_explicite_remplace_l_entree_et_conserve_une_copie(tmp_path, mon
     assert avant[LANE]["pid"] == 54920, "la copie porte l'entree d'origine"
 
 
+def test_echec_copie_refuse_la_reprise_et_preserve_le_verrou(tmp_path, monkeypatch):
+    """Sans backup ecrit, la reprise ne doit modifier aucune entree."""
+    base = _projets(tmp_path, monkeypatch)
+    slug = session_hygiene.slug_projet(tmp_path)
+    _ecrire_transcript(base, slug, "sess-muette", HEURE - 40 * 3600.0)
+    _poser_verrou(tmp_path, LANE, 54920, "sess-muette")
+    path = tmp_path / VERROU
+    verrous_avant = json.loads(path.read_text(encoding="utf-8"))
+    write_text = Path.write_text
+
+    def ecriture_securisee(self, *args, **kwargs):
+        if self.name.startswith("lane-session.json.bak-"):
+            raise OSError("backup indisponible")
+        return write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", ecriture_securisee)
+    checks = session_hygiene.check_lane_lock(
+        tmp_path, LANE, pid=100, session_id="sess-moi", maintenant=HEURE,
+        etat_pid=_etat_par_pid({54920: (True, 1.0)}), reprendre=True)
+
+    assert checks[0].name == "session-residuelle"
+    assert checks[0].level == session_hygiene.AMBER
+    assert "sauvegarde impossible" in checks[0].detail
+    assert checks[0].data["reprise"] is False
+    assert checks[0].data["sauvegarde"] == "echec"
+    assert checks[0].data["verrou_intact"] is True
+    assert json.loads(path.read_text(encoding="utf-8")) == verrous_avant
+    assert not list(path.parent.glob("lane-session.json.bak-*"))
+
+
 def test_reprise_explicite_ne_s_applique_pas_a_un_vrai_doublon(tmp_path, monkeypatch):
     """L'option ne degrade JAMAIS un doublon reel : un ROUGE reste un ROUGE."""
     base = _projets(tmp_path, monkeypatch)
