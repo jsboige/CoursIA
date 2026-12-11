@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-3
+python_sha: c050a2af6c2a4574c20dccdad37ccd4024c09730
+csharp_sha: deabca419a60108422794db6979f00ab672b0af7
+content_python_sha: 02904d8e2325d2be4cc8ea2873a78053cab92fae4058be6f30fae3dc0182a9cb
+content_csharp_sha: b1c3672f8d9c71bce3982b1a60ace98cce48f581217db251ed6f17345f551156
+reason: 'Revue manuelle après exécution complète .NET: sorties persistées, 7 assertions/invariants
+  numériques; S1 déterministe comparé à la valeur Python, S3 C# calcule ses tournois
+  IPD et cite sans les égaliser les résultats Python PCG64; lien d''entrée vérifié.'
+audit_kind: manual
