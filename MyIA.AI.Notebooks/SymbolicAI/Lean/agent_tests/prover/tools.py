@@ -76,6 +76,12 @@ from . import replace_lines_policy
 # (sans agent_framework, sans Lean 4, sans réseau).
 from . import replace_sorry_policy
 
+# Décisions pures de l'organe de compilation (#26364, tranche T7). Le module
+# est stdlib-only et sans import relatif : il se charge par chemin de
+# fichier comme par le paquet, donc ses tests tournent sur un runner nu
+# (sans agent_framework, sans Lean 4, sans réseau).
+from . import compile_policy
+
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
@@ -2457,13 +2463,19 @@ class TacticTools:
         Level 2: sorry count decreased or stable (no regression)
         Level 3 (optional): #print axioms reveals no unexpected axioms
 
+        La DECISION (verdict a trois niveaux, forme du payload, messages de
+        stagnation et de trace) vit dans ``compile_policy`` (#26364, tranche
+        T7) ; cette methode reste l'organe : elle mesure l'etat du monde
+        (projet Lake, fichier cible, verificateur, horloge) puis applique la
+        decision.
+
         Args:
             check_axioms: If True, run Level 3 axiom check after successful build
             force: Recompile même à contenu identique pour une vérification indépendante.
         """
         from .verifier import get_verifier
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return compile_policy.no_file_configured()
 
         project_dir, _module = resolve_lake_module(self._filepath)
         start = time.time()
@@ -2491,13 +2503,14 @@ class TacticTools:
             ).hexdigest()
         except OSError:
             _target_sha = None
-        _content_unchanged = (
-            _target_sha is not None
-            and getattr(self, "_last_compile_sha", None) == _target_sha
-            and not getattr(self, "_last_compile_timed_out", False)
+        _content_unchanged = compile_policy.content_unchanged(
+            _target_sha,
+            getattr(self, "_last_compile_sha", None),
+            getattr(self, "_last_compile_timed_out", False),
         )
         result = verifier.verify_project_file(
-            relative_path, force=(force or not _content_unchanged)
+            relative_path,
+            force=compile_policy.should_force_compile(force, _content_unchanged),
         )
         if _target_sha is not None:
             self._last_compile_sha = _target_sha
@@ -2538,7 +2551,8 @@ class TacticTools:
         content = Path(self._filepath).read_text(encoding="utf-8")
         text_sorry_count = count_real_sorries(content)
         build_sorry_count = _count_sorries_from_build_output(raw_output)
-        sorry_count = max(text_sorry_count, build_sorry_count)
+        sorry_count = compile_policy.sorry_count_of(
+            text_sorry_count, build_sorry_count)
         # Grain (b1) #6790 (ai-01 msg-20260716T110247): implicit_sorry counts
         # the sorries Lake's warnings surface that the text scan missed
         # (implicit sorry from apply?/exact?/solve_by_elim). On a FAILED build
@@ -2548,11 +2562,13 @@ class TacticTools:
         # when the build did not pass, else max(0, build - text). The reported
         # sorry_count = max(text, build) above is already conservative-correct
         # and is unaffected, so this only fixes the cosmetic negative.
-        implicit_sorry = 0 if not success else max(0, build_sorry_count - text_sorry_count)
+        implicit_sorry = compile_policy.implicit_sorry_count(
+            text_sorry_count, build_sorry_count, success)
 
-        sorry_delta = self._original_sorry_count - sorry_count
+        sorry_delta = compile_policy.sorry_delta(
+            self._original_sorry_count, sorry_count)
         level_1 = success
-        level_2 = sorry_delta >= 0
+        level_2 = compile_policy.level_2_sorry(sorry_delta)
         level_3 = None
 
         # P2 (#1453): Delta0-compile stagnation guard. A successful build that
@@ -2576,39 +2592,32 @@ class TacticTools:
             # premature stop on the next fail (which is normal provider flakiness).
             self._consecutive_compile_fail = 0
             self._record_sorry_count(sorry_count)
-            stagnation = self._consecutive_delta0 >= self._stagnation_threshold
+            stagnation = compile_policy.is_stagnation(
+                self._consecutive_delta0, self._stagnation_threshold)
             # P3 (#1453 forensic): oscillation detection. When sorry count
             # regresses above the session minimum for N consecutive compiles,
             # emit a directive and auto-restore best_content. Forensic: 10
             # traces show oscillation (e.g. 5->3->6->5), burning ~300s each.
-            regression = self._consecutive_regressions >= self._regression_cap
-            if regression and self._best_content and sorry_count > self._best_sorry_count:
+            regression = compile_policy.is_regression(
+                self._consecutive_regressions, self._regression_cap)
+            if compile_policy.should_restore_best(
+                    regression, bool(self._best_content),
+                    sorry_count, self._best_sorry_count):
                 # Auto-restore the best known state to break the oscillation
                 Path(self._filepath).write_text(self._best_content, encoding="utf-8")
                 restored_sorry = self._best_sorry_count
-                directive = (
-                    f"REGRESSION: sorry oscillated to {sorry_count} (session min "
-                    f"{self._min_compile_sorry_count}). Auto-restored best snapshot "
-                    f"({restored_sorry} sorry). Do NOT re-introduce the regressed "
-                    f"edit — try a different decomposition or tactic."
-                )
+                directive = compile_policy.regression_directive(
+                    sorry_count, self._min_compile_sorry_count, restored_sorry)
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="regression_restore",
-                        content=(f"P3 REGRESSION auto-restore: {sorry_count} -> "
-                                 f"{restored_sorry} sorry (cap={self._regression_cap})"),
+                        content=compile_policy.regression_restore_content(
+                            sorry_count, restored_sorry, self._regression_cap),
                         duration_s=0.01,
                     )
             elif stagnation:
-                directive = (
-                    f"STAGNATION: {self._consecutive_delta0} consecutive successful "
-                    f"compiles without lowering sorry_count (still {sorry_count}). "
-                    f"Repeating the same class of edit will not progress. CHANGE "
-                    f"STRATEGY NOW: probe the goal state at the sorry "
-                    f"(compile_probe_goal), decompose the goal differently, search "
-                    f"reference_docs for a lemma, or request Director guidance. Do "
-                    f"NOT submit another minor variant."
-                )
+                directive = compile_policy.stagnation_directive(
+                    self._consecutive_delta0, sorry_count)
         else:
             # P4 (#1453 forensic, c.317b): BUILD-FAIL stagnation. The P2 guard
             # above only fires on *successful* compiles that don't make progress.
@@ -2621,90 +2630,66 @@ class TacticTools:
             # Mirror B2_RETROSPECTIVE.md B2c _cumulative_fails pattern (multi-agent
             # path) for the autonomous path. Threshold 12 ≈ 18 min of stuck signal.
             self._consecutive_compile_fail += 1
-            buildfail_stagnation = (
-                self._consecutive_compile_fail >= self._fail_streak_threshold
-            )
+            buildfail_stagnation = compile_policy.is_buildfail_stagnation(
+                self._consecutive_compile_fail, self._fail_streak_threshold)
             if buildfail_stagnation:
-                directive = (
-                    f"BUILD-FAIL STAGNATION: {self._consecutive_compile_fail} "
-                    f"consecutive compile() failures without a single successful "
-                    f"build (hardcap={self._fail_streak_threshold}). The provider "
-                    f"is stuck on edits that break the build — likely a syntax "
-                    f"or tactic misuse, not a proof gap. STOP editing the file, "
-                    f"revert to the last build-OK content if available, and "
-                    f"either request Director guidance or yield to free the "
-                    f"iteration budget."
-                )
+                directive = compile_policy.buildfail_directive(
+                    self._consecutive_compile_fail, self._fail_streak_threshold)
 
         if check_axioms and success:
-            module_name = relative_path.replace("/", ".").replace("\\", ".")
-            if module_name.endswith(".lean"):
-                module_name = module_name[:-5]
+            module_name = compile_policy.module_name_of(relative_path)
             axiom_result = verifier.check_axioms(module_name)
             level_3 = axiom_result.get("success", False)
             if self._trace and axiom_result.get("forbidden"):
                 self._trace.log(
                     agent="TacticAgent", role="axiom_check",
-                    content=f"FORBIDDEN axioms: {axiom_result['forbidden']}",
+                    content=compile_policy.forbidden_axioms_content(
+                        axiom_result["forbidden"]),
                     duration_s=0, tool_name="compile",
                 )
 
-        overall = level_1 and level_2 and (level_3 if level_3 is not None else True)
+        verdict = compile_policy.CompileVerdict(
+            level_1=level_1,
+            level_2=level_2,
+            level_3=level_3,
+            sorry_count=sorry_count,
+            text_sorry_count=text_sorry_count,
+            implicit_sorry_count=implicit_sorry,
+            sorry_delta=sorry_delta,
+            original_sorry_count=self._original_sorry_count,
+            consecutive_delta0=self._consecutive_delta0,
+            stagnation=stagnation,
+            regression=regression,
+            consecutive_regressions=self._consecutive_regressions,
+            consecutive_compile_fail=self._consecutive_compile_fail,
+            buildfail_stagnation=buildfail_stagnation,
+            directive=directive,
+            errors=errors,
+            duration_s=duration,
+            cached=cached,
+            raw_output=raw_output,
+            wall_clock_timeout=wall_clock_timeout,
+            timeout_s=timeout_s,
+            organ_refused=bool(result.get("organ_refused", False)),
+            organ_refused_reason=result.get("organ_refused_reason"),
+        )
 
         if self._trace:
-            _tags = []
-            if stagnation:
-                _tags.append("STAGNATION")
-            if regression:
-                _tags.append(f"REGRESSION({self._consecutive_regressions})")
-            if buildfail_stagnation:
-                _tags.append(f"BUILD-FAIL-STAGNATION({self._consecutive_compile_fail})")
-            elif self._consecutive_compile_fail > 0:
-                # Annotate non-zero BUILD-FAIL streak even when not yet at threshold
-                _tags.append(f"failstreak={self._consecutive_compile_fail}")
-            _tag_str = " ".join(_tags)
+            _tags = compile_policy.compile_tags(
+                stagnation=stagnation,
+                regression=regression,
+                consecutive_regressions=self._consecutive_regressions,
+                buildfail_stagnation=buildfail_stagnation,
+                consecutive_compile_fail=self._consecutive_compile_fail,
+            )
             self._trace.log(
                 agent="TacticAgent", role="compile",
-                content=f"compile: L1={level_1} L2={level_2}(Δ{sorry_delta}) L3={level_3} "
-                        f"| {sorry_count} sorry (text={text_sorry_count},implicit={implicit_sorry}) "
-                        f"| Δ0streak={self._consecutive_delta0}"
-                        f"{' ' + _tag_str if _tag_str else ''} "
-                        f"| {'CACHED' if cached else 'fresh'}",
+                content=compile_policy.compile_trace_content(verdict, _tags),
                 duration_s=duration, tool_name="compile",
                 tool_result=raw_output[:500],
             )
 
-        return json.dumps({
-            "success": overall,
-            "level_1_build": level_1,
-            "level_2_sorry": level_2,
-            "level_3_axioms": level_3,
-            "sorry_count": sorry_count,
-            "text_sorry_count": text_sorry_count,
-            "implicit_sorry_count": implicit_sorry,
-            "sorry_delta": sorry_delta,
-            "original_sorry_count": self._original_sorry_count,
-            "consecutive_delta0": self._consecutive_delta0,
-            "stagnation": stagnation,
-            "regression": regression,
-            "consecutive_regressions": self._consecutive_regressions,
-            "consecutive_compile_fail": self._consecutive_compile_fail,  # P4 (c.317b)
-            "buildfail_stagnation": buildfail_stagnation,  # P4 (c.317b)
-            "directive": directive,
-            "error_count": len(errors), "errors": errors[:10],
-            "compile_time_s": round(duration, 1),
-            "cached": cached,
-            "raw_output_preview": raw_output[:500],
-            # #18432: wall-clock exhaustion is the ABSENCE of a compile
-            # verdict. ``success``/``level_1_build`` stay False, but the
-            # parsed ``error_count`` is 0 — consumers MUST distinguish
-            # "timed out, unknown" from "0 errors, clean" via this marker,
-            # never via error_count alone.
-            "wall_clock_timeout": wall_clock_timeout,
-            "timeout_s": timeout_s,
-            "organ_refused": bool(result.get("organ_refused", False)),
-            "organ_refused_reason": result.get("organ_refused_reason"),
-        }, ensure_ascii=False)
+        return compile_policy.compile_payload(verdict)
 
     def verify_sorry_replacement(self, tactic: str) -> str:
         """Verify a tactic as sorry replacement in the actual .lean file."""
