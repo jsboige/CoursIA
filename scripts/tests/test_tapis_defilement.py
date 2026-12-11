@@ -420,17 +420,20 @@ def test_la_rotation_tourne_la_tete_d_un_niveau_sans_en_changer():
             "la consolidation passe devant l'anciennete")
 
 
-def test_le_perimetre_claims_est_nomme_sans_change_l_invariant_equite():
+def test_le_perimetre_claims_est_nomme_et_exempt_du_controle_equite():
     """Les claims de la lane sont servis EN TETE par construction.
 
     `tapis_rapide.ordonner` commence par les claims ("vos claims en tete") :
-    un claim deja visite precede donc, par DESIGN, une issue jamais visitee,
-    et le controle d'equite peut le nommer comme temoin.
+    un claim deja visite precede donc, par DESIGN, une issue jamais visitee.
 
-    Le rapport NOME cette classe (`claims_en_tete`) pour que la lecture du
-    temoin soit immediate ; l'INVARIANT n'est pas change -- exempter les
-    claims de l'equite est un arbitrage du coordinateur, pas un correctif
-    silencieux que l'organe s'autorise.
+    ARBITRAGE EQUITE (coordinateur, 10/12, #28831, commentaire 7577449047) :
+    option (a) -- le controle d'equite **exclut** les claims de la lane.
+    "Vos claims en tete" est un choix de conception ECRIT : le compter
+    comme violation ferait rougir le controle sur ce qui est voulu.
+
+    Le rapport NOME toujours cette classe (`claims_en_tete`) avec ses
+    effectifs : la garde ne s'aveugle pas, une classe qui grossit reste
+    visible.
     """
     claim = _etat(7107, visites=2, claim=True)
     jamais = _etat(7108, visites=0)
@@ -439,16 +442,22 @@ def test_le_perimetre_claims_est_nomme_sans_change_l_invariant_equite():
         "le perimetre des claims doit etre nomme")
     assert r["claims_en_tete"]["nombre"] == 1
     assert r["file"][0] == 7107, "un claim est servi en tete"
-    # L'invariant reste ce qu'il est : le claim deja visite est un temoin.
-    assert r["equite"]["ok"] is False
-    assert 7107 in r["equite"]["temoins"]
+    # Le claim n'est plus un temoin d'equite (arbitrage #28831)...
+    assert r["equite"]["ok"] is True, (
+        f"le claim est exempt d'equite : {r['equite']['temoins']}")
+    assert 7107 not in r["equite"]["temoins"]
+    # ... mais la classe reste NOMMEE, avec son effectif.
+    assert 7107 in r["equite"]["exemptes"]
+    assert r["equite"]["exemptes_nombre"] == 1
 
 
 def test_le_perimetre_marathon_est_nomme_sans_sortir_du_defilement():
     """Le marathon est hors equilibre, mais il reste dans le pool.
 
     Son perimetre est NOME par le rapport (les numeros), jamais retire : le
-    harnais sk-agent le sert, le tapis ne le dispute pas.
+    harnais sk-agent le sert, le tapis ne le dispute pas. ARBITRAGE EQUITE
+    (#28831) : il est aussi EXEMPT du controle d'equite -- "marathons hors
+    equilibrage" est un choix de conception ecrit.
     """
     etats = [_etat(26070, cree="2026-11-01T00:00:00Z"), _etat(7106)]
     r = tapis_defilement.ordre(etats, LANE, NOW, 8)
@@ -457,5 +466,7 @@ def test_le_perimetre_marathon_est_nomme_sans_sortir_du_defilement():
     assert r["marathon"]["nombre"] == 1
     assert 26070 not in r["exclusions_numeros"], (
         "le marathon n'est pas ecarte : il reste dans le defilement")
+    assert 26070 in r["equite"]["exemptes"], (
+        "le marathon est exempt du controle d'equite (arbitrage #28831)")
 
 
