@@ -54,7 +54,7 @@ Les numéros nus constituent le parcours principal. Les liens de la dernière co
 | # | Notebook | Kernel | Ce qu'on y apprend | Durée | Approfondissements |
 |---|----------|--------|---------|-------|---------------------|
 | 01 | [RL-01-Premiers-Pas-Stable-Baselines3-Python](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | python3 / .net-csharp | Premier agent PPO sur CartPole avec Stable Baselines3 : boucle reset/step, évaluation avant/après, sauvegarde du modèle. L'usage avant la théorie ; le jumeau C# pilote le même moteur par un pont Python.NET et mesure la parité | 25-30 min | [Autour de 01](#autour-de-01) |
-| 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) | python3 | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé | 35-40 min | |
+| 02 | [RL-02-Wrappers-Sauvegarde-Callbacks-Python](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | python3 / .net-csharp | Outils de production : wrappers Gym, sauvegarde et chargement de modèles, multiprocessing, callbacks de suivi, environnement personnalisé ; le jumeau C# pilote le même moteur Stable-Baselines3 par un pont Python.NET | 35-40 min | |
 | 03 | [RL-03-Experience-Replay-HER-Python](RL-03-Experience-Replay-HER-Python.ipynb) | python3 | Hindsight Experience Replay sur `parking-v0` : ré-étiqueter des échecs en succès par changement d'objectif, avec SAC et DDPG comme moteurs off-policy | 40-45 min | |
 | 04 | [RL-04-Bandits-Manchots-Python](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) | python3 / .net-csharp | Bandit à K bras Bernoulli : epsilon-greedy et ses décroissances, UCB, regret cumulé comparé au tirage uniforme ; Thompson Sampling proposé en exercice ; trois exercices non résolus côté Python, la suite (terrains non stationnaires, collectif d'imitateurs) dans 04b ; jumeau C# en BCL .NET, figures SVG composées à la main, découpé comme son homologue Python : il s'arrête au terrain stationnaire et renvoie à 04b | 25-30 min | [Autour de 04](#autour-de-04) |
 | 05 | [RL-05-MDP-Programmation-Dynamique-Q-Learning-Python](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | python3 / .net-csharp | Formalisation MDP, équation de Bellman, value et policy iteration exactes, puis Q-Learning tabulaire et ses variantes (SARSA, expected, n-step) sur FrozenLake et CliffWalking ; jumeau C# BCL .NET, sans Gymnasium | 45-50 min | |
@@ -129,6 +129,8 @@ Le [jumeau C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) pilote le vrai
 | Workflow | Training, Évaluation, Video recording |
 
 ### Notebook 2 - Fonctionnalités avancées
+
+Le [jumeau C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) pilote le même moteur Stable-Baselines3 depuis .NET par un pont Python.NET : les wrappers, la sauvegarde/chargement, les environnements vectorisés et les callbacks sont écrits en C#, l'algorithme et l'environnement restant ceux de la bibliothèque. Il utilise `DummyVecEnv` en lieu de `SubprocVecEnv`, qui se suspend à travers le pont.
 
 | Section | Contenu |
 |---------|---------|
