@@ -185,6 +185,15 @@ _FISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
 _GFISH_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) \(([\d,\s]+)\) "
                        r"couvrent les (lignes|colonnes) \[([\d,\s]+)\]$")
 _GFISH_RULES = frozenset({"swordfish", "jellyfish"})
+# Poissons a ailerons du lot 10 (#27533) : « valeur 9 : lignes 1,7 en
+# couvertures 0,7, aileron(s) dans le bloc (0,0) ». Le compte porte sur les
+# cases de la BASE, comme pour les poissons ordinaires : l'aileron est une case
+# du motif, pas une case de base, et le meler au compte rendrait deux mesures
+# incomparables sous le meme nom.
+_FINNED_RE = re.compile(r"^valeur (\d) : (lignes|colonnes) ([\d,]+) "
+                        r"en couvertures [\d,]+, aileron\(s\) dans le bloc "
+                        r"\(\d,\d\)$")
+_FINNED_RULES = frozenset({"finned_x_wing", "finned_swordfish"})
 
 # Regles dont les premisses citent les cases du pas, sans recomptage d'unite.
 # Les ailes du lot 4 (#27533) en relevent : pivot et deux pinces y sont nommes,
@@ -246,6 +255,16 @@ def support(rule: str, premises: str, before: State) -> Optional[int]:
 
     m = _GFISH_RE.match(premises)
     if m and rule in _GFISH_RULES and m.group(2) != m.group(4):
+        v = int(m.group(1))
+        bases = [int(t) for t in m.group(3).split(",")]
+        if m.group(2) == "lignes":
+            return _measured(sum(1 for r in bases for c in range(9)
+                                 if v in before[r * 9 + c]))
+        return _measured(sum(1 for c in bases for r in range(9)
+                             if v in before[r * 9 + c]))
+
+    m = _FINNED_RE.match(premises)
+    if m and rule in _FINNED_RULES:
         v = int(m.group(1))
         bases = [int(t) for t in m.group(3).split(",")]
         if m.group(2) == "lignes":

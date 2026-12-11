@@ -20,9 +20,9 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 381 |
+| Notebooks | 382 |
 | PRODUCTION | 0 |
-| BETA | 371 |
+| BETA | 372 |
 | ALPHA | 10 |
 
 ## ML/DataScienceWithAgents (137 notebooks)
@@ -232,24 +232,25 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 19 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-CSharp.ipynb) | BETA | Oui |
 | 20 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb) | BETA | Oui |
 
-## Probas/Causalite (14 notebooks)
+## Probas/Causalite (15 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [Causalite-00 — Du graphe causal à l'échelle de Pearl…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-CSharp.ipynb) | BETA | Oui |
 | 2 | [Causalite-00 — Du graphe causal à l'échelle de Pearl…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-00-Echelle-de-Pearl-Intro-Python.ipynb) | BETA | Oui |
-| 3 | [Du graphe causal au do-calculus — le pont entre les…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb) | BETA | Oui |
-| 4 | [Causalite-02 — Exiger un estimand : l'identification…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) | BETA | Oui |
-| 5 | [Causalite-03 — Le contrefactuel individuel : quand…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb) | BETA | Oui |
-| 6 | [Causalite-04 — La découverte de structure : le graphe…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb) | BETA | Oui |
-| 7 | [Causalite-04b — Apprentissage de la représentation…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb) | BETA | Oui |
-| 8 | [Causalite-05 — Le confondeur non observé : sensibilité,…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) | BETA | Oui |
-| 9 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) | BETA | Oui |
-| 10 | [Causalite-07 — L'instrument faible : quand le pipeline…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) | BETA | Oui |
-| 11 | [Équité causale — Décomposer la discrimination :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb) | BETA | Oui |
-| 12 | [Causalite-09 — Émuler un essai ciblé : confounding…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | BETA | Oui |
-| 13 | [Causalite-10 — Automated Social Science : des agents…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | BETA | Non |
-| 14 | [Causalite-10b — Effets de traitement individuels :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) | BETA | Oui |
+| 3 | [Du graphe causal au do-calculus — le pont entre les…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-CSharp.ipynb) | BETA | Oui |
+| 4 | [Du graphe causal au do-calculus — le pont entre les…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb) | BETA | Oui |
+| 5 | [Causalite-02 — Exiger un estimand : l'identification…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-02-DoWhy-Estimand-Intervention-Python.ipynb) | BETA | Oui |
+| 6 | [Causalite-03 — Le contrefactuel individuel : quand…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb) | BETA | Oui |
+| 7 | [Causalite-04 — La découverte de structure : le graphe…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb) | BETA | Oui |
+| 8 | [Causalite-04b — Apprentissage de la représentation…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb) | BETA | Oui |
+| 9 | [Causalite-05 — Le confondeur non observé : sensibilité,…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) | BETA | Oui |
+| 10 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) | BETA | Oui |
+| 11 | [Causalite-07 — L'instrument faible : quand le pipeline…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) | BETA | Oui |
+| 12 | [Équité causale — Décomposer la discrimination :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb) | BETA | Oui |
+| 13 | [Causalite-09 — Émuler un essai ciblé : confounding…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | BETA | Oui |
+| 14 | [Causalite-10 — Automated Social Science : des agents…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | BETA | Non |
+| 15 | [Causalite-10b — Effets de traitement individuels :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) | BETA | Oui |
 
 ## Probas/DecisionTheory (31 notebooks)
 

@@ -25,6 +25,13 @@ deux paires partagent une case, un rectangle a cheval sur deux blocs) et les
 ci-dessous avant tout score, ajoute ces primitives. Ce qu'elle ajoute est publie
 et compte pour le langage, pas pour une regle isolee.
 
+Lot 10 de #27533 (``finned_x_wing``, ``finned_swordfish``) : leurs deux recettes
+n'ajoutent AUCUN symbole. Elles composent des terminaux existants -- ``IN`` avec
+le role libre ``fins`` (deja employe avec ``spots``, ``card`` ou ``extras``) et
+``XS`` pour la borne d'au plus trois ailerons dans un bloc -- et concluent par
+``ELIM``, l'elimination ne couvrant pas toute l'unite. Le langage reste donc en
+v2 : ce lot mesure deux regles de plus, il n'etend pas la mesure.
+
 Regle de cout
 -------------
 Tout symbole terminal coute 1 ; il n'y a pas de cout de composition. Un parametre
@@ -250,7 +257,7 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 25 regles de l'organe, transcrites depuis
+#: Recettes des 27 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
@@ -281,6 +288,12 @@ RECIPES: Final[Mapping[str, Recipe]] = {
                "inference_trace.py:580-631"),
         Recipe("jellyfish", ("V", "U", "U", "U", "U", "SPOTS[2,4]", "IN(spots,U*4)"),
                "ELIM_U", "inference_trace.py:580-631"),
+        Recipe("finned_x_wing",
+               ("V", "L", "L", "SPOTS>=2", "IN(spots,U*2)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:686-773"),
+        Recipe("finned_swordfish",
+               ("V", "U", "U", "U", "SPOTS>=2", "IN(spots,U*3)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:686-773"),
         Recipe("skyscraper",
                ("V", "S", "S", "SHARE(1)", "NOSEES", "SEES", "SEES"),
                "ELIM", "inference_trace.py:663-721"),
