@@ -340,6 +340,131 @@ def _typed_author_surfaces(pr: int) -> dict[str, object]:
         ]
     return out
 
+
+# --- Porte REST de l'overlay type (#17315) -----------------------------------
+#
+# L'overlay type de B.0 (`_typed_author_surfaces`) paie le BUCKET GRAPHQL
+# partage : UNE requete par PR analysee. Mesures du fil (2026-11-13) : 0,51 s
+# sur une surface vide, 0,62 s sur 6 commentaires + 4 reviews. La meme
+# information se lit en REST (bucket core) : `issues/N/comments` +
+# `pulls/N/reviews` + `pulls/N`, avec `user.type` par ligne -- c'est deja la
+# porte employee par `merge_ready._typed_reviews`.
+#
+# Le DEFAUT NE CHANGE PAS : la voie GraphQL reste le comportement par defaut
+# tant que le coordinateur n'a pas arbitre la politique du defaut. Une option
+# qui couperait par defaut la detection des reserves portees par
+# `reviews[].body` serait une regression silencieuse de B.0, et cette
+# decision de gate n'appartient pas au worker.
+
+TYPED_SURFACES_ENV = "COURSIA_B0_TYPED_SURFACES"
+
+
+def _typed_surfaces_mode() -> str:
+    """Voie de l'overlay type : ``graphql`` (defaut) ou ``rest`` (opt-in)."""
+    raw = (os.environ.get(TYPED_SURFACES_ENV) or "").strip().lower()
+    return raw if raw in ("graphql", "rest") else "graphql"
+
+
+def _rest_author(user: object) -> dict:
+    """Auteur REST (`user`) vers la forme canonique typee.
+
+    REST rend `user.type` (``User``/``Bot``/``Organization``) ; GraphQL rend
+    `author.__typename`. `gh_identity.author_is_bot` accepte les deux
+    formes ; on les porte TOUTES LES DEUX pour que la ligne reste lisible par
+    les deux lecteurs, comme le fait `check_adjoint_prevalidation.py`
+    (forme canonique `{"__typename", "type", "login"}`).
+    """
+    if not isinstance(user, dict):
+        return {}
+    atype = str(user.get("type") or "").strip()
+    return {"login": str(user.get("login") or ""), "type": atype,
+            "__typename": atype}
+
+
+def _flatten_rest_pages(payload: object) -> list[dict]:
+    """Aplatit la sortie `--paginate --slurp` de `gh api` (liste de pages)."""
+    pages = payload if isinstance(payload, list) else [payload]
+    flat: list[dict] = []
+    for page in pages:
+        if isinstance(page, list):
+            flat.extend(row for row in page if isinstance(row, dict))
+        elif isinstance(page, dict):
+            flat.append(page)
+    return flat
+
+
+def _rest_sort_key(row: dict) -> tuple:
+    """Cle de tri REST : l'identifiant est CROISSANT avec la creation.
+
+    L'ordre de GraphQL est celui de la creation ; le `id` REST est
+    monotone, donc il en est le meilleur proxy. La date ne sert que de
+    departage a id egal.
+    """
+    try:
+        row_id = int(row.get("id") or 0)
+    except (TypeError, ValueError):
+        row_id = 0
+    return (row_id, str(row.get("created_at") or row.get("submitted_at") or ""))
+
+
+def _typed_author_surfaces_rest(pr: int) -> dict[str, object]:
+    """Meme contrat que `_typed_author_surfaces`, par la porte REST (#17315).
+
+    Les trois surfaces lues sont les memes qu'en GraphQL : les commentaires de
+    conversation (`issues/N/comments`), les reviews (`pulls/N/reviews`) et
+    l'auteur de la PR (`pulls/N`). L'ordre rendu est celui de GraphQL
+    (chronologique) : les comparaisons « dernier auteur gagne » en dependent.
+
+    Echec de lecture (gh muet, payload inattendu) : dict vide — les surfaces
+    CLI non typees restent alors lues telles quelles, ou toute forme nue App
+    echoue les bornes d'auteur : fail-closed, jamais un rc=0 fabrique.
+    """
+    try:
+        comment_rows = _flatten_rest_pages(gh_json(
+            ["api", f"repos/{REPO}/issues/{pr}/comments", "--paginate",
+             "--slurp"]))
+        review_rows = _flatten_rest_pages(gh_json(
+            ["api", f"repos/{REPO}/pulls/{pr}/reviews", "--paginate",
+             "--slurp"]))
+        pr_row = gh_json(["api", f"repos/{REPO}/pulls/{pr}"])
+    except Exception:
+        return {}
+    if not isinstance(pr_row, dict):
+        return {}
+    out: dict[str, object] = {}
+    author = _rest_author(pr_row.get("user"))
+    if author:
+        # L'auteur de la PR, type a la source : ecrase la forme CLI non
+        # typee, qui rend une App SANS suffixe (borne #13495 aveugle sinon).
+        out["author"] = author
+    comments = [
+        {"author": _rest_author(row.get("user")), "body": row.get("body") or "",
+         "createdAt": row.get("created_at") or ""}
+        for row in sorted(comment_rows, key=_rest_sort_key)
+    ]
+    if comments:
+        out["comments"] = comments
+    reviews = [
+        {"author": _rest_author(row.get("user")), "body": row.get("body") or "",
+         "submittedAt": row.get("submitted_at") or "",
+         "state": row.get("state") or ""}
+        for row in sorted(review_rows, key=_rest_sort_key)
+    ]
+    if reviews:
+        out["reviews"] = reviews
+    return out
+
+
+def _typed_surfaces(pr: int) -> dict[str, object]:
+    """Overlay type de la PR, par la voie choisie (#17315).
+
+    La voie GraphQL est le DEFAUT : le comportement de B.0 ne change pas
+    tant que le coordinateur n'a pas arbitre la politique du defaut.
+    """
+    if _typed_surfaces_mode() == "rest":
+        return _typed_author_surfaces_rest(pr)
+    return _typed_author_surfaces(pr)
+
 # Prefixes de tags utilises par les agents du cluster (protocole dashboard/PR).
 # Consommee par classify (exemption) ET can_lift (voie 3 de B.0) : la
 # constante reste stricte -- n'y ajouter que des tags de PROTOCOLE pur. Un
@@ -6459,7 +6584,9 @@ def audit(limit: int, search: str | None = None) -> int:
         # les candidates (le pre-filtre ci-dessus lit la surface non typee
         # de ``pr list`` : une levee sous App y est invisible — sur-approx
         # conservatrice, l'overlay la reconnait avant le verdict rendu).
-        p.update(_typed_author_surfaces(p["number"]))
+        # #17315 : la voie de lecture de l'overlay est choisie par
+        # `_typed_surfaces` (GraphQL par defaut, REST en opt-in).
+        p.update(_typed_surfaces(p["number"]))
         # Ce 2e passage rend le MEME verdict `blocked` que le pre-filtre — un
         # commit ne leve rien (c'est le principe de B.0). Il n'est pas pour le
         # verdict : il renseigne `code_pushed_after`, dont la Phase 2 de #11044

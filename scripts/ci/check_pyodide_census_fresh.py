@@ -60,6 +60,7 @@ from freshness_attribution import (  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 GENERATEUR = Path("scripts") / "notebook_tools" / "pyodide_eligibility.py"
+STDLIB_CIBLE = GENERATEUR.with_name("pyodide_target_stdlib.py")
 RAPPORT = Path("docs") / "reference" / "pyodide-eligibilite.md"
 REFUS = Path("docs") / "reference" / "pyodide-refus.tsv"
 LOCK = Path("docs") / "reference" / "pyodide-lock.json"
@@ -71,6 +72,7 @@ CACHE = Path("docs") / "reference" / "pyodide-wheel-cache.json"
 MOTIFS_ENTREE: tuple[str, ...] = (
     "*.ipynb",
     str(GENERATEUR).replace("\\", "/"),
+    STDLIB_CIBLE.as_posix(),
     str(RAPPORT).replace("\\", "/"),
     str(REFUS).replace("\\", "/"),
     str(LOCK).replace("\\", "/"),

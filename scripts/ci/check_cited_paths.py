@@ -68,12 +68,15 @@ le nombre est mesure par cet organe, il n'est pas annonce a l'avance.
 from __future__ import annotations
 
 import argparse
+import ast
+from bisect import bisect_right
 import contextlib
 import json
 import pathlib
 import re
 import subprocess
 import sys
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -116,6 +119,101 @@ CITED_PATH_PATTERN = re.compile(
 EXPLICIT_CITED_PATH_PATTERN = re.compile(
     rf"{_CITED_BOUNDARY}((?:\.\.?/)+(?:{_SEGMENT}/)*{_CITED_END})(?![A-Za-z0-9_])"
 )
+
+
+# Un appel doit contenir au moins deux composants entiers, chacun dans son
+# propre litteral. Une citation d'un seul tenant reste au lexique historique.
+_COMPONENT = rf"(?:\.\.?|{_SEGMENT})"
+_QUOTED_COMPONENT = rf"""(?:"{_COMPONENT}"|'{_COMPONENT}')"""
+_CALL = (
+    rf"""(?<![\w.])(?P<call>(?:pathlib\.)?Path|(?:System\.IO\.)?Path\.Combine)\s*\(\s*"""
+    rf"""(?P<args>{_QUOTED_COMPONENT}(?:\s*,\s*{_QUOTED_COMPONENT})+)"""
+    r"""\s*,?\s*\)"""
+)
+_PY_CALL = re.compile(_CALL)
+_CS_TOKENS = re.compile(
+    # Sauter commentaires et chaines avant de chercher un nom d'appel, y
+    # compris les exemples multilignes et les chaines verbatim de C#.
+    r"""\#[^\r\n]*|//[^\r\n]*|/\*[\s\S]*?(?:\*/|\Z)"""
+    r"""|(?P<delimiter>"{3,}|'{3})[\s\S]*?(?:(?P=delimiter)|\Z)"""
+    r'''|@"(?:[^"]|"")*(?:"|\Z)|"(?:[^"\\]|\\[\s\S])*(?:"|\Z)'''
+    r"""|'(?:[^'\\]|\\[\s\S])*(?:'|\Z)"""
+    + "|" + _CALL
+)
+
+
+def _citations_ligne(ligne: str, motif: re.Pattern) -> list[tuple[str, str]]:
+    return [(ligne[:m.start()], m[1]) for m in motif.finditer(ligne)]
+
+
+def langue_cellule(carnet: dict, cellule: dict) -> str:
+    metadata = cellule.get("metadata") or {}
+    nbmeta = carnet.get("metadata") or {}
+    return ((metadata.get("polyglot_notebook") or {}).get("kernelName")
+            or (metadata.get("dotnet_interactive") or {}).get("language")
+            or (nbmeta.get("kernelspec") or {}).get("language")
+            or (nbmeta.get("language_info") or {}).get("name") or "").lower()
+
+
+def _appels_litteraux(source: str, lignes: list[str], debuts: list[int], langue: str):
+    # L'AST distingue les noms du code des exemples en chaine, et la division
+    # entiere Python des commentaires C#. Les colonnes AST sont en octets.
+    if langue in ("", "python", "python3"):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                arbre = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            pass  # cellule interactive ou C# sans metadonnees de langue
+        else:
+            for nom in ast.walk(arbre):
+                if isinstance(nom, ast.Name) and nom.id in ("Path", "pathlib", "System"):
+                    no = nom.lineno - 1
+                    prefixe = lignes[no].encode("utf-8")[:nom.col_offset].decode("utf-8")
+                    appel = _PY_CALL.match(source, debuts[no] + len(prefixe))
+                    if appel:
+                        yield appel
+            return
+    for appel in _CS_TOKENS.finditer(source):
+        if appel["call"]:
+            yield appel
+
+
+def citations_cellule_code(source: str, motif: re.Pattern,
+                          langue: str = "") -> list[list[tuple[str, str]]]:
+    """Citations par ligne (prefixe, cible), chemin entier ou appel litteral.
+
+    La reconstruction couvre (pathlib.)Path et (System.IO.)Path.Combine avec
+    au moins deux segments simples entre guillemets, dont une ancre explicite.
+    Les separateurs, les commentaires entre arguments, les alias et les
+    expressions sortent de cette grammaire. La ligne est celle du constructeur.
+    Les autres noyaux et les magies %% gardent le scan du chemin entier.
+    """
+    lignes = source.splitlines(True)
+    citations = [_citations_ligne(ligne, motif) for ligne in lignes]
+    if ("Path" not in source or source.lstrip().startswith("%%")
+            or langue not in ("", "python", "python3", "c#", "csharp")):
+        return citations
+    debuts = [0]
+    for ligne in lignes:
+        debuts.append(debuts[-1] + len(ligne))
+    for appel in _appels_litteraux(source, lignes, debuts, langue):
+        args = appel["args"]
+        combine = appel["call"].endswith(".Combine")
+        if (langue in ("c#", "csharp") and not combine
+                or langue in ("python", "python3") and combine):
+            continue
+        if combine and "'" in args:
+            continue  # une chaine C# utilise les guillemets doubles
+        cible = "/".join(part.strip()[1:-1] for part in args.split(","))
+        if EXPLICIT_CITED_PATH_PATTERN.fullmatch(cible):
+            no = bisect_right(debuts, appel.start()) - 1
+            citations[no].append((source[debuts[no]:appel.start()], cible))
+    for par_ligne in citations:
+        if len(par_ligne) > 1:
+            par_ligne.sort(key=lambda citation: len(citation[0]))
+    return citations
+
 
 # Lien markdown : le lien et sa cible sont retires avant le scan des jetons,
 # sinon le lien serait compte deux fois (une fois par l'organe des liens,
@@ -257,25 +355,36 @@ def md_prose_lines(text: str) -> list[tuple[int, str]]:
     return lignes
 
 
-def notebook_lines(path: Path) -> list[tuple[int, str]]:
-    """Lignes des cellules d'un carnet (markdown ET code).
-
-    Le numero de ligne est celui de la cellule, pas celui du fichier : un
-    carnet n'a pas de ligne de fichier, et le rapport doit pouvoir pointer
-    la cellule citee.
-    """
+def _cellules(texte: str):
     try:
-        carnet = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return []
-    lignes: list[tuple[int, str]] = []
+        carnet = json.loads(texte)
+    except json.JSONDecodeError:
+        return
     for cellule in carnet.get("cells", []):
         source = cellule.get("source", [])
-        if isinstance(source, str):
-            source = source.splitlines(True)
-        for ligne in source:
-            lignes.append((len(lignes) + 1, ligne))
-    return lignes
+        lignes = source.splitlines(True) if isinstance(source, str) else source
+        yield cellule.get("cell_type"), lignes, langue_cellule(carnet, cellule)
+
+
+def notebook_lines(path: Path) -> list[tuple[int, str]]:
+    """Lignes physiques des cellules, numerotees continument dans le carnet."""
+    try:
+        texte = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    lignes = (line for _, source, _ in _cellules(texte) for line in source)
+    return list(enumerate(lignes, 1))
+
+
+def _citations_carnet(texte: str):
+    citations = []
+    for genre, lignes, langue in _cellules(texte):
+        if genre == "code":
+            citations.extend(citations_cellule_code("".join(lignes), CITED_PATH_PATTERN, langue))
+        else:
+            citations.extend(_citations_ligne(line, CITED_PATH_PATTERN)
+                             for line in lignes)
+    return list(enumerate(citations, 1))
 
 
 def code_comment_lines(suffix: str, content: str) -> list[tuple[int, str]]:
@@ -407,26 +516,24 @@ def _scan_dans(root: Path, top_level: set[str], resultat: ScanResult) -> ScanRes
             texte = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if suffixe in (".md", ".qmd"):
-            spans = [(SURFACE_MD, no, ligne)
-                     for no, ligne in md_prose_lines(texte)]
-        elif suffixe == ".ipynb":
-            spans = [(SURFACE_NOTEBOOK, no, ligne)
-                     for no, ligne in notebook_lines(path)]
+        if suffixe == ".ipynb":
+            surface = SURFACE_NOTEBOOK
+            citations = _citations_carnet(texte)
         else:
-            spans = [(SURFACE_CODE, no, ligne)
-                     for no, ligne in code_comment_lines(suffixe, texte)]
-        if not spans:
-            continue
-        resultat.fichiers += 1
-        for surface, no, ligne in spans:
-            for match in CITED_PATH_PATTERN.finditer(ligne):
-                target = match.group(1)
+            if suffixe in (".md", ".qmd"):
+                surface, lignes = SURFACE_MD, md_prose_lines(texte)
+            else:
+                surface, lignes = SURFACE_CODE, code_comment_lines(suffixe, texte)
+            citations = [(no, _citations_ligne(ligne, CITED_PATH_PATTERN))
+                         for no, ligne in lignes]
+        if citations:
+            resultat.fichiers += 1
+        for no, par_ligne in citations:
+            for prefixe, target in par_ligne:
                 resultat.occurrences += 1
                 jeton = CitedToken(source=rel, surface=surface, line=no,
                                    target=target)
-                famille = famille_exclusion(jeton, ligne[:match.start()], root,
-                                            top_level)
+                famille = famille_exclusion(jeton, prefixe, root, top_level)
                 if famille:
                     resultat.excuses[famille] = resultat.excuses.get(famille, 0) + 1
                     jeton.famille = famille

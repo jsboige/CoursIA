@@ -327,3 +327,50 @@ def test_lexique_relatif_explicite_sans_modifier_le_scan_historique():
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_chemins_assembles_seulement_dans_les_appels_litteraux(depot):
+    cible = '../data/livre.txt'
+    pseudo = 'Path("..", "data", "faux.txt")'
+    code = '\n'.join([
+        'p = Path("..", "data", "livre.txt")',
+        'var q = Path.GetFullPath(Path.Combine(',
+        '    "..", "data", "livre.txt"));',
+        'r = Path("../data/entier.txt")',
+        's = Path(".", "direct.py")',
+        f'# {pseudo}', f'// {pseudo}', f'/*\n{pseudo}\n*/',
+        f"exemple = '{pseudo}'", f"prose = '''\n{pseudo}\n'''",
+        'var v = @"Path.Combine("".."", ""data"", ""faux.txt"")";',
+        'var t = """\nPath.Combine("..", "data", "faux.txt")\n""";',
+        'p = Path("..", variable, "inconnu.txt")',
+        'p = Path("..", "data", "prefixe.txt" + ext)',
+        'p = AnotherPath("..", "data", "autre.txt")',
+        'p = Path("data", "sans-ancre.txt")',
+        'p = Path("..", "archive.zip")',
+    ])
+    cells = [{'cell_type': 'markdown', 'source': [pseudo + '\n', '\n']},
+             {'cell_type': 'code', 'source': [code[:12], code[12:]]},
+             {'cell_type': 'raw', 'source': pseudo}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    _ecrire(depot, 'docs/exemple.md', pseudo)
+    _ecrire(depot, 'outil.py', '# ' + pseudo)
+    resultat = C.scan(depot)
+    assert [(t.line, t.target) for t in resultat.non_resolus] == [
+        (3, cible), (4, cible), (6, '../data/entier.txt'), (7, './direct.py')]
+    assert resultat.occurrences == 4
+
+
+def test_noms_qualifies_et_positions_dans_les_cellules(depot):
+    src = ('""""""\r\n'
+           'é = 7 // 2; p = pathlib.Path(\r\n'
+           '    "..", "corpus", "vrai.txt",\r\n)\r\n'
+           'x = Path("..", "a.py"); y = "../corpus/b.py"; z = Path("..", "c.py")')
+    cells = [{'cell_type': 'code', 'source': src},
+             {'cell_type': 'code', 'source': 'var a = System.IO.Path.Combine(".", "c.cs");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'csharp'}}},
+             {'cell_type': 'code', 'source': 'let a = Path("..", "exemple.txt");',
+              'metadata': {'polyglot_notebook': {'kernelName': 'javascript'}}}]
+    _ecrire(depot, 'cours/book.ipynb', json.dumps({'cells': cells}))
+    assert [(j.line, j.target) for j in C.scan(depot).non_resolus] == [
+        (2, '../corpus/vrai.txt'), (5, '../a.py'), (5, '../corpus/b.py'),
+        (5, '../c.py'), (6, './c.cs')]

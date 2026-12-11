@@ -308,6 +308,18 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import prune_worktree_decision as prune_decision
 
+# #26364 (tranche T7, second passage) : la COUCHE DE DECISION de la voie
+# de quarantaine (le vocabulaire des motifs de refus, la FORME de
+# l'information qui accompagne chaque verdict, la FORME de la preuve de
+# preservation par sous-module, l'ESCALADE de la restauration) sort dans
+# `scripts/ci/prune_worktree_quarantine.py` : l'organe ne doit pas grossir
+# (cliquet de taille `scripts/ci/script_size_ceilings.d/`).
+try:
+    import prune_worktree_quarantine as prune_quarantine
+except ImportError:  # meme shim que prune_worktree_decision
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import prune_worktree_quarantine as prune_quarantine
+
 
 # Categories d'artefacts (cf commentaire final de #8924). Depuis #14509
 # elles ne servent PLUS a tolerer des untracked : `git worktree remove`
@@ -1050,12 +1062,10 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
     `quarantine_worktree_modules`). AVEC `before`, le test n'est plus
     « le magasin est-il vide » -- qui refute aussi un magasin deja vide
     AVANT le deplacement, d'ou la recopie de ~2 Gio a chaque passe
-    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin » :
-      - `avant == apres == 0` : le magasin etait deja vide, rien n'est
-        perdu ; on accepte, nomme `already-empty-before-move` ;
-      - `apres < avant` : des objets ont disparu dans le mouvement ;
-        on refuse, `objects-shrank` ;
-      - `apres >= avant` : tout est la ; on accepte.
+    (#28755) -- mais « le deplacement a-t-il RETRECI le magasin ». Le
+    VERDICT de cette comparaison se decide dans
+    `scripts/ci/prune_worktree_quarantine.py` (fonction
+    `judge_preservation`) ; ici on se contente de LIRE le magasin.
     SANS `before` (aucun rele), le contrat strict historique tient : un
     magasin vide reste un refus `objects-empty` (on ne peut pas distinguer
     « deja vide » de « vide par le deplacement »).
@@ -1069,11 +1079,11 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
     par l'environnement.
     """
     if not (gitdir / "objects").is_dir():
-        return False, "objects-absent"
+        return False, prune_quarantine.MOTIF_OBJECTS_ABSENT
     # Un gitdir qui EMPRUNTE ses objets (alternates) ne survit pas a un
     # deplacement : sa chaine de resolution pointe ailleurs. On refuse.
     if (gitdir / "objects" / "info" / "alternates").exists():
-        return False, "objects-alternates"
+        return False, prune_quarantine.MOTIF_OBJECTS_ALTERNATES
     env = dict(os.environ)
     env["GIT_WORK_TREE"] = str(gitdir)
     proc = subprocess.run(
@@ -1082,7 +1092,8 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
         env=env,
     )
     if proc.returncode != 0:
-        return False, f"count-objects-rc{proc.returncode}"
+        return False, (f"{prune_quarantine.MOTIF_COUNT_FAILED}"
+                       f"{proc.returncode}")
     in_pack = 0
     loose = 0
     for line in proc.stdout.splitlines():
@@ -1090,22 +1101,9 @@ def _gitdir_is_readable(gitdir: Path, before: int | None = None) -> tuple[bool, 
             in_pack = int(line.split(":", 1)[1].strip() or 0)
         elif line.startswith("count:"):
             loose = int(line.split(":", 1)[1].strip() or 0)
-    after = in_pack + loose
-    if before is None:
-        # Contrat strict historique : sans rele avant, un magasin vide est
-        # un refus (on ne sait pas s'il l'etait deja).
-        if after == 0:
-            return False, "objects-empty"
-        return True, ""
-    # Avec rele avant : le deplacement est un MOUVEMENT, pas une creation.
-    # On refuse seulement s'il a RETRECI le magasin ; un magasin deja vide
-    # avant le deplacement n'a perdu rien -- on l'accepte et on le nomme,
-    # au lieu de le refuser a chaque passe (#28755).
-    if after < before:
-        return False, "objects-shrank"
-    if before == 0 and after == 0:
-        return True, "already-empty-before-move"
-    return True, ""
+    # Le VERDICT de la preservation (le magasin a-t-il RECUCI ? le geste
+    # est-il convergent ?) se decide dans le module de decision.
+    return prune_quarantine.judge_preservation(before, in_pack + loose)
 
 
 def _make_parent_writable(target) -> None:
@@ -1253,7 +1251,11 @@ class DecontaminationFailed(Exception):
     """
 
     def __init__(self, rel: Path, reason: str):
-        super().__init__(f"decontamination-failed:{rel}:{reason}")
+        # Le motif est ecrit UNE fois : il est dans le module de decision,
+        # qui en fait aussi un motif FATAL (le marqueur reste dans le
+        # worktree, le retrait echouerait dessus).
+        super().__init__(
+            f"{prune_quarantine.MOTIF_DECONTAMINATION_FAILED}:{rel}:{reason}")
         self.rel = str(rel)
         self.reason = reason
 
@@ -1402,10 +1404,16 @@ def quarantine_worktree_modules(
     le depot dans l'etat ou la passe l'a trouve ; seul un echec de cette
     restauration (`quarantine-restore-failed`, etat incoherent) est une
     panne pour l'appelant.
+
+    Ce qui se DECIDE -- le motif du refus, la forme de l'information, la
+    forme de la preuve, la frontiere refus/panne -- vit dans
+    `scripts/ci/prune_worktree_quarantine.py` ; ici restent les effets
+    (la lecture du gitdir, le deplacement, la restauration, la
+    decontamination).
     """
     gitdir = worktree_gitdir(wt_path)
     if gitdir is None:
-        return False, "gitdir-unreadable", None
+        return prune_quarantine.gitdir_unreadable()
     modules_dir = gitdir / "modules"
     if not modules_dir.is_dir():
         # Les `modules/` ont deja ete deplaces par une passe precedente :
@@ -1418,14 +1426,12 @@ def quarantine_worktree_modules(
         except DecontaminationFailed as exc:
             # Le marqueur est reste dans le worktree : le retrait echouerait
             # sur lui. On refuse avec un motif NOMME.
-            return False, str(exc), None
-        return True, "", {"quarantine": None, "modules": [],
-                          "decontaminated": decontaminated,
-                          "preserved": True}
+            return prune_quarantine.dangling_decontamination_failed(str(exc))
+        return prune_quarantine.already_quarantined(decontaminated)
 
     refusal = quarantine_root_refusal(quarantine_root, repo_root, wt_path)
     if refusal is not None:
-        return False, refusal, None
+        return prune_quarantine.root_refused(refusal)
 
     # La propriete de la racine se prouve AVANT toute ecriture. Cette voie
     # creait la racine, puis posait le marqueur s'il manquait : une racine
@@ -1435,20 +1441,20 @@ def quarantine_worktree_modules(
     # controle depuis #28687 ; celle-ci le portait pas (#28833).
     ownership = quarantine_root_ownership_refusal(quarantine_root)
     if ownership is not None:
-        return False, ownership, None
+        return prune_quarantine.root_refused(ownership)
     # `claim_quarantine_root` cree la racine marqueur en premier, et
     # n'adopte pas une racine nee entre le controle et cet appel.
     claimed = claim_quarantine_root(quarantine_root)
     if claimed is not None:
-        return False, claimed, None
+        return prune_quarantine.root_refused(claimed)
 
     dest_root = quarantine_root / dest_name
     try:
         if dest_root.exists():
-            return False, "quarantine-destination-exists", None
+            return prune_quarantine.destination_exists()
         dest_root.mkdir(parents=True)
     except OSError as exc:
-        return False, f"quarantine-create-failed:{exc}", None
+        return prune_quarantine.create_failed(str(exc))
 
     # Deplacement (pas de copie, pas de suppression) : c'est ce qui leve le
     # garde de git ET preserve les objets. Le deplacement tolere le
@@ -1477,9 +1483,9 @@ def quarantine_worktree_modules(
         if dest_modules.is_dir() and not modules_dir.exists():
             restored, r_why = _restore_modules_from_quarantine(
                 dest_root, modules_dir)
-            if not restored:
-                return False, f"quarantine-restore-failed:{r_why}", None
-        return False, f"quarantine-move-failed:{exc}", None
+            return prune_quarantine.after_restore(
+                restored, r_why, prune_quarantine.move_failed(str(exc)))
+        return prune_quarantine.move_failed(str(exc))
 
     # Preuve de preservation, sous-module par sous-module.
     moved = _submodule_gitdirs(dest_modules)
@@ -1489,12 +1495,8 @@ def quarantine_worktree_modules(
         # ANNULE : un refus laisse le depot dans l'etat ou la passe l'a trouve.
         restored, r_why = _restore_modules_from_quarantine(
             dest_root, modules_dir)
-        if not restored:
-            return False, f"quarantine-restore-failed:{r_why}", None
-        return False, "quarantine-empty-modules", {
-            "quarantine": None, "modules": [], "preserved": False,
-            "restored": True,
-        }
+        return prune_quarantine.after_restore(
+            restored, r_why, prune_quarantine.empty_modules())
     proofs: list[dict] = []
     for sub in moved:
         try:
@@ -1503,21 +1505,15 @@ def quarantine_worktree_modules(
             rel = None
         before = before_counts.get(str(rel)) if rel is not None else None
         ok, why = _gitdir_is_readable(sub, before)
-        proofs.append({"gitdir": str(sub), "readable": ok, "reason": why})
+        proofs.append(prune_quarantine.proof(str(sub), ok, why))
         if not ok:
             # Preuve non tenue : le retrait n'aura pas lieu ET le modules/
             # retourne au worktree (sinon une passe ulterieure sans le
             # drapeau retirerait le worktree puis la purge perdrait les objets).
             restored, r_why = _restore_modules_from_quarantine(
                 dest_root, modules_dir)
-            if not restored:
-                return False, f"quarantine-restore-failed:{r_why}", None
-            return False, f"quarantine-unreadable:{why}", {
-                "quarantine": None,
-                "modules": proofs,
-                "preserved": False,
-                "restored": True,
-            }
+            return prune_quarantine.after_restore(
+                restored, r_why, prune_quarantine.unreadable(why, proofs))
     # Les marqueurs `.git` des sous-modules pointaient vers le gitdir du
     # worktree : deplace, il ne resolvent plus et `git worktree remove`
     # echoue (`fatal: not a git repository`). ET, meme repointe, le marqueur
@@ -1533,19 +1529,11 @@ def quarantine_worktree_modules(
         # echouerait sur lui. On refuse avec un motif NOMME -- et comme le
         # `modules/` est deja en quarantaine, la passe suivante saura
         # retrouver les objets (voie des marqueurs pendants).
-        return False, str(exc), {
-            "quarantine": str(dest_root),
-            "modules": proofs,
-            "decontaminated": [],
-            "preserved": True,
-        }
+        return prune_quarantine.decontamination_failed(
+            str(exc), str(dest_root), proofs)
 
-    return True, "", {
-        "quarantine": str(dest_root),
-        "modules": proofs,
-        "decontaminated": decontaminated,
-        "preserved": True,
-    }
+    return prune_quarantine.quarantined(
+        str(dest_root), proofs, decontaminated)
 
 
 def purge_quarantine(root: Path) -> tuple[bool, str, Optional[dict]]:
