@@ -105,9 +105,16 @@ CITED_EXTENSIONS = (
 # forme reprend celle de `DOCS_CITATION_PATTERN` de l'organe des liens, dont
 # elle etend seulement l'ensemble des extensions.
 _SEGMENT = r"\.?[A-Za-z0-9_][A-Za-z0-9_.\-]*"
+_CITED_END = rf"{_SEGMENT}\.(?:{'|'.join(CITED_EXTENSIONS)})"
+_CITED_BOUNDARY = r"(?<![\w./~@-])"
 CITED_PATH_PATTERN = re.compile(
-    rf"(?<![\w./~@-])((?:\.\.?/)*(?:{_SEGMENT}/)+{_SEGMENT}"
-    rf"\.(?:{'|'.join(CITED_EXTENSIONS)}))(?![A-Za-z0-9_])"
+    rf"{_CITED_BOUNDARY}((?:\.\.?/)*(?:{_SEGMENT}/)+{_CITED_END})(?![A-Za-z0-9_])"
+)
+# Variante locale : une ancre explicite fournit deja un separateur, meme si
+# le fichier est directement dans le repertoire parent. Le scan historique
+# conserve CITED_PATH_PATTERN et ses resultats inchanges.
+EXPLICIT_CITED_PATH_PATTERN = re.compile(
+    rf"{_CITED_BOUNDARY}((?:\.\.?/)+(?:{_SEGMENT}/)*{_CITED_END})(?![A-Za-z0-9_])"
 )
 
 # Lien markdown : le lien et sa cible sont retires avant le scan des jetons,
