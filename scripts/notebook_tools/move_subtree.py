@@ -55,6 +55,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Meme lexique et meme resolution que le controle des chemins cites.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
+import check_cited_paths as cited  # noqa: E402
+
 TEXT_SUFFIXES = frozenset({
     ".md", ".qmd", ".ipynb", ".yml", ".yaml", ".json", ".py", ".txt", ".csv",
     ".cs", ".lean", ".sh", ".ps1", ".toml", ".cfg", ".ini", ".rst", ".html",
@@ -395,6 +399,64 @@ def apply(repo: Path, plan: Plan, src: str, dst: str) -> None:
             fh.write(out)
 
 
+def code_paths_before(repo: Path, plan: Plan) -> tuple[list[tuple[str, int, str]], list[str]]:
+    """Captures limitees aux cellules code des carnets effectivement deplaces."""
+    found, errors = [], []
+    for old, new in plan.moves:
+        if not old.lower().endswith(".ipynb"):
+            continue
+        start = len(found)
+        try:
+            nb = json.loads((repo / old).read_text(encoding="utf-8"))
+            cells = nb["cells"]
+            if not isinstance(cells, list):
+                raise ValueError("cells n'est pas une liste")
+            for number, cell in enumerate(cells, 1):
+                if not isinstance(cell, dict):
+                    raise ValueError("cellule invalide")
+                if cell.get("cell_type") != "code":
+                    continue
+                source = cell.get("source", [])
+                if isinstance(source, str):
+                    lines = source.splitlines(True)
+                elif isinstance(source, list) and all(isinstance(x, str) for x in source):
+                    lines = "".join(source).splitlines(True)
+                else:
+                    raise ValueError("source de code invalide")
+                for line in lines:
+                    for match in cited.EXPLICIT_CITED_PATH_PATTERN.finditer(line):
+                        target = match.group(1)
+                        try:
+                            if cited.resout(target, old, repo):
+                                found.append((new, number, target))
+                        except (OSError, RuntimeError, ValueError) as exc:
+                            errors.append(f"{old} : cellule {number} : {target} : {exc}")
+        except (OSError, UnicodeError, ValueError, TypeError, KeyError) as exc:
+            del found[start:]
+            errors.append(f"{old} : {exc}")
+    return found, errors
+
+
+def report_code_paths(repo: Path, found: list[tuple[str, int, str]],
+                      errors: list[str]) -> bool:
+    broken = []
+    for new, number, target in found:
+        try:
+            if not cited.resout(target, new, repo):
+                broken.append((new, number, target))
+        except (OSError, RuntimeError, ValueError) as exc:
+            errors.append(f"{new} : cellule {number} : {target} : {exc}")
+    qualifier = " (controle incomplet)" if errors else ""
+    print(f"== chemins relatifs explicites du code devenus non resolus : {len(broken)}{qualifier}")
+    for new, number, target in broken:
+        print(f"   {new} : cellule {number} : {target}")
+    if errors:
+        print("== controle des chemins incomplet :", file=sys.stderr)
+        for error in errors:
+            print(f"   {error}", file=sys.stderr)
+    return not errors
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("src")
@@ -417,7 +479,9 @@ def main(argv: list[str] | None = None) -> int:
     if plan.refused:
         return 1
     if args.apply:
+        found, errors = code_paths_before(repo, plan)
         apply(repo, plan, src, dst)
+        report_code_paths(repo, found, errors)
         print("[apply] renommages indexes ; reecritures dans l'arbre de travail, "
               "non indexees : `git commit` puis `git add` + `git commit`.")
     else:

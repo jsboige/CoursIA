@@ -315,5 +315,15 @@ def test_le_json_expose_le_compte_et_les_jetons(depot, capsys):
     assert charge["par_surface"] == {C.SURFACE_NOTEBOOK: 1}
 
 
+def test_lexique_relatif_explicite_sans_modifier_le_scan_historique():
+    text = '../direct.cs ../../direct.cs ./sub/file.py plain/file.py'
+    assert [m.group(1) for m in C.EXPLICIT_CITED_PATH_PATTERN.finditer(text)] == [
+        '../direct.cs', '../../direct.cs', './sub/file.py']
+    assert [m.group(1) for m in C.CITED_PATH_PATTERN.finditer(text)] == [
+        './sub/file.py', 'plain/file.py']
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('../direct.exe')
+    assert not C.EXPLICIT_CITED_PATH_PATTERN.search('x../direct.cs')
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

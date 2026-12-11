@@ -657,7 +657,15 @@ def test_cli_lecture_en_panne_tire_sur_le_cache_de_secours(tmp_path, monkeypatch
 def test_conteneur_servi_apres_les_grains_avec_sa_procedure_paths():
     """Un conteneur ne passe jamais devant un grain, et sa commande porte
     `--paths` : sans elle, check_lane_claim refuse le conteneur entier des
-    qu'une autre lane y tient un claim borne (6 sur #19297, 16/11)."""
+    qu'une autre lane y tient un claim borne (6 sur #19297, 16/11).
+
+    ARBITRAGE I7 (coordinateur, 10/12, #28831) : l'EPIC de cet test porte le
+    label `consolidation` -- c'est donc un **conteneur de consolidation**, et
+    lui passe en TETE (le mandat du 18/11 et G-VAR-1 placent la consolidation
+    en premier). La regle du conteneur (#26926) reste entiere pour un
+    conteneur ORDINAIRE : la procedure `--paths` est portee par le
+    conteneur, ou qu'il soit servi.
+    """
     borne = com(2, f"[OVERRIDE] lane {AUTRE} -- paths: MyIA.AI.Notebooks/Search/**, "
                    "MyIA.AI.Notebooks/Sudoku/Sudoku-12-Long-Chemin-De-Fichier.ipynb")
     lec = lecture([issue(1, titre="[EPIC] racine", labels=["consolidation"], comments=[borne]),
@@ -665,15 +673,16 @@ def test_conteneur_servi_apres_les_grains_avec_sa_procedure_paths():
                   prs=[{"number": 900, "title": "Fix(x,#1): y", "body": ""}])
     etats_ = tr.etats(lec, LANE, NOW)
     file = tr.ordonner(etats_, LANE, NOW, 8)
-    assert [e.conteneur for e in file] == [False, False, True]
+    assert [e.conteneur for e in file] == [True, False, False], (
+        "un conteneur de CONSOLIDATION passe en tete (arbitrage I7, #28831)")
     r = tr.rapport(lec, etats_, file, LANE, NOW, "g")
-    g = r["grains"][-1]
+    g = next(g for g in r["grains"] if g["numero"] == 1)
     assert g["avant_d_editer"] == f"python scripts/check_lane_claim.py 1 --lane {LANE} " \
                                   "--paths <vos chemins>"
     assert "gh issue view 1 --comments" in g["procedure"]
     assert g["chemins_occupes"][0]["paths"].endswith("Sudoku-12-Long-Chemin-De-Fichier.ipynb")
     assert g["prs_ouvertes"] == [900]
-    assert "--paths" not in r["grains"][0]["avant_d_editer"]  # un grain : la commande nue
+    assert "--paths" not in r["grains"][1]["avant_d_editer"]  # un grain : la commande nue
     sortie = tr.texte(r, "test")
     assert "[CONTENEUR]" in sortie and "Sudoku-12-Long-Chemin-De-Fichier.ipynb" in sortie
 
@@ -918,6 +927,15 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # sont supprimes, et leurs tests avec eux. Le vocabulaire des motifs
 # d'echec d'outil est conserve dans docs/reference/tapis-rapide.md.
 
+# 10/12 (#28831) : tapis_tri_service.py la trente-cinquieme (la CLEF DE TRI
+# DU SERVICE : claims, jamais visitees, conteneurs -- et l'ARBITRAGE I7, qui
+# exempte les conteneurs de CONSOLIDATION de la composante `conteneur`).
+# Extraite de tapis_rapide.py pour tenir le plafond : le module du tirage
+# passe de 500 a 478 lignes (le service entier -- quota des conteneurs,
+# second temps, tri final -- y passe avec la clef).
+# `PART_CONTENEURS` est reexportee par tapis_rapide.py : `tapis_blocs.py`
+# la lit toujours de la, son adresse ne change pas.
+#
 # 07/12 (#30978) : tapis_dernier_grain.py passe de 260 a 278 lignes (+18 : la
 # lecture SANS LANE compte desormais comme une visite -- la constante
 # `LANE_SANS_LANE`, la boucle de `compter_grains` qui range ces lectures sous
@@ -943,6 +961,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # disperserait la couture en deux modules pour gagner trois lignes.
 # Releve mesure sur l'arbre de la PR.
 @pytest.mark.parametrize(("nom", "plafond"), [("gh_bulk.py", 260), ("tapis_rapide.py", 500),
+                                              ("tapis_tri_service.py", 100),
                                               ("tapis_marqueurs.py", 130),
                                               ("tapis_hors_flotte.py", 60),
                                               ("gh_cache.py", 130),

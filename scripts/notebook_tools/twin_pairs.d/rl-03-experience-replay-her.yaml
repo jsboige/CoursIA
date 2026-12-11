@@ -1,0 +1,11 @@
+- name: "RL-03 Experience Replay HER"
+  family: RL/.NET-Parity
+  python: MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-Python.ipynb
+  csharp: MyIA.AI.Notebooks/RL/RL-03-Experience-Replay-HER-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le pont pythonnet (PythonEngine 3.1.0) fait tourner le vrai code Gymnasium / Stable-Baselines3 / matplotlib du cote Python ; C# relit les valeurs, la figure (SVG) et les sorties. Les cellules de valeurs (anneau, mini-experience, structure parking, eval SAC/DDPG, round-trip buffer) portent des assertions levantes : tirages seedes 42, reproductibles a l'identique ou par borne declaree."
+  known_differences:
+    - "Le C# n'execute pas le ML lui-meme : il delegue a Python via pythonnet et relit les sorties (les print Python ne remontent pas nativement sur la sortie .NET)."
+    - "L'evaluation SAC/DDPG est reproductible a la graine 42 pres (evaluation deterministe) ; une borne declaree (+/- 5 sur la moyenne, +/- 15 sur l'ecart-type) absorbe la derive float GPU de l'entrainement."
+    - "La figure de la mini-experience est produite par matplotlib (backend Agg) en SVG et affichee par le formateur PlotSvg (image/svg+xml), comme sur le jumeau RL-06."

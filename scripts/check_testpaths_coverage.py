@@ -365,6 +365,15 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # Search ne les importait. Joués jusqu'ici par `search-mgs-tsp-tests.yml`
     # (cible-dossier, sans entrée ici), ils rejoignent la jambe sudoku et y
     # sont déclarés dans la PR qui les déplace.
+    # #26242 volet 3 : `test_rule_purity.py` (26 tests) rejoint la jambe sudoku
+    # dans la PR qui l'ajoute (#30974). Sa déclaration avait été différée parce
+    # que CE fichier était alors tenu par la PR ouverte #30958 ; celle-ci a
+    # fusionné le 2026-12-07, l'écart se referme ici. Plancher mesuré sur les
+    # neuf cibles : 323.
+    # Reste dû et non traité ici : `test_recipe_language.py` (40 tests) est joué
+    # par la jambe depuis #26242 étape 1 mais toujours absent de cette liste
+    # (déclaration différée, #29450 tenait le fichier) -- écart de déclaration
+    # à refermer par la lane qui porte cette étape.
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
@@ -373,6 +382,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_budget_curve.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_search.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_rule_purity.py",
     ],
     # geometry-tests.yml : dir entier (issue #23359) — 13 tests Z3/sympy du
     # pont réel real_geometry_bridge.py

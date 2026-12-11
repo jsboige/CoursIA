@@ -1793,8 +1793,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "7492bfa",
-    "executed_at": "2026-11-22T02:04:38+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -1812,17 +1812,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 8,
+        "revisions": 9,
         "authors": 1,
         "first_commit": "2026-10-17",
-        "span_days": 36
+        "span_days": 54
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-22",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17545, #27821",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 38,
     "cells_code": 12,
     "cells_markdown": 26,
@@ -1865,8 +1865,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "b9b42f2",
-    "executed_at": "2026-12-02T13:54:03+01:00",
+    "last_success_sha": "20055b0",
+    "executed_at": "2026-12-10T00:50:35+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -1882,17 +1882,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 2,
         "first_commit": "2026-11-21",
-        "span_days": 11
+        "span_days": 19
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-02",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige+myia-po-2023@gmail.com",
-    "issue_pr_associee": "#29739, #29748",
+    "issue_pr_associee": "#29739, #31277",
     "cells_total": 28,
     "cells_code": 9,
     "cells_markdown": 19,
@@ -1935,8 +1935,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "a7368a5",
-    "executed_at": "2026-12-05T06:18:44+01:00",
+    "last_success_sha": "20055b0",
+    "executed_at": "2026-12-10T00:50:35+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -1952,17 +1952,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 6,
+        "revisions": 7,
         "authors": 2,
         "first_commit": "2026-11-18",
-        "span_days": 17
+        "span_days": 22
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-05",
-    "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#11703, #30364",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige+myia-po-2023@gmail.com",
+    "issue_pr_associee": "#29739, #31277",
     "cells_total": 29,
     "cells_code": 9,
     "cells_markdown": 20,
@@ -2005,8 +2005,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "b9b42f2",
-    "executed_at": "2026-12-02T13:54:03+01:00",
+    "last_success_sha": "20055b0",
+    "executed_at": "2026-12-10T00:50:35+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -2020,19 +2020,19 @@
         "external": []
       },
       "creation": {
-        "class": "LIGHT",
+        "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 2,
+        "revisions": 3,
         "authors": 2,
         "first_commit": "2026-11-23",
-        "span_days": 9
+        "span_days": 17
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-02",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige+myia-po-2023@gmail.com",
-    "issue_pr_associee": "#29739, #29748",
+    "issue_pr_associee": "#29739, #31277",
     "cells_total": 28,
     "cells_code": 9,
     "cells_markdown": 19,
@@ -3262,47 +3262,47 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "680869ae2bd65d9329a13b08a1dee2fb6e1a627b665d5be4639e4830495a286b",
+      "code_sha": "9e0b99bddf8f52a3003c3df99aaf1f3c6746c30001f45f4214cc94c40b8abae7",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "dddcc5b",
-    "executed_at": "2026-12-06T01:08:40+01:00",
+    "last_success_sha": "33d9340",
+    "executed_at": "2026-12-10T00:17:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 13.0,
-        "cells_timed": 20,
-        "cells_code": 22,
-        "coverage": "PARTIAL",
+        "wall_seconds": 4.4,
+        "cells_timed": 25,
+        "cells_code": 25,
+        "coverage": "FULL",
         "external": [
           "wsl"
         ]
       },
       "creation": {
-        "class": "MODERATE",
+        "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 11,
+        "revisions": 12,
         "authors": 2,
         "first_commit": "2026-08-23",
-        "span_days": 105
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-06",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#27750, #30251",
-    "cells_total": 73,
-    "cells_code": 22,
-    "cells_markdown": 50,
-    "cells_with_outputs": 18,
+    "issue_pr_associee": "#31240, #31390",
+    "cells_total": 82,
+    "cells_code": 25,
+    "cells_markdown": 56,
+    "cells_with_outputs": 21,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -3407,8 +3407,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "2451404",
-    "executed_at": "2026-12-05T23:00:27+01:00",
+    "last_success_sha": "1c969ad",
+    "executed_at": "2026-12-10T06:47:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -3424,17 +3424,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 10,
+        "revisions": 11,
         "authors": 1,
         "first_commit": "2026-08-23",
-        "span_days": 104
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-05",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29329, #30595",
+    "issue_pr_associee": "#31371",
     "cells_total": 36,
     "cells_code": 14,
     "cells_markdown": 22,
@@ -3475,8 +3475,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "cfe8046",
-    "executed_at": "2026-11-27T23:36:20+01:00",
+    "last_success_sha": "1c969ad",
+    "executed_at": "2026-12-10T06:47:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -3492,17 +3492,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 10,
+        "revisions": 11,
         "authors": 2,
         "first_commit": "2026-08-23",
-        "span_days": 96
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-27",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#28800, #28801",
+    "issue_pr_associee": "#31371",
     "cells_total": 34,
     "cells_code": 14,
     "cells_markdown": 20,
@@ -5176,31 +5176,31 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "d441a186577c95d4aab0a62a5de1211a2eab2753f40f225e139107965cd573e9",
+      "code_sha": "0bc77f517860ef3440be598057d26b5f827e5717faf8f43140cc0756a935c9e7",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "967c7e4",
-    "executed_at": "2026-12-09T16:42:39+01:00",
+    "last_success_sha": "52a5455",
+    "executed_at": "2026-12-09T20:31:32+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 12.8,
-        "cells_timed": 22,
-        "cells_code": 22,
+        "wall_seconds": 10.2,
+        "cells_timed": 23,
+        "cells_code": 23,
         "coverage": "FULL",
         "external": []
       },
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 22,
+        "revisions": 23,
         "authors": 4,
         "first_commit": "2026-08-23",
         "span_days": 108
@@ -5209,11 +5209,11 @@
     "capability_contracts": [],
     "owner_logique": "po-2024",
     "last_validation": "2026-12-09",
-    "last_validator": "jsboige+myia-po-2023@gmail.com",
-    "issue_pr_associee": "#27338, #31249",
-    "cells_total": 57,
-    "cells_code": 22,
-    "cells_markdown": 35,
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31342, #31355",
+    "cells_total": 60,
+    "cells_code": 23,
+    "cells_markdown": 37,
     "cells_with_outputs": 14,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -5595,8 +5595,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "b7ad86f",
-    "executed_at": "2026-12-05T21:02:37+01:00",
+    "last_success_sha": "aedb70b",
+    "executed_at": "2026-12-09T20:26:48+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -5612,17 +5612,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 3,
+        "revisions": 4,
         "authors": 3,
         "first_commit": "2026-11-24",
-        "span_days": 11
+        "span_days": 15
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-05",
-    "last_validator": "jsboige+myia-po-2023@gmail.com",
-    "issue_pr_associee": "#30244, #30480",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31365, #31366",
     "cells_total": 41,
     "cells_code": 18,
     "cells_markdown": 23,
@@ -5663,8 +5663,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "59aaee6",
-    "executed_at": "2026-12-01T12:44:29+01:00",
+    "last_success_sha": "aedb70b",
+    "executed_at": "2026-12-09T20:26:48+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -5680,17 +5680,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 12,
+        "revisions": 13,
         "authors": 2,
         "first_commit": "2026-09-05",
-        "span_days": 87
+        "span_days": 95
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#15615, #28967",
+    "issue_pr_associee": "#31365, #31366",
     "cells_total": 41,
     "cells_code": 18,
     "cells_markdown": 23,
@@ -7496,44 +7496,44 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "e848d0db43d963446d582749cc81d2b3bc6fa526ccc3316be6a9eb5c22185c97",
+      "code_sha": "3f613f0fd8947361ba3155fde110b8ba8c3e9696e019e57b35ad3ddf484df41f",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "9409421",
-    "executed_at": "2026-11-29T01:13:54+01:00",
+    "last_success_sha": "33d9340",
+    "executed_at": "2026-12-10T00:17:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 0.7,
-        "cells_timed": 12,
-        "cells_code": 12,
+        "wall_seconds": 0.6,
+        "cells_timed": 13,
+        "cells_code": 13,
         "coverage": "FULL",
         "external": []
       },
       "creation": {
-        "class": "MODERATE",
+        "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 11,
+        "revisions": 12,
         "authors": 2,
         "first_commit": "2026-08-23",
-        "span_days": 98
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-29",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19274, #28942",
-    "cells_total": 38,
-    "cells_code": 12,
-    "cells_markdown": 26,
+    "issue_pr_associee": "#31240, #31390",
+    "cells_total": 41,
+    "cells_code": 13,
+    "cells_markdown": 28,
     "cells_with_outputs": 9,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -7564,41 +7564,41 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "e79b0aff76ca0178e21ed6b5b80b4245cff88d15b5294f06ec785802d1effa53",
+      "code_sha": "0c1debc90971ad011918a0379c9d13fa271e45960dc4647de292690f658a52bb",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "9409421",
-    "executed_at": "2026-11-29T01:13:54+01:00",
+    "last_success_sha": "bd579b8",
+    "executed_at": "2026-12-09T22:49:32+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
       "schema": 1,
       "execution": {
-        "class": "UNKNOWN",
-        "wall_seconds": null,
-        "cells_timed": 0,
+        "class": "LIGHT",
+        "wall_seconds": 13.6,
+        "cells_timed": 12,
         "cells_code": 12,
-        "coverage": "NONE",
+        "coverage": "FULL",
         "external": []
       },
       "creation": {
-        "class": "LIGHT",
+        "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 2,
+        "revisions": 3,
         "authors": 2,
         "first_commit": "2026-11-24",
-        "span_days": 5
+        "span_days": 15
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-29",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19274, #28942",
+    "issue_pr_associee": "#31360, #31364",
     "cells_total": 38,
     "cells_code": 12,
     "cells_markdown": 26,
@@ -9345,8 +9345,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "59aaee6",
-    "executed_at": "2026-12-01T12:44:29+01:00",
+    "last_success_sha": "eb0214b",
+    "executed_at": "2026-12-10T03:45:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -9362,20 +9362,20 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 25,
+        "revisions": 26,
         "authors": 2,
         "first_commit": "2026-07-07",
-        "span_days": 147
+        "span_days": 156
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#15615, #28967",
-    "cells_total": 28,
+    "issue_pr_associee": "#19274, #31285",
+    "cells_total": 29,
     "cells_code": 10,
-    "cells_markdown": 18,
+    "cells_markdown": 19,
     "cells_with_outputs": 10,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -9413,8 +9413,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "53083b1",
-    "executed_at": "2026-11-23T21:02:53+01:00",
+    "last_success_sha": "eb0214b",
+    "executed_at": "2026-12-10T03:45:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -9430,20 +9430,20 @@
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 37,
+        "revisions": 38,
         "authors": 2,
         "first_commit": "2026-01-31",
-        "span_days": 296
+        "span_days": 313
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-23",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19274, #28217",
-    "cells_total": 35,
+    "issue_pr_associee": "#19274, #31285",
+    "cells_total": 36,
     "cells_code": 12,
-    "cells_markdown": 23,
+    "cells_markdown": 24,
     "cells_with_outputs": 4,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -10299,8 +10299,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "495a0b9",
-    "executed_at": "2026-11-29T16:40:10+01:00",
+    "last_success_sha": "eb0214b",
+    "executed_at": "2026-12-10T03:45:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -10316,20 +10316,20 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 14,
+        "revisions": 15,
         "authors": 2,
         "first_commit": "2026-07-07",
-        "span_days": 145
+        "span_days": 156
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-29",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#16231, #28455",
-    "cells_total": 30,
+    "issue_pr_associee": "#19274, #31285",
+    "cells_total": 31,
     "cells_code": 12,
-    "cells_markdown": 18,
+    "cells_markdown": 19,
     "cells_with_outputs": 12,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -10367,8 +10367,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "a0613af",
-    "executed_at": "2026-11-17T05:42:38+01:00",
+    "last_success_sha": "eb0214b",
+    "executed_at": "2026-12-10T03:45:43+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -10384,20 +10384,20 @@
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 46,
+        "revisions": 47,
         "authors": 3,
         "first_commit": "2026-01-31",
-        "span_days": 290
+        "span_days": 313
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-17",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26649, #26684",
-    "cells_total": 52,
+    "issue_pr_associee": "#19274, #31285",
+    "cells_total": 53,
     "cells_code": 19,
-    "cells_markdown": 33,
+    "cells_markdown": 34,
     "cells_with_outputs": 17,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -10843,8 +10843,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "551a3c4",
-    "executed_at": "2026-11-14T18:02:17+01:00",
+    "last_success_sha": "1c969ad",
+    "executed_at": "2026-12-10T06:47:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -10862,17 +10862,17 @@
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 46,
+        "revisions": 47,
         "authors": 1,
         "first_commit": "2026-01-31",
-        "span_days": 287
+        "span_days": 313
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-14",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26284",
+    "issue_pr_associee": "#31371",
     "cells_total": 51,
     "cells_code": 20,
     "cells_markdown": 31,
@@ -10981,8 +10981,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "86c5e5e",
-    "executed_at": "2026-12-04T19:45:13+01:00",
+    "last_success_sha": "1c969ad",
+    "executed_at": "2026-12-10T06:47:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -10998,17 +10998,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 33,
+        "revisions": 34,
         "authors": 2,
         "first_commit": "2026-01-31",
-        "span_days": 307
+        "span_days": 313
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-04",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17284, #29849",
+    "issue_pr_associee": "#31371",
     "cells_total": 58,
     "cells_code": 21,
     "cells_markdown": 37,
@@ -14273,8 +14273,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "28da728",
-    "executed_at": "2026-12-07T23:40:42+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -14292,17 +14292,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-11-14",
-        "span_days": 23
+        "span_days": 26
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#27070, #27119",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 25,
     "cells_code": 9,
     "cells_markdown": 16,
@@ -21268,22 +21268,22 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "f4ff2035654e686a9f63bda3c6656ef92a8f189304cee409bf9168fe46b580a5",
+      "code_sha": "9d1759a4745b6d7ca10044be162843c4ae66cdf9bb54adb180b754eb77487980",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "22ff04e",
-    "executed_at": "2026-12-09T02:28:37+01:00",
+    "last_success_sha": "fcf81fe",
+    "executed_at": "2026-12-10T00:32:08+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "1h",
     "resource_cost": {
       "schema": 1,
       "execution": {
-        "class": "VERY_HEAVY",
-        "wall_seconds": 16509.1,
+        "class": "HEAVY",
+        "wall_seconds": 1751.3,
         "cells_timed": 20,
         "cells_code": 20,
         "coverage": "FULL",
@@ -21295,17 +21295,17 @@
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 44,
+        "revisions": 45,
         "authors": 4,
         "first_commit": "2026-05-18",
-        "span_days": 205
+        "span_days": 206
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#31179, #31226",
+    "issue_pr_associee": "#31268, #31328",
     "cells_total": 44,
     "cells_code": 20,
     "cells_markdown": 24,
@@ -50103,8 +50103,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "df9c8c7",
-    "executed_at": "2026-12-06T01:24:48+01:00",
+    "last_success_sha": "bb46895",
+    "executed_at": "2026-12-10T06:35:46+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -50120,17 +50120,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 10,
-        "authors": 2,
+        "revisions": 11,
+        "authors": 3,
         "first_commit": "2026-08-24",
-        "span_days": 104
+        "span_days": 108
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-06",
-    "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30591, #30604",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige+myia-po-2023@gmail.com",
+    "issue_pr_associee": "#29786, #31260",
     "cells_total": 26,
     "cells_code": 9,
     "cells_markdown": 17,
@@ -53426,22 +53426,22 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "b0fb76843d7a110e4bea8b163fd2d4783f1c959dac5349ecdf5052084e94e4d9",
+      "code_sha": "e6751f86035c8e6b536b48ae7953936e72097f511438e5b4be58dd848181b176",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "6b9cdc4",
-    "executed_at": "2026-12-09T13:06:49+01:00",
+    "last_success_sha": "31097a9",
+    "executed_at": "2026-12-10T07:42:26+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "HEAVY",
-        "wall_seconds": 658.9,
+        "wall_seconds": 2349.0,
         "cells_timed": 14,
         "cells_code": 14,
         "coverage": "FULL",
@@ -53450,17 +53450,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 8,
+        "revisions": 9,
         "authors": 1,
         "first_commit": "2026-11-24",
-        "span_days": 15
+        "span_days": 16
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30410, #30425",
+    "issue_pr_associee": "#20463, #30191",
     "cells_total": 42,
     "cells_code": 14,
     "cells_markdown": 28,
@@ -66915,7 +66915,7 @@
     "pedagogical_role": "",
     "maturity": "BETA",
     "editorial": "BETA",
-    "reproducibility": "EXECUTED",
+    "reproducibility": "REPRODUCED",
     "scientific_review": "UNASSESSED",
     "scientific_review_stale": false,
     "scientific_review_detail": {
@@ -66928,8 +66928,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "c94df9d",
-    "executed_at": "2026-12-08T23:32:32+01:00",
+    "last_success_sha": "442bc00",
+    "executed_at": "2026-12-10T19:45:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -66943,19 +66943,19 @@
         "external": []
       },
       "creation": {
-        "class": "LIGHT",
+        "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 2,
+        "revisions": 3,
         "authors": 1,
         "first_commit": "2026-12-06",
-        "span_days": 2
+        "span_days": 4
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-08",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#23530, #31241",
+    "issue_pr_associee": "#17692, #31413",
     "cells_total": 40,
     "cells_code": 13,
     "cells_markdown": 27,
@@ -66986,7 +66986,7 @@
     "pedagogical_role": "",
     "maturity": "BETA",
     "editorial": "BETA",
-    "reproducibility": "EXECUTED",
+    "reproducibility": "REPRODUCED",
     "scientific_review": "UNASSESSED",
     "scientific_review_stale": false,
     "scientific_review_detail": {
@@ -66999,8 +66999,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "c6980b9",
-    "executed_at": "2026-12-06T14:37:10+01:00",
+    "last_success_sha": "442bc00",
+    "executed_at": "2026-12-10T19:45:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -67016,17 +67016,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 8,
+        "revisions": 9,
         "authors": 1,
         "first_commit": "2026-09-24",
-        "span_days": 73
+        "span_days": 77
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-06",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26080, #30703",
+    "issue_pr_associee": "#17692, #31413",
     "cells_total": 40,
     "cells_code": 12,
     "cells_markdown": 28,
@@ -77362,6 +77362,76 @@
     "executable_locally": true
   },
   {
+    "path": "ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb",
+    "title": "ML-07c — Sona : le recommandeur génératif mono-modèle, à l'échelle de la production",
+    "serie": "ML",
+    "sous_serie": "ML.Net",
+    "sous_serie_path": "ML.Net",
+    "sous_serie_levels": [
+      "ML.Net"
+    ],
+    "kernel": ".NET (C#)",
+    "technology": ".NET (C#)",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "DRAFT",
+    "editorial": "DRAFT",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "f955b32b6fe09e169d830fba2245574ecb60bfde3fed9dd6a1846c2b64393f6b",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "605cb7e",
+    "executed_at": "2026-12-09T20:15:52+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 2.2,
+        "cells_timed": 8,
+        "cells_code": 8,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2023",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31359",
+    "cells_total": 25,
+    "cells_code": 8,
+    "cells_markdown": 17,
+    "cells_with_outputs": 8,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb",
     "title": "ML-07c — Sona : le recommandeur génératif mono-modèle, à l'échelle de la production",
     "serie": "ML",
@@ -77392,8 +77462,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "5003b14",
-    "executed_at": "2026-12-02T22:15:47+01:00",
+    "last_success_sha": "605cb7e",
+    "executed_at": "2026-12-09T20:15:52+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -77409,17 +77479,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 3,
+        "revisions": 4,
         "authors": 2,
         "first_commit": "2026-11-24",
-        "span_days": 8
+        "span_days": 15
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-02",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29164, #29690",
+    "issue_pr_associee": "#31359",
     "cells_total": 25,
     "cells_code": 8,
     "cells_markdown": 17,
@@ -78074,7 +78144,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Prérequis : aucun hors Python — le carnet est auto-contenu (P1). Outillage : spaCy + modèle français `fr_core_news_sm` téléchargé par l'étudiant, dont il doit lire les sorties (MORPH, ents, arcs) (O3). Autonomie : les trois exercices sont des analyses sur le corpus (lemme le plus polymorphe, sujets elliptiques, recherche par étiquette), pas des implémentations (A2). Niveau D2 = max(1, 2). Recherche R1 : le §7 « Analyse d'erreurs — mesurer contre un jeu d'or » construit un protocole d'évaluation annoté, réutilisable ; aucune question ouverte n'est posée.",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78142,7 +78212,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les probabilités conditionnelles, MLE et perplexité sont des notions de licence (P2). Les exercices 'Vocabulaire et OOV', 'Lissage add-k' et 'Courbe de perplexité jusqu’à n=4' adaptent des formules et orchestrent les modèles sur un protocole fourni (A2). La courbe de perplexité et les comptes de zéros construisent un instrument de mesure réutilisable ; le test ne sélectionne pas un hyperparamètre de généralisation (R1). Les calculs pédagogiques sont C# et les vraies API NLTK sont invoquées via Python.NET ; CPython/NLTK et la ressource française constituent un outillage tiers (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78210,7 +78280,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les probabilités conditionnelles, MLE et perplexité sont des notions de licence (P2). Les exercices 'Vocabulaire et OOV', 'Lissage add-k' et 'Courbe de perplexité jusqu’à n=4' adaptent des formules et orchestrent les modèles sur un protocole fourni (A2). La courbe de perplexité et les comptes de zéros construisent un instrument de mesure réutilisable ; le test ne sélectionne pas un hyperparamètre de généralisation (R1). Les vraies API NLTK MLE/Laplace/KneserNey et la ressource française punkt_tab doivent être installées et interprétées (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78278,7 +78348,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Prérequis : le carnet déclare « Python 3.10+, NumPy, scikit-learn » et un prérequis hors série (TAL/entités nommées) ; le formalisme CRF, le forward-backward et la descente de gradient sont hors du programme de la série (P3). Outillage : sklearn-crfsuite et seqeval comme témoins, API à maîtriser (O2). Autonomie : le CRF linéaire de zéro (scores, forward/backward, Viterbi, NLL, gradient) est à implémenter et vérifié numériquement (A3). Niveau D3 = max(3, 3). Recherche R2 : le §8 « Ablation mesurée — quelle famille de caractéristiques porte le CRF ? » pose une question falsifiable dont le verdict n'est pas connu d'avance, et le témoin §7 (sklearn-crfsuite) fournit l'étalon externe.",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78346,7 +78416,7 @@
     "difficulte": "D3",
     "recherche": "R1",
     "qualification_justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). Les trois calculs de parsing restent C# ; Python.NET/CPython et NLTK ajoutent l'outillage tiers nécessaire au vrai témoin (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78414,7 +78484,7 @@
     "difficulte": "D3",
     "recherche": "R1",
     "qualification_justification": "CFG, CNF, PCFG et treebank introduisent le formalisme grammatical hors série (P3). CYK, Viterbi et inside sont expliqués et les exercices lissent les productions, comptent les dérivations et construisent un protocole de réestimation sur la phrase ambiguë (A3). Le témoin NLTK et les probabilités rationnelles vérifient la concordance sur un corpus fixé ; ce contrôle est un instrument réutilisable (R1). NLTK PCFG et les parseurs de référence sont réellement configurés et interprétés (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78482,7 +78552,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). Forward/Viterbi sont C# ; Python.NET et CPython donnent accès aux vrais témoins hmmlearn/NLTK et ajoutent une configuration tierce (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78550,7 +78620,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78618,7 +78688,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Le corpus de huit documents est auto-contenu ; TF-IDF, BM25 et Recall@k sont construits devant le lecteur (P1). Les exercices adaptent l'idf, la contribution BM25 et le calcul du rappel, avec vérification sur des cas chiffrés (A2). Les requêtes annotées et Recall@3 forment un instrument réutilisable pour comparer les classements sur ce corpus ; aucune question ouverte n'est revendiquée (R1). Les comptages, pondérations, classements et métriques sont calculés avec les outils C# standard ; aucun moteur externe supplémentaire n'est requis (O1).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78634,8 +78704,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "28dfbde",
-    "executed_at": "2026-12-07T01:59:10+01:00",
+    "last_success_sha": "7bdd742",
+    "executed_at": "2026-12-10T02:33:25+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -78651,17 +78721,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 5,
+        "revisions": 6,
         "authors": 1,
         "first_commit": "2026-11-14",
-        "span_days": 23
+        "span_days": 26
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#13410, #30666",
+    "issue_pr_associee": "#31002",
     "cells_total": 48,
     "cells_code": 16,
     "cells_markdown": 32,
@@ -78686,7 +78756,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Le corpus de huit documents est auto-contenu ; TF-IDF, BM25 et Recall@k sont construits devant le lecteur (P1). Les exercices adaptent l'idf, la contribution BM25 et le calcul du rappel, avec vérification sur des cas chiffrés (A2). Les requêtes annotées et Recall@3 forment un instrument réutilisable pour comparer les classements sur ce corpus ; aucune question ouverte n'est revendiquée (R1). Les calculs utilisent Python/NumPy et Matplotlib, sans paquet du domaine à configurer (O1).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78702,8 +78772,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "1838f90",
-    "executed_at": "2026-11-21T02:50:34+01:00",
+    "last_success_sha": "7bdd742",
+    "executed_at": "2026-12-10T02:33:25+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -78719,17 +78789,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 7,
+        "revisions": 8,
         "authors": 1,
         "first_commit": "2026-10-28",
-        "span_days": 24
+        "span_days": 43
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-11-21",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#27338, #27372",
+    "issue_pr_associee": "#31002",
     "cells_total": 34,
     "cells_code": 14,
     "cells_markdown": 20,
@@ -78754,7 +78824,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les matrices, la SVD, PPMI et le cosinus requièrent l'algèbre linéaire et les probabilités de licence (P2). Les exercices 'une co-occurrence', 'une valeur de PPMI' et 'les plus proches' adaptent des comptages et formules fournis avec vérifications (A2). La section 'Mesurer le gain' constitue un instrument de similarité réutilisable sur un corpus fixé (R1). MathNet.Numerics réalise la vraie SVD et doit être appelé puis interprété, les autres calculs restant pédagogiques C# (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78770,8 +78840,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "b8841e3",
-    "executed_at": "2026-12-07T01:55:47+01:00",
+    "last_success_sha": "7bdd742",
+    "executed_at": "2026-12-10T02:33:25+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -78787,17 +78857,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-11-15",
-        "span_days": 22
+        "span_days": 25
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#13410, #30661",
+    "issue_pr_associee": "#31002",
     "cells_total": 31,
     "cells_code": 11,
     "cells_markdown": 20,
@@ -78822,7 +78892,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les matrices, la SVD, PPMI et le cosinus requièrent l'algèbre linéaire et les probabilités de licence (P2). Les exercices 'une co-occurrence', 'une valeur de PPMI' et 'les plus proches' adaptent des comptages et formules fournis avec vérifications (A2). La section 'Mesurer le gain' constitue un instrument de similarité réutilisable sur un corpus fixé (R1). NumPy fournit la SVD ; aucun paquet du domaine ne doit être configuré (O1).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78838,8 +78908,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "db71ef8",
-    "executed_at": "2026-12-09T13:26:41+01:00",
+    "last_success_sha": "7bdd742",
+    "executed_at": "2026-12-10T02:33:25+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -78855,17 +78925,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 5,
+        "revisions": 6,
         "authors": 2,
         "first_commit": "2026-10-30",
-        "span_days": 40
+        "span_days": 41
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30268, #31184",
+    "issue_pr_associee": "#31002",
     "cells_total": 22,
     "cells_code": 11,
     "cells_markdown": 11,
@@ -78890,7 +78960,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Le carnet 07, l'algèbre linéaire et la descente de gradient sont les prérequis (P2). Les exercices 'Vérifier le gradient skip-gram', 'Échantillonnage pondéré' et 'Rareté et stabilité' construisent une vérification numérique, un sampler et une mesure de stabilité (A3). Les voisinages appris et leur confrontation à l'espace SVD font l'objet de mesures, avec prudence sur les rotations et les graines (R2). Les modèles, gradients et sampler sont C# ; MathNet.Numerics fournit les primitives numériques et la SVD de comparaison (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -78958,7 +79028,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Le carnet 07, l'algèbre linéaire et la descente de gradient sont les prérequis (P2). Les exercices 'Vérifier le gradient skip-gram', 'Échantillonnage pondéré' et 'Rareté et stabilité' construisent une vérification numérique, un sampler et une mesure de stabilité (A3). Les voisinages appris et leur confrontation à l'espace SVD font l'objet de mesures, avec prudence sur les rotations et les graines (R2). NumPy et Matplotlib suffisent aux calculs pédagogiques et aux figures (O1).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79026,7 +79096,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Le carnet 08, les vecteurs et la descente de gradient sont requis (P2). Les exercices 'Vérifier le gradient de sortie', 'Couverture OOV' et 'Coût du vocabulaire de sous-mots' demandent une vérification numérique et des métriques calculées sur plusieurs cas (A3). La section 'généraliser aux mots OOV' mesure les voisinages et la couverture des fragments ; la comparaison 08/09 est explicitement non appariée et ne prouve pas seule un gain causal (R2). Le modèle de sous-mots et son gradient sont C# ; MathNet.Numerics fournit les primitives numériques sans prétendre au moteur fastText de production (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79094,7 +79164,7 @@
     "difficulte": "D3",
     "recherche": "R2",
     "qualification_justification": "Le carnet 08, les vecteurs et la descente de gradient sont requis (P2). Les exercices 'Vérifier le gradient de sortie', 'Couverture OOV' et 'Coût du vocabulaire de sous-mots' demandent une vérification numérique et des métriques calculées sur plusieurs cas (A3). La section 'généraliser aux mots OOV' mesure les voisinages et la couverture des fragments ; la comparaison 08/09 est explicitement non appariée et ne prouve pas seule un gain causal (R2). NumPy et Matplotlib suffisent à la variante pédagogique sans hachage ni vecteur atomique ajouté (O1).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79162,7 +79232,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les trois exercices 'Bernoulli', 'expliquer un score' et 'mots vides' adaptent des formules données et les vérifient sur des fixtures (A2). Bayes, MLE, logarithmes et le carnet 02 forment les prérequis de licence (P2). Le contrôle scikit-learn et le balayage d'alpha construisent un instrument de vérification sur huit documents ; ils ne constituent pas une question ouverte (R1). Les comptages et scores sont calculés en C# ; Python.NET et CPython/scikit-learn sont à configurer pour le témoin externe (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79230,7 +79300,7 @@
     "difficulte": "D2",
     "recherche": "R1",
     "qualification_justification": "Les trois exercices 'Bernoulli', 'expliquer un score' et 'mots vides' adaptent des formules données et les vérifient sur des fixtures (A2). Bayes, MLE, logarithmes et le carnet 02 forment les prérequis de licence (P2). Le contrôle scikit-learn et le balayage d'alpha construisent un instrument de vérification sur huit documents ; ils ne constituent pas une question ouverte (R1). scikit-learn CountVectorizer et MultinomialNB sont réellement invoqués comme témoins (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79298,7 +79368,7 @@
     "difficulte": "D4",
     "recherche": "R2",
     "qualification_justification": "Le softmax, la cross-entropy et l'optimisation régularisée mobilisent un formalisme avancé (P3). Les exercices 'Mini-lots', 'Banc déséquilibré' et 'Bigrammes et régularisation' demandent de construire puis mesurer des variantes dont l'effet sur les rappels et la courbe L2 n'est pas fixé d'avance (A4). Le balayage sur le banc synthétique pose une question falsifiable ; la comparaison sklearn n'établit pas un optimum commun (R2). MathNet fournit les primitives ; le modèle et les gradients sont C#. Python.NET/CPython/scikit-learn forment un outillage tiers supplémentaire pour le juge extérieur (O3).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -79366,7 +79436,7 @@
     "difficulte": "D4",
     "recherche": "R2",
     "qualification_justification": "Le softmax, la cross-entropy et l'optimisation régularisée mobilisent un formalisme avancé (P3). Les exercices 'Mini-lots', 'Banc déséquilibré' et 'Bigrammes et régularisation' demandent de construire puis mesurer des variantes dont l'effet sur les rappels et la courbe L2 n'est pas fixé d'avance (A4). Le balayage sur le banc synthétique pose une question falsifiable ; la comparaison sklearn n'établit pas un optimum commun (R2). NumPy effectue l'optimisation manuelle ; scikit-learn est le juge extérieur à configurer (O2).",
-    "pedagogical_role": "",
+    "pedagogical_role": "open_subject",
     "maturity": "BETA",
     "editorial": "BETA",
     "reproducibility": "EXECUTED",
@@ -81047,6 +81117,76 @@
     "executable_locally": true
   },
   {
+    "path": "Probas/Causalite/Causalite-01-Calcul-Do-CSharp.ipynb",
+    "title": "Du graphe causal au do-calculus — le pont entre les quatre séries causales (C#)",
+    "serie": "Probas",
+    "sous_serie": "Causalite",
+    "sous_serie_path": "Causalite",
+    "sous_serie_levels": [
+      "Causalite"
+    ],
+    "kernel": ".NET (C#)",
+    "technology": ".NET (C#)",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "936a1dbbdc244edf9e016cdde07926501683d9b4ea398c4dedc6e662aec51a8c",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "d6c19f4",
+    "executed_at": "2026-12-09T23:00:16+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "45min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 15.4,
+        "cells_timed": 16,
+        "cells_code": 16,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2023",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#30791, #31391",
+    "cells_total": 49,
+    "cells_code": 16,
+    "cells_markdown": 33,
+    "cells_with_outputs": 16,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb",
     "title": "Du graphe causal au do-calculus — le pont entre les quatre séries causales",
     "serie": "Probas",
@@ -81077,8 +81217,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "fb1f444",
-    "executed_at": "2026-11-30T22:44:22+01:00",
+    "last_success_sha": "d6c19f4",
+    "executed_at": "2026-12-09T23:00:16+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -81094,17 +81234,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 15,
+        "revisions": 16,
         "authors": 1,
         "first_commit": "2026-09-23",
-        "span_days": 68
+        "span_days": 77
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-11-30",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#20298, #28305, #28489",
+    "issue_pr_associee": "#30791, #31391",
     "cells_total": 49,
     "cells_code": 16,
     "cells_markdown": 33,
@@ -84399,8 +84539,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "c94df9d",
-    "executed_at": "2026-12-08T23:32:32+01:00",
+    "last_success_sha": "b8bffad",
+    "executed_at": "2026-12-10T00:09:31+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -84416,17 +84556,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 9,
+        "revisions": 10,
         "authors": 2,
         "first_commit": "2026-10-19",
-        "span_days": 50
+        "span_days": 52
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-08",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#23530, #31241",
+    "issue_pr_associee": "#31064, #31370",
     "cells_total": 44,
     "cells_code": 13,
     "cells_markdown": 31,
@@ -98258,8 +98398,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "f9c350b",
-    "executed_at": "2026-12-07T21:50:41+01:00",
+    "last_success_sha": "a38ed35",
+    "executed_at": "2026-12-10T19:40:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -98277,17 +98417,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 16,
+        "revisions": 17,
         "authors": 2,
         "first_commit": "2026-08-16",
-        "span_days": 113
+        "span_days": 116
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#31054, #31090",
+    "issue_pr_associee": "#31362, #31408",
     "cells_total": 33,
     "cells_code": 12,
     "cells_markdown": 21,
@@ -98806,45 +98946,45 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "15765a0225042eaf2f1a73a079865ff734b6723418529d7f2670f14915d8130c",
+      "code_sha": "0f8a2ddf8257cab5454f1559cc0c5dfe2be67332166cbe3ec657c1445e2b1779",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "db887cb",
-    "executed_at": "2026-12-02T21:19:44+01:00",
+    "last_success_sha": "7434358",
+    "executed_at": "2026-12-10T02:39:35+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
-    "duree_estimee": "1h30",
+    "duree_estimee": "1h",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 8.5,
-        "cells_timed": 31,
-        "cells_code": 31,
+        "wall_seconds": 5.5,
+        "cells_timed": 21,
+        "cells_code": 21,
         "coverage": "FULL",
         "external": []
       },
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
+        "revisions": 2,
         "authors": 1,
         "first_commit": "2026-12-02",
-        "span_days": 0
+        "span_days": 8
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-02",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29148, #29896",
-    "cells_total": 79,
-    "cells_code": 31,
-    "cells_markdown": 48,
-    "cells_with_outputs": 31,
+    "issue_pr_associee": "#30042, #31221",
+    "cells_total": 55,
+    "cells_code": 21,
+    "cells_markdown": 34,
+    "cells_with_outputs": 21,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -99017,8 +99157,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "be852f1",
-    "executed_at": "2026-12-08T10:06:21+01:00",
+    "last_success_sha": "7434358",
+    "executed_at": "2026-12-10T02:39:35+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -99032,19 +99172,19 @@
         "external": []
       },
       "creation": {
-        "class": "LIGHT",
+        "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 2,
+        "revisions": 3,
         "authors": 1,
         "first_commit": "2026-12-05",
-        "span_days": 3
+        "span_days": 5
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-08",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30786, #30976",
+    "issue_pr_associee": "#30042, #31221",
     "cells_total": 33,
     "cells_code": 12,
     "cells_markdown": 21,
@@ -102113,8 +102253,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "5df9dae",
-    "executed_at": "2026-12-06T00:06:44+01:00",
+    "last_success_sha": "dd9d5fd",
+    "executed_at": "2026-12-10T01:57:52+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -102130,17 +102270,17 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
-        "authors": 1,
+        "revisions": 2,
+        "authors": 2,
         "first_commit": "2026-12-06",
-        "span_days": 0
+        "span_days": 4
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-06",
-    "last_validator": "jsboige+myia-po-2023@gmail.com",
-    "issue_pr_associee": "#29972, #30547",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#16638, #31363",
     "cells_total": 32,
     "cells_code": 10,
     "cells_markdown": 22,
@@ -103457,8 +103597,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "6e23304",
-    "executed_at": "2026-12-06T20:15:15+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -103474,17 +103614,17 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
+        "revisions": 2,
         "authors": 1,
         "first_commit": "2026-12-06",
-        "span_days": 0
+        "span_days": 4
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-06",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29533, #30518",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 39,
     "cells_code": 20,
     "cells_markdown": 19,
@@ -104126,6 +104266,148 @@
     "cells_code": 16,
     "cells_markdown": 26,
     "cells_with_outputs": 13,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+    "title": "NOMBRES-01 : divisibilité, pgcd, Euclide et primalité",
+    "serie": "SciencesCalcul",
+    "sous_serie": "Mathematiques",
+    "sous_serie_path": "Mathematiques/Nombres",
+    "sous_serie_levels": [
+      "Mathematiques",
+      "Nombres"
+    ],
+    "kernel": "Python 3",
+    "technology": "Python",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "e1bd9db2aa37c340b94ff63e0f4f8c3a5fc8f66a5fd7e4d5a376166d0f0fae74",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "9d7bcf4",
+    "executed_at": "2026-12-10T06:44:03+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "45min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 1.3,
+        "cells_timed": 15,
+        "cells_code": 15,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 2,
+        "authors": 1,
+        "first_commit": "2026-12-10",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31296, #31321",
+    "cells_total": 41,
+    "cells_code": 15,
+    "cells_markdown": 26,
+    "cells_with_outputs": 12,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+    "title": "NOMBRES-01 : divisibilité, pgcd, Euclide et primalité — version Rust",
+    "serie": "SciencesCalcul",
+    "sous_serie": "Mathematiques",
+    "sous_serie_path": "Mathematiques/Nombres",
+    "sous_serie_levels": [
+      "Mathematiques",
+      "Nombres"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "6727923d05c56542e6938424d0e7bd6869fc2ae76b3de116761468a79dd19f45",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "9d7bcf4",
+    "executed_at": "2026-12-10T06:44:03+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "45min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 13.8,
+        "cells_timed": 15,
+        "cells_code": 15,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-10",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31296, #31321",
+    "cells_total": 41,
+    "cells_code": 15,
+    "cells_markdown": 26,
+    "cells_with_outputs": 15,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -106366,8 +106648,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "ae5e0ba",
-    "executed_at": "2026-12-06T13:01:29+01:00",
+    "last_success_sha": "61ff204",
+    "executed_at": "2026-12-10T09:02:02+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -106383,21 +106665,92 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 3,
+        "revisions": 4,
         "authors": 3,
         "first_commit": "2026-11-24",
-        "span_days": 12
+        "span_days": 16
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-06",
-    "last_validator": "myia.ai.01.myia@gmail.com",
-    "issue_pr_associee": "#28764, #29851",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27842, #31346",
     "cells_total": 34,
     "cells_code": 11,
     "cells_markdown": 23,
     "cells_with_outputs": 8,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Rust.ipynb",
+    "title": "Chaînes 12 — Les boosts et l'unité une",
+    "serie": "SciencesCalcul",
+    "sous_serie": "Physique",
+    "sous_serie_path": "Physique/Chaines",
+    "sous_serie_levels": [
+      "Physique",
+      "Chaines"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "3f14277399696c71bbd6116413791b2d93b7d1ba28a77fad607aba3c3d9e47a3",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "61ff204",
+    "executed_at": "2026-12-10T09:02:02+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 21.8,
+        "cells_timed": 11,
+        "cells_code": 11,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-10",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27842, #31346",
+    "cells_total": 34,
+    "cells_code": 11,
+    "cells_markdown": 23,
+    "cells_with_outputs": 11,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -107076,8 +107429,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "ae5e0ba",
-    "executed_at": "2026-12-06T13:01:29+01:00",
+    "last_success_sha": "8d7c46c",
+    "executed_at": "2026-12-10T06:40:45+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "15min",
     "resource_cost": {
@@ -107093,17 +107446,88 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
+        "revisions": 2,
+        "authors": 2,
+        "first_commit": "2026-12-06",
+        "span_days": 4
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27842, #31312",
+    "cells_total": 17,
+    "cells_code": 4,
+    "cells_markdown": 13,
+    "cells_with_outputs": 4,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Rust.ipynb",
+    "title": "Chaînes 17 — Le cône nul comme point de départ : une quantification algébrique de la gravité",
+    "serie": "SciencesCalcul",
+    "sous_serie": "Physique",
+    "sous_serie_path": "Physique/Chaines",
+    "sous_serie_levels": [
+      "Physique",
+      "Chaines"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "DRAFT",
+    "editorial": "DRAFT",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "f47c3f1a24574ea8c761f7d5f08e99cef682e4a60781b94c68ed4fc5e91060f8",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "8d7c46c",
+    "executed_at": "2026-12-10T06:40:45+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "15min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 7.7,
+        "cells_timed": 4,
+        "cells_code": 4,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
         "revisions": 1,
         "authors": 1,
-        "first_commit": "2026-12-06",
+        "first_commit": "2026-12-10",
         "span_days": 0
       }
     },
     "capability_contracts": [],
     "owner_logique": "",
-    "last_validation": "2026-12-06",
-    "last_validator": "myia.ai.01.myia@gmail.com",
-    "issue_pr_associee": "#28764, #29851",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27842, #31312",
     "cells_total": 17,
     "cells_code": 4,
     "cells_markdown": 13,
@@ -110891,8 +111315,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "d3be245",
-    "executed_at": "2026-12-06T16:29:15+01:00",
+    "last_success_sha": "a38ed35",
+    "executed_at": "2026-12-10T19:40:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "1h30",
     "resource_cost": {
@@ -110908,17 +111332,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 2,
         "first_commit": "2026-11-24",
-        "span_days": 12
+        "span_days": 16
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-06",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29914, #30614",
+    "issue_pr_associee": "#31362, #31408",
     "cells_total": 76,
     "cells_code": 32,
     "cells_markdown": 44,
@@ -110961,8 +111385,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "c65eb53",
-    "executed_at": "2026-12-04T17:29:55+01:00",
+    "last_success_sha": "a38ed35",
+    "executed_at": "2026-12-10T19:40:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "1h",
     "resource_cost": {
@@ -110978,17 +111402,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 14,
+        "revisions": 15,
         "authors": 4,
         "first_commit": "2026-10-04",
-        "span_days": 61
+        "span_days": 67
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-04",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#14623, #28427",
+    "issue_pr_associee": "#31362, #31408",
     "cells_total": 75,
     "cells_code": 32,
     "cells_markdown": 43,
@@ -111064,6 +111488,76 @@
     "cells_markdown": 43,
     "cells_with_outputs": 30,
     "cells_without_outputs": 2,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "Search/Part1-Foundations/Search-03g-Amortir-La-Planification-Python.ipynb",
+    "title": "Search-03g · Amortir une abstraction de navigation : HPA* et champs de flux",
+    "serie": "Search",
+    "sous_serie": "Part1-Foundations",
+    "sous_serie_path": "Part1-Foundations",
+    "sous_serie_levels": [
+      "Part1-Foundations"
+    ],
+    "kernel": "Python3",
+    "technology": "Python",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "aef8bebeca683835f2eed021fcbc3f2905160bdf1dc8bdc1201dc91077aa6f6b",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "cc34b8a",
+    "executed_at": "2026-12-09T22:11:43+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "45min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "MODERATE",
+        "wall_seconds": 72.0,
+        "cells_timed": 20,
+        "cells_code": 20,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2025",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#31299, #31340",
+    "cells_total": 49,
+    "cells_code": 20,
+    "cells_markdown": 29,
+    "cells_with_outputs": 18,
+    "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
     "requires_cloud": false,
@@ -112929,8 +113423,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "d455862",
-    "executed_at": "2026-12-03T18:10:27+01:00",
+    "last_success_sha": "a38ed35",
+    "executed_at": "2026-12-10T19:40:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -112946,17 +113440,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 7,
+        "revisions": 8,
         "authors": 3,
         "first_commit": "2026-10-16",
-        "span_days": 48
+        "span_days": 55
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-03",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#27606, #30104",
+    "issue_pr_associee": "#31362, #31408",
     "cells_total": 33,
     "cells_code": 12,
     "cells_markdown": 21,
@@ -114604,45 +115098,45 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "1c85a6bc86b171f143eb7b25d30ba2096504b06fe3a75bcf7248f6a3265548d2",
+      "code_sha": "d100fc2d4d24381470fadc7755636050aab539d862d507f0656ae94e45966a95",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "221e883",
-    "executed_at": "2026-12-06T22:35:56+01:00",
+    "last_success_sha": "f8bb24e",
+    "executed_at": "2026-12-09T20:08:21+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "1h",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 5.6,
-        "cells_timed": 39,
-        "cells_code": 39,
+        "wall_seconds": 4.4,
+        "cells_timed": 40,
+        "cells_code": 40,
         "coverage": "FULL",
         "external": []
       },
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 72,
+        "revisions": 73,
         "authors": 5,
         "first_commit": "2026-03-06",
-        "span_days": 275
+        "span_days": 278
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-12-06",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30636, #30845",
-    "cells_total": 103,
-    "cells_code": 39,
-    "cells_markdown": 64,
-    "cells_with_outputs": 36,
+    "issue_pr_associee": "#30891, #31349",
+    "cells_total": 106,
+    "cells_code": 40,
+    "cells_markdown": 66,
+    "cells_with_outputs": 37,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -119877,8 +120371,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "f772557",
-    "executed_at": "2026-11-15T06:00:49+01:00",
+    "last_success_sha": "a38ed35",
+    "executed_at": "2026-12-10T19:40:36+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -119894,17 +120388,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-10-26",
-        "span_days": 20
+        "span_days": 45
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-11-15",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#25341, #25612",
+    "issue_pr_associee": "#31362, #31408",
     "cells_total": 27,
     "cells_code": 12,
     "cells_markdown": 15,
@@ -122946,6 +123440,77 @@
     "executable_locally": true
   },
   {
+    "path": "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy-Rust.ipynb",
+    "title": "MGS-23 : évolution différentielle sur Sudoku — deux moteurs Rust, quatre graines",
+    "serie": "Search",
+    "sous_serie": "Part4-Metaheuristics",
+    "sous_serie_path": "Part4-Metaheuristics/MGS-vs-mealpy",
+    "sous_serie_levels": [
+      "Part4-Metaheuristics",
+      "MGS-vs-mealpy"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "2c3a90b14e4691fd38688b7f23a311551d889f084b6455d1c4a820d4d4715c47",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "a27e3e9",
+    "executed_at": "2026-12-09T20:11:49+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "UNKNOWN",
+        "wall_seconds": null,
+        "cells_timed": 0,
+        "cells_code": 13,
+        "coverage": "NONE",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2025",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27133, #31350",
+    "cells_total": 36,
+    "cells_code": 13,
+    "cells_markdown": 23,
+    "cells_with_outputs": 13,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-23-DifferentialEvolution-vs-Mealpy.ipynb",
     "title": "MGS-23 : DifferentialEvolution MGS contre mealpy — l'écart du PSO se reproduit-il ?",
     "serie": "Search",
@@ -122977,8 +123542,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "4bd9392",
-    "executed_at": "2026-11-14T06:25:36+01:00",
+    "last_success_sha": "a27e3e9",
+    "executed_at": "2026-12-09T20:11:49+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -122994,17 +123559,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 13,
+        "revisions": 14,
         "authors": 2,
         "first_commit": "2026-08-22",
-        "span_days": 84
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-11-14",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19297, #25864",
+    "issue_pr_associee": "#27133, #31350",
     "cells_total": 36,
     "cells_code": 13,
     "cells_markdown": 23,
@@ -123301,6 +123866,77 @@
     "executable_locally": true
   },
   {
+    "path": "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb",
+    "title": "MGS-27 : ForensicBasedInvestigation — le portage Rust qui reproduit le .NET au chiffre près",
+    "serie": "Search",
+    "sous_serie": "Part4-Metaheuristics",
+    "sous_serie_path": "Part4-Metaheuristics/MGS-vs-mealpy",
+    "sous_serie_levels": [
+      "Part4-Metaheuristics",
+      "MGS-vs-mealpy"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "a11f735c4c2ced4c0c208b97a3bb7f75d3518d85095d36913aa66d9577b715fa",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "e65cc75",
+    "executed_at": "2026-12-10T03:39:57+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 40.4,
+        "cells_timed": 7,
+        "cells_code": 9,
+        "coverage": "PARTIAL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-10",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2025",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27133, #31372",
+    "cells_total": 24,
+    "cells_code": 9,
+    "cells_markdown": 15,
+    "cells_with_outputs": 6,
+    "cells_without_outputs": 3,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb",
     "title": "MGS-27 : ForensicBasedInvestigation MGS contre mealpy — la paire miroir et ses deux dérives",
     "serie": "Search",
@@ -123332,8 +123968,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "4bd9392",
-    "executed_at": "2026-11-14T06:25:36+01:00",
+    "last_success_sha": "e65cc75",
+    "executed_at": "2026-12-10T03:39:57+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -123349,17 +123985,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 12,
+        "revisions": 13,
         "authors": 2,
         "first_commit": "2026-08-23",
-        "span_days": 83
+        "span_days": 109
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-11-14",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19297, #25864",
+    "issue_pr_associee": "#27133, #31372",
     "cells_total": 23,
     "cells_code": 9,
     "cells_markdown": 14,
@@ -124292,6 +124928,76 @@
     "executable_locally": false
   },
   {
+    "path": "Search/Part5-Frontieres/Frontieres-04-CombinatorialAuctions-WDP-VCG-CSharp.ipynb",
+    "title": "Frontieres-04 — Enchères combinatoires : Winner Determination à grande échelle et audit des garanties VCG",
+    "serie": "Search",
+    "sous_serie": "Part5-Frontieres",
+    "sous_serie_path": "Part5-Frontieres",
+    "sous_serie_levels": [
+      "Part5-Frontieres"
+    ],
+    "kernel": ".NET (C#)",
+    "technology": ".NET (C#)",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "ee847fbd1062c7d159eac0e2d259176cb721cd0f4ebc038f8594dc4278e6ec1c",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "b1af3d5",
+    "executed_at": "2026-12-09T23:11:39+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "45min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 6.6,
+        "cells_timed": 18,
+        "cells_code": 18,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2025",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#26078, #31265",
+    "cells_total": 59,
+    "cells_code": 18,
+    "cells_markdown": 41,
+    "cells_with_outputs": 18,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "Search/Part5-Frontieres/Frontieres-04-CombinatorialAuctions-WDP-VCG-Python.ipynb",
     "title": "Frontieres-04 — Enchères combinatoires : Winner Determination à grande échelle et audit des garanties VCG",
     "serie": "Search",
@@ -124315,22 +125021,22 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "d7ae2d3a99922060285e151b7a02e682bff8ba606e818cecad299f85d1929231",
+      "code_sha": "5a1ebef7373b0d6c689a949cbff9c02dccaad0a4545b55c11a8552800e238d1c",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "d72a0cd",
-    "executed_at": "2026-11-29T00:39:38+01:00",
+    "last_success_sha": "b1af3d5",
+    "executed_at": "2026-12-09T23:11:39+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
       "schema": 1,
       "execution": {
         "class": "LIGHT",
-        "wall_seconds": 4.4,
+        "wall_seconds": 7.6,
         "cells_timed": 18,
         "cells_code": 18,
         "coverage": "FULL",
@@ -124339,17 +125045,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 8,
+        "revisions": 9,
         "authors": 3,
         "first_commit": "2026-08-29",
-        "span_days": 92
+        "span_days": 102
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2025",
-    "last_validation": "2026-11-29",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#24183, #25262",
+    "issue_pr_associee": "#26078, #31265",
     "cells_total": 59,
     "cells_code": 18,
     "cells_markdown": 41,
@@ -129267,8 +129973,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "4f503ae",
-    "executed_at": "2026-12-01T02:31:08+01:00",
+    "last_success_sha": "8873cb1",
+    "executed_at": "2026-12-10T02:27:49+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -129284,20 +129990,20 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
+        "revisions": 2,
         "authors": 1,
         "first_commit": "2026-12-01",
-        "span_days": 0
+        "span_days": 9
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29175, #29374",
-    "cells_total": 28,
+    "issue_pr_associee": "#19297, #31293",
+    "cells_total": 30,
     "cells_code": 9,
-    "cells_markdown": 19,
+    "cells_markdown": 21,
     "cells_with_outputs": 9,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -129335,8 +130041,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "4f503ae",
-    "executed_at": "2026-12-01T02:31:08+01:00",
+    "last_success_sha": "8873cb1",
+    "executed_at": "2026-12-10T02:27:49+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -129352,20 +130058,20 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 3,
+        "revisions": 4,
         "authors": 1,
         "first_commit": "2026-11-20",
-        "span_days": 11
+        "span_days": 20
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29175, #29374",
-    "cells_total": 28,
+    "issue_pr_associee": "#19297, #31293",
+    "cells_total": 30,
     "cells_code": 9,
-    "cells_markdown": 19,
+    "cells_markdown": 21,
     "cells_with_outputs": 6,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -129403,8 +130109,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "35b9611",
-    "executed_at": "2026-12-01T09:22:15+01:00",
+    "last_success_sha": "8873cb1",
+    "executed_at": "2026-12-10T02:27:49+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -129420,20 +130126,20 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
+        "revisions": 2,
         "authors": 1,
         "first_commit": "2026-12-01",
-        "span_days": 0
+        "span_days": 9
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29370, #29490",
-    "cells_total": 32,
+    "issue_pr_associee": "#19297, #31293",
+    "cells_total": 34,
     "cells_code": 11,
-    "cells_markdown": 21,
+    "cells_markdown": 23,
     "cells_with_outputs": 11,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -129471,8 +130177,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "35b9611",
-    "executed_at": "2026-12-01T09:22:15+01:00",
+    "last_success_sha": "8873cb1",
+    "executed_at": "2026-12-10T02:27:49+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -129486,22 +130192,22 @@
         "external": []
       },
       "creation": {
-        "class": "LIGHT",
+        "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 2,
+        "revisions": 3,
         "authors": 1,
         "first_commit": "2026-11-30",
-        "span_days": 1
+        "span_days": 10
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2023",
-    "last_validation": "2026-12-01",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29370, #29490",
-    "cells_total": 32,
+    "issue_pr_associee": "#19297, #31293",
+    "cells_total": 34,
     "cells_code": 11,
-    "cells_markdown": 21,
+    "cells_markdown": 23,
     "cells_with_outputs": 8,
     "cells_without_outputs": 0,
     "requires_api": false,
@@ -129651,6 +130357,76 @@
     "executable_locally": true
   },
   {
+    "path": "SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-CSharp.ipynb",
+    "title": "Configuration de l'environnement formel (IKVM + Tweety, fail-loud)",
+    "serie": "SymbolicAI",
+    "sous_serie": "ArgumentAnalysis",
+    "sous_serie_path": "ArgumentAnalysis",
+    "sous_serie_levels": [
+      "ArgumentAnalysis"
+    ],
+    "kernel": ".NET (C#)",
+    "technology": ".NET (C#)",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "08d3cee3a0d9bdd7ba0f65d3af681fc47371ff0c3c1d2cd55dc7c8ebf3feda57",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "46873e1",
+    "executed_at": "2026-12-09T23:50:16+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 3.1,
+        "cells_timed": 7,
+        "cells_code": 7,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2024",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#30797, #31389",
+    "cells_total": 16,
+    "cells_code": 7,
+    "cells_markdown": 9,
+    "cells_with_outputs": 6,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb",
     "title": "Configuration de l'environnement (JVM Tweety réelle, fail-loud)",
     "serie": "SymbolicAI",
@@ -129681,8 +130457,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "d92f28b",
-    "executed_at": "2026-12-08T09:09:35+01:00",
+    "last_success_sha": "46873e1",
+    "executed_at": "2026-12-09T23:50:16+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "15min",
     "resource_cost": {
@@ -129698,21 +130474,91 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-11-09",
-        "span_days": 29
+        "span_days": 30
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-08",
+    "last_validation": "2026-12-09",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30552, #31140",
+    "issue_pr_associee": "#30797, #31389",
     "cells_total": 14,
     "cells_code": 5,
     "cells_markdown": 9,
     "cells_with_outputs": 4,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
+    "path": "SymbolicAI/ArgumentAnalysis/Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb",
+    "title": "L'entaillement vu de l'intérieur : un solveur propositionnel écrit à la main",
+    "serie": "SymbolicAI",
+    "sous_serie": "ArgumentAnalysis",
+    "sous_serie_path": "ArgumentAnalysis",
+    "sous_serie_levels": [
+      "ArgumentAnalysis"
+    ],
+    "kernel": ".NET (C#)",
+    "technology": ".NET (C#)",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "BETA",
+    "editorial": "BETA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "6f0ab9b1c9ebe5caa453ca4c797a6e59d92a5b517c8037cd2d2897596e52376d",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "46873e1",
+    "executed_at": "2026-12-09T23:50:16+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "LIGHT",
+        "wall_seconds": 4.3,
+        "cells_timed": 8,
+        "cells_code": 8,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-09",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2024",
+    "last_validation": "2026-12-09",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#30797, #31389",
+    "cells_total": 21,
+    "cells_code": 8,
+    "cells_markdown": 13,
+    "cells_with_outputs": 8,
     "cells_without_outputs": 0,
     "requires_api": false,
     "requires_gpu": false,
@@ -134570,8 +135416,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "08741c3",
-    "executed_at": "2026-11-23T21:16:11+01:00",
+    "last_success_sha": "3ede631",
+    "executed_at": "2026-12-10T06:56:46+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -134589,17 +135435,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 6,
+        "revisions": 7,
         "authors": 1,
         "first_commit": "2026-10-12",
-        "span_days": 42
+        "span_days": 59
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-23",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26056, #26381",
+    "issue_pr_associee": "#31334, #31410",
     "cells_total": 29,
     "cells_code": 10,
     "cells_markdown": 19,
@@ -135739,8 +136585,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "4789758",
-    "executed_at": "2026-12-04T04:38:36+01:00",
+    "last_success_sha": "3ede631",
+    "executed_at": "2026-12-10T06:56:46+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -135758,17 +136604,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-10-26",
-        "span_days": 39
+        "span_days": 45
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-04",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#28329, #30130",
+    "issue_pr_associee": "#31334, #31410",
     "cells_total": 30,
     "cells_code": 10,
     "cells_markdown": 20,
@@ -136544,8 +137390,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "732aee2",
-    "executed_at": "2026-12-07T20:22:10+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -136563,17 +137409,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 2,
         "first_commit": "2026-11-30",
-        "span_days": 7
+        "span_days": 10
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30144, #30201",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 44,
     "cells_code": 19,
     "cells_markdown": 25,
@@ -136617,8 +137463,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "732aee2",
-    "executed_at": "2026-12-07T20:22:10+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -136636,17 +137482,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 12,
+        "revisions": 13,
         "authors": 1,
         "first_commit": "2026-09-13",
-        "span_days": 85
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30144, #30201",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 46,
     "cells_code": 20,
     "cells_markdown": 26,
@@ -139099,8 +139945,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "08741c3",
-    "executed_at": "2026-11-23T21:16:11+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "45min",
     "resource_cost": {
@@ -139118,17 +139964,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 6,
+        "revisions": 7,
         "authors": 1,
         "first_commit": "2026-11-02",
-        "span_days": 21
+        "span_days": 38
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-23",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26056, #26381",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 62,
     "cells_code": 19,
     "cells_markdown": 43,
@@ -142707,8 +143553,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "67a16aa",
-    "executed_at": "2026-11-27T12:53:01+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -142726,17 +143572,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 13,
+        "revisions": 14,
         "authors": 2,
         "first_commit": "2026-09-13",
-        "span_days": 75
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-27",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#19297, #28479",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 27,
     "cells_code": 9,
     "cells_markdown": 18,
@@ -143139,8 +143985,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "08741c3",
-    "executed_at": "2026-11-23T21:16:11+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -143158,17 +144004,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 9,
+        "revisions": 10,
         "authors": 2,
         "first_commit": "2026-09-15",
-        "span_days": 69
+        "span_days": 86
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-23",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#26056, #26381",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 26,
     "cells_code": 8,
     "cells_markdown": 18,
@@ -143211,8 +144057,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "df2b453",
-    "executed_at": "2026-11-24T14:39:23+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -143230,17 +144076,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 7,
+        "revisions": 8,
         "authors": 1,
         "first_commit": "2026-09-26",
-        "span_days": 59
+        "span_days": 75
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-24",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#28107, #28109",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 32,
     "cells_code": 11,
     "cells_markdown": 21,
@@ -143499,8 +144345,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "06165f9",
-    "executed_at": "2026-12-04T17:55:23+01:00",
+    "last_success_sha": "3ede631",
+    "executed_at": "2026-12-10T06:56:46+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -143518,17 +144364,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 4,
+        "revisions": 5,
         "authors": 1,
         "first_commit": "2026-11-30",
-        "span_days": 4
+        "span_days": 10
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-04",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29040, #29823",
+    "issue_pr_associee": "#31334, #31410",
     "cells_total": 27,
     "cells_code": 9,
     "cells_markdown": 18,
@@ -143644,8 +144490,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "72ccbc9",
-    "executed_at": "2026-12-08T02:59:22+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -143663,17 +144509,17 @@
       "creation": {
         "class": "LIGHT",
         "history": "COMPLETE",
-        "revisions": 1,
-        "authors": 1,
+        "revisions": 2,
+        "authors": 2,
         "first_commit": "2026-12-08",
-        "span_days": 0
+        "span_days": 2
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-08",
-    "last_validator": "356426269+coursia-lane-po-2028[bot]@users.noreply.github.com",
-    "issue_pr_associee": "#30801, #31012",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 24,
     "cells_code": 9,
     "cells_markdown": 15,
@@ -143717,8 +144563,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "72ccbc9",
-    "executed_at": "2026-12-08T02:59:22+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -143736,17 +144582,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 13,
+        "revisions": 14,
         "authors": 2,
         "first_commit": "2026-09-13",
-        "span_days": 86
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-08",
-    "last_validator": "356426269+coursia-lane-po-2028[bot]@users.noreply.github.com",
-    "issue_pr_associee": "#30801, #31012",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 24,
     "cells_code": 9,
     "cells_markdown": 15,
@@ -148579,7 +149425,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Native.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb",
     "title": "Lean-24b : Confiance et preuves — quand un certificat formel trompe",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -148610,8 +149456,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "7492bfa",
-    "executed_at": "2026-11-22T02:04:38+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -148629,17 +149475,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 5,
+        "revisions": 6,
         "authors": 1,
         "first_commit": "2026-09-27",
-        "span_days": 56
+        "span_days": 74
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-22",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17545, #27821",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 31,
     "cells_code": 10,
     "cells_markdown": 21,
@@ -148652,7 +149498,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb",
     "title": "Lean-23 : ERC-20 sous Lean 4 — l'invariant de conservation prouvé",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -148683,8 +149529,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "8717da7",
-    "executed_at": "2026-12-09T07:55:37+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "15min",
     "resource_cost": {
@@ -148700,19 +149546,19 @@
         ]
       },
       "creation": {
-        "class": "MODERATE",
+        "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 11,
+        "revisions": 12,
         "authors": 1,
         "first_commit": "2026-09-13",
-        "span_days": 87
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#20844, #31271",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 21,
     "cells_code": 7,
     "cells_markdown": 14,
@@ -148756,8 +149602,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "8717da7",
-    "executed_at": "2026-12-09T07:55:37+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -148773,19 +149619,19 @@
         ]
       },
       "creation": {
-        "class": "MODERATE",
+        "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 11,
+        "revisions": 12,
         "authors": 1,
         "first_commit": "2026-09-13",
-        "span_days": 87
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#20844, #31271",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 33,
     "cells_code": 9,
     "cells_markdown": 24,
@@ -148798,7 +149644,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb",
     "title": "Lean-24 : le lake calibration_lean par ses énoncés — compagnon formel natif",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -148829,8 +149675,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "7492bfa",
-    "executed_at": "2026-11-22T02:04:38+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -148848,17 +149694,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 13,
+        "revisions": 14,
         "authors": 2,
         "first_commit": "2026-09-13",
-        "span_days": 70
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-22",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17545, #27821",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 31,
     "cells_code": 14,
     "cells_markdown": 17,
@@ -148871,7 +149717,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb",
     "title": "Lean-25 — Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -148902,8 +149748,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "7492bfa",
-    "executed_at": "2026-11-22T02:04:38+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -148921,17 +149767,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 9,
+        "revisions": 10,
         "authors": 1,
         "first_commit": "2026-09-13",
-        "span_days": 70
+        "span_days": 88
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-22",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17545, #27821",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 23,
     "cells_code": 8,
     "cells_markdown": 15,
@@ -148944,7 +149790,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb",
     "title": "Lean-34 — Calculabilité et limites : de l'arrêt aux théorèmes de Gödel",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -148968,15 +149814,15 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "77fb82085a4ee5896cbd26dab44b36d2e0ccab2b47d1cd7dc4d2d9b560185782",
+      "code_sha": "d064e65ea3fef831e2e75ea9f2bf78588916670d9b6014f1f9645254be4aeef9",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "8717da7",
-    "executed_at": "2026-12-09T07:55:37+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -148994,17 +149840,17 @@
       "creation": {
         "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 17,
+        "revisions": 19,
         "authors": 2,
         "first_commit": "2026-09-16",
-        "span_days": 84
+        "span_days": 85
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-09",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#20844, #31271",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 27,
     "cells_code": 12,
     "cells_markdown": 15,
@@ -149017,7 +149863,7 @@
     "executable_locally": false
   },
   {
-    "path": "SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb",
+    "path": "SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb",
     "title": "Lean-34b — FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable",
     "serie": "SymbolicAI",
     "sous_serie": "Lean",
@@ -149041,15 +149887,15 @@
     "scientific_review_detail": {
       "grade": "UNASSESSED",
       "stale": false,
-      "code_sha": "f68938c04ba43a879e50df2e5c2849991e1dc4fd08e4ee615d7870e8d99cbf88",
+      "code_sha": "79741c0ce8ce010b2df7eccc7eae74a679a91e3264948e14b0a287f01a5791e1",
       "reviewed_code_sha": "",
       "reviewed_by": "",
       "peer": false,
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "7492bfa",
-    "executed_at": "2026-11-22T02:04:38+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -149067,17 +149913,17 @@
       "creation": {
         "class": "MODERATE",
         "history": "COMPLETE",
-        "revisions": 9,
+        "revisions": 11,
         "authors": 1,
         "first_commit": "2026-09-24",
-        "span_days": 59
+        "span_days": 77
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-11-22",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#17545, #27821",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 40,
     "cells_code": 14,
     "cells_markdown": 26,
@@ -158664,6 +159510,76 @@
     "executable_locally": true
   },
   {
+    "path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb",
+    "title": "SW-11-KnowledgeGraphs-Rust",
+    "serie": "SymbolicAI",
+    "sous_serie": "SemanticWeb",
+    "sous_serie_path": "SemanticWeb",
+    "sous_serie_levels": [
+      "SemanticWeb"
+    ],
+    "kernel": "Rust",
+    "technology": "Rust",
+    "status": "READY",
+    "difficulte": null,
+    "recherche": null,
+    "qualification_justification": null,
+    "pedagogical_role": "",
+    "maturity": "ALPHA",
+    "editorial": "ALPHA",
+    "reproducibility": "EXECUTED",
+    "scientific_review": "UNASSESSED",
+    "scientific_review_stale": false,
+    "scientific_review_detail": {
+      "grade": "UNASSESSED",
+      "stale": false,
+      "code_sha": "c822c94e350070114652b8d732d931dab92972e4636516e8f71e9ed05d8dfd18",
+      "reviewed_code_sha": "",
+      "reviewed_by": "",
+      "peer": false,
+      "sorry_free": false
+    },
+    "production_signed": false,
+    "last_success_sha": "ec71c86",
+    "executed_at": "2026-12-10T17:33:07+01:00",
+    "forensic_category": "A_ALL_EXEC_OK",
+    "duree_estimee": "30min",
+    "resource_cost": {
+      "schema": 1,
+      "execution": {
+        "class": "MODERATE",
+        "wall_seconds": 77.1,
+        "cells_timed": 14,
+        "cells_code": 14,
+        "coverage": "FULL",
+        "external": []
+      },
+      "creation": {
+        "class": "LIGHT",
+        "history": "COMPLETE",
+        "revisions": 1,
+        "authors": 1,
+        "first_commit": "2026-12-10",
+        "span_days": 0
+      }
+    },
+    "capability_contracts": [],
+    "owner_logique": "po-2024",
+    "last_validation": "2026-12-10",
+    "last_validator": "jsboige@gmail.com",
+    "issue_pr_associee": "#27135, #31245",
+    "cells_total": 45,
+    "cells_code": 14,
+    "cells_markdown": 31,
+    "cells_with_outputs": 14,
+    "cells_without_outputs": 0,
+    "requires_api": false,
+    "requires_gpu": false,
+    "requires_cloud": false,
+    "requires_wsl": false,
+    "executable_locally": true
+  },
+  {
     "path": "SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb",
     "title": "SW-11-Python-KnowledgeGraphs",
     "serie": "SymbolicAI",
@@ -158694,8 +159610,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "391d24c",
-    "executed_at": "2026-12-07T04:11:48+01:00",
+    "last_success_sha": "ec71c86",
+    "executed_at": "2026-12-10T17:33:07+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "30min",
     "resource_cost": {
@@ -158711,17 +159627,17 @@
       "creation": {
         "class": "VERY_HEAVY",
         "history": "COMPLETE",
-        "revisions": 46,
+        "revisions": 47,
         "authors": 3,
         "first_commit": "2026-02-21",
-        "span_days": 289
+        "span_days": 292
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#29162, #30305, #30942",
+    "issue_pr_associee": "#27135, #31245",
     "cells_total": 50,
     "cells_code": 14,
     "cells_markdown": 36,
@@ -160818,8 +161734,8 @@
       "sorry_free": false
     },
     "production_signed": false,
-    "last_success_sha": "732aee2",
-    "executed_at": "2026-12-07T20:22:10+01:00",
+    "last_success_sha": "1ad9efb",
+    "executed_at": "2026-12-10T08:03:04+01:00",
     "forensic_category": "A_ALL_EXEC_OK",
     "duree_estimee": "15min",
     "resource_cost": {
@@ -160835,19 +161751,19 @@
         ]
       },
       "creation": {
-        "class": "MODERATE",
+        "class": "HEAVY",
         "history": "COMPLETE",
-        "revisions": 11,
+        "revisions": 12,
         "authors": 2,
         "first_commit": "2026-08-19",
-        "span_days": 110
+        "span_days": 113
       }
     },
     "capability_contracts": [],
     "owner_logique": "po-2024",
-    "last_validation": "2026-12-07",
+    "last_validation": "2026-12-10",
     "last_validator": "jsboige@gmail.com",
-    "issue_pr_associee": "#30144, #30201",
+    "issue_pr_associee": "#16231, #31274",
     "cells_total": 16,
     "cells_code": 6,
     "cells_markdown": 10,

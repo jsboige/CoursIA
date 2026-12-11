@@ -1,0 +1,9 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: e8308d185d00f1a96a167dc7a45c7a2f582ee4ba
+csharp_sha: 2a497250caf0880b836aea3b13e7d9ee754a8e3a
+content_python_sha: b6eed760dd90e11ff95e33a5ad6e19fad348c13057ac9b4dfb4b6e7c472ca110
+content_csharp_sha: 8c6e26bb0c01dcf6f31d3f139effa8331a066767e37ba1a0a71b07e8249b6c38
+reason: Commentaires seuls dans cinq cellules C# ; ré-exécution 11/11, sorties pédagogiques
+  et SVG identiques.
+audit_kind: manual

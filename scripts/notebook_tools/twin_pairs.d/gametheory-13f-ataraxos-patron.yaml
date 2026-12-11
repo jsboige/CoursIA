@@ -1,0 +1,9 @@
+- name: "GameTheory-13f Ataraxos Patron"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Copie pedagogique declairee (regle organ-first) : l'organe natif est le code MIT d'AtaraxosAI (stratego/doudizhu/hanabi), invoque et mesure dans le grain B de #20408 (carnet 13g). Les deux carnets (Python et C# BCL) implementent volontairement en local le meme patron en trois briques sur le meme jouet Kuhn Poker (12 infosets, meme encodage 7-dim, memes budgets d'auto-jeu et de region de confiance). Aucun organe Ataraxos natif n'est revendique ici."
+  known_differences:
+    - "Implémentation BCL seule (pas de dépendance externe) : le réseau politique-valeur, Adam et la backprop sont réécrits en BCL pur, à l'image du portage de la brique 1. La détermination est assurée par des seeds fixes ; les derniers chiffres peuvent varier d'un environnement à l'autre, les classements et les contrôles exacts (paire uniforme +1/8, 11/24) sont identiques."

@@ -157,6 +157,15 @@ import debt_ledger_gate as gate  # noqa: E402
 # le journal ; le module garde ce qui se DECIDE. Meme discipline que la gate.
 import debt_ledger_publish as publish_decision  # noqa: E402
 
+# #26364 (T7) : la COUCHE DE DECISION de la REDUCTION est un module voisin,
+# `scripts/coordination/debt_ledger_reduce.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal), dont chaque decision est
+# testee sur des fixtures enregistrees. L'organe garde ce qui lui appartient :
+# l'horloge (`utcnow`), la LECTURE (export, baseline, checkpoint) et le MODELE
+# (les lignes fusionnees, le resume, le texte de statut). Meme discipline que
+# la gate et la publication.
+import debt_ledger_reduce as reduce_decision  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # 1. CONTRACT -- schemas, ledgers, vocabulary
 # ---------------------------------------------------------------------------
@@ -1635,25 +1644,21 @@ def reduce_ledger(
     WRONG (unknown ledger, missing mandatory checkpoint, unreadable export
     shape). Per-observation problems never raise: they land in
     ``snapshot["rejections"]`` with their reason, and the rest still reduces.
+
+    #26364 (T7) : les DECISIONS sont dans le module pur
+    ``scripts/coordination/debt_ledger_reduce.py`` ; ici restent l'horloge,
+    la LECTURE et le MODELE. Le contrat est INCHANGE : memes entrees,
+    memes sorties, memes codes de sortie.
     """
-    if ledger not in LEDGERS:
-        raise LedgerError("UNKNOWN_LEDGER", f"{ledger!r} not in {'/'.join(LEDGERS)}")
-    resolved_config = dict(DEFAULT_CONFIG)
-    if config:
-        resolved_config.update({k: v for k, v in config.items() if k != "ledgers"})
-        if isinstance(config.get("ledgers"), dict):
-            merged = dict(DEFAULT_CONFIG["ledgers"])
-            merged.update(config["ledgers"])
-            resolved_config["ledgers"] = merged
+    refusal = reduce_decision.unknown_ledger(ledger, LEDGERS)
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
+    resolved_config = reduce_decision.resolve_config(DEFAULT_CONFIG, config)
     moment = now or utcnow()
 
-    if prior_snapshot is not None:
-        prior_ledger = prior_snapshot.get("ledger")
-        if prior_ledger is not None and prior_ledger != ledger:
-            raise LedgerError(
-                "CHECKPOINT_LEDGER_MISMATCH",
-                f"prior snapshot ledger={prior_ledger!r} but target is {ledger!r}",
-            )
+    refusal = reduce_decision.checkpoint_ledger_mismatch(prior_snapshot, ledger)
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
 
     window: dict[str, Any] = {"kind": "full", "archives": [], "messages": 0}
     journal_records: list[Record] = []
@@ -1671,57 +1676,62 @@ def reduce_ledger(
         baseline_records = records_from_baseline(baseline, ledger)
 
     # --- archive-aware checkpoint contract (fail-closed) ---------------------
-    if window["kind"] == "incremental" and prior_snapshot is None:
-        raise LedgerError(
-            "MISSING_CHECKPOINT",
-            "an incremental window does not carry the whole journal: the prior "
-            "snapshot is mandatory (pass --snapshot, or --window-full if the "
-            "export really is complete)",
-        )
+    refusal = reduce_decision.missing_checkpoint(
+        window["kind"], prior_snapshot is not None
+    )
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
+
     checkpoint = (prior_snapshot or {}).get("checkpoint") or {}
-    if checkpoint:
-        previous_newest = checkpoint.get("events", {}).get("newest_observed_at")
-        export_newest = max(
-            (record.observed_at for record in journal_records), default=None
+    facts = reduce_decision.checkpoint_facts(checkpoint)
+    export_newest = max(
+        (record.observed_at for record in journal_records), default=None
+    )
+    export_newest_text = format_utc(export_newest) if export_newest is not None else None
+    previous_moment: datetime | None = None
+    if facts.newest_observed_at:
+        try:
+            previous_moment = parse_utc_timestamp(facts.newest_observed_at, where="checkpoint.newest")
+        except ObservationError:
+            previous_moment = None  # a corrupt checkpoint stamp cannot gate the fold
+    warnings.extend(
+        reduce_decision.checkpoint_ordering_warnings(
+            previous_text=facts.newest_observed_at,
+            previous_moment=previous_moment,
+            export_moment=export_newest,
+            export_text=export_newest_text,
         )
-        if previous_newest and export_newest is not None:
-            try:
-                previous_dt = parse_utc_timestamp(previous_newest, where="checkpoint.newest")
-            except ObservationError:
-                previous_dt = None  # a corrupt checkpoint stamp cannot gate the fold
-                warnings.append("checkpoint_newest_unreadable: ignored for ordering")
-            if previous_dt is not None and export_newest < previous_dt:
-                warnings.append(
-                    f"export_older_than_checkpoint: newest event {format_utc(export_newest)} "
-                    f"is older than the folded checkpoint {previous_newest}; older "
-                    "observations lose on observed_at and cannot regress state"
-                )
+    )
 
     snapshot_records: list[Record] = []
     if prior_snapshot is not None:
         snapshot_records = records_from_snapshot(prior_snapshot, ledger)
 
-    all_records = baseline_records + snapshot_records + journal_records
-
-    already_seen = set(checkpoint.get("events", {}).get("observation_ids_recent") or [])
-    replayed = sum(1 for record in journal_records if record.observation_id in already_seen)
-
-    by_key: dict[str, list[Record]] = {}
-    for record in all_records:
-        by_key.setdefault(record.key, []).append(record)
-
+    by_key = reduce_decision.group_by_key(
+        baseline_records + snapshot_records + journal_records
+    )
     rows = [
-        _merge_row(ledger, records[0].entity, records, resolved_config)
-        for _key, records in sorted(by_key.items())
+        _merge_row(ledger, by_key[key][0].entity, by_key[key], resolved_config)
+        for key in reduce_decision.fold_order(list(by_key))
     ]
 
-    stale_hours = float(resolved_config.get("stale_observation_hours", 72))
-    stale_before = moment - timedelta(hours=stale_hours)
-    for row in rows:
-        # `last_observed_dt` is a live datetime used only for the staleness test:
-        # it must never reach the snapshot, which has to stay JSON-serialisable.
-        newest = max(record.observed_at for record in by_key[row["key"]])
-        row["stale"] = newest < stale_before
+    # The live datetime of a record is used only for the staleness test: it
+    # must never reach the snapshot, which has to stay JSON-serialisable.
+    rows = reduce_decision.stale_rows(
+        rows,
+        reduce_decision.newest_by_key(by_key),
+        reduce_decision.stale_before(
+            moment, float(resolved_config.get("stale_observation_hours", 72))
+        ),
+    )
+
+    events = reduce_decision.checkpoint_events(
+        journal_records,
+        facts,
+        newest_observed_at=export_newest_text,
+        rejected=len(rejections),
+        limit=int(resolved_config.get("observation_ids_recent_max", 200)),
+    )
 
     summary = _summarize(
         ledger,
@@ -1730,71 +1740,29 @@ def reduce_ledger(
         window=window,
         config=resolved_config,
         now=moment,
-        replayed=replayed,
+        replayed=events["replayed"],
     )
 
-    recent_ids = list(
-        dict.fromkeys(
-            [record.observation_id for record in journal_records]
-            + list(checkpoint.get("events", {}).get("observation_ids_recent") or [])
-        )
-    )[: int(resolved_config.get("observation_ids_recent_max", 200))]
-    consumed_total = int(checkpoint.get("events", {}).get("consumed_total", 0)) + len(
-        journal_records
+    checkpoint_out = reduce_decision.checkpoint_payload(
+        schema=CHECKPOINT_SCHEMA,
+        ledger=ledger,
+        folded_at=format_utc(moment),
+        window=window,
+        events=events,
+        folded=reduce_decision.folded_counts(baseline_records, snapshot_records, journal_records),
+        state_digest=digest_of(reduce_decision.state_digest_payload(rows)),
     )
-    state_digest = digest_of(
-        [
-            {"key": row["key"], "fields": row["fields"], "historical": row["historical"]}
-            for row in rows
-        ]
+    snapshot = reduce_decision.snapshot_payload(
+        schema=SNAPSHOT_SCHEMA,
+        ledger=ledger,
+        workspace=_workspace_of(resolved_config, ledger),
+        generated_at=format_utc(moment),
+        counts=summary["rows"],
+        rows=rows,
+        rejections=rejections,
+        warnings=warnings,
+        checkpoint=checkpoint_out,
     )
-    checkpoint_out = {
-        "schema": CHECKPOINT_SCHEMA,
-        "ledger": ledger,
-        "folded_at": format_utc(moment),
-        "window": {
-            "kind": window["kind"],
-            "archives": window["archives"],
-            "messages": window.get("messages", 0),
-            "ignored": window.get("ignored", 0),
-            "path": window.get("path"),
-        },
-        "events": {
-            "consumed_total": consumed_total,
-            "replayed": replayed,
-            "newest_observed_at": max(
-                (format_utc(record.observed_at) for record in journal_records), default=None
-            ),
-            "newest_message_id": next(
-                (
-                    record.message_id
-                    for record in sorted(journal_records, key=Record.sort_key, reverse=True)
-                    if record.message_id
-                ),
-                None,
-            ),
-            "rejected": len(rejections),
-            "observation_ids_recent": recent_ids,
-        },
-        "folded": {
-            "baseline_rows": len({record.key for record in baseline_records}),
-            "checkpoint_rows": len({record.key for record in snapshot_records}),
-            "journal_records": len(journal_records),
-        },
-        "state_digest": state_digest,
-    }
-
-    snapshot = {
-        "schema": SNAPSHOT_SCHEMA,
-        "ledger": ledger,
-        "workspace": _workspace_of(resolved_config, ledger),
-        "generated_at": format_utc(moment),
-        "counts": summary["rows"],
-        "rows": rows,
-        "rejections": rejections,
-        "warnings": warnings,
-        "checkpoint": checkpoint_out,
-    }
     status_text = _status_text(ledger, snapshot, summary, resolved_config)
     return ReduceResult(
         snapshot=snapshot, summary=summary, status_text=status_text, warnings=warnings

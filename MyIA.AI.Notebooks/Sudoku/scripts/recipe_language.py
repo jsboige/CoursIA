@@ -12,7 +12,8 @@ Deux principes gouvernent ce module.
    l'intuition se publient telles quelles.
 2. La recette doit etre **fidele** au code de l'organe
    (`scripts/inference_trace.py`) : chaque entree de `RECIPES` cite les lignes qui
-   la fondent, et le test verifie que le vocabulaire est ferme.
+   la fondent, et le test verifie que le vocabulaire est ferme et que chaque plage
+   citee est exactement la methode cible (`recompute_recipe_evidence.py`, #30995).
 
 Historique du langage (mesure, pas choix apres coup)
 ----------------------------------------------------
@@ -24,6 +25,13 @@ deux paires partagent une case, un rectangle a cheval sur deux blocs) et les
 *comparaisons de cardinalite* (`2 <= |candidats| <= 3`). La version 2, figee
 ci-dessous avant tout score, ajoute ces primitives. Ce qu'elle ajoute est publie
 et compte pour le langage, pas pour une regle isolee.
+
+Lot 10 de #27533 (``finned_x_wing``, ``finned_swordfish``) : leurs deux recettes
+n'ajoutent AUCUN symbole. Elles composent des terminaux existants -- ``IN`` avec
+le role libre ``fins`` (deja employe avec ``spots``, ``card`` ou ``extras``) et
+``XS`` pour la borne d'au plus trois ailerons dans un bloc -- et concluent par
+``ELIM``, l'elimination ne couvrant pas toute l'unite. Le langage reste donc en
+v2 : ce lot mesure deux regles de plus, il n'etend pas la mesure.
 
 Regle de cout
 -------------
@@ -250,75 +258,81 @@ class Recipe:
         return " ".join(self.tokens)
 
 
-#: Recettes des 25 regles de l'organe, transcrites depuis
+#: Recettes des 27 regles de l'organe, transcrites depuis
 #: `MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (lignes citees).
 #:
 #: Ordre de `InferenceSolver.RULE_ORDER`, qui est aussi l'ordre d'application.
 RECIPES: Final[Mapping[str, Recipe]] = {
     recipe.rule: recipe
     for recipe in (
-        Recipe("naked_single", ("X", "CARD=1"), "PLACE", "inference_trace.py:305-315"),
-        Recipe("hidden_single", ("U", "V", "SPOTS=1"), "PLACE", "inference_trace.py:317-335"),
+        Recipe("naked_single", ("X", "CARD=1"), "PLACE", "inference_trace.py:321-331"),
+        Recipe("hidden_single", ("U", "V", "SPOTS=1"), "PLACE", "inference_trace.py:333-351"),
         Recipe("naked_pair", ("U", "XS(2)", "CARD=2", "EQ"), "ELIM_U",
-               "inference_trace.py:337-367"),
+               "inference_trace.py:353-383"),
         Recipe("naked_triple", ("U", "XS(3)", "CARD[2,3]", "VS(3)"), "ELIM_U",
-               "inference_trace.py:440-480"),
+               "inference_trace.py:486-526"),
         Recipe("naked_quad", ("U", "XS(4)", "CARD[2,4]", "VS(4)"), "ELIM_U",
-               "inference_trace.py:440-480"),
+               "inference_trace.py:486-526"),
         Recipe("hidden_pair", ("U", "VS(2)", "SPOTS<=2", "XS(2)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:534-570"),
         Recipe("hidden_triple", ("U", "VS(3)", "SPOTS<=3", "XS(3)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:534-570"),
         Recipe("hidden_quad", ("U", "VS(4)", "SPOTS<=4", "XS(4)"), "ELIM",
-               "inference_trace.py:488-524"),
+               "inference_trace.py:534-570"),
         Recipe("pointing_pair", ("B", "V", "SPOTS>=2", "L", "IN(spots,L)"), "ELIM_U",
-               "inference_trace.py:369-398"),
+               "inference_trace.py:385-414"),
         Recipe("locked_claiming", ("U", "V", "SPOTS>=2", "B", "IN(spots,B)"), "ELIM_U",
-               "inference_trace.py:535-570"),
+               "inference_trace.py:581-616"),
         Recipe("x_wing", ("V", "L", "L", "SPOTS=2", "EQ"), "ELIM_U",
-               "inference_trace.py:400-426"),
+               "inference_trace.py:416-466"),
         Recipe("swordfish", ("V", "U", "U", "U", "SPOTS[2,3]", "IN(spots,U*3)"), "ELIM_U",
-               "inference_trace.py:580-631"),
+               "inference_trace.py:626-676"),
         Recipe("jellyfish", ("V", "U", "U", "U", "U", "SPOTS[2,4]", "IN(spots,U*4)"),
-               "ELIM_U", "inference_trace.py:580-631"),
+               "ELIM_U", "inference_trace.py:626-676"),
+        Recipe("finned_x_wing",
+               ("V", "L", "L", "SPOTS>=2", "IN(spots,U*2)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:686-766"),
+        Recipe("finned_swordfish",
+               ("V", "U", "U", "U", "SPOTS>=2", "IN(spots,U*3)", "IN(fins,B)",
+                "XS(<=3)"), "ELIM", "inference_trace.py:686-766"),
         Recipe("skyscraper",
                ("V", "S", "S", "SHARE(1)", "NOSEES", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:663-721"),
+               "ELIM", "inference_trace.py:798-856"),
         Recipe("two_string_kite", ("V", "S", "S", "K", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:723-761"),
+               "ELIM", "inference_trace.py:858-896"),
         Recipe("xy_wing",
                ("W", "W", "W", "SEES", "SEES", "SEES",
-                "SEES"), "ELIM", "inference_trace.py:765-813"),
+                "SEES"), "ELIM", "inference_trace.py:900-948"),
         Recipe("xyz_wing",
                ("X", "CARD=3", "W", "W", "W", "SEES", "SEES",
                 "SEES", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:815-855"),
+               "inference_trace.py:950-990"),
         Recipe("remote_pairs",
                ("VS(2)", "X", "CARD=2", "PATH(odd,>=3)", "SEES", "SEES"),
-               "ELIM", "inference_trace.py:886-935"),
+               "ELIM", "inference_trace.py:1021-1070"),
         Recipe("xy_chain",
                ("V", "X", "CARD=2", "PATH(>=3)", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1016-1126"),
+               "inference_trace.py:1151-1178"),
         Recipe("x_chain", ("V", "ALT(>=3)", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:937-1014"),
+               "inference_trace.py:1072-1116"),
         Recipe("simple_coloring",
                ("V", "S", "COLOR(2)", "CONFLICT", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1414-1510"),
+               "inference_trace.py:1549-1645"),
         Recipe("w_wing",
                ("W", "W", "NOSEES", "S", "OUT(s,wings)", "SEES",
                 "SEES", "SEES", "SEES"), "ELIM",
-               "inference_trace.py:1512-1574"),
+               "inference_trace.py:1647-1709"),
         Recipe("unique_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "V", "V", "CARD=2", "CARD>2",
                 "CARD=3", "EQ", "P", "VS(m)", "IN(card,extras)", "P", "IN(spots,U)",
-                "DIAG", "IN(spots,2L2C)"), "ELIM", "inference_trace.py:1128-1275",
+                "DIAG", "IN(spots,2L2C)"), "ELIM", "inference_trace.py:1263-1316",
                variants=6),
         Recipe("hidden_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "V", "V", "CARD=2",
-                "IN(spots,L+C)"), "ELIM", "inference_trace.py:1277-1313"),
+                "IN(spots,L+C)"), "ELIM", "inference_trace.py:1412-1448"),
         Recipe("avoidable_rectangle",
                ("HYP_UNIQUE", "RECT(2B)", "EMPTY(4X)", "SOLVED(3)", "DIAG",
-                "SOLVED(2)", "P", "CARD=2"), "ELIM", "inference_trace.py:1315-1391",
+                "SOLVED(2)", "P", "CARD=2"), "ELIM", "inference_trace.py:1450-1526",
                variants=2),
     )
 }
