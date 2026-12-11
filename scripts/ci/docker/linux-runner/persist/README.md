@@ -40,6 +40,82 @@ n'a pas ete remplacee. Un `git pull` ne deploie pas `persist/`.
 | `po-2028/coursia-socket.conf` | **po-2028** | `/etc/systemd/system/docker.service.d/coursia-socket.conf` | **deploye et vivant** (2026-10-20) -- PREMIERE copie depotiee du drop-in socket (la doc citait `coursia-socket.conf` sans que persist/ le porte). Differe des deploiements historiques : il VIDE aussi `Requires=docker.socket` -- piege mesure sur po-2028, l'unite stock porte `Requires=docker.socket`, qui recreerait `/var/run/docker.sock` (socket du proxy Docker Desktop) a chaque boot ; et l'arret de docker.socket CASCADE l'arret du service via son `Service=` |
 | `po-2028/coursia-runner-start.sh` | **po-2028** | `/usr/local/bin/coursia-runner-start.sh` | **deploye et vivant** (2026-10-20) -- wrapper, 3 slots x (cpus=3, memory=4g, pids=512), BUDGET_GB=12, CPU_BUDGET=9, device bps 40M/80M. DELTA token : pas de master.env sur cette machine -- le token est relu a chaque invocation depuis `gh.exe auth token` cote Windows via interop |
 | `po-2028/coursia-runner.service` | **po-2028** | `/etc/systemd/system/coursia-runner.service` | **deploye et vivant** (2026-10-20) -- unite, `start 3`, structure conforme au modele po-2024 (#15095 fail-closed, IOWeight, sentinel) |
+| `hold-runner.ps1` | **tous les sieges** (hote Windows) | `%USERPROFILE%\.coursia-runner\hold-myia-<siege>.ps1` | **reference** -- le holder CORRIGE (il consulte le verdict de lien **et** le verdict de lieu) est ici ; les holders VIVANTS mesures le 04/12 (#28916) sont anterieurs (0 occurrence de `Get-LinkVerdict`) et doivent etre remplaces par `install-holder-guard.ps1` |
+| `install-holder-guard.ps1` | **tous les sieges** | a executer par le proprietaire du siege | **outil de deploiement** -- DRY-RUN par defaut ; il pose le holder corrige + les lecteurs + la racine de la sonde, sauvegarde l'existant et REFUSE une pose dont le holder source ne consulte pas le verdict |
+| `link-verdict.ps1` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-verdict.ps1` | **reference** -- lecteur Windows du verdict publie ; il lit la racine de la sonde dans l'environnement, puis dans `link-probe-root.txt` (pose a cote de lui) |
+| `link-site.ps1` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-site.ps1` | **reference** -- lecteur du verdict de LIEU (site courant) : `UNLIMITED` / `LIMITED` / `UNKNOWN` |
+| `link-site-policy.json` | **tous les sieges** | `%USERPROFILE%\.coursia-runner\link-site-policy.json` | **reference** -- table des sites : un site non liste est autorise ; la table se remplit des sites a limiter |
+
+## Le chemin de deploiement du garde de lien facture (#28916)
+
+Le premier paragraphe de ce fichier est la lecon qui rend le reste necessaire :
+`modifier un fichier ici ne change rien sur une machine tant que la copie
+vivante n'a pas ete remplacee`. Pour le garde de lien facture, cette
+consequence a un piege en plus, mesure le 04/12 sur #28916 : les holders
+vivants des sieges (po-2027, po-2028, po-2023) sont anterieurs au correctif et
+ne consultent pas le verdict ; le lecteur `link-verdict.ps1` n'est pas depose a
+cote d'eux ; et `ROO_EXTENSIONS_ROOT` y est vide. **Un holder corrige depose
+sans la racine de la sonde rend `UNKNOWN` a la lecture, et `UNKNOWN` refuse le
+demarrage** -- le runner resterait arrete, pour une raison invisible (deja
+observe en service sur po-2023). C'est ce que ferme `install-holder-guard.ps1`.
+
+Le geste, cote proprietaire du siege (c'est son infra ; cette lane ne pose
+rien sur une machine tierce) :
+
+```powershell
+# 1. le plan, sans rien ecrire (DRY-RUN par defaut)
+powershell -NoProfile -ExecutionPolicy Bypass -File install-holder-guard.ps1 `
+    -Seat po-2027 -HolderName hold-myia-po-2027.ps1 -ProbeRoot D:\roo-extensions
+
+# 2. la pose
+powershell -NoProfile -ExecutionPolicy Bypass -File install-holder-guard.ps1 `
+    -Seat po-2027 -HolderName hold-myia-po-2027.ps1 -ProbeRoot D:\roo-extensions -Apply
+```
+
+Ce que la pose ecrit dans `%USERPROFILE%\.coursia-runner\` : le holder corrige
+(nom propre au siege), `link-verdict.ps1`, `link-site.ps1`,
+`link-site-policy.json` et `link-probe-root.txt` (la racine de la sonde).
+L'existant est sauvegarde en `<nom>.bak-<horodatage>`. La pose est **refusee**
+(rc 2) si le holder source ne consulte pas le verdict : une pose sans garde est
+un echec, pas un succes muet. Apres la pose, l'installateur relit ce qu'il a
+ecrit et rend le verdict que le lecteur installe obtient -- c'est la preuve que
+la chaine est complete, pas une declaration.
+
+**Reponse a la question de po-2023 (04/12 04:53Z) -- ou la racine de la sonde
+est-elle posee ?** Par defaut : **dans l'environnement du processus qui lance
+le holder**, et, a defaut, **dans `link-probe-root.txt`, a cote du lecteur**.
+Les trois canaux sont, dans cet ordre : `COURSIA_LINK_BILLED_SCRIPT` (chemin
+du contrat lui-meme), `COURSIA_LINK_PROBE_ROOT`, `ROO_EXTENSIONS_ROOT`,
+`ROO_EXTENSIONS_PATH`, puis le fichier pose sur disque. Le fichier est le canal
+qui manquait sur les sieges : un `Environment=` d'unite systeme ne porte pas la
+racine d'un depot clone a l'autre bout de la machine, alors qu'un fichier pose
+a cote du holder, lui, suit le holder.
+
+**La detection du lieu (demande de l'owner du 06/12, relayee par po-2027).**
+Le garde de lien repond a une question de COUT ; `link-site.ps1` repond a une
+question de LIEU : sur quel site tourne le runner ? Deux signaux, dans cet
+ordre : l'**adresse IP publique** du poste -- le signal demande -- et le nom du
+profil reseau du poste. L'IP n'est pas obtenue par un appel a un service tiers
+fait par le script : la commande de lecture est **injectee**
+(`COURSIA_LINK_PUBLIC_IP_CMD`), pour qu'une politique de site ne depende pas
+d'un appel reseau non maitrise. La table `link-site-policy.json` associe a
+chaque site une action (`allow` ou `limit`), des prefixes d'IP et des motifs
+de profil ; un site **non liste est autorise**, la table se remplit des sites a
+limiter.
+
+Le signal de lieu ne peut que **durcir** la decision : un site `limit` fait
+refuser le demarrage ; un site `unknown` n'interdit rien. Cette asymetrie est
+volontaire : le verdict du LIEN reste fail-closed (`UNKNOWN` -> refus) parce
+qu'il protege un budget, tandis qu'une panne d'un service externe de
+geolocalisation ne doit pas arreter la CI d'un siege qui n'est pas, lui, sur un
+site limite. Les deux harnais qui la verifient sont
+`test_link_site_guard.sh` (10 cas) et `test_install_holder_guard.sh` (6 cas).
+
+**Ce qui reste hors de ce depot.** Le contrat publie
+(`scripts/monitoring/test-link-billed.ps1`) et `ROO_METERED_PROFILES` vivent
+dans roo-extensions : cette lane n'y ecrit pas. Si le contrat doit exposer
+l'adresse IP publique du poste (plutot que de la laisser au lecteur de site),
+c'est une demande a porter la-bas, pas une edition a faire ici.
 
 Le sous-repertoire `ai-01/` existe parce que les deux machines ont des fichiers
 **homonymes et incompatibles**. Les melanger a plat, comme c'etait le cas, revient
