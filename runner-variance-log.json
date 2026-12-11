@@ -1,71 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-10T04:33:00.343673Z",
-   "runners": {
-    "myia-ai-01-wsl-waiterb-6": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 21.67,
-       "pool_median_minutes": 3.13,
-       "ratio": 6.91,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-5": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 17.68,
-       "pool_median_minutes": 3.13,
-       "ratio": 5.64,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-8": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 11.7,
-       "pool_median_minutes": 3.13,
-       "ratio": 3.73,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-waiterb-9": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 13.98,
-       "pool_median_minutes": 3.13,
-       "ratio": 4.46,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-3": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Validation Matrix :: validate",
-       "duration_minutes": 2.38,
-       "pool_median_minutes": 0.61,
-       "ratio": 3.92,
-       "conclusion": "success"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-10T21:19:03.286503Z",
    "runners": {
     "myia-ai-01-wsl-waiterb-3": {
@@ -81,7 +16,105 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-11T11:08:21.504057Z",
+   "runners": {
+    "myia-po-2026-wsl-3": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Twin Parity Check :: Twin parity SHA mismatch (#9399 volet b, advisory)",
+       "duration_minutes": 5.77,
+       "pool_median_minutes": 1.53,
+       "ratio": 3.76,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2025-linux-docker-1": {
+     "host": "myia-po-2025-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 4.58,
+       "pool_median_minutes": 0.6,
+       "ratio": 7.64,
+       "conclusion": "success"
+      },
+      {
+       "job": "Pedagogy Density Advisory :: Pedagogy density baseline orphan guard (#13815, #16122)",
+       "duration_minutes": 7.02,
+       "pool_median_minutes": 1.21,
+       "ratio": 5.81,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2025-linux-docker-2": {
+     "host": "myia-po-2025-linux-docker",
+     "slow": [
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 4.3,
+       "pool_median_minutes": 0.6,
+       "ratio": 7.17,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-2": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 5.15,
+       "pool_median_minutes": 1.32,
+       "ratio": 3.91,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 2.68,
+       "pool_median_minutes": 0.88,
+       "ratio": 3.07,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "series-naming-gate :: zero-pad guard (series declarees)",
+       "duration_minutes": 7.28,
+       "pool_median_minutes": 1.78,
+       "ratio": 4.08,
+       "conclusion": "success"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-8": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
+       "duration_minutes": 2.37,
+       "pool_median_minutes": 0.6,
+       "ratio": 3.94,
+       "conclusion": "success"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {}
+ "signaled": {
+  "myia-po-2025-linux-docker-1": 2
+ }
 }
