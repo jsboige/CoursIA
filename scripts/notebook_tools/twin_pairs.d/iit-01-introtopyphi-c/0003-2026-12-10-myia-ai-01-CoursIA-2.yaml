@@ -1,0 +1,17 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: b038f443cfe5a95f6eaf24bb90cc3742955b6af2
+csharp_sha: 7c9d17e79424a14e965b00995a2cf816f22a320d
+content_python_sha: 6862fc2238be9b5b2bb2c720265bb62dcb25399a5d9a0a116e34392af647da4d
+content_csharp_sha: 886fb394481f55b959403eee9983bf056be5565516560f625ef623dcd26af5f9
+reason: 'Relecture des deux cotes : le cote Python n''a pas bouge (blob b038f443 inchange
+  depuis la premiere attestation). Le cote C# a bouge sur les metadonnees du carnet
+  uniquement : ajout de metadata.coursia.id = nb-dc8f0e5181 (identifiant opaque, produit
+  par le generateur de notebook_ids.py, hors de tous les identifiants existants de
+  l''arbre), puis, lors de l''attestation precedente, sur UNE seule cellule markdown
+  (cellule 35, index 0-based) pour le lien relatif du report de section 6.2. Aucune
+  cellule de code touchee, 15 execution_count et 99 sorties inchanges (verifie cellule
+  par cellule contre le blob atteste 64063b94). La parite de fond n''est pas rompue
+  : les valeurs affichees par la source sont toujours portees par les memes assertions
+  executable du jumeau.'
+audit_kind: manual
