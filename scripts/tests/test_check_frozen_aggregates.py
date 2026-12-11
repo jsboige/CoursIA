@@ -8,6 +8,7 @@ etrangers restent verts ; le controle de bornage prouve sur un depot
 factice que la PR n'est chargee que de ce qu'ELLE change (merge-base, pas
 l'avancement de la base apres le branchement).
 """
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -111,3 +112,93 @@ def test_workflow_cable_sur_les_trois_geles():
         assert f"- '{frozen}'" in text, f"chemin gele absent du filtre: {frozen}"
     assert "check_frozen_aggregates.py" in text
     assert "origin/" in text and "--head HEAD" in text
+
+
+# ---------------------------------------------------------------------------
+# Exception du deplacement de cle atteste (reco (a) de la revue #31546)
+# ---------------------------------------------------------------------------
+
+def test_rejoue_renommage_reel_b08a483ebd3b():
+    """Le renommage reel b08a483ebd3b (ICT-17 -> 13/13b/13c, #28195) ecrivant
+    la baseline de densite pedagogique est EXCUSE : le temoin est vert.
+
+    Rejoue le cas nomme par la revue CHANGES_REQUESTED : avant la reco (a),
+    cette ecriture d'agregat gele n'avait aucun chemin vert (un renommage ne
+    peut pas passer par un fragment).
+    """
+    text, rc = w.verdict("b08a483ebd3b^", "b08a483ebd3b", REPO_ROOT)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def _make_rename_repo(tmp_path: Path) -> Path:
+    """Depot factice : un agregat gele cle par le chemin d'un carnet + le carnet.
+
+    Renvoie le chemin (absolu) du carnet a la base. La baseline est un
+    dictionnaire plat ``{chemin_carnet: valeur}``, comme
+    ``pedagogy_density_baseline.json``.
+    """
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "temoin@test")
+    _git(tmp_path, "config", "user.name", "temoin")
+    nb_old = tmp_path / "MyIA.AI.Notebooks" / "Foo" / "Foo-01-Python.ipynb"
+    nb_old.parent.mkdir(parents=True)
+    # contenu suffisant pour que la detection -M de git reconnaisse le renommage
+    nb_old.write_text("cellule-de-contenu-pour-la-similarite " * 20, encoding="utf-8")
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    agg.parent.mkdir(parents=True)
+    key = nb_old.relative_to(tmp_path).as_posix()
+    agg.write_text(json.dumps({key: 100.0}, indent=2), encoding="utf-8")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "checkout", "-q", "-b", "pr")  # la PR s'ecrit sur `pr`, pas `main`
+    return nb_old
+
+
+def _commit_pr(tmp_path: Path) -> None:
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "pr")
+
+
+def test_deplacement_atteste_excuse(tmp_path):
+    """Un renommage de carnet (git mv) qui deplace la cle de la baseline, a
+    valeur egale, est un deplacement atteste : le temoin est vert."""
+    nb_old = _make_rename_repo(tmp_path)
+    nb_new = nb_old.parent.parent / "Foo-01-Python.ipynb"  # remontee d'un niveau
+    _git(tmp_path, "mv", str(nb_old), str(nb_new))
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    old_key = nb_old.relative_to(tmp_path).as_posix()
+    new_key = nb_new.relative_to(tmp_path).as_posix()
+    data[new_key] = data.pop(old_key)  # meme valeur, cle renommee
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_ecriture_libre_toujours_rouge(tmp_path):
+    """Une ecriture de la baseline qui AJOUTE une entree (pas un renommage)
+    reste rouge : l'exception ne s'applique qu'a un deplacement attesté."""
+    _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["MyIA.AI.Notebooks/Foo/Foo-02-Python.ipynb"] = 55.0  # entree neuve
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_renommage_non_atteste_toujours_rouge(tmp_path):
+    """Changer la cle de la baseline SANS renommer le carnet (aucun renommage
+    atteste par git ni par le registre) reste rouge : on n'excuse que le
+    deplacement d'un renommage reel."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    old_key = nb_old.relative_to(tmp_path).as_posix()
+    data["MyIA.AI.Notebooks/Foo/Foo-99-Python.ipynb"] = data.pop(old_key)
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
