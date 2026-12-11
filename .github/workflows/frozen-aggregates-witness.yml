@@ -52,6 +52,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Clone partiel : le temoin ne fait qu'un diff origin/main..HEAD ;
+          # les blobs des refs arrives en fetch paresseux (politique #26383).
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5
