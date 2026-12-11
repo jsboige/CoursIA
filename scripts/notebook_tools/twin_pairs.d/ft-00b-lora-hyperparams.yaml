@@ -7,3 +7,4 @@
   bridge_verdict_reason: "Python utilise PyTorch ; C# utilise TorchSharp-cpu et libtorch pour les convolutions, gradients et Adam sur les mêmes archives Fashion-MNIST."
   known_differences:
     - "Le sous-ensemble PCG64 source est figé dans le JSON vérifié ; les ordres de lots et les initialisations CPU peuvent différer du replay Python CUDA. Aucun score GPU n'est repris."
+    - "Écart assumé depuis l'intégration du rendu de TP (PR étudiante #31553) : le jumeau Python porte un quatrième exemple guidé crédité (Exemple guidé 4 : l'invariant normalisé ‖B@A‖ / r (contribution de `diego2mmm-lang`, PR #31553)) et un exercice 2 de remplacement (Exercice 2 : l'invariant normalisé au fil des rangs, c'est-à-dire l'invariant normalisé ‖B@A‖ / r au fil des rangs (alpha/r = 1.0)) que le jumeau C# ne porte pas : il garde trois exemples guidés et son exercice 2 d'origine (norme de B A selon le scaling)."
