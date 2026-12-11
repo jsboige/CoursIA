@@ -118,9 +118,9 @@ alors l'elimination a la case qui partage la ligne (resp. colonne) de l'autre
 extremite et la colonne (resp. ligne) du rectangle vide. Preuve par un cas
 borne : la cible vraie rend l'autre extremite fausse, donc le pivot vrai, qui
 vide la ligne, et la cible vide la colonne -- le bloc n'a plus de place. Aucune
-hypothese d'unicite, aucun essai ; la regle est jouee avec les chaines et
-avant les ailes. Meme discipline : definition mathematique, aucune copie de
-code des depots sources, noms geles.
+hypothese d'unicite, aucun essai ; ``RULE_ORDER`` la joue apres
+``two_string_kite``, avant les ailes et les chaines. Meme discipline :
+definition mathematique, aucune copie de code des depots sources, noms geles.
 
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
