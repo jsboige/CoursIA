@@ -163,6 +163,16 @@ def test_az_hdi_a_cote_d_un_resume_par_defaut_ne_rougit_pas(tmp_path: Path):
     assert counts == {"cells": 1, "explicit": 0, "default": 1, "ambiguous": 0}
 
 
+def test_resume_par_defaut_et_hdi_independant_ne_valident_pas_colonne_hdi(tmp_path: Path):
+    nb = _nb(tmp_path, [
+        _code("az.summary(t)\naz.hdi(u, prob=0.89)", "hdi89_lb", "hdi89_ub")])
+    issues, counts = examine(nb)
+    assert len(issues) == 1
+    assert issues[0]["expected"] == "eti"
+    assert issues[0]["basis"] == "library-default"
+    assert counts["default"] == 1
+
+
 def test_az_hdi_a_cote_d_une_declaration_nommee_ne_prend_pas_la_main(
         tmp_path: Path):
     """Une cellule qui nomme son type garde cette declaration : la lecture par

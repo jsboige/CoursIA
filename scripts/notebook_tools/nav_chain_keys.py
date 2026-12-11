@@ -11,7 +11,7 @@ Il ne propose aucun lien, ne simule aucune arete et n'ecrit aucun fichier.
 
 Scission de `fix_nav_chain_orphans.py` (#29348) : le module d'entree
 depassait le plafond des 800 lignes fixe pour un script neuf
-(`scripts/ci/script_size_ceilings.json`, `new_script_max_lines`). Le point
+(`scripts/ci/script_size_ceilings.d/`, `new_script_max_lines`). Le point
 d'entree du fixer reste `fix_nav_chain_orphans.py`, ou la regle du donneur
 (jumeau / reciproque / chaine) est decrite ; `nav_chain_plan.py` l'implemente.
 """

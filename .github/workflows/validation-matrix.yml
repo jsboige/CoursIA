@@ -53,7 +53,18 @@ jobs:
     # tourne sur la jambe Linux auto-hebergee STATIQUE -- il ne recoit pas la
     # forme hybride de debordement, parce qu'il est deja 100 % local : le
     # faire basculer par defaut sur `ubuntu-latest` serait un recul.
-    timeout-minutes: 10
+    #
+    # 2026-12-10 (lane myia-ai-01:CoursIA-2, #31373-#31376) : plafond porte de
+    # 10 a 25 min. Mesure firsthand sur le log glissant de la garde de variance
+    # (branche `data/runner-variance-guard`, jet du 2026-12-09T13:35:39Z) : sur
+    # 27 lignes `slow`, 8 annulations ont eu lieu AU PLAFOND EXACT de leur
+    # `timeout-minutes` (10,12 / 10,1 min contre un plafond de 10 ; 5,1 / 5,08
+    # min contre un plafond de 5). Une annulation au plafond ne dit rien de
+    # la duree REELLE du job : le ratio reporte (jusqu'a x15,37 sur ce job) est
+    # donc un PLANCHER, pas un exces mesure. Plafond releve : la garde mesurera
+    # l'exces reel au lieu du plafond. CECI EST UNE MESURE, PAS LA CORRECTION :
+    # la correction est sur les hotes (demande aux proprietaires).
+    timeout-minutes: 25
 
     steps:
     - uses: actions/checkout@v4

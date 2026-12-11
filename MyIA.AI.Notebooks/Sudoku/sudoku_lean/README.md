@@ -260,7 +260,16 @@ ouverte documentée**.
 |---------|---------|
 | `Sudoku/Basic.lean` | Types abstraits — `Scopes`, `Solution`, `AllDistinctOn`, `IsSolution`, `IsPeer`, `PresentIn`. |
 | `Sudoku/Propagation.lean` | **Clé de voûte** `peer_excludes_value` + soundness `naked_single_sound`, `hidden_single_sound` (0 sorry). |
+| `Sudoku/ExactCover.lean` | Réduction Sudoku ⇔ couverture exacte (Knuth) — `sudoku_iff_exact_cover`, `solution_imp_exact_cover`, `exact_cover_imp_solution`. |
+| `Sudoku/Certificate.lean` | Certificats DLX concrets vérifiés par le lake — `sudokuScopes`, `checkCertificate`, `checkOk_givesSolution`. |
+| `Sudoku/State.lean` | États partiels — `State`, `Compatible`, `HasUniqueSolution`, `Candidate`, `Extends`. |
+| `Sudoku/Step.lean` | Étapes d'inférence justifiées — `Board`, `Effect`, `Justified`, `justified_preserves`, `traceJustified_preserves`. |
+| `Sudoku/Singles.lean` | Les deux singles reliés à l'état — `candidateBoard`, `CandidatesComplete`, `naked_single_justified`, `hidden_single_justified`. |
+| `Sudoku/NakedSets.lean` | Les ensembles nus — `NakedCombo`, `naked_combo_elim_justified`, `naked_pair_elim_justified`, `naked_triple_elim_justified`, `naked_quad_elim_justified`. |
 | `Sudoku.lean` | Imports parapluie + doc de statut. |
+
+Chaque module a un jumeau anglais `Sudoku/*_en.lean` (même code, docstrings en
+anglais) et une racine `Sudoku_en.lean` — convention i18n de l'EPIC #4980.
 
 ### Build
 

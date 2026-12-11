@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 0176895c80a62d266fcf022b8280233cd187ac8b
+csharp_sha: f55e8b94e464d7d548575043a760d356ff6719a7
+content_python_sha: 841bd06b70832a7513c8064f3f5aa4d1b59195b8e10d6df6907dc52f4c8d7097
+content_csharp_sha: a4cb2daff8f92d4591535b55f6f9a66da0a313e516330a4c8807d0fdddf1df70
+reason: 'Jumeau C# neuf de Causalite-06 (issue #30792) : 22 cellules executees par
+  Papermill (noyau .net-csharp), 0 erreur, 0 stderr ; 20 mesures ''A retenir'' identiques
+  au carnet Python par diff strict des sorties ; 81 sites d''assertion ; generateur
+  numpy reproduit bit a bit (MT19937, graines 42/7/123/0). Cote Python : deux lignes
+  de prose (lien vers la version C#, chemin du gisement bibliographique corrige),
+  aucune cellule de code.'
+audit_kind: manual

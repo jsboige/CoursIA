@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: f5b343a509bb527265fd6f8fd1e62fb6850477ad
+csharp_sha: 5f4986faca46cf4a2b3ec540a366cc3a4118b0a4
+content_python_sha: 0ccc0bfc9633913aeaceb2a8e846633561ad7df2a4187d2aae9a2aea448b334a
+content_csharp_sha: 7aeb475bba45c97fb2fb73e16a16f60d70d0116acfb712fa3740645c3766d7b4
+reason: Relecture du carnet C#, du témoin Python et de leur fiche de parité. Les deux
+  noyaux donnent un quart pour chacune des issues I, X, Z et XZ, avec une somme de
+  un. La pureté et la fidélité valent un, et la trace partielle vaut I/2. Dans le
+  témoin négatif, le dénominateur incomplet fait afficher 1 pour I et déclenche l’assertion
+  portant sur la valeur affichée.
+audit_kind: manual

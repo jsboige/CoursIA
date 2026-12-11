@@ -30,10 +30,10 @@ donc la sortie committée a cesse de correspondre a la source qui la porte --
 un manquement C.2/H.1, detectable statiquement, sans executer le notebook.
 
 `az.hdi(` compte parmi les demandes explicites, mais a une condition : que la
-sortie porte une colonne HDI. Une cellule peut en effet y calculer un HDI et
-afficher a cote un resume a queues egales laisse sans `ci_kind` -- la condamner
-serait un faux positif. Sous arviz_stats 1.1.0 le vrai HDI d'un resume se calcule
-par `az.hdi` : `az.summary(..., ci_kind="hdi")` y rend des quantiles a queues
+sortie porte une colonne HDI et que la cellule ne contient pas `az.summary`.
+Quand un resume est present, un calcul HDI voisin ne prouve pas l'origine des
+colonnes : le resume sans `ci_kind` garde sa lecture ETI par defaut. Sous
+arviz_stats 1.1.0 le vrai HDI d'un resume se calcule par `az.hdi` : `az.summary(..., ci_kind="hdi")` y rend des quantiles a queues
 egales sous un nom de HDI (#31207), et l'appel a `az.hdi` est la forme honnete
 que ce garde doit reconnaitre.
 
@@ -279,8 +279,8 @@ def examine(nb_path: Path) -> tuple[list[dict], dict]:
 
     Trois lectures de la source, par ordre de priorite : les types nommes
     (`ci_kind=`, `hdi_prob=`) ; a defaut, une fonction a HDI (`az.hdi`,
-    `az.plot_hdi`, `az.hdpi`) quand la sortie porte une colonne HDI ; a defaut,
-    le defaut de la bibliotheque.
+    `az.plot_hdi`, `az.hdpi`) quand la sortie porte une colonne HDI et que la
+    cellule ne contient pas de resume ; a defaut, le defaut de la bibliotheque.
     """
     try:
         doc = json.loads(nb_path.read_text(encoding="utf-8"))
@@ -300,12 +300,10 @@ def examine(nb_path: Path) -> tuple[list[dict], dict]:
         counts["cells"] += 1
         source = _cell_source(cell)
         declared = declared_kinds(source)
-        if not declared and "hdi" in shown_kinds and HDI_FUNCTION.search(source):
-            # La source ne nomme aucun type mais appelle une fonction a HDI, et la
-            # sortie porte une colonne HDI : la demande est explicite. La lecture
-            # exige que la sortie EN PORTE UN -- une cellule qui calcule un HDI a
-            # cote d'un resume a queues egales affiche sans `ci_kind` garde sa
-            # lecture par defaut ; aucune cellule verte ne rougit ici (#31207).
+        if (not declared and "hdi" in shown_kinds and HDI_FUNCTION.search(source)
+                and not re.search(r"\baz\.summary\s*\(", source)):
+            # En presence d'un resume, le HDI calcule a cote ne prouve pas que
+            # ses colonnes proviennent de ce calcul plutot que du resume.
             declared = {"hdi"}
         if len(declared) > 1:
             counts["ambiguous"] += 1

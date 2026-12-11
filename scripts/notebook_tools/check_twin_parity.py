@@ -193,7 +193,7 @@ import twin_parity_fingerprint  # noqa: E402
 # Tranche T7 (#26364) : la COUCHE DE DECISION de la parite d'une paire
 # (statut, cotes en drift, reference absente, forme des messages) sort dans
 # `scripts/ci/twin_parity_pair.py` : l'organe ne doit pas grossir (cliquet
-# de taille `scripts/ci/script_size_ceilings.json`).
+# de taille `scripts/ci/script_size_ceilings.d/`).
 try:
     import twin_parity_pair
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
@@ -204,6 +204,17 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
 # -- une seule definition, deux consommateurs : `_shas_match` (no-op au
 # --update) ici, le verdict de drift dans le module.
 from twin_parity_pair import _cmp_pair_shas, _twin_base_number  # noqa: E402
+
+# Tranche T7 (#26364) : la COUCHE DE DECISION de la verification du SHA
+# enregistre sort dans `scripts/ci/twin_parity_verify_sha.py` : le statut
+# (OK / MISMATCH / NO_AUDIT), la tolerance metadata-only (#20228), la porte
+# de la sonde de joignabilite, la forme des messages et celle du verdict.
+# Meme shim que `twin_parity_pair` ci-dessus (tests hors scripts/ci/).
+try:
+    import twin_parity_verify_sha
+except ImportError:  # meme shim que twin_parity_pair
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import twin_parity_verify_sha
 
 # --- pression de fork (#16111) ----------------------------------------------
 # Un `BlockingIOError` (EAGAIN, errno 11) au fork/clone n'est pas une erreur de
@@ -1164,35 +1175,36 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
     declare au SHA reel du carnet a HEAD.
 
     Distinction avec `check_pair` (mode --per-pair) :
-      - check_pair compare HEAD vs base-ref, et tolere DRIFT_PRE_EXISTING
-        (un rebaseline historique peut dater d'un main anterieur) ;
+      - check_pair compare HEAD vs base-ref, et tolere DRIFT_PRE_EXISTING ;
       - verify_recorded_sha compare YAML-enregistre vs HEAD-calcule -- une
-        valeur recorded egale a la valeur courante est legit, une valeur
-        recorded divergente = MISMATCH (le sha a ete ecrit a la main, pas via
-        --update, ou le carnet a bouge sans rebaseline).
+        valeur recorded divergente = MISMATCH (le sha a ete ecrit a la main,
+        pas via --update, ou le carnet a bouge sans rebaseline).
 
     Tolerance metadata-only (#20228) : un blob SHA qui a bouge sans que le
     contenu (cellules + outputs) ait bouge -- tampon `nb["metadata"]` pose ou
-    retire -- n'est PAS rapporte. `--update` refuse ce cas comme no-op par
-    design (#9399 critere 2), donc le rapporter rendait l'avertissement
-    inextinguible : les deux modes du meme outil se contredisaient. Le side
-    concerne est liste dans `metadata_only_sha` (tracable, non bloquant).
+    retire -- n'est PAS rapporte. Le side concerne est liste dans
+    `metadata_only_sha` (tracable, non bloquant).
 
     Migration progressive : les paires non encore re-auditees post-volet-(c)
     ont `content_*_sha: None` ; on les SAUTE (pas un mismatch, juste
     « pas encore migre »). Meme politique que les tests rename-aware (#9473).
 
+    Tranche T7 (#26364) : la DECISION (statut, tolerance metadata-only, porte
+    de la sonde de joignabilite, forme des messages et du verdict) vit dans
+    `scripts/ci/twin_parity_verify_sha.py`. Cette fonction ne fait que
+    MESURER (les git blob SHA, les empreintes de contenu et la joignabilite
+    des blobs enregistres) puis appliquer le verdict.
+
     Sortie : dict avec `status` ("OK" / "MISMATCH" / "NO_AUDIT"), `mismatches`
     (liste de chaines courtes), `name` (utile au mode --json).
     """
-    py, cs, ru = twin_parity_base.cotes_declarees(pair)  # cotes declares (#27098)
+    py, cs, ru = twin_parity_base.cotes_declarees(pair)
     audit = _latest_audit(pair)
     if not audit:
-        return {
-            "name": pair.get("name", "?"),
-            "status": "NO_AUDIT",
-            "mismatches": [],
-        }
+        # Paire jamais attustee : rien a comparer. Le verdict (et sa forme)
+        # est rendu par le module pur ; on ne mesure RIEN (pas un git show
+        # pour un carnet dont l'empreinte sera comparee a rien).
+        return twin_parity_verify_sha.verdict_sans_audit(pair)
 
     # SHA calcules a HEAD (jamais lus a la main -- re-calcules systematiquement).
     cur_py = _git_blob_sha(repo_root, py)
@@ -1201,123 +1213,44 @@ def verify_recorded_sha(repo_root: Path, pair: dict) -> dict:
     cur_cpy = _content_sha(repo_root, py)
     cur_ccs = _content_sha(repo_root, cs) if cs else None
     cur_cru = _content_sha(repo_root, ru) if ru else None
+    mesures = twin_parity_verify_sha.Mesures(
+        blob_python=cur_py,
+        blob_csharp=cur_cs,
+        blob_rust=cur_ru,
+        contenu_python=cur_cpy,
+        contenu_csharp=cur_ccs,
+        contenu_rust=cur_cru,
+    )
 
-    # SHA enregistres dans le YAML (forme append-only ou legacy, _latest_audit
-    # normalise les deux).
-    rec_py = audit.get("python_sha")
-    rec_cs = audit.get("csharp_sha")
-    rec_ru = audit.get("rust_sha")
-    rec_cpy = audit.get("content_python_sha")
-    rec_ccs = audit.get("content_csharp_sha")
-    rec_cru = audit.get("content_rust_sha")
+    # La PORTE de la sonde de joignabilite est une DECISION : elle vit dans
+    # le module pur. La SONDE elle-meme (`git rev-list --objects`, un
+    # parcours de tout l'historique) reste ici : c'est un effet. Elle n'est
+    # posee que pour les cotes ou le contenu enregistre EGALE le contenu
+    # courant -- ailleurs elle n'apprendrait rien.
+    sonde_py, sonde_cs, sonde_ru = twin_parity_verify_sha.porte_sonde_ancetre(
+        audit, mesures)
+    ancetres = twin_parity_verify_sha.Ancetres(
+        python=(
+            _blob_ancestor_in(repo_root, audit.get("python_sha"))
+            if sonde_py else None
+        ),
+        csharp=(
+            _blob_ancestor_in(repo_root, audit.get("csharp_sha"))
+            if sonde_cs else None
+        ),
+        rust=(
+            _blob_ancestor_in(repo_root, audit.get("rust_sha"))
+            if sonde_ru else None
+        ),
+    )
 
-    # Drift metadata-only (#20228) : le blob SHA a bouge -- un tampon
-    # `nb["metadata"]` (kernelspec, cost, papermill) pose ou retire -- sans que
-    # le contenu pedagogique (cellules + outputs) ait bouge. Le design exige que
-    # ce cas NE fasse PAS rougir le gate (#9399 critere 2 ; cf docstring de
-    # `_content_sha` : « un tampon `metadata.cost` seul ne porte aucune
-    # divergence pedagogique et ne doit PAS faire rougir le gate », faux
-    # positifs Sudoku-08/14 BDD du 2026-08-04). Coherence avec `--update`, qui
-    # le refuse deja comme no-op : sans cette tolerance, les deux modes se
-    # contredisaient -- `verify` disait « incoherent » quand `update` disait
-    # « rien a faire », et AUCUN geste ne pouvait eteindre l'avertissement.
-    #
-    # Un orphelin par squash reste rapporte : son blob n'est plus accessible
-    # depuis HEAD, il n'est donc pas un drift metadata-only et il EST
-    # rebaselinable (#11919).
-    def _metadata_only(rec_content, cur_content, rec_blob):
-        return (rec_content is not None and rec_content == cur_content
-                and rec_blob is not None
-                and _blob_ancestor_in(repo_root, rec_blob))
-
-    py_meta_only = _metadata_only(rec_cpy, cur_cpy, rec_py)
-    cs_meta_only = _metadata_only(rec_ccs, cur_ccs, rec_cs)
-    ru_meta_only = _metadata_only(rec_cru, cur_cru, rec_ru)
-
-    mismatches = []
-    metadata_only_sha = []
-    # Empreinte COURANTE indisponible : carnet retire de git (blob None), ou
-    # present mais illisible (contenu None). Le mismatch la DIT avec sa raison.
-    # Formater un None levait TypeError, et `run_verify_recorded_sha` evalue
-    # toutes les paires d'une liste en comprehension : un seul carnet retire
-    # faisait tomber le mode entier au lieu de dire QUEL jumeau manque (review
-    # ai-01 du 2026-11-25 sur la PR #28276, triplet prive de son carnet Rust).
-    absent = "<indisponible : absent de git>"
-    illisible = "<indisponible : fichier present, contenu illisible>"
-
-    def _calc(sha: str | None, raison: str = absent) -> str:
-        return sha[:12] if sha is not None else raison
-
-    def _calc_contenu(contenu: str | None, blob: str | None) -> str:
-        return _calc(contenu, absent if blob is None else illisible)
-
-    # Comparaison sur les blob SHA : compares stricte, sauf drift metadata-only.
-    if rec_py is not None and rec_py != cur_py:
-        if py_meta_only:
-            metadata_only_sha.append("python_sha")
-        else:
-            mismatches.append(
-                f"python_sha: recorded={rec_py[:12]} calculated={_calc(cur_py)}"
-            )
-    if rec_cs is not None and rec_cs != cur_cs:
-        if cs_meta_only:
-            metadata_only_sha.append("csharp_sha")
-        else:
-            mismatches.append(
-                f"csharp_sha: recorded={rec_cs[:12]} calculated={_calc(cur_cs)}"
-            )
-    # Comparaison sur les content_sha : on SKIP si recorded=None (migration
-    # progressive post-volet-(c) ; les paires legacy n'ont pas encore ces
-    # champs). Une comparaison `None != cur_cpy` serait un faux positif de
-    # masse (cf doctrine rename-aware #9473 -- tolerer les absences
-    # transitoires sur les champs ajoutes apres coup).
-    if rec_cpy is not None and rec_cpy != cur_cpy:
-        mismatches.append(
-            f"content_python_sha: recorded={rec_cpy[:12]} "
-            f"calculated={_calc_contenu(cur_cpy, cur_py)}"
-        )
-    if rec_ccs is not None and rec_ccs != cur_ccs:
-        mismatches.append(
-            f"content_csharp_sha: recorded={rec_ccs[:12]} "
-            f"calculated={_calc_contenu(cur_ccs, cur_cs)}"
-        )
-    # Cote rust optionnel (#27098 organe 1) : memes comparaisons, seulement si
-    # la paire declare le troisieme jumeau ET que l'audit l'a attesté (rec non
-    # None) -- une paire `rust:` dont l'audit n'a pas d'empreinte rust reste
-    # du ressort de check_pair (no_baseline), pas un mismatch de valeur.
-    if ru and rec_ru is not None and rec_ru != cur_ru:
-        if ru_meta_only:
-            metadata_only_sha.append("rust_sha")
-        else:
-            mismatches.append(
-                f"rust_sha: recorded={rec_ru[:12]} calculated={_calc(cur_ru)}"
-            )
-    if ru and rec_cru is not None and rec_cru != cur_cru:
-        mismatches.append(
-            f"content_rust_sha: recorded={rec_cru[:12]} "
-            f"calculated={_calc_contenu(cur_cru, cur_ru)}"
-        )
-
-    return {
-        "name": pair.get("name", "?"),
-        "family": pair.get("family", "?"),
-        "parity_level": pair.get("parity_level", "?"),
-        "status": "MISMATCH" if mismatches else "OK",
-        "mismatches": mismatches,
-        "metadata_only_sha": metadata_only_sha,
-        "current_python_sha": cur_py,
-        "current_csharp_sha": cur_cs,
-        "current_rust_sha": cur_ru,
-        "current_content_python_sha": cur_cpy,
-        "current_content_csharp_sha": cur_ccs,
-        "current_content_rust_sha": cur_cru,
-        "recorded_python_sha": rec_py,
-        "recorded_csharp_sha": rec_cs,
-        "recorded_rust_sha": rec_ru,
-        "recorded_content_python_sha": rec_cpy,
-        "recorded_content_csharp_sha": rec_ccs,
-        "recorded_content_rust_sha": rec_cru,
-    }
+    return twin_parity_verify_sha.verdict_sha_enregistre(
+        pair,
+        audit,
+        (py, cs, ru),
+        mesures,
+        ancetres,
+    )
 
 
 # Cles scalaires d'un enregistrement d'audit (forme append-only ET legacy).

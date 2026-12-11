@@ -61,6 +61,19 @@ n'en a aucune : le juger produirait un finding par notebook, tous faux. Ces
 dossiers sont ecartes, **comptes et publies** (`not_judged`), jamais ecartes en
 silence.
 
+**Artefacts generes.** Un carnet GENERE n'est pas un cran de chaine : il n'a
+pas de place dans un fil pedagogique, et le compter comme orpheline produirait
+un finding par artefact, tous faux. La regle de reconnaissance est **deja ecrite
+et mesuree** dans `nav_chain_keys.py` (`ARTIFACT_RE`, mesure du 2026-11-29 du
+fixer nav-chain) : elle est **reusee** ici, pas recopiee -- les deux organes
+doivent voir le meme perimetre, sinon le fixer et le garde jugeraient deux
+perimetres differents. Mesure sur l'arbre courant : la regle attrape
+**exactement 6** carnets, **zero** faux positif sur 2 497 carnets
+git-tracked. Les artefacts sont **comptes et publies** (`excluded_artifacts`),
+jamais ecartes en silence (decision du coordinateur du 2026-12-09 sur #29329,
+option (a) : « une regle mecanique ecrite dans l'organe », jamais une liste
+de noms).
+
 L'arete est reconnue a **trois portees**, chacune ajoutee apres mesure d'un faux
 orphelin (detail dans `_looks_nav` et `NAV_LINE_MARKERS`) : le texte du lien, la
 ligne entiere, la cellule. Ce qui n'est **pas** une arete, volontairement : une
@@ -141,6 +154,7 @@ Voir aussi
 import argparse
 import datetime
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict, deque
@@ -162,10 +176,17 @@ from check_notebook_navlinks import (  # noqa: E402
 
 BASELINE_PATH = REPO_ROOT / "scripts" / "tests" / "baseline_nb_nav_chain.json"
 
+# Regle de reconnaissance d'un carnet GENERE (artefact). Elle n'est PAS ecrite
+# ici : elle vit dans `nav_chain_keys.py`, socle partage du fixer nav-chain
+# (mesure du 2026-11-29). On l'importe plutot que de la recopier -- deux
+# organes qui recopient la meme regle finissent par diverger (#29329, decision
+# du coordinateur du 2026-12-09 : une regle mecanique, ecrite UNE fois).
+from nav_chain_keys import ARTIFACT_RE  # noqa: E402
+
 # Version de l'instrument, ecrite dans la provenance du baseline (#22121). A
 # incrementer quand la FORME des findings change : un baseline ecrit par une
 # version anterieure ne se compare pas a l'identique.
-INSTRUMENT_VERSION = "2026-10-23.1"
+INSTRUMENT_VERSION = "2026-12-09.1"
 
 # Vocabulaire de navigation. Base sur celui de check_notebook_navlinks.py (ou il
 # sert a CLASSER un lien casse), **complete par mesure** : il sert ici a decider
@@ -361,6 +382,10 @@ CHAIN_NEXT_MARKS = (">>", "→", "›")
 # Mots de direction. `prec`/`préc` sont ecrits avec leur separateur (`préc `,
 # `prec.`) : sans lui, « precisement » serait lu comme un « precedent ».
 CHAIN_PREV_WORDS = ("précédent", "precedent", "préc.", "préc ", "prec.", "prec ", "prev")
+CHAIN_PREV_PATTERN = re.compile("|".join(re.escape(word) for word in CHAIN_PREV_WORDS))
+# Le diagnostic d’entrée unique exige un mot de direction : « preview » et
+# « previously » annoncent souvent une illustration ou un rappel de lecture.
+ENTRY_PREV_PATTERN = re.compile(r"\b(?:pr[ée]c(?:[ée]dente?s?)?|prev(?:ious)?)\b")
 CHAIN_NEXT_WORDS = ("suivant", "suivante", "next")
 # Marqueurs de navigation au niveau de la CELLULE : une cellule qui porte l'un
 # d'eux est une cellule de navigation, et c'est dans ces cellules que le
@@ -370,7 +395,7 @@ CHAIN_CELL_MARKERS = ("navigation", "nav ", "précédent", "precedent",
                        "suivant", "suivante", "prev", "next")
 
 
-def _explicit_direction(text: str):
+def _explicit_direction(text: str, prev_pattern=CHAIN_PREV_PATTERN):
     """Direction portee par le texte d'un lien : 'prev', 'next' ou None.
 
     Un lien sans marqueur de direction n'est PAS une arete de parcours : c'est
@@ -385,16 +410,15 @@ def _explicit_direction(text: str):
     for mark in CHAIN_NEXT_MARKS:
         if mark in low:
             return "next"
-    for word in CHAIN_PREV_WORDS:
-        if word in low:
-            return "prev"
+    if prev_pattern.search(low):
+        return "prev"
     for word in CHAIN_NEXT_WORDS:
         if word in low:
             return "next"
     return None
 
 
-def _line_direction(line: str, pos: int):
+def _line_direction(line: str, pos: int, prev_pattern=CHAIN_PREV_PATTERN):
     """Direction portee par la LIGNE, quand elle ne porte qu'un seul lien.
 
     Repli positionnel : le mot de direction est avant le lien (« Precedent :
@@ -405,14 +429,14 @@ def _line_direction(line: str, pos: int):
     « precedent »).
     """
     before, after = line[:pos].lower(), line[pos:].lower()
-    if any(w in before for w in CHAIN_PREV_WORDS) or any(m in before for m in CHAIN_PREV_MARKS):
+    if prev_pattern.search(before) or any(m in before for m in CHAIN_PREV_MARKS):
         return "prev"
     if any(w in after for w in CHAIN_NEXT_WORDS) or any(m in after for m in CHAIN_NEXT_MARKS):
         return "next"
     return None
 
 
-def chain_links(nb_path: Path):
+def chain_links(nb_path: Path, *, prev_pattern=CHAIN_PREV_PATTERN):
     """Liens de navigation **directionnels** d'un carnet.
 
     Portee volontairement plus stricte que `nav_edges` : un lien n'entre dans
@@ -442,9 +466,9 @@ def chain_links(nb_path: Path):
             matches = list(LINK_PATTERN.finditer(line))
             for m in matches:
                 text, target = m.group(1), m.group(2)
-                direction = _explicit_direction(text)
+                direction = _explicit_direction(text, prev_pattern)
                 if direction is None and cell_is_nav and len(matches) == 1:
-                    direction = _line_direction(line, m.start())
+                    direction = _line_direction(line, m.start(), prev_pattern)
                 if direction is None:
                     continue
                 resolved = _resolve_target(nb_path, target)
@@ -627,6 +651,29 @@ def run_series_chain(readme_args, table_selector=None):
     return {"chains": chains, "findings": findings}, rc, errors
 
 
+def is_artifact(nb_path: Path) -> bool:
+    """Vrai si le carnet est un ARTEFACT genere (hors fil pedagogique).
+
+    La regle est celle de `nav_chain_keys.ARTIFACT_RE` (fixer nav-chain,
+    mesure du 2026-11-29) : motif de NOM etroit, jamais une liste de noms.
+    `03_Structured_Outputs` (carnet de cours) n'est PAS un artefact.
+    """
+    return ARTIFACT_RE.search(nb_path.stem) is not None
+
+
+def split_artifacts(notebooks):
+    """Separe les carnets generes des carnets du fil pedagogique.
+
+    Retourne (judges, artifacts) : un artefact n'est pas un cran de chaine,
+    il n'a donc ni point d'entree ni arête a porter. Il reste PUBLIE
+    (`excluded_artifacts`) -- une exclusion comptee, jamais silencieuse.
+    """
+    judged, artifacts = [], []
+    for nb in notebooks:
+        (artifacts if is_artifact(nb) else judged).append(nb)
+    return judged, artifacts
+
+
 def build_graph(notebooks):
     """Construit le graphe et indexe les series.
 
@@ -772,7 +819,16 @@ def analyse(inbound, outbound, series):
                 "notebook": _rel(nb),
                 "sources": sorted({_rel(src) for src in sources}),
             })
-        # Une seule entree = serie saine par construction : pas de finding.
+        # Le prédécesseur déclaré par l'unique entrée est un indice de lien
+        # retour manquant. Il reste consultatif, hors des clés du baseline.
+        entry_predecessors = []
+        if len(entries) == 1:
+            entry = entries[0]
+            entry_predecessors = sorted({
+                _rel(link["target"]) for link in chain_links(entry, prev_pattern=ENTRY_PREV_PATTERN)
+                if link["direction"] == "prev" and link["target"] in member_set
+                and link["target"] != entry
+            })
         if len(entries) > 1:
             for nb in entries:
                 findings.append({"kind": "orphan_entry", "notebook": _rel(nb),
@@ -800,6 +856,7 @@ def analyse(inbound, outbound, series):
             "independent_chains": len(independent_heads),
             "unreachable": [_rel(nb) for nb in unreachable],
             "externally_anchored": externally_anchored,
+            "entry_predecessors": entry_predecessors,
         })
     findings.sort(key=lambda f: (f["kind"], f["notebook"]))
     return {"findings": findings, "wrapped": wrapped,
@@ -1133,10 +1190,16 @@ def main(argv=None):
     # Le graphe est TOUJOURS global : l'ensemble des entrees d'une serie depend
     # des liens entrants venus de n'importe ou. --family / notebook ne font que
     # restreindre le RAPPORT, jamais le calcul.
-    notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
-    if not notebooks:
+    all_notebooks = list(_iter_notebooks(None, tracked_only=tracked_only))
+    if not all_notebooks:
         print("error: aucun notebook trouve sous MyIA.AI.Notebooks/", file=sys.stderr)
         return 2
+
+    # Artefacts generes : hors du fil pedagogique (#29329). Ils sont retires
+    # du GRAPHE (donc ni point d'entree, ni arete, ni membre de serie) et
+    # PUBLIES. Le scan des 404, lui, les garde : un lien casse dans un fichier
+    # du depot reste un lien casse.
+    notebooks, artifacts = split_artifacts(all_notebooks)
 
     # Le filtre est exprime en chemins REPO-RELATIFS POSIX : c'est la cle sous
     # laquelle `analyse` publie ses series. Comparer des Path a ces chaines
@@ -1162,7 +1225,7 @@ def main(argv=None):
     # Scan des 404 de nav : s'execute APRES le graphe (les liens casses ne sont
     # pas des noeuds du graphe, mais bien des findings a rapporter). Filtre
     # applique a la selection de rapport comme pour le graphe.
-    broken_nav = scan_broken_nav(notebooks)
+    broken_nav = scan_broken_nav(all_notebooks)
     if series_filter is not None:
         # `f["notebook"]` est déjà repo-relatif POSIX (cf. scan_broken_nav), donc
         # `_rel(Path(...).parent)` appelait `relative_to(REPO_ROOT)` sur un chemin
@@ -1233,17 +1296,25 @@ def main(argv=None):
         return 0
 
     findings = report["findings"]
+    excluded = sorted(_rel(nb) for nb in artifacts)
     if args.json:
         json.dump({"total_findings": len(findings),
                    "findings": findings,
                    "wrapped": report["wrapped"],
                    "not_judged": report["not_judged"],
+                   "excluded_artifacts": excluded,
                    "series": report["series"],
                    "scanned": len(notebooks)}, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
     elif not args.quiet:
         # Les exclusions sont PUBLIEES, jamais silencieuses : un dossier ecarte
-        # faute de convention de navigation n'est pas un dossier sain.
+        # faute de convention de navigation n'est pas un dossier sain, et un
+        # carnet genere ecarte du fil non plus.
+        if excluded:
+            print(f"INFO: {len(excluded)} carnet(s) GENERE(s) hors du fil "
+                  f"pedagogique (artefacts, exclus du graphe) : "
+                  f"{', '.join(excluded[:4])}"
+                  f"{' ...' if len(excluded) > 4 else ''}")
         by_reason = defaultdict(int)
         for s in report["not_judged"]:
             by_reason[s["reason"]] += 1
@@ -1271,8 +1342,13 @@ def main(argv=None):
                       f"  (serie {serie})")
             if len(anchored) > 4:
                 print(f"  ... et {len(anchored) - 4} autre(s)")
+        for item in report["series"]:
+            if item["entry_predecessors"]:
+                print(f"INFO: l’entrée unique {item['entries'][0]} n’a aucun lien entrant "
+                      f"dans sa série et désigne comme précédent : "
+                      f"{', '.join(item['entry_predecessors'])}")
         if not findings:
-            print(f"OK: chaque notebook est atteignable dans sa serie "
+            print(f"OK: aucun constat bloquant de navigation "
                   f"({len(report['series'])} serie(s) jugee(s), "
                   f"{len(notebooks)} notebook(s) au graphe).")
         else:

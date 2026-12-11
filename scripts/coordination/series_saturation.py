@@ -57,7 +57,11 @@ from gh_payload_cache import PayloadCache, cache_key  # noqa: E402
 # tronque. Import par chemin de dossier, comme `variation_adjacency_guard.py`.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ci"))
 from fetch_merged_prs_since import (  # noqa: E402
+    SLICE_ANCHOR,
+    SLICE_DAYS,
+    aligned_boundaries,
     fetch as fetch_merged_window,
+    fetch_rest as fetch_merged_rest,
     run_gh as fetch_slice_raw,
 )
 
@@ -94,6 +98,12 @@ NEW_NB_MIN_ADDITIONS = 200
 # (`family_of` en derive la zone d'atterrissage) et c'est le champ le plus
 # cher : il est demande une fois, pas par tranche supplementaire.
 MERGED_FIELDS = "number,title,body,files,mergedAt"
+
+# Meme jeu SANS `files`. L'API REST `/pulls` ne porte pas ce champ : un
+# appelant qui ne lit que le numero, le titre, le corps et la date de merge
+# peut donc etre servi par l'API de BASE, qui n'est pas saturee comme
+# l'API de recherche (cf `fetch_merged`).
+MERGED_FIELDS_NO_FILES = "number,title,body,mergedAt"
 
 # TTL des tranches de dates CLOSES (#19236). Une PR mergee est immuable ; seul
 # un edit de body apres merge peut faire devier une tranche close, et la
@@ -204,15 +214,33 @@ def family_of(path: str) -> str:
     return "/".join(parts[:2]) if len(parts) >= 2 else path
 
 
+def _rest_slice_key(since: str, until: str, fields: str) -> str:
+    """Cle de cache d'une tranche du transport REST.
+
+    Espace de cache DISTINCT de celui de la voie recherche
+    (`series-slice`) : les deux corpus n'ont ni les memes champs ni la
+    meme provenance -- les melanger sous une cle rendrait l'origine d'une
+    tranche illisible (le meme argument que les deux cles de fenetre,
+    `series` et `series-rest`).
+    """
+    return cache_key(REPO, "series-rest-slice", [
+        "gh", "api", "pulls", "--repo", REPO,
+        "--slice", since, until,
+        "--json", fields,
+    ])
+
+
 def fetch_merged(
     days: int,
     now: dt.datetime | None = None,
     *,
+    fields: str = MERGED_FIELDS,
     cache: PayloadCache | None = None,
     cache_mode: str = "off",
     cache_status: dict[str, dict[str, Any]] | None = None,
     cache_ttl_seconds: float = 60 * 60,
     slice_stats: dict[str, int] | None = None,
+    transport_out: dict[str, str] | None = None,
 ) -> tuple[list[dict], str | None]:
     """PRs mergees sur la fenetre, avec leurs fichiers.
 
@@ -228,9 +256,27 @@ def fetch_merged(
     longue (`PAST_SLICE_TTL_SECONDS`) et n'est plus re-telechargee, seule la
     tranche vive qui contient aujourd'hui repaie une requete. C'est ce qui
     ramene le tapis a UN appel reseau a chaud au lieu des ~30 tranches.
+
+    ## Le transport depend des CHAMPS demandes (#24823)
+
+    Deux voies, deux API, deux plafonds :
+
+    - **recherche** (`gh pr list --search`) : c'est la SEULE voie qui
+      produit `files` -- et elle est saturee pour le compte partage
+      (30 requetes/minute, 1000 resultats par jeu).
+    - **base** (`gh api repos/<owner>/<repo>/pulls`) : 5000 requetes/heure,
+      mais `/pulls` ne porte PAS `files`.
+
+    Le choix se fait donc sur les champs demandes : `files` dans le jeu ->
+    recherche ; `files` absent -> base d'abord, recherche en SECOURS.
+    L'echec des deux LEVE (corpus vide + erreur) : jamais un corpus
+    tronque qui dirait complet.
     """
     now = now or dt.datetime.now(dt.timezone.utc)
     start = (now - dt.timedelta(days=days)).date()
+    # `files` est le champ que l'API REST `/pulls` ne sait pas produire :
+    # c'est lui qui decide du transport.
+    needs_files = "files" in {f.strip() for f in fields.split(",")}
     # Cle de cache : elle DOIT changer avec la methode de fetch. Les payloads
     # deja en cache ont ete ramenes par l'appel unique plafonne ; les rejouer
     # rendrait le corpus tronque que ce changement supprime (#19209).
@@ -239,6 +285,15 @@ def fetch_merged(
         "--sliced-days", str(days),
         "--json", MERGED_FIELDS,
     ]
+    if not needs_files:
+        # Un espace de cache distinct : le corpus REST et le corpus recherche
+        # n'ont ni les memes champs ni la meme provenance -- les melanger
+        # sous une meme cle rendrait l'origine d'une tranche illisible.
+        identity = [
+            "gh", "api", "pulls", "--repo", REPO,
+            "--window-days", str(days),
+            "--json", fields,
+        ]
     counter_snapshot = {"hits": 0, "fetches": 0, "slices": 0}
 
     def slice_run(since: str, until: str) -> list[dict]:
@@ -256,12 +311,12 @@ def fetch_merged(
         ident = [
             "gh", "pr", "list", "--repo", REPO, "--state", "merged",
             "--slice", since, until,
-            "--json", MERGED_FIELDS,
+            "--json", fields,
         ]
         result = cache.get_or_fetch(
             cache_key(REPO, "series-slice", ident),
             ttl,
-            lambda: fetch_slice_raw(since, until, MERGED_FIELDS),
+            lambda: fetch_slice_raw(since, until, fields),
             mode=cache_mode,
         )
         counter_snapshot["slices"] += 1
@@ -284,16 +339,200 @@ def fetch_merged(
             )
         return result.payload
 
-    def fetch_raw() -> list[dict]:
+    def fetch_raw_search() -> list[dict]:
         # Tranches de dates plutot qu'un `--search` unique : le corpus rendu
         # atteint le cutoff au lieu de s'arreter au plafond de l'API de
         # recherche, qui emportait les livraisons les plus anciennes (#19209).
         # Une tranche indecoupable LEVE -- jamais un corpus partiel qui aurait
         # l'air complet.
         return fetch_merged_window(
-            since=start.isoformat(), fields=MERGED_FIELDS, today=now.date(),
+            since=start.isoformat(), fields=fields, today=now.date(),
             run=slice_run if cache is not None else None,
         )
+
+    def fetch_raw_rest() -> list[dict]:
+        """Le corpus REST, par TRANCHES DE DATES comme la voie recherche.
+
+        L'API de base ne sait pas filtrer sur une date : la marche part
+        de la page la plus RECENTE et s'arrete des que la page courante
+        porte un item plus vieux que le debut de la tranche froide la
+        plus ancienne. Une PR mergee apres le debut d'une tranche a son
+        `updated_at` au plus tard a l'instant du merge -- donc
+        `updated_at >= merged_at` -- la marche VOIT donc toutes les PRs
+        de toutes les tranches qu'elle couvre.
+
+        L'amortissement est le meme que la voie recherche (#19236) : les
+        tranches closes sont servies par le cache, seule la tranche VIVE
+        repart en reseau. Mesure du 2026-12-11 : la fenetre de 90 j vaut
+        133 pages de l'API de base (~2,2 s la page, 189 s la fenetre
+        entiere) -- sans amortissement, chaque tirage paierait la fenetre
+        entiere ; avec, il paie les pages de la seule tranche froide.
+
+        ## Les bornes sont ANCREES, sinon l'amortissement ne tient pas
+
+        Une fenetre glissante (`now - days`) a un bord OLDEST qui bouge
+        chaque jour : la tranche la plus ancienne change de clef tous les
+        jours, donc elle est TOUJOURS froide, donc la marche repart du
+        debut de la fenetre -- 189 s tous les jours (mesure du
+        2026-12-11 : la fenetre de 90 j vaut 133 pages de l'API de
+        base, ~2,2 s la page). Les bornes sont donc posees sur la GRILLE
+        ancree (cf `SLICE_ANCHOR`) : la fenetre commence a la borne
+        alignee ANTERIEURE au cutoff, donc la tranche la plus ancienne
+        est un SURPLUS de moins de `SLICE_DAYS` jours, elimine ensuite
+        par le filtre de fenetre. Toutes les clefs sont alors stables
+        d'un jour a l'autre, et la marche ne couvre plus que la tranche
+        VIVE.
+
+        Deux invariants completent le dispositif :
+
+        - la tranche VIVE est TOUJOURS remarche (une entree de cache
+          d'une heure peut deja etre perimee, et son contenu change
+          d'heure en heure) -- son contenu vient donc de la marche, pas
+          d'une entree de cache plus recente qu'elle ;
+        - le mode `refresh` remesure TOUT (comme la voie recherche) : il
+          ne sert ni les tranches froides du cache, ni leurs contenus.
+        """
+
+        end_date = now.date() + dt.timedelta(days=1)
+        offset = (start - SLICE_ANCHOR).days % SLICE_DAYS
+        grid_start = start - dt.timedelta(days=offset)
+        slices = [(a.isoformat(), b.isoformat())
+                  for a, b in aligned_boundaries(grid_start, end_date, SLICE_DAYS)]
+        if not slices:
+            return []
+        # La tranche VIVE est TOUJOURS froide : son entree de cache peut
+        # etre perime (TTL d'une heure) et son contenu changer d'heure en
+        # heure -- la servir sans la re-mesurer laisserait un trou.
+        live_start = slices[-1][0]
+        # La plus ANCIENNE tranche froide : c'est elle qui arrete la
+        # marche. Une tranche close encore fraiche (entree presente et
+        # age <= PAST_SLICE_TTL_SECONDS) est servie par le cache.
+        #
+        # Sans cache (ou cache desactive), TOUTES les tranches sont
+        # froides : la marche couvre la fenetre entiere. Couvrir moins
+        # laisserait un trou SILENCIEUX -- un corpus partiel qui dirait
+        # complet.
+        cached_payloads: dict[str, list[dict]] = {}
+        if cache is None or cache_mode in {"off", "refresh"}:
+            # `refresh` REMESURE TOUT, comme la voie recherche : il ne
+            # sert ni les tranches froides du cache, ni leurs contenus.
+            # Le servir quand meme donnerait un corps melange -- une
+            # tranche d'il y a 30 j et une tranche d'hier -- dont la
+            # provenance serait illisible.
+            cold_from = grid_start.isoformat()
+        else:
+            cold_from = live_start
+            # Les tranches CLOSES seulement : la tranche VIVE est remarche
+            # a chaque fois (son contenu change d'heure en heure et son
+            # entree de cache peut avoir plus d'une heure) -- la consulter
+            # ici la ferait passer pour fraiche alors qu'elle ne l'est pas.
+            for slice_since, slice_until in slices[:-1]:
+                ttl = (PAST_SLICE_TTL_SECONDS
+                       if dt.date.fromisoformat(slice_until) <= now.date()
+                       else cache_ttl_seconds)
+                entry = cache.peek(_rest_slice_key(slice_since, slice_until,
+                                                    fields))
+                if entry is None:
+                    cold_from = min(cold_from, slice_since)
+                    break
+                payload, fetched_at = entry
+                age = max(0.0, cache.clock() - fetched_at)
+                if age > ttl:
+                    cold_from = min(cold_from, slice_since)
+                    break
+                # La tranche est FRAICHE : son contenu fait foi, et il ne
+                # vient pas de la marche. C'est ce qui permet a la marche
+                # de s'arreter ici -- et ce qui garantit qu'un mode de
+                # cache qui rafraichit quand meme (`refresh`) ne remplace
+                # pas une tranche servie par une tranche vide.
+                cached_payloads[slice_since] = list(payload or [])
+        # La marche : elle s'arrete au debut de la plus ancienne tranche
+        # froide, donc elle couvre TOUTES les tranches froides.
+        walked = fetch_merged_rest(
+            since=cold_from,
+            until=end_date.isoformat(),
+            repo=REPO,
+        )
+        if cache is None:
+            return walked
+        # Repartition par tranche : une PR va dans la tranche qui porte
+        # sa date de MERGE (`merged_at`), pas celle de son `updated_at` --
+        # une PR mergee avant la fenetre et editee apres ne doit pas
+        # deplacer la tranche qui la contient.
+        buckets: dict[str, list[dict]] = {s: [] for s, _ in slices}
+        for pr in walked:
+            day = (pr.get("mergedAt") or "")[:10]
+            for slice_since, slice_until in slices:
+                if slice_since <= day < slice_until:
+                    buckets[slice_since].append(pr)
+                    break
+        corpus: list[dict] = []
+        for slice_since, slice_until in slices:
+            ttl = (PAST_SLICE_TTL_SECONDS
+                   if dt.date.fromisoformat(slice_until) <= now.date()
+                   else cache_ttl_seconds)
+            # La charge utile d'une tranche : son contenu en cache s'il
+            # est frais, sinon ce que la marche a rapporté. Jamais l'inverse
+            # -- un cache vide remplace par la marche ne doit pas vider une
+            # tranche deja mesuree.
+            payload = cached_payloads.get(slice_since)
+            if payload is None:
+                payload = buckets[slice_since]
+            # La tranche VIVE est REMESUREE a chaque fois : son contenu
+            # change d'heure en heure et son entree de cache peut avoir
+            # plus d'une heure -- la servir en `auto` laisserait passer
+            # une entree plus ancienne que la marche qui vient de la
+            # mesurer. `refresh` sur cette seule tranche force la
+            # reecriture avec le contenu fraichement marche.
+            mode = cache_mode
+            if slice_since == live_start and cache_mode == "auto":
+                mode = "refresh"
+            result = cache.get_or_fetch(
+                _rest_slice_key(slice_since, slice_until, fields),
+                ttl,
+                lambda p=payload: p,
+                mode=mode,
+            )
+            if result.status == "stale":
+                raise RuntimeError(
+                    f"tranche REST {slice_since}..{slice_until} servie en cache "
+                    f"stale apres echec du refresh: {result.error or 'erreur inconnue'}"
+                )
+            corpus.extend(result.payload or [])
+        return corpus
+
+    def fetch_raw() -> list[dict]:
+        """Le corpus, par le transport que les CHAMPS demandes permettent.
+
+        `files` absent -> l'API de BASE d'abord (elle n'est pas saturee
+        comme l'API de recherche), la RECHERCHE en secours. `files`
+        present -> la recherche SEULE (l'API de base ne le produit pas).
+        """
+        if needs_files:
+            if transport_out is not None:
+                transport_out["transport"] = "search"
+            return fetch_raw_search()
+        try:
+            corps = fetch_raw_rest()
+            used = "rest"
+        except (subprocess.CalledProcessError, json.JSONDecodeError,
+                subprocess.TimeoutExpired, OSError, RuntimeError, ValueError):
+            # Le secours : l'echec de la voie de base ne laisse pas le
+            # corpus vide -- la recherche sait produire `files` et le meme
+            # corpus. Si elle echoue aussi, l'exception remonte et le
+            # contrat fail-CLOSED d'en bas s'applique.
+            corps = fetch_raw_search()
+            used = "rest->search"
+        if used == "rest":
+            # Les tranches sont ANCREES : la tranche la plus ancienne est
+            # un SURPLUS de moins de SLICE_DAYS jours devant le cutoff.
+            # Le surplus est elimine ici -- sinon le corpus REST serait
+            # plus large que la fenetre annoncee.
+            corps = [pr for pr in corps
+                     if (pr.get("mergedAt") or "")[:10] >= start.isoformat()]
+        if transport_out is not None:
+            transport_out["transport"] = used
+        return corps
 
     try:
         cache_err = None
@@ -302,7 +541,8 @@ def fetch_merged(
             prs = fetch_raw()
         else:
             result = cache.get_or_fetch(
-                cache_key(REPO, "series", identity),
+                cache_key(REPO, "series" if needs_files else "series-rest",
+                          identity),
                 cache_ttl_seconds,
                 fetch_raw,
                 mode=cache_mode,

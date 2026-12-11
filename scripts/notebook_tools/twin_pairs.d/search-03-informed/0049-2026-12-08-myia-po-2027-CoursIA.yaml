@@ -1,0 +1,18 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: 3cf6b7f63e923ce6640f55e4212b8fd02ada9500
+csharp_sha: 5dbfe7322da8802c917665601f98c7dfaa93011f
+content_python_sha: d16d61fe5d27c9d881af6831ccc310df0469b0709f233ff41468e19134607744
+content_csharp_sha: 75142f97a4784dd0c0e16abd762713b65d03741f646e8522acce890789e15a9e
+reason: 'Reecriture markdown seule de la cellule adm-lecture (C#, cellule 20), en
+  reponse a la reserve P3 du Hermes du 08/12 07:54Z : le paragraphe attribuait le
+  zero de violations de consistance a l''inegalite triangulaire, alors que l''instrument
+  mesure est la saisie (la condition echouerait exactement la ou une arete serait
+  saisie sous sa ligne droite, et aucune ne l''est) ; la phrase sur l''egalite A*/Dijkstra
+  dit desormais qu''elle valide l''implementation, pas la propriete. Aucune cellule
+  de code, aucune sortie, aucun execution_count, aucune metadonnee ne changent : le
+  carnet n''est pas re-execute parce qu''aucune sortie n''est touchee (C.2 non due,
+  markdown seul). Le jumeau Python n''est pas modifie par ce commit ; la variation
+  de son paragraphe de portee reste celle deja attestee par 0044 et 0048. Les empreintes
+  sont RE-MESUREES sur cet etat.'
+audit_kind: manual
