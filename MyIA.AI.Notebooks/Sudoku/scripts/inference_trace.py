@@ -95,6 +95,21 @@ solution unique ; les deux sont jouees apres les poissons et avant les ailes.
 Meme discipline : definition mathematique, aucune copie de code des depots
 sources, noms geles.
 
+Lot 10 (#27533) : les fish avec ailerons, ``finned_x_wing`` (n=2) et
+``finned_swordfish`` (n=3). Un fish a ailerons est un fish a n unites de base
+et n unites de couverture dont les positions candidates d'une valeur debordent
+en un ou plusieurs AILERONS, tous dans UN meme bloc et au plus trois : si
+aucun aileron n'est vrai, le motif redevient un fish ordinaire et la valeur
+sort des cases de couverture hors bases ; si l'un d'eux est vrai, la valeur
+sort des autres cases de son bloc. Les deux cas tuent les memes cases --
+l'intersection des unites de couverture et du bloc de l'aileron --, qui est
+donc eliminee sans supposer la solution unique. Les deux regles se jouent
+apres les trois poissons ordinaires et avant les motifs a liens forts.
+Portee declaree : chaque unite de base porte au moins deux positions, comme
+``_fish`` ; la variante sashimi, ou un aileron reduit une unite de base a une
+seule position, n'est donc pas jouee. Meme discipline : definition
+mathematique, aucune copie de code des depots sources, noms geles.
+
 Verifiabilite : le corpus #26426 livre des grilles a solution UNIQUE (statut
 ``exhausted``, ``solutions_found == 1``). Une elimination ``(cell, value)`` est
 donc valide si et seulement si la solution unique ne place PAS ``value`` en
@@ -274,7 +289,8 @@ class InferenceSolver:
     RULE_ORDER = ("naked_single", "hidden_single", "naked_pair", "naked_triple",
                   "naked_quad", "hidden_pair", "hidden_triple", "hidden_quad",
                   "pointing_pair", "locked_claiming", "x_wing", "swordfish",
-                  "jellyfish", "skyscraper", "two_string_kite",
+                  "jellyfish", "finned_x_wing", "finned_swordfish",
+                  "skyscraper", "two_string_kite",
                   "xy_wing", "xyz_wing", "remote_pairs", "xy_chain",
                   "x_chain", "simple_coloring", "w_wing",
                   "unique_rectangle", "hidden_rectangle", "avoidable_rectangle")
@@ -664,6 +680,96 @@ class InferenceSolver:
 
     def _jellyfish(self) -> Optional[Step]:
         return self._fish(4, "jellyfish")
+
+    # -- lot 10 (#27533) : fish avec ailerons --------------------------------
+
+    def _finned_fish(self, n: int, rule_name: str) -> Optional[Step]:
+        """Fish a ailerons d'ordre n (finned X-Wing n=2, finned Swordfish n=3).
+
+        n unites de BASE (lignes ou colonnes) portent une valeur ``v`` ; on
+        retient n unites de COUVERTURE de l'autre orientation, et les positions
+        candidates hors de ces n unites sont les AILERONS. Le motif est un fish
+        a ailerons quand les ailerons tiennent dans un seul bloc et sont au plus
+        trois ; la valeur est alors eliminee des cases des unites de couverture
+        qui se trouvent dans ce bloc (hors cases de base).
+
+        Preuve, deux cas bornes. Si aucun aileron n'est vrai, toutes les
+        positions de ``v`` des bases tombent dans les n couvertures ; chaque
+        base doit porter ``v``, donc les n couvertures en portent exactement une
+        chacune et aucune autre case de ces unites ne porte ``v``. Si un aileron
+        est vrai, toute autre case de son bloc voit cet aileron et ne porte pas
+        ``v``. Les deux cas tuent les memes cases : les unites de couverture
+        dans le bloc de l'aileron.
+
+        Portee declaree : chaque base porte au moins deux positions, comme
+        ``_fish``, et les ailerons sont au plus trois cases d'un meme bloc ; la
+        variante sashimi (une base reduite a une position par l'aileron) n'est
+        pas jouee. Les deux orientations de base sont explorees, lignes
+        d'abord ; un motif sans aileron reste aux poissons ordinaires
+        (``x_wing``, ``swordfish``), joues avant celui-ci.
+        """
+        for base_type in ("ligne", "colonne"):
+            for v in range(1, 10):
+                bases: List[Tuple[int, List[Cell]]] = []
+                for idx in range(9):
+                    spots = [(r, c) for (r, c) in self._unit_cells(base_type, idx)
+                             if self.grid[r][c] == 0 and v in self.cands[r][c]]
+                    if 2 <= len(spots) <= n + 3:
+                        bases.append((idx, spots))
+                for combo in itertools.combinations(bases, n):
+                    positions = [p for (_, spots) in combo for p in spots]
+                    # Les couvertures sont de l'autre orientation que la base :
+                    # base lignes -> couvertures colonnes, et inversement.
+                    cover_of = ((lambda p: p[1]) if base_type == "ligne"
+                                else (lambda p: p[0]))
+                    by_box: Dict[Tuple[int, int], List[Cell]] = {}
+                    for p in positions:
+                        by_box.setdefault((p[0] // 3, p[1] // 3), []).append(p)
+                    for (br, bc) in sorted(by_box):
+                        box_cells = by_box[(br, bc)]
+                        rest = [p for p in positions
+                                if (p[0] // 3, p[1] // 3) != (br, bc)]
+                        needed = {cover_of(p) for p in rest}
+                        if len(needed) > n:
+                            continue
+                        pool = sorted({cover_of(p) for p in box_cells} - needed)
+                        if len(pool) < n - len(needed):
+                            continue
+                        for extra in itertools.combinations(
+                                pool, n - len(needed)):
+                            covers = needed | set(extra)
+                            fins = [p for p in box_cells
+                                    if cover_of(p) not in covers]
+                            if not 1 <= len(fins) <= 3:
+                                continue        # aucun aileron, ou plus de trois
+                            base_cells = set(positions)
+                            targets: List[Cell] = []
+                            for k in sorted(covers):
+                                for other in range(9):
+                                    r, c = ((other, k) if base_type == "ligne"
+                                            else (k, other))
+                                    if (r, c) in base_cells:
+                                        continue
+                                    if (r // 3, c // 3) != (br, bc):
+                                        continue
+                                    targets.append((r, c))
+                            bases_txt = ",".join(str(i) for (i, _) in combo)
+                            covers_txt = ",".join(str(k) for k in sorted(covers))
+                            step = self._elim_step(
+                                rule_name,
+                                f"valeur {v} : {base_type}s {bases_txt} en "
+                                f"couvertures {covers_txt}, aileron(s) dans le "
+                                f"bloc ({br},{bc})",
+                                targets, {v})
+                            if step is not None:
+                                return step
+        return None
+
+    def _finned_x_wing(self) -> Optional[Step]:
+        return self._finned_fish(2, "finned_x_wing")
+
+    def _finned_swordfish(self) -> Optional[Step]:
+        return self._finned_fish(3, "finned_swordfish")
 
     # -- lot 8 (#27533) : motifs a liens forts hors poissons -----------------
 
@@ -1628,6 +1734,8 @@ class InferenceSolver:
             "x_wing": self._x_wing,
             "swordfish": self._swordfish,
             "jellyfish": self._jellyfish,
+            "finned_x_wing": self._finned_x_wing,
+            "finned_swordfish": self._finned_swordfish,
             "skyscraper": self._skyscraper,
             "two_string_kite": self._two_string_kite,
             "xy_wing": self._xy_wing,

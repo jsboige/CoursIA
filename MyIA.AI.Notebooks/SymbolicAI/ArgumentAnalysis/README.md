@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-ArgumentAnalysis
-pedagogical_count: 58
-breakdown: ArgumentAnalysis=58
-maturity: BETA=58
+pedagogical_count: 60
+breakdown: ArgumentAnalysis=60
+maturity: BETA=60
 -->
 
 [← SmartContracts](../SmartContracts/README.md) | [↑ SymbolicAI](../README.md) | [SymbolicLearning →](../SymbolicLearning/README.md)
