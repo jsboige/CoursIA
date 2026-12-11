@@ -1,0 +1,11 @@
+- name: "ICT-19b-EnjeuBattery-Raffinement C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pair solver-free by design: the ICT-19b notebook uses a hand-written Gray-Scott model and pedagogical S1/S3 dynamics on both sides; no external production engine is required or bypassed."
+  known_differences:
+    - "Declared pedagogical copy: .NET Interactive cannot import the Python ict package, so the required measures and dynamics are implemented in standalone C# using only the BCL."
+    - "The Python notebook uses NumPy default_rng/PCG64; this port uses System.Random and Box-Muller. Random trajectories are not bit-identical; executable assertions validate qualitative and numerical properties instead."
+    - "S1 uses deterministic adjacent sorting instead of the pseudo-random SelfSortingArray step; S3 uses a deterministic pedagogical payoff matrix instead of stochastic Axelrod matches. These simplifications are stated in the notebook."
