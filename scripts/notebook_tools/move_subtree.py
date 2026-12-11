@@ -417,15 +417,14 @@ def code_paths_before(repo: Path, plan: Plan) -> tuple[list[tuple[str, int, str]
                 if cell.get("cell_type") != "code":
                     continue
                 source = cell.get("source", [])
-                if isinstance(source, str):
-                    lines = source.splitlines(True)
-                elif isinstance(source, list) and all(isinstance(x, str) for x in source):
-                    lines = "".join(source).splitlines(True)
-                else:
+                if isinstance(source, list) and all(isinstance(x, str) for x in source):
+                    source = "".join(source)
+                if not isinstance(source, str):
                     raise ValueError("source de code invalide")
-                for line in lines:
-                    for match in cited.EXPLICIT_CITED_PATH_PATTERN.finditer(line):
-                        target = match.group(1)
+                citations = cited.citations_cellule_code(
+                    source, cited.EXPLICIT_CITED_PATH_PATTERN, cited.langue_cellule(nb, cell))
+                for line in citations:
+                    for _, target in line:
                         try:
                             if cited.resout(target, old, repo):
                                 found.append((new, number, target))
