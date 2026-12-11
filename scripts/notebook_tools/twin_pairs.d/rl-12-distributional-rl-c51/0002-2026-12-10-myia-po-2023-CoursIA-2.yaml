@@ -1,0 +1,9 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: c12f29b774b9235781ee68e6078f2e786bf8c16d
+csharp_sha: b92bb61b3e94a700605ae535e5444bd2c93c1fab
+content_python_sha: 3dccbb7e8b07c944969ef6c7a51169b4af7a27c8891652b8f7f58b5d64fd8449
+content_csharp_sha: e1e9cb2975d774acea511f6da9bfc874f174b34f4630f814df287b739ea7fcff
+reason: Commentaires de projection uniquement dans le code ; 11 cellules réexécutées,
+  quatre figures identiques ; mêmes témoins numériques.
+audit_kind: manual
