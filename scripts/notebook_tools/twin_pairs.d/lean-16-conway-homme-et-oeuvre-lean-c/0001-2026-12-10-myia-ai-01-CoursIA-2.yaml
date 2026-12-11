@@ -1,0 +1,15 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: 4237ead58c0ec13edf457becc306eac08d648695
+csharp_sha: 633ef4114c76a2a04cbc31f8e52f4e83da7c2dd1
+content_python_sha: 690fb0c2326beb37b7debe3e3d469389f48712b14c6a8fdb838509db1980cd1f
+content_csharp_sha: 536de3d176a3471809729e149bcd9fbcbd384e3d13736ba26860bf4aeeb2a3e6
+reason: 'Portage C# du carnet Lean-16 (issue #30812) : premier audit de la paire.
+  Le cote C# est nouveau (14 cellules code, noyau .net-csharp, 0 erreur, sorties presentes)
+  ; le cote Python n''a pas bouge. Lecture des deux cotes : meme lac, meme panorama,
+  cinq noix relues des deux cotes ; le C# ajoute le compte canonique du lac entier
+  (organe du depot) et la confrontation de 15 valeurs certifiees par les #eval, relues
+  dans les sources et recalculees en C# (0 ecart). Les differences (compilateur non
+  lance cote C#, portee du compte des sorry, numeros de ligne decales par l''evolution
+  du corpus) sont declarees dans known_differences.'
+audit_kind: manual
