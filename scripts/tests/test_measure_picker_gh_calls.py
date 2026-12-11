@@ -8,7 +8,10 @@ reseau :
    d'appels -- la boucle de tirage etant deduite du cadre qui y figure,
    pas d'une etiquette posee a la main ;
 3. que le compteur n'ecrase pas le comportement du `subprocess.run` qu'il
-   enveloppe (la valeur de retour passe inchangee).
+   enveloppe (la valeur de retour passe inchangee) ;
+4. qu'un appel emis par un THREAD pendant que la boucle tourne n'est pas
+   classe `amont` par defaut (fail-OPEN de la revue du 11/12) mais
+   `indetermine` (fail-CLOSED).
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -155,3 +159,90 @@ def test_index_file_injecte_le_corpus_tel_quel(tmp_path):
     # La sonde lit l'index injecte : reponse locale, sans appel reseau.
     assert picker.merged_pr_signal(
         1, index=picker.merged_prs_index()) == "2026-12-01T00:00:00Z"
+
+
+# --- R2 : le classement par pile seul est fail-OPEN en multi-thread ------
+#
+# Un appel `gh` emis par un THREAD du pool pendant que la boucle tourne a
+# pour pile la tache de ce thread : le cadre de la boucle (`belt_pick_
+# with_replacements`) n'y figure pas. Classe `amont` par la seule pile,
+# l'appel est sous-compte et le critere 1 est declare tenu a tort. Les
+# trois tests ci-dessous ferment cette porte.
+
+
+def test_le_marqueur_de_boucle_est_pose_a_l_entree_et_repose_a_la_sortie():
+    class _FauxPicker:
+        def __init__(self):
+            self.vue = None
+
+        def belt_pick_with_replacements(self, *args, **kwargs):
+            self.vue = (getattr(organ._PHASE, "loop_thread", None),
+                        organ.loop_state())
+            return "ok"
+
+    picker = _FauxPicker()
+    organ.install_loop_marker(picker)
+    assert picker.belt_pick_with_replacements() == "ok"
+
+    thread_id, state = picker.vue
+    assert thread_id == threading.get_ident()
+    assert state["active"] is True
+    assert state["thread_id"] == threading.get_ident()
+
+    # A la sortie de la boucle, le marqueur est REPOSE.
+    assert getattr(organ._PHASE, "loop_thread", None) is None
+    assert organ.loop_state()["active"] is False
+
+
+def test_appel_emis_par_un_thread_pendant_la_boucle_est_indetermine(monkeypatch):
+    """R2 : un appel emis par un thread du pool PENDANT la boucle ne peut
+    pas etre attribue : il doit etre `indetermine`, pas `amont`."""
+    monkeypatch.setattr(subprocess, "run",
+                        lambda cmd, *args, **kwargs: "RETOUR-FAUX")
+    enregistrements: list[dict] = []
+    organ.install_counter(enregistrements)
+
+    organ._LOOP["active"] = True
+    organ._LOOP["thread_id"] = threading.get_ident()
+    try:
+        def _appel_du_pool():
+            subprocess.run(["gh", "pr", "list"])
+
+        fil = threading.Thread(target=_appel_du_pool)
+        fil.start()
+        fil.join()
+    finally:
+        organ._LOOP["active"] = False
+        organ._LOOP["thread_id"] = None
+
+    assert len(enregistrements) == 1
+    assert enregistrements[0]["phase"] == "indetermine"
+    assert enregistrements[0]["loop_active"] is True
+
+    # Fail-CLOSED : un appel indetermine empeche de conclure sur le critere 1.
+    resume = organ.summarise(enregistrements)
+    assert resume["criterion_1_held"] is False
+    assert len(resume["indeterminate_calls"]) == 1
+
+
+def test_appel_du_thread_de_la_boucle_hors_pile_de_boucle_reste_amont(
+        monkeypatch):
+    """Le correctif ne SUR-compte pas : un appel de l'amont emis par le
+    thread meme de la boucle reste `amont`."""
+    monkeypatch.setattr(subprocess, "run",
+                        lambda cmd, *args, **kwargs: "RETOUR-FAUX")
+    enregistrements: list[dict] = []
+    organ.install_counter(enregistrements)
+
+    organ._LOOP["active"] = True
+    organ._LOOP["thread_id"] = threading.get_ident()
+    try:
+        subprocess.run(["gh", "pr", "list"])
+    finally:
+        organ._LOOP["active"] = False
+        organ._LOOP["thread_id"] = None
+
+    assert len(enregistrements) == 1
+    assert enregistrements[0]["phase"] == "amont"
+    resume = organ.summarise(enregistrements)
+    assert resume["criterion_1_held"] is True

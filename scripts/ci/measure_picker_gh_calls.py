@@ -11,8 +11,9 @@ Cet organe rend la mesure REPRODUCTIBLE et versionnee :
 
 - il enveloppe `subprocess.run` et note chaque appel `gh` avec la PILE
   d'appels (noms de fonctions), ce qui permet de classer l'appel dans une
-  phase sans instrumenter les 54 sites d'appel de `subprocess.run` du
-  picker ;
+  phase sans instrumenter les 27 sites d'appel de `subprocess.run` du
+  picker (`scripts/pick_idle_grain.py`, comptes par AST : `ast.Call` dont
+  `func.attr == "run"`) ;
 - il sait rejouer la VOIE LEGACY (sondes par candidat sur le reseau) en
   neutralisant les trois precharges locaux, pour comparer la sortie de
   l'ancienne et de la nouvelle voie sur le meme pool ;
@@ -23,6 +24,14 @@ Le classement des phases est fait sur la PILE, pas sur une etiquette
 posee a la main : une appel emise dans la boucle est reconnaissable a la
 presence du cadre de la boucle (`belt_pick_with_replacements`) dans sa
 pile, quel que soit le nombre de fonctions intermediaires.
+
+La PILE seule ne suffit pas : un appel `gh` emis par un THREAD du pool
+pendant que la boucle tourne a pour pile la tache de ce thread, jamais
+le cadre de la boucle -- il serait donc classe `amont`, sous-compte,
+et le critere 1 serait declare tenu a tort (fail-OPEN). L'organe pose
+donc un MARQUEUR DE PHASE a l'entree de la boucle (`threading.local`) et
+classe `indetermine` tout appel emis par un autre thread tant que la
+boucle tourne : le critere 1 n'est alors pas declare tenu (fail-CLOSED).
 
 Usage :
 
@@ -43,7 +52,18 @@ import os
 import pathlib
 import subprocess
 import sys
+import threading
 import time
+
+#: Marqueur de phase PAR THREAD (R2) : le thread qui entre dans la boucle
+#: de tirage y pose son identifiant ; les autres threads n'y voient rien.
+_PHASE = threading.local()
+
+#: Etat GLOBAL de la boucle : « la boucle tourne-t-elle, et dans quel
+#: thread ? ». Il est consultable par TOUT thread -- c'est lui qui permet
+#: de detecter un appel emis par un thread du pool PENDANT la boucle.
+_LOOP = {"active": False, "thread_id": None, "depth": 0}
+_LOOP_LOCK = threading.Lock()
 
 # Cadre de la BOUCLE de tirage du picker : un appel `gh` dont la pile le
 # contient est un appel de la boucle (le critere 1 de #24823).
@@ -145,15 +165,67 @@ def _stack_names(depth: int = 20) -> list[str]:
     return names
 
 
-def classify(stack: list[str]) -> str:
-    """Phase d'un appel `gh`, deduite de sa pile d'appels.
+def loop_state() -> dict:
+    """Copie de l'etat global de la boucle (lecture sure depuis un thread)."""
+    with _LOOP_LOCK:
+        return dict(_LOOP)
+
+
+def install_loop_marker(picker) -> None:
+    """Pose le marqueur de phase a l'entree de la boucle de tirage (R2).
+
+    La boucle est une fonction du picker (`belt_pick_with_replacements`) :
+    on l'enveloppe pour y poser le marqueur. Deux effets :
+
+    - le thread qui entre dans la boucle est identifiable (`_PHASE`) ;
+    - l'etat global (`_LOOP`) dit a tout thread que la boucle TOURNE.
+
+    Un appel `gh` emis par un autre thread tant que la boucle tourne est
+    alors classable `indetermine` : sa pile ne porte pas le cadre de la
+    boucle, on ne peut donc pas dire s'il appartient ou non au critere 1.
+    Le classement par pile seul le classait `amont` (fail-OPEN) et
+    sous-comptait les appels de la boucle.
+    """
+    original = picker.belt_pick_with_replacements
+
+    def _boucle_marquee(*args, **kwargs):
+        _PHASE.loop_thread = threading.get_ident()
+        with _LOOP_LOCK:
+            _LOOP["depth"] += 1
+            _LOOP["active"] = True
+            _LOOP["thread_id"] = _PHASE.loop_thread
+        try:
+            return original(*args, **kwargs)
+        finally:
+            with _LOOP_LOCK:
+                _LOOP["depth"] -= 1
+                if _LOOP["depth"] <= 0:
+                    _LOOP["active"] = False
+                    _LOOP["thread_id"] = None
+            _PHASE.loop_thread = None
+
+    _boucle_marquee.__name__ = getattr(original, "__name__",
+                                       "belt_pick_with_replacements")
+    _boucle_marquee.__doc__ = getattr(original, "__doc__", None)
+    picker.belt_pick_with_replacements = _boucle_marquee
+
+
+def classify(stack: list[str], thread_id: int | None = None,
+             state: dict | None = None) -> str:
+    """Phase d'un appel `gh`, deduite de sa pile ET du contexte de thread.
 
     - `boucle_tirage` : la pile passe par le cadre de la boucle ;
+    - `indetermine` : la boucle tourne et l'appel vient d'un AUTRE
+      thread (pool) -- la pile ne dit pas de qui il est, on refuse donc
+      de conclure (fail-CLOSED) ;
     - `amont` : tout le reste (chargement du pool, phase reseau, lecture
       des claims) -- le critere 1 de #24823 porte sur la boucle seule.
     """
     if set(stack) & LOOP_FRAMES:
         return "boucle_tirage"
+    courant = state if state is not None else loop_state()
+    if courant.get("active") and thread_id != courant.get("thread_id"):
+        return "indetermine"
     return "amont"
 
 
@@ -175,12 +247,16 @@ def install_counter(records: list[dict]) -> None:
             probe = next((f for f in stack if f in PROBE_FRAMES), None)
             shape = _command_shape(cmd)
             number = _issue_number(cmd)
+            thread_id = threading.get_ident()
+            state = loop_state()
             records.append({
-                "phase": classify(stack),
+                "phase": classify(stack, thread_id, state),
                 "subphase": subphase(stack),
                 "probe": probe,
                 "issue": number,
                 "shape": shape,
+                "thread_id": thread_id,
+                "loop_active": bool(state.get("active")),
                 "stack": stack[:12],
             })
         return original(cmd, *args, **kwargs)
@@ -257,6 +333,8 @@ def summarise(records: list[dict]) -> dict:
         by_probe[probe] = by_probe.get(probe, 0) + 1
         issue = str(rec["issue"]) if rec["issue"] else "-"
         by_issue[issue] = by_issue.get(issue, 0) + 1
+    loop_calls = [r for r in records if r["phase"] == "boucle_tirage"]
+    indeterminate_calls = [r for r in records if r["phase"] == "indetermine"]
     return {
         "total_gh_calls": len(records),
         "by_phase": dict(sorted(by_phase.items())),
@@ -265,7 +343,12 @@ def summarise(records: list[dict]) -> dict:
         "by_caller": dict(sorted(by_caller.items())),
         "by_probe": dict(sorted(by_probe.items())),
         "by_issue": dict(sorted(by_issue.items())),
-        "loop_calls": [r for r in records if r["phase"] == "boucle_tirage"],
+        "loop_calls": loop_calls,
+        "indeterminate_calls": indeterminate_calls,
+        # Le critere 1 (« 0 appel gh dans la boucle ») n'est declare TENU
+        # que si aucun appel n'est attribuable a la boucle ET qu'aucun
+        # appel n'est indetermine (fail-CLOSED : R2 de la revue du 11/12).
+        "criterion_1_held": not loop_calls and not indeterminate_calls,
     }
 
 
@@ -317,6 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.index_file:
         injection = apply_index_file(picker, args.index_file)
     install_counter(records)
+    install_loop_marker(picker)
 
     picker_argv = [
         "--diagnostic",
@@ -390,6 +474,10 @@ def main(argv: list[str] | None = None) -> int:
           f"{report['total_gh_calls']} appels gh "
           f"({report['by_phase']}) en {report['duration_s']} s "
           f"(rc picker {rc}, legacy={args.legacy})")
+    print(f"[measure_picker_gh_calls] critere 1 tenu : "
+          f"{report['criterion_1_held']} "
+          f"(boucle {len(report['loop_calls'])}, "
+          f"indetermines {len(report['indeterminate_calls'])})")
     return 0
 
 
