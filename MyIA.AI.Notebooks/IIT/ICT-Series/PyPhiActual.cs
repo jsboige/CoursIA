@@ -253,8 +253,14 @@ public static class Actual
     /// filtre de la bibliotheque ecarte alors 0 purview, exactement comme
     /// celui du port ; les deux Directions partagent la meme cm. Les ensembles
     /// de purviews candidats sont identiques des deux cotes sur les six couples
-    /// (mecanisme, direction) mesures : il n'y a donc PAS de divergence du
-    /// port pour les transitions partielles.
+    /// (mecanisme, direction) mesures.
+    ///
+    /// PORTEE DE CETTE MESURE : elle vaut pour l'egalite du filtre sous
+    /// `NullCut` (la coupe d'une transition PyPhi est nulle, donc les trois
+    /// cm coincident) et pour les SIX couples (mecanisme, direction) mesures.
+    /// Elle n'est PAS une preuve de parite du port sur l'ensemble des
+    /// transitions : elle ne vaut pas pour une transition portant une coupe
+    /// reelle, ni pour des couples (mecanisme, direction) non mesures.
     /// </summary>
     public static List<int[]> PotentialPurviews(Transition tr, Dir dir, int[] mech)
     {
