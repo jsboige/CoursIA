@@ -1,0 +1,10 @@
+- name: "RL-02 Wrappers Sauvegarde Callbacks"
+  family: RL/.NET-Parity
+  python: MyIA.AI.Notebooks/RL/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb
+  csharp: MyIA.AI.Notebooks/RL/RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Pont pythonnet exécuté dans le carnet C# commis : cellule d'amorçage `#r \"nuget: pythonnet, 3.1.0\"` + `#load \"../Config/PythonNetLoader.cs\"`, qui appelle PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, \"stable_baselines3\"). Le même moteur Stable-Baselines3 est atteint depuis C# — wrappers, sauvegarde/chargement, environnements vectorisés et callbacks — sous Py.GIL(). Aucune réimplémentation de la machinerie RL du côté C# : les classes wrapper, la boucle d'évaluation, les statistiques et les tracés y sont écrits en C#."
+  known_differences:
+    - "Environnements vectorisés : le jumeau C# emploie `DummyVecEnv` (vectorisation en-process) là où le jumeau Python emploie `SubprocVecEnv` (vrais sous-processus). À travers le pont Python.NET, des sous-processus bloqueraient : les pipes de communication attendraient pendant que le processus .NET retient le GIL. `DummyVecEnv` expose la même API de `VecEnv` et le même entraînement A2C ; seule la parallélisation par sous-processus est absente. Choix assumé, documenté dans le carnet C#."
+    - "Les trois exercices du jumeau C# restent ouverts (stubs `Exercice a completer`) ; la prose du carnet C# ne cite que ses propres sorties."
