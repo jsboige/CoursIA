@@ -1,0 +1,22 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: 86a75d1fe9e8c6cabedcc4457a592a0e14241f51
+csharp_sha: 6cc459150724de8f08cba8113ba1e64f34b9b99a
+content_python_sha: 89f3619fd7f6ed00ae146ae8b2272dbb7fca9b45466b63ad3c663464f28d155e
+content_csharp_sha: a280f2dc912eab44afb84a06e25a7191f2bff69fff11f1f854d9ffae7e1b5f87
+reason: 'Relu les deux cotes du carnet ICT-35c a la tete 6c656b2297 : 25 cellules
+  de chaque cote (12 cellules de code de chaque cote, compteurs 1..12 contigus, 0
+  erreur), meme plan de cellules, meme ordre des markdown. Le cote C# ajoute un paragraphe
+  d''introduction (nature du portage) et le lien vers le jumeau Python dans Pour aller
+  plus loin ; le cote Python ajoute le lien vers son jumeau C# dans l''introduction.
+  Aucun code, aucune sortie et aucun execution_count touche de ce fait : pas de re-execution
+  due pour le cote Python (C.2, exception markdown), le cote C# ayant ete re-execute
+  en entier sur noyau .net-csharp apres le correctif du Jaccard (intersection et union
+  reelles au lieu du ET et OU bit a bit sur les comptes). Les 6 lignes de manifeste,
+  les 3 lignes trained, les 3 lignes control et les 12 lignes de Jaccard du cote C#
+  sont identiques caractere pour caractere a la sortie commitee du cote Python ; les
+  15 identifiants de features du top-5 concordent. Ecart d''ordre de sommation (numpy
+  par paires, C# sequentiel) de l''ordre de 1e-13 en relatif, sans effet sur aucun
+  affichage : le seul |z|>3 est a -3,11 et la frontiere de top-5 la plus serree est
+  a 0,0073.'
+audit_kind: manual
