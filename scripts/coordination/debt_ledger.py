@@ -3745,10 +3745,18 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # décompte des enveloppes saines.
     # #26364 (T7) : la LECTURE du spool reste ici (le disque), la DECISION
     # -- l'ORDRE des deux gardes -- passe par le module pur.
+    # L'ORDRE EST RESTAURE : le module demande le COMPTE du spool seulement
+    # quand l'outbox ne retient aucun fichier illisible. Compter d'abord peut
+    # lever `UNREADABLE_INPUT` sur une enveloppe lisible dont l'horodatage est
+    # illisible -- le verdict UNREADABLE_SPOOL, qui nomme le fichier a reparer,
+    # ne serait alors jamais rendu.
+    def _compte_du_spool() -> tuple[int, str | None]:
+        spooled = spool_status(base / "spool")[args.ledger]
+        return spooled["pending"], spooled["oldest_observed_at"]
+
     unreadable = spool_unreadable(base / "spool")
-    spooled = spool_status(base / "spool")[args.ledger]
     rendered = check_pending.outbox_verdict(
-        unreadable, spooled["pending"], spooled["oldest_observed_at"], str(base / "spool")
+        unreadable, _compte_du_spool, str(base / "spool")
     )
     if rendered is not None:
         _print_pending_verdict(args, rendered, now)

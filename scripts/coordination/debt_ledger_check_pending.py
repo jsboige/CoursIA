@@ -46,7 +46,7 @@ freres, depuis `scripts/coordination/` -- le repertoire est deja sur la
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import Callable, Mapping, Sequence
 
 import debt_ledger_gate as gate
 
@@ -121,22 +121,27 @@ def entity_refusal(error: Exception) -> Refusal:
 
 def outbox_verdict(
     unreadable: Sequence[Mapping[str, str]],
-    pending: int,
-    oldest_observed_at: str | None,
+    count_pending: Callable[[], tuple[int, str | None]],
     spool_dir: str,
 ) -> gate.GateVerdict | None:
     """La garde de l'outbox qui parle, ou `None` quand l'outbox est sain.
 
     L'ORDRE est une decision : un fichier ILLISIBLE l'emporte sur le compte
     des enveloppes saines -- le defaut a reparer ne doit pas etre masque par
-    un decompte. Les deux gardes precede toute lecture d'etat : un verdict
+    un decompte. Les deux gardes precedent toute lecture d'etat : un verdict
     lu d'une source ne voit pas ce qui n'a pas voyage.
+
+    Le COMPTE est demande -- par `count_pending` -- SEULEMENT quand l'outbox
+    ne retient aucun fichier illisible : un decompte peut lever sur une
+    enveloppe lisible dont l'horodatage ne se lit pas, et ce lever ne doit
+    pas masquer le verdict qui nomme le fichier a reparer.
 
     `None` signifie : l'outbox ne retient rien, la commande peut lire
     l'etat de l'entite.
     """
     if unreadable:
         return gate.unreadable_spool_verdict(unreadable)
+    pending, oldest_observed_at = count_pending()
     if pending:
         return gate.unposted_verdict(pending, oldest_observed_at, spool_dir)
     return None

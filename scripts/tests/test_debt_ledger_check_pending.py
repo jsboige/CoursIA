@@ -287,8 +287,7 @@ def test_le_refus_de_forme_porte_le_motif():
 def test_un_fichier_illisible_l_emporte_sur_le_compte():
     verdict = check_pending.outbox_verdict(
         [{"path": "/etat/spool/zz-bad.json", "reason": "unparsable_envelope"}],
-        3,
-        "2026-09-17T18:00:00Z",
+        lambda: (3, "2026-09-17T18:00:00Z"),
         "/etat/spool",
     )
     assert verdict is not None
@@ -297,8 +296,34 @@ def test_un_fichier_illisible_l_emporte_sur_le_compte():
     assert verdict.exit_code == 1
 
 
+def test_le_compte_n_est_pas_demande_quand_un_fichier_est_illisible():
+    """L'ORDRE EST STRUCTUREL : un decompte qui leve ne masque pas le verdict.
+
+    Compter le spool peut lever sur une enveloppe lisible dont l'horodatage
+    ne se lit pas. Le verdict UNREADABLE_SPOOL, qui nomme le fichier a
+    reparer, doit alors etre rendu quand meme -- donc le compte n'est pas
+    demande du tout.
+    """
+    demande: list[str] = []
+
+    def _compte() -> tuple[int, str | None]:
+        demande.append("compte")
+        raise AssertionError("le compte ne doit pas etre demande")
+
+    verdict = check_pending.outbox_verdict(
+        [{"path": "/etat/spool/zz-bad.json", "reason": "unparsable_envelope"}],
+        _compte,
+        "/etat/spool",
+    )
+    assert verdict is not None
+    assert verdict.verdict == gate.VERDICT_UNREADABLE_SPOOL
+    assert demande == []
+
+
 def test_le_backlog_non_poste_parle_quand_l_outbox_est_sain():
-    verdict = check_pending.outbox_verdict([], 2, "2026-09-17T18:00:00Z", "/etat/spool")
+    verdict = check_pending.outbox_verdict(
+        [], lambda: (2, "2026-09-17T18:00:00Z"), "/etat/spool"
+    )
     assert verdict is not None
     assert verdict.verdict == gate.VERDICT_UNPOSTED
     assert verdict.pending == 2
@@ -306,7 +331,7 @@ def test_le_backlog_non_poste_parle_quand_l_outbox_est_sain():
 
 
 def test_un_outbox_sain_ne_retient_rien():
-    assert check_pending.outbox_verdict([], 0, None, "/etat/spool") is None
+    assert check_pending.outbox_verdict([], lambda: (0, None), "/etat/spool") is None
 
 
 # ---------------------------------------------------------------------------
@@ -471,3 +496,61 @@ def test_le_refus_de_l_entite_passe_par_le_module():
     assert rc == 2
     assert err.startswith("ERROR entity_mismatch: ")
     assert out == ""
+
+
+# ---------------------------------------------------------------------------
+# 9. L'ORDRE RESTAURE -- le verdict UNREADABLE_SPOOL passe avant le compte
+# ---------------------------------------------------------------------------
+
+
+def test_le_verdict_illisible_passe_avant_le_compte_du_spool(tmp_path, monkeypatch):
+    """Un fichier illisible est nomme MEME si le compte du spool peut lever.
+
+    Le comportement historique : la commande rend le verdict UNREADABLE_SPOOL
+    (qui nomme chaque fichier illisible) AVANT de compter les enveloppes
+    saines. Compter d'abord peut lever `UNREADABLE_INPUT` sur une enveloppe
+    lisible dont l'horodatage ne se lit pas -- le verdict qui nomme le
+    fichier a reparer ne serait alors jamais rendu, et l'appelant ne verrait
+    qu'une erreur generique.
+    """
+    spool = tmp_path / "state" / debt_ledger.GPU_RESERVATION / "spool"
+    spool.mkdir(parents=True)
+    # Un fichier illisible : la garde UNREADABLE_SPOOL doit le nommer.
+    (spool / "zz-bad.json").write_text("[OBS] []", encoding="utf-8")
+    # Une enveloppe lisible dont l'horodatage ne se lit pas : le compte doit
+    # lever sur elle, et le verdict illisible doit quand meme etre rendu.
+    (spool / "aa-good.json").write_text(
+        '[OBS] {"ledger":"gpu-reservation","observation_id":"obs-1",'
+        '"observed_at":"pas-un-horodatage"}',
+        encoding="utf-8",
+    )
+
+    stat_reel = Path.stat
+
+    def _stat_qui_echoue(chemin, *args, **kwargs):
+        if chemin.name == "aa-good.json":
+            raise PermissionError(13, "Permission denied", str(chemin))
+        return stat_reel(chemin, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", _stat_qui_echoue)
+
+    rc, out, err = _run_cli(
+        [
+            "check_pending",
+            "--ledger",
+            debt_ledger.GPU_RESERVATION,
+            "--entity",
+            "myia-ai-01#gpu2",
+            "--state-dir",
+            str(tmp_path / "state"),
+            "--now",
+            "2026-10-09T12:00:00Z",
+            "--source",
+            "local",
+        ]
+    )
+    assert rc == 1
+    assert out.startswith(f"{gate.VERDICT_UNREADABLE_SPOOL}  myia-ai-01#gpu2  ")
+    assert "zz-bad.json" in out
+    assert "UNREADABLE_INPUT" not in err
+    assert err == ""
