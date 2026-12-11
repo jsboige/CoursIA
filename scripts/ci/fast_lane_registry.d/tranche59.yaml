@@ -34,6 +34,12 @@ guards:
     blocking: false
     absorbed: false
   -
+    # Delta de PR (issue #31420, Epic #31411) : base contre tete, carnets touches
+    # seulement. Sortie 1 quand la tete AJOUTE une inversion de strates -- un titre
+    # d'annexe ou d'approfondissement suivi d'un titre principal ; les inversions
+    # heritees de la base ne sont pas imputees a la PR. ADVISORY : une inversion
+    # signalee n'est pas une faute etablie, et le lexique des titres n'est pas
+    # calibre sur toutes les series. needs_base : le garde lit le merge-base.
     name: "Prose strata delta advisory"
     argv: ["python", "scripts/notebook_tools/check_prose_walls.py", "--delta", "--json"]
     source: "native"

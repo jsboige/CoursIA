@@ -42,9 +42,18 @@ Usage
     # Auto-test (controles positifs/negatifs, aucun depot requis)
     python check_prose_walls.py --self-test
 
-Le registre CI l'enregistre en **conseil non bloquant** : le verdict est
-publie (le census est un inventaire, pas une faute de la PR), il ne rougit
-jamais une PR.
+    # Delta d'une PR : base contre tete, carnets touches seulement
+    python check_prose_walls.py --delta --json --base origin/main --head <tete>
+
+Le mode ``--delta`` rend 1 quand la tete ajoute une inversion de strates (un titre
+d'annexe ou d'approfondissement suivi d'un titre principal ; issue #31420, Epic
+#31411), 0 sinon, 2 quand la mesure est impossible. Une inversion heritee de la
+base n'est pas imputee a la PR.
+
+Les deux gardes du registre CI l'enregistrent en **conseil non bloquant** : le
+verdict est publie (le census est un inventaire, le delta de strates un signal a
+relire, ni l'un ni l'autre une faute etablie de la PR), il ne rougit jamais une
+PR.
 """
 
 from __future__ import annotations
