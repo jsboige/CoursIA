@@ -21,7 +21,7 @@ Le parcours va du premier pipeline (ML-01) jusqu'à une application complète : 
 
 Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pour tout le dépôt dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
-- **Vous découvrez ML.NET** : suivez les deux tables du parcours — [fondamentaux](#fondamentaux-ml-01-à-ml-04) (ML-01 à ML-04), puis [fonctionnalités avancées](#fonctionnalités-avancées-ml-05-à-ml-09) (ML-05 à ML-09) — sans ouvrir les approfondissements.
+- **Vous découvrez ML.NET** : suivez la table des [fondamentaux](#fondamentaux-ml-01-à-ml-04) (ML-01 à ML-04), puis celle des [fonctionnalités avancées](#fonctionnalités-avancées-ml-05-à-ml-09) (ML-05 à ML-09). Pour le parcours avancé, lisez d’abord le socle statistique 05b avant ML-05 ; les autres approfondissements restent facultatifs.
 - **Vous creusez un palier** : ouvrez la section [Approfondissements](#approfondissements) de la marche qui vous intéresse — `04b`, `05b`, `07b`, `07c`, `09b`, `09c`.
 - **Vous cherchez un contrepoint Python** : la colonne des jumeaux signale le carnet scikit-learn ou statsmodels qui traite le même concept, et les carnets Python seuls vivent dans les approfondissements.
 
@@ -69,6 +69,8 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 <a id="approfondissement-05-series-temporelles"></a>
 
 #### Autour de 05 — Séries temporelles
+
+Le socle 05b est un **prérequis du parcours avancé** avant ML-05, et non un approfondissement facultatif.
 
 | # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
