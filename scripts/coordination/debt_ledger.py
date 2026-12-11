@@ -166,6 +166,14 @@ import debt_ledger_publish as publish_decision  # noqa: E402
 # la gate et la publication.
 import debt_ledger_reduce as reduce_decision  # noqa: E402
 
+# #26364 (T7, second passage) : la COUCHE DE DECISION de la COMMANDE
+# `check_pending` est un module voisin,
+# `scripts/coordination/debt_ledger_check_pending.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal). L'organe garde ce qui lui
+# appartient : le disque, le depot git, l'horloge et le journal ; il ne recopie
+# rien, il RELIT les decisions dans le module.
+import debt_ledger_check_pending as check_pending  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # 1. CONTRACT -- schemas, ledgers, vocabulary
 # ---------------------------------------------------------------------------
@@ -3629,16 +3637,12 @@ def _check_pending_snapshot(
     explicite, le comportement historique est preserve (``NO_OBS``).
 
     #26364 (T7) : la LECTURE du snapshot et l'EVALUATION restent ici -- elles
-    touchent le disque -- mais le VERDICT rendu est celui du module de
-    decision, et son code de sortie vient de la table unique.
+    touchent le disque -- mais le VERDICT rendu quand le snapshot MANQUE est
+    celui du module de decision (`check_pending`), et son code de sortie
+    vient de la table unique.
     """
     if not snapshot_path.exists():
-        verdict, reason = (
-            ("UNREADABLE", f"no snapshot at {snapshot_path}")
-            if fail_closed
-            else ("NO_OBS", f"no snapshot at {snapshot_path}")
-        )
-        rendered = gate.evaluated_verdict(verdict, reason, source=source)
+        rendered = check_pending.missing_snapshot(str(snapshot_path), source, fail_closed)
         _print_pending_verdict(args, rendered, now)
         return rendered.exit_code
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
@@ -3704,34 +3708,27 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     codes are documented in gpu-reservation.md -- a wrapper that maps them
     to skip/hold/escalate lives one layer up.
 
-    #26364 (T7) : les DECISIONS de cette commande vivent dans le module
-    voisin `scripts/coordination/debt_ledger_gate.py` -- des fonctions PURES,
-    sans reseau, ni horloge, ni disque, ni journal, dont chacune est testee
-    sur des fixtures enregistrees. Cette fonction garde ce qui lui appartient :
-    le disque (spool, snapshot), le depot git (fetch, ls-remote), l'horloge
-    (``--now``) et le journal (``print``). Le contrat est INCHANGE : memes
-    arguments, memes codes de sortie, meme verdict, meme forme de sortie sur
-    les memes entrees -- un temoin de contrat le verifie octet pour octet.
+    #26364 (T7) : les DECISIONS de cette commande vivent dans les modules
+    voisins -- `scripts/coordination/debt_ledger_gate.py` (le vocabulaire et
+    la FORME des verdicts) et `scripts/coordination/debt_ledger_check_pending.py`
+    (ce que la commande DECIDE : la validite de la demande, l'ORDRE des
+    gardes, le routage de la source, le repli) -- des fonctions PURES.
+    Cette fonction garde ce qui lui appartient : le disque (spool, snapshot),
+    le depot git (fetch, ls-remote), l'horloge (`--now`) et le journal
+    (`print`). Le contrat est INCHANGE : memes arguments, memes codes de
+    sortie, meme verdict, meme forme de sortie.
     """
-    if args.ledger != GPU_RESERVATION:
-        print(
-            f"ERROR: check_pending only supports ledger={GPU_RESERVATION!r}, got {args.ledger!r}",
-            file=sys.stderr,
-        )
-        return 2
-
-    if not args.entity:
-        print("ERROR: --entity is required (e.g. 'myia-ai-01#gpu2')", file=sys.stderr)
-        return 2
+    refusal = check_pending.usage_refusal(args.ledger, GPU_RESERVATION, args.entity)
+    if refusal is not None:
+        print(refusal.message, file=sys.stderr)
+        return refusal.exit_code
 
     try:
         entity = _parse_entity_string(args.entity, args.ledger)
-    except (ValueError, ObservationError) as exc:
-        if isinstance(exc, ObservationError):
-            print(f"ERROR {exc.reason}: {exc.detail}", file=sys.stderr)
-        else:
-            print(f"ERROR entity_mismatch: {exc}", file=sys.stderr)
-        return 2
+    except (ObservationError, ValueError) as exc:
+        refusal = check_pending.entity_refusal(exc)
+        print(refusal.message, file=sys.stderr)
+        return refusal.exit_code
 
     state_dir = Path(args.state_dir) if args.state_dir else default_state_dir()
     base = state_dir / args.ledger
@@ -3747,10 +3744,13 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # précède UNPOSTED afin que le défaut à réparer ne soit pas masqué par le
     # décompte des enveloppes saines.
     # #26364 (T7) : la LECTURE du spool reste ici (le disque), la DECISION
-    # passe par le module pur.
+    # -- l'ORDRE des deux gardes -- passe par le module pur.
     unreadable = spool_unreadable(base / "spool")
-    if unreadable:
-        rendered = gate.unreadable_spool_verdict(unreadable)
+    spooled = spool_status(base / "spool")[args.ledger]
+    rendered = check_pending.outbox_verdict(
+        unreadable, spooled["pending"], spooled["oldest_observed_at"], str(base / "spool")
+    )
+    if rendered is not None:
         _print_pending_verdict(args, rendered, now)
         return rendered.exit_code
 
@@ -3760,20 +3760,11 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # waits in the spool, and two lanes launch on the same device (#22456).
     # Name the unread state instead of answering around it -- FIRST, whatever
     # the source: an unread outbox invalidates the verdict before git is read.
-    spooled = spool_status(base / "spool")[args.ledger]
-    if spooled["pending"]:
-        rendered = gate.unposted_verdict(
-            spooled["pending"],
-            spooled["oldest_observed_at"],
-            base / "spool",
-        )
-        _print_pending_verdict(args, rendered, now)
-        return rendered.exit_code
-
-    source = getattr(args, "source", "auto") or "auto"
-    if source == "local":
+    source = getattr(args, "source", check_pending.SOURCE_AUTO) or check_pending.SOURCE_AUTO
+    if check_pending.source_is_local(source):
+        route = check_pending.local_snapshot_route()
         return _check_pending_snapshot(
-            args, entity, now, snapshot_path, source="local", fail_closed=False
+            args, entity, now, snapshot_path, source=route.source, fail_closed=route.fail_closed
         )
 
     # --source git, ou auto qui tente git d'abord.
@@ -3790,7 +3781,7 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # revient au module pur.
     remote_state = gate.REMOTE_UNKNOWN
     if repo is None or not repo.exists():
-        unavailable = "aucun depot git lisible (git rev-parse --show-toplevel a echoue)"
+        unavailable = check_pending.no_repo()
     else:
         try:
             ensure_git_ledger_remote(repo, args.remote)
@@ -3823,6 +3814,7 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                 for obs in observations
             ]
             verdict, reason = evaluate_gpu_pending(records, entity, now, args.my_lane)
+            stale_sha: str | None = None
             if fetch_error:
                 # Le fetch a echoue : le ref de suivi local n'est que le DERNIER
                 # ETAT CONNU de la branche, pas son etat present. Un hold publie
@@ -3835,43 +3827,27 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                 rc_sha, out_sha, _ = _git(
                     ["rev-parse", "--short", _tracking_ref(args.remote)], cwd=repo
                 )
-                stale_sha = out_sha.strip() if rc_sha == 0 else "?"
-                rendered = gate.stale_ref_verdict(
-                    fetch_error, stale_sha, verdict, reason
-                )
-                _print_pending_verdict(args, rendered, now)
-                return rendered.exit_code
-            rendered = gate.evaluated_verdict(verdict, reason, source="git")
+                stale_sha = out_sha.strip() if rc_sha == 0 else None
+            # #26364 (T7) : la DECISION (verdict de l'etat lu, ou diagnostic
+            # fail-CLOSED du ref perime) passe par le module pur.
+            rendered = check_pending.branch_verdict(verdict, reason, fetch_error, stale_sha)
             _print_pending_verdict(args, rendered, now)
             return rendered.exit_code
 
     # Branche git injoignable.
-    if source == "git":
-        rendered = gate.source_git_unavailable_verdict(unavailable)
-        _print_pending_verdict(args, rendered, now)
-        return rendered.exit_code
-    # auto : repli sur le cache local -- mais SEULEMENT quand la branche
-    # n'existe PAS (mesure par `ls-remote`). Un cache perime n'a pas le
-    # droit d'autoriser un lancement : si la branche existe (elle porte
-    # peut-etre le hold d'une autre machine) ou si le remote est injoignable
-    # (on ne peut rien affirmer), le cache -- anterieur -- ne repond pas a la
-    # place de la source primaire. C'est le double-reservation exact que ce
-    # transport doit empecher.
-    if remote_state != gate.REMOTE_ABSENT:
-        rendered = gate.remote_state_unreadable_verdict(
-            unavailable, args.remote, GIT_LEDGER_BRANCH, remote_state
-        )
-        _print_pending_verdict(args, rendered, now)
-        return rendered.exit_code
+    # #26364 (T7) : la DECISION du repli passe par le module pur -- source
+    # `git` demandee, branche EXISTE ou INCONNUE : UNREADABLE, fail-CLOSED.
+    decision = check_pending.fallback(
+        source, unavailable, remote_state, args.remote, GIT_LEDGER_BRANCH
+    )
+    if decision.verdict is not None:
+        _print_pending_verdict(args, decision.verdict, now)
+        return decision.verdict.exit_code
     # La branche n'existe pas : rien n'a jamais ete publie, aucun hold
     # n'existe nulle part : le cache local peut repondre.
+    route = decision.route
     return _check_pending_snapshot(
-        args,
-        entity,
-        now,
-        snapshot_path,
-        source=gate.local_fallback_source(args.remote, GIT_LEDGER_BRANCH),
-        fail_closed=True,
+        args, entity, now, snapshot_path, source=route.source, fail_closed=route.fail_closed
     )
 
 

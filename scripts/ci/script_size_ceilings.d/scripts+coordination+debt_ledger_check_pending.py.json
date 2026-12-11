@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/debt_ledger_check_pending.py",
+  "lines": 300,
+  "note": "Module NEUF de #26364 (T7, second passage) : la couche de DECISION de la COMMANDE `check_pending`, extraite de `scripts/coordination/debt_ledger.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXIQUE du module, temoin negatif a l'appui) -- dont les decisions sont testees une par une dans `scripts/tests/test_debt_ledger_check_pending.py`. Il RELIT les verdicts dans `scripts/coordination/debt_ledger_gate.py` (une seule definition, deux consommateurs) et ne depend pas de l'organe (un test le verifie). Il porte son propre plafond (300 lignes) pour que la decision puisse grossir sans faire grossir l'organe (modele debt_ledger_gate et debt_ledger_reduce, meme tranche). Un organe propose, il ne fait pas autorite : ce module ne LIT aucun etat et n'ecrit rien ; `debt_ledger._cli_check_pending` reste le seul point d'entree, et le seul a parler au disque, au depot git, a l'horloge et au journal."
+}
