@@ -9,8 +9,10 @@
 ## Sk-agent analyze_image : comportement observé
 
 ### Model Used
-- sk-agent routes requests to `glm-4.6v` regardless of the `model` parameter value.
-- Specifying `qwen3-vl-8b-thinking` does NOT change the underlying model.
+- **Mesuré sur le siège hub** (routage vers `glm-4.6v`) — pas un invariant de sk-agent : les
+  appels y partaient vers `glm-4.6v` quelle que soit la valeur du paramètre `model`.
+- Le **preset mesuré** sur ce siège était `vision-analyst` ; y préciser `qwen3-vl-8b-thinking`
+  ne changeait pas le modèle servi.
 
 ### Routage et comportement par modèle (mesures par siège)
 
@@ -37,10 +39,13 @@ hub), pas une loi générale. Sur un siège à vision locale, le prompt structur
 peut être pris en premier sans hallucination mesurée.
 
 ### Hallucination Risk on slide.017
-- On the "Qui fait de l'IA" logo-grid slide, the standard English prompt triggered a hallucination:
-  the agent returned a fake web URL (`searxng-web_url_read`) instead of analyzing the image.
-- Root cause likely: logo-heavy slides with many brand images confuse the model's tool-calling heuristics.
-- Fix: use a shorter French prompt — this reliably forces direct image description.
+- Observation initiale (2026-02-21, slide 17 encore en grille de logos) : le prompt anglais
+  standard a déclenché une hallucination — l'agent renvoyait une fausse URL web
+  (`searxng-web_url_read`) au lieu d'analyser l'image.
+- **Ne pas conclure à un effet du modèle sur le cas des logos** : dans le pilote #31457, la slide 17
+  testée est **textuelle** (post-#19578) et **aucune hallucination n'y est observée sur ces cinq
+  images** — le cas d'hallucination logo n'est plus reproductible sur ce slide.
+- Le prompt court FR reste un repli utile en cas de réponse vide/hallucinée (voir ci-dessous).
 
 ### Prompt Effectiveness (tested 2026-02-21)
 
