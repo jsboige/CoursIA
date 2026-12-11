@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: ML-ML.Net
-pedagogical_count: 30
-breakdown: ML.Net=30
-maturity: BETA=29, DRAFT=1
+pedagogical_count: 31
+breakdown: ML.Net=31
+maturity: BETA=29, DRAFT=2
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)
@@ -81,7 +81,7 @@ Cette série se lit à plusieurs vitesses ; le principe est exposé une fois pou
 | # | Notebook | Ce qu'on y apprend | Écosystème | Durée |
 |---|----------|---------|------------|-------|
 | 07b | [ML-07b-SemanticIDs-Recommandation](ML-07b-SemanticIDs-Recommandation-Python.ipynb) | **Identifiants sémantiques** : tokeniser un item en codes quantifiés (le dispositif des recommandateurs génératifs), mesurer ce que cela vaut au démarrage à froid contre populaires, collaboratif et contenu, et tester les écarts au bruit (McNemar, bootstrap) | *standalone Python (scikit-learn, scipy — la limite froide de la factorisation matricielle, mesurée)* | 45-60 min |
-| 07c | [ML-07c-Sona-Recommandeur-Generatif](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) | **Recommandeur génératif mono-modèle** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-14, RAG-02, stack Qwen-Omni) | *standalone Python (numpy — le paradigme et le vocabulaire, aucune valeur du papier)* | 45-60 min |
+| 07c | [ML-07c-Sona-Recommandeur-Generatif-Python](ML-07c-Sona-Recommandeur-Generatif-Python.ipynb) · [C#](ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb) | **Recommandeur génératif mono-modèle** : digérer l'architecture de production Sona (un transformer sur l'historique chronologique, décodage auto-régressif de Semantic IDs, module de ranking sur mémoire d'encodeur partagée) et la relier aux quatre fils du dépôt (ML-07/07b, Infer-14, RAG-02, stack Qwen-Omni) | Python (numpy) ; C# (BCL, mêmes invariants de tirage et sorties exactes du pipeline déterministe) | 45-60 min |
 
 <a id="approfondissement-09-detection-anomalies"></a>
 

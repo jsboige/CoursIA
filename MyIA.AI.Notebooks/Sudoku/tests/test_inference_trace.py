@@ -21,9 +21,13 @@ etapes *fausses* a partir d'une trace *bonne*, jamais du code qui leve.
 from __future__ import annotations
 
 import copy
+import hashlib
 import itertools
+import json
+import os
 import random
 import re
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
@@ -48,6 +52,22 @@ from inference_trace import (  # noqa: E402
     verify_trace,
 )
 from path_profile import support  # noqa: E402
+from trace_document import (  # noqa: E402
+    COVERAGE_FORMAT,
+    COVERAGE_VERSION,
+    FORMAT,
+    STATUS_SOLVED,
+    STATUS_STALLED,
+    VERSION,
+    candidates_from_snapshot,
+    coverage_entry,
+    coverage_report,
+    from_document,
+    main as trace_document_main,
+    render_coverage,
+    to_document,
+    verify_document,
+)
 
 PUZZLES = _SUDOKU / "Puzzles"
 
@@ -2114,3 +2134,474 @@ def test_lot7_wing_fires_on_pilot_grids_and_the_oracle_accepts() -> None:
         "(vu de la premiere aile) et (5,3) (vu de la seconde) : 7 elimine "
         "des cases visibles des deux ailes")
     assert wings[0][1].eliminations == [(4, 8, 7)]
+
+
+# ---------------------------------------------------------------------------
+# 5. Document de trace (#27214 SG1) : format durable et verification de
+#    derivation -- etat avant/apres par etape, fidelite de la regle nommee,
+#    revendication terminale verifiee.
+# ---------------------------------------------------------------------------
+
+
+def _stalled_trace() -> Trace:
+    """Trace terminale ``stalled`` sur une grille moyenne (solveur neuf)."""
+    for puzzle in _load("Sudoku_gen_moyen.txt"):
+        trace = InferenceSolver(puzzle).solve()
+        if trace.stalled and not trace.solved:
+            return trace
+    pytest.skip("aucune grille moyenne non resolue par inference pure")
+
+
+def _solved_document() -> dict:
+    trace = InferenceSolver(EASY).solve()
+    assert trace.solved
+    return to_document(trace)
+
+
+def _stalled_document() -> dict:
+    return to_document(_stalled_trace())
+
+
+def _unjustified_elimination(doc: dict) -> tuple[int, int, int] | None:
+    """Candidat vivant apres les placements du dernier pas, faux selon la solution.
+
+    L'elimination cherchee est VRAIE (le candidat n'est pas la valeur de la
+    solution) mais aucune regle nommee ne la produit : l'oracle de soundness
+    l'accepte, la fidelite de derivation doit la rejeter.
+    """
+    last = doc["steps"][-1]
+    solver = InferenceSolver(last["grid_before"])
+    solver.puzzle = doc["puzzle"]
+    solver.cands = candidates_from_snapshot(last["candidates_before"])
+    for (r, c, v) in last["placements"]:
+        solver._place(r, c, v)
+    sol = _solution(doc["puzzle"])
+    declared = {tuple(e) for e in last["eliminations"]}
+    for r in range(9):
+        for c in range(9):
+            if solver.grid[r][c] != 0:
+                continue
+            for v in sorted(solver.cands[r][c]):
+                if v == sol[r * 9 + c]:
+                    continue
+                if (r, c, v) in declared:
+                    continue
+                return (r, c, v)
+    return None
+
+
+def test_document_roundtrip_json_and_acceptance():
+    doc = _solved_document()
+    reloaded = json.loads(json.dumps(doc))
+    assert reloaded == doc
+    assert doc["format"] == FORMAT and doc["version"] == VERSION
+    assert doc["status"] == STATUS_SOLVED
+    assert doc["steps"], "une trace resolue porte au moins une etape"
+    verdict = verify_document(reloaded)
+    assert verdict.accepted, verdict.reasons
+    assert verdict.n_steps == len(doc["steps"])
+    assert verdict.n_bad == 0
+    # le document se relit, puis se regenerer a l'identique depuis la Trace
+    assert to_document(from_document(reloaded), doc["rule_order"]) == reloaded
+
+
+def test_document_stalled_claim_is_verified():
+    doc = _stalled_document()
+    assert doc["status"] == STATUS_STALLED
+    verdict = verify_document(doc)
+    assert verdict.accepted, verdict.reasons
+
+
+def test_document_pins_state_before_each_step():
+    doc = _stalled_document()
+    first = doc["steps"][0]
+    assert first["grid_before"] == doc["puzzle"]
+    assert len(first["candidates_before"]) == 9
+    assert all(len(row) == 9 for row in first["candidates_before"])
+    # chaque etape part de l'etat que la precedente laisse derriere elle
+    for previous, current in zip(doc["steps"], doc["steps"][1:]):
+        assert current["grid_before"] == previous["grid_after"]
+
+
+def test_unjustified_true_elimination_orphan_of_its_rule_is_rejected():
+    doc = _stalled_document()
+    target = _unjustified_elimination(doc)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    doc["steps"][-1]["eliminations"].append([r, c, v])
+    # l'oracle de soundness accepte : l'elimination est vraie
+    assert verify_trace(from_document(doc)).accepted
+    # la fidelite de derivation la rejette : aucune regle nommee ne la produit
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert verdict.continuity_ok
+    assert not verdict.fidelity_ok
+    assert any("fidelite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_misnamed_rule():
+    doc = _solved_document()
+    # regle mesuree comme ne tirant jamais sur le corpus de #27533
+    doc["steps"][0]["rule"] = "avoidable_rectangle"
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.fidelity_ok
+    assert verdict.continuity_ok
+    assert any("ne tire pas" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_broken_state_chain():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 3
+    del doc["steps"][1]
+    for position, item in enumerate(doc["steps"]):
+        item["index"] = position
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+    assert any("continuite" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_incoherent_grid_after():
+    doc = _solved_document()
+    grid = list(doc["steps"][0]["grid_after"])
+    position = next(i for i, ch in enumerate(grid) if ch != "0")
+    grid[position] = str((int(grid[position]) % 9) + 1)
+    doc["steps"][0]["grid_after"] = "".join(grid)
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_altered_candidates_before():
+    doc = _stalled_document()
+    assert len(doc["steps"]) >= 2
+    step = doc["steps"][1]
+    target = None
+    for r in range(9):
+        for c in range(9):
+            if step["grid_before"][r * 9 + c] != "0":
+                continue
+            present = set(step["candidates_before"][r][c])
+            missing = [v for v in range(1, 10) if v not in present]
+            if missing:
+                target = (r, c, missing[0])
+                break
+        if target:
+            break
+    assert target is not None
+    r, c, v = target
+    step["candidates_before"][r][c] = sorted(set(step["candidates_before"][r][c]) | {v})
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.continuity_ok
+
+
+def test_document_rejects_false_stalled_claim_on_truncated_trace():
+    doc = _solved_document()
+    del doc["steps"][-1]
+    doc["status"] = STATUS_STALLED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+    assert any("stalled" in reason for reason in verdict.reasons)
+
+
+def test_document_rejects_solved_claim_on_incomplete_grid():
+    doc = _stalled_document()
+    doc["status"] = STATUS_SOLVED
+    verdict = verify_document(doc)
+    assert not verdict.accepted
+    assert not verdict.terminal_ok
+
+
+def test_document_rejects_bad_version_and_format():
+    doc = _solved_document()
+    bad_version = copy.deepcopy(doc)
+    bad_version["version"] = VERSION + 1
+    verdict = verify_document(bad_version)
+    assert not verdict.accepted and not verdict.schema_ok
+    bad_format = copy.deepcopy(doc)
+    bad_format["format"] = "autre.format"
+    verdict = verify_document(bad_format)
+    assert not verdict.accepted and not verdict.schema_ok
+
+
+def test_document_generator_refuses_impossible_effect():
+    trace = InferenceSolver(EASY).solve()
+    r, c = next((r, c) for r in range(9) for c in range(9)
+                if trace.puzzle[r * 9 + c] != "0")
+    bad = copy.deepcopy(trace)
+    bad.steps[0].placements = [(r, c, 5)]
+    with pytest.raises(ValueError) as excinfo:
+        to_document(bad)
+    assert "deja remplie" in str(excinfo.value)
+
+
+def test_document_generator_refuses_non_terminal_trace():
+    trace = InferenceSolver(EASY).solve(max_steps=1)
+    assert not trace.solved and not trace.stalled
+    with pytest.raises(ValueError) as excinfo:
+        to_document(trace)
+    assert "non terminale" in str(excinfo.value)
+
+
+# ---------------------------------------------------------------------------
+# Couverture auditable depuis les documents verifies (SG2 de #27214)
+# ---------------------------------------------------------------------------
+
+
+def _corpus_documents(n: int = 3) -> list[tuple[str, dict]]:
+    """Documents terminaux de n grilles faciles, chacun avec sa strate."""
+    out = []
+    for puzzle in _load("Sudoku_gen_facile.txt", n):
+        trace = InferenceSolver(puzzle).solve()
+        out.append(("facile", to_document(trace)))
+    return out
+
+
+def test_coverage_counts_only_verified_documents():
+    entries = [coverage_entry(stratum, doc)
+               for stratum, doc in _corpus_documents(2)]
+    report = coverage_report(entries)
+    assert report["format"] == COVERAGE_FORMAT
+    assert report["version"] == COVERAGE_VERSION
+    assert report["totals"]["documents"] == 2
+    assert report["totals"]["accepted"] == 2
+    assert report["totals"]["refused"] == 0
+    assert report["totals"]["steps"] == sum(e.verdict.n_steps for e in entries)
+    assert report["totals"]["solved"] + report["totals"]["stalled"] == 2
+    # chaque pas compte une regle : le total par regle egale les pas acceptes
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == report["totals"]["steps"]
+    assert json.loads(json.dumps(report)) == report
+
+
+def test_coverage_drops_tampered_document_fail_closed():
+    # base stalled : une grille resolue n'a plus de candidat vivant a salir
+    good = _stalled_document()
+    bad = copy.deepcopy(good)
+    target = _unjustified_elimination(bad)
+    assert target is not None, "un candidat vivant faux doit exister en fin de trace"
+    r, c, v = target
+    bad["steps"][-1]["eliminations"].append([r, c, v])
+
+    accepted = coverage_entry("facile", good)
+    refused = coverage_entry("facile", bad)
+    assert accepted.accepted and not refused.accepted
+    assert refused.rules_used == {}
+
+    report = coverage_report([accepted, refused])
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+    # le document refuse ne compte AUCUN pas : le total est celui du seul accepte
+    assert report["totals"]["steps"] == accepted.verdict.n_steps
+    assert sum(sum(cells.values())
+               for cells in report["by_rule"].values()) == accepted.verdict.n_steps
+    assert len(report["refused"]) == 1
+    assert any("fidelite" in reason for reason in report["refused"][0]["reasons"])
+
+
+def test_coverage_names_residual_grids():
+    stalled = _stalled_document()
+    report = coverage_report([coverage_entry("facile", _solved_document()),
+                              coverage_entry("moyen", stalled)])
+    assert report["totals"]["solved"] == 1 and report["totals"]["stalled"] == 1
+    assert [row["puzzle"] for row in report["residual"]] == [stalled["puzzle"]]
+    assert [row["stratum"] for row in report["residual"]] == ["moyen"]
+    assert report["residual"][0]["steps"] == len(stalled["steps"])
+
+
+def test_coverage_lists_rules_never_fired():
+    doc = _solved_document()
+    report = coverage_report([coverage_entry("facile", doc)])
+    used = {item["rule"] for item in doc["steps"]}
+    assert set(report["rules_never_fired"]) == set(report["rule_order"]) - used
+    for rule in report["rules_never_fired"]:
+        assert sum(report["by_rule"][rule].values()) == 0
+
+
+def test_coverage_rejects_mixed_rule_orders():
+    doc = _solved_document()
+    other = copy.deepcopy(doc)
+    other["rule_order"] = list(reversed(doc["rule_order"]))
+    entries = [coverage_entry("a", doc), coverage_entry("a", other)]
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report(entries)
+    assert "rule_order" in str(excinfo.value)
+
+
+def test_coverage_rejects_step_rule_outside_reference_order():
+    doc = copy.deepcopy(_solved_document())
+    first_rule = doc["steps"][0]["rule"]
+    narrow = [rule for rule in doc["rule_order"] if rule != first_rule]
+    doc["rule_order"] = narrow
+    entry = coverage_entry("a", doc)
+    assert entry.accepted
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([entry], rule_order=narrow)
+    assert first_rule in str(excinfo.value)
+
+
+def test_coverage_matches_measure_coverage_on_same_puzzles():
+    docs = [to_document(InferenceSolver(puzzle).solve())
+            for puzzle in _load("Sudoku_gen_facile.txt", 2)]
+    report = coverage_report([coverage_entry("facile", doc) for doc in docs])
+    assert report["totals"]["refused"] == 0
+    rows = measure_coverage([doc["puzzle"] for doc in docs])
+    expected: dict[str, int] = {}
+    for row in rows:
+        for rule, count in row.rules_used.items():
+            expected[rule] = expected.get(rule, 0) + count
+    got = {rule: sum(cells.values())
+           for rule, cells in report["by_rule"].items()
+           if sum(cells.values())}
+    assert got == expected
+
+
+def test_coverage_entry_rejects_blank_stratum():
+    with pytest.raises(ValueError) as excinfo:
+        coverage_entry("", _solved_document())
+    assert "strate" in str(excinfo.value)
+
+
+def _refused_documents() -> list[dict]:
+    """Deux documents que la verification refuse, par deux contrôles distincts.
+
+    Le premier n'a même pas de grille (schéma) ; le second a un schéma valide
+    mais revendique ``stalled`` sur une grille pleine (revendication terminale).
+    """
+    wrong_status = _solved_document()
+    wrong_status["status"] = STATUS_STALLED
+    return [{}, wrong_status]
+
+
+def test_coverage_reports_a_fully_refused_corpus():
+    entries = [coverage_entry("facile", doc) for doc in _refused_documents()]
+    assert not any(entry.accepted for entry in entries)
+    report = coverage_report(entries)
+    assert report["totals"] == {"documents": 2, "accepted": 0, "refused": 2,
+                                "solved": 0, "stalled": 0, "steps": 0}
+    assert report["rule_order"] == []
+    assert report["by_rule"] == {}
+    assert report["rules_never_fired"] == []
+    assert report["accepted_documents"] == []
+    assert report["residual"] == []
+    assert [row["position"] for row in report["refused"]] == [0, 1]
+    assert all(row["reasons"] for row in report["refused"])
+    assert json.loads(json.dumps(report)) == report
+    # le tableau se lit aussi : en-tête, ligne de totaux, refusés nommés
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    assert "acceptes 0 ; refuses 2" in text
+    assert "<sans puzzle>" in text
+
+
+def test_coverage_keeps_failing_when_an_accepted_document_contradicts_the_order():
+    # le refus d'un corpus entier ne doit pas désarmer le garde fail-closed
+    good = _solved_document()
+    other = copy.deepcopy(good)
+    other["rule_order"] = list(reversed(good["rule_order"]))
+    with pytest.raises(ValueError) as excinfo:
+        coverage_report([coverage_entry("facile", good),
+                         coverage_entry("facile", other)])
+    assert "rule_order melange" in str(excinfo.value)
+
+
+def test_coverage_ignores_the_rule_order_of_a_refused_document():
+    # un document refusé en tête de corpus : l'ordre vient du premier ACCEPTÉ
+    good = _solved_document()
+    bad = _refused_documents()[1]
+    bad["rule_order"] = list(reversed(good["rule_order"]))
+    refused = coverage_entry("facile", bad)
+    assert not refused.accepted
+    report = coverage_report([refused, coverage_entry("facile", good)])
+    assert report["rule_order"] == good["rule_order"]
+    assert report["totals"]["accepted"] == 1
+    assert report["totals"]["refused"] == 1
+
+
+def test_coverage_lists_every_document_once_at_its_position():
+    entries = [coverage_entry("facile", _solved_document()),
+               coverage_entry("moyen", {}),
+               coverage_entry("moyen", _stalled_document())]
+    report = coverage_report(entries)
+    assert report["source_sha256"] is None
+    assert len(report["accepted_documents"]) == report["totals"]["accepted"] == 2
+    assert len(report["refused"]) == report["totals"]["refused"] == 1
+    # corpus entier : chaque document une fois, à sa position d'entrée
+    assert sorted(row["position"] for row in
+                  report["accepted_documents"] + report["refused"]) == [0, 1, 2]
+    assert [(row["position"], row["puzzle"]) for row in report["refused"]] == [
+        (1, "")]
+    # les grilles résiduelles sont les documents acceptés non résolus
+    assert all(row in report["accepted_documents"] for row in report["residual"])
+    assert [row["position"] for row in report["residual"]] == [2]
+
+
+def test_coverage_cli_records_the_source_hash_and_renders_markdown(tmp_path, capsys):
+    good = _solved_document()
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps({"entries": [
+        {"stratum": "facile", "document": good}]}), encoding="utf-8")
+    expected = hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    assert trace_document_main(["--coverage", str(corpus)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["source_sha256"] == expected
+    assert [row["puzzle"] for row in report["accepted_documents"]] == [good["puzzle"]]
+
+    assert trace_document_main(["--render", str(corpus)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("| Regle |")
+    assert f"sha256 {expected}" in text
+
+    # corpus refusé en entier : le rapport sort quand même, l'échec reste le signal
+    refused = tmp_path / "refused.json"
+    refused.write_text(json.dumps([{"stratum": "facile", "document": {}}]),
+                       encoding="utf-8")
+    assert trace_document_main(["--coverage", str(refused)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["totals"]["refused"] == 1
+    assert report["rule_order"] == []
+    assert report["source_sha256"] == hashlib.sha256(refused.read_bytes()).hexdigest()
+
+
+def test_trace_document_cli_runs_as_a_script(tmp_path):
+    # invocation reelle, hors pytest : ni sys.path ni cwd ne portent le module
+    document = tmp_path / "trace.json"
+    document.write_text(json.dumps(_solved_document()), encoding="utf-8")
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps([{"stratum": "facile",
+                                   "document": _solved_document()}]), encoding="utf-8")
+    script = str(_SUDOKU / "scripts" / "trace_document.py")
+    env = {key: value for key, value in os.environ.items()
+           if key not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSAFEPATH")}
+
+    def call(*argv: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, script, *argv], cwd=tmp_path, env=env,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace")
+
+    verified = call("--verify", str(document))
+    assert verified.returncode == 0, verified.stderr
+    assert verified.stdout.startswith("ACCEPTE :")
+
+    covered = call("--coverage", str(corpus))
+    assert covered.returncode == 0, covered.stderr
+    report = json.loads(covered.stdout)
+    assert report["source_sha256"] == hashlib.sha256(corpus.read_bytes()).hexdigest()
+
+    rendered = call("--render", str(corpus))
+    assert rendered.returncode == 0, rendered.stderr
+    assert rendered.stdout.startswith("| Regle |")
+
+
+def test_coverage_render_shows_every_rule_and_the_never_fired_line():
+    report = coverage_report([coverage_entry("facile", _solved_document())])
+    text = render_coverage(report)
+    assert text.startswith("| Regle |")
+    for rule in report["rule_order"]:
+        assert f"`{rule}`" in text
+    if report["rules_never_fired"]:
+        assert "ne tirent dans aucun document accepte" in text

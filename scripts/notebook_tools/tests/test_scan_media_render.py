@@ -54,7 +54,7 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",
     # Tranche B — Audio/04-Applications (9)
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb",
@@ -155,6 +155,63 @@ def test_plain_html_without_data_uri_is_not_media(tmp_path):
     assert r.data_uris == {}
     # display(HTML(...)) n'est pas une primitive media : aucun appel media.
     assert r.verdict() == "NO_MEDIA_PRIMITIVE"
+
+
+def test_data_uri_in_text_plain_only_is_not_rendered(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {"text/plain": f"data:image/png;base64,{PNG_1PX}"},
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.verdict() == "NO_MEDIA_RENDERED"
+
+
+def test_data_uri_shared_by_html_and_text_plain_counted_once(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "text/html": f'<img src="data:image/png;base64,{PNG_1PX}">',
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {"image": 1}
+
+
+def test_separated_media_mime_is_still_counted_with_text_plain(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "image/png": [PNG_1PX],
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.mimes_separated == {"image/png": 1}
+    assert r.verdict() == "MEDIA_RENDERED"
 
 
 # ---------------------------------------------------------------------------

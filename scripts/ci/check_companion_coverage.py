@@ -189,7 +189,7 @@ def bios_state(nb: dict) -> str:
 def git_tracked(pattern: str) -> list[str]:
     """Chemins POSIX suivis par git pour un glob donne."""
     result = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "ls-files", pattern],
+        ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), "ls-files", pattern],
         capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace")
     return result.stdout.split()

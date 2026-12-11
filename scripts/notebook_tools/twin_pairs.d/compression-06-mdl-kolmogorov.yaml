@@ -1,0 +1,9 @@
+- name: "Compression-06 MDL-Kolmogorov"
+  family: Compression
+  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb
+  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb
+  parity_level: native-both
+  known_differences:
+    - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 19 cellules de chaque cote dont 7 de code, 14 titres identiques dans le meme ordre, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."
+    - "Moteurs nommes, un par cote : la bibliotheque standard de chaque plateforme est appelee sur le sujet meme du carnet. Python : `zlib` (deflate), `bz2` (BWT), `lzma`, et `hashlib` pour les empreintes ; C# : `System.IO.Compression` (`ZLibStream`, `GZipStream`, `BrotliStream`) et `System.Security.Cryptography` (`SHA256`). Le sujet etant la longueur de trois compresseurs reels, un cote qui reimplementerait deflate a la main ne serait pas dans l'etat livre."
+    - "Les deux cotes comparent les MEMES longueurs sur les memes octets ; la diversite des algorithmes retenus (deflate / BWT / LZMA cote Python, deflate / gzip / Brotli cote C#) est une difference de bibliotheque standard, pas une difference de protocole de mesure."

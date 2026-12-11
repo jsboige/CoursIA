@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA-2
+python_sha: 562c6e23acac1ee9b7d426fcf78fc8773c7d80b5
+csharp_sha: 664fcd9fea2cf03878110906efb05b65dbd82ccd
+content_python_sha: e097992d2c809345cacdcfbe39fc1f8f7a4584d64da084dfab5560ec30bb2803
+content_csharp_sha: 402786469397b80ebce8b2004a4fa9b773fdc8a8480c3244e9f8671f6d132165
+reason: 'Relu les cellules markdown Python et C# des deux carnets : l’explication
+  de ln(N/df) est présente dans les deux versions de 06 et reliée à la sortie calculée;
+  les cellules de 07 explicitent le produit scalaire/cosinus et Math.Log des deux
+  côtés. Seules les cellules markdown ont changé; sorties et cellules code intactes.'
+audit_kind: manual

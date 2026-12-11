@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA-2
+python_sha: 746053cabf52a0ea15e62d518a1ea61cd1cce8a7
+csharp_sha: a5fd4f1f414d677939e2d8888a7d28bb5f4332a5
+content_python_sha: c2406af65c79bf0171b4381b0a269deffd8c584773fddbb38fc5717c7928317e
+content_csharp_sha: 0dc16de8b7e54da1a13efd001e4ab67771c87a7a7640a94dc9d246189ed8a25f
+reason: Resolution du conflit de merge (main retire la banniere discovery/probeAddresses
+  .NET, banniere retirée de la sortie d'une cellule du C# -- artefact de rendu, non-structurel,
+  aucun code ni valeur mesuree change) ; le jumeau Python est inchangé. Parité sémantique
+  intacte.
+audit_kind: manual

@@ -376,17 +376,51 @@ REGISTRE: tuple[Entree, ...] = (
         # aucun commit. C'est elle qui tient apres la fusion, quel que soit
         # le jour du squash ; le sha de branche reste l'identite declaree du
         # produisant (c'est elle qui groupe la serie).
-        reference=Reference(5.0, "2026-11-28",
-                            "issue #29039 (canon #5081), visite du 2026-11-28 "
-                            "-- re-mesure sur l'arbre aligne origin/main = "
-                            "d4f9ee1a7e9 (meme valeur 5 sur 8c1391e8b7d), "
-                            "instrument corrige (table des familles de "
-                            "noyaux, temoins du notebook-runner hors corpus)",
+        #
+        # ONZIEME rebasage (2026-12-06, #30854, canon #5081) -- et le
+        # cinquieme qui change la GRANDEUR : deux familles de noyaux
+        # mesurees et publiees entrent dans la table
+        # (`arviz110`, `ml313-cuda` ; tuple mesure et source dans
+        # `docs/reference/kernels-runtime.md`). Sur le meme arbre aligne
+        # (origin/main = 9668b55a88), l'instrument d'avant rend 2 et
+        # l'instrument corrige 1 : DecPyMC-07-Sequential, au nom canonique
+        # sans index, y etait `ambigu` pour un noyau mesure et publie mais
+        # absent de la table ; le dernier qui reste nomme sa raison
+        # (`noyau-absent` : ICT-38-SLens-SelfLocation, sans
+        # `metadata.kernelspec`). Comparer 1 a 5 fabriquerait un verdict sur
+        # deux grandeurs : la reference repart NEUVE, comme le demande le
+        # critere 2 de l'issue, et la reference precedente (5) rejoint
+        # l'historique.
+        #
+        # DOUZIEME rebasage (2026-12-08, #23175, noyau #30552/#31140) -- et le
+        # sixieme qui change la GRANDEUR : le kernelspec
+        # `coursia-argumentanalysis` a ete pose sur les 21 carnets Python de
+        # `SymbolicAI/ArgumentAnalysis` par #31140 (merge le 08/12 a 08:09Z),
+        # avec l'env conda dedie que la section F du CLAUDE.md demande ; le nom
+        # est publie dans `docs/reference/kernels-runtime.md` (rangee de
+        # versions + section « Env dedie ArgumentAnalysis »). La table ne le
+        # connaissait pas : sur l'arbre aligne `8fe63d0ff1`, l'instrument
+        # d'avant rend 21 et l'instrument corrige 0. Ces carnets portent un
+        # nom canonique et tombaient en `ambigu` par `noyau-inconnu` ; sans ce
+        # correctif le registre aurait publie un `RECULE` 0 -> 21 sur ce seul
+        # artefact d'instrument, alors que le depot n'avait pas regresse.
+        #
+        # Meme mecanique d'instrument declare que les deux precedents : le sha
+        # de branche du correctif ne survivra pas au squash ; l'EMPREINTE du
+        # code de l'instrument est la voie qui tient apres la fusion, quel que
+        # soit le jour du squash.
+        reference=Reference(0.0, "2026-12-08",
+                            "issue #23175 (noyau #30552/#31140), visite du "
+                            "2026-12-08 -- instrument corrige : le noyau "
+                            "`coursia-argumentanalysis`, publie dans "
+                            "kernels-runtime.md, entre dans la table ; les 21 "
+                            "carnets de SymbolicAI/ArgumentAnalysis, au nom "
+                            "canonique, repassent en conforme",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@ba4592df1107dd7e03ddd9925e28f3812bf8ee8d"),
-                            empreinte=("a1c5927fc3ee612c2b3d5f6a476d554d7e8f0"
-                                       "dd27e6763e91aa16ecc5077ed63")),
+                                        "@a0870aff474d2e2ad883b3dd822560b52d08b61e"),
+                            empreinte=("f0258a1a1c4c5c852ff02a4b07eeeef1cfcdf24ba"
+                                       "68164b3240974327f20a60a")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
@@ -394,6 +428,19 @@ REGISTRE: tuple[Entree, ...] = (
         # qui permet de lire la serie de l'instrument d'avant #23193 —
         # celle-la meme qui vaut « RECULE » (776 -> 813 -> 840).
         historique=(
+            Reference(1.0, "2026-12-07",
+                      "issue #30854 (canon #5081), reference rebassee "
+                      "precedente (mesuree le 2026-12-06 sur la branche du "
+                      "correctif afb4284158, arbre aligne 9668b55a88, ou "
+                      "l'instrument d'avant rend 2 ; instrument corrige : deux "
+                      "familles de noyaux dans la table, arviz110 et "
+                      "ml313-cuda ; identite resoluble = squash aa8d64af5e de "
+                      "#30887, meme sujet, pose sur main le 2026-12-07)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@aa8d64af5e14e6d157cf46b07d64cdb83888c793"),
+                      empreinte=("b9dbf5321136b261ce68f7ce6be24f4b347e94cc"
+                                 "db0474c81bd8e71e88cfe89c")),
             Reference(776.0, "2026-10-21",
                       "issue #23175, reference inscrite dans le corps",
                       instrument=("scripts/notebook_tools/"
@@ -549,6 +596,27 @@ REGISTRE: tuple[Entree, ...] = (
                       instrument=("scripts/notebook_tools/"
                                   "inventory_notebook_names.py"
                                   "@19644801035d0fcd2085f399898033d5ca6ec362")),
+            # Reference rebassee precedente (dixieme rebasage, #29039) : la
+            # mesure 5 du 2026-11-28 sur l'arbre aligne d4f9ee1a7e9,
+            # reference vivante jusqu'au onzieme rebasage (#30854). Le sha
+            # de branche (ba4592df110) est mort au squash de #29127 ; le
+            # blob de l'instrument y est byte-identique (f6284450). Comme
+            # pour les points 25, 21, 46 et 28 ci-dessus, le point declare
+            # l'identite RESOLVABLE de main -- le squash e5ed848e1df
+            # (2026-11-30T07:51+01:00) -- et date le point du jour ou cette
+            # identite est devenue derivable : a la fin du 28/11
+            # l'instrument de main est encore 19644801, le squash
+            # n'existait pas encore.
+            Reference(5.0, "2026-11-30",
+                      "issue #29039 (canon #5081), reference rebassee "
+                      "precedente (mesuree le 2026-11-28 sur l'arbre aligne "
+                      "d4f9ee1a7e9, meme valeur 5 sur 8c1391e8b7d ; "
+                      "instrument corrige : table des familles de noyaux, "
+                      "temoins du notebook-runner hors corpus ; identite "
+                      "resoluble = squash e5ed848e1df de #29127)",
+                      instrument=("scripts/notebook_tools/"
+                                  "inventory_notebook_names.py"
+                                  "@e5ed848e1df12206cf71573ceef883986d9f6263")),
         ),
         note="`ambigu` = nom non parsé ou kernel non verifie.",
         # L'instrument prend sa LISTE de carnets dans `origin/main` et lit

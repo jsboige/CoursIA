@@ -106,6 +106,27 @@ def test_write_puis_check_vert(serie, monkeypatch):
     assert mod.main(["--check"]) == 0
 
 
+def test_json_publie_la_mesure_sans_verdict_ni_ecriture(serie, monkeypatch,
+                                                       capsys):
+    """La sonde `--json` (#30869) : le generateur publie ce qu'il a mesure,
+    que la table derive ou non, et n'ecrit rien. C'est ce temoin qui permet
+    au garde des pages de distinguer une casse d'une derive."""
+    monkeypatch.setattr(mod, "PAGE", serie)
+    avant = serie.read_text(encoding="utf-8")
+
+    assert mod.main(["--json"]) == 0
+    derive = json.loads(capsys.readouterr().out)
+    assert derive["current_matches"] is False
+    assert derive["carnets"] == 3
+    assert serie.read_text(encoding="utf-8") == avant, "--json n'ecrit pas"
+
+    assert mod.main(["--write"]) == 0
+    capsys.readouterr()  # la ligne d'ecriture n'est pas du JSON
+    assert mod.main(["--json"]) == 0
+    conforme = json.loads(capsys.readouterr().out)
+    assert conforme["current_matches"] is True
+
+
 def test_les_mesures_et_le_statut_herite(serie, monkeypatch):
     monkeypatch.setattr(mod, "PAGE", serie)
     mod.main(["--write"])

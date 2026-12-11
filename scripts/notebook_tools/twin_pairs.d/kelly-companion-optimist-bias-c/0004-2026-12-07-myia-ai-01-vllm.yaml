@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-ai-01:vllm
+python_sha: 0d0a054d577751a4a6a6403e9da84ba367947c15
+csharp_sha: 819d9ef46d521ee4261d406f893d98c9e263b5e8
+content_python_sha: 87c566ab8230e77cd68d37276947174e1e170996a7a3491541652e5ef657d537
+content_csharp_sha: db75b5b651c17c1e83cb223571236c21aa52d6b2f7379e309fde77489dc2f4bc
+reason: '2026-12-07 (myia-ai-01:vllm, #31017) : correction des barres d''erreur des
+  deux cotes, meme definition — IC 95 % de la moyenne = 1,96 x ecart-type entre seeds
+  (ddof=1) / sqrt(8) / T. Avant : division par sqrt(T) seule, soit 126,5x trop grand
+  des deux cotes (verifie : 0.115400/0.000912 = 126,54 ; sqrt(T*N_SEEDS) = 126,49).
+  Python : 5 cellules re-executees sur python3 (1..5, 0 erreur), moyennes inchangees
+  (memes graines) ; C# : 5 cellules re-executees sur .net-csharp (1..5, 0 erreur,
+  ASSERT rearmes sur 0.000912/0.000829/0.001130/0.002754/0.010378). Echelle Y du panneau
+  1 : -0.0450 a 0.0111 (C#) pour des donnees de -0.0208 a 0.0054.'
+audit_kind: manual

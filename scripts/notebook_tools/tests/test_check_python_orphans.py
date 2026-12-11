@@ -77,6 +77,28 @@ def test_un_module_importe_par_un_carnet_n_est_pas_signale(tmp_path):
     assert rapport["orphelins_total"] == 0
 
 
+def test_magic_matplotlib_ne_masque_pas_imports(tmp_path):
+    """Deux imports reels restent visibles apres une magic d'affichage."""
+    racine = _arbre(tmp_path)
+    _carnet(racine, "MyIA.AI.Notebooks/Serie/Carnet.ipynb",
+            ["%matplotlib inline\nimport premier\nfrom second import demo"])
+    for nom in ("premier", "second", "cache"):
+        _ecrire(racine, f"MyIA.AI.Notebooks/Serie/{nom}.py", "def demo(): return 1")
+    rapport = cpo.analyser(racine)
+    assert "MyIA.AI.Notebooks/Serie/premier.py" in rapport["exposes"]
+    assert "MyIA.AI.Notebooks/Serie/second.py" in rapport["exposes"]
+    assert rapport["orphelins_non_couverts"] == ["MyIA.AI.Notebooks/Serie/cache.py"]
+
+
+def test_magic_dans_chaine_et_cellule_shell_ne_sont_pas_du_python():
+    """Ne jamais inventer un import dans une chaine ou une cellule shell."""
+    sources = [
+        'texte = """\n%matplotlib inline\nimport faux\n"""',
+        '%%bash\n%matplotlib inline\nimport faux_shell',
+    ]
+    assert cpo._imports_de_sources(sources) == []
+
+
 def test_un_module_non_importe_est_signale(tmp_path):
     """Le cas nominal : un module que rien n'atteint est signale."""
     racine = _arbre(tmp_path)

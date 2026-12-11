@@ -202,7 +202,7 @@ def test_update_with_pair_selector_succeeds_on_existing_pair(registry_copy):
     # SHAs courants pour comparaison (HEAD working tree).
     def _cur_sha(rel_path: str) -> str | None:
         r = _sp.run(
-            ["git", "ls-tree", "HEAD", "--", rel_path],
+            ["git", "-c", "core.quotePath=false", "ls-tree", "HEAD", "--", rel_path],
             capture_output=True, text=True, cwd=str(REPO_ROOT),
         )
         if r.returncode != 0 or not r.stdout.strip():

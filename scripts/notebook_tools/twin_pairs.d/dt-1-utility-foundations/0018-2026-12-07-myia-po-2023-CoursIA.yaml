@@ -1,0 +1,16 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: 5211afa271e4f52e9a4681afc6c90e1cbcefb0aa
+csharp_sha: f77bdfd3b46c9f748e845e105a3971461add4ee5
+content_python_sha: f71351ebf709ca49e669a7c1de7fb9a8787ce4c7a1dfc12b1d15b8cab2c6d77c
+content_csharp_sha: 52d7f7f36bb0106b9c704d0c1f2141cd046ec9b14b6a829526679d983d0d949f
+reason: '2026-12-07 (myia-po-2023:CoursIA, PR #31096) : conversion exercice -> exemple
+  du cote Python DecPyMC-01 -- les trois exercices resolus par la PR etudiante #31025
+  deviennent trois exemples guides credites (attribution par login), chacun remplace
+  par un exercice de substitution de difficulte comparable ; 40 -> 46 cellules, 12
+  -> 15 cellules de code, sections numerotees 1 a 9 inchangees ; re-execution complete
+  par papermill (15/15 cellules de code, 0 erreur, 0 execution_count nul). Cote C#,
+  DecInfer-01 est byte-identique a main : derive unilaterale de contenu, parite des
+  identifiants et structure des sections inchangees. Attestation, pas reparation ;
+  --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

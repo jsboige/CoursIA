@@ -101,6 +101,30 @@ RELATIONAL_OPERATORS = {"<", "<=", ">", ">=", "==", "!="}
 # is a word character glued to the number by a slug separator (-, /, _).
 _IDENTIFIER_TELL_RE = re.compile(r"[\w][-/_]$")
 
+# #24289 famille E -- jetons COMPOSES : le tokeniseur NUMERIC_RE accepte
+# plusieurs groupes separes par un point ou une virgule (« 1,2,3 »,
+# « 3.1.0 », « 45,22.5 »). La normalisation produit alors « 1.2.3 » ou
+# « 3.1.0 » -- une chaine qui n'est PAS un nombre, et qui ne peut donc
+# jamais etre presente dans une sortie. Le jeton designe soit une LISTE
+# de labels ou de poids (« {1,2,3} », « $[10;5,3,2,1]$ »), soit un
+# numero de VERSION (« pythonnet 3.1.0 », « QuikGraph 2.5.0 »), soit un
+# couple de valeurs (« (45,22.5) »). Aucun de ces usages n'est une mesure.
+#
+# Le tell est STRUCTUREL : un nombre unique s'ecrit soit « 12 », soit
+# « 1,5 » / « 1.5 », soit « 3,145,728 » (groupement par milliers). Un jeton
+# qui porte PLUSIEURS separateurs sans etre un groupement par milliers est
+# un composite. Le groupement par milliers est reconnu explicitement pour
+# ne pas confondre « 3,145,728 » (une mesure) et « 1,2,3 » (une liste).
+_NUMERIC_SUFFIX_RE = re.compile(
+    r"\s*(?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|"
+    r"Md|B|M|G|K|Go|To|tokens?|params?|bits?)\s*$",
+    re.IGNORECASE,
+)
+_SINGLE_NUMBER_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
+_THOUSANDS_GROUPED_RE = re.compile(r"^\d{1,3}(?:,\d{3})+$")
+_THOUSANDS_GROUPED_DECIMAL_RE = re.compile(r"^\d{1,3}(?:,\d{3})+[.,]\d+$")
+_DOT_GROUPED_RE = re.compile(r"^\d{1,3}(?:\.\d{3})+$")
+
 # #24289 famille 3 -- derivation written in plain sight: the prose carries
 # BOTH the operand and the formula that produce the claimed value
 # ("4 683² ≈ 21,9 millions de sommets", GT-20c c.16). When the operand is
@@ -125,7 +149,7 @@ def _normalize_num(token: str) -> str:
     """
     t = token.strip()
     # Strip trailing "% s Md Go etc"
-    t = re.sub(r"\s*(?:%|pct|percent|epochs?|steps?|s|sec|seconds?|min|minutes?|h|hours?|ms|Md|B|M|G|K|Go|To|tokens?|params?|bits?)\s*$", "", t, flags=re.IGNORECASE)
+    t = _NUMERIC_SUFFIX_RE.sub("", t)
     # Strip whitespace
     t = t.replace(" ", "").replace("\xa0", "")
     # Normalize commas. The "1,2 M" decimal-comma case (last group = 1-3 digits,
@@ -357,6 +381,15 @@ _SECTION_REF_PREFIX_RE = re.compile(
     # "exemple"/"example" is deliberately ABSENT: "par exemple 0,5" is an
     # everyday French way to state a VALUE, not a pointer to "Example 0.5"
     # (measured on Coalitions-03: the token swallowed a real quota claim).
+    # #24289 famille F : les formes AU PLURIEL ont ete ajoutees le
+    # 2026-12-07 -- la regle ne reconnaissait que le singulier, alors que la
+    # prose citait couramment « les theoremes 3.4 et 3.7 », « les propositions
+    # 3.1, 3.2 et 5.1 », « les exos 11.1 et 11.2 », « remarques 5.5-5.6 »,
+    # « exercices 5.12-5.14 ». Meme statut structurel que le singulier : un
+    # renvoi a un endroit du document, jamais une valeur mesuree (les 15
+    # findings concernes sur GameTheory/** etaient des faux positifs).
+    # « figures » et « tables » restent ABSENTS au pluriel : en francais
+    # « les figures 3,4 » peut vouloir dire « les nombres 3,4 ».
     r"th[eé]or[eè]me|theorem|thm|th|"
     r"d[ée]finition|definition|def|d[ée]f|"
     r"remarque|remark|rem|"
@@ -367,7 +400,17 @@ _SECTION_REF_PREFIX_RE = re.compile(
     r"[ée]quation|equation|eq|"
     r"exercice|exercise|"
     r"algorithme|algorithm|algo|"
-    r"tableau|table"
+    r"tableau|table|"
+    r"th[eé]or[èe]mes|theorems|thms|"
+    r"d[ée]finitions|definitions|defs|"
+    r"remarques|remarks|"
+    r"propositions|props|"
+    r"corollaires|corollaries|cors|"
+    r"lemmes|lemmas|lems|"
+    r"[ée]quations|equations|eqs|"
+    r"exercices|exercises|exos|"
+    r"algorithmes|algorithms|algos|"
+    r"tableaux"
     r")\b\.?|§)\s*$"
 )
 
@@ -1641,6 +1684,103 @@ def _is_coordinate_tuple(prose: str, match_pos: int, match_end: int) -> bool:
     return bool(re.fullmatch(r"\d\s*(?:,\s*\d)+", inner))
 
 
+# ---------------------------------------------------------------------------
+# #31378 -- ensembles d'indices: {1,2} est une coalition, pas le decimal 1.2
+# ---------------------------------------------------------------------------
+
+# Le contenu d'une accolade, s'il est une liste de nombres a UN chiffre
+# separes par des virgules ('{1,2}', '{1, 2, 3}'), est un ENSEMBLE d'indices.
+# Un seul chiffre par groupe, comme `_is_coordinate_tuple` : '{0,01}' garde
+# ainsi la lecture du decimal 0,01, et '{64,256,1024}' celle d'un entier
+# groupe par milliers.
+_BRACE_INTEGER_LIST_RE = re.compile(r"\d(?:\s*,\s*\d)+")
+
+# Une etiquette de pluriel devant une liste de nombres a un chiffre, suivie
+# d'un signe egal ('Joueurs 0,1 = ...'). C'est la tete de chaine d'une
+# affectation d'etiquette : le pluriel nomme une collection de joueurs, et la
+# ligne enchaine ensuite d'autres paires ('joueurs 0,1 = gauches, 2,3 =
+# droits') qui n'ont plus d'etiquette devant elles.
+_INDEX_LIST_ASSIGNMENT_RE = re.compile(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ']*s\s+\d\s*,\s*\d\s*=")
+
+
+def _is_brace_set_of_integers(prose: str, match_pos: int, match_end: int) -> bool:
+    """#31378: a numeric match inside a brace group whose whole content is a
+    comma-separated list of INTEGERS ('{1,2}', '{1,2,3}') denotes a SET of
+    indices (players, coalitions, cells), not a francophone decimal.
+
+    The founding FP: GameTheory-15c md[16] 'le joueur 1 est critique dans
+    {1,2} et {1,3}' -- the winning coalitions are flattened by `_normalize_num`
+    into the '1.2' / '1.3' decimals, then reported as fabricated because no
+    output prints them. The nine findings of that notebook were all of this
+    family.
+
+    The discriminator mirrors `_is_coordinate_tuple`'s: every group of the
+    list must be ONE digit, so a decimal written inside braces ('{0,01}')
+    or a thousands group ('{64,256,1024}') keeps its own reading and stays
+    checked. A LaTeX exponent group ('D^{0,563}') is not a set literal and
+    is excluded as well.
+
+    The three-element form ('{1,2,3}') was already handled by famille E
+    (composite token); the two-element form is what reaches this filter.
+    """
+    open_pos = prose.rfind("{", 0, match_pos)
+    if open_pos < 0:
+        return False
+    # A LaTeX exponent group ('D^{0,563}') groups a value, it does not
+    # denote a set.
+    if open_pos > 0 and prose[open_pos - 1] == "^":
+        return False
+    # A '}' between the '{' and the match means the match sits outside that
+    # group ('{1,2} puis 3,4' must not filter the second pair).
+    if prose.find("}", open_pos + 1, match_pos) >= 0:
+        return False
+    close_pos = prose.find("}", match_end)
+    if close_pos < 0:
+        return False
+    # LaTeX escapes the braces ('\\{2,3\\}'): the backslashes are delimiters,
+    # not content, so they are removed before the group is read.
+    inner = prose[open_pos + 1:close_pos].replace("\\", "").strip()
+    return bool(_BRACE_INTEGER_LIST_RE.fullmatch(inner))
+
+
+def _is_labeled_index_list(prose: str, match_pos: int, match_end: int) -> bool:
+    """#31378: a comma-separated pair of ONE-DIGIT integers, immediately
+    followed by an equal sign, on a line that assigns a label to a
+    collection of indices ('Joueurs 0,1 = gants gauches, joueurs 2,3 =
+    gants droits') is an enumeration of players, not a measurement.
+
+    The founding FP: GameTheory-15c md[10] (Python twin) and md[11] (C#
+    twin) -- the player pairs are flattened by `_normalize_num` into the
+    '0.1' / '2.3' decimals, then reported as fabricated.
+
+    Three conditions, all required:
+      - every group of the list is a SINGLE digit, so a decimal group
+        ('0,85') and a thousands group ('2,801') keep their own reading;
+      - the list is immediately followed by '=', so it sits on the left of
+        an assignment -- it names something rather than measures it;
+      - the line carries the head of the chain, a plural label attached to
+        such a pair ('Joueurs 0,1 = ...'). The second pair of the chain
+        ('..., 2,3 = droits') has no label of its own and is caught by the
+        same line-level evidence.
+
+    A measurement introduced by a singular label ('la precision 2,5 = une
+    mesure annoncee') carries no such chain head and stays checked.
+    """
+    if not re.match(r"\s*=", prose[match_end:match_end + 4]):
+        return False
+    raw = prose[match_pos:match_end].strip()
+    groups = [group.strip() for group in raw.split(",")]
+    if len(groups) < 2:
+        return False
+    if not all(group.isdigit() and len(group) == 1 for group in groups):
+        return False
+    line_start = prose.rfind("\n", 0, match_pos) + 1
+    line_end = prose.find("\n", match_end)
+    if line_end < 0:
+        line_end = len(prose)
+    return bool(_INDEX_LIST_ASSIGNMENT_RE.search(prose[line_start:line_end]))
+
+
 def _is_scalar(value: object) -> bool:
     """Return whether value is a finite JSON scalar supported by claims."""
     if isinstance(value, bool):
@@ -1848,6 +1988,46 @@ def _is_identifier_component(prose: str, match_pos: int, match_end: int) -> bool
     """
     before = prose[max(0, match_pos - 2):match_pos]
     return bool(_IDENTIFIER_TELL_RE.search(before))
+
+
+def _is_composite_numeric_token(raw: str) -> bool:
+    """#24289 famille E : le jeton n'est PAS un nombre unique.
+
+    Le tokeniseur NUMERIC_RE accepte un nombre suivi de groupes
+    supplementaires ("1,2,3", "3.1.0", "45,22.5"). Apres normalisation,
+    ces jetons deviennent "1.2.3" / "3.1.0" / "45.22.5" -- des chaines
+    qui ne sont pas des nombres et qui ne peuvent donc JAMAIS figurer dans
+    une sortie. La confrontation prose/sortie est alors vide de sens : le
+    verdict "fabrication" est decide d'avance.
+
+    Ces jetons designent dans le corpus GameTheory :
+
+    * une LISTE de labels ou de poids -- le discret {1,2,3,4}, le jeu
+      [10;5,3,2,1], les rangs 1,2,3,4 ;
+    * un numero de VERSION -- pythonnet 3.1.0, QuikGraph 2.5.0,
+      MSI officiel 16.7.0 ;
+    * un COUPLE de valeurs -- de Cournot (30,30) vers Stackelberg (45,22.5).
+
+    Aucun de ces usages n'est une mesure : les nombres y designent des
+    POSITIONS ou des IDENTIFIANTS, pas une grandeur annoncee.
+
+    Le groupement par milliers ("3,145,728", "19,798.0862") reste une
+    mesure et reste donc controle : les formes exclusives ci-dessous
+    distinguent les deux lectures.
+    """
+    core = _NUMERIC_SUFFIX_RE.sub("", raw.strip()).strip()
+    if not core:
+        return False
+    if (
+        _SINGLE_NUMBER_RE.match(core)
+        or _THOUSANDS_GROUPED_RE.match(core)
+        or _THOUSANDS_GROUPED_DECIMAL_RE.match(core)
+        or _DOT_GROUPED_RE.match(core)
+    ):
+        return False
+    # Un composite porte au moins deux separateurs. Un nombre unique n'en
+    # porte qu'un.
+    return core.count(",") + core.count(".") >= 2
 
 
 def _is_cell_index_reference(prose: str, match_pos: int, match_end: int) -> bool:
@@ -2096,6 +2276,12 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             match_pos = m.start()
             match_end = m.end()
             norm = _normalize_num(raw)
+            # #24289 famille E : un jeton composite (liste de labels, numero
+            # de version, couple de valeurs) n'est pas une mesure -- sa
+            # forme normalisee ne peut figurer dans aucune sortie. Le
+            # verdict de fabrication y serait decide d'avance.
+            if _is_composite_numeric_token(raw):
+                continue
             derived_context = bool(_DERIVED_CONTEXT_RE.search(
                 _line_around(prose, match_pos, match_end)
             ))
@@ -2146,6 +2332,12 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             # #14905 (two distinct causes, two distinct filters):
             # (2,2) is a grid coordinate, not the decimal 2.2.
             if _is_coordinate_tuple(prose, match_pos, match_end):
+                continue
+            # #31378: {1,2} is a coalition, 'Joueurs 2,3 = ...' an
+            # enumeration of players -- neither is the decimal 1.2 / 2.3.
+            if _is_brace_set_of_integers(prose, match_pos, match_end):
+                continue
+            if _is_labeled_index_list(prose, match_pos, match_end):
                 continue
             # Family D: hyperparameters / specifications are inputs, never
             # printed by the code cell that follows them.
