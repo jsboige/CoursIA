@@ -20,8 +20,11 @@ du verificateur ici.
 
 La partition est fail-closed : une regle ajoutee a ``RULE_ORDER`` sans classe
 declaree fait echouer la mesure au lieu d'etre silencieusement omise du compte.
-C'est la garde des lots suivants (#27533) : la 26e regle devra choisir sa
-classe avant que le chiffre de tete puisse bouger.
+C'est la garde des lots suivants (#27533) : la 26e regle choisit sa classe
+avant que le chiffre de tete puisse bouger. Elle a ete exercee au lot 10 : les
+regles 26 et 27 (``finned_x_wing``, ``finned_swordfish``) sont declarees
+``cas_borne``, la preuve examinant deux cas (aucun aileron vrai, un aileron
+vrai) ; le chiffre de tete (classe `a`) ne bouge donc pas.
 
 Le critere de classement est celui que les docstrings du module nomment deja :
 
@@ -87,7 +90,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 25 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 27 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -115,6 +118,10 @@ RULE_CLASSES: Dict[str, str] = {
     "xyz_wing": "cas_borne",
     "xy_chain": "cas_borne",
     "w_wing": "cas_borne",
+    # Lot 10 (#27533) : la preuve examine deux cas -- aucun aileron vrai (le
+    # motif redevient un fish ordinaire) ou un aileron vrai (il ferme son bloc).
+    "finned_x_wing": "cas_borne",
+    "finned_swordfish": "cas_borne",
     # Unicite : suppose la grille a solution unique (hypothese du corpus).
     "unique_rectangle": "unicite",
     "hidden_rectangle": "unicite",

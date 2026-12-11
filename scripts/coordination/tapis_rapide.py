@@ -28,6 +28,7 @@ from coordination import (frozen_campaigns, gh_bulk, gh_recherche, tapis_accepta
                          tapis_nature, tapis_origami, tapis_attente, tapis_borne, tapis_cle,
                          tapis_sature, tapis_service, tapis_voie_leger, tapis_livree)
 from coordination.tapis_etat_issue import Etat  # noqa: F401  (re-export : une seule adresse)
+from coordination.tapis_tri_service import PART_CONTENEURS, servir  # le service du tapis
 from coordination.tapis_marqueurs import (
     _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
@@ -40,9 +41,6 @@ from coordination.tapis_visites import evenements_info
 # la forme d'import que la fermeture statique voit -- une seule regle.
 from coordination import plafond_epic
 
-# Part au plus des conteneurs (EPIC, parapluie) : la lane recoit des grains, pas des Epics ;
-# ils completent la liste apres les grains, avec leur procedure --paths (#26926).
-PART_CONTENEURS = 0.25
 CLAIM_VIVANT_H = 48  # au-dela, un claim est tenu pour abandonne (meme borne que l'organe)
 # Plafond EPIC (#22500) : meme fenetre que l'organe check_lane_claim.py epic_visit_cap.
 PLAFOND_EPIC_J = plafond_epic.PLAFOND_EPIC_J
@@ -326,6 +324,9 @@ def ordonner(etats_: list[Etat], lane: str, maintenant: datetime, grains: int,
     Invariant de couverture (#27590, dispatch `c0013-tapis-coverage-20`) : une
     issue **jamais visitée** ne cède jamais sa place à une issue deja visitée ;
     le conteneur jamais visite que le quota ecarte passe en second temps.
+
+    Arbitrage I7 (coordinateur, 10/12, #28831) : un **conteneur de
+    consolidation** passe en tete (la clef est dans `tapis_tri_service`).
     """
     graine = graine or graine_defaut(lane, maintenant)
     servables = [e for e in etats_ if _servable(e)]
@@ -338,33 +339,10 @@ def ordonner(etats_: list[Etat], lane: str, maintenant: datetime, grains: int,
               if e.visites == 0 and not tapis_equilibre.est_marathon(e)}
     tour = tapis_equilibre.ordre(etats_, [e for e in servables if not e.mon_claim],
                                  graine, maintenant, rotation=rotation)
-    quota = max(1, int(grains * PART_CONTENEURS))
-    reportes: list[Etat] = []
-    for e in tour:  # un conteneur ne passe que dans son quota
-        if len(file) >= grains:
-            break
-        if e.visites > 0 and (jamais - pris):
-            # Une issue deja visitée ne prend pas la place d'une jamais visitée.
-            continue
-        if e.conteneur and quota <= 0:
-            reportes.append(e)  # jamais visitée : elle passe en second temps
-            continue
-        quota -= e.conteneur
-        file.append(e)
-        pris.add(e.numero)
-    for e in reportes:  # second temps : les conteneurs jamais visités
-        if len(file) >= grains:
-            break
-        file.append(e)
-        pris.add(e.numero)
-    file += [e for e in tour if e.numero not in pris][:max(grains - len(file), 0)]
-    # Vos claims, puis les issues JAMAIS VISITEES, puis les grains, puis les
-    # conteneurs (#26926) : un conteneur demande une lecture et un --paths, il
-    # ne passe jamais devant un grain. Mais un conteneur jamais visite passe
-    # devant un grain deja visite : l'invariant de couverture (#27590) prime
-    # sur l'ordre de service (mesure du 25/11 : six issues en violation).
-    return sorted(file[:max(grains, 0)],
-                  key=lambda e: (not e.mon_claim, e.numero not in jamais, e.conteneur))
+    # Le service (quota des conteneurs, second temps, tri final) et la clef
+    # qui porte l'arbitrage I7 (#28831) sont dans `tapis_tri_service`.
+    conso = tapis_equilibre.familles_consolidation(etats_)
+    return servir(tour, file, grains, jamais, conso)
 
 
 def rapport(lecture: gh_bulk.Lecture, etats_: list[Etat], file: list[Etat], lane: str,
