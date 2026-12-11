@@ -380,7 +380,7 @@
         },
         {
           "path": "IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb",
-          "title": "ICT-1 — Trajectoires de $\\Phi$",
+          "title": "ICT-02 — Trajectoires de $\\Phi$",
           "duration_minutes": 30,
           "kernel": "Python 3.9 (PyPhi/IIT)",
           "execution_constraints": {
@@ -405,7 +405,7 @@
           }
         },
         {
-          "path": "IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17b-Grokking-CompressionProgress-Python.ipynb",
+          "path": "IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb",
           "title": "ICT-17b — Grokking et compression-progress : la jambe K à l'épreuve de l'entraînement",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -487,7 +487,7 @@
       "notebooks": [
         {
           "path": "SymbolicAI/SymbolicLearning/SL-01-LogicalLearning-Python.ipynb",
-          "title": "SL-1 - Apprentissage Logique : CBH Search et Version Space",
+          "title": "SL-01 - Apprentissage Logique : CBH Search et Version Space",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -500,7 +500,7 @@
         },
         {
           "path": "SymbolicAI/SymbolicLearning/SL-04-InductiveLogicProgramming-Python.ipynb",
-          "title": "SL-4 --- Programmation Logique Inductive (ILP)",
+          "title": "SL-04 --- Programmation Logique Inductive (ILP)",
           "duration_minutes": 45,
           "kernel": "Python 3 (WSL)",
           "execution_constraints": {
@@ -513,7 +513,7 @@
         },
         {
           "path": "SymbolicAI/SymbolicLearning/SL-05-InverseResolution-Python.ipynb",
-          "title": "SL-5 --- Resolution Inverse et Progol (ILP bottom-up)",
+          "title": "SL-05 --- Resolution Inverse et Progol (ILP bottom-up)",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -526,7 +526,7 @@
         },
         {
           "path": "SymbolicAI/SymbolicLearning/SL-06-ModernILP-Python.ipynb",
-          "title": "SL-6 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP",
+          "title": "SL-06 --- Moteurs ILP modernes : Aleph, Metagol, Popper et dILP",
           "duration_minutes": 30,
           "kernel": "Python 3 (WSL)",
           "execution_constraints": {
@@ -539,7 +539,7 @@
         },
         {
           "path": "SymbolicAI/SymbolicLearning/SL-07-NeuroSymbolic-Python.ipynb",
-          "title": "SL-7 : Integration Neuro-Symbolique",
+          "title": "SL-07 : Integration Neuro-Symbolique",
           "duration_minutes": 45,
           "kernel": "Python 3",
           "execution_constraints": {
@@ -709,7 +709,7 @@
         },
         {
           "path": "Probas/Infer/Infer-16-Kalman-Filter.ipynb",
-          "title": "Infer-17 — Filtre de Kalman : systèmes dynamiques linéaires gaussiens",
+          "title": "Infer-16 — Filtre de Kalman : systèmes dynamiques linéaires gaussiens",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
           "execution_constraints": {

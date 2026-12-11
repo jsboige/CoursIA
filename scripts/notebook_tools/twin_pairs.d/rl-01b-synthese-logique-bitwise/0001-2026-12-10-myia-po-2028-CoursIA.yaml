@@ -1,0 +1,16 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 376b60bfdd1db626b6b30582e52839f0bce0c1a5
+csharp_sha: 2f7e066b3d689c73c02e39e4a1f60d0c7fdbc5a7
+content_python_sha: 0561fb5648532d74e5548c4584aa0ef6b461eca2b79b657162f72adce81b9498
+content_csharp_sha: bfdfe629ad3d319369d705e3aa5ac9718efbd78caad47f5c6b4cc44c955c148d
+reason: 'Première attestation de la paire : le carnet C# est nouveau, aucun enregistrement
+  antérieur. Lecture des deux côtés le 2026-12-10 : Python = numpy.frombuffer, gymnasium,
+  scipy.linalg.solve_discrete_are, stable_baselines3.PPO sur le carnet source ; C#
+  = pont pythonnet 3.1.0 vers les mêmes moteurs, lecture des bits par BitConverter.SingleToUInt32Bits,
+  14 cellules de code exécutées par Papermill sans erreur, chaque valeur affichée
+  par la source portée par une assertion exécutable. Parité sémantique mesurée, pas
+  supposée ; verdict de pont SOTA-OK (les vrais moteurs sont atteints depuis C#).
+  Écart déclaré : entraînement PPO sur CPU, valeurs GPU de la source citées, invariants
+  assertés.'
+audit_kind: manual
