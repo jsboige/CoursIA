@@ -222,7 +222,7 @@
       "note": "Workflows agrégateurs « N organes, 1 checkout » : un workflow neuf qui déclenche plusieurs organes rejoint un agrégateur existant plutôt que d’en créer un."
     }
   },
-  "consumers": [],
-  "consumer_note": "Aucun organe ne lit encore ce fichier : T0 (scripts/ci/flat_dirs/check_flat_dirs.py, PR #30203) RECENSE les repertoires avec sa propre liste, il ne compare pas aux seuils declares ici. La garde qui comparera montre au seuil est une tranche ulterieure, hors de T1.",
+  "consumers": ["scripts/ci/flat_dirs/check_flat_dirs.py"],
+  "consumer_note": "Le recensement compare les fichiers directs aux seuils du canon. En mode base contre PR, il nomme les workflows ajoutés dont le nom ne respecte pas le registre de la tête. Ces observations sont consultatives.",
   "issue": 30186
 }
