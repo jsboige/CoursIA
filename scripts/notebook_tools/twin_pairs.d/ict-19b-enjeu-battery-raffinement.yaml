@@ -5,6 +5,13 @@
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Pair solver-free by design: the ICT-19b notebook uses a hand-written Gray-Scott model and pedagogical S1/S3 dynamics on both sides; no external production engine is required or bypassed."
+  audits:
+    - date: "2026-12-11"
+      by: myia-po-2026:CoursIA-3
+      python_sha: 5d40b3148386b9797830453bcb1f971a9518e84c
+      csharp_sha: c264f532fd6eacaaf376379346d0b4066fc159b9
+      content_python_sha: da19dad6ce47c25b9db60317e3d55f49c6bf64089b44b2102775197e5aeab937
+      content_csharp_sha: 551785f1fed434f18f0a7eeec25c5065d442c86c0c2c4b9075252b804ba0eb8d
   known_differences:
     - "Declared pedagogical copy: .NET Interactive cannot import the Python ict package, so the required measures and dynamics are implemented in standalone C# using only the BCL."
     - "The Python notebook uses NumPy default_rng/PCG64; this port uses System.Random and Box-Muller. Random trajectories are not bit-identical; executable assertions validate qualitative and numerical properties instead."
