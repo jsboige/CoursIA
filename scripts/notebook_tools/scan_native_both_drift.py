@@ -159,7 +159,7 @@ def _known_differences_text(value):
             for key, item in value.items()
         )
     if isinstance(value, (list, tuple)):
-        return '\\n'.join(_known_differences_text(item) for item in value)
+        return '\n'.join(_known_differences_text(item) for item in value)
     if value is None:
         return ''
     return str(value)

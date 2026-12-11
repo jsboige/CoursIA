@@ -29,6 +29,22 @@ def test_classify_accepts_mapping_known_differences():
     assert solver_free is False
 
 
+def test_classify_detects_package_at_start_of_later_list_item():
+    entry = {
+        "parity_level": "semantic",
+        "bridge_verdict": "SOTA-OK",
+        "bridge_verdict_reason": "",
+        "known_differences": ["First entry has no library.", "sympy is the Python witness."],
+    }
+
+    category, python_libs, csharp_libs, solver_free = scanner.classify(entry)
+
+    assert category == "AMBIGUOUS"
+    assert python_libs == ["sympy"]
+    assert csharp_libs == []
+    assert solver_free is False
+
+
 def test_detect_libs_uses_package_boundaries():
     python_libs, csharp_libs = scanner.detect_libs(
         "The standard library is used; accord is a column name."
