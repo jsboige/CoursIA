@@ -37,7 +37,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 #: Mots-cles qui signalent une dependance a une API distante.
 API_KEYWORDS = frozenset({"openai", "anthropic", "api_key", "API_KEY", "bearer", "endpoint", "SemanticKernel"})
@@ -489,7 +489,7 @@ def classify_execution_cost(
 def classify_creation_cost(
     git_meta_entry: Mapping[str, Any] | None,
     *,
-    span_days: int | None = None,
+    span_days: Callable[[], int | None] | None = None,
 ) -> dict:
     """Proxy du cout de production, derive de l'historique git.
 
@@ -497,7 +497,8 @@ def classify_creation_cost(
     l'histoire n'est pas un notebook bon marche. Un historique coupe ou un
     renommage non resolu ne fait pas naitre une classe non plus.
 
-    ``span_days`` est MESURE par l'organe (les dates sont decodees la-bas).
+    ``span_days`` est la MESURE de l'organe, recue par un APPELABLE (les dates
+    y sont decodees) et demandee SEULEMENT si l'historique est COMPLETE.
     """
     gm = git_meta_entry or {}
     revisions = gm.get("revisions")
@@ -529,7 +530,7 @@ def classify_creation_cost(
         "revisions": revisions,
         "authors": gm.get("authors"),
         "first_commit": gm.get("first_commit", ""),
-        "span_days": span_days,
+        "span_days": span_days() if span_days is not None else None,
     }
 
 
@@ -668,7 +669,7 @@ class NotebookFacts:
     pedagogical_role: str
     capability_contracts: Sequence[Mapping[str, Any]]
     timed_cell_seconds: Sequence[float]
-    creation_span_days: int | None
+    creation_span_days: Callable[[], int | None] | None
     owner_map: Mapping[str, str]
 
 

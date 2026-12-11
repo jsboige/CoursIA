@@ -260,11 +260,12 @@ def classify_creation_cost(git_meta_entry: dict | None) -> dict:
     pas un notebook bon marche.
 
     La MESURE de l'ecart en jours reste ici (les dates sont decodees) ; la
-    CLASSE est decidee par le module pur.
+    CLASSE est decidee par le module pur, qui ne demande la mesure que si
+    l'historique est COMPLETE -- l'ordre d'evaluation d'avant l'extraction.
     """
     gm = git_meta_entry or {}
     return catalog_analysis.classify_creation_cost(
-        gm, span_days=creation_span_days(gm))
+        gm, span_days=lambda: creation_span_days(gm))
 
 
 # Plafond mesure, pas devine. Sur le pool `[self-hosted, coursia-ephemeral,
@@ -1047,7 +1048,12 @@ def analyze_notebook(
             pedagogical_role=pedagogical_role,
             capability_contracts=capability_contracts,
             timed_cell_seconds=timed_cell_seconds(code_cells),
-            creation_span_days=creation_span_days(gm),
+            # #26364 (T7) : la MESURE passe par un appelable, elle n'est pas
+            # prise ici. L'organe d'avant l'extraction ne decodait les dates
+            # qu'APRES les retours sans classe (ABSENT, TRUNCATED,
+            # UNRESOLVED_RENAME) : un historique sans classe n'en decode
+            # aucune, quels qu'en soient les champs.
+            creation_span_days=lambda: creation_span_days(gm),
             owner_map=OWNER_MAP,
         )
     )

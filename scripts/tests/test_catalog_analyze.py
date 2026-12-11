@@ -617,7 +617,7 @@ def test_un_historique_coupe_ne_produit_pas_de_classe():
     out = ca.classify_creation_cost(
         {"revisions": 9, "authors": 2, "history_truncated": True,
          "first_commit": "2026-01-01", "last_validation": "2026-02-01"},
-        span_days=31)
+        span_days=lambda: 31)
     assert out["class"] == "UNKNOWN"
     assert out["history"] == "TRUNCATED"
     assert out["first_commit"] == ""
@@ -640,10 +640,31 @@ def test_un_historique_complet_donne_la_classe_et_l_ecart():
     out = ca.classify_creation_cost(
         {"revisions": 2, "authors": 2, "history_truncated": False,
          "first_commit": "2026-01-01", "last_validation": "2026-02-01"},
-        span_days=31)
+        span_days=lambda: 31)
     assert out["class"] == "LIGHT"
     assert out["history"] == "COMPLETE"
     assert out["span_days"] == 31
+
+
+def test_la_mesure_de_l_ecart_n_est_demandee_que_sur_un_historique_complet():
+    """L'ORDRE d'evaluation d'avant l'extraction : la MESURE de l'ecart arrive
+    par un APPELABLE et n'est demandee QUE si l'historique est COMPLETE -- un
+    historique absent, coupe ou non resolu ne decode aucune date."""
+    demandes: list[int] = []
+
+    def _mesure() -> int | None:
+        demandes.append(1)
+        return 31
+
+    sans_classe = ({"revisions": 0}, {"revisions": 9},
+                   {"revisions": 9, "history_truncated": False,
+                    "history_unresolved_rename": True})
+    for gm in sans_classe:
+        assert ca.classify_creation_cost(gm, span_days=_mesure)["span_days"] is None
+    assert demandes == []
+    complet = {"revisions": 2, "history_truncated": False}
+    assert ca.classify_creation_cost(complet, span_days=_mesure)["span_days"] == 31
+    assert demandes == [1]
 
 
 def test_la_duree_estimee_suit_le_noyau_et_les_exigences():
@@ -714,7 +735,7 @@ def test_l_entree_rend_le_cout_et_l_executabilite():
     """Le cout et le fait 'executable localement' sont decides sur les
     memes faits."""
     entree = ca.build_entry(_facts(
-        timed_cell_seconds=(4.0,), creation_span_days=12,
+        timed_cell_seconds=(4.0,), creation_span_days=lambda: 12,
         git_entry={"revisions": 3, "history_truncated": False,
                    "first_commit": "2026-01-01", "last_validation": "2026-01-13"}))
     assert entree["resource_cost"]["schema"] == 1
