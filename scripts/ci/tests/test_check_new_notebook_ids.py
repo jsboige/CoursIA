@@ -11,6 +11,8 @@ from __future__ import annotations
 import io
 import json
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -128,8 +130,12 @@ def test_main_added_copy_duplicate_fails(tmp_path, monkeypatch, capsys):
     "Créateur de mail personnalisé.ipynb",
     pytest.param('résumé\t"copie"\\303.ipynb', marks=pytest.mark.skipif(
         os.name == "nt", reason="tabulation, guillemets et antislash dans un nom POSIX")),
+    pytest.param("note\nmultiligne.ipynb", marks=pytest.mark.skipif(
+        os.name == "nt", reason="saut de ligne dans un nom POSIX")),
 ])
-def test_cli_sur_diff_git(tmp_path, quote_paths, name):
+def test_cli_sur_diff_git(tmp_path, quote_paths, name, monkeypatch):
+    monkeypatch.setenv("PYTHONIOENCODING", "utf-8")
+
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=tmp_path)
 
@@ -162,10 +168,26 @@ def test_cli_sur_diff_git(tmp_path, quote_paths, name):
         )
         assert resultat.returncode == code, resultat.stderr
         assert message in resultat.stderr
+        return resultat.stderr.decode("utf-8")
 
     verifier(0, b"1 carnet(s) ajoute(s), tous identifies")
     source.write_bytes(ajout.read_bytes())
-    verifier(1, b"deja porte par MyIA.AI.Notebooks/S/source.ipynb")
+    diagnostic = verifier(1, b"deja porte par MyIA.AI.Notebooks/S/source.ipynb")
+    assert len(diagnostic.splitlines()) == 2
+    if "\n" in name:
+        assert "chemin exact en un seul argument" in diagnostic
+    elif "\\" in name:
+        assert "ne peut pas resoudre ce chemin" in diagnostic
+    else:
+        commande = diagnostic.split("`python ", 1)[1].split("`", 1)[0]
+        arguments = shlex.split(commande)
+        outil = Path(guard.notebook_ids.__file__).relative_to(ci.parents[1])
+        assert arguments == [outil.as_posix(), "mint", "--reissue", ajout.relative_to(tmp_path).as_posix()]
+        (tmp_path / outil).parent.mkdir(parents=True)
+        shutil.copyfile(guard.notebook_ids.__file__, tmp_path / outil)
+        subprocess.run([sys.executable, *arguments, "--apply"], cwd=tmp_path, check=True)
+        verifier(0, b"1 carnet(s) ajoute(s), tous identifies")
+        assert guard.notebook_ids.read_id(source) == "nb-0123456789"
     _mk_nb(dossier, name, with_id=False)
     verifier(1, b"sans identifiant")
     ajout.unlink()
