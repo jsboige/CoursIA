@@ -168,23 +168,16 @@ def normalize_pr_files(pr_files: list | None) -> list[dict]:
 
 
 def base_tree_index(repo: Path, base_ref: str) -> tuple[set[str], dict[str, list[str]]]:
-    """(paths, basename->paths) de l'arbre de base, sans toucher aux blobs.
-
-    ``git ls-tree -r --name-only`` ne lit que les objets tree : compatible
-    checkout blobless du workflow (aucun fetch a la demande).
-    """
+    """Indexe les chemins terminés par NUL de l'arbre Git, sans lire les blobs."""
     proc = subprocess.run(["git", "ls-tree", "-r", "-z", "--name-only", base_ref],
                           cwd=repo, capture_output=True)
     if proc.returncode:
         raise GitError(f"git ls-tree -> {proc.returncode}: {os.fsdecode(proc.stderr).strip()}")
-    paths: set[str] = set()
+    paths = [os.fsdecode(raw_path) for raw_path in proc.stdout.split(b"\0") if raw_path]
     by_basename: dict[str, list[str]] = {}
-    for raw_path in proc.stdout.split(b"\0"):
-        if raw_path:
-            path = os.fsdecode(raw_path)
-            paths.add(path)
-            by_basename.setdefault(path.rsplit("/", 1)[-1], []).append(path)
-    return paths, by_basename
+    for path in paths:
+        by_basename.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+    return set(paths), by_basename
 
 
 def classify_delivered_paths(
