@@ -863,6 +863,7 @@ from series_saturation import (  # noqa: E402
     DELIVERY_UNAVAILABLE,
     enrich_parent_families,
     EXPANSION,
+    MERGED_FIELDS_NO_FILES,
     NEUTRAL,
     SERIES_SCALE_DEFAULT,
     cited_issues,
@@ -3810,6 +3811,7 @@ def merged_prs_index(cache: PayloadCache | None = None,
         prs, fetch_err = fetch_merged(
             MERGED_PR_WINDOW_DAYS,
             now=NOW,
+            fields=MERGED_FIELDS_NO_FILES,
             cache=cache,
             cache_mode=cache_mode,
             cache_status=cache_status,
@@ -14828,6 +14830,7 @@ def main(argv: list[str] | None = None) -> int:
     umbrella_numbers = [it["number"] for it in pool if it["klass"] == "umbrella"]
     delivery_prs, delivery_fetch_err = fetch_merged(
         delivery_window_days,
+        fields=MERGED_FIELDS_NO_FILES,
         cache=payload_cache,
         cache_mode=effective_cache_mode,
         cache_status=cache_status,
