@@ -1,0 +1,13 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: 0d2570a2e3625a7decffb0133f26fdd1844999a1
+csharp_sha: caba838cce54720447d01f26dc73f73b9458ca04
+content_python_sha: ebd4387d4414bd7c87246ec5819b8c88797b52da90fdfbe9c8a358ae5df822ef
+content_csharp_sha: 9b8b2f058e5461ef50914859645e73fec61d6a345bbb384e541db07cb377dd18
+reason: 'Relire apres les 2 correctifs mecaniques du dispatch #31503 (mint id stable
+  nb-cedc2c4837 en metadata.coursia.id + lien 13e de la cellule 0 markdown -Python
+  -> -CSharp) : delta C# = metadata + 1 token de navigation markdown, aucune cellule
+  code ni sortie touchee (git diff bed31ff462..HEAD = 1 fichier, +4/-1) ; le cote
+  Python est byte-identique a l''audit 0001 (mesure de l''organe: python=inchange).
+  La parite semantique SOTA-OK (copie pedagogique declairee) n''est pas affectee.'
+audit_kind: manual
