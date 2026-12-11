@@ -4,8 +4,10 @@ La frontiere est une **mesure** : elle se derive du code par AST, elle ne se
 declare pas. Les tests portent donc sur ce qui fait qu'elle veut dire quelque
 chose :
 
-  1. Les 25 regles de ``InferenceSolver.RULE_ORDER`` sont classifiees, aucune
-     hors vocabulaire, et la correspondance ``_<regle>`` est complete.
+  1. Toutes les regles de ``InferenceSolver.RULE_ORDER`` sont classifiees, aucune
+     hors vocabulaire, et la correspondance ``_<regle>`` est complete. Le compte
+     ci-dessous est fige : une regle ajoutee a l'organe s'y declare (lot 10,
+     #27533 : 27).
   2. La classification suit la cloture d'appels : une regle qui delegue a
      ``_naked_tuple`` ou ``_fish`` est mesuree a travers son helper.
   3. Le critere « sans gomme » est mesure (aucun appel ``_backtrack`` dans la
@@ -110,7 +112,7 @@ def _methods(source: str):
 def test_every_rule_is_classified_once_and_vocabulary_is_closed() -> None:
     table = rp.rule_table(_SOURCE)
     assert list(table) == list(InferenceSolver.RULE_ORDER)
-    assert len(table) == 25
+    assert len(table) == 27
     assert {entry.klass for entry in table.values()} <= set(rp.CLASSES)
     for rule, entry in table.items():
         assert entry.rule == rule
@@ -397,9 +399,9 @@ def test_renders_name_every_rule_once() -> None:
     rendered = rp.render_table(table, rp.search_verdict(_SOURCE))
     for rule in InferenceSolver.RULE_ORDER:
         assert rendered.count(f"`{rule}`") == 1
-    assert "pure 13/25" in rendered
-    assert "enumerative 9/25" in rendered
-    assert "uniqueness 3/25" in rendered
+    assert "pure 13/27" in rendered
+    assert "enumerative 11/27" in rendered
+    assert "uniqueness 3/27" in rendered
     assert "**none**" in rendered
     # la table renvoie a ses limites publiees : qui ne lit qu'elle ne croit
     # pas a une frontiere sans exception
