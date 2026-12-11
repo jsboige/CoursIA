@@ -1,0 +1,71 @@
+name: Frozen aggregates witness
+
+# Temoign #30822 voie 1 (arbitrage c0274) : les trois agregats derives
+# geles sur main ne se modifient plus. Chaque PR depose ses entrees dans
+# le dossier de fragments <agregat>.d/ ; les organes consommateurs lisent
+# l'union du fichier gele et des fragments (merge via #30893 / #30894).
+# Ce workflow est le Temoign bloquant de cette convention : il ne se
+# declenche QUE si la PR touche l'un des trois fichiers geles (filtre
+# `paths:`), et rend la PR rouge des lors qu'elle les ecrit. Les depots de
+# fragments (.d/) ne sont pas dans le filtre : ils restent verts par
+# construction.
+#
+# Les sept agregats surveilles et le scan merge-tree des PR ouvertes
+# (critere de mort de #30822) vivent dans
+# scripts/ci/scan_derived_page_conflicts.py : cet instrument mesure a
+# posteriori les CONFLITS que les ecritures concurrentes produisent. Ce
+# temoin bloque a la source l'ecriture dans le fichier gele, une prise en
+# amont de la mesure.
+#
+# Filtre `paths:` (jamais un garde always-on) : le cout runner est nul sur
+# les PR qui ne touchent pas les trois fichiers -- aucune check n'est creee
+# pour elles, il n'y a donc pas de `pending` a vie (regle 2 d'#10045).
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'scripts/notebook_tools/live_read_registry.json'
+      - 'scripts/tests/baseline_nb_nav_coverage.json'
+      - 'scripts/notebook_tools/pedagogy_density_baseline.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frozen-aggregates-witness-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frozen-aggregates:
+    name: "No writes to frozen aggregates (#30822)"
+    # Garde Python pur, sans secret : routage vers la jambe Linux
+    # auto-hebergee (pattern bare-cross-dir-load-gate.yml, #13378). Le `if:`
+    # de job saute les PRs de fork (pr_gate.py compte `skipped` comme OK) :
+    # aucun code de fork n'atteint le runner.
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Clone partiel : le temoin ne fait qu'un diff origin/main..HEAD ;
+          # les blobs des refs arrives en fetch paresseux (politique #26383).
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Temoign des agregats geles
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::notice title=Frozen aggregates witness::Manual dispatch -- rien a diff."
+            exit 0
+          fi
+          python scripts/ci/check_frozen_aggregates.py \
+            --base "origin/${{ github.base_ref }}" --head HEAD
