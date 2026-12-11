@@ -7,7 +7,7 @@ La famille Python se lit sur la langue declaree (`language_info.name`), le nom d
 noyau ne servant que de repli : un carnet sans langue ni noyau Python n'est pas
 compte -- le census ne suppose pas Python par defaut. Le compte d'une serie peut
 donc etre inferieur au nombre de fichiers `.ipynb` qu'elle contient.
-Census : **1605** carnets Python, **654** eligibles, **951** refuses.
+Census : **1608** carnets Python, **654** eligibles, **954** refuses.
 
 Source de verite des paquets : `pyodide-lock.json` (ABI 2026_0, Python 3.14.2, wasm32, emscripten_5_0_3 ; 357 paquets),
 commite avec le rapport (`docs/reference/pyodide-lock.json`), ainsi que le cache des sondes
@@ -80,7 +80,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | CaseStudies | 4 | 0 | 4 | 0 | 4 | 0 | 0 | 4 |
 | Causalite | 13 | 2 | 11 | 2 | 0 | 1 | 0 | 10 |
 | Coalitions | 4 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
-| Complexity | 41 | 36 | 5 | 0 | 0 | 0 | 2 | 3 |
+| Complexity | 42 | 36 | 6 | 0 | 0 | 0 | 2 | 4 |
 | Compression | 16 | 13 | 3 | 1 | 0 | 0 | 0 | 2 |
 | DataScienceWithAgents | 112 | 40 | 72 | 46 | 5 | 3 | 26 | 29 |
 | DecisionTheory | 17 | 3 | 14 | 0 | 0 | 0 | 0 | 14 |
@@ -109,11 +109,11 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | MyIA.AI.Notebooks/NLP | 11 | 8 | 3 | 0 | 0 | 0 | 3 | 1 |
 | MyIA.AI.Notebooks/Probas | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | MyIA.AI.Notebooks/RL | 29 | 11 | 18 | 12 | 0 | 0 | 0 | 15 |
-| MyIA.AI.Notebooks/Sudoku | 22 | 8 | 14 | 2 | 1 | 1 | 5 | 8 |
+| MyIA.AI.Notebooks/Sudoku | 23 | 8 | 15 | 2 | 1 | 1 | 6 | 8 |
 | NotionsInteractives | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Part1-Foundations | 33 | 19 | 14 | 0 | 2 | 2 | 7 | 8 |
 | Part2-CSP | 10 | 1 | 9 | 0 | 1 | 0 | 9 | 0 |
-| Part3-Cas-pratiques | 30 | 6 | 24 | 0 | 0 | 0 | 20 | 7 |
+| Part3-Cas-pratiques | 31 | 6 | 25 | 0 | 0 | 0 | 21 | 7 |
 | Part4-Metaheuristics | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Part5-Frontieres | 13 | 3 | 10 | 0 | 0 | 0 | 10 | 0 |
 | Physique | 33 | 32 | 1 | 1 | 0 | 0 | 0 | 0 |
@@ -134,7 +134,7 @@ accessibles en local avec `--detail-cle` (sortie a ne pas committer).
 | SocialChoice | 14 | 7 | 7 | 0 | 0 | 1 | 5 | 1 |
 | SymPy | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | SymbolicLearning | 20 | 7 | 13 | 7 | 2 | 2 | 6 | 6 |
-| Texte | 53 | 4 | 49 | 22 | 22 | 27 | 5 | 37 |
+| Texte | 53 | 4 | 49 | 22 | 21 | 26 | 5 | 37 |
 | Tweety | 19 | 1 | 18 | 0 | 0 | 2 | 18 | 6 |
 | Vibe-Coding | 6 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | Video | 23 | 3 | 20 | 16 | 11 | 14 | 6 | 19 |
@@ -158,8 +158,8 @@ par classe :
 | Classe | Ce qu'elle dit | Carnets |
 |---|---|---:|
 | `dependance_locale` | un module de la serie a une dependance absente de la distribution | 18 |
-| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 32 |
-| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 184 |
+| `hors_serie` | le carnet importe un module d'une autre serie, non livre par le bundle | 34 |
+| `absent_distribution` | l'import est une roue pure que le carnet n'installe pas lui-meme | 185 |
 
 Ces trois classes sont mesurees sur la population que le critere acceptait
 **avant** l'alignement -- un carnet deja refuse pour un GPU ou une cle n'y
@@ -168,7 +168,7 @@ disait. Le comptage avant/apres est donc sur la meme population :
 
 | Mesure | Avant | Apres |
 |---|---:|---:|
-| Carnets eligibles | 880 | 654 |
+| Carnets eligibles | 882 | 654 |
 
 Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suffisance`).
 
@@ -872,7 +872,7 @@ fichier `pyodide-refus.tsv`, une ligne par carnet refuse.
 | MyIA.AI.Notebooks/NLP | import_absent, suffisance | hmmlearn (1), hmmlearn.hmm (1), seqeval.metrics (1), spacy (1) |
 | MyIA.AI.Notebooks/Probas | suffisance | - |
 | MyIA.AI.Notebooks/RL | gpu, suffisance | - |
-| MyIA.AI.Notebooks/Sudoku | cle, gpu, import_absent, reseau, suffisance | ortools.sat.python (2), z3 (2), dd.autoref (1), jpype (1), jpype.imports (1), jpype.types (1) |
+| MyIA.AI.Notebooks/Sudoku | cle, gpu, import_absent, reseau, suffisance | ortools.sat.python (2), z3 (2), alexnot.main_solver (1), dd.autoref (1), jpype (1), jpype.imports (1) |
 | NotionsInteractives | suffisance | - |
 | Part1-Foundations | cle, import_absent, reseau, suffisance | cvxpy (2), ortools.sat.python (2), z3 (2), automata.fa.dfa (1), automata.fa.nfa (1), open_spiel.python.algorithms (1) |
 | Part2-CSP | cle, import_absent | ortools.sat.python (6), pychoco (4), constraint (2), z3 (1) |
