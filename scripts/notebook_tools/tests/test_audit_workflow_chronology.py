@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -193,9 +194,36 @@ class TestFormesMuettes:
         hits = mod.scan_notebook(str(p))
         names = [n for _, n, _ in hits]
         assert names.count("livraison_participe") == 2
-        # L'extrait cite garde ses accents : la normalisation preserve la
-        # longueur, donc les offsets du match restent valides sur l'original.
+        # L'extrait cité conserve les accents de la cellule.
         assert any("livré par #12749" in snippet for _, _, snippet in hits)
+
+    @pytest.mark.parametrize("form", ["NFC", "NFD"])
+    def test_extrait_conserve_le_renvoi_et_ses_accents(self, tmp_path, form):
+        texte = unicodedata.normalize(
+            form, "é" * 80 + " préface : déposée par #17912. Après le dépôt. " + "fin " * 12,
+        )
+        p = _write(tmp_path, "accents.ipynb", [("markdown", texte)])
+
+        [(cell, name, extrait)] = mod.scan_notebook(str(p))
+
+        assert (cell, name) == (0, "livraison_participe")
+        assert unicodedata.normalize(form, "préface : déposée par #17912. Après") in extrait
+        assert extrait in texte
+
+    def test_chaque_renvoi_a_son_extrait_dans_une_cellule_mixte(self, tmp_path):
+        premier = "livrée par #12749"
+        second = unicodedata.normalize("NFD", "portée par #28738")
+        separation = unicodedata.normalize("NFD", " intermédiaire " * 40)
+        p = _write(tmp_path, "mixte.ipynb", [
+            ("code", "pass"),
+            ("markdown", premier + separation + second),
+        ])
+
+        hits = mod.scan_notebook(str(p))
+
+        assert [(cell, name) for cell, name, _ in hits] == [(1, "livraison_participe")] * 2
+        assert hits[0][2].startswith(premier)
+        assert hits[1][2].endswith(second)
 
     def test_origine_de_livraison(self, tmp_path):
         # « Carnet issu de l'EPIC #19960 » — l'origine d'un grain.

@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/catalog_main.py",
+  "lines": 386,
+  "note": "Couche de DECISION de la commande `generate_catalog` : cible T7 (second rang). Module NEUF extrait de `scripts/notebook_tools/generate_catalog.py` dans cette PR (#26364, tranche T7) : il porte son propre plafond (386 lignes) pour que la couche de DECISION puisse grossir sans faire grossir l organe (modele nit_rapport #27874, nit_why_alive #28924). Le module est PUR : ni reseau, ni disque, ni horloge, ni journal -- il calcule les decisions a partir de donnees recues en parametre (le rapport d audit des renommages, les metadonnees git et forensiques, les exclusions du scan, les entrees du catalogue, les chemins des artefacts) et rend les memes lignes, au meme octet, qu avant l extraction ; l organe applique. Le contrat observable est inchange : memes options, meme aide, memes codes de sortie, memes sorties au caractere pres -- controle par un harnais d equivalence (l organe d avant contre l organe d apres, sur vingt-quatre scenarios) et par les 64 tests de `scripts/tests/test_catalog_main.py`, dont un qui prouve la purete du module sur son ARBRE SYNTAXTIQUE."
+}

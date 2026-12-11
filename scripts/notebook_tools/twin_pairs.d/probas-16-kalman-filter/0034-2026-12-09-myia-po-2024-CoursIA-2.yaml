@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA-2
+python_sha: 4d1c8d0d75263e90cbfc18e258d84f92d98ce33a
+csharp_sha: d8ed7a952a9943f1b2d6246d1fc7e8d93d027747
+content_python_sha: 31af3014ec0bae43869232135967077b670f50666dfed088b60ac6ffe8a9c9ca
+content_csharp_sha: 29c325a448dfb57718bf15c7c35d85178634b34a8ac5d4be8765bd9e57415c38
+reason: 'PR #31311 : edition markdown-only cote C# (Infer-16-Kalman-Filter) -- une
+  ligne ajoutee dans la table des ponts (vers Infer-16b, le capstone .NET nouveau
+  de cette PR). 0 cellule code, 0 sortie modifiee. Structure nav propre a chaque serie,
+  pas une asymetrie de contenu (precedent : entree 2026-10-07 de cette paire). Jumeau
+  Python (PyMC-16) byte-identique a main. Rebaseline csharp_sha.'
+audit_kind: manual

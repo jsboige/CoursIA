@@ -6,6 +6,7 @@ import Sudoku.State
 import Sudoku.Step
 import Sudoku.Uniqueness
 import Sudoku.Singles
+import Sudoku.NakedSets
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -66,6 +67,17 @@ Voir issue #4055 (roadmap Lean #4038).
   l'instance pour les 27 portées du Sudoku standard. Deux témoins négatifs montrent
   que les prémisses ne sont pas gratuites
   (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
+- `Sudoku.NakedSets` : les **ensembles nus** (T5a de #29197) — la prémisse
+  `NakedCombo` (`n` cellules libres d'une portée dont l'union des candidats compte
+  `n` valeurs), le principe des tiroirs `NakedCombo.values_eq_image`, l'énoncé de la
+  règle `naked_combo_elim_justified` et son corollaire `naked_combo_preserves`, puis
+  les trois instances gelées dans `RULE_ORDER` : `naked_pair_elim_justified` (avec la
+  prémisse du code, `NakedPair`), `naked_triple_elim_justified` et
+  `naked_quad_elim_justified`, 0 `sorry`. Trois témoins bornent l'énoncé : la paire
+  nue élimine une valeur encore candidate (`witness_naked_pair_fires`), la variante
+  sans égalité des cardinaux est fausse
+  (`counterexample_naked_combo_unbalanced`), et sans contrainte rien n'est justifié
+  (`witness_naked_combo_not_justified`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

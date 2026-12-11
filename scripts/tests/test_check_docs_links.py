@@ -8,6 +8,7 @@ Validates all acceptance criteria from issue #2453:
 - Regression detection vs baseline
 """
 
+import errno
 import json
 import os
 import subprocess
@@ -1771,6 +1772,82 @@ class TestRepoScope:
                    for path in find_repo_scan_files()}
         assert "notes/suivi.md" in sources
         assert "notes/brouillon.md" not in sources
+
+    def test_ignored_cache_cannot_supply_a_linked_directory(self, tmp_path):
+        """The same added link must fail in clean and cache-bearing checkouts."""
+        def git(*args):
+            return subprocess.run(
+                ["git", "-c", "user.name=test", "-c", "user.email=test@example.org", *args],
+                cwd=tmp_path, check=True, capture_output=True, text=True,
+            ).stdout
+
+        script = tmp_path / "scripts" / "check_docs_links.py"
+        script.parent.mkdir()
+        script.write_bytes(Path(check_docs_links.__file__).read_bytes())
+
+        def check_link_in_repo():
+            return subprocess.run(
+                [sys.executable, str(script), "--scope", "repo", "--check", "--base", "HEAD"],
+                cwd=tmp_path, capture_output=True, text=True,
+            )
+
+        git("init", "-q")
+        guide = tmp_path / "docs" / "guide.md"
+        guide.parent.mkdir()
+        guide.write_text("# Guide\n", encoding="utf-8")
+        (tmp_path / ".gitignore").write_text(".lake/\n", encoding="utf-8")
+        git("add", ".gitignore", "docs/guide.md")
+        git("commit", "-qm", "base")
+        guide.write_text("[Archive](../ancien/)\n", encoding="utf-8")
+
+        clean = check_link_in_repo()
+        assert clean.returncode == 1
+        assert "docs/guide.md:1 -> ../ancien/" in clean.stdout
+
+        cache = tmp_path / "ancien" / ".lake" / "cache"
+        cache.parent.mkdir(parents=True)
+        cache.write_text("build\n", encoding="utf-8")
+        assert git("ls-files", "--cached", "--others", "--exclude-standard", "--", "ancien") == ""
+        cached = check_link_in_repo()
+        assert cached.returncode == clean.returncode
+        assert cached.stdout == clean.stdout
+
+        target = tmp_path / "ancien" / "livraison.txt"
+        target.write_text("archive\n", encoding="utf-8")
+        git("add", "ancien/livraison.txt")
+        assert check_link_in_repo().returncode == 0
+
+        target.unlink()
+        assert check_link_in_repo().returncode == 1
+
+    def test_unrelated_inaccessible_file_does_not_break_the_repo_check(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        (tmp_path / "guide.md").write_text("[Kit](kit/)\n", encoding="utf-8")
+        (tmp_path / "kit").mkdir()
+        (tmp_path / "kit" / "tool.txt").write_text("tool\n", encoding="utf-8")
+        inaccessible = tmp_path / "private" / "data.bin"
+        inaccessible.parent.mkdir()
+        inaccessible.write_bytes(b"data")
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+
+        # Model an unsearchable parent even in CI running as root.
+        original_stat = Path.stat
+
+        def stat_with_permission_check(path, *args, **kwargs):
+            if path == inaccessible:
+                raise PermissionError(errno.EACCES, "Permission denied", str(path))
+            return original_stat(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "stat", stat_with_permission_check)
+        monkeypatch.setattr(check_docs_links, "REPO_ROOT", tmp_path)
+        monkeypatch.setattr(check_docs_links, "REPO_BASELINE_PATH", tmp_path / "baseline.json")
+        monkeypatch.setattr(sys, "argv", ["check_docs_links.py", "--scope", "repo", "--check"])
+        with pytest.raises(SystemExit) as exc:
+            check_docs_links.main()
+        assert exc.value.code == 0
+        assert "Error:" not in capsys.readouterr().err
 
     def test_positive_control_bites_outside_the_default_scope(
         self, tmp_path, monkeypatch, capsys
