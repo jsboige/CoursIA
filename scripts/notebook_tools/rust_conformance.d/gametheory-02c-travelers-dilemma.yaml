@@ -254,8 +254,42 @@
           cell: 19
           pattern: 'r=1 :: BR\(100\) = \[([0-9, ]+)\]'
           transform: text
+    - id: best_responses_mistrust_eps002
+      description: "Annonces optimales à 2 % de méfiance, sous le seuil"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'eps=0\.02 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
+        csharp:
+          cell: 20
+          pattern: 'eps=0\.02 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
+        rust:
+          cell: 26
+          pattern: 'eps=0\.02 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
+    - id: best_responses_mistrust_eps003
+      description: "Annonces optimales à 3 % de méfiance, au-dessus du seuil"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'eps=0\.03 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
+        csharp:
+          cell: 20
+          pattern: 'eps=0\.03 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
+        rust:
+          cell: 26
+          pattern: 'eps=0\.03 :: meilleure reponse de Ligne =\s+[0-9]+\r?\n\s*annonces optimales : \[([0-9, ]+)\]'
+          transform: text
     - id: br_mistrust_eps005
-      description: "Meilleure reponse de Ligne sous mefiance eps = 0.05 : 96 (saut au plafond)"
+      description: "Première annonce optimale retenue à 5 % de méfiance : 96"
       tolerance: 0
       reference: python
       sides:
