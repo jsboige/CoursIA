@@ -98,6 +98,9 @@ TIMEOUT_SECONDS = 20.0
 # 2617 liens extraits, la borne de 2600 tronquait ; 3300 rend ~25 % de
 # marge (2600 sondes a 12 workers tenaient en 34 s, loin du timeout).
 MAX_LINKS = 3300
+# Le 10/12, il restait 683 liens de marge apres les 2617 mesures ; une
+# fournee en avait ajoute 674 le 10/11. Avertir dans les derniers 10 %.
+LINK_LIMIT_WARNING_PERCENT = 90
 # Sondes HTTP concurrentes (ThreadPoolExecutor) : ~2600 sondes (catalogue
 # + 16 README de series) sequentielles a ~1 s seraient au ras du timeout
 # de 10 min du workflow ; a 8 workers, le pire cas approchait deja la
@@ -116,6 +119,7 @@ class CheckResult:
     broken: list[dict] = field(default_factory=list)
     raw_ipynb: list[dict] = field(default_factory=list)
     instrument_errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -124,6 +128,7 @@ class CheckResult:
             "broken": self.broken,
             "raw_ipynb": self.raw_ipynb,
             "instrument_errors": self.instrument_errors,
+            "warnings": self.warnings,
         }
 
 
@@ -263,6 +268,11 @@ def run_check(base_url: str = DEFAULT_BASE_URL,
         for url in extract_internal_hrefs(html, page_url):
             links.setdefault(url, set()).add(page_url)
 
+    if len(links) * 100 > max_links * LINK_LIMIT_WARNING_PERCENT:
+        result.warnings.append(
+            f"{len(links)} liens internes uniques extraits : plus de "
+            f"{LINK_LIMIT_WARNING_PERCENT} % de la borne max_links={max_links}")
+
     if result.instrument_errors:
         return result
 
@@ -333,11 +343,16 @@ def main(argv: list[str] | None = None) -> int:
     pages = tuple(args.pages) if args.pages else DEFAULT_PAGES
     result = run_check(args.base_url, pages, args.max_links, args.timeout)
 
+    for warning in result.warnings:
+        print(f"::warning::{warning}", file=sys.stderr)
+
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
     else:
         print(f"[site-links] checked={result.checked} ok={result.ok} "
               f"broken={len(result.broken)} raw_ipynb={len(result.raw_ipynb)}")
+        for warning in result.warnings:
+            print(f"[site-links] {warning}")
         for entry in result.broken:
             sources = ", ".join(entry["source_pages"])
             print(f"[site-links] BROKEN {entry['status']} {entry['url']} "
