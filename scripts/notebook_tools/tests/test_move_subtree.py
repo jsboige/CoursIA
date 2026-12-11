@@ -278,3 +278,131 @@ def test_refuses_nested(tmp_path, monkeypatch, src, dst):
     repo = _repo(tmp_path, _base_files())
     monkeypatch.chdir(repo)
     assert ms.main([src, dst]) == 2
+
+
+def test_code_paths_after_apply_and_cli(tmp_path):
+    code = ('#load "../../outside/a.cs"\n'
+            'Path("../../outside/b.py")\n'
+            'File.ReadAllBytes("../../outside/c.txt")\n'
+            '#load "../../outside/missing.cs"\n'
+            '#load "./local/inside.cs"\n'
+            '#load "outside/unanchored.cs"\n')
+    book = "sub/Énergie.ipynb"
+    old = f"{SRC}/{book}"
+    files = {old: _nb('../../outside/a.cs', code),
+             f"{SRC}/sub/local/inside.cs": "x",
+             "MyIA.AI.Notebooks/outside/a.cs": "x",
+             "MyIA.AI.Notebooks/outside/b.py": "x",
+             "MyIA.AI.Notebooks/outside/c.txt": "x"}
+    repo = _repo(tmp_path, files)
+    subprocess.run(["git", "config", "core.quotePath", "true"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                    "commit", "-qm", "fixture"], cwd=repo, check=True)
+    script = Path(ms.__file__).resolve()
+    dry = subprocess.run([sys.executable, str(script), SRC, DST], cwd=repo,
+                         text=True, capture_output=True, check=True)
+    assert 'chemins relatifs explicites du code' not in dry.stdout
+    run = subprocess.run([sys.executable, str(script), SRC, DST, '--apply'],
+                         cwd=repo, text=True, capture_output=True, check=True)
+    assert 'devenus non resolus : 3' in run.stdout
+    for name in ('a.cs', 'b.py', 'c.txt'):
+        assert f'cellule 2 : ../../outside/{name}' in run.stdout
+    assert 'missing.cs' not in run.stdout
+    assert 'inside.cs' not in run.stdout
+    assert 'unanchored.cs' not in run.stdout
+    moved = json.loads((repo / DST / book).read_text(encoding='utf-8'))
+    assert moved['cells'][1] == json.loads(files[old])['cells'][1]
+    staged = subprocess.run(
+        ['git', '-c', 'core.quotePath=false', 'diff', '--cached', '--name-status', '-M'],
+        cwd=repo, encoding='utf-8', capture_output=True, check=True,
+    ).stdout.splitlines()
+    assert set(staged) == {
+        f'R100\t{old}\t{DST}/{book}',
+        f'R100\t{SRC}/sub/local/inside.cs\t{DST}/sub/local/inside.cs',
+    }
+
+
+def test_code_paths_malformed_is_not_silent(tmp_path, capsys):
+    repo = _repo(tmp_path, {f'{SRC}/bad.ipynb': '{"cells": [42]}'})
+    plan = ms.build_plan(repo, SRC, DST)
+    found, errors = ms.code_paths_before(repo, plan)
+    assert not found and errors
+    assert not ms.report_code_paths(repo, found, errors)
+    assert 'incomplet' in capsys.readouterr().err
+
+
+def test_package_import():
+    import importlib
+    module = importlib.import_module('scripts.notebook_tools.move_subtree')
+    assert module.cited.CITED_PATH_PATTERN.search('../a/b.py')
+
+
+def test_fragmented_source_and_incomplete_apply(tmp_path):
+    nb = json.loads(_nb("", ""))
+    nb["cells"][1]["source"] = ['#load "../../out/', 'file.cs"']
+    repo = _repo(tmp_path, {f"{SRC}/sub/book.ipynb": json.dumps(nb),
+                            f"{SRC}/bad.ipynb": '{"cells": [42]}',
+                            "MyIA.AI.Notebooks/out/file.cs": "x"})
+    run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
+                          SRC, DST, '--apply'], cwd=repo, text=True, capture_output=True)
+    assert run.returncode == 0
+    assert 'cellule 2 : ../../out/file.cs' in run.stdout
+    assert 'controle incomplet' in run.stdout
+    assert f'{SRC}/bad.ipynb' in run.stderr
+
+
+def test_direct_paths_and_resolution_errors_in_both_phases(tmp_path):
+    repo = _repo(tmp_path, {
+        f'{SRC}/book.ipynb': _nb('', '#load "../direct.cs"'),
+        f'{SRC}/sub/book.ipynb': _nb('', '\n'.join([
+            '#load "../../direct.cs"', '#load "../../before.cs"',
+            '#load "../../after.cs"', '#load "../../good.cs"'])),
+        'MyIA.AI.Notebooks/direct.cs': 'x',
+        'MyIA.AI.Notebooks/after.cs': 'x',
+        'MyIA.AI.Notebooks/good.cs': 'x',
+    })
+    first = repo / 'MyIA.AI.Notebooks/before.cs'
+    second = repo / 'MyIA.AI.Notebooks/SciencesCalcul/after.cs'
+    second.parent.mkdir(parents=True)
+    try:
+        first.symlink_to('before.cs')
+        second.symlink_to('after.cs')
+    except (OSError, NotImplementedError):
+        pytest.skip('symlinks indisponibles')
+    errors = []
+    for target, carrier in [('../../before.cs', f'{SRC}/sub/book.ipynb'),
+                            ('../../after.cs', f'{DST}/sub/book.ipynb')]:
+        try:
+            ms.cited.resout(target, carrier, repo)
+        except (OSError, RuntimeError, ValueError):
+            errors.append(target)
+    run = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()), SRC, DST,
+                          '--apply'], cwd=repo, text=True, capture_output=True)
+    assert run.returncode == 0, run.stderr
+    assert ('controle incomplet' in run.stdout) == bool(errors)
+    assert 'cellule 2 : ../direct.cs' in run.stdout
+    assert 'cellule 2 : ../../direct.cs' in run.stdout
+    assert 'cellule 2 : ../../good.cs' in run.stdout
+    for target in errors:
+        assert target in run.stderr
+    assert 'Traceback' not in run.stderr
+
+
+def test_resolution_exceptions_keep_other_results(tmp_path, monkeypatch, capsys):
+    repo = _repo(tmp_path, {f'{SRC}/book.ipynb': _nb('', '\n'.join([
+        '#load "../before.cs"', '#load "../after.cs"', '#load "../good.cs"']))})
+    def resolve(target, carrier, root):
+        if target == '../before.cs':
+            raise RuntimeError('avant')
+        if carrier.startswith(DST):
+            if target == '../after.cs':
+                raise RuntimeError('apres')
+            return False
+        return True
+    monkeypatch.setattr(ms.cited, 'resout', resolve)
+    found, errors = ms.code_paths_before(repo, ms.build_plan(repo, SRC, DST))
+    assert len(found) == 2 and len(errors) == 1
+    assert not ms.report_code_paths(repo, found, errors)
+    output = capsys.readouterr()
+    assert '../good.cs' in output.out and 'controle incomplet' in output.out
+    assert '../before.cs' in output.err and '../after.cs' in output.err
