@@ -55,6 +55,7 @@ A single JSON array on stdout:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import subprocess
 import sys
@@ -149,6 +150,175 @@ def run_gh(since: str, until: str, fields: str = DEFAULT_FIELDS,
         return json.loads(out.stdout)
     texte = run(argv, int(timeout))
     return json.loads(texte)
+
+
+# --- Transport REST : l'API de BASE, pas l'API de recherche ---------------
+#
+# `gh pr list --search` passe par l'API de RECHERCHE de GitHub : 30
+# requetes/minute pour un compte partage, et 1000 resultats par jeu. Sur le
+# compte partage de la flotte, cette voie est saturee -- le tapis retombait
+# alors sur une sonde PAR NUMERO dans la boucle de tirage (41 appels
+# `gh pr list --search` mesures dans le corps de #31435).
+#
+# `gh api repos/<owner>/<repo>/pulls` passe par l'API de BASE : 5000
+# requetes/heure. Deux ecarts de ce transport, mesures et documentes :
+#
+# 1. `/pulls` ne porte PAS `files`. L'appelant qui veut les fichiers
+#    reste sur la recherche (seule voie qui les produit) ; l'appelant qui
+#    lit le corps, le titre et la date passe par REST. Le CHOIX du
+#    transport se fait donc sur les CHAMPS demandes (cf
+#    `series_saturation.fetch_merged`).
+#
+# 2. `/pulls` n'a pas de filtre de date. Le tri du serveur est sur
+#    `updated`, la clef de filtre est `merged_at` -- la MEME famille de
+#    faux silencieux que le tri par CREATION (#12636) : la pagination
+#    s'arrete sur `updated_at < since`, jamais sur `merged_at < since`.
+#    Une PR mergee avant la fenetre et editee apres le serait sinon
+#    perdue. L'inverse est impossible : une PR mergee apres `since` a
+#    son `updated_at` au plus tard a l'instant du merge, donc
+#    `updated_at >= merged_at > since` -- elle est toujours vue.
+#
+# La borne de pages LEVE : un corpus partiel qui dirait complet est le
+# defaut que ce fichier combat depuis le debut (#12636, #19209).
+
+# Taille de page de l'API REST des PRs. 100 est le maximum de l'API.
+REST_PAGE_SIZE = 100
+
+# Borne de pages d'une fenetre. Mesure du 2026-12-11 : une fenetre de 90 j
+# vaut 13 300 PRs fermees, soit 133 pages -- la borne laisse ~3x de marge
+# sur une fenetre de 90 j et ne se approche jamais de la limite.
+REST_MAX_PAGES = 400
+
+# Depot par defaut du transport REST. L'appelant le passe explicitement
+# quand il vise un autre depot.
+REST_REPO = "jsboige/CoursIA"
+
+
+def _ts(value: str) -> dt.datetime:
+    """Un timestamp GitHub (ISO-8601, suffixe `Z`) en datetime UTC."""
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def rest_project(item: dict) -> dict:
+    """Projection d'un item REST `/pulls` vers la forme de `gh pr list`.
+
+    `gh pr list --json number,title,body,mergedAt` rend des cles camelCase ;
+    l'API REST rend `merged_at`. La projection porte en outre `state` :
+    la voie recherche rend `MERGED`, l'API REST rend `closed` -- sans cette
+    correction, la sonde par candidat (`_newest_merged_citation`) ecarterait
+    TOUT le corpus REST comme « etat non merge » et l'index local ne
+    trouverait jamais rien.
+    """
+    merged_at = item.get("merged_at")
+    return {
+        "number": item.get("number"),
+        "title": item.get("title"),
+        "body": item.get("body"),
+        "mergedAt": merged_at,
+        "state": "MERGED" if merged_at else None,
+    }
+
+
+def run_gh_rest(page: int, repo: str = REST_REPO, timeout: float | None = None,
+                run=None) -> list[dict]:
+    """Une page de l'API REST des PRs, triee par `updated` decroissant.
+
+    Meme CONTRAT que `run_gh` : `run` est le lanceur du COMMANDE, soit
+    ``(argv, timeout) -> str``. Les deux transports sont donc injectables
+    de la MEME facon -- un test peut les remplacer l'un et l'autre par le
+    meme faux, et un appelant qui doit tourner sous un budget de reseau
+    (cf `coordination.gh_bulk.run_defaut`) les lance tous les deux a
+    travers ce meme lanceur.
+
+    `timeout` est la borne de `subprocess.run` (secondes), comme dans
+    `run_gh` : un `gh` bloque leve `subprocess.TimeoutExpired`, que
+    l'appelant attrape explicitement -- jamais un corpus partiel qui
+    dirait complet.
+    """
+    if timeout is None:
+        timeout = RUN_GH_TIMEOUT_S
+    url = ("repos/{repo}/pulls?state=closed&sort=updated&direction=desc"
+           "&per_page={size}&page={page}").format(
+               repo=repo, size=REST_PAGE_SIZE, page=page)
+    argv = ["gh", "api", url]
+    if run is None:
+        out = subprocess.run(
+            argv,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            check=True,
+            timeout=timeout,
+        )
+        return json.loads(out.stdout)
+    texte = run(argv, int(timeout))
+    return json.loads(texte)
+
+
+def fetch_rest(since: str, until: str | None = None, repo: str = REST_REPO,
+               timeout: float | None = None, run=None,
+               max_pages: int = REST_MAX_PAGES) -> list[dict]:
+    """Corpus des PRs MERGEES de la fenetre ``[since, until)``, via l'API REST.
+
+    La fenetre est bornee COTE CLIENT : `/pulls` ne sait pas filtrer sur
+    `merged_at`. La pagination s'arrete des que la page courante porte un
+    item plus vieux que `since` -- le tri du serveur est sur `updated`, donc
+    tout ce qui suit est plus vieux encore. L'arret vient APRES le
+    traitement de la page : le tri borne la pagination, pas le contenu
+    (chaque item est filtre sur son propre `merged_at`).
+
+    Une PR fermee sans merge est ignoree (`merged_at` nul) : l'API REST ne
+    sait pas dire `state=merged`, sa seule porte `state=closed`.
+
+    La BORNE de pages LEVE : rendre un corpus partiel qui dirait complet
+    est le defaut que ce fichier combat depuis le debut (#12636, #19209).
+    """
+    since_ts = _ts(since + "T00:00:00Z")
+    until_ts = _ts(until + "T00:00:00Z") if until else None
+    out: list[dict] = []
+    seen: set[int] = set()
+    for page in range(1, max_pages + 1):
+        items = run_gh_rest(page, repo=repo, timeout=timeout, run=run)
+        if not items:
+            break
+        for item in items:
+            merged_at = item.get("merged_at")
+            if not merged_at:
+                continue
+            merged_ts = _ts(merged_at)
+            if merged_ts < since_ts:
+                continue
+            if until_ts is not None and merged_ts >= until_ts:
+                continue
+            number = item.get("number")
+            if number is not None and number in seen:
+                continue
+            seen.add(number)
+            out.append(rest_project(item))
+        # La pagination s'arrete ICI, APRES avoir traite la page : le tri du
+        # serveur est sur `updated` DECROISSANT, donc le dernier item de la
+        # page est le plus ancien, et tout ce qui suit sera plus vieux encore.
+        #
+        # Arriver AVANT le traitement de la page perdait les PRs merges dans
+        # la fenetre qui se trouvaient sur cette page (mesure du 2026-12-11 :
+        # la tranche VIVE de 2 jours rendait 0 PR au lieu de 36 -- la page
+        # 100 du tri `updated` portait 36 PRs merges les 12-10 et 12-11 et un
+        # item plus vieux que la fenetre, qui suffisait a faire ecarter la
+        # page ENTIERE). Le tri `updated` borne la PAGINATION, pas le
+        # CONTENU : chaque item est filtre sur son propre `merged_at`, donc
+        # une page melangee (des PRs de la fenetre et des items plus vieux)
+        # doit etre traitee, puis la pagination s'arrete.
+        oldest = items[-1].get("updated_at")
+        if oldest and _ts(oldest) < since_ts:
+            break
+        if len(items) < REST_PAGE_SIZE:
+            break
+    else:
+        raise RuntimeError(
+            "fetch_rest: la borne de {max_pages} pages est atteinte sur la "
+            "fenetre depuis {since} -- le corpus serait TRONQUE, ce qui "
+            "dirait complet a tort. Lever plutot que rendre un corpus "
+            "partiel.".format(max_pages=max_pages, since=since)
+        )
+    return out
 
 
 def aligned_boundaries(start: date, end: date, slice_days: int):
