@@ -22,9 +22,10 @@ ont été mesurés** (routage hub vers `glm-4.6v`) — pas un invariant universe
 sk-agent. Le modèle réellement servi dépend du siège et de sa config sk-agent :
 
 - **Siège 27B (vLLM local `swift-1.5-27b`)** — mesuré 2026-12-10, pilote A/B (P5
-  de #30873, issue #31457) : les agents `vision-analyst` / `qwen-local` /
-  `vision-local-owui` routent vers vLLM **local** `swift-1.5-27b` (gratuit, hors
-  du rate-limit du hub Sonnet). Sur 5 slides × 2 bras (10 appels, 10/10 complétés,
+  de #30873, issue #31457) : le preset `vision-analyst` route vers vLLM **local**
+  `swift-1.5-27b` (gratuit, hors du rate-limit du hub Sonnet) ; c'est le seul preset
+  mesuré par ce pilote — `qwen-local` et `vision-local-owui` n'ont été exercés par
+  aucun des dix appels, leur routage n'est donc pas établi ici. Sur 5 slides × 2 bras (10 appels, 10/10 complétés,
   0 null, **0 hallucination**) : (1) le cas d'hallucination logo de `glm-4.6v`
   **ne se reproduit pas** (la slide 17 est du texte post-#19578) ; (2) les deux bras
   sont **complémentaires, non imbriqués** — le prompt structuré 4 points (A) sert la
@@ -33,7 +34,8 @@ sk-agent. Le modèle réellement servi dépend du siège et de sa config sk-agen
   prompt-tokens, domination par l'image).
 
 **Conséquence pour l'usage** : les deux prompts canoniques ci-dessous restent des
-prompts solides et valides sur tous les modèles ; mais le motif « prompt court =
+prompts de référence sur les deux routages mesurés (`glm-4.6v` sur le hub,
+`swift-1.5-27b` en local) ; mais le motif « prompt court =
 anti-hallucination » est **dépendant du modèle/routage** (documenté pour `glm-4.6v`
 hub), pas une loi générale. Sur un siège à vision locale, le prompt structuré (A)
 peut être pris en premier sans hallucination mesurée.
