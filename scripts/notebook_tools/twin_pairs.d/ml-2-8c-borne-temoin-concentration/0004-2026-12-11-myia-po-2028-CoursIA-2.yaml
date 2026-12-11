@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-po-2028:CoursIA-2
+python_sha: faa1774e92892d027ac84892f28d1e1218a78eff
+csharp_sha: fa76f07ea80d63307588d125c895f9d4cca198ce
+content_python_sha: e17865954440da7d1d864b5bec29d551552555bd188a9bd2fd4742d9c1df23ec
+content_csharp_sha: b0a441f0eb31274d0f0303d19fa34e378be5bdafd8a559d9c3d8da12e0a2fab3
+reason: 'issue #31565 : re-execution du jumeau C# 2.8c sur le siege reference .NET
+  10 (sorties C# regenerees, source inchangee) ; rescellage apres retrait de l''attestation
+  0003 orpheline (SHA b432827c absente de l''historique) — attestation re-prise sur
+  le blob reel fa76f07e.'
+audit_kind: manual
