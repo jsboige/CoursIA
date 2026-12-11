@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 578c71f8406f11a5ed440a92507993b853839a9e
+csharp_sha: c29a52e89190624a512981da3d9cf6811c6e6350
+content_python_sha: de2a7e722f55d32d94f6c11658fd9bca7b28746ff86ac75527384aaf41e51aee
+content_csharp_sha: 8a74179e3f2175bbdf27599c48250cfb910e6df569290d7ecb5cd4ba4342999d
+reason: 'Firsthand initial semantic audit: compared source and C# notebooks, verified
+  corresponding measures and assertions, retained student exercise stubs, and executed
+  the complete C# notebook on .net-csharp (11 code cells, zero failures). C# uses
+  .NET BCL and SVG; Python uses Pandas/NumPy/Matplotlib.'
+audit_kind: measured
