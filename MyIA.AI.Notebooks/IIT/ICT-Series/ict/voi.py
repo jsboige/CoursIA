@@ -1,6 +1,6 @@
 """Valeur de l'information pour l'animat ICT — interface canonique EVPI/EVSI.
 
-Outille le notebook **ICT-12e** (Epic #4588, Jambe C2 — parente d'ICT-12c/12d
+Outille le notebook **ICT-08e** (Epic #4588, Jambe C2 — parente d'ICT-12c/12d
 sur la cognition incarnee). La *valeur de l'information* est une mesure
 howardienne classique (Howard, 1966) : combien l'agent est pret a payer pour
 observer avant d'agir.
@@ -18,7 +18,7 @@ fournit l'implementation analytique close-form EVPI/EVSI en NumPy pur.
 Les moteurs natifs DecInfer-05 (Infer.NET) et DecPyMC-05 (PyMC) restent les
 organes de calcul canoniques du depot ; **la preuve cross-engine qu'ils
 donnent la meme valeur viendra des adaptateurs/outputs de la tranche 2/3**
-(notebook ICT-12e), pas de cette tranche-ci. Cette interface analytique
+(notebook ICT-08e), pas de cette tranche-ci. Cette interface analytique
 sert de specification executable et de cible de test commune aux deux
 moteurs ; son role est de poser la signature, pas de reimplementer les
 moteurs.
@@ -237,7 +237,7 @@ def evsi(
 #: des residus d'ordre relatif 1e-16 : un ``> 0`` strict transforme alors une
 #: indifference theorique en decision dependante de l'ordre des operations.
 #: Mesure fondatrice (revue #21627) : ``253000.00000000006 - 253000.0`` vaut
-#: ``+5.8e-11`` et rendait ``observe=True`` la ou la prose du carnet ICT-12e
+#: ``+5.8e-11`` et rendait ``observe=True`` la ou la prose du carnet ICT-08e
 #: annonce ``False``. La tolerance est relative a l'echelle du cout, pas
 #: absolue : un EVSI de 253 000 et un EVSI de 3 ne se jugent pas au meme seuil.
 BORDER_REL_TOL = 1e-9
@@ -319,7 +319,7 @@ def animat_decision_summary(
 ) -> dict:
     """Résumé de la decision de l'animat — interface d'appel principale.
 
-    C'est l'entrée canonique que le notebook ICT-12e consomme : un seul
+    C'est l'entrée canonique que le notebook ICT-08e consomme : un seul
     appel, toutes les grandeurs howardiennes + la politique recommandee.
 
     Parameters
