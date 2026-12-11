@@ -287,13 +287,15 @@ def test_code_paths_after_apply_and_cli(tmp_path):
             '#load "../../outside/missing.cs"\n'
             '#load "./local/inside.cs"\n'
             '#load "outside/unanchored.cs"\n')
-    old = f"{SRC}/sub/book.ipynb"
+    book = "sub/Énergie.ipynb"
+    old = f"{SRC}/{book}"
     files = {old: _nb('../../outside/a.cs', code),
              f"{SRC}/sub/local/inside.cs": "x",
              "MyIA.AI.Notebooks/outside/a.cs": "x",
              "MyIA.AI.Notebooks/outside/b.py": "x",
              "MyIA.AI.Notebooks/outside/c.txt": "x"}
     repo = _repo(tmp_path, files)
+    subprocess.run(["git", "config", "core.quotePath", "true"], cwd=repo, check=True)
     subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
                     "commit", "-qm", "fixture"], cwd=repo, check=True)
     script = Path(ms.__file__).resolve()
@@ -308,9 +310,16 @@ def test_code_paths_after_apply_and_cli(tmp_path):
     assert 'missing.cs' not in run.stdout
     assert 'inside.cs' not in run.stdout
     assert 'unanchored.cs' not in run.stdout
-    assert json.loads((repo / DST / 'sub/book.ipynb').read_text())['cells'][1] == json.loads(files[old])['cells'][1]
-    assert subprocess.run(['git', 'diff', '--cached', '--name-status', '-M'], cwd=repo,
-                          text=True, capture_output=True, check=True).stdout.count('R100') == 2
+    moved = json.loads((repo / DST / book).read_text(encoding='utf-8'))
+    assert moved['cells'][1] == json.loads(files[old])['cells'][1]
+    staged = subprocess.run(
+        ['git', '-c', 'core.quotePath=false', 'diff', '--cached', '--name-status', '-M'],
+        cwd=repo, encoding='utf-8', capture_output=True, check=True,
+    ).stdout.splitlines()
+    assert set(staged) == {
+        f'R100\t{old}\t{DST}/{book}',
+        f'R100\t{SRC}/sub/local/inside.cs\t{DST}/sub/local/inside.cs',
+    }
 
 
 def test_code_paths_malformed_is_not_silent(tmp_path, capsys):
