@@ -37,6 +37,8 @@ nouveau en est prive (ou hors format) -- le cliquet ne recule pas ;
 from __future__ import annotations
 
 import argparse
+import codecs
+import os
 import sys
 from pathlib import Path
 
@@ -73,6 +75,16 @@ def new_notebook_paths(
     return out
 
 
+def _checkout_path(field: str) -> str:
+    """Traduit un champ du diff Git en nom de fichier pour le checkout."""
+    if not (field.startswith('"') and field.endswith('"')):
+        return field
+    # Les échappements C de Git représentent des octets. Avec quotePath=false,
+    # les accents peuvent aussi être écrits en clair entre les guillemets.
+    raw, _ = codecs.escape_decode(os.fsencode(field[1:-1]))
+    return os.fsdecode(raw)
+
+
 def main(argv: "list[str] | None" = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", required=True, help="ref de base de la PR (BASE)")
@@ -102,7 +114,7 @@ def main(argv: "list[str] | None" = None) -> int:
 
     failures: list[str] = []
     for rel in new_paths:
-        nb = args.repo_root / rel
+        nb = args.repo_root / _checkout_path(rel)
         if not nb.is_file():
             # Un ajoute manque au checkout : l'instrument ne peut pas conclure.
             print(

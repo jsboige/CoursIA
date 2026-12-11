@@ -10,8 +10,12 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # scripts/ci
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "notebook_tools"))
@@ -117,3 +121,52 @@ def test_main_added_copy_duplicate_fails(tmp_path, monkeypatch, capsys):
     assert "deja porte par" in out.err
     assert "MyIA.AI.Notebooks/S/source.ipynb" in out.err
     assert "mint --reissue" in out.err
+
+
+@pytest.mark.parametrize("quote_paths", ["true", "false"])
+@pytest.mark.parametrize("name", [
+    "Créateur de mail personnalisé.ipynb",
+    pytest.param('résumé\t"copie"\\303.ipynb', marks=pytest.mark.skipif(
+        os.name == "nt", reason="tabulation, guillemets et antislash dans un nom POSIX")),
+])
+def test_cli_sur_diff_git(tmp_path, quote_paths, name):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=tmp_path)
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "core.quotePath", quote_paths)
+    dossier = tmp_path / "MyIA.AI.Notebooks" / "S"
+    source = _mk_nb(dossier, "source.ipynb", with_id=False)
+    git("add", ".")
+    git("commit", "-qm", "base")
+    base = git("rev-parse", "HEAD").decode("ascii").strip()
+    ajout = _mk_nb(dossier, name, with_id=True)
+    git("add", ".")
+    git("commit", "-qm", "ajout")
+
+    diff = git("diff", "--name-status", "-M", base + "...HEAD", "--", "MyIA.AI.Notebooks/**/*.ipynb")
+    refs = ["--base", base, "--main-ref", base, "--head-ref", "HEAD"]
+    ci = Path(guard.__file__).parent
+    lignes = subprocess.check_output(
+        [sys.executable, str(ci / "filter_pr_introduced_notebooks.py"), *refs],
+        cwd=tmp_path, input=diff,
+    )
+    assert lignes == diff and lignes.startswith(b"A\t")
+
+    def verifier(code, message):
+        resultat = subprocess.run(
+            [sys.executable, guard.__file__, *refs], cwd=tmp_path,
+            input=lignes, capture_output=True,
+        )
+        assert resultat.returncode == code, resultat.stderr
+        assert message in resultat.stderr
+
+    verifier(0, b"1 carnet(s) ajoute(s), tous identifies")
+    source.write_bytes(ajout.read_bytes())
+    verifier(1, b"deja porte par MyIA.AI.Notebooks/S/source.ipynb")
+    _mk_nb(dossier, name, with_id=False)
+    verifier(1, b"sans identifiant")
+    ajout.unlink()
+    verifier(2, b"absent au checkout")
