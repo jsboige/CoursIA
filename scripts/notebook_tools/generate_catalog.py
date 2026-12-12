@@ -724,6 +724,19 @@ def _is_research_path(nb_path: Path) -> bool:
     return any(part in RESEARCH_DIR_KEYWORDS for part in parts)
 
 
+def _requirements_for(notebook: dict, parts: tuple[str, ...]) -> dict:
+    """Les exigences du carnet : detection par mots-cles, reaffirmées par le repertoire.
+
+    Mesure cote organe (le carnet est lu ici), regle cote module de decision
+    (`series_requirements`) : une seule definition, pas de copie.
+    """
+    return catalog_analysis.series_requirements(
+        catalog_analysis.detect_requirements(notebook),
+        parts[0] if parts else "",
+        parts,
+    )
+
+
 def determine_status(
     nb_path: Path,
     notebook: dict,
@@ -731,22 +744,25 @@ def determine_status(
     requirements: dict,
     pedagogical: bool,
 ) -> str:
-    """Determine notebook status using heuristics.
+    """Le statut du carnet, PRIS A L'ORGANE (#29415, criteres 2 et 3).
 
-    READY     — outputs present, no errors
-    DEMO      — outputs present, requires external services
-    RESEARCH  — in research/archive/examples path
-    BROKEN    — errors in outputs
+    La regle qui partitionne la population n'est plus un HEURISTIC LOCAL qui
+    decide seul : elle vit dans l'organe
+    `scripts/notebook_tools/catalog_health.py` (`demonstrability`), qui la
+    resserre sur trois points -- cellule effective sans sortie, banniere de
+    repli, chemin machine. L'organe ne parle ni au disque ni a la hierarchie
+    des repertoires : RESEARCH reste decide ici, sur le chemin du carnet.
 
-    La DECISION est dans `scripts/ci/catalog_analyze.py` ; l'organe garde le
-    regard sur le DISQUE : c'est lui qui sait si le carnet est dans un
-    repertoire de recherche.
+    L'import est PARESSEUX : `catalog_health` importe le generateur, un
+    import de niveau module serait circulaire.
     """
-    return catalog_analysis.decide_status(
-        is_research=_is_research_path(nb_path),
-        code_cells=code_cells,
-        requirements=requirements,
+    if _is_research_path(nb_path):
+        return "RESEARCH"
+    import catalog_health
+    verdict, _motifs = catalog_health.demonstrability(
+        notebook, code_cells=code_cells, requirements=requirements,
     )
+    return verdict
 
 
 def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
@@ -1031,11 +1047,20 @@ def analyze_notebook(
     pedagogical_role = _load_pedagogical_roles_registry().get(rel_str, "")
     capability_contracts = contracts_for_entry(rel_str)
 
+    # Les exigences et le statut sont des FAITS mesures ici : les exigences
+    # sont detectees puis reaffirmees par le repertoire qui porte le carnet,
+    # et le statut est le VERDICT de l'organe `catalog_health.demonstrability`
+    # (#29415). Le module de decision ne decide plus le statut seul.
+    requirements = _requirements_for(notebook, parts)
+    status = determine_status(nb_path, notebook, code_cells, requirements, pedagogical)
+
     return catalog_analysis.build_entry(
         catalog_analysis.NotebookFacts(
             notebook=notebook,
             code_cells=code_cells,
             effective_cells=effective,
+            requirements=requirements,
+            status=status,
             rel_path=rel_str,
             rel_parts=tuple(parts),
             stem=nb_path.stem,

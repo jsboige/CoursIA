@@ -21,9 +21,10 @@ Ce module separe les deux questions que le statut unique confondait :
     qu'avec du travail : au 30/11, 3 carnets sur 2114 portent une revue editoriale
     FINAL et 3 une appreciation scientifique non `UNASSESSED`.
 
-Le module ne reecrit rien : `generate_catalog.py` est epingle a sa taille
-(`scripts/ci/script_size_ceilings.d/`) et cette tranche ne le modifie pas. Le
-cablage du rendu suivra dans une PR dediee, apres la fusion de #29428.
+Le cablage du rendu est fait : `generate_catalog.determine_status` consomme
+`demonstrability` (import paresseux -- ce module importe le generateur) et lui
+transmet les cellules et les exigences qu'il a deja mesurees. Le generateur
+reste epingle a sa taille (`scripts/ci/script_size_ceilings.d/`).
 
 Usage :
 
@@ -72,20 +73,37 @@ def _needs_service(requirements: dict) -> bool:
                 or requirements.get("requires_cloud"))
 
 
-def demonstrability(notebook: dict) -> tuple[str, list[str]]:
+def demonstrability(
+    notebook: dict,
+    code_cells: list | None = None,
+    requirements: dict | None = None,
+) -> tuple[str, list[str]]:
     """Verdict statique d'un carnet, et les motifs qui l'ont produit.
 
     L'ordre est celui de la regle historique, resserre : un motif plus grave ne
     peut pas etre masque par un motif plus benin.
+
+    ``code_cells`` et ``requirements`` valent ``None`` par defaut : le verdict
+    les derive alors du carnet (usage ``--notebook``). Un appelant qui les a
+    deja mesures les passe tels quels -- c'est le cablage de
+    ``generate_catalog.determine_status`` (#29415, critere 2) : le verdict
+    porte sur les cellules et les exigences du site d'appel, surcharges de
+    repertoire comprises (QuantConnect -> cloud), jamais sur une seconde
+    derivation qui les perdrait. Le scan des bannieres et des chemins machine,
+    lui, lit toujours le carnet : il porte sur des sorties et des metadonnees
+    que l'appelant n'a pas pre-calculees.
     """
-    code_cells = [c for c in notebook.get("cells", []) if c.get("cell_type") == "code"]
+    if code_cells is None:
+        code_cells = [c for c in notebook.get("cells", [])
+                      if c.get("cell_type") == "code"]
     if not code_cells:
         # Le vocabulaire du catalogue connait deja ce cas (`NO_CODE`) ; on ne le
         # range pas en BROKEN -- un carnet sans code n'est pas casse, il n'est
         # pas montrable.
         return "NO_CODE", ["aucune cellule de code"]
 
-    requirements = catalog.detect_requirements(notebook)
+    if requirements is None:
+        requirements = catalog.detect_requirements(notebook)
 
     errors = []
     for cell in code_cells:
@@ -166,7 +184,8 @@ def survey(entries: list[dict]) -> dict:
         status = entry.get("status", "?")
         # Seul READY est resserre : un BROKEN le reste (il porte une erreur), et
         # un DEMO n'a rien a perdre. La regle generale (erreur, absence totale de
-        # sortie) est celle de `determine_status`, inchangee ici.
+        # sortie) est celle de `demonstrability`, desormais celle de
+        # `determine_status`.
         if status == "READY" and not _needs_service(entry) and entry.get("cells_without_outputs"):
             recalibrated["DEMO"] += 1
             motifs["sortie absente sur cellule effective"] += 1
@@ -179,6 +198,54 @@ def survey(entries: list[dict]) -> dict:
         "flips": flips,
         "motifs": dict(motifs),
         "ledger": ledger(entries),
+    }
+
+
+def pilot_series(series_dir: pathlib.Path, entries: list[dict]) -> dict:
+    """Statut publie contre verdict de l'organe, carnet par carnet, dans une serie.
+
+    C'est le dispositif de la serie pilote (#29415, critere 3) : la serie est
+    lue carnet par carnet, l'organe tranche, et l'ecart avec le statut publie
+    est nomme -- carnet, avant, apres, motif. La bascule n'est donc pas un
+    chiffre : elle se lit sur le carnet.
+
+    Les exigences sont mesurees comme le generateur les mesure
+    (`detect_requirements`), surcharges de repertoire comprises (QuantConnect
+    -> cloud) : c'est le meme site d'appel qui produit le statut publie, donc
+    l'ecart est bien celui du recalibrage, pas celui d'une autre derivation.
+    """
+    published = {entry["path"]: entry.get("status", "?") for entry in entries}
+    rows = []
+    for nb_path in sorted(series_dir.rglob("*.ipynb")):
+        notebook = json.loads(nb_path.read_text(encoding="utf-8"))
+        cells = notebook.get("cells", [])
+        code_cells = [c for c in cells if c.get("cell_type") == "code"]
+        parts = nb_path.relative_to(catalog.NOTEBOOKS_DIR).parts
+        requirements = catalog._requirements_for(notebook, parts)
+        status = catalog.determine_status(
+            nb_path, notebook, code_cells, requirements, True,
+        )
+        key = nb_path.relative_to(catalog.NOTEBOOKS_DIR).as_posix()
+        before = published.get(key, "?")
+        motifs = []
+        if status != before:
+            _verdict, motifs = demonstrability(
+                notebook, code_cells=code_cells, requirements=requirements,
+            )
+        rows.append({
+            "path": key,
+            "published": before,
+            "verdict": status,
+            "motifs": motifs,
+        })
+    flips = [r for r in rows if r["published"] != r["verdict"]]
+    return {
+        "series": series_dir.as_posix(),
+        "notebooks": len(rows),
+        "published": dict(collections.Counter(r["published"] for r in rows)),
+        "verdict": dict(collections.Counter(r["verdict"] for r in rows)),
+        "flips": flips,
+        "descents": [r for r in flips if r["published"] == "READY" and r["verdict"] == "DEMO"],
     }
 
 
@@ -218,7 +285,26 @@ def main(argv: list[str] | None = None) -> int:
                         help="comparer la repartition publiee et la repartition recalculee")
     parser.add_argument("--json", action="store_true", help="sortie machine")
     parser.add_argument("--notebook", help="verdict d'un carnet")
+    parser.add_argument("--series", help="serie pilote : statut publie contre verdict de l'organe")
     args = parser.parse_args(argv)
+
+    if args.series:
+        series_dir = pathlib.Path(args.series)
+        if not series_dir.is_absolute():
+            series_dir = catalog.NOTEBOOKS_DIR / series_dir
+        report = pilot_series(series_dir, _published_entries())
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"Serie : {report['series']} ({report['notebooks']} carnets)")
+            print("Statut publie :", report["published"])
+            print("Verdict de l'organe :", report["verdict"])
+            print(f"Bascules : {len(report['flips'])} "
+                  f"(descentes READY -> DEMO : {len(report['descents'])})")
+            for row in report["flips"]:
+                motifs = " ; ".join(row["motifs"]) or "-"
+                print(f"  {row['published']:6s} -> {row['verdict']:6s} {row['path']}  ({motifs})")
+        return 0
 
     if args.notebook:
         notebook = json.loads(pathlib.Path(args.notebook).read_text(encoding="utf-8"))

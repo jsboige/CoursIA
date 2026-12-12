@@ -230,13 +230,36 @@ class TestDetermineStatus:
         assert determine_status(self._make_path(), nb, code_cells, reqs, pedagogical=True) == "DEMO"
 
     def test_demo_partial_outputs_with_gpu(self):
-        # Partial outputs (some cell missing) + external requirement -> DEMO.
+        # Sortie absente sur une cellule EFFECTIVE -> DEMO (#29415, critere 2 :
+        # le verdict vient de l'organe `catalog_health.demonstrability`, plus
+        # d'un heuristic local qui comptait toutes les cellules de code).
         nb = _nb([
             _code("torch.cuda()", [_stream_output()]),
-            _code("model.train()"),  # no output
+            _code("print(model.train())"),  # effective, sans sortie
         ])
         code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
         reqs = {"requires_api": False, "requires_gpu": True, "requires_cloud": False, "requires_wsl": False}
+        assert determine_status(self._make_path(), nb, code_cells, reqs, pedagogical=True) == "DEMO"
+
+    def test_ready_quand_la_cellule_muette_est_sans_sortie_par_conception(self):
+        # Une cellule qui ne produit pas de sortie PAR CONCEPTION (un appel de
+        # configuration) ne demote pas : l'organe ne mesure que les cellules
+        # effectives. L'heuristic retire ne comptait que les cellules de code.
+        nb = _nb([
+            _code("torch.cuda()", [_stream_output()]),
+            _code("model.train()"),  # appel de configuration : sans sortie par conception
+        ])
+        code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+        reqs = {"requires_api": False, "requires_gpu": True, "requires_cloud": False, "requires_wsl": False}
+        assert determine_status(self._make_path(), nb, code_cells, reqs, pedagogical=True) == "READY"
+
+    def test_demo_si_banniere_de_repli(self):
+        # Le verdict de l'organe : une banniere de repli demote un carnet que
+        # l'heuristic local lisait READY (les sorties etaient la, la chose
+        # reelle ne l'etait pas).
+        nb = _nb([_code("print(1 + 1)", [_stream_output("zsh: command not found: dotnet\n")])])
+        code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+        reqs = {"requires_api": False, "requires_gpu": False, "requires_cloud": False, "requires_wsl": False}
         assert determine_status(self._make_path(), nb, code_cells, reqs, pedagogical=True) == "DEMO"
 
     def test_ready_all_outputs_with_gpu(self):
