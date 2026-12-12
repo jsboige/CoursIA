@@ -121,11 +121,11 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb) | BETA | Oui |
-| 2 | [02 — Paysage des datasets de detection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb) | BETA | Non |
-| 3 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb) | BETA | Oui |
-| 4 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb) | BETA | Oui |
-| 5 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/05_dataset_builder.ipynb) | BETA | Oui |
+| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb) | BETA | Oui |
+| 2 | [02 — Paysage des datasets de detection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | BETA | Non |
+| 3 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | BETA | Oui |
+| 4 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb) | BETA | Oui |
+| 5 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb) | BETA | Oui |
 
 ## GenAI/FineTuning (22 notebooks)
 

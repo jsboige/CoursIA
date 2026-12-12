@@ -703,7 +703,7 @@ def _is_yaml_block_open_no_close(lines, fenced: set[int]) -> bool:
     extends until end-of-document or until the next ``---`` line *anywhere in
     the rendered output*, turning the page into a YAML error or a single
     oversized setext heading. Reproduced 2026-08-18 on
-    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb`` (descended into GenAI/ via tranche 1 of #13581; was ``MyIA.AI.Notebooks/FallacyDetection/`` pre-2026-08-30)
+    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb`` (descended into GenAI/ via tranche 1 of #13581; was ``MyIA.AI.Notebooks/FallacyDetection/`` pre-2026-08-30)
     pre-#11629 (8 cells ``---\\n### Dataset N -- ...``) AND on
     ``SymbolicAI/SymbolicLearning/SL-08-KnowledgeGraphs-ILP-Python.ipynb`` (15 cells
     ``---\\n\\n## Titre`` -- the SECOND outage, 20:27Z, after #11629).

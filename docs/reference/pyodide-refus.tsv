@@ -201,9 +201,9 @@ MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/Diagnostic-Medical-Pyt
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb	Diagnostic-Medical	import_absent,suffisance	import_absent=z3;suffisance=absent_distribution:seaborn : absent de la distribution
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-10-Joueur-LLM-Python.ipynb	Dynamics	cle,reseau	cle=2;reseau=localhost:3000
 MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/Evaluation-Livraison-01-Protocole-Python.ipynb	Evaluation-Livraison	reseau	reseau=localhost:5002
-MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb	FallacyDetection	reseau	reseau=api.github.com,araucaria.arg.tech,huggingface.co,requests
-MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb	FallacyDetection	suffisance	suffisance=hors_serie:fallacy_coverage_matrix : module hors serie non livre par le bundle
-MyIA.AI.Notebooks/GenAI/FallacyDetection/05_dataset_builder.ipynb	FallacyDetection	import_absent	import_absent=fallacy_detection
+MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb	FallacyDetection	reseau	reseau=api.github.com,araucaria.arg.tech,huggingface.co,requests
+MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb	FallacyDetection	suffisance	suffisance=hors_serie:fallacy_coverage_matrix : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb	FallacyDetection	import_absent	import_absent=fallacy_detection
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb	FineTuning	gpu,import_absent	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite;import_absent=torchvision
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb	FineTuning	gpu,import_absent	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite;import_absent=torchvision
 MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb	FineTuning	gpu,import_absent,suffisance	gpu=torch,torch.nn,torch.nn.functional,usage CUDA explicite;import_absent=torchvision;suffisance=absent_distribution:peft : absent de la distribution
