@@ -1,7 +1,7 @@
 - name: "Complexity-03i Exposant Logarithmique Fourier"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-11-30 (myia-po-2023:CoursIA-2, PR CoursIA #29391) : jumeau C# cree depuis le jumeau Python -- le port reprend le plan de la source (reseau radix-2 de la transformee de Walsh-Hadamard, DFT radix-2 avec compte en portes du modele, demonstration du theoreme Morgenstern-Wigderson, verifications exactes sur les matrices) ; le code C# n'utilise que la BCL, aucune dependance NuGet."

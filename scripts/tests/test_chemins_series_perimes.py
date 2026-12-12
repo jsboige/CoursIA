@@ -1,7 +1,7 @@
 """Un carnet ne cite pas `MyIA.AI.Notebooks/<Serie>/` si `<Serie>` est absent de l'arbre (#29498).
 
 Le hub `Complexity/` et `Compression/` a ete deplace sous
-`MyIA.AI.Notebooks/InformationCalcul/` (#27390) ; les 11 carnets qui
+`MyIA.AI.Notebooks/SciencesCalcul/Informatique/` (#27390) ; les 11 carnets qui
 citaient encore l'ancien chemin sont normalises par la meme PR. Cette
 garde generalise le constat : toute reference `MyIA.AI.Notebooks/<Serie>/`
 dans un `.ipynb` vers une serie qui n'existe plus dans l'arbre est un

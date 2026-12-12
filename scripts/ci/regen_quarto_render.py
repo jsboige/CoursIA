@@ -97,7 +97,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/GameTheory/",            # tranche 2 #10923 (56)
     "MyIA.AI.Notebooks/Probas/",                # tranche 2 #10923 (58)
     "MyIA.AI.Notebooks/CaseStudies/",            # tranche 15 #10923 (6)
-    "MyIA.AI.Notebooks/InformationCalcul/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/",             # tranche 19 #18423 (9 notebooks, complexite computationnelle)
     "MyIA.AI.Notebooks/NLP/",                    # tranche 19 #18423 (5, TAL/TALN)
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                 # serie Physique numerique (EPIC #23161) -- Integrales deplaces de Probas/Applications/ (T1)
     "MyIA.AI.Notebooks/SciencesCalcul/Biologie/",             # serie Bio & Medecine (#28135) -- pli Dynamiques, fondation de la serie
@@ -138,18 +138,18 @@ NOTEBOOK_SUBTREES = (
     # (ex SymbolicAI/Geometry/, tranche 19 #18423).
     "MyIA.AI.Notebooks/SymbolicAI/Lean/",             # tranche 13 #10923 (33 notebooks .ipynb pedagogique Lean)
     "MyIA.AI.Notebooks/cross-series/",                # tranche 13 #10923 (1)
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/",                 # tranche finale #18423 (1, codes prefixes Shannon-Fano -> Huffman)
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/",                     # serie Physique #23161 (Jauge : Noether, jauge U(1)/SU(2), reseau de Wilson)
     # Prefix famille : couvre OR-tools-Stiegler.ipynb au niveau racine de
     # SymbolicAI/ (38 cellules, pedagogique). Les sous-repertoires deja
     # couverts par leurs entrees individuelles ci-dessus restent dedup
     # (precedent Integrations-DotNet/ <- Aspire/, tranche 18 #13581).
     "MyIA.AI.Notebooks/SymbolicAI/",                  # tranche finale #18423 (prefix famille, +1 racine)
-    "MyIA.AI.Notebooks/InformationCalcul/Cryptography/",  # sous-serie Cryptography du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369)
-    "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous la famille InformationCalcul)
-    "MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub InformationCalcul)
-    "MyIA.AI.Notebooks/InformationCalcul/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
-    "MyIA.AI.Notebooks/InformationCalcul/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # sous-serie Cryptography du hub Information et calcul #27092 (Carnet 04 post-quantique, #27369)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography/",  # serie Cryptography #27081 (chiffrement homomorphe, preuves ZK ; carnet .NET BCL)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored

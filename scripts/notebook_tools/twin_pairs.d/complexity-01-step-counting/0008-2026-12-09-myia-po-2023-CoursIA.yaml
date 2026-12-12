@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: 5e83d803aed9557e032a65f7ded8d41a1e7b3322
+csharp_sha: d37cb19f34feefe945d46dceb0ad1eba3e9f8103
+content_python_sha: dae8ed33e5839e08ee3e725fad0756765550d0272cec3d531e9f67e7f76bfdbc
+content_csharp_sha: cbbe3935c2e29b66c2af5871299ea06c578d81573a26546edbce332cf8b3f383
+rust_sha: 96545d646b1920c4dba07aba3880ac9acb52c94b
+content_rust_sha: 3609f191e30224e8af6fadd0c1f9fa9e3f7e774a040c1f7b4bb6b6af81b1870b
+reason: 'reecriture des liens du deplacement #28764 (InformationCalcul -> SciencesCalcul/Informatique),
+  markdown symetrique des deux cotes'
+audit_kind: manual
