@@ -12,7 +12,9 @@ Ce qui est decide ici
 * le PLI : le check-run le plus recent par nom de check, avec le repli
   skipped qui ne remplace jamais un verdict reel (#25510, #11869) ;
 * le CLASSEMENT des checks en quatre seaux : en vol (pending), rouges (bad),
-  verts (ok) et consultatifs (advisory) -- regle 6, #10435, #14976 ;
+  verts (ok) et consultatifs (advisory) -- regle 6, #10435, #14976 ; la
+  REPARTITION dans le seau consultatif est decidee par l'organe (voir plus
+  bas), le module range les checks dans les quatre seaux ;
 * les ANNOTATIONS portees par les seaux : la conclusion d'un rouge, la duree
   OBSERVEE d'un check qui n'a jamais conclu (#15905), le couple
   status/conclusion d'un check en vol (#14976) ;
@@ -38,6 +40,13 @@ Ce qui reste dans l'organe
   CONCLUSION_UNCONCLUDED) : l'organe le POSE -- un test l'epingle a sa source
   (scripts/ci/tests/test_always_on_body_split.py) -- et le module l'APPLIQUE.
   Une seule definition, jamais deux.
+* la REGLE consultative (regle 6) : le marqueur et le predicat de
+  reconnaissance des checks consultatifs. L'organe les POSE -- un test les
+  epingle a leur source (scripts/tests/test_pr_gate_sweep_select.py,
+  #15976 : le selecteur du balayage porte une COPIE INLINE de ce predicat,
+  et le verrou compare les deux AST) -- et l'organe RESOUT la decision, qu'il
+  rend ici sous forme de DONNEES (les noms consultatifs). Le module ne
+  reconnait aucun marqueur : une seule definition, jamais deux.
 
 Le contrat de la porte est INCHANGE : memes arguments, memes codes de sortie,
 memes sorties sur les memes entrees.
@@ -57,14 +66,6 @@ except ImportError:  # pragma: no cover - meme repli que gh_identity
         from ci.matrix_legs import resolve_declared_limit
     except ImportError:  # pragma: no cover
         from scripts.ci.matrix_legs import resolve_declared_limit
-
-# Substring that marks a check as advisory (see rule 6). Matched
-# case-insensitively anywhere in the check name, because GitHub renders a job as
-# "<workflow> / <job>" and the marker sits in the job half. This is the
-# convention already in use across .github/workflows -- e.g. "CJK residue
-# advisory (label, non-blocking)" -- so no separate registry has to be kept in
-# sync with the workflows.
-ADVISORY_MARKER = "advisory"
 
 
 # --- le pli : le check-run le plus recent par nom ---------------------------
@@ -152,50 +153,6 @@ def dedupe_latest(checks: Sequence[dict]) -> list[dict]:
     return [entry[1] for entry in best.values()]
 
 
-# --- la decision consultative (regle 6) -------------------------------------
-
-
-def is_advisory(name: str, workflow_name: str = "") -> bool:
-    """True when the check declares itself non-blocking by name (rule 6).
-
-    Two signals, both case-insensitive substring matches against the
-    ADVISORY_MARKER:
-
-    - the *job* name (`name`) -- the conventional path; ~30 of the
-      repository's advisory workflows carry ``advisory`` in the job name;
-    - the *workflow* name (`workflow_name`) -- catches the three workflows
-      whose workflow name carries the marker but whose job name does not
-      (measured 2026-08-25: ``Bash Syntax Advisory`` / ``syntax-check``,
-      ``machine-dep-timing-advisory`` / ``machine-dep-timing``,
-      ``Translation parity gate (advisory)`` / ``parity``). Without this
-      second path, the gate misclassifies these as blocking on every PR
-      -- PRs #12524 and #12783 were stuck open 44h/9h on this defect
-      before the fix.
-
-    The REST check-runs API does not surface ``workflow_name``; the script
-    therefore derives it from the on-disk workflow YAMLs (see
-    ``derive_advisory_jobs``). The fallback to ``name`` alone is preserved
-    so unit tests that pass only ``name`` keep working.
-    """
-    low = (name or "").lower()
-    if ADVISORY_MARKER in low:
-        return True
-    return ADVISORY_MARKER in (workflow_name or "").lower()
-
-
-def is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
-    """Whether `name` is routed to the advisory bucket by `classify`.
-
-    Extracted so `classify` and `unconcluded_with_inflight_successor` cannot
-    drift: the advisory test consults the job name (conventional path) AND,
-    when the job name alone does not match, the workflow-name roster. A second
-    copy of this rule would eventually disagree with the first, and the
-    disagreement would show up as an advisory check holding the gate open.
-    """
-    workflow_label = "advisory" if name in advisory_jobs else ""
-    return bool(is_advisory(name, workflow_label) or workflow_label)
-
-
 # --- la duree observee (#15905) ----------------------------------------------
 
 
@@ -257,7 +214,7 @@ def _pending_label(name: str, status: str, conclusion: str) -> str:
 def classify(
     checks: Sequence[dict],
     self_name: str,
-    advisory_jobs: frozenset[str] = frozenset(),
+    advisory_names: frozenset[str] = frozenset(),
     *,
     ok_conclusions: frozenset[str],
     bad_conclusions: frozenset[str],
@@ -278,11 +235,13 @@ def classify(
     #15693) so `verdict` can separate real reds from checks that never
     concluded without re-reading the check set.
 
-    `advisory_jobs` is the roster of job names whose parent workflow carries
-    the advisory marker but the job itself does not (e.g.
-    ``machine-dep-timing`` -> ``machine-dep-timing-advisory``); the gate would
-    otherwise misclassify them as blocking on every PR. Derived from the
-    on-disk workflow YAMLs via ``derive_advisory_jobs``; tests that do not care
+    `advisory_names` is the SET of check names the caller has already ruled
+    consultative (rule 6). The RULE itself -- the marker, the predicate
+    ``is_advisory`` and the roster of the jobs whose parent workflow carries
+    the marker -- is owned by the organ (``scripts/pr_gate.py``): the stale
+    sweep's selector re-reads it there, in the SOURCE, and a test pins it
+    (#15976). The module therefore RECEIVES the decision as data and never
+    re-implements the rule: one definition, never two. Tests that do not care
     pass the empty frozenset, which is the historical behaviour.
 
     Treatment of an IN_PROGRESS / QUEUED check (issue #10435, acceptance 2) --
@@ -324,12 +283,9 @@ def classify(
         status = (check.get("status") or "").lower()
         conclusion = (check.get("conclusion") or "").lower()
 
-        # `is_advisory` consults the job name (conventional path) AND, when the
-        # job name alone does not match, the workflow-name roster (recover the
-        # three workflows whose job name does not carry the marker even though
-        # the workflow does). Both signals are substring checks against the
-        # ADVISORY_MARKER -- case-insensitive.
-        if is_advisory_name(name, advisory_jobs):
+        # La DECISION consultative (regle 6) vient de l'organe : le module
+        # recoit les noms consultatifs, il ne reconnait aucun marqueur.
+        if name in advisory_names:
             if conclusion not in ok_conclusions:
                 state = conclusion or status or "no verdict"
                 advisory.append(f"{name} ({state})")

@@ -63,8 +63,8 @@ carrying its own tests:
   * `scripts/ci/pr_gate_main.py` -- the decisions of the GATE itself
     (verdict kinds, merge floor, self-cancellation, argument contract);
   * `scripts/ci/pr_gate_verdict.py` -- the decisions of the VERDICT (the
-    classification of the checks -- rule 6, #10435, #14976 -- and the final
-    verdict -- #13510, #11751, #15693, #15905).
+    classification of the checks -- rule 6 is RESOLVED here, #10435, #14976
+    -- and the final verdict -- #13510, #11751, #15693, #15905).
 
 The contract of the gate is unchanged: same arguments, same exit codes, same
 output on the same inputs. What is left here is the reading of the checks,
@@ -268,11 +268,19 @@ CONCLUSION_UNCONCLUDED = frozenset(
 
 DEFAULT_SELF_NAME = "PR gate"
 
-# #26364 (T7) : le marqueur consultatif (regle 6) appartient a la
-# REGLE de classement : il est defini dans le module de decision
-# (scripts/ci/pr_gate_verdict.py) et re-expose ici, car
-# derive_advisory_jobs le lit sur les workflows.
-ADVISORY_MARKER = pr_gate_verdict.ADVISORY_MARKER
+# Substring that marks a check as advisory (see rule 6). Matched
+# case-insensitively anywhere in the check name, because GitHub renders a job as
+# "<workflow> / <job>" and the marker sits in the job half. This is the
+# convention already in use across `.github/workflows` -- e.g. "CJK residue
+# advisory (label, non-blocking)" -- so no separate registry has to be kept in
+# sync with the workflows.
+#
+# #15976 : ce marqueur et le predicat `is_advisory` plus bas sont EPINGLES --
+# un test compare leur AST a la copie INLINE que porte le selecteur du
+# balayage (.github/workflows/pr-gate-stale-sweep.yml, qui tourne sans
+# checkout et ne peut donc pas importer ce module). Ils restent POSES ici,
+# dans l'organe : le module de decision ne les redefinit pas.
+ADVISORY_MARKER = "advisory"
 
 # The FORMS of the verdicts the gate renders. The stale sweep's selector
 # (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
@@ -291,14 +299,40 @@ VERDICT_FORMS = {
 }
 
 
-# #26364 (T7) : la decision consultative (regle 6) et le PLI (le
-# check-run le plus recent par nom) vivent dans le module de decision,
-# scripts/ci/pr_gate_verdict.py. L'organe les RE-EXPOSE sous leur nom
-# historique : pr_gate.is_advisory et pr_gate.dedupe_latest sont appeles
-# par des organes tiers (scripts/ci/check_cancelled_only_commits.py,
-# scripts/coordination/merge_ready.py), et la surface publique de
-# l'organe ne retrecit pas sans etre declaree.
-is_advisory = pr_gate_verdict.is_advisory
+def is_advisory(name: str, workflow_name: str = "") -> bool:
+    """True when the check declares itself non-blocking by name (rule 6).
+
+    Two signals, both case-insensitive substring matches against the
+    ADVISORY_MARKER:
+
+    - the *job* name (`name`) -- the conventional path; ~30 of the
+      repository's advisory workflows carry ``advisory`` in the job name;
+    - the *workflow* name (`workflow_name`) -- catches the three workflows
+      whose workflow name carries the marker but whose job name does not
+      (measured 2026-08-25: ``Bash Syntax Advisory`` / ``syntax-check``,
+      ``machine-dep-timing-advisory`` / ``machine-dep-timing``,
+      ``Translation parity gate (advisory)`` / ``parity``). Without this
+      second path, the gate misclassifies these as blocking on every PR
+      -- PRs #12524 and #12783 were stuck open 44h/9h on this defect
+      before the fix.
+
+    The REST check-runs API does not surface ``workflow_name``; the script
+    therefore derives it from the on-disk workflow YAMLs (see
+    ``derive_advisory_jobs``). The fallback to ``name`` alone is preserved
+    so unit tests that pass only ``name`` keep working.
+    """
+    low = (name or "").lower()
+    if ADVISORY_MARKER in low:
+        return True
+    return ADVISORY_MARKER in (workflow_name or "").lower()
+
+
+# #26364 (T7) : le PLI (le check-run le plus recent par nom) vit dans le
+# module de decision, scripts/ci/pr_gate_verdict.py. L'organe le RE-EXPOSE
+# sous son nom historique : pr_gate.dedupe_latest est appele par des organes
+# tiers (scripts/ci/check_cancelled_only_commits.py,
+# scripts/coordination/merge_ready.py), et la surface publique de l'organe
+# ne retrecit pas sans etre declaree.
 dedupe_latest = pr_gate_verdict.dedupe_latest
 
 # Les aides PRIVEES du module que les tests historiques de l'organe
@@ -308,7 +342,6 @@ dedupe_latest = pr_gate_verdict.dedupe_latest
 _format_duration = pr_gate_verdict._format_duration
 _parse_bad_entry = pr_gate_verdict._parse_bad_entry
 _split_bad = pr_gate_verdict._split_bad
-_is_advisory_name = pr_gate_verdict.is_advisory_name
 
 
 # Where the always-on workflow jobs are derived from (rule 8 canary). Resolved
@@ -625,6 +658,17 @@ class QuotaInconclusive(GateError):
 # module la main.
 
 
+def _is_advisory_name(name: str, advisory_jobs: frozenset[str]) -> bool:
+    """Whether `name` is routed to the advisory bucket by `classify`.
+
+    Extracted so `classify` and `unconcluded_with_inflight_successor` cannot
+    drift: the advisory test consults the job name (conventional path) AND,
+    when the job name alone does not match, the workflow-name roster. A second
+    copy of this rule would eventually disagree with the first, and the
+    disagreement would show up as an advisory check holding the gate open.
+    """
+    workflow_label = "advisory" if name in advisory_jobs else ""
+    return bool(is_advisory(name, workflow_label) or workflow_label)
 
 
 def unconcluded_with_inflight_successor(
@@ -648,7 +692,7 @@ def unconcluded_with_inflight_successor(
         name = check.get("name") or "<unnamed>"
         if name == self_name or name.startswith(f"{self_name} /"):
             continue
-        if pr_gate_verdict.is_advisory_name(name, advisory_jobs):
+        if _is_advisory_name(name, advisory_jobs):
             continue
         if (check.get("conclusion") or "").lower() not in CONCLUSION_UNCONCLUDED:
             continue
@@ -680,7 +724,7 @@ def pending_all_queued(
         name = check.get("name") or "<unnamed>"
         if name == self_name or name.startswith(f"{self_name} /"):
             continue
-        if pr_gate_verdict.is_advisory_name(name, advisory_jobs):
+        if _is_advisory_name(name, advisory_jobs):
             continue
         if (check.get("conclusion") or "").lower():
             continue
@@ -688,6 +732,25 @@ def pending_all_queued(
         if (check.get("status") or "").lower() != "queued":
             return False
     return saw_pending
+
+
+def _advisory_names(
+    checks: Sequence[dict],
+    advisory_jobs: frozenset[str],
+) -> frozenset[str]:
+    """Les noms de checks que l'organe classe CONSULTATIFS (regle 6).
+
+    La REGLE -- le marqueur, le predicat `is_advisory` et la composition avec
+    le roster des jobs d'un workflow consultatif -- reste dans l'organe :
+    c'est elle que le selecteur du balayage relit dans sa SOURCE, et un
+    test l'epingle a sa source (#15976). Le module de decision ne redefinit
+    donc rien : il recoit le RESULTAT, une donnee.
+    """
+    return frozenset(
+        nom
+        for nom in (check.get("name") or "" for check in checks)
+        if _is_advisory_name(nom, advisory_jobs)
+    )
 
 
 def classify(
@@ -706,11 +769,18 @@ def classify(
     Le vocabulaire des conclusions (CONCLUSION_OK, CONCLUSION_BAD,
     # CONCLUSION_UNCONCLUDED) reste pose par l'organe : le module
     # l'APPLIQUE, il ne le redefinit pas. Une seule definition, jamais deux.
+
+    Il en va de meme pour la REGLE consultative (regle 6) : le marqueur et
+    le predicat `is_advisory` sont EPINGLES a leur source (#15976 -- le
+    selecteur du balayage en porte une copie INLINE), ils restent donc dans
+    l'organe. L'organe RESOUT la decision (les noms consultatifs) et la
+    rend au module sous forme de DONNEES : le module ne reconnait aucun
+    marqueur, il range les checks dans les quatre seaux.
     """
     return pr_gate_verdict.classify(
         checks,
         self_name,
-        advisory_jobs,
+        _advisory_names(checks, advisory_jobs),
         ok_conclusions=CONCLUSION_OK,
         bad_conclusions=CONCLUSION_BAD,
         unconcluded_conclusions=CONCLUSION_UNCONCLUDED,

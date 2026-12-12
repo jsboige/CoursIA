@@ -420,9 +420,28 @@ def test_le_module_ne_decide_pas_de_verdict_tout_seul():
 
 def test_le_module_est_pur_a_l_import():
     """Le module s'importe seul, sans l'organe et sans ses effets."""
-    assert pr_gate_verdict.ADVISORY_MARKER == "advisory"
     assert callable(pr_gate_verdict.classify)
     assert callable(pr_gate_verdict.verdict)
+
+
+def test_la_regle_consultative_reste_dans_l_organe():
+    """#15976 : la regle 6 est POSEE par l'organe, le module l'APPLIQUE.
+
+    Le selecteur du balayage (.github/workflows/pr-gate-stale-sweep.yml)
+    porte une COPIE INLINE du predicat, et un test epingle les DEUX
+    definitions l'une a l'autre (AST identique, marqueur identique). La
+    definition canonique est donc celle de l'organe : une seconde copie
+    dans le module serait un second predicat a maintenir en parallele --
+    exactement ce que #15976 refuse.
+    """
+    source_module = MODULE_PATH.read_text(encoding="utf-8")
+    assert "def is_advisory" not in source_module
+    assert "def is_advisory_name" not in source_module
+    assert "ADVISORY_MARKER =" not in source_module
+    # L'organe, lui, porte la definition ET le marqueur litteral.
+    assert pr_gate.ADVISORY_MARKER == "advisory"
+    assert pr_gate.is_advisory("CJK residue advisory") is True
+    assert pr_gate.is_advisory("Lean CI") is False
 
 
 if __name__ == "__main__":  # pragma: no cover
