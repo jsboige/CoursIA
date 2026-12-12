@@ -55,6 +55,7 @@ from freshness_attribution import (  # noqa: E402
     entrees_touchees,
     fichiers_propres,
     message,
+    texte_utf8,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -254,7 +255,7 @@ def main() -> int:
         verdict["base"] = args.base
 
     if args.json:
-        print(json.dumps(verdict, indent=1, ensure_ascii=False))
+        print(texte_utf8(json.dumps(verdict, indent=1, ensure_ascii=False)))
 
     if args.advisory:
         # Mode detecteur (#28841 tranche 2) : la derive est NOMMEE, jamais
