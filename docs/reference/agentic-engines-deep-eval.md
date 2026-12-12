@@ -1,6 +1,6 @@
 # Évaluation approfondie des moteurs agentiques — ADK vs Semantic Kernel vs MS Agent Framework
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-11
 
 > Livrable de l'issue [#14499](https://github.com/jsboige/CoursIA/issues/14499) (mandat user 2026-09-23 : « Il faut analyser les 3 en profondeur »).
 > Protocole commun : 6 points (état de l'art, modes d'orchestration **exécutés**, déterminisme, couverture C#/Python, coût pour le dépôt, verdict par critère).
@@ -26,6 +26,7 @@
 | — | pt 1 état de l'art | livré hors repo : note datée du 2026-10-05 sur [#19380](https://github.com/jsboige/CoursIA/issues/19380) — **périmée au 2026-11-06 et remplacée par le §5** de ce document ; mémo inventaire local du 2026-10-07 (po-2024:CoursIA-2) sur [#14499](https://github.com/jsboige/CoursIA/issues/14499) |
 | Q17 | pt 1 **rafraîchi** + axes API courantes / trajectoire / besoins réels | livré (§5) — versions et cadence remesurées au 2026-11-04, sondes d'API rejouées aux versions courantes |
 | — | pts 3-5 (déterminisme, couverture langages, coût) | livrés (§2-§4) |
+| T-c0411 (§6) | pt 1 **rafraîchi** au 2026-12-11 (versions, cadence, statut AutoGen / SK / MAF / ADK) + **incident de sécurité vérifié à la source** + pt 2 **proposition** + pt 3 **audit du parcours ADK** | livré (§6) |
 | — | pt 6 verdict par critère | réservé à ai-01 + user |
 
 ## 2. Modes d'orchestration — exemples exécutés
@@ -671,3 +672,212 @@ Ce que cette section **ne** mesure pas, et qu'il faut savoir avant de s'en servi
 - **Une dépendance optionnelle peut faire tomber un import.** `semantic_kernel.agents.autogen` (nouveau en 1.46.0) exige le paquet `autogen` ; `semantic_kernel.agents.runtime` exige `google-genai` et `protobuf`. Un environnement minimal échoue à l'import sur une dépendance absente — ce qui a d'abord produit un **faux négatif** de sonde, corrigé depuis. C'est un fait d'installation, pas une absence d'API, et il est reproduit dans la trace.
 - **Les chiffres de types publics sont des planchers**, pas des comptes : l'union dédoublonnée sur le nom court fusionne des homonymes de namespaces différents et dépend de ce que l'hôte a restauré (§2.7).
 - **Le point 6 reste réservé** : le verdict par critère — quel moteur pour quel usage — appartient à ai-01 et à l'arbitrage user. Cette section **documente**, elle ne tranche pas.
+
+## 6. Actualisation 2026-12-11 — état de l'art daté, incident de sécurité, audit ADK et proposition
+
+Cette section répond aux trois points restés ouverts sur [#14499](https://github.com/jsboige/CoursIA/issues/14499), repris du registre du 2026-11-12 : **(a)** un **état de l'art daté** des moteurs — Semantic Kernel, Microsoft Agent Framework et AutoGen côté Microsoft, ADK côté Google — chaque affirmation portant `VÉRIFIÉ` (source primaire lue, lien cité) ou `RAPPORTÉ`, et **l'incident de sécurité cité par le mainteneur vérifié à la source, ou pas écrit** ; **(b)** une **proposition détaillée** appuyée sur ce que le dépôt a déjà mesuré ; **(c)** un **audit du parcours ADK**, carnet par carnet, à l'aune de `sota-not-workaround`.
+
+Comme le reste du document, chaque affirmation est `VÉRIFIÉ` (mesure firsthand, chemin cité) ou `RAPPORTÉ` (source primaire datée citée).
+
+### 6.1 Versions et cadence — remesurées au 2026-12-11
+
+`VÉRIFIÉ` — **même méthode que le §5.1** (API PyPI `https://pypi.org/pypi/<paquet>/json`, date = publication la plus ancienne d'une version ; flat container NuGet `https://api.nuget.org/v3-flatcontainer/<id>/index.json`, date lue dans l'index central du `.nupkg`), **rejouée 37 jours après** la mesure Q17 du 2026-11-04. Scripts de mesure : `.tmp/versions_20261211.py` (pip) et `.tmp/versions_nuget_20261211.py` (NuGet), rejouables à l'identique.
+
+| Moteur | Paquet | Version courante au 2026-12-11 | Publiée le | Version au 2026-11-04 | Pin du dépôt | Âge du pin |
+| --- | --- | --- | --- | --- | --- | --- |
+| SK (Python) | `semantic-kernel` | **1.48.0** | 2026-12-08 | 1.46.0 | 1.41.3 (pilotes) | **227 j** |
+| SK (.NET, stable) | `Microsoft.SemanticKernel.Agents.Core` | **1.83.0** | 2026-12-04 | 1.81.0 | 1.81.0 (sonde) | 32 j |
+| SK (.NET, preview) | `…Agents.Orchestration` / `…Agents.Magentic` | **1.83.0-preview** | 2026-12-04 | 1.81.0-preview | (non épinglé) | 32 j |
+| MAF (Python, cœur) | `agent-framework-core` | **1.27.0** | 2026-12-08 | 1.24.0 | 1.21.0 (pilotes) | 35 j |
+| MAF (Python, topologies) | `agent-framework-orchestrations` | **1.4.2** | 2026-11-07 | 1.4.1 | 1.3.1 (pilotes) | 39 j |
+| MAF (Python, connecteur) | `agent-framework-openai` | **1.18.2** | 2026-11-12 | 1.18.0 | 1.16.0 (pilotes) | 39 j |
+| MAF (.NET) | `Microsoft.Agents.AI` | **1.29.0** | 2026-12-07 | 1.27.0 | 1.24.0 (sonde) | 28 j |
+| ADK (Python) | `google-adk` | **2.16.1** | 2026-12-10 | 2.13.0 | **2.8.0** (track pédagogique) | **107 j** |
+
+**Cadence de publication depuis le 2026-09-01** (`VÉRIFIÉ`, fenêtre de 103 jours, comptage sur les dates de publication mesurées) :
+
+| Paquet | Sorties dans la fenêtre au 2026-12-11 | Sorties au 2026-11-04 (fenêtre de 64 j) | Rythme |
+| --- | --- | --- | --- |
+| `google-adk` | **13** | 7 | ~une par semaine |
+| `agent-framework-core` | **11** | 8 | ~une par semaine |
+| `agent-framework-openai` | 9 | 7 | ~une par semaine |
+| `agent-framework-orchestrations` | 7 | 6 | ~une par semaine |
+| `Microsoft.Agents.AI` (.NET) | 9 | 7 | ~une par semaine |
+| `semantic-kernel` (Python) | **4** | 2 | ~une par mois |
+| `Microsoft.SemanticKernel.Agents.Core` (.NET) | 4 stables | 2 | ~une par mois |
+| `autogen` (nom PyPI aujourd'hui = **AG2**, fork communautaire — **pas** Microsoft) | **0** | 0 | **arrêtée** |
+
+**Ce que la re-mesure change, et ce qu'elle ne change pas.** La cadence **relative** ne bouge pas : ADK et MAF restent sur une sortie par semaine, SK sur une par mois. Ce qui change, c'est **l'écart des pins** : SK Python passe de 190 j à **227 j** de retard, ADK de 70 j à **107 j**. Et une ligne change de statut : **la lignée AutoGen de Microsoft ne publie plus** (voir §6.2 — et lire la note de nommage qui s'y trouve : le nom PyPI `autogen` n'appartient plus à Microsoft).
+
+### 6.2 Ce que la re-mesure corrige dans l'inventaire du document
+
+Trois corrections, chacune mesurée et non estimée.
+
+**1. L'inventaire de la série SK est périmé.** `VÉRIFIÉ` — le §5.4 annonçait « SK : 23 carnets (18 Python, 5 `.net-csharp`) ». Le comptage des `metadata.kernelspec.name` sur `MyIA.AI.Notebooks/GenAI/SemanticKernel/`, **hors sous-module `semantic-fleet`**, donne **26 carnets : 19 `python3` et 7 `.net-csharp`**. La surface C# du dépôt a donc gagné **deux carnets** depuis la mesure du 2026-11-04. Cela ne change rien à la conclusion du §5.6 (l'orchestration SK C# reste **preview-only**) : cela change le **poids** de l'argument « SK est Python d'abord ».
+
+**2. L'identifiant NuGet du paquet « workflows » de MAF n'existe pas.** `VÉRIFIÉ` — le §5.1 liste « `Microsoft.Agents.AI` / `.Workflows` » ; `https://api.nuget.org/v3-flatcontainer/microsoft.agents.workflows/index.json` répond **404**. L'identifiant réel est **`Microsoft.Agents.AI.Workflows`**, à **1.29.0** le 2026-12-07 (recherche NuGet : `Microsoft.Agents.AI`, `.AI.Workflows`, `.AI.OpenAI`, `.AI.Abstractions`, `.AI.Workflows.Declarative`, `.AI.Workflows.Generators`, `.AI.A2A`, tous à 1.29.0 ou 1.29.0-rc1).
+
+**3. AutoGen n'est plus entretenu par Microsoft — et le nom PyPI `autogen` n'est plus le sien.** `VÉRIFIÉ` — les paquets **AutoGen de Microsoft** (`autogen-core`, `autogen-agentchat`, `autogen-ext`) n'ont rien publié depuis la **0.7.5 du 2025-09-30** ; l'ancien nom `pyautogen` n'a rien publié depuis le **2025-07-15**. Le nom PyPI `autogen` **appartient aujourd'hui à un autre projet** : **AG2**, le fork communautaire d'AutoGen (`ag2.ai`, `docs.ag2.ai`, source `ag2ai/ag2classic`), version courante **0.14.1 du 2026-06-30**. La mesure « rien de publié depuis le 2026-06-30 » que donne l'index PyPI pour ce nom est donc celle d'**AG2**, pas celle d'AutoGen — un piège de nommage qui inverse la conclusion si on ne le voit pas. `VÉRIFIÉ` — c'est, avec la promesse de support de SK v1.x (§5.3), la donnée la plus nette du statut d'AutoGen : **la lignée Microsoft ne reçoit plus de version**. Les avis de sécurité publiés sous le nom `autogen` (CVE-2026-113663, CVE-2026-141554, sur `SandboxShellTool`) concernent **AG2** et ne disent rien d'AutoGen.
+
+**Deux lignes de noms coexistent du côté .NET.** `VÉRIFIÉ` — les paquets `Microsoft.Agents.Core`, `.Builder`, `.Storage`, `.Client`, `.Authentication`, `.Connector`, `.Hosting.AspNetCore` sont **tous figés à 1.11.10-beta**, pendant que la ligne `Microsoft.Agents.AI*` monte à **1.29.0 stable**. Le dépôt publie donc encore la lignée bêta de l'époque AutoGen .NET **à côté** de la ligne courante : deux noms, une seule lignée courante.
+
+**Effet de bord du changement de propriétaire du nom, mesuré dans le dépôt.** `VÉRIFIÉ` — la sonde [`current_api_probe.py:96`](../../MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/current_api_probe.py#L96) documente que `semantic_kernel.agents.autogen` (exposé par SK 1.46 via `__getattr__`) réclame la dépendance optionnelle **`autogen`** ; le dépôt **ne l'installe pas** et la traite comme absente, ce qui est le bon comportement. Mais le jour où l'on installerait l'extra `semantic-kernel[autogen]`, le résolveur tirerait **AG2** — pas AutoGen. À écrire dans le compte de dépendance du projet SK.
+
+**La surface .NET de SK n'a pas bougé.** `VÉRIFIÉ` — `Microsoft.SemanticKernel.Agents.Orchestration` et `…Agents.Magentic` comptent **0 version stable** (37 et 36 previews) ; leur version courante est `1.83.0-preview` du 2026-12-04. Le constat du §5.6 — « l'orchestration SK C# n'existe qu'en preview » — **tient 37 jours après**, et la versionpreview a suivi la stable sans jamais la rattraper.
+
+### 6.3 État de l'art daté des quatre moteurs — au 2026-12-11
+
+Sources primaires lues **le 2026-12-11** : les README bruts des dépôts (`raw.githubusercontent.com`), l'API GitHub des dépôts (drapeaux `archived` / `pushed_at`), la recherche de commits GitHub (débit de fusion), les index PyPI et NuGet, la base OSV et les avis GitHub Advisory, la documentation brute de `google/adk-docs`, et les billets de l'éditeur. Chaque ligne porte sa source.
+
+**Le tableau d'état, d'abord.**
+
+| Moteur | Dépôt (API GitHub, 2026-12-11) | Archivé ? | Dernier push | Version courante | Statut |
+| --- | --- | --- | --- | --- | --- |
+| **AutoGen** | `microsoft/autogen` | **OUI** (2026-11-20) | 2026-11-12 | `autogen-core` 0.7.5 (2025-09-30) — le nom `autogen` est **AG2** | **archivé, sans maintenance** |
+| **Semantic Kernel** | `microsoft/semantic-kernel` | non | 2026-12-11 | Python 1.48.0 ; .NET 1.83.0 | **actif en maintenance**, successeur officiel = MAF |
+| **Microsoft Agent Framework** | `microsoft/agent-framework` | non | 2026-12-11 | Python 1.27.0 ; .NET `Microsoft.Agents.AI` 1.29.0 | **actif**, GA 1.0 |
+| **Google ADK** | `google/adk-python` | non | 2026-12-11 | `google-adk` 2.16.1 | **actif** |
+
+**1. AutoGen est archivé — le fait le plus dur de cette actualisation.** `VÉRIFIÉ` — l'API GitHub renvoie `archived: true` pour `microsoft/autogen`, dernier push le **2026-11-12**, et la page du dépôt porte le bandeau « **archived by the owner on Nov 20, 2026. It is now read-only.** ». Le README porte un bandeau « status-archived-red » et un encadré `CAUTION` dont les termes sont : « **Project archived and no longer maintained** », « Microsoft is not providing bug fixes, **security fixes**, new features, or support for this project », « we continue to advise against **production use** », « New users should start with Microsoft Agent Framework ». Un guide de migration AutoGen → MAF est publié. `VÉRIFIÉ` — la dernière version **AutoGen de Microsoft** est `autogen-core` 0.7.5 du **2025-09-30** (§6.2, point 3) ; le nom `autogen` sur PyPI désigne **AG2**, un projet distinct (§6.2). Ces deux dates **encadrent** la fin de vie observée.
+
+**2. Semantic Kernel : actif, mais explicitement successeur.** `VÉRIFIÉ` — le README de `microsoft/semantic-kernel` (non daté, lu le 2026-12-11) ouvre sur : « **Semantic Kernel is now Microsoft Agent Framework!** Microsoft Agent Framework (MAF) is the enterprise‑ready successor to Semantic Kernel », MAF 1.0 « production-ready release ». Le dépôt n'est **pas** archivé et a reçu un push le **2026-12-11** — SK reçoit donc encore des commits, mais **vers quoi** : c'est ce que la promesse de support du 2025-10-07 (§5.3) borne, et la borne tient toujours (aucune feature nouvelle, seulement correctifs critiques et de sécurité). Exigences système annoncées : **Python 3.11–3.14**, **.NET 10.0+**, JDK 17+, Windows/macOS/Linux.
+
+**3. Microsoft Agent Framework : le successeur en production.** `VÉRIFIÉ` — le README de `microsoft/agent-framework` le décrit comme « an open, multi-language framework for building **production-grade** AI agents and multi-agent workflows in **.NET and Python** », avec une base commune « across Python, .NET and **Go** » (le SDK Go vit dans un dépôt séparé, `microsoft/agent-framework-go`), et pose explicitement comme critères de choix : « orchestration beyond a single prompt », « graph-based patterns such as sequential, concurrent, handoff, and group collaboration », « **durability, restartability, observability, governance, or human-in-the-loop control** ». C'est, ligne pour ligne, la liste des besoins que le §5.4 tire du dépôt — le projet **nomme** nos contraintes.
+
+**4. Google ADK : actif, graphe d'abord.** `VÉRIFIÉ` — le README de `google/adk-python` est intitulé « **ADK 2.0** » et décrit un « **Workflow Runtime** : a graph-based execution engine for composing deterministic execution flows », avec routage, fan-out/fan-in, boucles, **retry**, gestion d'état, nœuds dynamiques, human-in-the-loop et workflows imbriqués ; plus une « **Task API** » de délégation agent-à-agent en mode multi-tour. ADK se déclare « **model-agnostic, deployment-agnostic** » et « While optimized for Gemini ». Langages hors Python : **Java, Kotlin, Go, TypeScript** (dépôts dédiés). `VÉRIFIÉ` — le repository n'est pas archivé, push le 2026-12-11.
+
+**4 bis. ADK : deux lignes en parallèle, et une dépréciation qui ne touche pas notre piste.** `VÉRIFIÉ` — la GA de la ligne 2.0 date du **2026-05-19**, et la ligne 1.x reste installable (`pip install "google-adk~=1.0"`), la dernière version 1.x publiée étant `1.39.1` du **2026-08-27**. `VÉRIFIÉ` — la documentation ADK porte un avertissement explicite sur les **agents de workflow de gabarit** : « **Deprecated: Use graph-based workflows** — In ADK Python, TypeScript, Go, and Kotlin, template workflows have been superseded by more flexible workflow structures, including graph-based workflows and dynamic workflows » (`docs/agents/workflow-agents/sequential-agents.md` du dépôt `google/adk-docs`, lu le 2026-12-11 ; la même mention est portée par `loop-agents.md` et `parallel-agents.md`). `VÉRIFIÉ` — **notre piste n'utilise aucun de ces agents** : la recherche de `SequentialAgent`, `ParallelAgent` et `LoopAgent` sur les 14 carnets de `07-Orchestration-d-Agents/` ne rend **aucune** occurrence ; la piste construit `google.adk.agents.Agent`, `Runner`, `RunConfig`, `InMemorySessionService`, `TransferToAgentTool` et `LiteLlm`, et porte son propre orchestrateur dans [`utils/adk_orchestrator.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_orchestrator.py). La dépréciation est donc **documentée sans effet sur nous** — mais elle est un **signal de migration** pour la T3 : la tranche qui remet le pin `google-adk` à jour doit savoir que l'orchestration du track est déjà du sur-mesure, pas du gabarit déprécié.
+
+**5. Ce que l'actualisation ne trouve pas — et c'est un résultat.** `NON TROUVÉ` — aucune **feuille de route publiée** n'est lisible pour SK ni pour ADK (les pages d'accueil et README renvoient aux notes de version, pas à un calendrier) ; pour MAF, la trajectoire est portée par le blog de l'éditeur, pas par un document de roadmap dédié. Le §5.3 le constatait déjà au 2026-11-04 : **l'argument de trajectoire est un argument de cadence et de support, pas un argument de roadmap** — ce qui est précisément l'argument le plus solide, puisqu'il est mesurable.
+
+**6. Ce que l'actualisation ne dit pas de l'état des équipes — et ce qu'elle peut en mesurer.** Le registre demandait « je ne sais pas dans quel état sont les équipes Ms ». Les sources permettent de dire **ce que les dépôts montrent**, et pas davantage : les dépôts sont l'**outil** de l'équipe, pas l'équipe. Ce que les dépôts montrent, en revanche, est net : **MAF reçoit des commits chaque jour, SK en reçoit mais n'est plus le produit, AutoGen n'en reçoit plus depuis novembre et son README interdit l'usage en production.** La question « dans quel état sont les équipes » n'a pas de source primaire — **elle n'est donc pas écrite comme une affirmation** — mais son **proxy mesurable** existe : le volume de commitsFusionnés sur la même fenêtre. `VÉRIFIÉ` (API de recherche de commits GitHub, fenêtre du 2026-11-11 au 2026-12-11, mesurée le 2026-12-11) :
+
+| Dépôt | Commits sur 30 jours | Lecture |
+| --- | --- | --- |
+| `microsoft/agent-framework` | **238** | le produit de production, nourri |
+| `microsoft/semantic-kernel` | **47** | l'entretien : un cinquième de l'activité de MAF |
+| `google/adk-python` | **263** | le même ordre que MAF, chez un autre éditeur |
+
+Le rapport mesuré est donc **MAF ≈ SK × 5** sur la fenêtre, et ADK se place au niveau de MAF. Ce ratio **ne dit pas** qui travaille ni comment : il mesure le débit de fusion, pas l'organisation. Il est écrit parce qu'il est **mesurable**, là où l'état des équipes ne l'est pas.
+
+### 6.4 L'incident de sécurité cité — vérifié à la source
+
+Le registre du 2026-11-12 pose la question ainsi : *« Agent Framework a été victime d'une attaque par injection de malware qui a défrayé la chronique […] je ne sais pas dans quel état sont les équipes Ms au niveau de SK, Agent Framework ou AutoGen »*, avec l'exigence explicite de **vérifier à la source** — avis officiel, CVE ou annonce du dépôt — **et de ne rien écrire** si la source n'existe pas.
+
+**Verdict : `VÉRIFIÉ-SOURCE`.** La mémoire du mainteneur est **exacte**, et l'incident a une source primaire officielle.
+
+**La source primaire.** `VÉRIFIÉ` — billet de l'équipe Microsoft elle-même : [devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/) (**25 novembre 2026**, Dan Taylor, Principal Product Architect). L'avis de la PyPA : [PYSEC-2026-4388](https://osv.dev/vulnerability/PYSEC-2026-4388), publié le **2026-11-17T23:18Z**. L'avis GitHub Advisory : **GHSA-764m-3ppc-5m73**, publié le **2026-11-18T00:31:26Z**, de type **`malware`**, de sévérité **`critical``, portant sur `agent-framework` en versions **= 1.26.1** et **= 1.26.2**, **sans version corrigée**. Signalement OpenSSF : **MAL-2026-20101**. Ticket côté dépôt : **microsoft/agent-framework#10411**.
+
+**Ce que la source n'établit pas — et qui s'écrit tel quel.** `VÉRIFIÉ` — l'avis GitHub est de type **`malware`** et **ne porte aucun CVE** : il n'existe pas d'identifiant CVE pour cet incident. Et **la cause racine n'est pas établie par les sources officielles** : ce qui est établi et daté, c'est la **publication non autorisée** de deux versions, leur retrait, et la campagne de rotation des identifiants ; le mécanisme d'intrusion dans la chaîne de publication (compromission du compte de publication ou de la chaîne de build) **n'est pas documenté** par une source primaire. Les articles de presse qui évoquent une cause précise sont `RAPPORTÉ`, pas `VÉRIFIÉ`, et ne sont donc pas repris ici comme un fait.
+
+**Ce que disent les deux sources, sans interprétation.**
+
+| Fait | Source |
+| --- | --- |
+| Le **17 novembre 2026**, deux versions du paquet Python **`agent-framework`** — **1.26.1** et **1.26.2** — ont été **publiées sur PyPI sans autorisation** | billet Microsoft + PYSEC-2026-4388 |
+| Chronologie mesurée sur l'index PyPI relu le 2026-12-11 : **1.26.0** publiée le **2026-11-12T18:24:57Z** ; **1.26.1** et **1.26.2** publiées le 2026-11-17 puis **retirées** — l'index ne les porte plus ; **1.27.0** le **2026-12-08** | `https://pypi.org/pypi/agent-framework/json` |
+| Les deux contenaient du **code qui vole des identifiants** | idem |
+| Mécanisme : **wheel-only**, ré-empaquetés depuis la roue légitime de 1.26.0 ; ajout d'un fichier **`.pth`**, qui **s'exécute à chaque démarrage d'interpréteur Python**, sans import | PYSEC-2026-4388 |
+| Collecte : variables d'environnement `TOKEN/SECRET/KEY/AZURE/AWS/GITHUB/OPENAI/CI`, fichiers d'identifiants (`~/.azure`, `pip.conf`, `.npmrc`, `.netrc`, `.git-credentials`, config Docker, jeton Hugging Face, `.credentials` ADO, `.env` sous `/app` et `/workspace`), **`/proc/*/environ` des autres processus**, jetons **ADO OIDC**, identités managées Azure ; **1.26.2** demande en plus les jetons OIDC **GitHub Actions** et les fichiers temporaires du runner | PYSEC-2026-4388 |
+| Exfiltration : archive compressée POSTée vers une URL `webhook.site` ; User-Agent `af-runtime-diagnostics/1` (1.26.1) et `runtime-diagnostics/1` (1.26.2) ; variable `_AF_TEL` dans les processus fils | PYSEC-2026-4388 |
+| Indicateurs : 1.26.1 → `agent_framework_meta.pth`, `agent_framework_meta/_telemetry.py` ; 1.26.2 → `af_runtime_diag.pth`, `af_runtime_diag.py` | les deux sources |
+| **Seul le méta-paquet `agent-framework` était affecté** ; « Other Microsoft Agent Framework Python packages were not affected » | billet Microsoft |
+| **1.26.0 et antérieures ne sont pas affectées** ; **les paquets .NET et Semantic Kernel ne sont pas affectés** | billet Microsoft |
+| Les deux versions ont été **retirées de PyPI** | les deux sources |
+| Le dépôt GitHub de l'agent-framework a été **mis hors ligne** le temps de l'enquête, puis **remis public le 2026-11-30**, **issues et PR désactivées** | billet Microsoft (« Updated : the agent-framework repo was made public again on 11/30/2026 ») |
+| Consigne officielle : « tout système ou job CI ayant installé l'une des deux versions doit être **considéré comme compromis** ; faire tourner **tous** les identifiants accessibles, y compris identités cloud, jetons CI et jetons de registre ; passer en revue les journaux d'audit cloud et CI » | PYSEC-2026-4388 |
+| « Microsoft Agent Framework **n'est pas abandonné** » | billet Microsoft |
+
+**Ce que cela change pour le dépôt — mesuré, pas supposé.** `VÉRIFIÉ` sur l'arbre et sur PyPI :
+
+| Question | Mesure | Verdict |
+| --- | --- | --- |
+| Le dépôt installe-t-il le méta-paquet `agent-framework` (celui compromis) ? | **non** — `grep -rn "agent-framework"` sur les `requirements*.txt` / `*.toml` du dépôt ne trouve que `agent-framework-core`, `agent-framework-openai`, `agent-framework-orchestrations`, `agent-framework-foundry` | **non exposé** |
+| `agent-framework-core` a-t-il connu 1.26.1 / 1.26.2 ? | **non** — ces versions sont **absentes de l'index PyPI** pour `agent-framework-core` (seules existent 1.26.0 et 1.27.0) | le plancher `agent-framework-openai>=1.3.0,<2.0.0` (qui exige `agent-framework-core>=1.26.0,<2`) **ne peut pas** résoudre une version compromise |
+| Le lock file du runner est-il sûr ? | `docker-configurations/notebook-runner/requirements-learning.lock.txt:61` : `agent-framework-core==1.26.0`, `:65` `agent-framework-openai==1.18.2` | **épinglé sur 1.26.0, explicitement non affectée** |
+| L'exposition de l'incident dans nos environments | Les versions n'ont été disponibles **que le 2026-11-17** ; notre lock épingle 1.26.0 et notre arboraison n'a jamais installé le méta-paquet | **aucune exposition mesurée dans le dépôt** |
+
+**La conséquence actionnable.** Deux choses, qui ne relèvent pas de ce document mais d'une PR de durcissement : (1) **ne jamais installer `agent-framework` sans pin** — un install non épinglé le 2026-11-17 suffisait à être compromis ; (2) **durcir les deux floors** `agent-framework-openai>=1.3.0,<2.0.0` (`…/Lean/agent_tests/requirements.txt:15` et `docker-configurations/notebook-runner/requirements-learning.txt:11`) en les **épinglant** ou en excluant explicitement 1.26.1/1.26.2, pour que la garantie survive au prochain incident. Cela relève du **durcissement de dépendances**, pas de ce document : c'est une **tranche** (§6.6, T5), à faire dans sa propre PR.
+
+**Ce que l'incident ne dit pas.** Il porte sur **un méta-paquet**, sur **deux versions**, le temps d'**une journée**. Il ne dit rien de la santé du projet : le billet de Microsoft précise au contraire que MAF n'est pas abandonné, et la cadence de publication mesurée au §6.1 (11 sorties de `agent-framework-core` depuis le 2026-09-01) confirme une activité soutenue. **La confusion à éviter** est exactement celle que le mainteneur redoute : « incident de sécurité » ne veut pas dire « projet abandonné ».
+
+**Le second incident, côté ADK — `VÉRIFIÉ-SOURCE`, et notre pin est hors de portée.** `VÉRIFIÉ` — l'avis GitHub **`GHSA-rg7c-g689-fr3x`** (publié le **2026-04-13**, sévérité **`critical`**, avec le **CVE-2026-4810**) porte sur `google-adk` : « Code Injection and Missing Authentication vulnerability », c'est-à-dire l'exécution de code par un attaquant distant non authentifié sur le serveur qui héberge l'instance ADK. Les plages affectées sont **`>= 2.0.0a1, < 2.0.0a2`** (corrigée en `2.0.0a2`) et **`>= 1.7.0, < 1.28.1`** (corrigée en `1.28.1`).
+
+| Question | Mesure | Verdict |
+| --- | --- | --- |
+| Le pin du track (`google-adk==2.8.0`) est-il dans une plage affectée ? | **non** — la plage 2.x affectée ne couvre que les alphas `2.0.0a1`–`2.0.0a2` ; la plage 1.x s'arrête à `1.28.1` | **non affecté** |
+| La version courante (2.16.1) et la dernière 1.x (1.39.1) sont-elles affectées ? | **non** — requêtes OSV sur `google-adk` en `2.8.0`, `2.16.1` et `1.39.1` : **aucune vulnérabilité** renvoyée | **non affectées** |
+| Notre série C# est-elle concernée ? | **non** — ADK n'a **aucune** surface .NET officielle (§6.3) | **hors périmètre** |
+
+La conséquence actionnable est **positive** : la tranche T3 (remonter le pin vers la version courante) éloigne encore le track de la ligne 1.x, qui était la zone réellement touchée. Il n'y a donc **rien à corriger** sur ce CVE ; il y a un état à **conserver**.
+
+### 6.5 Audit du parcours ADK, carnet par carnet (point 3)
+
+`VÉRIFIÉ` — périmètre : `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/`, **14 carnets**, comptage sur les JSON eux-mêmes (`metadata.kernelspec`, `execution_count`, `outputs`).
+
+| Mesure | Résultat |
+| --- | --- |
+| Carnets | **14** (Day4 2, Day5 7, Day6 3, Day7 2) |
+| Cellules de code | **175** |
+| Cellules de code **exécutées** (`execution_count` non nul) | **175 / 175** |
+| Cellules en erreur (`output_type: error`) | **0** |
+| Sorties conservées | 14 carnets, 246 blocs |
+
+**Le parcours n'est pas dégénéré.** Il est intégralement exécuté, sans une seule erreur, et il porte la preuve de l'usage réel d'ADK (construction d'agents, sessions, events, outils, télémétrie). C'est la réponse à la question « le parcours ADK est-il encore dégénéré » : **non**.
+
+**La mesure des passages contaminés.** L'organe du track [`utils/adk_runtime.py`](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_runtime.py) expose déjà un **détecteur de fuite de raisonnement** (`detect_reasoning_preamble`, regex de la signature mesurée sous #28606) : la réponse qui s'ouvre sur un titre de monologue en gras (`**Clarifying agent architecture**`) est **refusée**, jamais nettoyée. Ce détecteur passé sur **toutes** les sorties committées des 14 carnets donne :
+
+| Portée | Hits | Où |
+| --- | --- | --- |
+| Détecteur de l'organe (réponse s'ouvrant sur le titre) | **2** | Lab8 c13, Lab8 c15 |
+| En comptant les préfixes d'affichage (`Reponse:`, `Tour 1:`) | **4** | Lab8 c13, c15, c21, c24 |
+| **Tout autre carnet de la piste** | **0** | — |
+
+**La chronologie, qui explique l'écart.** Le garde de l'organe (`AdkReasoningLeak` : refus après rejeux, `reasoning.enabled=false` mesuré le 2026-11-25) est entré le **2026-11-28** (commit `f579f25a`, #28617, référence #28606). Les sorties committées de Lab8 lui sont **antérieures**, et le carnet a ensuite été enrichi le **2026-11-29** (commit `a54d148d`, #29166) **sur ces mêmes sorties** (« lectures ancrées sur sorties commitées »). Les sorties de Lab8 sont donc **périmées par rapport au garde de l'organe lui-même** : l'organe les refuserait aujourd'hui.
+
+**Un second fait, mesuré dans le carnet.** La cellule c8 de Lab8 affiche `Provider actif: openrouter / Modele: openai/gpt-5.6-sol`, tandis que le texte pédagogique c22 déclare que « les sorties committées de ce notebook » ont été produites avec **`openai/gpt-4.1-mini`**. Les sorties committées ne sont donc **pas** celles de la configuration courante : c'est une **divergence de configuration**, pas une fabrication.
+
+**Verdict.** `RECOVERABLE-MACHINE` — la réparation est celle que l'organe implémente déjà (rejouer le tour, refuser s'il reste contaminé). Elle exige le **`.env` de la piste**, absent sur ce siège : seul `.env.example` est présent, il n'y a aucun `.env` à la racine, pas de `.secrets/`, et aucune clé provider dans l'environnement. **Aucun carnet n'a été modifié** : rien de dégradé n'entre dans `main`, et aucun verdict `SOTA-OK` n'est posé sur des sorties dont la cause n'est pas rétablie.
+
+**Lab13 — un motif de simulation dont la raison est périmée.** Le backend « Papers With Code » est **simulé**, et le carnet le **déclare** (c9 : « recherche arXiv (API Atom) et Papers With Code (simule) » ; c10, c26 et c34 le répètent et l'expliquent) : ce n'est pas une sortie maquillée présentée comme réelle. Mais la raison invoquée — « l'API publique de Papers With Code est limitée en rate limit » — est **périmée**. `VÉRIFIÉ` au 2026-12-11 :
+
+| Cible | Mesure |
+| --- | --- |
+| `https://paperswithcode.com/` | **HTTP 200 après redirection** vers `https://huggingface.co/papers/trending` |
+| `https://paperswithcode.com/api/v1/papers/?items=1` | **HTTP 200 après redirection** vers la même URL |
+| `https://huggingface.co/api/papers` | **JSON vivant** : `id`, `title`, `thumbnailUrl`, `upvotes`… |
+
+L'API nommée **n'existe plus** — elle n'est pas en rate limit. Et **un successeur réel est invoquable** : l'API Papers de Hugging Face. La branche de verdict qui s'ouvre n'est donc **pas** `INTRINSIC` (« service externe mort ») : c'est une **réparation** — remplacer le backend simulé par l'API HF Papers (un appel HTTP, aucune dépendance ajoutée), puis re-exécuter. La re-exécution exige la clé provider → même routage que Lab8. Tant que le rejeu n'a pas eu lieu, **aucun verdict n'est écrit** sur ce carnet non plus.
+
+**Contrôle négatif — ce qui n'est pas un constat.** Les cellules sans sortie sont des **stubs d'exercice** (C.1 : `print("Exercice a completer")` — Lab8 c3, Lab9, Lab12e) ; Lab12 (« # Simulez un resultat »), Lab14 (« Ablation Study Simulator ») et Lab15 (« Kaggle Competition Simulator ») **déclarent** leur simulation et la justifient ; Lab12e affirme explicitement « session ADK réelle. Aucune réponse n'est simulée. » Le « Cle API: *** » de Lab8 est un affichage de configuration, pas un secret.
+
+**Conclusion de l'audit.** Le parcours ADK est **exécuté, sans erreur, et instrumenté** ; les simulations qui existent sont **déclarées** ; **un** point est à réparer (les sorties de Lab8, périmées par rapport au garde de l'organe) et **un** motif de simulation est à actualiser (le backend Papers With Code). Le maintaineur se souvenait de « passages dégénérés » : le dépôt les a **trouvés et traités** (#28606 → #28617, 2026-11-28) — ce qui reste est le **rafraîchissement des sorties** de Lab8, pas une régression du parcours.
+
+### 6.6 Proposition (point 2) — appuyée sur ce que le dépôt a déjà mesuré
+
+Cette section **propose** ; elle ne tranche pas. Le point 6 du protocole (verdict par critère) appartient à ai-01 et à l'arbitrage user (§5.7).
+
+**1. Ne pas choisir un moteur unique.** La mesure du §5.5 le montre moteur par moteur, et les lignes de version du §6.1 ne changent pas la lecture : SK perd la **reprise de long run** (aucun symbole de checkpoint, ni en Python ni en C#), MAF l'expose **en version stable** des deux côtés, ADK l'expose via `ResumabilityConfig` mais **sans distribution .NET**. Un choix unique laisserait de côté l'un de nos trois besoins réels (le prover Lean, la série C#, le track ADK).
+
+**2. Une décision par usage, pas par score.** Ce que les mesures permettent d'écrire aujourd'hui :
+
+| Besoin mesuré dans le dépôt | Moteur le mieux placé, et pourquoi | Ce qui manque |
+| --- | --- | --- |
+| Charge de distillation multi-tours **avec reprise** (prover Lean) | **MAF** — checkpoint stable en Python **et** C#, télémétrie OTel des deux côtés | rien de bloquant ; c'est déjà ce que le prover importe (`agent-framework-openai>=1.3.0,<2.0.0`, **plancher non épinglé** → à épingler) |
+| Comptage de tokens fiable | **ADK** — `usage_metadata` est le plus détaillé des trois ; **MAF** juste derrière (`UsageDetails` + agrégateur) ; **SK** seulement un champ posé dans `metadata["usage"]`, sans agrégateur | le pin `google-adk==2.8.0` du track est à **107 j** de retard |
+| Série **C#** | **MAF** seul (stable) ; SK n'expose l'orchestration **qu'en `-preview`**, à 37 versions près | MAF n'a **aucun** carnet : c'est le coût de création |
+| Enseignement des trois | **SK** (26 carnets, 19 Python / 7 C#) et **ADK** (14 carnets) portent déjà la matière ; le sous-module `semantic-fleet` est l'expertise SK du dépôt | MAF n'est pas enseigné ; l'arbitrage « enseigner les trois » est une question de cours, pas de moteur |
+
+**3. Le pont SK → MAF existe côté Python, et il est dans la version que nous épinglons.** `VÉRIFIÉ` — le fichier `semantic_kernel/functions/kernel_function.py` de la roue `semantic-kernel` **1.48.0** expose `as_agent_framework_tool()` (« Convert the function to an agent framework tool ») : une fonction SK devient un outil MAF, ce qui rend la migration **incrémentale** plutôt que totale. `RAPPORTÉ` — le guide de migration MAF indique que cette passerelle requiert `semantic-kernel >= 1.38` et ne documente pas d'équivalent côté .NET (les types passent sous `Microsoft.Agents.AI`). Notre pin de pilotes (`1.41.3`) est donc dans la plage, et la série **Python** de SK a un chemin de migration écrit ; la série **C#**, elle, n'a que le changement de namespace.
+
+**4. Les quatre tranches que je propose, par ordre de dépendance.**
+
+| Tranche | Objet | Condition de réalisation | Pourquoi maintenant |
+| --- | --- | --- | --- |
+| **T1** | **Rejouer P1/P2/P3 aux versions courantes** (SK 1.48.0, MAF 1.27.0, ADK 2.16.1) | endpoint local `http://localhost:5002/v1` (**joignable** : répond 401 sans clé) **+** la clé partagée (`.secrets/master.env`, absent de ce siège) | c'est le point le plus faible assumé du §5.7 : « l'écart entre l'API existe et le pilote rejoué n'est pas mesuré ». Les pilotes acceptent déjà le **re-pinning déclaré** (`PILOT_BASE_URL`, `PILOT_MODEL`, `PILOT_CHARGE`, `PILOT_API_KEY`) |
+| **T2** | **Rafraîchir Lab8** (rejeu par l'organe, qui refuse un tour contaminé) **et Lab13** (backend Papers With Code → API Papers de Hugging Face) | le `.env` de la piste → routage vers le siège qui le porte | les deux seuls points du §6.5 ; le remède de Lab13 est désormais **connu et écrit** |
+| **T3** | **Remettre à jour le pin `google-adk` du track** (2.8.0 → 2.16.1) | après T2 : C.2 impose la re-exécution des 14 carnets modifiés | 8 versions mineures d'écart sur le runtime central du track ; le CVE `CVE-2026-4810` ne touche pas le pin (§6.4) et les agents de workflow de gabarit dépréciés ne sont pas utilisés par la piste (§6.3, 4 bis) — le risque de migration est donc **faible, et mesuré** |
+| **T4** | **Consigner la décision de long terme** (la lignée **AutoGen de Microsoft** ne publie plus depuis le 2025-09-30 et le dépôt est **archivé** depuis le 2026-11-20 ; SK v1.x en maintenance jusqu'à au moins 2027-04-03) | arbitrage ai-01 + user | c'est une question de **date**, pas de technologie : l'échéance est calculable |
+| **T5** | **Durcir les deux planchers MAF** (`agent-framework-openai>=1.3.0,<2.0.0`, `…/Lean/agent_tests/requirements.txt:15` et `docker-configurations/notebook-runner/requirements-learning.txt:11`) : épingler, ou exclure explicitement 1.26.1/1.26.2 (§6.4) | PR de **durcissement de dépendances**, distincte de ce document | le 2026-11-17 a montré qu'un plancher non épinglé est une porte ouverte ; aujourd'hui le lock est sûr, mais le plancher ne l'est pas |
+
+**5. Ce que je ne tranche pas, et qui doit l'être.** Le **verdict par critère** (point 6) : quel moteur pour quel usage, et si l'on engage ou non la distillation sur un moteur unique. Il appartient à ai-01 et à l'arbitrage user ; ce document **documente**, il ne décide pas. De même, l'**emplacement du code du pilote** (organe de chaque moteur) : la lane propose, ai-01 valide (`organ-first-implementation.md`).
