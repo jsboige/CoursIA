@@ -1,7 +1,7 @@
 - name: "Complexity-08d Independance Prouvee BusyBeaver Covering"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Aucun moteur externe n'est sautable ici : le sujet EST le calcul elementaire (combinatoire entiere exacte, table de verite de la conjonction, comparaison de deux constantes flottantes). Il n'existe ni solveur ni bibliotheque dont la substitution aurait un sens, et les deux cotes recalculent depuis zero, bibliotheque standard seule."

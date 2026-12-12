@@ -42,19 +42,30 @@ Usage
     # Auto-test (controles positifs/negatifs, aucun depot requis)
     python check_prose_walls.py --self-test
 
-Le registre CI l'enregistre en **conseil non bloquant** : le verdict est
-publie (le census est un inventaire, pas une faute de la PR), il ne rougit
-jamais une PR.
+    # Delta d'une PR : base contre tete, carnets touches seulement
+    python check_prose_walls.py --delta --json --base origin/main --head <tete>
+
+Le mode ``--delta`` rend 1 quand la tete ajoute une inversion de strates (un titre
+d'annexe ou d'approfondissement suivi d'un titre principal ; issue #31420, Epic
+#31411), 0 sinon, 2 quand la mesure est impossible. Une inversion heritee de la
+base n'est pas imputee a la PR.
+
+Les deux gardes du registre CI l'enregistrent en **conseil non bloquant** : le
+verdict est publie (le census est un inventaire, le delta de strates un signal a
+relire, ni l'un ni l'autre une faute etablie de la PR), il ne rougit jamais une
+PR.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -93,6 +104,8 @@ class NotebookStats:
     n_cells: int = 0
     total_chars: int = 0
     walls: int = 0
+    strata_headings: list[dict] = field(default_factory=list)
+    strata_inversions: list[dict] = field(default_factory=list)
     first_image_frac: float | None = None  # None = aucune image
 
     @property
@@ -147,6 +160,8 @@ def measure_notebook(nb_path: Path, rel: Path, min_wall_chars: int) -> NotebookS
     cells = nb.get("cells", [])
     stats.read = True
     stats.n_cells = len(cells)
+    stats.strata_headings = strata(cells)
+    stats.strata_inversions = strata_inversions(stats.strata_headings)
 
     sources = [_cell_source(c) for c in cells]
     stats.total_chars = sum(len(s) for s in sources)
@@ -251,6 +266,10 @@ def census(
         "no_image": no_image,
         "three_criteria": len(three),
         "three_criteria_notebooks": sorted(three),
+        "strata_marked_notebooks": sum(bool(s.strata_headings) for s in read),
+        "strata_unmarked_notebooks": sum(not s.strata_headings for s in read),
+        "strata_inverted_notebooks": sorted(s.path for s in read if s.strata_inversions),
+        "strata_inversions": sum(len(s.strata_inversions) for s in read),
     }
 
 
@@ -341,12 +360,136 @@ def self_test() -> int:
     return 0 if ok else 1
 
 
+def strata(cells: list[dict]) -> list[dict]:
+    """Repère les titres explicites, sans inférer la difficulté du contenu."""
+    headings = []
+    pattern = re.compile(r"^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
+    section_stack: list[tuple[int, str]] = []
+    for index, cell in enumerate(cells):
+        if cell.get("cell_type") != "markdown":
+            continue
+        fenced = False
+        for line in _cell_source(cell).splitlines():
+            if re.match(r"^\s*(```|~~~)", line):
+                fenced = not fenced
+                continue
+            match = pattern.match(line) if not fenced else None
+            if not match:
+                continue
+            level = len(match.group(1))
+            while section_stack and section_stack[-1][0] >= level:
+                section_stack.pop()
+            title = match.group(2)
+            if re.search(r"\bannex(?:e|es)\b", title, re.IGNORECASE):
+                kind = "annexe"
+            elif re.search(r"\bapprofondissement\w*\b", title, re.IGNORECASE):
+                kind = "approfondissement"
+            elif re.search(r"\b(introduction|r[eé]sultat\w*)\b", title, re.IGNORECASE):
+                kind = "principal"
+            else:
+                kind = "other"
+            parent_is_late = any(kind in {"annexe", "approfondissement"}
+                                 for _, kind in section_stack)
+            section_stack.append((level, kind))
+            if kind == "other" or (kind == "principal" and parent_is_late):
+                continue
+            headings.append({"title": title, "kind": kind, "cell": index,
+                             "position": index / max(len(cells), 1)})
+    return headings
+
+
+def strata_inversions(headings: list[dict]) -> list[dict]:
+    """Signale une strate explicitement tardive suivie d'une strate principale."""
+    ranks = {"principal": 0, "approfondissement": 1, "annexe": 2}
+    return [{"before": a["title"], "after": b["title"]}
+            for i, a in enumerate(headings) for b in headings[i + 1:]
+            if ranks[a["kind"]] > ranks[b["kind"]]]
+
+
+def _git(root: Path, *args: str) -> bytes:
+    """Lit Git sans interprétation par un shell."""
+    return subprocess.run(["git", *args], cwd=root, check=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+
+
+def _revision_stats(root: Path, ref: str, path: str, present: bool,
+                    min_wall_chars: int) -> dict | None:
+    """Mesure un blob existant ; une absence attestée reste distincte d'une erreur."""
+    if not present:
+        return None
+    nb = json.loads(_git(root, "show", f"{ref}:{path}"))
+    cells = nb["cells"]
+    sources = [_cell_source(c) for c in cells]
+    total = sum(map(len, sources)) or 1
+    cumulative = 0
+    image = None
+    for cell, source in zip(cells, sources):
+        if _cell_has_image(cell):
+            image = cumulative / total
+            break
+        cumulative += len(source)
+    headings = strata(cells)
+    return {"walls": sum(_is_wall(s, min_wall_chars) for c, s in zip(cells, sources)
+                         if c.get("cell_type") == "markdown"),
+            "first_image_frac": image, "strata": headings,
+            "inversions": strata_inversions(headings)}
+
+
+def delta(root: Path, base: str, head: str, min_wall_chars: int) -> dict:
+    """Compare les blobs du diff, y compris les ajouts et suppressions."""
+    merge_base = _git(root, "merge-base", base, head).decode().strip()
+    raw = _git(root, "diff", "--name-status", "--no-renames", "-z",
+               merge_base, head, "--", "*.ipynb").decode("utf-8").split("\0")
+    results = []
+    for status, path in zip(raw[0::2], raw[1::2]):
+        if not path:
+            continue
+        before = _revision_stats(root, merge_base, path, status != "A", min_wall_chars)
+        after = _revision_stats(root, head, path, status != "D", min_wall_chars)
+        movements = []
+        if before is not None and after is not None:
+            remaining = list(after["strata"])
+            for old in before["strata"]:
+                match = next((h for h in remaining if h["title"] == old["title"]
+                              and h["kind"] == old["kind"]), None)
+                if match is not None:
+                    remaining.remove(match)
+                    movements.append({"title": old["title"], "kind": old["kind"],
+                                      "before": old["position"], "after": match["position"]})
+        change = None
+        if before is not None and after is not None:
+            old_image, new_image = before["first_image_frac"], after["first_image_frac"]
+            change = {"walls": after["walls"] - before["walls"],
+                      "first_image": (new_image - old_image
+                                      if old_image is not None and new_image is not None
+                                      else None),
+                      "inversions": len(after["inversions"]) - len(before["inversions"])}
+        def inversion_counts(stats: dict | None) -> Counter:
+            if stats is None:
+                return Counter()
+            return Counter((item["before"], item["after"]) for item in stats["inversions"])
+
+        added_inversions = inversion_counts(after) - inversion_counts(before)
+        regressions = ["strata_order"] if added_inversions else []
+        results.append({"path": path, "status": status, "before": before,
+                        "after": after, "change": change, "movements": movements,
+                        "regressions": regressions,
+                        "added_inversions": [{"before": a, "after": b, "count": n}
+                                             for (a, b), n in added_inversions.items()]})
+    return {"base": merge_base, "head": head,
+            "strata_regression": any(item["regressions"] for item in results),
+            "notebooks": results}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--all", action="store_true", help="census du depot (fichiers suivis)")
     mode.add_argument("--root", type=Path, default=None, help="census d'un sous-arbre (sans git)")
     mode.add_argument("--self-test", action="store_true", help="controles positifs/negatifs")
+    mode.add_argument("--delta", action="store_true", help="compare les carnets touches")
+    ap.add_argument("--base", default=os.environ.get("FAST_LANE_BASE", "origin/main"))
+    ap.add_argument("--head", default=os.environ.get("FAST_LANE_HEAD_SHA", "HEAD"))
     ap.add_argument("--json", action="store_true", help="sortie JSON")
     ap.add_argument("--min-wall-chars", type=int, default=DEFAULT_MIN_WALL_CHARS)
     ap.add_argument("--min-cells", type=int, default=DEFAULT_MIN_CELLS)
@@ -356,6 +499,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.self_test:
         return self_test()
+    if args.delta:
+        try:
+            out = delta(_REPO_ROOT, args.base, args.head, args.min_wall_chars)
+        except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"delta non mesuré : {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 1 if out["strata_regression"] else 0
 
     if args.root is not None:
         root = args.root

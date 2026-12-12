@@ -118,7 +118,10 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
     Deux invariants sont verifiables, et deux seulement :
 
     - l'**equite** du 16/11 : aucune issue deja visitée ne passe devant une
-      issue jamais visitée (temoins : les positions fautives) ;
+      issue jamais visitée (temoins : les positions fautives) -- **hors les
+      claims de la lane et la classe marathon**, exempts par l'arbitrage du
+      coordinateur du 10/12 (#28831) : ces deux classes sont des choix de
+      conception ecrits, le rapport les nomme toujours avec leurs effectifs ;
     - la **consolidation** (I7) : posee en premier dans le bonus, elle ne se
       fait pas distancer par les non-consolidations de la meme classe de
       visite (temoins : les paires fautives).
@@ -144,16 +147,25 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
     marathons = sorted(e.numero for e in etats if tapis_equilibre.est_marathon(e))
     # Les CLAIMS de la lane sont servis EN TETE par construction ("vos claims
     # en tete") : un claim deja visite precede donc, par design, une issue
-    # jamais visitee, et le controle d'equite peut le nommer comme temoin.
-    # Le rapport les NOME (le rapport se lit) ; l'invariant n'est pas change
-    # -- c'est un arbitrage du coordinateur, pas un correctif silencieux.
+    # jamais visitee.
     claims = sorted(e.numero for e in etats if getattr(e, "mon_claim", False))
     file_ = tapis_rapide.ordonner(etats, lane, maintenant, grains)
     pos = _positions(file_)
 
     # --- l'equite : 0 visite avant 1 visite --------------------------------
-    jamais = [i for i, e in enumerate(file_) if int(getattr(e, "visites", 0) or 0) == 0]
-    deja = [i for i, e in enumerate(file_) if int(getattr(e, "visites", 0) or 0) > 0]
+    # L'ARBITRAGE EQUITE (coordinateur, 10/12, #28831, commentaire
+    # 7577449047) : le controle d'equite **exclut** les claims de la lane et
+    # la classe marathon. "Vos claims en tete" et "marathons hors
+    # equilibrage" sont des choix de conception ECRITS, pas des defauts de
+    # tri : les compter comme violations ferait rougir le controle sur ce
+    # qui est voulu. La garde ne s'aveugle pas pour autant -- le rapport
+    # continue de nommer les deux classes, avec leurs effectifs, pour qu'une
+    # derive (une classe qui grossit) reste visible.
+    exemptes = set(claims) | set(marathons)
+    jamais = [i for i, e in enumerate(file_)
+              if int(getattr(e, "visites", 0) or 0) == 0 and int(e.numero) not in exemptes]
+    deja = [i for i, e in enumerate(file_)
+            if int(getattr(e, "visites", 0) or 0) > 0 and int(e.numero) not in exemptes]
     temoins_equite = sorted(int(file_[j].numero) for j in deja
                             if jamais and j < max(jamais))
     equite_ok = not temoins_equite
@@ -192,7 +204,8 @@ def ordre(etats: list[tapis_rapide.Etat], lane: str, maintenant: datetime,
         "claims_en_tete": {"numeros": claims, "nombre": len(claims)},
         "file": [int(e.numero) for e in file_],
         "equite": {"ok": equite_ok, "temoins": temoins_equite,
-                   "jamais_servies": len(jamais), "deja_servies": len(deja)},
+                   "jamais_servies": len(jamais), "deja_servies": len(deja),
+                   "exemptes": sorted(exemptes), "exemptes_nombre": len(exemptes)},
         "consolidation": {"ok": conso_ok, "temoins": sorted(set(temoins_conso)),
                           "rang_moyen": _rang_moyen(file_, conso)},
         "rompu": not (equite_ok and conso_ok),
@@ -431,7 +444,8 @@ def _texte(r: dict, source: str) -> str:
          f"{o['marathon']['nombre']} {o['marathon']['hors_equilibrage']}"),
         (f"  claims de la lane (servis en tete par construction) : "
          f"{o['claims_en_tete']['nombre']} {o['claims_en_tete']['numeros']}"),
-        (f"  equite (0 visite avant 1 visite) : "
+        (f"  equite (0 visite avant 1 visite ; exemptes par arbitrage #28831 : "
+         f"les claims de la lane et la classe marathon) : "
          f"{'OK' if o['equite']['ok'] else 'ROMPUE -- ' + str(o['equite']['temoins'])}"),
         (f"  consolidation : "
          f"{'OK' if o['consolidation']['ok'] else 'ROMPUE -- ' + str(o['consolidation']['temoins'])}"

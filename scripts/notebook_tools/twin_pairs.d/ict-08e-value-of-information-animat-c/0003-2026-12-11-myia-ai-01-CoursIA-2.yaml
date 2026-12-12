@@ -1,0 +1,18 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA-2
+python_sha: d92f846957fa3cb4561f133e221a7a41cefe3ab3
+csharp_sha: ba42352dc5358b8109751ccc2d07305176afd413
+content_python_sha: 5a34bc407c2ca9be23ab4ef807d1656cde21019c1e043ce622c5a714e3827dad
+content_csharp_sha: 0059ea1808fd3d17dc7eafa08430ca9476d12ba2ba73c5f01deeb526e8fb2194
+reason: 'Relu les deux cotes du carnet ICT-08e a la tete abb64fabcdf5a : 28 cellules
+  de chaque cote, ids de cellules identiques, sequence de types identique, 9 cellules
+  de code de chaque cote avec execution_count contigus 1..9, metadonnees de carnet
+  distinctes (metadata.coursia.id porte par le jumeau C#). La variation asymetrique
+  vient de DEUX cellules markdown du seul cote C# (cellules 0 et 16), editees a la
+  demande de la reserve du coordinateur du 2026-12-10 20:44Z : le bloc ''Contrat de
+  parite'' de l''introduction et la cellule ''Lecture du contrat croise'' designent
+  desormais les trois gestes distincts (lecture de l''artefact comparison.json, calcul
+  analytique C# contre la colonne Infer.NET, rejeu du pipeline par le carnet Python).
+  Aucune cellule de code, aucune sortie, aucun execution_count touche : pas de re-execution
+  due (C.2, exception markdown). Le cote Python est strictement inchange.'
+audit_kind: manual

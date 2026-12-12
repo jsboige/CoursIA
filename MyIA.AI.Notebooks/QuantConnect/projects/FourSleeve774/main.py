@@ -30,10 +30,10 @@ SIZE = 0.95           # reserve de liquidites de 5 % appliquee au dimensionnemen
 NAME_CAP = 0.30       # plafond par ligne (hors ligne de bons du Tresor)
 DRIFT = 0.25          # coupe une ligne quand son poids depasse sa cible de 25 %
 MIN_ORDER = 0.002     # ordre minimal : 0,2 % du portefeuille
-BUDGETS = {1: 0.35, 2: 0.25, 3: 0.25, 4: 0.15}
+BASE_SHARES = {1: 0.35, 2: 0.25, 3: 0.25, 4: 0.15}
 TBILL = "BIL"
 # 775 : poche actions (cle 3) et poche ETF (cle 4) ; les poches 1 et 2 sont vides.
-BUDGETS_775 = {1: 0.0, 2: 0.0, 3: 0.55, 4: 0.45}
+BASE_SHARES_775 = {1: 0.0, 2: 0.0, 3: 0.55, 4: 0.45}
 TBILL_775 = "SHV"
 ETF_775 = ("QQQ", "TLT", "IEF", "BSV", "GLD", "SHV", "SMH", "TQQQ", "SQQQ", "SOXL", "PSQ")
 X3 = ("TQQQ", "SOXL", "SQQQ")
@@ -70,6 +70,28 @@ class _Initializer(BrokerageModelSecurityInitializer):
         security.set_fee_model(_ScaledFeeModel(self._fee_mult))
         if security.type == SecurityType.EQUITY:
             security.set_settlement_model(DelayedSettlementModel(1, timedelta(hours=8)))
+
+
+def _select_sleeve_shares(base, sleeve):
+    """Parts des poches et plafond par ligne pour le parametre `sleeve`.
+
+    `all` garde les parts de l'ensemble. Une poche seule (`3`) ou une combinaison de
+    poches (`123` : les trois poches actions de la 774, sans la poche d'ETF, #31438)
+    recoit tout le portefeuille : les parts retenues sont renormalisees a 1 et le
+    plafond par ligne suit le meme facteur, pour que la selection garde la composition
+    qu'elle a dans l'ensemble. Pour une poche seule, le resultat est celui d'avant la
+    combinaison (part 1, plafond NAME_CAP / part de la poche).
+    """
+    if sleeve == "all":
+        return dict(base), NAME_CAP
+    keys = {str(k) for k in base}
+    if not sleeve or len(set(sleeve)) != len(sleeve) or not set(sleeve) <= keys:
+        raise ValueError(f"sleeve inconnu : {sleeve}")
+    share = sum(base[int(k)] for k in sleeve)
+    if share <= 0:
+        raise ValueError(f"sleeve vide : {sleeve}")
+    sleeve_shares = {k: (base[k] / share if str(k) in sleeve else 0.0) for k in base}
+    return sleeve_shares, NAME_CAP / share
 
 
 def _adx(high, low, close, n=14):
@@ -109,22 +131,15 @@ class FourSleeve774(QCAlgorithm):
         self.layout = self.get_parameter("layout", "774")         # 774 | 775
         if self.layout not in ("774", "775"):
             raise ValueError(f"layout inconnu : {self.layout}")
-        base = BUDGETS if self.layout == "774" else BUDGETS_775
-        sleeve = self.get_parameter("sleeve", "all")              # 774 : all | 1 | 2 | 3 | 4
+        base = BASE_SHARES if self.layout == "774" else BASE_SHARES_775
+        sleeve = self.get_parameter("sleeve", "all")              # 774 : all | 1 | 2 | 3 | 4 | 123
         if self.layout == "775":                                  # 775 : all | stock | etf
             sleeve = {"all": "all", "stock": "3", "etf": "4"}[sleeve]
         lev = self.get_parameter("lev", "3")                      # 775 : 3 | 1
         if lev not in ("3", "1"):
             raise ValueError(f"lev inconnu : {lev}")
         self.exec_map = LEV1 if lev == "1" else {}
-        if sleeve == "all":
-            self.budgets = dict(base)
-            self.name_cap = NAME_CAP
-        else:
-            # Une poche seule recoit tout le portefeuille ; le plafond par ligne suit le
-            # meme facteur, pour que la poche garde la composition qu'elle a dans l'ensemble.
-            self.budgets = {k: (1.0 if str(k) == sleeve else 0.0) for k in base}
-            self.name_cap = NAME_CAP / base[int(sleeve)]
+        self.sleeve_shares, self.name_cap = _select_sleeve_shares(base, sleeve)
 
         self.set_brokerage_model(BrokerageName.INTERACTIVE_BROKERS_BROKERAGE, AccountType.CASH)
         self.set_security_initializer(_Initializer(
@@ -155,7 +170,7 @@ class FourSleeve774(QCAlgorithm):
 
         # Univers d'actions choisi une fois par mois (premiere seance).
         self.broad, self.top100, self.big = [], [], set()
-        if any(self.budgets[k] > 0 for k in (1, 2, 3)):
+        if any(self.sleeve_shares[k] > 0 for k in (1, 2, 3)):
             self.universe_settings.resolution = Resolution.DAILY
             self.universe_settings.schedule.on(self.date_rules.month_start(self.spy))
             self.add_universe(self._select)
@@ -225,7 +240,7 @@ class FourSleeve774(QCAlgorithm):
         if self.layout == "775":
             return self._stock_775(close, last, ema_full, trend_ok, stress)
 
-        b1, b2, b3 = (GROSS * self.budgets[k] for k in (1, 2, 3))
+        b1, b2, b3 = (GROSS * self.sleeve_shares[k] for k in (1, 2, 3))
         targets, tbill = {}, 0.0
 
         # Poche 1 : retour a la moyenne court terme, 100 plus grandes capitalisations,
@@ -271,7 +286,7 @@ class FourSleeve774(QCAlgorithm):
     def _stock_775(self, close, last, ema_full, trend_ok, stress):
         """Poche actions de la 775 (#20168) : momentum des grandes capitalisations,
         mis a l'echelle par l'indice de bande, sortie de largeur avec retour d'office."""
-        b = GROSS * self.budgets[3]
+        b = GROSS * self.sleeve_shares[3]
         # Indice de bande : rang centile du stress du jour parmi les stress quotidiens
         # des BAND_WINDOW dernieres seances.
         hist = close.lt(ema_full).iloc[-BAND_WINDOW:].mean(axis=1)
@@ -306,7 +321,7 @@ class FourSleeve774(QCAlgorithm):
     # ---------------------------------------------------------------- poche 4
 
     def _etf_sleeve(self):
-        b4 = GROSS * self.budgets[4]
+        b4 = GROSS * self.sleeve_shares[4]
         if b4 <= 0:
             return {}
         e = self.etf
@@ -345,7 +360,7 @@ class FourSleeve774(QCAlgorithm):
 
     def _etf_775(self):
         """Poche ETF de la 775 (#20168) : rotation (70 %) et tendance Nasdaq (30 %)."""
-        b4 = GROSS * self.budgets[4]
+        b4 = GROSS * self.sleeve_shares[4]
         if b4 <= 0:
             return {}
         e = self.etf
@@ -403,7 +418,7 @@ class FourSleeve774(QCAlgorithm):
     def _session(self):
         month = (self.time.year, self.time.month)
         if month != self.stock_month:
-            if any(self.budgets[k] > 0 for k in (1, 2, 3)):
+            if any(self.sleeve_shares[k] > 0 for k in (1, 2, 3)):
                 new = self._stock_sleeves()
                 if new is not None:
                     self._mark(self.stock_targets, new)

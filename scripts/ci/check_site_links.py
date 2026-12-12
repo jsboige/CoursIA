@@ -71,8 +71,8 @@ DEFAULT_PAGES = (
     # recommence doit rougir ici, pas attendre la prochaine mesure a la
     # main).
     "/MyIA.AI.Notebooks/CaseStudies/README.html",
-    "/MyIA.AI.Notebooks/InformationCalcul/Complexity/README.html",
-    "/MyIA.AI.Notebooks/InformationCalcul/Compression/README.html",
+    "/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.html",
+    "/MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/README.html",
     "/MyIA.AI.Notebooks/cross-series/README.html",
     "/MyIA.AI.Notebooks/GameTheory/README.html",
     "/MyIA.AI.Notebooks/GenAI/README.html",
@@ -94,8 +94,10 @@ TIMEOUT_SECONDS = 20.0
 # series en ajoutent ~674 (mesure 2026-11-10) ; la borne doit couvrir la
 # somme, sinon le verdict serait structurellement incomplet (la troncature
 # sort en rc 2). La troncature reste le signal qui surveille la croissance
-# du site.
-MAX_LINKS = 2600
+# du site. Mesure 2026-12-10 (run 48476112697, deploiement f808e769) :
+# 2617 liens extraits, la borne de 2600 tronquait ; 3300 rend ~25 % de
+# marge (2600 sondes a 12 workers tenaient en 34 s, loin du timeout).
+MAX_LINKS = 3300
 # Sondes HTTP concurrentes (ThreadPoolExecutor) : ~2600 sondes (catalogue
 # + 16 README de series) sequentielles a ~1 s seraient au ras du timeout
 # de 10 min du workflow ; a 8 workers, le pire cas approchait deja la

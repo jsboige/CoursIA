@@ -1749,6 +1749,7 @@
     "**.ipynb",
     "scripts/notebook_tools/check_live_read_freshness.py",
     "scripts/notebook_tools/live_read_registry.json",
+    "scripts/notebook_tools/live_read_registry.d/**",
     "scripts/notebook_tools/tests/test_live_read_freshness.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
@@ -1778,7 +1779,7 @@
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-    "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/data/alice_en.txt",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean"
    ],
    "blocking": true,
@@ -3648,6 +3649,46 @@
    "iterate_paths": [],
    "pre_argv": [],
    "commenters": []
+  },
+  {
+   "name": "curriculum-prereq-gaps-advisory",
+   "argv": [
+    "python",
+    "scripts/curriculum/prereq_map_derive.py",
+    "--gaps",
+    "--json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "docs/curriculum/taxonomy/**",
+    "$curriculum_covered_notebook_paths",
+    "scripts/curriculum/prereq_map_derive.py",
+    "scripts/curriculum/tests/test_prereq_gap_bridges.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/**"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [
+    "python",
+    "scripts/curriculum/prereq_map_derive.py",
+    "--gaps-delta",
+    "{base_json}",
+    "{head_json}"
+   ],
+   "swap_paths": [
+    "docs/curriculum/taxonomy"
+   ],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
   }
  ],
  "TRANCHE52": [
@@ -3877,6 +3918,35 @@
    "blocking": false,
    "needs_base": false,
    "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": []
+  },
+  {
+   "name": "Prose strata delta advisory",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "--delta",
+    "--json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**/*.ipynb",
+    "scripts/notebook_tools/check_prose_walls.py",
+    "scripts/notebook_tools/tests/test_check_prose_walls.py",
+    "scripts/ci/fast_lane_registry.d/tranche59.yaml"
+   ],
+   "blocking": false,
+   "needs_base": true,
+   "diff_bounded": true,
    "delta_argv": [],
    "swap_paths": [],
    "iterates_paths": false,

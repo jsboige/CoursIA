@@ -29170,7 +29170,7 @@ print(f""redondance = {1 - H / H_max:.1%}"")
 print(f""bornes 0 <= H <= log2(K) : {0.0 <= H <= H_max + 1e-9}  (K={n_dist})"")
 ",,,,,,,,0142b7a3c24237d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,d2b25c17,markdown,fr,6918cfd738139596,"**Lecture.** Sur ces 1 307 caractères et 59 symboles, l'entropie empirique vaut 4,5334 bits/caractère contre 5,8826 bits au maximum uniforme, soit 22,9 % de redondance. Ce seul texte ne définit pas une loi universelle du français ; cette statistique unigramme ne mesure pas les dépendances entre caractères.",,,,,,,,6918cfd738139596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,2fcbc187,markdown,fr,514c69a95ceef173,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,2fcbc187,markdown,fr,806a98935317d4b3,"***
 
 ## 2. Cross-entropy et divergence de KL : le coût de croire un modèle
 
@@ -29180,8 +29180,8 @@ La **divergence de Kullback–Leibler** $D_{KL}(p \| q) = \sum_x p(x) \log_2 \fr
 
 Deux propriétés font de la KL un outil de théorie de l'apprentissage : la **positivité** $D_{KL}(p \| q) \ge 0$ (inégalité de Gibbs, égalité ssi $p = q$), et son **asymétrie** — $D_{KL}(p \| q) \neq D_{KL}(q \| p)$ — ce qui en fait une *divergence*, pas une métrique. On vérifie les deux numériquement, avec le piège classique du $\log 0$.
 
-Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../InformationCalcul/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
-",,,,,,,,514c69a95ceef173,,,,,,,,,,,,,,,
+Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
+",,,,,,,,806a98935317d4b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,91eed16e,code,fr,950ec1a54d7b04a2,"# Cross-entropy et divergence de KL : definitions from scratch + verification numerique.
 import numpy as np
 
@@ -64622,14 +64622,14 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.
 3. **Trois solveurs coniques, un optimum** : CLARABEL 12 iters en 0.828 s, SCS 450 iters en 0.325 s, OSQP 2775 iters en 1.117 s — objectifs identiques, solutions à 4.63e-05 près. Les comptes |x|_0 (93/91/91) ne diffèrent que par le seuil de comptage des coordonnées résiduelles ~10⁻⁷.
 4. **La dualité se lit au lieu d'être recodée** : stationnarité à 1.20e-15, complémentarité ~10⁻¹⁰, et |c_j| = λ exactement sur le support (à 2.48e-05) contre une marge de 8.56e-05 hors support — la dégénérescence duale aux points x_j ≈ 0 est mesurée et dite, pas masquée.
 5. **Le déclaratif gagne la course du changement, pas celle de la vitesse** : 77× plus lent que sklearn à p = 500 (0.614 s contre 0.008 s), encore 28× à p = 4000 (8.898 s contre 0.315 s) — mais reformuler (contraintes, groupes, épigraphes) coûte quelques mots quand un solveur maison demanderait une réécriture.",,,,,,,,88a70a4e72aed3db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4a8a2c67,markdown,fr,1316027ce579aa99,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4a8a2c67,markdown,fr,7c7cf09a60ad8f61,"## Vérifiez votre compréhension
 
 **Q1. Qu'est-ce que la forme épigraphique et pourquoi y passer ?**
 
 <details>
 <summary>Réponse</summary>
 
-min t sous contrainte ‖Ax − b‖² ≤ t : le carré de l'objectif devient une contrainte conique, seule langue que parlent CLARABEL, SCS et OSQP. La canonicalisation du carnet le montre sur P1 — 1200 variables canoniques pour 500 déclarées : c'est le prix d'entrée du solveur conique.
+Écrire $\min t$ sous contrainte $f(x) \le t$ : on remplace l'objectif par une variable et une inégalité — c'est la langue que parlent CLARABEL, SCS et OSQP. **Dans ce carnet, l'épigraphe est celui de la norme $\ell_1$** ($\S3$) : $\|x\|_1 = \sum_j t_j$ sous les $2p$ contraintes $-t_j \le x_j \le t_j$. La cellule de canonicalisation le confirme sur P1 : **1200 variables** canoniques pour 500 déclarées, et la sortie du solveur dit exactement `200 equalities, 1000 inequalities, 0 exponential cones, SOC constraints: []` — les 1000 inégalités sont les $2 \times 500$ bornes de cet épigraphe, et le terme quadratique reste dans $P$ (200 non-nuls), hors de tout cône. Un carré *peut* s'écrire en épigraphe conique ($\min t$ sous $\|Ax - b\|^2 \le t$, forme que construit un solveur SOC) ; ce carnet ne le fait pas, et le compte de cônes le montre. C'est le prix d'entrée du solveur conique : 1200 variables canoniques pour 500 déclarées.
 </details>
 
 **Q2. CLARABEL rend 93 non-nuls, SCS et OSQP 91 : lequel a raison ?**
@@ -64654,7 +64654,7 @@ C'est la saturation des contraintes duales — la complémentarité KKT : la sta
 <summary>Réponse</summary>
 
 En résolvant à 0.999 λ_max, λ_max exact et 1.001 λ_max : à −0.1 % une coordonnée à 3.12e-03 survit encore, à λ_max l'optimum est multiple, à +0.1 % il ne reste qu'un fantôme à 1.41e-06. La frontière est un artefact de seuil de comptage — l'objectif, lui, ne bouge quasiment plus (f − f(0) ~ 10⁻⁸), et λ_max du chemin (12 résolutions) retrouve k = 30 par une autre voie que la CV.
-</details>",,,,,,,,1316027ce579aa99,,,,,,,,,,,,,,,
+</details>",,,,,,,,7c7cf09a60ad8f61,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,e9543e19,markdown,fr,83c255035fca1979,"## Pour aller plus loin
 
 - Diamond & Boyd (2016), *CVXPY: A Python-Embedded Modeling Language for Convex Optimization* — le langage, la DCP et la canonicalisation mesurées dans ce carnet.
@@ -89210,7 +89210,7 @@ bool VerifierEntropie(Func<string, double?> f)
 
 Console.WriteLine(VerifierEntropie(EntropieTexte) ? ""Exercice 1 validé"" : ""Exercice 1 à compléter"");
 ",,,,,,,,1a73e41ce58006ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,2fcbc187,markdown,fr,514c69a95ceef173,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,2fcbc187,markdown,fr,806a98935317d4b3,"***
 
 ## 2. Cross-entropy et divergence de KL : le coût de croire un modèle
 
@@ -89220,8 +89220,8 @@ La **divergence de Kullback–Leibler** $D_{KL}(p \| q) = \sum_x p(x) \log_2 \fr
 
 Deux propriétés font de la KL un outil de théorie de l'apprentissage : la **positivité** $D_{KL}(p \| q) \ge 0$ (inégalité de Gibbs, égalité ssi $p = q$), et son **asymétrie** — $D_{KL}(p \| q) \neq D_{KL}(q \| p)$ — ce qui en fait une *divergence*, pas une métrique. On vérifie les deux numériquement, avec le piège classique du $\log 0$.
 
-Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../InformationCalcul/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
-",,,,,,,,514c69a95ceef173,,,,,,,,,,,,,,,
+Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
+",,,,,,,,806a98935317d4b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,91eed16e,code,fr,03d03de2244b3f04,"double[] Norm(double[] v)
 {
     if (v.Length == 0 || v.Any(x => !double.IsFinite(x) || x < 0) || v.Max() <= 0)

@@ -9,27 +9,27 @@
     "exercise"
   ],
   "notebooks": [
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
-    "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb"
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb"
   ],
   "concepts": [
     {
@@ -43,11 +43,11 @@
       "definition_en": "Binary codes in which no codeword is a prefix of another, allowing decoding without separators.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "6e98be9a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "6e98be9a"
         }
       ],
@@ -64,19 +64,19 @@
       "definition_en": "A necessary and sufficient condition for a set of binary codeword lengths to be realizable by a prefix code.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "a5be33fe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "exo1_enonce"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "c6cdd14c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "a5be33fe"
         }
       ],
@@ -95,11 +95,11 @@
       "definition_en": "A top-down construction that recursively splits symbols into groups with similar probability mass.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "485c3452"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "485c3452"
         }
       ],
@@ -118,23 +118,23 @@
       "definition_en": "A bottom-up construction that repeatedly merges the two lowest weights to obtain a prefix code with minimum average length.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "6b215306"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_arbre"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "07fe5701"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "2b9502ed"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "6b215306"
         }
       ],
@@ -154,35 +154,35 @@
       "definition_en": "Entropy lower-bounds the average length of a prefix code; Huffman stays within one bit of this bound.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "ac0388d4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "lec_arbre"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "691c6d90"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b007"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "07711d19"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "51af1916"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "8bb7037f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "ac0388d4"
         }
       ],
@@ -201,15 +201,15 @@
       "definition_en": "A deterministic form of a Huffman code reconstructed from codeword lengths alone.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_canonique"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "3b396418"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "7f7f81b2"
         }
       ],
@@ -228,11 +228,11 @@
       "definition_en": "Decoding through a precomputed lookup table instead of traversing a tree one symbol at a time.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_table"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "44b5ee79"
         }
       ],
@@ -251,15 +251,15 @@
       "definition_en": "Reference-based compression that replaces repeated sequences with offset and length pairs pointing into previously produced data.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "c4bd9fe3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "54e7a29a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "fcbdd379"
         }
       ],
@@ -279,11 +279,11 @@
       "definition_en": "Entropy coding with an arithmetic state that lets fractional bits be shared across symbols.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "c9f84e2a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "b9ec4bd5"
         }
       ],
@@ -305,11 +305,11 @@
       "definition_en": "An ANS variant that codes symbols in an integer state and bounds the state to stream in blocks.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "b9ec4bd5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "40bddafa"
         }
       ],
@@ -328,7 +328,7 @@
       "definition_en": "A table-based variant that represents the rANS state with a finite table of power-of-two size.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "42d90e6d"
         }
       ],
@@ -347,11 +347,11 @@
       "definition_en": "Joint evaluation of compression ratio and speed, where ranking depends on the corpus and selected level.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b016"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b013"
         }
       ],
@@ -371,7 +371,7 @@
       "definition_en": "Reducing the size of a trained model while measuring the trade-off with its accuracy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "bbce893d"
         }
       ],
@@ -388,7 +388,7 @@
       "definition_en": "Reducing the number of bits used to represent weights, for example with FP16 or INT8.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "aaed74aa"
         }
       ],
@@ -407,7 +407,7 @@
       "definition_en": "Zeroing low-magnitude weights, then measuring accuracy cost and the coding opportunities provided by sparsity.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "90b54ec2"
         }
       ],
@@ -426,7 +426,7 @@
       "definition_en": "Training a smaller student model to imitate the softened outputs of a teacher model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "7c587764"
         }
       ],
@@ -445,15 +445,15 @@
       "definition_en": "Model selection by minimizing the sum of the model description cost and the cost of encoding data under that model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_03"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "db5dff23"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-003"
         }
       ],
@@ -474,11 +474,11 @@
       "definition_en": "Length of the shortest program that produces a string; this quantity is not computable in general.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-009"
         }
       ],
@@ -497,7 +497,7 @@
       "definition_en": "A rig running several codecs on the same corpus while measuring ratio and speed, so their gaps become comparable.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b000"
         }
       ],
@@ -514,11 +514,11 @@
       "definition_en": "Per-symbol entropy of a source as context grows: the bound that conditioning lowers, unlike order-0 entropy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "03efe331"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "2fb3d52c"
         }
       ],
@@ -535,15 +535,15 @@
       "definition_en": "A bounded program rebuilding a content from a compact form, shipped with its proof: the model proposes, the verifier certifies.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "4bb3b0ec"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "5a9a71b5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "957f420b"
         }
       ],
@@ -560,11 +560,11 @@
       "definition_en": "A language model picking the compression operation for each segment, under a verified invertibility constraint.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "3df588aa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "0fdb7a3f"
         }
       ],
@@ -581,11 +581,11 @@
       "definition_en": "Compressing a document built by assembly: describe blocks and placements, then rebuild instead of storing the redundancy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "f4933066"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-000"
         }
       ],
@@ -602,7 +602,7 @@
       "definition_en": "A variant where the model proposes the document's segment decomposition, the reconstruction being scripted and hash-verified.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-00"
         }
       ],
@@ -619,11 +619,11 @@
       "definition_en": "Assigning every symbol a binary codeword of the same length, set by the number of distinct symbols to represent.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "941b696a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "941b696a"
         }
       ],
@@ -640,11 +640,11 @@
       "definition_en": "A tree whose leaves carry symbols, where each bit read moves one level down, so decoding is a walk from the root to a leaf.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "6e98be9a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "6e98be9a"
         }
       ],
@@ -663,19 +663,19 @@
       "definition_en": "A code tree whose Kraft sum equals exactly 1: no binary capacity is wasted and every branch leads to a useful symbol.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "a5be33fe"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "8a2cd128"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "cf581b45"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "a5be33fe"
         }
       ],
@@ -694,7 +694,7 @@
       "definition_en": "Difference in average length between the Shannon-Fano code and the Huffman code on the same distribution; it measures the cost of a strictly local split.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "f7e592bb"
         }
       ],
@@ -714,15 +714,15 @@
       "definition_en": "Length of the longest codeword; on a very skewed distribution the Huffman tree degenerates into a chain and this depth grows sharply.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb",
           "cell_id": "02dcc4a9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "6bd249cc"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb",
           "cell_id": "02dcc4a9"
         }
       ],
@@ -741,11 +741,11 @@
       "definition_en": "The property of a decoding table indexed by L bits of being filled exactly, with no empty entry and no collision, whenever the Kraft sum equals 1.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_table"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "c348c519"
         }
       ],
@@ -766,11 +766,11 @@
       "definition_en": "Property of a codec whose decoding restores the input byte for byte, established by an exact round-trip rather than asserted.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_rt"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "e6d5e5d0"
         }
       ],
@@ -790,11 +790,11 @@
       "definition_en": "Benchmarking a codec by throughput on a named corpus and machine, separating locally measured figures from figures quoted from a publication.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
           "cell_id": "sec_debits"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "ead3b027"
         }
       ],
@@ -813,11 +813,11 @@
       "definition_en": "Number of probes needed to find, at each position, the longest already-seen run; an exhaustive search costs O(n times W).",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "a2562b9f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "fcbdd379"
         }
       ],
@@ -836,11 +836,11 @@
       "definition_en": "Splitting an LZ77 parse into three synchronised streams — literals, lengths, offsets — each destined for its own entropy coder.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "b0a794d1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "8fba6a97"
         }
       ],
@@ -859,11 +859,11 @@
       "definition_en": "Shape of the sequence of copy lengths produced by a parse; on natural text it concentrates on small values and stays strongly skewed.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "2d5e2a85"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "3ef1cde0"
         }
       ],
@@ -883,11 +883,11 @@
       "definition_en": "A copy whose length exceeds its offset, legal because the decoder reads its own growing output and thereby unrolls runs of period d.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "b1506b9a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "9d5e2a32"
         }
       ],
@@ -906,11 +906,11 @@
       "definition_en": "Bits paid per LZ77 token when every field keeps a fixed width: one flag bit, eight bits for a literal, two bounded fields for a copy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "c44e83af"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "b33084de"
         }
       ],
@@ -930,11 +930,11 @@
       "definition_en": "An architecture that applies entropy coding separately to each stream produced by the LZ pass, following the model of DEFLATE and zstd.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "c3ecb1f7"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "3ef1cde0"
         }
       ],
@@ -955,11 +955,11 @@
       "definition_en": "A table of all text positions sorted by the lexicographic order of their suffix, where binary search bounds the candidates for a match.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
           "cell_id": "80a160b6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "77066cd7"
         }
       ],
@@ -979,11 +979,11 @@
       "definition_en": "On a highly skewed source, a Huffman code cannot go below one bit per symbol because codewords cannot have fractional length.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "37ec022a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "27bc2c22"
         }
       ],
@@ -1003,11 +1003,11 @@
       "definition_en": "Encoding a symbol through the integer bijection x' = (x div f)·M + cdf + (x mod f), growing the state by about -log2 p bits.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "b9ec4bd5"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "27bc2c22"
         }
       ],
@@ -1026,11 +1026,11 @@
       "definition_en": "A form encoding the whole message in one integer, whose return to the initial value M after decoding proves exact reversibility.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "84da7753"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "8bb7037f"
         }
       ],
@@ -1049,11 +1049,11 @@
       "definition_en": "Splitting [N, 2N] into power-of-two length intervals, one set per symbol, whose lengths sum exactly to N.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "4235f45a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "46becc6e"
         }
       ],
@@ -1072,11 +1072,11 @@
       "definition_en": "Distribution of symbols over the table's N slots by low-discrepancy interpolation, avoiding concentrating one symbol in neighbouring slots.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "42d90e6d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "46becc6e"
         }
       ],
@@ -1095,11 +1095,11 @@
       "definition_en": "A f/2 rotation in the interval-to-slot pairing; without it state N stays a fixed point emitting only one bit per symbol.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "4235f45a"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "46becc6e"
         }
       ],
@@ -1119,11 +1119,11 @@
       "definition_en": "A bit stream pushed and then popped in reverse order, so the decoder rebuilds the message backwards before reversing it.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
           "cell_id": "942c0b67"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "e5f92cd4"
         }
       ],
@@ -1142,11 +1142,11 @@
       "definition_en": "A distribution over the k observed symbols whose probabilities are multiples of 2^-b, described by 8 + (k-1)·b bits.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_03"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-003"
         }
       ],
@@ -1165,11 +1165,11 @@
       "definition_en": "The minimum probability 2^-b forced on every symbol, saturating the model at low precision and bringing the cost back to n·log2(k) bits.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-005"
         }
       ],
@@ -1188,11 +1188,11 @@
       "definition_en": "The value of b minimising the total bill; it lies between a trivial model and an untransmittable one, never at an edge.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_05"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-005"
         }
       ],
@@ -1212,11 +1212,11 @@
       "definition_en": "The law by which optimal precision grows like half the logarithm of the data size: more data justify a finer model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_06"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-006"
         }
       ],
@@ -1235,11 +1235,11 @@
       "definition_en": "The length produced by a given compressor, an upper bound on K rather than a measurement; two correct compressors give two different ones.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_09"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-009"
         }
       ],
@@ -1258,11 +1258,11 @@
       "definition_en": "A general compressor measures alphabet entropy and local repetitions, not algorithmic complexity: pi and noise come out the same size.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
           "cell_id": "c06_11"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
           "cell_id": "cell-011"
         }
       ],
@@ -1281,7 +1281,7 @@
       "definition_en": "The residual uncertainty about a variable X once Y is known, the probability-weighted average of X's entropy given each value of Y.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "84c285c1"
         }
       ],
@@ -1300,7 +1300,7 @@
       "definition_en": "The gap between the entropy of X and the conditional entropy H(X|Y), measuring how much knowing Y removes uncertainty about X.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "84c285c1"
         }
       ],
@@ -1319,7 +1319,7 @@
       "definition_en": "The entropy rate of a Markov chain, the average of its row entropies weighted by the stationary distribution.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "fd8f81ae"
         }
       ],
@@ -1338,7 +1338,7 @@
       "definition_en": "The curve of conditional entropy against context length; decreasing, it flattens at the source's memory order.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "247f563b"
         }
       ],
@@ -1357,7 +1357,7 @@
       "definition_en": "Systematic underestimation of entropy when contexts are sparsely populated, since the average only covers observed pairs.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb",
           "cell_id": "247f563b"
         }
       ],
@@ -1376,7 +1376,7 @@
       "definition_en": "The decoder's contract: concatenating the leaf words then decoding returns exactly the symbol list, in order and with no remainder.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "c12b2d47"
         }
       ],
@@ -1395,7 +1395,7 @@
       "definition_en": "Theorems establishing that reading one word down the tree yields a leaf word, and that every leaf word can be read that way.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "c12b2d47"
         }
       ],
@@ -1414,7 +1414,7 @@
       "definition_en": "The converse of Kraft: every sorted length sequence whose mass fits under 2^L is realised by a prefix code with exactly those lengths.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "3b396418"
         }
       ],
@@ -1433,7 +1433,7 @@
       "definition_en": "A property of the construction: merging the two smallest weights then paying their sum gives exactly the final tree's cost.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "07fe5701"
         }
       ],
@@ -1452,7 +1452,7 @@
       "definition_en": "A theorem writing a tree's cost as the sum of its leaf weights multiplied by their respective depths.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "1e115d50"
         }
       ],
@@ -1471,7 +1471,7 @@
       "definition_en": "A local lemma: if a is lighter than b, moving a up one level and b down one level cannot increase the tree's cost.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "9d5c57cf"
         }
       ],
@@ -1490,7 +1490,7 @@
       "definition_en": "A lemma allowing the two lightest leaves to be made siblings at the bottom of the tree without changing the weight multiset.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "9d5c57cf"
         }
       ],
@@ -1509,7 +1509,7 @@
       "definition_en": "Transport theorems identifying the canonical symbol-labelled trie and the lake's weighted tree as one and the same object.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb",
           "cell_id": "c7ddc0d3"
         }
       ],
@@ -1529,7 +1529,7 @@
       "definition_en": "Precautions that make a codec benchmark interpretable: byte-exact round-trip check, repetition-based throughput, and a distinction between what the bench measures and the codec itself.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b001"
         }
       ],
@@ -1546,7 +1546,7 @@
       "definition_en": "Property of two-layer codecs: after replacing repetitions with references, they encode residuals whose entropy is lower than that of the original bytes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b012"
         }
       ],
@@ -1566,7 +1566,7 @@
       "definition_en": "Form of redundancy where bytes with high marginal entropy stay compressible because their arrangement repeats, not their frequency.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b005"
         }
       ],
@@ -1585,7 +1585,7 @@
       "definition_en": "The finding that a codec ranking established on one corpus does not carry to another: the winner changes with the compressibility regime of the data.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b015"
         }
       ],
@@ -1604,7 +1604,7 @@
       "definition_en": "Two distinct fronts obtained by changing the speed axis: a dominated codec can join the decoding front because encoding is paid once and decoding many times.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b018"
         }
       ],
@@ -1623,7 +1623,7 @@
       "definition_en": "Division of the ratio-speed plane by the medians of both axes, placing each codec in a quadrant whose ranking depends on the chosen threshold.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b021"
         }
       ],
@@ -1642,7 +1642,7 @@
       "definition_en": "Maximum-entropy data that no lossless codec can shrink, used to check that a benchmark does not return impossible figures.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b024"
         }
       ],
@@ -1661,7 +1661,7 @@
       "definition_en": "Internal codec setting that moves its point along a single ratio-speed curve, with returns that collapse beyond a certain step.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
           "cell_id": "c04b027"
         }
       ],
@@ -1680,7 +1680,7 @@
       "definition_en": "Simulating integer quantization in floating point: weights are rounded onto the grid then restored as floats, isolating the accuracy cost without changing the size.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "816b518a"
         }
       ],
@@ -1699,7 +1699,7 @@
       "definition_en": "Quantization policy giving each output channel its own scale instead of one tensor-wide scale, at the cost of extra metadata.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "7347fe5d"
         }
       ],
@@ -1718,7 +1718,7 @@
       "definition_en": "Distinction between the share of zero weights in a network and its file size: a dense format stores zeros like any other value, only a compression cashes them in.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "069dbd63"
         }
       ],
@@ -1737,7 +1737,7 @@
       "definition_en": "Fine-tuning of a pruned network during which the sparsity mask is reapplied at every step, preventing the optimizer from refilling the zeroed weights.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "ff585110"
         }
       ],
@@ -1756,7 +1756,7 @@
       "definition_en": "Parameter that softens the teacher's output distribution: at high temperature, neighbouring classes reveal a proximity the hard label hides.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "7459f336"
         }
       ],
@@ -1775,7 +1775,7 @@
       "definition_en": "Chain of complementary codes over one weight stream: quantization for magnitude, pruning for sparsity, a symbolic codec for the resulting codes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "ea7c4fbc"
         }
       ],
@@ -1796,7 +1796,7 @@
       "definition_en": "Thesis that learning is already an act of compression: a model's progress is measured by the compressibility gain it brings to its data.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb",
           "cell_id": "4a8ec50e"
         }
       ],
@@ -1813,7 +1813,7 @@
       "definition_en": "A stack machine whose every run terminates under a step budget and an output cap, returning a motivated refusal instead of looping.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "97502b35"
         }
       ],
@@ -1830,7 +1830,7 @@
       "definition_en": "A check that runs the recipe then compares the SHA-256 digest and the produced bytes with the original stream, making exactness a measurement rather than a claim.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "4b807b5d"
         }
       ],
@@ -1849,7 +1849,7 @@
       "definition_en": "A division of labour where a discoverer proposes candidates and only a local symbolic verifier decides, the model staying outside the decoding path.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "00811274"
         }
       ],
@@ -1868,7 +1868,7 @@
       "definition_en": "A content-addressed table mapping a prefix and n-gram signature to a certified recipe, its MAC and the stream digest.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "25c82ff5"
         }
       ],
@@ -1888,7 +1888,7 @@
       "definition_en": "The share of operations served by an already registered recipe, counted before any discoverer call, measuring reuse from one pass to the next.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "d8f91bdc"
         }
       ],
@@ -1907,7 +1907,7 @@
       "definition_en": "The behaviour of a bounded decoder facing a malicious recipe: a motivated refusal, returned in bounded and measured time, before any oversized output.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "d88cedf3"
         }
       ],
@@ -1926,7 +1926,7 @@
       "definition_en": "The distinction between redundancy carried by the generation law, captured by a short program, and frequency redundancy, exploited only by symbol codecs.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "27b9b774"
         }
       ],
@@ -1943,7 +1943,7 @@
       "definition_en": "The trivial recipe storing the bytes as they are, kept when no hypothesis certifies and serving as the cost bound against which any candidate is judged.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb",
           "cell_id": "829993a5"
         }
       ],
@@ -1962,11 +1962,11 @@
       "definition_en": "The description of a block given to the model — identifier, size, type, entropy in bits per byte and a printable preview — the bytes staying out of its view.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "25a23c80"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "9358498b"
         }
       ],
@@ -1983,11 +1983,11 @@
       "definition_en": "A compression primitive paired with its declared inverse function, identity included, so that the round trip is guaranteed by construction.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "3e09d4aa"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "b59fda8e"
         }
       ],
@@ -2004,11 +2004,11 @@
       "definition_en": "An intermediate operation that compresses nothing but produces typed children whose identifier carries their position, each re-entering the work queue.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "f660ce08"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "506e4c44"
         }
       ],
@@ -2027,11 +2027,11 @@
       "definition_en": "A loop that calls the model on every produced segment until the queue is empty, a split creating work rather than finishing it, under a call budget.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "1276b0f4"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "1a0cceff"
         }
       ],
@@ -2050,7 +2050,7 @@
       "definition_en": "A mechanism where the harness refuses an inapplicable operation, returns its reason to the model and asks again, each retry counted as a triage defect.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "4113238b"
         }
       ],
@@ -2069,11 +2069,11 @@
       "definition_en": "The serialization of the ordered operation list alone, with no data bytes, enough to replay the compression and signed for its integrity.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "caa0d408"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "4f0b8440"
         }
       ],
@@ -2092,7 +2092,7 @@
       "definition_en": "The phase that walks the recipe backwards, undoes each compression with its decoder and glues each split back, with no call to the model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "a907fe24"
         }
       ],
@@ -2112,11 +2112,11 @@
       "definition_en": "The joint requirement of a byte-for-byte round trip on the files and of the recipe MAC, the first proving fidelity, the second integrity.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "52861d3f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "5fd5d724"
         }
       ],
@@ -2136,11 +2136,11 @@
       "definition_en": "An accounting rule that adds the serialized recipe to the triage total, so that a byte gain is never claimed without the price of the decisions.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "0846b12b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "7f188cc8"
         }
       ],
@@ -2159,11 +2159,11 @@
       "definition_en": "A comparison bound that gives the single-block treatment the best codec chosen after the fact over the whole content, so the triage gain is judged against that maximum.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb",
           "cell_id": "d1a8b62b"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb",
           "cell_id": "438399c4"
         }
       ],
@@ -2182,7 +2182,7 @@
       "definition_en": "A segment card is the compact description of a block of bytes shown to the model: identifier, size, entropy, preview, recognized internal structure and the splits that really apply.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "0de07eba"
         }
       ],
@@ -2201,7 +2201,7 @@
       "definition_en": "A boundary marker designates a recognized boundary in a byte stream — line prefix, regular expression, offset or markdown heading — and its label becomes the role of the portion it opens.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "3ff50c97"
         }
       ],
@@ -2220,7 +2220,7 @@
       "definition_en": "A segment's format is read from its bytes — binary signatures first, then parsing, then line shape — never from its file extension; each verdict publishes its method and its confidence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "a1330549"
         }
       ],
@@ -2239,7 +2239,7 @@
       "definition_en": "A codec is an invertible primitive: compressing then decompressing returns exactly the original bytes; the contract is checked on empty, text and binary input before the codec is exposed to the model.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "9cc89b4b"
         }
       ],
@@ -2256,7 +2256,7 @@
       "definition_en": "A dictionary codec learns the corpus's frequent substrings once, transmits that dictionary a single time, then replaces each occurrence with a compact index.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "fb732740"
         }
       ],
@@ -2275,7 +2275,7 @@
       "definition_en": "A property of a recipe: every original segment is either compressed or split into children that are all covered; the recursive check raises an exception naming the forgotten segments.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "957f420b"
         }
       ],
@@ -2294,7 +2294,7 @@
       "definition_en": "Decompression replays the recipe backwards, decision by decision, with no model and no heuristic; a call counter reset before the reconstruction proves it stayed at zero.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "cceec4ca"
         }
       ],
@@ -2314,7 +2314,7 @@
       "definition_en": "The triage total counts the artefacts, the dictionary header and the compressed recipe; it is compared against the undifferentiated block compressed with the best codec chosen after the fact.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "f7dc8a03"
         }
       ],
@@ -2335,7 +2335,7 @@
       "definition_en": "In the funnel, the model only supplies the format, the schema and the boundary markers; a deterministic pipeline does the rest, then arbitrates per file the minimum of the measured routes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "35e44614"
         }
       ],
@@ -2357,7 +2357,7 @@
       "definition_en": "An artefact is replaceable by a generator — parameters or a script — whose replay reproduces it identically; the identity guard proves reproduction, never causation.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
           "cell_id": "c6f213af"
         }
       ],
@@ -2377,11 +2377,11 @@
       "definition_en": "A document whose parts repeat or derive from one another — shared styles, logical positions, recomputed geometry — rather than being described one by one.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "5b38fcf3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-003"
         }
       ],
@@ -2398,11 +2398,11 @@
       "definition_en": "A stateless exporter that rewrites each block's resolved style and frozen coordinates in full, never referencing a shared definition.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "c5592b73"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-004"
         }
       ],
@@ -2421,11 +2421,11 @@
       "definition_en": "Repetition within a document's form — identical styles, margins and placements — that carries no information after its first occurrence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "4d53b5e9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-006"
         }
       ],
@@ -2444,11 +2444,11 @@
       "definition_en": "Splitting a recipe into three segment families: distinct styles written once, per-block logical positions, and texts alone in order.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "0b61c0e9"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-007"
         }
       ],
@@ -2468,11 +2468,11 @@
       "definition_en": "Replaying the document from the recipe alone: coordinates are recomputed from margins and steps, never copied from the original.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "02afe782"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-013"
         }
       ],
@@ -2491,11 +2491,11 @@
       "definition_en": "A check that not only rejects a wrong candidate but names the margin, block or byte where the first difference occurs.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "6fdb8051"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-016"
         }
       ],
@@ -2514,11 +2514,11 @@
       "definition_en": "Two documents are identical only if their blocks match in order; the same values arranged differently do not suffice.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "6f87e4a8"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-021"
         }
       ],
@@ -2537,7 +2537,7 @@
       "definition_en": "Property of a vector artifact whose size barely changes when rendering resolution doubles, unlike a raster image.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "4fd49999"
         }
       ],
@@ -2556,11 +2556,11 @@
       "definition_en": "Native SVG form that declares each style once in defs and references it with use at every placement instead of repeating it.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "133d5250"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-025"
         }
       ],
@@ -2579,11 +2579,11 @@
       "definition_en": "Invariant shared by two distinct forms of the same document: identical texts, resolved styles and derived coordinates, in order.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb",
           "cell_id": "133d5250"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb",
           "cell_id": "cell-025"
         }
       ],
@@ -2602,7 +2602,7 @@
       "definition_en": "Minimal summary handed to the model: distinct style signatures with their counts and distinct coordinates, without texts or internal structure.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-11"
         }
       ],
@@ -2621,7 +2621,7 @@
       "definition_en": "Mechanism where the model returns no free text but invokes a function whose typed parameters carry the proposed canonicals and grid.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-14"
         }
       ],
@@ -2640,7 +2640,7 @@
       "definition_en": "Check requiring every signature observed in the artifact to have a proposed canonical, refusing with the orphan signature named.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-14"
         }
       ],
@@ -2660,7 +2660,7 @@
       "definition_en": "Mapping frozen coordinates back through the proposed grid; a non-zero remainder means the proposal does not explain the document and is rejected.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-17"
         }
       ],
@@ -2679,7 +2679,7 @@
       "definition_en": "Principle that the identity invariant is chosen per format: pixels for a raster, the canonical tree form for a structured document.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-20"
         }
       ],
@@ -2698,7 +2698,7 @@
       "definition_en": "Normalized serialization of a tree: decorative whitespace removed and attributes sorted, so two equivalent documents yield the same bytes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-20"
         }
       ],
@@ -2717,7 +2717,7 @@
       "definition_en": "The judge proves the recipe reproduces the artifact, never that it is smallest: a degenerate grid passes and inflates the recipe.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-25"
         }
       ],
@@ -2737,7 +2737,7 @@
       "definition_en": "Minimal grid computed arithmetically: margin at the minimum coordinate, step at the gcd of their gaps, minimizing the indices carried.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-35"
         }
       ],
@@ -2756,7 +2756,7 @@
       "definition_en": "What a digest does not describe, no proposal can cover: building the digest sets the boundary of what the model may isolate.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-39"
         }
       ],
@@ -2776,7 +2776,7 @@
       "definition_en": "Cost of the proposal measured in real round-trips to the model, while replaying, guarding and measuring cost none.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb",
           "cell_id": "cell-31"
         }
       ],
@@ -2795,7 +2795,7 @@
       "definition_en": "Codewords are written bit by bit into a packed byte buffer; the decoder reads L bits with null padding and bounds the output by the expected symbol count.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "b6a10ea1"
         }
       ],
@@ -2814,7 +2814,7 @@
       "definition_en": "A symbol-by-symbol code can approach the histogram entropy, but that bound does not model dependencies between bytes: repeated words and turns are still paid at every occurrence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "a01a53ef"
         }
       ],
@@ -2831,11 +2831,11 @@
       "definition_en": "Framing is what a compressed stream carries beyond the data: a header declaring the signature, the window and the lengths, the payload of tokens and up to seven padding bits in the final byte.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "f37b3e8c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
           "cell_id": "bfe45de8"
         }
       ],
@@ -2854,7 +2854,7 @@
       "definition_en": "nH(X), the size times the entropy of the histogram, is an empirical bound: it estimates a symbol-by-symbol code, but is neither the size of a built Huffman stream nor a serialized stream.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "b33084de"
         }
       ],
@@ -2871,7 +2871,7 @@
       "definition_en": "A round trip that restores the original bytes only certifies that a parse is valid; two valid parses can have different estimated costs, and that cost measures the parse quality.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
           "cell_id": "77066cd7"
         }
       ],
@@ -2891,7 +2891,7 @@
       "definition_en": "The version 1 frame holds a version byte, the block count, each state's length on 16 bits, and the total symbol count on eight big-endian bytes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "47ee141a"
         }
       ],
@@ -2910,7 +2910,7 @@
       "definition_en": "A codec's cost splits into payload bits, final state, padding of the incomplete byte, frame and model; these items are counted separately.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "27bc2c22"
         }
       ],
@@ -2930,7 +2930,7 @@
       "definition_en": "The reported times are medians of repeated measures on this machine and do not stand as universal performance figures for the compared algorithms.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
           "cell_id": "9c52646e"
         }
       ],
@@ -2951,7 +2951,7 @@
       "decimal_path": "1.1",
       "depth": 1,
       "label_fr": "Compression-01 — Codes préfixes : de Shannon-Fano à Huffman",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2959,7 +2959,7 @@
       "decimal_path": "1.2",
       "depth": 1,
       "label_fr": "Compression-02 — Huffman canonique : des longueurs aux tables de décodage",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2967,7 +2967,7 @@
       "decimal_path": "1.3",
       "depth": 1,
       "label_fr": "Compression-03 — LZ77 : compresser par références dans une fenêtre glissante",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2975,7 +2975,7 @@
       "decimal_path": "1.4",
       "depth": 1,
       "label_fr": "Compression 04 — Codage entropique ANS (rANS et tANS)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2983,7 +2983,7 @@
       "decimal_path": "1.5",
       "depth": 1,
       "label_fr": "Compression 04b — Codecs SOTA : le front de Pareto vitesse x taux",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2991,7 +2991,7 @@
       "decimal_path": "1.6",
       "depth": 1,
       "label_fr": "Compression-05 — Compression des modèles : quantifier, élaguer, distiller",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -2999,7 +2999,7 @@
       "decimal_path": "1.7",
       "depth": 1,
       "label_fr": "Compression-06 — MDL : décrire le modèle autant que les données",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3007,7 +3007,7 @@
       "decimal_path": "1.11",
       "depth": 1,
       "label_fr": "Compression-05b — Recettes neuro-symboliques : le modèle découvre, le vérificateur certifie",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05b-NeuroSymbolic-Recipe-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3015,7 +3015,7 @@
       "decimal_path": "1.12",
       "depth": 1,
       "label_fr": "Compression-07 — Le triage par le LLM : recettes inversables d'opérations réelles",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3023,7 +3023,7 @@
       "decimal_path": "1.13",
       "depth": 1,
       "label_fr": "Compression-07b — Triage par LLM sous Semantic Kernel : codecs réels, couverture prouvée",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3031,7 +3031,7 @@
       "decimal_path": "1.14",
       "depth": 1,
       "label_fr": "Compression-08 — Reconstruire un document assemblé : l'élimination des redondances vectorielles",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3039,7 +3039,7 @@
       "decimal_path": "1.15",
       "depth": 1,
       "label_fr": "Compression-09 — L'assemblage proposé par le modèle : isolation et reconstruction scriptée",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09-Assemblage-LLM-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3047,7 +3047,7 @@
       "decimal_path": "1.16",
       "depth": 1,
       "label_fr": "Compression-09b — Le contexte rétrécit la borne : entropie conditionnelle et taux",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -3055,7 +3055,7 @@
       "decimal_path": "1.17",
       "depth": 1,
       "label_fr": "Compression-01 — Codes préfixes : de Shannon-Fano à Huffman (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3063,7 +3063,7 @@
       "decimal_path": "1.18",
       "depth": 1,
       "label_fr": "Compression-02 — Huffman canonique : des longueurs aux tables de décodage (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3071,7 +3071,7 @@
       "decimal_path": "1.19",
       "depth": 1,
       "label_fr": "Compression-03 — LZ77 : compresser par références dans une fenêtre glissante (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3079,7 +3079,7 @@
       "decimal_path": "1.20",
       "depth": 1,
       "label_fr": "Compression 04 — Codage entropique ANS (rANS et tANS) (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3087,7 +3087,7 @@
       "decimal_path": "1.21",
       "depth": 1,
       "label_fr": "Compression-06 — MDL : décrire le modèle autant que les données (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3095,7 +3095,7 @@
       "decimal_path": "1.22",
       "depth": 1,
       "label_fr": "Compression-07 — Le triage par le LLM (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07-Triage-LLM-Operations-Reelles-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -3103,7 +3103,7 @@
       "decimal_path": "1.23",
       "depth": 1,
       "label_fr": "Compression-08 — Reconstruire un document assemblé (version C#)",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-08-Assemblage-Vectoriel-CSharp.ipynb"
     },
     {
       "level": "subseries",
@@ -3118,7 +3118,7 @@
       "decimal_path": "1.24.1",
       "depth": 2,
       "label_fr": "Compression-01b — Kraft et McMillan : les preuves formelles des codes préfixes",
-      "repository_path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb"
     }
   ]
 }

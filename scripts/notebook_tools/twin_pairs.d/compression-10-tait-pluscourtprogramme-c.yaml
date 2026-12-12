@@ -1,7 +1,7 @@
 - name: "Compression-10-Tait-PlusCourtProgramme C#"
-  family: InformationCalcul/Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-10-Tait-PlusCourtProgramme-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Compression
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Portage C# BCL seule (spec issue #30808) : aucune asymetrie de machinerie a corriger, les deux cotes sont solver-free par conception. Chaque mesure porteuse (table regeniee, 9 coefficients, couts de structure, horloges) est verifiee par une assertion executable des deux cotes."

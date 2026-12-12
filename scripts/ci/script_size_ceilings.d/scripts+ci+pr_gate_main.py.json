@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/pr_gate_main.py",
+  "lines": 493,
+  "note": "Module NEUF de #26364 (T7) : la couche de DECISION de la PORTE de fusion, extraite de `scripts/pr_gate.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees dans `scripts/tests/test_pr_gate_main.py`. Il porte son propre plafond pour que la decision puisse grossir sans faire grossir l'organe (modele `scripts/ci/pr_gate_wait.py`, meme tranche). Un organe propose, il ne fait pas autorite : ce module ne rend aucun code de sortie a la ligne de commande ; `pr_gate.main` reste le seul point d'entree, et le seul a parler au reseau, a l'horloge, au disque et au journal. Le VOCABULAIRE des formes de verdict reste dans l'organe : le module ne connait que des DETAILS."
+}

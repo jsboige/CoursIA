@@ -1,7 +1,7 @@
 - name: "Compression-04b-CodecsSOTA-Pareto C#"
-  family: InformationCalcul/Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Compression
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes mesurent des moteurs de compression de production, sans reimplementation : Python = zlib/bz2/lzma de la bibliotheque standard plus zstandard, brotli et lz4 ; C# = ZLibStream et BrotliStream de la BCL, SharpZipLib 1.4.2, LZMA-SDK 22.1.1, ZstdSharp 0.7.2 et K4os.Compression.LZ4.Streams 1.3.8. Chaque appel de compression et de decompression passe par l'API publique du moteur, et l'aller-retour est verifie octet pour octet par assertion dans les deux carnets."

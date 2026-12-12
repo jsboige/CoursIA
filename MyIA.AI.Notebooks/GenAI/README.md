@@ -333,7 +333,7 @@ Les **prochaines étapes** recommandées après ce parcours : explorer les **ép
 
 - [`tutorials/`](tutorials/README.md) — guides pratiques approfondis (DALL-E 3, GPT-5 image, écosystème OpenRouter, workflows éducatifs) : la vue d'ensemble réutilisable là où les notebooks démontrent pas à pas.
 - [`shared/helpers/`](shared/helpers/README.md) — bibliothèque partagée Python de la série (clients services GenAI, helpers audio/vidéo, tests).
-- [`_research/e2e_quant_validation.ipynb`](_research/e2e_quant_validation.ipynb) — validation bout-en-bout des services quantifiés post-migration (Z-Image vLLM GGUF Q4_KM, Qwen Image Edit Nunchaku INT4, Wan 2.1 T2V) : health check, latence de génération, VRAM GPU. Artefact de référence de la stack, complémentaire à `python scripts/genai-stack/genai.py validate --full`.
+- [`_research/e2e_quant_validation.ipynb`](https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb) — validation bout-en-bout des services quantifiés post-migration (Z-Image vLLM GGUF Q4_KM, Qwen Image Edit Nunchaku INT4, Wan 2.1 T2V) : health check, latence de génération, VRAM GPU. Artefact de référence de la stack, complémentaire à `python scripts/genai-stack/genai.py validate --full`.
 
 ### Démarrage rapide
 
@@ -421,7 +421,7 @@ Trois sous-dossiers complètent la série sans être des notebooks :
 
 <!-- CATALOG-STATUS
 series: GenAI
-pedagogical_count: 357
-breakdown: Texte=58, Audio=51, Image=35, PostTraining=29, Plateformes-Conversationnelles=28, SemanticKernel=25, Video=23, FineTuning=22, Integrations-DotNet=19, RAG-et-Memoire-Semantique=18, Security=11, 3D=10, CaseStudies=8, 00-GenAI-Environment=7, Vibe-Coding=7, FallacyDetection=5, HumorDetection=1
-maturity: BETA=306, ALPHA=27, DRAFT=21, TEMPLATE=3
+pedagogical_count: 363
+breakdown: Texte=61, Audio=51, Image=36, PostTraining=29, Plateformes-Conversationnelles=28, SemanticKernel=26, Video=23, FineTuning=22, Integrations-DotNet=19, RAG-et-Memoire-Semantique=18, Security=12, 3D=10, CaseStudies=8, 00-GenAI-Environment=7, Vibe-Coding=7, FallacyDetection=5, HumorDetection=1
+maturity: BETA=311, ALPHA=27, DRAFT=22, TEMPLATE=3
 -->

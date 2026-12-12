@@ -2,7 +2,7 @@
 
 [↑ Partie 4 : Métaheuristiques composables](../README.md) · [← MGS-21 : représentation contre algorithme](../MGS-21-Representation-vs-Algorithme.ipynb) · [Entrée : MGS-22](MGS-22-MGS-vs-Mealpy.ipynb)
 
-Quand deux bibliothèques proposent « le même » algorithme d'optimisation, que compare-t-on au juste en les faisant courir l'une contre l'autre ? Cette sous-série répond par l'expérience. Elle oppose MetaGeneticSharp (MGS), la bibliothèque C# de la Partie 4, à mealpy, une bibliothèque Python de métaheuristiques, sur un même Sudoku, avec le même budget d'évaluations, les mêmes graines et la même fonction de coût. Neuf paires d'algorithmes passent au banc, une par carnet, puis un dernier carnet relit les neuf résultats ensemble.
+Quand deux bibliothèques proposent « le même » algorithme d'optimisation, que compare-t-on au juste en les faisant courir l'une contre l'autre ? Cette sous-série répond par l'expérience. Elle oppose MetaGeneticSharp (MGS), la bibliothèque C# de la Partie 4, à mealpy, une bibliothèque Python de métaheuristiques, sur un même Sudoku, avec le même budget d'évaluations, les mêmes graines et la même fonction de coût. C'est le **banc historique C#/mealpy** : le carnet 31 en relit les sorties archivées. Les variantes Rust reprennent les questions du banc dans un autre environnement ; elles permettent de distinguer la reprise d'un protocole de la reproduction exacte d'un moteur.
 
 La leçon tient en deux axes que le temps de calcul brut mélange. Le **coût par évaluation** penche du même côté dans presque toutes les paires : c'est une affaire de langage et de moteur. La **qualité de la solution**, elle, change de camp d'une paire à l'autre : MGS termine devant sur quatre paires, mealpy sur cinq, et l'écart de médiane va de 11,5 conflits en faveur de MGS à 10 en faveur de mealpy. Aucune des deux bibliothèques n'est « la meilleure » : ce qui décide, c'est l'algorithme, ses paramètres par défaut et la façon dont il réinsère ses solutions.
 
@@ -16,7 +16,7 @@ Ce README suit le principe de lecture à trois vitesses du dépôt ([choisir sa 
 
 ## Parcours principal — lecture guidée et prérequis
 
-Tous les carnets partagent le même protocole, posé dans le premier et détaillé [plus bas](#le-protocole-commun) : une grille de Sudoku facile, une représentation continue des cases vides, environ 8 000 évaluations par course, quatre graines, et une qualité mesurée en nombre de conflits restants (zéro signifie grille résolue). Les valeurs du tableau sont des médianes sur les quatre graines, suivies de l'étendue entre crochets ; plus c'est bas, mieux c'est.
+Le [protocole historique](#le-protocole-commun) fixe le Sudoku, le coût et le budget afin de comparer les moteurs sur les mêmes conditions. Les scores du tableau viennent **uniquement du banc historique** : médiane des conflits restants et, entre crochets, étendue sur les graines. Plus le score est bas, mieux c'est ; zéro signifie que la grille est résolue. Les liens Rust ouvrent des expériences distinctes, dont les résultats se lisent dans les carnets correspondants.
 
 <a id="table-des-paires"></a>
 
@@ -27,19 +27,20 @@ Tous les carnets partagent le même protocole, posé dans le premier et détaill
 | 24 | [Recuit simulé](MGS-24-SimulatedAnnealing-vs-Mealpy.ipynb) | Deux architectures sous un même nom : un recuit à population contre un marcheur unique. MGS 27,0 [22-28], mealpy 31,0 [27-34]. | Licence. Le protocole de 22 ; le critère de Metropolis ([MGS-19](../MGS-19-MetropolisReinsertion.ipynb)). | [Autour de 24](#autour-de-24) |
 | 25 | [Optimisation par baleines](MGS-25-WhaleOptimisation-vs-Mealpy.ipynb) · [jumeau Rust](MGS-25-WhaleOptimisation-vs-Mealpy-Rust.ipynb) | Isoler un opérateur par une troisième colonne : la spirale de MGS, sa variante sans spirale, mealpy. 49,5, 49,5 et 51,0 : la spirale ne change rien sur ce paysage. | Licence. Le protocole de 22. | [Autour de 25](#autour-de-25) |
 | 26 | [Optimiseur d'équilibre](MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb) | Chercher un écart ailleurs que dans les formules : MGS est un portage déclaré du code mealpy, et pourtant mealpy finit à 25,0 [21-31] contre 35,0 [35-41]. | Licence avancée. Le protocole de 22 ; la notion de réinsertion ([MGS-02](../MGS-02-Composition.ipynb)). | [Autour de 26](#autour-de-26) |
-| 27 | [Investigation criminalistique](MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb) | Deux portages du même article qui ont dérivé. MGS 37,0 [25-39], mealpy 43,5 [43-45], MGS devant sur les quatre graines. | Licence avancée. Le protocole de 22. | [Autour de 27](#autour-de-27) |
+| 27 | [Investigation criminalistique](MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb) · [jumeau Rust](MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb) | Deux portages du même article qui ont dérivé. MGS 37,0 [25-39], mealpy 43,5 [43-45], MGS devant sur les quatre graines. | Licence avancée. Le protocole de 22. | [Autour de 27](#autour-de-27) |
 | 28 | [Essaim sans vitesse](MGS-28-BareBonesPSO-vs-Mealpy.ipynb) · [jumeau Rust](MGS-28-BareBonesPSO-vs-Mealpy-Rust.ipynb) | Construire le jumeau qui manque à mealpy, puis décomposer l'écart en deux : l'ancrage de la formule (nul) et le reste du moteur (30,5 [29-31] contre 25,5 [19-27]). | Licence avancée. Les carnets 22 et 23. | [Autour de 28](#autour-de-28) |
 | 29 | [Algorithme génétique](MGS-29-GA-vs-Mealpy.ipynb) · [Rust](MGS-29-GA-vs-Mealpy-Rust.ipynb) | La revanche à armes classiques : mealpy 12,5 [9-16], MGS 13,5 [12-18], « comparable » selon le critère annoncé. L'écart de l'essaim ne se reproduit pas. | Licence. Le protocole de 22 ; les opérateurs génétiques ([MGS-01](../MGS-01-Introduction.ipynb)). | [Autour de 29](#autour-de-29) |
 | 30 | [Recherche par dispersion](MGS-30-ScatterSearch-Decomposition.ipynb) | Reconstruire un algorithme absent de mealpy et ablater une couche côté MGS : la diversité du jeu de référence ne paie pas ici (54,0 avec, 52,0 sans, 51,5 pour le jumeau). | Licence avancée. Les carnets 22 et 28. | [Autour de 30](#autour-de-30) |
 | 31 | [Synthèse croisée](MGS-31-Synthese-Croisee.ipynb) | Relire les neuf paires ensemble sans rien ré-exécuter : tableau croisé, contrôle d'intégrité, forme des écarts, et le verdict « coût systématique, qualité spécifique ». | Tous niveaux pour le verdict ; Licence pour la méthode. Aucune paire n'est un prérequis strict. | [Autour de 31](#autour-de-31) |
 
-Les carnets se lisent dans l'ordre des numéros : chacun referme une question et en ouvre une pour le suivant. Un lecteur pressé peut lire 22, une paire au choix, puis 31.
+- **Comparer des algorithmes.** Lisez 22 pour apprendre à tenir le budget constant, puis 23 pour tester un réglage et 28 ou 30 pour séparer l'effet d'une formule de celui du moteur. Terminez par 31 : comparez les étendues avant de conclure à partir des médianes.
+- **Vérifier un portage.** Après la paire C#/mealpy, ouvrez son jumeau Rust. En 23, examinez comment deux moteurs Rust isolent le rôle du facteur de différence ; en 25, vérifiez l'accord sur le coût du meilleur candidat sans en déduire que les trajectoires coïncident ; en 28, distinguez ancrage, remplacement et décompte des évaluations. Le 27 montre ce qu'il faut conserver pour reproduire les couples qualité/budget du C# ; le 29 distingue l'accord sur la fonction de coût de l'accord sur le score final.
 
 ## Approfondissements — Licence et lectures avancées
 
 ### Le protocole commun
 
-Le carnet 22 pose le protocole, et tous les suivants le reprennent à l'identique. Tout écart est déclaré dans le carnet concerné.
+Le carnet 22 pose le protocole du banc C#/mealpy. Les comparaisons suivantes en reprennent le cadre et déclarent leurs écarts, par exemple pour aligner le budget d'un recuit qui n'évalue qu'une solution par époque. Les variantes Rust reprennent ce cadre expérimental, mais les moteurs, leurs flux aléatoires et parfois la manière de compter les évaluations diffèrent : comparez les témoins déclarés dans chaque portage, pas les temps bruts entre noyaux.
 
 - **Problème.** Une grille de Sudoku facile à 36 cases vides, la même que celle du carnet [MGS-21](../MGS-21-Representation-vs-Algorithme.ipynb). Chaque case vide est un réel de l'intervalle [1, 10), ramené à un chiffre par arrondi.
 - **Coût.** Le nombre total de conflits sur les rangées, les colonnes et les blocs. Il est implémenté deux fois, en C# et en Python, et les deux versions sont vérifiées égales sur trois vecteurs témoins avant toute course.
@@ -75,6 +76,8 @@ C'est la paire la plus instructive pour qui porte du code d'une bibliothèque à
 
 L'algorithme a quatre phases, et les deux implémentations s'écartent sur deux d'entre elles : la loi du bruit de la première phase (gaussienne d'un côté, uniforme de l'autre) et le détail des appariements. Le carnet déclare ces dérives plutôt que de les corriger, et constate une séparation totale en faveur de MGS. Comme l'algorithme n'a aucun paramètre que l'on pourrait transporter d'une bibliothèque à l'autre, il n'y a pas de confondant à écarter. Les exercices font varier le budget (quadruplé, puis divisé par quatre) et la taille de population à budget égal.
 
+Un portage Rust rejoue le moteur MGS — quatre phases, réinsertion pairwise, aucune mutation — et retrouve **les quatre couples du carnet C# au chiffre** : 37, 37, 39 et 25 conflits pour 7 988, 8 138, 7 962 et 8 172 évaluations, avec la même décomposition de budget (50 + 2 500 + 462 + 2 500 + 2 450 = 7 962). Ce qu'un tel portage exige est nommé : le générateur `FastRandom` du .NET réécrit à l'identique, l'ordre de génération conservé par la réinsertion pairwise, et les paramètres individuels tirés une fois par pas plutôt qu'une fois par enfant. La table d'ablation retire chaque détail un à un — de 1 à 19 conflits d'écart — et une seconde écriture volontairement naïve sert de témoin d'écart.
+
 ### Autour de 28
 
 mealpy propose plusieurs variantes d'essaim particulaire, mais pas celle qui se passe de vitesse. Le carnet construit donc le jumeau lui-même, en sous-classant l'optimiseur de base de mealpy, et fixe les formules avant de mesurer. Trois bras : le composé MGS, un jumeau mealpy aligné sur la sémantique de MGS, un jumeau mealpy fidèle à l'article d'origine. Les deux jumeaux donnent exactement les mêmes résultats graine par graine, donc le choix d'ancrage ne compte pas ; l'écart de cinq conflits avec MGS vient du reste du moteur. Les exercices portent sur le budget quadruplé, le plancher d'écart type qui empêche le gel, et le profilage.
@@ -91,7 +94,7 @@ Un balayage des optimiseurs de mealpy n'en trouve aucun qui implémente la reche
 
 ### Autour de 31
 
-La synthèse ne relance aucune course. Elle relit les sorties archivées des neuf carnets de paires, recalcule chaque médiane et chaque étendue à partir des résultats par graine, et vérifie que ses chiffres retombent sur les résumés imprimés par chaque carnet. Elle en tire un tableau croisé et deux graphiques, puis trois lectures.
+La synthèse ne relance aucune course et ne lit pas les jumeaux Rust. Elle recalcule les médianes et les étendues à partir des sorties archivées du banc historique, puis vérifie ces agrégats contre les résumés d'origine. Ouvrez [le tableau et les graphiques dans MGS-31](MGS-31-Synthese-Croisee.ipynb) : lisez d'abord la qualité à budget comparable, puis le coût par évaluation. Pour savoir quand un moteur prend l'avantage, passez aux points de passage plutôt que d'inférer une trajectoire à partir d'un score final.
 
 - **La qualité.** MGS est devant sur l'essaim particulaire, le recuit, les baleines et l'investigation criminalistique ; mealpy sur l'évolution différentielle, l'optimiseur d'équilibre, l'essaim sans vitesse, l'algorithme génétique et la recherche par dispersion.
 - **Le coût.** mealpy coûte plus cher par évaluation dans huit paires sur neuf ; l'essaim particulaire fait exception.
@@ -101,7 +104,15 @@ Un épilogue rapporte ce que devient la paire du recuit quand on quadruple le bu
 
 ## Installation — pratique, tous niveaux
 
-Les dix carnets tournent sous le noyau C# de .NET Interactive et demandent trois choses.
+Choisissez le noyau selon ce que vous voulez reproduire :
+
+| Parcours | Noyau | Ce qu'il charge |
+|----------|-------|-----------------|
+| Rejouer le banc historique (22 à 30, hors variantes Rust) | C# (.NET Interactive) | MetaGeneticSharp compilé et mealpy via PythonNet ; voir ci-dessous. |
+| Recalculer la synthèse (31) | C# (.NET Interactive) | Les fichiers `.ipynb` historiques voisins avec leurs sorties enregistrées ; ni sous-module compilé, ni mealpy. |
+| Rejouer un portage (liens Rust du tableau) | [Rust via evcxr](../../../../docs/reference/kernels-runtime.md#rust-notebooks-rust-via-evcxr) | Les crates déclarées par `:dep` dans le carnet, sans pont PythonNet. |
+
+Pour le banc historique uniquement :
 
 | Besoin | Ce qu'il faut | Comment |
 |--------|---------------|---------|

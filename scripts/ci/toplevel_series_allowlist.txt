@@ -38,5 +38,4 @@ SymbolicAI
 cross-series
 #
 # Dossier autorise par GO ecrit, pas encore sur `main` :
-InformationCalcul          # GO du mainteneur : #27092 (17/11) -- parapluie « Information et calcul »
 SciencesCalcul             # GO du mainteneur : #28764 (27/11), commentaire 7225531005 -- hub physique Sciences et calcul

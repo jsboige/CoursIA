@@ -143,10 +143,22 @@ public sealed class Sub
     public readonly int[] Nodes;    // noeuds du sous-systeme (croissants)
     public readonly Dictionary<int, int[]> Inputs;    // parents de chaque noeud
     public readonly Dictionary<int, double[]> NodeOn; // P(noeud ON | parents), little-endian
+    public readonly int[] BackgroundState; // etat de FOND (noeuds externes conditionnes)
 
-    public Sub(Net net, int[] state, int[,] cm, int[] nodes)
+    /// <summary>Le sous-systeme dans l'etat `state`, sur les noeuds `nodes`.
+    ///
+    /// `backgroundState` (optionnel) est l'etat de FOND auquel les noeuds
+    /// externes au sous-systeme sont conditionnes ; par defaut, c'est l'etat
+    /// du sous-systeme lui-meme (comportement de PyPhi pour un sous-systeme
+    /// ordinaire). `pyphi.actual` construit ses deux systemes (cause et effet)
+    /// conditionnes sur l'etat ANTERIEUR puis bascule l'un d'eux sur l'etat
+    /// posterieur : il faut donc pouvoir dissocier les deux etats.
+    /// </summary>
+    public Sub(Net net, int[] state, int[,] cm, int[] nodes, int[]? backgroundState = null)
     {
         Net = net; State = state; N = net.N; Cm = cm; Nodes = nodes;
+        var fond = backgroundState ?? state;
+        BackgroundState = fond;
         Inputs = new Dictionary<int, int[]>();
         NodeOn = new Dictionary<int, double[]>();
         foreach (int m in Nodes)
@@ -168,7 +180,7 @@ public sealed class Sub
                     var st = new int[N];
                     for (int j = 0; j < inputs.Length; j++) st[inputs[j]] = (p >> j) & 1;
                     for (int j = 0; j < nonInputs.Length; j++) st[nonInputs[j]] = (a >> j) & 1;
-                    foreach (int e in externes) st[e] = State[e];
+                    foreach (int e in externes) st[e] = fond[e];
                     sum += net.Tpm[Net.StateIndex(st)][m];
                 }
                 vals[p] = sum / (1 << nonInputs.Length);
@@ -821,6 +833,61 @@ public static class Phi
         // Second filtre : la cm du sous-systeme (coupee) est plus pauvre.
         return filtered.Where(p => !BlockReducible(sub.Cm, dir == Dir.Cause ? p : mech,
                                                           dir == Dir.Cause ? mech : p)).ToList();
+    }
+
+    /// <summary>Etat atteignable (PyPhi 1.2.0 : validate.state_reachable).
+    ///
+    /// Critere pyphi, verbatim : soit `tpm` la TPM du sous-systeme conditionnee
+    /// sur l'etat des noeuds externes, `s` l'etat vise ; l'etat est
+    /// atteignable s'il existe une ligne `r` du TPM telle que TOUTES les
+    /// entrees de `r - s` soient strictement comprises entre -1 et 1 :
+    ///
+    ///     test = tpm[..., node_indices] - proper_state
+    ///     if not any((-1 &lt; test).all(-1) and (test &lt; 1).all(-1)):
+    ///         raise StateUnreachableError(state)
+    ///
+    /// Autrement dit : il existe un etat `sigma` du reseau (libre sur les
+    /// dimensions non conditionnees) dont la transition produit, noeud par
+    /// noeud, une probabilite qui s'ecarte de MOINS d'une unite de l'etat
+    /// vise (`|P - etat| &lt; 1`) -- c'est-a-dire que `sigma` precede l'etat
+    /// vise sur tous les noeuds du sous-systeme a la fois. Le predicat n'est
+    /// donc PAS « une probabilite strictement entre 0 et 1 » : un noeud ON
+    /// admet `P(ON) = 1` (et meme `P(ON) = 0.999`), un noeud OFF admet
+    /// `P(ON) = 0` ; seuls sont exclus le cas d'un noeud ON a `P(ON) = 0` et
+    /// le cas d'un noeud OFF a `P(ON) = 1`. C'est la MEME transition `sigma`
+    /// qui doit satisfaire les conditions de tous les noeuds simultanement.
+    ///
+    /// Note de fidelite : pyphi leve `StateUnreachableError` depuis
+    /// `validate.subsystem` (coupe un systeme) et depuis `actual.Transition`
+    /// (systeme de cause). Le port reproduit ce comportement ; il ne renvoie
+    /// pas 0 pour Phi.
+    /// </summary>
+    public static bool StateReachable(Sub sub)
+    {
+        int n = sub.Net.N;
+        var nodes = sub.Nodes;
+        // Dimensions libres : tous les noeuds du reseau, moins ceux qui sont
+        // conditionnes par l'etat de fond (les noeuds externes au sous-systeme).
+        var condonnes = Enumerable.Range(0, n).Where(i => !nodes.Contains(i)).ToArray();
+        for (int sigma = 0; sigma < (1 << n); sigma++)
+        {
+            // On s'interesse au noeud m : pyphi utilise la TPM BRUTE du
+            // sous-systeme (conditionnee sur les noeuds externes), SANS
+            // marginalisation sur les non-parents. On applique donc la TPM
+            // directement a l'etat sigma.
+            bool ok = true;
+            foreach (int m in nodes)
+            {
+                var st = new int[n];
+                for (int i = 0; i < n; i++) st[i] = (sigma >> i) & 1;
+                foreach (int e in condonnes) st[e] = sub.BackgroundState[e];
+                double on = sub.Net.Tpm[Net.StateIndex(st)][m];
+                // |P(noeud ON) - etat vise| < 1
+                if (!(Math.Abs(on - sub.State[m]) < 1.0)) { ok = false; break; }
+            }
+            if (ok) return true;
+        }
+        return false;
     }
 
     /// <summary>MIC ou MIE d'un mecanisme (PyPhi find_mice).</summary>

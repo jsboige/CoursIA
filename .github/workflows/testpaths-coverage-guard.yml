@@ -24,7 +24,7 @@ name: testpaths-coverage-guard
 # `-S` en sous-processus ; la cible-dossier entre dans le bloc pytest de
 # scripts-tests.yml et dans WORKFLOW_COVERAGE : plus de marqueur, le dossier
 # est cable.
-# CI-EXCLUDED: MyIA.AI.Notebooks/InformationCalcul/Compression/tests — 13 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
+# CI-EXCLUDED: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests — 13 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/tests — 7 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests — 284 tests verts (projet-is) ; 6 fichiers deja joues par scripts-tests.yml (T1-B #25909, #19694), hermeticite runner a demontrer pour le reste (T1 #25366)
 # CI-EXCLUDED: MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/tests — 16 tests verts (projet-is) ; pas de cible workflow, hermeticite runner a demontrer (T1 #25366)

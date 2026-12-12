@@ -93,6 +93,11 @@ jobs:
             # fichier, l'organe sort « instrument incomplet » a chaque passe
             # (#26458).
             scripts/ci/pr_gate_wait.py
+            # #26364 (T7, second passage) : `pr_gate.py` importe aussi
+            # `pr_gate_main` (la couche de decision de `main`, sortie en module
+            # pur). Meme depense locale d'import : sans ce fichier, l'organe
+            # sort « instrument incomplet » a chaque passe (#26458).
+            scripts/ci/pr_gate_main.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

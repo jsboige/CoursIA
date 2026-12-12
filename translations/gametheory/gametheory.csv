@@ -58009,20 +58009,20 @@ Il change le **couple**, pas la valeur. Le `#eval` rend **0** : les hypothéses 
 
 </details>
 ",,,,,,,,eb0dc663c1ef28f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,9c0b46c2a14cb56b,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,db71d597f9b02045,"## Pour aller plus loin
 
 - [Index de la sous-série Coalitions](README.md) — le fil de la sous-série et ce que chaque carnet y ajoute.
 - [Index de la série GameTheory](../README.md) — la place du certificat Lean parmi les autres carnets de la série.
 
-- [Complexity-05 — Compter est plus dur que vérifier](../../InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente et sa #P-difficulté (théorème de Valiant) : le module `Counting` du lake relie le permanent de la matrice d'adjacence au nombre de couplages parfaits (`card_eq_permanent`), nombre difficile à calculer en général, alors que l'affectation optimale de ce carnet se trouve en temps polynomial ; [Complexity-05b](../../InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) en donne la formule de Ryser.
+- [Complexity-05 — Compter est plus dur que vérifier](../../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente et sa #P-difficulté (théorème de Valiant) : le module `Counting` du lake relie le permanent de la matrice d'adjacence au nombre de couplages parfaits (`card_eq_permanent`), nombre difficile à calculer en général, alors que l'affectation optimale de ce carnet se trouve en temps polynomial ; [Complexity-05b](../../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) en donne la formule de Ryser.
 - [ANALYSE-12 — Compter les couplages parfaits](../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages que `card_eq_permanent`, lu depuis la série Analyse.
 - [Sudoku-15 — Solveurs probabilistes](../../Sudoku/Sudoku-15-Infer-Python.ipynb) — l'affectation hongroise comme message max-product exact d'un facteur *AllDiff* d'arité 9, la permanente de Ryser comme message sum-product.
-- [Complexity-05c — la permanente en circuits arithmétiques](../../InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le même pont `card_eq_permanent` replacé dans le modèle des circuits : la permanente comme polynôme à évaluer, et la disparition du signe en caractéristique 2, où permanente et déterminant sont le même polynôme.
+- [Complexity-05c — la permanente en circuits arithmétiques](../../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le même pont `card_eq_permanent` replacé dans le modèle des circuits : la permanente comme polynôme à évaluer, et la disparition du signe en caractéristique 2, où permanente et déterminant sont le même polynôme.
 - [Sudoku-15 — Solveurs probabilistes (C#)](../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — le jumeau Infer.NET du carnet cité plus haut : le Kuhn-Munkres y tourne comme message max-product, la permanente de Ryser comme message sum-product, sur les mêmes corpus.
 - [assignment_lean — le README du lake](../assignment_lean/README.md) — la charpente, les déclarations publiques de la chaîne importée, et ce que le lake laisse hors de son périmètre.
 
 Le carnet `Coalitions-04` traite la même affectation côté Python (`scipy.optimize.linear_sum_assignment`) et la vérifie numériquement : lire les deux ensemble fait apparaître ce qui sépare une affectation d'une preuve. Le lake reste la référence — `assignment_lean/` expose les déclarations publiques de la chaîne importée, toutes vérifiées ici, dont le certificat d'optimalité et le lemme de resserrement.
-",,,,,,,,9c0b46c2a14cb56b,,,,,,,,,,,,,,,
+",,,,,,,,db71d597f9b02045,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,d787de17-refs,markdown,fr,554f983f00b0cc58,"## Références
 
 - Lake : [`assignment_lean/`](../assignment_lean/) — README (charpente, hors-scope, build), issue #12598 (hommage Munkres 1930–2026)
@@ -58320,18 +58320,18 @@ au-dessus ($\delta = 0.6$), la coopération perpétuelle domine. C'est la vérif
  numérique du pont `ICT-13` (#4879) : le seuil dérivé à la main dans le 6c et le lemme
 `coop_ge_deviate_iff` du lake racontent le même phénomène — l'un en flottants, l'autre
 en `iff` prouvé sur les réels de Mathlib.",,,,,,,,849cd6f792ac4274,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,ed46141a,markdown,fr,31a6da582eda5e2f,"### Exercice 1 — tracer la frontière du seuil
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,ed46141a,markdown,fr,06ac8938f1d7f639,"### Exercice 1 — tracer la frontière du seuil
 
 Le lemme `coop_ge_deviate_iff` dit que la frontière est **exactement** la droite
 $\delta^* = (T-R)/(T-P)$. Complétez `frontiere` pour qu'elle retourne, pour chaque
 $\delta$ d'une grille, l'écart $V_C - V_D$ — puis vérifiez numériquement que le
 changement de signe arrive bien à $\delta^*$ pour **plusieurs** PD valides (par
-exemple $(T,R,P,S) = (3,2,1,0)$, $(5,3,2,1)$, $(4,3,1,0)$ — vérifiez au passage que
+exemple $(T,R,P,S) = (3,2,1,0)$, $(5,3,2,0)$, $(4,3,1,0)$ — vérifiez au passage que
 chacun satisfait $T > R > P > S$ et $2R > T+S$).
 
 *Indice : l'écart $V_C - V_D$ est monotone croissant en $\delta$ dès que $T > P$ ;
 une recherche par dichotomie sur la grille suffit à localiser le zéro à $10^{-6}$
-près.*",,,,,,,,31a6da582eda5e2f,,,,,,,,,,,,,,,
+près.*",,,,,,,,06ac8938f1d7f639,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb,01868e2a,code,fr,a3ac37da1c27e445,"def frontiere(T, R, P, delta):
     """"""Ecart V_C - V_D pour un PD (T, R, P, S) et un facteur d'escompte delta.
 
@@ -61613,13 +61613,13 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,336c4
    **Réponse.** Sous fiabilité locale sur la clause adverse (`box r → r`), `fairBot_unexploitable` exclut que FairBot coopère pendant que l'adversaire dévie ; et `opponent_cooperates_of_sound` va plus loin : la version russe appliquée à la clause adverse force l'adversaire fiable à coopérer — la fiabilité transforme « pas exploitable » en « coopération garantie ».
 
    </details>",,,,,,,,7d09ed332e71644b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,1a2345862c528bf6,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,d24555291d690b08,"## Pour aller plus loin
 
 **Carnet suivant.** [Dynamics-05-Agents-Bornes-Python](Dynamics-05-Agents-Bornes-Python.ipynb) - les agents-programmes à budget explicite, versant calcul fini de la série.
 
-**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb.ipynb) (L3, logique de la prouvabilité).
+**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/VERIF/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
 
-**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,1a2345862c528bf6,,,,,,,,,,,,,,,
+**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,d24555291d690b08,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,a3a1ec75fcbbd724,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< Dynamics-03 (C#)](Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb) | [compagnon formel 04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version Python](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) | [Version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
@@ -153736,18 +153736,18 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Scr
 Concrètement, `bridgeStrategy_isBNE` oblige le noyau à calculer l'espérance de chaque joueur
 sous les croyances du prior et à vérifier qu'aucune déviation unilatérale n'améliore — la
 définition même du BNE, exécutée terme à terme sur l'instance close plutôt qu'assertée.",,,,,,,,f631f5b572306212,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,108df02b,markdown,fr,ca3f58e47057bb7a,"## Exercice 1 — screening : votre propre profil
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,108df02b,markdown,fr,a0975037c44262db,"## Exercice 1 — screening : votre propre profil
 
-On considère le profil `(p_H, p_L) = (30, 80)` et le contrat `⟨120, 40⟩`.
+On considère le profil `(p_H, p_L) = (30, 80)` et le contrat `⟨120, 40⟩` — attention : il est rentable sur `high` (+400) et perdant sur `low` (−5 600).
 
 **Objectif** :
 1. Définir `profilExo1` et `contratExo1`, puis évaluer le profit attendu sur `high` et sur `low`.
-2. Vérifier par `decide` que ce contrat perd sur les deux types.
+2. Vérifier par `decide` le signe du profit sur chaque type — lequel des deux rend le contrat rentable ?
 3. En une phrase : ce contrat seul peut-il appartenir à un menu Nash ? (Indice : direction de `creamSkimProfitable`.)
 
 **Indices** : `RiskProfile` exige la preuve `30 < 80` (`by omega`) ; le profit sur un type s'obtient par `#eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high`.
-",,,,,,,,ca3f58e47057bb7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,489366703ec8cea7,"-- TODO etudiant : definir le profil (30, 80)
+",,,,,,,,a0975037c44262db,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,3868f1f6,code,fr,f0d880ac0a5e39ed,"-- TODO etudiant : definir le profil (30, 80)
 -- def profilExo1 : AsymmetricInformation.Screening.RiskProfile := ⟨30, 80, by omega⟩
 
 -- TODO etudiant : definir le contrat (couverture 120, prime 40)
@@ -153756,12 +153756,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Scr
 -- TODO etudiant : evaluer le profit sur high puis sur low
 -- Indice : #eval AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high
 
--- TODO etudiant : montrer par decide que le contrat perd sur les deux types
--- Indice : example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 .high < 0 := by decide
+-- TODO etudiant : verifier par decide le signe du profit sur chacun des deux types
+-- Indice : une inegalite par type, ecrite dans le sens lu a l'etape precedente, parmi
+--   example : 0 < AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t := by decide
+--   example : AsymmetricInformation.Screening.expectedProfit contratExo1 profilExo1 t < 0 := by decide
+-- (t vaut .high ou .low ; decide echoue si l'inegalite ecrite est fausse)
 
 -- ancre d'execution (cellule valide meme non completee) :
-#check AsymmetricInformation.Screening.expectedProfit
-",,,,,,,,489366703ec8cea7,,,,,,,,,,,,,,,
+#check AsymmetricInformation.Screening.expectedProfit",,,,,,,,f0d880ac0a5e39ed,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL/GameTheory-17d-Lean-Screening-Signaling-Lean.ipynb,fe07ed9d,markdown,fr,4a8c4d984663aad9,"## Exercice 2 — signaling : l'intervalle ne dépend que de l'écart
 
 On remplace la productivité `(4, 10)` par `(3, 9)` — le **même écart** `yHigh − yLow = 6`.
@@ -167382,7 +167384,7 @@ Ni l’un ni l’autre. Un gain de planification se mesure en évaluant une poli
 ",,,,,,,,01294cc195231481,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb,b7d2c584,markdown,fr,c76459d8a114b485,"**Navigation** : [Version Python](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Version C#](GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | [Carnet de référence RL — 17](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md)
 ",,,,,,,,c76459d8a114b485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,4ffc559fcbf70235,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,3f46e69d3bc5a62f,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
 
 **Navigation** : [<< 22-Jeux stochastiques](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Index](README.md)
 
@@ -167418,13 +167420,13 @@ théorèmes qui donnent à ce plan son statut — il existe, et rien ne fait mie
 **Prérequis.** La double lecture témoin/théorème des carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb), et du carnet
-[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) ; le point de
+[Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
 vue « règles = programme à gardes » de la librairie `ProgramGames` du même lake. Aucun
 prérequis fiscal : toutes les règles du jouet sont déclarées ci-dessous.
 
 > **Avertissement.** Modèle pédagogique à montants symboliques (1 unité = 1 000 $) — ceci
 > n'est pas un conseil fiscal, et le jouet écarte délibérément la plupart des règles réelles
-> (voir §5).",,,,,,,,4ffc559fcbf70235,,,,,,,,,,,,,,,
+> (voir §5).",,,,,,,,3f46e69d3bc5a62f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c01,markdown,fr,20c95b1f5df97bf3,"## 1. Des règles fiscales à un jeu formel
 
 Une règle fiscale dit « qui a le droit de déplacer combien, vers où, en payant quoi ». Chacun de
@@ -167760,7 +167762,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
     """"""
     # TODO etudiant
     return None  # TODO etudiant",,,,,,,,4f3852b25bd5720d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,ea5a991f4c5a62be,"## 4. Témoin et théorème — la double lecture d'une faille
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,d5000e6318187f8c,"## 4. Témoin et théorème — la double lecture d'une faille
 
 | Question | Recherche bornée (§2) | Théorème Lean (§3) |
 |---|---|---|
@@ -167771,7 +167773,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 C'est la dualité travaillée aux carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb),
-et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) : un **témoin**
+et au carnet [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
 démontre la possibilité par l'exemple, un **théorème** démontre l'universel — et
 `backdoor_optimal` est la **jonction** des deux : le témoin atteint exactement la borne, donc
 il est optimal. La recherche seule ne pourrait jamais conclure à l'optimalité (il reste
@@ -167784,7 +167786,7 @@ Le contraste avec la conception de mécanismes est net : un mécanisme **DSIC** 
 [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb)) est un mécanisme
 **prouvé sans faille de manipulation**. Ici, le théorème prouve le contraire — les règles du
 jouet **ont** une faille — et la même technique formelle sert aux deux verdicts. La question
-« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,ea5a991f4c5a62be,,,,,,,,,,,,,,,
+« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,d5000e6318187f8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c21,markdown,fr,32705ac6b15c6496,"## 5. Ce que la recherche bornée ne sait pas — limites honnêtes
 
 **Bornes de recherche.** Profondeur ≤ 4, montants ≤ plafond : « optimal » au §2 veut dire
@@ -167831,7 +167833,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 Le BFS répond « oui, en voici une » ; `roth_ceiling` répond « et voici jusqu'où elle peut
 aller ». Qu'est-ce qui manque aux deux pour répondre « ... et le législateur peut la fermer » ?
 (Indice : §6 — il manque le coup du législateur dans le jeu.)",,,,,,,,926f465da4dd7655,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,cc6b8c9a8f30528d,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,4ae3a4503b76c4ef,"## À retenir
 
 - Une règle fiscale se lit comme un jeu formel : état, coups à gardes, sémantique exécutable
   (`step`/`run`).
@@ -167903,14 +167905,14 @@ Le §3 ne devient donc pas faux ; il devient daté, ce qui est précisément le 
   de la théorie des jeux, et le fil des sous-séries.
 - [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) — témoins et
   impossibilité : la même dualité, du côté de la preuve négative.
-- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin.ipynb) — cohérence et témoin, le
+- [Lean-25](../SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
   vocabulaire formel employé ici.
 - [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) — un mécanisme
   prouvé **sans** faille de manipulation : le contraste exact avec les règles du jouet.
 - [GameTheory-13e](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — l'adversaire
   apprend : ce que devient le §6 quand la règle est un joueur.
 - Le module [`Toy.lean`](game_theory_lean/LegalLoophole/Toy.lean), sa racine
-  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,cc6b8c9a8f30528d,,,,,,,,,,,,,,,
+  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,4ae3a4503b76c4ef,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb,gt-cfr-intro,markdown,fr,a958f2fb3cd984d7,"# Service Kernel Gateway — CFR OpenSpiel
 
 Service du **pli 0** de l'Epic #19571 : exposer le carnet phare
@@ -176955,11 +176957,11 @@ else
     }
     Console.WriteLine($""Conclusion : {resultat_B}"");
 }",,,,,,,,28f765583a30bb2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-027,markdown,fr,212bfc8b89e1ffdb,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
+MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-027,markdown,fr,70aa09d5b980cabb,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 
-La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire **4 chambres dans chaque strate**. Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).
+La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire jusqu'a **4 chambres par strate** (`min(4, |strate|)`, soit 20 ordres au total, les strates extremes n'ayant que 1 et 3 membres). Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).
 
-En .NET, les 7 strates et les 20 ordres tires sont figes en litteral (le tirage `random.sample` avec `seed=2025` de CPython n'est pas reproductible par `System.Random`) ; les ordres tires sont des lignes, la colonne de chaque chambre reste a determiner par l'etudiant.",,,,,,,,212bfc8b89e1ffdb,,,,,,,,,,,,,,,
+En .NET, les 7 strates et les 20 ordres tires sont figes en litteral (le tirage `random.sample` avec `seed=2025` de CPython n'est pas reproductible par `System.Random`) ; les ordres tires sont des lignes, la colonne de chaque chambre reste a determiner par l'etudiant.",,,,,,,,70aa09d5b980cabb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-CSharp.ipynb,cell-028,code,fr,019522a14a145fec,"// Exercice C : densite IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 using System;
 using System.Collections.Generic;
@@ -177422,9 +177424,9 @@ G_B = ((2, 1, 4, 3), (3, 4, 1, 2))  # un G arbitraire (non IDENTITE)
 ecarts_B = None  # TODO etudiant
 resultat_B = None  # TODO etudiant
 ",,,,,,,,e49df37fb6fbe09d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,9e960407,markdown,fr,205c003dcdb37bac,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
+MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,9e960407,markdown,fr,c0c135bc02c97843,"### Exercice C -- Densite d'IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 
-La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire **4 chambres dans chaque strate**. Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).",,,,,,,,205c003dcdb37bac,,,,,,,,,,,,,,,
+La section 6 a montre une densite a `k_max=5` sur 100 chambres aleatoires. Estimer la densite a `k_max=7` en utilisant un echantillon **stratifie** : le scaffold ci-dessous partitionne le permutaedre en **7 strates** selon la distance a `IDENTITE` (0 a 6) et tire jusqu'a **4 chambres par strate** (`min(4, |strate|)`, soit 20 ordres au total, les strates extremes n'ayant que 1 et 3 membres). Completer le comptage de la proportion d'IMPOSSIBLE, puis comparer au chiffre donne par la section 6 (qui utilise un echantillon aleatoire non stratifie).",,,,,,,,c0c135bc02c97843,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb,e4ccfd20,code,fr,427259a273023fc5,"# Exercice C : densite IMPOSSIBLE a k_max=7 par echantillonnage stratifie
 import random
 random.seed(2025)  # graine differente de la section 6 (seed=42)
@@ -199748,14 +199750,14 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-C
 
 Les trois exercices utilisent le fil rouge, les fonctions `Stv`, `Monroe`, `CcBrute`, `CcZ3` et `ScoreBorda` des sections precedentes.
 ",,,,,,,,b7973f5f89a71808,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,9d7e29479a1590ad,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-014,markdown,fr,b82e48d34bf3697c,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
 
-L'implementation `Stv` de la section 2 utilise une variante simplifiee par elimination successive, pas le transfert fractionnaire strict de Hare. La difference est visible sur les profils ou un candidat depasse largement le quota.
+L'implementation `Stv` de la section 2 elit au quota de Droop puis complete par elimination, avec transfert fractionnaire du surplus a l'election (methode de Gregory). La question a tester : ce transfert suffit-il a reproduire le comportement du transfert strict de Hare quand un candidat depasse largement le quota ?
 
-1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, la variante par elimination doit elire $\{a, ?\}$ ; le transfert fractionnaire stricte peut elire $\{a, b\}$ grace au surplus transfere au candidat en deuxieme position des votants qui soutenaient $a$.
+1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, le surplus de $a$ (5 voix pour un quota de 3) est transfere fractionnellement : verifiez sur quel deuxieme candidat ce surplus se reporte selon la position de $b$ dans les bulletins, et quel comite en resulte.
 2. Verifiez le comportement sur votre profil : que retourne `Stv` ?
 3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?
-",,,,,,,,9d7e29479a1590ad,,,,,,,,,,,,,,,
+",,,,,,,,b82e48d34bf3697c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-CSharp.ipynb,cell-015,code,fr,67f44c4151aa77b2,"// Exercice 1 -- a completer
 using System;
 using System.Collections.Generic;
@@ -200543,13 +200545,13 @@ print(f""\nGARDE STV : {n_comites_verifies} comites verifies sur 200 profils ale
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,87303ef0,markdown,fr,5a60f7e8f4102508,"## Exercices
 
 Les trois exercices utilisent le fil rouge, les fonctions `stv`, `monroe`, `cc_brute`, `cc_z3` et `score_borda` des sections precedentes.",,,,,,,,5a60f7e8f4102508,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,a81cd459,markdown,fr,25b48ef2c0512f0b,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,a81cd459,markdown,fr,b4c60e05058d08b5,"### Exercice 1 -- STV par transfert fractionnaire vs elimination
 
-L'implementation `stv` de la section 2 utilise une variante simplifiee par elimination successive, pas le transfert fractionnaire strict de Hare. La difference est visible sur les profils ou un candidat depasse largement le quota.
+L'implementation `stv` de la section 2 elit au quota de Droop puis complete par elimination, avec transfert fractionnaire du surplus a l'election (methode de Gregory). La question a tester : ce transfert suffit-il a reproduire le comportement du transfert strict de Hare quand un candidat depasse largement le quota ?
 
-1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, la variante par elimination doit elire $\{a, ?\}$ ; le transfert fractionnaire stricte peut elire $\{a, b\}$ grace au surplus transfere au candidat en deuxieme position des votants qui soutenaient $a$.
+1. Construisez un profil a 6 votants ou le candidat $a$ est premier pour 5 votants et $b$ est premier pour 1. Avec $k = 2$, le surplus de $a$ (5 voix pour un quota de 3) est transfere fractionnellement : verifiez sur quel deuxieme candidat ce surplus se reporte selon la position de $b$ dans les bulletins, et quel comite en resulte.
 2. Verifiez le comportement sur votre profil : que retourne `stv` ?
-3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?",,,,,,,,25b48ef2c0512f0b,,,,,,,,,,,,,,,
+3. Une variante de Hare au sens strict serait-elle preferable pedagogiquement ?",,,,,,,,b4c60e05058d08b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-09-Committees-STV-Monroe-ChamberlinCourant-Python.ipynb,e46c12ae,code,fr,fb5b60c5c8599bf2,"# Exercice 1 -- a completer
 # 1. Profil type : R_ex = [('a', 'b', 'c')] * 5 + [('b', 'a', 'c')]
 # 2. elus = stv(R_ex, 2) ; print(elus)

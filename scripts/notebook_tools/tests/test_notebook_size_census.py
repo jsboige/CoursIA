@@ -88,8 +88,8 @@ def test_default_perimeter_is_the_notebooks_root(tmp_path: Path) -> None:
     assert not included("MyIA.AI.Notebooks/Search/_archive/legacy.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/Notebook-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
     assert not included("MyIA.AI.Notebooks/GenAI/SemanticKernel/Workbook-Template-Python.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
-    assert included("MyIA.AI.Notebooks/InformationCalcul/Template-Matching.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
-    assert included("MyIA.AI.Notebooks/InformationCalcul/How-To-Use-A-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert included("MyIA.AI.Notebooks/SciencesCalcul/Informatique/Template-Matching.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
+    assert included("MyIA.AI.Notebooks/SciencesCalcul/Informatique/How-To-Use-A-Template.ipynb", "MyIA.AI.Notebooks/", MODULE.DEFAULT_EXTRA_PATHS)
 
 
 def test_vendored_partner_course_tree_is_excluded() -> None:
@@ -242,7 +242,7 @@ def test_cli_json_and_dashboard_preserve_charge_only_option(tmp_path: Path) -> N
     result = subprocess.run(
         [sys.executable, str(MODULE_PATH), "--repository", str(repo), "--ref", ref,
          "--small-cells", "-1", "--json", "--dashboard-line", "--verdicts", ""],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     line, json_report = result.stdout.split("\n", maxsplit=1)
     report = json.loads(json_report)
