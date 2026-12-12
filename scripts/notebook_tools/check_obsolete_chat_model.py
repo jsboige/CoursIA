@@ -125,7 +125,19 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from urllib.parse import urlsplit
+
+# #26364 (tranche T7) : la COUCHE DE RÉSOLUTION des modèles de chat sort
+# dans un module PUR, son FRERRE `obsolete_chat_model_bind.py` (même
+# répertoire). Ce module ne parle à PERSONNE : ni réseau, ni disque, ni
+# horloge, ni journal -- il rend des DÉCISIONS sur des structures déjà
+# lues. L'organe garde la MESURE (la marche dans les cellules, les lectures
+# de carnet, les écritures de rapport, les codes de sortie) et n'a plus qu'a
+# APPLIQUER les décisions.
+try:
+    import obsolete_chat_model_bind as bind_module
+except ImportError:  # même shim que k_trajectory (tests hors du répertoire)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import obsolete_chat_model_bind as bind_module
 
 # ---------------------------------------------------------------------------
 # Constantes de la regle
@@ -209,16 +221,13 @@ CLASS_A_PINS = (
 # Structures
 # ---------------------------------------------------------------------------
 
-@dataclass
-class Binding:
-    """Valeur statique liee a un nom (litteral, defaut d'env, ou inconnue)."""
-    value: str | None
-    kind: str            # "literal" | "env_default" | "unresolved"
-    origin: str          # chaine humaine citee dans le finding
-    node_id: int | None = None  # id() du noeud Constant d'origine
+#: La structure d'une valeur liée est POSSÉDÉE par le module pur : l'organe
+#: l'IMPORTE, jamais ne la recopie (une seule définition, deux
+#: consommateurs). Les alias ci-dessous gardent les noms historiques dans
+#: l'espace de noms de l'organe.
+Binding = bind_module.Binding
 
-
-UNRESOLVED = Binding(None, "unresolved", "non resolu")
+UNRESOLVED = bind_module.UNRESOLVED
 
 #: Sentinelle d'absence (distingue "pas de binding precedent" d'une valeur None).
 _ABSENT = object()
@@ -237,32 +246,10 @@ class ClassInfo:
     class_literals: dict = field(default_factory=dict)
 
 
-@dataclass
-class Ctx:
-    """Contexte lexical pendant la marche."""
-    cell_index: int
-    func_name: str | None = None
-    func_params: dict | None = None   # nom -> Binding | None (sans defaut)
-    class_name: str | None = None
-    locals: dict = field(default_factory=dict)       # nom -> Binding
-    local_dicts: dict = field(default_factory=dict)  # nom -> {cle: Binding}
-    multi_dicts: dict = field(default_factory=dict)  # nom -> [{cle: Binding}, ...]
-    local_dict_model: dict = field(default_factory=dict)  # nom -> node "model"
-    #: nom -> noeud du DICT LITERAL lui-meme (entier pour les parametres
-    #: de la requete : ``temperature``, ``max_tokens``).
-    local_dict_body: dict = field(default_factory=dict)
-    #: (#28517) nom -> noeud ``Request(...)`` lie a ce nom, pour les appels
-    #: ``urlopen(<nom>)`` -- la forme dominante du depot (URL et ``data=``
-    #: s'en lisent ensuite a l'appel).
-    local_requests: dict = field(default_factory=dict)
-    #: (#28955) nom -> LISTE des noeuds de valeur affectes a ce nom, une
-    #: par branche : une URL ecrite dans un ``if/else`` a DEUX valeurs
-    #: candidates, et le site existe des que l'une cible la route chat.
-    local_url_nodes: dict = field(default_factory=dict)
-    #: (#32364) nom -> nom de CLASSE : l'instance est TYPEE par une
-    #: instantiation visible (``bot = Bot()``), donc ses attributs de
-    #: classe sont lisibles. Aucune instance non typee n'est devinee.
-    local_instances: dict = field(default_factory=dict)
+#: Le contexte lexical est POSSÉDÉ par le module pur : c'est lui qui porte
+#: les tables de liaison que la résolution consulte (y compris, #32364,
+#: `local_instances` pour les instances typées).
+Ctx = bind_module.Ctx
 
 
 @dataclass
@@ -297,18 +284,9 @@ class RetryNameSite:
 # Aides AST
 # ---------------------------------------------------------------------------
 
-def attr_chain(node: ast.AST) -> list[str]:
-    """Chaine d'attributs d'une expression (``client.chat...create`` ->
-    ["client", "chat", "completions", "create"]). Vide si la base n'est pas
-    un simple Name."""
-    parts: list[str] = []
-    while isinstance(node, ast.Attribute):
-        parts.append(node.attr)
-        node = node.value
-    if isinstance(node, ast.Name):
-        parts.append(node.id)
-    parts.reverse()
-    return parts
+#: La chaîne d'attributs est RELUE depuis le module pur : une seule
+#: définition, deux consommateurs.
+attr_chain = bind_module.attr_chain
 
 
 def iter_code_nodes(root: ast.AST):
@@ -339,91 +317,14 @@ def _dict_model_entry(node: ast.AST) -> ast.AST | None:
     return _dict_entry(node, "model")
 
 
-def classify_chat_call(call: ast.Call, dspy_imported: bool,
-                       request_urls_for=None) -> tuple[str, bool] | None:
-    """Classe un Call en site chat -> (libelle, model_positionnel_bool).
-
-    ``model_positionnel_bool`` dit si le premier argument positionnel est le
-    modele (vrai pour l'API OpenAI chat et les constructeurs, faux sinon).
-
-    ``request_urls_for`` resout un NOM d'URL en CANDIDATS (#28955) : une URL
-    affectee en plusieurs branches (if/else) est un site chat des que l'une
-    des branches cible la route -- la route retenue a l'execution ne se
-    laisse pas deviner, mais le site, lui, existe.
-    """
-    parts = attr_chain(call.func)
-    if not parts:
-        return None
-    if len(parts) >= 3 and tuple(parts[-3:]) == ("chat", "completions", "create"):
-        return "chat.completions.create", True
-    if len(parts) >= 3 and tuple(parts[-3:]) == ("chat", "completions", "parse"):
-        return "chat.completions.parse", True
-    if len(parts) >= 2 and tuple(parts[-2:]) == ("responses", "create"):
-        return "responses.create", True
-    if len(parts) >= 2 and tuple(parts[-2:]) == ("ChatCompletion", "create"):
-        return "ChatCompletion.create", True
-    if parts and parts[-1] == "ChatOpenAI":
-        return "ChatOpenAI", True
-    # Connecteur semantic_kernel (#28955) : OpenAIChatCompletion(...) est la
-    # CONSTRUCTION d'un service de chat, pas un appel -- la requete est
-    # emise par le noyau, plus tard. La forme est reconnue (le modele
-    # configure est lu et RAPPORTE) mais le site n'est pas une execution :
-    # voir CONSTRUCTOR_LABELS.
-    if parts and parts[-1] == "OpenAIChatCompletion":
-        return "sk.OpenAIChatCompletion", True
-    if len(parts) == 2 and parts == ["dspy", "LM"]:
-        return "dspy.LM", True
-    if len(parts) == 1 and parts == ["LM"] and dspy_imported:
-        return "dspy.LM", True
-    # HTTP brut (forme non-SDK, #25072) : requests.post / httpx.post /
-    # urllib.request.urlopen dont l'URL cible */chat/completions. Le model
-    # n'est PAS l'argument positionnel (c'est l'URL) : positional=False,
-    # extraction du "model" dans le corps (json=/data=) via _http_model_node.
-    if (tuple(parts[-2:]) in (("requests", "post"), ("httpx", "post"))
-            or tuple(parts[-3:]) == ("urllib", "request", "urlopen")):
-        url = call.args[0] if call.args else next(
-            (kw.value for kw in call.keywords if kw.arg == "url"), None)
-        if (tuple(parts[-3:]) == ("urllib", "request", "urlopen")
-                and isinstance(url, ast.Call)
-                and attr_chain(url.func)[-1:] == ["Request"]):
-            url = url.args[0] if url.args else next(
-                (kw.value for kw in url.keywords if kw.arg == "url"), None)
-        # (#28517) : un Request CONSTRUIT A PART, passe a urlopen par son
-        # NOM -- le resolver remonte l'URL du Request lie a ce nom.
-        # (#28955) : cette URL peut elle-meme etre un NOM affecte en
-        # plusieurs branches -- TOUS les candidats sont testes.
-        candidates = [url]
-        if (tuple(parts[-3:]) == ("urllib", "request", "urlopen")
-                and isinstance(url, ast.Name)
-                and request_urls_for is not None):
-            candidates = request_urls_for(url.id)
-        if any(targets_chat_completions(candidate) for candidate in candidates):
-            return "http.chat.completions", False
-    return None
+#: La CLASSE d'un appel est DÉCIDÉE par le module pur. L'alias garde le
+#: nom historique dans l'espace de noms de l'organe -- c'est un POINTEUR
+#: vers la décision du module, pas une décision de l'organe.
+classify_chat_call = bind_module.classify_chat_call
 
 
-def targets_chat_completions(node: ast.AST | None) -> bool:
-    """Retourne vrai si l'URL contient explicitement la route chat.
-
-    Pour les f-strings, seule la partie litterale est examinee :
-    ``f"{base}/chat/completions"`` est reconnu, alors qu'un endpoint
-    dynamique sans cette route reste hors perimetre.
-    """
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        template = node.value
-    elif isinstance(node, ast.JoinedStr):
-        # Garder les separateurs query/fragment entre segments litteraux,
-        # meme si une interpolation les separe du texte qui suit.
-        template = "".join(value.value if isinstance(value, ast.Constant)
-                           and isinstance(value.value, str) else "{variable}"
-                           for value in node.values)
-    else:
-        return False
-    try:
-        path = urlsplit(template).path
-    except ValueError:
-        return False
-    return path.rstrip("/").endswith("/chat/completions")
+#: La route chat d'une URL est DÉCIDÉE par le module pur.
+targets_chat_completions = bind_module.targets_chat_completions
 
 
 def _request_url_node(node: ast.AST) -> ast.AST | None:
@@ -431,7 +332,7 @@ def _request_url_node(node: ast.AST) -> ast.AST | None:
     ou None si le noeud n'en est pas un.
 
     Forme #28517 : un ``Request`` construit sur ses propres lignes et passe
-    a ``urlopen`` par son nom -- la forme dominante du depot.
+    a ``urlopen`` par son nom -- la forme dominante du dépôt.
     """
     if not (isinstance(node, ast.Call)
             and attr_chain(node.func)[-1:] == ["Request"]):
@@ -875,18 +776,9 @@ class NotebookScanner:
                 continue
             binding = self.bind_value(elt_value, ctx)
             if isinstance(elt_target, ast.Name):
-                self._bind_name(elt_target.id, binding, ctx)
-
-    def _bind_name(self, name: str, binding: Binding, ctx: Ctx) -> None:
-        """Lie un nom dans le scope courant (module ou local)."""
-        if ctx.func_name is not None or ctx.class_name is not None:
-            ctx.locals[name] = binding
-            ctx.local_dicts.pop(name, None)
-            ctx.multi_dicts.pop(name, None)
-        else:
-            self.module_values[name] = binding
-            self.dict_values.pop(name, None)
-            self.multi_dict_values.pop(name, None)
+                # La destination de la liaison reste celle que décide le
+                # module pur (portée locale ou module).
+                self.bind_target(elt_target, binding, None, ctx, None)
 
     def _record_instance(self, targets: list[ast.expr], value: ast.AST,
                          ctx: Ctx) -> None:
@@ -909,37 +801,14 @@ class NotebookScanner:
         else:
             self.module_instances[name] = class_name
 
-    def _class_of(self, name: str, ctx: Ctx) -> str | None:
-        """Classe d'un NOM : instance typee, ou classe designee par son nom.
-
-        Un nom local qui masque une instance de module n'est PAS reporte
-        en module : la locale prime (semantique Python).
-        """
-        if name in ctx.local_instances:
-            return ctx.local_instances[name]
-        if name in self.module_instances:
-            if name not in ctx.locals:
-                return self.module_instances[name]
-            return None
-        if name in self.class_infos:
-            return name
-        return None
-
     def _class_attr_bindings(self, class_name: str, attr: str) -> list[Binding]:
         """Bindings d'un attribut lu sur une instance ou sur la classe.
 
-        L'ordre suit Python : attribut D'INSTANCE d'abord (``self.x =``
-        dans ``__init__`` ou dans une methode), puis attribut de CLASSE
-        (litteral du corps de la classe).
+        La SÉLECTION (attribut d'instance d'abord, attribut de classe
+        ensuite -- l'ordre de Python) est décidée par le module pur.
         """
-        out: list[Binding] = []
-        info = self.class_infos.get(class_name)
-        if info is not None and attr in info.self_literals:
-            out.append(info.self_literals[attr])
-        out.extend(self.class_attr_values.get(class_name, {}).get(attr, []))
-        if info is not None and attr in info.class_literals:
-            out.append(info.class_literals[attr])
-        return out
+        return bind_module.class_attr_bindings(
+            class_name, attr, self.class_attr_values, self.class_infos)
 
     def _retain_url_node(self, value: ast.AST, name: str, ctx: Ctx) -> None:
         """Retient les VALEURS LITTERALES affectees a un nom (#28955).
@@ -979,7 +848,7 @@ class NotebookScanner:
         """Retient le noeud ``Request(...)`` lui-meme sous son nom (scope de
         l'affectation), pour les appels ``urlopen(<nom>)`` -- la forme
         dominante du depot (#28517). L'URL et le ``data=`` s'en lisent
-        ensuite a l'appel."""
+        ensuite à l'appel."""
         if not (isinstance(value, ast.Call)
                 and attr_chain(value.func)[-1:] == ["Request"]):
             return
@@ -1051,54 +920,48 @@ class NotebookScanner:
     def bind_target(self, target, binding: Binding,
                     dict_binding: dict | None, ctx: Ctx,
                     list_binding: list | None = None) -> None:
-        if isinstance(target, ast.Name):
-            if ctx.func_name is not None or ctx.class_name is not None:
-                # Scope LOCAL (corps de fonction ou de classe) : la locale
-                # ne sort JAMAIS du scope. Sans cette garde, la locale
-                # d'une fonction jamais appelee polluerait la resolution
-                # globale (faux positif mesure, review PR #22800) -- et
-                # inversement une locale courante blanchirait un global
-                # obsolete consomme ailleurs.
-                if list_binding is not None:
-                    ctx.multi_dicts[target.id] = list_binding
-                    ctx.locals.pop(target.id, None)
-                    ctx.local_dicts.pop(target.id, None)
-                elif dict_binding is not None:
-                    ctx.local_dicts[target.id] = dict_binding
-                    ctx.multi_dicts.pop(target.id, None)
-                else:
-                    ctx.locals[target.id] = binding
-                    ctx.local_dicts.pop(target.id, None)
-                    ctx.multi_dicts.pop(target.id, None)
-            elif list_binding is not None:
-                self.multi_dict_values[target.id] = list_binding
-                self.module_values[target.id] = UNRESOLVED
-                self.dict_values.pop(target.id, None)
-            elif dict_binding is not None:
-                self.dict_values[target.id] = dict_binding
-                self.module_values[target.id] = UNRESOLVED
-                self.multi_dict_values.pop(target.id, None)
-            else:
-                self.module_values[target.id] = binding
-                self.dict_values.pop(target.id, None)
-                self.multi_dict_values.pop(target.id, None)
-        elif isinstance(target, ast.Tuple):
-            if ctx.func_name is not None or ctx.class_name is not None:
-                for elt in target.elts:
-                    if isinstance(elt, ast.Name):
-                        ctx.locals[elt.id] = UNRESOLVED
-        elif isinstance(target, ast.Attribute) and ctx.class_name:
-            base = target.value
-            if isinstance(base, ast.Name) and base.id == "self" \
-                    and binding.kind != "unresolved":
-                self.class_attr_values.setdefault(
-                    ctx.class_name, {}).setdefault(target.attr, []).append(
-                    self._reorigin(binding, ctx))
+        """ÉCRIT la valeur liée là où le module pur l'a décide.
 
-    def _reorigin(self, binding: Binding, ctx: Ctx) -> Binding:
-        return Binding(binding.value, binding.kind,
-                       f"{binding.origin} (self.{ctx.class_name}, cell {ctx.cell_index})",
-                       binding.node_id)
+        La DÉCISION -- quelle table reçoit la valeur, quelles clés sont
+        purgees, ce qui s'empile sur un attribut d'instance -- est celle du
+        module pur. L'organe ne fait plus qu'APPLIQUER le plan qu'il rend ;
+        il ne décide plus rien.
+
+        La doctrine de scope est inchangee : dans un corps de fonction ou
+        de classe, la locale ne sort JAMAIS du scope (faux positif mesuré,
+        review PR #22800) ; au niveau module, une liaison scalaire remplace
+        la table du dictionnaire et celle de la batterie.
+        """
+        self._apply_bind_plan(
+            bind_module.plan_bind_target(target, binding, dict_binding,
+                                         ctx, list_binding), ctx)
+
+    def _apply_bind_plan(self, plan, ctx: Ctx) -> None:
+        """APPLIQUE le plan de liaison décide par le module pur."""
+        for write in plan:
+            if write.container == "class_attr_values":
+                self.class_attr_values.setdefault(
+                    write.class_name, {}).setdefault(
+                        write.attr, []).append(write.value)
+                continue
+            if write.container == "locals":
+                table = ctx.locals
+            elif write.container == "local_dicts":
+                table = ctx.local_dicts
+            elif write.container == "multi_dicts":
+                table = ctx.multi_dicts
+            elif write.container == "module_values":
+                table = self.module_values
+            elif write.container == "dict_values":
+                table = self.dict_values
+            elif write.container == "multi_dict_values":
+                table = self.multi_dict_values
+            else:
+                continue
+            if write.mode == "remove":
+                table.pop(write.name, None)
+            else:
+                table[write.name] = write.value
 
     # -- expressions --------------------------------------------------------
 
@@ -1384,97 +1247,38 @@ class NotebookScanner:
 
     def resolve_model_expr(self, node: ast.AST, label: str, call: ast.Call,
                            ctx: Ctx, defer_self: bool) -> None:
+        """La STRATÉGIE de résolution d'une expression de modèle.
+
+        Le module pur DÉCIDE -- evaluer une valeur, résoudre un nom,
+        differer un `self.X` a la fin de la marche, ou consigner une
+        non-résolution -- sur les tables DÉJÀ LUES (attributs d'instance,
+        dictionnaires, batteries). L'organe APPLIQUE : il evalue le modèle,
+        consigne le finding ou la non-résolution, et n'a plus qu'a porter
+        les effets.
+        """
+        decision = bind_module.plan_resolve_model_expr(
+            node, ctx, defer_self, self.class_attr_values, self.dict_values,
+            self.multi_dict_values, self.class_infos, self.module_instances)
+        self._apply_resolution(decision, label, call, ctx)
+
+    def _apply_resolution(self, decision, label: str, call: ast.Call,
+                          ctx: Ctx) -> None:
+        """APPLIQUE la décision de résolution (le module décide, l'organe
+        mesuré et consigne)."""
         cell_id = self._cell_id(ctx.cell_index)
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            self._evaluate(Binding(node.value, "literal",
-                                   f"litteral (cell {ctx.cell_index})",
-                                   id(node)), label, ctx, call)
-        elif isinstance(node, ast.Name):
-            self._resolve_name(node.id, label, ctx, call)
-        elif (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
-              and node.value.id == "self"):
-            if defer_self and ctx.class_name:
-                self.pending_self.append(PendingSelfSite(
-                    ctx.cell_index, cell_id, call.func.lineno, label,
-                    ctx.class_name, node.attr, self.path, ctx, call))
-            elif ctx.class_name:
-                bindings = self._class_attr_bindings(ctx.class_name, node.attr)
-                if bindings:
-                    self._evaluate(bindings[-1], label, ctx, call)
-                else:
-                    self.unresolved.append(self._site(
-                        ctx, cell_id, call, label,
-                        f"self.{node.attr} non lie"))
-            else:
-                self.unresolved.append(self._site(
-                    ctx, cell_id, call, label, "self hors classe"))
-        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            # (#32364) ``bot.model`` / ``Classe.model`` : l'attribut se
-            # resout si la CLASSE est connue -- instance typee ou classe
-            # designee par son nom. Une instance non typee reste non
-            # liee : pas de devinette.
-            base = node.value.id
-            class_name = self._class_of(base, ctx)
-            if class_name is None:
-                self.unresolved.append(self._site(
-                    ctx, cell_id, call, label,
-                    f"expression dynamique ({type(node).__name__})"))
-                return
-            bindings = self._class_attr_bindings(class_name, node.attr)
-            if bindings:
-                self._evaluate(bindings[-1], label, ctx, call)
-            else:
-                self.unresolved.append(self._site(
-                    ctx, cell_id, call, label,
-                    f"{base}.{node.attr} non lie"))
-        elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
-            dict_name = node.value.id
-            if dict_name in ctx.local_dicts:
-                table = ctx.local_dicts[dict_name]
-            elif dict_name in ctx.locals or (
-                    ctx.func_params is not None
-                    and dict_name in ctx.func_params):
-                # Le nom est LOCAL (scalaire ou parametre homonyme) : il
-                # MASQUE le dictionnaire global -- jamais de repli sur la
-                # table module (defaut 3, review PR #22800).
-                table = None
-            elif dict_name in self.dict_values:
-                table = self.dict_values[dict_name]
-            else:
-                table = None
-            key = (node.slice.value if isinstance(node.slice, ast.Constant)
-                   and isinstance(node.slice.value, str) else None)
-            if table is not None and key is not None and key in table:
-                self._evaluate(table[key], label, ctx, call)
-            elif key is not None and self._multi_tables(dict_name, ctx):
-                # Batterie ``[{...}, {...}]`` : chaque entree est un tour de
-                # boucle, donc un site atteignable (defaut mesure : la
-                # batterie retombait en ``unresolved`` et le modele obsolete
-                # qu'elle porte n'etait JAMAIS accuse, #23387 point 3).
-                self._evaluate_many(
-                    [entry[key] for entry in self._multi_tables(dict_name, ctx)
-                     if key in entry], label, ctx, call)
-            else:
-                self.unresolved.append(self._site(
-                    ctx, cell_id, call, label,
-                    f"cle {ast.dump(node.slice)[:40]} non resolue"))
-        elif (isinstance(node, ast.Subscript)
-              and isinstance(node.value, ast.Subscript)):
-            # ``BATTERY[0]["cle"]`` : entree designee par un index litteral.
-            tables = self._indexed_tables(node.value, ctx)
-            key = (node.slice.value if isinstance(node.slice, ast.Constant)
-                   and isinstance(node.slice.value, str) else None)
-            if tables is not None and key is not None:
-                self._evaluate_many([entry[key] for entry in tables
-                                     if key in entry], label, ctx, call)
-            else:
-                self.unresolved.append(self._site(
-                    ctx, cell_id, call, label,
-                    f"index {ast.dump(node.value)[:40]} non resolu"))
-        else:
-            reason = ("f-string dynamique" if isinstance(node, ast.JoinedStr)
-                      else f"expression dynamique ({type(node).__name__})")
-            self.unresolved.append(self._site(ctx, cell_id, call, label, reason))
+        if decision.kind == "evaluate":
+            self._evaluate(decision.binding, label, ctx, call)
+        elif decision.kind == "evaluate_many":
+            self._evaluate_many(list(decision.bindings), label, ctx, call)
+        elif decision.kind == "resolve_name":
+            self._resolve_name(decision.name, label, ctx, call)
+        elif decision.kind == "defer_self":
+            self.pending_self.append(PendingSelfSite(
+                ctx.cell_index, cell_id, call.func.lineno, label,
+                decision.class_name, decision.attr, self.path, ctx, call))
+        elif decision.kind == "unresolved":
+            self.unresolved.append(self._site(ctx, cell_id, call, label,
+                                              decision.reason))
 
     def _resolve_name(self, name: str, label: str, ctx: Ctx, call: ast.Call) -> None:
         cell_id = self._cell_id(ctx.cell_index)
@@ -1585,59 +1389,12 @@ class NotebookScanner:
     # -- valeurs -----------------------------------------------------------
 
     def bind_value(self, node: ast.AST | None, ctx: Ctx) -> Binding:
-        if node is None:
-            return UNRESOLVED
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            return Binding(node.value, "literal",
-                           f"litteral (cell {ctx.cell_index})", id(node))
-        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
-            # ``variable or os.environ.get("M", "<modele>")`` : les operandes
-            # s'evaluent de gauche a droite et le premier litteral VRAI
-            # court-circuite, donc le premier litteral declare est la valeur
-            # statiquement visible -- et c'est le repli par defaut de la
-            # chaine. Sans ce cas, la chaine n'etait ni findee ni meme
-            # ``unresolved`` proprement : le litteral restait une mention doc
-            # et le site chat tombait en ``unresolved`` (faux negatif mesure
-            # sur ``scripts/slides/livecoding_video_pipeline.py``, repli
-            # ``gpt-4o-mini``).
-            for operand in node.values:
-                candidate = self.bind_value(operand, ctx)
-                if candidate.value is not None:
-                    return Binding(candidate.value, candidate.kind,
-                                   f"repli 'or' -> {candidate.origin}",
-                                   candidate.node_id)
-            return Binding(None, "unresolved", "chaine 'or' sans litteral")
-        if isinstance(node, ast.Call):
-            parts = attr_chain(node.func)
-            if parts and (tuple(parts[-1:]) == ("getenv",)
-                          or tuple(parts[-2:]) == ("environ", "get")):
-                if (len(node.args) >= 2
-                        and isinstance(node.args[1], ast.Constant)
-                        and isinstance(node.args[1].value, str)):
-                    var = (node.args[0].value
-                           if isinstance(node.args[0], ast.Constant)
-                           and isinstance(node.args[0].value, str) else "?")
-                    return Binding(node.args[1].value, "env_default",
-                                   f'defaut de os.getenv("{var}", ...) '
-                                   f'(cell {ctx.cell_index})',
-                                   id(node.args[1]))
-                return Binding(None, "unresolved",
-                               "os.getenv sans defaut litteral")
-        if isinstance(node, ast.Name):
-            if node.id in ctx.locals:
-                local = ctx.locals[node.id]
-                return Binding(local.value, local.kind,
-                               f'"{node.id}" (local) <- {local.origin}',
-                               local.node_id)
-            if ctx.func_params is not None and node.id in ctx.func_params:
-                param = ctx.func_params[node.id]
-                return param if param is not None else UNRESOLVED
-            if node.id in self.module_values:
-                binding = self.module_values[node.id]
-                return Binding(binding.value, binding.kind,
-                               f'"{node.id}" <- {binding.origin}',
-                               binding.node_id)
-        return UNRESOLVED
+        """La VALEUR d'une expression affectée, décidée par le module pur.
+
+        L'organe ne lit plus les tables : il passe la table MODULE (la
+        seule qui soit propre au scanner) et reçoit la liaison.
+        """
+        return bind_module.bind_value(node, ctx, self.module_values)
 
     def dict_literal(self, node: ast.AST, ctx: Ctx) -> dict[str, Binding] | None:
         if not isinstance(node, ast.Dict):
@@ -1686,36 +1443,10 @@ class NotebookScanner:
 
     def _multi_tables(self, name: str, ctx: Ctx
                       ) -> list[dict[str, Binding]] | None:
-        """Tables d'une batterie designee par ``name``, ou None.
-
-        Un nom LOCAL (scalaire, parametre ou dictionnaire plat) MASQUE la
-        batterie globale -- meme doctrine que la cle de dictionnaire
-        (defaut 3, review PR #22800) : jamais de repli silencieux sur la
-        table module quand le nom est lie localement.
-        """
-        if name in ctx.multi_dicts:
-            return ctx.multi_dicts[name]
-        if name in ctx.locals or name in ctx.local_dicts or (
-                ctx.func_params is not None and name in ctx.func_params):
-            return None
-        return self.multi_dict_values.get(name)
-
-    def _indexed_tables(self, expr: ast.Subscript, ctx: Ctx
-                        ) -> list[dict[str, Binding]] | None:
-        """``BATTERY[0]["cle"]`` : l'entree designee par un index entier
-        litteral. Tout index dynamique reste non resolu (jamais devine)."""
-        if not isinstance(expr.value, ast.Name):
-            return None
-        index = (expr.slice.value
-                 if isinstance(expr.slice, ast.Constant)
-                 and isinstance(expr.slice.value, int)
-                 and not isinstance(expr.slice.value, bool) else None)
-        if index is None:
-            return None
-        tables = self._multi_tables(expr.value.id, ctx)
-        if tables is None or not 0 <= index < len(tables):
-            return None
-        return [tables[index]]
+        """Tables d'une batterie désignée par ``name``, RELUES depuis le
+        module pur (la doctrine de scope -- un nom local masque la
+        batterie globale -- y est decisee)."""
+        return bind_module.multi_tables(name, ctx, self.multi_dict_values)
 
     def resolve_instantiation(self, call: ast.Call, class_name: str,
                               ctx: Ctx) -> None:
