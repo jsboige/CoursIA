@@ -1,6 +1,6 @@
 # Renvois vidéo : une vignette choisie sur mosaïque accompagne chaque renvoi horodaté
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-10
 
 **Le geste, en une ligne** : chaque renvoi horodaté vers une vidéo externe porte une vignette — la frame qui montre l'objet du paragraphe, choisie sur une mosaïque d'une vingtaine de frames parmi quatre ou cinq candidates, légendée et créditée.
 
@@ -77,7 +77,7 @@ Le relevé se rejoue : `git grep -inE "3blue1brown|grant sanderson"`.
 Relevé du 2026-12-09 sur `main` (`f2b6dc1b35`) — les renvois qui mentionnent 3b1b se répartissent en deux groupes. **Les renvois de `Compression/`** y portent la vignette livrée par #29770 ; **les autres**, hors `Compression/` :
 
 - `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Python.ipynb` — une référence bibliographique sans horodatage ni lien : le renvoi doit d'abord devenir horodaté. Le jumeau C# ne porte pas la mention ; l'insertion, qui devait s'appuyer sur la PR #29558 de la série Search, reste à faire — celle-ci est fusionnée le 2026-12-05 sans l'avoir posée ;
-- `MyIA.AI.Notebooks/InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb` (Python) et son jumeau C# — un lien vers *How to invent entropy*, sans horodatage ni vignette : un renvoi horodaté s'y écrit avant d'y poser une vignette ;
+- `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb` (Python) et son jumeau C# — un lien vers *How to invent entropy*, sans horodatage ni vignette : un renvoi horodaté s'y écrit avant d'y poser une vignette ;
 - `slides/06-apprentissage/slides.md` — une mention en prose, sans horodatage ; un renvoi horodaté s'y écrit avant d'y poser une vignette ;
 - `slides/06-apprentissage/extracted/inventory.json` — l'inventaire d'extraction du même deck, qui reprend la mention : un écho, pas un site ;
 - `translations/search-applications/search-applications.csv` — la même référence dans un fichier de traduction de la série Search : un écho, pas un site ;

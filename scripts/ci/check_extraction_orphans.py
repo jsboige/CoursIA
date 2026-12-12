@@ -78,6 +78,14 @@ Sorties : rc=0 propre ; rc=1 orphelins trouves ; rc=2 panne d'instrument
 pre-controle du moteur (matcher, resolution, exclusions, parsing) sans depot
 -- un detecteur qui ne prouve pas qu'il tire est indiscernable d'un detecteur
 debranche (lecon #11685/#12817, pattern pre_argv de la TRANCHE54).
+
+Tranche T7 (#26364) : la COUVERTURE sort dans
+`scripts/ci/extraction_orphans_coverage.py` -- un module PUR (ni reseau, ni
+disque, ni horloge, ni journal), dont les decisions sont testees sur des
+fixtures dans `scripts/tests/test_extraction_orphans_coverage.py`. L'organe
+garde les EFFETS (parler a git, lire les blobs) et les codes de sortie ; le
+CONTRAT est INCHANGE : memes arguments, memes codes de sortie, memes sorties
+sur les memes entrees.
 """
 
 from __future__ import annotations
@@ -87,112 +95,35 @@ import datetime
 import json
 import os
 import posixpath
-import re
 import subprocess
 import sys
+from pathlib import Path
+
+# Tranche T7 (#26364) : la COUVERTURE -- ce qui se DECIDE (la surface vivante
+# d'un carnet, la couverture d'une occurrence, les aiguilles a chercher, les
+# registres d'historique, les artefacts derives, le parsing de la trame batch)
+# -- sort dans `scripts/ci/extraction_orphans_coverage.py`, un module PUR (ni
+# reseau, ni disque, ni horloge, ni journal ; verifie sur son ARBRE SYNTAXIQUE).
+# L'organe garde les EFFETS : parler a git, lire les blobs, rendre le verdict
+# et les codes de sortie.
+try:
+    import extraction_orphans_coverage
+except ImportError:  # meme shim que twin_parity_pair (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import extraction_orphans_coverage
+
+from extraction_orphans_coverage import (  # noqa: E402
+    InstrumentFailure,
+    is_derived,
+    is_notebooks_relative_consumer,
+    needles_for,
+    notebook_living_text,
+    occurrence_uncovered,
+    parse_batch,
+)
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Artefacts regeneres par l'automatisation au merge : une PR de renommage les
-# laisse volontairement en retard sur la branche (catalogue byte-identique a
-# main, cf catalog-pr-hygiene ; traductions derivees, cf #27538).
-DERIVED_PREFIXES = ("translations/",)
-DERIVED_BASENAME_PREFIXES = ("COURSE_CATALOG.generated", "CURRICULUM.generated")
-
-# Fichiers derives par CHEMIN EXACT ou BASENAME exact (pas de prefixe de
-# repertoire, pour garder le temoin negatif du self-test) :
-#  - _quarto.yml : le frontmatter Quarto, genere (chaque projet en porte un) ;
-#  - les 5 pages de parcours de docs/curriculum/ generees par
-#    generate_parcours.py (ids du dictionnaire PARCOURS).
-# #29328 : un renommage qui retire un chemin reference par l'un de ces
-# artefacts ne doit pas rougir la PR (16 constats sur la tete be77a14b11,
-# tous portes par _quarto.yml et docs/curriculum/genai.md).
-#
-# Census Pyodide (#27538, #30004) : `pyodide-eligibilite.md` et
-# `pyodide-refus.tsv` sont GENERES, et leur seul regenerateur designe est
-# `derived-pages-cron.yml` sur main (l.180/205 ; `--out` / `--refus-out` de
-# `pyodide_eligibility_report.py`). Une branche en porte les octets de main a
-# l'identique (decision ai-01 du 2026-12-03, comme COURSE_CATALOG) : elle ne
-# peut donc PAS y aligner un renommage de carnet -- c'est le cron, au merge,
-# qui les regenere. Les compter comme consommateurs vivants rendait rouge
-# toute PR renommant un carnet censé : 4 constats sur la tete 4f398b9bd018 de
-# #27538, tous dans `pyodide-refus.tsv`, alors que la PR n'y touche pas.
-DERIVED_EXACT_BASENAMES = frozenset({"_quarto.yml"})
-DERIVED_EXACT_PATHS = frozenset({
-    "docs/curriculum/genai.md",
-    "docs/curriculum/ia-classique.md",
-    "docs/curriculum/ia-symbolique.md",
-    "docs/curriculum/recherche.md",
-    "docs/curriculum/trading.md",
-    "docs/reference/pyodide-eligibilite.md",
-    "docs/reference/pyodide-refus.tsv",
-})
-
-# Racine des carnets (classe 1 du rejeu #29851) : les cles/valeurs des
-# baselines de navigation (check_notebook_nav_coverage.py) et les etiquettes
-# `family:` des registres de jumeaux sont relatives a cette racine, pas a la
-# racine du depot ni au dossier du consommateur. Une valeur baseline
-# `Physics/Physique-01-X.ipynb` denote `MyIA.AI.Notebooks/Physics/...`.
-# Sans cette racine de resolution, la forme `tail` etait tiree alors que le
-# nouveau chemin -- resolu par cette racine -- existe.
-NOTEBOOKS_ROOT = "MyIA.AI.Notebooks"
-
-# Consommateurs dont les valeurs sont RELATIVES a la racine des carnets :
-# le baseline de couverture de navigation (cles/valeurs relatives a
-# MyIA.AI.Notebooks/, convention de check_notebook_nav_coverage.py) et les
-# registres de jumeaux (etiquette `family:`). La resolution par la racine
-# des carnets n'a de sens QUE la : appliquée a tout consommateur et toute
-# forme, elle couvrait un lien same-dir vers un README supprime dès qu'un
-# README homonyme existait a la racine des carnets (collision, revue #30049).
-NOTEBOOKS_RELATIVE_CONSUMERS = frozenset({
-    "scripts/tests/baseline_nb_nav_coverage.json",
-})
-NOTEBOOKS_RELATIVE_PREFIXES = ("scripts/notebook_tools/twin_pairs.d/",)
-
-# Chemins figes (classe 2 du rejeu #29851), alignes sur l'organe sœur
-# move_subtree.py (EXCLUDED_PREFIXES + EXCLUDED_FILES, mesure du deplacement
-# de Physique, #28764) : des fixtures de test figes et l'organe + son test,
-# qui nomment un sous-arbre source qui doit le rester. Ce ne sont pas des
-# consommateurs vivants -- les exposer bloquerait tout deplacement.
-EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
-EXCLUDED_FILES = frozenset({
-    "scripts/notebook_tools/move_subtree.py",
-    "scripts/notebook_tools/tests/test_move_subtree.py",
-})
-
-# Deux classes de registres d'historique mesurees sur la tranche Geometry de
-# #29533 (tete 9019c037e03 de #30518), 13 constats que la branche ne pouvait
-# pas lever honnetement :
-#
-# - le PLAN DE REALLOCATION (livrable de la PR 1 de #29533 ; chemin exact,
-#   voir REALLOCATION_PLANS)
-#   est une table « ancien chemin, destination, motif ». Sa premiere colonne
-#   est PAR DEFINITION l'ancien chemin : la reecrire vers la destination ferait
-#   mentir le plan sur ce qu'il ordonne d'executer -- c'est le rename-ledger
-#   sous un autre nom ;
-# - l'ARTEFACT DE RESULTAT DATE (`scripts/results/*_<AAAA-MM-JJ>.json`) est
-#   une mesure d'un jour donne : un `rescan_date` decrit le depot tel qu'il
-#   etait cette date. Re-ecrire les chemins qu'il a lus a la date du scan
-#   falsifie la mesure (regle 6 : jamais hand-editer une sortie).
-#
-# Les deux gardes restent etroites : un autre document de la serie (un README
-# qui liste un arbre) reste un consommateur vivant, et un fichier de results
-# SANS date reste un consommateur vivant.
-#
-# Bornage (revue #30557, R1 et R3) :
-# - le plan de reallocation et le rapport d'audit gele sont exemptes par CHEMIN
-#   EXACT : ils gardent les chemins tels qu'observes et ne sont pas des
-#   consommateurs vivants. Un document vivant au meme suffixe ne doit pas
-#   echapper silencieusement a la garde ;
-# - la date d'un artefact de resultat doit etre une date de CALENDRIER valide
-#   et pas dans le futur : `x_2026-13-99.json` n'est pas une mesure d'un jour
-#   donne.
-REALLOCATION_PLANS = frozenset({
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
-    "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
-})
-DATED_RESULTS_PREFIX = "scripts/results/"
-DATED_RESULTS_RE = re.compile(r"^.*_(\d{4}-\d{2}-\d{2})\.\w+$")
 
 # Extensions dont le contenu n'est pas du texte cherchable.
 BINARY_SUFFIXES = {
@@ -204,26 +135,21 @@ BINARY_SUFFIXES = {
 
 MAX_CONSUMER_BYTES = 10 * 1024 * 1024
 
-# Sorties de carnet RENDUES comme contenu : leur texte est interprete (un lien
-# markdown ou un <a href> y est vivant). Les sorties `stream` et `text/plain`
-# sont affichees en bloc `<pre>` : un nom de fichier y est du texte montre, pas
-# une cible -- meme argument que l'exemption basename des .yaml.
-NOTEBOOK_RICH_MIMES = ("text/markdown", "text/html")
 
-# Caracteres sur lesquels un token-chemin s'etend vers la gauche depuis une
-# occurrence d'aiguille. Tout caractere hors de ce set (guillemets,
-# espaces, parentheses...) borne le token : c'est un delimiteur de contexte.
-_PATH_CHARS = set(
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-/:~")
+def is_historical_record(path: str) -> bool:
+    """Vrai pour un registre d'HISTORIQUE (la regle est dans le module pur).
 
-
-class InstrumentFailure(Exception):
-    """Panne d'instrument : rc=2, distinct d'un orphelin (rc=1).
-
-    La docstring du module annonce rc=2 pour une panne d'instrument ; le
-    `SystemExit` d'avant rendait rc=1 -- un instrument casse se faisait
-    passer pour un verdict de fond (revue #30049).
+    Le module `extraction_orphans_coverage` ne lit pas l'horloge : le jour
+    courant lui est INJECTE. L'organe, lui, le lit -- un effet reste un effet.
     """
+    return extraction_orphans_coverage.is_historical_record(
+        path, datetime.date.today())
+
+
+def is_dated_results_artifact(path: str) -> bool:
+    """Vrai pour un ARTEFACT DE RESULTAT DATE (idem : le jour est injecte)."""
+    return extraction_orphans_coverage.is_dated_results_artifact(
+        path, datetime.date.today())
 
 
 def git(*args: str) -> str:
@@ -244,181 +170,6 @@ def git(*args: str) -> str:
     return r.stdout
 
 
-def is_notebooks_relative_consumer(path: str) -> bool:
-    """Vrai pour un registre dont les valeurs sont relatives aux carnets."""
-    return (path in NOTEBOOKS_RELATIVE_CONSUMERS
-            or any(path.startswith(p) for p in NOTEBOOKS_RELATIVE_PREFIXES))
-
-
-def resolves_under_notebooks_root(token: str, tree_files: set[str]) -> bool:
-    """Vrai si `token` designe un fichier vivant sous MyIA.AI.Notebooks/.
-
-    Trois garde-fous (revue #30049) :
-    - FORME DE CHEMIN : le token doit porter un separateur. Un nom seul
-      (`README.md`) ne designe pas une position dans l'arborescence des
-      carnets ; sans cette condition, un README homonyme a la racine des
-      carnets couvrait un lien same-dir vers un README SUPPRIME ;
-    - PAS D'ECHAPPEMENT : un token qui remonte sort de la racine des
-      carnets (`../README.md` resolvait la racine DU DEPOT) ;
-    - la cible doit exister dans l'arbre.
-    """
-    if "/" not in token:
-        return False
-    joined = posixpath.normpath(posixpath.join(NOTEBOOKS_ROOT, token))
-    if not joined.startswith(NOTEBOOKS_ROOT + "/"):
-        return False
-    return joined in tree_files
-
-
-def is_derived(path: str) -> bool:
-    name = posixpath.basename(path)
-    return (name in DERIVED_EXACT_BASENAMES
-            or path in DERIVED_EXACT_PATHS
-            or any(path.startswith(p) for p in DERIVED_PREFIXES)
-            or any(name.startswith(b) for b in DERIVED_BASENAME_PREFIXES))
-
-
-def is_dated_results_artifact(path: str) -> bool:
-    """Vrai pour un ARTEFACT DE RESULTAT DATE : une mesure d'un jour donne.
-
-    Trois conditions, toutes necessaires (revue #30557, R3) :
-
-    - le chemin est sous `scripts/results/` : un fichier date ailleurs dans
-      l'arbre reste un consommateur vivant ;
-    - la date du suffixe est une date de CALENDRIER valide -- le motif de nom
-      seul acceptait `x_2026-13-99.json` ;
-    - elle n'est pas dans le futur : un artefact date d'un jour qui n'est pas
-      encore arrive ne decrit pas le depot tel qu'il etait ce jour.
-
-    Portee assume : l'exemption est une CLASSE (tout `scripts/results/*` dont
-    le nom porte une date passee), pas une liste de fichiers. Un consommateur
-    reellement casse qui porterait un tel nom ne serait pas signale ; c'est le
-    prix pour ne pas reecrire une mesure (regle 6).
-    """
-    if not path.startswith(DATED_RESULTS_PREFIX):
-        return False
-    m = DATED_RESULTS_RE.match(posixpath.basename(path))
-    if not m:
-        return False
-    try:
-        day = datetime.date.fromisoformat(m.group(1))
-    except ValueError:
-        return False
-    return day <= datetime.date.today()
-
-
-def is_historical_record(path: str) -> bool:
-    """Vrai pour un registre d'HISTORIQUE, qui n'est pas un consommateur vivant.
-
-    Un rename-ledger enregistre PAR DEFINITION les anciens chemins (c'est son
-    objet), un snapshot de PRs fermées capture un état passé : leurs references
-    a un chemin retire ne sont pas des liens morts. Les signaler bloquerait
-    tout deplacement (le ledger existe precisement pour garder la trace du
-    deplace) -- faux positif mesure en re-jouant la garde sur la tete reparee
-    de #27119 : `rename-ledger.tsv` (et `rename-ledger.d/`, #30717) et le snapshot `list_closed_unmerged_prs`.
-    Les exclure ne falsifie rien : on ne reecrit pas l'historique pour apaiser
-    un linter, on declare qu'un registre n'est pas un consommateur.
-
-    Alignement avec l'organe sœur move_subtree.py (mesure du deplacement de
-    Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
-    l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
-    -- ne sont pas des consommateurs vivants non plus.
-
-    Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
-    (cf. is_dated_results_artifact). Voir les constantes et leur motif.
-    """
-    name = posixpath.basename(path)
-    if "rename-ledger" in name or path.startswith("docs/reference/rename-ledger.d/"):
-        return True
-    if path in REALLOCATION_PLANS:
-        return True
-    if is_dated_results_artifact(path):
-        return True
-    if "fixtures" in path.split("/") and "snapshot" in name:
-        return True
-    if any(path.startswith(p) for p in EXCLUDED_PREFIXES):
-        return True
-    return path in EXCLUDED_FILES
-
-
-def notebook_living_text(blob: str) -> str:
-    """Surface VIVANTE d'un carnet : ce qui s'y rend comme contenu.
-
-    Un carnet se lit comme un document rendu. Ce qui y fait reference est donc
-    ce que le rendu interprete : la SOURCE de chaque cellule (markdown rendu en
-    liens, code qui ouvre un fichier) et les sorties de type riche
-    (`text/markdown`, `text/html`), affichees telles quelles. Une sortie
-    `stream` ou `text/plain` est du texte dans un bloc `<pre>` : le nom de
-    fichier qu'elle contient est montre, pas suivi -- meme argument que
-    l'exemption basename des .yaml (un `](x)` y est une citation en prose).
-
-    Mesure fondatrice (#30531) : trois constats portes par des sorties
-    `stream` recopiees d'une execution anterieure, alors que la SOURCE de ces
-    carnets est deja correcte (ou le devient par la PR). Rafraichir la sortie
-    n'est pas possible localement (GPU AudioGen pour l'un, service TTS pour
-    l'autre), et C.2 / regle 6 interdisent d'editer une sortie a la main : une
-    garde qui exige l'impossible rougit pour toujours.
-
-    Fail-closed, PAR CELLULE (revue #30557, R2) : le fail-closed d'avant ne
-    valait que par blob -- un carnet JSON VALIDE mais malforme perdait sa
-    surface en silence (une cellule non-dict etait sautee, une entree de
-    `source` non-str etait jetee : `{"cells": ["open('old/x.txt')"]}` rendait
-    un texte vivant VIDE). Desormais une cellule malformee, ou une entree de
-    `source` illisible, rend son `json.dumps` : l'absence de lecture d'une
-    cellule ne vaut pas exemption.
-
-    Une sortie `error` n'est pas lue non plus (revue #30557, R4) : son
-    traceback est le compte rendu d'une execution PASSEE, affiche en bloc et
-    jamais suivi -- meme argument que `stream`. La SOURCE de la cellule est,
-    elle, lue : c'est par elle qu'un chemin ouvert par le code est signale.
-    """
-    try:
-        nb = json.loads(blob)
-    except (json.JSONDecodeError, ValueError):
-        return blob
-    if not isinstance(nb, dict):
-        return blob
-    cells = nb.get("cells")
-    if not isinstance(cells, list):
-        return blob
-    parts: list[str] = []
-
-    def rendu(valeur: object) -> str:
-        """Texte d'une valeur lue ; une valeur illisible rend son JSON brut."""
-        if isinstance(valeur, str):
-            return valeur
-        return json.dumps(valeur, ensure_ascii=False)
-
-    for cell in cells:
-        if not isinstance(cell, dict):
-            parts.append(rendu(cell))
-            continue
-        src = cell.get("source")
-        if src is not None:
-            if isinstance(src, list):
-                parts.extend(rendu(s) for s in src)
-            else:
-                parts.append(rendu(src))
-        outputs = cell.get("outputs")
-        if outputs is None:
-            continue
-        if not isinstance(outputs, list):
-            parts.append(rendu(outputs))
-            continue
-        for out in outputs:
-            if not isinstance(out, dict):
-                parts.append(rendu(out))
-                continue
-            data = out.get("data")
-            if not isinstance(data, dict):
-                continue
-            for mime in NOTEBOOK_RICH_MIMES:
-                payload = data.get(mime)
-                if payload is not None:
-                    parts.append(rendu(payload))
-    return "\n".join(parts)
-
-
 def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
     """Extrait (supprimes, renommages old->new) d'un `diff --name-status`."""
     removed: set[str] = set()
@@ -434,162 +185,6 @@ def parse_name_status(out: str) -> tuple[set[str], dict[str, str]]:
         elif status.startswith("D") and rest:
             removed.add(rest[0])
     return removed, renames
-
-
-def needles_for(removed: str, consumer: str, resolver) -> list[tuple[str, str]]:
-    """Formes de reference a `removed` cherchables dans `consumer`.
-
-    Rend les couples (forme, aiguille) ; la forme sert au rendu, l'aiguille au
-    match. Le basename est TOUJOURS suffixe de l'aiguille -- c'est le
-    pre-filtre du scan.
-    """
-    base = posixpath.basename(removed)
-    out: list[tuple[str, str]] = []
-    if removed != consumer:
-        out.append(("path", removed))
-    cdir = posixpath.dirname(consumer)
-    rel = os.path.relpath(removed, cdir if cdir else ".").replace(os.sep, "/")
-    if rel != removed:
-        out.append(("relpath", rel))
-    tail = "/".join(removed.split("/")[-2:])
-    if tail != removed and tail != rel:
-        out.append(("tail", tail))
-    if not resolver(base, consumer):
-        out.append(("basename", base))
-    return [(f, n) for f, n in out if n]
-
-
-def occurrence_uncovered(blob: str, needle: str, consumer_dir: str,
-                         tree_files: set[str], require_link: bool = False,
-                         notebooks_relative: bool = False,
-                         live_tails: set[str] | None = None) -> bool:
-    """Vrai si AU MOINS une occurrence de `needle` n'est pas couverte.
-
-    Une occurrence est COUVERTE quand son token -- l'aiguille etendue vers
-    la gauche sur les caracteres de chemin -- resolve (repo-relative ou
-    relative au consommateur) vers un blob vivant de l'arbre. Ferme le faux
-    positif mesure sur #27119 tete reparee : le nouveau chemin contient le
-    basename comme suffixe, il ne doit pas etre re-signe. Strictement plus
-    etroit qu'un test de sous-chaine : aucune occurrence couverte n'ajoute
-    de finding, seules les occurrences non couvertes comptent.
-
-    require_link (forme basename seule) : une occurrence ne compte que si elle
-    est une CIBLE de lien markdown (precedee de `](`). Un bare basename dans
-    la prose est un NOM, pas une reference qui puisse pendre -- ferme la classe
-    des mentions de nom mesuree sur #27119 tete reparee (README consommateurs
-    du lake, material-map). Limitation declaree : une reference basename hors
-    contexte markdown (un open() en Python) est hors scope ; elle est couverte
-    par les formes path/relpath/tail des qu'elle porte un chemin.
-
-    notebooks_relative : le consommateur est un registre dont les valeurs
-    sont relatives a la racine des carnets (baseline de navigation,
-    registres de jumeaux). SEUL cas ou une occurrence peut en outre
-    resoudre sous MyIA.AI.Notebooks/ (classe 1, revue #30049).
-
-    live_tails (forme `tail` seule) : les deux derniers segments d'un chemin
-    designent le FICHIER, pas son parent. Une citation qui nomme un fichier
-    du lac (`Linear/DimensionFinie.lean`) reste exacte quand le lac entier
-    demenage : le token ne resout plus depuis le consommateur, mais un blob
-    vivant porte toujours cette queue. Mesure fondatrice (tranche LINEAR de
-    #29533, PR #30452) : une cellule du carnet Lean-11c cite ce fichier DU
-    LAC, qui a suivi le lac vers SciencesCalcul ; la signaler exigerait une
-    re-execution Lean pour reformuler une citation que le deplacement n'a
-    pas rendue fausse.
-
-    Les queues fournies sont deja BORNEES PAR UNICITE (revue #30452, R1) :
-    une queue portee par plusieurs fichiers ne designe pas un fichier et ne
-    couvre donc rien. Ici `live_tails` est un ensemble de queues UNIQUES.
-
-    `live_tails` ne s'applique JAMAIS a un consommateur `notebooks_relative` :
-    dans un registre dont les valeurs sont relatives a la racine des carnets,
-    une valeur dont la cible a demenage est une entree BASELINE PERIMEE, pas
-    une citation qui a suivi son parent -- c'est la classe de defaut que
-    l'organe existe pour attraper (temoin positif
-    `test_baseline_racine_carnets_stale_signalee`).
-    """
-    start = 0
-    while True:
-        i = blob.find(needle, start)
-        if i < 0:
-            return False
-        j = i + len(needle)
-        if require_link and blob[max(0, i - 2):i] != "](":
-            start = j
-            continue
-        k = i
-        while k > 0 and blob[k - 1] in _PATH_CHARS:
-            k -= 1
-        token = blob[k:j]
-        resolved = (posixpath.normpath(token) in tree_files
-                    or posixpath.normpath(
-                        posixpath.join(consumer_dir, token)) in tree_files)
-        if not resolved and notebooks_relative:
-            resolved = resolves_under_notebooks_root(token, tree_files)
-        if (not resolved and live_tails is not None and not notebooks_relative
-                and needle in live_tails):
-            resolved = True
-        if not resolved:
-            return True
-        start = j
-
-
-def parse_batch(data: bytes, shas: list[str]) -> tuple[dict[str, bytes], set[str]]:
-    """Parse la sortie `git cat-file --batch` par TAILLE, en octets.
-
-    Chaque enregistrement est `<sha> <type> <size>\n` suivi de <size> octets
-    de contenu et d'un `\n`. On avance un curseur d'octets en respectant
-    `size` -- jamais un split par lignes : un blob multi-octets (accents) ou
-    charge en newlines ne desynchronise pas la trame. C'est ce que la trame
-    batch textuelle d'origine cassait (entete nue sur un README de GenAI/Audio)
-    ; la lecture par taille en est immune. Un objet absent rend `<sha> missing`
-    (deux champs, pas de corps) : il est saute sans interrompre la trame.
-
-    COMPLETUDE (classe 4, revue #30049) : `shas` est enfin UTILISE -- chaque
-    SHA demande doit etre soit parse, soit explicitement absent (`missing`).
-    Un `break` silencieux sur une trame tronquee rendait un dict partiel et la
-    garde terminait en rc=0 avec scanned=0 : un instrument qui ne prouve pas
-    qu'il tire est indiscernable d'un instrument debranche (lecon #11685).
-    Une trame incomplete est une PANNE D'INSTRUMENT (rc=2), jamais un verdict.
-
-    Rend (blobs, missing) : `missing` nomme les SHA que git a declares
-    absents -- ils ne sont ni lus ni comptes dans `scanned`.
-    """
-    out: dict[str, bytes] = {}
-    missing: set[str] = set()
-    cur = 0
-    n = len(data)
-    while cur < n:
-        nl = data.find(b"\n", cur)
-        if nl < 0:
-            raise InstrumentFailure("trame batch tronquee (en-tete sans fin de ligne)")
-        parts = data[cur:nl].decode("ascii", "replace").split()
-        if not parts:
-            # ligne vide : fin de flux toleree, sinon trame illisible
-            if nl + 1 >= n:
-                break
-            raise InstrumentFailure("trame batch illisible (ligne vide)")
-        if len(parts) == 2 and parts[1] == "missing":
-            out[parts[0]] = b""
-            missing.add(parts[0])
-            cur = nl + 1
-            continue
-        if len(parts) < 3:
-            raise InstrumentFailure(f"trame batch illisible: {parts!r}")
-        try:
-            size = int(parts[2])
-        except ValueError:
-            raise InstrumentFailure(f"taille de blob illisible: {parts!r}")
-        body = data[nl + 1:nl + 1 + size]
-        if len(body) < size:
-            raise InstrumentFailure("corps de blob tronque dans la trame batch")
-        out[parts[0]] = body
-        cur = nl + 1 + size + 1
-    unresolved = [s for s in shas if s not in out]
-    if unresolved:
-        raise InstrumentFailure(
-            f"trame batch incomplete: {len(unresolved)} SHA(s) demande(s) "
-            f"non couvert(s) (ex. {unresolved[0]})")
-    return out, missing
 
 
 def self_test() -> int:

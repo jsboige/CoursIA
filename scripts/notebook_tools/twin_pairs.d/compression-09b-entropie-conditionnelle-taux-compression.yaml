@@ -1,7 +1,7 @@
 - name: "Compression-09b Entropie Conditionnelle Taux Compression"
-  family: InformationCalcul/Compression
-  python: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-CSharp.ipynb
+  family: SciencesCalcul/Informatique/Compression
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Sujet solver-free by design : entropie de Shannon, entropie conditionnelle, information mutuelle et taux d'entropie sont calcules a la main des deux cotes. Python s'appuie sur numpy (bincount, tables jointes) ; le jumeau C# reconstruit les memes tables de probabilite et de contextes en BCL pure (System.Math.Log2, Dictionary<long,long>, System.Random), avec zero paquet NuGet et aucun moteur externe omis."

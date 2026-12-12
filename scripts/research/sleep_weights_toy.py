@@ -10,7 +10,7 @@ dreaming de la section 6.2. Il ne decide d'aucun bras, d'aucune porte et
 d'aucun seuil : c'est le role de `sleep_weights_pilot.py`.
 
 Il est separe de l'executeur pour une raison mesurable : le cliquet de
-taille du depot (`scripts/ci/script_size_ceilings.json`, plafond de 800
+taille du depot (`scripts/ci/script_size_ceilings.d/`, plafond de 800
 lignes pour un script neuf) voyait le module unique a 867 lignes. La
 coupure suit le sujet — le sujet ici, la conduite de l'experience la-bas —
 et non la longueur d'un fichier.

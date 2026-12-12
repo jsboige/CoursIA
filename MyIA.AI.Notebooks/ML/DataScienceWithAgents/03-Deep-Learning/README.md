@@ -213,7 +213,7 @@ Tous les notebooks tournent sur CPU — la plupart en moins de dix minutes. Exce
 ### Voir aussi : la compression des modèles
 
 La famille `3.9-*` est recomposée en **vue d'ensemble** dans la série Compression :
-[Compression-05 — Compression des modèles : quantifier, élaguer, distiller](../../../InformationCalcul/Compression/Compression-05-MLCompression-Python.ipynb)
+[Compression-05 — Compression des modèles : quantifier, élaguer, distiller](../../../SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb)
 reprend ses cellules essentielles (quantification FP16/INT8, élagage par
 magnitude, distillation) sur un terrain synthétique léger, mesure chaque
 technique avant/après sur une même référence CPU, et relie la boucle au

@@ -406,3 +406,23 @@ def test_resolution_exceptions_keep_other_results(tmp_path, monkeypatch, capsys)
     output = capsys.readouterr()
     assert '../good.cs' in output.out and 'controle incomplet' in output.out
     assert '../before.cs' in output.err and '../after.cs' in output.err
+
+
+def test_moved_literal_components_in_code_and_scanner(tmp_path):
+    code = ('var p = Path.GetFullPath(Path.Combine(\n'
+            '  "..", "..", "outside", "corpus.txt"));\n'
+            'var q = Path.Combine("..", "..", variable, "corpus.txt");\n')
+    nb = _nb('', code)
+    book = 'sub/book.ipynb'
+    target = '../../outside/corpus.txt'
+    repo = _repo(tmp_path, {f'{SRC}/{book}': nb,
+                            'MyIA.AI.Notebooks/outside/corpus.txt': 'texte'})
+    assert not ms.cited.scan(repo).non_resolus
+
+    moved = subprocess.run([sys.executable, str(Path(ms.__file__).resolve()),
+                            SRC, DST, '--apply'], cwd=repo, capture_output=True,
+                           text=True, check=True)
+    assert moved.stdout.count(f'{DST}/{book} : cellule 2 : {target}') == 1
+    assert (repo / DST / book).read_text(encoding='utf-8') == nb
+    assert [(t.source, t.target) for t in ms.cited.scan(repo).non_resolus] == [
+        (f'{DST}/{book}', target)]

@@ -14,13 +14,13 @@
 # Les lignes vides et les commentaires (commencant par #) sont ignores.
 #
 # --- Le hub et les membres de la serie Complexity ---
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb	Complexity-05c (hub) -- permanente en circuits arithmetiques, annonce VP != VNP
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb	Complexity-05 (Python) -- compter est plus dur que verifier
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb	Complexity-05 (C#) -- jumeau de 05
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb	Complexity-05b (Python) -- la permanente, frontiere quantique
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb	Complexity-05b (C#) -- jumeau de 05b
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb	Complexity-03d (Python) -- lecture critique des annonces
-MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb	Complexity-03d (C#) -- jumeau de 03d
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb	Complexity-05c (hub) -- permanente en circuits arithmetiques, annonce VP != VNP
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb	Complexity-05 (Python) -- compter est plus dur que verifier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb	Complexity-05 (C#) -- jumeau de 05
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb	Complexity-05b (Python) -- la permanente, frontiere quantique
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb	Complexity-05b (C#) -- jumeau de 05b
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb	Complexity-03d (Python) -- lecture critique des annonces
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb	Complexity-03d (C#) -- jumeau de 03d
 # --- Le pole affectation (GameTheory) ---
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb	Coalitions-04 -- l'algorithme de Kuhn-Munkres
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb	Coalitions-05 -- le lac assignment_lean par son certificat

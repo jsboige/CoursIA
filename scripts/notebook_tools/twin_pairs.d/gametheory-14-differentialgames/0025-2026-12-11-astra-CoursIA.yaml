@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 0e70c2c67e9844f7e8728742637b9e33790aa37f
+csharp_sha: 30bef0953d341118ef93a8b4b098e95245030e7a
+content_python_sha: fa993b72dec0387ec343274a5862d4fb16eef0d394caaf03b71d8ea9f240fcc3
+content_csharp_sha: f8b747e58ec67f0de68ce2afa8f5e53bd64fb72835345d1e12d854f28ecab726
+reason: Relecture des 53 cellules Python et des 31 cellules C#. Les trois liens de
+  navigation des cellules C# 0 et 29 ouvrent les éditions C# des carnets 13 et 15.
+  Le lien de la cellule 20 nomme et ouvre toujours la version Python de 15. Le jumeau
+  Python est identique à son dernier audit. Les deux éditions retrouvent les quantités
+  de Stackelberg 45 et 22,5 et les gains de feedback 0,5450 et −0,5450. Les expériences
+  de gradient restent propres à Python et la comparaison des deux intégrateurs RK4
+  à C#. Les sources de code, les sorties et les compteurs sont identiques à ceux de
+  l’audit précédent.
+audit_kind: manual

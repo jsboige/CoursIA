@@ -14,10 +14,10 @@
 # d'oracles, certificats verifies, carte de la serie -- sont identiques sur
 # les trois cotes et comparees en trois volets, tolerance 0.
 - name: "Complexity-03c ComplexityZoo Navigation"
-  family: InformationCalcul/Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb
+  family: SciencesCalcul/Informatique/Complexity
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03c-ComplexityZoo-Navigation-Rust.ipynb
   measures:
     - id: dfs_pile_max_600
       description: "Pile max du DFS sur le graphe aleatoire n=600 (deterministe sous le flux MT19937 partage)"

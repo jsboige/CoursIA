@@ -559,7 +559,8 @@ def test_absence_cli_dementie_et_sortie_json(tmp_path, capsys):
                       "rust": {"cell": 0, "pattern": r"result=(\d+)", "transform": "int"},
                       "csharp": {"absent": "raison contredite", "cell": 0,
                                  "pattern": r"result=(\d+)", "transform": "int"}}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["absent_checks"]["csharp"]["status"] == "contradicted"
@@ -629,11 +630,12 @@ def test_cli_refuse_configuration_invalide(tmp_path, capsys, reference, absence)
         "name": "mesure", "python": "py.ipynb", "csharp": "cs.ipynb",
         "rust": "rs.ipynb", "measures": [{"id": "r", "reference": "python",
             "sides": {"python": reference, "csharp": absence}}]}])
-    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json"])
+    # Ces temoins portent sur la SEMANTIQUE des mesures, dans un depot jetable
+    # qui n'est pas un checkout : la couverture du registre n'y a rien a
+    # mesurer, elle est donc explicitement hors jeu -- jamais un vert par
+    # defaut.
+    rc = crc.main(["--registry", str(registry), "--repo-root", str(root), "--json",
+                   "--no-coverage"])
     report = json.loads(capsys.readouterr().out)
     assert rc == 1
     assert report["entries"][0]["measures"][0]["failures"]
-
-
-if __name__ == "__main__":
-    sys.exit(pytest.main([__file__, "-q"]))

@@ -176,6 +176,13 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # Issue #25136 / PR #25168 (owner jsboige): CPU-only notebook ID ratchet;
     # same-repository PR guard, read-only contents permission, no secrets.
     "notebook-cell-id-ratchet.yml",
+    # frozen-aggregates-witness.yml (#30822, PR #31546) : temoin des agregats
+    # geles -- une PR qui ecrit une baseline gele rend le check rouge. Job
+    # self-hosted borne, permissions de lecture.
+    #   Entree ajoutee par le repair du rouge WORKFLOW_NOT_ALLOWED (check-run
+    #   149912480993) : la PR routait le job self-hosted sans toucher cette
+    #   allowlist fail-closed. Rollback = revert de la PR.
+    "frozen-aggregates-witness.yml",
     # tranche 3d (#14283) : premier consommateur GitHub-hosted du depot une
     # fois secret-scan bascule -- 2650 runs same-repo du 2026-08-28 au
     # 2026-09-02, timeout 25 min, aucun filtre `paths:`.

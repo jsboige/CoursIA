@@ -64,6 +64,20 @@ echoue est un finding (fail-CLOSED).
 qui ne mesure rien ne rend jamais un vert : une coquille dans le nom d'une entree rend `2`,
 pas `0`.
 
+### Coherence des intervalles declare <-> affiche (#15592, #31207)
+| Script | Usage |
+|--------|-------|
+| `check_interval_kind_consistency.py` | Garde bloquant sur tout l'arbre : pour chaque cellule de code dont les sorties portent une colonne `(hdi\|eti)<N>_(lb\|ub)`, compare la famille demande par la SOURCE (`ci_kind=`, `hdi_prob=`, `az.hdi(`) a la famille reellement affichee. Deuxième contrôle (#31207) : un `az.summary` demandant un HDI n'est accepte que si une sortie committée imprime arviz >= 1.3 -- sous `arviz_stats` 1.1.0 `az.summary(..., ci_kind="hdi")` calcule des quantiles a queues egales et ne fait que NOMMER les colonnes `hdi<N>`. `az.hdi` et `az.plot_dist` ne sont pas juges. Les cellules fautives connues sont declarees en dette nommee (`DEBT`), affichee sans faire echouer le garde ; une dette dont la cellule est corrigee est signalee « PERIMEE » (nettoyage, pas une porte) |
+
+```bash
+python scripts/notebook_tools/check_interval_kind_consistency.py          # tout l'arbre
+python scripts/notebook_tools/check_interval_kind_consistency.py --json   # verdict machine
+```
+
+Cablage : `scripts/ci/fast_lane_registry.d/tranche9.yaml`, chemin-gate sur
+`MyIA.AI.Notebooks/**/*.ipynb`. `0` coherent · `1` incoherence. Tests :
+`scripts/tests/test_check_interval_kind_consistency.py`.
+
 ### Exécution
 | Script | Usage |
 |--------|-------|
