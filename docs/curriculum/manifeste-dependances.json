@@ -1192,10 +1192,10 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb",
-          "MyIA.AI.Notebooks/GenAI/3D/3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
-          "MyIA.AI.Notebooks/GenAI/3D/3D-05-3DGS-Optimization-Tradeoffs.ipynb"
+          "MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-NeRF-Critique-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],

@@ -172,9 +172,9 @@ Le detail des dependances est dans le fichier `pyodide-refus.tsv` (colonne `suff
 
 | Carnet | Serie | Noyau | Imports Pyodide | Roues pures |
 |---|---|---|---|---|
-| `MyIA.AI.Notebooks/GenAI/3D/10-SIG-3D-Tiles-Python.ipynb` | 3D | python3 | matplotlib==3.10.8, numpy==2.4.6, pillow==12.2.0 | - |
-| `MyIA.AI.Notebooks/GenAI/3D/3D-09-Photogrammetrie-MNT-Python.ipynb` | 3D | python3 | matplotlib==3.10.8, numpy==2.4.6, rasterio==1.5.0 | - |
-| `MyIA.AI.Notebooks/GenAI/3D/3D-11-Qualifier-un-MNT-SIG-Python.ipynb` | 3D | python3 | numpy==2.4.6, rasterio==1.5.0 | - |
+| `MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb` | 3D | python3 | matplotlib==3.10.8, numpy==2.4.6, pillow==12.2.0 | - |
+| `MyIA.AI.Notebooks/GenAI/3D/Gen3D-09-Photogrammetrie-MNT-Python.ipynb` | 3D | python3 | matplotlib==3.10.8, numpy==2.4.6, rasterio==1.5.0 | - |
+| `MyIA.AI.Notebooks/GenAI/3D/Gen3D-11-Qualifier-un-MNT-SIG-Python.ipynb` | 3D | python3 | numpy==2.4.6, rasterio==1.5.0 | - |
 | `MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-Python.ipynb` | AgentSystems | python3 | - | - |
 | `MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb` | AgentSystems | python3 | - | - |
 | `MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-Python.ipynb` | Applications | python3 | numpy==2.4.6, scipy==1.18.0 | - |

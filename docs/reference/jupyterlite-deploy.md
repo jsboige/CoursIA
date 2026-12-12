@@ -206,7 +206,7 @@ demande le critere d'acceptation.
 
 | Carnet | Cellules code | Executees | Erreurs | Duree (s) | Premier resultat (s) |
 |---|---:|---:|---:|---:|---:|
-| `10-SIG-3D-Tiles-Python.ipynb` | 6 | 6 | 0 | 29,6 | 9,9 |
+| `Gen3D-10-SIG-3D-Tiles-Python.ipynb` | 6 | 6 | 0 | 29,6 | 9,9 |
 | `AgentSystems-02-Perception-Active-Valeur-Information-Python.ipynb` | 6 | 6 | 0 | 15,8 | 6,7 |
 | `Quotients-Fibres-Recollement-Python.ipynb` | 9 | 9 | 0 | 20,4 | 6,8 |
 | `Argumentation-01-Toulmin-Model-Python.ipynb` | 7 | 7 | 0 | 14,4 | 6,8 |

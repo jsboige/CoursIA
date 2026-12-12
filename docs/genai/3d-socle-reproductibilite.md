@@ -23,7 +23,7 @@ Ce document enregistre la mesure de reproductibilité faite depuis le poste **`m
 
 ---
 
-## 2. Socle A1 — NeRF from scratch (`3D-01-NeRF-Depuis-Zero-Python.ipynb`)
+## 2. Socle A1 — NeRF from scratch (`Gen3D-01-NeRF-Depuis-Zero-Python.ipynb`)
 
 Fidélité de la reconstitution de la scène Lego (dataset officiel NeRF, 106 vues 100×100), en décibels PSNR — plus haut est plus fidèle.
 
@@ -49,7 +49,7 @@ Fidélité de la reconstitution de la scène Lego (dataset officiel NeRF, 106 vu
 
 ---
 
-## 3. Socle splats (`3D-03-Gaussian-Splats-Concepts.ipynb`) — reproduction **exacte**
+## 3. Socle splats (`Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb`) — reproduction **exacte**
 
 Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchangées, **0 `execution_count` nul, 0 erreur**), comparée aux sorties committées du dépôt.
 
@@ -83,7 +83,7 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 
 **Les sorties committées du carnet sont remplacées par les présentes.** La re-exécution a produit des sorties **identiques en valeur** (tableau ci-dessus) mais des **images re-encodées** et des horodatages d'exécution neufs : le carnet est committé avec ses sorties fraîches, conformément à C.2, et le tableau de mesures ci-dessus est la preuve de l'équivalence.
 
-**Un défaut de portabilité trouvé au passage.** `3D-05-3DGS-Optimization-Tradeoffs.ipynb` pose `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masque le device et rend le carnet inexécutable tel quel. C'est un défaut **du carnet**, pas de la machine, et il serait corrigé par une ligne. Il est signalé ici pour la lane qui porte ce carnet, plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle.
+**Un défaut de portabilité trouvé au passage.** `Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb` pose `os.environ["CUDA_VISIBLE_DEVICES"] = "1"` dans sa première cellule. Sur une machine à **un seul GPU** — dont `po-2028` — cette ligne masque le device et rend le carnet inexécutable tel quel. C'est un défaut **du carnet**, pas de la machine, et il serait corrigé par une ligne. Il est signalé ici pour la lane qui porte ce carnet, plutôt que corrigé dans une PR qui aurait déformé le périmètre de ce cycle.
 
 ---
 
@@ -91,8 +91,8 @@ Exécution fraîche sur `po-2028` (torch 2.8.0+cu126, semences du carnet inchang
 
 | Carnet | Exigence | État sur `po-2028` |
 |---|---|---|
-| `3D-04-3DGS-From-Scratch-with-gsplat` | moteur `gsplat` (extension CUDA compilée) | **Non exécutable ici** : `nvcc` absent, pas de chaîne CUDA installée ; l'installation du moteur est un chantier à part |
-| `3D-05-3DGS-Optimization-Tradeoffs` | idem + `CUDA_VISIBLE_DEVICES` **codé en dur à `"1"`** | **Non exécutable ici** : même moteur, et l'index de GPU codé en dur rend le carnet **invalide sur toute machine à un seul GPU** (dont celle-ci) |
+| `Gen3D-04-3DGS-From-Scratch-with-gsplat-Python` | moteur `gsplat` (extension CUDA compilée) | **Non exécutable ici** : `nvcc` absent, pas de chaîne CUDA installée ; l'installation du moteur est un chantier à part |
+| `Gen3D-05-3DGS-Optimization-Tradeoffs-Python` | idem + `CUDA_VISIBLE_DEVICES` **codé en dur à `"1"`** | **Non exécutable ici** : même moteur, et l'index de GPU codé en dur rend le carnet **invalide sur toute machine à un seul GPU** (dont celle-ci) |
 
 Deux observations qui valent pour la flotte, au-delà de ce poste :
 
@@ -119,7 +119,7 @@ pip install "torch==2.8.0" --index-url https://download.pytorch.org/whl/cu126 nu
 # Exécution (timeout par cellule : 2400 s — la cellule d'optimisation du socle
 # splats dépasse 300 s sur un portable, et le défaut de nbclient tue l'exécution)
 python scripts/notebook_tools/notebook_tools.py execute \
-    MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb --timeout 2400
+    MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb --timeout 2400
 ```
 
 Le dataset Lego est téléchargé automatiquement dans `data/` (hors dépôt, gitignoré) depuis la source des auteurs.
