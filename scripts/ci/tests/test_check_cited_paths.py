@@ -374,3 +374,112 @@ def test_noms_qualifies_et_positions_dans_les_cellules(depot):
     assert [(j.line, j.target) for j in C.scan(depot).non_resolus] == [
         (2, '../corpus/vrai.txt'), (5, '../a.py'), (5, '../corpus/b.py'),
         (5, '../c.py'), (6, './c.cs')]
+
+
+def _version(root, message):
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c",
+                    "user.email=test@example.invalid", "commit", "-qam", message], check=True)
+    return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                   encoding="ascii").strip()
+
+
+def test_diff_distingue_nouveau_ancien_et_baseline(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Ancienne dette : scripts/ancien.py")
+    _ecrire(depot, "scripts/tests/baseline_cited_paths.json", json.dumps({
+        "jetons_non_resolus": [{"source": "docs/guide.md", "target": "scripts/connu.py"}]}))
+    base = _version(depot, "base")
+    _ecrire(depot, "docs/guide.md", "scripts/ancien.py scripts/connu.py scripts/nouveau.py")
+    _version(depot, "trois citations")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["scripts/nouveau.py"]
+
+
+def test_diff_deplacement_source_et_retour_apres_correction(depot, capsys):
+    _ecrire(depot, "cours/data/corpus.txt", "abc")
+    texte = _carnet(['texte = Path("./data/corpus.txt")', 'autre = Path("./data/ancien.txt")'])
+    p = _ecrire(depot, "cours/ancien.ipynb", json.dumps(json.loads(texte), indent=2))
+    base = _version(depot, "base")
+    dest = depot / "cours" / "plus" / "nouveau.ipynb"
+    dest.parent.mkdir()
+    subprocess.run(["git", "-C", str(depot), "mv", str(p), str(dest)], check=True)
+    _version(depot, "déplacement sans correction")
+    args = ["--repo-root", str(depot), "--base", base, "--json"]
+    assert C.main(args) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["./data/corpus.txt"]
+    _ecrire(depot, "cours/plus/nouveau.ipynb", dest.read_text().replace("./data/corpus", "../data/corpus"))
+    _version(depot, "citation réparée")
+    assert C.main(args) == 0
+
+
+def test_diff_cible_seule_et_ancrage_de_repli(depot, capsys):
+    for source in ("docs/guide.md", "cours/guide.md"):
+        _ecrire(depot, source, "Consulter data/corpus.txt puis data/ancienne.txt.")
+    _ecrire(depot, "data/corpus.txt", "ancien")
+    _ecrire(depot, "cours/data/corpus.txt", "cible de repli")
+    base = _version(depot, "base")
+    subprocess.run(["git", "-C", str(depot), "mv", "data/corpus.txt", "data/neuf.txt"], check=True)
+    _version(depot, "renommer uniquement la cible")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [(j["source"], j["target"]) for j in json.loads(capsys.readouterr().out)["jetons"]] == [
+        ("docs/guide.md", "data/corpus.txt")]
+
+
+def test_diff_cible_supprimee_et_carnet_encode_ou_fragmente(depot, capsys):
+    _ecrire(depot, "data/livre.txt", "livre")
+    for nom, sources in [("echappe", ['p = Path("../data/livre.txt")']),
+                         ("fragmente", ['p = Path("..", "data", "li', 'vre.txt")']),
+                         ("barre", ['p = Path("../data/li', 'vre.txt")']),
+                         ("guillemet", ['p = Path("..", "data", "li', 'vre.txt")'])]:
+        texte = json.dumps({"cells": [{"cell_type": "code", "source": sources}]})
+        if nom == "echappe":
+            texte = texte.replace("livre", r"li\u0076re")
+        elif nom == "barre":
+            texte = texte.replace("data/li", r"data\u002Fli")
+        elif nom == "guillemet":
+            texte = texte.replace(r'\"li', r"\u0022li")
+        _ecrire(depot, f"cours/{nom}.ipynb", texte)
+    base = _version(depot, "base")
+    (depot / "data/livre.txt").unlink()
+    _version(depot, "supprimer le dernier fichier du dossier")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert {j["source"] for j in json.loads(capsys.readouterr().out)["jetons"]} == {
+        "cours/echappe.ipynb", "cours/fragmente.ipynb", "cours/barre.ipynb", "cours/guillemet.ipynb"}
+
+
+def test_diff_vide_base_inconnue_et_interdiction_baseline_partielle(depot, tmp_path):
+    base = _version(depot, "base")
+    dest = tmp_path / "baseline.json"
+    assert C.main(["--repo-root", str(depot), "--base", base]) == 0
+    assert C.main(["--repo-root", str(depot), "--base", "revision-inconnue"]) == 2
+    with pytest.raises(SystemExit):
+        C.main(["--repo-root", str(depot), "--base", base, "--write-baseline", "--baseline", str(dest)])
+    assert not dest.exists()
+
+
+def test_diff_tete_figee_et_merge_base_divergente(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Guide")
+    base = _version(depot, "base commune")
+    _ecrire(depot, "docs/guide.md", "Voir ./data/absent.py")
+    tete = _version(depot, "tête de la PR")
+    subprocess.run(["git", "-C", str(depot), "switch", "-q", "--detach", base], check=True)
+    _ecrire(depot, "docs/guide.md", "Voir ./data/absent.py")
+    _ecrire(depot, "docs/data/absent.py", "# cible propre à main")
+    base_avancee = _version(depot, "main désormais distinct")
+    assert C.main(["--repo-root", str(depot), "--base", base_avancee, "--head", tete, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["./data/absent.py"]
+    assert C.main(["--repo-root", str(depot), "--base", base_avancee, "--head", "absente"]) == 2
+
+
+def test_diff_perte_de_cible_via_un_lien_symbolique(depot, capsys):
+    _ecrire(depot, "docs/guide.md", "Voir ../data/alias.txt")
+    _ecrire(depot, "data/cible.bin", "valeur")
+    try:
+        (depot / "data/alias.txt").symlink_to("cible.bin")
+    except OSError:
+        pytest.skip("création de liens symboliques indisponible")
+    subprocess.run(["git", "-C", str(depot), "add", "-A"], check=True)
+    base = _version(depot, "alias valide")
+    (depot / "data/cible.bin").unlink()
+    _version(depot, "alias pendant")
+    assert C.main(["--repo-root", str(depot), "--base", base, "--json"]) == 1
+    assert [j["target"] for j in json.loads(capsys.readouterr().out)["jetons"]] == ["../data/alias.txt"]

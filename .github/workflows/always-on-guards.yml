@@ -1286,6 +1286,16 @@ jobs:
           echo "::error::Organe inutilisable (rc=$RC) -- instrument casse, PAS un constat de paire : base ou tete illisible. Ne pas acquitter ce rouge comme une offense de la PR."
           exit 1
 
+      # #31335 : une citation peut casser même si seule sa cible a été déplacée.
+      - name: "Chemins cités (diff de PR)"
+        id: cited_paths
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/ci/check_cited_paths.py --base "$BASE_SHA" --head "$HEAD_SHA"
+
       # #15890 :: results artifact weight -- BLOQUANT sur les artefacts
       # NOUVEAUX. 7,43 Mo de JSON de resultats sont entres sur main
       # (m16_har_asymmetric_debiased_7asset.json), 40x le plus gros
@@ -1560,6 +1570,7 @@ jobs:
           check identity     "${{ steps.identity.outcome }}"
           check hot_subset   "${{ steps.hot_subset.outcome }}"
           check pair_count_declared "${{ steps.pair_count_declared.outcome }}"
+          check cited_paths "${{ steps.cited_paths.outcome }}"
           check results_weight "${{ steps.results_weight.outcome }}"
           check grothendieck_umbrella "${{ steps.grothendieck_umbrella.outcome }}"
           check secret_paths_ignored "${{ steps.secret_paths_ignored.outcome }}"
