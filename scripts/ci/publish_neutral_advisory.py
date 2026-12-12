@@ -15,6 +15,11 @@ Usage (step de workflow) :
 
     python3 scripts/ci/publish_neutral_advisory.py --name "X (signal)" < rapport.txt
 
+Le step qui appelle DOIT porter le jeton dans son environnement
+(`env: GH_TOKEN: ${{ github.token }}`) et le workflow DOIT declarer
+`checks: write` : sans l'un des deux, `gh` refuse d'ecrire le check et
+le signal n'est pas publie (run 48921599785 du 12/12).
+
 L'organe lit le rapport sur l'entree standard et poste un check-run
 (`status: completed`, `conclusion: neutral`) dont `output.text` porte le
 rapport integral et `output.summary` ses 2048 premiers caracteres.
@@ -69,6 +74,29 @@ def _step_summary(body: str, note: str) -> None:
         pass  # le resume est un confort, pas le canal de survie
 
 
+def _token_env() -> dict[str, str] | None:
+    """Environnement du `gh` appelant, avec le jeton mis sous `GH_TOKEN`.
+
+    `gh` lit `GH_TOKEN` puis `GITHUB_TOKEN` -- mais l'erreur qu'il rend
+    alors ("To use GitHub CLI in a GitHub Actions workflow, set the
+    GH_TOKEN environment variable") ne dit pas QUEL jeton manquait, et il
+    ne dit pas si le jeton etait present mais sans la permission
+    `checks: write` (run 48921599785 du 12/12 : le check neutre n'a pas
+    ete publie, le commit de main est reste rouge). On normalise donc le
+    jeton nous-memes, et on le rend EXPLICITE quand il manque : le
+    diagnostic du cablement est alors dans le log du step.
+
+    Retourne None quand aucun jeton n'est disponible (aucune publication
+    possible -- l'appelant degrade vers le resume du step).
+    """
+    env = dict(os.environ)
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+    if not token:
+        return None
+    env["GH_TOKEN"] = token
+    return env
+
+
 def publish(name: str, body: str) -> int:
     """Poster le check-run neutre. Retourne 0, meme en cas d'echec de
     publication (le signal degrade vers le resume du step, jamais un rouge)."""
@@ -83,6 +111,15 @@ def publish(name: str, body: str) -> int:
         print(f"::warning::{name} : GITHUB_REPOSITORY absent -- check neutre non publie, signal dans le resume du step")
         _step_summary(body, f"{name} (check neutre non publie)")
         return 0
+    env = _token_env()
+    if env is None:
+        print(f"::warning::{name} : aucun jeton dans l'environnement du step "
+              "(GH_TOKEN / GITHUB_TOKEN absent) -- le check neutre ne peut "
+              "pas etre publie ; ajouter `env: GH_TOKEN: ${{ github.token }}` "
+              "au step qui publie, et la permission `checks: write` au "
+              "workflow -- signal dans le resume du step")
+        _step_summary(body, f"{name} (check neutre non publie)")
+        return 0
     cmd = [
         "gh", "api", f"repos/{repo}/check-runs",
         "-f", f"name={name}",
@@ -93,7 +130,7 @@ def publish(name: str, body: str) -> int:
         "-f", f"output.text={payload['output']['text']}",
     ]
     try:
-        resultat = subprocess.run(cmd, capture_output=True, text=True)
+        resultat = subprocess.run(cmd, capture_output=True, text=True, env=env)
     except OSError as exc:
         print(f"::warning::{name} : gh indisponible ({exc}) -- signal dans le resume du step")
         _step_summary(body, f"{name} (check neutre non publie)")
