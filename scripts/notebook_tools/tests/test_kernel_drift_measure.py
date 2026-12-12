@@ -1,13 +1,13 @@
-"""Tests du module pur de mesure de la derive de noyau (#26364, tranche T7).
+"""Tests du module pur de mesure de la dérive de noyau (#26364, tranche T7).
 
 Le module 'scripts/notebook_tools/kernel_drift_measure.py' porte la COUCHE DE
-MESURE de la derive : ce qui se decide, a partir de structures DEJA LUES. Il
-ne parle a personne : ni reseau, ni disque, ni horloge, ni journal, ni code de
-sortie. Ces tests pintent les trois proprietes qui rendent ce contrat
-tenable : la DECISION est exacte (cas nominaux, bords, entrees vides ou
-absentes, et les cas propres au domaine) ; la PURETE est verifiee sur l'ARBRE
-SYNTAXIQUE du module, avec son TEMOIN NEGATIF ; l'ORGANE expose toujours les
-noms extraits, et tranche bien dans le module (temoin du cablage).
+MESURE de la dérive : ce qui se décide, à partir de structures DÉJÀ LUES. Il
+ne parle à personne : ni réseau, ni disque, ni horloge, ni journal, ni code de
+sortie. Ces tests pintent les trois propriétés qui rendent ce contrat
+tenable : la DÉCISION est exacte (cas nominaux, bords, entrées vides ou
+absentes, et les cas propres au domaine) ; la PURETE est vérifiée sur l'ARBRE
+SYNTAXIQUE du module, avec son TÉMOIN NÉGATIF ; l'ORGANE expose toujours les
+noms extraits, et tranche bien dans le module (témoin du câblage).
 """
 
 import ast
@@ -48,7 +48,7 @@ def _nb(cells=None, kernel="python3", version="3.13.3"):
         "nbformat": 4,
         "nbformat_minor": 5,
     }
-# --- les declarations non reproductibles (#29907) ---------------------------
+# --- les déclarations non reproductibles (#29907) ---------------------------
 
 
 def test_le_marqueur_est_lu_avec_sa_classe_et_sa_justification():
@@ -109,10 +109,10 @@ def test_un_carnet_vide_ou_sans_cellule_ne_declaire_rien():
 def test_une_liste_de_cellules_absente_leve_comme_avant():
     """Le module TRANSPORTE le comportement de l'organe, il ne le corrige pas.
 
-    Une cellule 'cells' a None leve une TypeError -- exactement comme dans
+    Une cellule 'cells' a None lève une TypeError -- exactement comme dans
     l'organe d'avant. Le refactor ne doit pas changer le comportement
-    observable : ce test le verrouille pour que l'ecart soit visible s'il
-    apparait un jour.
+    observable : ce test le verrouille pour que l'écart soit visible s'il
+    apparaît un jour.
     """
     with pytest.raises(TypeError):
         kdm.declared_non_reproducible_cells({"cells": None})
@@ -158,7 +158,7 @@ def test_la_forme_d_un_array_est_un_couple_arity_et_kinds():
     assert kdm._array_shape("[1.0, 2.0j]") == (2, (False, True))
 
 
-# --- la tolerance numerique (1 ULP, #19961) --------------------------------
+# --- la tolérance numérique (1 ULP, #19961) --------------------------------
 
 
 def test_un_ecart_d_un_ulp_est_du_bruit__presume_ce_nest_pas_un_drift():
@@ -171,7 +171,7 @@ def test_deux_ulps_restent_un_drift():
 
 
 def test_les_cas_degeneres_de_la_comparaison():
-    """Egalite, NaN (deux executions non branchees) et infini : meme signe."""
+    """Égalité, NaN (deux exécutions non branchées) et infini : même signe."""
     assert kdm._within_ulp(2.5, 2.5) is True
     assert kdm._within_ulp(float("nan"), float("nan")) is True
     assert kdm._within_ulp(float("nan"), 1.0) is False
@@ -202,7 +202,7 @@ def test_des_signatures_de_longueurs_differentes_ne_sont_pas_equivalentes():
 
 
 def test_un_token_illisible_retombe_sur_l_egalite_textuelle():
-    """Fail-closed : jamais d'equivalence fabriquee sur un token illisible."""
+    """Fail-closed : jamais d'équivalence fabricée sur un token illisible."""
     assert kdm._signatures_equivalent(("pas un nombre",), ("pas un nombre",)) is True
     assert kdm._signatures_equivalent(("pas un nombre",), ("autre chose",)) is False
 
@@ -218,7 +218,7 @@ def test_un_token_complexe_est_parse_comme_un_complexe():
     assert valeurs[0] == complex(1.0, 2.0)
 
 
-# --- la comparaison des signatures, alignee par identifiant ----------------
+# --- la comparaison des signatures, alignée par identifiant ----------------
 
 
 def test_l_alignement_par_id_nomme_la_cellule_qui_a_change():
@@ -266,7 +266,7 @@ def test_des_signatures_vides_ne_produisent_aucune_derive():
     assert kdm._diff_signatures_raw(((),), ((),), base, tete) == []
 
 
-# --- le partage entre derive REELLE et ADDITION de sortie (#25413) ---------
+# --- le partage entre dérive RÉELLE et ADDITION de sortie (#25413) ---------
 
 
 def test_une_sortie_ajoutee_a_une_cellule_vide_part_en_advisory():
@@ -290,7 +290,7 @@ def test_une_sortie_de_base_remplacee_reste_un_drift():
 
 
 def test_un_print_ajoute_a_une_sortie_existante_est_un_advisory():
-    """#27915 : le texte de base survit -- c'est un ajout, pas une derive."""
+    """#27915 : le texte de base survit -- c'est un ajout, pas une dérive."""
     base = _nb([_cell("a", output="hello")])
     tete = _nb([_cell("a", output="hello [1.0]")])
     derives = kdm._diff_signatures_raw(((),), (("[1.0]",),), base, tete)
@@ -301,7 +301,7 @@ def test_un_print_ajoute_a_une_sortie_existante_est_un_advisory():
 
 
 def test_sans_signature_de_base_connue_l_advisory_ne_se_prouve_pas():
-    """Sans base_sig, rien n'etablit que la sortie de base etait vide : le
+    """Sans base_sig, rien n'établit que la sortie de base était vide : le
     drift reste bloquant (fail-closed)."""
     base = _nb([_cell("a", output="[1.0]")])
     tete = _nb([_cell("a", output="[2.0]")])
@@ -323,17 +323,17 @@ def test_le_texte_de_sortie_conserve_les_deux_formes():
     assert kdm._cell_output_text(_nb([_cell("a")])["cells"][0]) == ""
 
 
-# --- l'intervalle epingle face a l'interpreteur de la base (#22297) --------
+# --- l'intervalle épinglé face à l'interpréteur de la base (#22297) --------
 
 
 def test_la_table_de_verite_de_l_intervalle_eingle():
-    """Heberge, refuse, ou non mesurable -- jamais une autorisation fabriquee."""
+    """Héberge, refuse, ou non mesurable -- jamais une autorisation fabricée."""
     allows = kdm._requires_python_allows
-    # Heberge : la base est dans l'intervalle eingle.
+    # Héberge : la base est dans l'intervalle épinglé.
     assert allows(">=3.9,<3.10", "3.9.25") is True
     assert allows(">=3.11,<3.14", "3.13.14") is True
     assert allows("==3.9", "3.9.25") is True
-    # N'heberge pas : le cas fondateur #22297 (base 3.13, pin 3.9).
+    # N'héberge pas : le cas fondateur #22297 (base 3.13, pin 3.9).
     assert allows(">=3.9,<3.10", "3.13.14") is False
     assert allows(">=3.9,<3.10", "3.12.13") is False
     assert allows(">=3.11,<3.14", "3.9.25") is False
@@ -346,7 +346,7 @@ def test_la_table_de_verite_de_l_intervalle_eingle():
 
 
 def test_un_intervalle_vide_absent_ou_illisible_ne_heberge_personne():
-    """Une borne non numerique : la mesure est impossible, pas une autorisation."""
+    """Une borne non numérique : la mesure est impossible, pas une autorisation."""
     assert kdm._requires_python_allows(None, "3.13.14") is None
     assert kdm._requires_python_allows("   ", "3.13.14") is None
     assert kdm._requires_python_allows(">=abc", "3.13.14") is None
@@ -359,7 +359,7 @@ def test_la_version_est_lue_sans_remplissage_artificiel():
     assert kdm._cmp_pad((3, 13), (3, 13, 0)) == ((3, 13, 0), (3, 13, 0))
 
 
-# --- le hint d'environnement epingle, rendu a partir du TEXTE --------------
+# --- le hint d'environnement épingle, rendu à partir du TEXTE --------------
 
 
 def test_le_hint_nomme_le_pin_de_version_de_base():
@@ -377,7 +377,7 @@ def test_le_hint_nomme_le_pin_numpy():
 
 
 def test_la_table_d_env_de_serie_prime_sur_le_plancher_d_installation():
-    """#25381 : pour les carnets de la serie, c'est l'env de serie qui compte."""
+    """#25381 : pour les carnets de la série, c'est l'env de série qui compte."""
     texte = ('[project]\nrequires-python = ">=3.9"\n'
               'dependencies = ["numpy>=1.21"]\n'
               '\n[tool.coursia.pinned_env]\n'
@@ -422,7 +422,7 @@ def test_un_artefact_vide_ne_donne_qu_un_artefact():
         "artifact": "Serie/pyproject.toml"}
 
 
-# --- l'exemption des cellules declarees non reproductibles ----------------
+# --- l'exemption des cellules déclarées non reproductibles ----------------
 
 
 def test_une_cellule_declaree_de_forme_preservee_est_exemptee():
@@ -453,7 +453,7 @@ def test_une_cellule_declaree_dont_la_forme_change_bloque_toujours():
 
 
 def test_sans_declaration_ou_sans_id_le_drift_reste_bloquant():
-    """Sans id (alignement ordinal) ou sans declaration, le drift bloque."""
+    """Sans id (alignement ordinal) ou sans déclaration, le drift bloque."""
     base = _nb([_cell("boot", MARQUEUR + chr(10) + "mesure()", "[1.629, 2.135]")])
     tete = _nb([_cell("boot", MARQUEUR + chr(10) + "mesure()", "[2.135, 3.141]")])
     declarations, _ = kdm.declared_non_reproducible_cells(tete)
@@ -471,7 +471,7 @@ def test_sans_declaration_ou_sans_id_le_drift_reste_bloquant():
 
 
 def test_une_declaration_sans_cellule_correspondante_ne_leve_pas():
-    """Les deux formes vides se ressemblent : la declaration s'applique, sans
+    """Les deux formes vides se ressemblent : la déclaration s'applique, sans
     erreur. C'est le comportement de l'organe, transporte tel quel -- le
     module ne le corrige pas."""
     base = _nb([_cell("a", output="[1.0]")])
@@ -528,7 +528,7 @@ def test_sans_exemption_le_finding_n_est_pas_acquitte():
     assert "acknowledged" not in _finding(body_exempts=False)
 
 
-# --- les causes mecaniques --------------------------------------------------
+# --- les causes mécaniques --------------------------------------------------
 
 
 def test_les_causes_mecaniques_nomment_le_mecanisme_du_drift():
@@ -541,22 +541,22 @@ def test_les_causes_mecaniques_nomment_le_mecanisme_du_drift():
     assert len(kdm.base_probable_causes([], ["cell"])) == 1
 
 
-# --- la PURETE, verifiee sur l'ARBRE SYNTAXIQUE du module ------------------
+# --- la PURETE, vérifiée sur l'ARBRE SYNTAXIQUE du module ------------------
 #
-# Le module ne parle a PERSONNE : ni reseau, ni disque, ni horloge, ni
-# journal, ni code de sortie. Le detecteur ci-dessous lit l'arbre syntaxique
-# et nomme les violations ; son TEMOIN NEGATIF (un fragment qui viole la
-# regle) prouve que le detecteur mord -- sans lui, ce test ne prouverait rien.
+# Le module ne parle à PERSONNE : ni réseau, ni disque, ni horloge, ni
+# journal, ni code de sortie. Le détecteur ci-dessous lit l'arbre syntaxique
+# et nomme les violations ; son TÉMOIN NÉGATIF (un fragment qui viole la
+# règle) prouve que le détecteur mord -- sans lui, ce test ne prouverait rien.
 
 MODULES_INTERDITS = ("os", "subprocess", "pathlib", "time", "datetime",
                       "socket", "urllib", "http", "requests", "shutil",
                       "tempfile", "sys", "pickle", "sqlite3", "ctypes")
 
-#: Les BUILTINS qui lisent, ecrivent ou rendent : interdits.
+#: Les BUILTINS qui lisent, écrivent ou rendent : interdits.
 APPELS_INTERDITS = ("open", "print", "exec", "eval", "compile", "input",
                      "__import__", "breakpoint", "globals", "locals", "vars")
 
-#: Les METHODE qui lisent, ecrivent ou rendent : interdites. re.compile
+#: Les MÉTHODE qui lisent, écrivent ou rendent : interdites. re.compile
 #: n'en fait pas partie : compiler une expression n'est ni lire ni ecrire.
 METHODE_INTERDITES = ("read_text", "write_text", "read_bytes", "write_bytes",
                       "unlink", "rmdir", "mkdir", "open", "system", "popen",
@@ -565,7 +565,7 @@ METHODE_INTERDITES = ("read_text", "write_text", "read_bytes", "write_bytes",
 
 
 def violations(source):
-    """Les violations de purete d'un source Python (liste de chaines)."""
+    """Les violations de pureté d'un source Python (liste de chaines)."""
     trouvees = []
     for noeud in ast.walk(ast.parse(source)):
         if isinstance(noeud, ast.Import):
@@ -612,7 +612,7 @@ def test_le_module_ne_viole_pas_la_regle_de_purete():
 
 
 def test_le_temoin_negatif_est_bien_detecte():
-    """Le detecteur doit mordre sur un fragment qui viole la regle."""
+    """Le détecteur doit mordre sur un fragment qui viole la règle."""
     trouvees = violations(TEMOIN_NEGATIF)
     assert trouvees, "le temoin negatif n'a pas ete detecte : le test ne "
     "prouverait rien"
@@ -654,7 +654,7 @@ def test_l_organe_expose_toujours_les_noms_extraits():
 
 
 def test_l_organe_delegue_la_decision_au_module(monkeypatch):
-    """La decision vit dans le module : l'organe l'appelle, il ne la refait pas."""
+    """La décision vit dans le module : l'organe l'appelle, il ne la refait pas."""
     import check_kernel_drift as ckd
     appele = {}
 
@@ -675,13 +675,13 @@ def test_l_organe_delegue_la_decision_au_module(monkeypatch):
     assert appele.get("nb_path") == "nb.ipynb"
 
 
-# --- le CABLAGE : l'organe tranche-t-il vraiment dans le module ? -----------
+# --- le CÂBLAGE : l'organe tranche-t-il vraiment dans le module ? -----------
 #
-# Le harnais d'equivalence (hors depot) rejoue l'organe d'avant contre
-# l'organe d'apres et prouve l'equivalence ; son temoin negatif sabote le
-# module. Ces deux tests portent le MEME temoin dans la suite du depot : si
+# Le harnais d'équivalence (hors dépôt) rejoue l'organe d'avant contre
+# l'organe d'après et prouve l'équivalence ; son témoin négatif sabote le
+# module. Ces deux tests portent le MÊME témoin dans la suite du dépôt : si
 # l'organe tranchait encore de son cote, le verdict ne bougerait pas et le
-# cablage ne serait pas prouve.
+# câblage ne serait pas prouve.
 
 
 def _copier_le_couple(tmp_path, sabotage=None):
@@ -717,7 +717,7 @@ def _charger_un_organe(chemin, nom):
 
 
 def _verdict(organe, base, tete, monkeypatch):
-    """Le verdict de l'organe sur une paire de carnets, lectures remplacees."""
+    """Le verdict de l'organe sur une paire de carnets, lectures remplacées."""
     import types
     monkeypatch.setattr(organe, "changed_notebooks", lambda _base: ["nb.ipynb"])
     monkeypatch.setattr(organe, "read_blob",
@@ -726,7 +726,7 @@ def _verdict(organe, base, tete, monkeypatch):
 
 
 def test_une_copie_non_sabotee_rend_le_meme_verdict(tmp_path, monkeypatch):
-    """La copie elle-meme est neutre : le module, et lui seul, decide."""
+    """La copie elle-même est neutre : le module, et lui seul, décide."""
     import check_kernel_drift as ckd
     base = _nb([_cell("a", output="[1.0, 2.0]")])
     tete = _nb([_cell("a", output="[0.9999999999999999, 2.0]")])
@@ -737,7 +737,7 @@ def test_une_copie_non_sabotee_rend_le_meme_verdict(tmp_path, monkeypatch):
 
 def test_le_sabotage_du_module_change_le_verdict_de_l_organe(tmp_path,
                                                              monkeypatch):
-    """Le temoin NEGATIF du cablage : la decision vit dans le module."""
+    """Le témoin NÉGATIF du câblage : la décision vit dans le module."""
     import check_kernel_drift as ckd
     base = _nb([_cell("a", output="[1.0, 2.0]")])
     tete = _nb([_cell("a", output="[0.9999999999999999, 2.0]")])

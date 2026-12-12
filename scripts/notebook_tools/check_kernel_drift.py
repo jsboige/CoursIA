@@ -86,15 +86,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# Tranche T7 (#26364) : la COUCHE DE MESURE de la derive sort dans un module
+# Tranche T7 (#26364) : la COUCHE DE MESURE de la dérive sort dans un module
 # PUR, 'kernel_drift_measure' -- l'organe garde la LECTURE (blobs git, corps de
 # PR, artefact d'environnement) et les EFFETS (sortie, codes de sortie) ; le
-# module DECIDE.
+# module DÉCIDE.
 #
-# Les noms qui vivaient dans l'organe restent EXPOSES ici, a l'identique : le
+# Les noms qui vivaient dans l'organe restent EXPOSÉS ici, à l'identique : le
 # contrat observable de l'organe (ce que les autres scripts et les tests
-# importent) ne change en rien. Le module est donc le SEUL endroit ou la
-# decision vit, et l'organe en reste le seul point d'entree.
+# importent) ne change en rien. Le module est donc le SEUL endroit où la
+# décision vit, et l'organe en reste le seul point d'entrée.
 import kernel_drift_measure
 from kernel_drift_measure import (  # noqa: E402
     NON_REPRODUCIBLE_CLASSES,
@@ -926,28 +926,28 @@ def _git_show_head(rel, root):
 
 
 def canonical_env_hint(nb_path, root=".", base_language_version=None):
-    """Nomme l'environnement epingle qui couvre ce notebook, s'il existe (#17185).
+    """Nomme l'environnement épinglé qui couvre ce notebook, s'il existe (#17185).
 
-    Le garde nommait les CAUSES du drift (« un autre interpreteur, 3.11 ->
-    3.13 », « NumPy 1.x -> 2.x ») sans jamais dire OU est l'environnement a
-    rejouer. Pour une serie qui epingle le sien, le verdict renvoyait donc la
-    lane a sa propre introspection : elle re-executait avec son env local, ce
-    qui reproduisait exactement le drift signale. Le constat de #17185 impute
-    ce drift a une absence d'env canonique -- la serie ICT en a un, epingle et
-    documente (cf IIT/ICT-Series/pyproject.toml) ; ce qui manquait etait le
-    POINTEUR vers lui au moment ou la lane lit le verdict.
+    Le garde nommait les CAUSES du drift (« un autre interpréteur, 3.11 ->
+    3.13 », « NumPy 1.x -> 2.x ») sans jamais dire OÙ est l'environnement à
+    rejouer. Pour une série qui épingle le sien, le verdict renvoyait donc la
+    lane à sa propre introspection : elle ré-exécutait avec son env local, ce
+    qui reproduisait exactement le drift signalé. Le constat de #17185 impute
+    ce drift à une absence d'env canonique -- la série ICT en a un, épinglé et
+    documenté (cf IIT/ICT-Series/pyproject.toml) ; ce qui manquait était le
+    POINTEUR vers lui au moment où la lane lit le verdict.
 
     Rend un dict {artifact, requires_python?, numpy_pin?, from_object_store?},
-    ou None quand aucun artefact n'est trouve : l'absence est une information,
-    pas un silence a combler par un chemin suppose.
+    ou None quand aucun artefact n'est trouvé : l'absence est une information,
+    pas un silence à combler par un chemin supposé.
 
     from_object_store=True signale que le verdict vient de l'object store
-    (sparse-checkout, #20868), pour que le lecteur sache que le rendu depend
-    de la materialisation du fichier sur disque.
+    (sparse-checkout, #20868), pour que le lecteur sache que le rendu dépend
+    de la matérialisation du fichier sur disque.
 
     Tranche T7 (#26364) : la LECTURE de l'artefact reste ici -- l'organe
-    MESURE (disque, puis object store) ; le coeur PUR, ce qu'on RETIRE du
-    texte de l'artefact, vit dans kernel_drift_measure (le module DECIDE).
+    MESURE (disque, puis object store) ; le cœur PUR, ce qu'on RETIRE du
+    texte de l'artefact, vit dans kernel_drift_measure (le module DÉCIDE).
     """
     parents = [p for p in Path(nb_path).parents if p.as_posix() != "."]
     for parent in parents[:_ENV_WALK_LEVELS]:
@@ -994,15 +994,15 @@ def _run(args_obj):
 
 
 def _measure(base, args_obj):
-    """Read the changed notebooks and measure drift against base.
+    """Lit les carnets modifiés et mesure la dérive contre la base.
 
     Tranche T7 (#26364) : l'organe MESURE (il lit les blobs git, le corps de
     PR et l'artefact d'environnement) ; le module kernel_drift_measure
-    DECIDE (qu'est-ce qui derive, qu'est-ce qui estDeclare non reproductible,
-    quelle forme de finding rendre). La branche --explain reste ici : elle est
-    verifiee par lecture de la SOURCE de l'organe
+    DÉCIDE (ce qui dérive, ce qui est déclaré non reproductible, quelle forme
+    de finding rendre). La branche --explain reste ici : elle est vérifiée
+    par lecture de la SOURCE de l'organe
     (test_check_kernel_drift_env_hint.py), et elle nomme l'artefact
-    d'environnement que le module a decide.
+    d'environnement que le module a décidé.
     """
     notebooks = changed_notebooks(base)
 

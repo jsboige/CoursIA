@@ -1,37 +1,37 @@
-"""La COUCHE DE MESURE de la derive de noyau, et la DECISION du verdict.
+"""La COUCHE DE MESURE de la dérive de noyau, et la DÉCISION du verdict.
 
 L'organe 'scripts/notebook_tools/check_kernel_drift.py' compare le noyau et
-les sorties des carnets modifies entre la base et la tete (#16043, #26364).
-Sa logique de mesure et de decision y vivait, melee a la lecture des blobs
-git, a la lecture du corps de PR et au rendu de la sortie.
+les sorties des carnets modifiés entre la base et la tête (#16043, #26364).
+Sa logique de mesure et de décision y vivait, mêlée à la lecture des blobs
+git, à la lecture du corps de PR et au rendu de la sortie.
 
-Ce module ne parle a PERSONNE : ni reseau, ni disque, ni horloge, ni
-journal, ni code de sortie. Il ne lit aucun carnet et n'ecrit aucun
-fichier : il recoit des structures DEJA LUES (les deux carnets, leurs
-signatures de sortie, les declarations de la tete) et rend des STRUCTURES
-(les derives retenues, le finding, les causes mecaniques, le hint
-d'environnement). Seule la bibliotheque standard est importee ('math',
+Ce module ne parle à PERSONNE : ni réseau, ni disque, ni horloge, ni
+journal, ni code de sortie. Il ne lit aucun carnet et n'écrit aucun
+fichier : il reçoit des structures DÉJÀ LUES (les deux carnets, leurs
+signatures de sortie, les déclarations de la tête) et rend des STRUCTURES
+(les dérives retenues, le finding, les causes mécaniques, le hint
+d'environnement). Seule la bibliothèque standard est importée ('math',
 're') : rien d'autre n'a de prise sur lui.
 
 L'organe garde ce qui lui appartient : la LECTURE (les blobs git, le corps
 de PR dans 'PR_BODY_FILE', l'artefact d'environnement sur disque ou dans
 l'object store), les EFFETS (sortie texte, sortie JSON, codes de sortie) et
-la branche '--explain', dont la SOURCE est verifiee par un test
+la branche '--explain', dont la SOURCE est vérifiée par un test
 ('test_check_kernel_drift_env_hint.py') : elle reste donc dans l'organe.
 
-Ce qui est decide ici
----------------------
+Ce qui est décidé ici
+----------------------
 * la lecture des marqueurs '# kernel-drift: <classe>' d'un carnet, et les
   erreurs qu'ils portent (classe inconnue, cellule sans id) ;
-* la comparaison des signatures de sortie, alignee par identifiant de
-  cellule, et le partage entre derive REELLE et simple ADDITION de sortie ;
-* la FORME de la signature d'une cellule declaree non reproductible (nombre
-  d'array, arite, motif reel/complexe) ;
-* la comparaison d'un intervalle 'requires-python' a l'interpreteur de la
-  base, et le CONFLICT de version qui en sort ;
-* le hint d'environnement epingle rendu a partir du TEXTE d'un artefact
-  ('requires-python', pin numpy, table d'env de serie) ;
-* les exemptions de declaration appliquees a une derive, et le FINDING
+* la comparaison des signatures de sortie, alignée par identifiant de
+  cellule, et le partage entre dérive RÉELLE et simple ADDITION de sortie ;
+* la FORME de la signature d'une cellule déclarée non reproductible (nombre
+  d'array, arité, motif réel/complexe) ;
+* la comparaison d'un intervalle 'requires-python' à l'interpréteur de la
+  base, et le CONFLIT de version qui en sort ;
+* le hint d'environnement épinglé rendu à partir du TEXTE d'un artefact
+  ('requires-python', pin numpy, table d'env de série) ;
+* les exemptions de déclaration appliquées à une dérive, et le FINDING
   rendu pour un carnet.
 
 Aucun code de sortie n'est rendu ici, aucun carnet n'est lu : l'organe
@@ -534,16 +534,16 @@ def _requires_python_allows(spec, version):
 
 
 # ---------------------------------------------------------------------------
-# Le HINT d'environnement epingle : le coeur PUR de 'canonical_env_hint'.
+# Le HINT d'environnement épinglé : le cœur PUR de 'canonical_env_hint'.
 # ---------------------------------------------------------------------------
 
 
 def env_hint_from_artifact(artifact, text, base_language_version=None,
                             from_object_store=False):
-    """Rend le hint d'environnement epingle a partir du TEXTE de l'artefact.
+    """Rend le hint d'environnement épinglé à partir du TEXTE de l'artefact.
 
-    Coeur pur de 'canonical_env_hint' : l'organe MESURE (il cherche et lit
-    l'artefact, sur disque ou dans l'object store), le module DECIDE (il rend
+    Cœur pur de 'canonical_env_hint' : l'organe MESURE (il cherche et lit
+    l'artefact, sur disque ou dans l'object store), le module DÉCIDE (il rend
     le hint). Le dict rendu porte 'artifact', et selon le contenu de l'artefact
     'requires_python', 'numpy_pin' et 'version_conflict' ; 'from_object_store'
     signale que le texte vient de l'object store (sparse-checkout, #20868).
@@ -590,25 +590,25 @@ def env_hint_from_artifact(artifact, text, base_language_version=None,
 
 
 # ---------------------------------------------------------------------------
-# La DECISION : exemptions de declaration, finding rendu, causes mecaniques.
+# La DÉCISION : exemptions de déclaration, finding rendu, causes mécaniques.
 # ---------------------------------------------------------------------------
 
 
 def apply_declaration_exemptions(sig_diffs, declarations, base_nb, head_nb,
                                  base_sig, head_sig, nb_path=""):
-    """Applique les declarations non reproductibles a une derive de signature.
+    """Applique les déclarations non reproductibles à une dérive de signature.
 
-    Rend (sig_diffs_restants, declarees, formes_changees) :
+    Rend (sig_diffs_restants, déclarées, formes_changees) :
 
-      * sig_diffs_restants : les derives qui BLOQUENT encore ;
-      * declarees : les cellules declarees dont la FORME est preservee
-        (elles sont exemptees, et signalees dans 'non_reproducible_cells') ;
-      * formes_changees : les cellules declarees dont la forme a change
-        (elles bloquent toujours : une declaration n'exempte pas un changement
-        de representation).
+      * sig_diffs_restants : les dérives qui BLOQUENT encore ;
+      * déclarées : les cellules déclarées dont la FORME est préservée
+        (elles sont exemptées, et signalées dans 'non_reproducible_cells') ;
+      * formes_changees : les cellules déclarées dont la forme a changé
+        (elles bloquent toujours : une déclaration n'exempte pas un changement
+        de représentation).
 
-    Coeur pur de '_measure' : la decision d'exempter ou non ne depend que des
-    structures deja lues.
+    Cœur pur de '_measure' : la décision d'exempter ou non ne dépend que des
+    structures déjà lues.
     """
     declared_here = []
     declared_shape_changed = []
@@ -642,9 +642,9 @@ def build_finding(nb_path, base_kernel, head_kernel, kernel_diffs, sig_diffs,
                   body_exempts, canonical_transition):
     """Construit le finding d'un carnet (pure).
 
-    Les CLES et leur ORDRE sont le contrat du JSON rendu par l'organe : ils
-    sont poses ici, une fois, pour que le verdict soit forge au meme endroit
-    que la decision.
+    Les CLÉS et leur ORDRE sont le contrat du JSON rendu par l'organe : ils
+    sont posés ici, une fois, pour que le verdict soit forgé au même endroit
+    que la décision.
     """
     finding = {
         "notebook": nb_path,
@@ -668,10 +668,10 @@ def build_finding(nb_path, base_kernel, head_kernel, kernel_diffs, sig_diffs,
 
 
 def base_probable_causes(kernel_diffs, sig_diffs):
-    """Les causes MECANIQUES du drift, sans le pointeur d'environnement.
+    """Les causes MÉCANIQUES du drift, sans le pointeur d'environnement.
 
-    Les deux causes nomment le MECANISME du drift (autre interpreteur, autre
-    repr NumPy) ; le pointeur vers l'environnement a rejouer est ajoute par
+    Les deux causes nomment le MÉCANISME du drift (autre interpréteur, autre
+    repr NumPy) ; le pointeur vers l'environnement à rejouer est ajouté par
     l'organe, qui mesure l'artefact (le module ne lit aucun fichier).
     """
     causes = []
