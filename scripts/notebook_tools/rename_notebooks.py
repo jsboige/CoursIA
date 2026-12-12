@@ -94,64 +94,63 @@ import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
-# ---------------------------------------------------------------------------
-# Grammaire
-# ---------------------------------------------------------------------------
+# #26364 (tranche T7) : la COUCHE DE PLAN du renommage sort dans
+# @@scripts/notebook_tools/rename_notebooks_plan.py@@, un module NEUF et PUR :
+# l'organe ne doit pas grossir (cliquet de taille
+# @@scripts/ci/script_size_ceilings.d/@@). Le module ne parle ni au disque ni à
+# git -- l'organe mesure, le module décide.
+try:
+    import rename_notebooks_plan as plan_couche
+except ImportError:  # même shim que le registre (tests hors scripts/notebook_tools/)
+    sys.path.insert(0, _here)
+    import rename_notebooks_plan as plan_couche
 
-# Familles de noyaux -> suffixe canonique. Les noms effectivement presents dans
-# l'arbre (mesure naming_canon/check_kernel_suffix_canon). Un kernelspec absent
-# de la table tombe en `A TRANCHER`, jamais devine en silence.
-# `dia-tts` : environnement PYTHON d'un carnet de l'arbre
-# (`Audio-02-08-Expressive-TTS-Python`, kernelspec
-# `{"display_name": "Python (dia-tts)", "language": "python", "name": "dia-tts"}`),
-# arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
-# et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique
-# ne se decide pas, et la garde de coherence ne le controle pas.
-PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
-                  "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts"}
-CSHARP_KERNELS = {".net-csharp"}
-LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
-                "lean4-wsl-perc"}
-# Le noyau RUST est un noyau de carnet comme les autres : le canon partage
-# leDeclare deja (`naming_canon.KERNEL_LANG_SUFFIXES` porte "-rust",
-# `check_kernel_suffix_canon.KERNEL_CANONICAL["rust"] = "Rust"`). Le pilote etait
-# le dernier endroit a l'ignorer : ses 64 carnets tombaient en "noyau hors
-# table" (mesure 24/11 : 64 `metadata.kernelspec.name == "rust"` dans l'arbre).
-RUST_KERNELS = {"rust"}
-
-# Queue de titre legacy a resorber quand le noyau est Lean/Lean-Python, au
-# profit du suffixe canonique. Ordre : plus long d'abord, resorption repetee.
-LEAN_LEGACY_TAILS = ("-lean-native", "-lean-companion", "-native", "-companion", "-lean")
-
-# Temoin qu'un notebook Python PILOTE reellement Lean (suffixe -Lean-Python) :
-# appel subprocess d'un binaire lake/lean, wrapper dedie, ou pont LeanDojo/REPL.
-LEAN_DRIVE_RES = (
-    re.compile(r'subprocess\.\w+\([^)]*["\'](?:lake|lean)["\']', re.S),
-    re.compile(r'\brun_lake\s*\('),
-    re.compile(r'\bfrom\s+lean_dojo\b|\blean_dojo\b|LeanDojo\.'),
-    re.compile(r'lean4_repl|LeanREPL|repl_mode', re.I),
-    # Appel lake/lean DANS une chaine de commande (f-string incluse) : le
-    # pilotage reel est souvent indirect -- `run_wsl(f"cd {dir} && lake build
-    # X")` passe le binaire dans une variable, seul le litteral temoigne
-    # (mesure ai-01 : Tweety-02d/3b/5d/5e invisibles aux quatre motifs ci-dessus).
-    re.compile(r'["\'][^"\']*\blake\s+(?:build|env|exe|check)\b', re.S),
-    re.compile(r'["\'][^"\']*\blean\s+--run\b', re.S),
+# L'organe expose les noms extraits dans SON espace de noms : le comportement
+# observable ne change pas pour ceux qui importent l'organe.
+from rename_notebooks_plan import (  # noqa: E402
+    ACCR_RE,
+    CATALOG_BASENAME_PREFIX,
+    CSHARP_KERNELS,
+    EXCLUDED_BASENAMES,
+    EXCLUDED_DIR_PARTS,
+    EXCLUDED_NAME_SUFFIXES,
+    LEAN_CLAIM_TAILS,
+    LEAN_DRIVE_RES,
+    LEAN_KERNELS,
+    LEAN_LEGACY_TAILS,
+    PART_RE,
+    PYTHON_KERNELS,
+    RUST_KERNELS,
+    STEM_RE,
+    Plan,
+    RefForms,
+    Row,
+    _CAP_MAP,
+    _FINAL_KERNEL_RE,
+    _KNOWN_TAILS,
+    _KERNEL_INFIX_RE,
+    _cap,
+    _new_abbrev,
+    _new_stem,
+    _path_context_hits,
+    _resolve_link_hits,
+    _same_name_detection,
+    _strip_final_kernel,
+    _tail_of,
+    build_patterns,
+    canonical_target,
+    is_excluded,
+    kernel_of,
+    kernel_to_suffix,
+    lean_drive_proof,
+    ref_forms,
+    target_violation,
 )
 
-# Un nom qui porte une de ces queues pretend piloter Lean ; sous noyau Python
-# SANS preuve citee, la cible ne se devine pas (review #17801 point 2).
-# `-lean-python` en fait partie : c'est le suffixe que l'outil produit LUI-MEME
-# quand la preuve existe, donc un nom qui le porte sans preuve revendique autant
-# qu'un `-Lean` -- et le retrait en point fixe (#19157) le ferait disparaitre en
-# silence au profit de `-Python`.
-LEAN_CLAIM_TAILS = LEAN_LEGACY_TAILS + ("-lean-python",)
+# ---------------------------------------------------------------------------
+# Surfaces exclues de la reecriture (I4) et histoire du geste
+# ---------------------------------------------------------------------------
 
-# Exclusions EXPLICITES (I4) : jamais devinees par heuristique.
-EXCLUDED_BASENAMES = {"research.ipynb"}
-EXCLUDED_DIR_PARTS = {"_archive", ".lake", "student", "results", "__pycache__",
-                      "node_modules", "_peters"}
-EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 # Chemins dont l'HISTOIRE cite des noms par nature (ledgers, archives) : la
 # reecriture y fabriquerait du revisionnisme de registre.
 # `docs/transients` : rapports DATE et FIGES (chacun porte sa date et la
@@ -164,8 +163,6 @@ EXCLUDED_NAME_SUFFIXES = ("_output.ipynb",)
 HISTORY_DIR_MARKERS = ("docs/archive", "docs/ledgers", "scripts/results",
                        "docs/reference/rename-ledger.d", "docs/transients",
                        "_archive", ".lake", ".git")
-CATALOG_BASENAME_PREFIX = "COURSE_CATALOG.generated"
-
 # Fixtures a nom volontairement NON reecrit : liste DECLAREE (chemins relatifs
 # au depot), remplie par chaque tranche pour ses propres series.
 FIXTURES_DECLARED: tuple[str, ...] = (
@@ -203,31 +200,6 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     "scripts/tests/fixtures/requalification/corpus.json",
 )
 
-STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
-
-# Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
-# est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
-# serie et le second -- l'ordinal REEL -- passe dans le titre, ou il ne
-# serait jamais paddé. La famille `GenAI/Audio` (`Audio-02-1-...`) est de
-# cette forme (mesure #28827, 29/11/2026).
-#
-# `dir` est le numero de DOSSIER (`02`, `04`) : il est conserve tel quel,
-# avec le meme zero-pad que `STEM_RE` en applique au premier niveau, pour que
-# la forme lue ici redonne EXACTEMENT la cible d'aujourd'hui.
-ACCR_RE = re.compile(
-    r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<dir>\d+)-(?P<num>\d+)"
-    r"(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
-PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
-
-_CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
-            "rust": "Rust"}
-
-
-def _cap(suffix: str) -> str:
-    """python->Python, csharp->CSharp, lean-python->Lean-Python."""
-    return "-".join(_CAP_MAP.get(p, p.capitalize()) for p in suffix.split("-"))
-
-
 # ---------------------------------------------------------------------------
 # Racine du depot (resolue depuis git, testable sur un depot temporaire)
 # ---------------------------------------------------------------------------
@@ -251,188 +223,8 @@ def repo_root() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Lecture du noyau d'un notebook (lecture seule : json.load OK, c'est la
-# RE-ECRITURE de ce qu'on a parse qui est interdite, I1)
+# Historique : les chemins dont l'historique cite des noms par nature
 # ---------------------------------------------------------------------------
-
-def kernel_of(nb: dict) -> str | None:
-    ks = (nb.get("metadata") or {}).get("kernelspec") or {}
-    name = ks.get("name")
-    return name if isinstance(name, str) else None
-
-
-def kernel_to_suffix(ks: str | None) -> str | None:
-    if not ks:
-        return None
-    low = ks.strip().lower()
-    if low in RUST_KERNELS:
-        return "rust"
-    if low in CSHARP_KERNELS or "csharp" in low:
-        return "csharp"
-    if low in LEAN_KERNELS or low.startswith("lean4"):
-        return "lean"
-    if low in PYTHON_KERNELS or low.startswith("python"):
-        return "python"
-    return None
-
-
-def lean_drive_proof(nb: dict) -> tuple[int, str] | None:
-    """Premier temoin (index de cellule, extrait) qu'un notebook Python pilote Lean."""
-    for i, cell in enumerate(nb.get("cells", [])):
-        if cell.get("cell_type") != "code":
-            continue
-        src = "".join(cell.get("source", []))
-        for pat in LEAN_DRIVE_RES:
-            m = pat.search(src)
-            if m:
-                excerpt = src[max(0, m.start() - 15):m.end() + 25].replace("\n", " ")
-                return i, excerpt.strip()[:90]
-    return None
-
-
-# ---------------------------------------------------------------------------
-# Nom canonique
-# ---------------------------------------------------------------------------
-
-# Le suffixe de noyau se consomme d'un BLOC : `-Lean-Python` est UN suffixe, pas
-# deux mots. Plus long d'abord, sinon `lean-python` serait coupe en `lean`.
-_FINAL_KERNEL_RE = re.compile(r"[-_]+(?:lean-python|lean|python|csharp|rust)$", re.I)
-
-# Mot de noyau dans le TITRE : la grammaire l'exclut (le suffixe seul nomme le
-# noyau), en infixe comme EN TETE -- `Lean-Argumentation-Lean` repete le noyau,
-# ce que la regle d'accretion §1 refuse. Une cible qui en porte un sera renommee
-# une seconde fois -- review #17801 point 3 : elle tombe en A TRANCHER au lieu
-# d'etre proposee.
-#
-# `rust` y entre avec le noyau Rust (#28323) : mesure du 24/11 sur les 2098
-# carnets de l'arbre, AUCUN titre ne porte `Rust` en infixe -- le prix de la
-# regle (un titre qui cite le langage Rust sous un autre noyau tombe en A
-# TRANCHER) est nul sur l'etat mesure.
-_KERNEL_INFIX_RE = re.compile(r"(?:^|[-_])(?:lean|python|csharp|rust)(?=[-_]|$)", re.I)
-
-
-def _strip_final_kernel(title: str) -> str:
-    """Retire le suffixe de noyau final, EN POINT FIXE et d'un bloc.
-
-    `-Lean-Python` est UN suffixe : n'en retirer que le dernier mot laissait
-    `-Lean` dans le titre, que `canonical_target` re-suffixait en
-    `-Lean-Lean-Python` (#19157). Le point fixe consomme aussi les empilements
-    herites (`-Python-Python`), ce qui rend la cible idempotente.
-    """
-    while True:
-        reduit = _FINAL_KERNEL_RE.sub("", title)
-        if reduit == title:
-            return title
-        title = reduit
-
-
-def canonical_target(filename: str, kernel_suffix: str,
-                     pad_ordinal: bool = False) -> str:
-    """Nom canonique d'un fichier pour un suffixe de noyau donne.
-
-    Ne renumerote JAMAIS : numero et lettre traversent tels quels, seul le
-    zero-pad du numero est applique (mise en forme, pas choix d'index).
-
-    `pad_ordinal` ne concerne que la forme d'acccretion
-    (`Prefix-NN-NN-Titre`) : il demande le zero-pad de l'ORDINAL DE SERIE
-    (le second niveau), celui dont le tri lexicographique casse au-dela de 9.
-    Par defaut il est FAUX : la forme d'acccretion rend alors EXACTEMENT la
-    cible d'aujourd'hui (le dossier garde son propre zero-pad, l'ordinal
-    traverse tel quel).
-    """
-    stem = re.sub(r"\.ipynb$", "", filename, flags=re.I)
-    accr_m = ACCR_RE.match(stem)
-    if accr_m:
-        # Le dossier garde le zero-pad du premier niveau -- celui que
-        # `STEM_RE` appliquait -- pour que la cible soit inchangee.
-        prefix = "%s-%s" % (accr_m.group("prefix"), accr_m.group("dir").zfill(2))
-        num = accr_m.group("num")
-        accr = accr_m.group("accr")
-        title = accr_m.group("title")
-        num_out = num.zfill(2) if pad_ordinal else num
-    else:
-        m = STEM_RE.match(stem)
-        if not m:
-            # Nom hors grammaire de serie (index nu, prefixe absent) : on se
-            # borne a apposer le suffixe de noyau, acte minimal sans risque --
-            # mais en retirant d'abord un suffixe DEJA present, sinon la cible
-            # en empile un second a chaque passage (`Diagnostic-Medical` ->
-            # `-Python-Python`, mesure #19157 : 2824 cas d'idempotence sur
-            # l'arbre).
-            stem = _strip_final_kernel(stem)
-            return f"{stem}-{_cap(kernel_suffix)}.ipynb"
-        prefix, num, accr = m.group("prefix"), m.group("num"), m.group("accr")
-        title = m.group("title")
-        num_out = num.zfill(2)
-
-    part = ""
-    pm = PART_RE.search(title)
-    if pm:
-        part = f"-Part{pm.group(1)}"
-        title = title[: pm.start()]
-
-    if kernel_suffix in ("lean", "lean-python"):
-        # Resorption en point fixe : l'ordre des queues n'est pas garanti dans
-        # le nom d'origine (`-Native-Companion` doit perdre les deux).
-        changed = True
-        while changed:
-            changed = False
-            low = title.lower()
-            for leg in LEAN_LEGACY_TAILS:
-                if low.endswith(leg):
-                    title = title[: -len(leg)]
-                    changed = True
-                    break
-        if prefix.lower() == "lean":             # infixe redondant avec le prefixe
-            title = re.sub(r"^Lean[-_]", "", title, flags=re.I)
-            title = re.sub(r"[-_]Lean(?=[-_]|$)", "", title, flags=re.I)
-
-    # Le titre ne se termine jamais par le suffixe de noyau qu'on va apposer --
-    # dans N'IMPORTELLE casse heritee (`-Csharp` compte, mesure de l'arbre :
-    # 114 fichiers). Retrait en point fixe : cf `_strip_final_kernel` (#19157).
-    title = _strip_final_kernel(title)
-
-    title = title.strip("-_ ")
-    body = f"{title}{part}" if title else part.lstrip("-")
-    return f"{prefix}-{num_out}{accr}-{body}-{_cap(kernel_suffix)}.ipynb"
-
-
-def target_violation(new_name: str) -> str | None:
-    """Pourquoi la cible calculee ne satisfait PAS elle-meme la grammaire.
-
-    Renvoie None si la cible est canonique (STEM_RE + noyau en dernier, jamais
-    repete dans le titre -- ni en infixe, ni EN TETE), sinon la raison. Une cible
-    non canonique promet un SECOND renommage : la ligne de la table doit tomber
-    en A TRANCHER, pas etre livree.
-
-    Le basename est extrait avant toute analyse : un chemin complet passe a
-    l'appel (POSIX ou Windows) recevrait a tort la raison generique « hors
-    grammaire de serie » (#18192 pour main(), l.828 ; ce site-ci, l.364,
-    #18450). La violation eventuelle doit decrire le nom, pas le chemin.
-    """
-    new_name = new_name.replace("\\", "/").rsplit("/", 1)[-1]
-    stem = re.sub(r"\.ipynb$", "", new_name, flags=re.I)
-    m = STEM_RE.match(stem)
-    if not m:
-        return "hors grammaire de serie (prefixe absent, index en tete ou separateur _)"
-    core = _FINAL_KERNEL_RE.sub("", m.group("title"))
-    core = PART_RE.sub("", core)
-    if _KERNEL_INFIX_RE.search(core):
-        return "mot de noyau en infixe du titre"
-    return None
-
-
-def is_excluded(rel: str) -> bool:
-    parts = rel.split("/")
-    name = parts[-1]
-    if name in EXCLUDED_BASENAMES or name.startswith(CATALOG_BASENAME_PREFIX):
-        return True
-    if name.lower().endswith(EXCLUDED_NAME_SUFFIXES):
-        return True
-    if set(parts[:-1]) & EXCLUDED_DIR_PARTS:
-        return True
-    return False
-
 
 def _is_history(rel: str) -> bool:
     parts = rel.split("/")
@@ -456,382 +248,32 @@ def _is_history(rel: str) -> bool:
 # --propose
 # ---------------------------------------------------------------------------
 
-@dataclass
-class Row:
-    old: str
-    new: str
-    kernel: str | None
-    suffix: str
-    verdict: str          # RENOMMAGE | CONFORME | A TRANCHER | EXCLU
-    proof: str
-
-
 def propose(series_dir: str, repo: Path | None = None) -> str:
+    """La table de proposition de la serie demandee.
+
+    L'organe MESURE (parcours du disque, lecture, lecture JSON) ; le module
+    DECIDE (verdict, cible, preuve) et rend la table.
+    """
     repo = repo or repo_root()
     root = repo / series_dir
-    rows: list[Row] = []
-    accr_info: dict[str, dict] = {}
+    entries: list[plan_couche.NotebookEntry] = []
     for p in sorted(root.rglob("*.ipynb")):
         rel = p.relative_to(repo).as_posix()
         if is_excluded(rel):
-            rows.append(Row(rel, rel, None, "—", "EXCLU", "exclusion declaree"))
+            entries.append(plan_couche.NotebookEntry(rel, exclu=True))
             continue
         try:
             nb = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            rows.append(Row(rel, rel, None, "?", "A TRANCHER", "notebook illisible"))
+            entries.append(plan_couche.NotebookEntry(rel, illisible=True))
             continue
-        ks = kernel_of(nb)
-        suffix = kernel_to_suffix(ks)
-        if suffix is None:
-            rows.append(Row(rel, rel, ks, "?", "A TRANCHER", "noyau hors table"))
-            continue
-        proof = "—"
-        final = suffix
-        if suffix == "python":
-            d = lean_drive_proof(nb)
-            if d:
-                final = "lean-python"
-                proof = f"cell {d[0]} : `{d[1]}`"
-        parent, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
-        stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
-        accr_m = ACCR_RE.match(stem)
-        if accr_m:
-            accr_info[rel] = {
-                "parent": parent,
-                "serie": "%s-%s" % (accr_m.group("prefix"),
-                                    accr_m.group("dir").zfill(2)),
-                "ordinal": int(accr_m.group("num")),
-                "digits": len(accr_m.group("num")),
-            }
-        if suffix == "python" and final == "python" \
-                and stem.lower().endswith(LEAN_CLAIM_TAILS):
-            # Le nom ACTUEL pretend piloter Lean ; sans preuve citee, apposer
-            # -Python effacerait l'information et promettrait un second
-            # renommage -- l'inverse du garde kernel_suffix de cette meme PR
-            # (review #17801 point 2). On ne devine pas : on tranche.
-            rows.append(Row(rel, rel, ks, "?", "A TRANCHER",
-                            "portait -Lean sous noyau python sans preuve de "
-                            "pilotage : trancher -Lean-Python (preuve a citer) "
-                            "ou -Python"))
-            continue
-        new_name = canonical_target(name, final)
-        viol = target_violation(new_name)
-        if viol:
-            rows.append(Row(rel, rel, ks, final, "A TRANCHER",
-                            f"cible non canonique : {viol}"))
-            continue
-        new_rel = f"{parent}/{new_name}" if parent else new_name
-        verdict = "CONFORME" if new_rel == rel else "RENOMMAGE"
-        rows.append(Row(rel, new_rel, ks, final, verdict, proof))
-
-    # --- Padding de l'ordinal de serie, CONNAISSANCE DE SERIE -------------
-    # Le defaut du grain #28827 n'est REEL que si la serie franchit 9 dans
-    # le MEME DOSSIER : sinon le tri lexicographique reste correct et le
-    # renommage serait du churn sans benefice. La regle est donc appliquee
-    # par serie et par dossier, jamais carnet par carnet.
-    series_max: dict[tuple[str, str], int] = {}
-    for info in accr_info.values():
-        key = (info["parent"], info["serie"])
-        series_max[key] = max(series_max.get(key, 0), info["ordinal"])
-    for r in rows:
-        info = accr_info.get(r.old)
-        if not info or r.verdict not in ("CONFORME", "RENOMMAGE") \
-                or info["digits"] != 1:
-            continue
-        mx = series_max.get((info["parent"], info["serie"]), 0)
-        if mx <= 9:
-            continue
-        name = r.old.rsplit("/", 1)[-1]
-        new_name = canonical_target(name, r.suffix, pad_ordinal=True)
-        current = r.new.rsplit("/", 1)[-1]
-        if new_name == current:
-            continue
-        viol = target_violation(new_name)
-        if viol:
-            r.verdict = "A TRANCHER"
-            r.proof = f"cible non canonique : {viol}"
-            continue
-        new_rel = f"{info['parent']}/{new_name}" if info["parent"] else new_name
-        r.new = new_rel
-        r.verdict = "RENOMMAGE"
-        # La preuve deja portee (preuve de pilotage Lean) n'est jamais
-        # perdue : le padding s'y AJOUTE, il ne la remplace pas.
-        note = (f"padding d'ordinal : ordinal a un chiffre, "
-                f"serie max = {mx} (> 9)")
-        r.proof = note if r.proof in ("", "—") else f"{r.proof} ; {note}"
-
-    seen: dict[str, str] = {}
-    for r in rows:
-        if r.verdict in ("CONFORME", "EXCLU"):
-            continue
-        if r.new in seen:
-            r.verdict = "A TRANCHER"
-            r.proof = f"collision avec {seen[r.new]}"
-        seen[r.new] = r.old
-
-    lines = ["| Actuel | Cible | Noyau | Verdict | Preuve / note |",
-             "|---|---|---|---|---|"]
-    for r in rows:
-        lines.append(f"| `{r.old}` | `{r.new}` | {r.kernel} | {r.verdict} | {r.proof} |")
-    return "\n".join(lines)
+        entries.append(plan_couche.NotebookEntry(rel, nb))
+    return plan_couche.propose_table(entries)
 
 
 # ---------------------------------------------------------------------------
-# Formes de reference
+# Scan des referents (surfaces textuelles relues)
 # ---------------------------------------------------------------------------
-
-_KNOWN_TAILS = ("-lean-python", "-csharp", "-python", "-lean", "-rust", "_en", "_fr")
-
-
-@dataclass
-class RefForms:
-    """Formes textuelles sous lesquelles un ancien nom est cite."""
-    old_rel: str
-    new_rel: str
-    full: str
-    filename: str
-    stem: str
-    urlencoded: str
-    abbrev: str            # Prefixe-NN<lettre> nu
-
-
-def ref_forms(old_rel: str, new_rel: str) -> RefForms:
-    filename = old_rel.rsplit("/", 1)[-1]
-    stem = re.sub(r"\.ipynb$", "", filename, flags=re.I)
-    m = STEM_RE.match(stem)
-    abbrev = stem
-    if m:
-        abbrev = f"{m.group('prefix')}-{m.group('num')}{m.group('accr')}"
-    return RefForms(old_rel, new_rel, old_rel, filename, stem,
-                    stem.replace(" ", "%20"), abbrev)
-
-
-def _new_stem(forms: RefForms) -> str:
-    return re.sub(r"\.ipynb$", "", forms.new_rel.rsplit("/", 1)[-1], flags=re.I)
-
-
-def _new_abbrev(forms: RefForms) -> str:
-    m = STEM_RE.match(_new_stem(forms))
-    return f"{m.group('prefix')}-{m.group('num')}{m.group('accr')}" if m else _new_stem(forms)
-
-
-def _tail_of(stem: str) -> str:
-    """Queue de suffixe de noyau telle qu'ECRITE dans le stem (casse d'origine),
-    ou vide."""
-    low = stem.lower()
-    for t in _KNOWN_TAILS:
-        if low.endswith(t):
-            return stem[-len(t):]
-    return ""
-
-
-def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Pattern[str], str, str]]:
-    """(formes, motif, forme_ancienne, forme_nouvelle), alternatives triees par
-    longueur decroissante pour que la forme la plus longue gagne (le chemin
-    complet avant le nom de fichier avant le stem avant l'abrege)."""
-    out: list[tuple[RefForms, re.Pattern[str], str, str]] = []
-    for f in forms_list:
-        new_stem = _new_stem(f)
-        # Abregee PORTANTE du suffixe (defaut #17784 « abrege rate ») : elle
-        # n'existe comme forme ANCIENNE que si l'ancien nom portait deja un
-        # suffixe. L'abregee nue `Prefixe-NN` est un IDENTIFIANT DE SERIE
-        # invariant : un renommage qui ajoute un suffixe ne la touche pas --
-        # la reecrire fabriquerait « S-01-Python » dans chaque mention de
-        # serie (mesure : premier jet de l'outil, test TestI1).
-        old_tail = _tail_of(f.stem)
-        pairs = [
-            (f.full, f.new_rel),
-        ]
-        # #28490 (defaut 1) : les formes filename/stem/urlencoded ne sont
-        # portantes QUE si l'ancien basename porte l'identifiant de serie
-        # (Prefixe-NN). Pour un basename generique (README.md, les feuilles
-        # des sous-series dissoutes), elles reconnaissent le mot nu dans tout
-        # le corpus : 1 038 fichiers planifies et 1 394 liens refuses par la
-        # garde path_refused (#19154) -- plan inexploitable. On ne garde alors
-        # que la forme complete, inambigue (le referent par chemin).
-        if STEM_RE.match(f.stem):
-            pairs += [
-                (f.filename, new_stem + ".ipynb"),
-                (f.stem, new_stem),
-                (f.urlencoded, new_stem.replace(" ", "%20")),
-            ]
-        if old_tail:
-            pairs.append((f.abbrev + old_tail,
-                          _new_abbrev(f) + _tail_of(new_stem)))
-        for old, new in sorted({(o, n) for o, n in pairs if o != n},
-                               key=lambda p: -len(p[0])):
-            # Frontieres mot : le lookbehind n'exclut PAS `/` -- un referent
-            # embarque dans un chemin relatif (`](sub/Notebook.ipynb)`,
-            # `metadata.papermill.input_path`) est un referent comme un autre.
-            # L'alternation triee par longueur decroissante fait que la forme
-            # complete gagne avant que le stem ne puisse la recouper.
-            #
-            # Forme NUE (sans extension) : la frontiere droite exclut AUSSI
-            # `/` (D1, #24807). Un stem immediatement suivi d'un separateur de
-            # chemin est un COMPOSANT DE DOSSIER, jamais un referent de
-            # fichier : le reecrire recoiffe le dossier du meme nom
-            # (`.../ICT-12-ValenceFieldsAndAnimats/` devenu
-            # `.../ICT-12-ValenceFieldsAndAnimats-Python/`, 541 remplacements
-            # sur iit.csv dont 0 chemin valide apres coup). Les formes qui
-            # portent l'extension (.ipynb) gardent la frontiere large : elles
-            # ne peuvent pas designer un dossier.
-            #
-            # LIMITE CONNUE (reserve NanoClaw, review de #24819) : la garde
-            # repose sur le separateur. Une mention du dossier en PROSE, sans
-            # slash final (« le dossier ICT-12-ValenceFieldsAndAnimats
-            # contient... »), reste recoiffee alors que le dossier garde son
-            # nom. Departerager demanderait un index des dossiers du corpus,
-            # que ``rewrite_file`` ne recoit pas (il ne voit qu'un fichier et
-            # des formes). Le cas mesure etait un chemin CSV, attrape par le
-            # lookahead ; le cas prose n'a jamais ete observe dans le corpus.
-            right = (r"(?![\w/-])" if not old.lower().endswith(".ipynb")
-                     else r"(?![\w-])")
-            pat = re.compile(r"(?<![\w-])" + re.escape(old) + right)
-            out.append((f, pat, old, new))
-    return out
-
-
-def _same_name_detection(
-        forms_list: list[RefForms]) -> list[tuple[re.Pattern[str], str]]:
-    """Motifs de DETECTION des citations du nom nu pour les renommages qui
-    changent de dossier SANS changer de nom (#19173, reserve Hermes sur la
-    review de #19154).
-
-    Sur une telle paire, la paire filename est un no-op (``o == n``, eliminee
-    de build_patterns) : aucune reecriture du nom n'est possible ni
-    necessaire. Mais ces citations sont des segments de chemin dont le
-    prefixe devient faux apres le deplacement, et sans motif le scan les
-    comptait a zero -- le porteur etait saute AVANT la garde
-    ``_path_context_hits`` : ni reecrit, ni refuse, 404 silencieux (mesure :
-    un deplacement Part1-Foundations -> Part2-structures a nom conserve).
-
-    Ces motifs n'allument QUE le refus (signatures (a) et (b) de la garde) :
-    un hit de detection seul n'entre jamais dans ``rewrites`` ni dans
-    ``mixed_refused`` -- le nom ne change pas, il n'y a rien a ecrire. Meme
-    litteraux que la garde : filename et forme urlencodee -- le stem nu
-    n'est jamais un segment de chemin.
-    """
-    out: list[tuple[re.Pattern[str], str]] = []
-    for f in forms_list:
-        old_dir = f.old_rel.rsplit("/", 1)[0] if "/" in f.old_rel else ""
-        new_dir = f.new_rel.rsplit("/", 1)[0] if "/" in f.new_rel else ""
-        if old_dir == new_dir:
-            continue  # meme dossier : aucun prefixe ne devient faux
-        if f.filename != _new_stem(f) + ".ipynb":
-            continue  # le nom change : les motifs de reecriture le couvrent
-        for literal in {f.filename, f.urlencoded}:
-            out.append((re.compile(r"(?<![\w-])" + re.escape(literal)
-                                   + r"(?![\w-])"), literal))
-    return out
-
-
-# ---------------------------------------------------------------------------
-# Scan des referents
-# ---------------------------------------------------------------------------
-
-@dataclass
-class Plan:
-    moves: list[tuple[str, str]] = field(default_factory=list)
-    rewrites: dict[str, int] = field(default_factory=dict)      # fichier -> nb
-    mixed_refused: list[str] = field(default_factory=list)      # ipynb I2/I3 fail-closed
-    path_refused: list[tuple[str, str]] = field(default_factory=list)  # fichier, ancien -- #19154
-    code_cells: list[tuple[str, int, str]] = field(default_factory=list)
-    outputs: list[tuple[str, int, str]] = field(default_factory=list)
-    fragmented: list[tuple[str, int]] = field(default_factory=list)
-
-
-def _path_context_hits(raw: str, forms_list: list[RefForms],
-                       carrier_rel: str = "") -> list[str]:
-    """Occurrences du NOM DE FICHIER ancien employees comme segment de chemin
-    -- c'est-a-dire immédiatement precedees de `/` -- pour les paires dont le
-    renommage CHANGE DE DOSSIER (#19154).
-
-    Reecriture de leur seul basename fabriquerait un chemin dont le prefixe
-    n'est plus valide (lien relatif `../../prefix/OldName.ipynb` -> 404
-    silencieux une fois le notebook deplace). Ces occurrences demandent un
-    recalcul du prefixe selon l'emplacement du porteur, que l'organe ne fait
-    pas : il les REFUSE. Fail-closed assume : un sur-refus ne casse rien, la
-    reecriture d'un lien casse la navigation.
-
-    Les occurrences couvertes par la forme COMPLETE (`full`, chemin depuis la
-    racine) ne sont pas des hits : leur prefixe est remplace en meme temps que
-    le nom, correctement. Seul le nom de fichier `foo.ipynb` et sa forme
-    urlencodee `foo%20bar.ipynb` sont examines -- le stem nu n'est jamais un
-    segment de chemin.
-    """
-    hits: list[str] = []
-    for f in forms_list:
-        old_dir = f.old_rel.rsplit("/", 1)[0] if "/" in f.old_rel else ""
-        new_dir = f.new_rel.rsplit("/", 1)[0] if "/" in f.new_rel else ""
-        if old_dir == new_dir:
-            continue  # meme dossier : le prefixe relatif reste valide
-        if carrier_rel == f.old_rel:
-            # Le fichier RENOMME lui-meme : ses auto-mentions (prose,
-            # metadata.papermill au chemin machine) ne sont pas des liens de
-            # navigation vers le renomme.
-            continue
-        covered = list(re.finditer(
-            r"(?<![\w-])" + re.escape(f.full) + r"(?![\w-])", raw))
-        # Litteraux tries par longueur decroissante : le filename contient le
-        # stem (urlencode == stem sans espace), une seule occurrence ne doit
-        # produire qu'UN hit -- le literal le plus long.
-        seen: list[tuple[int, int]] = []
-        for literal in sorted({f.filename, f.urlencoded}, key=len, reverse=True):
-            for m in re.finditer(
-                    r"/" + re.escape(literal) + r"(?![\w-])", raw):
-                span = (m.start() + 1, m.end())      # le literal, sans le `/`
-                if any(s <= span[0] and span[1] <= e for s, e in seen):
-                    continue                          # deja couvert par un plus long
-                if not any(c.start() < m.start() + 1 and
-                           m.end() <= c.end() for c in covered):
-                    seen.append(span)
-                    hits.append(literal)
-    return hits
-
-
-def _resolve_link_hits(raw: str, dir_change: list[RefForms],
-                       carrier_rel: str) -> list[str]:
-    """Liens relatifs du porteur qui RESOLVENT vers l'emplacement ANCIEN d'un
-    fichier deplace, reconstitués DEPUIS le dossier du porteur (#28490,
-    reserve ai-01 sur la review de #28495).
-
-    Pour un basename generique (README.md, feuille de sous-serie) la seule
-    forme portante est la forme complete -- un lien relatif `Ancienne/README.md`
-    d'un porteur d'un autre dossier ne la contient pas. Il ne matche donc ni un
-    pattern de reecriture (raw_total = 0) ni `_path_context_hits` (appele quand
-    raw_total vaut 0), et le scan ne le voyait plus : ni reecrit, ni signale,
-    404 silencieux.
-
-    On reconstitue ici, pour CHAQUE porteur, le chemin relatif exact qui mene
-    de son dossier a l'emplacement ANCIEN du fichier deplace, et on le cherche
-    borne comme cible de lien. La precision est structurelle : un homonyme
-    (un `README.md` dans UN AUTRE dossier, NON deplace) n'est pas dans
-    `dir_change`, et un lien vers lui ne coincide pas avec le chemin reconstitue
-    vers le fichier VRAIMENT deplace -- il ne matche pas.
-    """
-    if not dir_change:
-        return []
-    cdir = carrier_rel.rsplit("/", 1)[0] if "/" in carrier_rel else ""
-    out: list[str] = []
-    for f in dir_change:
-        if carrier_rel == f.old_rel:
-            continue  # le fichier deplace lui-meme : auto-mention, pas un lien
-        rel = posixpath.relpath(f.old_rel, cdir) if cdir else f.old_rel
-        if rel == f.full:
-            # Porteur a la RACINE : le chemin reconstitue EST la forme
-            # complete, que la reecriture sait deja mettre a jour (prefixe et
-            # nom ensemble). Le compter ici ferait refuser un porteur sain --
-            # faux refus mesure en ecrivant le temoin.
-            continue
-        # `rel in raw` = court-circuit C rapide sur les porteurs sans aucune
-        # occurrence du chemin reconstitue ; la borne garantit qu'on ne prend
-        # pas `X/Ancienne/README.md` (un autre fichier) pour notre cible.
-        if rel in raw and re.search(
-                r"(?<![\w/])" + re.escape(rel) + r"(?![\w])", raw):
-            out.append(rel)
-    return out
-
 
 _TEXT_SUFFIXES = frozenset({
     ".py", ".md", ".ipynb", ".yaml", ".yml", ".json", ".lean", ".cs", ".txt",
@@ -845,30 +287,14 @@ _TEXT_SUFFIXES = frozenset({
 
 
 def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan:
+    """Le plan de relecture des referents du lot de renommages.
+
+    L'organe MESURE (enumeration des fichiers suivis par git, lecture) ; le
+    module DECIDE (reecriture, refus, cellules de code, sorties).
+    """
     repo = repo or repo_root()
     plan = Plan()
-    pats = build_patterns(forms_list)
-    # #19154 : la garde path-context ne concerne que les renommages qui
-    # changent de dossier ; sans aucun deplacement, cout nul.
-    dir_change = [f for f in forms_list
-                  if (f.old_rel.rsplit("/", 1)[0] if "/" in f.old_rel else "")
-                  != (f.new_rel.rsplit("/", 1)[0] if "/" in f.new_rel else "")]
-    # #19173 : motifs de detection des citations du nom nu pour les paires
-    # meme-nom changeant de dossier -- sans eux, raw_total = 0 sur ces
-    # porteurs et la garde ci-dessous ne les voyait jamais.
-    det_pats = _same_name_detection(forms_list)
-    # Prefiltre combine : une alternation des litteraux, SANS frontieres. Tout
-    # match d'un pattern individuel (litteral + frontieres) contient le
-    # litteral, donc ce filtre ne peut jamais exclure un fichier porteurl --
-    # il ne fait qu'epargner les ~200 scans par cellule sur les fichiers sans
-    # aucune occurrence (mesure : dry-run GameTheory, 11 759 fichiers tracks,
-    # >70 min a 100 % CPU sur le chemin non prefiltre). Les litteraux de
-    # detection y entrent aussi : sinon le prefiltre exclurait exactement les
-    # porteurs que la detection doit allumer.
-    _pre = re.compile("|".join(sorted(
-        {re.escape(old) for _, _, old, _ in pats}
-        | {re.escape(lit) for _, lit in det_pats},
-        key=len, reverse=True)))
+    ctx = plan_couche.build_scan_context(forms_list)
     ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
                         text=True, encoding="utf-8", errors="replace", check=True)
     for line in ls.stdout.splitlines():
@@ -900,136 +326,16 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
             raw = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        pre_hit = _pre.search(raw) is not None
-        raw_total = (sum(len(pat.findall(raw)) for _, pat, _, _ in pats)
-                     if pre_hit else 0)
-        # #19173 : hits de detection (nom nu d'un renommage meme-nom changeant
-        # de dossier) -- ils ne reecrivent rien, ils allument la garde.
-        det_total = (sum(len(pat.findall(raw)) for pat, _ in det_pats)
-                     if det_pats and pre_hit else 0)
-
-        # #19154 : un referent en CONTEXTE DE CHEMIN ne peut pas etre reecrit
-        # sans recalculer son prefixe -- chose que l'organe ne fait pas. Deux
-        # signatures : (a) le nom precede de `/` (lien `../prefix/Old.ipynb`,
-        # valide depuis n'importe quel dossier) ; (b) le nom NU cite par un
-        # porteur du DOSSIER D'ORIGINE (lien voisin `(Old.ipynb)`, resolu
-        # contre ce dossier avant comme apres -- mesure : Search-12a cite
-        # Search-11d en nu). Refus fail-closed, passage manuel. Le fichier
-        # RENOMME lui-meme est exclu de (b) : ses auto-mentions (prose,
-        # metadata.papermill) ne sont pas des liens de navigation.
-        # #19173 : la garde s'allume aussi sur un hit de DETECTION seul --
-        # c'est le seul canal par lequel un citateur du nom nu d'un renommage
-        # meme-nom changeant de dossier est vu.
-        path_hits = (_path_context_hits(raw, dir_change, rel)
-                     if raw_total or det_total else [])
-        cdir = rel.rsplit("/", 1)[0] if "/" in rel else ""
-        same_dir = [f for f in dir_change
-                    if rel != f.old_rel
-                    and cdir == (f.old_rel.rsplit("/", 1)[0]
-                                 if "/" in f.old_rel else "")]
-        # #28490 (reserve ai-01) : basename generique deplace -- un lien
-        # relatif d'un porteur qui RESOLUT vers l'ancien emplacement n'est ni
-        # reecrivable (forme complete seule) ni vu par _path_context_hits ;
-        # on le signale (refus, passage manuel) au lieu du 404 silencieux.
-        resolve_hits = _resolve_link_hits(raw, dir_change, rel)
-
-        if not rel.endswith(".ipynb"):
-            if (raw_total or det_total) and (path_hits or same_dir):
-                plan.path_refused.append(
-                    (rel, path_hits[0] if path_hits else same_dir[0].filename))
-            elif resolve_hits:
-                # #28490 (reserve ai-01, 2e tour) : ordre conservateur. Un lien
-                # relatif qui resout vers l'ancien emplacement n'est pas
-                # reecrivable ; il prime sur une reecriture par ailleurs
-                # possible. Mesure : sur un porteur Markdown, ce chemin est
-                # ATTEINT par les signatures (a)/(b) -- le basename d'un lien
-                # relatif est precede de `/`, et un nom nu implique un porteur
-                # du dossier d'origine. L'ordre est garde pour que l'invariant
-                # tienne par construction plutot que par cette interaction.
-                plan.path_refused.append((rel, resolve_hits[0]))
-            elif raw_total:
-                plan.rewrites[rel] = raw_total
-            continue
-
-        try:
-            nb = json.loads(raw)
-        except ValueError:
-            if raw_total:
-                plan.mixed_refused.append(rel)
-            continue
-
-        # Reference FRAGMENTEE : la source JSON scinde le nom en elements de
-        # liste -- la cellule JOINTE cite le nom mais le texte brut ne peut pas
-        # le remplacer. Se detecte par ECART de comptage entre la source join
-        # et sa serialization par elements, meme quand raw_total vaut 0.
-        for i, cell in enumerate(nb.get("cells", [])):
-            joined = "".join(cell.get("source", []))
-            if not _pre.search(joined):
-                continue
-            joined_hits = sum(len(pat.findall(joined)) for _, pat, _, _ in pats)
-            if not joined_hits:
-                continue
-            blob_hits = sum(len(pat.findall(json.dumps(cell.get("source", []),
-                                                        ensure_ascii=False)))
-                            for _, pat, _, _ in pats)
-            if blob_hits < joined_hits:
-                plan.fragmented.append((rel, i))
-        # #28490 (reserve ai-01, 2e tour) : resolve_hits est calcule AVANT ce
-        # saut -- un porteur notebook dont le seul referent est le lien relatif
-        # resolu (raw_total = det_total = 0) etait saute ici, sans refus.
-        if not raw_total and not det_total and not resolve_hits:
-            continue
-
-        # Comptage par surface : markdown + metadata top-niveau = REESCRIRE ;
-        # code / sorties = JAMAIS (I2/I3). Un nom ne contient aucun caractere
-        # echappable en JSON : chaque occurrence du texte brut vit entierement
-        # dans une seule chaine JSON, les deux comptages sont comparables.
-        allowed = 0
-        for cell in nb.get("cells", []):
-            if cell.get("cell_type") == "code":
-                continue
-            blob = json.dumps(cell, ensure_ascii=False)
-            if _pre.search(blob):
-                allowed += sum(len(pat.findall(blob)) for _, pat, _, _ in pats)
-        meta_blob = json.dumps(nb.get("metadata") or {}, ensure_ascii=False)
-        if _pre.search(meta_blob):
-            allowed += sum(len(pat.findall(meta_blob)) for _, pat, _, _ in pats)
-
-        if raw_total > allowed:
-            # Fail-closed I2/I3 : le fichier melange surfaces reescrivables et
-            # protegees, ou porte une occurrence hors zones connues.
+        verdict = plan_couche.scan_text(ctx, rel, raw)
+        plan.fragmented.extend(verdict.fragmented)
+        if verdict.mixed_refused:
             plan.mixed_refused.append(rel)
-        elif (allowed or det_total) and (path_hits or same_dir):
-            # #19154 : surfaces saines mais lien relatif dont le prefixe
-            # deviendrait faux -- refuser plutot que committer un 404.
-            # #19173 : un hit de detection seul suffit -- les citations du nom
-            # nu d'un renommage meme-nom changeant de dossier ne donnent aucun
-            # coup de reecriture (allowed = 0), le refus est pourtant du.
-            plan.path_refused.append(
-                (rel, path_hits[0] if path_hits else same_dir[0].filename))
-        elif resolve_hits:
-            # #28490 (reserve ai-01, 2e tour) : meme regle que la branche non
-            # notebook -- le lien relatif resolu prime sur la reecriture des
-            # surfaces saines, sinon il survit au scan en 404 silencieux.
-            plan.path_refused.append((rel, resolve_hits[0]))
-        elif allowed:
-            plan.rewrites[rel] = allowed
-
-        for i, cell in enumerate(nb.get("cells", [])):
-            joined = "".join(cell.get("source", []))
-            if _pre.search(joined):
-                cell_hit = [old for _, pat, old, _ in pats if pat.search(joined)]
-                for old in cell_hit[:1]:
-                    if cell.get("cell_type") == "code":
-                        plan.code_cells.append((rel, i, old))
-            for out in cell.get("outputs", []) or []:
-                blob = json.dumps(out, ensure_ascii=False)
-                if not _pre.search(blob):
-                    continue
-                for _, pat, old, _ in pats:
-                    if pat.search(blob):
-                        plan.outputs.append((rel, i, old))
-                        break
+        if verdict.path_refused is not None:
+            plan.path_refused.append((rel, verdict.path_refused))
+        if verdict.rewrites:
+            plan.rewrites[rel] = verdict.rewrites
+        plan.code_cells.extend(verdict.code_cells)
+        plan.outputs.extend(verdict.outputs)
     return plan
 
 
