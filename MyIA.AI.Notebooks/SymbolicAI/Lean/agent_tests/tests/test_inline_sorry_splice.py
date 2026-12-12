@@ -7,6 +7,9 @@ declaration signature, so every probe -- the approved proof included -- came
 back ``tactic_failed``. These tests lock the pure splice: no Lean, no I/O.
 """
 
+import sys
+import types
+
 import pytest
 
 from prover.lean_utils import (
@@ -14,6 +17,25 @@ from prover.lean_utils import (
     splice_sorry_replacement,
     stub_theorem_proof,
 )
+
+
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
 
 
 def _lines(text):
@@ -187,7 +209,6 @@ def test_block_opener_predicate(line, expected):
 def test_probe_handed_to_the_verifier_keeps_the_nesting(tmp_path, monkeypatch):
     """Wiring: the probe file read by the verifier is the spliced text."""
     import prover.lean_utils as lu
-    import prover.verifier as verifier_module
 
     target = tmp_path / "RepeatedGames" / "Panel.lean"
     target.parent.mkdir()
@@ -202,7 +223,7 @@ def test_probe_handed_to_the_verifier_keeps_the_nesting(tmp_path, monkeypatch):
             return {"raw_output": "900:0: error: far away", "success": False}
 
     monkeypatch.setattr(lu, "resolve_lake_module", lambda _fp: (str(tmp_path), "Panel"))
-    monkeypatch.setattr(verifier_module, "get_verifier", lambda _pd: _FakeVerifier())
+    _patch_verifier(monkeypatch, lambda _pd: _FakeVerifier())
     res = lu.verify_sorry_replacement(
         str(target), 2,
         "have h : True ∧ True := by\n  exact ⟨trivial, trivial⟩\nexact h.1")
