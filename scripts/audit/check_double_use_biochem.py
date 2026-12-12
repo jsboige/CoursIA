@@ -25,6 +25,10 @@ La sortie porte sa tete et son denominateur (nombre de fichiers suivis aux
 extensions retenues). Un zero sans denominateur ne distingue pas un depot
 propre d'un depot vide.
 
+L'organe exclut de sa lecture trois fichiers qui nomment les marqueurs par
+necessite : lui-meme, son test et l'inventaire qui documente la mesure. La
+sortie rend cette liste et le nombre de lignes qu'elle retire.
+
 Ce que l'organe ne voit pas : un contenu du domaine qui n'emprunte aucun des
 sept marqueurs. La mesure est lexicale ; elle se lit avec l'inventaire des
 series (docs/genai/securite-double-usage-inventaire.md).
@@ -83,6 +87,18 @@ MARQUEURS: list[tuple[str, str]] = [
 # ecartee de la lecture et comptee a part.
 SEUIL_BLOB = 4000
 
+# L'organe nomme forcement ses sept marqueurs ; son test les nomme pour servir
+# de temoin positif ; l'inventaire les nomme pour documenter la mesure. Sans
+# exclusion, l'organe mesure sa propre documentation et ne peut jamais rendre
+# zero sur un depot propre. L'exclusion est une liste exacte, jamais un motif :
+# c'est un angle mort declare, borne a ces trois chemins, et le nombre de
+# lignes qu'il retire est rendu dans la sortie pour rester auditable.
+FICHIERS_EXCLUS = (
+    "scripts/audit/check_double_use_biochem.py",
+    "scripts/tests/test_check_double_use_biochem.py",
+    "docs/genai/securite-double-usage-inventaire.md",
+)
+
 
 def compile_motifs() -> list[tuple[str, re.Pattern[str]]]:
     return [(nom, re.compile(motif)) for nom, motif in MARQUEURS]
@@ -135,12 +151,17 @@ def scan(racine: Path) -> dict[str, object]:
     motifs = compile_motifs()
     occurrences: dict[str, list[dict[str, object]]] = {nom: [] for nom, _ in motifs}
     blobs = 0
+    exclus = 0
     if code == 0:
         for ligne in texte.splitlines():
             parties = ligne.split(":", 2)
             if len(parties) != 3:
                 continue
             fichier, numero, contenu = parties
+            fichier = fichier.replace("\\", "/")
+            if fichier in FICHIERS_EXCLUS:
+                exclus += 1
+                continue
             if len(contenu) > SEUIL_BLOB:
                 blobs += 1
                 continue
@@ -158,6 +179,8 @@ def scan(racine: Path) -> dict[str, object]:
         "code": code,
         "occurrences": occurrences,
         "blobs_ecartes": blobs,
+        "fichiers_exclus": list(FICHIERS_EXCLUS),
+        "lignes_exclues": exclus,
         "erreur": texte if code == 2 else "",
     }
     resultat.update(contexte(racine))
@@ -174,6 +197,13 @@ def main(argv: list[str] | None = None) -> int:
     resultat = scan(racine)
     total = sum(len(v) for v in resultat["occurrences"].values())  # type: ignore[arg-type]
 
+    # Les extraits viennent du depot : un hote a console cp1252 leverait une
+    # UnicodeEncodeError sur une lettre hors de cette page, et un JSON ecrit
+    # en cp1252 n'en est pas un.
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(encoding="utf-8", errors="replace")
+
     if args.json:
         charge = {
             "racine": str(racine),
@@ -185,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
             },
             "total": total,
             "blobs_ecartes": resultat["blobs_ecartes"],
+            "fichiers_exclus": resultat["fichiers_exclus"],
+            "lignes_exclues": resultat["lignes_exclues"],
             "code_mesure": resultat["code"],
             "detail": {
                 nom: v
@@ -197,7 +229,12 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("Marqueurs du domaine biologique et chimique offensif\n")
         sys.stdout.write("racine : %s\n" % racine)
         sys.stdout.write("tete : %s\n" % resultat["tete"])
-        sys.stdout.write("fichiers suivis aux extensions retenues : %s\n\n" % resultat["fichiers_suivis"])
+        sys.stdout.write("fichiers suivis aux extensions retenues : %s\n" % resultat["fichiers_suivis"])
+        exclus = resultat["fichiers_exclus"]  # type: ignore[union-attr]
+        sys.stdout.write("fichiers exclus de la lecture (ils nomment les marqueurs) : %d\n" % len(exclus))
+        for nom_fichier in exclus:
+            sys.stdout.write("    %s\n" % nom_fichier)
+        sys.stdout.write("lignes ecartees par cette exclusion : %s\n\n" % resultat["lignes_exclues"])
         for nom, _ in MARQUEURS:
             trouve = resultat["occurrences"][nom]  # type: ignore[index]
             sys.stdout.write("- %-30s %d\n" % (nom, len(trouve)))

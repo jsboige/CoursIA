@@ -176,3 +176,25 @@ def test_scan_rend_la_tete_et_le_denominateur(tmp_path: Path) -> None:
     ).stdout.strip()
     assert resultat["tete"] == attendue
     assert resultat["fichiers_suivis"] == 2
+
+
+def test_les_fichiers_qui_nomment_les_marqueurs_sont_exclus_et_comptes(tmp_path: Path) -> None:
+    # L'organe, son test et l'inventaire nomment les marqueurs par necessite :
+    # sans exclusion, un depot propre ne rendrait jamais zero.
+    marque = "Un passage sur le gain-of-function.\n"
+    racine = _depot_tmp(
+        tmp_path,
+        {
+            cdb.FICHIERS_EXCLUS[0]: marque,
+            cdb.FICHIERS_EXCLUS[2]: marque,
+            "notes/sujet.md": marque,
+            "notes/propre.md": "# Rien\n",
+        },
+    )
+    resultat = cdb.scan(racine)
+    trouvees = [(o["fichier"], o["ligne"]) for o in resultat["occurrences"]["gain de fonction"]]
+    assert trouvees == [("notes/sujet.md", 1)], resultat
+    assert resultat["lignes_exclues"] == 2
+    assert sorted(resultat["fichiers_exclus"]) == sorted(cdb.FICHIERS_EXCLUS)
+    # L'exclusion retire de la lecture, pas du denominateur.
+    assert resultat["fichiers_suivis"] == 4

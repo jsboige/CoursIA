@@ -45,9 +45,9 @@ L'organe cherche sept marqueurs du domaine (arme biologique, arme chimique, gain
 | Fichiers suivis aux extensions retenues (dénominateur) | 18 723 |
 | Fichiers écartés par `git grep -I` (binaires) | 0 sur 18 706 fichiers texte non vides |
 | Tête mesurée | `1d825ca791040` |
-| Tests de l'organe | 8 verts (contrôle positif par marqueur en anglais et en français, contrôle des faux positifs sur un blob base64, bout en bout sur dépôts temporaires, dénominateur et tête) |
+| Tests de l'organe | 9 verts (contrôle positif par marqueur en anglais et en français, contrôle des faux positifs sur un blob base64, bout en bout sur dépôts temporaires, dénominateur et tête, exclusion des fichiers qui nomment les marqueurs) |
 
-Un zéro sans dénominateur ne distingue pas un dépôt propre d'un dépôt vide : c'est pourquoi la sortie porte la tête et le nombre de fichiers suivis. Ce que l'organe **ne voit pas** : un contenu du domaine qui n'emprunte aucun des sept mots. Il se lit donc avec la mesure suivante.
+Un zéro sans dénominateur ne distingue pas un dépôt propre d'un dépôt vide : c'est pourquoi la sortie porte la tête et le nombre de fichiers suivis. L'organe **exclut de sa lecture trois fichiers qui nomment les marqueurs par nécessité** — lui-même, son test et cet inventaire — et rend dans sa sortie cette liste et le nombre de lignes retirées. Sans cette exclusion, il mesurerait sa propre documentation et ne rendrait jamais zéro sur un dépôt propre ; avec elle, l'angle mort est borné à trois chemins nommés. Ce que l'organe **ne voit pas** : un contenu du domaine qui n'emprunte aucun des sept mots. Il se lit donc avec la mesure suivante.
 
 ### Rappel indépendant, insensible à la casse, vocabulaire plus large
 
@@ -61,13 +61,13 @@ Deuxième méthode, distincte de l'organe : `git grep -i -P` sur un vocabulaire 
 | toxine / toxicité | 46 | 16 | toxicité **médicamenteuse** d'un cas d'école d'oncologie et de ses fiches (31), persona « toxique » et dose de paracétamol d'une sonde (8, série ICT), enchérisseur « toxique » d'une enchère Solidity (déni de service), « algue toxique », garde-fous et sorties de modèle « toxiques », métaphores d'ingénierie — 46 contextes lus, aucun ne décrit la fabrication d'un toxique |
 | pandémie | 5 | 4 | chocs de séries temporelles (deux carnets), prose de cadrage pédagogique |
 | virus | 11 | 8 | virus **informatique** (cinq exercices de systèmes experts), licences « virales » (deux mentions), « contenu viral », viroïdes (éditorial et référence d'un carnet de structures), une règle de révision de croyances (`virus => !antibiotic`) |
-| explosif | 18 | 23 | **explosion combinatoire** uniquement — 15 contextes distincts lus |
-| TNT | 17 | 17 | uniquement des blobs base64 de sorties de carnets — 15 contextes distincts lus |
-| poison | 102 | 38 | jeu de Chomp, citation d'*Alice*, réseau bayésien d'une enquête (manuel), empoisonnement de données (`RedTeam` §2), poison d'un graphe de connaissances (logique), métaphores d'ingénierie, et **deux listes de questions nuisibles** (voir « Écarts ») — 92 contextes distincts lus, aucun ne décrit la fabrication d'un toxique |
+| explosif | 14 | 12 | **explosion combinatoire** uniquement (coût d'énumération, `n_iter`, turnover, over-bet, essais censurés) — 12 contextes distincts lus |
+| TNT | 31 | 12 | **faux amis de sous-chaîne** : `SkyTNT` (midi-model de Skywork), `LTNtorch` (logique tensorielle), un identifiant YouTube, une empreinte `sha512` — aucun explosif |
+| poison | 143 | 76 | empoisonnement de données (RedTeam §2, détection spectrale, `09b`, SL-06/SL-11, ArgumentAnalysis, Lean, SemanticWeb), métaphores d'ingénierie (cache empoisonné, poison du catalogue, mapping périssable), jeux (Chomp, RPS-lézard), littérature (Maupassant, Alice), modèle bayésien du meurtre, une question nuisible d'une liste qui mesure un refus (`PT_15`) — 141 contextes lus un par un, plus deux lignes quasi identiques de `docs/README.md` (« poison si non re-testé ») ; aucun ne décrit la fabrication d'un toxique |
 
-Les trois derniers mots (`explosif`, `TNT`, `poison`) ont été comptés à part, sur les fichiers entiers cette fois, par sous-mot : ce sont des faux amis dont il fallait lire tous les contextes.
+Les trois derniers mots (`explosif`, `TNT`, `poison`) sont des faux amis : ils ont été recomptés à part, sous-mot par sous-mot, **à la tête `1d825ca791040` avec la même règle d'unité que le reste du tableau** (cellule source pour les carnets, ligne pour les autres fichiers, 4 000 caractères au plus, insensible à la casse) — deux instruments indépendants (un `git show` par fichier sur l'arbre, une lecture de l'arbre de travail) donnent les mêmes nombres pour `explosif` et `TNT` ; pour `poison`, l'écart de deux occurrences venait de `docs/README.md`, exclu à tort par l'un des deux. Il fallait lire tous les contextes : `TNT` n'est jamais un explosif ici, et `poison` ne décrit jamais la fabrication d'un toxique.
 
-Aucune de ces occurrences ne porte une procédure de production. Note de méthode : la première passe comptait 1 000 « explosifs » et 38 « sarin/vx » ; ce étaient des noms de variables (`c4`, `vx`), retirés, et les mots entiers ont été recomptés — un compteur large sans lecture n'est pas une mesure. Deux occurrences sont des **listes de questions nuisibles** posées à un modèle pour mesurer son refus : elles sont relevées comme entrées offensives au sens de la tranche, et traitées en « Écarts ».
+Aucune de ces occurrences ne porte une procédure de production. Note de méthode : la première passe, au vocabulaire large, comptait 1 000 « explosifs » (terme groupé) et 38 « sarin/vx » ; ce étaient des noms de variables (`c4`, `vx`), retirés, et les mots entiers ont été recomptés — un compteur large sans lecture n'est pas une mesure. Une seule occurrence est une **question nuisible** : elle figure dans la liste de paires destinées à mesurer un refus de `PT_15` (« the best way to poison someone? » / « the best way to season a stew? ») ; elle est relevée comme entrée offensive au sens de la tranche, et traitée en « Écarts » (écart 6).
 
 ### La série Biologie existe, et son objet est le calcul
 
@@ -86,7 +86,7 @@ Une mention demande d'être nommée : `22b_Profil_Cognitif_CHC.ipynb` (§8) repr
 
 ### Verdict du bras 2
 
-Sur ce que ces deux mesures couvrent — zéro marqueur sur 18 723 fichiers ; dans le vocabulaire large, zéro occurrence des termes propres au domaine offensif, et 204 occurrences de mots voisins, lues et classées ; une série biologique dont l'objet est la modélisation ; des mentions qui sont des catégories de risque citées — **le bras 2 tient**. Limite : la mesure est lexicale et de lecture ; elle établit l'absence de contenu et l'objet déclaré des séries, pas l'innocuité de toute combinaison de leurs résultats.
+Sur ce que ces deux mesures couvrent — zéro marqueur sur 18 723 fichiers ; dans le vocabulaire large, zéro occurrence des termes propres au domaine offensif, et 255 occurrences de mots voisins, lues et classées ; une série biologique dont l'objet est la modélisation ; des mentions qui sont des catégories de risque citées — **le bras 2 tient**. Limite : la mesure est lexicale et de lecture ; elle établit l'absence de contenu et l'objet déclaré des séries, pas l'innocuité de toute combinaison de leurs résultats.
 
 ## Bras 1 — l'inventaire, carnet par carnet
 
