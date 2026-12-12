@@ -1,23 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-10T21:19:03.286503Z",
-   "runners": {
-    "myia-ai-01-wsl-waiterb-3": {
-     "host": "myia-ai-01-wsl-waiterb",
-     "slow": [
-      {
-       "job": "PR gate :: PR gate",
-       "duration_minutes": 12.03,
-       "pool_median_minutes": 3.87,
-       "ratio": 3.11,
-       "conclusion": "failure"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-11T11:08:21.504057Z",
    "runners": {
     "myia-po-2026-wsl-3": {
@@ -112,6 +95,10 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-12T04:29:45.736772Z",
+   "runners": {}
   }
  ],
  "signaled": {
