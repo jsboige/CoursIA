@@ -8,6 +8,7 @@ import Sudoku.Uniqueness
 import Sudoku.Singles
 import Sudoku.NakedSets
 import Sudoku.HiddenSets
+import Sudoku.LockedCandidates
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -94,6 +95,20 @@ Voir issue #4055 (roadmap Lean #4038).
   chaque valeur (`witness_hidden_pair_inside_not_justified`), et sans la maison
   pleine un vrai `HiddenCombo` justifie une élimination fausse
   (`counterexample_hidden_combo_without_presence`).
+- `Sudoku.LockedCandidates` : les **candidats verrouillés** (T5c de #29197) — la
+  prémisse `Locked` (les positions candidates d'une valeur dans une portée sont
+  toutes confinées dans une seconde portée, et il y en a au moins une), la prémisse de
+  **présence** héritée de l'ensemble caché (`hidden_present_of_full_house`), le cœur
+  `Locked.cell_of`, l'énoncé `locked_elim_justified` et son corollaire
+  `locked_preserves`, puis les deux instances gelées dans `RULE_ORDER`
+  (`pointing_elim_justified`, `claiming_elim_justified`) — une seule preuve, lue dans
+  les deux sens — et l'instance 9×9 `locked_elim_justified_nine`, 0 `sorry`. Les
+  témoins bornent l'énoncé : le pointing et le claiming éliminent chacun une valeur
+  encore candidate (`witness_pointing_fires`, `witness_claiming_fires`), la règle ne
+  dit rien d'une position (`witness_pointing_spot_not_justified`), et trois variantes
+  sont fausses — sans présence (`counterexample_locked_without_presence`), sans
+  confinement (`counterexample_locked_without_confined`), sans position
+  (`counterexample_locked_without_spot`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

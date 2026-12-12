@@ -587,6 +587,9 @@ MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/text_cache/
 GeneratedSource/
 **/GeneratedSource/
 
+# Attribution marker created by lane_worktree.py for each new worktree.
+/.lane-owner
+
 # Notebook test outputs
 **/test_outputs/
 
