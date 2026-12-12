@@ -6,10 +6,6 @@ reçoit des textes et des structures DÉJÀ lues et rend des structures. Ce
 module ne parle à PERSONNE — ni disque, ni réseau, ni navigateur, ni
 horloge, ni journal, ni code de sortie ; un test le vérifie sur son ARBRE
 SYNTAXTIQUE, avec son témoin négatif.
-
-Les tests pinnent le contrat du module : découpage d'un deck, prédicats de
-composition, empreinte de polices, annotations GitHub, verdict d'une slide
-mesurée, agrégation des polices rendues — plus le CONTRAT avec l'organe.
 """
 
 from __future__ import annotations
@@ -61,8 +57,7 @@ def _rapport(results, canvas=(980, 552), font_env=None, font_sig=None,
              pin=None, lignes=None):
     """Un rapport minimal, de la forme produite par l'organe."""
     rapport = {
-        "canvas": list(canvas),
-        "url": "http://localhost:8767/",
+        "canvas": list(canvas), "url": "http://localhost:8767/",
         "results": results,
         "_slide_lines": lignes if lignes is not None else {
             str(r["slide"]): 100 + 10 * r["slide"] for r in results},
@@ -80,8 +75,7 @@ def _resultat(slide=1, head="Titre de slide", hors=None, chev=None,
               eteints=None, rec=None, occ=None):
     """Un résultat de mesure, de la forme produite par l'instrument."""
     return {
-        "slide": slide,
-        "text_head": head,
+        "slide": slide, "text_head": head,
         "hors_canvas": hors if hors is not None else [],
         "chevauchements": chev if chev is not None else [],
         "chevauchements_eteints": eteints if eteints is not None else [],
@@ -95,8 +89,7 @@ def _hors(tag="P", cls="titre", bbox=(0, 0, 100, 700)):
     return {"tag": tag, "cls": cls, "bbox": list(bbox)}
 
 
-def _occupation(gap_left=0.0, gap_right=0.0, offset=0.0, n_images=1,
-                bottom=0):
+def _occupation(gap_left=0.0, gap_right=0.0, offset=0.0, n_images=1, bottom=0):
     """Un relevé d'occupation, de la forme produite par l'instrument."""
     return {
         "n_images": n_images,
@@ -117,7 +110,7 @@ def _noeud(node_id, children=None, node_type=1, value=None):
         noeud["nodeValue"] = value
     else:
         noeud["children"] = children if children is not None else []
-    return noeud
+    return noeud  # noqa: E501 -- noeud DOM CDP
 
 
 def _font(family="Arial", postscript="Arial", custom=False, glyphs=3):
@@ -304,16 +297,13 @@ def test_occupation_le_canvas_change_le_verdict():
 
 # --- L'EMPREINTE de l'environnement de polices — `font_signature`
 ENV = {
-    "declared_stack": "Segoe UI, sans-serif",
-    "font_size": "16px",
-    "line_height": "normal",
+    "declared_stack": "Segoe UI, sans-serif", "font_size": "16px",
+    "line_height": "normal", "line_height_normal_stack_px": 18.4,
+    "line_height_real_px": 18.4, "line_height_delta_px": 0.2,
     "families": [
         {"name": "Segoe UI", "resolved": True, "generic": False},
         {"name": "sans-serif", "resolved": None, "generic": True},
     ],
-    "line_height_normal_stack_px": 18.4,
-    "line_height_real_px": 18.4,
-    "line_height_delta_px": 0.2,
 }
 
 
@@ -634,19 +624,19 @@ def test_aucun_noeud_texte_ne_donne_aucune_police():
 
 # --- La PURETÉ du module (vérifiée sur son ARBRE SYNTAXTIQUE)
 MODULES_INTERDITS = {
-    "os", "sys", "subprocess", "time", "socket", "urllib", "requests",
-    "pathlib", "shutil", "logging", "io", "tempfile", "threading",
-    "concurrent", "importlib", "pickle", "http", "ftplib",
+    "os", "sys", "subprocess", "time", "socket", "urllib", "requests", "pathlib",
+    "shutil", "logging", "io", "tempfile", "threading", "concurrent", "importlib",
+    "pickle", "http", "ftplib",
 }
 
 APPELS_INTERDITS = {
     "print", "open", "input", "exit", "quit", "eval", "exec", "compile",
-    "breakpoint", "__import__", "system", "run", "Popen", "sleep",
-    "read_text", "write_text", "read_bytes", "write_bytes",
-    "resolve", "exists", "is_file", "is_dir", "mkdir", "unlink", "rmdir",
-    "rename", "replace", "iterdir", "rglob", "glob", "stat",
-    "now", "today", "utcnow", "monotonic", "perf_counter", "time",
-    "getLogger", "urlopen", "request", "evaluate", "send", "apply",
+    "breakpoint", "__import__", "system", "run", "Popen", "sleep", "open",
+    "read_text", "write_text", "read_bytes", "write_bytes", "resolve", "exists",
+    "is_file", "is_dir", "mkdir", "unlink", "rmdir", "rename", "replace",
+    "iterdir", "rglob", "glob", "stat", "now", "today", "utcnow", "monotonic",
+    "perf_counter", "time", "getLogger", "urlopen", "request", "evaluate",
+    "send", "apply",
 }
 
 
@@ -657,12 +647,10 @@ def _violations(source: str) -> list[str]:
     for noeud in ast.walk(arbre):
         if isinstance(noeud, ast.Import):
             for alias in noeud.names:
-                racine = alias.name.split(".")[0]
-                if racine in MODULES_INTERDITS:
+                if alias.name.split(".")[0] in MODULES_INTERDITS:
                     fautes.append(f"import {alias.name}")
         elif isinstance(noeud, ast.ImportFrom):
-            racine = (noeud.module or "").split(".")[0]
-            if racine in MODULES_INTERDITS:
+            if (noeud.module or "").split(".")[0] in MODULES_INTERDITS:
                 fautes.append(f"import {noeud.module}")
         elif isinstance(noeud, ast.Call):
             nom = ast.unparse(noeud.func)
@@ -674,18 +662,15 @@ def _violations(source: str) -> list[str]:
                 fautes.append(f"acces {noeud.value.id}.{noeud.attr}")
     # Aucun effet de bord AU NIVEAU MODULE : le corps du module ne peut
     # porter que des définitions, des imports et des affectations.
+    permis = (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign,
+               ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
     for noeud in arbre.body:
         if isinstance(noeud, ast.Expr):
-            if not (
-                isinstance(noeud.value, ast.Constant)
-                and isinstance(noeud.value.value, str)
-            ):
+            constante = (isinstance(noeud.value, ast.Constant)
+                         and isinstance(noeud.value.value, str))
+            if not constante:
                 fautes.append(f"effet au niveau module (ligne {noeud.lineno})")
-        elif not isinstance(
-            noeud,
-            (ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign,
-             ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef),
-        ):
+        elif not isinstance(noeud, permis):
             fautes.append(f"noeud inattendu au niveau module (ligne {noeud.lineno})")
     return fautes
 
@@ -702,7 +687,7 @@ def test_le_module_n_importe_jamais_l_organe():
     for noeud in ast.walk(arbre):
         if isinstance(noeud, ast.Import):
             for alias in noeud.names:
-                assert "scan_slidev_composition" not in alias.name, alias.name
+                assert "scan_slidev_composition" not in alias.name
         if isinstance(noeud, ast.ImportFrom):
             assert "scan_slidev_composition" not in (noeud.module or "")
 
@@ -710,11 +695,10 @@ def test_le_module_n_importe_jamais_l_organe():
 def test_le_module_ne_rend_aucun_code_de_sortie():
     """Un module propose : l'organe rend les codes de sortie."""
     for nom in dir(scm):
-        if nom.startswith("_"):
-            continue
         objet = getattr(scm, nom)
-        if callable(objet) and not isinstance(objet, type):
-            assert not getattr(objet, "__module__", "").startswith("sys"), nom
+        if nom.startswith("_") or not callable(objet) or isinstance(objet, type):
+            continue
+        assert not getattr(objet, "__module__", "").startswith("sys"), nom
 
 
 def test_le_detecteur_de_purete_mord():
@@ -723,7 +707,7 @@ def test_le_detecteur_de_purete_mord():
     Sans ce témoin, le test précédent ne distingue pas « une seule
     occurrence » d'un « détecteur aveugle ».
     """
-    source = (
+    fautes = _violations(
         "import subprocess\n"
         "def a():\n"
         "    with open('x') as f:\n"
@@ -732,26 +716,38 @@ def test_le_detecteur_de_purete_mord():
         "    subprocess.run([])\n"
         "print('au niveau module')\n"
     )
-    fautes = _violations(source)
-    assert "import subprocess" in fautes
-    assert "appel open()" in fautes
-    assert "acces subprocess.run" in fautes
-    assert "effet au niveau module (ligne 7)" in fautes
+    for attendu in ("import subprocess", "appel open()", "acces subprocess.run",
+                    "effet au niveau module (ligne 7)"):
+        assert attendu in fautes
 
 
 def test_le_module_est_déterministe():
     """Mêmes entrées, mêmes sorties : le module ne tire rien du sien."""
     rapport = _rapport([_resultat(hors=[_hors("P")])])
-    premier = scm.github_annotations(rapport, Path("slides.md"))
-    second = scm.github_annotations(rapport, Path("slides.md"))
-    assert premier == second
+    assert scm.github_annotations(rapport, Path("slides.md")) == (
+        scm.github_annotations(rapport, Path("slides.md")))
 
 
 def test_le_module_ne_tient_aucun_état():
     """Un module pur ne garde pas d'état entre deux appels."""
-    occ = _occupation(gap_left=71.4, n_images=2)
-    r = _resultat(occ=occ)
+    r = _resultat(occ=_occupation(gap_left=71.4, n_images=2))
     assert scm.occupation_flagged(r, 552) == scm.occupation_flagged(r, 552)
+
+
+def test_slide_start_lines_associe_le_numero_a_la_ligne():
+    """`slide_start_lines` indexe le numéro de slide par sa ligne source."""
+    assert scm.slide_start_lines(DECK) == {1: 7, 2: 11, 3: 18, 4: 25}
+
+
+def test_les_conditions_de_rendu_rendent_leur_empreinte():
+    """Les conditions de rendu rendent une empreinte ET sa borne."""
+    conditions = scm.rendering_conditions(
+        "Chromium 156", [980, 552], [{"slide": 1, "fonts": []}])
+    assert conditions["browser"] == "Chromium 156"
+    assert len(conditions["signature"]) == 64
+    assert "borne" in conditions
+    vide = scm.rendering_conditions("Chromium 156", [980, 552], [])
+    assert vide["signature"] == "indisponible"
 
 
 # --- Le CONTRAT avec l'organe
@@ -769,6 +765,8 @@ def test_l_organe_expose_le_meme_module():
     assert ssc.github_annotations is scm.github_annotations
     assert ssc.content_overflow is scm.content_overflow
     assert ssc.font_signature is scm.font_signature
+    assert ssc.slide_start_lines is scm.slide_start_lines
+    assert ssc.rendering_conditions is scm.rendering_conditions
     assert ssc.BORNE == scm.BORNE
 
 
@@ -778,7 +776,8 @@ def test_l_organe_ne_redéfinit_plus_les_fonctions_extraits():
         (TOOLS_DIR / "scan_slidev_composition.py").read_text(encoding="utf-8"))
     definies = {n.name for n in arbre.body if isinstance(n, ast.FunctionDef)}
     for nom in ("split_slides_source", "occupation_flagged",
-                "github_annotations", "content_overflow", "font_signature"):
+                "github_annotations", "content_overflow", "font_signature",
+                "slide_start_lines", "rendering_conditions"):
         assert nom not in definies, (
             f"{nom} est encore défini dans l'organe : c'est une copie "
             "inline, elle se dériverait du module")

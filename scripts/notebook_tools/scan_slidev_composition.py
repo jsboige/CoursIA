@@ -95,7 +95,6 @@ positif raté — instrument cassé, à ne pas merger).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -118,6 +117,8 @@ if __package__:
         font_signature,
         github_annotations,
         occupation_flagged,
+        rendering_conditions,
+        slide_start_lines,
         split_slides_source,
         text_node_ids,
     )
@@ -133,6 +134,8 @@ else:
         font_signature,
         github_annotations,
         occupation_flagged,
+        rendering_conditions,
+        slide_start_lines,
         split_slides_source,
         text_node_ids,
     )
@@ -190,11 +193,6 @@ def parse_headmatter_canvas(slides_md: Path) -> tuple[int, int]:
             except (ValueError, IndexError):
                 pass
     return canvas_w, canvas_h
-
-
-def slide_start_lines(text: str) -> dict[int, int]:
-    """no (1-based) -> ligne source de début de contenu. Vérifié par test."""
-    return {s["no"]: s["start_line"] for s in split_slides_source(text)}
 
 
 _READ_STATE_JS = """() => {
@@ -408,28 +406,6 @@ def rendered_fonts(cdp) -> dict:
         return {"fonts": aggregate_platform_fonts(fonts_par_noeud)}
     except Exception as exc:
         return {"error": str(exc)}
-
-
-def rendering_conditions(browser_version: str, canvas: list, fonts_by_slide: list,
-                         font_pin: str | None = None) -> dict:
-    """Empreinte indicative ; l'egalite ne garantit pas les fichiers de police."""
-    payload = {"browser": browser_version, "canvas": canvas, "slides": fonts_by_slide}
-    if font_pin:
-        payload["font_pin"] = font_pin
-    if not fonts_by_slide or any("error" in slide for slide in fonts_by_slide):
-        signature = "indisponible"
-    else:
-        signature = hashlib.sha256(json.dumps(
-            payload, ensure_ascii=False, sort_keys=True
-        ).encode("utf-8")).hexdigest()
-    borne = ("Des signatures differentes interdisent la comparaison directe ; "
-             "leur egalite ne prouve pas l'identite des fichiers de polices "
-             "ni des autres conditions de rendu.")
-    if font_pin:
-        borne = ("Sous --pin-fonts, les fichiers de polices SONT livres et verrouilles "
-                 "par font_pin.signature : l'egalite de signature devient opposable, "
-                 "borne connue (crenage, glyphes echappes) exclue. " + borne)
-    return {**payload, "signature": signature, "borne": borne}
 
 
 def wait_slide_stable(page, target: int, timeout_ms: int = 6000, poll_ms: int = 250) -> dict:

@@ -8,10 +8,11 @@ Il reçoit des textes et des structures DÉJÀ lues et rend des structures.
 
 Ce que ce module décide
 -----------------------
-* le DÉCOUPE d'un deck en slides (`split_slides_source`) ;
+* le DÉCOUPE d'un deck en slides (`split_slides_source`,
+  `slide_start_lines`) ;
 * le VERDICT d'une slide mesurée (`build_slide_verdict`) ;
 * les PRÉDICATS de composition (`content_overflow`, `occupation_flagged`) ;
-* l'EMPREINTE de l'environnement de polices (`font_signature`) ;
+* les EMPREINTES de rendu (`font_signature`, `rendering_conditions`) ;
 * les ANNOTATIONS GitHub Actions (`github_annotations`) ;
 * l'AGRÉGATION des polices rendues (`aggregate_platform_fonts`).
 
@@ -34,8 +35,8 @@ donc dans l'organe, leur CŒUR pur étant ici :
   nœud et l'agrégation des polices, est `find_node_by_id`, `text_node_ids`
   et `aggregate_platform_fonts`.
 
-Les deux autres (`split_slides_source`, `occupation_flagged`) et
-`github_annotations` sont purs : elles sont ICI, entières, avec leurs
+Les trois autres (`split_slides_source`, `occupation_flagged`,
+`github_annotations`) sont purs : elles sont ICI, entières, avec leurs
 dépendances (`content_overflow`, `CONTENT_TAGS`, `font_signature`).
 """
 
@@ -149,6 +150,11 @@ def split_slides_source(text: str) -> list[dict]:
         )
         slides.append({"no": len(slides) + 1, "start_line": start_line})
     return slides
+
+
+def slide_start_lines(text: str) -> dict[int, int]:
+    """no (1-based) -> ligne source de début de contenu. Vérifié par test."""
+    return {s["no"]: s["start_line"] for s in split_slides_source(text)}
 
 
 def content_overflow(r: dict) -> bool:
@@ -270,6 +276,28 @@ def font_signature(font_env: dict) -> str:
     }
     blob = json.dumps(payload, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def rendering_conditions(browser_version: str, canvas: list, fonts_by_slide: list,
+                         font_pin: str | None = None) -> dict:
+    """Empreinte indicative ; l'egalite ne garantit pas les fichiers de police."""
+    payload = {"browser": browser_version, "canvas": canvas, "slides": fonts_by_slide}
+    if font_pin:
+        payload["font_pin"] = font_pin
+    if not fonts_by_slide or any("error" in slide for slide in fonts_by_slide):
+        signature = "indisponible"
+    else:
+        signature = hashlib.sha256(json.dumps(
+            payload, ensure_ascii=False, sort_keys=True
+        ).encode("utf-8")).hexdigest()
+    borne = ("Des signatures differentes interdisent la comparaison directe ; "
+             "leur egalite ne prouve pas l'identite des fichiers de polices "
+             "ni des autres conditions de rendu.")
+    if font_pin:
+        borne = ("Sous --pin-fonts, les fichiers de polices SONT livres et verrouilles "
+                 "par font_pin.signature : l'egalite de signature devient opposable, "
+                 "borne connue (crenage, glyphes echappes) exclue. " + borne)
+    return {**payload, "signature": signature, "borne": borne}
 
 
 def github_annotations(report: dict, slides_md: Path) -> list[str]:
