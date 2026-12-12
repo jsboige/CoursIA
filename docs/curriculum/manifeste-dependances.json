@@ -1057,7 +1057,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb"
+          "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb"
         ],
         "api_key_count": 5,
         "network_services": [

@@ -1288,7 +1288,7 @@ class: genai-illustrated genai-ecosystem-hosting
 
 <div v-click="2" class="genai-visual ollama-figure"><img src="./images/img_029.png" alt="Logo Ollama, exécution locale de modèles" /></div>
 
-<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb">00-2-Docker-Services-Management.ipynb</a>.</p>
+<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb">00-2-Docker-Services-Management.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110
@@ -1300,17 +1300,17 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb" target="_blank" rel="noopener">00-1-Environment-Setup</a></p></div>
+<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb" target="_blank" rel="noopener">00-1-Environment-Setup</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb" target="_blank" rel="noopener">00-3-API-Endpoints-Configuration</a></p></div>
+<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb" target="_blank" rel="noopener">00-3-API-Endpoints-Configuration</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb" target="_blank" rel="noopener">00-4-Environment-Validation</a></p></div>
+<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb" target="_blank" rel="noopener">00-4-Environment-Validation</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb" target="_blank" rel="noopener">00-5-ComfyUI-Local-Test</a></p></div>
+<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb" target="_blank" rel="noopener">00-5-ComfyUI-Local-Test</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb" target="_blank" rel="noopener">00-6-Local-Docker-Deployment</a></p></div>
+<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb" target="_blank" rel="noopener">00-6-Local-Docker-Deployment</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb" target="_blank" rel="noopener">00-7-Terminal-Long-Runs</a></p></div>
+<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb" target="_blank" rel="noopener">00-7-Terminal-Long-Runs</a></p></div>
 
 </div>
 
