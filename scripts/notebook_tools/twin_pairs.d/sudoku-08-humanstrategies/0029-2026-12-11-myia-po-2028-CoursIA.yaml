@@ -1,0 +1,18 @@
+date: '2026-12-11'
+by: myia-po-2028:CoursIA
+python_sha: d4e3e72f2533afab0a86bab59ebe979767de8f5b
+csharp_sha: 02db7be1ccfdd05b5c9ed2d99f63047c6b4206be
+content_python_sha: 8ec37c7ce1bc01d39b96afb22e2d0eea11b8cd777004d3a4e89fa932d55314e1
+content_csharp_sha: c89809f01f21cd173b1e76c9071ed3ce312253bd52e294bca1dfb606806cc890
+reason: 'Lot 11 de #27533 (rectangle vide), rejoué sur une branche reconstruite depuis
+  main (PR #31008). Côté Python : la 28e règle empty_rectangle entre dans l’organe
+  inference_trace.py (règle, recette, profil de chemin, couverture de classes, tests),
+  jouée en 18e position après two_string_kite ; dans le carnet, 2 cellules markdown
+  seulement bougent (59 et 63 : compte de règles 27 -> 28, ordre d’introduction distingué
+  de l’ordre de jeu, témoins à 16 et 17 étapes), 0 cellule de code, 0 sortie, 0 execution_count
+  modifiée ; exécution de contrôle du carnet sur copie hors dépôt avec le code du
+  lot : 24 cellules de code, 0 erreur, cellule 62 (mesure de couverture) identique
+  aux sorties commises, seuls des temps en ms diffèrent (cellules 29, 31, 37). Côté
+  C# : byte-identique à main (02db7be1), le rectangle vide n’y est pas porté ; divergence
+  de contenu déclarée, pas une régression ; la paire reste semantic.'
+audit_kind: manual

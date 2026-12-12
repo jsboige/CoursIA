@@ -6,6 +6,7 @@ import Sudoku.State_en
 import Sudoku.Step_en
 import Sudoku.Uniqueness_en
 import Sudoku.Singles_en
+import Sudoku.NakedSets_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -64,6 +65,17 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   from it the instance for the 27 scopes of the standard Sudoku. Two negative
   witnesses show that the premises are not free
   (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
+- `Sudoku.NakedSets`: the **naked sets** (T5a of #29197) — the premise `NakedCombo`
+  (`n` free cells of a scope whose union of candidates has `n` values), the pigeonhole
+  principle `NakedCombo.values_eq_image`, the statement of the rule
+  `naked_combo_elim_justified` and its corollary `naked_combo_preserves`, then the
+  three instances frozen in `RULE_ORDER`: `naked_pair_elim_justified` (with the
+  premise of the code, `NakedPair`), `naked_triple_elim_justified` and
+  `naked_quad_elim_justified`, 0 `sorry`. Three witnesses bound the statement: the
+  naked pair removes a value that is still a candidate (`witness_naked_pair_fires`),
+  the variant without the equality of the cardinalities is false
+  (`counterexample_naked_combo_unbalanced`), and without any constraint nothing is
+  justified (`witness_naked_combo_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules

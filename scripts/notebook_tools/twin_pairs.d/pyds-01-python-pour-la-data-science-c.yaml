@@ -1,0 +1,7 @@
+- name: "PyDS-01-Python_pour_la_Data_Science C#"
+  family: ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de PyDS-01-Python_pour_la_Data_Science-Python.ipynb. Execution reelle sur kernel .net-csharp : 18 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

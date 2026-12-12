@@ -154,6 +154,7 @@ Voir aussi
 import argparse
 import datetime
 import json
+import re
 import subprocess
 import sys
 from collections import defaultdict, deque
@@ -381,6 +382,10 @@ CHAIN_NEXT_MARKS = (">>", "→", "›")
 # Mots de direction. `prec`/`préc` sont ecrits avec leur separateur (`préc `,
 # `prec.`) : sans lui, « precisement » serait lu comme un « precedent ».
 CHAIN_PREV_WORDS = ("précédent", "precedent", "préc.", "préc ", "prec.", "prec ", "prev")
+CHAIN_PREV_PATTERN = re.compile("|".join(re.escape(word) for word in CHAIN_PREV_WORDS))
+# Le diagnostic d’entrée unique exige un mot de direction : « preview » et
+# « previously » annoncent souvent une illustration ou un rappel de lecture.
+ENTRY_PREV_PATTERN = re.compile(r"\b(?:pr[ée]c(?:[ée]dente?s?)?|prev(?:ious)?)\b")
 CHAIN_NEXT_WORDS = ("suivant", "suivante", "next")
 # Marqueurs de navigation au niveau de la CELLULE : une cellule qui porte l'un
 # d'eux est une cellule de navigation, et c'est dans ces cellules que le
@@ -390,7 +395,7 @@ CHAIN_CELL_MARKERS = ("navigation", "nav ", "précédent", "precedent",
                        "suivant", "suivante", "prev", "next")
 
 
-def _explicit_direction(text: str):
+def _explicit_direction(text: str, prev_pattern=CHAIN_PREV_PATTERN):
     """Direction portee par le texte d'un lien : 'prev', 'next' ou None.
 
     Un lien sans marqueur de direction n'est PAS une arete de parcours : c'est
@@ -405,16 +410,15 @@ def _explicit_direction(text: str):
     for mark in CHAIN_NEXT_MARKS:
         if mark in low:
             return "next"
-    for word in CHAIN_PREV_WORDS:
-        if word in low:
-            return "prev"
+    if prev_pattern.search(low):
+        return "prev"
     for word in CHAIN_NEXT_WORDS:
         if word in low:
             return "next"
     return None
 
 
-def _line_direction(line: str, pos: int):
+def _line_direction(line: str, pos: int, prev_pattern=CHAIN_PREV_PATTERN):
     """Direction portee par la LIGNE, quand elle ne porte qu'un seul lien.
 
     Repli positionnel : le mot de direction est avant le lien (« Precedent :
@@ -425,14 +429,14 @@ def _line_direction(line: str, pos: int):
     « precedent »).
     """
     before, after = line[:pos].lower(), line[pos:].lower()
-    if any(w in before for w in CHAIN_PREV_WORDS) or any(m in before for m in CHAIN_PREV_MARKS):
+    if prev_pattern.search(before) or any(m in before for m in CHAIN_PREV_MARKS):
         return "prev"
     if any(w in after for w in CHAIN_NEXT_WORDS) or any(m in after for m in CHAIN_NEXT_MARKS):
         return "next"
     return None
 
 
-def chain_links(nb_path: Path):
+def chain_links(nb_path: Path, *, prev_pattern=CHAIN_PREV_PATTERN):
     """Liens de navigation **directionnels** d'un carnet.
 
     Portee volontairement plus stricte que `nav_edges` : un lien n'entre dans
@@ -462,9 +466,9 @@ def chain_links(nb_path: Path):
             matches = list(LINK_PATTERN.finditer(line))
             for m in matches:
                 text, target = m.group(1), m.group(2)
-                direction = _explicit_direction(text)
+                direction = _explicit_direction(text, prev_pattern)
                 if direction is None and cell_is_nav and len(matches) == 1:
-                    direction = _line_direction(line, m.start())
+                    direction = _line_direction(line, m.start(), prev_pattern)
                 if direction is None:
                     continue
                 resolved = _resolve_target(nb_path, target)
@@ -815,7 +819,16 @@ def analyse(inbound, outbound, series):
                 "notebook": _rel(nb),
                 "sources": sorted({_rel(src) for src in sources}),
             })
-        # Une seule entree = serie saine par construction : pas de finding.
+        # Le prédécesseur déclaré par l'unique entrée est un indice de lien
+        # retour manquant. Il reste consultatif, hors des clés du baseline.
+        entry_predecessors = []
+        if len(entries) == 1:
+            entry = entries[0]
+            entry_predecessors = sorted({
+                _rel(link["target"]) for link in chain_links(entry, prev_pattern=ENTRY_PREV_PATTERN)
+                if link["direction"] == "prev" and link["target"] in member_set
+                and link["target"] != entry
+            })
         if len(entries) > 1:
             for nb in entries:
                 findings.append({"kind": "orphan_entry", "notebook": _rel(nb),
@@ -843,6 +856,7 @@ def analyse(inbound, outbound, series):
             "independent_chains": len(independent_heads),
             "unreachable": [_rel(nb) for nb in unreachable],
             "externally_anchored": externally_anchored,
+            "entry_predecessors": entry_predecessors,
         })
     findings.sort(key=lambda f: (f["kind"], f["notebook"]))
     return {"findings": findings, "wrapped": wrapped,
@@ -1328,8 +1342,13 @@ def main(argv=None):
                       f"  (serie {serie})")
             if len(anchored) > 4:
                 print(f"  ... et {len(anchored) - 4} autre(s)")
+        for item in report["series"]:
+            if item["entry_predecessors"]:
+                print(f"INFO: l’entrée unique {item['entries'][0]} n’a aucun lien entrant "
+                      f"dans sa série et désigne comme précédent : "
+                      f"{', '.join(item['entry_predecessors'])}")
         if not findings:
-            print(f"OK: chaque notebook est atteignable dans sa serie "
+            print(f"OK: aucun constat bloquant de navigation "
                   f"({len(report['series'])} serie(s) jugee(s), "
                   f"{len(notebooks)} notebook(s) au graphe).")
         else:

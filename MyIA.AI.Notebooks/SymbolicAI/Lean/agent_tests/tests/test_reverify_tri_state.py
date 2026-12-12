@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -29,7 +30,26 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
 from prover import provers  # noqa: E402
-from prover import verifier as verifier_mod  # noqa: E402
+
+
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
+
 
 _reverify_compiles_clean = provers._reverify_compiles_clean
 _ReverifyUnknown = provers._ReverifyUnknown
@@ -55,7 +75,7 @@ class _FakeTacticTools:
 @pytest.fixture(autouse=True)
 def _no_lean_verifier(monkeypatch):
     """Keep the gate hermetic: no Lean project, no cache to invalidate."""
-    monkeypatch.setattr(verifier_mod, "get_verifier", lambda: None)
+    _patch_verifier(monkeypatch, lambda: None)
 
 
 def _run(tmp_path, payload=None, raises=None):

@@ -424,17 +424,17 @@
     },
     {
       "lake": "compression",
-      "project-path": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean",
       "display-name": "compression_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-declarations": "CompressionLean.buildCanon_demo,CompressionLean.buildCanon_refuses_incomplete,CompressionLean.buildCanon_refuses_nonKraft,CompressionLean.buildCanon_singleton,CompressionLean.buildCanon_two,CompressionLean.buildCanon_zero_alphabet,CompressionLean.canonPairs_fst,CompressionLean.costL_duplicatedLeaf,CompressionLean.costL_eq_costW,CompressionLean.costL_ge_huffman,CompressionLean.costL_singleton_empty_word,CompressionLean.demoCanon_lengths,CompressionLean.demoCanon_roundtrip,CompressionLean.demoTree_roundtrip,CompressionLean.duplicatedLeaf_not_nodup,CompressionLean.encodeMsg_none_of_absent,CompressionLean.le_foldr_max,CompressionLean.leafWeights_toWTree,CompressionLean.len_le_maxLen,CompressionLean.map_congr_pointwise,CompressionLean.mem_canonOrder,CompressionLean.mem_ofLength,CompressionLean.no_LTree_zero,CompressionLean.one_bit_singleton_has_no_total_tree,CompressionLean.pairs_not_nil,CompressionLean.same_multiset_different_message,CompressionLean.sum_cost_prefix",
       "paths": [
-        "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/**.lean",
-        "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "true"
     },
@@ -612,7 +612,7 @@
     },
     {
       "lake": "busybeaver",
-      "project-path": "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean",
       "display-name": "busybeaver_lean",
       "lake-cache": "true",
       "sorry-baseline": "0",
@@ -622,10 +622,10 @@
       "axiom-fail-on-sorry": "true",
       "axiom-include-i18n-siblings": "false",
       "paths": [
-        "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/**.lean",
-        "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/InformationCalcul/Complexity/busybeaver_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean/lake-manifest.json"
       ]
     },
     {

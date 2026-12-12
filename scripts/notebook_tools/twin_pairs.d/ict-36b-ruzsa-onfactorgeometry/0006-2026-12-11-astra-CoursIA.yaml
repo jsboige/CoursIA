@@ -1,0 +1,22 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: d68c3d6966d77febbfe408940ea4fcc8b31bb116
+csharp_sha: 6fdd271b3fcbf93c9d841c7318b2441789847391
+content_python_sha: 7199350ee4c44179c2ff9e0160e01dd0632690a79e30c276cab97f61452f39f7
+content_csharp_sha: 66a7bc754f8d3979bda5f260783ee60ef4bc20e582ea412c192cbd273f4ac34d
+reason: 'Relecture des jumeaux de 25 cellules pour #31464 et la revue de #31651. Le
+  Python retrouve le paquet ict avant ses deux imports de factor_geometry. Dans un
+  noyau neuf, la cellule 14 rejouée seule depuis le dossier du carnet puis un niveau
+  plus bas donne 0,331660 pour le régime orthogonal, dans la bande nulle de vingt
+  tirages [0,276650 ; 0,361326], et 1,281399 pour le recouvrement 0,5, soit 3,55 fois
+  la borne supérieure. Deux exécutions complètes du Python à ces profondeurs reproduisent
+  les onze sorties de la tête précédente. Le C# utilise son générateur xorshift64*
+  et obtient les mêmes classements avec 0,299172 dans [0,289409 ; 0,338164] puis 1,662745.
+  Les deux jumeaux satisfont les cinq cas du contrat de distance de Ruzsa et proposent
+  les mêmes trois exercices. Pour la quantification par le bit de poids faible de
+  la mantisse, le Python donne 0,659 et 0,341 pour les deux proportions et une distance
+  de 0,066838. Sa synthèse distingue désormais cette mesure des distances archivées
+  de 0,064937 et de 0,072061 dans la version initiale. Le C# conserve le relevé historique
+  du Python et affiche sa propre distance de 0,059163. Le rejeu de ce SAV porte sur
+  le Python.'
+audit_kind: manual

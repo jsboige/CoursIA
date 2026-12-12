@@ -1,7 +1,7 @@
 - name: "Complexity-03j QIP Deux Messages"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-06 (myia-po-2026:CoursIA) : enregistrement de la paire apres audit de parite firsthand, les deux carnets lus. Le C# est un jumeau reduit, pas une copie : 31 cellules dont 12 de code cote C#, contre 55 cellules dont 19 de code cote Python. L'ecart est declare dans les carnets eux-memes, il n'est pas accidentel."

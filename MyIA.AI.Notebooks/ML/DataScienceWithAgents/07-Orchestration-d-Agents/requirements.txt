@@ -40,6 +40,12 @@ openai==2.24.0
 # === Google ADK (runtime central du Track 2) ===
 google-adk==2.8.0
 
+# nest-asyncio : requis par le Lab9 (ADK appele depuis une cellule de notebook,
+# ou la boucle d'evenements ADK est deja en cours). Sans lui, le rejeu du Lab9
+# echoue sur `ModuleNotFoundError: nest_asyncio` -- declaration mesuree le
+# 2026-12-11 (rejeu reel de la piste, kernel coursia-ds-agents, Python 3.13).
+nest-asyncio>=1.6.0
+
 # === Data Science ===
 pandas>=2.0.0
 numpy>=1.24.0
@@ -53,6 +59,14 @@ seaborn>=0.12.0
 mlflow>=2.10.0
 optuna>=3.5.0
 kaggle>=1.6.0
+
+# xgboost : requis par le code genere puis evalue au Lab15 (classifieur
+# `XGBClassifier`). Sans lui, le `ModuleNotFoundError` est absorbe par `evaluate_code`
+# et toutes les evaluations tombent a `nan` : les AUC affiches deviennent
+# des nombres vides, sans le moindre avertissement. Declaration mesuree le
+# 2026-12-11 (rejeu reel de la piste, kernel coursia-ds-agents, Python 3.13),
+# version mesuree 3.4.1.
+xgboost>=3.0.0
 
 # === Web Search (Day 6) ===
 tavily-python>=0.3.0

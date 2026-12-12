@@ -142,10 +142,13 @@ import os
 import re
 import subprocess
 import sys
-import warnings
 from collections import deque
-from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+
+if __package__:
+    from .python_orphans_imports import _Import, _arbre_python, _imports_de_sources, _sources_du_carnet
+else:
+    from python_orphans_imports import _Import, _arbre_python, _imports_de_sources, _sources_du_carnet
 
 #: Racine des series mesurees.
 SERIES_ROOT = "MyIA.AI.Notebooks"
@@ -153,22 +156,6 @@ SERIES_ROOT = "MyIA.AI.Notebooks"
 #: Repertoire dont les fichiers sont de l'OUTILLAGE : un module qu'ils
 #: atteignent est du code de support, exclu de l'alerte.
 OUTILLAGE_ROOT = "scripts"
-
-
-@dataclass
-class _Import:
-    """Un import lu dans une source.
-
-    `niveau` : 0 pour un import absolu, >0 pour un import relatif
-    (`from . import x` : niveau 1). `module` : le module vise (None pour
-    `from . import x`). `noms` : les symboles demandes -- pour
-    `from paquet import sous_module`, le sous-module est un import a part
-    entiere.
-    """
-
-    niveau: int = 0
-    module: str | None = None
-    noms: list[str] = field(default_factory=list)
 
 
 def _exclu(chemin: str) -> bool:
@@ -247,70 +234,6 @@ def _fichiers_suivis(racine: Path) -> list[str]:
                 continue
             fichiers.append(rel.as_posix())
     return sorted(fichiers)
-
-
-def _sources_du_carnet(chemin_absolu: Path) -> list[str] | None:
-    """Les sources des cellules CODE d'un carnet, ou None s'il est illisible.
-
-    Un carnet illisible est RENDE, pas lu comme un carnet vide : il compte
-    comme une racine sans import, et il est compte dans le rapport.
-    """
-    try:
-        donnees = json.loads(
-            chemin_absolu.read_text(encoding="utf-8", errors="replace")
-        )
-    except (OSError, ValueError):
-        return None
-    sources: list[str] = []
-    for cellule in donnees.get("cells", []):
-        if not isinstance(cellule, dict) or cellule.get("cell_type") != "code":
-            continue
-        src = cellule.get("source", "")
-        if isinstance(src, list):
-            src = "".join(src)
-        if isinstance(src, str):
-            sources.append(src)
-    return sources
-
-
-def _imports_de_sources(sources: list[str]) -> list[_Import]:
-    """Les imports d'un bloc de sources.
-
-    La forme exacte %matplotlib inline en tete est ignoree ; les syntaxes de
-    notebook non reconnues restent ignorees cellule par cellule. On ne
-    transforme pas le contenu d'une chaine ni d'une cellule shell.
-    """
-    imports: list[_Import] = []
-    for src in sources:
-        lignes = src.splitlines(keepends=True)
-        for i, ligne in enumerate(lignes):
-            texte = ligne.strip()
-            if not texte or texte.startswith("#"):
-                continue
-            if texte == "%matplotlib inline":
-                lignes[i] = "\n"
-            break
-        src = "".join(lignes)
-        try:
-            with warnings.catch_warnings():
-                # Les cellules de carnet contiennent des motifs (regex,
-                # chemins Windows) que le compilateur signale comme
-                # sequences d'echappement invalides : ce n'est pas un
-                # defaut du carnet, et le bruit masquerait la mesure.
-                warnings.simplefilter("ignore")
-                arbre = ast.parse(src)
-        except (SyntaxError, ValueError):
-            continue
-        for noeud in ast.walk(arbre):
-            if isinstance(noeud, ast.Import):
-                for alias in noeud.names:
-                    imports.append(_Import(0, alias.name, []))
-            elif isinstance(noeud, ast.ImportFrom):
-                imports.append(
-                    _Import(noeud.level or 0, noeud.module,
-                            [a.name for a in noeud.names])
-                )
-    return imports
 
 
 #: Les appels qui EXECUTENT ou CHARGENT du code (regle 4). Un litteral
@@ -442,9 +365,7 @@ def _chargements_de_sources(sources: list[str], ancres: list[str],
     for src in sources:
         litteraux: list[str] = []
         try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                arbre = ast.parse(src)
+            arbre = _arbre_python(src)
         except (SyntaxError, ValueError):
             # Une cellule a magic ne parse pas : `%run` est lu en texte.
             litteraux = [m.group(1) for m in _MAGIC_FICHIER.finditer(src)]
@@ -520,9 +441,7 @@ def _chargements_d_un_fichier(source: str, ancres: list[str],
     """
     trouves: list[str] = []
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            arbre = ast.parse(source)
+        arbre = _arbre_python(source)
     except (SyntaxError, ValueError):
         return trouves
     enveloppes = _enveloppes_de_chargeur(arbre, source)
@@ -639,7 +558,7 @@ def _imports_fichier(racine: Path, chemin: str) -> list[_Import]:
         src = (racine / chemin).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return []
-    return _imports_de_sources([src])
+    return _imports_de_sources([src], cellule_python=False)
 
 
 class _Index:
@@ -695,14 +614,14 @@ def analyser(racine: Path, series: str | None = None) -> dict:
             continue
         carnets_lis += 1
         ancres = _racines_import(carnet)
-        for imp in _imports_de_sources(sources):
-            for cible in _fichiers_atteints(imp, ancres, index, None):
-                racines.add(cible)
+        for source, cellule_python in sources:
+            for imp in _imports_de_sources([source], cellule_python=cellule_python):
+                racines.update(_fichiers_atteints(imp, ancres, index, None))
         # Regle 4 : les chargements par chemin litteral (`importlib`,
         # `subprocess`, `%run`) -- ce qu'aucun `import` ne dit. La regle
         # s'applique aux carnets, comme les imports : les modules atteints
         # entrent dans le meme BFS, et leurs propres imports suivent.
-        racines.update(_chargements_de_sources(sources, ancres, index))
+        racines.update(_chargements_de_sources([s for s, _ in sources], ancres, index))
 
     # --- 2. La TRANSITIVITE : les modules atteignables -------------------
     atteignables: set[str] = set(racines)
