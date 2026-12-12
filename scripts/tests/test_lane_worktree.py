@@ -1,6 +1,7 @@
 """Tests d'intégration de l'attribution de lane à la création d'un worktree."""
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -37,9 +38,11 @@ def _repository(tmp_path: Path, *, tracked_owner: str | None = None) -> Path:
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "config", "user.name", "Worktree Test")
     _git(repo, "config", "user.email", "worktree-test@example.invalid")
+    shutil.copyfile(REPO_ROOT / ".gitignore", repo / ".gitignore")
     (repo / "tracked.txt").write_text("base\n", encoding="utf-8")
     if tracked_owner is not None:
         (repo / ".lane-owner").write_text(tracked_owner, encoding="utf-8")
+        _git(repo, "add", "-f", ".lane-owner")
     _git(repo, "add", ".")
     _git(repo, "commit", "-q", "-m", "initial")
     return repo
@@ -71,6 +74,7 @@ def test_add_creates_marker_read_by_both_worktree_organs(tmp_path: Path) -> None
     assert (target / ".lane-owner").read_text(encoding="utf-8") == (
         "myia-po-2026:CoursIA-3\n"
     )
+    assert _git(target, "check-ignore", "--no-index", ".lane-owner") == ".lane-owner"
     assert census_worktree_farm.read_lane_owner(str(target)) == "myia-po-2026:CoursIA-3"
     assert prune_merged_worktrees.read_lane_owner(str(target)) == (
         "myia-po-2026:CoursIA-3"
