@@ -32,6 +32,7 @@ vrais defauts. Voir #10996 pour le tri humain des 30.
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import binascii
 import json
@@ -123,6 +124,122 @@ class NotebookResult:
 
 def strip_imports(src: str) -> str:
     return IMPORT_LINE_RE.sub("", src)
+
+
+_AUDIO_PUBLISHERS = {"display_audio_bundle", "display_audio_file", "display_audio_array"}
+
+
+class _AudioPublisherCalls(ast.NodeVisitor):
+    """Suit les imports directs du cours entre cellules, dans l'ordre du carnet."""
+
+    def __init__(self):
+        self.names: dict[str, set[str]] = {}
+        self.calls: list[str] = []
+
+    def visit_ImportFrom(self, node):
+        from_helpers = node.level == 0 and node.module == "helpers.audio_helpers"
+        for alias in node.names:
+            name = alias.asname or alias.name
+            if from_helpers and alias.name in _AUDIO_PUBLISHERS:
+                self.names[name] = {alias.name}
+            else:
+                self.names.pop(name, None)
+
+    def visit_Import(self, node):
+        for alias in node.names:
+            self.names.pop(alias.asname or alias.name.partition(".")[0], None)
+
+    def visit_Assign(self, node):
+        self.visit(node.value)
+        for target in node.targets:
+            self.visit(target)
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.names.pop(node.id, None)
+
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name):
+            for name in sorted(self.names.get(node.func.id, ())):
+                if name not in self.calls:
+                    self.calls.append(name)
+        self.generic_visit(node)
+
+    def _visit_statements(self, statements):
+        for statement in statements:
+            self.visit(statement)
+
+    def visit_If(self, node):
+        self.visit(node.test)
+        if isinstance(node.test, ast.Constant):
+            self._visit_statements(node.body if node.test.value else node.orelse)
+            return
+        # Un repli conditionnel peut definir un homonyme si l'import a echoue.
+        # Les deux branches partent des memes noms et restent possibles.
+        before = self.names.copy()
+        self._visit_statements(node.body)
+        body = self.names
+        self.names = before
+        self._visit_statements(node.orelse)
+        for alias, names in body.items():
+            self.names[alias] = self.names.get(alias, set()) | names
+
+    def visit_arg(self, node):
+        self.names.pop(node.arg, None)
+
+    def _visit_local_scope(self, node):
+        outer = self.names
+        self.names = outer.copy()
+        self.generic_visit(node)
+        self.names = outer
+
+    visit_Lambda = _visit_local_scope
+
+    def visit_FunctionDef(self, node):
+        self.names.pop(node.name, None)
+        self._visit_local_scope(node)
+
+    visit_AsyncFunctionDef = visit_ClassDef = visit_FunctionDef
+
+    def _visit_comprehension(self, node):
+        # Chaque iterable est evalue avant de lier sa cible. Le resultat vient
+        # apres les clauses for/if, dans la portee propre a la comprehension.
+        outer = self.names
+        self.names = outer.copy()
+        for generator in node.generators:
+            self.visit(generator.iter)
+            self.visit(generator.target)
+            self._visit_statements(generator.ifs)
+        if isinstance(node, ast.DictComp):
+            self.visit(node.key)
+            self.visit(node.value)
+        else:
+            self.visit(node.elt)
+        self.names = outer
+
+    visit_ListComp = visit_SetComp = visit_DictComp = visit_GeneratorExp = _visit_comprehension
+
+
+def _audio_publisher_calls(sources: list[tuple[str, dict]], metadata: dict) -> list[str]:
+    kernel = metadata.get("kernelspec") or {}
+    language = (kernel.get("language") or (metadata.get("language_info") or {}).get("name")
+                or kernel.get("name") or "python")
+    visitor = _AudioPublisherCalls()
+    for source, config in sources:
+        cell_language = ((config.get("polyglot_notebook") or {}).get("kernelName")
+                         or (config.get("dotnet_interactive") or {}).get("language")
+                         or config.get("language") or language)
+        selector = re.match(r"\s*#!\s*([\w.-]+)", source)
+        if selector:
+            cell_language = selector.group(1)
+        if not str(cell_language).lower().startswith("python"):
+            continue
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue  # ex. magie Jupyter dans cette cellule
+        visitor.visit(tree)
+    return visitor.calls
 
 
 _MEDIA_MAGIC: tuple[tuple[bytes, str], ...] = (
@@ -230,9 +347,14 @@ def scan_notebook(nb_file: Path, repo: Path) -> NotebookResult:
         result.scan_error = f"{type(exc).__name__}: {exc}"
         return result
 
+    sources = []
     for cell in nb.get("cells", []):
         if cell.get("cell_type") != "code":
             continue
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        sources.append((str(source), cell.get("metadata") or {}))
         ec = cell.get("execution_count")
         if ec is None:
             result.noexec += 1
@@ -240,13 +362,7 @@ def scan_notebook(nb_file: Path, repo: Path) -> NotebookResult:
             if out.get("output_type") == "error":
                 result.errors += 1
 
-    sources = [
-        "".join(cell.get("source", [])) if isinstance(cell.get("source"), list)
-        else str(cell.get("source", ""))
-        for cell in nb.get("cells", [])
-        if cell.get("cell_type") == "code"
-    ]
-    joined = "\n".join(sources)
+    joined = "\n".join(source for source, _ in sources)
 
     # Predicat legacy : imports compris (angle mort 2 non corrige).
     result.legacy_primitive = bool(
@@ -260,6 +376,9 @@ def scan_notebook(nb_file: Path, repo: Path) -> NotebookResult:
         label = next((lbl for pat, lbl in CALL_LABELS if pat.lower() in text.lower()), text)
         if label not in result.primitive_calls:
             result.primitive_calls.append(label)
+
+    if "audio_helpers" in joined:
+        result.primitive_calls.extend(_audio_publisher_calls(sources, nb.get("metadata") or {}))
 
     result.data_uris, result.mimes_separated = _count_outputs(nb)
 
