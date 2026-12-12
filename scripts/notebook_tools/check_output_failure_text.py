@@ -1531,7 +1531,7 @@ def self_test(cwd=None):
         print("SKIP #14513 replay: c4b99a3ec4/c109cf4eb not in this clone")
     else:
         # Nom HISTORIQUE : le replay lit le carnet dans les commits c4b99a3ec4
-        # et c109cf4eb, anterieurs au renommage de #25845 -- le chemin d'aujourd'hui
+        # et 109cf4eb2, anterieurs au renommage de #25845 -- le chemin d'aujourd'hui
         # n'existerait pas dans ces arbres-la.
         nb_path = ("MyIA.AI.Notebooks/GenAI/PostTraining/"
                    "PT_11c_grpo_qwen17_rlvr.ipynb")
