@@ -2,7 +2,33 @@
 
 **Filtres** : poids ouverts · VRAM pic ≤ 24 GB (cible RTX 3090) · français natif ou multilingue · expressivité narrateur.
 
-**Statut** : veille **complète** c.815 (sub-agent haiku `a19c5213ede6a3ba3`, durée 117 s, 27 tool_uses, evidence-cited ([model-delegation.md](../../../../../../../.claude/rules/model-delegation.md)).
+**Statut** : veille **complète** c.815 (sub-agent haiku `a19c5213ede6a3ba3`, durée 117 s, 27 tool_uses, evidence-cited ([model-delegation.md](../../../../../../../.claude/rules/model-delegation.md)) · **rafraîchie le 2026-12-12** (lane `myia-po-2023:CoursIA-2`, voir « Rafraîchissement 2026-12-12 »).
+
+## Rafraîchissement 2026-12-12 — delta depuis c.815
+
+La veille c.815 reste la base ; ce que la re-veille ajoute, ce sont les modèles **sortis depuis** (VoxCPM2, avril 2026) et des **confirmations d'écart** sur des candidats déjà listés. Chaque fait ci-dessous est lu **en source primaire** (model card / dépôt officiel / API HuggingFace), pas dans un classement secondaire.
+
+### Candidats à ajouter
+
+| Modèle | Repo HF | Params | Langues (FR ?) | Licence | Sortie | Voice cloning | Notes |
+|---|---|---|---|---|---|---|---|
+| **VoxCPM2** | [openbmb/VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (code : [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM)) | **2B** (backbone MiniCPM-4) | **30 langues, FR listé** (français, allemand, italien, espagnol, portugais…) | **Apache-2.0** (code *et* poids) | **48 kHz** (entrée 16 kHz, sortie 48 kHz par super-résolution AudioVAE V2) | Oui (référence 16 kHz) + Voice Design (description NL) | Release **2026-04** ; **1 202 488 téléchargements**, 1 359 likes au relevé. Entraîné sur **2 M d'heures** de parole multilingue. **Seul candidat du tableau à sortir nativement au format exigé par l'issue (48 kHz)**. Réserve de la card : « performance varies across languages depending on training data availability ». |
+| **Ming-3.0-tts-0.5B** (Ant Group / inclusionAI) | [inclusionAI/Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | **0.5B** (backbone Qwen2.5-0.5B + tête DiT + tokeniseur audio + encodeur de locuteur) | **7 langues dont le FR** (zh, en, de, es, **fr**, ko, ja) | **MIT** | **44,1 kHz** | Oui (encodeur de locuteur) + Voice Design + contrôle paralinguistique | **18 267 téléchargements**, 259 likes. Contrôle **libre** (free-form) du débit, de l'émotion et des paramètres paralinguistiques — le plus paramétrable du tableau pour un rendu de narration long. Sortie 44,1 kHz : **conversion à 48 kHz nécessaire** (contrainte de l'issue). |
+
+### Écarts confirmés (la shortlist c.815 ne change pas, mais la preuve est plus nette)
+
+- **VibeVoice-Realtime-0.5B** ([microsoft/VibeVoice-Realtime-0.5B](https://huggingface.co/microsoft/VibeVoice-Realtime-0.5B), MIT) : la card liste bien le français parmi les **neuf langues supplémentaires** (de, fr, it, ja, ko, nl, pl, pt, es), mais elle précise dans la même section que le modèle « **is currently intended for English speech only; other languages may produce unpredictable results** ». Un anglais-first dont le français n'est qu'expérimental **ne convient pas** à une production audiobook française. → **écarté pour A0**.
+- **Breeze-TTS-2** ([BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2), 3B) : **n°1 des poids ouverts** sur le classement Artificial Analysis, mais **le français n'est pas supporté** (EN + CN) et la **licence des poids est non commerciale** (« BreezeBlue Research and Non-Commercial License » ; l'usage commercial ne vient que de l'hébergement payant, dont l'abonnement n'étend pas les droits du modèle auto-hébergé). → **écarté**, malgré sa place de tête.
+- **IndexTTS-2.5** (0.8B, release 2026-08-10) : langues documentées CN, EN, JA, ES, AR — **pas de français** ; licence « bilibili Model Use License ». → **confirme** l'écart d'`IndexTTS-2` déjà listé.
+- **Magpie TTS Multilingual** (NVIDIA, 357M) : 12 langues dont le FR, mais **pas de clonage de voix** (5 voix prédéfinies) et licence « NVIDIA Open Model License ». → **écarté pour A0** (l'issue demande du clone) ; candidat de repli pour un rendu à voix fixe.
+
+### Porte d'entrée du banc : bloquée, condition de reprise nommée
+
+Le **banc** (étape 2) n'est pas lancé : la porte disque du siège est **`no-growth`** (relevé 2026-12-12 10:31Z : D: **351,45 Gio libres / 18,86 %**, déficit 21 Gio). Le téléchargement de poids nouveaux est donc bloqué. **Condition de reprise** : porte disque ouverte (ou slot GPU dédié avec marge de croissance), puis un client par modèle (`clients/<modele>.py`), dans l'ordre de priorité `VoxCPM2` → `Qwen3-TTS-12Hz-1.7B` → `CosyVoice3-0.5B-2512` → `Zonos-v0.1-transformer` → `Ming-3.0-tts-0.5B`.
+
+### Ce que la re-veille change dans la recommandation
+
+La recommandation c.815 (CosyVoice3, Qwen3-TTS 1.7B, Zonos) tient : rien n'y est réfuté. `VoxCPM2` entre **en tête de banc** (seul 48 kHz natif, Apache-2.0, 30 langues dont le FR) et `Ming-3.0-tts-0.5B` entre **comme candidat à contrôle fin** (MIT, 0.5B, FR natif, contrôle paralinguistique libre). Le reste de la shortlist est inchangé.
 
 ## Modèles déjà mesurés dans le dépôt (références — pas de nouveau banc)
 
@@ -57,3 +83,5 @@
 ## Sources citées
 
 Toutes les URLs HuggingFace / GitHub sont vérifiées par le sub-agent. Données VRAM et params extraites des cards/model cards.
+
+**Sources du rafraîchissement 2026-12-12** (lecture directe, hors classement secondaire) : [openbmb/VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) · [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) (release 2026-04) · [inclusionAI/Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) · [microsoft/VibeVoice-Realtime-0.5B](https://huggingface.co/microsoft/VibeVoice-Realtime-0.5B) · [BreezeBlue/Breeze-TTS-2](https://huggingface.co/BreezeBlue/Breeze-TTS-2) · [microsoft/VibeVoice](https://github.com/microsoft/VibeVoice) · [index-tts/index-tts](https://github.com/index-tts/index-tts) (IndexTTS-2.5) · [artificialanalysis.ai/text-to-speech/leaderboard](https://artificialanalysis.ai/text-to-speech/leaderboard/provider-voice) (classement, cité pour Breeze-TTS-2 et Magpie uniquement). Téléchargements et likes : API publique `huggingface.co/api/models` au 2026-12-12.
