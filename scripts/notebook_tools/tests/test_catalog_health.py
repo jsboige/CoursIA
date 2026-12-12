@@ -46,6 +46,27 @@ def test_import_sans_sortie_ne_demote_pas():
     assert veredict == "READY"
 
 
+def test_banniere_de_repli_sans_cellule_effective_est_demote():
+    """Le repli masque par `if not effective: return READY` (reserve Hermes, #31740) :
+    un carnet sans cellule effective dont les sorties portent une banniere de repli
+    reste DEMO -- le scan passe avant le retour READY."""
+    nb = _notebook(_code("import numpy as np",
+                         outputs=[_stream("zsh: command not found: dotnet\n")]))
+    veredict, motifs = health.demonstrability(nb)
+    assert veredict == "DEMO"
+    assert "banniere de repli" in motifs[0]
+
+
+def test_chemin_machine_sans_cellule_effective_est_demote():
+    """Meme trou, classe MACHINE_PATH : un chemin machine dans les sorties d'un carnet
+    sans cellule effective reste DEMO apres le fix (#31740)."""
+    nb = _notebook(_code("import numpy as np",
+                         outputs=[_stream("voir /home/agent/CoursIA/x.ipynb\n")]))
+    veredict, motifs = health.demonstrability(nb)
+    assert veredict == "DEMO"
+    assert "chemin machine" in motifs[0]
+
+
 def test_cellule_non_executee_est_demote():
     nb = _notebook(_code("print(1 + 1)", execution_count=None))
     veredict, motifs = health.demonstrability(nb)

@@ -31,6 +31,7 @@ Usage :
     python scripts/notebook_tools/catalog_health.py --survey
     python scripts/notebook_tools/catalog_health.py --survey --json
     python scripts/notebook_tools/catalog_health.py --notebook <chemin.ipynb>
+    python scripts/notebook_tools/catalog_health.py --series <serie>
 """
 from __future__ import annotations
 
@@ -117,10 +118,24 @@ def demonstrability(
         return "BROKEN", ["aucune sortie, aucun service declare"]
 
     effective = catalog._effective_code_cells(code_cells)
+    # Le scan passe AVANT le retour READY de la branche `not effective` : une
+    # banniere de repli (TOOL_FAILURE), un repli DECLARE ou un chemin machine
+    # dans les sorties restent un carnet qui n'a pas fait la chose reelle, meme
+    # sans cellule effective -- et l'ancien ordre les masquait (reserve Hermes,
+    # #31740). Le scan lit toujours le carnet, pas les cellules derivees.
+    scan = failure_text.scan(notebook)
     if not effective:
+        if scan["TOOL_FAILURE"]:
+            cell, motif = scan["TOOL_FAILURE"][0]
+            return "DEMO", [f"banniere de repli en cellule {cell} : {motif.strip()[:80]}"]
+        if scan["DECLARED_FALLBACK"]:
+            cell, motif = scan["DECLARED_FALLBACK"][0]
+            return "DEMO", [f"repli declare en cellule {cell} : {motif.strip()[:80]}"]
+        if scan["MACHINE_PATH"]:
+            cell, motif = scan["MACHINE_PATH"][0]
+            return "DEMO", [f"chemin machine en cellule {cell} : {motif.strip()[:80]}"]
         return "READY", ["aucune cellule a sortie requise (imports, affectations, stubs C.1)"]
 
-    scan = failure_text.scan(notebook)
     if scan["TOOL_FAILURE"]:
         cell, motif = scan["TOOL_FAILURE"][0]
         return "DEMO", [f"banniere de repli en cellule {cell} : {motif.strip()[:80]}"]
