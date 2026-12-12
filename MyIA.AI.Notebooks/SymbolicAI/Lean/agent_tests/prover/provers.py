@@ -18,7 +18,7 @@ from agent_framework import ToolResultCompactionStrategy
 
 from .trace import TraceLogger
 from .state import ProofState, SorryContext, ProofPhase, PHASE_TRANSITIONS, TacticAttempt
-from .p4_final_verify import _evaluate_final_verify, _structural_proof_verdict
+from .p4_final_verify import _evaluate_final_verify, _structural_proof_verdict, _verdict_integrity_gate
 from .prover_gates import (
     REVERIFY_LEG_PRESERVE,
     REVERIFY_LEG_UNKNOWN,
@@ -1400,6 +1400,20 @@ class MultiAgentSorryProver:
             and final_build_ok
             and not is_worsened_unproven(final_sorry, original_sorry_count, proof_found)
         )
+        # #29828 (T1): the gates above each ask a narrower question than "is
+        # this verdict earned". Every theorem that lost a sorry must still be
+        # the same theorem -- same statement, same context above it, same
+        # elaborated type -- or the verdict is refused; a finding that
+        # establishes a fact about the file puts the entry content back.
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort)
@@ -2449,6 +2463,16 @@ class AutonomousProver:
             verified_tactic_count=verified_tactic_count,
             structurally_proved=structurally_proved,
         )
+        # #29828 (T1): same verdict-integrity gate as the multi-agent path.
+        if success:
+            integrity = _verdict_integrity_gate(
+                filepath, original_file_content, trace=self.trace)
+            if integrity.get("status") != "PROVED":
+                success = False
+                if integrity.get("restore"):
+                    Path(filepath).write_text(original_file_content, encoding="utf-8")
+                    final_sorry = original_sorry_count
+                    structural_progress_autonomous = False
         self.trace.end_session_span(success, f"{original_sorry_count}->{final_sorry}")
 
         # Persist outcome to cross-session history (best-effort, never raises)

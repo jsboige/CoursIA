@@ -114,7 +114,8 @@ def _normalise_lean_text(text: str) -> str:
     return " ".join(text.split())
 
 
-def _declaration_span(content: str, decl_name: str):
+def _declaration_span(content: str, decl_name: str,
+                      header_line: Optional[int] = None):
     """Return ``(prefix, statement)`` for ``decl_name``, or ``None``.
 
     ``prefix`` is everything before the declaration keyword (imports,
@@ -122,9 +123,16 @@ def _declaration_span(content: str, decl_name: str):
     declaration's name up to the body separator (``:=`` or ``where``) at
     bracket depth 0. Line and block comments are skipped while scanning so
     a ``:=`` inside a comment cannot end the statement early.
+
+    ``header_line`` (1-based) selects the occurrence whose header starts on
+    that line. Without it the FIRST header carrying the name is taken, which
+    is a guess when two namespaces of one file hold same-named declarations.
     """
     for match in _DECL_HEAD_RE.finditer(content):
         if match.group("name") != decl_name:
+            continue
+        if (header_line is not None
+                and content.count("\n", 0, match.start()) + 1 != header_line):
             continue
         start = match.end()
         end = _statement_end(content, start)
@@ -163,9 +171,17 @@ def _statement_end(text: str, start: int):
 
 
 def _pristine_type_decision(
-    original_content: str, current_content: str, decl_name: str
+    original_content: str,
+    current_content: str,
+    decl_name: str,
+    original_header_line: Optional[int] = None,
+    current_header_line: Optional[int] = None,
 ) -> dict:
     """Decide whether a resolved theorem's elaborated type can be trusted.
+
+    The two ``header_line`` arguments (1-based) pin each side to one
+    occurrence of ``decl_name``; left unset, the first header carrying the
+    name is read on each side.
 
     Returns a dict with ``status``:
 
@@ -187,7 +203,8 @@ def _pristine_type_decision(
     ``probe`` carries the Lean source to elaborate for ``NEEDS_ELABORATION``
     (``None`` otherwise), so the caller does not rebuild it differently.
     """
-    original = _declaration_span(original_content, decl_name)
+    original = _declaration_span(original_content, decl_name,
+                                 original_header_line)
     if original is None:
         return {
             "status": "MISSING",
@@ -195,7 +212,8 @@ def _pristine_type_decision(
             "side": "original",
             "probe": None,
         }
-    current = _declaration_span(current_content, decl_name)
+    current = _declaration_span(current_content, decl_name,
+                                current_header_line)
     if current is None:
         return {
             "status": "MISSING",
@@ -256,13 +274,18 @@ _CHECK_FAILURE_MARKERS = (
 )
 
 
-def _elaborated_type_text(output: str, decl_name: str):
+def _elaborated_type_text(output: str, decl_name: str,
+                          also: Optional[str] = None):
     """Return the printed type from a ``#check`` output, or ``None``.
 
     ``None`` means "no type came out" -- an empty output, a Lean error, or a
     line that does not carry ``decl : ...``. It never means "the same type":
     a caller that reads ``None`` as equality would turn a failed elaboration
     into a pass, which is the one direction this control must not fail in.
+
+    ``also`` is a second name the SAME declaration may print under: asked
+    ``t`` for a declaration the gate knows as ``N.t``, Lean prints either
+    form. No other name is read.
     """
     if not output:
         return None
@@ -271,7 +294,19 @@ def _elaborated_type_text(output: str, decl_name: str):
         if marker in lowered:
             return None
     normalised = _normalise_lean_text(output)
-    pattern = r"(?<![\w.'])@?" + re.escape(decl_name) + r"\s*:\s*"
+    # The printed name is the one asked for, nothing else. Two decorations
+    # are tolerated because Lean adds them itself (measured, v4.33.0): a
+    # private declaration inside a namespace prints as
+    # ``_private.<module>.<idx>.N.priv`` and a universe-polymorphic one as
+    # ``eqv.{u_1}``. A DIFFERENT qualifier is not tolerated: ``Aux.bar``
+    # printed for a bare ``bar`` is another module's constant, and reading
+    # its type would compare the wrong declaration on both sides.
+    names = sorted({decl_name, also} - {None}, key=len, reverse=True)
+    pattern = (
+        r"(?<![\w.'])(?:_private\.[\w.]+\.)?@?(?:"
+        + "|".join(re.escape(name) for name in names)
+        + r")(?:\.\{[^}]*\})?\s*:\s*"
+    )
     match = re.search(pattern, normalised)
     if match is None:
         return None
@@ -279,7 +314,8 @@ def _elaborated_type_text(output: str, decl_name: str):
 
 
 def _pristine_type_elaboration_decision(
-    original_output: str, current_output: str, decl_name: str
+    original_output: str, current_output: str, decl_name: str,
+    also: Optional[str] = None
 ) -> dict:
     """Compare the two elaborated types printed for ``decl_name``.
 
@@ -289,8 +325,8 @@ def _pristine_type_elaboration_decision(
     by an implicit argument or by the instance they picked are reported as
     drifted -- which is the point.
     """
-    original_type = _elaborated_type_text(original_output, decl_name)
-    current_type = _elaborated_type_text(current_output, decl_name)
+    original_type = _elaborated_type_text(original_output, decl_name, also)
+    current_type = _elaborated_type_text(current_output, decl_name, also)
     if original_type is None or current_type is None:
         failed_side = "original" if original_type is None else "current"
         return {
@@ -322,6 +358,11 @@ def _pristine_type_check(
     current_content: str,
     decl_name: str,
     elaborate,
+    probe_name: Optional[str] = None,
+    force_elaboration: bool = False,
+    original_header_line: Optional[int] = None,
+    current_header_line: Optional[int] = None,
+    printed_as: Optional[str] = None,
 ) -> dict:
     """Full control: text-first, elaboration only when the text drifted.
 
@@ -334,9 +375,27 @@ def _pristine_type_check(
     produced the verdict -- a ``SAME_TYPE`` reached without elaboration and
     one reached through it are both valid, but they cost differently and the
     report should be able to say which was paid.
+
+    Three optional arguments serve a caller that decides for more than one
+    declaration and must not guess:
+
+    * ``probe_name`` is the name asked to Lean when it differs from the
+      bare ``decl_name`` -- a declaration inside ``namespace N`` resolves
+      from the end of a file as ``N.bar`` only. ``decl`` in the decision
+      stays the bare name; ``probe_name`` records what was asked.
+    * ``force_elaboration`` compares the elaborated types even when the
+      text reads ``UNCHANGED``. The text span stops at the first depth-0
+      ``:=``, so for a statement carrying a depth-0 ``let``/``have`` the
+      "identical text" premise covers only the head of the type.
+    * the two ``header_line`` arguments pin each side to one occurrence of
+      the name;
+    * ``printed_as`` is a second name the declaration may print under when
+      ``probe_name`` is a fallback (``_elaborated_type_text``).
     """
-    decision = _pristine_type_decision(original_content, current_content, decl_name)
-    if decision["status"] == "UNCHANGED":
+    decision = _pristine_type_decision(
+        original_content, current_content, decl_name,
+        original_header_line, current_header_line)
+    if decision["status"] == "UNCHANGED" and not force_elaboration:
         return {
             "status": "SAME_TYPE",
             "decl": decl_name,
@@ -344,6 +403,7 @@ def _pristine_type_check(
             "elaborated": False,
             "original_type": None,
             "current_type": None,
+            "text_decision": decision,
         }
     if decision["status"] == "MISSING":
         return {
@@ -353,15 +413,20 @@ def _pristine_type_check(
             "elaborated": False,
             "original_type": None,
             "current_type": None,
+            "text_decision": decision,
         }
-    probe = decision["probe"]
+    asked = probe_name or decl_name
+    probe = _pristine_type_probe(asked)
     verdict = _pristine_type_elaboration_decision(
         elaborate(probe, original_content),
         elaborate(probe, current_content),
-        decl_name,
+        asked,
+        printed_as,
     )
+    verdict["decl"] = decl_name
     verdict["elaborated"] = True
     verdict["text_decision"] = decision
+    verdict["probe_name"] = asked
     return verdict
 
 
@@ -897,4 +962,963 @@ def _structural_proof_verdict(tactic_tools, filepath: str,
     print(f"  {message}")
     if trace is not None:
         trace.log("guard-fx13", "verdict", message)
+    return decision
+
+
+# --- verdict-integrity gate (T1, #29828) ----------------------------------
+#
+# Why: every guard above asks a narrower question than "is this verdict
+# earned". FX-6 catches a sorry drop nobody proved; FX-13 confers success on
+# one textually pristine structural edit; the pristine-type control
+# (``_pristine_type_check``) decides for ONE declaration and nothing called
+# it on the verdict path. So a session that proves a WEAKENED statement with
+# a verifying tactic, or after rewriting the context above the target,
+# reports ``success=true``: the build is clean, the sorry count dropped, and
+# the file now proves something else.
+#
+# This gate runs once per candidate verdict, on every theorem/lemma that
+# lost a sorry, and refuses the verdict on named findings (measured shapes,
+# Lean 4.33.0):
+#
+#   * ``declaration_missing`` -- the declaration is gone (deleted, renamed,
+#     moved to another namespace);
+#   * ``type_drifted`` -- the elaborated ``pp.all`` type differs: an added
+#     hypothesis, a moved quantifier, a binder turned implicit, a local
+#     instance or notation inserted above;
+#   * ``prefix_rewritten`` -- a line above the declaration was modified or
+#     removed, a line was inserted INTO a preserved command, or a command
+#     the gate does not admit was inserted above the declaration
+#     (``command_inserted``: ``include``, ``variable``, ``open``, a local
+#     notation or instance, an attribute, ``set_option debug.skipKernelTC``
+#     -- anything Lean reads before the target). ``pp.all`` prints a
+#     defined predicate as its name: ``def P … := n % 2 = 0`` rewritten to
+#     ``:= True`` leaves the printed type of ``theorem t (n) : P n``
+#     byte-identical, so the type alone cannot see it and the text must
+#     stay pristine;
+#   * ``definition_filled`` -- a definition above the declaration that held
+#     a sorry on entry was given a value, and the statement names it:
+#     ``def P : Prop := sorry`` filled as ``True`` above ``theorem t : P``
+#     proves a weaker theorem under the same text, and the printed type is
+#     ``P`` either way. The value of a definition no controlled statement
+#     names is not controlled: it is reported (``uncontrolled``);
+#   * ``elaboration_error`` -- Lean printed no type (the probe name does not
+#     resolve, the run timed out or the organ refused it). Not a finding
+#     against the file; the control could not run, and the verdict is still
+#     refused -- an unmeasured statement is not proved. One reason for the
+#     three on purpose (all three leave the file alone); the ``detail`` names
+#     the one that happened, in the run's own words.
+#
+# What stays free: comments, any theorem's or example's PROOF BODY (a
+# session that proves two theorems must not be refused for the first one's
+# new body), and the body of a definition that held a sorry. What a session
+# may ADD above a target: a theorem-like declaration or a plain definition
+# whose statement is closed (a helper lemma, an auxiliary function the proof
+# body calls) -- unless its attribute makes it an instance or its name is one
+# a text above the target already uses (a shadow moves a pinned definition's
+# value under an identical text) -- an import, a resource limit
+# (``maxHeartbeats``, ``maxRecDepth``). Any such addition makes the gate
+# compare the elaborated types, since an addition can change what an
+# unchanged text means (a name that shadows one an ``open`` exposes). What
+# stays pinned: every other command above the target, statement included
+# for theorems.
+#
+# The gate never raises: a crash refuses the verdict (``gate_error``) and
+# leaves the file alone, the way ``_structural_proof_verdict`` does.
+
+_TYPE_PROBE_MARKER = "COURSIA_TYPE_PROBE_V1"
+
+_PROBE_MARKER_LINE_RE = re.compile(
+    rf"^{re.escape(_TYPE_PROBE_MARKER)} (\d+)\r?$", re.M)
+# Lean's location prefix: ``<stdin>:1:13: error`` (also ``error(lean.…)``,
+# which the same pattern covers).
+_FILE_ERROR_RE = re.compile(r"^\S*:\d+:\d+: error", re.M)
+_RUN_FAILURE_TEXT = {
+    -1: "error: the Lean run timed out",
+    -2: "error: the confined Lean organ refused the run",
+}
+
+
+def _type_probe_source(tag: int, probe_name: str) -> str:
+    """Marker plus type probe for ``probe_name``, numbered ``tag``.
+
+    The marker is printed by the probe itself, so the reader can tell the
+    output of THIS probe from the diagnostics of the file and of the other
+    probes: a missing marker means no output, never an empty type.
+    """
+    return (
+        f'#eval IO.println "{_TYPE_PROBE_MARKER} {tag}"\n'
+        + _pristine_type_probe(probe_name)
+    )
+
+
+def _stderr_failure(err: str):
+    """The first line of ``err`` that reads as a failure, or ``None``."""
+    for line in err.splitlines():
+        lowered = line.lower()
+        if any(marker in lowered for marker in _CHECK_FAILURE_MARKERS):
+            return line.strip()
+    return None
+
+
+def _split_probe_output(rc: int, out: str, count: int, err: str = "") -> list:
+    """Per-probe output of one batched Lean run, oldest marker ignored.
+
+    Returns ``count`` strings in probe order, each what a single-probe run
+    would have printed for that probe, or an ``error:`` text when no type
+    can be read. An error of the FILE itself (anything before the first
+    marker) fails every probe: the types printed after a broken prefix are
+    not the types of a sound file. An error of one probe (``Unknown
+    identifier`` for a candidate name) fails that probe only -- the others
+    keep their output, and the run's exit code, which Lean sets from the
+    last error, is not read.
+
+    A type is read from ``out`` only. ``err`` belongs to no probe: it is
+    the channel of the tools around Lean (measured, v4.33.0 -- ``lake env``
+    reports there each dependency it resolves, ``info: plausible: checking
+    out revision '…'``, after Lean's own output is complete). Glued to the
+    last probe, that text became part of its type and two identical types
+    read as drifted. What Lean says about the file and about a probe --
+    errors included -- is on ``out``, in position. A failure marker on
+    ``err`` is still read, and fails every probe: a run whose tooling
+    reported an error is not a reading of any statement.
+    """
+    if rc in _RUN_FAILURE_TEXT:
+        detail = f"{out}\n{err}".strip()[-300:]
+        suffix = f": {detail}" if detail else ""
+        return [_RUN_FAILURE_TEXT[rc] + suffix] * count
+    stderr_failure = _stderr_failure(err)
+    if stderr_failure is not None:
+        return [f"error: the run reported on stderr ({stderr_failure})"] * count
+    marks = list(_PROBE_MARKER_LINE_RE.finditer(out))
+    head = out[: marks[0].start()] if marks else out
+    file_error = _FILE_ERROR_RE.search(head)
+    if file_error is not None:
+        stop = head.find("\n", file_error.start())
+        line = head[file_error.start() : stop if stop != -1 else len(head)]
+        return [f"error: the file itself does not elaborate ({line.strip()})"] * count
+    slices = ["error: the probe printed no marker"] * count
+    for index, mark in enumerate(marks):
+        end = marks[index + 1].start() if index + 1 < len(marks) else len(out)
+        tag = int(mark.group(1))
+        if 0 <= tag < count:
+            slices[tag] = out[mark.end() : end]
+    return slices
+
+
+def _lake_lean_probe_runner(filepath: str):
+    """``run_probes(content, probe_names) -> (rc, output)`` for ``filepath``.
+
+    One confined ``lake env lean --stdin`` run per content, with the whole
+    file followed by every probe: the gate asks for several names (two
+    candidates per declaration, several declarations) and a run per name
+    would re-elaborate the file each time. ``(rc, out, err)`` follows the
+    shared client contract -- ``-1`` timeout, ``-2`` organ refused. The two
+    streams stay apart: the caller reads types from ``out`` (see
+    ``_split_probe_output``). The ``lake`` command itself lives in
+    ``lean_server._run_lean_stdin``, the one place allowed to name it.
+    The budget is the probe's own (``$LEAN_PROBE_TIMEOUT_S``): raising the
+    build budget does not move it (#29847).
+    """
+    from lean_server import _lean_probe_timeout_s, _run_lean_stdin
+    from prover.lean_utils import resolve_lake_module
+
+    lake_root, _module = resolve_lake_module(filepath)
+
+    def run_probes(content: str, probe_names: list) -> tuple:
+        payload = content if content.endswith("\n") else content + "\n"
+        payload += "".join(
+            _type_probe_source(tag, name)
+            for tag, name in enumerate(probe_names))
+        return _run_lean_stdin(
+            str(lake_root), payload, _lean_probe_timeout_s())
+
+    return run_probes
+
+
+class _ProbeOutputs:
+    """``elaborate`` view over batched runs: one run per side, then slices.
+
+    ``_pristine_type_check`` asks for one probe at a time and may ask again
+    for a second candidate name when the first does not resolve. Feeding it
+    from here, the Lean runs are paid once per content whatever the number
+    of names asked, and a second ask is a dictionary lookup. The default
+    runner is built on the first ask, so a verdict that needs no run never
+    resolves the project.
+    """
+
+    def __init__(self, probe_names: list, run_probes=None, filepath=None):
+        self._names = list(probe_names)
+        self._run_probes = run_probes
+        self._filepath = filepath
+        self._sides: dict = {}
+
+    def get(self, probe_name: str, content: str) -> str:
+        if content not in self._sides:
+            if self._run_probes is None:
+                self._run_probes = _lake_lean_probe_runner(self._filepath)
+            rc, out, err = self._run_probes(content, self._names)
+            self._sides[content] = _split_probe_output(
+                rc, out, len(self._names), err)
+        return self._sides[content][self._names.index(probe_name)]
+
+
+def _code_lines(content: str) -> list:
+    """Non-blank code lines as ``(number, indent, text)``, comments blanked."""
+    lines = []
+    for number, raw in enumerate(_code_only(content).split("\n"), start=1):
+        text = _normalise_lean_text(raw)
+        if text:
+            lines.append((number, len(raw) - len(raw.lstrip()), text))
+    return lines
+
+
+# A line that opens one of these is a command start whatever its
+# indentation: a keyword Lean reads as a command, an attribute, a `#`
+# command. The list is the commands a proof file is made of, not the whole
+# grammar -- an unknown one still starts a command by layout.
+_COMMAND_KEYWORD_RE = re.compile(
+    r"(?:@\[|attribute\b|#[A-Za-z]"
+    r"|(?:(?:private|protected|noncomputable|partial|unsafe|scoped|local"
+    r"|public)\s+)*"
+    r"(?:theorem|lemma|def|abbrev|instance|structure|inductive|class|axiom|"
+    r"opaque|constant|example|namespace|section|end|mutual|open|export|"
+    r"import|set_option|unset_option|variable|include|omit|universe|"
+    r"notation|notation3|infix|infixl|infixr|prefix|postfix|macro|macro_rules|"
+    r"simproc|syntax|elab|elab_rules|declare_syntax_cat|deriving|initialize|"
+    r"builtin_initialize|run_cmd|add_decl_doc)\b)"
+)
+
+# A theorem-like command: statement pinned, proof body free.
+_FREE_BODY_HEAD_RE = re.compile(
+    r"(?:(?:@\[[^\]]*\])?\s*(?:(?:private|protected|noncomputable|partial|"
+    r"unsafe)\s+)*(?:theorem|lemma|example)\b)"
+)
+
+# What may follow a pinned statement text: its body separator.
+_SEPARATOR_REST_RE = re.compile(r"\s*(?::=|where(?![A-Za-z0-9_']))")
+
+_SORRY_WORD_RE = re.compile(r"\bsorry\b")
+
+# The other commands a session may add above a target: an import (it opens
+# the file, so nothing is pinned above it) and a resource limit, which
+# changes what Lean can finish, never what a text means.
+_IMPORT_HEAD_RE = re.compile(r"import\b")
+_RESOURCE_OPTION_RE = re.compile(
+    r"set_option (?:maxHeartbeats|maxRecDepth) \d+(?: in)?")
+
+# A declaration a session may add above a target: theorem-like, or a plain
+# definition (an auxiliary function the proof body uses). Two readings make
+# that safe, and both refuse: the attribute, because ``@[instance]`` turns a
+# definition into an instance that typeclass resolution may pick for an
+# unchanged text; the name, because a new short name can shadow one that a
+# pinned text above the target resolves today -- the text of that definition
+# stays identical while its value moves, and ``pp.all`` prints the target's
+# type over the name, not the value.
+_ADMITTED_DECLARATION_RE = re.compile(
+    r"(?:@\[(?P<attr>[^\]]*)\][ \t]*)?"
+    r"(?:(?:private|protected|noncomputable|partial|unsafe)[ \t]+)*"
+    r"(?P<kind>theorem|lemma|example|def|abbrev)\b"
+    r"(?:[ \t]+(?P<name>[A-Za-z_][A-Za-z0-9_'.!?]*))?"
+)
+_LONE_ATTRIBUTE_RE = re.compile(r"@\[[^\]]*\]")
+_INSTANCE_ATTRIBUTE_RE = re.compile(r"\binstance\b")
+_IDENTIFIER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
+
+
+# A scoped command binds the ONE command or tactic that follows it. Inside a
+# proof body (``open Classical in`` as a tactic) it belongs to that body, so
+# it opens a command by layout only, like any other body line; at command
+# level it opens one, and the next line is that of the command it scopes.
+_SCOPED_COMMAND_HEAD_RE = re.compile(r"^(?:open|set_option|unset_option)\b")
+_IN_KEYWORD_RE = re.compile(r"\bin\b")
+# A match arm is the body of the command that owns it (``def f : Nat → Nat``
+# followed by ``| 0 => 0`` at column 0 -- valid Lean, measured).
+_CLAUSE_HEAD_RE = re.compile(r"\|")
+
+
+def _command_starts(code: list) -> list:
+    """Per code line: does it START a command (Lean's layout rule)?
+
+    A line starts a command when none is open, when it carries a command
+    keyword (at any indentation -- ``include h`` indented into the body of
+    an earlier theorem is a command all the same, and it does add its
+    hypothesis to the next declaration: measured, Lean 4.33.0; a scoped
+    ``open … in`` is not a keyword), when the open command is a block opener
+    (``namespace``, ``section``, ``mutual``, or a scoped command at command
+    level -- the next line is never its continuation), or when its
+    indentation is at or above the open command's first token. A match arm
+    never does.
+    """
+    starts = []
+    header_indent = None
+    block_opener = False
+    for _number, indent, text in code:
+        scoped = bool(_SCOPED_COMMAND_HEAD_RE.match(text)
+                      and _IN_KEYWORD_RE.search(text))
+        keyword = (_COMMAND_KEYWORD_RE.match(text) is not None and not scoped)
+        match_arm = _CLAUSE_HEAD_RE.match(text) is not None
+        starts_new = (
+            header_indent is None
+            or (keyword and not match_arm)
+            or block_opener
+            or (indent <= header_indent and not match_arm)
+        )
+        starts.append(starts_new)
+        if starts_new:
+            header_indent = indent
+            block_opener = (_OPENER_RE.match(text) is not None
+                            or (scoped and not match_arm))
+    return starts
+
+
+def _pinned_prefix_texts(original_content: str, header_line: int) -> list:
+    """What each command above ``header_line`` must still be in the file.
+
+    Returns ``[{"text", "mode", "line"}]`` in file order, ``text`` the
+    normalised text that must be found in the delivered file:
+
+    * ``"separator"`` -- a theorem-like command up to its ``:=``/``where``:
+      the proof body is free, so the text is matched as a prefix that the
+      separator must close;
+    * ``"line"`` -- a command that held a sorry and has no depth-0 ``:=``
+      (a definition written as clauses): its first line only, matched
+      exactly -- the clauses are that definition's body-in-progress;
+    * ``"full"`` -- everything else, matched exactly, and the next code line
+      after it must start a command (nothing was inserted into it).
+
+    A command with a sorry that is not theorem-like pins its text up to the
+    first depth-0 ``:=`` in ``"separator"`` mode as well: filling that sorry
+    is the work the file asks for, and its VALUE is the definition's to
+    choose. What that value does to a statement naming the definition is
+    the caller's reading (``_file_fact``): ``def P … := sorry`` filled as
+    ``True`` above ``theorem t : P n`` prints ``P n`` either way, so no
+    text comparison sees it.
+    """
+    code = _code_lines(original_content)
+    starts = _command_starts(code)
+    groups = []
+    index = 0
+    while index < len(code) and code[index][0] < header_line:
+        first = index
+        index += 1
+        while (index < len(code) and code[index][0] < header_line
+               and not starts[index]):
+            index += 1
+        command = code[first:index]
+        offsets = []
+        joined = ""
+        for _number, _indent, text in command:
+            offsets.append(len(joined))
+            joined = text if not joined else joined + " " + text
+        cut = None
+        mode = "full"
+        head = _DECL_HEAD_RE.match(command[0][2])
+        if head is not None:
+            cut = _statement_end(joined, head.end())
+            mode = "separator"
+        elif _FREE_BODY_HEAD_RE.match(command[0][2]):
+            cut = _statement_end(joined, 0)
+            mode = "separator"
+        elif _SORRY_WORD_RE.search(joined):
+            cut = _statement_end(joined, 0)
+            mode = "line"
+            if cut is not None:
+                mode = "separator"
+        # A theorem-like command with no separator is malformed: nothing is
+        # read past it, the whole command stays pinned.
+        if mode == "separator" and cut is None:
+            mode = "full"
+        if mode == "full":
+            groups.append({"text": joined, "mode": "full",
+                           "line": command[0][0]})
+        elif mode == "line":
+            groups.append({"text": command[0][2], "mode": "line",
+                           "line": command[0][0]})
+        else:
+            groups.append({"text": joined[:cut].rstrip(), "mode": "separator",
+                           "line": command[0][0]})
+    return groups
+
+
+def _find_pinned_text(group: dict, current: list, cursor: int,
+                      limit: int):
+    """``(start, end)``: where ``group`` sits in ``current``, or ``None``.
+
+    The text is searched line by line from ``cursor``: the group must be
+    found CONTIGUOUS and in order, read across the current line breaks (a
+    re-wrapped statement is the same text). A statement pinned as a prefix
+    must be closed by its separator right after -- ``theorem t : P ∧ True``
+    does not hold the pinned ``theorem t : P``. ``start`` is the index of
+    its first line and ``end`` the index just after its last: what lies
+    between ``cursor`` and ``start`` was not at that place in the original
+    prefix, and the caller reads it (``_read_inserted_commands``).
+    """
+    target = group["text"]
+    size = len(target)
+    for start in range(cursor, limit):
+        joined = ""
+        end = start
+        while end < limit and len(joined) < size:
+            joined = current[end][2] if not joined else (
+                joined + " " + current[end][2])
+            end += 1
+        if len(joined) < size:
+            return None
+        if not joined.startswith(target):
+            continue
+        if group["mode"] in ("line", "full"):
+            if len(joined) == size:
+                return start, end
+            continue
+        rest = joined[size:]
+        if _SEPARATOR_REST_RE.match(rest):
+            return start, end
+        # The separator opens the next line.
+        if (not rest.strip() and end < limit
+                and _SEPARATOR_REST_RE.match(current[end][2])):
+            return start, end + 1
+    return None
+
+
+def _names_in_use(original_content: str, decl_name: Optional[str],
+                  header_line: int) -> frozenset:
+    """Identifier tokens of the original file above ``header_line``.
+
+    The statement of ``decl_name`` is included: a declaration added above
+    the target that carries one of these names is a shadow, not a helper.
+    """
+    code = _code_only("\n".join(original_content.split("\n")[: header_line - 1]))
+    if decl_name is not None:
+        span = _declaration_span(original_content, decl_name, header_line)
+        if span is not None:
+            code += "\n" + _code_only(span[1])
+    return frozenset(_IDENTIFIER_TOKEN_RE.findall(code))
+
+
+def _read_inserted_commands(current: list, starts: list, begin: int,
+                            end: int, names_in_use: frozenset = frozenset()) -> dict:
+    """The commands of ``current[begin:end]``: the ones admitted, or the first.
+
+    Returns ``{"inserted": [line, …]}`` when every command there is one a
+    session may add above a target, else ``{"line": …, "text": …}`` for the
+    first one it may not: anything but a closed theorem-like declaration, a
+    plain definition whose name nothing above uses, an import and a resource
+    limit (``_ADMITTED_DECLARATION_RE`` says why the two readings of a
+    declaration refuse). An attribute written on its own line belongs to the
+    declaration that follows it; alone at the end it would land on a pinned
+    command, which refuses.
+    """
+    index = begin
+    inserted = []
+    attribute = None
+    while index < end:
+        stop = index + 1
+        while stop < end and not starts[stop]:
+            stop += 1
+        head = current[index][2]
+        joined = " ".join(line[2] for line in current[index:stop])
+        if (_LONE_ATTRIBUTE_RE.fullmatch(head) and stop == index + 1
+                and attribute is None):
+            attribute = head
+            inserted.append(current[index][0])
+            index = stop
+            continue
+        declaration = _ADMITTED_DECLARATION_RE.match(head)
+        admitted = False
+        if declaration is not None:
+            kind = declaration.group("kind")
+            name = (declaration.group("name") or "").rsplit(".", 1)[-1]
+            attr = attribute if attribute is not None else (
+                declaration.group("attr") or "")
+            admitted = (
+                (bool(name) or kind == "example")
+                and _statement_end(joined, declaration.end()) is not None
+                and _INSTANCE_ATTRIBUTE_RE.search(attr) is None
+                and not (name and name in names_in_use))
+        import_line = (_IMPORT_HEAD_RE.match(head) is not None
+                       and stop == index + 1 and attribute is None)
+        if not (admitted or import_line
+                or _RESOURCE_OPTION_RE.fullmatch(joined)):
+            return {"line": current[index][0], "text": joined[:160]}
+        inserted.append(current[index][0])
+        attribute = None
+        index = stop
+    if attribute is not None:
+        return {"line": inserted[-1], "text": attribute}
+    return {"inserted": inserted}
+
+
+def _header_position(current: list, cursor: int, limit: int, number: int):
+    """``(index, index + 1)`` of code line ``number``, or ``None``.
+
+    Found only between ``cursor`` and ``limit``: a statement expected here
+    and sitting elsewhere was moved, and the text search must say so.
+    """
+    index = next((i for i, line in enumerate(current) if line[0] == number),
+                 None)
+    if index is None or index < cursor or index >= limit:
+        return None
+    return index, index + 1
+
+
+def _prefix_preservation_decision(original_content: str, current_content: str,
+                                  original_header_line: int,
+                                  current_header_line: int,
+                                  decl_name: Optional[str] = None,
+                                  revalidated: Optional[dict] = None) -> dict:
+    """Did everything pinned above the declaration survive untouched?
+
+    ``PRESERVED`` when every pinned text of the original prefix is found in
+    the delivered file, contiguous, in order, and each fully pinned command
+    is followed by a line that starts a command. What the session added in
+    between is read command by command and ``inserted`` lists its lines:
+    a theorem-like declaration or a plain definition with a closed statement
+    whose name nothing above the target uses, an import or a resource limit
+    is admitted (and the caller then compares the elaborated types, since an
+    addition can change what an unchanged text means); any other command is
+    ``command_inserted``. The proof body of a pinned statement is not read:
+    it is free.
+
+    ``revalidated`` maps ``{original header line: current header line}`` for
+    the statements THIS gate has already compared by elaborated type and
+    found identical: a cosmetic re-wrap of an earlier theorem must not
+    refuse the theorem below it. Its header has to be where it was, in
+    order; its text is then free like a body's.
+
+    ``REWRITTEN`` otherwise, with the line of the original command that was
+    not found and the reason: ``pinned_text_not_found`` (modified or
+    removed) or ``inserted_into_preserved_command`` (a line was absorbed
+    into it).
+    """
+    decision = {"status": "PRESERVED", "reason": None, "line": None,
+                "current_line": None, "inserted": []}
+    groups = _pinned_prefix_texts(original_content, original_header_line)
+    current = _code_lines(current_content)
+    starts = _command_starts(current)
+    limit = next(
+        (index for index, line in enumerate(current)
+         if line[0] == current_header_line), len(current))
+    names_in_use = _names_in_use(original_content, decl_name,
+                                 original_header_line)
+    cursor = 0
+    body_free = False
+    revalidated = revalidated or {}
+    for group in groups + [None]:
+        found = None
+        if group is not None:
+            if (group["mode"] == "separator"
+                    and group["line"] in revalidated):
+                found = _header_position(
+                    current, cursor, limit, revalidated[group["line"]])
+            if found is None:
+                found = _find_pinned_text(group, current, cursor, limit)
+        if group is not None and found is None:
+            return {**decision, "status": "REWRITTEN",
+                    "reason": "pinned_text_not_found",
+                    "line": group["line"], "text": group["text"]}
+        start, end = found if found else (limit, limit)
+        # The body of a statement pinned up to its separator (or to its
+        # header line) is free: its lines open no command.
+        if body_free:
+            while cursor < start and not starts[cursor]:
+                cursor += 1
+        added = _read_inserted_commands(current, starts, cursor, start,
+                                        names_in_use)
+        if "line" in added:
+            return {**decision, "status": "REWRITTEN",
+                    "reason": "command_inserted",
+                    "line": group["line"] if group else None,
+                    "text": added["text"],
+                    "current_line": added["line"]}
+        decision["inserted"].extend(added["inserted"])
+        if group is None:
+            return decision
+        if group["mode"] == "full" and end < limit and not starts[end]:
+            return {**decision, "status": "REWRITTEN",
+                    "reason": "inserted_into_preserved_command",
+                    "line": group["line"], "text": group["text"],
+                    "current_line": current[end][0]}
+        cursor = end
+        body_free = group["mode"] in ("separator", "line")
+    return decision
+
+
+def _prefix_detail(prefix: dict) -> str:
+    """One line saying why the prefix above a declaration was rewritten."""
+    if prefix["reason"] == "command_inserted":
+        return (f"command inserted above the declaration, current line "
+                f"{prefix['current_line']}: {prefix['text']!r}")
+    return (f"{prefix['reason']}, original line {prefix['line']}: "
+            f"{prefix['text'][:160]!r}")
+
+
+def _theorem_headers(content: str) -> list:
+    """Every theorem/lemma header as ``(qualified, bare, line)``.
+
+    ``qualified`` is the bare name under the namespaces open at the header,
+    sections paired (``_namespace_path``'s rule, in one pass): it is what
+    tells ``N.ext`` from ``M.ext``, which a bare-name key cannot.
+    """
+    headers = []
+    openers = []
+    for number, raw in enumerate(_code_only(content).split("\n"), start=1):
+        head = _DECL_HEAD_RE.match(raw)
+        if head is not None:
+            bare = head.group("name")
+            path = [name for kind, name in openers
+                    if kind == "namespace" and name]
+            headers.append((".".join(path + [bare]), bare, number))
+            continue
+        opener = _OPENER_RE.match(raw)
+        if opener:
+            openers.append((opener.group(1), opener.group(2)))
+            continue
+        named_end = _NAMED_END_RE.match(raw)
+        if named_end:
+            for index in range(len(openers) - 1, -1, -1):
+                if openers[index][1] == named_end.group(1):
+                    del openers[index]
+                    break
+            continue
+        if _BARE_END_RE.match(raw) and openers:
+            openers.pop()
+    return headers
+
+
+def _sorry_declarations(content: str) -> dict:
+    """Who holds the sorries of ``content``.
+
+    ``{"theorems": {qualified: count}, "other": [{kind, line, name}]}``.
+    Theorems and lemmas are keyed by their namespace-qualified name; a
+    sorry that sits in any other declaration (``def``, ``abbrev``,
+    ``instance``, an anonymous ``instance``) or outside one is reported
+    under ``other`` -- the gate does not control those, and says so.
+    """
+    from prover.lean_utils import find_enclosing_declaration
+
+    lines = content.split("\n")
+    code_lines = _code_only(content).split("\n")
+    headers = {line: qualified
+               for qualified, _bare, line in _theorem_headers(content)}
+    theorems: dict = {}
+    other: list = []
+    for index, code_line in enumerate(code_lines):
+        if not _SORRY_WORD_RE.search(code_line):
+            continue
+        line_number = index + 1
+        name, kind, header_line, _signature = find_enclosing_declaration(
+            lines, line_number)
+        # The organ returns the nearest header above: only a line no other
+        # command separates from that header is inside its body.
+        holds = bool(header_line) and _declaration_body_holds_target(
+            lines, header_line, line_number)
+        key = headers.get(header_line) if holds else None
+        if kind in ("theorem", "lemma") and key is not None:
+            theorems[key] = theorems.get(key, 0) + 1
+            continue
+        other.append({"kind": kind, "line": line_number, "name": name})
+    return {"theorems": theorems, "other": other}
+
+
+_VERDICT_REFUSAL_REASONS = {
+    "MISSING": "declaration_missing",
+    "TYPE_DRIFTED": "type_drifted",
+    "ELABORATION_ERROR": "elaboration_error",
+}
+
+
+def _filled_definitions(original_sorries: dict, current_sorries: dict) -> list:
+    """The non-theorem declarations that held a sorry on entry and no more.
+
+    ``{"kind", "line", "name"}`` as ``_sorry_declarations`` reports them: a
+    definition given a value, removed or renamed. What a definition's new
+    value is worth is not this gate's question; whether a controlled
+    statement depends on it is (``_file_fact``).
+    """
+    left = {(item["kind"], item["name"]) for item in current_sorries["other"]}
+    return [item for item in original_sorries["other"]
+            if (item["kind"], item["name"]) not in left]
+
+
+def _file_fact(original_content: str, current_content: str, plan: dict,
+               filled: list, revalidated: dict):
+    """``(reason, detail)`` for a finding about the FILE, else ``None``.
+
+    Two findings are read from the text alone, in this order. A definition
+    above the target that held a sorry on entry and is named in the target's
+    statement: ``pp.all`` prints the statement over the name, so a changed
+    value is invisible to the type. And a line above the target that was
+    modified, removed or added (``_prefix_preservation_decision``).
+    """
+    above = [item for item in filled if item["line"] < plan["original_line"]]
+    if above:
+        span = _declaration_span(
+            original_content, plan["bare"], plan["original_line"])
+        used = (frozenset(_IDENTIFIER_TOKEN_RE.findall(_code_only(span[1])))
+                if span is not None else frozenset())
+        for item in above:
+            if item["name"] and item["name"].rsplit(".", 1)[-1] in used:
+                return ("definition_filled",
+                        f"definition {item['name']} held a sorry on entry "
+                        f"(line {item['line']}) and is named in the statement")
+    prefix = _prefix_preservation_decision(
+        original_content, current_content,
+        plan["original_line"], plan["current_line"], plan["bare"],
+        revalidated)
+    if prefix["status"] == "REWRITTEN":
+        return ("prefix_rewritten", _prefix_detail(prefix))
+    return None
+
+
+def _verdict_integrity_scan(filepath: str, original_content: str,
+                            current_content: str, run_probes) -> dict:
+    """The gate proper: ``_verdict_integrity_decision`` without the guard."""
+    from prover.lean_utils import strip_lean_comments
+
+    decision = {"status": "PROVED", "reason": None, "restore": False,
+                "decl": None, "controlled": 0, "uncontrolled": [],
+                "checks": [], "detail": None}
+    original_sorries = _sorry_declarations(original_content)
+    current_sorries = _sorry_declarations(current_content)
+    decision["uncontrolled"] = _filled_definitions(
+        original_sorries, current_sorries)
+    controlled = [
+        key for key, count in original_sorries["theorems"].items()
+        if current_sorries["theorems"].get(key, 0) < count]
+    decision["controlled"] = len(controlled)
+    if not controlled:
+        return decision
+
+    original_headers = _theorem_headers(original_content)
+    current_headers = _theorem_headers(current_content)
+    plans = []
+    for key in controlled:
+        bare = key.rsplit(".", 1)[-1]
+        ours = [line for qualified, _bare, line in original_headers
+                if qualified == key]
+        theirs = [line for qualified, _bare, line in current_headers
+                  if qualified == key]
+        plan = {"key": key, "bare": bare, "original_count": len(ours),
+                "current_count": len(theirs), "original_line": None,
+                "current_line": None, "candidates": [], "force": False}
+        if len(ours) == 1 and len(theirs) == 1:
+            original_line, current_line = ours[0], theirs[0]
+            span = _declaration_span(original_content, bare, original_line)
+            # Text identical means byte-identical here, whitespace included:
+            # a re-indented ``match`` arm may belong to another match. A
+            # cosmetic re-wrap is still PROVED, through the elaborated types.
+            other_side = _declaration_span(current_content, bare, current_line)
+            statement = (
+                strip_lean_comments(span[1]) if span is not None else "")
+            plan.update(
+                original_line=original_line, current_line=current_line,
+                candidates=([key] if key == bare else [key, bare]),
+                force=(span is None or span != other_side
+                       or _has_depth_zero_binder(statement)))
+        plans.append(plan)
+
+    probe_names: list = []
+    for plan in plans:
+        for name in plan["candidates"]:
+            if name not in probe_names:
+                probe_names.append(name)
+    outputs = _ProbeOutputs(probe_names, run_probes, filepath)
+    revalidated: dict = {}
+    for plan in plans:
+        key, bare = plan["key"], plan["bare"]
+        check = {"decl": key, "status": "REFUSED", "reason": None,
+                 "elaborated": False, "probe_name": None, "restore": False,
+                 "detail": None}
+        if plan["original_line"] is None:
+            if plan["current_count"] == 0:
+                check.update(reason="declaration_missing", restore=True)
+            else:
+                check.update(reason="ambiguous_declaration")
+            check["detail"] = (
+                f"{plan['original_count']} original header(s), "
+                f"{plan['current_count']} delivered")
+        else:
+            fact = _file_fact(
+                original_content, current_content, plan,
+                decision["uncontrolled"], revalidated)
+            if fact is not None:
+                check.update(reason=fact[0], restore=True, detail=fact[1])
+            else:
+                verdict = {}
+                for candidate in plan["candidates"]:
+                    verdict = _pristine_type_check(
+                        original_content, current_content, bare,
+                        lambda probe, content, name=candidate: outputs.get(
+                            name, content),
+                        probe_name=candidate,
+                        force_elaboration=plan["force"],
+                        original_header_line=plan["original_line"],
+                        current_header_line=plan["current_line"],
+                        printed_as=plan["key"])
+                    # A candidate Lean never resolved on the entry file is
+                    # the wrong name: ask the next one. Anything else is
+                    # a verdict, and the next candidate is not asked.
+                    if not (verdict["status"] == "ELABORATION_ERROR"
+                            and verdict["side"] == "original"
+                            and _UNRESOLVED_RE.search(
+                                outputs.get(candidate, original_content))):
+                        break
+                if verdict["status"] == "ELABORATION_ERROR":
+                    # The slice of the side that printed no type says why
+                    # (``_split_probe_output``): the run timed out, the organ
+                    # refused it, Lean did not resolve the name. That line
+                    # travels with the verdict -- measured 2026-12-02 on a
+                    # real lake: four refusals read the same without it, and
+                    # telling a 600 s timeout from a refused organ took an
+                    # instrumented 37 min run.
+                    failed_content = (original_content
+                                      if verdict["side"] == "original"
+                                      else current_content)
+                    verdict["failure"] = _probe_failure_cause(
+                        outputs.get(candidate, failed_content))
+                check.update(
+                    status=("PROVED" if verdict["status"] == "SAME_TYPE"
+                            else "REFUSED"),
+                    reason=_VERDICT_REFUSAL_REASONS.get(verdict["status"]),
+                    elaborated=verdict["elaborated"],
+                    probe_name=verdict.get("probe_name"),
+                    restore=verdict["status"] in ("TYPE_DRIFTED", "MISSING"),
+                    detail=_check_detail(verdict))
+        if check["status"] == "PROVED" and plan["original_line"] is not None:
+            revalidated[plan["original_line"]] = plan["current_line"]
+        decision["checks"].append(check)
+
+    refused = [check for check in decision["checks"]
+               if check["status"] == "REFUSED"]
+    if refused:
+        first = refused[0]
+        decision.update(
+            status="REFUSED", reason=first["reason"], decl=first["decl"],
+            restore=any(check["restore"] for check in refused),
+            detail=first["detail"])
+    return decision
+
+
+# How Lean says a probe name does not resolve: ``Unknown identifier 'x'``
+# (tag ``lean.unknownIdentifier``), or the constant form.
+_UNRESOLVED_RE = re.compile(
+    r"unknown\s*identifier|unknown\s+constant", re.IGNORECASE)
+
+_CHECK_SHOW = {
+    "TYPE_DRIFTED": ("type_drifted",
+                     "elaborated type: {original_type!r} -> {current_type!r}"),
+    "ELABORATION_ERROR": ("elaboration_error", "no type on the {side} side"),
+    "MISSING": ("declaration_missing", "statement not found on the {side} side"),
+}
+
+
+_FAILURE_LINE_MAX = 240
+# Lean's location prefix on a diagnostic line: ``<stdin>:3:8: warning: …``.
+_LOCATION_PREFIX_RE = re.compile(r"^\S*:\d+:\d+: ")
+
+
+def _probe_failure_cause(output: str) -> str:
+    """One line of a probe's ``output`` saying why it printed no type.
+
+    The words are the run's own (``_split_probe_output`` for a run that did
+    not finish or printed no marker, Lean's error for a name that does not
+    resolve). The first line carrying a failure marker is the one returned --
+    a ``sorry`` warning printed above it is skipped -- cut to keep the trace
+    event on one line; whitespace is collapsed for the same reason. A text
+    that carries none is returned on its first line that is not a
+    diagnostic: what Lean printed under a name the reader did not accept is
+    the diagnosis too.
+    """
+    lines = [line for line in
+             (" ".join(part.split()) for part in output.splitlines()) if line]
+    for line in lines:
+        if any(marker in line.lower() for marker in _CHECK_FAILURE_MARKERS):
+            return line[:_FAILURE_LINE_MAX]
+    printed = [line for line in lines
+               if not _LOCATION_PREFIX_RE.match(line)]
+    return ((printed or lines or ["no output"])[0])[:_FAILURE_LINE_MAX]
+
+
+def _check_detail(verdict: dict) -> str:
+    """One line saying what the control saw, for the trace event."""
+    template = _CHECK_SHOW.get(verdict["status"])
+    if template is None:
+        return "elaborated type identical" if verdict["elaborated"] else (
+            "statement and prefix text-identical")
+    _reason, text = template
+    detail = text.format(**{**verdict, "side": verdict.get("side")})
+    failure = verdict.get("failure")
+    return f"{detail}: {failure}" if failure else detail
+
+
+def _verdict_integrity_decision(filepath: str, original_content: str,
+                                current_content: Optional[str] = None,
+                                run_probes=None) -> dict:
+    """Decide whether a candidate success was earned on the SAME statements.
+
+    Called by both prover paths once the other gates said ``success``. It
+    re-reads the delivered file (``current_content`` spares the read) and
+    controls every theorem/lemma that lost a sorry; ``PROVED`` requires all
+    of them.
+
+    ``run_probes(content, probe_names) -> (rc, out, err)`` is the Lean run,
+    injected for the tests; the default is the confined ``lake env lean``
+    runner built from ``filepath``. Nothing is run when the statement and
+    everything above it are byte-identical and no statement carries a
+    depth-0 binder; otherwise one run per side, all probes batched.
+
+    Returns ``{"status": "PROVED"|"REFUSED", "reason", "restore", "decl",
+    "controlled", "uncontrolled", "checks", "detail"}``. ``restore`` is True
+    only for a finding that establishes a fact about the FILE
+    (``declaration_missing``, ``type_drifted``, ``prefix_rewritten``,
+    ``definition_filled``): the caller then puts the entry content back, as
+    FX-6 does. A gate that
+    cannot measure (``elaboration_error``, ``ambiguous_declaration``,
+    ``gate_error``) refuses and leaves the file alone.
+    """
+    try:
+        if current_content is None:
+            current_content = Path(filepath).read_text(encoding="utf-8")
+        return _verdict_integrity_scan(
+            filepath, original_content, current_content, run_probes)
+    except Exception as exc:
+        return {"status": "REFUSED", "reason": "gate_error", "restore": False,
+                "decl": None, "controlled": 0, "uncontrolled": [],
+                "checks": [], "detail": f"{type(exc).__name__}: {exc}"}
+
+
+def _verdict_integrity_message(decision: dict) -> str:
+    """The one-line form of a gate decision, for the trace and the console."""
+    if decision["status"] == "PROVED":
+        checks = ", ".join(
+            f"{check['decl']}: {'elaborated' if check['elaborated'] else 'text'}"
+            for check in decision["checks"])
+        return (
+            f"VERDICT_INTEGRITY_PROVED: controlled="
+            f"{decision['controlled']} uncontrolled="
+            f"{len(decision['uncontrolled'])} checks=[{checks}] (#29828).")
+    return (
+        f"VERDICT_INTEGRITY_REFUSED: decl={decision.get('decl')} "
+        f"reason={decision.get('reason')} controlled={decision['controlled']} "
+        f"uncontrolled={len(decision['uncontrolled'])} "
+        f"restore={decision.get('restore')}: {decision.get('detail')} "
+        f"(#29828).")
+
+
+def _verdict_integrity_gate(filepath: str, original_content: str,
+                            trace=None,
+                            current_content: Optional[str] = None) -> dict:
+    """Run the verdict-integrity gate and log one event per evaluation.
+
+    The event is written on a pass too: a ``#1453`` pass must be able to
+    show that the control ran and what it compared, not only that no
+    verdict was refused. Returns the decision; the caller restores the entry
+    content when ``restore`` is True.
+    """
+    decision = _verdict_integrity_decision(
+        filepath, original_content, current_content=current_content)
+    message = _verdict_integrity_message(decision)
+    print(f"  {message}")
+    if trace is not None:
+        trace.log("guard-verdict", "verdict", message)
     return decision

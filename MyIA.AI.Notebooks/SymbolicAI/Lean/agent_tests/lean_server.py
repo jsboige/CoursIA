@@ -117,6 +117,27 @@ def _organ_run(project: str, cmd_args: List[str], timeout: int,
     )
 
 
+def _run_lean_stdin(project: str, payload: str, timeout: float) -> Tuple[int, str, str]:
+    """Élabore ``payload`` par un seul ``lake env lean --stdin`` confiné.
+
+    Le texte passe par un fichier temporaire branché sur l'entrée standard
+    de l'organe (voir ``_organ_run``) ; le fichier est supprimé dans tous les
+    cas. Rend le contrat du client partagé ``(rc, out, err)`` : les deux flux
+    restent séparés, un appelant qui lit un type élaboré sur ``out`` ne reçoit
+    pas les journaux de Lake, qui passent sur stderr. ``timeout`` en secondes.
+    """
+    handle = tempfile.NamedTemporaryFile(
+        "w", delete=False, suffix=".lean", encoding="utf-8", newline="\n")
+    try:
+        with handle:
+            handle.write(payload)
+        return _organ_run(
+            project, ["lake", "env", "lean", "--stdin"],
+            int(timeout), stdin_file=handle.name)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+
+
 def _lake_build_timeout_s() -> float:
     """Wall-clock budget (seconds) for ONE ``lake build`` invocation (#18432).
 
@@ -128,6 +149,29 @@ def _lake_build_timeout_s() -> float:
     fails) fall back to the default.
     """
     raw = os.getenv("LEAN_LAKE_BUILD_TIMEOUT_S")
+    if raw is None:
+        return 600.0
+    try:
+        val = float(raw)
+    except ValueError:
+        return 600.0
+    if not math.isfinite(val) or val <= 0:
+        return 600.0
+    return val
+
+
+def _lean_probe_timeout_s() -> float:
+    """Wall-clock budget (seconds) for ONE ``lean --stdin`` type probe.
+
+    Distinct from ``_lake_build_timeout_s`` on purpose (#29847): a probe
+    elaborates a file, it does not compile a Lake target, and an operator
+    who raises the build budget for a heavy project must not silently raise
+    the cost of a verdict decision with it. Read from
+    ``$LEAN_PROBE_TIMEOUT_S`` at every call, same env-knob idiom and same
+    fail-closed parsing as the build budget (unparsable, non-positive or
+    non-finite values fall back to the 600 s default).
+    """
+    raw = os.getenv("LEAN_PROBE_TIMEOUT_S")
     if raw is None:
         return 600.0
     try:
