@@ -18,10 +18,10 @@
 # C# l'imprime en typographie francaise accentuee (<< refutee >> vs REFUTEE),
 # non comparable textuellement sans normalisation, cote declare ABSENT.
 - name: "Complexity-03f ReductionsTriangle-Lopsided"
-  family: InformationCalcul/Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-Rust.ipynb
+  family: SciencesCalcul/Informatique/Complexity
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03f-ReductionsTriangle-Lopsided-Rust.ipynb
   measures:
     - id: triple_instance_avec
       description: "Triple temoin de l'instance AVEC solution (deterministe sous le flux MT19937 partage)"

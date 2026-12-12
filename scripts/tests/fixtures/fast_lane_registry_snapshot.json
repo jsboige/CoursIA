@@ -1779,7 +1779,7 @@
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/galois_lean/Galois/M23Lean4Web.lean",
-    "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/data/alice_en.txt",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/geometry_lean/Geometry/FromFigureToEquation.lean"
    ],
    "blocking": true,

@@ -44,19 +44,19 @@
       "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
       "IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb"
     ],
-    "InformationCalcul/Complexity": [
-      "InformationCalcul/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
+    "SciencesCalcul/Informatique/Complexity": [
+      "SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
     ],
-    "InformationCalcul/Compression/Compression_lean": [
-      "InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
+    "SciencesCalcul/Informatique/Compression/Compression_lean": [
+      "SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
     ],
-    "InformationCalcul/Cryptography": [
-      "InformationCalcul/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
-      "InformationCalcul/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
+    "SciencesCalcul/Informatique/Cryptography": [
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
     ],
-    "InformationCalcul/InformationTheory": [
-      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
-      "InformationCalcul/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
+    "SciencesCalcul/Informatique/InformationTheory": [
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb"
     ],
     "ML/DataScienceWithAgents/02-ML-Cours": [
       "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",

@@ -22,7 +22,7 @@ L'organe mesure seulement : il ne claime rien, n'ouvre aucune issue et ne
 commente rien. Le claim reste celui de `check_lane_claim.py`, avant chaque grain.
 Un dossier de famille correspond a un composant de chemin sous
 `MyIA.AI.Notebooks/` (`Chaines` vise `Physique/Chaines`) ou a un prefixe de
-chemin relatif (`InformationCalcul/Compression`).
+chemin relatif (`SciencesCalcul/Informatique/Compression`).
 """
 from __future__ import annotations
 

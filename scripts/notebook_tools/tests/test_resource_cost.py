@@ -95,6 +95,27 @@ def test_sur_historique_coupe_la_date_de_creation_est_tue():
     assert out["authors"] == 2
 
 
+def test_un_historique_sans_classe_ne_decode_aucune_date():
+    """L'ORDRE d'evaluation d'avant l'extraction de la couche de decision
+    (#26364, tranche T7) : un historique absent, coupe ou non resolu rend son
+    verdict SANS decoder les dates. Decoder avant le retour leve sur une date
+    qui n'est pas une chaine, au lieu de rendre le verdict."""
+    cas = (
+        ({"revisions": 0, "history_truncated": False}, "ABSENT"),
+        ({"revisions": 2, "history_truncated": True}, "TRUNCATED"),
+        ({"revisions": 2, "history_truncated": False,
+          "history_unresolved_rename": True}, "UNRESOLVED_RENAME"),
+    )
+    for git_meta, histoire in cas:
+        # Des dates qui ne sont pas des chaines : le verdict ne les lit pas.
+        git_meta.update(first_commit=20240101, last_validation=20240601)
+        out = classify_creation_cost(git_meta)
+        assert out["class"] == "UNKNOWN", histoire
+        assert out["history"] == histoire
+        assert out["first_commit"] == ""
+        assert out["span_days"] is None
+
+
 def test_sur_historique_complet_la_classe_et_l_age_existent():
     out = classify_creation_cost({"revisions": 3, "authors": 1,
                                   "first_commit": "2026-01-01",
