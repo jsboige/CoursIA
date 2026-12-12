@@ -27,6 +27,7 @@ Run: python -m pytest scripts/notebook_tools/tests/test_slot_reservation_verdict
 from __future__ import annotations
 
 import ast
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -686,6 +687,80 @@ def test_le_verdict_de_l_organe_est_celui_du_module():
     """L'organe ne REDÉCIDE pas : il rend la main au module."""
     assert csr.verdict_for(A, {SLOT_X: [occ(C, csr.SOURCE_BASE)]}, set()) == (
         verdict.verdict_for(A, {SLOT_X: [occ(C, csr.SOURCE_BASE)]}, set()))
+
+
+def _recharger_organe_avec(source_module, tmp_path):
+    """Recharge l'organe avec un module de verdict SABOTÉ.
+
+    Le module saboté est chargé SOUS LE NOM que l'organe importe
+    (`slot_reservation_verdict`) : c'est par ce nom que l'organe le
+    trouve. Les modules d'origine sont restaurés à la fin, quoi qu'il
+    arrive.
+    """
+    noms = ("slot_reservation_verdict", "check_slot_reservation")
+    sauvegarde = {n: sys.modules.get(n) for n in noms}
+    try:
+        copie = tmp_path / "slot_reservation_verdict.py"
+        copie.write_text(source_module, encoding="utf-8")
+        spec = importlib.util.spec_from_file_location(
+            "slot_reservation_verdict", str(copie))
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["slot_reservation_verdict"] = module
+        spec.loader.exec_module(module)
+
+        spec_organe = importlib.util.spec_from_file_location(
+            "check_slot_reservation",
+            str(REPO_ROOT / "scripts" / "notebook_tools" / "check_slot_reservation.py"))
+        organe = importlib.util.module_from_spec(spec_organe)
+        sys.modules["check_slot_reservation"] = organe
+        spec_organe.loader.exec_module(organe)
+        return organe
+    finally:
+        for nom, ancien in sauvegarde.items():
+            if ancien is None:
+                sys.modules.pop(nom, None)
+            else:
+                sys.modules[nom] = ancien
+
+
+def test_le_verdict_de_l_organe_vient_reellement_du_module(tmp_path):
+    """Saboter le module change le verdict de l'organe : la délégation est RÉELLE.
+
+    Sans ce test, une copie de la décision traînée dans l'organe passerait
+    tous les autres tests -- ils sont purs, ils ne verraient pas la double
+    lecture. Le module saboté inverse la PRÉCÉDENCE : l'organe doit suivre.
+    """
+    source = MODULE_SOURCE.replace(
+        '    "taken_on_base",\n    "declared_reserved",\n)',
+        '    "declared_reserved",\n    "taken_on_base",\n)')
+    assert source != MODULE_SOURCE, "le sabotage ne trouve plus son ancre"
+    organe = _recharger_organe_avec(source, tmp_path)
+
+    occupants = {("MyIA.AI.Notebooks/X", "4.2"): [
+        organe.Occupant(C, organe.SOURCE_BASE, ""),
+        organe.Occupant("X/04-2", organe.SOURCE_DECLARED, "lane X"),
+    ]}
+    cible = "MyIA.AI.Notebooks/X/04-2-Alpha.ipynb"
+    assert csr.verdict_for(cible, occupants, set())["state"] == "taken_on_base"
+    assert organe.verdict_for(cible, occupants, set())["state"] == "declared_reserved"
+
+
+def test_le_module_sabotage_qui_plante_se_voit_dans_l_organe(tmp_path):
+    """Un module saboté qui PLANTE fait planter l'organe : c'est un écart.
+
+    Le harnais d'équivalence compte une exception comme une différence de
+    comportement ; ce test le montre sur l'organe lui-même.
+    """
+    source = MODULE_SOURCE.replace(
+        'SOURCE_OPEN_PRS: "reserved_by_open_pr",',
+        'SOURCE_OPEN_PRS: "reserved_by_open_pr_SABOTAGE",')
+    assert source != MODULE_SOURCE, "le sabotage ne trouve plus son ancre"
+    organe = _recharger_organe_avec(source, tmp_path)
+    occupants = {("MyIA.AI.Notebooks/X", "4.2"): [
+        organe.Occupant(C, organe.SOURCE_OPEN_PRS, "#1"),
+    ]}
+    with pytest.raises(ValueError):
+        organe.verdict_for("MyIA.AI.Notebooks/X/04-2-Alpha.ipynb", occupants, set())
 
 
 def test_le_module_ne_tient_aucun_etat_global():
