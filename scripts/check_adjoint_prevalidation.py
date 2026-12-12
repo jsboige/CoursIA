@@ -182,6 +182,15 @@ from frozen_campaigns import frozen_umbrella_exclusion  # noqa: E402
 # grossir (cliquet de taille ``scripts/ci/script_size_ceilings.d/``). Le
 # module ne parle a personne -- ni reseau, ni horloge, ni disque, ni journal :
 # l'organe garde la lecture, le module garde la decision.
+#
+# Le MEME module porte la DECISION de la PORTE PILE (le critere de sommet de
+# pile, sa corroboration par le contenu des commits, le partenaire
+# recursif, la forme des raisons nommees, la degradation ligne a ligne de
+# l'enumeration des PRs ouvertes) : la LECTURE de l'index pile et de git
+# reste a l'organe, qui INJECTE au module les deux MESURES dont la decision
+# a besoin (le patch-id d'un commit, le lien d'ancetre entre deux refs).
+# Une seule definition, deux consommateurs : l'organe et ses consommateurs
+# (la couche CLI, la file, le gate voisin merge_ready).
 try:
     import adjoint_prevalidation_queue
 except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
@@ -1003,39 +1012,14 @@ def refute_ready_b0(
 
 STACK_REF_PREFIX = "refs/remotes/prh/"
 STACK_FETCH_TRIES = 6
-# Sujets de re-declenchement : ils ne portent aucun contenu, et ne doivent pas,
-# a eux seuls, faire passer une PR pour un sommet de pile.
-STACK_NOISE_SUBJECTS = ("empty commit", "regenerer", "render-list")
 
 
-@dataclass
-class StackEntry:
-    """Ce qu'une PR ouverte apporte par rapport a `main`."""
-
-    number: int
-    ref: str
-    commits: list[str]
-    # sha -> sujet. Le sujet est ce qui s'apparie entre deux versions d'une PR
-    # rebatie ; le sha, lui, ne survit pas au rebase.
-    subjects: dict[str, str]
-    # #20641 -- SHA d'auteur (au-dela des fusions de rafraichissement de base
-    # prouvees content-free). Recouvre `ref` quand la tete est elle-meme le
-    # commit d'auteur, et un ancetre de `ref` quand un update-branch a
-    # prepende une fusion content-free depuis `main`.
-    author_ref: str = ""
-    # #23100 -- noms de branches lus dans la meme enumeration que `number`
-    # (aucun appel supplementaire). `head_name` = headRefName de la PR,
-    # `base_name` = base.ref. Portent l'exemption « partenaire enfant » de
-    # `_stack_partners` : vides (entrees construites hors enumeration, tests),
-    # l'exemption est INERTE et la porte garde son comportement d'avant --
-    # une mesure absente ne fabrique ni refus ni pass.
-    head_name: str = ""
-    base_name: str = ""
-    # #23100 (seconde moitie, 2026-11-11) -- etat de fusion de la PR, mesure
-    # par une passe GraphQL : "MERGEABLE", "CONFLICTING" ou "UNKNOWN".
-    # Vide = mesure absente : l'exemption qui s'appuie dessus reste INERTE
-    # (une mesure absente ne deroge a rien).
-    mergeable: str = ""
+# L'ENTREE de l'index pile (ce qu'une PR ouverte apporte par rapport a
+# `main`) est une FORME : elle vit dans le module pur de la file, qui la
+# relit -- une seule definition, deux consommateurs (l'organe et la porte
+# pile). Jamais une recopie : une copie divergerait en silence au premier
+# changement de forme.
+StackEntry = adjoint_prevalidation_queue.StackEntry
 
 
 def _git(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
@@ -1347,31 +1331,20 @@ def build_stack_index() -> tuple[dict[int, StackEntry] | None, list[str]]:
     # #23100 -- l'enumeration rend AUSSI headRefName et base.ref, dans le meme
     # appel (aucun cout supplementaire) : c'est ce qui permet a `_stack_partners`
     # de reconnaitre le partenaire ENFANT de la cible (sa base est la tete de la
-    # cible) et de ne pas bloquer le bas d'une vraie pile. Une ligne COURTE
-    # (champ absent, `[3]`) degrade en noms vides et l'exemption reste inerte.
-    # #23100 (reserve NanoClaw 2026-11-05) -- une ligne MALFORMEE (non-JSON :
-    # warning gh interleave, troncature) ne peut garder ni son numero ni ses
-    # noms, tout est dans le JSON : l'entree sort de la passe -- ni porte ni
-    # exemption pour cette PR seule. Le `json.loads` vivait avant sous le seul
-    # try ci-dessus : une ligne bruitee eteignait la porte STACK pour TOUTES
-    # les PRs du cycle. La degradation est desormais PAR LIGNE, et l'incident
-    # se DIT sans fabriquer de refus (fail-open, convention du docstring).
-    numbers: list[int] = []
-    names: dict[int, tuple[str, str]] = {}
-    node_ids: dict[int, str] = {}
-    malformed: list[str] = []
-    for line in lines:
-        try:
-            row = json.loads(line)
-            p = int(row[0])
-        except Exception as exc:  # noqa: BLE001 -- ligne isolee, pas la passe
-            malformed.append(f"ligne d'enumeration ignoree ({exc}) : {line[:60]!r}")
-            continue
-        numbers.append(p)
-        names[p] = (row[1] if len(row) > 1 else "", row[2] if len(row) > 2 else "")
-        # #23100 (seconde moitie) -- le node_id rend l'etat de fusion
-        # mesurable sans cout supplementaire (meme enumeration).
-        node_ids[p] = row[3] if len(row) > 3 else ""
+    # cible) et de ne pas bloquer le bas d'une vraie pile.
+    # La LECTURE de la ligne et sa DEGRADEE sont une DECISION : une ligne
+    # COURTE (champ absent) degrade en noms vides et l'exemption reste inerte ;
+    # une ligne MALFORMEE (non-JSON : warning gh interleave, troncature) ne
+    # peut garder ni son numero ni ses noms, l'entree sort de la passe -- ni
+    # porte ni exemption pour cette PR seule -- et l'incident se DIT sans
+    # fabriquer de refus (fail-open, convention du docstring). Tout cela vit
+    # dans le module pur de la file : l'organe garde l'appel reseau (l'enumeration
+    # elle-meme) et les mesures qui suivent.
+    enumeration = adjoint_prevalidation_queue.parse_open_pr_enumeration(lines)
+    numbers = enumeration.numbers
+    names = enumeration.names
+    node_ids = enumeration.node_ids
+    malformed = enumeration.incidents
     fetched, incidents = _fetch_pr_heads(numbers)
     if incidents:
         return None, malformed + incidents
@@ -1411,25 +1384,16 @@ def build_stack_index() -> tuple[dict[int, StackEntry] | None, list[str]]:
     # silencieusement dans le `by_head` de `_is_stack_descendant`, et le
     # gagnant depend de l'ordre (parallele) de l'index : l'incident rend la
     # collision OBSERVABLE, il ne change pas le verdict.
-    first_owner: dict[str, int] = {}
-    collisions: list[str] = []
-    for p in sorted(index):
-        head = index[p].head_name
-        if not head:
-            continue
-        if head in first_owner:
-            collisions.append(
-                f"head_name '{head}' porte par #{first_owner[head]} et #{p} : "
-                "collision dans les remontees de pile, le gagnant depend de "
-                "l'ordre de l'index"
-            )
-        else:
-            first_owner[head] = p
+    collisions = adjoint_prevalidation_queue.detect_head_collisions(index)
     return index, malformed + collisions
 
 
 def _subjects_of(entry: StackEntry) -> set[str]:
-    return set(entry.subjects.values())
+    """Les sujets des commits d'une entree, sans doublon.
+
+    La DECISION est dans le module pur de la file.
+    """
+    return adjoint_prevalidation_queue.subjects_of(entry)
 
 
 _PATCH_ID_CACHE: dict[str, str | None] = {}
@@ -1459,41 +1423,49 @@ def _patch_id(sha: str) -> str | None:
     return pid
 
 
+def _is_ancestor_ref(ancestor: str, descendant: str) -> bool:
+    """`ancestor` est-il un ancetre de `descendant` ? (mesure git)
+
+    L'organe garde la MESURE ; le module pur garde la DECISION.
+    """
+    return _git(
+        ["merge-base", "--is-ancestor", ancestor, descendant], check=False
+    ).returncode == 0
+
+
+def _stack_measures() -> adjoint_prevalidation_queue.StackMeasures:
+    """Les MESURES de la porte pile, lues par l'organe, resolues a l'appel.
+
+    Le module pur ne lit ni git ni le reseau : il CONSOMME ces deux mesures
+    -- le patch-id d'un commit et le lien d'ancetre entre deux refs --
+    injectees ici, resolues AU MOMENT DE L'APPEL : un test qui remplace une
+    mesure sur l'organe voit la decision suivre le remplacement.
+    """
+    return adjoint_prevalidation_queue.StackMeasures(
+        patch_id=_patch_id,
+        is_ancestor=_is_ancestor_ref,
+    )
+
+
 def _subjects_corroborated(
     mine: StackEntry, other: StackEntry, shared_subjects: set[str]
 ) -> bool:
     """Le repli par sujets est-il corrobore par le CONTENU des commits ?
 
-    Sujets partages seul = collision de titres, pas une pile : deux branches
-    independantes depuis ``main`` portent souvent le meme prefixe canonique
-    (« Fix: validation ... »). Un sujet ne compte que si AU MOINS une paire
-    de commits (un de chaque cote, meme sujet) partage le meme patch-id --
-    l'egalite qui survit au rebase. Un rebase a conflits resolu change le
-    patch : ce cas tres particulier n'est plus vu par la porte par sujets
-    (il est indiscernable d'une collision fortuite a ce niveau d'information
-    ; l'organe exact-head du dossier reste le filet). ``None`` (mesure
-    impossible) ne corrobore JAMAIS : echec de mesure => pas de blocage
-    fabrique.
+    La DECISION est dans le module pur de la file ; l'organe garde la
+    MESURE (le patch-id d'un commit, lu par git).
     """
-    other_by_subject: dict[str, list[str]] = {}
-    for sha, subject in other.subjects.items():
-        other_by_subject.setdefault(subject, []).append(sha)
-    for sha, subject in mine.subjects.items():
-        if subject not in shared_subjects:
-            continue
-        mine_pid = _patch_id(sha)
-        if mine_pid is None:
-            continue
-        for other_sha in other_by_subject.get(subject, []):
-            if _patch_id(other_sha) == mine_pid:
-                return True
-    return False
+    return adjoint_prevalidation_queue.subjects_corroborated(
+        mine, other, shared_subjects, measures=_stack_measures()
+    )
 
 
 def _is_stack_noise(subject: str) -> bool:
-    return subject.startswith("Merge ") or any(
-        token in subject for token in STACK_NOISE_SUBJECTS
-    )
+    """Le sujet porte-t-il du BRUIT (fusion, re-declenchement) ?
+
+    La DECISION est dans le module pur de la file.
+    """
+    return adjoint_prevalidation_queue.is_stack_noise(subject)
 
 
 def _pair_blocks(
@@ -1504,74 +1476,13 @@ def _pair_blocks(
     Predicat d'UNE paire, dans UN sens. ``_stack_partners`` l'applique dans
     les deux sens pour reconnaitre la fourche soeur reciproque (#23100,
     troisieme angle).
+
+    La DECISION est dans le module pur de la file ; l'organe garde les
+    MESURES (le patch-id d'un commit, le lien d'ancetre entre deux refs).
     """
-    if not entry.commits or not other.commits:
-        return False
-    mine = _subjects_of(entry)
-    # #23100 (seconde moitie, 2026-11-11) -- un partenaire qui NE PEUT
-    # PAS ATTERRIR ne doit pas bloquer la cible. Une PR soeur en conflit
-    # avec `main` (`mergeable == "CONFLICTING"`) sera rebassee par son
-    # porteur avant d'atterrir : exiger de la cible qu'elle attende
-    # cette PR-la rend la cible inmergeable par une PR qui n'a pas
-    # d'aliance -- c'est le titre de l'issue ("un fork de base commune
-    # dont la PR soeur ne peut pas atterrir"). Mesure absente
-    # ("UNKNOWN", passe GraphQL indisponible) : l'exemption est INERTE,
-    # la porte garde son comportement d'avant. Le controle negatif
-    # (une soeur rebassee et MERGEABLE reste bloquante) est preserve.
-    if other.mergeable == "CONFLICTING":
-        return False
-    if not set(entry.commits) & set(other.commits):
-        # #20263 -- un rebase reecrit les SHA : une intersection vide
-        # ne prouve PAS l'independance, elle est exactement la
-        # signature du sommet de pile rebati que la porte existe pour
-        # attraper. Repli sur les SUJETS partages (hors bruit), comme
-        # le contrat publie le promet : « par sujet, jamais par SHA ».
-        # #20263 ( controle negatif de l'adjoint, dossier c6105057753)
-        # -- un sujet partage seul ne prouve pas non plus la parente :
-        # deux branches INDEPENDANTES depuis main portent souvent le
-        # meme prefixe canonique, et la porte les appariait en BlocAGE
-        # mutuel. Le repli exige la corroboration de CONTENU : au moins
-        # un sujet partage dont les commits des deux cotes ont le MEME
-        # patch-id (egalite qui survit au rebase). Les controles aval
-        # (ancetre lineaire, apport reel) restent appliques.
-        shared = [
-            s for s in (mine & _subjects_of(other))
-            if not _is_stack_noise(s)
-        ]
-        if not shared:
-            return False
-        if not _subjects_corroborated(entry, other, set(shared)):
-            return False
-    # Bas de pile lineaire : la tete d'AUTEUR (au-dela d'un eventuel
-    # rafraichissement content-free, #20641) de `target` est un
-    # ancetre de celle de `other`, donc merger `target` d'abord est
-    # l'ordre correct. On utilise `author_ref`, pas `ref` : un
-    # `gh pr update-branch` content-free prepende une fusion de
-    # rafraichissement a `entry.ref` (et potentiellement a
-    # `other.ref`), et la comparer brute faisait croire a un
-    # sommet de pile la ou il y a un bas lineaire.
-    if _git(
-        ["merge-base", "--is-ancestor", entry.author_ref, other.author_ref], check=False
-    ).returncode == 0:
-        return False
-    # #23100 -- l'enfant retarde de la cible. Le partenaire a pour BASE
-    # la tete de la cible (ou la tete d'un descendant de la cible : la
-    # chaine suit les liens base -> head a travers l'index, des piles de
-    # trois existent -- instance fondatrice #19548 -> #19556 -> #19567).
-    # La cible est alors le BAS d'une vraie pile : la merger d'abord est
-    # l'ordre correct, l'enfant retombera par update-branch -- aucun
-    # « sommet de pile perime » a signaler. La fausse instance qui a
-    # fonde l'issue : #22811 basee sur la tete de #22741, enfant retarde
-    # (le parent a avance apres le fork), et la porte bloquait le seul
-    # merge executable de la paire. Noms absents (entrees construites
-    # hors enumeration) : l'exemption est inerte, comportement d'avant.
-    if _is_stack_descendant(other, entry, index):
-        return False
-    if not [
-        s for s in (_subjects_of(other) - mine) if not _is_stack_noise(s)
-    ]:
-        return False
-    return True
+    return adjoint_prevalidation_queue.pair_blocks(
+        entry, other, index, measures=_stack_measures()
+    )
 
 
 def _stack_partners(target: int, index: dict[int, StackEntry]) -> list[int]:
@@ -1579,35 +1490,13 @@ def _stack_partners(target: int, index: dict[int, StackEntry]) -> list[int]:
 
     Predicat unique, partage par la porte et par ``--stack-index`` : deux
     enonces du meme critere divergeraient au premier amendement.
+
+    La DECISION est dans le module pur de la file ; l'organe garde les
+    MESURES.
     """
-    entry = index.get(target)
-    if entry is None or not entry.commits:
-        return []
-    partners: list[int] = []
-    for number in sorted(index):
-        if number == target:
-            continue
-        other = index[number]
-        if not _pair_blocks(entry, other, index):
-            continue
-        # #23100 (troisieme angle, 2026-11-16) -- la fourche soeur
-        # RECIPROQUE. Deux PRs parties d'un meme commit non merge, dont
-        # chacune porte ensuite un travail propre absent de l'autre : le
-        # predicat tire dans les DEUX sens, chacune est le « sommet perime »
-        # de l'autre, et aucune ne peut jamais atterrir. Instance fondatrice :
-        # #26321 (SC-10) et #26323 (SC-11), forkees de `c2a6c7d54c3`,
-        # MERGEABLE toutes deux, skippees en boucle par merge_ready
-        # (`stack-top:26323` / `stack-top:26321`). Aucune des deux n'est la
-        # version anterieure de l'autre : l'ordre se tranche, il ne se
-        # deduit pas. La plus ANCIENNE (numero le plus bas) passe ; la plus
-        # recente reste bloquee par elle, et se libere des que la premiere
-        # a atterri (elle sort alors de l'index des PRs ouvertes). Le blocage
-        # a sens unique -- la soeur qui porte des corrections absentes ici,
-        # sans travail propre de notre cote -- reste inchange.
-        if target < number and _pair_blocks(other, entry, index):
-            continue
-        partners.append(number)
-    return partners
+    return adjoint_prevalidation_queue.stack_partners(
+        target, index, measures=_stack_measures()
+    )
 
 
 def _is_stack_descendant(
@@ -1619,60 +1508,22 @@ def _is_stack_descendant(
     piles, sans appel git) : chaque pas remonte d'une PR a celle qu'elle
     etend. Le filtre d'arret est le nom de tete de ``entry`` ; un cycle de
     noms (donnees incoherentes) s'eteint par la borne de visites.
+
+    La DECISION est dans le module pur de la file.
     """
-    if not other.base_name or not entry.head_name:
-        return False
-    by_head: dict[str, StackEntry] = {
-        e.head_name: e for e in index.values() if e.head_name
-    }
-    seen: set[str] = set()
-    current = other
-    while current.base_name and current.base_name not in seen:
-        if current.base_name == entry.head_name:
-            return True
-        seen.add(current.base_name)
-        parent = by_head.get(current.base_name)
-        if parent is None:
-            return False
-        current = parent
-    return False
+    return adjoint_prevalidation_queue.is_stack_descendant(other, entry, index)
 
 
 def stack_reasons(target: int, index: dict[int, StackEntry]) -> list[str]:
     """Cause nommee quand ``target`` est un sommet de pile perime.
 
-    ``target`` partage des commits avec une PR ouverte ``p`` qui en porte
-    d'autres, absents de ``target``, et sa tete n'est PAS un ancetre de celle
-    de ``p``. Deux cas :
-
-    - **bas de pile lineaire** (tete de ``target`` ancetre de celle de ``p``) :
-      merger ``target`` d'abord est l'ordre correct -- aucune raison, et c'est
-      le controle negatif qui distingue la porte d'un simple « deux PRs se
-      ressemblent » ;
-    - **partenaire enfant** (#23100) : ``p`` a pour base la tete de ``target``
-      ou celle d'un de ses descendants -- ``target`` est le bas d'une vraie
-      pile, la merger d'abord est l'ordre correct, aucune raison ;
-    - **sommet de pile** : ``p`` porte des corrections que ``target`` n'a pas.
-      Merger ``target`` d'abord ferait atterrir sur `main` la version
-      anterieure.
+    Le CRITERE (bas de pile lineaire, partenaire enfant, sommet de pile) et
+    la FORME des raisons sont dans le module pur de la file ; l'organe garde
+    les MESURES et le choix des partenaires.
     """
-    entry = index.get(target)
-    if entry is None:
-        return []
-    mine = _subjects_of(entry)
-    reasons: list[str] = []
-    for number in _stack_partners(target, index):
-        other = index[number]
-        shared = set(entry.commits) & set(other.commits)
-        missing = sorted(
-            s for s in (_subjects_of(other) - mine) if not _is_stack_noise(s)
-        )
-        reasons.append(
-            f"stack top: shares {len(shared)} commit(s) with OPEN #{number}, which "
-            f"carries {len(missing)} commit(s) absent here -- merging this one first "
-            f"would land the earlier version on main (e.g. {missing[0][:90]!r})"
-        )
-    return reasons
+    return adjoint_prevalidation_queue.stack_reason_lines(
+        target, index, _stack_partners(target, index)
+    )
 
 
 _STACK_INDEX_CACHE: dict[str, Any] = {"built": False, "index": None, "incidents": []}
