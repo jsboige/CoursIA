@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/nit_analyse.py",
+  "lines": 535,
+  "note": "Decision d analyse des reserves de B.0 (#26364, tranche T7, troisieme passage) : le module NEUF qui porte la COUCHE DE DECISION sortiee de l organe `scripts/check_unaddressed_nits.py` (les SIGNaux, la levee d une reserve, la FORME du verdict, les overrides ignores, les non-evalues). Il est PUR -- ni reseau, ni disque, ni horloge, ni journal -- et sa purete est prouvee sur son ARBRE SYNTAXTIQUE (`scripts/tests/test_nit_analyse.py`). Il n importe JAMAIS l organe (le cycle serait oriente vers l organe) et ne lit aucune globale : tout lui est passe dans un `Contexte` explicite (les faits de la PR, les surfaces deja mesurees, et les collaborateurs purs de l organe : patrons, bornes d auteur, predicats de portee). Couplage : l organe construit le contexte A CHAQUE ANALYSE (`_contexte_analyse`), donc les collaborateurs sont relus dans ses globales au moment de la construction -- les monkeypatchs des tests (`mod.classify`, `mod._override_scopes_reserve`) passent, et deux instances de l organe chargees dans un meme processus ne se croisent pas. Mesure : 535 lignes. Le plafond est la mesure."
+}
