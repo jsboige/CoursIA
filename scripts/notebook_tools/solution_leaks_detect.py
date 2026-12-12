@@ -1033,7 +1033,7 @@ def scan_cells(cells: list[dict], path: str) -> list[dict]:
             # test_identical_subnumber_still_duplicate pass when the suffix
             # comes from the grammar only.
             exercise_identifier = num
-            
+
             # Scope duplicate detection by parent header: two "Exercice N" under
             # different parent sections are NOT duplicates; two "Exercice N" under
             # the same parent ARE. Fixes FP where notebooks reset numbering in
