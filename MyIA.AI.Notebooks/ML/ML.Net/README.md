@@ -4,7 +4,7 @@
 series: ML-ML.Net
 pedagogical_count: 31
 breakdown: ML.Net=31
-maturity: BETA=29, DRAFT=2
+maturity: BETA=29, ALPHA=2
 -->
 
 [← ML (série parente)](../README.md) | [DataScienceWithAgents (Python) →](../DataScienceWithAgents/README.md) | [Probas/Infer.NET →](../../Probas/Infer/README.md)

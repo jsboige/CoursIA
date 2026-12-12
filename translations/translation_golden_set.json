@@ -1938,8 +1938,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "38c56524b9b292026b2424e9dba27eae47de91e6",
-   "sha1_en": "7176b33c6557052a1ab8b7caaf564d7da614fc09"
+   "sha1_fr": "b7df051ee41bcb6735b9e392d9d48662ff47e9f1",
+   "sha1_en": "ef059d47e3aa44e378ad7077a2ddaa4711fbe004"
   },
   {
    "kind": "lean",
@@ -1961,6 +1961,13 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/ExactCover_en.lean",
    "sha1_fr": "850e175952b7095581c45a6e3cb6196eac028516",
    "sha1_en": "e5e165654283cc51eb75c09e4d8ee30d1cf89c0e"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/NakedSets.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/NakedSets_en.lean",
+   "sha1_fr": "8f96782c6e891524b2a0a70fe1f7a28163baa463",
+   "sha1_en": "43df9ab83e6c6e02dfc3d5ba75acb44179e6300a"
   },
   {
    "kind": "lean",
@@ -3828,7 +3835,7 @@
  "counts": {
   "notebook": 29,
   "readme": 94,
-  "lean": 415
+  "lean": 416
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

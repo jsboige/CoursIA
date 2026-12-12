@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: IIT-ICT-Series
-pedagogical_count: 149
-breakdown: ICT-Series=149
-maturity: BETA=146, DRAFT=2, ALPHA=1
+pedagogical_count: 152
+breakdown: ICT-Series=152
+maturity: BETA=149, DRAFT=2, ALPHA=1
 -->
 
 [← IIT](../README.md) | [↑ Notebooks](../../README.md) | [→ Probas](../../Probas/README.md)
