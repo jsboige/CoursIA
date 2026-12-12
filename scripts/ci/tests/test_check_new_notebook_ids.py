@@ -126,14 +126,24 @@ def test_main_added_copy_duplicate_fails(tmp_path, monkeypatch, capsys):
 
 
 @pytest.mark.parametrize("quote_paths", ["true", "false"])
-@pytest.mark.parametrize("name", [
-    "Créateur de mail personnalisé.ipynb",
-    pytest.param('résumé\t"copie"\\303.ipynb', marks=pytest.mark.skipif(
-        os.name == "nt", reason="tabulation, guillemets et antislash dans un nom POSIX")),
-    pytest.param("note\nmultiligne.ipynb", marks=pytest.mark.skipif(
-        os.name == "nt", reason="saut de ligne dans un nom POSIX")),
+@pytest.mark.parametrize(("name", "champ_git_true", "champ_git_false"), [
+    ("Créateur de mail personnalisé.ipynb",
+     r'"MyIA.AI.Notebooks/S/Cr\303\251ateur de mail personnalis\303\251.ipynb"',
+     "MyIA.AI.Notebooks/S/Créateur de mail personnalisé.ipynb"),
+    pytest.param(
+        'résumé\t"copie"\\303.ipynb',
+        r'"MyIA.AI.Notebooks/S/r\303\251sum\303\251\t\"copie\"\\303.ipynb"',
+        r'"MyIA.AI.Notebooks/S/résumé\t\"copie\"\\303.ipynb"',
+        marks=pytest.mark.skipif(os.name == "nt", reason="tabulation, guillemets et antislash dans un nom POSIX"),
+    ),
+    pytest.param(
+        "note\nmultiligne.ipynb",
+        r'"MyIA.AI.Notebooks/S/note\nmultiligne.ipynb"',
+        r'"MyIA.AI.Notebooks/S/note\nmultiligne.ipynb"',
+        marks=pytest.mark.skipif(os.name == "nt", reason="saut de ligne dans un nom POSIX"),
+    ),
 ])
-def test_cli_sur_diff_git(tmp_path, quote_paths, name, monkeypatch):
+def test_cli_sur_diff_git(tmp_path, quote_paths, name, champ_git_true, champ_git_false, monkeypatch):
     monkeypatch.setenv("PYTHONIOENCODING", "utf-8")
 
     def git(*args):
@@ -152,7 +162,13 @@ def test_cli_sur_diff_git(tmp_path, quote_paths, name, monkeypatch):
     git("add", ".")
     git("commit", "-qm", "ajout")
 
-    diff = git("diff", "--name-status", "-M", base + "...HEAD", "--", "MyIA.AI.Notebooks/**/*.ipynb")
+    # Mesurer l’ajout par son chemin exact, même pour un nom contenant un séparateur.
+    ajout_git = git("diff", "-z", "--name-status", "-M", base + "...HEAD", "--", "MyIA.AI.Notebooks/**/*.ipynb")
+    assert ajout_git.split(b"\0") == [b"A", ajout.relative_to(tmp_path).as_posix().encode("utf-8"), b""]
+    # Le workflow transmet un diff en lignes. Le filtre recoupe ce témoin
+    # avec les chemins que le vrai dépôt attribue aux commits propres à la PR.
+    champ = champ_git_true if quote_paths == "true" else champ_git_false
+    diff = f"A\t{champ}\n".encode("utf-8")
     refs = ["--base", base, "--main-ref", base, "--head-ref", "HEAD"]
     ci = Path(guard.__file__).parent
     lignes = subprocess.check_output(
