@@ -1,0 +1,19 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 41db6d21baf2bcb5a5d0a11ef83f7d5086f9bae4
+csharp_sha: 5a9393a1e4a55d9adc6cc19c13fcf3425bfbca47
+content_python_sha: f1e4234480e1d20f9734f5b9b48c36ec76ab2d0ef72829e1111d9bd507912666
+content_csharp_sha: f23c7bc17d7f02abcfc3d5f4ae7fdefa5d66b715f53e965adf3675e11685534e
+rust_sha: 6994c3b09959f30dd338a3d45c89d37fdd6335d8
+content_rust_sha: 532f6cb909ac1fa579ce3da4fad9f825a6c112ce017e1c81f09fbf1f692fa3e9
+reason: La section 4.2 et l’exercice 3 distinguent un mur simple du double mur de
+  Stag Hunt. Pour les neuf choix de rangs adjacents, résoudre une égalité du double
+  mur laisse une égalité chez l’autre joueur. Les deux résolutions successives conduisent
+  aux mêmes quatre chambres strictes dans les deux ordres. Une énumération indépendante
+  des prolongements stricts confirme ce compte. Les exemples du §4.2 donnent deux,
+  quatre et deux chambres. Les trois gabarits acceptent une collection de sorties
+  pour chaque mur. Le texte imprimé des cellules 28 et 61 concorde dans les trois
+  éditions après normalisation des fins de ligne. Le registre de conformité valide
+  24 mesures, dont 14 sur les trois langages, et documente dix différences de rendu
+  du C#.
+audit_kind: manual
