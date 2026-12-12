@@ -70,7 +70,6 @@
     "scripts/notebook_tools/check_source_collapse.py",
     "scripts/notebook_tools/check_split_reading_cells.py",
     "scripts/notebook_tools/check_twin_index_collisions.py",
-    "scripts/notebook_tools/count_exercises.py",
     "scripts/notebook_tools/detect_markdown_rendering.py",
     "scripts/notebook_tools/detect_md_content_loss.py",
     "scripts/notebook_tools/detect_notebook_plan_loss.py",
