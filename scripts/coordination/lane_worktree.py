@@ -72,7 +72,16 @@ def main(argv: list[str] | None = None) -> int:
         return _refuse(f"le chemin existe déjà : {worktree_path}")
 
     marker_check = subprocess.run(
-        ["git", "ls-tree", "--name-only", args.ref, "--", ".lane-owner"],
+        [
+            "git",
+            "-c",
+            "core.quotePath=false",
+            "ls-tree",
+            "--name-only",
+            args.ref,
+            "--",
+            ".lane-owner",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
