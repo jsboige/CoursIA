@@ -371,13 +371,13 @@ def test_une_erreur_http_nomme_le_point_sans_le_jeton() -> None:
             requete.full_url, 403, "Forbidden", hdrs=None, fp=None
         )
 
-    api = archive.TrafficApi("jeton-secret", "jsboige/CoursIA", ouvreur=_refuse)
+    api = archive.TrafficApi("jeton-factice", "jsboige/CoursIA", ouvreur=_refuse)
     with pytest.raises(archive.ErreurApi) as capture:
         api.vues_par_jour()
     message = str(capture.value)
     assert "/traffic/views" in message
     assert "403" in message
-    assert "jeton-secret" not in message
+    assert "jeton-factice" not in message
 
 
 def test_un_horodatage_illisible_est_nomme() -> None:
@@ -403,7 +403,7 @@ def test_une_reponse_illisible_est_nommee() -> None:
 
         return _Bruit()
 
-    api = archive.TrafficApi("jeton-secret", "jsboige/CoursIA", ouvreur=_bruit)
+    api = archive.TrafficApi("jeton-factice", "jsboige/CoursIA", ouvreur=_bruit)
     with pytest.raises(archive.ErreurApi):
         api.vues_par_jour()
 
