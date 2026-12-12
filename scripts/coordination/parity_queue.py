@@ -22,7 +22,7 @@ L'organe mesure seulement : il ne claime rien, n'ouvre aucune issue et ne
 commente rien. Le claim reste celui de `check_lane_claim.py`, avant chaque grain.
 Un dossier de famille correspond a un composant de chemin sous
 `MyIA.AI.Notebooks/` (`Chaines` vise `Physique/Chaines`) ou a un prefixe de
-chemin relatif (`InformationCalcul/Compression`).
+chemin relatif (`SciencesCalcul/Informatique/Compression`).
 """
 from __future__ import annotations
 
@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.delivered_issues and args.offline:
         ap.error("--delivered-issues lit les issues : incompatible avec --offline")
 
-    files = subprocess.run(["git", "ls-files", f"{ROOT_DIR}/*.ipynb"], capture_output=True,
+    files = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", f"{ROOT_DIR}/*.ipynb"], capture_output=True,
                            text=True, encoding="utf-8").stdout.split("\n")
     files = [f for f in files if f]
     families = [t.strip() for t in args.families.split(",") if t.strip()]

@@ -5,6 +5,7 @@ import difflib
 import importlib.util
 import json
 import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,41 +13,26 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def _charger_verifier():
-    """Charge ``prover.verifier`` sans trainer la stack LLM (#29123).
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
 
-    ``prover/verifier.py`` tire ``LEAN_PROJECT_DIR`` de ``prover.config``, qui
-    importe ``agent_framework_openai`` au top-level : sur un runner CI nu,
-    l'import du module meurt a la COLLECTE -- le garde-fou de
-    ``tests/conftest.py`` ne reclasse que les ``ModuleNotFoundError`` survenus
-    dans un test ou une fixture, pas ceux de l'import du module de test.
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
 
-    On installe donc un ``prover.config`` minimal -- la seule constante
-    consommee par ``verifier.py``, avec la meme valeur que le vrai module --
-    le temps de l'import, puis on le retire : la session reste dans l'etat
-    d'un runner nu (les suites qui genuinely besoin de la stack LLM
-    continuent d'etre skippees par le conftest).
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
     """
-    try:
-        from prover import verifier
-        return verifier
-    except ModuleNotFoundError as exc:
-        if exc.name not in ("agent_framework", "agent_framework_openai"):
-            raise
-    import os
-    import types
-
-    config = types.ModuleType("prover.config")
-    config.LEAN_PROJECT_DIR = os.getenv("LEAN_PROJECT_DIR")
-    sys.modules["prover.config"] = config
-    try:
-        from prover import verifier
-        return verifier
-    finally:
-        del sys.modules["prover.config"]
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
 
 
-verifier_mod = _charger_verifier()
+from prover import prover_gates
 from prover.state import ProofState, SorryContext
 from prover.tools import TacticTools
 
@@ -54,9 +40,18 @@ from prover.tools import TacticTools
 def _fonctions():
     source = (ROOT / "prover" / "provers.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
-    noms = {"_ReverifyUnknown", "_reverify_compiles_clean", "_final_verify_is_false_negative", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_apply_refusal_leg", "_consume_reverify_tri_state"}
+    noms = {"_reverify_compiles_clean", "_normalized_diff_lines", "_write_verified_archive", "_write_unknown_scaffold_patch", "_trace_verdict_safe", "_archive_and_restore_unknown", "_unknown_outcome_message", "_apply_refusal_leg", "_consume_reverify_tri_state"}
     module = ast.Module(body=[n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in noms], type_ignores=[])
-    env = {"__name__": "prover.provers", "__package__": "prover", "Path": Path, "Optional": __import__("typing").Optional, "json": json, "base64": base64, "difflib": difflib, "_NOEOL_CANONICAL": "\\ No newline at end of file\n", "_NOEOL_SENTINEL_A": "\\1 No newline at end of file\n", "_NOEOL_SENTINEL_B": "\\2 No newline at end of file\n"}
+    env = {"__name__": "prover.provers", "__package__": "prover", "Path": Path, "Optional": __import__("typing").Optional, "json": json, "base64": base64, "difflib": difflib, "_NOEOL_CANONICAL": "\\ No newline at end of file\n", "_NOEOL_SENTINEL_A": "\\1 No newline at end of file\n", "_NOEOL_SENTINEL_B": "\\2 No newline at end of file\n",
+           # La couche de decision vit dans prover/prover_gates.py depuis
+           # l'extraction #26364 : le consommateur et sa classe d'etat
+           # sont injectes ici, sans la pile LLM.
+           "_ReverifyUnknown": prover_gates._ReverifyUnknown,
+           "_final_verify_is_false_negative": prover_gates._final_verify_is_false_negative,
+           "decide_reverify_leg": prover_gates.decide_reverify_leg,
+           "reverify_leg_verdict": prover_gates.reverify_leg_verdict,
+           "REVERIFY_LEG_PRESERVE": prover_gates.REVERIFY_LEG_PRESERVE,
+           "REVERIFY_LEG_UNKNOWN": prover_gates.REVERIFY_LEG_UNKNOWN}
     exec(compile(module, source, "exec"), env)
     return env
 
@@ -79,7 +74,7 @@ def test_refus_propage_et_archive_avant_restauration(tmp_path, monkeypatch, caps
     class FauxVerificateur:
         def verify_project_file(self, *args, **kwargs):
             return resultat
-    monkeypatch.setattr(verifier_mod, "get_verifier", lambda *a: FauxVerificateur())
+    _patch_verifier(monkeypatch, lambda *a: FauxVerificateur())
     monkeypatch.setattr(FauxVerificateur, "invalidate", lambda *a: None, raising=False)
     outils = TacticTools(ProofState(theorem_statement="t"), str(cible), SorryContext(filepath=str(cible), sorry_line=1, indentation=0, indent_str="", full_file=original))
     payload = json.loads(outils.compile())

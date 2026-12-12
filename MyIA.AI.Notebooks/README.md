@@ -10,9 +10,9 @@ Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répar
 
 <!-- CATALOG-STATUS
 series: ALL
-total: 2252
-breakdown: SymbolicAI=525, GenAI=357, GameTheory=241, Search=227, ML=166, IIT=136, QuantConnect=136, InformationCalcul=127, Probas=107, Physique=69, Sudoku=57, RL=56, NLP=21, cross-series=10, CaseStudies=9, SciencesCalcul=8
-maturity: BETA=2096, DRAFT=87, ALPHA=65, TEMPLATE=4
+total: 2395
+breakdown: SymbolicAI=545, GenAI=363, GameTheory=250, Search=235, ML=171, IIT=161, InformationCalcul=147, QuantConnect=138, Probas=115, SciencesCalcul=113, RL=59, Sudoku=57, NLP=21, CaseStudies=10, cross-series=10
+maturity: BETA=2216, DRAFT=97, ALPHA=78, TEMPLATE=4
 -->
 
 <sub>*Marqueur auto-régénéré quotidiennement par `.github/workflows/catalog-cron.yml` (file [`COURSE_CATALOG.generated.md`](../COURSE_CATALOG.generated.md) — source de vérité sur les volumes et la maturité). Toute PR qui modifierait ce bloc est signalée par `catalog-drift.yml` (read-only, catalog-pr-hygiene R1).*</sub>
@@ -41,8 +41,8 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 | **Search** | Réduire un espace de recherche exponentiel : algorithmes classiques, contraintes (CP-SAT), métaheuristiques, sur des applications réelles. | [Search](Search/README.md) |
 | **Probas** | Raisonner avec l'incertitude : les mêmes modèles bayésiens en Infer.NET **et** en PyMC, puis un arc décision jusqu'aux bandits et à Gittins. | [Probas](Probas/README.md) |
 | **Sudoku** | Un seul problème, toutes les méthodes — du backtracking aux réseaux de neurones — mesurées sur le même terrain. | [Sudoku](Sudoku/README.md) |
-| **Complexity** | Faire **tourner** les textes fondateurs de la complexité (machines comptées pas à pas, permanente, BosonSampling) et sonder Mathlib. | [Complexity](InformationCalcul/Complexity/README.md) |
-| **Information et calcul** | Le socle « mesurer, coder, compresser, protéger » : information, compression, signal, cryptographie. | [InformationCalcul](InformationCalcul/README.md) |
+| **Complexity** | Faire **tourner** les textes fondateurs de la complexité (machines comptées pas à pas, permanente, BosonSampling) et sonder Mathlib. | [Complexity](SciencesCalcul/Informatique/Complexity/README.md) |
+| **Information et calcul** | Le socle « mesurer, coder, compresser, protéger » : information, compression, signal, cryptographie. | [Informatique](SciencesCalcul/Informatique/README.md) |
 | **Physique** | Des modèles aux **calculs vérifiables** : lois de conservation, symétries, intégrales et information quantique, contrôlés par des voies de calcul indépendantes. | [Physique](SciencesCalcul/Physique/README.md) |
 | **NLP** | Du mot aux modèles du langage : étiquetage, n-grammes, CRF, grammaires probabilistes et représentations — sur CPU, sans clé d'API. | [NLP](NLP/README.md) |
 | **SciencesCalcul** | Passer d'une question scientifique à un calcul contrôlable : cinq portes (mathématiques, physique, biologie, information, droit). | [SciencesCalcul](SciencesCalcul/README.md) |
@@ -67,9 +67,9 @@ Ce hub se lit de trois façons — choisissez celle qui correspond à ce que vou
 
 **[Sudoku](Sudoku/README.md)** — Et si l'on prenait un seul problème et qu'on lui appliquait toutes les méthodes ? Backtracking, propagation de contraintes, Dancing Links, jusqu'aux réseaux de neurones (CNN et MLP comparés à budget de paramètres comparable) : le Sudoku sert de banc d'essai contrôlé où approches symboliques et neuronales se mesurent sur exactement le même terrain.
 
-**[Complexity](InformationCalcul/Complexity/README.md)** — Série d'hommage aux fondateurs et aux moments fondateurs de la théorie de la complexité : chaque notebook prend un texte fondateur et le **fait tourner** — machines de Turing construites pas à pas avec comptage exact des pas, algorithme online implémenté, permanente confrontée au déterminant en opérations comptées et chronos encadrés (le BosonSampling d'Aaronson–Arkhipov, avec la formule de Ryser réemployée du Sudoku) — puis sonde l'état de Mathlib : ce qui y existe, ce qui manque, et pourquoi.
+**[Complexity](SciencesCalcul/Informatique/Complexity/README.md)** — Série d'hommage aux fondateurs et aux moments fondateurs de la théorie de la complexité : chaque notebook prend un texte fondateur et le **fait tourner** — machines de Turing construites pas à pas avec comptage exact des pas, algorithme online implémenté, permanente confrontée au déterminant en opérations comptées et chronos encadrés (le BosonSampling d'Aaronson–Arkhipov, avec la formule de Ryser réemployée du Sudoku) — puis sonde l'état de Mathlib : ce qui y existe, ce qui manque, et pourquoi.
 
-**[Information et calcul](InformationCalcul/README.md)** — Le hub qui rassemble les séries sœurs qui nourrissent les séries d'IA : théorie de l'information et codage, compression, traitement du signal, cryptographie — et les séries Complexity et Compression, désormais rattachées au hub. C'est le socle théorique « mesurer, coder, compresser, protéger l'information » sur lequel repose le calcul. Modèle : [SymbolicAI](SymbolicAI/README.md).
+**[Information et calcul](SciencesCalcul/Informatique/README.md)** — Le hub qui rassemble les séries sœurs qui nourrissent les séries d'IA : théorie de l'information et codage, compression, traitement du signal, cryptographie — et les séries Complexity et Compression, désormais rattachées au hub. C'est le socle théorique « mesurer, coder, compresser, protéger l'information » sur lequel repose le calcul. Modèle : [SymbolicAI](SymbolicAI/README.md).
 
 **[Physique](SciencesCalcul/Physique/README.md)** — Des calculs dont on peut examiner les hypothèses, les références et les limites. La famille part de lois de conservation, de symétries, d'intégrales et d'états quantiques, et distingue explicitement ce qu'établissent une solution analytique, une identité symbolique, une simulation et la reproduction d'un résultat publié. Plusieurs carnets ont un jumeau C# — parfois Rust — qui refait le calcul sans bibliothèque externe : une seconde implémentation sans code commun, donc un contrôle de plus (cf. [SciencesCalcul/Physique/README.md](SciencesCalcul/Physique/README.md), section « Comment lire ce README »).
 
@@ -142,7 +142,7 @@ Sudoku
 Complexity
 └── (à plat) - hommages fondateurs exécutés : Hartmanis-Stearns (hiérarchie temps, machines comptées), conjectures online (secrétaire matroïdal, k-server), Aaronson-Arkhipov (permanente/BosonSampling, Ryser réemployé de Sudoku-15)
 
-InformationCalcul
+Informatique (sous SciencesCalcul/)
 ├── InformationTheory/ - Entropie, information mutuelle, codes correcteurs, réseaux
 ├── Compression/ - Compression sans perte, avec son lake Compression_lean
 ├── SignalProcessing/ - Domaine fréquentiel, convolution et filtrage, quantification
@@ -222,7 +222,7 @@ Le dépôt pratique **explicitement** la double culture IA : Python (PyTorch, Di
 | RL | ● | — | — | Stable-Baselines3 / Gym |
 | CaseStudies | ● | — | — | Projets interdisciplinaires |
 | IIT / ICT | ● | ◐ | — | PyPhi Python + Tweety C# (causalité commune) |
-| InformationCalcul | ● | ● | ◐ | Python et jumeaux C# ; `Compression_lean` et `busybeaver_lean` |
+| Informatique | ● | ● | ◐ | Python et jumeaux C# ; `Compression_lean` et `busybeaver_lean` |
 | Physique | ● | ● | — | Python et jumeaux C# ; un carnet Rust (`Constructeur`) |
 | NLP | ● | ● | — | La plupart des carnets Python ont leur jumeau C# |
 | SciencesCalcul | ● | ◐ | — | Python dominant ; C# sur une porte |

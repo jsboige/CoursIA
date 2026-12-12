@@ -87,6 +87,17 @@ jobs:
             # exactement la depense locale d'import que la liste ferme
             # (#26458).
             scripts/ci/matrix_legs.py
+            # #26364 (T7) : `pr_gate.py` importe desormais `pr_gate_wait`
+            # (la couche de decision de l'attente, sortie en module pur). Meme
+            # depense locale d'import que les deux entrees ci-dessus : sans ce
+            # fichier, l'organe sort « instrument incomplet » a chaque passe
+            # (#26458).
+            scripts/ci/pr_gate_wait.py
+            # #26364 (T7, second passage) : `pr_gate.py` importe aussi
+            # `pr_gate_main` (la couche de decision de `main`, sortie en module
+            # pur). Meme depense locale d'import : sans ce fichier, l'organe
+            # sort « instrument incomplet » a chaque passe (#26458).
+            scripts/ci/pr_gate_main.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

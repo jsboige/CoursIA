@@ -1,0 +1,15 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: d465b34c6987a55de984052f3d6d05d0c0994eba
+csharp_sha: 21fe4e0994d220acb45c6722dbcd506fd9622144
+content_python_sha: 25293e55127415c0e98977a0fd81c66e0c5206e873282f3e542166a648aad245
+content_csharp_sha: cb3142ed3c6675aa557c76f1fd892c3bd11cbbdaf0c62930424bd952b6f34bb9
+reason: 'Reponse aux six points de la revue NanoClaw 6251141085 sur le capstone C#
+  (#31221) : parenthese du collectif alignee sur la mesure de l''accretion (5 bras,
+  20 000 tirages, 20 graines), deux renvois a la section 6 repointes vers le terrain
+  permute de RL-04b, phrase du regret qualifiee (UCB monte, Greedy redescend), pied
+  Retour et suite ajoute, bloc metadata.papermill ecrit par un run papermill reel
+  sur .net-csharp natif, declaration de la paire remise a 21 cellules de code et 6
+  figures SVG avec les charges Python remesurees. Sorties identiques cellule a cellule
+  ; seules quatre cellules changent de source.'
+audit_kind: manual

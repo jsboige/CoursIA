@@ -925,6 +925,114 @@ def trouver_ancetre_session(depart: int | None = None,
     return None
 
 
+# --- le porteur muet : la session est-elle encore ecrite ? --------------------
+#
+# Un processus `claude.exe` VIVANT ne prouve pas qu'une session pilote encore
+# la lane : l'extension VS Code cree un processus par conversation et ne tue
+# pas les anciens. Le verrou designe alors un processus MUET, et la lane se
+# gele sans que personne d'autre ne la pilote (#30898).
+#
+# Le discriminant mesure dans le fil de l'issue : le transcript de la session
+# (`~/.claude/projects/<slug>/<session>.jsonl`), par sa DERNIERE ECRITURE.
+# Les deux autres candidats mesures sont ecartees par la mesure :
+#   - le processeur : les deux processus tournent au ralenti sous l'hote
+#     d'extensions (06/12, 18:51Z-19:13Z : +8,3 s et +10,8 s) -- il ne
+#     distingue pas ;
+#   - le hub : il ne repond que sur le poste qui sert, et un verrou ancien
+#     n'enregistre pas sa session -- l'indicateur n'est pas dans le depot.
+#
+# Mesures de cette machine (09/12) qui fixent la conception :
+#   - le transcript NE porte ni le PID, ni l'UUID de session dans son
+#     contenu ; le nom du fichier EST l'ID de session ;
+#   - la ligne de commande du porteur ne porte pas d'UUID non plus (mesure
+#     sur les 8 `claude.exe` de la machine) : l'attribution passe donc par le
+#     champ `session` du verrou, qui doit etre REMPLI a la prise ;
+#   - `CLAUDE_SESSION_ID` est vide sur ce poste, `CLAUDE_CODE_SESSION_ID`
+#     porte l'ID : sans le second, le verrou s'ecrit sans session et le
+#     diagnostic du muet devient impossible.
+
+#: Silence au-dela duquel une session est consideree residuelle. Le seuil est
+#: exprime en heures ; deux periodes de cron de lane (le seuil du geste
+#: provisoire de la decision c0276 du 06/12) tiennent dans cette valeur.
+SESSION_MUET_HEURES = 8.0
+
+#: Racine des transcripts de session du harnais.
+PROJETS_HARNESS = Path.home() / ".claude" / "projects"
+
+
+def slug_projet(root: Path) -> str:
+    """Slug du repertoire de transcripts associe a un chemin de projet.
+
+    Convention MESUREE sur les repertoires reels (`measure_autoloaded_harness.py`
+    : `d:\\Dev\\CoursIA-3` -> `d--Dev-CoursIA-3`) : tout caractere qui n'est ni
+    alphanumerique ni `-` devient `-`, le reste du chemin est conserve tel
+    quel. `abspath` et non `resolve()` : la lettre du lecteur garde sa casse
+    ecrite, `resolve()` la passerait en majuscule et le slug serait introuvable.
+    """
+    return re.sub(r"[^A-Za-z0-9-]", "-", os.path.abspath(str(root)))
+
+
+def _session_courante() -> str:
+    """L'ID de session du harnais, s'il est mesurable.
+
+    `CLAUDE_SESSION_ID` est la variable nommee par le verrou, mais elle est
+    VIDE sur ce poste (mesure du 09/12) ; `CLAUDE_CODE_SESSION_ID` porte
+    l'ID reel. Les deux sont lues : le verrou se remplit plutot que de rester
+    muet sur l'attribution.
+    """
+    for nom in ("CLAUDE_SESSION_ID", "CLAUDE_CODE_SESSION_ID"):
+        valeur = (os.environ.get(nom) or "").strip()
+        if valeur:
+            return valeur
+    return ""
+
+
+def _transcript(session_id: str, root: Path) -> Path | None:
+    """Le transcript d'une session, s'il existe.
+
+    Cherche dans le repertoire du projet courant, puis dans les autres
+    repertoires de `~/.claude/projects` : un worktree a son propre slug, et
+    le porteur d'une autre lane peut venir d'un checkout voisin.
+    """
+    if not session_id:
+        return None
+    nom = f"{session_id}.jsonl"
+    candidats = [PROJETS_HARNESS / slug_projet(root) / nom]
+    base = PROJETS_HARNESS
+    if base.is_dir():
+        candidats += [d / nom for d in sorted(base.iterdir()) if d.is_dir()]
+    for candidat in candidats:
+        if candidat.is_file():
+            return candidat
+    return None
+
+
+def _dernierecriture(path: Path) -> float | None:
+    """Epoch de la derniere ecriture d'un fichier, ou None si illisible."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return None
+
+
+def _session_muette(session_id: str, root: Path, maintenant: float) -> tuple[bool, float | None]:
+    """(muette, secondes de silence) pour une session.
+
+    Non mesurable = session muette NON prouvee : le verdict reste fail-closed
+    (rouge), jamais un vert par defaut. `muette` n'est vrai que sur une preuve :
+    le transcript existe et son derniere ecriture date de plus de
+    `SESSION_MUET_HEURES`.
+    """
+    transcript = _transcript(session_id, root)
+    if transcript is None:
+        return (False, None)
+    dernier = _dernierecriture(transcript)
+    if dernier is None:
+        return (False, None)
+    silence = max(0.0, maintenant - dernier)
+    return (silence > SESSION_MUET_HEURES * 3600.0, silence)
+
+
 def _lire_verrou(path: Path) -> dict:
     """Le verrou lu : dict lane -> entree ; illisible = absent (remplace plus tard)."""
     try:
@@ -948,16 +1056,43 @@ def _entree_verrou(pid: int, session_id: str, maintenant: float | None,
     _, creation = etat_pid(pid)
     debut = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(maintenant or time.time()))
     return {"pid": pid, "debut": debut, "debut_proc": creation,
-            "session": session_id or os.environ.get("CLAUDE_SESSION_ID", ""),
+            "session": session_id or _session_courante(),
             "proc": nom,
             "machine": os.environ.get("COMPUTERNAME")
             or os.environ.get("HOSTNAME") or ""}
+
+
+def _reprendre_verrou_residuel(path: Path, verrous: dict, lane: str, pid: int,
+                               session_id: str, maintenant: float | None,
+                               etat_pid, nom: str) -> Path | None:
+    """Reprise explicite du verrou d'une session RESIDUELLE.
+
+    Le geste provisoire de la decision c0276 : une COPIE du verrou est
+    ecrite avant toute modification (preuve de conservation), puis seule
+    l'entree de CETTE lane est remplacee par celle de la session qui
+    reprend. Les entrees des AUTRES lanes sont preservees.
+
+    Aucun processus n'est arrete : le porteur residuel reste vivant, il
+    ne pilote simplement plus la lane.
+    """
+    stamp = time.strftime("%Y%m%d%H%M%S", time.gmtime(maintenant or time.time()))
+    backup = path.parent / f"{path.name}.bak-{stamp}"
+    try:
+        backup.write_text(json.dumps(verrous, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+    except OSError:
+        return None  # sans copie verifiee, le verrou original reste intact
+    verrous[lane] = _entree_verrou(pid, session_id, maintenant, etat_pid, nom)
+    _ecrire_verrou(path, verrous)
+    return backup
 
 
 def check_lane_lock(root: Path, lane: str, pid: int | None = None,
                     session_id: str = "", maintenant: float | None = None,
                     etat_pid=pid_etat,
                     session_proc: Callable[[], tuple[int, str] | None] | None = None,
+                    table_proc: Callable[[], dict[int, tuple[int, str]]] | None = table_processus,
+                    reprendre: bool = False,
                     ) -> list[Check]:
     """Verrou de lane : un second processus VIVANT sous la meme lane, sur ce depot.
 
@@ -997,7 +1132,7 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
                 {"lane": lane, "mesurable": False},
             )]
         mon_pid, mon_nom = trouve
-    ma_session = session_id or os.environ.get("CLAUDE_SESSION_ID", "")
+    ma_session = session_id or _session_courante()
     path = root / LANE_LOCK_NAME
     verrous = _lire_verrou(path)
     entree = verrous.get(lane)
@@ -1009,7 +1144,20 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
         # heure que celui qui a pose le verrou -- le porteur est mort.
         reuse = (vivant and isinstance(creation, float) and isinstance(debut_proc, float)
                  and abs(creation - debut_proc) > 1.0)
-        if vivant and not reuse:
+        # Heure de creation illisible (handle refuse, erreur 5 -- un processus
+        # SYSTEM rend le PID d'un harnais mort) : `reuse` ne peut pas trancher.
+        # Second discriminateur, #31193 : le nom d'image. Le verrou porte celui
+        # du porteur (`proc`), la table des processus lit celui du PID vivant
+        # meme quand le handle est refuse. Deux noms lus et differents = le
+        # porteur est mort. Un nom illisible d'un cote ou de l'autre ne prouve
+        # rien et laisse le ROUGE (fail-closed, regle « insondable n'est pas mort »).
+        nom_vivant = ""
+        if vivant and creation is None and table_proc is not None:
+            nom_vivant = str((table_proc().get(autre) or ("", ""))[1] or "")
+        nom_porteur = str(entree.get("proc") or "")
+        autre_nom = (bool(nom_vivant) and bool(nom_porteur)
+                     and nom_vivant.lower() != nom_porteur.lower())
+        if vivant and not reuse and not autre_nom:
             sess_autre = str(entree.get("session") or "").strip()
             # Le PID compare deja les porteurs ; la session le dit explicitement
             # quand les deux cotes la connaissent (deux sessions, deux IDs).
@@ -1018,6 +1166,67 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             marque = (
                 f" -- la session enregistree '{sess_autre}' differe de la mienne "
                 f"'{ma_session}'" if double_session else "")
+            # #30898 : un processus VIVANT ne prouve pas qu'une session pilote
+            # encore la lane. Si le transcript du porteur est muet depuis
+            # plus de deux periodes du cron, le verrou designe une session
+            # RESIDUELLE : la lane n'est pas pilotee, et le ROUGE « une
+            # SECONDE session tourne » n'a pas d'issue. Le verdict devient
+            # AMBER, nomme, avec le geste provisoire ECRIT (decision c0276).
+            # Le verrou du porteur n'est PAS repris ni supprime : c'est la
+            # session qui reprend qui pose le sien, apres preuve.
+            muette, silence = _session_muette(sess_autre, root, maintenant or time.time())
+            if muette:
+                heures = (silence or 0.0) / 3600.0
+                if reprendre:
+                    # Geste provisoire de la decision c0276 : le verrou est
+                    # RECUPERE, pas supprime -- l'entree de la lane est retiree
+                    # et remplacee par celle de la session qui reprend. Une
+                    # copie de sauvegarde est ecrite AVANT, pour que la preuve
+                    # survive au geste.
+                    backup = _reprendre_verrou_residuel(
+                        path, verrous, lane, mon_pid, ma_session, maintenant,
+                        etat_pid, mon_nom)
+                    if backup is None:
+                        return [Check(
+                            "session-residuelle",
+                            AMBER,
+                            f"reprise refusee : copie de sauvegarde impossible ; "
+                            f"le verrou de la lane {lane} reste intact",
+                            "retablir l'ecriture dans le dossier du verrou, puis "
+                            "relancer la reprise explicite",
+                            {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                             "silence_h": round(heures, 2), "reprise": False,
+                             "sauvegarde": "echec", "verrou_intact": True},
+                        )]
+                    return [Check(
+                        "session-residuelle",
+                        AMBER,
+                        f"verrou repris sur option explicite : la session "
+                        f"'{sess_autre}' du processus {autre} est muette depuis "
+                        f"{heures:.1f} h (transcript non ecrit) -- le porteur "
+                        f"residuel ne pilote pas la lane ; l'entree precedente "
+                        f"est sauvegardee et remplacee par celle de cette session",
+                        "publier la preuve de ce geste sur le dashboard de la lane "
+                        "(transcript muet, un seul cron dans la session qui reprend)",
+                        {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                         "silence_h": round(heures, 2), "reprise": True},
+                    )]
+                return [Check(
+                    "session-residuelle",
+                    AMBER,
+                    f"le processus {autre}{nom_autre} (lane {lane}, demarre "
+                    f"{entree.get('debut') or '?'}) est VIVANT mais sa session "
+                    f"'{sess_autre}' est MUETTE depuis {heures:.1f} h (transcript "
+                    f"non ecrit) : le verrou designe une conversation VS Code "
+                    f"abandonnee, pas un second pilote",
+                    "geste provisoire (decision c0276) : prouver l'identite "
+                    "(transcript muet sur au moins deux periodes du cron de la "
+                    "lane, un seul cron dans la session qui reprend), puis "
+                    "reprendre le verrou sur cette session ; ce verdict n'edite "
+                    "rien tout seul et ne supprime aucun verrou",
+                    {"lane": lane, "autre_pid": autre, "session": sess_autre,
+                     "silence_h": round(heures, 2)},
+                )]
             return [Check(
                 "session-double",
                 RED,
@@ -1031,11 +1240,17 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             )]
         verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
         _ecrire_verrou(path, verrous)
+        if reuse:
+            raison = " (son numero a ete reutilise par un autre processus)"
+        elif autre_nom:
+            raison = (f" (son numero {autre} est porte par {nom_vivant}, pas par "
+                      f"{nom_porteur} ; heure de creation illisible)")
+        else:
+            raison = ""
         return [Check(
             "session-double",
             GREEN,
-            f"verrou repris : le processus precedent ({autre}) est mort"
-            + (" (son numero a ete reutilise par un autre processus)" if reuse else ""),
+            f"verrou repris : le processus precedent ({autre}) est mort" + raison,
             data={"lane": lane, "reprise": True},
         )]
     if isinstance(entree, dict) and autre == mon_pid:
@@ -1077,6 +1292,11 @@ def main(argv: list[str] | None = None) -> int:
                          "de lane (debut de cycle)")
     ap.add_argument("--session-id", default=None,
                     help="ID de session du harnais (defaut : $CLAUDE_SESSION_ID)")
+    ap.add_argument("--reprendre-verrou", action="store_true",
+                    help="reprise explicite du verrou d'une session RESIDUELLE "
+                         "(porteur vivant mais muet) : le geste provisoire de la "
+                         "decision c0276, qui ne s'applique qu'a ce verdict-la "
+                         "et jamais a un vrai doublon de session")
     args = ap.parse_args(argv)
 
     root = repo_root()
@@ -1085,7 +1305,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.lane:
         # Des le debut du cycle : un doublon vivant invalide tout ce qui suit.
         checks += check_lane_lock(root, args.lane,
-                                  session_id=args.session_id or "")
+                                  session_id=args.session_id or "",
+                                  reprendre=args.reprendre_verrou)
     checks += check_branch(root)
     checks += check_main_hostage(root)
     checks += check_organs(root)

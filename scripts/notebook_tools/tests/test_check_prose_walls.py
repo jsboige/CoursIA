@@ -104,5 +104,115 @@ def test_first_image_fraction_and_no_image(tmp_path):
     assert out["first_image_at_threshold"] == 1
 
 
+def test_strata_order_and_fenced_heading() -> None:
+    cells = [{"cell_type": "markdown", "source": "## Annexe A\n```\n## Introduction\n```\n## Introduction"}]
+    headings = cwp.strata(cells)
+    assert [h["kind"] for h in headings] == ["annexe", "principal"]
+    assert len(cwp.strata_inversions(headings)) == 1
+
+
+def test_delta_real_git(tmp_path: Path) -> None:
+    import subprocess
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout.strip()
+
+    git("init")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "Test")
+    _write_nb(tmp_path, "a.ipynb", [("markdown", "## Annexe A\n## Introduction")])
+    git("add", ".")
+    git("commit", "-m", "base")
+    base = git("rev-parse", "HEAD")
+    _write_nb(tmp_path, "a.ipynb", [("markdown", "## Introduction\n## Annexe A")])
+    git("add", ".")
+    git("commit", "-m", "head")
+    result = cwp.delta(tmp_path, base, "HEAD", 4000)
+    assert result["notebooks"][0]["change"]["inversions"] == -1
+    assert result["strata_regression"] is False
+    assert cwp.delta(tmp_path, "HEAD", "HEAD", 4000)["strata_regression"] is False
+    _write_nb(tmp_path, "a.ipynb", [("markdown", "## Annexe A\n## Introduction")])
+    git("add", ".")
+    git("commit", "-m", "regression")
+    result = cwp.delta(tmp_path, "HEAD~1", "HEAD", 4000)
+    assert result["strata_regression"] is True
+    assert result["notebooks"][0]["added_inversions"] == [
+        {"before": "Annexe A", "after": "Introduction", "count": 1}
+    ]
+
+
+def test_census_strata_and_unmarked(tmp_path: Path) -> None:
+    _write_nb(tmp_path, "inverted.ipynb", [("markdown", "## Annexe A\n## Introduction")])
+    _write_nb(tmp_path, "normal.ipynb", [("markdown", "## Introduction\n## Annexe A")])
+    _write_nb(tmp_path, "unknown.ipynb", [("markdown", "texte sans marqueur")])
+    result = _census(tmp_path)
+    assert result["strata_marked_notebooks"] == 2
+    assert result["strata_unmarked_notebooks"] == 1
+    assert result["strata_inversions"] == 1
+    assert result["strata_inverted_notebooks"] == ["inverted.ipynb"]
+
+
+def test_nested_results_are_not_principal() -> None:
+    cells = [{"cell_type": "markdown", "source": (
+        "## Approfondissement\n### Résultats\n#### Introduction\n"
+        "## Annexe A\n### Résultats\n## Introduction"
+    )}]
+    headings = cwp.strata(cells)
+    assert [h["kind"] for h in headings] == ["approfondissement", "annexe", "principal"]
+    assert len(cwp.strata_inversions(headings)) == 2
+
+
+def test_delta_cli_exit_codes(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                              capture_output=True, text=True,
+                              encoding="utf-8", errors="replace").stdout.strip()
+
+    git("init")
+    git("config", "user.email", "test@example.invalid")
+    git("config", "user.name", "Test")
+    tool = tmp_path / "scripts" / "notebook_tools" / "check_prose_walls.py"
+    tool.parent.mkdir(parents=True)
+    shutil.copyfile(Path(cwp.__file__), tool)
+    _write_nb(tmp_path, "a.ipynb", [("markdown", "## Introduction\n## Annexe A")])
+    git("add", ".")
+    git("commit", "-m", "base")
+    base = git("rev-parse", "HEAD")
+    _write_nb(tmp_path, "a.ipynb", [("markdown", "## Annexe A\n## Introduction")])
+    git("add", "a.ipynb")
+    git("commit", "-m", "regression")
+
+    def cli(base_ref: str, head_ref: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(tool), "--delta", "--base", base_ref,
+                               "--head", head_ref], cwd=tmp_path, capture_output=True,
+                              text=True, encoding="utf-8")
+
+    positive = cli(base, "HEAD")
+    assert positive.returncode == 1
+    assert json.loads(positive.stdout)["strata_regression"] is True
+    negative = cli("HEAD", "HEAD")
+    assert negative.returncode == 0
+    assert json.loads(negative.stdout)["strata_regression"] is False
+    error = cli("missing-ref", "HEAD")
+    assert error.returncode == 2
+    assert "delta non mesuré" in error.stderr
+
+
+def test_advisory_registration() -> None:
+    import yaml
+
+    path = Path(__file__).resolve().parents[2] / "ci/fast_lane_registry.d/tranche59.yaml"
+    guards = yaml.safe_load(path.read_text(encoding="utf-8"))["guards"]
+    guard = next(g for g in guards if g["name"] == "Prose strata delta advisory")
+    assert guard["blocking"] is False
+    assert guard["needs_base"] is True
+    assert "**/*.ipynb" in guard["paths"]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))

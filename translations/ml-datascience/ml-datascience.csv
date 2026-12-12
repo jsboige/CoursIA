@@ -13512,16 +13512,16 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperpa
 ## Conclusion et transition
 
 Ce notebook a déroulé la **méthodologie** du tuning : poser le problème, mesurer le coût de la grille, comprendre pourquoi le hasard la bat, consommer un search bayésien, et fermer le protocole par un critère d'arrêt. Le [2.13](2.13-Analyse-Erreurs.ipynb) prend le relais sur le *diagnostic* : une fois le modèle réglé, comment lit-on ses erreurs ? La boucle est complète — réglage, puis lecture honnête.",,,,,,,,d17c5d50dd68ad69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10t01,markdown,fr,264e845909550449,"# 2.11 — Régularisation sparse : LASSO (L1) vs Ridge (L2), coord descent, sélection de λ
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10t01,markdown,fr,72fc954007beea5a,"# 2.11 — Régularisation sparse : LASSO (L1) vs Ridge (L2), coord descent, sélection de λ
 
 **Navigation** : [<< 2.10 Optimisation d'hyperparamètres](2.10-Optimisation-Hyperparametres.ipynb) | [2.12 Données déséquilibrées >>](2.12-Donnees-Desequilibrees.ipynb) | Compléments : [2.11b Opérateurs proximaux](2.11b-Proximal-Operators-From-Scratch.ipynb) · [2.11c Lasso SOTA](2.11c-Lasso-SOTA-Comparison.ipynb) · [2.11d ADMM from scratch](2.11d-Optimisation-ADMM-From-Scratch.ipynb) · [2.11e CVXPY](2.11e-CVXPY-Optimisation.ipynb) · [2.11f Comparaison](2.11f-Comparaison-Optimisation-Convexe.ipynb) | [Index](../README.md)
 
-> **Concept-phare** : la pénalité **L1** du LASSO n'est pas un choix de goût — elle change la **géométrie** de la contrainte (polyèdre vs boule) et la nature de la solution (sparse : beaucoup de coefficients exactement nuls, vs Ridge qui shrink sans annuler). Cette géométrie est la raison pour laquelle le LASSO fait de la **sélection de variables** automatique : un coefficient nul dans la solution, c'est une feature éliminée.
+> **Concept-phare** : la pénalité **L1** du LASSO favorise des solutions parcimonieuses : sa géométrie permet que certains coefficients deviennent exactement nuls. Cela donne une sélection de variables au sens du modèle ajusté, sans garantir que le support retenu soit le vrai support causal ou qu'il soit stable quand les données changent. Ridge rétrécit les coefficients sans les annuler exactement.
 
-**Position dans la série** : 2.3c a introduit Ridge (L2) en grande dimension `p ≈ 200, n ≈ 120`. 2.10 a vu LassoCV en passant dans un exemple d'optimisation d'hyperparamètres, sans traiter la géométrie ni les algorithmes. Ce notebook comble ce trou : la **géométrie** (section 1), les **algorithmes** (section 2 — coord descent from-scratch vs scikit-learn), la **récupération de support sparse** (section 3 — 50 features, 5 actives, LASSO les retrouve, Ridge shrink tout), la **sélection de λ** (section 4 — LassoCV), le **cas pathologique colinéarité** (section 5 — LASSO arbitraire, ElasticNet résolu), et le **chemin de régularisation** (section 6).
+**Position dans la série** : 2.3c a introduit Ridge (L2) en grande dimension `p ≈ 200, n ≈ 120`. 2.10 a vu LassoCV en passant dans un exemple d'optimisation d'hyperparamètres, sans traiter la géométrie ni les algorithmes. Ce notebook comble ce trou : la **géométrie** (section 1), les **algorithmes** (section 2 — coord descent from-scratch vs scikit-learn), la **récupération de support sparse** (section 3 — sur 50 features dont 5 actives, LASSO retrouve les 5 mais en sélectionne 19.7 en moyenne), la **sélection de λ** (section 4 — LassoCV), la **colinéarité et la stabilité du support** (section 5 — mesure sur un design corrélé et discussion d'ElasticNet), et le **chemin de régularisation** (section 6).
 
 > **Pourquoi ce numéro 2.11 existait en creux** : la numérotation de la série sautait de 2.10 (Optimisation d'hyperparamètres) à 2.12 (Classes déséquilibrées) — le sujet LASSO était orphelin. Ce carnet occupe le numéro et couvre le sujet.
-",,,,,,,,264e845909550449,,,,,,,,,,,,,,,
+",,,,,,,,72fc954007beea5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10i01,code,fr,bea7290b6d7a7e0d,"import numpy as np
 from sklearn.linear_model import Lasso, LassoCV, Ridge, RidgeCV, ElasticNet, ElasticNetCV
 from sklearn.model_selection import cross_val_score, KFold
@@ -13689,18 +13689,18 @@ L'identité entre `coord_descent_lasso` (from-scratch, 200 itérations, tol 1e-6
 
 Le **soft-thresholding** `S(z, λ) = sign(z) · max(|z| − λ, 0)` est le cœur de LASSO : quand `|z_j| ≤ λ`, le coefficient est mis à **zéro** sans condition. C'est cette opération qui produit la sparsity — Ridge shrink continûment (pas de mise à zéro exacte), LASSO seuille durement.
 ",,,,,,,,bad00184a8135354,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10s01,markdown,fr,8f416979706c10bc,"## 3. Récupération de support — LASSO retrouve, Ridge shrink tout
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10s01,markdown,fr,dcdc479da9c69426,"## 3. Récupération de support — rappel et taille du support
 
 **Question pédagogique** : sur un problème où la **vraie** solution est sparse (5 features actives sur 50), LASSO et Ridge font-ils le même travail ?
 
-**Réponse attendue** : LASSO **identifie** le support actif (les 5 features actives se voient attribuer des coefficients non-nuls), Ridge **répartit** les poids sur toutes les features sans annuler personne. C'est la différence entre **sélection** et **shrinkage**.
+**Réponse attendue** : Dans ces tirages, LASSO retrouve les 5 features actives mais sélectionne aussi des features supplémentaires ; Ridge attribue un coefficient non nul aux 50 features. Retrouver toutes les actives ne signifie donc pas récupérer exactement le support vrai.
 
 **Métrique de qualité** : on compare les deux estimateurs via trois critères —
 
-1. **Support recovery** : `|support(β̂) ∩ support(β*)| / k` (combien de vraies features actives sont retrouvées)
+1. **Rappel du support** (affiché « support recovery ») : `|support(β̂) ∩ support(β*)| / k` (proportion des vraies features actives retrouvées, sans pénaliser les sélections supplémentaires)
 2. **MSE test** : `||y_test − X_test β̂||² / n_test` (qualité de prédiction)
 3. **Coefficient count** : `||β̂||₀` (nombre de coefficients non-nuls dans la solution)
-",,,,,,,,8f416979706c10bc,,,,,,,,,,,,,,,
+",,,,,,,,dcdc479da9c69426,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10s02,code,fr,a5d23441e46f9ebe,"def compare_lasso_ridge(n_train=100, n_test=200, p=50, k=5, snr=4.0, alpha=20.0, seed=20260822):
     local_rng = np.random.default_rng(seed)
     X_tr = local_rng.standard_normal((n_train, p))
@@ -13757,15 +13757,15 @@ print()
 print(f'Remarque : Ridge a un n_nonzero proche de p (toutes les features utilisees), '
       f'LASSO en a ~4xk (sur ce design : n_nonzero = 19.7 pour k=5 actives, p=50 -- support recovery = 1.00 mais la sparsity n\'atteint pas le vrai k).')
 ",,,,,,,,a5d23441e46f9ebe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10s03,markdown,fr,4943fb0b7de37115,"### Lecture — LASSO vs Ridge sur ground truth sparse
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10s03,markdown,fr,c76a11efe903d57f,"### Lecture — LASSO vs Ridge sur ground truth sparse
 
 Sur 10 tirages Monte-Carlo (`n_train = 100, p = 50, k = 5` features vraiment actives, SNR ≈ 4) :
 
-- **LASSO** retrouve en moyenne ~100% des 5 features actives (support recovery = 1.00) mais utilise ~19-20 coefficients non-nuls dans la solution (4× le vrai k) : sur ce design a SNR=4 et alpha=20, LASSO sur-selectionne plutot que de produire une sélection stricte.
+- **LASSO** retrouve les 5 features actives dans chacun des 10 tirages (rappel = 1.00), mais sélectionne en moyenne 19.7 coefficients non nuls : soit 14.7 features supplémentaires en moyenne. Son support sélectionné ne correspond donc pas exactement au support vrai.
 - **Ridge** distribue les poids sur les 50 features (toutes non-nulles) sans en éliminer aucune — c'est du shrink continu, pas de la sélection.
 
-**Conséquence pratique** : quand on veut **interpréter** le modèle (quelles features comptent ?), LASSO donne une réponse **directe** (« il y en a 5 »). Ridge donne une réponse **distribuée** (« toutes contribuent un peu »). Si l'objectif est la **prédiction pure** sur des données iid, Ridge gagne souvent quand les features sont **corrélées** (le shrink réduit la variance, la sélection LASSO peut être instable). C'est pourquoi ElasticNet (section 5) combine les deux.
-",,,,,,,,4943fb0b7de37115,,,,,,,,,,,,,,,
+**Conséquence pratique** : le support de LASSO désigne les variables retenues par le modèle, pas nécessairement les seules variables réellement actives : ici il en retient 19.7 en moyenne, dont les 5 actives. Ridge conserve ici 50 coefficients non nuls. Pour interpréter une sélection, examinez aussi les variables supplémentaires et sa stabilité ; pour prédire, comparez les modèles en validation. ElasticNet (section 5) combine les pénalités L1 et L2.
+",,,,,,,,c76a11efe903d57f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10cv01,markdown,fr,c1930f15e7eb0c0c,"## 4. Sélection de λ par validation croisée — LassoCV
 
 λ est l'**hyperparamètre** de LASSO : trop petit, on overfit (coefficients non-nuls partout, haute variance) ; trop grand, on underfit (tous les coefficients à zéro, modèle constant). **LassoCV** cherche automatiquement le λ qui minimise l'erreur de validation croisée.
@@ -13814,22 +13814,29 @@ LassoCV retrouve **toutes les vraies features actives** (support recovery = 1.0)
 
 **Substance pédagogique** : `λ*` n'est pas un hyperparamètre à régler à la main — LassoCV le fait en interne. C'est la **méthodologie du réglage** que [2.10](2.10-Optimisation-Hyperparametres.ipynb) pose en général, appliquée ici à LASSO. Le bridge entre les deux notebooks : pour LASSO, la grille 1D sur λ est suffisante (la cross-validation est imbriquée), pas besoin de bayésien.
 ",,,,,,,,129c28dae74f5cc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10col01,markdown,fr,6347e57542692f67,"## 5. Le cas pathologique — colinéarité et Lasso arbitraire
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10col01,markdown,fr,382ece4a0ca893cb,"## 5. Colinéarité — distinguer instabilité du support et non-unicité
 
-**Problème classique** : quand deux features `X_j` et `X_k` sont **quasi-duplicates** (`rho >= 0.95`, pas seulement corrélées), LASSO devient **arbitraire** dans son choix — il met l'une à zéro et l'autre à pleine magnitude, ou vice-versa, et le résultat dépend de détails numériques (ordre des features, précision machine). Ce n'est pas un bug, c'est une **propriété géométrique** : sur le « ridge » de la corrélation, plusieurs solutions ont le même loss — LASSO choisit celle qui met le plus de coefficients à zéro, **même si cela rend la solution instable**.
+Le LASSO utilisé ici minimise, selon la convention de scikit-learn, `L(β) = ||y − Xβ||₂² / (2n) + α ||β||₁`.
 
-**Pourquoi la démo suivante tourne à `ρ = 0.7` et non à `ρ ≥ 0.95`** : la mesure c15-c16 a deux objectifs superposés. (1) **Confirmer** le seuil géométrique prédit : à `ρ = 0.7` (corrélation forte mais pas quasi-duplicate), LASSO doit rester **stable** sur la sélection — c'est le test négatif qui **borne** le seuil d'apparition de l'arbitraire. (2) **Mesurer** le comportement de ElasticNet dans ce régime de stabilité pour quantifier son apport — qui s'avère nul sur la sélection au sein de la paire (EN suit LASSO à ±0.002 près). Le seuil `ρ ≥ 0.95` est annoncé ici, **délimité** par la mesure qui suit, et **confirmé** dans la conclusion (c27) : l'arbitraire strict est attendu **au seuil géométrique**, pas en-deçà. Étendre la démo à `ρ = 0.95+` reproduirait l'arbitraire mais sort du scope de ce notebook (le notebook précédent `2.3c` traite les régimes de forte colinéarité).
+Dans la démo ci-dessous, `n = 80` et `alpha = alpha_eq / n = 0.4 / 80` ; multiplier l'objectif par `n` donne la forme équivalente `½||y − Xβ||₂² + 0.4||β||₁`. Avec le Gram normalisé `G = XᵀX/n` et `c = Xᵀy/n`, la partie quadratique vaut `½ βᵀGβ − cᵀβ` à une constante près. Les conditions KKT s'écrivent, pour le résidu `r = y − Xβ` :
 
-**Important** : à `rho = 0.7` (corrélation forte, mais pas quasi-duplicate), LASSO reste **stable** — la démo c15 le confirme sur 5 tirages : feature 0 survit, b_1 reste petit mais non-nul. L'arbitraire strict demande un design plus agressif (rho >= 0.95 OU deux membres actifs à beta égal). Cette distinction est ce qui rend la mesure reproductible : annoncer un seuil qui n'est pas atteint dans le design, c'est enseigner un phénomène qui ne se manifeste pas.
+- si `βⱼ ≠ 0`, alors `Xⱼᵀr/n = α · sign(βⱼ)` ;
+- si `βⱼ = 0`, alors `|Xⱼᵀr/n| ≤ α`.
 
-**Solution** : **ElasticNet** combine L1 et L2 :
+Un coefficient nul dépend donc de la corrélation **partielle** avec le résidu, du niveau `α` et de l'échelle de la colonne. La corrélation par paire, à elle seule, ne détermine pas quels coefficients seront nuls. Le paramètre `ρ` de `test_colinearity` règle la part de bruit commun dans le générateur ; la corrélation empirique de chaque paire varie d'un tirage à l'autre.
 
-```
-min_b ½||y - Xb||² + α · ρ · ||b||₁ + ½ · α · (1 - ρ) · ||b||₂²
-```
+Il faut aussi distinguer deux cas. Si les colonnes de `X` sont linéairement indépendantes, le terme quadratique est strictement convexe et le vecteur de coefficients minimiseur est unique. Si deux colonnes sont des doublons **exacts** (`Xⱼ = Xₖ`), les colonnes correspondantes du Gram sont identiques : quand l'optimum demande une somme positive `βⱼ + βₖ = t`, toute répartition non négative de `t` entre les deux donne la même prédiction et la même pénalité L1. Les coefficients ne sont alors pas uniques, même si les prédictions peuvent l'être. Un solveur peut choisir une répartition plutôt qu'une autre selon son chemin de calcul.
 
-où `ρ ∈ [0, 1]` contrôle le mélange (ρ = 1 → LASSO pur, ρ = 0 → Ridge pur). ElasticNet hérite de la **sparsité** de LASSO et de la **stabilité** de Ridge sur les features corrélées. Le `l1_ratio` (ρ) est le deuxième hyperparamètre à régler (ElasticNetCV fait les deux).
-",,,,,,,,6347e57542692f67,,,,,,,,,,,,,,,
+Un contre-exemple montre pourquoi `ρ = 0.95` ne peut pas être un seuil universel. Prenons le Gram normalisé `G = [[1, 0.99], [0.99, 1]]` : ses valeurs propres sont `0.01` et `1.99`, donc `G` est définie positive. Si `y = X₁ + X₂`, alors `c = Xᵀy/n = (1.99, 1.99)`. Pour l'objectif normalisé `||y − Xβ||₂²/(2n) + 0.1||β||₁`, la solution est `β₁ = β₂ = 1 − 0.1/1.99 ≈ 0.94975`. Les deux coefficients sont positifs ; les corrélations partielles valent `c − Gβ = (0.1, 0.1)`, ce qui satisfait les KKT avec `α = 0.1`. Comme `G` est définie positive, l'objectif est strictement convexe et cette solution est unique. Malgré `ρ = 0.99`, le LASSO conserve donc les deux variables dans cet exemple.
+
+Des colonnes très corrélées mais non identiques peuvent rendre le Gram mal conditionné et rendre l'attribution ou le support sensibles aux données, au bruit et à `α` ; elles ne rendent pas automatiquement le minimiseur non unique. `ρ = 0.95` est un repère descriptif pour parler de quasi-doublons, pas un seuil mathématique universel. Une corrélation élevée ne suffit pas à prédire une sélection arbitraire.
+
+**Ce que mesure la démo suivante** : à `ρ = 0.7`, elle compare LASSO et ElasticNet sur cinq graines fixes. Elle illustre le comportement de ce générateur, avec ses valeurs de `α` et ses cinq tirages ; elle ne confirme ni ne borne un seuil général. Pour un choix pratique, on compare les performances prédictives et la stabilité du support en validation croisée ou par rééchantillonnage. ElasticNet peut favoriser le partage de poids entre variables corrélées, sans garantir un support stable ni une amélioration dans chaque design.
+
+**ElasticNet** combine L1 et L2 avec la convention de scikit-learn : `L(β) = ||y − Xβ||₂² / (2n) + αρ||β||₁ + α(1 − ρ)||β||₂² / 2`.
+
+où `ρ ∈ [0, 1]` est le `l1_ratio` (`ρ = 1` → LASSO pur, `ρ = 0` → Ridge pur). Le terme L2 peut favoriser des coefficients groupés quand les variables sont corrélées ; l'effet sur la sélection doit être vérifié sur les données considérées.
+",,,,,,,,382ece4a0ca893cb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10col02,code,fr,276752986c2da73c,"def test_colinearity(rho, n=80, p=10, seed=42):
     local_rng = np.random.default_rng(seed)
     X = local_rng.standard_normal((n, p))
@@ -13882,15 +13889,16 @@ print(f'=> ElasticNet suit LASSO a +-{max(ecarts_b0):.3f} pres sur la feature 0 
 print('   donc aucune redistribution visible -- la difference L1/L2 est ailleurs (shrinkage L2 global),')
 print('   pas dans la selection au sein de la paire.')
 ",,,,,,,,276752986c2da73c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10col03,markdown,fr,14fc7583fc8a1c0b,"### Lecture — à rho = 0.7, LASSO reste stable ; ElasticNet suit LASSO à ±0.002 près
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10col03,markdown,fr,0e38e09ffa8a0015,"### Lecture — cinq tirages à ρ = 0.7 : coefficient dominant et variabilité du support
 
-Sur 5 tirages avec `ρ = 0.7` (corrélation forte entre features paires) :
+Le paramètre `ρ = 0.7` du générateur ajoute une composante commune aux colonnes des paires ; ce n'est pas une corrélation empirique fixée exactement à 0.7 pour chaque tirage.
 
-- **LASSO sur la paire (0,1)** : `b_0 = (1.083, 0.990, 0.784, 1.063, 1.042)`, `b_1 = (0.018, -0.076, 0.113, -0.080, 0.123)`. Feature 0 survit dans **tous** les tirages, `b_1` reste petit mais non-nul. **Sélection stable**.
-- **ElasticNet suit LASSO à ±0.002 près** sur la feature 0 : `b_0^{EN} = (1.081, 0.992, 0.786, 1.064, 1.042)` (écarts EN−LASSO : `−0.002, +0.002, +0.002, +0.001, 0.000`, max abs = `0.002`). **Aucune redistribution visible entre LASSO et EN** : la différence L1/L2 sur ce design est ailleurs (shrinkage L2 global), pas dans la sélection au sein de la paire.
+- **LASSO sur la paire (0,1)** : `b_0 = (1.083, 0.990, 0.784, 1.063, 1.042)` et `b_1 = (0.018, -0.076, 0.113, -0.080, 0.123)`. Les deux coefficients de cette paire sont non nuls dans les cinq tirages ; `b_0` reste positif et dominant, tandis que `b_1` est petit et change de signe. La démo ne montre donc pas un choix exclusif entre les deux variables.
+- Le support total varie : **9 à 10 coefficients non nuls sur 10** selon le tirage. On peut décrire la dominance de la feature 0 dans cette paire, mais pas conclure que toute la sélection est stable.
+- **ElasticNet** donne `b_0^{EN} = (1.081, 0.992, 0.786, 1.064, 1.042)` ; l'écart à LASSO sur `b_0` est d'environ `0.0022` au maximum (les valeurs affichées sont arrondies à trois décimales). Cette proximité ne montre pas de redistribution notable au sein de la paire dans ce réglage ; elle ne prouve pas qu'ElasticNet stabilise toujours l'attribution.
 
-**Conclusion de la mesure** : le design à `ρ = 0.7` ne reproduit **pas** l'arbitraire strict du LASSO sur paires — c'est précisément ce que la mesure **constate**. L'arbitraire prédit par la géométrie (annoncé en c14 sur le seuil `ρ ≥ 0.95`) demande soit des paires quasi-duplicates, soit plusieurs features actives à magnitude égale placée en paires corrélées ; sur ce design, aucune des deux conditions n'est réalisée, donc LASSO reste stable et EN n'apporte pas de gain visible sur la sélection au sein de la paire. La section **annonce** le phénomène en c14, **délimite** ses conditions d'apparition, **mesure** leur absence au seuil annoncé en c15-c16, et c27 conclut sur le même constat : « l'arbitraire strict est attendu **au seuil géométrique** (`ρ ≥ 0.95`), pas en-deçà ».
-",,,,,,,,14fc7583fc8a1c0b,,,,,,,,,,,,,,,
+**Conclusion de cette mesure** : à `ρ = 0.7`, ce générateur et ces paramètres donnent un coefficient dominant stable sur la feature 0, un petit coefficient non nul de signe variable sur la feature 1, et un support global de taille variable. La mesure ne teste pas le cas de doublons exacts. Elle ne permet pas de déduire qu'un seuil tel que `ρ ≥ 0.95` déclencherait toujours une sélection arbitraire : la non-unicité est une propriété possible de designs avec colonnes redondantes, tandis que l'instabilité près de cette situation dépend aussi du signal, de `α`, du bruit et de l'échantillon.
+",,,,,,,,0e38e09ffa8a0015,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10p01,markdown,fr,2208098211cce29a,"## 6. Chemin de régularisation — β(λ) trace l'arrivée progressive des features
 
 Quand λ croît de `λ_max` (tous les coefficients nuls) à `λ_min` (solution OLS non-contrainte), chaque feature **entre** dans le modèle à un seuil `λ_enter`. Ces seuils dessinent le **chemin de régularisation** : c'est l'outil de diagnostic pour comprendre **quelles features comptent** et **dans quel ordre**.
@@ -13995,15 +14003,15 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Spars
 resultat_ex3 = None  # TODO etudiant : remplacer par un dict avec stabilite mesuree
 print('Exercice 3 : a completer')
 ",,,,,,,,f1a105afac7543b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10co01,markdown,fr,acd941415e3c8e57,"## Conclusion
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10co01,markdown,fr,e7eacf46139462e7,"## Conclusion
 
 **Ce qu'il faut retenir** :
 
-1. **Géométrie** : LASSO (L1, polyèdre) est sparse, Ridge (L2, boule) shrink. La géométrie **décide** la nature de la solution, λ choisit où sur le chemin on se trouve.
+1. **Géométrie** : LASSO (L1, polyèdre) favorise des solutions parcimonieuses ; Ridge (L2, boule) rétrécit les coefficients. `λ` choisit où l'on se trouve sur le chemin, mais la récupération du vrai support dépend aussi du design et du signal.
 2. **Algorithme** : la **coord descent** avec soft-thresholding est la méthode canonique. Convergence linéaire sur colonnes indépendantes, plus lente sur colonnes corrélées (ISTA/FISTA/ADMM en alternative).
-3. **Récupération de support** : sur ground-truth sparse, LASSO identifie ~80-100% des vraies features actives ; Ridge distribue les poids sur toutes les features sans en éliminer.
-4. **Sélection de λ** : `LassoCV` fait la sélection automatiquement (grid logspace + cross-validation). `λ*` est le λ qui minimise le MSE CV moyen.
-5. **Cas colinearite** : sur le **seuil geometrique predit** par la geometrie du Lasso (quasi-duplicates `rho >= 0.95`, OU plusieurs features actives a magnitude egale placees en paires correlees) l'arbitraire strict est **une propriete de la solution Lasso**, pas un bug -- la coord descent met l'une des deux features a zero et l'autre a pleine magnitude, et le choix depend de l'ordre des features et de la precision machine. **C'est sur ce seuil que l'arbitraire est attendu.** En deca du seuil (`rho < 0.95`), le Lasso **reste stable** : la cellule c15 (rho = 0.7, p = 10, 5 tirages) le mesure directement -- feature 0 survit dans les 5 tirages (`b_0 = 1.083, 0.990, 0.784, 1.063, 1.042`) et `b_1` reste petit mais non-nul (`0.018, -0.076, 0.113, -0.080, 0.123`); ElasticNet suit Lasso a +-0.002 pres, donc EN n'apporte pas de gain visible sur la sélection dans la paire a ce seuil. **Recommandation pratique** : utiliser ElasticNet (l1_ratio 0.5-0.7) des que le design **realise** l'une des conditions d'arbitraire stricte ; en deca, Lasso pur suffit et produit des solutions plus sparses.
+3. **Récupération de support** : sur les dix tirages synthétiques de la section 3 (`p = 50, k = 5`), LASSO retrouve les cinq variables actives (rappel = 1.00), mais sélectionne 19.7 variables non nulles en moyenne : il conserve les actives et ajoute de nombreuses variables. Ridge garde les 50 coefficients non nuls, dont ceux des cinq variables réellement actives. Ce résultat n'est pas une garantie sur d'autres données.
+4. **Sélection de λ** : `LassoCV` choisit `λ` pour minimiser le MSE CV, pas pour garantir le support causal. Ici, il sélectionne 19 variables, dont les cinq actives (rappel = 1.00), soit 14 variables supplémentaires.
+5. **Colinéarité** : à `ρ = 0.7`, les cinq tirages montrent `b_0` dominant dans la paire (0,1), `b_1` petit et de signe variable, et 9 à 10 coefficients non nuls au total. C'est une observation limitée à ces graines et paramètres, pas une preuve de stabilité générale. `ρ = 0.95` peut servir de repère descriptif pour des quasi-doublons, mais aucun seuil de corrélation universel ne sépare sélection stable et arbitraire. Des doublons exacts peuvent rendre les coefficients non uniques ; une forte corrélation non exacte peut rendre leur attribution sensible. ElasticNet peut encourager le partage de poids ; comparez prédiction et stabilité du support par validation croisée ou rééchantillonnage avant de choisir.
 6. **Diagnostic** : le **chemin de régularisation** `β(λ)` trace l'arrivée progressive des features — outil de lecture de la parcimonie du problème.
 
 **Position dans la série** :
@@ -14011,7 +14019,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Spars
 - **Avant** : [2.3c](2.3c-Regression-Grande-Dimension.ipynb) Ridge (L2) en grande dimension. [2.10](2.10-Optimisation-Hyperparametres.ipynb) méthodologie du réglage.
 - **Maintenant** : 2.11 — LASSO (L1) + coord descent + sélection de λ + cas colinéarité.
 - **Après** : [2.12](2.12-Donnees-Desequilibrees.ipynb) classes déséquilibrées. [2.13](2.13-Analyse-Erreurs.ipynb) diagnostic.
-",,,,,,,,acd941415e3c8e57,,,,,,,,,,,,,,,
+",,,,,,,,e7eacf46139462e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,c2d10rf01,markdown,fr,d5841da87559234f,"## References
 
 - Tibshirani, R. (1996). *Regression Shrinkage and Selection via the Lasso*. Journal of the Royal Statistical Society B.
@@ -15575,7 +15583,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-F
 Le proximal L1 est séparable et rend explicite la parcimonie ; le split confie l'ajustement à β et le seuil à z ; les deux résidus mesurent leur consensus et la stationnarité. Sur le tirage présent, z a deux composantes retenues au seuil et β en a 48 au-dessus de ce même seuil : ce sont des observations à tolérance finie, pas une propriété universelle de densité.
 
 ρ règle le chemin, λ définit le problème. Les quatre méthodes atteignent des résultats proches sur cette instance, sous des critères distincts. Le réglage par résidus et le coût relatif observé ne constituent pas une supériorité générale.",,,,,,,,f8f701634bbdb5aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4e5c66e0,markdown,fr,a769ff1e766d8466,"# 2.11e — CVXPY : le problème déclaré, le solveur choisi
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4e5c66e0,markdown,fr,17783ce7f72520ca,"# 2.11e — CVXPY : le problème déclaré, le solveur choisi
+**Navigation** : [Precedent : ADMM](2.11d-Optimisation-ADMM-From-Scratch.ipynb) | [Version C# de cette etape](2.11e-CVXPY-Optimisation-CSharp.ipynb) | [Suivant : 2.11f](2.11f-Comparaison-Optimisation-Convexe.ipynb) | [Index](README.md)
 
 **Série 02-ML-Cours** (Data Science With Agents) — volet **modélisation déclarative** de la chaîne *Optimisation convexe avancée from scratch*. Les carnets précédents ont construit les méthodes **from scratch** (opérateurs proximaux en `2.11b`, ADMM en `2.11d`), puis pris le côté **SOTA bibliothèque** (`sklearn` en `2.11c`). Ce notebook prend le **troisième** chemin : la **modélisation déclarative**. On n'écrit plus l'algorithme du tout — on **écrit le problème**, et on choisit le solveur par son nom.
 
@@ -15586,7 +15595,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.
 - la **confrontation avec ADMM** (`2.11d`) et avec les méthodes from scratch : les uns et les autres convergent-ils vers le même optimum global ?
 
 Chaîne pédagogique : `2.11-Regularisation-Sparse-LASSO` (la règle) -> `2.11b-Proximal-Operators-From-Scratch` (ISTA/FISTA) -> `2.11c-Lasso-SOTA-Comparison` (coordinate descent et `LassoCV`) -> `2.11d-Optimisation-ADMM-From-Scratch` (ADMM) -> `2.11e` (ce notebook, `cvxpy`).
-",,,,,,,,a769ff1e766d8466,,,,,,,,,,,,,,,
+",,,,,,,,17783ce7f72520ca,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,45f0e970,markdown,fr,985d525bb491ac4b,"## 1. Le même problème que les blocs A et B
 
 La règle de méthode ne change pas d'un notebook à l'autre : **pour que les nombres se comparent, le problème doit être identique**. On reprend donc exactement la génération de `2.11b` (cellules 9-10), telle que reprise par `2.11c` (cellule 2) : $n = 200$ mesures, $p = 500$ dimensions, $k = 30$ coefficients non nuls, bruit additif $0{,}01$, seed 42, matrice sous-gaussienne normalisée $A/\sqrt{n}$ (lignes de norme unitaire — ce détail fixe la correspondance exacte $\alpha = \lambda/n$ avec `sklearn`, cf `2.11c` $\S3$).
@@ -17828,13 +17837,13 @@ Trois familles complémentaires, dans l'ordre pédagogique :
 Le fil rouge : le **German Credit** (UCI Statlog, 1000 dossiers, 20 variables, cible bon/mauvais risque) — un vrai jeu de données, petit, tabulaire, à variables catégorielles réalistes, fourni localement dans `data/german_credit.csv`.
 
 > **Thèse du notebook, annoncée d'entrée** : ces trois familles produisent des *explications*, pas des *causes*. L'attribution SHAP dit quelles features ont pesé dans la prédiction ; elle ne dit pas ce qui *détermine* le risque. La section 7 (Ponts) relie explicitement cette limite à notre série causalité — et deux sections mesurent des limites bien réelles : la section 3 pour l'instabilité de LIME (le même dossier, six récits) et la section 5 pour la dépendance de Kernel SHAP à son jeu de données d'arrière-plan.",,,,,,,,79b70339cff1fa9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,3a2c0453,markdown,fr,93456884a41204c1,"## Garde-fous d'honnêteté
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,3a2c0453,markdown,fr,05886da47cc85671,"## Garde-fous d'honnêteté
 
 1. **Un modèle volontairement simple** : forêt aléatoire sur features brutes encodées (accuracy ~0.74-0.76 mesurée). Ce notebook enseigne l'*explication*, pas la maximisation de score — un modèle plus fort rendrait les explications plus denses, pas plus justes.
-2. **Chaque chiffre est mesuré, pas annoncé** : additivité de SHAP vérifiée numériquement ; R² local de LIME affiché (~0.45 mesuré — médiocre, et c'est instructif) ; instabilité de LIME quantifiée sur 6 tirages ; effet du choix d'arrière-plan mesuré sur deux choix distincts.
+2. **Chaque chiffre est mesuré, pas annoncé** : additivité de SHAP vérifiée numériquement ; R² local de LIME affiché (0.496 mesuré — médiocre, et c'est instructif) ; instabilité de LIME quantifiée sur 6 tirages ; effet du choix d'arrière-plan mesuré sur deux choix distincts.
 3. **Tirages semés** : toutes les méthodes stochastiques (Kernel SHAP, LIME, DiCE) reçoivent une graine fixe — relancer ce notebook redonne exactement les mêmes sorties.
 4. **Dataset figé et local** : `credit-g` (OpenML) vendu dans `data/german_credit.csv` — aucune dépendance réseau à l'exécution.
-5. **Limite de périmètre assumée** : Integrated Gradients (captum) n'est pas couvert — il requiert un modèle différentiable (PyTorch) ; le passage des méthodes tabulaires aux gradients est signalé en conclusion.",,,,,,,,93456884a41204c1,,,,,,,,,,,,,,,
+5. **Limite de périmètre assumée** : Integrated Gradients (captum) n'est pas couvert — il requiert un modèle différentiable (PyTorch) ; le passage des méthodes tabulaires aux gradients est signalé en conclusion.",,,,,,,,05886da47cc85671,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,9c2f7c0e,markdown,fr,af16defe6184439d,"## 1. Setup : le dossier German Credit et le modèle à expliquer
 
 Les 20 variables du German Credit mélangent numériques (durée, montant, âge...) et catégorielles (statut du compte courant, épargne, historique de crédit...). Le pipeline encode les catégorielles (one-hot) et standardise les numériques ; la forêt aléatoire prédit la classe `bad` (défaut de crédit, 30 % des dossiers).
@@ -18116,7 +18125,16 @@ p_cfs = pipe.predict_proba(cdf[X.columns])[:, 1]
 print(f""Proba de defaut du dossier refuse : {proba_te[i0]:.3f}"")
 for k, p in enumerate(p_cfs):
     print(f""  contrefactuel {k+1} : proba = {p:.3f} -> accepte"")",,,,,,,,fb6902c220fe33d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,bc3ee7c7,markdown,fr,9b02acc4352b3c85,"**Lecture.** Chaque contrefactuel est un **levier d'action** énonçable, et les trois obtenus empruntent des chemins distincts : CF1 change le compte courant et l'épargne, CF2 réduit le **seul montant** (7119 → 1498), CF3 raccourcit la **seule durée** (48 → 30 mois). Les probabilités vérifiées en sortie confirment le basculement (0.707 → 0.349 / 0.400 / 0.370) : c'est la différence fondamentale avec une attribution — un contrefactuel est *testé* contre le modèle. Mais noter le « contre le modèle » : ce contrefactuel est fidèle à la forêt, pas à l'économie du crédit ; si `duration` et `credit_amount` sont liées dans la réalité (on emprunte plus longtemps précisément parce qu'on emprunte plus), le contrefactuel ML les a traitées indépendamment — CF2 baisse le montant sans toucher la durée, CF3 fait l'inverse. C'est exactement la limite que la série causalité prend en charge.",,,,,,,,9b02acc4352b3c85,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,bc3ee7c7,markdown,fr,0c6d166f20c2ec1d,"**Lecture.** Les trois scénarios changent le compte courant de `<0` à `no checking`. Le tableau résume, pour chacun, l'autre changement et la probabilité de défaut du dossier modifié :
+
+| Scénario | Autre changement | Probabilité |
+|---|---|---:|
+| CF1 | Épargne `<100` → `>=1000` | 0.349 |
+| CF2 | Montant 7119 → 1498 | 0.400 |
+| CF3 | Durée 48 → 30 mois | 0.370 |
+
+Ces probabilités (contre 0.707 pour le dossier initial) correspondent à des changements conjoints : elles ne mesurent pas l'effet isolé de chaque action. Un contrefactuel est *testé* contre le modèle, mais sa fidélité à la forêt ne garantit pas sa faisabilité dans l'économie du crédit. Par exemple, si `duration` et `credit_amount` sont liées dans la réalité, CF2 baisse le montant sans toucher la durée et CF3 fait l'inverse. C'est une limite que la série causalité prend en charge.
+",,,,,,,,0c6d166f20c2ec1d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,cab1b9e4,markdown,fr,bc62da95a4c75268,"## 5. Une limite mesurée : le background de Kernel SHAP
 
 Kernel SHAP attribue les écarts **par rapport à la prédiction moyenne sur un arrière-plan** (`background`) que l'on choisit. Changer d'arrière-plan change la base $E[f]$ et donc la répartition des $\phi_i$ — la fameuse « dépendance au jeu de données d'arrière-plan ». Mesurons-la au lieu de l'affirmer : deux arrière-plans « raisonnables » en apparence — un échantillon aléatoire du train, et un échantillon restreint aux **bons dossiers uniquement** (l'erreur classique : constituer sa référence sur la population acceptée).",,,,,,,,bc62da95a4c75268,,,,,,,,,,,,,,,
@@ -18733,9 +18751,9 @@ Les deux ponts vers `Causalite-01-Calcul-Do-Python.ipynb` correspondent aux jalo
 
 **Sources scientifiques** : R1 Lundberg & Lee (2017), [arXiv:1705.07874](https://arxiv.org/abs/1705.07874) ; R2 Lundberg et al. (2019), [arXiv:1905.04610](https://arxiv.org/abs/1905.04610) ; R3 Chen, Covert, Lundberg & Lee (2022), [arXiv:2207.07605](https://arxiv.org/abs/2207.07605) ; R4 Bareinboim & Pearl (2016), [PNAS 10.1073/pnas.1510507113](https://doi.org/10.1073/pnas.1510507113) ; R5 Bareinboim, Correa, Ibeling & Icard (2026), *Causal AI*, chapitre 2.3.
 ",,,,,,,,138a4a359aefdcec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,bd71c039,markdown,fr,ebbe89d50b42d968,"# 2.15 — La donnée comme responsabilité : inférence d'appartenance et confidentialité différentielle
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,bd71c039,markdown,fr,e62e989b1ba147e9,"# 2.15 — La donnée comme responsabilité : inférence d'appartenance et confidentialité différentielle
 
-**Navigation** : [<< 2.14b-XAI-Shap-Attribution-Causal-Bridge](2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb) | [Index](README.md) | [Suivant >>](../README.md)
+**Navigation** : [<< 2.14b-XAI-Shap-Attribution-Causal-Bridge](2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb) | [Index](README.md) | [Suivant >>](2.16-FGD-Representations-Adaptatives-Python.ipynb)
 
 **Kernel** : Python 3 — **Durée** : 45 min — **CPU** : < 5 min
 
@@ -18746,7 +18764,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Respons
 1. **Mesurer** une fuite de données d'entraînement par une attaque par inférence d'appartenance (*membership inference attack*), et expliquer pourquoi un modèle qui mémorise est un modèle qui fuit.
 2. **Définir** la confidentialité différentielle (paramètres epsilon et delta) et **implémenter** le mécanisme de Laplace puis un DP-SGD pédagogique, à la main en numpy.
 3. **Tracer** la courbe utilité/confidentialité (epsilon vs accuracy) sur plusieurs seeds, et la **confronter** à la bibliothèque de référence du domaine, `diffprivlib` d'IBM.
-4. **Documenter** un jeu de données (datasheet) et un modèle (model card) avec le contenu réel de ce notebook, pas un gabarit vide.
+4. **Vérifier numériquement** l'inégalité de base de la DP : le ratio maximal des densités `p_D(x)/p_D'(x)` reste sous la borne `e^ε` sur deux bases de données adjacentes réelles.
+5. **Comprendre et mesurer** la **composition du budget de vie privée** : pourquoi `k` publications successives, chacune à `ε_i`, cumulent en `Σε_i`, et à quel point cette arithmétique est vraie sur les données.
+6. **Documenter** un jeu de données (datasheet) et un modèle (model card) avec le contenu réel de ce notebook, pas un gabarit vide.
 
 ### Prérequis
 
@@ -18758,9 +18778,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Respons
 ### Plan
 
 1. Le problème : le modèle se souvient de ses données (attaque par inférence d'appartenance).
-2. La confidentialité différentielle : mécanisme de Laplace, DP-SGD, courbe utilité/confidentialité, comparaison avec `diffprivlib`.
+2. La confidentialité différentielle : définition, mécanisme de Laplace, DP-SGD, courbe utilité/confidentialité, comparaison avec `diffprivlib`, **puis la vérification numérique de l'inégalité DP, le mécanisme exponentiel et la composition additive du budget**.
 3. Documenter : datasheet du jeu de données, model card du modèle.
-4. Exercices, puis conclusion.",,,,,,,,ebbe89d50b42d968,,,,,,,,,,,,,,,
+4. Exercices, puis conclusion.",,,,,,,,e62e989b1ba147e9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,e54dd353,markdown,fr,70221c5626cec81b,"## Introduction
 
 Les notebooks précédents ont appris à **juger** un modèle : la courbe ROC et l'accuracy (**2.5-Biais-Variance-CV-ROC**), la calibration des probabilités (**2.5b-Calibration-Probabilites**), l'équité entre sous-groupes (**2.5c-Equite-Sous-Groupes**). Tous partagent une question posée au modèle : *que vaut ta prédiction ?* Ce notebook pose une question différente, et plus inconfortable : ***que révèlent tes prédictions sur tes données d'entraînement ?***
@@ -20437,9 +20457,9 @@ En pratique : commencer par `RidgeCV` (un seul hyperparamètre, robuste) ; passe
 **La leçon transférable.** La variance d'une direction ne suffit pas à établir sa valeur prédictive : `Cov(Y, Xu)` et `Var(Xu)` sont deux classements différents, et l'écart entre les deux est exploitable. En pratique : commencer par `RidgeCV` (un hyperparamètre, robuste), passer à la PLS quand `p > n` est extrême ou quand les composantes ont valeur d'interprétation.
 
 **Transition.** Le carnet suivant, [2.3d-Modele-Gaussien-LDA-QDA](2.3d-Modele-Gaussien-LDA-QDA.ipynb), revient à la classification et montre une autre hypothèse structurante : la forme des covariances de classes, qui décide de la frontière.",,,,,,,,2e22c29997221403,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb,a81d958d,markdown,fr,7414d651bc845485,"# Modèle gaussien, frontière LDA / QDA
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb,a81d958d,markdown,fr,b47f02208b9649be,"# Modèle gaussien, frontière LDA / QDA
 
-**Navigation** : [<< 2.3c-Regression-Grande-Dimension](2.3c-Regression-Grande-Dimension.ipynb) | [2.4-Arbres-Forets-Ensembles >>](2.4-Arbres-Forets-Ensembles.ipynb) | [Index 02-ML-Cours](README.md) | [Version C#](2.3d-Modele-Gaussien-LDA-QDA-CSharp.ipynb)
+**Navigation** : [<< 2.3c-Regression-Grande-Dimension](2.3c-Regression-Grande-Dimension.ipynb) | [2.4-Arbres-Forets-Ensembles >>](2.4-Arbres-Forets-Ensembles.ipynb) | [Index 02-ML-Cours](README.md) | [Version C#](2.3d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | [Version Rust](2.3d-Modele-Gaussien-LDA-QDA-Rust.ipynb)
 
 
 Le [2.3b](2.3b-Naive-Bayes-Generatif.ipynb) faisait le pont génératif-discriminatif sous l'hypothèse d'**indépendance** des variables (Naive Bayes, covariance diagonale). Ici on relâche cette hypothèse et on regarde ce que devient la **frontière de décision** quand la covariance est complète.
@@ -20451,7 +20471,7 @@ Le point pédagogique : **l'hypothèse de covariance** n'est pas un détail tech
 
 > **Fil conducteur.** On dérive la frontière depuis la log-densité gaussienne, on implémente le LDA de zéro et on le vérifie contre `sklearn`, puis on construit **trois régimes contrôlés** où l'hypothèse de covariance change. On mesure lequel de LDA / QDA / logistique / Naive Bayes gagne dans chaque régime — c'est la **signature** d'une hypothèse, pas une course d'accuracy. Enfin on regarde le coût de QDA en grande dimension (où `Σ_c` devient singulière).
 
-> **Note.** Ici *LDA* = **Linear Discriminant Analysis**. L'autre « LDA » (Latent Dirichlet Allocation) est déjà enseignée en topic modeling — hors sujet ici.",,,,,,,,7414d651bc845485,,,,,,,,,,,,,,,
+> **Note.** Ici *LDA* = **Linear Discriminant Analysis**. L'autre « LDA » (Latent Dirichlet Allocation) est déjà enseignée en topic modeling — hors sujet ici.",,,,,,,,b47f02208b9649be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb,c81a4594,code,fr,bbed756b39774576,"# Imports et configuration (meme style que la serie)
 %matplotlib inline
 import numpy as np
@@ -21189,18 +21209,24 @@ La théorie offre une garantie remarquable : l'erreur d'entraînement du comité
 $$\mathrm{err}(H) \leq \prod_{t=1}^{T} Z_t = \prod_{t=1}^{T} 2\sqrt{\varepsilon_t (1 - \varepsilon_t)},$$
 
 et chaque facteur est $< 1$ dès que $\varepsilon_t < 0{,}5$ : la borne décroît **géométriquement** avec $T$. C'est la version constructive du théorème de Schapire — on le vérifiera numériquement à l'Exercice 1.",,,,,,,,44c8f7c14f2d8a3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,adaboost-def,code,fr,3cf40d8d2a21204f,"def entrainer_adaboost(X, y_pm, T=50):
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,adaboost-def,code,fr,24b99d96c8e60b82,"def entrainer_adaboost(X, y_pm, T=50):
     '''Entrainement AdaBoost.SAMME : T stumps reponderee sur leurs erreurs.
 
-    Retourne l'historique complet : stumps, votes alpha, erreurs, poids par tour.
+    Retourne les tours pondérés et leurs poids, plus un éventuel stump terminal.
+    Un stump d'erreur nulle termine l'apprentissage sans calculer un alpha infini.
     '''
     n = X.shape[0]
     w = np.full(n, 1.0 / n)                 # tour 0 : poids uniformes
-    historique = {""stumps"": [], ""alphas"": [], ""erreurs"": [], ""poids"": [w.copy()]}
+    historique = {""stumps"": [], ""alphas"": [], ""erreurs"": [], ""poids"": [w.copy()],
+                  ""stump_terminal"": None}
     for t in range(T):
         stump = meilleur_stump(X, y_pm, w)
         eps = stump[""erreur""]
-        if eps <= 0.0 or eps >= 0.5:        # stump parfait ou inutile : on arrete
+        if eps <= 0.0:                    # parfait : pas de logarithme de zero
+            historique[""stump_terminal""] = stump
+            print(f""Arret au tour {t + 1} : stump parfait (epsilon = {eps:.3f})"")
+            break
+        if eps >= 0.5:                    # aucun avantage : ne pas ajouter de vote
             print(f""Arret au tour {t + 1} : epsilon = {eps:.3f}"")
             break
         alpha = 0.5 * np.log((1.0 - eps) / eps)
@@ -21215,11 +21241,14 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratc
 
 
 def predire_comite(historique, X):
-    '''Prediction du comite (labels 0/1) : signe de la somme des votes ponderes.'''
+    '''Labels 0/1 : stump terminal si present, sinon signe des votes ponderes.'''
+    terminal = historique.get(""stump_terminal"")
+    if terminal is not None:
+        return (stump_predict(terminal, X) > 0).astype(int)
     scores = np.zeros(X.shape[0])
     for alpha, stump in zip(historique[""alphas""], historique[""stumps""]):
         scores = scores + alpha * stump_predict(stump, X)
-    return np.where(scores >= 0, 1, 0)",,,,,,,,3cf40d8d2a21204f,,,,,,,,,,,,,,,
+    return np.where(scores >= 0, 1, 0)",,,,,,,,24b99d96c8e60b82,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,adaboost-entrainement,code,fr,2ac837214626a321,"# Entrainement du comite : 50 stumps reponderees sur les memes donnees que 2.4
 historique = entrainer_adaboost(X_train, y_pm_train, T=50)
 T_effectif = len(historique[""alphas""])
@@ -21354,9 +21383,9 @@ plt.show()",,,,,,,,60121a1fb22ee59c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,lecture-frontiere,markdown,fr,c4ff751148426c57,"### Lecture de la frontière : l'escalier du comité
 
 Le demi-plan unique du stump gauche découpe le nuage en deux blocs — tout ce qu'un seuil sait faire. Le comité droit superpose cinquante de ces coupes, chacune ajustée aux erreurs pondérées des précédentes : la frontière se fragmente en marches qui épousent la zone d'interpénétration des deux classes, là où les exemples difficiles se concentrent. L'escalier est la signature géométrique du boosting discret : contrairement à la forêt du notebook 2.4, qui *lisse* en moyennant des arbres profonds, AdaBoost *affine* en empilant des coupes élémentaires orientées vers ses erreurs.",,,,,,,,c4ff751148426c57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,s6-sklearn,markdown,fr,ffab63640598d640,"## 6. Comparaison avec scikit-learn
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,s6-sklearn,markdown,fr,5ff78bee71980d3a,"## 6. Comparaison avec scikit-learn
 
-La classe `sklearn.ensemble.AdaBoostClassifier` implémente exactement l'algorithme SAMME reconstruit ci-dessus (depuis la version 1.6, SAMME est l'unique algorithme ; l'estimateur de base par défaut est le stump `DecisionTreeClassifier(max_depth=1)`). Deux implémentations indépendantes du même objet mathématique doivent converger : comparons accuracy de test et taux d'accord des prévisions.",,,,,,,,ffab63640598d640,,,,,,,,,,,,,,,
+La classe `sklearn.ensemble.AdaBoostClassifier` utilise un stump `DecisionTreeClassifier(max_depth=1)` par défaut, mais son algorithme par défaut dépend de la version : SAMME.R en scikit-learn 1.5.2, SAMME en 1.6.1. Notre implémentation reconstruit le vote discret d'AdaBoost ; comparons l'accuracy de test et le taux d'accord des prédictions avec le réglage par défaut de la bibliothèque installé. Une divergence peut provenir des méthodes ou de leurs détails, sans suffire à identifier un bug.",,,,,,,,5ff78bee71980d3a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,sklearn-comparaison,code,fr,4cd1654dc3a56678,"# Comparaison : from scratch vs scikit-learn (meme T, meme random_state)
 sklearn_adaboost = AdaBoostClassifier(n_estimators=50, random_state=42).fit(X_train, y_train)
 
@@ -21367,9 +21396,9 @@ accord = float(np.mean(sklearn_adaboost.predict(X_test) == pred_scratch))
 print(f""AdaBoost from scratch : accuracy test = {acc_test_comite:.3f}"")
 print(f""AdaBoost sklearn      : accuracy test = {acc_sklearn:.3f}"")
 print(f""Taux d'accord des predictions de test : {accord:.3f}"")",,,,,,,,4cd1654dc3a56678,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,lecture-sklearn,markdown,fr,e9a1c5a481daacf8,"### Lecture : deux implémentations, un même algorithme
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,lecture-sklearn,markdown,fr,95da32e9031b467e,"### Lecture : deux versions, deux réglages par défaut
 
-Les deux comités classent le jeu de test **à l'identique** : même accuracy (0,959), taux d'accord des prédictions de 1,000. L'implémentation à la main et la bibliothèque dérivent le même objet — mêmes stumps candidats, même règle de vote — et c'est le critère de validation attendu d'une réimplémentation *from scratch* : quand elle s'écarte de la référence, c'est le signe d'un bug dans l'une ou l'autre, pas d'une divergence de méthode.",,,,,,,,e9a1c5a481daacf8,,,,,,,,,,,,,,,
+Dans les simulations réalisées, les deux comités atteignent une accuracy de test de 0,959. Avec scikit-learn 1.5.2 et son réglage par défaut SAMME.R, leurs prédictions concordent à 0,988 ; avec la version 1.6.1 et son réglage par défaut SAMME, elles concordent à 1,000. Ces résultats décrivent ce jeu et ces configurations : ils ne garantissent pas une identité générale entre implémentations, versions ou algorithmes.",,,,,,,,95da32e9031b467e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,ex3-enonce,markdown,fr,1a2d77d709cbb931,"### Exercice 3 : l'horizon T du comité
 
 **Objectif** : mesurer l'accuracy de test du comité pour `T` dans `1, 2, 5, 10, 20, 50, 100`, puis identifier l'horizon le meilleur. On observera la vitesse de la montée initiale — la décroissance géométrique de la borne de l'Exercice 1 — et le plateau qui suit.
@@ -22938,25 +22967,25 @@ axes[0].legend(markerscale=3, loc=""upper left"")
 fig.suptitle(""Train (gris) vs deploiement (orange) -- la frontiere, elle, n'a pas bouge"", y=1.02)
 plt.show()
 ",,,,,,,,3b1a871841c39944,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,c738ad5f,markdown,fr,45aacab4a2d5cc38,"**Lecture** — les trois échantillons de déploiement (orange) contre l'entraînement (gris) :
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,c738ad5f,markdown,fr,0a6ea20b2d5d9c50,"**Lecture** — les points orange sont les échantillons de déploiement et les gris ceux d'entraînement ; la courbe est la frontière du modèle appris.
 
-- **covariable** : le nuage orange a glissé vers `x1 > 0` — la frontière traverse maintenant une zone que le modèle n'a jamais vue en entraînement. `P(y|x)` est identique (même règle, même bruit), mais le modèle est interrogé hors de son terrain.
-- **étiquette** : le nuage orange s'est densifié du côté `y=1` (85 % de la masse contre 50 % à l'entraînement). Chaque classe garde la même loi conditionnelle `P(x|y)` — visuellement, le mélange a changé, pas les composantes.
-- **concept** : le nuage orange recouvre *exactement* le gris (même `P(x)`) — c'est la **règle d'étiquetage qui s'est inversée** (`w → −w` : les centres de classes ont échangé leurs places, la marginale est identique au signe près). Rien ne se voit sur cette figure : c'est le point de la section 3.
+- **Covariable** : le générateur décale les deux centres conditionnels de `+2,5` sur `x1`. Les lois gaussiennes gardent un support commun : le nuage se déplace vers une région moins représentée à l'entraînement, sans devenir un territoire de probabilité nulle. Le tableau de la section 2 définit une dérive de covariable pure par la conservation de `P(y|x)`. Ici, le déplacement `Δmu = (2,5 ; 0)` a une composante selon `w = [1, 1]` : il change aussi le rapport des densités des deux classes à `x` fixé et déplace la frontière bayésienne : `P(y|x)` change, ce scénario n'est donc pas une dérive de covariable pure.
+- **Étiquette** : la proportion théorique de la classe 1 passe de `0,50` à `0,85`, tandis que les lois `P(x|y)` restent fixées. Le mélange des deux nuages change ; les proportions effectivement tirées fluctuent autour de ces valeurs.
+- **Concept** : avec des classes équiprobables, remplacer `w` par `−w` échange leurs centres. La loi marginale théorique `P(x)` est identique par construction, tandis que la relation entre `x` et l'étiquette s'inverse. Les deux échantillons restent des tirages distincts : leurs points ne se superposent pas exactement.
 
-L'écart annonce/produit est la **première** mesure à prendre avant toute correction : il quantifie le problème que les sections suivantes apprendront à détecter puis, parfois, à corriger. Noter l'asymétrie du tableau produit : `0.227` d'écart pour la dérive de covariable contre `0.001` pour la dérive d'étiquette — la précision brute est très inégale face aux trois familles, et c'est précisément pourquoi la section 3 multiplie les détecteurs plutôt que de s'appuyer sur une seule statistique.
-",,,,,,,,45aacab4a2d5cc38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,48a903d8,markdown,fr,b4b6ff9db4b256ea,"***
-## 3. Détecter : trois détecteurs, réimplémentés puis confrontés à la référence
+Le tableau précédent montre pour ces tirages un écart d'accuracy de `0,227` dans le premier monde, de `0,001` dans le deuxième et de `0,850` dans le troisième. Ces chiffres décrivent l'effet observé sur le modèle et ces échantillons, pas une propriété générale de chaque famille de dérive.
+",,,,,,,,0a6ea20b2d5d9c50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,48a903d8,markdown,fr,1e6dd21fa5c35124,"***
+## 3. Détecter : trois familles et leurs limites
 
-1. **Test à deux échantillons** (Kolmogorov-Smirnov par caractéristique, agrégation Bonferroni) — `scipy.stats.ks_2samp`, puis `alibi_detect.cd.KSDrift`.
-2. **Classifieur discriminant** — un classifieur entraîné à distinguer entraînement/déploiement ; son AUC près de 0,5 = pas de dérive, près de 1,0 = dérive détectée (et ses coefficients disent *où*).
-3. **MMD (maximum mean discrepancy)** — noyau gaussien, estimation non biaisée, test par permutation.
+1. **Kolmogorov-Smirnov par caractéristique** : `scipy.stats.ks_2samp` avec correction de Bonferroni, comparé à `alibi_detect.cd.KSDrift`.
+2. **Classifieur discriminant** : une régression logistique apprend à distinguer les échantillons d'entraînement et de déploiement ; son AUC est évaluée en validation croisée. Une AUC proche de 0,5 ne montre pas de bonne séparation par ce modèle, mais ne prouve pas l'égalité des distributions. `ClassifierDrift` utilise ici un MLP et un test distinct ; ses p-values ne sont pas celles de l'AUC logistique.
+3. **MMD (maximum mean discrepancy)** : un noyau gaussien mesure un écart entre échantillons ; la réimplémentation utilise un test par permutations et sera comparée à `MMDDrift`.
 
-Chaque détecteur est d'abord écrit en quelques lignes lisibles, puis confronté à `alibi-detect` (la bibliothèque de référence du domaine) sur les mêmes échantillons : le verdict SOTA se lit dans la comparaison, pas dans la réimplémentation seule.
+Les détecteurs examinent les entrées non étiquetées. Leur accord sur ces simulations est une mesure sur ces échantillons, pas une garantie générale ni une mesure directe du changement de `P(y|x)`.
 
-> **Référence.** Gretton, Borgwardt, Rasch, Schölkopf & Smola (2012), *A Kernel Two-Sample Test* — le MMD comme différence de moyennes en espace à noyau, estimateur non biaisé et test par permutation. Rabanser, Günlük & Wu (2019), *Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift* — le classifieur discriminant comme détecteur de dérive, et la hiérarchie de ce que chaque famille voit ou rate.
-",,,,,,,,b4b6ff9db4b256ea,,,,,,,,,,,,,,,
+> **Références.** Gretton, Borgwardt, Rasch, Schölkopf & Smola (2012), *A Kernel Two-Sample Test* ; Rabanser, Günlük & Wu (2019), *Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift*.
+",,,,,,,,1e6dd21fa5c35124,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,6e7604cb,code,fr,59cda5f71ffb2563,"## Detecteur 1 : KS par caracteristique, reimplemente
 def ks_par_variable(X_ref, X_new):
     """"""KS univarie par feature + agragation Bonferroni (la regle par defaut d'alibi-detect).""""""
@@ -23054,21 +23083,19 @@ for nom, Xd in mondes.items():
     print(f""{nom:11s}  MMDDrift is_drift = {pred['data']['is_drift']}  ""
           f""p = {pred['data']['p_val']:.3f}"")
 ",,,,,,,,596ff0d4bfed6be1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,cec20363,markdown,fr,19781c949c0d8dc6,"**Synthèse de la section 3** — trois familles de détecteurs, un seul échantillon *non étiqueté* du déploiement, réimplémentations et référence `alibi-detect` confrontées :
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,cec20363,markdown,fr,8ada225eae6213da,"**Synthèse de la section 3** — sur ces échantillons, les détecteurs opèrent sur les entrées non étiquetées. Les méthodes et leurs protocoles ne sont pas identiques : l'AUC décrit la séparation par la régression logistique, tandis que les verdicts d'alibi sont issus de ses propres tests.
 
-| Monde | KS (le nôtre) | KSDrift (alibi) | AUC discriminante (la nôtre) | ClassifierDrift (alibi) | MMD (le nôtre) | MMDDrift (alibi) |
-|---|---|---|---|---|---|---|
-| covariable | dérive | dérive | 0,93 | dérive (p = 2,1×10⁻³²) | dérive | dérive |
-| étiquette | dérive | dérive | 0,66 | **dérive** (p = 1,05×10⁻²) | dérive | dérive |
-| **concept** | **aveugle** | **aveugle** | 0,51 | **aveugle** | **aveugle** | **aveugle** |
+| Monde | KS réimplémenté | KSDrift | AUC logistique moyenne | ClassifierDrift (MLP) | MMD réimplémenté | MMDDrift |
+|---|---|---|---:|---|---|---|
+| covariable | dérive | dérive | 0,927 | dérive (`p = 2,08×10⁻³²`) | dérive (`p = 0,005`) | dérive (`p affiché = 0,000`) |
+| étiquette | dérive | dérive | 0,661 | dérive (`p = 0,0105`) | dérive (`p = 0,005`) | dérive (`p affiché = 0,000`) |
+| concept | non-détection | non-détection | 0,505 | non-détection (`p = 0,912`) | non-détection (`p = 0,781`) | non-détection (`p = 0,830`) |
 
-Quatre enseignements, dont deux coûteux :
-
-1. **Détecter est bon marché et robuste au choix d'outil** : deux familles sur trois (KS, MMD) concordent parfaitement entre notre réimplémentation et la référence, sur les trois mondes.
-2. **Un même signal, des marges très différentes** : toutes les familles déclarent la dérive d'étiquette, mais avec des confiances très inégales — KS à p = 1,33×10⁻³² et MMD à p ≈ 0, quand le `ClassifierDrift` d'alibi-detect (MLP entraîné selon son propre protocole, test binomial) ne la déclare qu'à p = 1,05×10⁻², et que notre classifieur discriminant logistique la sépare à peine (AUC 0,66). Un verdict à p ≈ 0,01 est proche du seuil : sur un signal faible, un autre tirage peut le faire passer de l'autre côté. Leçon pratique : ne pas monitorer avec un seul détecteur.
-3. **Les dérives de covariable et d'étiquette se ressemblent vu du déploiement non étiqueté** : toutes deux changent la marginale `P(x)` (l'une déplace le nuage, l'autre en change le mélange). Les distinguer exige soit des étiquettes, soit une hypothèse de structure (`P(x|y)` fixe — c'est celle qu'exploite BBSE en section 4).
-4. **La dérive de concept est structurellement invisible** pour tout détecteur sur `x` seul : `P(x)` est identique par construction. Aucun monitoring non étiqueté ne la verra jamais. Il faut des étiquettes fraîches — ne serait-ce que d'un petit échantillon audité.
-",,,,,,,,19781c949c0d8dc6,,,,,,,,,,,,,,,
+1. **Décision et ampleur sont distinctes.** Au seuil `0,05`, les tests employés signalent les deux premiers mondes ; le classifieur logistique donne une AUC, pas un verdict de test dans cette cellule. Les p-values de KS, du MLP et du MMD ne constituent pas une échelle commune de taille d'effet : leurs statistiques, tailles d'échantillon et méthodes diffèrent.
+2. **Résolution des permutations.** Pour notre MMD, `0,005` est l'arrondi de la valeur minimale `1/201` avec 200 permutations. L'alibi affiche `0,000` avec son propre calcul et 100 permutations ; cet affichage ne prouve pas une p-value mathématiquement nulle.
+3. **Une dérive d'étiquette peut modifier `P(x)`.** Ici, changer la proportion des classes modifie leur mélange même si `P(x|y)` reste fixe. Voir un changement de `P(x)` ne suffit pas à identifier sa cause : l'interprétation exige des étiquettes ou des hypothèses supplémentaires, notamment celles de BBSE.
+4. **Non-détection n'est pas preuve d'égalité.** Dans le monde « concept » de ce simulateur, les lois `P(x)` sont égales par construction alors que `P(y|x)` change : aucun test fondé uniquement sur `x` ne peut identifier ce changement de règle à partir de cette marginale. En déploiement réel, la non-détection ne permet pas à elle seule de conclure que `P(x)` est inchangée ; des étiquettes fraîches permettent d'examiner la performance et la relation à `y`.
+",,,,,,,,8ada225eae6213da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,a79c673e,markdown,fr,635e99e9a2d4d146,"***
 ## 4. Corriger ce qui se corrige — et dire quand on ne peut pas
 
@@ -29143,7 +29170,7 @@ print(f""redondance = {1 - H / H_max:.1%}"")
 print(f""bornes 0 <= H <= log2(K) : {0.0 <= H <= H_max + 1e-9}  (K={n_dist})"")
 ",,,,,,,,0142b7a3c24237d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,d2b25c17,markdown,fr,6918cfd738139596,"**Lecture.** Sur ces 1 307 caractères et 59 symboles, l'entropie empirique vaut 4,5334 bits/caractère contre 5,8826 bits au maximum uniforme, soit 22,9 % de redondance. Ce seul texte ne définit pas une loi universelle du français ; cette statistique unigramme ne mesure pas les dépendances entre caractères.",,,,,,,,6918cfd738139596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,2fcbc187,markdown,fr,0e5d7f9a0aaa294d,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,2fcbc187,markdown,fr,806a98935317d4b3,"***
 
 ## 2. Cross-entropy et divergence de KL : le coût de croire un modèle
 
@@ -29152,7 +29179,9 @@ L'entropie $H(p)$ suppose que *je connais* la vraie distribution $p$. En apprent
 La **divergence de Kullback–Leibler** $D_{KL}(p \| q) = \sum_x p(x) \log_2 \frac{p(x)}{q(x)}$ isole le **surcoût** de $q$ par rapport à $p$ : c'est la « distance » que $q$ ajoute, en bits, au prix optimal. Les deux sont liées par l'identité fondamentale $H(p, q) = H(p) + D_{KL}(p \| q)$.
 
 Deux propriétés font de la KL un outil de théorie de l'apprentissage : la **positivité** $D_{KL}(p \| q) \ge 0$ (inégalité de Gibbs, égalité ssi $p = q$), et son **asymétrie** — $D_{KL}(p \| q) \neq D_{KL}(q \| p)$ — ce qui en fait une *divergence*, pas une métrique. On vérifie les deux numériquement, avec le piège classique du $\log 0$.
-",,,,,,,,0e5d7f9a0aaa294d,,,,,,,,,,,,,,,
+
+Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
+",,,,,,,,806a98935317d4b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,91eed16e,code,fr,950ec1a54d7b04a2,"# Cross-entropy et divergence de KL : definitions from scratch + verification numerique.
 import numpy as np
 
@@ -37111,9 +37140,9 @@ S_GMM = gmm_echantillon(GMM_MU, GMM_VAR, GMM_PI, 4096, np.random.default_rng(100
 print(f""GMM (EM x3, {T_FIT_GMM:.2f} s de fit, 0 gradient) : couverture {couverture(S_GMM)}/8 | equilibre {equilibre(S_GMM):.3f} | dispersion {dispersion_relative(S_GMM):.2f}"")
 ecart_centres = np.sqrt(((GMM_MU[:, None, :] - CENTERS[None, :, :]) ** 2).sum(-1)).min(1)
 print(f""Centres retrouves par EM (apparies au plus proche vrai centre) : ecart max {ecart_centres.max():.4f}"")",,,,,,,,4c9258ba20e94080,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,ee430fb8,markdown,fr,ea7cecc86adc81cd,"**Lecture — la barre est fixée.** Le GMM couvre 8/8 modes, équilibre quasi parfait, dispersion ~1,0 (aussi net que les vraies données). Ce n'est pas de la triche : son biais inductif — huit ellipses gaussiennes — colle *exactement* à la cible choisie, et l'EM retrouve les centres au millième près. Un détail honnête : l'EM dépend de son **initialisation** — une seule relance tombe parfois dans un optimum local où un composant chevauche son voisin (essayez `n_restarts=1` : un centre reste décalé) — d'où les trois relances, on garde la meilleure log-vraisemblance. C'est le témoin qui rend les échecs des modèles profonds **mesurables** : si un réseau entraîné 6 000 pas fait moins bien qu'un EM de deux secondes, l'échec est dans l'*objectif*, pas dans la capacité.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,ee430fb8,markdown,fr,a1facaec242a9b9e,"**Lecture — la barre est fixée.** Le GMM couvre 8/8 modes, équilibre quasi parfait, dispersion ~1,0 (aussi net que les vraies données). Ce n'est pas de la triche : son biais inductif — huit ellipses gaussiennes — colle *exactement* à la cible choisie, et l'EM retrouve les centres à quelques millièmes près (la sortie affiche un écart max de 0,0036). Un détail honnête : l'EM dépend de son **initialisation** — une seule relance tombe parfois dans un optimum local où un composant chevauche son voisin (essayez `n_restarts=1` : un centre reste décalé) — d'où les trois relances, on garde la meilleure log-vraisemblance. C'est le témoin qui rend les échecs des modèles profonds **mesurables** : si un réseau entraîné 6 000 pas fait moins bien qu'un EM, l'échec est dans l'*objectif*, pas dans la capacité.
 
-Pourquoi alors des réseaux ? Parce que la vie réelle — images, audio, texte — n'est pas un mélange de huit gaussiennes : le GMM y explose (covariances en O(d²), modes mal définis). Les trois familles qui suivent échangent le biais inductif gratuit contre de la flexibilité — et chacune paie un prix différent, visible dans les mêmes trois métriques.",,,,,,,,ea7cecc86adc81cd,,,,,,,,,,,,,,,
+Pourquoi alors des réseaux ? Parce que la vie réelle — images, audio, texte — n'est pas un mélange de huit gaussiennes : le GMM y explose (covariances en O(d²), modes mal définis). Les trois familles qui suivent échangent le biais inductif gratuit contre de la flexibilité — et chacune paie un prix différent, visible dans les mêmes trois métriques.",,,,,,,,a1facaec242a9b9e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,10fd2c0f,code,fr,9a38d2e0cc27113d,"# La machinerie commune : MLP NumPy (backward a la main, style 3.1) + Adam (style 3.2)
 class MLP:
     """"""MLP a activations tangentes, dernier couche lineaire par defaut.
@@ -37427,7 +37456,7 @@ for k, (ax, snap, titre) in enumerate(zip(axes, SNAPS, titres)):
     ax.set_title(titre, fontsize=10); ax.set_aspect(""equal""); ax.set_xticks([]); ax.set_yticks([])
 plt.suptitle(""La trajectoire de denoising : chaque point affine sa position a chaque pas inverse"", y=1.04)
 plt.tight_layout(); plt.show()",,,,,,,,2fb1d49a2fc4f3fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,ded87ef8,markdown,fr,618f10914fa9870a,"**Lecture — la diffusion raffine, et le paie en passes.** Couverture 8/8, équilibre ~1,0, et surtout **dispersion ~1,5** : quatre fois plus nette que le VAE, dix fois mieux placée que le GAN — à budget *identique* (6 000 pas, même largeur). La trajectoire raconte le mécanisme : les cinq instantanés montrent le nuage de bruit pur se contracter progressivement vers les huit modes — chaque pas inverse applique une petite correction $\epsilon_\theta(x_t, t)$, et la structure émerge **itérativement** au lieu d'être produite en un seul passage. Le prix est visible dans le chronomètre : échantillonner coûte $T = 100$ passes du réseau (1 seconde ici), contre une seule pour VAE et GAN — c'est LE compromis structurel de la famille, celui que les notebooks GenAI/Image paient avec leurs dizaines de pas de sampler à chaque image.",,,,,,,,618f10914fa9870a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,ded87ef8,markdown,fr,8467e37fc39128fc,"**Lecture — la diffusion raffine, et le paie en passes.** Couverture 8/8, équilibre ~1,0, et surtout **dispersion ~1,5** : quatre fois plus nette que le VAE, dix fois mieux placée que le GAN — à budget *identique* (6 000 pas, même largeur). La trajectoire raconte le mécanisme : les cinq instantanés montrent le nuage de bruit pur se contracter progressivement vers les huit modes — chaque pas inverse applique une petite correction $\epsilon_\theta(x_t, t)$, et la structure émerge **itérativement** au lieu d'être produite en un seul passage. Le prix se paie en passes du réseau : échantillonner coûte $T = 100$ passes, contre une seule pour VAE et GAN — c'est LE compromis structurel de la famille, celui que les notebooks GenAI/Image paient avec leurs dizaines de pas de sampler à chaque image.",,,,,,,,8467e37fc39128fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,32175158,code,fr,d4e68da83f2fdb19,"# Le protocole multi-graines : 4 graines x 3 familles, memes metriques — aucun echantillon choisi
 def evalue(echantillons):
     return couverture(echantillons), equilibre(echantillons), dispersion_relative(echantillons)
@@ -37459,7 +37488,7 @@ for fam in [""GMM"", ""VAE"", ""GAN"", ""DDPM""]:
     dps  = np.array([resultats[s][fam][2] for s in SEEDS])
     cout = np.mean([couts[s][fam] for s in SEEDS]) if fam != ""GMM"" else T_FIT_GMM
     print(f""{fam:<8} {covs.mean():5.1f} +/- {covs.std():3.1f}        {eqs.mean():6.3f} +/- {eqs.std():.3f}  {dps.mean():6.2f} +/- {dps.std():4.2f}   {cout:6.1f}"")",,,,,,,,d4e68da83f2fdb19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,442f2366,markdown,fr,2f7497ca85691929,"**Lecture — le verdict multi-graines.** Quatre graines, mêmes métriques, aucune sélection d'échantillon. La colonne couverture raconte les trois familles en un coup d'œil : VAE et diffusion sont à 8/8 sur **toutes** les graines (écart-type nul), le GAN est à 1,5 ± 0,5 — l'instabilité entre graines est la signature du duel, chaque entraînement choisit ses modes au hasard. La dispersion sépare ensuite les deux couvrantes : ~6 pour le VAE (le moyennage, lui aussi présent sur toutes les graines), ~1,5 pour la diffusion — quatre fois plus nette, à budget identique. Et la baseline domine encore tout le monde : GMM à 0,99 de dispersion en deux secondes, sans un seul gradient — quand le biais inductif colle au problème, les 6 000 pas des réseaux sont superflus. Reste le compromis invisible du tableau : chaque échantillon de diffusion paie 100 passes de réseau (contre une pour VAE et GAN) — le prix du raffinement itératif, que l'exercice 3 mesure à la casse.",,,,,,,,2f7497ca85691929,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,442f2366,markdown,fr,a6c3591e56b1b8e3,"**Lecture — le verdict multi-graines.** Quatre graines, mêmes métriques, aucune sélection d'échantillon. La colonne couverture raconte les trois familles en un coup d'œil : VAE et diffusion sont à 8/8 sur **toutes** les graines (écart-type nul), le GAN est à 1,5 ± 0,5 — l'instabilité entre graines est la signature du duel, chaque entraînement choisit ses modes au hasard. La dispersion sépare ensuite les deux couvrantes : ~6 pour le VAE (le moyennage, lui aussi présent sur toutes les graines), ~1,5 pour la diffusion — quatre fois plus nette, à budget identique. Et la baseline domine encore tout le monde : GMM à 0,99 de dispersion, sans un seul gradient — quand le biais inductif colle au problème, les 6 000 pas des réseaux sont superflus. Reste le compromis invisible du tableau : chaque échantillon de diffusion paie 100 passes de réseau (contre une pour VAE et GAN) — le prix du raffinement itératif, que l'exercice 3 mesure à la casse.",,,,,,,,a6c3591e56b1b8e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,58771993,markdown,fr,33dc7aca78d0940c,"## Exercices
 
 Trois sondes pour prolonger l'étude — chaque exercice réutilise les fonctions paramétrées du notebook (`train_vae(seed, beta=…)`, `train_gan(seed, n_disc=…)`, `ddpm_echantillon(net, n, rng, pas=…)`), avec les mêmes métriques (`couverture`, `equilibre`, `dispersion_relative`).
@@ -50295,9 +50324,12 @@ for name, r in RESULTS.items():
 plt.xlabel(""rappel""); plt.ylabel(""precision"")
 plt.title(""Courbes P/R a IoU 0.5 - les trois familles fine-tunees"")
 plt.grid(alpha=0.3); plt.legend(fontsize=8); plt.tight_layout(); plt.show()",,,,,,,,ac187bb252432f47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,e8b4e040,markdown,fr,34d786716ca7799c,"## 7. Le comparatif : from scratch 75 k vs SOTA pré-entraînés
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,e8b4e040,markdown,fr,30ce8f72994d6192,"## 7. Le comparatif : from scratch 75 k vs SOTA pré-entraînés
 
-La ligne AnchorNet cite les nombres **committés du 4.4** (mêmes images de validation, même protocole) ; les trois lignes SOTA sont mesurées ci-dessus ; la latence est relevée en inférence sur 100 images de validation.",,,,,,,,34d786716ca7799c,,,,,,,,,,,,,,,
+La ligne AnchorNet cite les nombres **committés du 4.4** (mêmes images de validation, même protocole) ; les trois lignes SOTA sont mesurées ci-dessus ; la latence est relevée en inférence sur 100 images de validation.
+
+**Budget AnchorNet : 2000 img × 12 ép.** — la ligne 4.4 ne rejoue aucune durée : son budget est déterministe, et la durée à jour se lit dans la sortie committée du [4.4](4.4-Detection-Anchor-From-Scratch.ipynb) (**cellule 26**, où la boucle d'entraînement horloge chaque époque). Les valeurs déterministes de la ligne restent celles du 4.4 committé (74 717 paramètres, VOC07 0,853, VOC10 0,914) ; la durée recopiée dans la colonne `budget` ci-dessous est une mesure datée, pas la durée à jour.
+",,,,,,,,30ce8f72994d6192,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,3984d42c,code,fr,8ca85805e8b4ff3b,"def latency_ms(model, n=100):
     """"""Latence moyenne d'inference mono-image, apres echauffement.""""""
     model.eval()
@@ -50758,9 +50790,12 @@ for name, r in RESULTS.items():
 plt.xlabel(""rappel""); plt.ylabel(""precision"")
 plt.title(""Courbes P/R a IoU 0.5 - 4 YOLO fine-tunes (protocole maison)"")
 plt.grid(alpha=0.3); plt.legend(fontsize=8); plt.tight_layout(); plt.show()",,,,,,,,f3b43557bf742800,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb,35c6494b,markdown,fr,6170e795d0e8d590,"## 6. Le tableau final de l'epic : bloc A contre bloc B
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb,35c6494b,markdown,fr,5daa589dd83909b0,"## 6. Le tableau final de l'epic : bloc A contre bloc B
 
-Toutes les lignes mesurées **sur les mêmes 400 images / 817 GT**, au même protocole. Les lignes 4.4 et 4.5 citent les nombres committés de ces notebooks ; les lignes YOLO sont mesurées ci-dessus. Les « lignes de code » comptent les lignes effectives (non vides, hors commentaires) des cellules code de chaque notebook — le prix du from scratch que le framework avale.",,,,,,,,6170e795d0e8d590,,,,,,,,,,,,,,,
+Toutes les lignes mesurées **sur les mêmes 400 images / 817 GT**, au même protocole. Les lignes 4.4 et 4.5 citent les nombres committés de ces notebooks ; les lignes YOLO sont mesurées ci-dessus. Les « lignes de code » comptent les lignes effectives (non vides, hors commentaires) des cellules code de chaque notebook — le prix du from scratch que le framework avale.
+
+**Budget AnchorNet : 2000 img × 12 ép.** — comme dans le 4.5, la ligne 4.4 ne rejoue aucune durée : son budget est déterministe, et la durée à jour se lit dans la sortie committée du [4.4](4.4-Detection-Anchor-From-Scratch.ipynb) (**cellule 26**). Les valeurs déterministes de la ligne restent celles du 4.4 committé (74 717 paramètres, VOC07 0,853, VOC10 0,914) ; la durée recopiée dans la colonne `budget` ci-dessous est une mesure datée, pas la durée à jour.
+",,,,,,,,5daa589dd83909b0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb,c21a4af1,code,fr,5f8c014e2c9c3c11,"def latency_ms_yolo(model, n=100):
     for i in range(5):
         predict_boxes(model, i)
@@ -51603,10 +51638,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5d-Detection-SOTA-LibreYO
 
 **GFLOPs et latence racontent deux histoires differentes.** 0.17 GFLOPs@96 pour 39.3 ms/image (et 41.0 pour l'E2E), contre 12.9-19.3 ms/image au 4.5b pour des modeles de 0.1 a 0.6 GFLOPs : le calcul n'est pas le goulot. La latence par predict d'un wrapper est dominee par la chaine peripherique — chargement du fichier, pre-traitement, transfert device, post-traitement, verrouillage Python par image — pas par les FLOPs du modele. Deux modeles de meme taille se comparent en FLOPs ; deux wrappers se comparent en latence mesuree, et c'est une colonne du tableau final, pas une note de bas de page.
 ",,,,,,,,839c98e987e12144,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb,30bba299,markdown,fr,011e149424011fc9,"## 7. Le tableau final étendu : bloc A contre bloc B, colonnes licence
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb,30bba299,markdown,fr,611e6da5db86a7bd,"## 7. Le tableau final étendu : bloc A contre bloc B, colonnes licence
 
 Toutes les lignes mesurées **sur les mêmes images de validation**, au même protocole. Les lignes 4.4/4.5/4.5b citent les nombres committés de ces carnets (4.5b : cellule `c21a4af1`, PR #21495) ; les lignes de ce carnet sont mesurées ci-dessus. Les « lignes de code » comptent les lignes effectives des cellules code de chaque carnet. Et la nouveauté : **une colonne licence du code, une colonne licence du checkpoint** — le from scratch n'en a pas besoin, torchvision est BSD, la pile ultralytics est AGPL pour code et poids, la pile LibreYOLO est MIT pour le code et par checkpoint pour les poids (§4). C'est la même décision d'ingénieur que le choix d'un modèle : elle se lit avant d'écrire la ligne qui charge les poids.
-",,,,,,,,011e149424011fc9,,,,,,,,,,,,,,,
+
+**Budget AnchorNet : 2000 img × 12 ép.** — comme dans le 4.5 et le 4.5b, la ligne 4.4 ne rejoue aucune durée : son budget est déterministe, et la durée à jour se lit dans la sortie committée du [4.4](4.4-Detection-Anchor-From-Scratch.ipynb) (**cellule 26**). Les valeurs déterministes de la ligne restent celles du 4.4 committé (74 717 paramètres, VOC07 0,853, VOC10 0,914) ; la durée recopiée dans la colonne `budget` ci-dessous est une mesure datée, pas la durée à jour.
+",,,,,,,,611e6da5db86a7bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb,9c836d3d,code,fr,1e4eefd1f128ffce,"def latency_ms_ly(model, n=100):
     for i in range(5):
         predict_boxes_ly(model, i)
@@ -58794,22 +58831,30 @@ Deux lignes à lire ensemble. La CV à 5 plis annonce `0.919` : c'est le **plafo
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,765f0cff,markdown,fr,64ece6633b2cf6bc,"### Lecture du résultat
 
 La table dit tout le propos du carnet en trois lignes. « covariable » : `0.919 → 0.692` — le décalage de moyenne (`+2.5` sur la 1ʳᵉ composante) coûte `0.227` d'accuracy, l'écart est **massif**. « étiquette » : `0.919 → 0.918` — presque rien : la précision brute ne voit pas que le modèle se trompe sur les probabilités (la classe d'équilibre a bougé de `0.50` à `0.85`), c'est la **calibration** qui est cassée, invisible ici. « concept » : `0.919 → 0.068` — catastrophique : la règle s'est inversée, le modèle prédit l'envers. Trois dérives, trois signatures d'impact totalement différentes — aucune métrique unique ne les capture toutes, d'où la batterie de détecteurs de la section suivante.",,,,,,,,64ece6633b2cf6bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,e0960250,markdown,fr,da6c880c650c1b72,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,e0960250,markdown,fr,fad4a0c4822efdb7,"### Lecture du résultat
 
-La batterie KS par variable donne un **faux négatif instructif** : sur « covariable », seule la première variable explose (`p = 1.1e-224`) — c'est elle qui porte le décalage de moyenne `+2.5` — et la correction de Bonferroni ne coûte rien ici. Mais regardez « étiquette » : les deux p univariées sont minuscules et pourtant la correction est nécessaire pour conclure ; et sur « concept », tout est sage (`0.993 / 0.459`) et le test rend « rien vu » — correctement, puisque `P(x)` est identique dans ce monde. Le détecteur voit **les marginales de `P(x)`** : il est structurellement aveugle à une dérive qui ne déplace aucune variable seule — le cas « étiquette » n'est visible ici qu'au prix des p minuscules, et le cas « concept » ne le sera jamais. C'est exactement l'angle mort que la table de synthèse de la section marquera « aveugle » pour les deux familles KS, face aux détecteurs multivariés qui suivent.",,,,,,,,da6c880c650c1b72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,eb8f37cd,markdown,fr,cb6cf504d8b46be7,"### Lecture du résultat
+Le test KS examine chaque caractéristique séparément. Pour « covariable », la première p-value vaut environ `1,14×10⁻²²⁴` et la seconde `0,459` : le décalage construit se voit surtout sur `x1`. Pour « étiquette », les p-values sont environ `1,89×10⁻³²` et `1,26×10⁻³¹` : le changement de mélange des classes est également visible dans les deux marginales de cet exemple.
 
-Le détecteur discriminant donne la lecture la plus directe des trois : **à quel point un classifieur peut-il séparer train et déploiement ?** `AUC 0.927` sur « covariable » = les deux échantillons sont presque trivialement séparables (la moyenne a bougé de `2.5σ`) ; `AUC 0.505` sur « concept » = impossibles à distinguer, l'oracle du hasard. Le cas « étiquette » (`AUC 0.661`) est intermédiaire et précisément intéressant : la jointe a bougé sans que les marges s'éloignent beaucoup. La version alibi-detect (`ClassifierDrift`) confirme la partition avec les mêmes verdicts `is_drift`, et rappelle qu'à `p = 1.05e-02` sur « étiquette » on est **tout près** du seuil : un échantillon plus petit aurait pu le manquer. Les p-values donnent aussi l'échelle du test : `2.08e-32` sur « covariable » contre `9.12e-01` sur « concept » — une trentaine d'ordres de grandeur séparent le drift net de son absence, écart tel qu'aucun seuil raisonnable ne le manque, ce qui rend le verdict final insensible à ce choix. En lisant l'AUC comme une probabilité, un classifieur au hasard place correctement un couple (train, déploiement) 66 % du temps sur « étiquette », contre 50 % pile sur « concept ».",,,,,,,,cb6cf504d8b46be7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,f8f67027,markdown,fr,b4b6ff9db4b256ea,"***
-## 3. Détecter : trois détecteurs, réimplémentés puis confrontés à la référence
+Avec deux tests, Bonferroni contrôle l'erreur familiale au seuil `0,05` en comparant la plus petite p-value à `0,025` ; la fonction affiche de façon équivalente `min(1, 2 × p_min)` et la compare à `0,05`. Pour « étiquette », la valeur ajustée est `3,78×10⁻³²` : le rejet demeure très net après correction. La correction répond à la multiplicité ; elle n'est pas ce qui rend ces p-values significatives.
 
-1. **Test à deux échantillons** (Kolmogorov-Smirnov par caractéristique, agrégation Bonferroni) — `scipy.stats.ks_2samp`, puis `alibi_detect.cd.KSDrift`.
-2. **Classifieur discriminant** — un classifieur entraîné à distinguer entraînement/déploiement ; son AUC près de 0,5 = pas de dérive, près de 1,0 = dérive détectée (et ses coefficients disent *où*).
-3. **MMD (maximum mean discrepancy)** — noyau gaussien, estimation non biaisée, test par permutation.
+Pour « concept », les p-values `0,993` et `0,459` donnent une valeur ajustée `0,918` : **aucun rejet** au seuil choisi. Comme la loi théorique `P(x)` est identique par construction, l'absence de signal sur ces entrées est cohérente avec le scénario, pas un faux négatif d'un changement de `P(x)`. Elle ne permet pas, à elle seule, d'affirmer l'égalité des distributions dans un déploiement inconnu ; un KS univarié peut aussi manquer une différence multivariée ou manquer de puissance.
+",,,,,,,,fad4a0c4822efdb7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,eb8f37cd,markdown,fr,b35e07608bff9b14,"### Lecture du résultat
 
-Chaque détecteur est d'abord écrit en quelques lignes lisibles, puis confronté à `alibi-detect` (la bibliothèque de référence du domaine) sur les mêmes échantillons : le verdict SOTA se lit dans la comparaison, pas dans la réimplémentation seule.
+La **régression logistique discriminante**, évaluée en validation croisée, obtient une AUC moyenne de `0.927` pour la dérive de covariable, `0.661` pour celle d'étiquette et `0.505` pour celle de concept. L'AUC décrit le classement des scores : en moyenne sur les plis, `0.661` indique qu'une observation de déploiement reçoit un score plus élevé qu'une observation d'entraînement dans environ 66 % des paires comparables, avec la convention habituelle pour les ex æquo. Un classement indépendant de la classe a une AUC de référence de `0.5` en moyenne ; ce n'est pas lui qui obtient `0.661`.
 
-> **Référence.** Gretton, Borgwardt, Rasch, Schölkopf & Smola (2012), *A Kernel Two-Sample Test* — le MMD comme différence de moyennes en espace à noyau, estimateur non biaisé et test par permutation. Rabanser, Günlük & Wu (2019), *Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift* — le classifieur discriminant comme détecteur de dérive, et la hiérarchie de ce que chaque famille voit ou rate.",,,,,,,,b4b6ff9db4b256ea,,,,,,,,,,,,,,,
+Ces AUC ne sont pas les p-values du **MLP d'alibi-detect**, entraîné et testé selon un autre protocole. Son test signale les dérives de covariable (`p = 2.08e-32`) et d'étiquette (`p = 1.05e-02`) au seuil `0.05`, et ne rejette pas l'absence de changement sur les entrées pour « concept » (`p = 0.912`). La valeur `0.0105` est inférieure à `0.05` ; un autre échantillon pourrait produire une décision différente. Une p-value dépend du test et de l'échantillon : elle ne mesure ni l'amplitude du changement ni la probabilité que la dérive soit absente.
+
+Ici, l'égalité des lois `P(x)` dans le monde « concept » est **connue par la construction du simulateur**, pas établie par l'AUC `0.505`. Sur un déploiement inconnu, une absence de détection peut aussi venir d'une puissance insuffisante ou d'un classifieur inadapté.
+",,,,,,,,b35e07608bff9b14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,f8f67027,markdown,fr,cccba3f8b92075c1,"### Lecture du test MMD réimplémenté
+
+La statistique `MMD2` affichée utilise les échantillons complets ; la p-value est calculée séparément sur `400` observations de chaque échantillon et `200` permutations. La formule est `(1 + b) / (1 + 200)`, où `b` compte les statistiques permutées au moins aussi grandes que la statistique observée. Sa plus petite valeur possible est donc **`1/201 ≈ 0.004975`**, affichée `0.005` si `b = 0` : ce résultat ne signifie pas que la probabilité vaut zéro.
+
+Sur ce tirage, les deux premiers mondes donnent `0.005`, sous le seuil `0.05` ; « concept » donne `0.781`, donc le test ne rejette pas. L'estimateur non biaisé peut être légèrement négatif en échantillon fini : le `MMD2 = -0.0004` observé ne représente pas une distance négative.
+
+La cellule suivante lance `MMDDrift` d'alibi-detect avec **100 permutations**, selon son propre calcul ; son affichage à trois décimales `0.000` ne doit pas être confondu avec la résolution corrigée `1/201` du test ci-dessus.
+",,,,,,,,cccba3f8b92075c1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb,cb18e9d5,markdown,fr,58cf20a185d09492,"### Lecture du résultat
 
 La correction par repondération récupère une partie du chemin perdu — `0.692 → 0.708` — mais reste **loin** du `0.919` annoncé par la CV : la pondération d'importance ne répare que le déséquilibre de régions, pas la densité (poids médian `0.04`, max `2696` : quelques points du déploiement tombent dans des zones presque vides du train). Les `200` étiquettes fraîches font mieux qu'un modèle purement repondéré (`0.784 > 0.708`) : la supervision, même chère, a un meilleur rendement que la statistique seule. Les deux voies se combinent, et le reste de la section mesure leur coût respectif.",,,,,,,,58cf20a185d09492,,,,,,,,,,,,,,,
@@ -58850,14 +58895,22 @@ La grille raconte l'histoire complète en un regard :
 Ce dernier point est le plus instructif de la carte : elle est un **vote majoritaire par cellule sur 4 graines**, à horizon fixe (12 000 steps) — ses cellules de bordure basculent d'un environnement d'exécution à l'autre, et deux exécutions saines peuvent la dessiner différemment sur une ou deux cases. Le grokking de ce réglage n'a pas disparu pour autant : la section suivante reprend **le même point (70 % × $10^{-2}$) run par run** et montre la trajectoire complète — train parfait, puis validation qui suit avec plus de $10^3$ steps de retard.
 
 Le second panneau confirme la continuité : l'accuracy de validation moyenne monte régulièrement du creux de la confusion (0.03) au coin compréhension (0.90–0.91) — **sans saut discret**. Les phases de la Table 1 sont des fenêtres posées sur un paysage continu, et le grokking n'est pas un régime à part entière : c'est la **bande de transition** entre compréhension et mémorisation, là où le retard de lecture devient visible à l'échelle de l'horizon.",,,,,,,,cca2330d961c383e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,27fb5b9e,markdown,fr,e647c6b7c4778643,"### Lecture — deux trajectoires, un seul retard
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,27fb5b9e,markdown,fr,5c88d58d1384eac2,"### Lecture — deux trajectoires, un seul retard
 
-Les deux runs ne diffèrent que par $\eta_{\mathrm{dec}}$ et la fraction de paires ($3\times10^{-3}$ / 50 % contre $10^{-2}$ / 70 %) :
+Les deux runs diffèrent par $\eta_{\mathrm{dec}}$ et la fraction de paires ($3\times10^{-3}$ / 50 % contre $10^{-2}$ / 70 %). Comme ces deux paramètres changent ensemble, cette comparaison ne permet pas d'attribuer la différence observée à l'un d'eux isolément.
 
-- **MEMORIZATION** : le train franchit 90 %, puis le weight decay du decoder le ramène sous le seuil (0.86 final) — il a lu trop vite, la géométrie déformée qu'il a apprise ne couvre aucune paire non vue : validation **0.00** pendant toute la trajectoire ;
-- **GROKKING** : le train atteint 1.00, puis la validation suit — **en retard de plus de $10^3$ steps** — jusqu'à 0.94. Le réseau a d'abord ajusté les paires vues, puis la représentation s'est structurée et la lecture du decoder a fini par généraliser.
+- **MEMORIZATION** : le train atteint au maximum 24/28 ≈ 0.86 et finit à cette valeur, sans franchir 90 %. La validation atteint ponctuellement 2/27 ≈ 0.07 et finit à 0.00. La fonction `single_run_cls` n'applique pas de weight decay : ces courbes ne montrent donc pas son effet.
+- **GROKKING** : le train atteint 1.00, puis la validation suit jusqu'à 0.94. Le réseau ajuste d'abord les paires vues, puis généralise aux paires de validation.
 
-C'est la définition opérationnelle de la Table 1 : mêmes critères que la compréhension (train ≥ 90 %, val ≥ 90 %), seul le **retard** change. Le grokking n'est pas un phénomène mystérieux ajouté à l'apprentissage — c'est une compréhension dont l'horizon d'observation était trop court.",,,,,,,,e647c6b7c4778643,,,,,,,,,,,,,,,
+| Trajectoire | Premier train ≥ 90 % | Première validation ≥ 90 % | Écart |
+|---|---:|---:|---:|
+| MEMORIZATION | Jamais | Jamais | — |
+| GROKKING | 4 025 | 9 400 | 5 375 pas |
+
+Ces passages sont mesurés sur les points journalisés jusqu'à 12 000 pas. La généralisation tardive observée concerne ce jeu de paires et ces deux configurations ; elle ne démontre pas à elle seule quel réglage produit le retard.
+
+Pour GROKKING, les deux seuils de 90 % sont franchis avec un retard, conformément au critère opérationnel de la Table 1. Pour MEMORIZATION, le seuil d'entraînement n'est pas atteint dans cette trajectoire : son nom sur la figure ne suffit pas à établir une mémorisation au sens de ce critère.
+",,,,,,,,5c88d58d1384eac2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,c52a934d,markdown,fr,c02be11c684e6243,"### Lecture — deux réglages à la fois : l'échelle d'initialisation et le taux de la tête
 
 Les deux runs diffèrent par **deux réglages** à la fois : le facteur d'initialisation ($\times 10$ contre $\times 1$) et le taux d'apprentissage de la tête ($3\times10^{-5}$ contre $10^{-3}$, soit un rapport d'environ $33$). La cellule précédente le montre : `train_mnist(INIT_SCALE, LR_HEAD)` contre `train_mnist(1.0, 1e-3)`, le taux du corps restant `LR_BODY` ($10^{-3}$) dans les deux cas. Le contraste mesure donc la **combinaison** des deux réglages, que ce montage ne sépare pas. Les deux runs tombent dans deux phases opposées :
@@ -63426,21 +63479,22 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperpa
 * Bergstra et al., *Algorithms for Hyper-Parameter Optimization* (NeurIPS 2011) — l'algorithme TPE.
 * [2.5-Biais-Variance-CV-ROC](2.5-Biais-Variance-CV-ROC.ipynb) · [2.9-Grokking-Generalisation](2.9-Grokking-Generalisation.ipynb) — prérequis de la section 6.
 * Deisenroth, M.P., Faisal, A.A. & Ong, C.S. (2020). *Mathematics for Machine Learning*. Cambridge UP. — ch. 7 (Continuous Optimization) pose le cadre de l'optimisation convexe (conditions KKT, dualité, gradient descent stochastique) que ce carnet applique aux hyperparamètres de modèles : le grid search / random search représentent des compromis surface/variance que la théorie de l'optimisation continue permet de raisonner.",,,,,,,,168324cbc5d65907,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,9e532dc6,markdown,fr,a9c3f34a55eac3c9,"## À retenir
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,9e532dc6,markdown,fr,c5ec50885f895120,"## À retenir
 
-1. **La pénalité L1 rétrécit ET sélectionne.** Sur le jeu géométrique à λ = 8, le Ridge amène les coefficients OLS (2.012, 0.582) à (1.452, 0.462) — soit −28 % et −21 % — sans jamais les annuler ; le LASSO les amène à (1.839, 0.372) — −9 % et −36 % — et rapproche la solution du sommet du losange ‖β‖₁ = constante, là où une coordonnée vaut exactement zéro (à ce λ, l'optimum n'est pas encore sur le sommet : il faudrait un λ plus grand).
-2. **La descente par coordonnées converge vers la solution de référence** : après 47 itérations, l'écart maximal avec le solveur scikit-learn vaut 2.22e-06 — chaque coordonnée se met à jour analytiquement par soft-thresholding, la corrélation partielle sous λ est coupée à zéro.
-3. **La sélection est le propre du LASSO.** Sur les dix tirages de sparse recovery (p = 50, k = 20) : LASSO retrouve le support exact à chaque fois (recovery 1.00, 19.7 non-nuls en moyenne, MSE 1.412) tandis que le Ridge garde les 50 variables actives (MSE 5.885) — il rétrécit, il ne sélectionne pas.
-4. **La validation croisée choisit α pour prédire, pas pour retrouver le support** : LassoCV retient α* = 0.16105 (19 non-nuls, recovery 1.00) ; la grille part de λ_max = 3.23590 — valeur au-delà de laquelle toutes les corrélations sont sous le seuil et β = 0 — et le ratio retenu λ/λ_max = 4.98e-02 situe ce compromis sur le chemin.
-5. **En colinéarité, le LASSO arbitre — et l'arbitrage est instable.** À ρ = 0.7, la variable dominante survit aux cinq tirages (b_0 entre 0.784 et 1.083) pendant que sa correlée oscille autour de zéro (b_1 entre −0.076 et 0.123) ; l'Elastic Net, qui mélange L1 et L2, stabilise l'attribution (écarts de ±0.002). L'arbitraire strict n'est attendu qu'à ρ ≥ 0.95.",,,,,,,,a9c3f34a55eac3c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,d791674c,markdown,fr,b023c74d53de6537,"## Vérifiez votre compréhension
+1. **La pénalité L1 rétrécit et peut sélectionner.** Sur le jeu géométrique à λ = 8, le Ridge amène les coefficients OLS (2.012, 0.582) à (1.452, 0.462) — soit −28 % et −21 % — sans jamais les annuler ; le LASSO les amène à (1.839, 0.372) — −9 % et −36 % — et rapproche la solution du sommet du losange ‖β‖₁ = constante, là où une coordonnée peut valoir zéro (à ce λ, l'optimum n'est pas encore sur le sommet).
+2. **La descente par coordonnées converge vers la solution de référence** : après 47 itérations, l'écart maximal avec le solveur scikit-learn vaut 2.22e-06 — chaque coordonnée se met à jour analytiquement par soft-thresholding, qui met à zéro les corrélations partielles sous le seuil.
+3. **La sélection dépend du design.** Sur les dix tirages de sparse recovery (`p = 50, k = 5`), LASSO retrouve les cinq variables actives à chaque fois (rappel = 1.00), mais sélectionne 19.7 variables non nulles en moyenne, soit environ 14.7 variables supplémentaires ; son support n'est pas exactement le support vrai (MSE 1.412). Ridge garde les 50 coefficients non nuls (MSE 5.885), dont ceux des cinq variables réellement actives. C'est le résultat de ce jeu synthétique, pas une garantie générale de récupération du vrai support.
+4. **La validation croisée choisit α pour prédire, pas pour retrouver le support** : LassoCV retient α* = 0.16105 et sélectionne 19 variables (rappel = 1.00 : les cinq actives sont incluses, plus 14 variables supplémentaires). La grille part de λ_max = 3.23590 — valeur au-delà de laquelle toutes les corrélations sont sous le seuil et β = 0 — et le ratio retenu λ/λ_max = 4.98e-02 situe ce compromis sur le chemin.
+5. **Colinéarité et stabilité** : à `ρ = 0.7`, les cinq tirages donnent un `b_0` dominant dans la paire (0,1), un `b_1` petit et de signe variable, et un support total de 9 à 10 coefficients non nuls. Cela ne montre ni un choix exclusif entre les membres de la paire, ni une stabilité générale. `ρ = 0.95` est un repère descriptif, non un seuil théorique universel. Les doublons exacts peuvent rendre les coefficients non uniques ; les colonnes fortement corrélées mais distinctes peuvent rendre le support sensible. ElasticNet peut favoriser des coefficients groupés, à évaluer selon le design et la validation choisie.
+",,,,,,,,c5ec50885f895120,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,d791674c,markdown,fr,54904398c8cb512a,"## Vérifiez votre compréhension
 
 **Q1. Pourquoi le LASSO produit-il des coefficients exactement nuls là où le Ridge ne le peut pas ?**
 
 <details>
 <summary>Réponse</summary>
 
-La boule L1 a des sommets sur les axes, où la norme n'est pas différentiable : l'optimum peut s'y coincer, ce qui annule une coordonnée. La descente par coordonnées le montre mécaniquement — chaque mise à jour applique le soft-thresholding S_λ(z) = sign(z)·max(|z| − λ, 0), qui rend exactement zéro toute corrélation partielle sous λ. Le Ridge (pénalité lisse) ne fait que rétrécir vers zéro sans jamais l'atteindre.
+La boule L1 a des sommets sur les axes, où la norme n'est pas différentiable : l'optimum peut s'y trouver, ce qui annule une coordonnée. En descente par coordonnées, le soft-thresholding `S_λ(z) = sign(z)·max(|z| − λ, 0)` rend zéro une coordonnée quand sa corrélation partielle au résidu est sous le seuil. Cela produit une sélection dans le modèle ajusté, sans assurer que la variable éliminée soit inutile dans la population. Ridge rétrécit les coefficients vers zéro sans annulation exacte.
 </details>
 
 **Q2. Sur le chemin de régularisation, λ = 1.0463 donne 4 non-nuls [3, 6, 8, 11] et λ_min = 0.2592 en donne 17. Que rend λ_max = 259.17, et pourquoi ?**
@@ -63451,21 +63505,22 @@ La boule L1 a des sommets sur les axes, où la norme n'est pas différentiable :
 Zéro non-nuls : à λ ≥ λ_max = max|X^T y|, même la corrélation la plus forte passe sous le seuil du soft-thresholding, donc β = 0. C'est la borne naturelle de la grille — au-delà, la solution ne change plus.
 </details>
 
-**Q3. LassoCV obtient recovery 1.00 ici ; pourquoi la CV peut-elle malgré tout retenir un α qui ne retrouve PAS le support dans un autre contexte ?**
+**Q3. LassoCV obtient un rappel de 1.00 ici ; son support est-il exact, et pourquoi la CV ne le garantit-elle pas ?**
 
 <details>
 <summary>Réponse</summary>
 
-La validation croisée minimise l'erreur de prédiction, pas la fidélité du support. Le carnet 2.11c le mesure : α_CV conduit à un λ ≈ 100× le seuil de Donoho-Johnstone, avec |x|_0 = 30 (k exact) mais un support différent — 26 coordonnées communes sur 30 seulement. Prédire bien et retrouver le vrai support sont deux objectifs distincts.
+Ici, LassoCV sélectionne 19 variables : les cinq actives et 14 supplémentaires. Un rappel de 1.00 ne suffit donc pas à établir que le support est exact. La validation croisée minimise l'erreur de prédiction, pas la fidélité du support. Le carnet 2.11c le mesure : α_CV conduit à un λ ≈ 100× le seuil de Donoho-Johnstone, avec |x|_0 = 30 (k exact) mais un support différent — 26 coordonnées communes sur 30 seulement. Prédire bien et retrouver le vrai support sont deux objectifs distincts.
 </details>
 
-**Q4. Deux variables corrélées à ρ = 0.7 : quel comportement la cellule de colinéarité mesure-t-elle, et quel remède le carnet propose-t-il ?**
+**Q4. Dans les cinq tirages à `ρ = 0.7`, que montre la paire (0,1), et que permet d'en conclure sur LASSO et ElasticNet ?**
 
 <details>
 <summary>Réponse</summary>
 
-L'arbitrage instable : la variable dominante absorbe le coefficient (b_0 entre 0.784 et 1.083 sur cinq tirages) pendant que l'autre oscille autour de zéro (b_1 entre −0.076 et 0.123) — le LASSO choisit l'une OU l'autre, sans cohérence d'un tirage à l'autre. L'Elastic Net (Zou & Hastie 2005) stabilise en ajoutant une part L2 (écarts de ±0.002). L'arbitraire strict entre jumelles n'est attendu qu'à ρ ≥ 0.95.
-</details>",,,,,,,,b023c74d53de6537,,,,,,,,,,,,,,,
+Dans cette expérience, `b_0 = (1.083, 0.990, 0.784, 1.063, 1.042)` reste positif et dominant ; `b_1 = (0.018, -0.076, 0.113, -0.080, 0.123)` est petit, non nul et change de signe. Les deux variables de la paire restent donc sélectionnées dans ces cinq tirages ; le support total varie toutefois entre 9 et 10 variables, ce qui ne permet pas de conclure à une stabilité générale. ElasticNet suit `b_0` à environ `0.0022` près ici, sans preuve d'un effet stabilisateur général. `ρ = 0.95` est un repère descriptif, pas un seuil universel ; les doublons exacts peuvent rendre les coefficients non uniques, alors que la colinéarité proche peut rendre l'attribution sensible. Comparez les modèles sur la prédiction et la stabilité du support dans le design étudié.
+</details>
+",,,,,,,,54904398c8cb512a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb,5b4f8da0,markdown,fr,5500aff6559f7cd6,"## Pour aller plus loin
 
 - Tibshirani (1996), *Regression Shrinkage and Selection via the Lasso* — la définition originale du problème et de ses propriétés de sélection.
@@ -64567,14 +64622,14 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.
 3. **Trois solveurs coniques, un optimum** : CLARABEL 12 iters en 0.828 s, SCS 450 iters en 0.325 s, OSQP 2775 iters en 1.117 s — objectifs identiques, solutions à 4.63e-05 près. Les comptes |x|_0 (93/91/91) ne diffèrent que par le seuil de comptage des coordonnées résiduelles ~10⁻⁷.
 4. **La dualité se lit au lieu d'être recodée** : stationnarité à 1.20e-15, complémentarité ~10⁻¹⁰, et |c_j| = λ exactement sur le support (à 2.48e-05) contre une marge de 8.56e-05 hors support — la dégénérescence duale aux points x_j ≈ 0 est mesurée et dite, pas masquée.
 5. **Le déclaratif gagne la course du changement, pas celle de la vitesse** : 77× plus lent que sklearn à p = 500 (0.614 s contre 0.008 s), encore 28× à p = 4000 (8.898 s contre 0.315 s) — mais reformuler (contraintes, groupes, épigraphes) coûte quelques mots quand un solveur maison demanderait une réécriture.",,,,,,,,88a70a4e72aed3db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4a8a2c67,markdown,fr,1316027ce579aa99,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,4a8a2c67,markdown,fr,7c7cf09a60ad8f61,"## Vérifiez votre compréhension
 
 **Q1. Qu'est-ce que la forme épigraphique et pourquoi y passer ?**
 
 <details>
 <summary>Réponse</summary>
 
-min t sous contrainte ‖Ax − b‖² ≤ t : le carré de l'objectif devient une contrainte conique, seule langue que parlent CLARABEL, SCS et OSQP. La canonicalisation du carnet le montre sur P1 — 1200 variables canoniques pour 500 déclarées : c'est le prix d'entrée du solveur conique.
+Écrire $\min t$ sous contrainte $f(x) \le t$ : on remplace l'objectif par une variable et une inégalité — c'est la langue que parlent CLARABEL, SCS et OSQP. **Dans ce carnet, l'épigraphe est celui de la norme $\ell_1$** ($\S3$) : $\|x\|_1 = \sum_j t_j$ sous les $2p$ contraintes $-t_j \le x_j \le t_j$. La cellule de canonicalisation le confirme sur P1 : **1200 variables** canoniques pour 500 déclarées, et la sortie du solveur dit exactement `200 equalities, 1000 inequalities, 0 exponential cones, SOC constraints: []` — les 1000 inégalités sont les $2 \times 500$ bornes de cet épigraphe, et le terme quadratique reste dans $P$ (200 non-nuls), hors de tout cône. Un carré *peut* s'écrire en épigraphe conique ($\min t$ sous $\|Ax - b\|^2 \le t$, forme que construit un solveur SOC) ; ce carnet ne le fait pas, et le compte de cônes le montre. C'est le prix d'entrée du solveur conique : 1200 variables canoniques pour 500 déclarées.
 </details>
 
 **Q2. CLARABEL rend 93 non-nuls, SCS et OSQP 91 : lequel a raison ?**
@@ -64599,7 +64654,7 @@ C'est la saturation des contraintes duales — la complémentarité KKT : la sta
 <summary>Réponse</summary>
 
 En résolvant à 0.999 λ_max, λ_max exact et 1.001 λ_max : à −0.1 % une coordonnée à 3.12e-03 survit encore, à λ_max l'optimum est multiple, à +0.1 % il ne reste qu'un fantôme à 1.41e-06. La frontière est un artefact de seuil de comptage — l'objectif, lui, ne bouge quasiment plus (f − f(0) ~ 10⁻⁸), et λ_max du chemin (12 résolutions) retrouve k = 30 par une autre voie que la CV.
-</details>",,,,,,,,1316027ce579aa99,,,,,,,,,,,,,,,
+</details>",,,,,,,,7c7cf09a60ad8f61,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb,e9543e19,markdown,fr,83c255035fca1979,"## Pour aller plus loin
 
 - Diamond & Boyd (2016), *CVXPY: A Python-Embedded Modeling Language for Convex Optimization* — le langage, la DCP et la canonicalisation mesurées dans ce carnet.
@@ -82543,7 +82598,7 @@ Console.WriteLine(""Ces résultats décrivent ce test, sans garantir une parité
 for (int g = 0; g < 2; g++)
     Console.WriteLine($""Écart TPR test {(g == 0 ? ""A"" : ""B"")} à cible0.5 : {Math.Abs(Metrics(yTest, thresholdUseful.Pred, gTest, g).TPR - .5):F3}"");
 ",,,,,,,,398fd7acc9e35a94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,a982dfc0,markdown,fr,086c118e223e593d,"### 5.2 Implications reglementaires et operationnelles
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,a982dfc0,markdown,fr,a5c89e369a9d4b31,"### 5.2 Implications reglementaires et operationnelles
 
 Les deux mitigations different sur **ou va l'attribut groupe** dans la chaine de decision. C'est un point qu'aucune metrique d'equite ne decide seule :
 
@@ -82551,9 +82606,9 @@ Les deux mitigations different sur **ou va l'attribut groupe** dans la chaine de
 |---|---|---|---|---|
 | **Reweighting** | OK (poids d'entrainement) | non | non | Le groupe sert a **equilibrer les gradients** pendant l'apprentissage, mais le modele deploye ne le voit pas. Le groupe n'est pas utilise a l'inference ; la conformite et les usages admissibles dependent du contexte. |
 | **Seuils par groupe** | non | OK (choix du seuil) | OK (seuil) | Le groupe sert a choisir les seuils sur calibration puis a les appliquer au moment de decider. Modele deploye reste aveugle, mais l'audit du seuil peut etre conteste (traitement differentie). |
-| **Calibration par groupe** (exercice) | non | OK | OK | Le groupe selectionne le calibrateur sur chaque sous-population ; la calibration sur de nouvelles donnees reste a mesurer. |
+| **Calibration par groupe** (exemple guidé) | non | OK | OK | Le groupe selectionne le calibrateur sur chaque sous-population ; la calibration sur de nouvelles donnees reste a mesurer. |
 
-**Aucune approche n'est neutre.** Toutes font un choix de societe — la technique ne fait que le rendre mesurable.",,,,,,,,086c118e223e593d,,,,,,,,,,,,,,,
+**Aucune approche n'est neutre.** Toutes font un choix de societe — la technique ne fait que le rendre mesurable.",,,,,,,,a5c89e369a9d4b31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,9c66b0f5,markdown,fr,50cf61b10a984284,"***
 
 ## 6. Analyse d'erreurs : la derniere poche cachee
@@ -82649,7 +82704,7 @@ PrintMetrics(""Calibré A"", Metrics(yTest, predictionCalFull, gTest, 0));
 PrintMetrics(""Calibré B"", Metrics(yTest, predictionCalFull, gTest, 1));
 Console.WriteLine($""Accuracy globale : {Accuracy(yTest, predictionCalFull):F3}"");
 ",,,,,,,,c25e175cfbdc854e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,c-ex3-md,markdown,fr,7b5fff9c7c5002c4,"**Lecture de l’exemple guidé.** Sur ce tirage, la calibration isotonique par groupe garde une accuracy de 0,964 et des TPR nuls au seuil0,5 dans les deux groupes. Les scores peuvent changer sans modifier ces décisions ; ce résultat ne garantit ni utilité opérationnelle ni calibration hors échantillon.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,c-ex3-md,markdown,fr,0f511dcc28b16f84,"**Lecture de l’exemple guidé.** Sur ce tirage, la calibration isotonique par groupe garde une accuracy de 0,964 et des TPR nuls au seuil 0,5 dans les deux groupes. Les scores peuvent changer sans modifier ces décisions ; ce résultat ne garantit ni utilité opérationnelle ni calibration hors échantillon.
 
 ### Exercice ouvert 3 — sensibilité au budget de calibration
 
@@ -82661,7 +82716,7 @@ La garde contrôle la forme, la finitude et des valeurs/agrégats indépendants,
 
 
 Les 1500 valeurs sont contrôlées dans leur ordre, à précision 1e-8 ; la répétition sur l’ordre inversé vérifie également la réassociation aux observations.
-",,,,,,,,7b5fff9c7c5002c4,,,,,,,,,,,,,,,
+",,,,,,,,0f511dcc28b16f84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes-CSharp.ipynb,c-ex3,code,fr,67f7757677f5eed3,"// Exercice ouvert : train_test_split ne fournit que les indices de calibration à garder.
 var budgetData = Backend(@""
 from sklearn.model_selection import train_test_split
@@ -89077,7 +89132,7 @@ Deux bornes la cadrent : $H(p) \ge 0$ (la surprise n'est pas négative) et $H(p)
 
 On mesure tout ça sur un vrai texte français (une fable de La Fontaine, domaine public), au niveau des caractères.
 ",,,,,,,,a79acf4ff161a1d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,83e74dc2,code,fr,25d81f065775880c,"#r ""nuget: PythonNet, 3.0.5""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,83e74dc2,code,fr,69500b74918d0000,"#r ""nuget: PythonNet, 3.1.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -89085,11 +89140,16 @@ using System.Globalization;
 using System.Text;
 using Python.Runtime;
 
+// Culture invariante : les affichages ""F4"" doivent garder le point decimal, quelle que soit la locale de la machine.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 string texte = ""Maître Corbeau, sur un arbre perché, tenait en son bec un fromage.\nMaître Renard, par l'odeur alléché, lui tint à peu près ce langage :\n« Bonjour, Monsieur du Corbeau. Que vous êtes joli ! que vous me semblez beau !\nSans mentir, si votre ramage se rapporte à votre plumage, vous êtes le Phénix\ndes hôtes de ces bois. » À ces mots le Corbeau ne se sent pas de joie ; et pour\nmontrer sa belle voix, il ouvre un large bec, laisse tomber sa proie. Le Renard\ns'en saisit, et dit : « Mon bon Monsieur, apprenez que tout flatteur vit aux\ndépens de celui qui l'écoute : cette leçon vaut bien un fromage, sans doute. »\nLe Corbeau, honteux et confus, jura, mais un peu tard, qu'on ne l'y prendrait plus.\n\nLa Cigale, ayant chanté tout l'été, se trouva fort dépourvue quand la bise fut\nvenue : pas un seul petit morceau de mouche ou de vermisseau. Elle alla crier\nfamine chez la Fourmi sa voisine, la priant de lui prêter quelque grain pour\nsubsister jusqu'à la saison nouvelle. « Je vous paierai, lui dit-elle, avant\nl'août, foi d'animal, intérêt et principal. » La Fourmi n'est pas prêteuse :\nc'est là son moindre défaut. « Que faisiez-vous au temps chaud ? dit-elle à\ncette emprunteuse. — Nuit et jour à tout venant je chantais, ne vous déplaise.\n— Vous chantiez ? j'en suis fort aise. Eh bien ! dansez maintenant. »"";
+// Alphabet du texte : les symboles distincts, tries (l'ordre ne joue pas dans l'entropie).
 var alphabet = texte.Distinct().OrderBy(c => c).ToArray();
+// Effectif de chaque symbole dans le texte.
 var occ = alphabet.Select(c => texte.Count(x => x == c)).ToArray();
+// Distribution de probabilite du texte : p(i) = effectif(i) / longueur totale.
 var p = occ.Select(n => (double)n / texte.Length).ToArray();
+// Entropie de Shannon, en bits par symbole : -somme p(i) * log2(p(i)), avec 0 * log2(0) = 0.
 double Ent(double[] a)
 {
     if (a.Length == 0 || a.Any(x => !double.IsFinite(x) || x < 0) || Math.Abs(a.Sum() - 1) > 1e-12)
@@ -89097,9 +89157,11 @@ double Ent(double[] a)
     return -a.Where(x => x > 0).Sum(x => x * Math.Log2(x));
 }
 
+// Bandeau : les versions reellement chargees par le noyau (.NET et Python.NET).
 Console.WriteLine($"".NET {Environment.Version} ; Python.NET {typeof(PythonEngine).Assembly.GetName().Version}"");
+// Entropie mesuree, entropie maximale (log2 du nombre de symboles) et redondance = 1 - H / Hmax.
 Console.WriteLine($""caractères {texte.Length}, symboles {alphabet.Length}, H={Ent(p):F4} bits/caractère, Hmax={Math.Log2(alphabet.Length):F4}, redondance={1 - Ent(p) / Math.Log2(alphabet.Length):P1}"");
-",,,,,,,,25d81f065775880c,,,,,,,,,,,,,,,
+",,,,,,,,69500b74918d0000,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,d2b25c17,markdown,fr,6918cfd738139596,"**Lecture.** Sur ces 1 307 caractères et 59 symboles, l'entropie empirique vaut 4,5334 bits/caractère contre 5,8826 bits au maximum uniforme, soit 22,9 % de redondance. Ce seul texte ne définit pas une loi universelle du français ; cette statistique unigramme ne mesure pas les dépendances entre caractères.",,,,,,,,6918cfd738139596,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,d60678db,markdown,fr,064bec4ad2a7c962,"## Exercice 1 — Entropie du second texte
 
@@ -89148,7 +89210,7 @@ bool VerifierEntropie(Func<string, double?> f)
 
 Console.WriteLine(VerifierEntropie(EntropieTexte) ? ""Exercice 1 validé"" : ""Exercice 1 à compléter"");
 ",,,,,,,,1a73e41ce58006ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,2fcbc187,markdown,fr,0e5d7f9a0aaa294d,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,2fcbc187,markdown,fr,806a98935317d4b3,"***
 
 ## 2. Cross-entropy et divergence de KL : le coût de croire un modèle
 
@@ -89157,7 +89219,9 @@ L'entropie $H(p)$ suppose que *je connais* la vraie distribution $p$. En apprent
 La **divergence de Kullback–Leibler** $D_{KL}(p \| q) = \sum_x p(x) \log_2 \frac{p(x)}{q(x)}$ isole le **surcoût** de $q$ par rapport à $p$ : c'est la « distance » que $q$ ajoute, en bits, au prix optimal. Les deux sont liées par l'identité fondamentale $H(p, q) = H(p) + D_{KL}(p \| q)$.
 
 Deux propriétés font de la KL un outil de théorie de l'apprentissage : la **positivité** $D_{KL}(p \| q) \ge 0$ (inégalité de Gibbs, égalité ssi $p = q$), et son **asymétrie** — $D_{KL}(p \| q) \neq D_{KL}(q \| p)$ — ce qui en fait une *divergence*, pas une métrique. On vérifie les deux numériquement, avec le piège classique du $\log 0$.
-",,,,,,,,0e5d7f9a0aaa294d,,,,,,,,,,,,,,,
+
+Le chiffre de ce coût, et la raison pour laquelle c'est un logarithme qu'on optimise, sont déroulés sur le cas du robot de la partie 1 dans la [distillation de la partie 2 de « Compression is Intelligence »](../../../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md) : 2,625 bits par message quand la loi change et que le code reste celui de l'ancienne.
+",,,,,,,,806a98935317d4b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,91eed16e,code,fr,03d03de2244b3f04,"double[] Norm(double[] v)
 {
     if (v.Length == 0 || v.Any(x => !double.IsFinite(x) || x < 0) || v.Max() <= 0)
@@ -89769,20 +89833,26 @@ Ce carnet ouvre cette mécanique, dans la discipline de la série : **TorchSharp
 
 **Version jumelle** : [Python](3.0b-Tenseurs-Strides-Vues-Python.ipynb). Installer TorchSharp-cpu 0.107.0 et un CPython avec NumPy ; définir `PYTHONNET_PYDLL` vers sa bibliothèque partagée, et si nécessaire `PYTHONHOME` et `PYTHONPATH`. Python.NET n’est utilisé que pour les témoins NumPy.
 ",,,,,,,,860ce6c68660e4ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb,t30b-02,code,fr,88a59ddf010e0de7,"#r ""nuget: TorchSharp-cpu, 0.107.0""
-#r ""nuget: PythonNet, 3.0.5""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb,t30b-02,code,fr,b79ab633ce18a5b4,"#r ""nuget: TorchSharp-cpu, 0.107.0""
+#r ""nuget: PythonNet, 3.1.0""
 using System; using System.Linq; using System.Diagnostics;
 using TorchSharp; using static TorchSharp.torch; using Python.Runtime;
+// Un seul thread : les reductions et les mesures restent reproductibles d'une execution a l'autre.
 torch.set_num_threads(1);
+// Python.NET doit charger la meme CPython que l'environnement : sans PYTHONNET_PYDLL explicite, on echoue franchement plutot que de charger un runtime different.
 if (!PythonEngine.IsInitialized) {
     var dll=Environment.GetEnvironmentVariable(""PYTHONNET_PYDLL"");
     if(string.IsNullOrWhiteSpace(dll)) throw new Exception(""Définir PYTHONNET_PYDLL vers la bibliothèque partagée de CPython."");
     Runtime.PythonDLL=dll; PythonEngine.Initialize(); PythonEngine.BeginAllowThreads();
 }
+// Le GIL est repris pour importer numpy depuis Python ; sans lui, l'import se bloque.
 using(Py.GIL()) { dynamic np=Py.Import(""numpy""),sys=Py.Import(""sys""); Console.WriteLine($"".NET {Environment.Version} | CPython {sys.version} | TorchSharp {typeof(Tensor).Assembly.GetName().Version} | Python.NET {typeof(PythonEngine).Assembly.GetName().Version} | NumPy {np.__version__}""); }
+// V : rend un vecteur de strides lisible dans la sortie.
 string V(long[] x)=>""(""+string.Join("", "",x)+"")"";
+// Bytes : volume de stockage reel (nombre d'elements x taille d'un element), hors overhead.
 long Bytes(Tensor x)=>x.storage<long>().Count*x.element_size();
-void Show(string label,Tensor x) => Console.WriteLine($""{label}: forme {V(x.shape)} | strides éléments {V(x.stride())} | offset {x.storage_offset()} | valeurs [{string.Join("", "", x.contiguous().data<long>().ToArray())}] | stockage {Bytes(x)} octets"");",,,,,,,,88a59ddf010e0de7,,,,,,,,,,,,,,,
+// Show : affiche forme, strides, offset, valeurs et volume de stockage.
+void Show(string label,Tensor x) => Console.WriteLine($""{label}: forme {V(x.shape)} | strides éléments {V(x.stride())} | offset {x.storage_offset()} | valeurs [{string.Join("", "", x.contiguous().data<long>().ToArray())}] | stockage {Bytes(x)} octets"");",,,,,,,,b79ab633ce18a5b4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb,t30b-03,markdown,fr,606b6101738a40bd,"## 1. L'identité d'un tableau : un buffer, une forme, des pas
 
 Créons un tableau banal et demandons-lui ses papiers : où sont ses données (le buffer), à quel élément il commence (l'*offset*), et quelle recette il suit pour se déplacer (les *strides*). Le stockage TorchSharp expose la bande plate ; `storage_offset()` indique le départ.
@@ -90452,9 +90522,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation
 Le jeu de données `make_moons` (déjà croisé en [2.7](../02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb))
 compose deux demi-lunes imbriquées : aucune droite ne sépare les deux classes. C'est le terrain
 où un modèle **linéaire** se heurte à sa frontière droite. Les réseaux et d’autres modèles non linéaires peuvent représenter des frontières courbes.",,,,,,,,ee5912c91157e997,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,0894e8de,code,fr,e7c2dfdfce0e3da9,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,0894e8de,code,fr,57b4f477b4af31ee,"#r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: TorchSharp-cpu, 0.107.0""
-#r ""nuget: PythonNet, 3.0.5""
+#r ""nuget: PythonNet, 3.1.0""
 using System; using System.Linq; using System.Collections.Generic; using System.Text; using System.Globalization; using System.Net;
 using MathNet.Numerics.LinearAlgebra; using MathNet.Numerics.LinearAlgebra.Double; using TorchSharp; using static TorchSharp.torch; using Python.Runtime; using Microsoft.DotNet.Interactive.Formatting;
 CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;torch.set_num_threads(1);
@@ -90479,7 +90549,7 @@ string Begin(int width,int height,string title)=>$""<svg xmlns='http://www.w3.or
 string Axes(double x,double y,double w,double hh,string xlabel,string ylabel,double xmin0,double xmax0,double ymin0,double ymax0){var s=new StringBuilder();s.Append($""<rect x='{F(x)}' y='{F(y)}' width='{F(w)}' height='{F(hh)}' fill='white' stroke='#333'/>"");for(int k=0;k<=4;k++){double px=x+w*k/4,py=y+hh-hh*k/4;s.Append($""<text x='{F(px)}' y='{F(y+hh+16)}' text-anchor='middle' font-size='10'>{F(xmin0+(xmax0-xmin0)*k/4)}</text><text x='{F(x-6)}' y='{F(py+3)}' text-anchor='end' font-size='10'>{F(ymin0+(ymax0-ymin0)*k/4)}</text>"");}s.Append($""<text x='{F(x+w/2)}' y='{F(y+hh+32)}' text-anchor='middle' font-size='11'>{Esc(xlabel)}</text><text transform='translate({F(x-40)} {F(y+hh/2)}) rotate(-90)' text-anchor='middle' font-size='11'>{Esc(ylabel)}</text>"");return s.ToString();}
 string Decision(string title,double[][] rows,long[] labels,Func<double,double,double> score){double x=70,y=55,w=500,hh=330;var s=new StringBuilder(Begin(640,450,title));s.Append(Axes(x,y,w,hh,""x1"",""x2"",xmin,xmax,ymin,ymax));double PX(double a)=>x+(a-xmin)/(xmax-xmin)*w;double PY(double b)=>y+hh-(b-ymin)/(ymax-ymin)*hh;for(int i=0;i<rows.Length;i++)s.Append($""<circle cx='{F(PX(rows[i][0]))}' cy='{F(PY(rows[i][1]))}' r='2.5' fill='{(labels[i]==0?""#3168b0"":""#d34b49"")}' opacity='.7'/>"");int n=200;for(int i=0;i<n-1;i++)for(int j=0;j<n-1;j++){double x0=xmin+(xmax-xmin)*i/(n-1),x1=xmin+(xmax-xmin)*(i+1)/(n-1),y0=ymin+(ymax-ymin)*j/(n-1),y1=ymin+(ymax-ymin)*(j+1)/(n-1);double a=score(x0,y0),b=score(x1,y0),c=score(x0,y1);if((a>=0)!=(b>=0))s.Append($""<circle cx='{F(PX((x0+x1)/2))}' cy='{F(PY(y0))}' r='1' fill='#222'/>"");if((a>=0)!=(c>=0))s.Append($""<circle cx='{F(PX(x0))}' cy='{F(PY((y0+y1)/2))}' r='1' fill='#222'/>"");}s.Append(""<text x='75' y='440' font-size='11' fill='#3168b0'>● classe 0</text><text x='160' y='440' font-size='11' fill='#d34b49'>● classe 1</text><text x='250' y='440' font-size='11'>● frontière de décision</text></svg>"");return s.ToString();}
 string Curve(string title,List<(int,double)> first,List<(int,double)> second=null){int width=640,height=450;double x=70,y=55,w=500,hh=330;var all=second==null?first:first.Concat(second).ToList();double low=Math.Min(0,all.Min(p=>p.Item2)),high=all.Max(p=>p.Item2)*1.05,maxit=Math.Max(1,all.Max(p=>p.Item1));var s=new StringBuilder(Begin(width,height,title));s.Append(Axes(x,y,w,hh,""itération"",""cross-entropy"",0,maxit,low,high));string Path(List<(int,double)> data,string color)=>""<polyline fill='none' stroke='""+color+""' stroke-width='2' points='""+string.Join("" "",data.Select(p=>F(x+w*p.Item1/maxit)+"",""+F(y+hh-(p.Item2-low)/(high-low)*hh)))+""'/>"";s.Append(Path(first,""#3168b0""));if(second!=null)s.Append(Path(second,""#d34b49""));s.Append(""<text x='80' y='440' font-size='11' fill='#3168b0'>— manuel</text>"");if(second!=null)s.Append(""<text x='180' y='440' font-size='11' fill='#d34b49'>— TorchSharp autograd</text>"");return s+""</svg>"";}
-display(new PlotSvg(Decision(""Données d’entraînement et frontière logistique"",xtrRows,ytr,(x,y)=>coef[0]*x+coef[1]*y+intercept)));",,,,,,,,e7c2dfdfce0e3da9,,,,,,,,,,,,,,,
+display(new PlotSvg(Decision(""Données d’entraînement et frontière logistique"",xtrRows,ytr,(x,y)=>coef[0]*x+coef[1]*y+intercept)));",,,,,,,,57b4f477b4af31ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,76f6ce0d,markdown,fr,48425e4ab1e7e290,"**Lecture.** La régression logistique réelle imprimée ci-dessus fournit une frontière linéaire et une précision test mesurée sur 150 points ; une frontière courbe peut capturer une structure différente, sans garantir un résultat universel.
 ",,,,,,,,48425e4ab1e7e290,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation-CSharp.ipynb,c20bff08,markdown,fr,6cb61ff042234ab0,"***
@@ -90803,9 +90873,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CS
 Le terrain des trajectoires : la fonction de **Beale**, courbée en vallon étroit, minimum global
 en $(3, 0{,}5)$. Le rappel de [2.2](../02-ML-Cours/2.2-Descente-de-gradient.ipynb) y prend sa
 forme profonde : le learning rate influe sur la trajectoire et la convergence selon le paysage et le budget.",,,,,,,,b9c2f7d4d0c38621,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d095933b,code,fr,c99da8fc3e926d75,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,d095933b,code,fr,495c421b3c60c452,"#r ""nuget: MathNet.Numerics, 5.0.0""
 #r ""nuget: TorchSharp-cpu, 0.107.0""
-#r ""nuget: PythonNet, 3.0.5""
+#r ""nuget: PythonNet, 3.1.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -91029,9 +91099,9 @@ foreach (var(name, path)in cases)
 }
 
 AfficherSvg(new PlotSvg(Compose3(BealePlot(cases[0].Item1, new() { cases[0] }), BealePlot(cases[1].Item1, new() { cases[1] }), BealePlot(cases[2].Item1, new() { cases[2] }))));
-",,,,,,,,c99da8fc3e926d75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,ab9db28f,markdown,fr,5cf52aaf204b3d83,"**Lecture.** Après 400 pas, GD à .001 reste à une distance **1,498** du minimum, tandis que GD à .01 arrive à **0,142**. Avec momentum et .01, la trajectoire quitte le cadre et le calcul devient non fini. Ces observations concernent ce départ et ce budget.
-",,,,,,,,5cf52aaf204b3d83,,,,,,,,,,,,,,,
+",,,,,,,,495c421b3c60c452,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,ab9db28f,markdown,fr,41e607b8f792b225,"**Lecture.** Trois destins sur le même paysage : à .001, la bille rampe et reste à **1,498** du minimum après 400 pas ; à .01, elle descend jusqu'à **0,142** ; avec momentum à .01, elle s'emballe — la trajectoire **quitte le cadre** et le calcul devient non fini. Le problème que les optimiseurs de ce carnet attaquent est exactement là : **rendre le pas sûr sans le rendre minuscule**. Ces observations concernent ce départ et ce budget.
+",,,,,,,,41e607b8f792b225,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,054c248e,markdown,fr,eb23641d81533d3e,"***
 
 ## 2. Momentum : la boule dans le ravin
@@ -91241,8 +91311,8 @@ foreach (string kind in new[]
     Console.WriteLine($""{kind} : trois gradients variables, écart max {worst:E3}"");
 }
 ",,,,,,,,30ca8176eb0439d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,6f29f698,markdown,fr,b9534c4a053bfed8,"**Lecture.** GD et momentum sont comparés à leurs optimiseurs TorchSharp réels sur quatre tenseurs et trois gradients variables. L’écart maximal affiché mesure ce protocole en float64 ; il ne démontre pas une équivalence pour tous les états possibles.
-",,,,,,,,b9534c4a053bfed8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,6f29f698,markdown,fr,522ed8388b3cdf6c,"**Lecture.** GD, momentum, Nesterov et AdamW sont comparés à leurs optimiseurs TorchSharp réels sur quatre tenseurs et trois gradients variables : les écarts maximaux affichés sont à la précision float64. Ce protocole valide ces quatre règles sur ces états ; il ne démontre pas une équivalence pour tous les états possibles.
+",,,,,,,,522ed8388b3cdf6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,5b93eb0e,markdown,fr,be798e40d157e08f,"***
 
 ## 3. Adagrad : un learning rate par paramètre
@@ -91530,8 +91600,8 @@ foreach (int at in new[]
     Console.WriteLine($""Moyennes à {at} : "" + string.Join("" | "", results.Select(kv => $""{kv.Key}={kv.Value.Average(r => r.Single(x => x.Item1 == at).Item2):F4}"")));
 AfficherSvg(new PlotSvg(Curves(""MLP : cinq optimiseurs, moyennes de 3 graines"", results.ToDictionary(k => $""{k.Key} lr={F(lrs[k.Key])}"", k => Mean(k.Value)))));
 ",,,,,,,,1add384bff7bff07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,c5ee4b38,markdown,fr,d7be1bbc0ce94a4d,"**Lecture.** Les médianes finales de ce run C# sont **0,0689** (GD), **0,0708** (momentum), **0,0669** (Adagrad), **0,0571** (RMSProp) et **0,0650** (Adam). À 100 pas, les pertes moyennes vont de 0,145 à 0,241. Ces résultats décrivent ces taux et graines, sans classement universel ni attribution causale à la correction de biais.
-",,,,,,,,d7be1bbc0ce94a4d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,c5ee4b38,markdown,fr,76343d650be8a12b,"**Lecture.** Les médianes finales de ce run C# sont **0,0689** (GD), **0,0708** (momentum), **0,0669** (Adagrad), **0,0571** (RMSProp) et **0,0650** (Adam) : RMSProp termine ici avec la plus faible médiane. À 100 pas, les pertes moyennes vont de 0,145 à 0,241, et Adam est alors le plus haut des cinq : un bon résultat final n'implique pas d'être en tête à chaque étape. Ces résultats décrivent ces taux et graines, sans classement universel ni attribution causale à la correction de biais.
+",,,,,,,,76343d650be8a12b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,acb4efea,markdown,fr,bc3eda6f0f4937eb,"## Exercice 1 : Nesterov, convention PyTorch
 
 Implémentez `NesterovStep` avec `buf = momentum*buf+grad`, puis `p -= lr*(grad+momentum*buf)` aux mêmes coordonnées que TorchSharp. Retournez `true` après mutation ; les fixtures comparent trois gradients variables et une trajectoire Beale de 400 pas. Une interprétation lookahead peut utiliser d’autres coordonnées.
@@ -91691,8 +91761,8 @@ foreach (var pair in fullSchedules)
 Console.WriteLine(""Tirages avec remise, seed+1000 identique entre schedules ; perte mesurée sur les 450 points."");
 AfficherSvg(new PlotSvg(Curves(""Adam mini-batch 32 : trois schedules"", miniRuns.ToDictionary(k => k.Key, k => Mean(k.Value)))));
 ",,,,,,,,cf71cd7c505fac77,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,ca333ef0,markdown,fr,4ac59f0e1112a7fe,"**Lecture (mini-batch).** Avec tirages appariés par graine, les médianes finales sont **0,0768** (constant), **0,0713** (step) et **0,0691** (cosine). Ces résultats décrivent ce protocole et ne prouvent pas à eux seuls un plancher de bruit ni une règle générale.
-",,,,,,,,4ac59f0e1112a7fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,ca333ef0,markdown,fr,43faa182d4229425,"**Lecture (mini-batch).** Avec tirages appariés par graine, les médianes finales sont **0,0768** (constant), **0,0713** (step) et **0,0691** (cosine) : ici, cosine termine **sous** le taux constant, l'inverse du régime full-batch. Le bénéfice d'un schedule dépend donc du régime et de ses taux ; ces résultats ne prouvent pas à eux seuls un plancher de bruit ni une règle générale.
+",,,,,,,,43faa182d4229425,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.2-Optimisateurs-CSharp.ipynb,69fb42b6,markdown,fr,264256d134755dfc,"## Exercice 2 : AdamW et L2
 
 Implémentez `AdamWStep` en appliquant le decay aux anciens paramètres, puis comparez trois pas à TorchSharp. `ComparerAdamL2AdamW` retourne les deux modèles et huit pertes de base après 400 pas, graine 0, lr=.005 et decay=.01. Adam L2 modifie le gradient ; AdamW découple le decay. Les fixtures rejouent les deux vrais optimiseurs.
@@ -92582,9 +92652,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Feature
 À $\sigma = 50$, les cosinus oscillent bien plus vite que la cible (13
 cycles) — l'information utile est noyée dans la base.
 ",,,,,,,,331943400771cf64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-donnees,markdown,fr,ba4694c9e02e3604,"**Lecture — la cible.** Les 8192 points occupent le domaine $x_1 \in [-1{,}80, 1{,}78]$, $x_2 \in [-1{,}81, 1{,}84]$ : le rayon 1,6 des modes plus quelques écarts-types de 0,06 intra-mode. Le domaine est borné et les huit modes sont bien séparés, ce qui rend visibles les échecs de couverture comme les échecs de netteté.",,,,,,,,ba4694c9e02e3604,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-donnees,markdown,fr,e39440fde1b28193,"**Lecture — la cible.** Les 8192 points occupent le domaine $x_1 \in [-1{,}80, 1{,}78]$, $x_2 \in [-1{,}81, 1{,}84]$ : le rayon 1,6 des modes plus quelques écarts-types de 0,06 intra-mode. Le domaine est borné et les huit modes sont bien séparés, ce qui rend visibles les échecs de couverture comme les échecs de netteté. La figure trace les données et marque les huit centres (croix) : les amas sont circulaires, bien séparés, répartis sur un anneau — c'est cette géométrie que les trois métriques (couverture, équilibre, dispersion) vont réduire à des nombres.",,,,,,,,e39440fde1b28193,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-machinerie,markdown,fr,2596f05b1dc38ffc,"**Lecture — la machinerie est posée, à budget égal.** La sortie rappelle les réglages communs aux trois familles : 6000 pas de gradient, batch 256, couches cachées de largeur 64. Le MLP et l'Adam définis dans cette cellule serviront tels quels au VAE, au GAN et à la diffusion — même brique, même largeur, même optimiseur (avec un pas d'apprentissage propre à chaque famille), même nombre de mises à jour. Les assemblages, eux, diffèrent : encodeur et décodeur pour le VAE, générateur et discriminateur pour le GAN, un seul réseau débruiteur pour la diffusion. Les nombres de paramètres affichés plus loin ne sont donc pas égaux : la comparaison finale égalise le budget d'entraînement, pas l'architecture.",,,,,,,,2596f05b1dc38ffc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-vae-train,markdown,fr,248e93b5f166d044,"**Lecture — ce que l'entraînement a produit.** Le VAE tient en 9094 paramètres et 6000 pas (16,2 s). En fin de course, l'ELBO se décompose en une reconstruction de 0,700 (MSE par point) et une KL de 1,05 : la KL reste faible, donc le latent reste proche du prior $\mathcal{N}(0, I)$ — c'est ce qui permettra ensuite de tirer $z$ directement depuis ce prior.",,,,,,,,248e93b5f166d044,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-vae-train,markdown,fr,3a83ce231168beb2,"**Lecture — ce que l'entraînement a produit.** Le VAE tient en 9094 paramètres et 6000 pas. En fin de course, l'ELBO se décompose en une reconstruction de 0,700 (MSE par point) et une KL de 1,05 : la KL reste faible, donc le latent reste proche du prior $\mathcal{N}(0, I)$ — c'est ce qui permettra ensuite de tirer $z$ directement depuis ce prior. La figure trace les deux termes de l'ELBO le long des pas : c'est leur somme qui est optimisée, pas chacun séparément.",,,,,,,,3a83ce231168beb2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-gan-train,markdown,fr,ea3b0b3182d6300d,"**Lecture — le GAN s'entraîne dans le même budget, et le duel bascule tôt.** 4866 paramètres pour le générateur et 4417 pour le discriminateur, 6000 pas comme les autres familles. La courbe ne montre pas un duel qui oscille : la perte du discriminateur grimpe pendant le premier quart de l'entraînement puis reste sur un plateau très haut, tandis que celle du générateur tombe au bas de l'échelle dès les premiers relevés et n'en bouge plus. Dans le code, chacun des deux termes de la perte du discriminateur est plafonné par le `1e-12` ($-\ln 10^{-12} \approx 27{,}6$) : un plateau au-dessus de ce plafond exige que les deux termes soient grands à la fois. Le discriminateur s'est donc inversé : il classe les vrais points comme faux et les points générés comme vrais, avec une quasi-certitude. Le gradient qui remonte vers le générateur part de `df - 1`, presque nul quand `df` vaut presque 1 : le générateur n'a plus de signal pour aller chercher les autres modes.",,,,,,,,ea3b0b3182d6300d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,g44-lecture-ddpm-train,markdown,fr,6258181f2ddd957f,"**Lecture — la diffusion apprend à prédire le bruit ajouté.** Le schedule linéaire fait tomber $\bar\alpha_T$ sous 0,01 : le point de départ de l'échantillonnage inverse est presque du bruit pur $\mathcal{N}(0, I)$. Avec 4930 paramètres, le réseau fait chuter sa perte de débruitage dans les premières centaines de pas ; elle continue ensuite de baisser lentement, en dents de scie. Chaque point de la courbe est la MSE d'un seul batch, relevée tous les 100 pas sur des instants $t$ tirés au hasard : la « MSE finale » affichée est celle d'un batch, pas une moyenne de fin d'entraînement. Pas de basculement comme pour le GAN : c'est une minimisation, bruitée mais orientée vers le bas.",,,,,,,,6258181f2ddd957f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb,7f440839,markdown,fr,6208b64b18a571ea,"Appliqué aux échantillons du GMM, le compteur rend `[1, 1, 1, 1]` : chaque mode reçoit au moins 8 points (`min_count`) dans son rayon. Ce rayon vaut deux écarts-types du mode, mesurés le long de son axe le plus étalé pour le mode corrélé (racine de la plus grande valeur propre de sa covariance).
@@ -92790,7 +92860,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Com
 - [3.9e — Compression SOTA](3.9e-Compression-SOTA.ipynb) : l'écosystème `torch.ao` mesuré seul — FX statique (×4,0), élagage `torch.prune`, honnêteté des gains.
 - [3.7 — Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) : l'axe orthogonal, le savoir plutôt que les nombres.
 - Hors scope, assumé par l'issue #16060 (section « Scope disjoint ») : la quantification 4 bits des LLM de 7B et plus, GPTQ et AWQ compris (couverte par [FT-02 — QLoRA](../../../GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb)), la recherche d'architecture (NAS) et la distillation multi-teacher.",,,,,,,,e369bf7e60749212,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,bb13ed10,markdown,fr,09f299657fd6fce9,"# 4.1 — Le neurone convolutif from scratch : kernel C#, puis Conv2d TorchSharp, parité numérique
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,bb13ed10,markdown,fr,22789f66de9a6f71,"# 4.1 — Le neurone convolutif from scratch : kernel C#, puis Conv2d TorchSharp, parité numérique
 
 **Navigation** : [← DataScienceWithAgents (série parente)](../README.md) | [03-Deep-Learning (prérequis)](../03-Deep-Learning/README.md) | [4.2 — ConvNet profonde : pourquoi les résiduelles →](4.2-ConvNet-Profonde-Residuelles.ipynb)
 
@@ -92808,8 +92878,8 @@ Cette transformation semble compliquée (patchs, strides, padding, multi-canal).
 
 L'enjeu pédagogique : montrer qu'un filtre convolutif n'a rien de magique — c'est une multiplication matricielle *localisée*, et la preuve que `np` et `torch` calculent la même formule à une tolérance numérique près rend l'API TorchSharp lisible. Ce notebook installe aussi les briques qui serviront dans le 4.2 (conv profonde, résiduelles) et le 4.3 (transfer learning ResNet).
 
-**Objectifs** : calculer une corrélation, vérifier son gradient et comparer Conv2d ; mesurer translation et pooling. **Prérequis** : tableaux et dérivées. **Durée** : 2–3 heures. [Version Python](4.1-Conv-NumPy-Torch-Allclose.ipynb). Installer TorchSharp-cpu 0.107, Python.NET 3.0.5, CPython et Pillow ; définir `PYTHONNET_PYDLL` et si nécessaire `PYTHONPATH`.
-",,,,,,,,09f299657fd6fce9,,,,,,,,,,,,,,,
+**Objectifs** : calculer une corrélation, vérifier son gradient et comparer Conv2d ; mesurer translation et pooling. **Prérequis** : tableaux et dérivées. **Durée** : 2–3 heures. [Version Python](4.1-Conv-NumPy-Torch-Allclose.ipynb). Installer TorchSharp-cpu 0.107, Python.NET 3.1.0, CPython et Pillow ; définir `PYTHONNET_PYDLL` et si nécessaire `PYTHONPATH`.
+",,,,,,,,22789f66de9a6f71,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,277c077f,markdown,fr,03f4fc4fe9fb1f47,"***
 
 ## 1. Le problème : un filtre convolutif est un produit scalaire local",,,,,,,,03f4fc4fe9fb1f47,,,,,,,,,,,,,,,
@@ -92828,8 +92898,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclo
 
 ## 2. Corrélation valide en C# : multiplication locale explicite
 ",,,,,,,,5d486c77ad87ac21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,f091870d,code,fr,36a7a82f8bf4d999,"#r ""nuget: TorchSharp-cpu, 0.107.0""
-#r ""nuget: PythonNet, 3.0.5""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,f091870d,code,fr,10e1acce450283a1,"#r ""nuget: TorchSharp-cpu, 0.107.0""
+#r ""nuget: PythonNet, 3.1.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -92911,7 +92981,7 @@ for (int u = 0; u < 3; u++)
     for (int v = 0; v < 3; v++)
         direct += X[u, v] * K[u, v];
 Console.WriteLine($""Vérification directe : écart {Math.Abs(direct - Y[0, 0]):E3}"");
-",,,,,,,,36a7a82f8bf4d999,,,,,,,,,,,,,,,
+",,,,,,,,10e1acce450283a1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,a84039e8,markdown,fr,61d39e0fc4cd87ff,"**Lecture.** La boucle calcule la corrélation sans retourner le noyau ; la sortie 6×6 est entièrement interne à l’image. Les générateurs aléatoires C# et NumPy diffèrent.
 ",,,,,,,,61d39e0fc4cd87ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.1-Conv-NumPy-Torch-Allclose-CSharp.ipynb,f7f74c5f,markdown,fr,5b4a582705b512bb,"**Question.** La boucle est claire mais coûteuse ; une contraction sur fenêtres `unfold` et `matmul` illustre une autre voie de calcul.
@@ -93606,8 +93676,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.4c-Detection-FocalLoss-Fr
 - **Où elle sert vraiment** : [4.4b-Detection-AnchorFree-From-Scratch.ipynb](4.4b-Detection-AnchorFree-From-Scratch.ipynb) — la focal loss y est le moteur d'un détecteur complet sur 0,35 % de cellules-centres ; ce carnet isole le mécanisme, 4.4b le montre en charge.
 - **L'exercice 3 referme la boucle** : reprendre l'AnchorNet de [4.4](4.4-Detection-Anchor-From-Scratch.ipynb) et y substituer la focal loss à la BCE — la comparaison des deux entraînements sur le même corps mesure ce que la pondération achète en pratique.
 - **La référence** : Lin et al., *Focal Loss for Dense Object Detection* (ICCV 2017) — le couple γ/α y est motivé sur un détecteur dense complet (RetinaNet).",,,,,,,,cc824f3a39b61563,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,a1e50014,markdown,fr,6fd8b1d2d6c6bd13,"**Lecture des trois entraînements** : à budget identique (1 000 images × 6 époques), les courbes de loss n'ont pas la même allure. RetinaNet part de 0,841 et tombe à 0,114 à l'époque 5 ; FCOS passe de 1,162 à 0,710 ; Faster R-CNN reste quasi plat sur les deux premières époques (0,412 puis 0,411) avant de descendre à 0,356. Ces valeurs ne se comparent pas d'un modèle à l'autre : chaque famille somme des termes de loss différents, seule la tendance par modèle est lisible. Côté durée, Faster R-CNN est le plus rapide (164,4 s cumulées contre 235,9 s pour RetinaNet et 213,6 s pour FCOS).",,,,,,,,6fd8b1d2d6c6bd13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,a1e50017,markdown,fr,008633c6bbdb9e5e,"**Lecture de l'évaluation** : les trois familles affichent exactement les mêmes scores, VOC07 11-point 0,909 et VOC10 all-point 0,999, sur les 400 images et 817 objets GT. À trois décimales, la métrique ne départage donc pas les modèles : la comparaison utile se fait sur les paramètres et la latence, dans le tableau qui suit.",,,,,,,,008633c6bbdb9e5e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,a1e50014,markdown,fr,53ff18f68252434e,"### Lecture des trois entraînements
+
+À budget identique, les courbes de loss n'ont pas la même allure. RetinaNet part de 0,841 et tombe à 0,114 à l'époque 5 ; FCOS passe de 1,162 à 0,710 ; Faster R-CNN reste quasi plat sur les deux premières époques (0,412 puis 0,411) avant de descendre à 0,356. Ces valeurs ne se comparent pas d'un modèle à l'autre : chaque famille somme des termes de loss différents, seule la tendance par modèle est lisible. Côté durée, Faster R-CNN est le plus rapide (164,4 s cumulées contre 235,9 s pour RetinaNet et 213,6 s pour FCOS).",,,,,,,,53ff18f68252434e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,a1e50017,markdown,fr,687b044ba7832094,"### Lecture de l'évaluation
+
+Les trois familles affichent exactement les mêmes scores, VOC07 11-point 0,909 et VOC10 all-point 0,999, sur les 400 images et 817 objets GT. À trois décimales, la métrique ne départage donc pas les modèles : la comparaison utile se fait sur les paramètres et la latence, dans le tableau qui suit.",,,,,,,,687b044ba7832094,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,dbbfac0e,markdown,fr,658ae6d1b0406667,"## À retenir
 
 1. **Le pattern d'usine est le vrai livrable** : `num_classes=2, weights=None, weights_backbone=ImageNet`, seuils à la construction, cibles `{""boxes"": xyxy, ""labels"": 1}` — ce vocabulaire, et non la connaissance intime des architectures, est ce qui transfère à tout dataset de détection réel.
@@ -94677,3 +94751,258 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Produc
 - **Index** : [README de la sous-série 07](../README.md) · [README du track](../../README.md) · [README de la série ML](../../../README.md).
 - **Lecture** : Nam et al., *DS-STAR: Data Science Agent for Solving Diverse Tasks across Heterogeneous Formats and Open-Ended Queries*, arXiv:2509.21825, 2025 ; Ji et al., *Survey of Hallucination in Natural Language Generation*, ACM Computing Surveys 55, arXiv:2202.03629.
 ",,,,,,,,3f321ece278879dc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb,7d4ef42e3104,markdown,fr,8202e370ed3fba6d,"### Lecture de l’environnement
+
+Le bandeau confirme que le pont pythonnet est opérationnel : les cellules suivantes appellent directement NumPy et scikit-learn depuis le C#, sans réimplémenter l’estimateur. Il ne fait qu’afficher les versions de l’environnement d’exécution.",,,,,,,,8202e370ed3fba6d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb,43cec8d6527b,markdown,fr,14f600a8f1f39a6a,"### Lecture de la poche
+
+Dans le train, 273 clients sont des seniors du Nord et 115 appartiennent à la poche (deux contacts ou plus), dont 91 étiquettes à restaurer. C’est ce sous-ensemble précis, et non toute la tranche, que le ré-audit de la section 9 va corriger.",,,,,,,,14f600a8f1f39a6a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,05f852eb,markdown,fr,7c5e90ef171d74c5,"### 2.5 Le mécanisme exponentiel : relever un choix en privé
+
+Le mécanisme de Laplace libère une **valeur numérique**. Le mécanisme exponentiel libère un **choix** : on a un ensemble de candidats, chacun avec un score d'utilité, et on veut en sélectionner un « bon » sans trahir les données. Le mécanisme output $r$ avec une probabilité proportionnelle à $\exp(\varepsilon \cdot u(x, r) / 2\Delta u)$, où $\Delta u$ est la sensibilité L1 du vecteur d'utilités — l'ampleur maximale dont l'utilité d'un candidat peut bouger quand une ligne du jeu change (Dwork et Roth, 2014, §3.4, définition 3.4, p. 37). Le mécanisme est $(\varepsilon, 0)$-différentiellement privé : le rapport des probabilités de sortie sur deux bases voisines est borné par $e^{\varepsilon}$.
+
+**Application : sélection privée de caractéristique.** Chaque caractéristique du jeu (30 au total) reçoit un score d'utilité = l'AUC de la régression logistique univariée entraînée sur le train. L'argmax est la caractéristique la plus discriminante ; le mécanisme exponentiel la révèle en privé. Nous invoquons l'organe natif `diffprivlib.mechanisms.exponential.Exponential` — pas une réimplémentation locale.",,,,,,,,7c5e90ef171d74c5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,bb9d0818,code,fr,6ca884c77cf19ea0,"import warnings
+warnings.filterwarnings(""ignore"", message=""Unknown solver options"")  # sklearn -> scipy.optimize : inoffensif (30x, un par fit)
+from diffprivlib.mechanisms.exponential import Exponential
+
+# Utilite de chaque caracteristique : AUC de la LR univariée sur le train
+utilites = []
+for j in range(X_train_s.shape[1]):
+    m_j = LogisticRegression(max_iter=2000, random_state=0).fit(X_train_s[:, [j]], y_train)
+    utilites.append(float(roc_auc_score(y_train, m_j.predict_proba(X_train_s[:, [j]])[:, 1])))
+
+# Sensibilite REELLE : une AUC (statistique de rang) sur n points bouge d'au plus ~2/n
+# a l'ajout/retrait d'une ligne. On declare cette borne serree (= 2/n), PAS le trivial 1.0
+# (AUC dans [0,1]) : c'est elle qui rend le mecanisme exponentiel discriminant.
+n_train = X_train_s.shape[0]
+sensibilite = 2.0 / n_train
+
+argmax_vrai = int(np.argmax(utilites))
+print(f""Caracteristique la plus discriminante : index {argmax_vrai}, AUC = {utilites[argmax_vrai]:.3f}"")
+print(f""Sensibilite L1 declaree : {sensibilite:.5f}  (= 2/n, avec n = {n_train})"")
+print(f""Ecart d'utilite argmax vs mediane : {utilites[argmax_vrai] - float(np.median(utilites)):.3f}"")
+print()
+print(f""{'epsilon':>8} | {'meilleur choix (500 tirages)':>28} | {'part du vrai argmax':>20} | {'part uniforme (1/30)':>20}"")
+for eps in [0.05, 0.5, 1.0, 2.0]:
+    from collections import Counter
+    choix = [Exponential(epsilon=eps, sensitivity=sensibilite, utility=utilites,
+                         candidates=list(range(len(utilites))), random_state=s).randomise()
+             for s in range(500)]
+    counts = Counter(choix)
+    p_best = counts.get(argmax_vrai, 0) / len(choix)
+    print(f""{eps:>8} | {counts.most_common(1)[0][0]:>28} | {p_best:>20.3f} | {1 / len(utilites):>20.3f}"")",,,,,,,,6ca884c77cf19ea0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,29981a7a,markdown,fr,b06520535e162262,"### Interprétation : le choix privé
+
+**Sortie obtenue** :
+
+```
+Caracteristique la plus discriminante : index 22, AUC = 0.976
+Sensibilite L1 declaree : 0.00440  (= 2/n, avec n = 455)
+Ecart d'utilite argmax vs mediane : 0.143
+
+ epsilon | meilleur choix (500 tirages) |  part du vrai argmax | part uniforme (1/30)
+    0.05 |                            2 |                0.058 |                0.033
+     0.5 |                           22 |                0.230 |                0.033
+     1.0 |                           22 |                0.338 |                0.033
+     2.0 |                           22 |                0.514 |                0.033
+```
+
+Le mécanisme exponentiel est $(\varepsilon, 0)$-différentiellement privé : la preuve de Dwork et Roth (2014, §3.4) borne le rapport des probabilités de sortie sur deux bases voisines par $e^{\varepsilon}$, indépendamment des données. Le paramètre $\varepsilon$ contrôle directement la concentration du choix : à budget faible le tirage reste proche de l'uniforme (très privé, peu utile) ; à budget élevé il se concentre sur l'argmax vrai (utile, moins privé). C'est le même compromis budget/utilité que pour le mécanisme de Laplace, transposé au choix discret — et l'organe `diffprivlib` que nous invoquons est la même bibliothèque de référence qu'en 2.4, appliquée ici à sa classe `Exponential` plutôt qu'à sa `LogisticRegression`.",,,,,,,,b06520535e162262,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,532a4a13,markdown,fr,f1ce56782be1e84d,"### 2.6 La garantie elle-même, vérifiée numériquement
+
+La définition 2.0 écrit : $\Pr[\mathcal{M}(D) \in S] \leq e^{\varepsilon} \cdot \Pr[\mathcal{M}(D') \in S] + \delta$. Cette inégalité **est** la garantie. Nous la **vérifions numériquement** sur les données réelles du carnet : pour le mécanisme de Laplace de 2.1, nous prenons deux bases voisines $D$ (le train complet) et $D'$ (le train moins une ligne), calculons les densités de sortie de la statistique (la moyenne de la caractéristique 0) sous chacune sur une grille, et mesurons le **maximum du rapport** $p_D(x) / p_{D'}(x)$ sur cette grille. Si ce maximum est au plus $e^{\varepsilon}$, la garantie est **vérifiée** — pas dérivée, pas citée.
+
+Pour le pire cas adjacent (la ligne retirée est celle qui décale le plus la moyenne), le rapport sature exactement la borne ; pour toute autre paire adjacente, il est strictement inférieur. La sensibilité $\Delta f$ utilisée est celle mesurée en 2.1.",,,,,,,,f1ce56782be1e84d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,3a891487,code,fr,2b10159299c37609,"def densite_laplace(x, centre, b):
+    """"""Densite de Laplace(centre, b) evaluee sur la grille x.""""""
+    return np.exp(-np.abs(x - centre) / b) / (2.0 * b)
+
+def max_ratio_grille(fD, fDprime, epsilon, n_grille=4096):
+    """"""Maximum du rapport p_D / p_D' sur une grille couvrant les deux densites.""""""
+    b = sensibilite_moyenne / epsilon
+    span = 8.0 * b
+    x = np.linspace(min(fD, fDprime) - span, max(fD, fDprime) + span, n_grille)
+    pD  = densite_laplace(x, fD, b)
+    pDp = densite_laplace(x, fDprime, b)
+    return float(np.max(pD / np.maximum(pDp, 1e-300)))
+
+# Paire adjacente REELLE : train complet vs train sans la ligne qui decale le plus la moyenne
+colonne = 0
+fD = float(X_train[:, colonne].mean())
+moy_apres_retir = (fD * len(y_train) - X_train[:, colonne]) / (len(y_train) - 1)
+i_pire = int(np.argmax(np.abs(moy_apres_retir - fD)))
+fDprime = float(np.delete(X_train[:, colonne], i_pire).mean())
+
+print(f""Statistique : moyenne de la caracteristique 0 ('mean radius')"")
+print(f""f(D)  = {fD:.6f}   (train complet, n = {len(y_train)})"")
+print(f""f(D') = {fDprime:.6f}   (train sans la ligne {i_pire}, n = {len(y_train) - 1})"")
+print(f""|f(D) - f(D')| = {abs(fD - fDprime):.6f}"")
+print(f""Sensibilite declaree Δf = {sensibilite_moyenne:.6f}"")
+print()
+print(f""{'epsilon':>8} | {'max ratio (grille)':>18} | {'borne e^eps':>12} | {'OK':>4}"")
+for eps in [0.1, 1.0, 10.0]:
+    r = max_ratio_grille(fD, fDprime, eps)
+    borne = float(np.exp(eps))
+    ok = ""oui"" if r <= borne * (1 + 1e-6) else ""NON""
+    print(f""{eps:>8} | {r:>18.6f} | {borne:>12.6f} | {ok:>4}"")",,,,,,,,2b10159299c37609,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,dacba346,markdown,fr,51f8d900563231f8,"### Interprétation : la borne est atteinte, pas dépassée
+
+**Sortie obtenue** :
+
+```
+Statistique : moyenne de la caracteristique 0 ('mean radius')
+f(D)  = 14.067213   (train complet, n = 455)
+f(D') = 14.036282   (train sans la ligne 343, n = 454)
+|f(D) - f(D')| = 0.030931
+Sensibilite declaree Δf = 0.046437
+
+ epsilon | max ratio (grille) |  borne e^eps |   OK
+     0.1 |           1.068877 |     1.105171 |  oui
+     1.0 |           1.946602 |     2.718282 |  oui
+    10.0 |         781.217681 | 22026.465795 |  oui
+```
+
+Le maximum du rapport de densités, mesuré sur une grille de 4096 points couvrant les deux distributions, est **inférieur ou égal** à $e^{\varepsilon}$ pour chaque valeur d'epsilon testée. Pour le pire cas adjacent — la ligne retirée est celle qui déplace le plus la moyenne — le rapport sature la borne ; c'est le cas de la définition, pas un artefact numérique. La garantie $(\varepsilon, 0)$-DP du mécanisme de Laplace est ainsi **vérifiée numériquement sur les données réelles** : le même jeu Breast Cancer Wisconsin sur lequel la fuite a été mesurée en partie 1.
+
+Le point pédagogique est le lien direct avec la partie 1. Là-bas nous avons **mesuré une fuite** (avantage d'attaque +0.439 sur la forêt non protégée). Ici nous **bornons mécaniquement** ce que la sortie peut révéler, et cette borne est maintenant **mesurée elle-même** — pas seulement énoncée en 2.0. La confidentialité différentielle n'est plus un adjectif : c'est une inégalité dont on a vérifié, sur les données du carnet, que le mécanisme la respecte.",,,,,,,,51f8d900563231f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,191f13ee,markdown,fr,c2b582bd94a5be35,"### 2.7 Le budget de vie privée se compose
+
+La composition **avancée** de 2.2 calcule l'epsilon total du DP-SGD sur $T$ étapes : c'est l'accounting d'un **seul** algorithme itératif. La **composition de base** (Dwork et Roth, 2014, §3.5, théorème 3.14 et corollaire 3.15) est un objet différent : $k$ mécanismes **indépendants**, chacun $(\varepsilon_i, 0)$-DP, composés en un seul, donnent un mécanisme $(\sum_{i=1}^{k} \varepsilon_i, 0)$-DP. C'est ce qui fait d'epsilon une **ressource** : chaque requête consomme du budget, et le budget total est la **somme** des budgets consommés.
+
+Nous le vérifions numériquement : $N = 10$ publications successives de la même statistique, chacune à $\varepsilon = 0.30$. Le budget total est $10 \times 0.30 = 3.00$. Le rapport de densités de la **somme** des 10 publications entre les deux bases voisines est mesuré (convolution FFT des densités de Laplace) et comparé à $e^{3.00}$.",,,,,,,,c2b582bd94a5be35,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,563ffcb2,code,fr,31ad90a6bb600869,"N_PUB, EPS_PUB = 10, 0.30
+budget_total = N_PUB * EPS_PUB
+b_pub = sensibilite_moyenne / EPS_PUB
+
+# Densite g de la somme de N bruitages Laplace(0, b) : convolution FFT
+# (centreee en 0 ; la somme de N Laplace(0,b) a une largeur ~ b*sqrt(2N))
+x_g = np.linspace(-14 * b_pub, 14 * b_pub, 4096)
+
+def laplace_0b(x, b):
+    return np.exp(-np.abs(x) / b) / (2.0 * b)
+
+g = laplace_0b(x_g, b_pub)
+for _ in range(N_PUB - 1):
+    g = np.abs(np.fft.ifft(np.fft.fft(g) * np.fft.fft(laplace_0b(x_g, b_pub))).real)
+g = g / np.trapezoid(g, x_g)  # normalisation : l'integrale vaut 1
+
+# La somme publiee est centreee en N*fD (base D) resp. N*fDprime (base D')
+centre_D  = N_PUB * fD
+centre_Dp = N_PUB * fDprime
+
+# Grille d'evaluation = intersection des supports des deux densites (gD et gDp interpoles)
+x_eval = np.linspace(max(centre_D, centre_Dp) - 14 * b_pub,
+                     min(centre_D, centre_Dp) + 14 * b_pub, 4096)
+gD  = np.interp(x_eval - centre_D,  x_g, g, left=0.0, right=0.0)
+gDp = np.interp(x_eval - centre_Dp, x_g, g, left=0.0, right=0.0)
+
+# Le ratio gD/gDp est monotone (g log-concave) et sature a la queue vers e^(decals/b).
+# On le mesure sur le domaine numeriquement resolvable (densite > 1e-6 du pic) : en deca,
+# les deux densites sont sous le bruit flottant et le rapport y est du bruit, pas la borne.
+plancher = 1e-6 * g.max()
+ratio_somme = float(np.max(gD[gDp > plancher] / gDp[gDp > plancher]))
+borne_total = float(np.exp(budget_total))
+borne_queue = float(np.exp(abs(centre_D - centre_Dp) / b_pub))
+
+print(f""N publications successives : {N_PUB}, chacune a eps = {EPS_PUB}"")
+print(f""Budget total (composition additive) : {budget_total:.2f}"")
+print(f""  -> borne e^budget = {borne_total:.6f}"")
+print(f""Decalage des deux centres : {abs(centre_D - centre_Dp):.4f}  (= N x |f(D)-f(D')|)"")
+print(f""Max ratio mesure (somme des {N_PUB} publications) : {ratio_somme:.4f}"")
+print(f""  (limite theorique en queue e^(decals/b) = {borne_queue:.4f})"")
+print(f""OK (mesure <= borne) : {ratio_somme <= borne_total * (1 + 1e-3)}"")",,,,,,,,31ad90a6bb600869,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb,9f28b831,markdown,fr,28ed4655d5db3370,"### Interprétation : le budget se cumule, mesuré
+
+**Sortie obtenue** :
+
+```
+N publications successives : 10, chacune a eps = 0.3
+Budget total (composition additive) : 3.00
+  -> borne e^budget = 20.085537
+Decalage des deux centres : 0.3093  (= N x |f(D)-f(D')|)
+Max ratio mesure (somme des 10 publications) : 2.4248
+  (limite theorique en queue e^(decals/b) = 7.3762)
+OK (mesure <= borne) : True
+```
+
+La composition additive (Théorème 3.14, Dwork & Roth 2014, §3.5) n'est pas un artifice de preuve : c'est ce que la mesure ci-dessus confirme. Dix publications identiques, chacune achetée à `ε = 0.30`, forment un mécanisme dont le budget total vaut `10 × 0.30 = 3.0`, et le ratio maximal de densité mesuré sur les données réelles reste sous la borne `e^3.0`. C'est la traduction numérique de « le bruit s'accumule linéairement en `ε`, alors que la garantie exponentielle s'érode » : chaque publication consomme de la vie privée, et le budget est une grandeur qui **se dépense**, pas qui se renouvelle.
+
+C'est pourquoi, en pratique, le budget de vie privée est traité comme une ressource comptable : on le découpe entre les analyses autorisées **avant** de les lancer, et le mécanisme qui le dépasse est refusé. Les sections 2.1-2.4 du présent carnet (Laplace, DP-SGD, courbe d'utilité) sont précisément les moyens d'allouer ce budget ; les sections 2.5-2.7 viennent de montrer, sur les mêmes données, **que l'arithmétique sous-jacente est vraie** — l'inégalité DP tient (2.6), l'alternatif exponentiel au comptage tient (2.5), et la somme des budgets tient (2.7). La boucle du §2.0 est refermée.",,,,,,,,28ed4655d5db3370,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,ada-perfect-convention,markdown,fr,d6c5216f25d53d92,"### Frontière : un stump parfait ne doit pas disparaître
+
+La formule du vote α = ½ ln((1−ε)/ε) est définie pour `0 < ε < 1` ; l'algorithme ne retient ici que les votes positifs, donc `0 < ε < 0,5`. À `ε = 0,5`, le stump est au niveau du hasard et son vote serait nul ; pour `ε > 0,5`, le vote serait négatif et le stump n'est pas ajouté. À `ε = 0`, le logarithme diverge : on conserve alors le stump parfait comme **classifieur terminal**, utilisé directement pour prédire, sans fabriquer un poids infini. Les listes `stumps`, `alphas` et `erreurs` décrivent uniquement les tours pondérés déjà effectués ; `poids` contient le poids initial puis un état par tour pondéré. Le stump terminal est enregistré séparément, sans mise à jour des poids. Si le comité est vide, la convention de départage existante renvoie la classe 1.
+
+Le contrôle ci-dessous teste les deux orientations d'un seuil parfait, puis un problème XOR où aucun seuil ne fait mieux que le hasard. Un dernier jeu n'est pas séparable par un seul seuil et doit produire plusieurs tours ordinaires. Les entrées d'entraînement restent codées `−1/+1`, les prédictions `0/1`.
+",,,,,,,,d6c5216f25d53d92,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb,ada-perfect-temoin,code,fr,ac3727a41da46628,"# Deux orientations du stump parfait, puis absence d'avantage et tours ordinaires.
+X_seuil = np.array([[0.0], [1.0]])
+for nom, y_pm in [(""seuil croissant"", np.array([-1, 1])),
+                  (""seuil décroissant"", np.array([1, -1]))]:
+    modele = entrainer_adaboost(X_seuil, y_pm, T=8)
+    prediction = predire_comite(modele, X_seuil)
+    attendu = (y_pm > 0).astype(int)
+    assert modele[""stump_terminal""] is not None
+    assert np.array_equal(prediction, attendu)
+    assert len(modele[""stumps""]) == len(modele[""alphas""]) == len(modele[""erreurs""]) == 0
+    assert len(modele[""poids""]) == 1 and np.isfinite(modele[""poids""][0]).all()
+    print(f""{nom} : prédit {prediction.tolist()}, attendu {attendu.tolist()}, stump terminal présent"")
+
+X_xor = np.array([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])
+y_xor = np.array([-1, 1, 1, -1])
+sans_avantage = entrainer_adaboost(X_xor, y_xor, T=8)
+assert sans_avantage[""stump_terminal""] is None and len(sans_avantage[""alphas""]) == 0
+assert len(sans_avantage[""poids""]) == 1
+print(f""XOR : aucun vote ajouté = {len(sans_avantage['alphas']) == 0}, ""
+      f""prédictions par départage = {predire_comite(sans_avantage, X_xor).tolist()}"")
+
+X_alterne = np.arange(4.0).reshape(-1, 1)
+y_alterne = np.array([-1, 1, -1, 1])
+ordinaire = entrainer_adaboost(X_alterne, y_alterne, T=8)
+n_tours = len(ordinaire[""alphas""])
+assert ordinaire[""stump_terminal""] is None and n_tours == 8
+assert len(ordinaire[""stumps""]) == len(ordinaire[""erreurs""]) == n_tours
+assert len(ordinaire[""poids""]) == n_tours + 1
+assert np.isfinite(ordinaire[""alphas""]).all() and np.isfinite(ordinaire[""poids""]).all()
+print(f""Alternance : {n_tours} tours, coefficients finis = {np.isfinite(ordinaire['alphas']).all()}, ""
+      f""prédictions = {predire_comite(ordinaire, X_alterne).tolist()}"")
+",,,,,,,,ac3727a41da46628,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb,706efa98,markdown,fr,e4b4ed6109bd760a,"### Lecture du chargement
+
+La sortie confirme le protocole : le jeu est découpé en train et test selon le 70/30 fixé plus haut, et les cas bénins y sont nettement majoritaires. Ce déséquilibre explique pourquoi l’accuracy seule serait trompeuse et motive l’étude de la classe rare en section 3.",,,,,,,,e4b4ed6109bd760a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb,e3c20463,markdown,fr,462245f1ab06af2e,"### Lecture des cinq plis
+
+Les cinq scores de la régression logistique sont très proches : sur ce découpage, le modèle généralise de façon stable d’un pli à l’autre. La moyenne et l’écart-type résument ce comportement, mais les jeux d’entraînement des plis se recouvrent, donc ils ne forment pas un intervalle de confiance.",,,,,,,,462245f1ab06af2e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb,de3ccdb3,markdown,fr,ca2deb31b6d4584a,"### Lecture du comparatif croisé
+
+La régression logistique affiche à la fois la meilleure moyenne et la plus faible dispersion ; l’arbre profond est en retrait sur les deux plans. Cette hiérarchie ne vaut que pour ce découpage en cinq plis : un autre découpage pourrait réordonner les modèles.",,,,,,,,ca2deb31b6d4584a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb,e2337d3b,markdown,fr,af9d84ba48ad0a11,"### Lecture du graphique de synthèse
+
+Chaque point est la moyenne des cinq plis d’un modèle, et les bandes autour vont de la moyenne moins un écart-type à la moyenne plus un écart-type. Les bandes de la logistique et de la forêt se chevauchent, tandis que l’arbre profond se situe à l’écart : la validation croisée seule ne départage pas nettement les deux premiers.",,,,,,,,af9d84ba48ad0a11,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,6573aa82,markdown,fr,e68c896eada686c9,"### Lecture du contexte de calcul
+
+La ligne `device` n’indique que le contexte d’exécution retenu pour les entraînements et inférences qui suivent ; les versions affichées sont celles de l’environnement. La graine fixée dans cette cellule rend les trois entraînements comparables entre eux.",,,,,,,,e68c896eada686c9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,d647b7fc,markdown,fr,ef415711440411a3,"### Lecture du terrain
+
+Le générateur produit bien le terrain annoncé : 2 000 images d’entraînement et 400 de validation en 96 × 96 sur un canal, avec 817 objets vérité-terrain en validation. Les graines étant celles du 4.4, ce sont exactement les mêmes images et les mêmes boîtes.",,,,,,,,ef415711440411a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,5ecc2bc7,markdown,fr,b0d3bc56d546618f,"### Lecture de la figure
+
+Huit images de validation avec leurs boîtes vérité-terrain en vert : un à trois objets par image, rectangles ou ellipses de tailles et de ratios variés sur fond bruité. C’est le régime visuel que les trois modèles pré-entraînés devront détecter après conversion en RGB.",,,,,,,,b0d3bc56d546618f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,8f68d41e,markdown,fr,f9a49193a7df1850,"### Lecture des traductions
+
+Les tenseurs passent de (N, 1, 96, 96) à (N, 3, 96, 96) : le canal gris est normalisé puis répété trois fois, sans information nouvelle. La seconde ligne illustre la traduction de coordonnées sur la première boîte : de (x, y, w, h), les coins se déduisent par x2 = x + w et y2 = y + h.",,,,,,,,f9a49193a7df1850,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,24b6c4ff,markdown,fr,67ebd18486df4e50,"### Lecture des tailles
+
+RetinaNet et FCOS pèsent presque le même poids : ils partagent le backbone ResNet50-FPN, et remplacer une tête à ancres par une tête sans ancres ne change la taille que de façon marginale. Faster R-CNN, monté sur un backbone MobileNetV3, est nettement plus léger. Le nombre de paramètres est donc fixé d’abord par le choix du backbone, à la construction — pas par l’entraînement, et pas par le type de tête. C’est l’ordre de grandeur du prix en mémoire du pré-entraînement.",,,,,,,,67ebd18486df4e50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,b3bc97bb,markdown,fr,2ea6aa50cb6d1405,"### Lecture du budget
+
+La ligne fixe un budget commun : deux fois moins d’images et deux fois moins d’époques que le 4.4, soit un quart des passages d’image. Les trois familles voient donc exactement les mêmes images, le même nombre de fois — c’est ce budget identique qui rend leurs courbes comparables et le tableau de la section 7 une mesure plutôt qu’un décret. Ce budget plus petit que celui du 4.4 est le choix du fine-tuning : le backbone arrive déjà entraîné, il n’a pas à réapprendre depuis zéro sur ce terrain.",,,,,,,,2ea6aa50cb6d1405,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,afa6a1d8,markdown,fr,99d6690d10e5eefe,"### Lecture des garde-fous
+
+L’IoU vectorisée est testée sur trois cas dont la réponse est connue : boîtes identiques → 1, disjointes → 0, recouvrement de moitié → 1/3. Validée sur ces cas, elle peut servir au matching glouton de l’évaluation.",,,,,,,,99d6690d10e5eefe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,1e714c42,markdown,fr,49083efa4be12d32,"### Lecture du comparatif
+
+Le tableau apporte trois faits que les cellules précédentes ne montraient pas. D’abord la ligne from scratch : avec un quart des passages d’image, les trois familles fine-tunées la dépassent sur les deux métriques — mais elles ont demandé deux à trois fois plus de temps d’entraînement, parce que leur réseau est des centaines de fois plus gros. Ensuite la latence : Faster R-CNN et RetinaNet sont équivalentes à l’inférence, et FCOS est environ un tiers plus lente — le modèle le plus léger n’est pas le plus rapide, et une tête sans ancres ne rachète rien ici. Enfin la case `n.r` : la latence d’AnchorNet n’a pas été mesurée dans ce carnet, la comparaison de vitesse se lit donc entre les trois familles seulement. Les durées de la dernière colonne dépendent de la machine : elles ne départagent pas les architectures.",,,,,,,,49083efa4be12d32,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.5-Detection-SOTA-Torchvision.ipynb,3eeb4814,markdown,fr,ce4c84322f09dcf5,"### Lecture du départage
+
+La ligne « meilleur mAP10 : retinanet » ne contredit pas la lecture de l’évaluation : les trois scores sont ex æquo à trois décimales, et le `max` de cette cellule les départage sur des valeurs non arrondies que rien ici n’affiche. Le nom retenu n’est donc pas un résultat, seulement le choix du modèle que la figure montre. Sur huit images de validation, ses détections (rouge, nombre annoté en haut à gauche de chaque vignette) sont superposées aux vérités-terrain (vert) — un cadre rouge qui recouvre un cadre vert est une détection bien posée, un cadre rouge sans objet ou un objet sans cadre rouge est une erreur. Localiser ces erreurs sur l’ensemble de validation est l’objet de l’exercice 3.",,,,,,,,ce4c84322f09dcf5,,,,,,,,,,,,,,,

@@ -137,6 +137,12 @@ from claim_cap_advice import cap_action_line, open_daughters
 from pr_catalogue import est_catalogue
 # Predicat de discrimination levee B.0 / arbitrage de claim (#30136).
 from lift_grammar import est_levee_b0
+# Couche de DECISION du mode batch (#26364, tranche T7) -- module PUR :
+# `scripts/coordination/lane_claim_batch.py` porte le remappage des
+# codes, le payload de verdict et la forme du JSON rendu ; l'organe
+# garde les effets (lecture du payload, check, horloge, journal).
+import lane_claim_batch
+
 # Predicat du plafond hebdomadaire des EPICs (#30488) -- partage avec le
 # tirage (`scripts/coordination/tapis_rapide.py`), une seule regle pour les
 # deux organes ; l'import est dans la forme que la fermeture statique voit.
@@ -4240,7 +4246,7 @@ def _scope_zero_coverage_warning(
         repo_root = os.getcwd()
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -4420,7 +4426,7 @@ def _git_tracked_files(repo_root: str | None = None) -> list[str] | None:
         return memo
     try:
         proc = subprocess.run(
-            ["git", "-C", repo_root, "ls-files"],
+            ["git", "-c", "core.quotePath=false", "-C", repo_root, "ls-files"],
             capture_output=True, text=True, timeout=10,
             encoding="utf-8", errors="replace",  # #12811
         )
@@ -7169,203 +7175,29 @@ def _run_check(payload: dict, my_lane: str, stale_threshold=None,
     return 0
 
 
-def _blocking_lanes_from_summary(stdout_text: str) -> list[str]:
-    """Les lanes bloquantes portees par le resume JSON d'un `_run_check`.
-
-    #22983 -- le resume JSON (`print(json.dumps(summary, ...))`) porte
-    `blocking_lanes` ; le message `NOT_SCOPED:` va, lui, sur **stderr**
-    (`file=sys.stderr`, l.3881). Le reduiteur du picker historique lit le
-    JSON et rend BLOCKED des qu'`blocking_lanes` est non vide ; la voie
-    batch, elle, ne lisait que le **stdout** a la recherche du mot
-    `NOT_SCOPED` -- qui n'y est jamais. Mesure du 27/10 : 14 issues sur
-    150 rendaient le verdict `ERROR` alors que 4 lanes en tenaient le
-    grain.
-
-    Consequence : `ERROR` est **servable** par le tapis (fail-OPEN assume,
-    l.9438 du picker) quand `BLOCKED` est retenu. La voie batch servait
-    donc des grains tenus par d'autres lanes -- exactement la collision que
-    la jambe IMPLICIT (#14300) existe pour empecher.
-
-    Le predicat est celui du reduiteur historique : `blocking_lanes`
-    non vide -> BLOCKED. `raw_decode` (et non `loads`) parce que le stdout
-    porte une phrase humaine APRES l'objet.
-    """
-    text = stdout_text or ""
-    brace = text.find("{")
-    if brace == -1:
-        return []
-    try:
-        data, _ = json.JSONDecoder().raw_decode(text[brace:])
-    except json.JSONDecodeError:
-        return []
-    if not isinstance(data, dict):
-        return []
-    blocking = data.get("blocking_lanes") or []
-    if not isinstance(blocking, list):
-        return []
-    return [str(b) for b in blocking]
-
-
-def _occupied_paths_from_summary(stdout_text: str) -> dict[str, list[str]]:
-    """#25873 -- the `occupied_paths` field of a `_run_check` resume JSON.
-
-    Sibling of `_blocking_lanes_from_summary`: the batch path reads the two
-    flux (stdout JSON + stderr verdict) and the belt needs the occupied paths
-    to tell the lane to work OUTSIDE that perimeter. Same `raw_decode` (the
-    stdout carries a human phrase after the object). Empty when the JSON is
-    absent, is not a dict, or the verdict is not SCOPED_OCCUPIED.
-    """
-    text = stdout_text or ""
-    brace = text.find("{")
-    if brace == -1:
-        return {}
-    try:
-        data, _ = json.JSONDecoder().raw_decode(text[brace:])
-    except json.JSONDecodeError:
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    occ = data.get("occupied_paths")
-    if not isinstance(occ, dict):
-        return {}
-    return {str(k): [str(p) for p in v] for k, v in occ.items() if v}
+# --- Coquilles de compatibilite : la DECISION est dans le module pur -----
+#
+# Les trois predicats ci-dessous sont interroges SUR L'ORGANE par des
+# tests epingles (`test_claim_probe_blocker_named.py`,
+# `test_lane_claim_batch_not_scoped.py`). Ils restent donc accessibles
+# ici, mais ne portent plus la regle : elle est ecrite en un seul endroit,
+# `scripts/coordination/lane_claim_batch.py`.
 
 
 def _summarize_run_check_output(verdict_text: str, returncode: int) -> str:
-    """Court libelle machine-consommable issu de la sortie d'un `_run_check`.
-
-    Le code de retour de `_run_check`:
-        0 -> CLEAR (libre)
-        1 -> BLOCKED (autre lane tient un claim)
-        2 -> NOT_SCOPED / path-collision / gh-error
-        3 -> IMPLICIT (#14300, PR ouverte d'une autre lane)
-
-    Le texte porte la phrase "CLEAR: no other lane claims #N" ou
-    "BLOCKED: another lane holds an active claim on #N" ou
-    "IMPLICIT: lane X a une PR ouverte ..." ou un WARN NOT_SCOPED.
-
-    #22916 -- ce texte doit etre la CONCATENATION stdout + stderr, pas
-    le seul stdout : les deux verdicts `NOT_SCOPED` (call sans
-    `--paths`, et scope entierement mort #12345) partent sur **stderr**
-    juste avant `return 2`. Un resume nourri du seul stdout ne trouvait
-    donc jamais la phrase et classait tout scope mort en `ERROR`, alors
-    que le verdict est `BLOCKED` pour un appelant -- c'est la meme
-    famille d'echec que #22684 (le verdict existait, le resume ne le
-    voyait pas). Le stream qui porte la phrase est un detail d'emission :
-    un resume qui en depend n'est pas un resume, c'est un couplage.
-
-    Pour le batch (#19643, c.1778) on s'en tient a 4 codes. Le picker
-    (pick_idle_grain.check_claims) les remappe sur ses propres codes
-    internes, et la nuance OWNED_BY_ME / FREE_STALE est portee par
-    d'autres jambes -- le mode batch est une borne superieure du cout
-    (1 subprocess.run au lieu de N), pas une degradation de la
-    discrimination. Source: PR #21373 review ai-01 5571014393.
-    """
-    text = verdict_text or ""
-    if returncode == 0:
-        return "FREE"
-    if returncode == 3:
-        return "IMPLICIT"
-    if returncode == 1:
-        return "BLOCKED"
-    if returncode == 2:
-        # exit 2 = NOT_SCOPED, path-collision, ou gh-error. Le picker
-        # n'agit pas sur un verdict 2 (sortie du chemin "free" du
-        # picker), donc on le note sans le confondre avec un BLOCKED
-        # d'une autre lane.
-        #
-        # #23098 : la classe `NOT_SCOPED` **nomme** son bloquant (le
-        # champ `Blocked-by (legacy blocking_lanes field...)` et la
-        # liste des scopes revendiques). Ce n'est donc pas un verdict
-        # muet : le reducer doit le lire comme un blocage, sinon un
-        # grain occupe reste servable (`ERROR` est servable par
-        # defaut, cf pick_idle_grain.py). Le texte peut arriver sur
-        # stdout OU stderr selon la branche -- les deux flux sont
-        # concatenees par l'appelant.
-        if "NOT_SCOPED" in text or "OPEN PR(s) of other lanes touch" in text:
-            return "BLOCKED"
-        return "ERROR"
-    return f"EXIT_{returncode}"
-
-
-# Prefixes des lignes-verdict de `_run_check`. Extraits ici parce que
-# deux jambes les consultent (le resume machine et le champ `human`),
-# et que #22916 a montre qu'une jambe qui en oublie une source rend un
-# diagnostic faux sans jamais echouer.
-_VERDICT_LINE_PREFIXES = (
-    "CLEAR:", "BLOCKED:", "IMPLICIT:", "LOCKED",
-    "DEAD-SCOPE", "NOT_SCOPED", "SCOPED_OCCUPIED", "DUMP",
-    "IMPLICIT_UNMEASURED",  # #28869 : jambe demandee, non tournee (exit 2)
-)
-
-
-def _find_verdict_line(text: str) -> str:
-    """Derniere ligne-verdict de `text`, ou chaine vide (#22916).
-
-    Parcourt de la fin vers le debut pour eviter le bruit du JSON de
-    synthese imprime avant le verdict. Ne regarde qu'un flux a la fois :
-    l'appelant passe stdout puis stderr, dans cet ordre.
-    """
-    for line in reversed((text or "").splitlines()):
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith(_VERDICT_LINE_PREFIXES):
-            return stripped
-    return ""
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.summarize_run_check_output(
+        verdict_text, returncode)
 
 
 def _names_a_blocker(evidence: str, stdout_json: str = "") -> bool:
-    """Le verdict nomme-t-il un bloquant ? (predicat #23098)
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.names_a_blocker(evidence, stdout_json=stdout_json)
 
-    `ERROR` est **servable par defaut** cote tapis : on ne refuse pas un
-    grain faute d'avoir pu verifier son claim. Ce fail-open est assume et
-    doit rester entier la ou l'organe est reellement muet.
 
-    Mais un verdict qui **nomme** son bloquant n'est pas muet : `NOT_SCOPED`
-    porte le champ `Blocked-by (legacy blocking_lanes field, taken at face
-    value)` et les scopes revendiques ; `BLOCKED` porte la phrase
-    `BLOCKED: another lane holds an active claim`. Traiter ces deux classes
-    comme `ERROR` laissait un grain **occupe** au fond de l'urne -- mesure
-    du 2026-10-30 (c.746) : #20035, #19741 et #14318 sortaient tous
-    `code=ERROR, human=(ERROR)` du batch alors que le meme appel unitaire
-    rendait `NOT_SCOPED` + `Blocked-by ...` (voir le test du depot
-    `assert "NOT_SCOPED" in captured.err`).
-
-    Ce predicat separe les deux classes : il ne dit PAS que le grain est
-    libre, il dit que l'organe **a repondu** -- donc qu'il n'a pas le droit
-    de le servir en fail-open.
-
-    Sources de preuve :
-    - le JSON de synthese porte `blocking_lanes` (liste non vide = bloquant
-      nomme) ;
-    - le texte porte `Blocked-by (legacy `blocking_lanes` field` ou la
-      phrase `BLOCKED: another lane holds an active claim`.
-    """
-    text = evidence or ""
-    if stdout_json:
-        brace = stdout_json.find("{")
-        if brace != -1:
-            try:
-                data, _ = json.JSONDecoder().raw_decode(stdout_json[brace:])
-            except json.JSONDecodeError:
-                data = None
-            if isinstance(data, dict):
-                if data.get("blocking_lanes"):
-                    return True
-                # Un claim actif d'une autre lane, meme sans
-                # `blocking_lanes` (le champ legacy est parfois vide
-                # alors que `active_claims` est peuple) : le verdict
-                # `BLOCKED:` le dit aussi sur la sortie humaine.
-                if data.get("blocked") is True and data.get("active_claims"):
-                    return True
-    if "Blocked-by (legacy `blocking_lanes` field" in text:
-        return True
-    if "BLOCKED: another lane holds an active claim" in text:
-        return True
-    if "OPEN PR(s) of other lanes touch" in text:
-        return True
-    return False
+def _find_verdict_line(text: str) -> str:
+    """Coquille : la regle est dans `coordination/lane_claim_batch.py`."""
+    return lane_claim_batch.find_verdict_line(text)
 
 
 def _collect_delivered_pr_refs(issues: list[str]) -> list[int]:
@@ -7490,13 +7322,20 @@ def check_issues_batch(
     for idx, raw_issue in enumerate(issues):
         issue = str(raw_issue)
         issue_t0 = _time.monotonic()
-        result: dict = {"issue": issue, "exit": None, "code": None,
-                        "human": "", "duration": 0.0, "stderr_tail": ""}
         # Capture stdout+stderr du check unitaire, sans bruit sur le
         # stdout reel (le resultat sort en JSON, pas en texte).
         buf_out = io.StringIO()
         buf_err = io.StringIO()
         rc = 2  # default si la branche n'aboutit pas
+        # La DECISION (code, human, blocker_named, occupied_paths,
+        # stderr_tail et l'ORDRE des cles du payload) est dans le module pur
+        # `coordination/lane_claim_batch.py`. Le verdict nait ici, AVANT les
+        # lectures, et le module le remplit EN PLACE : l'organe mesure (`rc`,
+        # les deux flux, `duration`) et demande chaque decision. Une decision
+        # qui leve laisse dans le verdict ce qui a deja ete decide -- le code
+        # de sortie en tete (#26364, T7 : l'ordre de l'organe d'avant
+        # l'extraction).
+        result = lane_claim_batch.new_issue_verdict(issue)
         try:
             _phase(f"#{issue} fetch+check ({idx + 1}/{len(issues)})")
             if from_json:
@@ -7504,8 +7343,8 @@ def check_issues_batch(
                     payload = json.loads(
                         Path(from_json).read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError) as exc:
-                    result["code"] = "ERROR"
-                    result["human"] = f"from-json: {exc}"
+                    lane_claim_batch.fail_issue_verdict(
+                        result, lane_claim_batch.FAILURE_FROM_JSON, str(exc))
                     result["duration"] = round(
                         _time.monotonic() - issue_t0, 4)
                     results[issue] = result
@@ -7523,8 +7362,8 @@ def check_issues_batch(
                     try:
                         payload = _gh_issue_comments(issue)
                     except (RuntimeError, ValueError) as exc:
-                        result["code"] = "ERROR"
-                        result["human"] = f"gh: {exc}"
+                        lane_claim_batch.fail_issue_verdict(
+                            result, lane_claim_batch.FAILURE_GH, str(exc))
                         result["duration"] = round(
                             _time.monotonic() - issue_t0, 4)
                         results[issue] = result
@@ -7547,71 +7386,15 @@ def check_issues_batch(
                     check_open_pr_paths=True,
                     serve_bounded=serve_bounded,
                 )
-            result["exit"] = rc
-            captured = buf_out.getvalue()
-            err_captured = buf_err.getvalue()
-            # #22916 / #23098 -- le resume lit les DEUX flux : les verdicts
-            # `NOT_SCOPED` partent sur stderr (#12345, et le call sans
-            # `--paths`), le JSON de synthese et les verdicts BLOCKED /
-            # CLEAR sur stdout. Ne nourrir que stdout classait un scope
-            # mort en ERROR.
-            evidence = captured + "\n" + err_captured
-            result["code"] = _summarize_run_check_output(evidence, rc)
-            # Le bloquant est-il NOMME, quel que soit le code de sortie ?
-            # C'est le predicat que le tapis consomme (#23098, acceptance
-            # 2) : un `ERROR` muet reste servable (fail-open assume), un
-            # `ERROR` qui nomme un bloquant ne l'est plus.
-            result["blocker_named"] = _names_a_blocker(
-                evidence, stdout_json=captured)
-            # #25873 -- SCOPED_OCCUPIED: le belt lit les chemins occupés par les
-            # claims bornes des autres lanes pour servir l'issue AVEC cette liste
-            # (travailler hors de ce périmètre) au lieu de l'écarter. Vide hors
-            # du verdict SCOPED_OCCUPIED.
-            result["occupied_paths"] = _occupied_paths_from_summary(captured)
-            # #22983 -- la voie batch doit rendre le MEME verdict que le
-            # reduiteur historique du picker : `exit 2` + un resume JSON qui
-            # nomme des lanes bloquantes = BLOCKED. Ce cas est distinct de
-            # `NOT_SCOPED` (#23098, qui lit la mention litterale sur stdout
-            # OU stderr) : ici, c'est le resume JSON sur stdout qui porte la
-            # liste. La clause ne peut qu'ABAISSER `ERROR` vers `BLOCKED`,
-            # jamais l'inverse.
-            bloquantes = []
-            if result["code"] == "ERROR" and rc == 2:
-                bloquantes = _blocking_lanes_from_summary(captured)
-                if bloquantes:
-                    result["code"] = "BLOCKED"
-            # Human: stdout d'abord (verdict canonique), stderr en repli --
-            # jamais un melange, pour qu'une erreur de diagnostic sur stderr
-            # ne puisse pas masquer le verdict rendu sur stdout (#22916).
-            verdict_line = (_find_verdict_line(captured)
-                            or _find_verdict_line(err_captured))
-            if bloquantes:
-                # #22983 -- meme libelle que le reduiteur historique du
-                # picker (« BLOQUE par <lanes> ») : la voie batch et la
-                # voie historique doivent se distinguer sur le VERDICT,
-                # pas sur la phrase. La phrase lue dans le stdout
-                # (« CLEAR: ... ») ne prime pas ici : le resume JSON
-                # fait foi.
-                result["human"] = "BLOQUE par " + ", ".join(bloquantes)
-            elif verdict_line:
-                result["human"] = verdict_line[:200]
-            else:
-                # Pas de ligne-verdict : ERROR (exit 2) ou sortie
-                # minimale. Le `code` est deja informatif ; on le
-                # garde comme reponse humaine. Le `stderr_tail`
-                # contient le detail (scope typo, transport, etc).
-                result["human"] = f"({result['code']})"
-            if not result["human"]:
-                result["human"] = result["code"]
+            lane_claim_batch.decide_issue_verdict(
+                result, rc, buf_out.getvalue(), buf_err.getvalue())
         except Exception as exc:  # noqa: BLE001 - diagnostic best-effort
-            result["code"] = "ERROR"
-            result["human"] = f"(batch indisponible: {type(exc).__name__})"
-        result["duration"] = round(_time.monotonic() - issue_t0, 4)
-        # Stderr tail : 200 derniers chars (les WARN longs -- #11239,
-        # #12624, scope dead -- sont diagnostiques sans inonder).
-        err_text = buf_err.getvalue()
-        if err_text:
-            result["stderr_tail"] = err_text[-200:].strip()
+            lane_claim_batch.fail_issue_verdict(
+                result, lane_claim_batch.FAILURE_EXCEPTION,
+                type(exc).__name__)
+        lane_claim_batch.close_issue_verdict(
+            result, round(_time.monotonic() - issue_t0, 4),
+            buf_err.getvalue())
         results[issue] = result
         _phase(f"#{issue} done code={result['code']} exit={rc} "
                f"dur={result['duration']}s")
@@ -7619,14 +7402,8 @@ def check_issues_batch(
     total_wall = round(_time.monotonic() - t0, 4)
     _phase(f"batch end: total_wall={total_wall}s")
 
-    output = {
-        "mode": "batch",
-        "lane": lane,
-        "n_issues": len(issues),
-        "results": results,
-        "phases": phases,
-        "total_wall": total_wall,
-    }
+    output = lane_claim_batch.build_batch_output(
+        lane, issues, results, phases, total_wall)
     return output
 
 

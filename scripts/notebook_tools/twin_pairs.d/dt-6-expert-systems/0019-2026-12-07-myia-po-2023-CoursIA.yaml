@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: ad6ecb695d1614078d8675d056a458a30b271419
+csharp_sha: 1568e851e5d39fbf55030287a73670c3e69d920a
+content_python_sha: 8d4bb3ca3e8c82d66f2c24cd1341a34311ac46120456322e1d03cb0ca434a12a
+content_csharp_sha: e6427569b2cb98d2e6dc90d45631ec56f46e28c81225c429c9622074b3641020
+reason: 'Relu les deux cotes. Python DecPyMC-06 : trois exercices resolus par la PR
+  etudiante #31034 deviennent trois exemples guides credites, et trois exercices de
+  remplacement prennent leur place dans les memes sections (4 : esperance d''utilite
+  contre criteres robustes ; 8 : nombre de sources necessaires ; 9b : valeur de l''information
+  parfaite) ; la structure des sections 1 a 11 et la couverture d''exercices par section
+  sont inchangees. Cote C# DecInfer-06 : byte-identique a main (aucune cellule touchee),
+  ses trois exercices propres (Minimax/Minimax Regret fournisseur cloud, Hurwicz local
+  commercial, diagnostic expert) restent intacts, donc aucune variation de son cote.'
+audit_kind: manual

@@ -1,5 +1,5 @@
 ---
-pagetitle: "Mathématiques — le résidu fractionnaire et la série de Ramanujan pour 1/π"
+pagetitle: "Mathématiques — le résidu fractionnaire, la série de Ramanujan pour 1/π et l'algèbre linéaire d'Axler"
 ---
 
 [↑ Sciences et calcul](../README.md)
@@ -14,7 +14,7 @@ Le second carnet change de registre : il prend une formule publiée par Ramanuja
 
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue entrée dans le sujet, approfondissements et recherche.
 
-- **Vous découvrez** : le carnet [Résidu fractionnaire](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) se lit de bout en bout. Il part du théorème des résidus classique, construit la dérivée de Riemann–Liouville dont l'outil a besoin, énonce le théorème 3.2, et l'applique à l'intégrale de l'exemple 1 de l'article. Le carnet [série de Ramanujan](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) se lit ensuite, sans dépendre du premier : il part de la formule, la mesure, puis remonte à la constante $9801$.
+- **Vous découvrez** : le carnet [Résidu fractionnaire](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) se lit de bout en bout. Il part du théorème des résidus classique, construit la dérivée de Riemann–Liouville dont l'outil a besoin, énonce le théorème 3.2, et l'applique à l'intégrale de l'exemple 1 de l'article. Le carnet [série de Ramanujan](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) · [jumeau C#](Mathematiques-02-Ramanujan-Series-Pi-CSharp.ipynb) se lit ensuite, sans dépendre du premier : il part de la formule, la mesure, puis remonte à la constante $9801$.
 - **Vous creusez** : chaque section d'un carnet sépare ce qui est **mesuré** dans une cellule, ce qui est **cité** d'une source, et ce qui reste **ouvert**. Les carnets ne séparent jamais ces trois catégories.
 - **Vous cherchez la recherche** : la section « Pour aller plus loin » dit ce que chaque carnet a établi, ce qu'il a seulement cité, et ce qu'il laisse ouvert.
 
@@ -24,6 +24,24 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 |---|---|---|---|---|
 | 01 | [Résidu fractionnaire — le théorème 3.2 et le calcul de $\int \frac{dz}{(z^2+a^2)^m}$](Mathematiques-01-Residu-Fractionnaire-Python.ipynb) | Le théorème des résidus classique, puis la notion qui le généralise : le pseudo-résidu d'un point de branche, où la dérivée est d'ordre fractionnaire et où la borne inférieure n'est plus une constante d'intégration indifférente. L'outil numérique est construit et **contrôlé par une voie qui ne partage pas son code** — l'inversion de la transformée de Laplace. L'application est l'exemple 1 de l'article : la forme fermée est reconstituée à partir d'un lemme de l'article, puis comparée à la quadrature ; la route numérique, elle, converge vers l'intégrale quand le contour grandit, avec un ordre mesuré. Deux contre-témoins disent où la méthode s'arrête : la divergence logarithmique à $m=\tfrac12$, et la dépendance de la valeur à la forme du contour — que le cas classique, lui, ne connaît pas. | Licence avancée : intégration complexe, fonctions gamma, dérivation fractionnaire. Outil : `mpmath`. | La Reconstruction de la forme fermée par le lemme 4.1, et la comparaison classique / fractionnaire. |
 | 02 | [La série de Ramanujan pour $1/\pi$ — d'où vient le $9801$](Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb) | La formule de 1914 : $1/\pi = \frac{2\sqrt2}{9801}\sum_n (26390n+1103)\frac{(4n)!}{(n!)^4 396^{4n}}$. Le carnet **mesure** ce qu'elle promet — huit chiffres par terme, point par point — puis la démonte : en `float64`, l'erreur ne décroît plus après deux termes, parce que l'arithmétique plafonne avant la formule. Il retrouve ensuite la provenance du $9801$ sans recopier la preuve : le module singulier $k_{58}$ tel que $K'/K=\sqrt{58}$ donne $4kk'^2/(1+k^2)^2 = 1/9801$ à cinquante-trois chiffres significatifs, et l'invariant $g_{58}$ vérifie $g^{12}+g^{-12} = 19602 = 2\times9801$. Trois contre-témoins de méthode : la convention `ellipk(m)` qui attend $m=k^2$, la relation de Legendre qui ne tombe juste qu'avec la bonne convention, et la série de Leibniz, dont l'erreur en $1/N$ demanderait $1{,}5\times10^{16}$ termes pour la précision que Ramanujan atteint en deux. | Licence / Master : intégrales elliptiques, séries hypergéométriques, précision arbitraire. Outil : `mpmath`. | L'architecture de la preuve en six étapes (citée, non reproduite), et la correction d'une erreur de rédaction par la mesure. |
+
+## Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean
+
+Hébergée ici depuis le délestage de `SymbolicAI/Lean`
+([#29533](https://github.com/jsboige/CoursIA/issues/29533)), la sous-série
+[LINEAR](AlgebreLineaire/README.md) transpose *Linear Algebra Done Right*
+(Sheldon Axler, 4e éd.) en **marches `.lean`** et en carnets natifs Lean 4 exécutés
+dans WSL : le lac [`linear_lean`](AlgebreLineaire/linear_lean/README.md) porte les
+énoncés — les marches encore ouvertes y sont documentées comme sorry-cibles et
+comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
+
+| # | Notebook | Ce qu'on y apprend | Public |
+|---|---|---|---|
+| 01 | [Espaces vectoriels et dimension finie](AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | Sommes directes, bases, dimension finie, critères de bonne taille, Grassmann (Axler ch. 1-2) | Licence / Master |
+| 02 | [Applications linéaires](AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | Noyau, image, théorème du rang, isomorphismes (Axler ch. 3) | Licence / Master |
+
+Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire`,
+reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
 
 ## La méthode — le contrat du carnet
 

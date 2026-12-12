@@ -1,0 +1,7 @@
+- name: "InformationTheory-08-Theorie-De-L-Information-Des-Reseaux C#"
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de InformationTheory-08-Theorie-De-L-Information-Des-Reseaux.ipynb. Execution reelle sur kernel .net-csharp : 10 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

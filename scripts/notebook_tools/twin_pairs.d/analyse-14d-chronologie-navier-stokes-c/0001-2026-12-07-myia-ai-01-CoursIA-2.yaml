@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: 49e2b251852603d24e3461b5bdd9de2f8f8c6f7f
+csharp_sha: 9324fa9292772a03c849ee1322532a01c89e6592
+content_python_sha: b1c822b2adb4785aa56fc7e16cb90308dd96a941d642b4f9f5fd2f13b4fcfa37
+content_csharp_sha: 8e7f4474e1966d6730203a7cf9c023d060e7b603a28ce43f91b3e8de654cbd20
+reason: 'Lecture manuelle des DEUX cotes au 07/12 : 30 cellules de part et d''autre,
+  types identiques aux memes indices ; les 6 cellules de code sont executees sur le
+  kernel .net-csharp, 0 erreur, sorties presentes. La cellule 12 rejoue la table EVENTS
+  (15 evenements, memes dates et memes libelles) et porte par assertion les effectifs
+  par acte (3/7/5) et les dates de bascule (« 2013-2025 », « 28 aout », « 7 sept.
+  ») ; la cellule 13 a ete reecrite pour declarer que le cote C# ne dessine pas la
+  frise animee que produit la source Python (GIF base64 de 84 Ko en sortie display_data)
+  - ecart de rendu connu, assume et declare au registre.'
+audit_kind: manual

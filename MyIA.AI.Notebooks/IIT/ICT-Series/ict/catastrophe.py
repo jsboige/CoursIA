@@ -56,6 +56,7 @@ dans le corps des fonctions -- ``import ict.catastrophe`` reste donc numpy-only.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -613,12 +614,15 @@ def alexander_torus_knot(n: int) -> np.ndarray:
 def alexander_roots_torus_knot(n: int):
     """Racines complexes du polynome d'Alexander du noeud torique ``(2, n)``.
 
-    Ce sont les **racines ``2n``-iemes primitives de l'unite** : pour le trefle
-    (``n = 3``), la paire conjuguee ``exp(+/- i pi / 3)`` -- les racines 6-iemes
-    primitives. Le module les **calcule** (``numpy.roots`` sur les coefficients
-    en degre decroissant) au lieu de les declarer : c'est la mesure qui rend le
-    pont falsifiable, et elle se compare directement a ``exp(2 i pi k / 2n)``
-    pour ``k`` premier avec ``2n``.
+    Ce sont des **racines ``2n``-iemes de l'unite** d'exposant impair :
+    ``exp((2 m + 1) i pi / n)`` pour ``m = 0, ..., n - 1``, sauf
+    ``m = (n - 1) / 2`` (qui rend ``-1``). Elles sont toutes **primitives**
+    quand ``n`` est premier : pour le trefle (``n = 3``), la paire conjuguee
+    ``exp(+/- i pi / 3)`` -- les racines 6-iemes primitives. Pour ``n`` compose,
+    certaines sont d'ordre plus petit (``n = 9`` : ``exp(+/- i pi / 3)`` revient).
+    Le module les **calcule** (``numpy.roots`` sur les coefficients en degre
+    decroissant) au lieu de les declarer : c'est la mesure qui rend le pont
+    falsifiable.
     """
     coeffs = alexander_torus_knot(n)[::-1]
     return np.roots(coeffs)
@@ -660,3 +664,229 @@ def cusp_polar_plot(theta, phi, ax, R: float = 2.0, r: float = 1.0, **kwargs):
     x, y, z = torus_points(theta, phi, R=R, r=r)
     ax.plot(x, y, z, **kwargs)
     return ax
+
+
+# --------------------------------------------------------------------------- #
+#  Milnor, Seifert et monodromie (#19333-G, volet singularites)               #
+# --------------------------------------------------------------------------- #
+#
+# Le pont cusp <-> trefle ci-dessus mesure les nombres d'enroulement et le
+# polynome d'Alexander du noeud torique. Cette seconde partie calcule la
+# **geometrie locale** de la singularite elle-meme, pour la famille
+# ``y^2 = x^n`` dont la cubique cuspidale est le cas ``n = 3`` : son **nombre
+# de Milnor**, sa **matrice de Seifert** et la **monodromie** de sa fibre.
+#
+# L'epilogue de l'article de hidden-phenomena *rapporte* la propriete que ces
+# calculs mettent en oeuvre -- les racines du polynome d'Alexander des noeuds
+# lus dans les graphes de polynomes complexes sont des racines de l'unite, cas
+# particulier de la quasi-unipotence de Grothendieck -- sans la demontrer ni la
+# calculer. Ici rien n'est declare : chaque quantite se recoupe par deux chemins.
+# ``alexander_from_seifert`` doit rendre ce que ``alexander_torus_knot``
+# construit par la formule du noeud torique ; le polynome caracteristique de la
+# monodromie doit etre ce meme polynome, et ses valeurs propres les racines que
+# ``alexander_roots_torus_knot`` calcule.
+
+
+def milnor_number_torus_singularity(n: int) -> int:
+    """Nombre de Milnor de la singularite de courbe plane ``y^2 - x^n``.
+
+    ``mu`` est la dimension complexe de l'algebre jacobienne
+    ``C{x, y} / (df/dx, df/dy)``. Ici ``df/dx = -n x^(n-1)`` et ``df/dy = 2 y``,
+    donc l'ideal est engendre par les monomes ``x^(n-1)`` et ``y`` : le quotient
+    a pour base les monomes divisibles par aucun des deux, soit
+    ``1, x, ..., x^(n-2)``, d'ou ``mu = n - 1``.
+
+    La fonction **enumere cet escalier** au lieu de rendre la formule : elle
+    compte, dans la boite ``a < n - 1`` et ``b < 1``, les monomes hors de
+    l'ideal monomial (tout monome hors de la boite y est, divisible par ``y``
+    ou par ``x^(n-1)``). Pour la cubique cuspidale (``n = 3``) elle rend ``2``,
+    la singularite ``A_2`` de la classification d'Arnold. ``n = 1`` decrit une
+    fonction lisse : il n'y a pas de singularite a mesurer, la fonction refuse.
+    """
+    n = int(n)
+    if n < 2:
+        raise ValueError(f"n doit etre >= 2, recu {n!r}")
+    generateurs = ((n - 1, 0), (0, 1))
+    return sum(
+        1
+        for a in range(n - 1)
+        for b in range(1)
+        if not any(a >= ga and b >= gb for ga, gb in generateurs)
+    )
+
+
+def seifert_matrix_torus_knot(n: int) -> np.ndarray:
+    """Matrice de Seifert entiere du noeud torique ``(2, n)``, ``n`` impair.
+
+    Taille ``n - 1`` (deux fois le genre ``g = (n - 1) / 2``) : ``-1`` sur la
+    diagonale, ``+1`` sur la sur-diagonale, ``0`` ailleurs. C'est la matrice des
+    enlacements dans la surface de Seifert standard du noeud ``(2, n)`` -- les
+    ``n - 1`` bandes attachees a un disque, chacune enlacee une fois avec sa
+    voisine.
+
+    La fibre de Milnor de ``y^2 = x^n`` est une telle surface : la matrice a
+    donc pour taille le nombre de Milnor (``milnor_number_torus_singularity``),
+    et la forme d'intersection ``V + V^T`` a pour determinant ``n``, le
+    determinant du noeud.
+
+    Pour le trefle (``n = 3``) elle vaut ``[[-1, 1], [0, -1]]``. Le module ne
+    suppose pas le resultat : ``alexander_from_seifert`` en tire le polynome
+    d'Alexander, que ``alexander_torus_knot`` calcule par une autre voie.
+    """
+    n = int(n)
+    if n < 3 or n % 2 == 0:
+        raise ValueError(f"n doit etre impair et >= 3, recu {n!r}")
+    taille = n - 1
+    V = np.zeros((taille, taille), dtype=np.int64)
+    idx = np.arange(taille)
+    V[idx, idx] = -1
+    V[idx[:-1], idx[:-1] + 1] = 1
+    return V
+
+
+def _poly_mul(p, q):
+    """Produit de deux polynomes donnes en coefficients de degre croissant."""
+    out = [0] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        for j, b in enumerate(q):
+            out[i + j] += a * b
+    return out
+
+
+def _poly_add(p, q):
+    """Somme de deux polynomes donnes en coefficients de degre croissant."""
+    taille = max(len(p), len(q))
+    return [
+        (p[i] if i < len(p) else 0) + (q[i] if i < len(q) else 0)
+        for i in range(taille)
+    ]
+
+
+def _det_entier(M) -> int:
+    """Determinant exact d'une matrice carree d'entiers (elimination de Bareiss).
+
+    L'elimination reste dans les entiers : chaque etage divise exactement par le
+    pivot precedent, sans fraction ni arrondi. Matrice vide : ``1``.
+    """
+    A = [[int(valeur) for valeur in ligne] for ligne in M]
+    taille = len(A)
+    if taille == 0:
+        return 1
+    signe, precedent = 1, 1
+    for k in range(taille - 1):
+        if A[k][k] == 0:
+            pivot = next((i for i in range(k + 1, taille) if A[i][k] != 0), None)
+            if pivot is None:
+                return 0
+            A[k], A[pivot] = A[pivot], A[k]
+            signe = -signe
+        for i in range(k + 1, taille):
+            for j in range(k + 1, taille):
+                A[i][j] = (A[i][j] * A[k][k] - A[i][k] * A[k][j]) // precedent
+        precedent = A[k][k]
+    return signe * A[taille - 1][taille - 1]
+
+
+def alexander_from_seifert(V) -> np.ndarray:
+    """``det(V - t V^T)`` : polynome d'Alexander du noeud, en degre croissant.
+
+    Pour un noeud fibre, c'est le polynome caracteristique de la monodromie
+    ``V^{-1} V^T``, a un signe et une puissance de ``t`` pres. Pour le trefle il
+    vaut ``[1, -1, 1]``, soit ``t^2 - t + 1`` -- la meme valeur que
+    ``alexander_torus_knot(3)`` et que le theoreme ``alexander_trefoil`` de
+    ``knot_lean`` (``Knots/AlexanderTrivial.lean``).
+
+    Calcul exact, sans arrondi ni bibliotheque symbolique : chaque entree de
+    ``V - t V^T`` est un polynome de degre au plus 1, donc son determinant est
+    un polynome de degre au plus ``taille``, determine par ses valeurs en
+    ``taille + 1`` points. On l'evalue en ``t = 0, 1, ..., taille`` (determinant
+    d'entiers exact, ``_det_entier``) puis on interpole (Lagrange, en
+    rationnels). Le cout est polynomial en la taille ; un developpement par
+    cofacteur serait factoriel. Une matrice vide rend ``[1.0]``, le polynome du
+    noeud trivial.
+    """
+    V = np.asarray(V)
+    if V.ndim != 2 or V.shape[0] != V.shape[1]:
+        raise ValueError(f"V doit etre carree, recu une matrice de forme {V.shape}")
+    if not np.issubdtype(V.dtype, np.integer):
+        flottant = V.astype(float)
+        if not (np.all(np.isfinite(flottant)) and np.array_equal(flottant, np.rint(flottant))):
+            raise ValueError("V doit etre a coefficients entiers")
+        V = flottant
+    V = V.astype(np.int64)
+    taille = V.shape[0]
+    points = list(range(taille + 1))
+    valeurs = [_det_entier(V - point * V.T) for point in points]
+    coefficients = [Fraction(0)] * (taille + 1)
+    for i, x_i in enumerate(points):
+        if valeurs[i] == 0:
+            continue
+        base = [Fraction(1)]
+        denominateur = 1
+        for j, x_j in enumerate(points):
+            if j != i:
+                base = _poly_mul(base, [Fraction(-x_j), Fraction(1)])
+                denominateur *= x_i - x_j
+        coefficients = _poly_add(
+            coefficients, [Fraction(valeurs[i], denominateur) * c for c in base]
+        )
+    return np.array([float(c) for c in coefficients], dtype=np.float64)
+
+
+def monodromy_matrix(V) -> np.ndarray:
+    """Monodromie ``h = V^{-1} V^T`` sur ``H_1`` de la fibre, a coefficients entiers.
+
+    La forme de Seifert verifie ``V h = V^T`` : la monodromie est symplectique
+    pour la forme d'intersection ``V - V^T`` et de determinant ``1``, donc son
+    polynome caracteristique est ``det(V - t V^T)`` a une puissance de ``t``
+    pres. Pour le trefle, ``h = [[0, 1], [-1, 1]]``, de polynome caracteristique
+    ``t^2 - t + 1``.
+
+    ``V^{-1}`` se calcule en flottant puis s'arrondit a l'entier le plus proche ;
+    le resultat n'est garde qu'apres verification exacte ``V^{-1} V = Id`` dans
+    les entiers. Une matrice non carree, vide, non inversible ou non unimodulaire
+    est refusee : il n'y a alors pas de monodromie entiere a rendre.
+    """
+    V = np.asarray(V, dtype=np.int64)
+    if V.ndim != 2 or V.shape[0] != V.shape[1] or V.shape[0] == 0:
+        raise ValueError(f"V doit etre carree non vide, recu une matrice de forme {V.shape}")
+    taille = V.shape[0]
+    try:
+        inverse_flottant = np.linalg.inv(V.astype(float))
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("V n'est pas inversible : pas de matrice de monodromie") from exc
+    inverse = np.rint(inverse_flottant).astype(np.int64)
+    if not np.array_equal(inverse @ V, np.eye(taille, dtype=np.int64)):
+        raise ValueError(
+            "V n'est pas unimodulaire (det V != +-1) : V^{-1} V^T n'est pas a coefficients entiers"
+        )
+    return inverse @ V.T
+
+
+def monodromy_order(V, max_power: int = 64) -> int:
+    """Ordre exact de la monodromie : plus petit ``k`` tel que ``h^k = Id``.
+
+    La quasi-uniposite garantit que les valeurs propres de ``h`` sont des
+    racines de l'unite ; elle ne dit pas que ``h`` est d'ordre fini. Pour la
+    singularite quasi homogene ``y^2 = x^n`` (``n`` impair), la monodromie est
+    d'ordre ``2 n`` : 6 pour le trefle, 10 pour le cinquefoil.
+
+    ``max_power`` est une **borne de recherche**, pas un theoreme : la valeur
+    par defaut couvre ``n <= 32``. Si aucune puissance jusqu'a ``max_power`` ne
+    rend l'identite, la fonction leve ``ValueError`` -- elle ne rend jamais une
+    valeur par defaut.
+    """
+    if int(max_power) < 1:
+        raise ValueError(f"max_power doit etre >= 1, recu {max_power!r}")
+    taille = np.asarray(V).shape[0]
+    h = monodromy_matrix(V)
+    identite = np.eye(taille, dtype=np.int64)
+    puissance = identite.copy()
+    for k in range(1, int(max_power) + 1):
+        puissance = puissance @ h
+        if np.array_equal(puissance, identite):
+            return k
+    raise ValueError(
+        f"aucune puissance <= {int(max_power)} ne rend l'identite : ordre de la monodromie "
+        "superieur a la borne de recherche (augmenter max_power)"
+    )

@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: d71e5de1279f5c398524d2f18c5f47b0c65b64a8
+csharp_sha: 0d0caf65d76d0de5944ede502889500826d27439
+content_python_sha: 7b8b35e94ee9b371a908cf24c0444af07305b96fa97ee2c5ffdfcc7e79c085c2
+content_csharp_sha: 50c140bda7ac997048da2511bd0d42b2e1aa40c143712b7d1cc6ee9325bad150
+reason: 'portage C# BCL #30809 : parite semantique verifiee, 3 differences connues
+  (precision double vs mpmath 50 decimales, references SnapPy declarees, exercices
+  stubs des deux cotes)'
+audit_kind: manual

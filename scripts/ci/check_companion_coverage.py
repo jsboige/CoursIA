@@ -80,6 +80,15 @@ EXEMPT_MARKERS = ("/_archive/",)
 # c'est-a-dire precisement le processus que le `wsl --shutdown` tue, donc
 # celui qui ne peut pas se re-armer lui-meme. Un `.sh` compagnon ici serait
 # la copie d'un geste que seul l'hote Windows peut executer.
+#
+# `persist/install-holder-guard.ps1` et `persist/link-site.ps1` relevent de la
+# meme classe (garde de lien facture, #28916) : le premier pose le holder sur
+# l'hote Windows (`%USERPROFILE%\.coursia-runner`), le second lit le profil
+# reseau de l'hote Windows (`Get-NetConnectionProfile`) et la table de sites.
+# Le `.sh` qui viendrait a cote n'en serait pas le jumeau : cote WSL, le
+# signal de site serait celui de l'interface Linux, pas celui du profil
+# Windows. Ce serait un second lecteur, pas un compagnon -- donc pas
+# l'imitation sans lecture derriere que la regle exclut.
 EXEMPT_FILES = {
     "docker-configurations/scripts/setup-win-acme-renewal.ps1",
     "docker-configurations/services/tts-multi/setup-iis-reverse-proxy.ps1",
@@ -87,6 +96,8 @@ EXEMPT_FILES = {
     "scripts/ci/docker/linux-runner/persist/hold-runner.ps1",
     "scripts/ci/docker/linux-runner/persist/host-distress-probe.ps1",
     "scripts/ci/docker/linux-runner/persist/po-2027/install-keepalive-task.ps1",
+    "scripts/ci/docker/linux-runner/persist/install-holder-guard.ps1",
+    "scripts/ci/docker/linux-runner/persist/link-site.ps1",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/launchers/launch_capped.ps1",
 }
 
@@ -189,7 +200,7 @@ def bios_state(nb: dict) -> str:
 def git_tracked(pattern: str) -> list[str]:
     """Chemins POSIX suivis par git pour un glob donne."""
     result = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "ls-files", pattern],
+        ["git", "-c", "core.quotePath=false", "-C", str(REPO_ROOT), "ls-files", pattern],
         capture_output=True, text=True, check=True,
         encoding="utf-8", errors="replace")
     return result.stdout.split()

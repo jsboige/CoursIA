@@ -246,157 +246,157 @@
       "target": "scripts/coursia_s6b/validate_fables_tier.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/COURSE-BUSY-BEAVER.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/COURSE-BUSY-BEAVER.md",
       "surface": "md-prose",
       "target": "docs/provenance.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/COURSE-BUSY-BEAVER.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/COURSE-BUSY-BEAVER.md",
       "surface": "md-prose",
       "target": "docs/provenance.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/COURSE-BUSY-BEAVER.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/COURSE-BUSY-BEAVER.md",
       "surface": "md-prose",
       "target": "docs/provenance.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb",
       "surface": "notebook",
       "target": "docs/1000.yaml"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb",
       "surface": "notebook",
       "target": "docs/1000.yaml"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb",
       "surface": "notebook",
       "target": "scripts/PrintAxioms.lean"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/PrintAxioms.lean"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
       "surface": "notebook",
       "target": "docs/MACHINE.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-Python.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-Python.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-CSharp.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04b-CodecsSOTA-Pareto-Python.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
       "surface": "notebook",
       "target": "../GenAI/Audio/04-Applications/datasets/le_horla_1887.txt"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
       "surface": "notebook",
       "target": "docs/notes.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
       "surface": "notebook",
       "target": "docs/notes.md"
     },

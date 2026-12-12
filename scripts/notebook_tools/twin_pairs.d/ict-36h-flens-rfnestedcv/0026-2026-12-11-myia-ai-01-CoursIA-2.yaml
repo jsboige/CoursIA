@@ -1,0 +1,18 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA-2
+python_sha: 6187b28a7c5d2f73c05a7530f2a0b269d144905d
+csharp_sha: 82659993e0e114b88b0d3bc99d10de826703da84
+content_python_sha: 15daa69a274ffa1074e9d6084084dda1ed8e8f2e080c690883c53a74b420aa50
+content_csharp_sha: 807fb9f73ff3aaac2127a98aae437817ffc33375c8f33e5f0d3ed515c2b8edb8
+reason: 'Relecture des DEUX cotes a la tete : le carnet Python (42 cellules) est inchange
+  -- blob identique a celui de l''audit du 2026-12-10, ses sorties font toujours reference
+  ; le carnet C# (36 cellules) a bouge sur les trois deplacements de la source depuis
+  le 2026-12-03 (seuil de binarisation LZC a la moyenne, N_PERM 30 -> 200, bande nulle
+  de Q4 re-estimee par amplitude) et sur les colonnes source des tables de confrontation,
+  remises sur les valeurs Python courantes. Les 9 cellules de code et les 9 cellules
+  markdown modifiees ont ete relues sur les sorties fraiches (re-execution .net-csharp,
+  15/15 cellules, 0 erreur) ; la comparaison cellule par cellule contre l''etat d''avant
+  ne montre que des durees et un port de bootstrap, aucune degradation. Parite de
+  STRUCTURE maintenue ; cinq ecarts de confrontation depassent leur tolerance et sont
+  declares dans la prose et dans l''entree datee du registre.'
+audit_kind: manual

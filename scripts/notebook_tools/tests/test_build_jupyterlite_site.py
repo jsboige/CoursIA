@@ -102,6 +102,30 @@ def test_le_lot_vient_du_critere_et_non_d_une_liste(tmp_path):
                        "MyIA.AI.Notebooks/SerieB/b.ipynb"]
 
 
+@pytest.mark.parametrize(("info", "attendu"), [
+    ({"python": "3.14.2"}, "compression.ipynb"),
+    ({}, "cgi.ipynb"),
+], ids=["cible-3.14", "lock-sans-version"])
+def test_selection_et_suffisance_suivent_la_version_du_lock(tmp_path, monkeypatch, info, attendu):
+    """Sur un hôte ancien, cgi et compression changent de rôle avec le lock 3.14."""
+    monkeypatch.setattr(sys, "stdlib_module_names", frozenset({"cgi"}))
+    serie = "MyIA.AI.Notebooks/SerieA"
+    root = _depot(tmp_path, {
+        f"{serie}/compression.ipynb": _nb(["from compression import zstd"]),
+        f"{serie}/cgi.ipynb": _nb(["import cgi"]),
+        f"{serie}/absent.ipynb": _nb(["import paquet_inexistant_xyz"]),
+    })
+    lock = tmp_path / "pyodide-lock.json"
+    lock.write_text(json.dumps({"info": info, "packages": {}}), encoding="utf-8")
+    sortie = tmp_path / "site"
+    assert bjs.main(["--repo", str(root), "--pyodide-lock", str(lock),
+                     "--output-dir", str(sortie), "--sans-build"]) == 0
+
+    manifeste = json.loads((sortie / bjs.NOM_MANIFESTE).read_text(encoding="utf-8"))
+    assert manifeste["taille_candidat"] == 1
+    assert [c["chemin"] for c in manifeste["carnets"]] == [f"{serie}/{attendu}"]
+
+
 def test_un_carnet_ineligible_ne_change_pas_le_lot(tmp_path):
     """Ajouter un carnet refuse ne deplace aucun carnet du lot.
 
@@ -249,7 +273,7 @@ def test_un_carnet_qui_importe_un_module_local_non_satisfaisant_n_est_pas_publie
     """Un module local dont une dependance est absente de la distribution
     rend le carnet impropre au bundle : le carnet n'est pas publie.
 
-    Mesure : le carnet `Causalite-06` importe `dowhy_iv_organs`, qui importe
+    Mesure : le carnet `Causalite-07` importe `dowhy_iv_organs`, qui importe
     `dowhy` -- absent de la distribution Pyodide. Le carnet echoue en
     navigation ; le deploiement l'ecarte, avec le motif.
     """

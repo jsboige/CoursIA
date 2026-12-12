@@ -1,14 +1,10 @@
 # User-blocker signaling — registre durable
 
-S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Le user arbitre **par pull, pas par push** ; mandats, articulation et passages déportés : [docs/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md).
+S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur `ai-01`). Le user arbitre **par pull, pas par push** ; mandats, cycle de vie des entrées, interaction avec les règles sœurs : [docs/reference/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md).
 
 ## Règle HARD
 
-Toute question ou action qui attend le user est écrite immédiatement dans le registre persistant du workspace :
-
-`~/.claude/projects/<hash>/memory/user-question-registry.md`
-
-Le registre est indexé dans `MEMORY.md`. Chaque entrée ouverte porte obligatoirement :
+Toute question ou action qui attend le user est écrite immédiatement dans le registre persistant du workspace, `~/.claude/projects/<hash>/memory/user-question-registry.md`, indexé dans `MEMORY.md`. Chaque entrée ouverte porte obligatoirement :
 
 1. **ce qui est attendu du user** ;
 2. **comment vérifier qu'elle est morte**.
@@ -21,20 +17,15 @@ Un plan demandant validation vit dans le scratchpad (`$TEMP`) ; la restitution f
 
 **Anti-patterns** : question en cours de session ; même question dans le registre et dans une liste dashboard ; re-poke à chaque wakeup ; entrée sans critère de mort ; retrait sans réponse user vérifiée ; plan recopié dans le fil.
 
-## Quand le user engage la conversation — réponses intermédiaires (mandat user 2026-09-26)
+## Quand le user engage la conversation (mandat user 2026-09-26)
 
-Le registre porte les questions **de l'agent au user**. Quand c'est **le user** qui ouvre un échange en cours de session (question, Concern, remarque), la **conclusion vérifiée** reste réservée au **message final**.
+Le registre porte les questions **de l'agent au user**. Quand c'est **le user** qui ouvre un échange en cours de session, la **conclusion vérifiée** reste réservée au **message final** : tôt, une poignée de messages disent la tendance et le **niveau de croyance initial** (mesuré / supposé / à vérifier), en **texte visible**, dans la langue du user, **sans clore le tour** ; un résultat intermédiaire significatif mérite un court message ; sans insister, jamais relancer un user silencieux ; une conclusion non vue se **réitère** au cycle suivant (handover) et sort dès que le user a réagi.
 
-1. **Tôt, une poignée de messages** qui disent la tendance et le **niveau de croyance initial** : ce qui est mesuré, ce qui est supposé, ce qui reste à vérifier. Le user peut partir avec ce qui lui suffit pour l'instant, ou réagir et engager la conversation.
-   **Forme** : un bloc de **texte visible**, dans la langue du user, placé avant la commande suivante dans le même message. Cette forme s'affiche **sans clore le tour**. Une réponse restée dans le raisonnement n'atteint pas le user.
-2. **Sans en faire des caisses, et sans insister.** Si le user ne revient pas, il est probablement sur un autre écran ; la boucle agentique reprend.
-3. **Un résultat intermédiaire significatif** (une mesure qui renverse l'hypothèse, une décision prise) mérite un court message, au cas où le user repasserait.
-4. **La conclusion vérifiée va dans le dernier message.** Si le user ne l'a ni vue ni commentée avant la session suivante (cron), elle se **réitère** au cycle suivant, portée par la mémoire de reprise (handover), puis sort dès qu'il a réagi.
+Forme détaillée des quatre points : [détail](../../docs/reference/user-blocker-signaling-detail.md#slim-29600-4c-reponses-intermediaires).
 
 **Anti-patterns** : garder tout pour le message final pendant que le user attend ; relancer un user qui ne répond pas ; présenter une croyance initiale comme une conclusion vérifiée.
 
 ## Voir aussi
 
-- [docs/user-blocker-signaling-detail.md](../../docs/reference/user-blocker-signaling-detail.md) — mandats, migration de l'ancienne cadence, cycle de vie des entrées
 - [coordinator-discipline.md](coordinator-discipline.md) — discipline symétrique côté agent
 - [proactive-coordination.md](proactive-coordination.md) — coordination proactive sans interruption user

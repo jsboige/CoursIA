@@ -4,7 +4,7 @@
 
 C'est ici que la série Search se confronte au réel. Les notebooks d'application, pour la plupart adaptés de projets étudiants, prennent les algorithmes des Parties 1 et 2 et les mettent face à des problèmes qui ne se laissent pas faire : planifier les gardes d'un service hospitalier, ordonnancer un atelier, construire un calendrier sportif équitable, router une flotte de véhicules. Trois familles les organisent — **Search pur** (jeux combinatoires), **CSP** (satisfaction de contraintes) et **Hybride** (combinaisons de solveurs, modèles exacts et métaheuristiques) — et la plupart sont autonomes, avec des pointeurs vers les prérequis pertinents. À cela s'ajoutent les **jumeaux C#**, qui déroulent les mêmes algorithmes *from-scratch* en .NET en complément des versions Python invoquant des solveurs industriels : chaque jumeau partage la ligne de son numéro dans les tables de parcours ci-dessous.
 
-Sous-série d'applications | Python 3.10+ (`ortools`, `python-sat`, `deap`, `mealpy`, `minizinc`, `optuna`, `rustuna`) ; .NET 9 (`dotnet-interactive`) pour les jumeaux C#. Les volumes (notebooks par famille, maturité) sont portés par le marqueur `CATALOG-STATUS` du [README de la série](../README.md) — aucun chiffre n'est maintenu ici en prose.
+Sous-série d'applications | Python 3.10+ (`ortools`, `python-sat`, `deap`, `mealpy`, `minizinc`, `optuna`, `rustuna`, `pbefs` — PBeFS, construit depuis git, App-27) ; .NET 9 (`dotnet-interactive`) pour les jumeaux C#. Les volumes (notebooks par famille, maturité) sont portés par le marqueur `CATALOG-STATUS` du [README de la série](../README.md) — aucun chiffre n'est maintenu ici en prose.
 
 ## Comment lire ce README
 
@@ -33,6 +33,7 @@ Un algorithme compris sur un exemple jouet n'est pas encore un algorithme maîtr
 | `ModuleNotFoundError: minizinc` | `pip install minizinc` — nécessaire pour App-5 (Timetabling) et App-8 (MiniZinc). Requiert aussi l'installation du solver MiniZinc |
 | `ModuleNotFoundError: optuna` | `pip install optuna` — nécessaire pour App-18 (Hyperparameter Tuning) |
 | `ModuleNotFoundError: rustuna` | `pip install rustuna` — nécessaire pour App-18c (Rustuna vs Optuna) ; statut expérimental, wheel `win_amd64`/`manylinux` cp311-abi3 |
+| `ModuleNotFoundError: pbefs` | PBeFS n'est **pas publié sur PyPI** : `pip install "pbefs @ git+https://github.com/dmeoli/PBeFS@fffa2f3d6c3afdea83af341e0f2673a8ee0a2d40"` — exige un compilateur C++20 ; sous Windows, ce commit ne compile pas avec MSVC (erreur `C2244` dans la bibliothèque tierce `ADS` embarquée) : passer par WSL/Linux — nécessaire pour App-27 |
 | `ModuleNotFoundError: pygad` | `pip install pygad` — nécessaire pour App-9/10 (EdgeDetection, Portfolio) |
 | App-9-CSharp/10-CSharp (.NET) : kernel non disponible | Installer .NET Interactive : `dotnet tool install --global Microsoft.dotnet-interactive --version 1.0.712001` |
 | App-09-CSharp sous Linux : `DllNotFoundException` sur `cvextern`, ou `libgeotiff.so.5: cannot open shared object file` | Le runtime natif `Emgu.CV.runtime.mini.ubuntu-x64` est lié aux bibliothèques d'Ubuntu 24.04 x64 (FFmpeg 6, GTK 3, GStreamer) : `sudo apt install libgeotiff5 liblapack3 libopenjp2-7 libgstreamer-plugins-base1.0-0 libavcodec60 libavformat60 libswscale7 libgtk-3-0t64`. Sur une autre distribution, ces versions peuvent manquer |
@@ -144,12 +145,13 @@ Quand l'espace est trop vaste ou l'objectif trop irrégulier pour les méthodes 
 
 ## Cas pratiques Informed — puzzles en espace d'états
 
-Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/README.md) : des puzzles en espace d'états où la recherche mono-agent s'applique sans solveur industriel en contrepoint — la stratégie non informée sert de baseline dans le même carnet. Le Rush Hour confronte les trois stratégies de base (BFS, A\* à heuristique admissible, recherche gloutonne) sur des instances générées par scramble, à l'état près, pour rendre mesurable le rendement de l'heuristique et le prix de l'abandon de l'optimalité. Le 15-puzzle prolonge le même geste sur l'exemple canonique de l'A\* : deux heuristiques admissibles mesurées l'une contre l'autre, la résolvabilité lue dans la parité des inversions, et un glouton sous-optimal en contrepoint.
+Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/README.md) : des puzzles en espace d'états où la recherche mono-agent s'applique sans solveur industriel en contrepoint — la stratégie non informée sert de baseline dans le même carnet. Le Rush Hour confronte les trois stratégies de base (BFS, A\* à heuristique admissible, recherche gloutonne) sur des instances générées par scramble, à l'état près, pour rendre mesurable le rendement de l'heuristique et le prix de l'abandon de l'optimalité. Le 15-puzzle prolonge le même geste sur l'exemple canonique de l'A\* : deux heuristiques admissibles mesurées l'une contre l'autre, la résolvabilité lue dans la parité des inversions, et un glouton sous-optimal en contrepoint. Le 8-puzzle (App-27) ouvre la comparaison **entre moteurs** : l'A\* du dépôt et PBeFS sur la même instance, pour séparer ce qui se compare — la longueur de la solution — de ce qui ne se compare pas, les compteurs d'exploration.
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
 | 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | — |
 | 2 | [App-26-15Puzzle-Admissible-Astar-Python](App-26-15Puzzle-Admissible-Astar-Python.ipynb) — jumeau [C#](App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan contre linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal. Le jumeau C# refait l'espace d'états en .NET avec l'état encodé dans un `ulong` (4 bits par case, parité #4956) | Licence | — |
+| 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) |
 
 ## Approfondissements
 
@@ -246,6 +248,7 @@ Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-
 | App-25 RushHour | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | Python 3.10+ (stdlib seule) |
 | App-26 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | numpy, matplotlib |
 | App-26-CSharp 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | dotnet-interactive |
+| App-27 8Puzzle PBeFS vs A* | Search-1 (espace d'états), Search-3 (A*) | PBeFS (C++20, construit depuis git), stdlib |
 
 ## Origine des projets
 

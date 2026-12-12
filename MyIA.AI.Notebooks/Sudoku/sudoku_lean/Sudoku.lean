@@ -3,6 +3,10 @@ import Sudoku.Propagation
 import Sudoku.ExactCover
 import Sudoku.Certificate
 import Sudoku.State
+import Sudoku.Step
+import Sudoku.Uniqueness
+import Sudoku.Singles
+import Sudoku.NakedSets
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -37,7 +41,43 @@ Voir issue #4055 (roadmap Lean #4038).
   valeurs fixées), `HasUniqueSolution` (l'énoncé d'unicité `∃! σ`), `Candidate` (une
   valeur possible en une cellule libre) et `Extends` (une extension qui ne retire
   aucune valeur fixée), 0 `sorry`. Ces définitions portent l'énoncé du volet 4 de
-  #29197 ; la preuve « une étape préserve les solutions compatibles » s'écrira en T3.
+  #29197.
+- `Sudoku.Step` : les **étapes d'inférence justifiées** — `Board` (état + candidats),
+  `Effect` (placement ou élimination) et son `apply`, `Justified` (placement **forcé**
+  sur cellule vide, élimination **exclue**) et le théorème du volet 4 :
+  `justified_preserves` — une étape justifiée **préserve exactement** l'ensemble des
+  solutions compatibles (égalité, pas inclusion) — puis `traceJustified_preserves` par
+  induction sur une trace, 0 `sorry`. Deux témoins bornent la prémisse : elle est
+  satisfiable (`witness_place_fin_one`) et non gratuite
+  (`witness_place_fin_two_not_justified`).
+- `Sudoku.Uniqueness` : l'**unicité** — `UniqueSolution` et `UniqueExactCover`, et le
+  lemme de transfert `unique_solution_iff_unique_exact_cover` sous l'hypothèse « pleine
+  maison » (les deux sens lisibles séparément), avec un témoin de non-vacuité et un
+  témoin négatif ; l'hypothèse y est bornée — nécessaire à l'existence
+  (`card_le_of_isExactCover`, `not_exists_exactCover_of_card_lt`) et non retirable
+  (`uniqueSolution_not_imp_uniqueExactCover`), 0 `sorry`. L'étude d'un checker d'arbre de réfutation conclut à un
+  abandon motivé, dépendance T7 nommée (tranche T8 de #29197).
+- `Sudoku.Singles` : les **deux singles reliés à l'état** — le jeu de candidats
+  calculé par le code Python (`candidateBoard`), l'**hypothèse manquante**
+  `CandidatesComplete` (le jeu de candidats ne perd aucune solution) et sa
+  démonstration `candidateBoard_complete`, le pont `compatible_candidateBoard_iff`,
+  puis les deux instances `naked_single_justified` et `hidden_single_justified` et
+  leurs corollaires de préservation, 0 `sorry`. Sur le 9×9, `sudokuScopes_full_house`
+  établit l'hypothèse de maison pleine et `hidden_single_justified_nine` en tire
+  l'instance pour les 27 portées du Sudoku standard. Deux témoins négatifs montrent
+  que les prémisses ne sont pas gratuites
+  (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
+- `Sudoku.NakedSets` : les **ensembles nus** (T5a de #29197) — la prémisse
+  `NakedCombo` (`n` cellules libres d'une portée dont l'union des candidats compte
+  `n` valeurs), le principe des tiroirs `NakedCombo.values_eq_image`, l'énoncé de la
+  règle `naked_combo_elim_justified` et son corollaire `naked_combo_preserves`, puis
+  les trois instances gelées dans `RULE_ORDER` : `naked_pair_elim_justified` (avec la
+  prémisse du code, `NakedPair`), `naked_triple_elim_justified` et
+  `naked_quad_elim_justified`, 0 `sorry`. Trois témoins bornent l'énoncé : la paire
+  nue élimine une valeur encore candidate (`witness_naked_pair_fires`), la variante
+  sans égalité des cardinaux est fausse
+  (`counterexample_naked_combo_unbalanced`), et sans contrainte rien n'est justifié
+  (`witness_naked_combo_not_justified`).
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
@@ -46,7 +86,9 @@ Voir issue #4055 (roadmap Lean #4038).
   scopes σ) ↔ (∃ sel, IsExactCover sel scopes)` sous l'hypothèse « pleine maison »
   (satisfaite par le 9×9 où chaque portée a 9 cellules pour 9 valeurs), en deux
   temps : sens direct `solution_imp_exact_cover` + sens retour
-  `exact_cover_imp_solution`.
+  `exact_cover_imp_solution` ; (3) le **transfert d'unicité**
+  `unique_solution_iff_unique_exact_cover` — unicité de solution et unicité de
+  couverture exacte sont la même propriété, toujours sous « pleine maison ».
 - Axiomes : trio standard du noyau Lean 4 (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` intervient pour la construction non
   constructive `fromSelection` (extraire un témoin par cellule depuis l'`∃!` de

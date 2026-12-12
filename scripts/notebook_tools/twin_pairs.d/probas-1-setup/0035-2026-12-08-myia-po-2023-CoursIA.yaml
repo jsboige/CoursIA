@@ -1,0 +1,25 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: ee0156e294eeef58e8d728c8bfc922b06aca3e35
+csharp_sha: 8cec3ded4c161efbd67423caefaa0b0a53eb312e
+content_python_sha: 41c320c9b944ff398a60b78f284238e4457c807c32d21f2dd5f5f0b0979eae0f
+content_csharp_sha: 89d4fecd8aaa8d86a1156152157a638114ae05b5b0f91d39473fd61d50c33dc9
+reason: 'Relus les deux cotes de la paire a la tete de la PR #31230 (#31207). Cote
+  Python PyMC-01-Setup : une cellule de code reecrite (cellule 12, id 00419eb3) pour
+  que le nom d''un intervalle soit celui de son calcul -- les colonnes d''az.summary
+  sont demandees et nommees eti, le HDI 94 % de theta est calcule sur les tirages
+  par az.hdi (queues egales [0.4100, 0.8800] largeur 0.4700, le plus court [0.4386,
+  0.9026] largeur 0.4640) ; trois cellules markdown relues contre la nouvelle sortie
+  ("A retenir", plage d''ESS du tableau des diagnostics, reponses chiffrees du quiz).
+  34 cellules, 14 de code, execution_count 1..14, 0 erreur, carnet reexecute de bout
+  en bout par papermill sous le noyau declare python3 (coursia-canonical, PyMC 6.3.2
+  / ArviZ 1.1.0) ; la cellule de controle imprime ArviZ 1.1.0, les sorties de main
+  provenaient d''ArviZ 1.3.0. Hors ces cellules, les sources sont inchangees ; leurs
+  sorties bougent par les chiffres d''echantillonnage a graine fixee (#31209) et par
+  les durees. Cote C# Infer-01-Setup : byte-identique a main (blob 8cec3ded4c16),
+  44 cellules, 13 de code, 0 erreur ; sa seule mention d''intervalle est l''ecart-type
+  autour de la moyenne de la cellule 21 ("+/- 0,131"), sans HDI ni ArviZ : la classe
+  de defaut #31207 n''y existe pas, l''asymetrie est legitime (parite des identifiants,
+  liberte des contenus). Attestation, pas reparation ; --update en DERNIERE operation
+  (cf #8957).'
+audit_kind: manual

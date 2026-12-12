@@ -6326,18 +6326,18 @@ if xtts_loaded and generate_audio:
     display_audio_array(cloned_data, cloned_sr)
 else:
     print(""Modele non charge ou generation desactivee"")",,,,,,,,8aceca27c3cf730e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section2-interpretation,markdown,fr,c3d25b11ba50eecd,"### Interpretation : Clonage vocal
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,cell-section2-interpretation,markdown,fr,d810849aec9fccaa,"### Interpretation : Clonage vocal
 
 | Aspect | Valeur typique | Signification |
 |--------|---------------|---------------|
-| Ratio temps reel | 2-5x (GPU) | Plus lent que Kokoro mais acceptable |
+| Ratio temps reel | ~1,5x (24,9 s de calcul pour 36,2 s d'audio) | Plus lent que Kokoro, generation proche du temps reel |
 | Similarite vocale | Elevee | Le timbre est bien capture en zero-shot |
 | Qualite francais | Bonne | XTTS supporte nativement le francais |
 
 **Points cles** :
 1. Le clonage zero-shot ne necessite aucun fine-tuning
 2. La qualite du clip de reference impacte directement le résultat
-3. Le modèle preserve le timbre même en changeant de langue",,,,,,,,c3d25b11ba50eecd,,,,,,,,,,,,,,,
+3. Le modèle preserve le timbre même en changeant de langue",,,,,,,,d810849aec9fccaa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,1cc8748d,markdown,fr,18f7db392a19fce4,"### Exercice 1 : Impact de la Qualite du Clip de Reference sur le Clonage
 
 **Duree estimee :** 15 minutes
@@ -6714,7 +6714,7 @@ print(f""4. Construire un pipeline vocal complet (03-2)"")
 
 print(f""\nNotebook XTTS Voice Cloning termine - {datetime.now().strftime('%H:%M:%S')}"")
 ",,,,,,,,2a6590b7013b7e26,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,13374432,markdown,fr,21896e11bdf4dde0,"## Synthese du Module
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,13374432,markdown,fr,be34cd66046cfb84,"## Synthese du Module
 
 XTTS v2 represente l'etat de l'art pour le clonage vocal zero-shot. Ce notebook a explore les capacites du modèle a capturer et reproduire le timbre vocal sans entrainement supplementaire.
 
@@ -6724,7 +6724,7 @@ XTTS v2 represente l'etat de l'art pour le clonage vocal zero-shot. Ce notebook 
 |----------|--------|-------------|
 | Taille du modèle | ~1.8 GB | Telechargement unique au premier lancement |
 | VRAM requise | ~6 GB | Compatible avec la plupart des GPUs modernes |
-| Ratio temps reel (GPU) | 2-5x | Generation plus lente que la lecture mais acceptable |
+| Ratio temps reel (GPU) | ~1,5x (24,9 s de calcul pour 36,2 s d'audio) | Generation proche du temps reel sur GPU |
 | Qualite du clonage | 0.75-0.90 cosine | Bonne a excellente selon la qualite du reference |
 | Support multilingue | 17 langues | Cross-lingual fonctionnel (timbre preserve) |
 
@@ -6745,7 +6745,7 @@ XTTS v2 represente l'etat de l'art pour le clonage vocal zero-shot. Ce notebook 
 | Qualite maximale (API) | OpenAI TTS |
 | Generation musicale | MusicGen (notebook suivant) |
 
-> **Perspective** : XTTS v2 est particulierement adapte pour les applications de doublage automatique, de creation de contenu audio personnalise, et d'accessibilite (voix personnalisee pour les personnes malvoyantes).",,,,,,,,21896e11bdf4dde0,,,,,,,,,,,,,,,
+> **Perspective** : XTTS v2 est particulierement adapte pour les applications de doublage automatique, de creation de contenu audio personnalise, et d'accessibilite (voix personnalisee pour les personnes malvoyantes).",,,,,,,,be34cd66046cfb84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb,u69858zfam,markdown,fr,b4b711d1ef3242f2,"***
 
 ## Exemple guide : Clonage Vocal Multilingue avec Analyse de Similarite
@@ -12104,7 +12104,7 @@ Ce notebook a presente les deux modèles open-source les plus avances pour la ge
 **Le champ de la generation audio est en evolution rapide. Les modèles presentes ici representent l'etat de l'art en 2025, mais des itérations plus performantes sont attendues dans les mois a venir.**
 
 |",,,,,,,,ac78d21a22c392ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ca0cf66a,markdown,fr,f79898ae22f7bfcb,"# TTS Expressif : Fish S2 Pro et Modèles SOTA
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,ca0cf66a,markdown,fr,f79898ae22f7bfcb,"# TTS Expressif : Fish S2 Pro et Modèles SOTA
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Avance  
@@ -12127,7 +12127,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 - Connaissances TTS de base (notebooks 01-1, 01-5, 02-1)
 
 **Navigation :** [<< 02-7](Audio-02-07-Generation-Chanson-Complete-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb) | [03-1 >>](../03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb)",,,,,,,,f79898ae22f7bfcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,16459442,code,fr,c345d205d178be56,"# Parametres Papermill - JAMAIS modifier ce commentaire
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,16459442,code,fr,c345d205d178be56,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
 notebook_mode = ""interactive""        # ""interactive"" ou ""batch""
@@ -12150,8 +12150,8 @@ save_results = True                # Sauvegarder les fichiers audio
 test_voice_cloning = True          # Tester le voice cloning
 test_multilingual = True           # Tester la generation multilingue
 ",,,,,,,,c345d205d178be56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,c3f48938,markdown,fr,103a902cd88ded4f,"Les paramètres Papermill selectionnent les moteurs TTS (Fish S2 Pro, Dia TTS), configurent le device et les options de voice cloning. La cellule suivante initialise l'environnement Python et detecte le GPU disponible.",,,,,,,,103a902cd88ded4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,4d15b183,code,fr,d7698316de9cad6b,"# Setup environnement et imports
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,c3f48938,markdown,fr,103a902cd88ded4f,"Les paramètres Papermill selectionnent les moteurs TTS (Fish S2 Pro, Dia TTS), configurent le device et les options de voice cloning. La cellule suivante initialise l'environnement Python et detecte le GPU disponible.",,,,,,,,103a902cd88ded4f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,4d15b183,code,fr,d7698316de9cad6b,"# Setup environnement et imports
 import os
 import sys
 import time
@@ -12217,7 +12217,7 @@ print(f""Mode : {notebook_mode}, Device : {device}"")
 print(f""Fish S2 Pro : {'actif' if test_fish_s2_pro else 'desactive'}"")
 print(f""Dia TTS : {'actif' if test_dia_tts else 'desactive'}"")
 print(f""Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)}"")",,,,,,,,d7698316de9cad6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ebc54992,markdown,fr,ee34cc1fbbbaa942,"### Interprétation : Configuration de l'environnement
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,ebc54992,markdown,fr,ee34cc1fbbbaa942,"### Interprétation : Configuration de l'environnement
 
 **Sortie obtenue** : Détection réussie du GPU RTX 3090 avec 24 GB VRAM.
 
@@ -12233,8 +12233,8 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 3. Le niveau de logging est configurable via `debug_level`
 
 > **Note technique** : Si VRAM < 14 GB, utiliser l'API cloud Fish Audio ou Dia TTS à la place.",,,,,,,,ee34cc1fbbbaa942,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,594817d4,markdown,fr,6fad4211d9583852,L'environnement Python est configure. La cellule suivante charge le fichier `.env` pour recuperer le token Fish Audio API (`FISH_AUDIO_API_KEY`) et le token HuggingFace pour le chargement local de Fish S2 Pro.,,,,,,,,6fad4211d9583852,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,a8d6a8e7,code,fr,d9d144e87e7e5810,"# Chargement robuste de la configuration .env
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,594817d4,markdown,fr,6fad4211d9583852,L'environnement Python est configure. La cellule suivante charge le fichier `.env` pour recuperer le token Fish Audio API (`FISH_AUDIO_API_KEY`) et le token HuggingFace pour le chargement local de Fish S2 Pro.,,,,,,,,6fad4211d9583852,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,a8d6a8e7,code,fr,d9d144e87e7e5810,"# Chargement robuste de la configuration .env
 from dotenv import load_dotenv
 import os
 
@@ -12260,7 +12260,7 @@ fish_reference_id = os.environ.get(""FISH_REFERENCE_ID"", fish_reference_id)
 print(f""Service Fish S2 Pro : {fish_http_url} (aucune cle API requise)"")
 print(f""Reference voice cloning : {fish_reference_id}"")
 ",,,,,,,,d9d144e87e7e5810,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,9ea8b737,markdown,fr,2ac62a79dc6c5ca6,"### Interprétation : Chargement des variables d'environnement
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,9ea8b737,markdown,fr,2ac62a79dc6c5ca6,"### Interprétation : Chargement des variables d'environnement
 
 **Sortie obtenue** : `.env` non trouve (fallback variables environnement) ; le service Fish S2 Pro est adresse via `FISH_HTTP_URL` (defaut `http://localhost:8197`).
 
@@ -12277,7 +12277,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 
 > **Note technique** : le service est déjà deploye dans `docker-configurations/services/tts-fishaudio/`. Ce chemin (service HTTP quantise) etait la voie déjà disponible sur cette lane et est reutilise ici.
 ",,,,,,,,2ac62a79dc6c5ca6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,19318316,markdown,fr,ccb3b6fc95c4ee9e,"## Dependances GPU Optionnelles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,19318316,markdown,fr,ccb3b6fc95c4ee9e,"## Dependances GPU Optionnelles
 
 Ce notebook teste plusieurs modèles TTS avec des besoins VRAM différents :
 
@@ -12286,7 +12286,7 @@ Ce notebook teste plusieurs modèles TTS avec des besoins VRAM différents :
 | Fish S2 Pro | ~14-18 GB | ~10-12 GB | API cloud (pas de GPU) |
 | Dia TTS | ~6-8 GB | - | - |
 | Kokoro (ref) | ~2 GB | - | Service tts-api.myia.io |",,,,,,,,ccb3b6fc95c4ee9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,8998d961,markdown,fr,dcddc59790acb1a0,"## Section 1 : Evolution du TTS vers l'expressivite
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,8998d961,markdown,fr,dcddc59790acb1a0,"## Section 1 : Evolution du TTS vers l'expressivite
 
 Le TTS a evolue en trois générations :
 
@@ -12323,7 +12323,7 @@ Le concept central des modèles 2024-2025 : inserer des instructions de style **
 | Style | `[whisper]`, `[shout]` | Change le style de parole |
 | Prosodie | `[pause]`, `[breath]` | Contrôle le rythme |
 | Ton | `[professional broadcast tone]` | Change le registre global |",,,,,,,,dcddc59790acb1a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,3f11bf20,markdown,fr,28bdfef66d39a1f8,"## Section 2 : Fish S2 Pro - Architecture et installation
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,3f11bf20,markdown,fr,28bdfef66d39a1f8,"## Section 2 : Fish S2 Pro - Architecture et installation
 
 Fish S2 Pro utilise une architecture **Dual-AR** (Dual Autoregressive) :
 
@@ -12343,7 +12343,7 @@ Texte + [tags] --> [Slow AR, 4B] --> tokens sémantiques
 ```
 
 **Performances** : RTF 0.195 sur H200, ~100ms time-to-first-audio.",,,,,,,,28bdfef66d39a1f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,tt502ar8,markdown,fr,b863c6ce5da6b690,"Le diagramme ci-dessous rend ce pipeline TTS en deux etages autoregressifs suivis du
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,tt502ar8,markdown,fr,b863c6ce5da6b690,"Le diagramme ci-dessous rend ce pipeline TTS en deux etages autoregressifs suivis du
 vocodeur, sous forme de graphe.
 
 ```mermaid
@@ -12367,7 +12367,7 @@ flowchart LR
 > la forme d'onde. Decoupler un gros modèle sémantique d'un petit modèle acoustique est
 > le compromis classique *qualité vs latence* du TTS expressif moderne.
 ",,,,,,,,b863c6ce5da6b690,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,731d8f15,code,fr,d1c1289f03dc4ebf,"# Verification des dependances et du service HTTP Fish S2 Pro
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,731d8f15,code,fr,d1c1289f03dc4ebf,"# Verification des dependances et du service HTTP Fish S2 Pro
 print(""VERIFICATION DES DEPENDANCES"")
 print(""="" * 45)
 
@@ -12411,7 +12411,7 @@ print(f""\nModeles disponibles :"")
 print(f""  Fish S2 Pro : {'service HTTP operationnel' if fish_http_ok else 'injoignable'}"")
 print(f""  Dia TTS : {'disponible' if dia_available else 'non disponible'}"")
 ",,,,,,,,d1c1289f03dc4ebf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,97e3a862,markdown,fr,c2e17f8f41aec09a,"### Interprétation : Vérification des dependances
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,97e3a862,markdown,fr,c2e17f8f41aec09a,"### Interprétation : Vérification des dependances
 
 **Sortie obtenue** : le service HTTP Fish S2 Pro est **operationnel** (GB et port 8197) ; `dia-tts` est installe.
 
@@ -12428,8 +12428,8 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 
 > **Note technique** : la voie ""service HTTP self-hosted quantise"" remplace l'API cloud (qui aurait requis une cle) et le moteur Python local (stale/Linux-only).
 ",,,,,,,,c2e17f8f41aec09a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,405fed84,markdown,fr,9d74b82aa6c56957,"Les dependances sont verifiees (`fish-speech`, `fish-audio-sdk`, `dia-tts`). La cellule suivante tente de charger Fish S2 Pro : d'abord en local *runtime machine-dep* : GPU 14+ GB, puis via l'API cloud si `use_fish_api=True`.",,,,,,,,9d74b82aa6c56957,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,6869312d,code,fr,871690b828fddf19,"# Disposition du service HTTP Fish S2 Pro
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,405fed84,markdown,fr,9d74b82aa6c56957,"Les dependances sont verifiees (`fish-speech`, `fish-audio-sdk`, `dia-tts`). La cellule suivante tente de charger Fish S2 Pro : d'abord en local *runtime machine-dep* : GPU 14+ GB, puis via l'API cloud si `use_fish_api=True`.",,,,,,,,9d74b82aa6c56957,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,6869312d,code,fr,871690b828fddf19,"# Disposition du service HTTP Fish S2 Pro
 print(""DISPONIBILITE DU SERVICE FISH S2 PRO"")
 print(""="" * 45)
 
@@ -12456,7 +12456,7 @@ if test_fish_s2_pro:
 else:
     print(""Test Fish S2 Pro desactive"")
 ",,,,,,,,871690b828fddf19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,1a39e39c,markdown,fr,63d964801305c509,"### Interprétation : Disponibilite du service Fish S2 Pro
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,1a39e39c,markdown,fr,63d964801305c509,"### Interprétation : Disponibilite du service Fish S2 Pro
 
 **Sortie obtenue** : le service HTTP **est operationnel** sur `http://localhost:8197`.
 
@@ -12473,7 +12473,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 
 > **Note technique** : le service est declare dans `docker-configurations/services/tts-fishaudio/docker-compose.yml` (image `fishaudio/fish-speech:server-cuda-bnb4`).
 ",,,,,,,,63d964801305c509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,dd9465c9,markdown,fr,ed1d3023da9327da,"## Section 3 : Tags d'expressivite
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,dd9465c9,markdown,fr,ed1d3023da9327da,"## Section 3 : Tags d'expressivite
 
 Fish S2 Pro supporte plus de 15 000 tags d'expressivite. Les tags sont inseres directement dans le texte.
 
@@ -12496,7 +12496,7 @@ Fish S2 Pro supporte plus de 15 000 tags d'expressivite. Les tags sont inseres d
 | `[professional broadcast tone]` | Narration documentaire |
 | `[warm conversational tone]` | Podcast, discussion |
 | `[energetic tone]` | Publicite, promo |",,,,,,,,ed1d3023da9327da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ac65d274,code,fr,163c3bef9e375154,"# Fonction utilitaire pour la generation TTS via le service HTTP Fish S2 Pro
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,ac65d274,code,fr,163c3bef9e375154,"# Fonction utilitaire pour la generation TTS via le service HTTP Fish S2 Pro
 
 def fish_http_post(text, filename, reference_id=None, **gen_kwargs):
     """"""Appelle POST /v1/tts du service Fish S2 Pro quantise et sauvegarde le WAV.""""""
@@ -12540,7 +12540,7 @@ def generate_fish_tts(text, filename, reference_id=None, **gen_kwargs):
 
 print(""Fonctions utilitaires definies"")
 ",,,,,,,,163c3bef9e375154,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,559843f6,markdown,fr,518ff1719798e905,"### Introduction : Fonction utilitaire de génération TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,559843f6,markdown,fr,518ff1719798e905,"### Introduction : Fonction utilitaire de génération TTS
 
 Cette cellule définit une fonction `generate_fish_tts()` qui encapsule la logique de génération audio pour les deux modes de Fish S2 Pro :
 
@@ -12558,8 +12558,8 @@ Cette cellule définit une fonction `generate_fish_tts()` qui encapsule la logiq
 4. Mesure du temps de génération et calcul du RTF (Real-Time Factor)
 
 > **Note technique** : La fonction gère les deux modes (local/API) de manière transparente, ce qui permet de changer de mode sans modifier le code appelant.",,,,,,,,518ff1719798e905,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,ba6c5749,markdown,fr,75a7d22bcd338302,"Les fonctions de generation TTS (Fish S2 Pro et Dia TTS) sont définies. La cellule suivante teste les tags d'expressivite de Fish S2 Pro : `[laugh]`, `[whisper]`, `[gasp]`, `[professional broadcast tone]`, etc.",,,,,,,,75a7d22bcd338302,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,b8eb6dfd,code,fr,edc77ccb4d70518e,"# Test des tags d'expressivite
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,ba6c5749,markdown,fr,75a7d22bcd338302,"Les fonctions de generation TTS (Fish S2 Pro et Dia TTS) sont définies. La cellule suivante teste les tags d'expressivite de Fish S2 Pro : `[laugh]`, `[whisper]`, `[gasp]`, `[professional broadcast tone]`, etc.",,,,,,,,75a7d22bcd338302,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,b8eb6dfd,code,fr,edc77ccb4d70518e,"# Test des tags d'expressivite
 print(""TEST DES TAGS D'EXPRESSIVITE"")
 print(""="" * 45)
 
@@ -12612,7 +12612,7 @@ else:
     for test in expressive_tests:
         print(f""  {test['name']} : {test['text']}"")
 ",,,,,,,,edc77ccb4d70518e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,d9e26b0c,markdown,fr,73756283db42f2d7,"### Introduction : Tests des tags d'expressivité
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,d9e26b0c,markdown,fr,73756283db42f2d7,"### Introduction : Tests des tags d'expressivité
 
 Cette section teste les principaux tags d'expressivité supportés par Fish S2 Pro. Chaque test génère un audio avec un tag spécifique pour démontrer son effet sur la synthèse vocale.
 
@@ -12626,7 +12626,7 @@ Cette section teste les principaux tags d'expressivité supportés par Fish S2 P
 Les résultats sont collectés dans un dictionnaire `fish_results` pour comparaison ultérieure (durée, temps de génération).
 
 > **Note technique** : Les tags doivent être placés **avant** le texte qu'ils affectent. L'effet peut varier selon la voix/speaker par défaut du modèle.",,,,,,,,73756283db42f2d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,506498de,markdown,fr,fd7a91b7e074859c,"### Interprétation : Tags d'expressivite (Fish S2 Pro - **execute via service HTTP quantise**)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,506498de,markdown,fr,fd7a91b7e074859c,"### Interprétation : Tags d'expressivite (Fish S2 Pro - **execute via service HTTP quantise**)
 
 > **Fish S2 Pro est execute pour de vrai ici** : le vrai service (S2-Pro quantise BnB NF4 4-bit) est **invoque via HTTP** et les audios ci-dessus sont sa sortie reelle, pas une documentation théorique.
 
@@ -12646,7 +12646,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 
 **Bounding honnête** : ce notebook mesure la durée et le temps de generation. La qualité percu des tags est rapportee comme documentation du service, non comme mesure.
 ",,,,,,,,fd7a91b7e074859c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,b024b07d,markdown,fr,365f2d622eeb5d33,"### Exercice 1 : Design de texte expressif multi-tags
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,b024b07d,markdown,fr,365f2d622eeb5d33,"### Exercice 1 : Design de texte expressif multi-tags
 
 **Objectif** : Créer un script narratif qui utilise au moins 4 tags d'expressivite différents pour produire un monologue court (5-8 phrases) avec des variations d'emotion.
 
@@ -12662,7 +12662,7 @@ Les tags `[laugh]`, `[whisper]`, `[sigh]`, `[gasp]`, `[pause]`, `[shout]` et les
 - `# Étape 3` : Inserer les tags aux endroits stratégiques
 - `# Étape 4` : Vérifier que chaque tag est precede et suivi de texte
 - `# Indice` : L'ordre des tags importe : `[pause] [whisper]` n'a pas le même effet que `[whisper] [pause]`",,,,,,,,365f2d622eeb5d33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,11902796,code,fr,c6b31a1253a47aa2,"# Exercice 3 : Design de texte expressif multi-tags
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,11902796,code,fr,c6b31a1253a47aa2,"# Exercice 3 : Design de texte expressif multi-tags
 # TODO etudiant : Creer un monologue expressif avec 4+ tags differents
 
 def create_expressive_monologue():
@@ -12712,7 +12712,7 @@ if monologue[""tagged_text""] and len(monologue[""tags_used""]) >= 4:
         print(f""  {tag} : {reason}"")
 else:
     print(""Exercice a completer"")",,,,,,,,c6b31a1253a47aa2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,8449ba67,markdown,fr,26524f60587ac53b,"## Section 4 : Dia TTS - Alternative legere
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,8449ba67,markdown,fr,26524f60587ac53b,"## Section 4 : Dia TTS - Alternative legere
 
 Dia TTS (Nari Labs) est une alternative plus legere qui supporte également les tags expressifs et le multi-speaker natif.
 
@@ -12724,7 +12724,7 @@ Dia TTS (Nari Labs) est une alternative plus legere qui supporte également les 
 | Multi-speaker | Non natif | Natif (S1/S2) |
 | Voice cloning | Zero-shot | Limite |
 | Langues | 80+ | ~10 |",,,,,,,,26524f60587ac53b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,6e8f8a33,code,fr,379b5550c069f217,"# Chargement et test de Dia TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,6e8f8a33,code,fr,379b5550c069f217,"# Chargement et test de Dia TTS
 print(""DIA TTS - ALTERNATIVE LEGERE"")
 print(""="" * 45)
 
@@ -12811,7 +12811,7 @@ elif not test_dia_tts:
     print(""Test Dia TTS desactive"")
 else:
     print(""GPU non disponible"")",,,,,,,,379b5550c069f217,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,5213b770,markdown,fr,36a2fba994976239,"### Introduction : Tests Dia TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,5213b770,markdown,fr,36a2fba994976239,"### Introduction : Tests Dia TTS
 
 Cette section charge et teste Dia TTS, une alternative plus légère à Fish S2 Pro avec des caractéristiques différentes :
 
@@ -12827,7 +12827,7 @@ Cette section charge et teste Dia TTS, une alternative plus légère à Fish S2 
 3. **Narration** : Texte narratif avec ton dramatique
 
 > **Note technique** : Dia TTS utilise une syntaxe différente de Fish S2 Pro. Les actions sont entre parenthèses `(action)` et les speakers entre crochets `[S1]`.",,,,,,,,36a2fba994976239,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,9785177c,markdown,fr,f54ac215498de46c,"### Interprétation : Dia TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,9785177c,markdown,fr,f54ac215498de46c,"### Interprétation : Dia TTS
 
 | Aspect | Observation |
 |--------|------------|
@@ -12837,7 +12837,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 | Qualité | Bonne, inferieure a Fish S2 Pro |
 
 **Avantage principal de Dia TTS** : le support multi-speaker natif. Un seul appel genere un dialogue complet avec des voix différentes.",,,,,,,,f54ac215498de46c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,51c6ecd2,markdown,fr,cc3098679ae71615,"## Section 5 : Voice cloning
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,51c6ecd2,markdown,fr,cc3098679ae71615,"## Section 5 : Voice cloning
 
 Le voice cloning zero-shot permet de reproduire une voix a partir d'un court echantillon audio (10-30s). Fish S2 Pro excelle dans ce domaine.
 
@@ -12847,7 +12847,7 @@ Le voice cloning zero-shot permet de reproduire une voix a partir d'un court ech
 | XTTS v2 | 6s | Bonne | Oui (16 langues) |
 | Chatterbox | 5s | Très bonne | Non (EN) |
 | Dia TTS | Non supporte | - | - |",,,,,,,,cc3098679ae71615,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,9f2c80c6,code,fr,1863bb7077c3210e,"# Voice cloning avec Fish S2 Pro (reference_id)
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,9f2c80c6,code,fr,1863bb7077c3210e,"# Voice cloning avec Fish S2 Pro (reference_id)
 print(""VOICE CLONING"")
 print(""="" * 45)
 
@@ -12873,7 +12873,7 @@ else:
     else:
         print(""Test voice cloning desactive"")
 ",,,,,,,,1863bb7077c3210e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,c35b86ac,markdown,fr,8bb57d1b5e384ae9,"### Introduction : Voice Cloning Zero-Shot
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,c35b86ac,markdown,fr,8bb57d1b5e384ae9,"### Introduction : Voice Cloning Zero-Shot
 
 Le voice cloning permet de reproduire une voix à partir d'un court échantillon audio (10-30 secondes). Fish S2 Pro excelle dans cette tâche grâce à sa grande capacité et son entraînement sur des données multi-speakers.
 
@@ -12893,7 +12893,7 @@ Le voice cloning permet de reproduire une voix à partir d'un court échantillon
 - Localization audio dans la langue de l'audio original
 
 > **Note technique** : La qualité du clonage dépend de la qualité de l'audio de référence (bruit, articulation, durée optimale 15-25s).",,,,,,,,8bb57d1b5e384ae9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,f91ffe98,markdown,fr,5c3a6719f627be3e,"## Section 6 : Generation multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,f91ffe98,markdown,fr,5c3a6719f627be3e,"## Section 6 : Generation multilingue
 
 Fish S2 Pro supporte 80+ langues avec detection automatique. Le cross-lingual cloning permet de cloner une voix dans une langue et de parler dans une autre.
 
@@ -12902,7 +12902,7 @@ Fish S2 Pro supporte 80+ langues avec detection automatique. Le cross-lingual cl
 | Tier 1 | Japonais, Anglais, Chinois | Excellente |
 | Tier 2 | Coreen, Espagnol, Portugais, Arabe, Russe, Français, Allemand | Très bonne |
 | Tier 3+ | 70+ autres langues | Variable |",,,,,,,,5c3a6719f627be3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,8c3a0439,code,fr,dc63fb830a9bed3c,"# Test multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,8c3a0439,code,fr,dc63fb830a9bed3c,"# Test multilingue
 print(""GENERATION MULTILINGUE"")
 print(""="" * 45)
 
@@ -12938,7 +12938,7 @@ else:
     else:
         print(""Test multilingue desactive"")
 ",,,,,,,,dc63fb830a9bed3c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,75d06a5e,markdown,fr,fa0626c7121e5291,"### Introduction : Génération Multilingue
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,75d06a5e,markdown,fr,fa0626c7121e5291,"### Introduction : Génération Multilingue
 
 Fish S2 Pro supporte plus de 80 langues avec **détection automatique**. Le modèle identifie la langue du texte source et adapte la prononciation et l'intonation accordingly.
 
@@ -12956,10 +12956,10 @@ Fish S2 Pro supporte plus de 80 langues avec **détection automatique**. Le mod�
 4. Espagnol (Tier 2) : Test de langue romane
 
 > **Note technique** : La détection automatique fonctionne bien pour les textes monolingues. Pour un texte contenant plusieurs langues, il est préférable de séparer les segments.",,,,,,,,fa0626c7121e5291,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,d6567585,markdown,fr,54b71521bd5197fd,"## Section 7 : Comparaison et benchmark
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,d6567585,markdown,fr,54b71521bd5197fd,"## Section 7 : Comparaison et benchmark
 
 Tableau comparatif des modèles TTS expressifs testes et references dans la série Audio.",,,,,,,,54b71521bd5197fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,017fcc4d,code,fr,2d2d63bd7b55a254,"# Tableau comparatif complet
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,017fcc4d,code,fr,2d2d63bd7b55a254,"# Tableau comparatif complet
 print(""COMPARAISON DES MODELES TTS"")
 print(""="" * 55)
 
@@ -13055,7 +13055,7 @@ if dstat:
 if fstat and dstat:
     print(f""  => Fish plus expresif/multilingue, Dia plus rapide en RTF sur les courts textes (multi-speaker natif)."")
 ",,,,,,,,2d2d63bd7b55a254,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,19cc0db0,markdown,fr,e60ea5ed554b7643,"### Interprétation : Comparaison des modèles TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,19cc0db0,markdown,fr,e60ea5ed554b7643,"### Interprétation : Comparaison des modèles TTS
 
 > **Important : ce run execute reellement Fish S2 Pro (via le service HTTP quantise) ET Dia TTS.** Les mesures de durée/temps proviennent de la section ""COMPARAISON EMPIRIQUE"" ci-dessus. Le tableau spec (params, VRAM, langues, licence) est tire de la documentation officielle des modèles ; les metriques d'exécution sont mesurees dans ce run.
 
@@ -13076,7 +13076,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb
 
 **Limites du run** : la comparaison de **qualité percu** n'est pas machine-verifiable ; ce notebook rapporte des mesures objectives (durée, RTF). La qualité percu des tags Fish est documentee, pas mesuree.
 ",,,,,,,,e60ea5ed554b7643,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,441263ea,markdown,fr,18c98ccf000472d1,"### Exercice 2 : Grille de sélection de modèle TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,441263ea,markdown,fr,18c98ccf000472d1,"### Exercice 2 : Grille de sélection de modèle TTS
 
 **Objectif** : Créer une fonction qui recommande automatiquement le meilleur modèle TTS en fonction d'un cahier des charges (cas d'usage, contraintes techniques, budget).
 
@@ -13092,7 +13092,7 @@ Les modèles TTS couverts dans cette série (Kokoro, Chatterbox, Fish S2 Pro, Di
 - `# Étape 3` : Ajouter les préférences fonctionnelles (cloning, multi-speaker, langues)
 - `# Étape 4` : Retourner le modèle recommande avec une justification
 - `# Indice` : Commencez par eliminer les modèles qui ne satisfont pas les contraintes hard (VRAM, GPU)",,,,,,,,18c98ccf000472d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,c3a1a2f8,code,fr,c992b4713f44047f,"# Exercice 2 : Grille de selection de modele TTS
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,c3a1a2f8,code,fr,c992b4713f44047f,"# Exercice 2 : Grille de selection de modele TTS
 # TODO etudiant : Implementer un selecteur automatique de modele TTS
 
 def recommend_tts_model(use_case=""narration"", vram_gb=6, gpu_available=True,
@@ -13146,7 +13146,7 @@ for tc in test_cases:
         print(f""{tc['use_case']} -> {result['model']} : {result['reason']}"")
     else:
         print(f""{tc['use_case']} -> Exercice a completer"")",,,,,,,,c992b4713f44047f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,b93b3c9d,markdown,fr,a6e5230ee69ccdad,"### Exercice 3 : Analyse de la vitesse de parole et de la prosodie
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,b93b3c9d,markdown,fr,a6e5230ee69ccdad,"### Exercice 3 : Analyse de la vitesse de parole et de la prosodie
 
 **Objectif** : Créer une fonction qui analyse un texte en entree pour estimer la durée de synthese approximative et proposer un placement optimal des tags de prosodie (`[pause]`, `[breath]`) pour un résultat naturel.
 
@@ -13162,7 +13162,7 @@ Les modèles TTS expressifs permettent de contrôler la prosodie via des tags in
 - `# Étape 3` : Inserer des `[pause]` aux virgules et `[breath]` aux points-virgules
 - `# Étape 4` : Calculer la durée totale estimee avec et sans tags
 - `# Indice` : Un texte de 50 mots dure environ 20 secondes sans pause supplementaire",,,,,,,,a6e5230ee69ccdad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,cfa34283,code,fr,591ef504674ac3c1,"# Exercice 1 : Analyse de la vitesse de parole et de la prosodie
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,cfa34283,code,fr,591ef504674ac3c1,"# Exercice 1 : Analyse de la vitesse de parole et de la prosodie
 # TODO etudiant : Analyser un texte et proposer un placement de tags de prosodie
 
 def estimate_speech_duration_and_pauses(text, words_per_minute=150):
@@ -13207,8 +13207,8 @@ if result[""annotated_text""]:
     print(f""Texte annote : {result['annotated_text']}"")
 else:
     print(""Exercice a completer"")",,,,,,,,591ef504674ac3c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,da59598b,markdown,fr,7fb46d3c672a8d04,Le tableau comparatif Fish S2 Pro / Dia TTS / Kokoro est affiche. La cellule suivante ouvre le mode interactif pour tester des phrases personnalisees avec les tags d'expressivite disponibles.,,,,,,,,7fb46d3c672a8d04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,abaeeaa2,code,fr,d79b675262d2d53e,"# Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,da59598b,markdown,fr,7fb46d3c672a8d04,Le tableau comparatif Fish S2 Pro / Dia TTS / Kokoro est affiche. La cellule suivante ouvre le mode interactif pour tester des phrases personnalisees avec les tags d'expressivite disponibles.,,,,,,,,7fb46d3c672a8d04,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,abaeeaa2,code,fr,d79b675262d2d53e,"# Mode interactif
 if notebook_mode == ""interactive"" and not skip_widgets:
     print(""MODE INTERACTIF"")
     print(""="" * 45)
@@ -13241,7 +13241,7 @@ if notebook_mode == ""interactive"" and not skip_widgets:
             print(f""Erreur : {error_type} - {str(e)[:100]}"")
 else:
     print(""Mode batch - Interface interactive desactivee"")",,,,,,,,d79b675262d2d53e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,4b4065db,markdown,fr,f32849dfd6b04559,"### Introduction : Mode interactif
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,4b4065db,markdown,fr,f32849dfd6b04559,"### Introduction : Mode interactif
 
 Cette section permet de tester manuellement les tags d'expressivité en entrant du texte librement. C'est l'occasion d'expérimenter avec :
 
@@ -13262,8 +13262,8 @@ Cette section permet de tester manuellement les tags d'expressivité en entrant 
 - Accessibilité (lecteurs d'écran expressifs)
 
 > **Note technique** : En mode batch (Papermill), cette section est automatiquement désactivée via `skip_widgets=True`.",,,,,,,,f32849dfd6b04559,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,9a89566b,markdown,fr,75ada02eb2dd4976,La session interactive avec les tags d'expressivite est terminee. La cellule suivante recapitule les statistiques de session et libere la mémoire occupee par les modèles Fish S2 Pro et Dia TTS.,,,,,,,,75ada02eb2dd4976,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,0b809966,code,fr,b1794cef5547bf9f,"# Statistiques de session
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,9a89566b,markdown,fr,75ada02eb2dd4976,La session interactive avec les tags d'expressivite est terminee. La cellule suivante recapitule les statistiques de session et libere la mémoire occupee par les modèles Fish S2 Pro et Dia TTS.,,,,,,,,75ada02eb2dd4976,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,0b809966,code,fr,b1794cef5547bf9f,"# Statistiques de session
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 45)
 
@@ -13298,7 +13298,7 @@ print(f""3. Utiliser pour la narration educative (04-1)"")
 print(f""4. Explorer le self-hosting Fish S2 Pro comme service Docker"")
 
 print(f""\nNotebook TTS Expressif termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,b1794cef5547bf9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,a46af5cd,markdown,fr,5b81fb1fa64279a5,"### Introduction : Statistiques de session et nettoyage
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,a46af5cd,markdown,fr,5b81fb1fa64279a5,"### Introduction : Statistiques de session et nettoyage
 
 Cette section finale effectue plusieurs tâches importantes :
 
@@ -13320,7 +13320,7 @@ Cette section finale effectue plusieurs tâches importantes :
 - Docker Compose pour self-hosting Fish S2 Pro
 
 > **Note technique** : Dans un environnement Jupyter persistant, il est recommandé de redémarrer le kernel après avoir chargé plusieurs modèles lourds pour éviter les fuites de mémoire.",,,,,,,,5b81fb1fa64279a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,7f22b008,markdown,fr,88392edb235fdce3,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,7f22b008,markdown,fr,88392edb235fdce3,"***
 
 ## EXERCICE - Narration expressive
 
@@ -13361,7 +13361,7 @@ Créer une narration expressive qui utilise au moins 3 tags différents pour rac
 ***
 
 **Soumission** : PR avec titre ""Exercice TTS Expressif - [Votre Nom]"", texte, fichiers audio et évaluation",,,,,,,,88392edb235fdce3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,9ef70ca6,markdown,fr,d23c62e7becac14c,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,9ef70ca6,markdown,fr,d23c62e7becac14c,"***
 
 ## Conclusion
 
@@ -13397,7 +13397,7 @@ Un **service HTTP self-hosted quantise** (`docker-configurations/services/tts-fi
 2. **Qualité percu** : non machine-verifiable -- ce notebook rapporte des mesures objectives (durée, RTF, generation multilingue, voice cloning)
 3. **Langues Tier 3** : qualité variable pour les langues peu representees (non mesure)
 ",,,,,,,,d23c62e7becac14c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,8d4de73115fda1db,"# Ace-Step v1.5 - Generation Musicale avec Paroles
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,ad29238d,markdown,fr,8b52d865f245b6ee,"# Ace-Step v1.5 - Generation Musicale avec Paroles
 
 **Module :** 02-Audio-Advanced  
 **Niveau :** Intermediaire  
@@ -13418,7 +13418,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-P
 - `pip install git+https://github.com/ace-step/ACE-Step.git`
 - Connaissances de base en generation audio (voir [02-3-MusicGen](Audio-02-03-MusicGen-Generation-Python.ipynb))
 
-**Navigation :** [<< 02-8](Audio-02-8-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb)",,,,,,,,8d4de73115fda1db,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-8](Audio-02-08-Expressive-TTS-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-10-Effets-Sonores-Diffusion-Latente-Python.ipynb)",,,,,,,,8b52d865f245b6ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb,5dc5d9a2,code,fr,41bf6bb07659ed94,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -21786,7 +21786,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
 Les segments longs (>55 mots) doivent être decoupes pour FishAudio. Un decoupage naïf par comptage de mots coupe au milieu d'une phrase ou d'une scene. Cette étape utilise un LLM pour decouper aux **frontières naturelles** du texte : fins de phrase, changements de scene, transitions narratif/dialogue.
 
 La fonction `llm_split_segment()` envoie le texte a `gpt-5.6-luna` qui identifie les points de coupure optimaux, avec un fallback sur le decoupage par phrase si le LLM est indisponible.",,,,,,,,eeb8a153dbbebea3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,5bd5cead,code,fr,8020bfabac0b3725,"from openai import OpenAI
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,5bd5cead,code,fr,8b6b50f42f1ef2b7,"from openai import OpenAI
 
 # Cle optionnelle : sans OPENAI_API_KEY le client reste absent et le decoupage
 # deterministe de repli s'applique (le carnet reste executable de bout en bout).
@@ -21796,6 +21796,20 @@ try:
 except Exception:
     openai_client = None
 
+# Voie du decoupage : declaree sur cette ligne. Le chemin effectif est mesure
+# par le journal de la boucle FishAudio (2-3 chunk(s) = LLM, 1 chunk sur 56
+# mots = repli deterministe) et par le compteur SPLIT_VOIES.
+SPLIT_VOIES = {""llm"": 0, ""repli"": 0, ""court"": 0}
+# Nombre de reponses LLM refusees par le controle de restitution : le LLM ne
+# doit ni reformuler ni tronquer le texte. Une partie reecrite produirait un
+# audio amputé sans aucun signal dans la sortie ; le controle compare le
+# texte renvoye a l'entree avant l'appel TTS.
+SPLIT_RESTITUTION_ECHECS = 0
+if openai_client is None:
+    print(""decoupage : repli deterministe (pas de client LLM configure)"")
+else:
+    print(""decoupage : LLM (gpt-5.6-luna)"")
+
 
 def llm_split_segment(text, max_words=55):
     """"""Split a long text at natural narrative boundaries using an LLM.
@@ -21804,11 +21818,14 @@ def llm_split_segment(text, max_words=55):
     le journal est porte par l'appelant (un print par appel inonderait la sortie :
     #27177).
     """"""
+    global SPLIT_RESTITUTION_ECHECS
     words = text.split()
     if len(words) <= max_words:
+        SPLIT_VOIES[""court""] += 1
         return [text]
 
     if openai_client is None:
+        SPLIT_VOIES[""repli""] += 1
         return split_text_for_fishaudio(text, max_words=max_words)
 
     prompt = (
@@ -21839,10 +21856,22 @@ def llm_split_segment(text, max_words=55):
         parts = resp.choices[0].message.content.strip().split(""|||"")
         parts = [p.strip() for p in parts if p.strip()]
         if len(parts) >= 2:
-            return parts
+            # Controle de restitution : le texte renvoye doit restituer l'entree.
+            # Seule la coupure peut differer (l'espace qui suivait la coupure
+            # disparait du texte renvoye) ; tous les autres caracteres doivent
+            # etre identiques. Le decoupage deterministe est sans perte par
+            # construction ; le LLM ne l'est pas (#31179).
+            if """".join("""".join(parts).split()) != """".join(text.split()):
+                SPLIT_RESTITUTION_ECHECS += 1
+                print(f""  [restitution] reponse LLM refusee : le texte renvoye ne restitue ""
+                      f""pas l'entree ({len(parts)} parties) -- repli deterministe"")
+            else:
+                SPLIT_VOIES[""llm""] += 1
+                return parts
     except Exception:
         pass
 
+    SPLIT_VOIES[""repli""] += 1
     return split_text_for_fishaudio(text, max_words=max_words)
 
 
@@ -21850,17 +21879,53 @@ def llm_split_segment(text, max_words=55):
 test_long = ""La diligence partit dans la neige. Dans la voiture, neuf passagers se tenaient serres : le marchand de vins Loiseau et sa femme, le republican Cornudet, la comtesse de Breville, le manufacturier Carre-Lamadon et son epouse, le comte Hubert de Breville, les bonnes soeurs, et Elisabeth Rousset, dite Boule de Suif, une prostituee de grand renom.""
 parts = llm_split_segment(test_long)
 for i, p in enumerate(parts):
-    print(f""  Part {i+1} ({len(p.split())} mots): {p[:60]}..."")",,,,,,,,8020bfabac0b3725,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,63be896a,markdown,fr,8de1c096707b74f7,"Le decoupage par LLM vise a respecter les frontières narratives naturelles du texte (fins de phrase, changements de scene) plutot que de couper mecaniquement après N mots. Au moment de cette exécution, le LLM etait indisponible : la generation FishAudio qui suit a donc utilise le **decoupage déterministe de repli**, coupe sur la ponctuation et la longueur, sans interprétation narrative. Le mécanisme de cache evite de regenerer les segments déjà produits. Dès que le LLM redeviendra accessible, la même cellule bascule sur le decoupage LLM sans autre changement de code.
-",,,,,,,,8de1c096707b74f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,40b77d53,code,fr,cdae56dd64ee1f8f,"FISH_OUTPUT_DIR = BASE_DIR / ""tts_output_fishaudio""
+    print(f""  Part {i+1} ({len(p.split())} mots): {p[:60]}..."")
+",,,,,,,,8b6b50f42f1ef2b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,63be896a,markdown,fr,38a20002fda0d7f5,"Le découpage par LLM vise à respecter les frontières narratives naturelles du texte (fins de phrase, changements de scène) plutôt que de couper mécaniquement après N mots.
+
+Le chemin LLM est **armé et vérifié** dans la cellule précédente : le client est configuré (`gpt-5.6-luna`) et le test sur un segment long renvoie bien deux parties coupées à une frontière de phrase.
+
+Cette exécution l'**exerce sur les 342 segments**. La première ligne de la cellule suivante le dit : « Cache audio : aucun segment produit par la stratégie `llm-gpt-5.6-luna-restitution-v1` » — le disque portait les 342 segments de la passe précédente, produits en découpage déterministe, et le marqueur `split_version.json` le signale. La boucle va donc **régénérer les 342 segments** (≈ 4 h 33 min de génération, aucun rechargement disque), et c'est le LLM qui coupe les segments longs : 82 dans la boucle, plus le segment de test de la cellule précédente qui compte pour 1 dans le compteur.
+
+Le **contrôle de restitution** est la condition d'acceptation de chaque découpage LLM : le texte renvoyé par le modèle doit restituer l'entrée, partie par partie. Une réponse qui n'y parvient pas est **refusée** et le segment bascule sur le repli déterministe (coupe sur la ponctuation et la longueur, sans interprétation narrative) — le filet de sécurité reste ainsi armé, et il sera réellement sollicité une fois sur les 83 découpages LLM de cette exécution.",,,,,,,,38a20002fda0d7f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,40b77d53,code,fr,130fb956007fe7bc,"import json
+
+FISH_OUTPUT_DIR = BASE_DIR / ""tts_output_fishaudio""
 FISH_OUTPUT_DIR.mkdir(exist_ok=True, parents=True)
 SUB_DIR = FISH_OUTPUT_DIR / ""sub_segments""
 SUB_DIR.mkdir(exist_ok=True)
 
+# Version de la strategie de decoupage. Le cache audio est indexe sur cette
+# version : le marqueur `split_version.json` liste les segments dont le WAV a
+# ete produit par la strategie courante. Sans ce marqueur, une relecture
+# recharge l'audio produit par une AUTRE strategie en laissant le nouveau
+# chemin muet -- c'est exactement ce qui s'est produit dans la PR #31149
+# (issue #31179). Le marqueur est reecrit apres chaque segment synthetise :
+# une execution interrompue est ainsi reprise sur les seuls segments restants.
+# La version est volontairement MANUELLE (pas derivee des parametres) :
+# il faut lui donner une NOUVELLE valeur a tout changement de max_words
+# (55, ci-dessous) ou du prompt / du modele de decoupage (cellule 28).
+# Une version en retard alors que les parametres ont bouge ferait recharger
+# silencieusement par le cache des segments decoupes par l'ancienne strategie
+# -- la classe d'echec #31179. Le marqueur verifie l'egalite exacte de
+# SPLIT_VERSION, d'ou l'increment de la valeur a chaque evolution.
+SPLIT_VERSION = ""llm-gpt-5.6-luna-restitution-v1""
+SPLIT_MARKER = FISH_OUTPUT_DIR / ""split_version.json""
+_marker = {}
+if SPLIT_MARKER.exists():
+    try:
+        _marker = json.loads(SPLIT_MARKER.read_text(encoding=""utf-8""))
+    except Exception:
+        _marker = {}
+MADE = set(_marker.get(""segments"", [])) if _marker.get(""split_version"") == SPLIT_VERSION else set()
+if not MADE:
+    print(f""Cache audio : aucun segment produit par la strategie {SPLIT_VERSION!r} ""
+          f""-- generation des {len(tts_requests)} segments"")
+
 fish_generated = []
 JOURNAL_EVERY = 25  # journal echantillonne : une ligne tous les 25 segments
 fish_cached = 0
+fish_subparts = 0  # sous-parties reellement synthetisees par CETTE execution
 
 if fishaudio_available:
     fish_t_start = time.time()
@@ -21871,7 +21936,10 @@ if fishaudio_available:
         output_path = FISH_OUTPUT_DIR / output_name
 
         # Skip if already successfully generated (>10KB = valid audio)
-        if output_path.exists() and output_path.stat().st_size > 10000:
+        # Le cache n'est valable que pour les segments produits par la
+        # strategie courante : sinon le chemin nouveau resterait muet (on
+        # relirait l'audio de l'ancienne strategie).
+        if req.seg_index in MADE and output_path.exists() and output_path.stat().st_size > 10000:
             existing_data = output_path.read_bytes()
             dur = audio_duration_s(existing_data)
             fish_generated.append(TTSRequest(
@@ -21909,6 +21977,7 @@ if fishaudio_available:
                     with open(chunk_path, ""wb"") as f:
                         f.write(audio_data)
                     chunk_files.append(chunk_path)
+                    fish_subparts += 1
                     break
                 else:
                     # Echec de ce chunk : on retente, en silence. Le compte des
@@ -21943,9 +22012,24 @@ if fishaudio_available:
                 output_file=str(output_path), duration_s=final_dur,
                 file_size_kb=len(final_data) / 1024, status=""success"",
             ))
+            # Le segment rejoint le cache de la strategie courante : le marqueur
+            # est reecrit, une execution interrompue est reprise sur les seuls
+            # segments restants.
+            MADE.add(req.seg_index)
+            SPLIT_MARKER.write_text(json.dumps({
+                ""split_version"": SPLIT_VERSION,
+                ""segments"": sorted(MADE),
+            }, indent=2), encoding=""utf-8"")
             if i % JOURNAL_EVERY == 0 or i == len(tts_requests):
                 print(f""  => Seg {req.seg_index}: SUCCESS ({final_dur:.1f}s, {len(final_data)/1024:.0f}KB)"")
         else:
+            # Segment en echec. Si un WAV d'une strategie anterieure subsiste,
+            # il est mis de côté (renommé, jamais supprimé) : le cache ne doit
+            # pas pouvoir le reutiliser silencieusement au cycle suivant.
+            if output_path.exists() and output_path.stat().st_size > 10000:
+                stale_path = output_path.with_name(output_path.stem + "".prev.wav"")
+                output_path.replace(stale_path)
+                print(f""  => Seg {req.seg_index}: ECHEC -- audio anterieur deplace en {stale_path.name}"")
             # Segment en echec : comptabilise par le journal final (ok/total), pas
             # imprime ligne a ligne.
             fish_generated.append(TTSRequest(
@@ -21966,12 +22050,34 @@ if fishaudio_available:
     print(f""FishAudio: {fish_ok}/{len(fish_generated)} segments in {fish_elapsed:.0f}s ""
           f""({fish_cached} reloaded from disk cache""
           + (f"", {fish_failed} en echec)"" if fish_failed else "")""))
+
+    # Bilan de la voie de decoupage : le lecteur verifie la voie suivie sans
+    # lire le code.
+    print(f""\n{'='*60}"")
+    print(f""Bilan du decoupage (strategie {SPLIT_VERSION}) :"")
+    print(f""  SPLIT_VOIES = {SPLIT_VOIES}"")
+    print(f""  Sous-parties synthetisees par cette execution : {fish_subparts}"")
+    print(f""  Reponses LLM refusees par le controle de restitution : {SPLIT_RESTITUTION_ECHECS}"")
+    print(f""  Cache de la strategie courante : {len(MADE)}/{len(tts_requests)} segments"")
 else:
     print(""FishAudio S2-Pro non disponible — generation skippee"")
-    print(""Demarrer le service: docker compose -f docker-configurations/services/tts-fishaudio/docker-compose.yml up -d"")",,,,,,,,cdae56dd64ee1f8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a7ffaaaf,markdown,fr,01e009e394b485ec,"Les 342 segments ont ete generes avec succès via FishAudio S2-Pro, avec le decoupage déterministe de repli (LLM indisponible, cf. cellule précédente). Les segments longs (>60 mots) ont ete decoupes en sous-parties sur les limites de phrases (~60 mots par partie), puis reassembles par concatenation WAV : 450 sous-parties sont conservees dans `tts_output_fishaudio/sub_segments/`. Chaque segment beneficie des tags expressifs convertis depuis la notation P3.
-",,,,,,,,01e009e394b485ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,eaa745da,code,fr,e9b5f28c92d35ccf,"if fish_generated:
+    print(""Demarrer le service: docker compose -f docker-configurations/services/tts-fishaudio/docker-compose.yml up -d"")
+    print(f""\n{'='*60}"")
+    print(f""Bilan du decoupage (strategie {SPLIT_VERSION}) :"")
+    print(f""  SPLIT_VOIES = {SPLIT_VOIES}"")
+    print(f""  Sous-parties synthetisees par cette execution : {fish_subparts}"")
+",,,,,,,,130fb956007fe7bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a7ffaaaf,markdown,fr,f98657c6bfedef85,"Les 342 segments ont été **régénérés de zéro** par cette exécution : le journal de la cellule précédente affiche « FishAudio: 342/342 segments in 16404s (0 reloaded from disk cache) » — aucun rechargement disque, le cache de la passe précédente n'étant valable pour aucune des stratégies courantes (marqueur `split_version.json`).
+
+Le **bilan du découpage** (même cellule) vaut :
+
+- `SPLIT_VOIES = {'llm': 83, 'repli': 1, 'court': 259}` — 83 = les 82 segments longs coupés par le LLM dans la boucle + le segment de test de la cellule 28 ; 1 = le segment dont la réponse LLM a été **refusée par le contrôle de restitution** (« le texte renvoyé ne restitue pas l'entrée (2 parties) ») et basculé sur le repli déterministe ; 259 = segments courts, synthétisés tels quels.
+- **448 sous-parties** synthétisées par cette exécution dans `tts_output_fishaudio/sub_segments/` — même ordre de grandeur que les 450 de la passe précédente, mais des coupes différentes : le LLM coupe à des frontières de phrase, le repli à la ponctuation.
+- **1 refus** sur 83 réponses LLM par le contrôle de restitution — le contrôle fonctionne comme conçu : aucun découpage non reconstruisible ne passe.
+- **Cache de la stratégie courante : 342/342** à la fin de la boucle : le marqueur `split_version.json` est à jour, une exécution suivante rechargera ces 342 segments sans régénérer.
+
+Les **5 049,4 s** d'audio FishAudio (cellule 34, ≈ 84,2 min) face aux **6 129,7 s** de Kokoro (cellule 18) : le découpage LLM n'a pas pour but d'égaler les durées, mais de rendre les pauses naturelles aux segments longs. Chaque segment bénéficie des tags expressifs convertis depuis la notation P3 (15 000+ dans le tableau de la cellule suivante).",,,,,,,,f98657c6bfedef85,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,eaa745da,code,fr,c69b3f86038900da,"if fish_generated:
     kokoro_dur = sum(r.duration_s for r in generated if r.status == ""success"")
     fish_dur = sum(r.duration_s for r in fish_generated if r.status == ""success"")
     kokoro_size = sum(r.file_size_kb for r in generated if r.status == ""success"")
@@ -21985,11 +22091,17 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
     print(f""  {'Duree moy/seg':20s} | {kokoro_dur/len(generated):>9.1f}s | {fish_dur/max(len(fish_generated),1):>9.1f}s"")
     print(f""  {'Format audio':20s} | {'MP3':>10s} | {'WAV':>10s}"")
     print(f""  {'Tags expressifs':20s} | {'Non':>10s} | {'Oui (15000+)':>10s}"")
+    # Le decoupage en sous-parties est propre a FishAudio (Kokoro synthetise
+    # le segment entier) : la ligne donne le volume reellement synthetise par
+    # cette execution, donc la voie reellement suivie.
+    print(f""  {'Sous-parties':20s} | {'segment entier':>10s} | {fish_subparts:>10d}"")
+    print(f""  {'Voie de decoupage':20s} | {'n/a':>10s} | {SPLIT_VOIES}"")
 else:
     print(""FishAudio non disponible — comparaison impossible"")
-    print(""Le service FishAudio S2-Pro doit tourner sur le port 8197"")",,,,,,,,e9b5f28c92d35ccf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a41ef228,markdown,fr,8cdd6c735999a13a,"Le tableau comparatif met en evidence un écart significatif sur la taille des fichiers : FishAudio genere des WAV non compresses (436 209 KB au total, ~1275 KB par segment en moyenne) contre des MP3 compresses pour Kokoro (95 777 KB, ~280 KB par segment), soit un ratio de ~4,5x. La durée totale differe aussi : 5064,2 s pour FishAudio contre 6129,7 s pour Kokoro (-17,4 %) — sur ce corpus a dominante narrative, FishAudio synthetise sensiblement plus vite que Kokoro.
-",,,,,,,,8cdd6c735999a13a,,,,,,,,,,,,,,,
+    print(""Le service FishAudio S2-Pro doit tourner sur le port 8197"")
+",,,,,,,,c69b3f86038900da,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,a41ef228,markdown,fr,1bdf2a03ed6348c3,"Le tableau comparatif met en evidence un écart significatif sur la taille des fichiers : FishAudio genere des WAV non compresses (434 934 KB au total, ~1272 KB par segment en moyenne) contre des MP3 compresses pour Kokoro (95 777 KB, ~280 KB par segment), soit un ratio de ~4,5x. La durée totale differe aussi : 5049,4 s pour FishAudio contre 6129,7 s pour Kokoro (-17,6 %) — sur ce corpus a dominante narrative, FishAudio synthetise sensiblement plus vite que Kokoro.
+",,,,,,,,1bdf2a03ed6348c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,42378a32,code,fr,a49121b7ff895a83,"# Export FishAudio generation metadata for P5
 fish_meta = {
     ""epic"": ""1273"",
@@ -22108,21 +22220,21 @@ if _kokoro_meta_c.exists():
 else:
     print(""Metadonnees Kokoro absentes — compilation MP3 ignoree"")
 ",,,,,,,,a8fab163d05b1088,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b5aff9ea,markdown,fr,e59a357bf95cb22b,"## Comparaison detaillee Kokoro vs FishAudio (segment par segment)
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,b5aff9ea,markdown,fr,7c8f5521c9d02851,"## Comparaison detaillee Kokoro vs FishAudio (segment par segment)
 
 Pour chaque segment, vous pouvez **ecouter les deux versions** et comparer la qualité, l'expressivite et le naturel de la synthese. Cette cellule produit a la fois un **tableau quantitatif** (durées, tailles, delta) et un **comparateur audio interactif** (balise HTML `<audio controls>`) chargeant le MP3 Kokoro et le WAV FishAudio cote a cote. Les players embarquent des **extraits de 20 s** pour un **echantillon de 4 segments** : sur le corpus integral (342 segments), l'embarquement complet depasserait la taille de fichier maximale du dépôt — les fichiers complets restent sur disque (`tts_output/`, `tts_output_fishaudio/`).
 
-### Lecture du tableau quantitatif (mesures verbatim de la cellule)
+### Lecture du tableau quantitatif (mesures de la cellule)
 
-Le tableau de la cellule liste les **14 premières lignes** du corpus : TOT **449,9 s Kokoro vs 371,2 s FishAudio** (delta -78,6 s, soit -17,5 %) — même direction que l'agrege du corpus complet etabli en section précédente (**6129,7 s vs 5064,2 s**, delta -1065,5 s, soit -17,4 %) : FishAudio est systematiquement plus court. Sur l'extrait segment par segment affiche par la cellule (le bloc narratif d'ouverture), l'écart **croit avec la longueur du segment** : -0,7 s sur un segment de 4,2 s, -16,8 s sur un segment de 88,9 s. FishAudio S2-Pro densifie la diction avec ses `(emotion tags)` ; Kokoro, qui ignore les tags `[whisper]`, garde une prosodie linéaire, plus lente ici sur la narration. Les durées d'un TTS neural varient legerement a chaque generation : les chiffres cites sont les mesures verbatim de la cellule ci-dessous.
+Le tableau de la cellule liste les **14 premières lignes** du corpus : TOT **449,9 s Kokoro vs 367,7 s FishAudio** (delta -82,2 s, soit -18,3 %) — même direction que l'agrege du corpus complet etabli en section précédente (**6129,7 s vs 5049,4 s**, delta -1080,3 s, soit -17,6 %) : FishAudio est systematiquement plus court. Sur l'extrait segment par segment affiche par la cellule (le bloc narratif d'ouverture), l'écart **croit avec la longueur du segment** : -0,8 s sur un segment de 4,2 s, -22,0 s sur un segment de 88,9 s. FishAudio S2-Pro densifie la diction avec ses `(emotion tags)` ; Kokoro, qui ignore les tags `[whisper]`, garde une prosodie linéaire, plus lente ici sur la narration. Les durées d'un TTS neural varient legerement a chaque generation : les chiffres cites sont les mesures de la cellule ci-dessous.
 
 | Segment | Type | Kokoro | FishAudio | Delta | Observation pédagogique |
 |---|---|---|---|---|---|
-| 0 | narration | 2.2s | 1.2s | -1.0s | Écart marginal sur l'intro très courte |
-| 4 | narration | 4.2s | 3.5s | -0.7s | Petit segment, petit écart |
-| 10 | narration | 41.0s | 33.6s | -7.4s | L'écart absolu grossit avec la durée |
-| 13 | narration | 78.2s | 65.8s | -12.4s | Long passage narratif, grand écart |
-| 11 | narration | 88.9s | 72.1s | -16.8s | Plus long segment, plus grand delta |
+| 0 | narration | 2.2s | 1.3s | -0.9s | Écart marginal sur l'intro très courte |
+| 4 | narration | 4.2s | 3.4s | -0.8s | Petit segment, petit écart |
+| 10 | narration | 41.0s | 35.5s | -5.4s | L'écart absolu grossit avec la durée |
+| 13 | narration | 78.2s | 66.8s | -11.4s | Long passage narratif, grand écart |
+| 11 | narration | 88.9s | 66.9s | -22.0s | Plus long segment, plus grand delta |
 
 ### Interprétations de l'écart
 
@@ -22130,14 +22242,14 @@ L'écart n'est pas un bruit de mesure : il s'accumule sur les longues plages **n
 
 ### Cote taille, ratio de ~4.5x
 
-FishAudio genere des WAV non compresses (436 209 KB au total) contre MP3 128 kbps pour Kokoro (95 777 KB). Pour la diffusion web ou mobile, on **recompressera** les WAV en AAC ou Opus avant publication — sinon le coût de bande passante est prohibitif. Pour une archive de production, garder le WAV preserve la qualité.
+FishAudio genere des WAV non compresses (434 934 KB au total) contre MP3 128 kbps pour Kokoro (95 777 KB). Pour la diffusion web ou mobile, on **recompressera** les WAV en AAC ou Opus avant publication — sinon le coût de bande passante est prohibitif. Pour une archive de production, garder le WAV preserve la qualité.
 
 ### Cas d'usage typique
 
 - **Demo locale rapide / itération rapide** → Kokoro (latence ~2s, ratio MP3 raisonnable, pas besoin de GPU dedie).
 - **Livraison finale audio (livrable audiobook)** → FishAudio S2-Pro (qualité expressive, taille WAV acceptable pour archivage).
 - **Cas hybride** → utiliser Kokoro pour les segments techniques (transitions, listes) et FishAudio pour les passages narratifs critiques (intro, climax, fin).
-",,,,,,,,e59a357bf95cb22b,,,,,,,,,,,,,,,
+",,,,,,,,7c8f5521c9d02851,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,78861a32,code,fr,6a495d15912d423e,"from IPython.display import Audio, HTML, display
 import json
 
@@ -28776,7 +28888,7 @@ if llm_client:
     print(f""vLLM disponible sur {vllm_base} (modele: {llm_model})"")
 else:
     print(""VLLM_API_KEY non definie - analyse LLM desactivee"")",,,,,,,,856923b04ed95ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,37df35cd3c8c0521,"***
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,a84db7b9,markdown,fr,9ff8d95e939a78dc,"***
 
 ## Architecture 5 passes de l'audiobook agentique
 
@@ -28786,7 +28898,7 @@ Ce notebook implemente un pipeline de production audiobook en 5 passes. Chaque p
 |------|-----|------|------------|-----------------------|
 | P1 | Lecture analytique | Extraire personnages et dialogues | swift-1.5-27b (vLLM) | Ce notebook (socle) ; approfondissement [04-8](Audio-04-08-Lecture-Analytique-Python.ipynb) |
 | P2 | Voice casting | Assigner une voix unique par personnage | XTTS/Fish | [04-9](../04-Voix/Audio-04-09-Voice-Casting-Python.ipynb) ; série 02 : Audio-02-02-XTTS-Voice-Cloning-Python |
-| P3 | Annotation prosodique | Ajouter des tags d'emotion et de rythme | GPT + SSML | [04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) ; série 02 : Audio-02-8-Expressive-TTS-Python |
+| P3 | Annotation prosodique | Ajouter des tags d'emotion et de rythme | GPT + SSML | [04-10](Audio-04-10-Annotation-Prosodique-Python.ipynb) ; série 02 : Audio-02-08-Expressive-TTS-Python |
 | P4 | Generation TTS | Synthetiser chaque segment audio | OpenAI TTS | Ce notebook (socle) ; approfondissement [04-11](Audio-04-11-Generation-TTS-Python.ipynb) |
 | P5 | Compilation audio | Assembler en fichier final | pydub + ffmpeg | Ce notebook (socle) ; approfondissement [04-12](Audio-04-12-Compilation-Audio-Python.ipynb) |
 
@@ -28822,7 +28934,7 @@ Texte litteraire brut
   audiobook_chapitre.mp3
 ```
 
-***",,,,,,,,37df35cd3c8c0521,,,,,,,,,,,,,,,
+***",,,,,,,,9ff8d95e939a78dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,9d0d89d8,markdown,fr,819d437e58c53d81,"## Section 1 : Pass 1 - Analyse du texte litteraire
 
 La première passe analyse le texte pour identifier les personnages, leurs traits, et extraire les dialogues. Pour un audiobook, cette analyse est cruciale car elle determine le nombre de voix necessaires et la structure de la narration.
@@ -29348,7 +29460,7 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook
 > **Note technique** : Pour un audiobook complet, decouper en chapitres de 10-15 minutes et assembler les chapitres en un second niveau de concatenation avec des silences de 3 secondes entre chapitres.
 
 **Note drainage wallclock** : la durée totale est un *runtime machine-dep* -- elle depend du nombre de segments concatenes, de la longueur de chaque segment TTS (lui-même runtime), et des silences config (frozen). La fourchette `~30-120s` est preservee comme **ordre de grandeur indicatif** pour un extrait de 3-5 segments, pas comme une mesure reproductible (la sortie audio runtime exacte varie d'une exécution a l'autre selon le modèle OpenAI TTS charge, la latence réseau, etc.). Les autres paramètres du tableau (silences 800-1500ms, normalisation -20 dBFS, format MP3 192kbps) sont des **valeurs de configuration pydub** -- frozen, non-runtime. Cf PR #9716 (4-6 drainage initial 3 wall-clock claims equivalents) et rapport inventaire residuel #10538 pour l'inventaire exhaustif 308 wallclock residuels / 190 drainables.",,,,,,,,0527bb96b31c1e5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,73902a27fc7a5ad7,"## Section 5 : Architecture 5 passes - Synthese
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,8cca62c3,markdown,fr,ded48538ba6c3cfb,"## Section 5 : Architecture 5 passes - Synthese
 
 Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique. Voici la vue d'ensemble complete :
 
@@ -29365,9 +29477,9 @@ Ce notebook a implemente les passes P1, P4 et P5 du pipeline audiobook agentique
 **Notebooks de reference pour les passes avancees :**
 - P1 (Lecture analytique) : `Audio-04-08-Lecture-Analytique-Python.ipynb` — analyse déterministe par règles, sans LLM ; la passe P1 de ce socle reste, elle, la lecture LLM (`swift-1.5-27b`) de la table ci-dessus
 - P2 (Voice casting) : première version par règles dans `04-8` (section 6, recommandations de voix) ; approfondissement `Audio-04-09-Voice-Casting-Python.ipynb` ; `Audio-02-02-XTTS-Voice-Cloning-Python.ipynb` pour le clonage vocal
-- P3 (Annotation prosodique) : `Audio-04-10-Annotation-Prosodique-Python.ipynb` dans cette série ; `Audio-02-8-Expressive-TTS-Python.ipynb` pour les tags d'emotion et de rythme
+- P3 (Annotation prosodique) : `Audio-04-10-Annotation-Prosodique-Python.ipynb` dans cette série ; `Audio-02-08-Expressive-TTS-Python.ipynb` pour les tags d'emotion et de rythme
 - P4 (Generation TTS) : `Audio-04-11-Generation-TTS-Python.ipynb` — moteurs locaux Kokoro et FishAudio
-",,,,,,,,73902a27fc7a5ad7,,,,,,,,,,,,,,,
+",,,,,,,,ded48538ba6c3cfb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0faf1728,markdown,fr,47fbae88f38dd89c,"***
 
 ## Exercice : Detecteur de personnages et classificateur de voix
@@ -29428,7 +29540,7 @@ def auto_voice_cast(text: str) -> dict:
 # print(f""Personnages : {result['characters']}"")
 # print(f""Mapping voix : {result['voice_mapping']}"")
 print(""Exercice a completer"")",,,,,,,,fb86f75f7cb124f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,6fe67e41c3d7b690,"# Statistiques de session et recapitulatif
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,00f10c9d,code,fr,637028edb20610fa,"# Statistiques de session et recapitulatif
 print(""STATISTIQUES DE SESSION"")
 print(""="" * 50)
 
@@ -29458,10 +29570,10 @@ if save_audio_files:
 
 print(f""\nPROCHAINES ETAPES"")
 print(f""1. Explorer le clonage vocal (Audio-02-02-XTTS-Voice-Cloning-Python)"")
-print(f""2. Ajouter des annotations prosodiques (Audio-02-8-Expressive-TTS-Python)"")
+print(f""2. Ajouter des annotations prosodiques (Audio-02-08-Expressive-TTS-Python)"")
 print(f""3. Tester avec un texte personnalise (exercice ci-dessous)"")
 
-print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,6fe67e41c3d7b690,,,,,,,,,,,,,,,
+print(f""\nNotebook termine - {datetime.now().strftime('%H:%M:%S')}"")",,,,,,,,637028edb20610fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-06-Audiobook-Pipeline-Python.ipynb,0f8b59eb,markdown,fr,724573a3cd6687ad,"***
 
 ## Synthese des apprentissages
@@ -32983,7 +33095,7 @@ BATCH_MODE = ""true""
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb,08d53a6f,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,01fe578a,markdown,fr,357545fc3bc9f7fa,"# Generation de Chansons Completes : YuE2
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,01fe578a,markdown,fr,caf198a4d75204b4,"# Generation de Chansons Completes : YuE2
 
 | | |
 |---|---|
@@ -33005,7 +33117,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complet
 4. Pratiquer les trois usages marques de YuE2 : **generation zero-shot**, **cover zero-shot** (`cot=""melody""`), **edition agentique** d'une partition ABC.
 5. Comparer honnetement, sur **meme prompt et meme seed**, YuE2-3B, MusicGen-medium et l'etat de l'art documente YuE-v1.
 
-**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-8-Expressive-TTS-Python.ipynb)",,,,,,,,357545fc3bc9f7fa,,,,,,,,,,,,,,,
+**Navigation :** [<< 02-6](Audio-02-06-MIDI-Generation-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-08-Expressive-TTS-Python.ipynb)",,,,,,,,caf198a4d75204b4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-07-Generation-Chanson-Complete-Python.ipynb,ca85baf3,code,fr,6e81a50fd3c77385,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -33713,11 +33825,11 @@ satellites MERT2 (comprehension, notebook 04-15) et SheetSage2 (transcription, n
 - Notebook **04-15** (MERT2) : mesurer les embeddings de vos generations — la comprehension musicale de la meme famille.
 - Notebook **04-16** (SheetSage2) : transcrire un enregistrement en ABC pour nourrir un cover zero-shot.
 - Site officiel YuE2 (map-yue2.github.io) : le rapport technique et les demos.",,,,,,,,75e1807786a0a111,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,fa5ba54a,code,fr,3e4ebee39c2b49ed,"# Parameters
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,fa5ba54a,code,fr,3e4ebee39c2b49ed,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True
 ",,,,,,,,3e4ebee39c2b49ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb,sota-verdict-c1331p177,markdown,fr,edafe2807e4198a3,"***
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb,sota-verdict-c1331p177,markdown,fr,edafe2807e4198a3,"***
 
 ## Verdict SOTA : Fish S2 Pro = SOTA-OK (execute via service HTTP quantise, #13114)
 
@@ -33881,7 +33993,7 @@ tenue par les moteurs se lit dans `nvidia-smi`. Cette cellule est
 enchaînerait plusieurs notebooks risquerait des OOM en cascade. Elle
 sert aussi d'ancre de **débogage temporel** (les timestamps encadrent
 la fenêtre d'exécution).",,,,,,,,a3ffee42d495c773,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3a9019c3,markdown,fr,37ceda3ecbc35dec,"### Lecture du résultat — estimation de durée audio
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3a9019c3,markdown,fr,294c03d0323c422a,"### Lecture du résultat — estimation de durée audio
 
 **Le modèle.** `durée = nb_mots / débit + biais(type)`, avec un **débit commun** (mots/s) et un **biais par type** de segment (`dialogue`, `narration`, `description`). Pourquoi pas un coefficient par type ? Sur 342 segments, le type `description` n'en compte qu'un seul : une pente estimée sur un point n'a aucun sens. La voix et la vitesse (`speed=1.0`) étant les mêmes, le débit est une propriété du moteur ; ce qui change d'un type à l'autre, ce sont les **pauses** (dialogues), la **diction** (descriptions) et les silences d'attaque et de fin du MP3, que capte le biais. C'est une régression linéaire à pente commune (ANCOVA), estimée par moindres carrés intra-type.
 
@@ -33890,16 +34002,18 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
 1. **Segments Kokoro générés** : le tableau compare la durée réelle (lue dans le MP3), la prédiction en apprentissage et la prédiction en **leave-one-out** (le segment prédit est retiré de l'apprentissage). Sur 342 points, la MAE d'apprentissage est optimiste ; seule la **MAE leave-one-out** estime l'erreur sur un segment nouveau. La **baseline 2,5 mots/s** (indice de l'énoncé, sans biais) sert de référence : le modèle n'apporte quelque chose que s'il fait mieux qu'elle en leave-one-out. Le segment `description`, seul de son type, est prédit en leave-one-out par le modèle `_global` (repli prévu pour un type jamais vu).
 2. **Contrôle synthétique** : 30 segments fabriqués avec un débit connu (2,40 mots/s) et des biais connus, plus un bruit gaussien. L'estimation retrouve le débit (≈ 2,42) et les biais à ~0,1 s près : le code d'estimation est correct, indépendamment de la disponibilité du service TTS.
 3. **Cas limites** : texte vide → 0 s ; type inconnu → modèle `_global` ; balises de prosodie (`<s>`, `[whisper]`, `(cold)`) ignorées au comptage (elles ne sont pas prononcées) ; mots composés et élisions comptés comme un mot ; aucun segment réussi → repli sur l'a priori de 2,5 mots/s, sans planter.
-4. **Planification** : appliqué au texte intégral de *Boule de Suif* (~17 000 mots), le modèle donne l'ordre de grandeur de l'audiobook complet (≈ 2 h à 2,3–2,5 mots/s, pour ~102 min d'audio générées effectivement) **avant** toute génération : c'est l'usage visé par l'énoncé.
+4. **Planification** : appliqué au texte intégral de *Boule de Suif* (~17 000 mots), le modèle donne l'ordre de grandeur de l'audiobook complet (≈ 2 h à 2,3–2,5 mots/s) **avant** toute génération : c'est l'usage visé par l'énoncé. Les durées réellement produites par la suite sont les trois mesures du carnet : **6 129,7 s** de segments Kokoro (cellule 18, ≈ 102 min), **5 049,4 s** de segments FishAudio (cellule 34, ≈ 84,2 min) et **5 219,9 s** pour le WAV complet concaténé (cellule 36, ≈ 87,0 min, silences de 0,5 s entre segments inclus) — les deux moteurs ne produisent pas la même chose, l'un chiffre des segments, l'autre le fichier final.
 
 **Limites honnêtes.**
 
-- Le corpus couvre tout *Boule de Suif* (342 segments), mais la repartition des types reste desequilibree (302 narration, 39 dialogue, 1 description) : le biais `description` repose sur un segment unique — c'est le point le plus fragile du modèle.
+- Le corpus couvre tout *Boule de Suif* (342 segments), mais la repartition des types reste déséquilibrée (302 narration, 39 dialogue, 1 description) : le biais `description` repose sur un segment unique — c'est le point le plus fragile du modèle.
 - La durée « réelle » est elle-même estimée par `audio_duration_s` à partir de la taille du MP3 à 128 kbps : un débit variable (VBR) fausserait la cible.
 - Le nombre de mots ignore la ponctuation, alors qu'une virgule ou un point induit une pause ; le nombre de signes de ponctuation serait une variable explicative naturelle à ajouter.
 - Pour l'estimation du livre complet, on n'ajoute pas le biais par segment (le découpage en segments n'est pas encore connu) : l'estimation est donc un peu basse.
 
-> **Note d'exécution.** La sortie ci-dessus provient d'une exécution complète avec la pile locale : les 342/342 segments sont présents sur disque et ont été rechargés du cache (génération d'origine : pass P4). Le découpage LLM étant indisponible lors de cette exécution, la génération FishAudio de la section suivante utilise le découpage déterministe de repli. Les sections 2 à 4 (contrôle synthétique, cas limites, planification) ne dépendent pas du service.",,,,,,,,37ceda3ecbc35dec,,,,,,,,,,,,,,,
+> **Note d'exécution.** La sortie ci-dessus provient d'une exécution complète avec la pile locale : les 342/342 segments FishAudio ont été **régénérés de zéro** par cette exécution — le cache ne contenait aucun segment produit par la stratégie de découpage courante (`llm-gpt-5.6-luna-restitution-v1`), si bien que la boucle a généré les 342 segments en 16 404 s (≈ 4 h 33 min) sans aucun rechargement disque. Le découpage LLM (`gpt-5.6-luna`) est **armé** (cellule de test dans la section FishAudio) et **exercé sur les 342 segments** : 82 segments longs ont été coupés par le LLM, 1 a basculé sur le repli déterministe après un refus du contrôle de restitution, et 259 étaient courts (synthétisés tels quels), pour 448 sous-parties au total.
+>
+> **Le piège du cache, et sa cure.** L'exécution précédente avait démontré le piège : le cache était indexé sur l'index de segment et le preset, **jamais sur la stratégie de découpage** — changer de stratégie rechargait l'ancien audio au lieu de l'exercer. La cure est le marqueur `split_version.json` : le test de cache compare maintenant aussi la stratégie qui a produit chaque fichier. Cette exécution la met en œuvre — « aucun segment produit par la stratégie courante » au départ, 342/342 régénérés, et « cache de la stratégie courante : 342/342 » à la fin. Un futur changement de stratégie déclenchera de nouveau une régénération complète, visible, au lieu d'un rechargement muet.",,,,,,,,294c03d0323c422a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,g20-ex-punct-md,markdown,fr,ff1383d40174f0e9,"### Exercice : la ponctuation — un régresseur de plus ?
 
 **Durée estimée :** 20 minutes
@@ -33962,26 +34076,26 @@ MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generatio
 
 **Limite de cette agregation** : la voix du narrateur pourrait être **subdivisee** en variantes (description vs dialogue vs transition) si la prosodie Kokoro le permettait — mais Kokoro ne supporte pas le morphing de voix mid-stream. FishAudio S2-Pro, avec ses 15000+ tags expressifs, ouvre cette voie : une voix `bf_isabella` + tag `(cold tone)` pour la description de la neige, `(gentle)` pour les transitions. C est une piste d evolution au-delà de ce notebook.
 ",,,,,,,,672f6407e44bf76e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3e060d4f,markdown,fr,2e5753da0f3d9867,"### Lecture de la concatenation WAV : coût de stockage vs flexibilite d edition
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,3e060d4f,markdown,fr,60188163112595b4,"### Lecture de la concatenation WAV : coût de stockage vs flexibilite d edition
 
-**Observation cle** : `boule_de_suif_fishaudio_complete.wav` pese **450880 KB** pour **5234.7s** audio (ratio ~86 KB/s) et l assemblage Kokoro MP3 pese **98428 KB** pour **6299.4s** (ratio ~15.6 KB/s). Le facteur **~4.5x** entre les deux formats est determine par le codec (WAV PCM 16-bit non compresse vs MP3 128 kbps), pas par le contenu. Pour 342 segments + 341 silences de 0.5s (170.5s d audio silencieux), l overhead d assemblage est marginal.
+**Observation cle** : `boule_de_suif_fishaudio_complete.wav` pese **449 605 KB** pour **5219.9s** audio (ratio ~86 KB/s) et l assemblage Kokoro MP3 pese **98428 KB** pour **6299.4s** (ratio ~15.6 KB/s). Le facteur **~4.5x** entre les deux formats est determine par le codec (WAV PCM 16-bit non compresse vs MP3 128 kbps), pas par le contenu. Pour 342 segments + 341 silences de 0.5s (170.5s d audio silencieux), l overhead d assemblage est marginal.
 
 **Pourquoi WAV non compresse ici plutot que FLAC** : la concatenation maison utilise le format PCM brut (header WAV + données PCM concatenees avec un silence zero-insert). FLAC necessiterait un encodeur, une entete par sous-stream et un re-muxing. Le WAV est le plus simple chemin pour assembler 342 segments **sans dépendance externe lourde** (hors `struct` du stdlib). Pour une archive de production, on **reconvertira** en AAC/Opus/FLAC ulterieurement avec ffmpeg, en gardant le WAV comme source de verite.
 
 **Limites de la concatenation maison** : (1) **pas de normalisation de volume** entre segments — si Kokoro seg4 sort a -3 dB et seg5 a -10 dB, la concatenation preserve l écart (audible comme une saute de volume). FishAudio est plus stable en niveau mais pas garanti constant non plus. (2) **pas de crossfade** entre segments — les silences de 0.5s sont **nets** (zero-crossing brutal), pas un fondu. Pour une expérience d ecoute agreable, un crossfade de 50ms masquerait mieux les jonctions. (3) **header WAV ecrit a la main** : si le futur pipeline veut ajouter des metadonnees (titre, artiste, chapitre), il faudra soit regenerer le header soit basculer sur un muxer (pydub, soundfile).
 
 **Implications pour P5 (Compilation)** : la cellule de concatenation produit un **artefact de production** sur disque, pas un livrable utilisateur final. Le notebook suivant (04-12) prend ce WAV en entree, applique les corrections de volume et de crossfade, et exporte le MP3 final avec metadonnees ID3. Le WAV reste disponible comme source pour des regenerations ou des variantes (AAC, Opus, version stereo).
-",,,,,,,,2e5753da0f3d9867,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,fe5aec89,markdown,fr,bd562b9fd2c7b1b0,"### Lecture du tableau : un écart de durée systématique, pas une simple vitesse de lecture
+",,,,,,,,60188163112595b4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb,fe5aec89,markdown,fr,8145800b4cbe069e,"### Lecture du tableau : un écart de durée systématique, pas une simple vitesse de lecture
 
-**Observation cle** : l'agrege du corpus complet (section précédente) donne **6129,7 s Kokoro vs 5064,2 s FishAudio** (delta global -1065,5 s, soit -17,4 %) ; le tableau de la cellule ci-dessus (14 premières lignes, TOT **449,9 s vs 371,2 s**, -17,5 %) montre la même pente sur son extrait. L'extrait segment par segment (premières lignes du tableau, toutes narratives) montre que FishAudio est **systematiquement plus court**, et que l'écart absolu **croit avec la longueur du segment** : -0,7 s sur un segment de 4,2 s, -16,8 s sur un segment de 88,9 s. Ce n'est pas un bruit de mesure : la différence s'accumule sur les longues plages narratives qui dominent ce corpus.
+**Observation cle** : l'agrege du corpus complet (section précédente) donne **6129,7 s Kokoro vs 5049,4 s FishAudio** (delta global -1080,3 s, soit -17,6 %) ; le tableau de la cellule ci-dessus (14 premières lignes, TOT **449,9 s vs 367,7 s**, -18,3 %) montre la même pente sur son extrait. L'extrait segment par segment (premières lignes du tableau, toutes narratives) montre que FishAudio est **systematiquement plus court**, et que l'écart absolu **croit avec la longueur du segment** : -0,8 s sur un segment de 4,2 s, -22,0 s sur un segment de 88,9 s. Ce n'est pas un bruit de mesure : la différence s'accumule sur les longues plages narratives qui dominent ce corpus.
 
 **Ce que l'écart de durée ne dit pas** : la vraie redistribution structurelle entre les deux moteurs se lit sur la **taille** (WAV ~4,5x MP3 a durée comparable), pas sur le temps. FishAudio exploite ses tags expressifs pour densifier la diction (rythme adapte au contenu), tandis que Kokoro, qui ignore les tags P3, garde une prosodie linéaire et lisible — la ou l'original attendait une parité de durée entre les deux moteurs, l'exécution complete sur *Boule de Suif* montre un FishAudio plus concis.
 
 **Implications pratiques** : (1) le **budget temps audiobook** depend du moteur choisi, pas seulement du texte : sur un corpus narratif, prevoir Kokoro ~+20 % de durée par rapport a FishAudio ; (2) pour une **restitution pédagogique** (clarte > naturel), Kokoro reste preferable malgre l'absence de tags ; (3) le **ratio de taille ~4,5x** (WAV non compresse vs MP3 128 kbps) reste un facteur de bande passante pour la diffusion.
 
 **Lien avec P5** : la compilation des livres audio (cellule de la section précédente) preserve la durée reelle de chaque moteur — P5 peut choisir l'un ou l'autre pour l'assemblage final selon la cible (web mobile = Kokoro MP3, archive studio = FishAudio WAV).
-",,,,,,,,bd562b9fd2c7b1b0,,,,,,,,,,,,,,,
+",,,,,,,,8145800b4cbe069e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-02-Transcription-Pipeline-Python.ipynb,d68cfbdd,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
@@ -36285,7 +36399,7 @@ Exécution **pipeline** (mode par défaut) sur les artefacts fraîchement produi
 ### Pourquoi `load_p1_results()` retourne un dict et non un tuple
 
 Le pattern `dict` permet l'**accès par clé sémantique** (`p1[""characters""]`, `p1[""voice_specs""]`) plutôt que par index positionnel — un notebook pédagogique se relit plus facilement quand le nom de la donnée apparaît dans le code. C'est aussi extensible : un futur artefact `scenes.json` s'ajouterait comme `p1[""scenes""]` sans casser le code en aval.",,,,,,,,3b1da3c9cbffe583,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,ae90f94d,code,fr,4e51abd1071e79a8,"# Charger les resultats P1 selon le contrat canonique v1.
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,ae90f94d,code,fr,98103a1185d8d4b6,"# Charger les resultats P1 selon le contrat canonique v1.
 # Deux modes EXPLICITES (P1_MODE, defaut ""pipeline"" — cf. section 2) :
 #   pipeline : artefacts EXIGES + schema VALIDE ; tout manquement -> RuntimeError clair.
 #   demo     : session isolee ; le fallback embarque est autorise mais ANNONCE.
@@ -36306,9 +36420,9 @@ def load_p1_results(p1_dir: Path, mode: str = ""pipeline"") -> dict:
         if mode == ""pipeline"":
             raise RuntimeError(
                 f""[CONTRAT P1] {contract_path.name} introuvable : le notebook ""
-                f""04-8-Lecture-Analytique n'a pas ete execute dans ce dossier ""
+                f""04-08-Lecture-Analytique n'a pas ete execute dans ce dossier ""
                 f""(ou son export du contrat a echoue). Mode pipeline = artefacts ""
-                f""P1 requis. Executer 04-8 d'abord, ou relancer avec P1_MODE=demo ""
+                f""P1 requis. Executer 04-08 d'abord, ou relancer avec P1_MODE=demo ""
                 f""pour une session isolee de demonstration.""
             )
         print(f""[MODE DEMO] {contract_path.name} absent de {p1_dir.name}/ : ""
@@ -36332,7 +36446,7 @@ def load_p1_results(p1_dir: Path, mode: str = ""pipeline"") -> dict:
                 raise RuntimeError(
                     f""[CONTRAT P1] {path} requis (manifeste : ""
                     f""{expected.get(fname, '?')} entrees attendues) mais absent. ""
-                    f""Executer 04-8 d'abord ou utiliser P1_MODE=demo.""
+                    f""Executer 04-08 d'abord ou utiliser P1_MODE=demo.""
                 )
             print(f""[MODE DEMO] {fname} absent : le fallback couvrira cette donnee."")
             continue
@@ -36368,15 +36482,15 @@ if p1.get(""characters""):
     print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())
 elif P1_MODE == ""demo"":
     print(""Aucun personnage charge depuis P1 : fallback embarque (annonce) ci-dessous."")
-",,,,,,,,4e51abd1071e79a8,,,,,,,,,,,,,,,
+",,,,,,,,98103a1185d8d4b6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,caaa1955,markdown,fr,88d88c723f25df69,### Données de fallback (mode `demo` uniquement),,,,,,,,88d88c723f25df69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,c51f052c,code,fr,6a4b0164d00429c7,"# Donnees de fallback si les fichiers P1 ne sont pas disponibles
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,c51f052c,code,fr,8e4c841b02915e7f,"# Donnees de fallback si les fichiers P1 ne sont pas disponibles
 # Ces donnees correspondent aux resultats attendus du notebook Audio-04-08-Lecture-Analytique-Python.ipynb
 
 if not p1.get(""characters""):
     print(""="" * 72)
     print(""[MODE DEMO ISOLEE] Fallback embarque actif : ces donnees NE SONT PAS"")
-    print(""les artefacts P1 de 04-8. Elles reproduisent la structure du contrat v1"")
+    print(""les artefacts P1 de 04-08. Elles reproduisent la structure du contrat v1"")
     print(""sur 8 personnages de reference. Pour les donnees reelles : executer"")
     print(""Audio-04-08-Lecture-Analytique-Python.ipynb puis relancer ce notebook (P1_MODE=pipeline)."")
     print(""="" * 72)
@@ -36442,7 +36556,7 @@ if not p1.get(""characters""):
 
 chars_df = pd.DataFrame.from_dict(p1[""characters""], orient=""index"")
 print(""\n=== Personnages pour le voice casting ==="")
-print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())",,,,,,,,6a4b0164d00429c7,,,,,,,,,,,,,,,
+print(chars_df[[""name"", ""gender"", ""role"", ""utterance_count""]].to_string())",,,,,,,,8e4c841b02915e7f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-09-Voice-Casting-Python.ipynb,bc801d49,markdown,fr,8c824bfc7793a472,"## 3. Mapping profils FishAudio vers voix TTS disponibles
 
 Le P1 a genere des profils FishAudio (timbre, tags expressifs, preset). Cette étape mappe chaque profil vers une voix concrete sur les services TTS disponibles.
@@ -39318,13 +39432,13 @@ display(Audio(audio, rate=SR))",,,,,,,,06359ff3919f7dfa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb,68058974,markdown,fr,a66d257b8dfcc659,"### Interprétation : la source synthetique
 
 La sortie ci-dessus donne la frequence mediane de la source (attendue autour de 220-250 Hz : la note de base est A3 a 220 Hz et la melodie monte a E4) et le lecteur audio permet d'entendre la voyelle harmonique suivre la melodie. Le rapport de frames voisees est proche de 1 : le signal est voise du debut a la fin, ce qui est exactement ce que l'on veut pour mesurer une conversion de voix chantee - le convertisseur n'aura presque aucune zone non voisee a gerer, et la trajectoire f0 mesuree après conversion pourra se comparer note a note a celle d'origine.",,,,,,,,a66d257b8dfcc659,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb,58adec91,markdown,fr,087adc1c483904b2,"## 1. SVS, SVC : deux problèmes voisins, deux familles de systèmes
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb,58adec91,markdown,fr,826ebcd8cae6db5d,"## 1. SVS, SVC : deux problèmes voisins, deux familles de systèmes
 
 La **synthese de voix chantee** (Singing Voice Synthesis) produit une voix chantee complete - paroles et melodie - a partir d'une partition et d'un texte. La **conversion de voix chantee** (Singing Voice Conversion) part d'un enregistrement existant et **remplace le timbre** du chanteur tout en conservant le chant enregistre : mêmes paroles, même melodie, autre voix.
 
-RVC (Retrieval-based Voice Conversion) est un système de la seconde famille. Son usage le plus visible dans la communaute est la conversion de voix en temps réel ou quasi temps réel ; son usage le plus encadre est la recherche : mesurer ce qu'un convertisseur preserve (la melodie, le rythme) et ce qu'il remplace (le timbre). Les carnets voisins de cette série couvrent la generation depuis le texte ([02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb), [02-8](Audio-02-8-Expressive-TTS-Python.ipynb)) et la chanson complete ([02-7](Audio-02-07-Generation-Chanson-Complete-Python.ipynb), [02-9](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb)) ; celui-ci couvre le chainon conversion.
+RVC (Retrieval-based Voice Conversion) est un système de la seconde famille. Son usage le plus visible dans la communaute est la conversion de voix en temps réel ou quasi temps réel ; son usage le plus encadre est la recherche : mesurer ce qu'un convertisseur preserve (la melodie, le rythme) et ce qu'il remplace (le timbre). Les carnets voisins de cette série couvrent la generation depuis le texte ([02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb), [02-8](Audio-02-08-Expressive-TTS-Python.ipynb)) et la chanson complete ([02-7](Audio-02-07-Generation-Chanson-Complete-Python.ipynb), [02-9](Audio-02-09-Text-to-Song-Multilingue-Python.ipynb)) ; celui-ci couvre le chainon conversion.
 
-**Positionnement par rapport aux carnets TTS.** Un TTS ([01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb), [02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb), [02-5](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb)) *synthetise* la parole depuis un texte, avec un timbre choisi dans une banque de voix ; la conversion RVC part d'un *enregistrement existant* et remplace son timbre par celui d'un checkpoint appris sur un locuteur cible. Les deux questions sont distinctes - produire une voix depuis rien, ou changer la voix d'un enregistrement - et la section 7 convertit précisément une voix produite par le TTS Kokoro pour le montrer.",,,,,,,,087adc1c483904b2,,,,,,,,,,,,,,,
+**Positionnement par rapport aux carnets TTS.** Un TTS ([01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb), [02-1](Audio-02-01-TTS-Expressif-Controle-Emotion-Python.ipynb), [02-5](Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb)) *synthetise* la parole depuis un texte, avec un timbre choisi dans une banque de voix ; la conversion RVC part d'un *enregistrement existant* et remplace son timbre par celui d'un checkpoint appris sur un locuteur cible. Les deux questions sont distinctes - produire une voix depuis rien, ou changer la voix d'un enregistrement - et la section 7 convertit précisément une voix produite par le TTS Kokoro pour le montrer.",,,,,,,,826ebcd8cae6db5d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb,41608291,markdown,fr,b9ebbf9437be125e,"## 2. Architecture RVC v2 : trois etages mesurables
 
 RVC v2 enchaine trois etages, et chacun se voit dans les mesures du carnet :
@@ -39555,7 +39669,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Py
 - **Conversion != synthese** - un TTS produit une voix depuis un texte avec un timbre de banque ; RVC part d'un enregistrement et remplace son timbre par celui d'un checkpoint appris sur un locuteur cible (section 1).
 - **Comparer note a note, jamais en global** - la mediane f0 globale pondure mal des populations de notes différentes ; les écarts se lisent par fenêtres (section 6), le piège d'une comparaison globale y est chiffre.
 - **Licences** - le code RVC est open source ; le checkpoint de voix utilise est un modèle de voix synthetique publie pour la recherche, la source Kokoro est la sortie d'un TTS open source. La conversion de voix reelle sans consentement reste interdite, ce carnet l'ecarte par construction.",,,,,,,,4ca7485d545936e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb,cbeda268,markdown,fr,d5c4814e461c9873,"# LLM audio omni-modal - Qwen2-Audio
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb,cbeda268,markdown,fr,6a812ea93ea2e4e1,"# LLM audio omni-modal - Qwen2-Audio
 
 **Module :** 02-Audio-Advanced
 **Niveau :** Avance
@@ -39563,11 +39677,12 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.
 **Durée estimee :** 45 minutes
 **Environnement :** kernel `python3` (env conda `coursia-canonical`, Python 3.13, torch 2.14 cu126) - le carnet mesure un moteur réel en inference locale, pas une maquette. Première exécution : le moteur (8,4 Md de paramètres en bf16, ~16,5 Go) se charge en int8 (~9,5 Go de VRAM) ; les exécutions suivantes beneficient du cache Hugging Face.
 
-**Navigation :** [<< 02-12](Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | [Index](../README.md) | [Suivant >>](../03-Orchestration/README.md)
+**Navigation :** [<< 02-12](Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | [Index](../README.md) | [Suivant >>](Audio-02-14-Transcription-Audio-ASR-Python.ipynb)
+**Suite de la série :** [02-15 - Comprehension audio omni-modale - Qwen3-Omni](Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) | [Série suivante >>](../03-Orchestration/README.md)
 
 Les carnets précédents de la série produisent de l'audio (TTS, musique, effets) ou le transforment (separation, conversion de voix). Ce carnet ferme la boucle : un **LLM qui ecoute**. Qwen2-Audio prend un signal audio en entree - parole, mais aussi son non verbal - et repond en texte, dans le même tour de conversation qu'un chat textuel. C'est le dernier maillon de contenu du panorama audio : après la generation et la transformation, la **comprehension omni-modale**.
 
-Le carnet mesure le moteur réel sur deux entrees audio du dépôt (une voix de parole synthetique et sa conversion RVC issue du carnet 02-12), puis le met en regard d'Audio Flamingo (Kong et al. 2024), lu depuis la copie archivee au gisement bibliographique.",,,,,,,,d5c4814e461c9873,,,,,,,,,,,,,,,
+Le carnet mesure le moteur réel sur deux entrees audio du dépôt (une voix de parole synthetique et sa conversion RVC issue du carnet 02-12), puis le met en regard d'Audio Flamingo (Kong et al. 2024), lu depuis la copie archivee au gisement bibliographique.",,,,,,,,6a812ea93ea2e4e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb,412baa93,code,fr,94429f01d38ad255,"# Parametres du carnet (injectables via Papermill)
 seed = 42
 MODEL_ID = ""Qwen/Qwen2-Audio-7B-Instruct""
@@ -39834,7 +39949,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.
 - **Le LLM ecoute, avec ses limites mesurees** : les trois tâches exigent l'ecoute - un modèle texte seul ne peut pas les résoudre. La transcription absolue echoue sur une parole phonetiquement degradee (contrôle croise Whisper : l'échec est dans le signal, pas dans le moteur) ; la stabilite du contenu a travers la conversion de timbre est, elle, nette et conforme aux mesures acoustiques du carnet 02-12.
 - **Deux architectures pour un même geste** : tokens audio lus par le LLM (Qwen2-Audio) contre attention croisee a porte (Audio Flamingo, lu a la source) ; le principe - encodeur specialise + LLM + dialogue - est commun.
 - **Place dans la série** : la generation (TTS, musique, effets), la transformation (separation, conversion) et desormais la comprehension ferment le panorama audio ; l'orchestration (03) peut desormais s'appuyer sur un moteur qui ecoute.",,,,,,,,7c5ebc5413fdcce1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb,6e855710,markdown,fr,c6a6c12bec83b47f,"# Transcription audio - Qwen3-ASR
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb,6e855710,markdown,fr,fd4e247d18dc9ad5,"# Transcription audio - Qwen3-ASR
 
 **Module :** 02-Audio-Advanced
 **Niveau :** Avance
@@ -39843,11 +39958,11 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Py
 **VRAM :** ~4 Go pour le moteur, mesure dans le carnet
 **Environnement :** kernel `coursia-genai-audio` (conda env `coursia-genai-audio`, Python 3.13) - le carnet mesure un moteur réel, pas une maquette. Installation : `pip install -U qwen-asr` dans l'env dedie.
 
-**Navigation :** [<< 02-12](Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | 02-13 - LLM audio omni-modal Qwen2-Audio (PR #27714, en cours de revue) | [03-Orchestration >>](../03-Orchestration/README.md)
+**Navigation :** [<< 02-13](Audio-02-13-Dialogue-Audio-LLM-Python.ipynb) | [Index](../README.md) | [02-15 - Comprehension audio omni-modale - Qwen3-Omni](Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) | [03-Orchestration >>](../03-Orchestration/README.md)
 
 ## Ce que ce carnet mesure
 
-Le carnet 02-13 (en cours de revue, PR #27714) mesure un **LLM omni-modal** de la generation Qwen2 : Qwen2-Audio-7B-Instruct, un modèle unique qui encode l'audio, le dialogue sur le contenu de la parole et la stabilite de ce contenu a travers une conversion de timbre. La question posee naturalement après ce carnet est : **que donne la generation suivante ?**
+Le carnet 02-13 mesure un **LLM omni-modal** de la generation Qwen2 : Qwen2-Audio-7B-Instruct, un modèle unique qui encode l'audio, le dialogue sur le contenu de la parole et la stabilite de ce contenu a travers une conversion de timbre. La question posee naturalement après ce carnet est : **que donne la generation suivante ?**
 
 Ce carnet repond sur l'axe le plus mesurable - la **transcription** - avec un moteur de la generation Qwen3 execute pour de vrai sur la même machine, sur les mêmes deux extraits audio du dépôt, puis compare a deux temoins :
 
@@ -39858,7 +39973,7 @@ Ce carnet repond sur l'axe le plus mesurable - la **transcription** - avec un mo
 | Qwen2-Audio-7B-Instruct (Qwen Team, arXiv 2407.10759) | generation précédente, mesuree par le carnet 02-13 | non : ses mesures sont citees depuis la PR #27714 |
 
 **Ce que le carnet ne pretends pas faire** : il ne note aucune transcription contre une reference, parce que le dépôt **ne documente pas le texte exact** des deux extraits de `assets/` (ils sont produits par le gateway TTS, dont la cle de service ne se commite pas). La comparaison est donc **comparative entre moteurs sur le même signal**, pas une note. C'est aussi la leçon qui vaut d'être tiree du carnet 02-13 : quand le signal n'a pas de reference ecrite, le seul juge possible est un autre moteur.
-",,,,,,,,c6a6c12bec83b47f,,,,,,,,,,,,,,,
+",,,,,,,,fd4e247d18dc9ad5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb,ed7c5df2,code,fr,1706fe7917451eea,"# Parametres du carnet (injectables via Papermill)
 seed = 42
 MODEL_ID = ""Qwen/Qwen3-ASR-1.7B""
@@ -40281,7 +40396,7 @@ Les sources de ce carnet ont ete archivees dans le gisement bibliographique part
 Les poids utilises sont ceux de `Qwen/Qwen3-ASR-1.7B` (Apache 2.0),charges par le package `qwen-asr`. Le temoin Whisper small est distribue par OpenAI sous licence MIT, via `faster-whisper`.
 
 Le carnet 02-13 (PR #27714) reste la reference pour la generation Qwen2 et pour la lecture comparative avec Audio Flamingo (Kong et al., arXiv 2402.01831).",,,,,,,,a50a69ac0ba6c1a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb,aadf306a,markdown,fr,df3764c224937c43,"# Comprehension audio omni-modale - Qwen3-Omni
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb,aadf306a,markdown,fr,32b2b19f37c65835,"# Comprehension audio omni-modale - Qwen3-Omni
 
 **Module :** 02-Audio-Advanced
 **Niveau :** Avance
@@ -40290,7 +40405,7 @@ MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-M
 **VRAM :** 17,6 Go en 4 bits sur le device 2, mesure dans le carnet
 **Environnement :** kernel `coursia-genai-audio` (conda env `coursia-genai-audio`, Python 3.13) - le carnet charge un vrai checkpoint et l'execute, il ne simule rien.
 
-**Navigation :** [<< 02-12](Audio-02-12-Conversion-Voix-Chantee-Python.ipynb) | 02-13 - LLM audio omni-modal Qwen2-Audio (en cours de revue) | 02-14 - Transcription audio Qwen3-ASR (en cours de revue) | [03-Orchestration >>](../03-Orchestration/README.md)
+**Navigation :** [<< 02-14](Audio-02-14-Transcription-Audio-ASR-Python.ipynb) | [Index](../README.md) | [02-13 - LLM audio omni-modal - Qwen2-Audio](Audio-02-13-Dialogue-Audio-LLM-Python.ipynb) | [03-Orchestration >>](../03-Orchestration/README.md)
 
 ## Ce que ce carnet mesure
 
@@ -40301,7 +40416,7 @@ Ce carnet pose trois questions :
 1. **Le modèle tient-il ?** Le checkpoint public de la generation Qwen3 est un modèle de **35,26 Md de paramètres** : en precision `bfloat16` il pese **65,68 Gio**, et le device reserve a cette lane expose 23,99 Gio. Le carnet mesure donc ce qui se passe quand on le **quantifie a la volee** en 4 bits, et ce que cette quantification coute.
 2. **Que comprend-il ?** Sur les mêmes extraits que le carnet 02-14, le modèle transcrit-il et repond-il a la question posee ?
 3. **Entend-il une différence de timbre ?** Les deux extraits portent **le même contenu** avec deux timbres différents : la voix synthetisee d'origine, puis la même phrase convertie par un modèle de conversion de voix. Un modèle qui n'ecouterait que le contenu decrirait la même voix deux fois ; un modèle qui ecoute le timbre les decrit differemment. C'est le test le plus simple pour separer les deux canaux.
-",,,,,,,,df3764c224937c43,,,,,,,,,,,,,,,
+",,,,,,,,32b2b19f37c65835,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb,04c63686,code,fr,a3b74f85ec6ca7a2,"# Parametres du carnet (injectables via Papermill)
 seed = 42
 MODEL_ID = ""Qwen/Qwen3-Omni-30B-A3B-Instruct""
@@ -40705,11 +40820,13 @@ nb_taches = 7                        # nombre de consignes donnees a l'agent
 nb_repetitions = 2                   # repetitions par consigne
 temperature_agent = 0.2              # temperature de l'agent
 max_tours_agent = 4                  # nombre maximal de tours (appels d'outils) par consigne",,,,,,,,73e49bed36b45ba4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,99836988,markdown,fr,c9ed285ea8d9b73f,"## 1. Environnement
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,99836988,markdown,fr,66fb15c3473abd81,"## 1. Environnement
 
 Le carnet travaille dans le dépôt `CoursIA` : il localise la racine `GenAI` en remontant l'arborescence, charge le `.env` de la série (clé du moteur de chat) et prépare un dossier de sorties **hors du dépôt suivi par git**.
 
-Les moteurs ne sont pas réinventés : `faster-whisper` et `kokoro-onnx` sont ceux des carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) ; le client MCP est le SDK officiel (`mcp`).",,,,,,,,c9ed285ea8d9b73f,,,,,,,,,,,,,,,
+Les moteurs ne sont pas réinventés : `faster-whisper` et `kokoro-onnx` sont ceux des carnets [01-4](../01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb) et [01-5](../01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb) ; le client MCP est le SDK officiel (`mcp`).
+
+Le dossier de sorties est créé **hors du dépôt suivi par git** et les chemins affichés sont relatifs à la racine `GenAI` : une sortie committée ne porte ainsi jamais le chemin du poste qui l'a produite, elle reste lisible sur n'importe quelle machine.",,,,,,,,66fb15c3473abd81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,dce21ac7,code,fr,2810aa730869df69,"# Setup environnement et imports
 import asyncio
 import json
@@ -45115,7 +45232,13 @@ Ce carnet a mesure, sur de vraies chansons avec leurs references studio, l'écar
 - EPIC #20568 (Origami Audio), Pli 2 — ce carnet en porte la case « separation avancee »
 
 **Suivant : [04-21 — SI-SDR, contre-épreuve](Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb)** — étalonner la métrique avant de classer les moteurs.",,,,,,,,4a351bf59c0c0bb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,c74d2997,markdown,fr,c4442ca7876fb7fc,"# SI-SDR — ce que la métrique mesure, et son point zéro
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,c74d2997,markdown,fr,e3df8c47f53d7688,"# SI-SDR — ce que la métrique mesure, et son point zéro
+
+**Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)
+
+**Module :** 04-Audio-Applications  
+**Niveau :** Avancé  
+**Technologies :** NumPy, PyTorch, soundfile, datasets, Demucs, audio-separator (MDX23C, BS-RoFormer), MUSDB18
 
 Le carnet [04-20](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) mesure trois architectures sur MUSDB18, contre les stems studio : il répond à « quel modèle sépare le mieux », et sa référence est fiable. Mais il ne peut pas répondre à une question plus élémentaire : **que vaut le zéro de la métrique ?** Un SI-SDR de 12 dB est-il bon en soi ? Que mesure un « SI-SDR moyen » quand les tiges n'ont pas la même énergie ?
 
@@ -45130,7 +45253,7 @@ Ce carnet construit un mélange dont la vérité est **exacte par construction**
 
 ## Prérequis
 
-`torch` + CUDA, `soundfile`, `datasets` (miroir HuggingFace de MUSDB18), `demucs`, `audio-separator` (qui porte MDX23C et BS-RoFormer). Les poids se téléchargent au premier appel (~640 Mo pour BS-RoFormer).",,,,,,,,c4442ca7876fb7fc,,,,,,,,,,,,,,,
+`torch` + CUDA, `soundfile`, `datasets` (miroir HuggingFace de MUSDB18), `demucs`, `audio-separator` (qui porte MDX23C et BS-RoFormer). Les poids se téléchargent au premier appel (~640 Mo pour BS-RoFormer).",,,,,,,,e3df8c47f53d7688,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,209e6dd7,code,fr,a21e2e5ee1e58f49,"# Parametres Papermill - JAMAIS modifier ce commentaire
 
 # Configuration notebook
@@ -45473,7 +45596,7 @@ print(""Exercice 3 a completer :"")
 print("" - classement(resultats, 'voix') et classement(resultats, 'accompagnement')"")
 print("" - decrire, via le balayage de la section 4, un melange ou l'ordre peut s'inverser"")
 print("" - conclure sur la legitimite d'un classement moyen"")",,,,,,,,e1f2dfba2dac2005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,ea67eddd,markdown,fr,a3ab6efe5e1253c1,"## Conclusion
+MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb,ea67eddd,markdown,fr,924784453bfbcd3d,"## Conclusion
 
 Ce carnet n'a pas comparé des moteurs — il a étalonné l'instrument qui les compare.
 
@@ -45488,7 +45611,9 @@ La règle de lecture qui en découle : toujours mesurer le **lot de contrôle** 
 
 - [04-20 — Séparation avancée, qualité mesurée sur MUSDB18](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) : la comparaison des moteurs sur le corpus de référence.
 - [04-19 — Évaluation MOS](../04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb) : ce que l'écoute ajoute à la métrique.
-- [02-4 — Demucs, le geste de base](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) : séparer, écouter, remixer.",,,,,,,,a3ab6efe5e1253c1,,,,,,,,,,,,,,,
+- [02-4 — Demucs, le geste de base](../../02-Advanced/Audio-02-04-Demucs-Source-Separation-Python.ipynb) : séparer, écouter, remixer.
+
+**Navigation :** [← 04-20 — Séparation avancée](Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sommaire Musique](README.md)",,,,,,,,924784453bfbcd3d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb,c00-intro,markdown,fr,d3284b06bf3a4130,"# Évaluation subjective (MOS) : protocole d'écoute et agrégateur
 
 **Navigation** : [Index](../README.md) | [<< Précédent](../04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb) | [Suivant](../04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb) | [Sous-série Voix : 04-7](Audio-04-07-TTS-Voice-Benchmark-Python.ipynb) | [04-9](Audio-04-09-Voice-Casting-Python.ipynb)
@@ -46278,3 +46403,16 @@ hauteur, pas les registres exacts du voice leading (exercice 3) ; la génératio
 *Chaîne : [02-6 MIDI-Generation](../02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb) →
 [App-21 VoiceLeading (Search)](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) →
 **ce notebook** — complément GenAI de l'hommage Munkres (#12599).*",,,,,,,,a9a5d4fc17bd3a50,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb,f1d73067,code,fr,51817e5c7bd035f0,"# Parameters
+notebook_mode = ""batch""
+skip_widgets = ""true""
+",,,,,,,,51817e5c7bd035f0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,76f03869,markdown,fr,64cf27c48f444c23,"**Lecture (ancrée sur cette exécution).** La bannière confirme les trois préalables : `serveur_mcp_audio.py (present)`, le `.env` de la série chargé et le dossier de sorties créé (`Sorties : outputs/audio/mcp`, relatif à la racine `GenAI`) hors du dépôt suivi par git — la démonstration peut démarrer. La date et la version de Python en tête de bannière changent à chaque exécution : elles ne méritent aucun commentaire.",,,,,,,,64cf27c48f444c23,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,559691de,markdown,fr,af2e9c2d000ee872,"**Lecture (ancrée sur cette exécution).** Toutes les briques sont installées et le modèle configuré est bien servi par le vLLM local : c'est la condition pour que la suite ne produise pas des sorties vides. Les poids Kokoro étant déjà dans le cache partagé de la série, aucun téléchargement n'a eu lieu. Ne retenez pas les numéros affichés : ils changent à chaque mise à jour de l'environnement ; ce qui compte, c'est que la vérification existe — un moteur absent ferait échouer la démonstration plus loin, et le carnet le dirait au lieu de produire du vide.",,,,,,,,af2e9c2d000ee872,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,d259fa65,markdown,fr,34d0466d38731472,"**Lecture (ancrée sur cette exécution).** Le support de travail existe : un fichier WAV fabriqué par le vrai moteur Kokoro, sur CPU, avec la voix française choisie en paramètre. Le texte prononcé est conservé dans `TEXTE_REFERENCE` — c'est la référence à laquelle la transcription sera confrontée en section 3.1 : si le texte rendu s'en écarte, c'est l'audio ou le moteur qui a dérivé, pas la mesure. Le facteur affiché rapporte la durée du son au temps de calcul de la synthèse : il dit si le moteur tient le temps réel, et sa valeur exacte dépend de la charge du CPU.",,,,,,,,34d0466d38731472,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,ea839b67,markdown,fr,f59d90e4557eca93,"**Lecture (ancrée sur cette exécution).** Le handshake est réel : après `initialize`, le client a demandé `tools/list` et le serveur a répondu par ses trois outils, avec leurs paramètres et leurs descriptions. C'est cette liste négociée — pas une copie réécrite à la main — qui sera transmise à l'agent en section 4. Le journal du serveur part sur stderr vers un fichier dédié : stdout reste réservé au seul protocole, ce qui rend le transport stdio fiable.",,,,,,,,f59d90e4557eca93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,eba07dca,markdown,fr,3ddca6d4814155fa,"**Lecture (ancrée sur cette exécution).** Chaque appel a fait tourner son moteur, et la charge utile le prouve : le nom du moteur et son temps de calcul voyagent dans la réponse (`faster-whisper`, `soundfile+numpy`, `kokoro-onnx`). La transcription rend le texte de référence presque intégral — seule la fin de la phrase est dégradée — ce qui est cohérent avec un rappel partiel : le problème vient de la prononciation de la fin, pas du routage. Les trois moteurs n'ont évidemment pas le même coût — l'analyse est quasi instantanée, la transcription et la synthèse prennent des secondes — ne retenez pas les secondes affichées, retenez cet ordre de grandeur, que la section 3.2 isole proprement.",,,,,,,,3ddca6d4814155fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,cd7942cc,markdown,fr,605454e989f40cf2,"**Lecture (ancrée sur cette exécution).** Deux enseignements. Le coût du protocole se lit sur l'outil le moins cher : l'écart entre l'aller-retour client et le temps annoncé par le moteur se réduit au transport stdio et à l'encodage JSON-RPC, négligeable devant n'importe quel moteur audio. Sur un moteur lourd, l'écart entre appel direct et appel via l'outil est du même ordre que la variation du moteur d'un appel à l'autre — les deux textes rendus diffèrent d'ailleurs légèrement, ce qui le montre. Les secondes affichées changent à chaque exécution ; la conclusion, elle, est stable.",,,,,,,,605454e989f40cf2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,251b0bfc,markdown,fr,b455630cdc087255,"**Lecture (ancrée sur cette exécution).** Le catalogue transmis à l'agent est exactement la liste négociée en section 3 : trois outils, leurs propriétés et leurs paramètres obligatoires (`chemin` pour transcrire et analyser, `texte` pour synthétiser). Aucune description n'est réécrite à la main : la conversion reprend le schéma tel quel, donc l'agent ne peut appeler que des moteurs réels.",,,,,,,,b455630cdc087255,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,bca6435b,markdown,fr,caec45947f80cb22,"**Lecture (ancrée sur cette exécution).** La batterie est prête : sept consignes en langue naturelle, chacune avec l'outil attendu, exécutées deux fois. Le prompt système interdit à l'agent d'inventer une réponse — il doit appeler un outil — et lui donne le chemin du fichier audio, puisque l'agent ne connaît pas le disque. Le moteur de chat est celui du vLLM local du cluster : le choix d'outil sera fait par un vrai modèle, pas simulé.",,,,,,,,caec45947f80cb22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb,d4f3a52b,markdown,fr,138acbdce22c5150,"**Lecture (ancrée sur cette exécution).** Toutes les lignes de la batterie sont en CORRECT : l'agent a choisi l'outil attendu à chaque consigne, y compris la consigne à enchaînement, qui a déclenché deux appels dans le bon ordre. Les temps affichés varient d'une répétition à l'autre — c'est la charge de la machine et du serveur, pas un changement de comportement — c'est pourquoi la section suivante agrège en une table plutôt que de commenter ligne par ligne. La file d'attente du serveur, échantillonnée pendant la batterie, dira si une latence extrême traduit une saturation.",,,,,,,,138acbdce22c5150,,,,,,,,,,,,,,,

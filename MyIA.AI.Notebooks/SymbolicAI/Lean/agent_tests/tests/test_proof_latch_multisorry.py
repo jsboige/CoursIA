@@ -23,7 +23,10 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from prover.provers import _deadline_keeps_latched_proof
+# La porte d'echeance vit dans prover/prover_gates.py depuis l'extraction
+# #26364 : l'importer par la voie pure permet a ce fichier de se jouer sur
+# un runner CI nu, ou l'organe (et la pile LLM) ne sont pas installes.
+from prover.prover_gates import _deadline_keeps_latched_proof
 from prover.state import SorryContext
 
 # Two real sorrys, far enough apart that the P5 relocation (30 lines) cannot

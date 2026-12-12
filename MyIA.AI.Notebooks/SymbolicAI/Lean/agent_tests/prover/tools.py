@@ -7,6 +7,7 @@ Agent Framework auto-infers schemas from type hints + docstrings.
 import json
 import re
 import time
+import tempfile
 import uuid
 import difflib
 import hashlib
@@ -17,7 +18,21 @@ from typing import Optional, Dict, List
 from .state import ProofState, TacticAttempt, SorryContext
 from .trace import TraceLogger
 from .knowledge import ProofKnowledgeBase
-from .lean_utils import count_real_sorries, find_real_sorry_lines, resolve_lake_module
+from .lean_utils import (
+    _ERROR_BODY_MAX_CHARS,
+    _ERROR_BODY_MAX_LINES,
+    _ERROR_TOKEN,
+    _LAKE_STATUS_RE,
+    _OTHER_DIAGNOSTIC_RE,
+    _match_lean_error_header,
+    count_real_sorries,
+    find_real_sorry_lines,
+    resolve_lake_module,
+)
+# D9 (#1453): admission of a discovered-lemma name (confirming sources,
+# ``[unconfirmed name]`` label) -- the module is stdlib-only.
+from .lemma_admission import (admit_discovered_lemma, refusal_payload,
+                              unconfirmed_notes)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
 # stdlib-only `forensic_guards` module so their unit tests can load them by
@@ -49,66 +64,26 @@ from .size_guard import (
     EditSandbox,
     check_size_delta,
 )
+# Decisions pures de l'organe d'edition par plage de lignes (#26364, tranche
+# T7). Le module est stdlib-only et sans import relatif : il se charge par
+# chemin de fichier comme par le paquet, donc ses tests tournent sur un runner
+# nu (sans agent_framework, sans Lean 4, sans reseau).
+from . import replace_lines_policy
 
-# Canonical Lean/Lake error marker (#8694) -- kept byte-identical to
-# ``LeanVerifier._ERROR_TOKEN`` (``agent_tests/lean_server.py``). Lean 4 spells
-# a diagnostic either bare (``error:``) or tagged with a diagnostic class
-# (``error(lean.unknownIdentifier):``); matching the SHAPE rather than the
-# literals we happened to have seen is what stops a new Lean spelling from
-# silently reopening the #6790 false negative. The two modules cannot share an
-# import (``lean_server.py`` lives one directory up and is spec-loaded by
-# ``prover/verifier.py``), so the agreement the docstrings claim is pinned by
-# ``tests/test_error_marker_contract.py`` instead of left to prose.
-_ERROR_TOKEN = r"error(?:\([^)]*\))?"
+# Décisions pures de l'organe d'édition d'un sorry (#26364, tranche T7). Le
+# module est stdlib-only et sans import relatif : il se charge par chemin de
+# fichier comme par le paquet, donc ses tests tournent sur un runner nu
+# (sans agent_framework, sans Lean 4, sans réseau).
+from . import replace_sorry_policy
 
-# D17 (#1453, passe 30). A Lean diagnostic continues on the lines that follow
-# its header, and nothing in that body is optional for the agent: `unsolved
-# goals` carries the goals, `Type mismatch` the two types, a `rewrite`
-# failure the pattern, the target and the whole context -- after a BLANK line
-# (measured on `lean` 4.36.0, see tests/test_error_marker_contract.py). The
-# body ends at the next diagnostic of ANY severity, at a Lake status line
-# (progress glyph, ``Build failed.``), or at the end of the output. It is
-# bounded: one failed `aesop` can print every goal of its search tree.
-_ERROR_BODY_MAX_LINES = 20
-_ERROR_BODY_MAX_CHARS = 1500
-# ``warning:``/``info:`` diagnostics in either positional shape. Not errors
-# (they are never returned as entries), but each one ENDS the body of the
-# error printed before it.
-_OTHER_DIAGNOSTIC_RE = re.compile(
-    r"\d+:\d+:\s*(?:warning|info)(?:\([^)]*\))?:"
-    r"|^(?:warning|info)(?:\([^)]*\))?:"
-)
-# Lake's own status lines: job progress glyphs and the build verdict.
-_LAKE_STATUS_RE = re.compile(
-    r"^[✔✖⚠ℹ↳➔]\s|^Build (?:completed|failed)\b|^trace: "
-)
+# Décisions pures de l'organe de compilation (#26364, tranche T7). Le module
+# est stdlib-only et sans import relatif : il se charge par chemin de
+# fichier comme par le paquet, donc ses tests tournent sur un runner nu
+# (sans agent_framework, sans Lean 4, sans réseau).
+from . import compile_policy
 
-
-def _match_lean_error_header(line: str) -> Optional[tuple]:
-    """The error diagnostic starting on ``line``, else ``None``.
-
-    Returns ``(line_number_or_None, text_after_the_marker)`` for the four
-    shapes ``_parse_lean_errors`` has always recognised, in their historical
-    order. Extracted so the continuation scan can ask "does this line START
-    a diagnostic?" from the same patterns instead of a second copy of them.
-    """
-    # Standard positional: <file>:<line>:<col>: error: <msg>
-    m = re.search(r"(\d+):(\d+): " + _ERROR_TOKEN + r": (.*)", line)
-    if m:
-        return int(m.group(1)), m.group(3)
-    # Lake-prefix positional: error: <file>:<line>:<col>: <msg>  (grain a-2)
-    m = re.search(_ERROR_TOKEN + r": .*?(\d+):(\d+): (.*)", line)
-    if m:
-        return int(m.group(1)), m.group(3)
-    # Non-positional, substring form: <file>: error: <msg> (module-level)
-    m = re.search(r":\s*" + _ERROR_TOKEN + r":", line)
-    if m:
-        return None, line[m.end():].strip()
-    # Non-positional, line-start form: error: <msg> (message-only / lake-prefix no-col)
-    m = re.match(_ERROR_TOKEN + r":", line.lstrip())
-    if m:
-        return None, line.lstrip()[m.end():].strip()
-    return None
+# D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
+# D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
 
 def _count_sorries_from_build_output(raw_output) -> int:
@@ -377,6 +352,11 @@ def _resolve_file_content(state: ProofState, filepath: str,
 # ══════════════════════════════════════════════════════════════════════════════
 # SEARCH AGENT TOOLS — lemma discovery
 # ══════════════════════════════════════════════════════════════════════════════
+
+# ── D9 (#1453): discovered-lemma admission ───────────────────────────────────
+# The decision lives in ``prover/lemma_admission.py`` (what may vouch for a
+# name, and what is said when nothing does); ``add_discovered_lemma`` below is
+# its only caller.
 
 class SearchTools:
     """Tools for SearchAgent: lemma discovery and proof state reading."""
@@ -768,9 +748,63 @@ class SearchTools:
 
     def add_discovered_lemma(self, name: str, statement: str = "",
                              namespace: str = "", relevance: float = 0.5) -> str:
-        """Add a discovered lemma to the shared state."""
-        lemma_id = self._state.add_lemma(name, statement, namespace, relevance)
-        return f"Added lemma: {lemma_id}"
+        """Add a discovered lemma to the shared state.
+
+        D9 (#1453): ``namespace`` is a family label for the reader, never a
+        prefix. On the measured traces the caller passed a bare name
+        (``tendsto_pow_atTop_zero``, ``coopValue``) and ``ProofState.add_lemma``
+        prefixed it with that label, yielding ``Mathlib.Analysis...tendsto_pow_atTop_zero``
+        and ``local.coopValue`` -- names Lean does not have. #30092 stopped
+        that prefix on an already dotted name, not on a bare one, so the
+        label is no longer handed down (``""`` below): the name is stored
+        exactly as passed.
+
+        The name is stored CONFIRMED when the project's sources, Lean's own
+        environment (the exact ``env.constants`` oracle of #31082) or the local
+        Mathlib index declare it. When the exact oracle is present and does not
+        declare the name, the name is REFUSED -- Lean's environment is the only
+        complete source, so its silence refutes. When no oracle exists for this
+        lake (absent, empty or of another key), the name is still stored, with
+        an ``[unconfirmed name ...]`` label and the consulted sources in the
+        result: those sources miss real names (the index keeps no namespace and
+        no Lean core), so refusing on their silence would refuse
+        ``Nat.add_zero``. Only a name that is not a single Lean identifier is
+        refused otherwise, with a JSON error.
+        """
+        decision = admit_discovered_lemma(name, self._filepath)
+        if not decision["admitted"]:
+            if self._trace:
+                self._trace.log(
+                    agent="SearchAgent", role="tool",
+                    content=f"add_discovered_lemma refused {name!r} "
+                            f"({decision['reason']})",
+                    duration_s=0.0, tool_name="add_discovered_lemma",
+                    tool_result="refused",
+                )
+            return json.dumps(refusal_payload(decision), indent=2,
+                              ensure_ascii=False)
+
+        statement_text = statement
+        unconfirmed = decision["source"] == "unconfirmed"
+        if unconfirmed:
+            statement_text = (
+                f"{statement} [unconfirmed name: declared by none of the "
+                f"sources consulted -- get the exact name from search_mathlib "
+                f"or search_via_lsp before using it]")
+        lemma_id = self._state.add_lemma(
+            decision["name"], statement_text, "", relevance)
+        if self._trace:
+            self._trace.log(
+                agent="SearchAgent", role="tool",
+                content=f"add_discovered_lemma admitted {lemma_id} "
+                        f"({decision['source']})",
+                duration_s=0.0, tool_name="add_discovered_lemma",
+                tool_result=decision["source"],
+            )
+        if not unconfirmed:
+            return f"Added lemma: {lemma_id}"
+        return "\n".join([f"Added lemma (UNCONFIRMED): {lemma_id}",
+                          *unconfirmed_notes(decision)])
 
     def file_read_lines(self, start: int, end: int, path: str = "") -> str:
         """Read a specific range of lines from the .lean file (1-based inclusive).
@@ -1576,13 +1610,43 @@ class TacticTools:
             }, ensure_ascii=False)
         return None
 
+    def _preserve_lost_progress(self, content: str, suffix: str = "") -> Path:
+        """Write a lost-progress snapshot OUTSIDE the lake (D13, #1453).
+
+        The veto branch used to keep the non-compiling content in the target
+        file ("Preserving progress, not reverting"). Two consequences, both
+        measured on run traces: the run could end with a file that does not
+        build (the RUNBOOK calls that "should be impossible"), and the content
+        landed in ``_best_content``, which ``compile()``'s regression
+        auto-restore writes BACK to the file -- a delayed corruption.
+
+        The snapshot keeps the agent's work retrievable without holding it in
+        ``_best_content`` (build-verified only) and without a stray ``.lean``
+        module in the lake directory. Callers restore the compile-green
+        content and report this path.
+
+        ``suffix`` tells the two snapshots of one veto apart: the default
+        keeps the rejected edit, ``".entry_state"`` keeps the unverified
+        content that edit started from.
+        """
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        directory = Path(tempfile.gettempdir()) / "prover_lost_progress"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / (f"{Path(self._filepath).stem}_{stamp}_"
+                            f"{self._session_id}{suffix}.lean.txt")
+        path.write_text(content, encoding="utf-8")
+        return path
+
     def _build_check_or_revert(self, original_content: str, operation: str
                                ) -> Optional[Dict]:
         """After writing, run lake build. If it fails, revert and return diagnostics.
 
         Returns None when the build succeeds (caller continues normally).
         Returns a dict with `error` + `errors` + `reverted=True` on failure;
-        the original file content is restored before returning.
+        the original file content is restored before returning -- except on
+        the LOST_PROGRESS veto, which restores the last build-verified
+        content instead and snapshots both the rejected edit and, when it
+        differs, the entry state (``entry_state_path``).
         """
         try:
             from .verifier import get_verifier
@@ -1678,42 +1742,69 @@ class TacticTools:
         # LOST_PROGRESS prevention (2026-05-26, Epic #1453):
         # Before reverting, check if sorry count actually decreased.
         # If the edit reduced sorry count but introduced non-sorry errors,
-        # preserve the progress rather than throwing it away.
+        # keep the progress -- but OUT OF TREE (D13, #1453): the target is
+        # restored to its last build-verified content, so the run never leaves
+        # a non-compiling file behind, and ``_best_content`` (which compile()'s
+        # regression auto-restore writes back, tools.py:2630) stays
+        # build-verified.
         current_content = Path(self._filepath).read_text(encoding="utf-8")
         current_sorry_count = count_real_sorries(current_content)
         original_sorry_count = count_real_sorries(original_content)
         if current_sorry_count < original_sorry_count and non_sorry_errors:
-            # Progress made but with non-sorry errors — log but don't revert.
-            # Update best snapshot if this is an improvement.
-            if current_sorry_count < self._best_sorry_count:
-                self._best_content = current_content
-                self._best_sorry_count = current_sorry_count
+            preserved_path = self._preserve_lost_progress(current_content)
+            if self._last_build_ok_content is not None:
+                restore_content = self._last_build_ok_content
+                restored_from = "last_build_ok"
+            else:
+                restore_content = original_content
+                restored_from = "entry_state"
+            Path(self._filepath).write_text(restore_content, encoding="utf-8")
+            # The entry state is not always the verified content: an edit
+            # accepted with build_check=False since the last verified build
+            # leaves unverified lines on disk. Restoring the verified content
+            # drops them, so keep them retrievable too (review 6213767495).
+            entry_state_path: Optional[Path] = None
+            if original_content != restore_content:
+                entry_state_path = self._preserve_lost_progress(
+                    original_content, suffix=".entry_state")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
                     content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
                              f"{current_sorry_count} but {len(non_sorry_errors)} "
-                             f"non-sorry errors. Preserving progress, not reverting."),
+                             f"non-sorry errors. Progress preserved at "
+                             f"{preserved_path}; file restored to {restored_from}."
+                             + (f" Unverified entry state preserved at "
+                                f"{entry_state_path}."
+                                if entry_state_path is not None else "")),
                     duration_s=0.01,
                     tool_result=str(non_sorry_errors[:3]),
                 )
-            # Return the errors so the agent knows what's broken, but don't revert
-            # #1453 forensic (cycle-98): the veto preserves progress but the build
-            # STILL failed — count it for streak parity with compile() (which
-            # increments on every fail regardless of sorry progress). _best_content
-            # is already saved above, so no progress is lost if the storm guard
-            # fires on the next edit.
+            # #1453 forensic (cycle-98): the veto preserves progress but the
+            # edit's build STILL failed -- count it for streak parity with
+            # compile() (which increments on every fail regardless of sorry
+            # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            return {
+            veto_result = {
                 "error": (
                     f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
                     f"count decreased {original_sorry_count}->{current_sorry_count}. "
-                    f"Progress preserved (not reverted). Fix remaining errors."
+                    f"The file is back to its last compiling state "
+                    f"({restored_from}); your progress is saved at {preserved_path}."
+                    + (f" The unverified content this edit started from is "
+                       f"saved at {entry_state_path}."
+                       if entry_state_path is not None else "")
+                    + " Re-apply it in smaller steps that keep the build green."
                 ),
-                "reverted": False,
+                "reverted": True,
+                "restored_from": restored_from,
                 "sorry_progress": True,
+                "preserved_path": str(preserved_path),
                 "errors": non_sorry_errors[:8],
             }
+            if entry_state_path is not None:
+                veto_result["entry_state_path"] = str(entry_state_path)
+            return veto_result
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
@@ -1768,9 +1859,13 @@ class TacticTools:
         When `build_check=True` (default), runs lake build after writing and
         reverts the file if compilation fails — the prover never operates on
         a broken file.
+
+        La décision (bornes, calcul de la plage, forme des refus et du
+        résultat) vit dans ``replace_lines_policy`` ; cette méthode mesure
+        l'état du monde puis applique la décision (#26364, tranche T7).
         """
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return replace_lines_policy.no_file_configured()
         loop_err = self._check_tool_loop("file_replace_lines", f"{start}:{end}:{new_content[:80]}")
         if loop_err:
             return loop_err
@@ -1780,111 +1875,66 @@ class TacticTools:
 
         # Context boundary: only allow replacing near the target sorry
         if self._sorry_ctx:
-            target = self._sorry_ctx.sorry_line
-            # The range must overlap with [target - boundary, target + boundary]
-            boundary = self._context_boundary * 6  # Wider for range edits (Feature 2: raised from *4)
-            if end < target - boundary or start > target + boundary:
-                return json.dumps({
-                    "error": f"BLOCKED: range {start}-{end} is too far from target sorry at line {target}. "
-                             f"Only modify lines within ±{boundary} of the sorry.",
-                }, ensure_ascii=False)
+            refusal = replace_lines_policy.context_boundary_refusal(
+                start, end, self._sorry_ctx.sorry_line, self._context_boundary)
+            if refusal is not None:
+                return refusal
 
         # Structural boundary guard: prevent replacing across section/end/theorem boundaries
         if not allow_structural:
             try:
                 content_precheck = Path(self._filepath).read_text(encoding="utf-8")
-                lines_precheck = content_precheck.split("\n")
-                _STRUCTURE_KEYWORDS = re.compile(
-                    r'^\s*(theorem|lemma|def|instance|section|end|namespace|open|'
-                    r'variable|abbreviation|structure|class|inductive)\b'
-                )
-                range_size = end - start + 1
-                range_structs = sum(
-                    1 for i in range(start - 1, min(end, len(lines_precheck)))
-                    if _STRUCTURE_KEYWORDS.match(lines_precheck[i])
-                )
-                # Block large ranges crossing structural boundaries
-                if range_structs > 0 and range_size > 3:
-                    struct_lines = [
-                        f"L{i+1}: {lines_precheck[i].strip()[:60]}"
-                        for i in range(start - 1, min(end, len(lines_precheck)))
-                        if _STRUCTURE_KEYWORDS.match(lines_precheck[i])
-                    ]
-                    return json.dumps({
-                        "error": f"BLOCKED: range {start}-{end} contains structural keywords "
-                                 f"(theorem/end/section/def). Use file_replace_sorry() instead "
-                                 f"or set allow_structural=True. Structural lines found:\n"
-                                 + "\n".join(struct_lines),
-                    }, ensure_ascii=False)
+                refusal = replace_lines_policy.structural_boundary_refusal(
+                    content_precheck, start, end)
+                if refusal is not None:
+                    return refusal
             except Exception:
                 pass  # Don't block on pre-check errors
 
         try:
             content = Path(self._filepath).read_text(encoding="utf-8")
-            lines = content.split("\n")
-            old_lines = lines[start - 1:end] if end <= len(lines) else lines[start - 1:]
-            old_text = "\n".join(old_lines)
+            old_lines, old_text = replace_lines_policy.old_range(content, start, end)
 
             # #24545: a range edit that lands on a different sorry than the
             # latched one means the session moved on -- drop the latch so the
             # deadline branch cannot report the previous sorry's proof.
             self.note_edit_target(start)
 
-            new_lines = new_content.split("\n")
-
-            # Comment preservation guard (Cycle 25 ai-01 trace fix):
-            # Detect protected comment markers in old_lines that the agent would
-            # silently strip. Markers indicate human-curated explanations that
-            # must survive proof-block rewrites. If found AND absent from new_content,
-            # prepend them to the replacement to preserve the documentation.
-            _PROTECTED_MARKERS = (
-                "PROOF STRATEGY", "TODO:", "FIXME:", "NOTE:",
-                "KEY LEMMAS", "KEY MATHLIB", "STRATEGY:",
-                "RECOMMENDED SUB-LEMMAS", "CRITICAL ERROR", "CRITICAL RULES",
-            )
-            protected = []
-            for line in old_lines:
-                stripped = line.strip()
-                if not stripped.startswith("--"):
-                    continue
-                for marker in _PROTECTED_MARKERS:
-                    if marker in stripped:
-                        protected.append(line)
-                        break
-            if protected:
-                preserved = [p for p in protected if p.strip() not in new_content]
-                if preserved:
-                    new_lines = preserved + new_lines
-                    if self._trace:
-                        self._trace.log(
-                            agent="TacticTools", role="comment_preservation",
-                            content=f"file_replace_lines: preserved {len(preserved)} protected comment lines "
-                                    f"(markers: PROOF STRATEGY/TODO/FIXME/KEY LEMMAS/...) that the replacement would have stripped",
-                            duration_s=0.0,
-                        )
-
-            lines[start - 1:end if end <= len(lines) else len(lines)] = new_lines
-            new_file_content = "\n".join(lines)
+            # Comment preservation guard (Cycle 25 ai-01 trace fix): the
+            # protected comments of the replaced range are re-inserted at the
+            # head of the replacement when the agent would have stripped them
+            # (human explanations must survive a proof-block rewrite).
+            plan = replace_lines_policy.replacement_plan(
+                content, start, end, new_content, old_lines)
+            new_file_content = plan.new_file_content
+            if plan.preserved:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_preservation",
+                        content=f"file_replace_lines: preserved {len(plan.preserved)} protected comment lines "
+                                f"(markers: PROOF STRATEGY/TODO/FIXME/KEY LEMMAS/...) that the replacement would have stripped",
+                        duration_s=0.0,
+                    )
 
             # File size guard: block full-file rewrites
             size_error = self._check_file_size_guard(new_file_content, "file_replace_lines")
             if size_error:
-                return json.dumps({"error": size_error}, ensure_ascii=False)
+                return replace_lines_policy.size_guard_refusal(size_error)
 
             # Stub guard: reject non-compiling placeholders inside the replacement
             stub_error = self._check_stub_guard(new_content, "file_replace_lines")
             if stub_error:
-                return json.dumps({"error": stub_error,
-                                   "replaced_lines": f"{start}-{end}"},
-                                  ensure_ascii=False)
+                return replace_lines_policy.stub_guard_refusal(stub_error, start, end)
 
             sorry_count = count_real_sorries(new_file_content)
-
-            # Axiom guard: block edits that introduce new `axiom` declarations.
-            # The prover can game sorry_guard by replacing `lemma foo := by sorry`
-            # with `axiom foo` (sorry count drops, build passes, proof lost).
             new_axiom_count = _count_axiom_declarations(new_file_content)
-            if new_axiom_count > self._original_axiom_count:
+
+            # Axiom guard: an edit that introduces a new `axiom` declaration
+            # games the sorry guard (sorry count drops, build passes, proof
+            # lost) -- refuse it.
+            refusal = replace_lines_policy.axiom_guard_refusal(
+                new_axiom_count, self._original_axiom_count, start, end)
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="axiom_guard",
@@ -1892,14 +1942,7 @@ class TacticTools:
                                 f"Replacing sorry with axiom is not a valid proof. REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by axiom guard: {new_axiom_count} axioms > original {self._original_axiom_count}. "
-                             f"Replacing `lemma ... := by sorry` with `axiom ...` is not a valid proof. "
-                             f"Decompose the goal with `have` sub-goals instead.",
-                    "replaced_lines": f"{start}-{end}",
-                    "axiom_count": new_axiom_count,
-                    "original_axiom_count": self._original_axiom_count,
-                }, ensure_ascii=False)
+                return refusal
 
             # Sorry-relocation guard: detect when the prover creates a new
             # lemma/definition containing sorry and calls it to close existing
@@ -1910,9 +1953,10 @@ class TacticTools:
             # 3 existing sorry. 8→6 sorry but 0 real progress.
             if self._original_content and sorry_count < self._original_sorry_count:
                 is_reloc, sorry_defs, called = _check_sorry_relocation(
-                    new_file_content, self._original_content, new_content
-                )
-                if is_reloc:
+                    new_file_content, self._original_content, new_content)
+                refusal = replace_lines_policy.relocation_guard_refusal(
+                    is_reloc, sorry_defs, called, sorry_count, start, end)
+                if refusal is not None:
                     if self._trace:
                         self._trace.log(
                             agent="TacticTools", role="relocation_guard",
@@ -1921,38 +1965,26 @@ class TacticTools:
                                     f"global: {self._original_sorry_count}->{sorry_count}. REVERTING.",
                             duration_s=0.01,
                         )
-                    return json.dumps({
-                        "error": f"BLOCKED by sorry-relocation guard: replacement calls fresh sorry "
-                                 f"definition(s): {called}. These are defined with sorry elsewhere in the file. "
-                                 f"This is sorry relocation, not a proof. "
-                                 f"Prove the sorry inline with real tactics instead of calling another sorry lemma.",
-                        "replaced_lines": f"{start}-{end}",
-                        "global_sorry": sorry_count,
-                        "fresh_sorry_defs": list(sorry_defs),
-                        "called_sorry_defs": list(called),
-                    }, ensure_ascii=False)
+                    return refusal
 
             # Sorry guard: block only if growth EXCEEDS the decomposition
             # budget. Replacing 1 sorry by N sub-sorries that all compile is
             # structural progress (the agent breaks down a hard goal). Block
             # only the runaway case (>budget) which signals the agent is
             # spraying sorries instead of decomposing intentionally.
-            ceiling = self._original_sorry_count + self._decomposition_budget
-            if sorry_count > ceiling:
+            ceiling = replace_lines_policy.sorry_ceiling(
+                self._original_sorry_count, self._decomposition_budget)
+            refusal = replace_lines_policy.sorry_guard_refusal(
+                sorry_count, ceiling, self._original_sorry_count,
+                self._decomposition_budget, start, end)
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="sorry_guard",
                         content=f"BLOCKED file_replace_lines: {sorry_count} > ceiling {ceiling} (orig={self._original_sorry_count}+budget={self._decomposition_budget}). REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by sorry guard: {sorry_count} sorry > ceiling {ceiling}. "
-                             f"You have a {self._decomposition_budget}-sorry decomposition budget on top of the {self._original_sorry_count} originals; you've exhausted it. "
-                             f"Discharge some of the sub-sorries before adding more, or rewrite the replacement to be flatter.",
-                    "replaced_lines": f"{start}-{end}",
-                    "sorry_count": sorry_count,
-                    "ceiling": ceiling,
-                }, ensure_ascii=False)
+                return refusal
             if sorry_count > self._original_sorry_count and self._trace:
                 # Visible signal in the trace that decomposition is happening.
                 self._trace.log(
@@ -1982,8 +2014,7 @@ class TacticTools:
             if build_check:
                 build_err = self._build_check_or_revert(content, "file_replace_lines")
                 if build_err is not None:
-                    build_err["replaced_lines"] = f"{start}-{end}"
-                    return json.dumps(build_err, ensure_ascii=False)
+                    return replace_lines_policy.build_failure_result(build_err, start, end)
 
                 # Build verified — safe to update snapshots.
                 self._last_build_ok_content = new_file_content
@@ -2002,14 +2033,9 @@ class TacticTools:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_file_content
 
-            return json.dumps({
-                "replaced_lines": f"{start}-{end}",
-                "old_text_preview": old_text[:200],
-                "new_sorry_count": sorry_count,
-                "best_sorry_count": self._best_sorry_count,
-                "build_check": "passed" if build_check else "skipped",
-                "snapshot_updated": build_check,
-            }, ensure_ascii=False)
+            return replace_lines_policy.success_result(
+                start, end, old_text, sorry_count, self._best_sorry_count,
+                build_check)
         except Exception as e:
             # Mid-edit exception: revert to the sandbox snapshot so the
             # file is not left in a partial-write state (e.g. sorry count
@@ -2021,7 +2047,7 @@ class TacticTools:
                 self._revert_to_sandbox_if_active(content)
             except Exception:
                 pass
-            return json.dumps({"error": str(e)})
+            return replace_lines_policy.unexpected_failure(str(e))
 
     def file_insert_lines(self, after_line: int, content: str,
                           path: str = "", build_check: bool = True) -> str:
@@ -2161,7 +2187,7 @@ class TacticTools:
         like `exact _` immediately and gives the agent a fresh diagnostic.
         """
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return replace_sorry_policy.no_file_configured()
         loop_err = self._check_tool_loop("file_replace_sorry", f"{sorry_line}:{replacement[:80]}")
         if loop_err:
             return loop_err
@@ -2171,35 +2197,30 @@ class TacticTools:
         try:
             # Context boundary: only allow replacing the target sorry
             if self._sorry_ctx:
-                target = self._sorry_ctx.sorry_line
-                if abs(sorry_line - target) > self._context_boundary:
-                    return json.dumps({
-                        "error": f"BLOCKED: line {sorry_line} is too far from target sorry at line {target}. "
-                                 f"Only modify lines within ±{self._context_boundary} of the sorry.",
-                    }, ensure_ascii=False)
+                refusal = replace_sorry_policy.context_boundary_refusal(
+                    sorry_line, self._sorry_ctx.sorry_line, self._context_boundary)
+                if refusal is not None:
+                    return refusal
 
             content = Path(self._filepath).read_text(encoding="utf-8")
             lines = content.split("\n")
 
-            if sorry_line < 1 or sorry_line > len(lines):
-                return json.dumps({"error": f"Line {sorry_line} out of range"})
+            refusal = replace_sorry_policy.line_out_of_range_refusal(
+                sorry_line, len(lines))
+            if refusal is not None:
+                return refusal
 
             sorry_text = lines[sorry_line - 1]
             if "sorry" not in sorry_text:
                 # P5 fix: search nearby for the actual sorry (line numbers shift)
-                candidates = []
-                for i, line in enumerate(lines):
-                    if "sorry" in line:
-                        candidates.append((abs(i + 1 - sorry_line), i + 1))
-                if candidates:
-                    candidates.sort()
-                    actual_line = candidates[0][1]
-                    sorry_line = actual_line
-                    sorry_text = lines[sorry_line - 1]
-                else:
-                    return json.dumps({"error": f"Line {sorry_line} doesn't contain 'sorry' and no sorry found nearby: {sorry_text[:80]}"})
+                actual_line = replace_sorry_policy.nearest_sorry_line(lines, sorry_line)
+                if actual_line is None:
+                    return replace_sorry_policy.no_sorry_nearby_refusal(
+                        sorry_line, sorry_text)
+                sorry_line = actual_line
+                sorry_text = lines[sorry_line - 1]
 
-            indent = len(sorry_text) - len(sorry_text.lstrip())
+            indent = replace_sorry_policy.indentation_of(sorry_text)
 
             # #24545: the session may move on to another sorry. If the latch
             # belongs to a DIFFERENT line, drop it now -- the deadline branch
@@ -2224,78 +2245,42 @@ class TacticTools:
                                  f"decision, not a proof (#12658)."),
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": (f"BLOCKED by def-body guard: the sorry at line "
-                              f"{sorry_line} IS the body of a definition "
-                              f"(def/abbrev/instance/structure/inductive/"
-                              f"class, after its ':='). Filling a definition "
-                              f"body is a design decision, not a proof — a "
-                              f"human must decide what the object IS (#12658)."),
-                    "replaced": sorry_text.strip(),
-                }, ensure_ascii=False)
+                return replace_sorry_policy.def_body_guard_refusal(
+                    sorry_line, sorry_text)
 
             # Preserve relative indentation: find min indent in replacement,
             # strip it, then re-base to the sorry line's indent level.
-            raw_lines = replacement.rstrip().split("\n")
-            # Find minimum indentation among non-empty lines
-            non_empty = [l for l in raw_lines if l.strip()]
-            min_indent = min((len(l) - len(l.lstrip()) for l in non_empty), default=0)
-
-            replacement_lines = []
-            for line in raw_lines:
-                if line.strip():
-                    # Remove the original base indent, add the sorry's indent
-                    relative_indent = len(line) - len(line.lstrip()) - min_indent
-                    new_indent = " " * (indent + max(0, relative_indent))
-                    replacement_lines.append(new_indent + line.strip())
-                # Skip blank lines within replacement
+            replacement_lines = replace_sorry_policy.rebase_replacement(
+                replacement, indent)
 
             old_line = lines[sorry_line - 1]
-            inline_decl = re.match(
-                r"^(\s*(?:theorem|lemma)\s+[^\n]*?\s*:=\s*)(?:by\s+)?sorry\s*(?:--.*)?$",
-                old_line,
-            )
-            if inline_decl:
-                if not replacement_lines or re.match(
-                    r"(?:theorem|lemma|def|abbrev|instance|axiom)\b",
-                    replacement_lines[0].lstrip(),
-                ):
-                    return json.dumps({
-                        "error": "BLOCKED: replace the inline sorry with proof tactics, not a declaration",
-                        "replaced": old_line.strip(),
-                    }, ensure_ascii=False)
-                if replacement_lines[0] == "by":
-                    replacement_lines = replacement_lines[1:]
-                elif replacement_lines[0].startswith("by "):
-                    replacement_lines[0] = replacement_lines[0][3:]
-                if not replacement_lines:
-                    return json.dumps({"error": "BLOCKED: inline sorry requires proof tactics"})
-                body_indent = min(len(line) - len(line.lstrip()) for line in replacement_lines)
-                proof_indent = " " * (indent + 2)
-                replacement_lines = [
-                    inline_decl.group(1).rstrip() + " by",
-                    *(proof_indent + line[body_indent:] for line in replacement_lines),
-                ]
-            lines[sorry_line - 1:sorry_line] = replacement_lines
-            new_content = "\n".join(lines)
+            plan = replace_sorry_policy.inline_declaration_plan(
+                old_line, replacement_lines, indent)
+            if plan.refusal is not None:
+                return plan.refusal
+            replacement_lines = list(plan.replacement_lines)
+
+            new_content = replace_sorry_policy.spliced_content(
+                content, sorry_line, replacement_lines)
 
             # File size guard: block full-file rewrites
             size_error = self._check_file_size_guard(new_content, "file_replace_sorry")
             if size_error:
-                return json.dumps({"error": size_error}, ensure_ascii=False)
+                return replace_sorry_policy.size_guard_refusal(size_error)
 
             # Stub guard: reject `exact _`, `admit`, bare `_`, ... before writing.
             stub_error = self._check_stub_guard(replacement, "file_replace_sorry")
             if stub_error:
-                return json.dumps({"error": stub_error,
-                                   "replaced": old_line.strip()},
-                                  ensure_ascii=False)
+                return replace_sorry_policy.stub_guard_refusal(
+                    stub_error, old_line.strip())
 
             sorry_count = count_real_sorries(new_content)
 
             # Axiom guard: block edits that introduce new `axiom` declarations.
             new_axiom_count = _count_axiom_declarations(new_content)
-            if new_axiom_count > self._original_axiom_count:
+            refusal = replace_sorry_policy.axiom_guard_refusal(
+                new_axiom_count, self._original_axiom_count, old_line.strip())
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="axiom_guard",
@@ -2303,21 +2288,16 @@ class TacticTools:
                                 f"Replacing sorry with axiom is not a valid proof. REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by axiom guard: {new_axiom_count} axioms > original {self._original_axiom_count}. "
-                             f"Replacing `lemma ... := by sorry` with `axiom ...` is not a valid proof. "
-                             f"Decompose the goal with `have` sub-goals instead.",
-                    "replaced": old_line.strip(),
-                    "axiom_count": new_axiom_count,
-                    "original_axiom_count": self._original_axiom_count,
-                }, ensure_ascii=False)
+                return refusal
 
             # Sorry-relocation guard (same as file_replace_lines).
             if self._original_content and sorry_count < self._original_sorry_count:
                 is_reloc, sorry_defs, called = _check_sorry_relocation(
                     new_content, self._original_content, replacement
                 )
-                if is_reloc:
+                refusal = replace_sorry_policy.relocation_guard_refusal(
+                    is_reloc, sorry_defs, called, sorry_count, old_line.strip())
+                if refusal is not None:
                     if self._trace:
                         self._trace.log(
                             agent="TacticTools", role="relocation_guard",
@@ -2326,35 +2306,23 @@ class TacticTools:
                                     f"global: {self._original_sorry_count}->{sorry_count}. REVERTING.",
                             duration_s=0.01,
                         )
-                    return json.dumps({
-                        "error": f"BLOCKED by sorry-relocation guard: replacement calls fresh sorry "
-                                 f"definition(s): {called}. Sorry relocation is not a proof. "
-                                 f"Prove the sorry inline with real tactics.",
-                        "replaced": old_line.strip(),
-                        "global_sorry": sorry_count,
-                        "fresh_sorry_defs": list(sorry_defs),
-                        "called_sorry_defs": list(called),
-                    }, ensure_ascii=False)
+                    return refusal
 
             # Sorry guard: same semantics as file_replace_lines. Allow up to
             # `_decomposition_budget` extra sorries on top of the original
             # count (decomposition into sub-goals is structural progress).
             ceiling = self._original_sorry_count + self._decomposition_budget
-            if sorry_count > ceiling:
+            refusal = replace_sorry_policy.sorry_guard_refusal(
+                sorry_count, ceiling, self._original_sorry_count,
+                self._decomposition_budget, old_line.strip())
+            if refusal is not None:
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="sorry_guard",
                         content=f"BLOCKED file_replace_sorry: {sorry_count} > ceiling {ceiling} (orig={self._original_sorry_count}+budget={self._decomposition_budget}). REVERTING.",
                         duration_s=0.01,
                     )
-                return json.dumps({
-                    "error": f"BLOCKED by sorry guard: {sorry_count} sorry > ceiling {ceiling}. "
-                             f"You have a {self._decomposition_budget}-sorry decomposition budget on top of the {self._original_sorry_count} originals; you've exhausted it. "
-                             f"Discharge some sub-sorries before adding more.",
-                    "replaced": old_line.strip(),
-                    "sorry_count": sorry_count,
-                    "ceiling": ceiling,
-                }, ensure_ascii=False)
+                return refusal
             if sorry_count > self._original_sorry_count and self._trace:
                 self._trace.log(
                     agent="TacticTools", role="decomposition_progress",
@@ -2380,8 +2348,8 @@ class TacticTools:
             if build_check:
                 build_err = self._build_check_or_revert(content, "file_replace_sorry")
                 if build_err is not None:
-                    build_err["replaced"] = old_line.strip()
-                    return json.dumps(build_err, ensure_ascii=False)
+                    return replace_sorry_policy.build_failure_result(
+                        build_err, old_line.strip())
 
                 self._last_build_ok_content = new_content
                 self._last_build_ok_sorry_count = sorry_count
@@ -2392,14 +2360,9 @@ class TacticTools:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_content
 
-            return json.dumps({
-                "replaced": old_line.strip(),
-                "new_lines": len(replacement_lines),
-                "new_sorry_count": sorry_count,
-                "best_sorry_count": self._best_sorry_count,
-                "build_check": "passed" if build_check else "skipped",
-                "snapshot_updated": build_check,
-            }, ensure_ascii=False)
+            return replace_sorry_policy.success_result(
+                old_line.strip(), len(replacement_lines), sorry_count,
+                self._best_sorry_count, build_check)
         except Exception as e:
             # Mid-edit exception: see file_replace_lines for rationale.
             # ``content`` is the pre-edit file read at the top of the
@@ -2411,7 +2374,7 @@ class TacticTools:
                 self._revert_to_sandbox_if_active(content)
             except Exception:
                 pass
-            return json.dumps({"error": str(e)})
+            return replace_sorry_policy.unexpected_failure(str(e))
 
     def _quick_build_check(self) -> bool:
         """Quick build check using the shared verifier.
@@ -2500,13 +2463,19 @@ class TacticTools:
         Level 2: sorry count decreased or stable (no regression)
         Level 3 (optional): #print axioms reveals no unexpected axioms
 
+        La DECISION (verdict a trois niveaux, forme du payload, messages de
+        stagnation et de trace) vit dans ``compile_policy`` (#26364, tranche
+        T7) ; cette methode reste l'organe : elle mesure l'etat du monde
+        (projet Lake, fichier cible, verificateur, horloge) puis applique la
+        decision.
+
         Args:
             check_axioms: If True, run Level 3 axiom check after successful build
             force: Recompile même à contenu identique pour une vérification indépendante.
         """
         from .verifier import get_verifier
         if not self._filepath:
-            return json.dumps({"error": "No file configured"})
+            return compile_policy.no_file_configured()
 
         project_dir, _module = resolve_lake_module(self._filepath)
         start = time.time()
@@ -2534,13 +2503,14 @@ class TacticTools:
             ).hexdigest()
         except OSError:
             _target_sha = None
-        _content_unchanged = (
-            _target_sha is not None
-            and getattr(self, "_last_compile_sha", None) == _target_sha
-            and not getattr(self, "_last_compile_timed_out", False)
+        _content_unchanged = compile_policy.content_unchanged(
+            _target_sha,
+            getattr(self, "_last_compile_sha", None),
+            getattr(self, "_last_compile_timed_out", False),
         )
         result = verifier.verify_project_file(
-            relative_path, force=(force or not _content_unchanged)
+            relative_path,
+            force=compile_policy.should_force_compile(force, _content_unchanged),
         )
         if _target_sha is not None:
             self._last_compile_sha = _target_sha
@@ -2581,7 +2551,8 @@ class TacticTools:
         content = Path(self._filepath).read_text(encoding="utf-8")
         text_sorry_count = count_real_sorries(content)
         build_sorry_count = _count_sorries_from_build_output(raw_output)
-        sorry_count = max(text_sorry_count, build_sorry_count)
+        sorry_count = compile_policy.sorry_count_of(
+            text_sorry_count, build_sorry_count)
         # Grain (b1) #6790 (ai-01 msg-20260716T110247): implicit_sorry counts
         # the sorries Lake's warnings surface that the text scan missed
         # (implicit sorry from apply?/exact?/solve_by_elim). On a FAILED build
@@ -2591,11 +2562,13 @@ class TacticTools:
         # when the build did not pass, else max(0, build - text). The reported
         # sorry_count = max(text, build) above is already conservative-correct
         # and is unaffected, so this only fixes the cosmetic negative.
-        implicit_sorry = 0 if not success else max(0, build_sorry_count - text_sorry_count)
+        implicit_sorry = compile_policy.implicit_sorry_count(
+            text_sorry_count, build_sorry_count, success)
 
-        sorry_delta = self._original_sorry_count - sorry_count
+        sorry_delta = compile_policy.sorry_delta(
+            self._original_sorry_count, sorry_count)
         level_1 = success
-        level_2 = sorry_delta >= 0
+        level_2 = compile_policy.level_2_sorry(sorry_delta)
         level_3 = None
 
         # P2 (#1453): Delta0-compile stagnation guard. A successful build that
@@ -2619,39 +2592,32 @@ class TacticTools:
             # premature stop on the next fail (which is normal provider flakiness).
             self._consecutive_compile_fail = 0
             self._record_sorry_count(sorry_count)
-            stagnation = self._consecutive_delta0 >= self._stagnation_threshold
+            stagnation = compile_policy.is_stagnation(
+                self._consecutive_delta0, self._stagnation_threshold)
             # P3 (#1453 forensic): oscillation detection. When sorry count
             # regresses above the session minimum for N consecutive compiles,
             # emit a directive and auto-restore best_content. Forensic: 10
             # traces show oscillation (e.g. 5->3->6->5), burning ~300s each.
-            regression = self._consecutive_regressions >= self._regression_cap
-            if regression and self._best_content and sorry_count > self._best_sorry_count:
+            regression = compile_policy.is_regression(
+                self._consecutive_regressions, self._regression_cap)
+            if compile_policy.should_restore_best(
+                    regression, bool(self._best_content),
+                    sorry_count, self._best_sorry_count):
                 # Auto-restore the best known state to break the oscillation
                 Path(self._filepath).write_text(self._best_content, encoding="utf-8")
                 restored_sorry = self._best_sorry_count
-                directive = (
-                    f"REGRESSION: sorry oscillated to {sorry_count} (session min "
-                    f"{self._min_compile_sorry_count}). Auto-restored best snapshot "
-                    f"({restored_sorry} sorry). Do NOT re-introduce the regressed "
-                    f"edit — try a different decomposition or tactic."
-                )
+                directive = compile_policy.regression_directive(
+                    sorry_count, self._min_compile_sorry_count, restored_sorry)
                 if self._trace:
                     self._trace.log(
                         agent="TacticTools", role="regression_restore",
-                        content=(f"P3 REGRESSION auto-restore: {sorry_count} -> "
-                                 f"{restored_sorry} sorry (cap={self._regression_cap})"),
+                        content=compile_policy.regression_restore_content(
+                            sorry_count, restored_sorry, self._regression_cap),
                         duration_s=0.01,
                     )
             elif stagnation:
-                directive = (
-                    f"STAGNATION: {self._consecutive_delta0} consecutive successful "
-                    f"compiles without lowering sorry_count (still {sorry_count}). "
-                    f"Repeating the same class of edit will not progress. CHANGE "
-                    f"STRATEGY NOW: probe the goal state at the sorry "
-                    f"(compile_probe_goal), decompose the goal differently, search "
-                    f"reference_docs for a lemma, or request Director guidance. Do "
-                    f"NOT submit another minor variant."
-                )
+                directive = compile_policy.stagnation_directive(
+                    self._consecutive_delta0, sorry_count)
         else:
             # P4 (#1453 forensic, c.317b): BUILD-FAIL stagnation. The P2 guard
             # above only fires on *successful* compiles that don't make progress.
@@ -2664,90 +2630,66 @@ class TacticTools:
             # Mirror B2_RETROSPECTIVE.md B2c _cumulative_fails pattern (multi-agent
             # path) for the autonomous path. Threshold 12 ≈ 18 min of stuck signal.
             self._consecutive_compile_fail += 1
-            buildfail_stagnation = (
-                self._consecutive_compile_fail >= self._fail_streak_threshold
-            )
+            buildfail_stagnation = compile_policy.is_buildfail_stagnation(
+                self._consecutive_compile_fail, self._fail_streak_threshold)
             if buildfail_stagnation:
-                directive = (
-                    f"BUILD-FAIL STAGNATION: {self._consecutive_compile_fail} "
-                    f"consecutive compile() failures without a single successful "
-                    f"build (hardcap={self._fail_streak_threshold}). The provider "
-                    f"is stuck on edits that break the build — likely a syntax "
-                    f"or tactic misuse, not a proof gap. STOP editing the file, "
-                    f"revert to the last build-OK content if available, and "
-                    f"either request Director guidance or yield to free the "
-                    f"iteration budget."
-                )
+                directive = compile_policy.buildfail_directive(
+                    self._consecutive_compile_fail, self._fail_streak_threshold)
 
         if check_axioms and success:
-            module_name = relative_path.replace("/", ".").replace("\\", ".")
-            if module_name.endswith(".lean"):
-                module_name = module_name[:-5]
+            module_name = compile_policy.module_name_of(relative_path)
             axiom_result = verifier.check_axioms(module_name)
             level_3 = axiom_result.get("success", False)
             if self._trace and axiom_result.get("forbidden"):
                 self._trace.log(
                     agent="TacticAgent", role="axiom_check",
-                    content=f"FORBIDDEN axioms: {axiom_result['forbidden']}",
+                    content=compile_policy.forbidden_axioms_content(
+                        axiom_result["forbidden"]),
                     duration_s=0, tool_name="compile",
                 )
 
-        overall = level_1 and level_2 and (level_3 if level_3 is not None else True)
+        verdict = compile_policy.CompileVerdict(
+            level_1=level_1,
+            level_2=level_2,
+            level_3=level_3,
+            sorry_count=sorry_count,
+            text_sorry_count=text_sorry_count,
+            implicit_sorry_count=implicit_sorry,
+            sorry_delta=sorry_delta,
+            original_sorry_count=self._original_sorry_count,
+            consecutive_delta0=self._consecutive_delta0,
+            stagnation=stagnation,
+            regression=regression,
+            consecutive_regressions=self._consecutive_regressions,
+            consecutive_compile_fail=self._consecutive_compile_fail,
+            buildfail_stagnation=buildfail_stagnation,
+            directive=directive,
+            errors=errors,
+            duration_s=duration,
+            cached=cached,
+            raw_output=raw_output,
+            wall_clock_timeout=wall_clock_timeout,
+            timeout_s=timeout_s,
+            organ_refused=bool(result.get("organ_refused", False)),
+            organ_refused_reason=result.get("organ_refused_reason"),
+        )
 
         if self._trace:
-            _tags = []
-            if stagnation:
-                _tags.append("STAGNATION")
-            if regression:
-                _tags.append(f"REGRESSION({self._consecutive_regressions})")
-            if buildfail_stagnation:
-                _tags.append(f"BUILD-FAIL-STAGNATION({self._consecutive_compile_fail})")
-            elif self._consecutive_compile_fail > 0:
-                # Annotate non-zero BUILD-FAIL streak even when not yet at threshold
-                _tags.append(f"failstreak={self._consecutive_compile_fail}")
-            _tag_str = " ".join(_tags)
+            _tags = compile_policy.compile_tags(
+                stagnation=stagnation,
+                regression=regression,
+                consecutive_regressions=self._consecutive_regressions,
+                buildfail_stagnation=buildfail_stagnation,
+                consecutive_compile_fail=self._consecutive_compile_fail,
+            )
             self._trace.log(
                 agent="TacticAgent", role="compile",
-                content=f"compile: L1={level_1} L2={level_2}(Δ{sorry_delta}) L3={level_3} "
-                        f"| {sorry_count} sorry (text={text_sorry_count},implicit={implicit_sorry}) "
-                        f"| Δ0streak={self._consecutive_delta0}"
-                        f"{' ' + _tag_str if _tag_str else ''} "
-                        f"| {'CACHED' if cached else 'fresh'}",
+                content=compile_policy.compile_trace_content(verdict, _tags),
                 duration_s=duration, tool_name="compile",
                 tool_result=raw_output[:500],
             )
 
-        return json.dumps({
-            "success": overall,
-            "level_1_build": level_1,
-            "level_2_sorry": level_2,
-            "level_3_axioms": level_3,
-            "sorry_count": sorry_count,
-            "text_sorry_count": text_sorry_count,
-            "implicit_sorry_count": implicit_sorry,
-            "sorry_delta": sorry_delta,
-            "original_sorry_count": self._original_sorry_count,
-            "consecutive_delta0": self._consecutive_delta0,
-            "stagnation": stagnation,
-            "regression": regression,
-            "consecutive_regressions": self._consecutive_regressions,
-            "consecutive_compile_fail": self._consecutive_compile_fail,  # P4 (c.317b)
-            "buildfail_stagnation": buildfail_stagnation,  # P4 (c.317b)
-            "directive": directive,
-            "error_count": len(errors), "errors": errors[:10],
-            "compile_time_s": round(duration, 1),
-            "cached": cached,
-            "raw_output_preview": raw_output[:500],
-            # #18432: wall-clock exhaustion is the ABSENCE of a compile
-            # verdict. ``success``/``level_1_build`` stay False, but the
-            # parsed ``error_count`` is 0 — consumers MUST distinguish
-            # "timed out, unknown" from "0 errors, clean" via this marker,
-            # never via error_count alone.
-            "wall_clock_timeout": wall_clock_timeout,
-            "timeout_s": timeout_s,
-            "organ_refused": bool(result.get("organ_refused", False)),
-            "organ_refused_reason": result.get("organ_refused_reason"),
-        }, ensure_ascii=False)
+        return compile_policy.compile_payload(verdict)
 
     def verify_sorry_replacement(self, tactic: str) -> str:
         """Verify a tactic as sorry replacement in the actual .lean file."""

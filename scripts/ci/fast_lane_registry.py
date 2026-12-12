@@ -53,6 +53,44 @@ LIVE_READ_WILDCARD = "MyIA.AI.Notebooks/**/*.ipynb"
 RUST_CONFORMANCE_TOOL = (
     REPO_ROOT / "scripts" / "notebook_tools" / "check_rust_conformance.py")
 
+LIVE_READ_TOOL = (
+    REPO_ROOT / "scripts" / "notebook_tools" / "check_live_read_freshness.py")
+
+
+def _charger_outil_live_read(tool: Path | None = None):
+    """Charge l'organe live-read PAR SON CHEMIN (patron #22041).
+
+    Le job n'a que `scripts/ci` dans son `sys.path` : un `from
+    check_live_read_freshness import load_registry` y echoue, l'`ImportError`
+    est attrape par l'appelant, et le garde retombe alors sur le motif large
+    `MyIA.AI.Notebooks/**/*.ipynb` -- qui ne selectionne AUCUNE des 22 sources
+    `.lean` du registre. Le vecteur du bug fondateur #22001 revenait par la
+    porte du chargement (mesure Hermes du 06/12, log du job `146230081784`).
+
+    L'organe importe un FRERE (`execution_signature`) : son dossier doit donc
+    etre dans le `sys.path` PENDANT le chargement. Il n'y reste pas apres :
+    le `sys.path` du job est restaure a l'identique (meme mecanisme que
+    `rust_conformance_guard_paths`).
+    """
+    import importlib.util
+
+    chemin = Path(tool) if tool is not None else LIVE_READ_TOOL
+    spec = importlib.util.spec_from_file_location("check_live_read_freshness", chemin)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"organe live-read non chargeable : {chemin}")
+    module = importlib.util.module_from_spec(spec)
+    dossier = str(chemin.parent)
+    ajoute = dossier not in sys.path
+    if ajoute:
+        sys.path.insert(0, dossier)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        if ajoute:
+            sys.path.remove(dossier)
+    return module
+
+
 def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
     """Chemins des fichiers LUS par les cellules live-read, d'apres le registre.
 
@@ -75,8 +113,9 @@ def live_read_source_paths(registry_path: Path | None = None) -> list[str]:
     """
     path = Path(registry_path) if registry_path is not None else LIVE_READ_REGISTRY
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+        load_registry = _charger_outil_live_read().load_registry
+        data = load_registry(path)
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
         raise RuntimeError(f"registre live-read illisible : {path} ({exc})") from exc
     sources: list[str] = []
     for cell in data.get("cells", []):
@@ -146,6 +185,53 @@ def rust_conformance_guard_paths(tool: Path | None = None) -> list[str]:
               f"garde selectionne sur {LIVE_READ_WILDCARD} (#29269, patron #22041).",
               file=sys.stderr)
         return [LIVE_READ_WILDCARD]
+
+CURRICULUM_TAXONOMY_DIR = REPO_ROOT / "docs" / "curriculum" / "taxonomy"
+
+
+def curriculum_covered_notebook_paths(
+    taxonomy_dir: Path | None = None,
+) -> list[str]:
+    """`paths` du garde des trous d'introduction : les carnets COUVERTS (#31419).
+
+    Le critere de sortie de #31419 est que le check advisory tourne sur les
+    PRs qui touchent un carnet couvert par une taxonomie. La liste est donc
+    DERIVEE de la taxonomie, jamais recopiee : une taxonomie ajoutee plus
+    tard couvre ses carnets sans que le registre soit reedite, et un carnet
+    qui sort de la taxonomie cesse de declencher le garde.
+
+    Un carnet est couvert s'il est DECLARE par la taxonomie (`notebooks`) ou
+    s'il est CITE par un de ses concepts (`citations`) -- les deux listes
+    sont dans le meme fichier, et la seconde est la plus large.
+
+    Panne (dossier absent, JSON illisible) : on retombe sur le motif large
+    `MyIA.AI.Notebooks/**/*.ipynb`, SUPERSET des chemins declares -- le
+    garde reste selectionne et son propre argv rend le rouge (patron #22041).
+    """
+    path = Path(taxonomy_dir) if taxonomy_dir is not None else CURRICULUM_TAXONOMY_DIR
+    notebooks: set[str] = set()
+    try:
+        if not path.is_dir():
+            raise RuntimeError(f"dossier de taxonomie absent : {path}")
+        for fichier in sorted(path.glob("*.json")):
+            if fichier.name == "schema.json":
+                continue
+            data = json.loads(fichier.read_text(encoding="utf-8"))
+            for notebook in data.get("notebooks") or []:
+                nb = (notebook or "").replace("\\", "/")
+                if nb:
+                    notebooks.add(nb)
+            for concept in data.get("concepts") or []:
+                for citation in concept.get("citations") or []:
+                    nb = (citation.get("notebook") or "").replace("\\", "/")
+                    if nb:
+                        notebooks.add(nb)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"[fast-lane] taxonomie inexploitable ({exc}) -- garde "
+              f"selectionne sur {LIVE_READ_WILDCARD} (#31419, patron #22041).",
+              file=sys.stderr)
+        return [LIVE_READ_WILDCARD]
+    return sorted(notebooks)
 
 @dataclass(frozen=True)
 class Guard:
@@ -407,6 +493,8 @@ def _resolve_paths(items, rel):
             out.extend(live_read_guard_paths())
         elif item == "$rust_conformance_twin_paths":
             out.extend(rust_conformance_guard_paths())
+        elif item == "$curriculum_covered_notebook_paths":
+            out.extend(curriculum_covered_notebook_paths())
         else:
             out.append(item)
     return out

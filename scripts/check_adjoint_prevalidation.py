@@ -137,8 +137,8 @@ du message vit chez l'emetteur -- jamais de copie locale, #15910).
 
 from __future__ import annotations
 
-import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -175,64 +175,86 @@ if _COORDINATION_DIR not in sys.path:
     sys.path.insert(0, _COORDINATION_DIR)
 from frozen_campaigns import frozen_umbrella_exclusion  # noqa: E402
 
+# La COUCHE DE DECISION de la file (deduplication des demandes, tri
+# oldest-first, nommage des trous, compte par verdict, projections consomme,
+# forme du payload publie) sort dans
+# ``scripts/ci/adjoint_prevalidation_queue.py`` : l'organe ne doit pas
+# grossir (cliquet de taille ``scripts/ci/script_size_ceilings.d/``). Le
+# module ne parle a personne -- ni reseau, ni horloge, ni disque, ni journal :
+# l'organe garde la lecture, le module garde la decision.
+try:
+    import adjoint_prevalidation_queue
+except ImportError:  # meme shim que pr_perimeter_assertion (tests hors scripts/ci/)
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci")
+    )
+    import adjoint_prevalidation_queue  # type: ignore[no-redef]
+
+# La COUCHE DE DECISION de la CLASSIFICATION d'un instantane sort dans
+# ``scripts/ci/adjoint_prevalidation_classify.py`` : c'est elle qui decide
+# du VERDICT d'UNE PR pour la file (READY, BLOCKED, STALE, DWELL_PENDING,
+# REVIEW_READY), de la CAUSE de chaque refus et de la FORME de l'entree
+# publiee. Le module ne parle a personne -- ni reseau, ni horloge, ni
+# disque, ni journal : il DECIDE, l'organe LIT. Les collaborateurs de
+# l'organe (evaluation du dossier, derivation du verdict, rejeu B.0, veto
+# de campagne gelee, identite de l'auteur) lui sont INJECTES en parametre :
+# ils ne bougent pas, ils ne sont pas reecrits.
+try:
+    import adjoint_prevalidation_classify
+except ImportError:  # meme shim que ci-dessus (tests hors scripts/ci/)
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci")
+    )
+    import adjoint_prevalidation_classify  # type: ignore[no-redef]
+
+# La COUCHE DE DECISION de la VALIDATION d'un dossier sort dans
+# ``scripts/ci/adjoint_prevalidation_dossier.py`` : c'est elle qui decide si
+# UN dossier -- pose par une lane tierce -- atteste valablement l'etat VIVANT
+# d'une PR, et qui rend la LISTE des refus, dans l'ordre. Le module ne parle a
+# personne -- ni reseau, ni horloge, ni disque, ni journal : il DECIDE, l'organe
+# LIT. Les collaborateurs de l'organe (les empreintes des surfaces, le compte
+# des reviews attestees, les auteurs de dossier acceptes) lui sont INJECTES en
+# parametre : ils ne bougent pas, ils ne sont pas reecrits.
+try:
+    import adjoint_prevalidation_dossier
+except ImportError:  # meme shim que ci-dessus (tests hors scripts/ci/)
+    sys.path.insert(
+        0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci")
+    )
+    import adjoint_prevalidation_dossier  # type: ignore[no-redef]
+
+# La surface de l'organe ne change pas : chaque symbole ci-dessous est RELU
+# depuis le module -- une seule definition, deux consommateurs (l'organe et
+# ses consommateurs : la couche CLI, la file, les gates voisins). Jamais une
+# recopie : une copie divergerait en silence au premier changement de lane.
+Dossier = adjoint_prevalidation_dossier.Dossier
+QUALIFYING_LANES = adjoint_prevalidation_dossier.QUALIFYING_LANES
+LANE_TOKEN = adjoint_prevalidation_dossier.LANE_TOKEN
+GRAIN_LANE_RE = adjoint_prevalidation_dossier.GRAIN_LANE_RE
+SHARED_GITHUB_LOGIN = adjoint_prevalidation_dossier.SHARED_GITHUB_LOGIN
+CANONICAL_VERDICTS = adjoint_prevalidation_dossier.CANONICAL_VERDICTS
+CANONICAL_BASE = adjoint_prevalidation_dossier.CANONICAL_BASE
+BLOCKING_FIELDS = adjoint_prevalidation_dossier.BLOCKING_FIELDS
+GREEN_CONCLUSIONS = adjoint_prevalidation_dossier.GREEN_CONCLUSIONS
+REQUIRED_CHECK_NAMES = adjoint_prevalidation_dossier.REQUIRED_CHECK_NAMES
+SHA_RE = adjoint_prevalidation_dossier.SHA_RE
+VERDICT_ORGAN_FIELDS = adjoint_prevalidation_dossier.VERDICT_ORGAN_FIELDS
+ORGAN_NAME = adjoint_prevalidation_dossier.ORGAN_NAME
+INTEGER_FIELDS = adjoint_prevalidation_dossier.INTEGER_FIELDS
+check_claim_contradictions = adjoint_prevalidation_dossier.check_claim_contradictions
+latest_wins_check_runs = adjoint_prevalidation_dossier.latest_wins_check_runs
+carrying_lane = adjoint_prevalidation_dossier.carrying_lane
+is_out_of_fleet = adjoint_prevalidation_dossier.is_out_of_fleet
+dossier_self_consistency_errors = (
+    adjoint_prevalidation_dossier.dossier_self_consistency_errors
+)
+base_ref_error = adjoint_prevalidation_dossier.base_ref_error
+blocking_fields = adjoint_prevalidation_dossier.blocking_fields
+
 REPO = "jsboige/CoursIA"
 # The adjoint remains the canonical emitter: `--template` renders its lane, and
 # it is the lane the coordinator nudges first. It is no longer the only one.
 ADJOINT_LANE = "myia-po-2025:CoursIA-2"
-# A dossier is an act of third-party verification. Any cluster lane may emit one
-# for a pull request it does not carry. The set is explicit so that an unknown or
-# malformed lane string fails closed rather than passing as "some lane".
-QUALIFYING_LANES = frozenset({
-    "myia-ai-01:CoursIA",
-    # Worker lane on the coordinator's machine (clone `D:/CoursIA-2`, opened
-    # 2026-09-30). The machine does not make it the coordinator: it attests
-    # for other lanes like any worker, never for its own pull requests.
-    "myia-ai-01:CoursIA-2",
-    "myia-po-2023:CoursIA",
-    "myia-po-2023:CoursIA-2",
-    "myia-po-2024:CoursIA",
-    "myia-po-2024:CoursIA-2",
-    "myia-po-2025:CoursIA",
-    "myia-po-2025:CoursIA-2",
-    "myia-po-2026:CoursIA",
-    "myia-po-2026:CoursIA-2",
-    # The secretary lane. It carries no pull request of its own -- its whole
-    # function is to emit dossiers for the lanes that do -- so its absence from
-    # this set silenced it entirely: every dossier it filed failed closed as an
-    # unknown lane. Measured 2026-09-21: `CoursIA-3` occurred in zero files
-    # under scripts/ and .claude/ while its dashboard had been written a minute
-    # earlier, and zero [ADJOINT PREFLIGHT] dossiers existed fleet-wide.
-    "myia-po-2026:CoursIA-3",
-    "myia-po-2027:CoursIA",
-    "myia-po-2027:CoursIA-2",
-    # myia-po-2028 replaces myia-po-2026 (hardware failure, 2026-10-09). Its
-    # three lanes were onboarded on 2026-10-20 and CoursIA-3 holds the
-    # secretariat by user mandate. Absent from this set, they could only attest
-    # by signing as the dead machine's lanes, which breaks the one-lane-one-agent
-    # premise of the claim protocol. The myia-po-2026 entries stay so that
-    # dossiers already posted under them keep being read; remove them once no
-    # live dossier carries them.
-    "myia-po-2028:CoursIA",
-    "myia-po-2028:CoursIA-2",
-    "myia-po-2028:CoursIA-3",
-})
-# `Grain: <genre> -- lane <machine:workspace>` in the pull request body names the
-# lane that carries the work. The canonical reader is `grain_tag.extract_lane`,
-# the one `scripts/check_lane_claim.py` uses; the patterns below are `findall`
-# variants of it, kept because the consumers need EVERY marker of a body, not
-# just the first.
-#
-# #15864 (4th variant of the self-block class) -- a sentence period is admitted
-# by the token class (hostnames need it), so `lane myia-po-2023:CoursIA-2.` used
-# to be captured as the lane `myia-po-2023:CoursIA-2.` -- a lane no cluster lane
-# matches. A token can no longer END on a period; periods INSIDE it survive
-# (`Foo.Bar:CoursIA-2` is unchanged), so the constraint only removes prose
-# punctuation. Measured on #14549, 2026-10-09: `delivering_lanes` returned
-# `myia-po-2023:CoursIA-2.`, and a lane named ONLY under the punctuated form is
-# absent from the set -- its own self-attesting dossier then passes the gate.
-LANE_TOKEN = r"[A-Za-z0-9_.-]*[A-Za-z0-9_-]:[A-Za-z0-9_.-]*[A-Za-z0-9_-]"
-GRAIN_LANE_RE = re.compile(r"Grain:[^\n]*?\blane\s+(" + LANE_TOKEN + r")")
-SHARED_GITHUB_LOGIN = "jsboige"
 # The gate's only consumer. Every worker lane signs SHARED_GITHUB_LOGIN, so this
 # login is the one surface author the coordinator can recognise as itself.
 COORDINATOR_LOGIN = "myia-ai-01"
@@ -283,52 +305,18 @@ COORDINATOR_IDENTITIES = frozenset(
     (COORDINATOR_LOGIN, SHARED_GITHUB_LOGIN, COORDINATOR_LANE_APP_LOGIN)
 )
 
-VERDICT_READY = "READY"
-VERDICT_BLOCKED = "BLOCKED"
-CANONICAL_VERDICTS = (VERDICT_READY, VERDICT_BLOCKED)
-
-# The branch a PR must target for a dossier to claim READY. Any other base
-# means the PR is stacked on top of another PR whose own merge state the
-# dossier cannot carry -- a READY here would authorize a merge into a
-# branch the gate has no jurisdiction on, including a branch that has been
-# squash-merged (the work is already on `main` via a different path) or
-# abandoned (the work is dead and the merge would resurrect nothing).
-# #19002: the measure of 2026-10-03 caught 4 such PRs in the open pool
-# (table in #19002 body), two of them (#18819, #18993) with a dead base.
-CANONICAL_BASE = "main"
+# Le vocabulaire des verdicts a UNE source, le module de DECISION de la
+# classification : le gate et la file nomment la meme chose, jamais deux
+# copies qui divergeraient.
+VERDICT_READY = adjoint_prevalidation_classify.VERDICT_READY
+VERDICT_BLOCKED = adjoint_prevalidation_classify.VERDICT_BLOCKED
 
 EXIT_READY = 0
 EXIT_NO_DOSSIER = 1
 EXIT_UNKNOWN = 2
 EXIT_BLOCKED_WITH_SUBSTANCE = 3
-# The four contract fields that must sit at their READY value for a dossier to
-# claim the pull request is mergeable (see validate_dossier, which enforces them
-# exactly when `verdict: READY`). Their COMPLEMENT on an intact dossier is the
-# attested reason -- and it is what the gate used to throw away: the rule tells
-# the coordinator to "dispatch from the dossier's stated reason" (#17290) while
-# exit 3 published an `errors: []` that is empty BY CONSTRUCTION, the dossier
-# being intact. Order is the contract's own, so two dossiers blocked for the
-# same reason render identically and the dispatch is groupable.
-BLOCKING_FIELDS = (
-    ("checks", ("latest-wins-green",)),
-    ("b0", ("clear",)),
-    ("scope", ("pass",)),
-    ("domain", ("pass", "not-applicable")),
-)
-# Conclusions that do not refute `checks: latest-wins-green`. `skipped` and
-# `neutral` are not failures; anything else completed (failure, timed_out,
-# cancelled, action_required, startup_failure, stale...) does (#16957).
-GREEN_CONCLUSIONS = {"success", "skipped", "neutral"}
-# Checks whose PRESENCE a `latest-wins-green` claim requires (#18579). Only
-# present checks can contradict the claim, so a head where the pull_request
-# workflows never fired (CodeQL legs only, or nothing at all) read green by
-# vacuity. `PR gate` is the check the protection of `main` requires; the
-# protection itself is not readable without admin rights (404 under
-# myia-ai-01, #9991), hence the list lives here.
-REQUIRED_CHECK_NAMES = ("PR gate",)
 START = "[ADJOINT PREFLIGHT]"
 END = "[/ADJOINT PREFLIGHT]"
-SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 REQUIRED_FIELDS = {
     "schema",
@@ -351,13 +339,6 @@ REQUIRED_FIELDS = {
     "domain",
     "verdict",
 }
-# #18933 (invariant B de #17020) : provenance du verdict. Champs OPTIONNELS au
-# parse (un dossier BLOCKED ou legacy n'en porte pas), REQUIRED quand le
-# verdict est READY -- un READY doit etre le rendu de l'organe, pas une
-# appreciation (incident 2026-09-20 : 5 dossiers Haiku READY par defaut sur
-# #16364/#16365/#16379/#16386, dont un Solution-leak HIGH).
-VERDICT_ORGAN_FIELDS = ("organ", "organ-command", "organ-rc")
-ORGAN_NAME = "check_adjoint_prevalidation.py"
 
 # #18934 (invariant C de #17020) : refutation d'un dossier precedent. Un
 # dossier READY qui recouvre un dossier BLOCKED a tete constante doit citer
@@ -365,25 +346,6 @@ ORGAN_NAME = "check_adjoint_prevalidation.py"
 # (supersedes-why). Champs OPTIONNELS au parse et hors contradiction --
 # un dossier sans aine sur la meme tete n'a rien a citer.
 SUPERSEDES_FIELDS = ("supersedes", "supersedes-why")
-
-INTEGER_FIELDS = {
-    "pr",
-    "comments-reviewed",
-    "reviews-reviewed",
-    "threads-reviewed",
-    "threads-unresolved",
-    "diff-files",
-    "diff-additions",
-    "diff-deletions",
-}
-
-
-@dataclass(frozen=True)
-class Dossier:
-    fields: dict[str, str]
-    comment_index: int
-    author: str
-    created_at: str = ""
 
 
 API_USAGE: dict[str, int] = {"rest": 0, "graphql": 0}
@@ -766,14 +728,6 @@ def _attested_reviews(
     ]
 
 
-def _integer(fields: dict[str, str], key: str, errors: list[str]) -> int | None:
-    value = fields.get(key, "")
-    if not re.fullmatch(r"0|[1-9][0-9]*", value):
-        errors.append(f"{key} must be a canonical non-negative integer")
-        return None
-    return int(value)
-
-
 def _fingerprint_payload(
     snapshot: dict[str, Any],
     comment_limit: int | None = None,
@@ -937,103 +891,6 @@ def pre18637_surfaces_fingerprint(
             snapshot, comment_limit, neutral_after, False, bot_forms_18637=False
         )
     )
-
-
-def _is_skipped_run(run: dict[str, Any]) -> bool:
-    """Whether the check-run is a SKIPPED job.
-
-    A skipped job measured NOTHING about the code: it is the absence of a
-    verdict, not a verdict (#25510, tranche T-C).
-    """
-    if str(run.get("conclusion") or "").lower() == "skipped":
-        return True
-    return str(run.get("status") or "").lower() == "skipped"
-
-
-def latest_wins_check_runs(check_runs: list[dict[str, Any]] | None) -> dict[str, dict[str, Any]]:
-    """Last COMPLETED verdict per check name: group by name, latest ``started_at``
-    (``id`` as tiebreak), keep that run.
-
-    Runs still in flight have no verdict yet and are skipped; the name falls
-    back to its latest completed run, which is the last word actually said.
-    Grouping by name -- not reading the rollup twin -- is what avoids painting
-    a head red with the cancelled run of a superseded pair (#16957).
-
-    THE SKIPPED FALLBACK (#25510, tranche T-C), shared with the two canonical
-    folds (``scripts/pr_gate.py::dedupe_latest`` and
-    ``scripts/check_run_state.py::fold_latest``): a ``skipped`` run measured
-    NOTHING about the code, so it never replaces an EARLIER non-skipped run of
-    the same name. ``skipped`` counts as a PASS here, so under a plain
-    latest-wins fold a job skipped by a guard (a title edit, a ``paths:``
-    filter) would WHITEN a red head -- and this dossier would certify
-    ``latest-wins-green`` on a head the gate itself reads as red. The three
-    organs must measure the same "latest".
-    """
-    verdicts: dict[str, tuple[tuple, dict[str, Any]]] = {}
-    for index, run in enumerate(check_runs or []):
-        if (run.get("status") or "").lower() != "completed":
-            continue
-        key = run.get("name") or ""
-        # La NATURE est en tete du rang (verdict reel > `skipped`) : le repli
-        # est ainsi independant de l'ordre d'arrivee, alors que l'API rend les
-        # check-runs du plus recent au plus ancien.
-        rank = (not _is_skipped_run(run),
-                run.get("started_at") or "",
-                run.get("id") or 0,
-                index)
-        current = verdicts.get(key)
-        if current is None:
-            verdicts[key] = (rank, run)
-            continue
-        if rank >= current[0]:
-            verdicts[key] = (rank, run)
-    return {name: run for name, (rank, run) in verdicts.items()}
-
-
-def check_claim_contradictions(
-    claim: str, check_runs: list[dict[str, Any]] | None
-) -> list[str]:
-    """Re-verify a dossier's ``checks:`` claim against the live latest-wins state.
-
-    Hashing check-runs certified their state at stamp time but never that the
-    claim matched it (#16957); a check concluding after the dossier expired the
-    stamp instead of being checked. The claim is now compared to what the head
-    actually carries: every latest-wins conclusion must be green, else the
-    check is named -- with the run's ``output.title`` when present (the PR-gate
-    class DWELL/FAIL lives there, as information for the reader, not in the
-    predicate).
-    """
-    if claim != "latest-wins-green":
-        return []
-    contradictions = []
-    verdicts = latest_wins_check_runs(check_runs)
-    # A required check with no completed run on the head is a contradiction
-    # too: an absent check cannot be green (#18579). `None` means the snapshot
-    # carries no check-runs at all (never the case live, where
-    # `_head_check_runs` always fills the list) and keeps the historic reading.
-    if check_runs is not None:
-        for name in REQUIRED_CHECK_NAMES:
-            if name not in verdicts:
-                contradictions.append(
-                    "checks claim 'latest-wins-green' is contradicted by the "
-                    f"absence of required check '{name}' on the head (no "
-                    "completed run: the pull_request workflows may never have "
-                    "fired, #18579)"
-                )
-    for name, run in sorted(verdicts.items()):
-        conclusion = (run.get("conclusion") or "").lower()
-        if conclusion in GREEN_CONCLUSIONS:
-            continue
-        title = ((run.get("output") or {}).get("title") or "").strip()
-        detail = f"'{name}' ({conclusion}"
-        if title:
-            detail += f"; {title}"
-        detail += ")"
-        contradictions.append(
-            "checks claim 'latest-wins-green' is contradicted by live check "
-            + detail
-        )
-    return contradictions
 
 
 def b0_claim_contradictions(claim: str, result: dict[str, Any] | None) -> list[str]:
@@ -2048,308 +1905,29 @@ def recheck_blocked_checks(
     ], None
 
 
-def carrying_lane(snapshot: dict[str, Any]) -> str | None:
-    """Return the lane that carries this pull request, from its `Grain:` tag.
-
-    Returns None when the body carries no readable tag. `validate_dossier` turns
-    that None into a refusal: an absent tag means the self-attestation check
-    CANNOT be made, and a check that cannot be made has not passed. Without that
-    refusal, a qualifying lane carrying an untagged PR files its own dossier and
-    clears a control that never ran -- the exact hole the third-party rule exists
-    to close. Blast radius measured 2026-09-20: 4 of 221 open PRs carry no
-    readable tag, and the escape is to add the tag, not to weaken the gate.
-    """
-    match = GRAIN_LANE_RE.search(snapshot.get("body") or "")
-    return match.group(1) if match else None
-
-
-def is_out_of_fleet(snapshot: dict[str, Any]) -> bool:
-    """True when the pull request is carried by no fleet lane at all.
-
-    Both conditions, mirroring the `tag_required` exemption (#17713/#17715,
-    `variation_tag_required.py`): the head branch starts with ``claude/`` AND
-    the body declares « Hors flotte ». Either alone is not out of fleet -- a
-    fleet lane renaming its branch or copying the marker stays inside the
-    third-party rule (#17791 acceptance 3).
-    """
-    head_ref = snapshot.get("headRefName") or ""
-    return head_ref.startswith("claude/") and "Hors flotte" in (
-        snapshot.get("body") or ""
-    )
-
-
-def dossier_self_consistency_errors(
-    fields: dict[str, str], target_number: int | None = None
-) -> list[str]:
-    """Controls that depend on the DOSSIER alone -- no PR snapshot, no network.
-
-    Split out of ``validate_dossier`` (#19312) so that ``post_dossier.py`` can
-    refuse an incoherent dossier BEFORE it is published. The coherence between
-    ``verdict`` and ``domain`` used to be checked only by the gate, which needs
-    a live PR snapshot and therefore ran only after the POST: an incoherent
-    dossier reached the PR and became a surface to delete by hand.
-
-    ``target_number`` is the only live value some of these controls need -- the
-    ``organ-command`` must name ``<organ> --derive-verdict <n>``. When it is
-    None the dossier is not yet bound to a target and that control is skipped
-    rather than guessed; the gate always passes a number.
-
-    Structural integrity only: "is this a dossier I can trust?" -- NOT "is this
-    PR mergeable?". The verdict is read separately by evaluate(), so an honest
-    BLOCKED dossier stays a valid dossier instead of being indistinguishable
-    from an absent one (#16800).
-    """
-    errors: list[str] = []
-    expected = {
-        "schema": "1",
-        "complete": "true",
-        "body": "read",
-    }
-    for key, value in expected.items():
-        if fields.get(key) != value:
-            errors.append(f"{key} must be {value!r}")
-    verdict = fields.get("verdict", "")
-    if verdict not in CANONICAL_VERDICTS:
-        errors.append(
-            "verdict must be one of " + ", ".join(repr(v) for v in CANONICAL_VERDICTS)
-        )
-    if verdict != VERDICT_READY:
-        return errors
-    for key, value in (
-        ("checks", "latest-wins-green"),
-        ("b0", "clear"),
-        ("scope", "pass"),
-    ):
-        if fields.get(key) != value:
-            errors.append(f"{key} must be {value!r} when verdict is READY")
-    if fields.get("domain") not in {"pass", "not-applicable"}:
-        errors.append("domain must be 'pass' or 'not-applicable' when verdict is READY")
-    # #18933 -- un READY doit etre le rendu d'un organe : provenance
-    # obligatoire et exacte. Sans elle, le verdict est une appreciation.
-    for key in VERDICT_ORGAN_FIELDS:
-        if not fields.get(key, "").strip():
-            errors.append(
-                f"{key} is required when verdict is READY -- the verdict "
-                "must be the render of the organ, not an appreciation "
-                "(#18933)"
-            )
-    if fields.get("organ") and fields.get("organ") != ORGAN_NAME:
-        errors.append(
-            f"organ must be {ORGAN_NAME!r} when verdict is READY, got "
-            f"{fields.get('organ')!r} (#18933)"
-        )
-    command = fields.get("organ-command", "")
-    if target_number is not None and command and not re.search(
-        rf"{re.escape(ORGAN_NAME)}\s+--derive-verdict\s+{target_number}\b",
-        command,
-    ):
-        errors.append(
-            "organ-command must invoke '"
-            f"{ORGAN_NAME} --derive-verdict {target_number}' "
-            f"when verdict is READY, got {command!r} (#18933)"
-        )
-    if fields.get("organ-rc") and fields.get("organ-rc") != "0":
-        errors.append(
-            "organ-rc must be '0' (the organ derived READY at emission) "
-            f"when verdict is READY, got {fields.get('organ-rc')!r} (#18933)"
-        )
-    return errors
-
-
-def base_ref_error(base: Any, liveness: Any) -> str:
-    """Le refus d'une base non-`main` nomme LEQUEL des deux cas s'applique (#19014).
-
-    Une lane qui lit « retarget the PR » sur une PR empilee cherche une mort
-    de branche qui n'existe pas : la base est vivante, il faut attendre le
-    merge de la PR porteuse. Les deux motifs reprennent le vocabulaire de
-    ``merge_ready.base_ref_liveness`` (une seule lecture, deux lecteurs) :
-    ``base-live-not-main`` dit d'attendre, ``base-gone`` dit de recibler.
-    Sans mesure exploitable (``unreadable``, ou un snapshot anterieur a
-    #19014 qui ne porte pas le champ), le message generique reste --
-    fail-CLOSED : le gate ne nomme pas un etat qu'il n'a pas lu.
-    """
-    if liveness == "live":
-        return (
-            f"base-live-not-main:{base} -- la base est une PR ouverte : "
-            f"attendre son merge, puis recibler sur {CANONICAL_BASE!r} avant "
-            f"de poser un nouveau dossier"
-        )
-    if liveness == "gone":
-        return (
-            f"base-gone:{base} -- la PR porteuse est mergee ou fermee : "
-            f"recibler sur {CANONICAL_BASE!r} et rebaser avant de poser un "
-            f"nouveau dossier"
-        )
-    return (
-        f"baseRefName must be {CANONICAL_BASE!r} when verdict is READY "
-        f"(got {base!r}); retarget the PR before stamping a new dossier"
-    )
-
-
 def validate_dossier(dossier: Dossier, snapshot: dict[str, Any]) -> list[str]:
-    """Validate a parsed dossier against one live PR snapshot."""
-    f = dossier.fields
-    errors: list[str] = []
-    integers = {key: _integer(f, key, errors) for key in INTEGER_FIELDS}
+    """Validate a parsed dossier against one live PR snapshot.
 
-    # Self-contained controls first (#19312), then the ones that read the live
-    # snapshot. Order is preserved: the extracted function emits the same errors
-    # in the same sequence as the inline block it replaces.
-    errors.extend(dossier_self_consistency_errors(f, snapshot.get("number")))
-
-    verdict = f.get("verdict", "")
-    ready_claimed = verdict == VERDICT_READY
-    if ready_claimed:
-        # The claim is not taken on faith: it is checked against the live
-        # latest-wins verdicts, naming any contradicting check (#16957).
-        errors.extend(
-            check_claim_contradictions(
-                f.get("checks", ""), snapshot.get("checkRuns")
-            )
-        )
-        # A READY dossier must target the default branch. A PR stacked on a
-        # feature branch carries a base whose own merge state lives outside
-        # this dossier's jurisdiction -- including the dead branches the
-        # measure of 2026-10-03 caught (squash-merged or abandoned, see
-        # #19002). The dossier cannot attest a merge into a branch it has
-        # not seen, so the gate refuses READY when the base is anything
-        # other than `main`. The error names the base so the lane knows
-        # which branch to retarget onto (the lane, not the gate, owns the
-        # retarget: a base bump is a content decision, see git-workflow.md
-        # L898 collision guard).
-        base = snapshot.get("baseRefName")
-        if base != CANONICAL_BASE:
-            errors.append(base_ref_error(base, snapshot.get("baseLiveness")))
-    elif verdict == VERDICT_BLOCKED and not blocking_fields(dossier):
-        # Un BLOCKED qui ne nomme aucun champ bloquant est inerte : il occupe la
-        # surface de gate sans dire quoi reparer, et ai-01 ne peut ni merger ni
-        # dispatcher depuis lui. Le cas type est le conflit de merge, que le
-        # contrat ne sait pas porter : il ne produit pas de dossier, il se tient
-        # en HOLD a la lane porteuse (#17887, controle positif #17743 @bf7a086e).
-        errors.append(
-            "BLOCKED names no blocking field (checks/b0/scope/domain all at their "
-            "READY value): the contract cannot carry this reason -- emit no "
-            "dossier, HOLD the candidate at the carrying lane and DM it (#17887)"
-        )
-
-    dossier_lane = f.get("lane", "")
-    if dossier_lane not in QUALIFYING_LANES:
-        errors.append(
-            f"lane must be one of the qualifying cluster lanes, got {dossier_lane!r}"
-        )
-    elif is_out_of_fleet(snapshot):
-        # #17791 -- a maintainer cloud session (`claude/*` + « Hors flotte »)
-        # carries no fleet lane: CLAUDE.md ('À qui ce fichier s'adresse') exempts
-        # it from the Grain tag, so the third-party rule has no carrier to
-        # compare against. Every qualifying lane is third-party by construction,
-        # and the self-attestation check below is unreachable for it.
-        pass
-    else:
-        carrier = carrying_lane(snapshot)
-        if carrier is None:
-            errors.append(
-                "carrying lane cannot be established: the body carries no readable "
-                "'Grain: ... lane <machine:workspace>' tag, so third-party "
-                "prevalidation cannot be verified"
-            )
-        elif carrier == dossier_lane:
-            errors.append(
-                "self-prevalidation refused: the dossier lane "
-                f"{dossier_lane!r} is the lane that carries this pull request"
-            )
-    # #17437: the accepted-author set lives in ``gh_identity``, shared with
-    # ``check_closure_dossier.py`` -- the two gates read the same dossiers'
-    # authors, and two copies of the set would drift at the first lane change.
-    if dossier.author not in gh_identity.ACCEPTED_DOSSIER_AUTHORS:
-        errors.append(
-            f"comment author {dossier.author!r} is not an accepted dossier author "
-            f"(expected {SHARED_GITHUB_LOGIN!r} or a fleet App identity "
-            f"{gh_identity.APP_LOGIN_PREFIX}<lane>[bot] with <lane> in "
-            f"{', '.join(gh_identity.APP_DOSSIER_LANES)})"
-        )
-    if not SHA_RE.fullmatch(f.get("head", "")):
-        errors.append("head must be a full lowercase 40-character SHA")
-    if not re.fullmatch(r"[0-9a-f]{64}", f.get("surfaces-sha256", "")):
-        errors.append("surfaces-sha256 must be a lowercase SHA-256")
-    # Dual acceptance (#16957): a stamp matches the post-fix fingerprint
-    # (discussion surfaces only) or the pre-#18637 one (bot comments hashed
-    # whole). Both certify every discussion surface; the pre-#18637 digest
-    # is strictly more fields, so accepting either weakens nothing.
-    # The pre-#16957 legacy algorithm (which also embedded the check rollup,
-    # and with it the last GraphQL consumer of the snapshot) is retired
-    # (#17315): its two carriers (#16950, #16891) are merged, and an eventual
-    # residual legacy stamp now degrades to this refusal -- fail-closed, one
-    # mechanical --template re-stamp recovers it.
-    live_fingerprint = surfaces_fingerprint(
-        snapshot, dossier.comment_index, dossier.created_at
-    )
-    pre18637_fingerprint = pre18637_surfaces_fingerprint(
-        snapshot, dossier.comment_index, dossier.created_at
-    )
-    if f.get("surfaces-sha256") not in {
-        live_fingerprint, pre18637_fingerprint
-    }:
-        # #16931 defaut 3 (mesure 16928) : deux hachages opaques sont
-        # inexploitables — la lane refabrique le dossier EN AVEUGLE. Le refus
-        # nomme la surface divergente, comme check_unaddressed_nits --json
-        # nomme deja ignored_overrides[].why.
-        divergent = _first_divergent_surface(
-            snapshot, dossier.comment_index, dossier.created_at
-        )
-        errors.append(
-            "discussion surfaces changed or were not fully attested: "
-            f"surface divergente = {divergent}; "
-            f"dossier={f.get('surfaces-sha256', '?')}, live={live_fingerprint} "
-            "(legacy stamps whose checks moved need one --template re-stamp; "
-            "a re-stamp is a NEW comment posted right after --template -- a "
-            "PATCHed dossier never matches, the template counts it)"
-        )
-
-    comparisons = {
-        "pr": snapshot["number"],
-        "comments-reviewed": dossier.comment_index,
-        "reviews-reviewed": len(_attested_reviews(snapshot, dossier.created_at)),
-        "threads-reviewed": len(snapshot.get("threads") or []),
-        "threads-unresolved": sum(
-            not thread.get("isResolved", False)
-            for thread in snapshot.get("threads") or []
+    The DECISION lives in ``scripts/ci/adjoint_prevalidation_dossier.py`` : it
+    decides whether a dossier, filed by a third-party lane, faithfully attests
+    the LIVE state of the pull request. The organ keeps the reads it owns --
+    the fingerprints of the discussion surfaces, the count of attested reviews,
+    the set of accepted dossier authors -- and hands them over AT CALL TIME, so
+    a collaborator replaced on the organ reaches the decision.
+    """
+    return adjoint_prevalidation_dossier.validate_dossier(
+        dossier,
+        snapshot,
+        collaborators=adjoint_prevalidation_dossier.Collaborators(
+            surfaces_fingerprint=surfaces_fingerprint,
+            pre18637_surfaces_fingerprint=pre18637_surfaces_fingerprint,
+            first_divergent_surface=_first_divergent_surface,
+            attested_reviews=_attested_reviews,
+            accepted_dossier_authors=gh_identity.ACCEPTED_DOSSIER_AUTHORS,
+            app_login_prefix=gh_identity.APP_LOGIN_PREFIX,
+            app_dossier_lanes=gh_identity.APP_DOSSIER_LANES,
         ),
-        "diff-files": snapshot["changedFiles"],
-        "diff-additions": snapshot["additions"],
-        "diff-deletions": snapshot["deletions"],
-    }
-    for key, live_value in comparisons.items():
-        if integers.get(key) is not None and integers[key] != live_value:
-            errors.append(f"{key} is stale: dossier={integers[key]}, live={live_value}")
-
-    if f.get("head") != snapshot["headRefOid"]:
-        errors.append(
-            f"head is stale: dossier={f.get('head', '?')}, live={snapshot['headRefOid']}"
-        )
-    if snapshot.get("state") != "OPEN":
-        errors.append(f"pull request state must be OPEN, live={snapshot.get('state')}")
-    # A draft, or an unresolved thread, is a reason a PR is NOT mergeable -- which
-    # is precisely what a BLOCKED dossier is for. Only a READY claim is refuted.
-    if ready_claimed:
-        if snapshot.get("isDraft"):
-            errors.append("draft pull request cannot be READY")
-        if integers.get("threads-unresolved") not in {None, 0}:
-            errors.append("READY requires zero unresolved threads")
-        # A pull request that changes zero files has nothing to squash, whatever
-        # its genre, domain or author. This is not a judgement on smallness --
-        # `check_trivial_diff.py` owns that, and deliberately lets a two-line
-        # critical fix through (#15740). It is the absence of a deliverable.
-        # Measured on #16975/#16976 (2026-09-22): both carried an INTACT dossier
-        # declaring `diff-files: 0` and `verdict: READY`, so the gate returned 0
-        # and authorised a merge that would have closed a grain having delivered
-        # nothing (G.3). Only B.0, holding an unrelated morphological reserve,
-        # happened to stop it. A dossier asserting READY over an empty diff is
-        # self-contradictory, which is exactly what "no dossier worth trusting"
-        # means -- hence the existing rc=1 path, not a new one. A BLOCKED dossier
-        # over an empty diff stays intact: it attests, correctly, non-mergeability.
-        if snapshot.get("changedFiles") == 0:
-            errors.append("READY requires a non-empty diff: 0 files changed")
-    return errors
+    )
 
 
 def covered_blocked_dossier(
@@ -2494,22 +2072,14 @@ def evaluate(snapshot: dict[str, Any]) -> tuple[str, list[str]]:
 # ---------------------------------------------------------------------------
 
 #: Verdicts specifiques a la queue, au-dessus de READY/BLOCKED du gate.
-QUEUE_VERDICT_REVIEW_READY = "REVIEW_READY"
-QUEUE_VERDICT_DWELL_PENDING = "DWELL_PENDING"
-QUEUE_VERDICT_STALE = "STALE"
+#: Source unique : le module de DECISION de la classification.
+QUEUE_VERDICT_REVIEW_READY = adjoint_prevalidation_classify.QUEUE_VERDICT_REVIEW_READY
+QUEUE_VERDICT_DWELL_PENDING = adjoint_prevalidation_classify.QUEUE_VERDICT_DWELL_PENDING
+QUEUE_VERDICT_STALE = adjoint_prevalidation_classify.QUEUE_VERDICT_STALE
 
 #: Un dossier de plus de 24 h ne peut plus attester une tete exacte : la
 #: conversation a trop bouge pour qu'un humain ne re-lise pas la queue.
 STALE_AFTER_MINUTES_DEFAULT = 1440
-
-#: Ancre de partition des raisons de ``derive_verdict`` : le prefixe exact que
-#: ``check_claim_contradictions`` construit pour une jambe PR gate rouge. La
-#: classe DWELL vit dans le ``output.title`` du run, jamais dans le predicat --
-#: la queue le re-parse au travers de ``merge_dwell.parse_pending_message``
-#: (la forme du message vit chez l'emetteur, une copie deriverait en silence).
-_PR_GATE_CONTRADICTION_PREFIX = (
-    "checks claim 'latest-wins-green' is contradicted by live check 'PR gate'"
-)
 
 #: Voix dont un APPROVED sur la tete exacte ouvre la porte du merge. La queue
 #: expose cette porte a titre d'information : l'autorite de merge reste le
@@ -2522,13 +2092,13 @@ COORDINATOR_REVIEW_LOGINS = COORDINATOR_IDENTITIES
 
 
 def _parse_ts(value: Any) -> datetime | None:
-    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None."""
-    if not value or not isinstance(value, str):
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    """ISO-8601 GitHub (``...Z``) vers datetime UTC aware, ou None.
+
+    La lecture vit dans le module pur de la file : une seule definition,
+    jamais deux copies qui divergeraient. L'organe la relit et l'injecte
+    a la classification, qui ne la recopie pas.
+    """
+    return adjoint_prevalidation_queue.parse_ts(value)
 
 
 def _dwell_pending_message(run: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -2552,47 +2122,6 @@ def _dwell_pending_message(run: dict[str, Any] | None) -> dict[str, Any] | None:
     except Exception:  # noqa: BLE001 - lecteur optionnel, fail-closed
         return None
     return parse_pending_message(message)
-
-
-def _in_flight_names(
-    check_runs: list[dict[str, Any]] | None,
-) -> list[str]:
-    """Noms des jambes sans conclusion sur la tete (en vol, en file, annulées?)."""
-    if not check_runs:
-        return []
-    return sorted({
-        (row.get("name") or "?")
-        for row in check_runs
-        if (row.get("status") or "") != "completed"
-    })
-
-
-def _review_disposition(
-    snapshot: dict[str, Any],
-) -> tuple[str, bool]:
-    """(disposition de la dernière voix de review, porte coordinateur ouverte).
-
-    La disposition lit la review la plus récente par ``submittedAt`` (latest
-    voice wins, même règle que le 2ter de ``merge_ready``). Un CHANGES_REQUESTED
-    récent n'est pas « une review manquante » : c'est une réserve à lever, la
-    candidate va au dispatch, pas à la file de review -- divergence assumée
-    du design #16483, motivée par le piège « réserve en prose libre » (#14658)
-    qu'aucun marqueur ne couvre. Champ informatif : le 2ter reste l'autorité.
-    """
-    reviews = snapshot.get("reviews") or []
-    if not reviews:
-        return "unreviewed", False
-    latest = max(reviews, key=lambda row: row.get("submittedAt") or "")
-    state = (latest.get("state") or "").upper()
-    if state == "CHANGES_REQUESTED":
-        return "changes-requested", False
-    if state == "APPROVED":
-        oid = ((latest.get("commit") or {}).get("oid")) or ""
-        if oid != (snapshot.get("headRefOid") or ""):
-            return "approval-not-on-head", False
-        login = gh_identity.normalize_author_login(latest.get("author") or {})
-        return "approved-exact-head", login in COORDINATOR_REVIEW_LOGINS
-    return "reviewed-without-disposition", False
 
 
 @dataclass
@@ -2675,226 +2204,46 @@ def classify_snapshot(
     stale_after_minutes: int = STALE_AFTER_MINUTES_DEFAULT,
     probe: Any = None,
 ) -> QueueEntry:
-    """Classifie une PR pour la queue -- REFUSE, STALE, DWELL, review, READY.
+    """Classe une PR pour la queue -- REFUSE, STALE, DWELL, review, READY.
 
-    Réutilise la chaîne du gate (``evaluate_with_dossier`` puis les mesures
-    vivantes de ``derive_verdict``) et n'ajoute que ce que la queue demande :
-    partition DWELL du rouge PR gate, détection du rollup en vol, porte de
-    review qualifiante, gel de campagne, péremption par mutation du fil ou
-    ancienneté du dossier. ``now`` est injecté pour les tests.
+    La DECISION sort dans le module pur
+    scripts/ci/adjoint_prevalidation_classify.py : le module decide du
+    verdict d'UNE PR (READY, BLOCKED, STALE, DWELL_PENDING, REVIEW_READY),
+    de la cause de chaque refus et de la forme de l'entree publiee ; il ne
+    parle a PERSONNE (ni reseau, ni horloge, ni disque, ni journal).
+
+    L'organe garde la lecture, l'horloge et le pool de fils, et INJECTE ses
+    collaborateurs (evaluation du dossier, derivation du verdict, rejeu B.0,
+    veto de campagne gelee, identite de l'auteur, lecture d'un horodatage) :
+    ils ne sont ni deplaces ni reecrits, et ils sont resolus AU MOMENT DE
+    L'APPEL -- un test qui remplace un collaborateur sur l'organe voit la
+    decision suivre.
+
+    Le contrat ne change pas : memes entrees, meme entree publiee, memes
+    codes de sortie.
     """
-    pr = snapshot.get("number") or 0
-    check_runs = snapshot.get("checkRuns")
-    in_flight = _in_flight_names(check_runs)
-    verdicts = latest_wins_check_runs(check_runs)
-    dwell = _dwell_pending_message(verdicts.get("PR gate"))
-    disposition, qualifying = _review_disposition(snapshot)
-    tag = grain_tag.parse_grain_tag(snapshot.get("body") or "")
-    comments = snapshot.get("comments") or []
-
-    verdict, errors, dossier = evaluate_with_dossier(snapshot)
-    # Annotation des dossiers REFUSES (#16480) : quand le gate refuse le
-    # dossier, la queue re-connait le dernier candidat pour exposer ses
-    # champs (domaine, empreinte, age) -- jamais son verdict : le refus du
-    # gate reste la seule verite, la queue ne retablit rien.
-    refused = (
-        None if dossier is not None else _last_dossier_candidate(snapshot)
-    )
-    record = dossier or refused
-
-    def entry(verdict_value: str, cause: str = "") -> QueueEntry:
-        tail = max(0, len(comments) - 1 - record.comment_index) if record else 0
-        age = None
-        if record and record.created_at:
-            stamp = _parse_ts(record.created_at)
-            if stamp is not None and now is not None:
-                age = max(0, int((now - stamp).total_seconds() // 60))
-        comment_id = ""
-        if record:
-            row = comments[record.comment_index] if (
-                record and 0 <= record.comment_index < len(comments)
-            ) else {}
-            comment_id = str(row.get("id") or row.get("databaseId") or "")
-        checks_label = (
-            "in-flight" if in_flight
-            else "latest-wins-green" if not check_claim_contradictions(
-                "latest-wins-green", check_runs
-            )
-            else "not-green"
-        )
-        return QueueEntry(
-            pr=pr,
-            verdict=verdict_value,
-            created_at=snapshot.get("createdAt") or "",
-            head=snapshot.get("headRefOid") or "",
-            dossier_comment_id=comment_id,
-            dossier_created_at=record.created_at if record else "",
-            merged_at=snapshot.get("mergedAt") or "",
-            surfaces_sha256=record.fields.get("surfaces-sha256", "") if record else "",
-            b0_rc=record.fields.get("b0", "") if record else "",
-            checks=checks_label,
-            domain=record.fields.get("domain", "") if record else "",
-            review_qualifying=qualifying,
-            review_disposition=disposition,
-            grain_tag=tag,
-            last_comment_is_dossier=bool(record) and record.comment_index == (
-                len(comments) - 1
-            ),
-            tail_to_read=tail,
-            dossier_age_minutes=age,
-            dwell_until=(dwell or {}).get("lift_at", "") if dwell else "",
-            reject_cause=cause,
-        )
-
-    if dossier is None:
-        stale = any(
-            "head is stale" in reason or "discussion changed after dossier" in reason
-            for reason in errors
-        )
-        if stale:
-            return entry(QUEUE_VERDICT_STALE, "; ".join(errors))
-        # Interception DWELL (#16480) : le gate REFUSE le dossier dont la
-        # claim ``checks:`` est contredite par la jambe PR gate -- mais un
-        # rouge de classe DWELL est un minuteur, pas un defaut de dossier.
-        # Si c'est la SEULE erreur, la queue re-connait le dossier refuse et
-        # l'annote au lieu de l'enterrer en BLOCKED anonyme ; toute autre
-        # erreur garde le refus integral (fail-closed).
-        if dwell:
-            candidate = _last_dossier_candidate(snapshot)
-            if candidate is not None and not [
-                reason for reason in errors
-                if not reason.startswith(_PR_GATE_CONTRADICTION_PREFIX)
-            ]:
-                dossier = candidate
-                if in_flight:
-                    return entry(
-                        VERDICT_BLOCKED,
-                        "checks in-flight on the head: " + ", ".join(in_flight),
-                    )
-                lift = _parse_ts(dwell.get("lift_at"))
-                if lift is not None and now < lift:
-                    return entry(
-                        QUEUE_VERDICT_DWELL_PENDING,
-                        f"DWELL floor not elapsed until {dwell.get('lift_at')}",
-                    )
-                return entry(
-                    VERDICT_BLOCKED,
-                    f"DWELL floor elapsed at {dwell.get('lift_at')} -- replay the "
-                    "leg (gh run rerun) or let the sweep conclude, then re-consume",
-                )
-        return entry(
-            VERDICT_BLOCKED,
-            "no dossier worth trusting: " + "; ".join(errors) if errors
-            else "no dossier on this pull request",
-        )
-
-    tail = max(0, len(comments) - 1 - dossier.comment_index)
-    foreign = _foreign_tail_rows(comments, dossier)
-    age_minutes: int | None = None
-    if dossier.created_at:
-        stamp = _parse_ts(dossier.created_at)
-        if stamp is not None:
-            age_minutes = max(0, int((now - stamp).total_seconds() // 60))
-    if foreign:
-        # #16480-c2151 : le gate vient de valider ce dossier contre les
-        # memes predicats, donc un STALE ici ne leve que sur des lignes NON
-        # neutralisees -- le compte brut perimait des dossiers valides sur
-        # la seule pose consultative d'un bot (mesure 11/10 : #20094,
-        # #20372). ``tail`` reste le compte brut, a titre d'information.
-        return entry(
-            QUEUE_VERDICT_STALE,
-            f"{len(foreign)} foreign comment(s) posted after the dossier "
-            f"({tail} total) -- re-read the tail, "
-            "the exact-head contract no longer holds",
-        )
-    if age_minutes is not None and age_minutes > stale_after_minutes:
-        return entry(
-            QUEUE_VERDICT_STALE,
-            f"dossier is {age_minutes} min old (> {stale_after_minutes}) -- "
-            "a fresh adjoint preflight is required",
-        )
-
-    frozen_cause = frozen_umbrella_exclusion(
-        snapshot.get("title") or "",
-        snapshot.get("body") or "",
-        snapshot.get("headRefName") or "",
-    )
-    if frozen_cause:
-        return entry(VERDICT_BLOCKED, f"frozen campaign: {frozen_cause}")
-
-    if verdict == VERDICT_READY:
-        derived, reasons = derive_verdict(snapshot, probe)
-        if derived != VERDICT_READY:
-            # NB : une contradiction checks fait deja refuser le dossier par
-            # ``validate_dossier`` -- le cas DWELL est traite par
-            # l'interception du chemin de refus ci-dessus ; ce qui reste ici
-            # (B.0 refute, thread ouvert, draft) est une demotion a nommer.
-            return entry(
-                VERDICT_BLOCKED,
-                "verdict READY no longer derived at the head: "
-                + "; ".join(reasons),
-            )
-        if in_flight:
-            return entry(
-                VERDICT_BLOCKED,
-                "checks in-flight on the head: " + ", ".join(in_flight),
-            )
-        if disposition == "changes-requested":
-            return entry(
-                VERDICT_BLOCKED,
-                "latest review voice is CHANGES_REQUESTED -- lift the remark or "
-                "obtain a re-review before consuming",
-            )
-        if not qualifying:
-            return entry(
-                QUEUE_VERDICT_REVIEW_READY,
-                "only the qualifying review door is missing: "
-                f"disposition={disposition}",
-            )
-        return entry(VERDICT_READY)
-
-    # Dossier present, verdict BLOCKED atteste.
-    _, expiry, refreshed = recheck_blocked_b0(pr, verdict, dossier, probe)
-    if refreshed is None:
-        return entry(
-            VERDICT_BLOCKED,
-            "dossier BLOCKED for b0 only, but the live B.0 organ no longer "
-            "blocks -- a fresh third-party dossier is required: "
-            + "; ".join(expiry),
-        )
-    return entry(
-        VERDICT_BLOCKED,
-        "dossier attests BLOCKED -- fields not at their READY value: "
-        + ", ".join(blocking_fields(dossier)),
-    )
-
-
-def _summarize_stats(values: list[float]) -> dict[str, Any]:
-    """Min/max/mean/median/count d'un echantillon.
-
-    Vide = ``count: 0`` + ``None`` pour les autres champs, jamais un
-    ``ZeroDivisionError`` ni une cle absente. L'organe de coordination
-    agrege sans etat persistant (#16480 critere 6) ; les champs sont
-    derives des horodatages deja lus, et le contrat d'interface reste
-    stable que l'echantillon soit vide ou non.
-    """
-    if not values:
-        return {"count": 0, "min": None, "max": None, "mean": None, "median": None}
-    ordered = sorted(values)
-    n = len(ordered)
-    total = sum(ordered)
-    median = (
-        ordered[n // 2]
-        if n % 2 == 1
-        else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
-    )
-    return {
-        "count": n,
-        "min": ordered[0],
-        "max": ordered[-1],
-        "mean": total / n,
-        "median": median,
-    }
+    return QueueEntry(**adjoint_prevalidation_classify.classify_snapshot(
+        snapshot,
+        now=now,
+        stale_after_minutes=stale_after_minutes,
+        probe=probe,
+        collaborators=adjoint_prevalidation_classify.Collaborators(
+            evaluate_with_dossier=evaluate_with_dossier,
+            derive_verdict=derive_verdict,
+            recheck_blocked_b0=recheck_blocked_b0,
+            frozen_umbrella_exclusion=frozen_umbrella_exclusion,
+            normalize_author_login=gh_identity.normalize_author_login,
+            coordinator_review_logins=COORDINATOR_REVIEW_LOGINS,
+            latest_wins_check_runs=latest_wins_check_runs,
+            check_claim_contradictions=check_claim_contradictions,
+            dwell_pending_message=_dwell_pending_message,
+            last_dossier_candidate=_last_dossier_candidate,
+            foreign_tail_rows=_foreign_tail_rows,
+            blocking_fields=blocking_fields,
+            parse_grain_tag=grain_tag.parse_grain_tag,
+            parse_ts=_parse_ts,
+        ),
+    ))
 
 
 def _consume_metrics(
@@ -2944,43 +2293,18 @@ def _consume_metrics(
 #: pour redescendre sous la concurrence si GitHub sanctionne un client.
 QUEUE_WORKERS_DEFAULT = 12
 
-#: Signatures transitoires pour la relecture d'une PR (#22938). Meme famille
-#: que celle de `check_lane_claim.py` et `pr_gate.py` : ce qui est MOTIF
-#: D'ENVIRONNEMENT (reseau, quota, 5xx) se relit, tout le reste (PR
-#: introuvable, schema casse) echoue aussitot. Une erreur inconnue n'est
-#: PAS transitoire : le defaut reste fatal.
-_TRANSIENT_READ_MARKERS = (
-    "timed out",
-    "timeout",
-    "could not resolve host",
-    "connection",
-    "dial tcp",
-    "temporary failure",
-    "network",
-    "rate limit",
-    "http 429",
-    "http 500",
-    "http 502",
-    "http 503",
-    "http 504",
-    "server error",
-    "unexpected eof",
-    "tls handshake",
-)
-
-#: Relectures consecutives permises pour UNE PR. Trois absorbent un hoquet ;
-#: une panne de quota d'installation ne se franchit pas en quelques
-#: secondes -- la PR reste illisible et la queue la nomme dans `unknown`.
-_TRANSIENT_READ_ATTEMPTS = 3
-_TRANSIENT_READ_BACKOFF = (2.0, 5.0)
+#: Signatures transitoires pour la relecture d'une PR, nombre de tentatives
+#: et reculs : la POLITIQUE de relecture est une decision, elle vit dans le
+#: module pur de la file (une seule definition, deux consommateurs). Les
+#: constantes restent nommees ici pour les lecteurs de l'organe.
+_TRANSIENT_READ_MARKERS = adjoint_prevalidation_queue.TRANSIENT_READ_MARKERS
+_TRANSIENT_READ_ATTEMPTS = adjoint_prevalidation_queue.TRANSIENT_READ_ATTEMPTS
+_TRANSIENT_READ_BACKOFF = adjoint_prevalidation_queue.TRANSIENT_READ_BACKOFF
 
 #: Motif porte par les PRs non lues parce que le budget de temps est epuise.
-BUDGET_EXHAUSTED_MARKER = "budget de temps depasse"
-
-
-def _is_transient_read_error(exc: BaseException) -> bool:
-    text = str(exc).lower()
-    return any(marker in text for marker in _TRANSIENT_READ_MARKERS)
+#: La forme vit dans le module pur de la file : une seule definition, deux
+#: consommateurs -- jamais deux copies qui divergeraient.
+BUDGET_EXHAUSTED_MARKER = adjoint_prevalidation_queue.BUDGET_EXHAUSTED_MARKER
 
 
 def _parallel_map(
@@ -3102,13 +2426,9 @@ def build_queue(
     regle du fichier partiel.
     """
     now = now or datetime.now(timezone.utc)
-    seen: set[int] = set()
-    unique: list[int] = []
-    for pr in prs:
-        if pr in seen:
-            continue
-        seen.add(pr)
-        unique.append(pr)
+    # La deduplication des demandes est une DECISION : elle vit dans le
+    # module pur, qui preserve l'ordre de la demande.
+    unique = adjoint_prevalidation_queue.dedupe_requested(prs)
     started = time.monotonic()
     calls_before = dict(API_USAGE)
 
@@ -3149,13 +2469,13 @@ def build_queue(
             except Exception as exc:
                 # Le motif decide : une erreur permanente est RELANCEE, une
                 # erreur transitoire est reessayee avec un recul.
-                if not _is_transient_read_error(exc):
+                if not adjoint_prevalidation_queue.is_transient_read_error(
+                    exc
+                ):
                     raise
                 last = exc
                 if attempt + 1 < _TRANSIENT_READ_ATTEMPTS:
-                    time.sleep(_TRANSIENT_READ_BACKOFF[
-                        min(attempt, len(_TRANSIENT_READ_BACKOFF) - 1)
-                    ])
+                    time.sleep(adjoint_prevalidation_queue.read_backoff(attempt))
         assert last is not None
         raise last
 
@@ -3173,11 +2493,11 @@ def build_queue(
             unknown.append(error)
         if progress is not None:
             try:
-                progress({
-                    "pr": pr,
-                    "verdict": entry.verdict if entry is not None else None,
-                    "elapsed_seconds": round(time.monotonic() - started, 2),
-                })
+                progress(adjoint_prevalidation_queue.progress_item(
+                    pr,
+                    entry.verdict if entry is not None else None,
+                    round(time.monotonic() - started, 2),
+                ))
             except Exception:  # noqa: BLE001, S110
                 # Le suivi ne doit rien casser : une erreur d'ecriture du
                 # suivi ne doit pas interrompre la queue.
@@ -3213,9 +2533,8 @@ def build_queue(
     attempted = {pr for pr, _entry, _err in results}
     for pr, entry, err in results:
         _record(pr, entry, err)
-    for pr in unique:
-        if pr not in attempted:
-            _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
+    for pr in adjoint_prevalidation_queue.missing_after_budget(unique, attempted):
+        _record(pr, None, {"pr": pr, "error": BUDGET_EXHAUSTED_MARKER})
 
     # La construction de l'index pile se termine avant la sortie : elle
     # `fetch` les tetes de PR, et un `git fetch` interrompu peut laisser un
@@ -3224,82 +2543,24 @@ def build_queue(
     if stack_warm is not None:
         stack_warm.join()
 
-    entries.sort(key=lambda item: (
-        _parse_ts(item.created_at) or datetime.max.replace(tzinfo=timezone.utc),
-        item.pr,
-    ))
-    # Les trous sont nommes dans un ordre STABLE (par numero de PR) : la
-    # lecture en parallele les rend dans l'ordre d'arrivee, et deux passages
-    # sur le meme pool doivent produire le meme fichier.
-    unknown.sort(key=lambda item: item.get("pr") or 0)
-    metrics: dict[str, Any] = {}
-    for item in entries:
-        metrics[item.verdict] = metrics.get(item.verdict, 0) + 1
-    # #16480 critere 6 : agregations derivees (consume + timing) -- aucune
-    # nouvelle lecture, tout vient des QueueEntry deja classifies.
-    # Le `reject_cause` de chaque entree est une phrase descriptive unique
-    # (cf. `entry()` en queue), trop fine pour un agregat lisible ; on groupe
-    # par verdict (categorie metier), et la phrase reste par-entree dans
-    # `entry.reject_cause` pour le diagnostic.
-    consume: dict[str, Any] = {
-        "attempts": len(entries),
-        "success": 0,
-        "rejects_by_cause": {},
-    }
-    dossier_ages: list[float] = []
-    merge_delays: list[float] = []
-    for item in entries:
-        if item.verdict == VERDICT_READY:
-            consume["success"] += 1
-        else:
-            bucket = item.verdict or "UNKNOWN"
-            consume["rejects_by_cause"][bucket] = (
-                consume["rejects_by_cause"].get(bucket, 0) + 1
-            )
-        if item.dossier_age_minutes is not None:
-            dossier_ages.append(float(item.dossier_age_minutes))
-        # Le delai dossier->merge se mesure sur l'historique, pas sur le
-        # verdict courant : un PR MERGED dont le gate derive aujourd'hui
-        # un BLOCKED (e.g. live B.0 contredit) reste un PR dont le merge
-        # a ete declenche apres la pose du dossier -- le delta est un fait,
-        # pas une hypothese.
-        if item.merged_at and item.dossier_created_at:
-            merged_ts = _parse_ts(item.merged_at)
-            dossier_ts = _parse_ts(item.dossier_created_at)
-            if merged_ts is not None and dossier_ts is not None:
-                diff_minutes = (merged_ts - dossier_ts).total_seconds() / 60.0
-                if diff_minutes >= 0:
-                    merge_delays.append(diff_minutes)
-    metrics["consume"] = consume
-    metrics["timing"] = {
-        "dossier_age_minutes": _summarize_stats(dossier_ages),
-        "merged_after_dossier_minutes": _summarize_stats(merge_delays),
-    }
-    return {
-        "schema": "1",
-        "stale_after_minutes": stale_after_minutes,
-        "requested": sorted(seen),
-        "queue": [item.to_json() for item in entries],
-        "unknown": unknown,
-        "metrics": metrics,
-        # #22938 : le cout du passage, mesure DANS le passage -- un lecteur
-        # verifie la cible (100 PRs en moins de 60 s) sans repasser la
-        # commande.
-        "run": {
-            "workers": workers,
-            "elapsed_seconds": round(time.monotonic() - started, 2),
-            "time_budget_seconds": time_budget_seconds,
-            "budget_exhausted": any(
-                item.get("error") == BUDGET_EXHAUSTED_MARKER for item in unknown
-            ),
-            "prs_requested": len(unique),
-            "prs_classified": len(entries),
-            "api_calls": {
-                "rest": API_USAGE["rest"] - calls_before["rest"],
-                "graphql": API_USAGE["graphql"] - calls_before["graphql"],
-            },
+    # Le TRI de la file, le nommage des trous, les METRIQUES et la FORME
+    # du payload sont une DECISION : ils vivent dans le module pur. L'organe
+    # garde la lecture (reseau, fils) et l'horloge (budget, chrono) -- il ne
+    # rend plus la file, il la fait rendre.
+    return adjoint_prevalidation_queue.build_queue_payload(
+        requested=unique,
+        entries=[item.to_json() for item in entries],
+        unknown=unknown,
+        stale_after_minutes=stale_after_minutes,
+        workers=workers,
+        time_budget_seconds=time_budget_seconds,
+        elapsed_seconds=round(time.monotonic() - started, 2),
+        api_calls={
+            "rest": API_USAGE["rest"] - calls_before["rest"],
+            "graphql": API_USAGE["graphql"] - calls_before["graphql"],
         },
-    }
+        ready_verdict=VERDICT_READY,
+    )
 
 
 def consume_pr(
@@ -3342,22 +2603,6 @@ def consume_pr(
         metrics_out.clear()
         metrics_out.update(_consume_metrics(entry, now=now))
     return entry
-
-
-def blocking_fields(dossier: Dossier) -> list[str]:
-    """The attested fields that are NOT at their READY value -- the reason.
-
-    A ``BLOCKED`` dossier may legitimately have none of them: `validate_dossier`
-    constrains these four only when the dossier CLAIMS ready, so an honest
-    blocked dossier can declare `checks: latest-wins-green` and carry its reason
-    in prose. This returns ``[]`` then -- it names the fields that block, and
-    never invents one to fill the silence.
-    """
-    fields = dossier.fields
-    return [
-        key for key, ready_values in BLOCKING_FIELDS
-        if fields.get(key, "") not in ready_values
-    ]
 
 
 def dossier_payload(dossier: Dossier) -> dict[str, Any]:
@@ -4027,259 +3272,92 @@ def render_emitted_dossier(
     return "\n".join(lines), verdict, reasons
 
 
-def main() -> int:
-    # Warn-fort + poursuite (pas d'abort) : l'echec BRUYANT est porte par le
-    # helper, gh_identity --whoami et detect_shared_login.py ; fermer l'organe
-    # sur une lane sans compte machine (#17418 Phase B/C) arreterait les
-    # dossiers pendant la transition.
-    try:
-        gh_identity.pin_gh_token()
-    except gh_identity.GhIdentityError as exc:
-        print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "pr", type=int, nargs="?", default=None, help="pull request number"
-    )
-    parser.add_argument(
-        "--queue", type=int, nargs="+", default=None, metavar="PR",
-        help="#16480: derive a merge queue for the given pull requests -- "
-        "oldest-first JSON, no persistent state. Verdicts per entry: "
-        "READY / REVIEW_READY / DWELL_PENDING / BLOCKED / STALE, plus "
-        "metrics and an `unknown` list for unreadable pull requests.",
-    )
-    parser.add_argument(
-        "--consume", type=int, default=None, metavar="PR",
-        help="#16480: revalidate ONE candidate at instant-T for an exact-head "
-        "merge -- refuses any mutation (comment after the dossier, checks "
-        "in-flight, DWELL floor not elapsed, unlifted review point). "
-        "Exit 0 iff READY.",
-    )
-    parser.add_argument(
-        "--queue-workers", type=int, default=QUEUE_WORKERS_DEFAULT,
-        help="#22938: number of pull requests read in parallel "
-             f"(default: {QUEUE_WORKERS_DEFAULT}; 1 = the sequential legacy "
-             "path, kept for the callers that compare orderings).",
-    )
-    parser.add_argument(
-        "--queue-time-budget", type=float, default=0.0, metavar="SECONDS",
-        help="#22938: wall-clock budget for the queue pass. On expiry the "
-             "partial queue is returned and the pull requests that were not "
-             "read are named in `unknown` (0 = no budget).",
-    )
-    parser.add_argument(
-        "--queue-progress", action="store_true",
-        help="#22938: print one JSON line per classified pull request on "
-             "stderr -- the payload on stdout stays complete and parseable.",
-    )
-    parser.add_argument(
-        "--stale-after-minutes", type=int, default=STALE_AFTER_MINUTES_DEFAULT,
-        help=f"dossier age beyond which a queue entry is STALE "
-        f"(default: {STALE_AFTER_MINUTES_DEFAULT})",
-    )
-    parser.add_argument("--json", action="store_true", help="emit machine-readable output")
-    parser.add_argument(
-        "--lane",
-        default=ADJOINT_LANE,
-        choices=sorted(QUALIFYING_LANES),
-        help="lane emitting the dossier, for --template (default: the adjoint)",
-    )
-    parser.add_argument(
-        "--fingerprint",
-        action="store_true",
-        help="print the live discussion fingerprint for a new dossier "
-        "(compute it LAST, after every body edit and comment you intend "
-        "to write -- any later human surface invalidates it, cf #16931)",
-    )
-    parser.add_argument(
-        "--template",
-        action="store_true",
-        help="render a complete dossier template from the live snapshot",
-    )
-    parser.add_argument(
-        "--derive-verdict",
-        action="store_true",
-        help="ORGAN MODE (#18933): derive the verdict from the live "
-        "measurements (latest-wins checks + B.0 organ + unresolved threads "
-        "+ draft), print it and exit 0 (READY) / 3 (BLOCKED). A READY "
-        "dossier cites this command and its rc.",
-    )
-    parser.add_argument(
-        "--emit",
-        action="store_true",
-        help="render a COMPLETE dossier (#18933): mechanical fields + "
-        "verdict DERIVED by the organ + provenance "
-        "(organ/organ-command/organ-rc). Only the reading acts "
-        "(complete/body/scope/domain) stay for the emitting lane to fill.",
-    )
-    parser.add_argument(
-        "--stack-index",
-        action="store_true",
-        help="#20251: print the open-PR stack index the stack door reads "
-        "(per PR: own commits off main, and the PRs it is a stack top of). "
-        "Read-only, no PR argument; exits 2 when the measurement itself "
-        "fails, which is the same policy the door applies.",
-    )
-    args = parser.parse_args()
-    if args.stack_index:
-        index, incidents = build_stack_index()
-        if index is None:
-            for incident in incidents:
-                print(f"STACK (WARN, mesure incomplete): {incident}",
-                      file=sys.stderr)
-            return EXIT_UNKNOWN
-        payload = {
-            "open_prs": len(index),
-            "entries": {
-                str(n): {
-                    "own_commits": len(e.commits),
-                    "stack_top_of": _stack_partners(n, index),
-                    "reasons": stack_reasons(n, index),
-                }
-                for n, e in sorted(index.items())
-            },
-        }
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return EXIT_READY
-    modes = sum(bool(m) for m in (args.pr, args.queue, args.consume))
-    if modes != 1:
-        parser.error(
-            "exactly one of <pr>, --queue <PRs...>, --consume <PR> is required"
+# ---------------------------------------------------------------------------
+# #26364 (tranche T7) : la SURFACE CLI du gate -- parsing d'argv, dispatch des
+# modes, rendu des sorties -- est extraite dans
+# ``scripts/ci/adjoint_prevalidation_cli.py``. L'organe garde les decisions.
+#
+# Le module est charge PAR CHEMIN, sous un nom unique derive du nom de
+# l'instance de l'organe : deux organes concurrents dans un meme processus
+# pytest ne doivent pas partager le meme espace de branchement (modele
+# ``scripts/ci/b0_funnel.py``). Les collaborateurs de l'organe sont resolus AU
+# MOMENT DE L'APPEL via le proxy LIVE : les tests monkeypatchent l'organe
+# (``mod.load_snapshot``, ``mod.gh_identity.pin_gh_token``) et la resolution
+# tardive fait passer ces patches dans la couche CLI.
+# ---------------------------------------------------------------------------
+
+
+class _CliHost:
+    """Proxy LIVE sur les globales de l'organe (relus a chaque acces).
+
+    Certains loaders de tests executent l'organe SANS l'inserer dans
+    ``sys.modules`` : le namespace de branchement ne peut pas venir de la.
+    """
+
+    def __init__(self, module_globals):
+        self.__dict__ = module_globals
+
+
+_CLI_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "ci",
+    "adjoint_prevalidation_cli.py",
+)
+_cli_spec = importlib.util.spec_from_file_location(
+    f"adjoint_prevalidation_cli_{__name__}", _CLI_PATH
+)
+adjoint_prevalidation_cli = importlib.util.module_from_spec(_cli_spec)
+sys.modules[_cli_spec.name] = adjoint_prevalidation_cli
+_cli_spec.loader.exec_module(adjoint_prevalidation_cli)
+adjoint_prevalidation_cli.wire(_CliHost(globals()))
+
+
+def evaluate_pull_request(
+    pr: int, snapshot: dict[str, Any]
+) -> tuple[str, list[str], Dossier | None]:
+    """Evaluate the dossier, then refute it -- the business core of the gate.
+
+    The chain is the historical one: the dossier is evaluated, a READY claim
+    is refuted by the B.0 organ and by the live verdict, then a BLOCKED
+    dossier is re-checked against the organ and against the live checks. A
+    non-empty error list stops the chain (fail-closed).
+
+    The CLI layer routes this and renders what it returns; it never decides.
+    """
+    verdict, errors, dossier = evaluate_with_dossier(snapshot)
+    if not errors:
+        verdict, errors, dossier = refute_ready_b0(pr, verdict, dossier)
+        verdict, errors, dossier = refute_ready_verdict(
+            snapshot, verdict, errors, dossier
         )
-    if args.queue is not None:
-        def _progress(item: dict[str, Any]) -> None:
-            print(json.dumps(item, ensure_ascii=False), file=sys.stderr, flush=True)
-        result = build_queue(
-            args.queue,
-            stale_after_minutes=args.stale_after_minutes,
-            workers=max(1, args.queue_workers),
-            time_budget_seconds=(
-                args.queue_time_budget if args.queue_time_budget > 0 else None
-            ),
-            progress=_progress if args.queue_progress else None,
+    if not errors:
+        verdict, errors, dossier = recheck_blocked_b0(pr, verdict, dossier)
+    if not errors:
+        verdict, errors, dossier = recheck_blocked_checks(
+            snapshot, verdict, dossier
         )
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        # File partielle = exploitable (les trous sont nommes dans `unknown`) ;
-        # seule l'illegibilite TOTALE rend la queue inutilisable.
-        return (
-            EXIT_UNKNOWN
-            if not result["queue"] and result["unknown"]
-            else EXIT_READY
-        )
-    if args.consume is not None:
-        consume_metrics: dict[str, Any] = {}
-        try:
-            item = consume_pr(
-                args.consume,
-                stale_after_minutes=args.stale_after_minutes,
-                metrics_out=consume_metrics,
-            )
-        except Exception as exc:  # noqa: BLE001 - UNKNOWN, pas un crash
-            payload = {
-                "pr": args.consume,
-                "verdict": "UNKNOWN",
-                "error": str(exc)[:300],
-            }
-            payload.setdefault("metrics", consume_metrics)
-            print(json.dumps(payload, ensure_ascii=False, indent=2))
-            return EXIT_UNKNOWN
-        payload = item.to_json()
-        payload["metrics"] = consume_metrics
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return EXIT_READY if item.verdict == VERDICT_READY else (
-            EXIT_NO_DOSSIER
-            if item.verdict == VERDICT_BLOCKED and "no dossier" in item.reject_cause
-            else EXIT_BLOCKED_WITH_SUBSTANCE
-        )
-    try:
-        snapshot = load_snapshot(args.pr)
-        if args.derive_verdict:
-            verdict, reasons = derive_verdict(snapshot)
-            print(verdict)
-            for reason in reasons:
-                print(f"- {reason}", file=sys.stderr)
-            return (
-                EXIT_READY if verdict == VERDICT_READY
-                else EXIT_BLOCKED_WITH_SUBSTANCE
-            )
-        if args.emit:
-            block, verdict, reasons = render_emitted_dossier(
-                snapshot, args.lane
-            )
-            print(block)
-            for reason in reasons:
-                print(f"# derived-blocked: {reason}", file=sys.stderr)
-            return (
-                EXIT_READY if verdict == VERDICT_READY
-                else EXIT_BLOCKED_WITH_SUBSTANCE
-            )
-        if args.template:
-            print(render_template(snapshot, args.lane))
-            warning = restamp_warning(snapshot)
-            if warning:
-                print(f"WARNING: {warning}", file=sys.stderr)
-            return 0
-        if args.fingerprint:
-            print(surfaces_fingerprint(snapshot))
-            print(
-                "certifies: PR body/title/state/base + issue comments + reviews "
-                "+ review threads, as read just now (#16957)",
-                file=sys.stderr,
-            )
-            print(
-                "does NOT certify: check-runs. The gate re-verifies the live "
-                "latest-wins check conclusions against the dossier's "
-                "'checks:' claim at evaluation time and names any "
-                "contradicting check. Pre-#16957 stamps that embedded checks "
-                "stay acceptable only while that state is unchanged.",
-                file=sys.stderr,
-            )
-            return 0
-        verdict, errors, dossier = evaluate_with_dossier(snapshot)
-        if not errors:
-            verdict, errors, dossier = refute_ready_b0(args.pr, verdict, dossier)
-            verdict, errors, dossier = refute_ready_verdict(
-                snapshot, verdict, errors, dossier
-            )
-        if not errors:
-            verdict, errors, dossier = recheck_blocked_b0(args.pr, verdict, dossier)
-        if not errors:
-            verdict, errors, dossier = recheck_blocked_checks(
-                snapshot, verdict, dossier
-            )
-    except (
-        RuntimeError,
-        KeyError,
-        TypeError,
-        ValueError,
-        OSError,
-        UnicodeError,
-        json.JSONDecodeError,
-    ) as exc:
-        errors = [f"UNKNOWN: {exc}"]
-        # #17418 Phase A : un rc=2 par rate-limit ne doit plus se lire comme
-        # « pas de dossier » (rc=1). La banniere nomme la cause et la
-        # remediation — c'est la confusion des deux qui a coute ~3 h de merge.
-        if gh_identity.is_rate_limit_error(str(exc)):
-            banner = gh_identity.rate_limit_banner(str(exc))
-            print(banner, file=sys.stderr)
-            errors.append(banner)
-        result = {
-            "pr": args.pr,
-            "ready": False,
-            "verdict": "UNKNOWN",
-            "errors": errors,
-            "stack": stack_measurement_state(),
-        }
-        print(json.dumps(result, ensure_ascii=False) if args.json else f"UNKNOWN -- {exc}")
-        return EXIT_UNKNOWN
+    return verdict, errors, dossier
+
+
+def build_pull_request_result(
+    pr: int,
+    snapshot: dict[str, Any],
+    verdict: str,
+    errors: list[str],
+    dossier: Dossier | None,
+) -> tuple[str | None, bool, dict[str, Any]]:
+    """The frozen-campaign veto and the published payload of the gate.
+
+    Returns ``(frozen_reason, ready, result)``. The user veto of #17040 does
+    not reverse the functional verdict: it completes the published payload and
+    refuses the merge.
 
     # Veto user sur campagne gelee (#17040) : un dossier READY n'autorise pas
-    # a merger une PR gelee. Le veto ne vit sur AUCUNE surface que le dossier
-    # couvre -- le gate le lit au moment de se prononcer, via le module
-    # partage frozen_campaigns (meme lecteur que merge_ready).
+    a merger une PR gelee. Le veto ne vit sur AUCUNE surface que le dossier
+    couvre -- le gate le lit au moment de se prononcer, via le module
+    partage frozen_campaigns (meme lecteur que merge_ready).
     #
-    # Avant #19630 : le gel n'etait evalue que si `verdict == VERDICT_READY`.
-    # Une PR sans dossier sortait en `NO-DOSSIER` (rc=1) et le gel n'etait
+    # Avant #19630 : le gel n'etait evalue que si ``verdict == VERDICT_READY``.
+    # Une PR sans dossier sortait en ``NO-DOSSIER`` (rc=1) et le gel n'etait
     # jamais lu, alors qu'il etait detectable depuis le snapshot des la
     # recuperation. Le fix evalue le gel systematiquement (le snapshot est
     # toujours disponible, on l'a sous la main pour le verdict) ; sa
@@ -4288,13 +3366,14 @@ def main() -> int:
     # dans la sortie. Le gel reste bloquant ; il devient lisible. Une lane
     # qui consulte le gate avant de porter une PR au coord voit la verite
     # complete.
+    """
     frozen_reason = frozen_umbrella_exclusion(
         snapshot.get("title"),
         snapshot.get("body"),
         snapshot.get("headRefName"),
     )
     ready = verdict == VERDICT_READY and frozen_reason is None
-    result = build_result(args.pr, snapshot, verdict, errors, dossier)
+    result = build_result(pr, snapshot, verdict, errors, dossier)
     if frozen_reason is not None:
         # Le dossier reste intact et publie : ce que le gate refuse est le
         # MERGE, pas la lecture de la PR -- meme action documentee que rc=3.
@@ -4308,75 +3387,26 @@ def main() -> int:
     # #17315 : le cout de l'invocation est publie avec le verdict -- le
     # compteur distingue les deux buckets (REST core vs GraphQL partage).
     result["api_usage"] = dict(API_USAGE)
-    if args.json:
-        print(json.dumps(result, ensure_ascii=False))
-    elif frozen_reason is not None and verdict == VERDICT_READY:
-        print(
-            f"FROZEN -- PR #{args.pr} belongs to a frozen campaign "
-            f"({frozen_reason}); do not merge, dispatch to the lane author."
-        )
-    elif frozen_reason is not None:
-        # Gel sur NO-DOSSIER ou BLOCKED : on COMPLETE la sortie du verdict
-        # fonctionnel avec la mention du gel, sans la remplacer (#19630).
-        if verdict == VERDICT_BLOCKED:
-            print(
-                f"BLOCKED-WITH-SUBSTANCE -- PR #{args.pr} has an intact adjoint dossier at "
-                f"{snapshot['headRefOid']} attesting it is NOT mergeable."
-            )
-            print("  Do not open its surfaces: dispatch from the dossier's stated reason.")
-            attested = ", ".join(
-                f"{key}={dossier.fields.get(key, '')}" for key, _ in BLOCKING_FIELDS
-            )
-            blocked = ",".join(blocking_fields(dossier)) or "none named by the contract"
-            print(f"  attested reason: {attested} (blocking: {blocked})")
-        else:
-            print(f"NO-DOSSIER -- PR #{args.pr} is not adjoint-prevalidated")
-            for error in errors:
-                print(f"  - {error}")
-        print(
-            f"  note: PR also belongs to a frozen campaign "
-            f"({frozen_reason}); do not merge even if a dossier is added later."
-        )
-    elif ready:
-        print(f"READY -- PR #{args.pr} prevalidated by adjoint at {snapshot['headRefOid']}")
-        if is_out_of_fleet(snapshot):
-            print(
-                "  note: hors-flotte PR (claude/* + 'Hors flotte'): no fleet "
-                "lane carries it, any qualifying lane is third-party (#17791)"
-            )
-    elif verdict == VERDICT_BLOCKED:
-        print(
-            f"BLOCKED-WITH-SUBSTANCE -- PR #{args.pr} has an intact adjoint dossier at "
-            f"{snapshot['headRefOid']} attesting it is NOT mergeable."
-        )
-        print("  Do not open its surfaces: dispatch from the dossier's stated reason.")
-        attested = ", ".join(
-            f"{key}={dossier.fields.get(key, '')}" for key, _ in BLOCKING_FIELDS
-        )
-        blocked = ",".join(blocking_fields(dossier)) or "none named by the contract"
-        print(f"  attested reason: {attested} (blocking: {blocked})")
-    else:
-        print(f"NO-DOSSIER -- PR #{args.pr} is not adjoint-prevalidated")
-        for error in errors:
-            print(f"  - {error}")
-    if ready:
-        code = EXIT_READY
-    elif dossier is not None:
-        # Dossier atteste : verdict fonctionnel (READY ou BLOCKED) tient.
-        # BLOCKED+gel ou READY+gel -> rc=3 (le gate refuse le MERGE, le
-        # gel COMPLETE la sortie). Un NO-DOSSIER+gel garde rc=1 : ce que le
-        # gate refuse est le MERGE, pas la lecture de la PR (#19630).
-        code = EXIT_BLOCKED_WITH_SUBSTANCE
-    else:
-        code = EXIT_NO_DOSSIER
-    # #17315 : chiffres publies sur stderr (stdout reste le verdict parse par
-    # les appelants) -- une lane secretaire peut agreger le cout par invocation.
-    print(
-        f"API usage: {API_USAGE['rest']} REST, "
-        f"{API_USAGE['graphql']} GraphQL operation(s)",
-        file=sys.stderr,
-    )
-    return code
+    return frozen_reason, ready, result
+
+
+def main() -> int:
+    """Dispatch the gate's CLI surface to the extracted CLI layer.
+
+    #26364 (tranche T7) : the argv surface and the rendering of the outputs
+    live in ``scripts/ci/adjoint_prevalidation_cli.py`` ; the organ keeps
+    every decision. The contract is unchanged : same options, same
+    ``--help``, same exit codes, same streams, same side effects.
+    """
+    # Warn-fort + poursuite (pas d'abort) : l'echec BRUYANT est porte par le
+    # helper, gh_identity --whoami et detect_shared_login.py ; fermer l'organe
+    # sur une lane sans compte machine (#17418 Phase B/C) arreterait les
+    # dossiers pendant la transition.
+    try:
+        gh_identity.pin_gh_token()
+    except gh_identity.GhIdentityError as exc:
+        print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
+    return adjoint_prevalidation_cli.run()
 
 
 if __name__ == "__main__":

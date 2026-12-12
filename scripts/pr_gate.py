@@ -184,6 +184,25 @@ try:
 except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     from matrix_legs import base_leg_name, resolve_declared_limit
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de l'attente est un module voisin,
+    # `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    # horloge, epinglees par des tests sur fixtures enregistrees. L'organe
+    # garde le contrat de la CLI et reste le seul a parler au reseau.
+    import pr_gate_wait
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_wait
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de la PORTE elle-meme est un
+    # module voisin, `scripts/ci/pr_gate_main.py` -- les verdicts, le
+    # plancher de merge, l'auto-annulation et le contrat des arguments, en
+    # fonctions pures. L'organe garde les effets (reseau, horloge, disque,
+    # journal) et la seule ligne de commande.
+    import pr_gate_main
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_gate_main
 import time
 import traceback
 from datetime import datetime
@@ -227,6 +246,22 @@ DEFAULT_SELF_NAME = "PR gate"
 # advisory (label, non-blocking)" -- so no separate registry has to be kept in
 # sync with the workflows.
 ADVISORY_MARKER = "advisory"
+
+# The FORMS of the verdicts the gate renders. The stale sweep's selector
+# (`.github/workflows/pr-gate-stale-sweep.yml`) keeps ONLY those forms --
+# `grep -E '\[pr-gate\] (PASS|FAIL|STARVED|INCONCLUSIVE|DWELL) -- '` -- and
+# its filter is pinned against the SOURCE of the gate
+# (`scripts/tests/test_stale_sweep_verdict_title.py`) : the vocabulary stays
+# here, in the organ, even though the DECISION (the code, the detail) lives
+# now in `scripts/ci/pr_gate_main.py`. One definition, never two.
+VERDICT_FORMS = {
+    "pass": "PASS -- ",
+    "fail": "FAIL -- ",
+    "starved": "STARVED -- ",
+    "inconclusive": "INCONCLUSIVE -- ",
+    "dwell": "DWELL -- ",
+    "out_of_scope": "OUT OF SCOPE -- ",
+}
 
 
 def is_advisory(name: str, workflow_name: str = "") -> bool:
@@ -555,7 +590,8 @@ def _canary_verdict(
     sample = ", ".join(sorted(always_on_jobs)[:3])
     tail = " ..." if len(always_on_jobs) > 3 else ""
     return 1, (
-        "FAIL -- platform did not deliver: no always-on check observed "
+        VERDICT_FORMS["fail"]
+        + "platform did not deliver: no always-on check observed "
         f"(expected one of: {sample}{tail}). A settled set with none of the "
         "always-on workflows means CI was never created for this PR (#9858)."
     )
@@ -576,7 +612,9 @@ class GateError(RuntimeError):
 # The exit code is the contract: 1 is FAIL (a content verdict, rule 1),
 # 3 is INCONCLUSIVE (the answer is unknown, replay me). The chainer reads
 # the code to tell "fix the PR" from "replay the job".
-QUOTA_INCONCLUSIVE_CODE = 3
+# #26364 (T7) : la valeur est definie UNE fois, dans le module de decision ;
+# l'organe la re-expose sous son nom historique.
+QUOTA_INCONCLUSIVE_CODE = pr_gate_main.QUOTA_INCONCLUSIVE_CODE
 
 
 class QuotaInconclusive(GateError):
@@ -1074,21 +1112,26 @@ def verdict(
                 " is not established from the check-run alone): "
                 + ", ".join(unconcluded)
             )
-        return 1, "FAIL -- " + "; ".join(parts)
+        return 1, VERDICT_FORMS["fail"] + "; ".join(parts)
     if not settled:
         if pending:
             return 1, (
-                "STARVED -- timed out waiting for: " + ", ".join(pending)
+                VERDICT_FORMS["starved"]
+                + "timed out waiting for: " + ", ".join(pending)
                 + " -- a constituent showing a terminal conclusion above is "
                 "wedged, not slow: rerun its CHILD run (gh run rerun <id>), "
                 "never the gate (#14976)"
             )
         return 1, (
-            "FAIL -- timed out with empty wait set (gate bug, see #11751)"
+            VERDICT_FORMS["fail"]
+            + "timed out with empty wait set (gate bug, see #11751)"
         )
     if pending:
-        return 1, "FAIL -- still pending at settle time: " + ", ".join(pending)
-    return 0, "PASS -- no failing checks"
+        return 1, (
+            VERDICT_FORMS["fail"]
+            + "still pending at settle time: " + ", ".join(pending)
+        )
+    return 0, VERDICT_FORMS["pass"] + "no failing checks"
 
 
 # --- network layer ----------------------------------------------------------
@@ -1304,11 +1347,13 @@ TRANSIENT_API_MARKERS = (
     "server error",
 )
 
-# Consecutive retries, not a total: the counter is reset by a successful read.
-# A single hiccup is what was measured -- all four PRs died on the first error.
-# A run of this many in a row is an exhausted quota rather than a hiccup, and
-# the gate should stop spending its budget on it.
-MAX_CONSECUTIVE_TRANSIENT_RETRIES = 5
+# #26364 (T7) : les bornes de la re-tentative sont DEFINIES dans le module
+# de decision (`scripts/ci/pr_gate_wait.py`), qui les consomme. Elles sont
+# reprises ici sous le nom de l'organe : la chaine et ses tests les lisent
+# par ce nom, et la surface publique de `pr_gate` ne retrecit pas.
+MAX_CONSECUTIVE_TRANSIENT_RETRIES = pr_gate_wait.MAX_CONSECUTIVE_TRANSIENT_RETRIES
+QUOTA_BACKOFF_SEC = pr_gate_wait.QUOTA_BACKOFF_SEC
+QUOTA_MAX_WAIT_SEC = pr_gate_wait.QUOTA_MAX_WAIT_SEC
 
 
 def _is_transient_api_error(exc: BaseException) -> bool:
@@ -1356,42 +1401,17 @@ QUOTA_FAMILY_MARKERS: "tuple[tuple[str, tuple[str, ...]], ...]" = (
     ("installation", INSTALLATION_QUOTA_MARKERS),
     ("user", USER_QUOTA_MARKERS),
 )
-# Who holds the bucket, for the retry log line only (never for a decision).
-_QUOTA_HOLDER = {
-    "installation": "GitHub App quota",
-    "user": "token holder quota",
-}
 # #30383 (revue du 05/12, R1) -- le texte que LIT l'operateur nomme le seau.
 # Le `kind` machine disait deja `quota-user` ; la prose du verdict, du resume
 # et du motif d'auto-annulation disait « installation » dans les deux cas. Une
 # seule table pour les trois emetteurs : le nom ne peut plus deriver.
-_QUOTA_BUCKET_PROSE = {
-    "installation": "quota d'installation GitHub App epuisee",
-    "user": "quota utilisateur epuise (jeton du titulaire)",
-}
+_QUOTA_BUCKET_PROSE = pr_gate_main.QUOTA_BUCKET_PROSE
 # Le resume d'etape dit « epuise » (sans e) : octets historiques conserves.
 _QUOTA_BUCKET_SUMMARY = {
     "installation": "quota d'installation GitHub App epuise",
     "user": "quota utilisateur epuise (jeton du titulaire)",
 }
-_QUOTA_CANCEL_REASON = {
-    "installation": "installation quota exhausted, check state UNKNOWN -- ",
-    "user": "user quota exhausted, check state UNKNOWN -- ",
-}
-# #30383 (revue du 05/12) : ces bornes gouvernent les DEUX seaux (installation
-# et utilisateur) -- le prefixe `INSTALLATION_` serait trompeur pour un
-# lecteur qui croirait a une semantique installation-seule.
-QUOTA_BACKOFF_SEC = (30.0, 120.0, 300.0, 600.0, 900.0)
-# #26739 -- the far-reset bound. Sleeping to an ANNOUNCED reset only pays
-# when the reset is close: the sleep holds a runner, and the measured
-# incident (2026-11-15, jobs 132806296573/132806304780) burned 59 min of a
-# runner -- on a starved pool -- for 3 API calls, then rendered the very
-# INCONCLUSIVE it could have rendered at minute one. `pr-gate-stale-sweep`
-# replays that verdict on its own schedule, so the replay, not the sleep,
-# is the cheap path to a green leg. 300 s is the middle stage of the
-# escalating schedule above: a reset within it is a wait the gate already
-# accepts, anything farther is a runner held for a verdict already decided.
-QUOTA_MAX_WAIT_SEC = 300.0
+_QUOTA_CANCEL_REASON = pr_gate_main.QUOTA_CANCEL_REASON
 
 
 def quota_family(exc: BaseException) -> str | None:
@@ -1416,13 +1436,9 @@ def _is_quota_error(exc: BaseException) -> bool:
     return quota_family(exc) is not None
 
 
-def _quota_bucket_prose(family: str) -> str:
-    """The readable name of a quota bucket.
-
-    An unknown family keeps the historical installation bytes: an older
-    emitter, or a caller that does not say, must never read as a new format.
-    """
-    return _QUOTA_BUCKET_PROSE.get(family, _QUOTA_BUCKET_PROSE["installation"])
+# #26364 (T7) : la lecture d'un seau est definie UNE fois, dans le module de
+# decision ; l'alias garde le nom historique (`pr_gate._quota_bucket_prose`).
+_quota_bucket_prose = pr_gate_main.quota_bucket_prose
 
 
 def _quota_bucket_summary(family: str) -> str:
@@ -1453,26 +1469,13 @@ def _is_installation_quota_error(exc: BaseException) -> bool:
     return quota_family(exc) == "installation"
 
 
-def _quota_inconclusive_message(
-    exc: BaseException, transient_reads: int, family: str = "installation"
-) -> str:
-    """The bound message of a quota family -- ONE format per family.
-
-    Two exits render this message (#26739): the bound itself (retry cap or
-    deadline reached) and the far-reset early exit in the wait loop. A
-    single builder keeps them byte-identical, so the replay chain (`main`'s
-    INCONCLUSIVE, the stale sweep, the picker) never meets two formats for
-    one state.
-
-    `family` defaults to `"installation"` so every historical caller keeps
-    the exact bytes it used to emit; the user bucket (read back by
-    `parse_inconclusive_message` as `quota-user`, #30383) differs only in the
-    name it carries.
-    """
-    return (
-        f"{exc} -- {transient_reads} {family}-quota read failure(s) "
-        "in a row: the check state stayed unreadable (rule 1)"
-    )
+# #26364 (T7) : le format du message de borne est defini UNE fois, dans le
+# module de decision (`scripts/ci/pr_gate_wait.py`), qui le rend lui-meme.
+# L'alias garde le nom historique -- `pr_gate._quota_inconclusive_message` est
+# lu par la chaine et par ses tests -- et garantit que les deux sorties de
+# la borne (le plafond lui-meme, la sortie sur reset lointain) rendent le
+# MEME texte.
+_quota_inconclusive_message = pr_gate_wait.quota_inconclusive_message
 
 
 def _gh_api_post(path: str, fields: dict[str, str]) -> dict:
@@ -2150,6 +2153,13 @@ def wait_and_decide(
     2026-11-16T02:57:47Z : `announced reset 1794790081s away`) and made the
     "wait for a near reset" branch unreachable: every installation-quota 403
     rendered INCONCLUSIVE at once, even when the reset was seconds away.
+
+    #26364 (T7) : les DECISIONS de cette boucle vivent dans le module voisin
+    `scripts/ci/pr_gate_wait.py` -- des fonctions pures, sans reseau ni
+    horloge. Cette fonction garde ce qui lui appartient : le reseau
+    (`fetch`), l'horloge (`sleep`, `now`, `epoch_now`) et le journal
+    (`print`). Le contrat de la porte -- arguments, codes de sortie,
+    verdicts -- est inchange.
     """
     deadline = now() + timeout_min * 60.0
     quiet_streak = 0
@@ -2158,18 +2168,20 @@ def wait_and_decide(
     adv_jobs = advisory_jobs or frozenset()
     timeouts = declared_timeouts or {}
     transient_reads = 0
-    # #26739 -- cumulative no-reset installation-quota fallback sleep (s).
-    # Capped at QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold
-    # a runner through the full escalating backoff (~32 min).
+    # Cumulative no-reset installation-quota fallback sleep (s). Capped at
+    # QUOTA_MAX_WAIT_SEC so a no-reset 403 cannot hold a runner through the
+    # full escalating backoff. A generic hiccup CARRIES it (it does not
+    # reset it): the accumulator is the runner's cumulative spend.
     quota_fallback_sleeped = 0.0
     polls_seen = 0
     all_queued_streak = 0
 
     while True:
+        # -- ETAPE 1 : lire l'etat (RESEAU) ---------------------------
         try:
             checks = fetch(repo, sha)
         except GateError as exc:
-            # #17262 -- a transient hiccup must not cost the gate its remaining
+            # A transient hiccup must not cost the gate its remaining
             # budget. The retry is bounded by the SAME absolute deadline, so
             # `--timeout-min` is never extended, and by a consecutive-attempt
             # cap so a persistent outage cannot spend the whole window on
@@ -2180,146 +2192,68 @@ def wait_and_decide(
                 raise
             transient_reads += 1
             now_ts = now()
-            # #30383 -- one classification for the whole retry: the bucket
-            # named here drives the wait, the message and the print label.
+            # One classification for the whole retry: the bucket named here
+            # drives the wait, the message and the print label.
             family = quota_family(exc)
-            if (
-                transient_reads > MAX_CONSECUTIVE_TRANSIENT_RETRIES
-                or now_ts >= deadline
-            ):
-                # #17681 -- name the family so a quota-exhaustion FAIL is
-                # legible as infrastructure, never read as a check verdict.
-                # The verdict direction is unchanged: rule 1, never a pass.
-                if family:
+            bound = pr_gate_wait.transient_retry_bound(
+                exc, family, transient_reads, now_ts, deadline
+            )
+            if bound is not None:
+                if bound.log:
+                    print(bound.log, flush=True)
+                if bound.kind == "inconclusive":
                     # An exhausted quota is not a content verdict: it is an
                     # unreadable state with a KNOWN replay gesture. `main`
                     # renders it INCONCLUSIVE.
                     raise QuotaInconclusive(
-                        _quota_inconclusive_message(
-                            exc, transient_reads, family
-                        ),
-                        family=family,
+                        bound.raise_message, family=bound.family
                     ) from exc
-                raise GateError(
-                    f"{exc} -- {transient_reads} transient read failure(s) "
-                    "in a row: the check state stayed unreadable (rule 1)"
-                ) from exc
+                raise GateError(bound.raise_message) from exc
             if family:
-                # #17681 -- a shared hourly quota is not crossed by 30 s
-                # retries: escalate the spacing, but never sleep past the
-                # absolute deadline. An unreadable state at the deadline
-                # still ends INCONCLUSIVE (#26542), never a check verdict.
-                stage = min(
-                    transient_reads - 1,
-                    len(QUOTA_BACKOFF_SEC) - 1,
-                )
-                reset_at = getattr(exc, "reset_epoch", None)
-                # #26869 -- the announced reset is an EPOCH instant (the
-                # `x-ratelimit-reset` header, seconds since 1970). It is
-                # compared to the EPOCH clock, never to the monotonic one:
-                # subtracting a monotonic reading from an epoch instant
-                # measured ~1,79e9 s for every reset, which made the
-                # "wait for a near reset" branch below unreachable.
-                epoch_ts = epoch_now()
-                if reset_at is not None and reset_at > epoch_ts:
-                    reset_in = reset_at - epoch_ts
-                    if reset_in > QUOTA_MAX_WAIT_SEC:
-                        # #26739 -- the announced reset is too far to be
-                        # worth the wait: sleeping to it holds a runner for
-                        # a verdict that is already decided. The stale
-                        # sweep replays this leg on its own schedule, after
-                        # the hourly reset -- so render the INCONCLUSIVE
-                        # NOW, through the same exit as the deadline bound.
-                        print(
-                            f"[pr-gate] {family}-quota 403 -- announced "
-                            f"reset {reset_in:.0f}s away "
-                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s): "
-                            "rendering INCONCLUSIVE now and releasing the "
-                            "runner; pr-gate-stale-sweep replays this leg "
-                            "after the hourly reset",
-                            flush=True,
-                        )
-                        raise QuotaInconclusive(
-                            _quota_inconclusive_message(
-                                exc, transient_reads, family
-                            ),
-                            family=family,
-                        ) from exc
-                    # The API told us when the quota resets: sleep until
-                    # then (bounded by the absolute deadline) instead of
-                    # spending the budget on short retries that cannot
-                    # cross an hourly reset. The duration comes from the
-                    # epoch difference; the remaining budget from the
-                    # monotonic clock -- two clocks, never mixed.
-                    wait_sec = min(
-                        reset_in,
-                        max(deadline - now_ts, 0.0),
-                    )
-                else:
-                    wait_sec = min(
-                        QUOTA_BACKOFF_SEC[stage],
-                        max(deadline - now_ts, 0.0),
-                    )
-                    # #26739 -- the no-reset fallback is capped at the SAME
-                    # 300 s cumulative horizon as the far-reset cap above.
-                    # The escalating backoff (30/120/300/600/900) would
-                    # otherwise hold a runner ~32 min on a no-reset
-                    # quota 403 before the retry cap rendered
-                    # INCONCLUSIVE; past the cap the stale sweep replays this
-                    # leg cheaper than a held runner, so stop and release.
-                    if (quota_fallback_sleeped + wait_sec
-                            > QUOTA_MAX_WAIT_SEC):
-                        print(
-                            f"[pr-gate] {family}-quota 403 (no announced "
-                            f"reset) -- cumulative no-reset backoff would "
-                            f"reach {quota_fallback_sleeped + wait_sec:.0f}s "
-                            f"(> {QUOTA_MAX_WAIT_SEC:.0f}s cap): "
-                            "rendering INCONCLUSIVE now and releasing the "
-                            "runner; pr-gate-stale-sweep replays this leg",
-                            flush=True,
-                        )
-                        raise QuotaInconclusive(
-                            _quota_inconclusive_message(
-                                exc, transient_reads, family
-                            )
-                            + " -- cumulative no-reset fallback cap reached",
-                            family=family,
-                        ) from exc
-                    quota_fallback_sleeped += wait_sec
-                print(
-                    f"[pr-gate] {family}-quota 403 "
-                    f"({_QUOTA_HOLDER.get(family, family)}, "
-                    "shared, hourly reset -- not a check verdict), backoff "
-                    f"retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in "
-                    f"{wait_sec:.0f}s: {exc}",
-                    flush=True,
+                # A shared hourly quota is not crossed by 30 s retries: the
+                # spacing escalates, but never past the absolute deadline.
+                # The announced reset is an EPOCH instant (the
+                # `x-ratelimit-reset` header, seconds since 1970): it is
+                # compared to the EPOCH clock, never to the monotonic one.
+                retry = pr_gate_wait.quota_retry_timing(
+                    exc, family, transient_reads, now_ts, deadline,
+                    epoch_now(), quota_fallback_sleeped,
                 )
             else:
-                wait_sec = poll_sec
-                print(
-                    f"[pr-gate] transient API error, retry {transient_reads}/"
-                    f"{MAX_CONSECUTIVE_TRANSIENT_RETRIES} in {poll_sec:.0f}s: {exc}",
-                    flush=True,
+                # The cumulative no-reset fallback sleep is CARRIED through a
+                # generic hiccup: the accumulator measures what the runner
+                # has already spent, and a 503 in the middle of a quota
+                # backoff must not hand the gate a fresh one (that reset
+                # let the cumulative cap be crossed without being reached).
+                retry = pr_gate_wait.generic_retry_timing(
+                    exc, transient_reads, poll_sec, quota_fallback_sleeped
                 )
-            sleep(wait_sec)
+            quota_fallback_sleeped = retry.quota_fallback_sleeped
+            if retry.log:
+                print(retry.log, flush=True)
+            if retry.kind != "retry":
+                raise QuotaInconclusive(
+                    retry.raise_message, family=retry.family
+                ) from exc
+            sleep(retry.wait_sec)
             # Deliberately NOT touching quiet_streak: a failed read is not a
             # quiet poll, and counting it as one would let an outage settle the
             # wait into a PASS -- the one direction rule 1 forbids.
             continue
         transient_reads = 0
-        # #13363: counts successful polls only -- a transient retry that
-        # `continue`d above never reaches here, so it cannot advance the
-        # settle floor the all-queued streak is gated on.
+        # Counts successful polls only -- a transient retry that `continue`d
+        # above never reaches here, so it cannot advance the settle floor the
+        # all-queued streak is gated on.
         polls_seen += 1
         pending, bad, ok, advisory = classify(checks, self_name, adv_jobs)
         if detail is not None:
             detail["advisory"] = list(advisory)
 
+        # -- ETAPE 2 : fail-fast sur un rouge reel --------------------
         if bad:
-            # #17031: the fail-fast premise -- "a failure cannot be undone by
-            # waiting longer" -- holds for a REAL red and fails for a check that
-            # never concluded. A supersession cancel is undone by waiting
+            # The fail-fast premise -- "a failure cannot be undone by
+            # waiting longer" -- holds for a REAL red and fails for a check
+            # that never concluded. A supersession cancel is undone by waiting
             # exactly as long as the replacement run needs to create its
             # check-run, and that is the one case where the successor is
             # provably already on its way (see `mark_inflight_successors`).
@@ -2342,36 +2276,31 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            print(
-                f"[pr-gate] holding: {len(inflight)} cancelled check(s) whose "
-                "replacement run already exists -- waiting for its check-run: "
-                f"{', '.join(inflight[:6])}"
-                f"{' ...' if len(inflight) > 6 else ''}",
-                flush=True,
-            )
+            print(pr_gate_wait.holding_message(inflight), flush=True)
             # Join them to `pending` so the EXISTING settle/deadline machinery
             # treats them as "not yet decided" rather than as a verdict. No new
             # branch is introduced: this reuses the wait path verbatim.
-            pending = sorted(set(pending) | set(inflight))
+            pending = pr_gate_wait.join_pending(pending, inflight)
 
-        if pending:
-            quiet_streak = 0
-        else:
-            quiet_streak += 1
-            if quiet_streak >= settle_polls:
-                # Rule 8 canary: refuse to pass when the platform never
-                # delivered the always-on bouquet (#9858 partial-delivery hole).
-                # `checks` is the raw observation (names, pre-bucket) so advisory
-                # always-on jobs still count as delivered.
-                canary = _canary_verdict(checks, always_on_jobs or frozenset())
-                if canary is not None:
-                    _report_advisory(advisory)
-                    print(f"[pr-gate] {canary[1]}", flush=True)
-                    return canary
+        # -- ETAPE 3 : le silence se stabilise-t-il ? -----------------
+        quiet_streak, settled = pr_gate_wait.advance_quiet_streak(
+            pending, quiet_streak, settle_polls
+        )
+        if settled:
+            # Rule 8 canary: refuse to pass when the platform never
+            # delivered the always-on bouquet (#9858 partial-delivery hole).
+            # `checks` is the raw observation (names, pre-bucket) so advisory
+            # always-on jobs still count as delivered.
+            canary = _canary_verdict(checks, always_on_jobs or frozenset())
+            if canary is not None:
                 _report_advisory(advisory)
-                print(f"[pr-gate] settled: {len(ok)} check(s) green", flush=True)
-                return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
+                print(f"[pr-gate] {canary[1]}", flush=True)
+                return canary
+            _report_advisory(advisory)
+            print(pr_gate_wait.settled_message(len(ok)), flush=True)
+            return verdict(pending, bad, settled=True, declared_timeouts=timeouts)
 
+        # -- ETAPE 4 : le deadline est atteint -----------------------
         if now() >= deadline:
             # Issue #11751 -- phantom FAIL when the deadline fires BETWEEN the
             # last poll and the last constituent's completion. The classic case:
@@ -2393,33 +2322,30 @@ def wait_and_decide(
             )
             if detail is not None:
                 detail["advisory"] = list(final_advisory)
+            canary = None
             if not final_pending and not final_bad:
-                # Everything settled in the gap: treat as a clean settle.
                 # Still consult the delivery canary (rule 8) so an empty
                 # bouquet is not silently flipped to PASS by the timeout itself.
-                final_canary = _canary_verdict(
+                canary = _canary_verdict(
                     final_checks, always_on_jobs or frozenset()
                 )
-                if final_canary is not None:
-                    _report_advisory(final_advisory)
-                    print(f"[pr-gate] {final_canary[1]}", flush=True)
-                    return final_canary
-                _report_advisory(final_advisory)
-                print(
-                    f"[pr-gate] settled at deadline: {len(final_ok)} check(s) "
-                    "green (phantom-FAIL recovered, #11751)",
-                    flush=True,
-                )
+            decision = pr_gate_wait.decide_deadline(
+                final_pending, final_bad, final_ok, canary
+            )
+            _report_advisory(final_advisory)
+            if decision.log:
+                print(decision.log, flush=True)
+            if decision.kind == "canary":
+                return decision.canary
+            if decision.kind == "settled":
+                # Everything settled in the gap: treat as a clean settle.
                 return verdict(
                     final_pending, final_bad, settled=True,
                     declared_timeouts=timeouts,
                 )
-            # Genuine still-pending (or a red we just observed): fail with a
-            # message that names the constituents. Empty list here would mean
-            # the rule-1 invariant broke -- say so explicitly instead of the
-            # former `(none listed)` placeholder that read like a degradation.
-            if final_bad:
-                _report_advisory(final_advisory)
+            if decision.kind == "red":
+                # A red we just observed: fail with a message that names the
+                # constituents.
                 return verdict(
                     final_pending,
                     _annotate_runner_deaths(
@@ -2428,27 +2354,22 @@ def wait_and_decide(
                     settled=True,
                     declared_timeouts=timeouts,
                 )
-            if not final_pending:
+            if decision.kind == "empty_wait_set":
                 # Defensive: settle_polls path did not fire (timeout) and the
                 # re-read is also empty -- this is unreachable under current
                 # `classify` (an empty set routes to `pending == []`), and we
                 # want a loud diagnostic if it ever stops being unreachable.
-                _report_advisory(final_advisory)
-                print(
-                    "[pr-gate] FAIL -- timed out with empty wait set (gate bug, "
-                    "see #11751): this should be unreachable; the constituent "
-                    "set is empty AND the deadline fired without settle.",
-                    flush=True,
-                )
-                return 1, (
-                    "FAIL -- timed out with empty wait set (gate bug, see #11751)"
-                )
-            _report_advisory(final_advisory)
+                return 1, decision.message
+            # Genuine still-pending: fail with a message that names the
+            # constituents. An empty list here would mean the rule-1 invariant
+            # broke -- the branch above says so explicitly instead of the
+            # former `(none listed)` placeholder that read like a degradation.
             return verdict(
                 final_pending, final_bad, settled=False,
                 declared_timeouts=timeouts,
             )
 
+        # -- ETAPE 5 : la file est-elle saturee ? ---------------------
         # #13363: pool-saturation early exit. A pending constituent at
         # status=queued has NO runner assigned: further polling cannot change
         # what it reports, because it has not started. When every pending
@@ -2456,44 +2377,27 @@ def wait_and_decide(
         # the settle_polls floor, the verdict is already decided by the queue,
         # and burning the remaining hosted budget polling it is the waste this
         # issue measures (waiters burning up to 45 hosted-minutes apiece under
-        # self-hosted saturation). The message deliberately starts with
-        # "STARVED" so `main`'s self-cancel (#13510) and the stale sweep's
-        # cancelled-leg remedy apply unchanged -- the same terminal state as
-        # the deadline STARVED, reached earlier. Fail-closed toward waiting: a
-        # single in_progress constituent (a runner picked the job up) resets
-        # the streak, and so does an empty pending set -- evidence older than
-        # the current poll never triggers the exit.
+        # self-hosted saturation). Fail-closed toward waiting: a single
+        # in_progress constituent (a runner picked the job up) resets the
+        # streak, and so does an empty pending set -- evidence older than the
+        # current poll never triggers the exit.
         if all_queued_polls:
-            if (
-                pending
+            all_queued_streak = pr_gate_wait.advance_all_queued_streak(
+                all_queued_streak,
+                bool(pending)
                 and polls_seen >= settle_polls
-                and pending_all_queued(checks, self_name, adv_jobs)
-            ):
-                all_queued_streak += 1
-            else:
-                all_queued_streak = 0
+                and pending_all_queued(checks, self_name, adv_jobs),
+            )
             if all_queued_streak >= all_queued_polls:
                 _report_advisory(advisory)
                 print(
-                    f"[pr-gate] every pending constituent queued with no "
-                    f"runner for {all_queued_streak} poll(s) -- early "
-                    "STARVED instead of polling a parked queue (#13363)",
+                    pr_gate_wait.starved_pool_message(all_queued_streak),
                     flush=True,
                 )
-                return 1, (
-                    "STARVED -- every pending constituent is queued with "
-                    "no runner (pool saturated): "
-                    + ", ".join(pending)
-                    + " -- waiting cannot change the verdict until a "
-                    "constituent starts; the stale sweep re-drives this "
-                    "gate when runners free up (#13363)"
-                )
+                return 1, pr_gate_wait.starved_pool_verdict(pending)
 
-        print(
-            f"[pr-gate] waiting on {len(pending)} check(s): "
-            f"{', '.join(pending[:6])}{' ...' if len(pending) > 6 else ''}",
-            flush=True,
-        )
+        # -- ETAPE 6 : on attend ------------------------------------
+        print(pr_gate_wait.waiting_message(pending), flush=True)
         sleep(poll_sec)
 
 
@@ -2608,19 +2512,10 @@ def write_step_summary(
         print(f"[pr-gate] WARN -- step summary not written: {exc}", flush=True)
 
 
-def _optional_int(raw: str) -> "int | None":
-    """`--pr ""` vaut « pas de PR », pas une erreur d'argparse.
-
-    Le workflow passe `--pr "${{ github.event.pull_request.number }}"` sans
-    condition ; sur un `workflow_dispatch` cette expression rend la chaine
-    vide. Un `type=int` y leverait SystemExit et rendrait le gate rouge pour
-    une raison qui n'a rien a voir avec la PR -- exactement la classe de
-    defaut que l'ancien input `sha` de ce workflow avait deja produite.
-    """
-    text = (raw or "").strip()
-    if not text:
-        return None
-    return int(text)
+# #26364 (T7) : la lecture de `--pr` est definie UNE fois, dans le module
+# de decision ; l'alias garde le nom historique (`pr_gate._optional_int`),
+# que `argparse` imprime dans son message d'erreur.
+_optional_int = pr_gate_main._optional_int
 
 
 def main(argv: Iterable[str] | None = None) -> int:
@@ -2632,115 +2527,23 @@ def main(argv: Iterable[str] | None = None) -> int:
     except gh_identity.GhIdentityError as exc:
         print(f"GH-IDENTITY (WARN, poursuite sous compte actif): {exc}", file=sys.stderr)
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repo", required=True, help="owner/name")
-    parser.add_argument("--sha", required=True, help="head SHA of the PR")
-    parser.add_argument("--self-name", default=DEFAULT_SELF_NAME)
-    parser.add_argument("--timeout-min", type=float, default=90.0)
-    parser.add_argument("--poll-sec", type=float, default=30.0)
-    parser.add_argument("--settle-polls", type=int, default=2)
-    # #13363: early STARVED when every pending constituent sits queued with no
-    # runner for this many consecutive polls (0 disables -- historical
-    # behaviour; pr-gate.yml passes an explicit value so the behavior change
-    # is visible and revertable in one place).
-    parser.add_argument("--all-queued-polls", type=int, default=0)
-    # Issue #10072 -- fork PRs short-circuit to PASS. Student PRs come from a
-    # fork and have no internal convention to police; `enforce_admins: true` on
-    # main's required checks would otherwise deadlock their admin merge. This
-    # flag is the orchestrator's signal that "this PR is a fork; do not judge
-    # its CI, only produce an explicit out-of-scope verdict". The script still
-    # reports success so GitHub can transition the check from pending to success
-    # (the workflow's own invariant: "verdict on every PR").
-    parser.add_argument(
-        "--is-fork",
-        action="store_true",
-        help="PR comes from a fork (student work). Short-circuit without measuring CI.",
-    )
-    parser.add_argument(
-        "--workflows-dir",
-        default=DEFAULT_WORKFLOWS_DIR,
-        help="Directory of GitHub workflow YAMLs for the rule-8 delivery canary.",
-    )
-    parser.add_argument(
-        "--no-canary",
-        action="store_true",
-        help="Disable the rule-8 delivery canary (escape hatch only).",
-    )
-    parser.add_argument(
-        "--post-check-run",
-        action="store_true",
-        help=(
-            "POST the verdict as a completed check-run onto --sha via the "
-            "Checks API. Used by the workflow_run re-aggregation job (#10433 "
-            "item-1): that job's auto check-run lands on the default-branch "
-            "commit, not the PR head, so without this POST the re-aggregated "
-            "verdict is invisible to the PR's mergeState."
-        ),
-    )
-    parser.add_argument(
-        "--run-id",
-        default=None,
-        help=(
-            "Workflow run id used to self-cancel on starvation (#13510) and "
-            "to locate our own check-run for publication (#15693); defaults "
-            "to $GITHUB_RUN_ID when the script runs inside Actions."
-        ),
-    )
-    parser.add_argument(
-        "--no-check-run-output",
-        action="store_true",
-        help=(
-            "Ne pas publier le verdict dans l'`output` de notre propre "
-            "check-run (#15693). Le resume du run (step summary) reste "
-            "ecrit. Utile si un leg doit rester muet sur cette surface."
-        ),
-    )
-    parser.add_argument(
-        "--pr",
-        type=_optional_int,
-        default=None,
-        help=(
-            "Numero de la PR agregee. Requis pour appliquer le plancher de "
-            "merge (--dwell-min) : sans lui le gate ne tourne pas dans un "
-            "contexte de PR et son verdict ne peut pas bouger de mergeState."
-        ),
-    )
-    parser.add_argument(
-        "--dwell-min",
-        type=float,
-        default=0.0,
-        help=(
-            "Plancher, en minutes, entre le dernier commit de tete et le "
-            "merge (mandat user 2026-09-07 : 120). 0 = desactive. Evalue "
-            "APRES que les constituants ont conclu verts, hors de la boucle "
-            "d'attente : aucun runner n'est tenu a dormir. Le rouge se leve "
-            "seul au balayage periodique de pr-gate-stale-sweep.yml "
-            "(cadence mesuree 2 h 33 - 5 h 18, pas horaire -- #15197), "
-            "ou en rejouant la jambe. Une lane n'attend jamais ce "
-            "balayage : elle enchaine un autre grain (#15726). Voir "
-            "scripts/ci/merge_dwell.py."
-        ),
-    )
-    parser.add_argument(
-        "--no-self-cancel",
-        action="store_true",
-        help=(
-            "On starvation or an INCONCLUSIVE quota verdict, exit non-zero "
-            "without cancelling the own run "
-            "(escape hatch; also the implicit behaviour when no run id "
-            "is resolvable, e.g. a local run)."
-        ),
-    )
+    # #26364 (T7) : le CONTRAT des arguments est une DONNEE, rendue par le
+    # module de decision ; `argparse` reste le seul a parler a la sortie
+    # d'erreur et a l'exit.
+    for argument in pr_gate_main.argument_spec(
+        self_name=DEFAULT_SELF_NAME,
+        workflows_dir=DEFAULT_WORKFLOWS_DIR,
+    ):
+        parser.add_argument(*argument.flags, **argument.kwargs)
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.is_fork:
         # Rule #10072 keeps student PRs mergeable without applying internal CI
         # conventions. The success conclusion is an admission signal, not a
         # measurement: say so on both surfaces instead of rendering a bare PASS.
-        message = (
-            "OUT OF SCOPE -- fork PR short-circuit (issue #10072); "
-            "CI not measured, no workflows counted."
-        )
-        print(f"[pr-gate] {message}", flush=True)
+        outcome = pr_gate_main.fork_outcome()
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
+        print(pr_gate_main.verdict_line(message), flush=True)
         # #15693: even the fork short-circuit publishes -- a student PR's
         # check-run should not be the only one whose summary stays null.
         write_step_summary(0, message)
@@ -2798,22 +2601,19 @@ def main(argv: Iterable[str] | None = None) -> int:
         # The distinct exit code is the contract the chainer reads to replay
         # the job instead of hunting a defect that does not exist. The text
         # names the bucket the machine `kind` names (#30383, revue 05/12).
-        code = QUOTA_INCONCLUSIVE_CODE
         quota_bucket = exc.family
-        message = (
-            "INCONCLUSIVE -- {} : "
-            "l'etat des checks est INCONNU, pas faux. REJOUABLE : "
-            "relancer la jambe (`gh run rerun <run_id> --job <job_id>`) "
-            "apres le reset horaire, ou attendre le balayage "
-            "`pr-gate-stale-sweep`. Source : {}"
-        ).format(_quota_bucket_prose(exc.family), exc)
+        outcome = pr_gate_main.quota_inconclusive_outcome(exc.family, exc)
+        code = outcome.code
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
     except GateError as exc:
         # Rule 1: an unreadable state is a failure, never a pass. Fall
         # through to the single emission tail instead of returning here: the
         # old early return exited BEFORE the ::error:: point, leaving the
         # most opaque failure mode (API unreadable at all) mute in the UI
         # (#15472). Verdict semantics unchanged: code 1, same message.
-        code, message = 1, f"FAIL -- cannot establish check state: {exc}"
+        outcome = pr_gate_main.gate_error_outcome(exc)
+        code = outcome.code
+        message = VERDICT_FORMS[outcome.kind] + outcome.detail
 
     # --- plancher de merge (mandat user 2026-09-07) ---------------------
     #
@@ -2832,12 +2632,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             # Rule 1 ne s'applique pas a une capacite absente : le module
             # manquant n'est pas un etat de PR inconnu, c'est un depot mal
             # deploye. Le dire fort, et ne pas bloquer 100 % des PRs.
-            print(
-                "[pr-gate] plancher de merge demande mais "
-                "scripts/ci/merge_dwell.py est introuvable -- plancher NON "
-                "applique (ceci est un defaut de deploiement, pas un vert).",
-                flush=True,
-            )
+            print(pr_gate_main.dwell_module_missing_log(), flush=True)
         else:
             try:
                 dwell_ok, dwell_msg = _merge_dwell.check(
@@ -2846,14 +2641,22 @@ def main(argv: Iterable[str] | None = None) -> int:
             except _merge_dwell.DwellError as exc:
                 # Ici rule 1 s'applique : l'age de la tete est lisible en
                 # principe, donc ne pas l'avoir lu est un etat inconnu.
-                code, message = 1, (
-                    "FAIL -- plancher de merge illisible: {}".format(exc)
+                decision = pr_gate_main.dwell_unreadable_decision(exc)
+                code = decision.outcome.code
+                message = (
+                    VERDICT_FORMS[decision.outcome.kind]
+                    + decision.outcome.detail
                 )
             else:
-                if dwell_ok:
-                    print("[pr-gate] {}".format(dwell_msg), flush=True)
-                else:
-                    code, message = 1, "DWELL -- {}".format(dwell_msg)
+                decision = pr_gate_main.dwell_decision(dwell_ok, dwell_msg)
+                if decision.outcome is not None:
+                    code = decision.outcome.code
+                    message = (
+                        VERDICT_FORMS[decision.outcome.kind]
+                        + decision.outcome.detail
+                    )
+                if decision.log:
+                    print(decision.log, flush=True)
 
     # --- #15693: publish the verdict BEFORE the #13510 self-cancel --------
     #
@@ -2903,30 +2706,20 @@ def main(argv: Iterable[str] | None = None) -> int:
     # Workflow-run mode only: --post-check-run runs on the default branch as
     # an operator harness whose own run is NOT the PR's gate leg, so it keeps
     # POSTing (or skipping, on INCONCLUSIVE) instead of cancelling itself.
-    if code == QUOTA_INCONCLUSIVE_CODE:
-        self_cancel_kind = "INCONCLUSIVE"
-    elif code == 1 and message.startswith("STARVED"):
-        self_cancel_kind = "STARVED"
-    else:
-        self_cancel_kind = None
+    cancel = pr_gate_main.decide_self_cancel(
+        code, message, quota_bucket, VERDICT_FORMS["starved"]
+    )
     if (
-        self_cancel_kind
+        cancel.kind
         and not args.no_self_cancel
         and not args.post_check_run
     ):
         run_id = args.run_id or os.environ.get("GITHUB_RUN_ID")
         if run_id:
-            if self_cancel_kind == "INCONCLUSIVE":
-                why = (_QUOTA_CANCEL_REASON.get(
-                    quota_bucket, _QUOTA_CANCEL_REASON["installation"]
-                ) + "not a defect of the PR")
-            else:
-                why = "constituents still pending, nothing red"
             print(
-                f"[pr-gate] {self_cancel_kind} -- {why}; cancelling own run "
-                f"{run_id} so the leg concludes CANCELLED, not FAILURE "
-                "(#13510/#27768). The PR stays blocked; "
-                "pr-gate-stale-sweep will re-aggregate.",
+                pr_gate_main.self_cancel_log(
+                    cancel.kind, cancel.reason, run_id
+                ),
                 flush=True,
             )
             if cancel_own_run(args.repo, run_id):
@@ -2935,13 +2728,9 @@ def main(argv: Iterable[str] | None = None) -> int:
                 # the cancel lost the race, rule 1 still holds.
                 time.sleep(CANCEL_GRACE_SEC)
         else:
-            print(
-                f"[pr-gate] {self_cancel_kind} but no run id resolvable "
-                "(local run) -- non-zero exit per rule 1",
-                flush=True,
-            )
+            print(pr_gate_main.self_cancel_no_run_log(cancel.kind), flush=True)
 
-    print(f"[pr-gate] {message}", flush=True)
+    print(pr_gate_main.verdict_line(message), flush=True)
     _maybe_post_check_run(args, code, message)
     if code != 0:
         # Le check-run derive du job ne porte qu'« Process completed with exit
@@ -2955,7 +2744,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         # An INCONCLUSIVE verdict is not a defect: it is rendered as a
         # WARNING so the UI does not read it as a content failure. The
         # step still exits non-zero -- the state is unknown (rule 1).
-        level = "warning" if code == QUOTA_INCONCLUSIVE_CODE else "error"
+        level = pr_gate_main.annotation_level(code)
         print(
             f"::{level}::[pr-gate] {_workflow_command_escape(message)}",
             file=sys.stderr,
@@ -3034,7 +2823,7 @@ def parse_inconclusive_message(message: str) -> dict | None:
     """
     if not isinstance(message, str):
         return None
-    marker = "INCONCLUSIVE -- "
+    marker = VERDICT_FORMS["inconclusive"]
     pos = message.find(marker)
     if pos == -1:
         return None

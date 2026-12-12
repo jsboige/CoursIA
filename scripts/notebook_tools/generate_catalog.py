@@ -34,17 +34,91 @@ import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-from typing import NamedTuple
-from urllib.parse import quote
 
 if __package__:
     from .catalog_technologies import technology_for, technology_summary_lines
+    from .capability_contract import contracts_for_entry
     from .curriculum_qualification import load_manifest, qualification_for
     from . import rename_ledger_io
 else:
     from catalog_technologies import technology_for, technology_summary_lines
+    from capability_contract import contracts_for_entry
     from curriculum_qualification import load_manifest, qualification_for
     import rename_ledger_io
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de la construction des
+# metadonnees Git (le raccord des renommages, les bornes d'incarnation, les
+# compteurs de diagnostic) sort dans `scripts/ci/catalog_git_metadata.py` :
+# l'organe ne doit pas grossir (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`).
+try:
+    import catalog_git_metadata as catalog_git
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_git_metadata as catalog_git
+
+# #26364 (tranche T7) : la COUCHE DE RENDU de la page Markdown du catalogue
+# sort dans `scripts/ci/catalog_markdown_report.py` : l'organe garde ce qui
+# parle au disque (l'existence des cibles des liens) et passe le reste au
+# module pur.
+try:
+    import catalog_markdown_report as catalog_md
+except ImportError:  # meme shim que catalog_git_metadata
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_markdown_report as catalog_md
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de la commande `main` sort
+# dans `scripts/ci/catalog_main.py` : l'organe garde la surface argv et les
+# effets (git, disque, sortie), le module pur decide (le rapport d'audit,
+# la politique de panne git, la fusion des metadonnees, la ligne de scan,
+# l'ordre et les filtres, le resume de statut, le plan de publication).
+try:
+    import catalog_main as catalog_cli
+except ImportError:  # meme shim que catalog_markdown_report
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_main as catalog_cli
+
+# `truncate_at_word` vit desormais dans le module de rendu ; il est
+# reexporte ici parce que `generate_parcours.py` et ses tests l'importent
+# depuis cet organe.
+from catalog_markdown_report import truncate_at_word  # noqa: F401
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de l'analyse d'un carnet sort
+# dans `scripts/ci/catalog_analyze.py` : l'organe garde la lecture du
+# carnet sur disque, la lecture des registres et la mesure des durees ; le
+# module pur decide le chemin, le statut, les trois axes de maturite, les
+# couts et l'entree publiee. Les symboles deplaces sont RELUS ici (une seule
+# definition, dans le module) -- ils sont reexportes parce que d'autres
+# scripts les importent depuis cet organe.
+try:
+    import catalog_analyze as catalog_analysis
+except ImportError:  # meme shim que catalog_main
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_analyze as catalog_analysis
+
+from catalog_analyze import (  # noqa: F401
+    API_KEYWORDS,
+    CLOUD_KEYWORDS,
+    GPU_KEYWORDS,
+    WSL_KEYWORDS,
+    _EMOJI_RE,
+    _MARKDOWN_EMPHASIS_RE,
+    _NOTEBOOK_PREFIX_RE,
+    _normalize_text,
+    _sha_prefix_equal,
+    aggregate_maturity,
+    check_errors,
+    classify_editorial,
+    classify_reproducibility,
+    classify_scientific_review,
+    code_source_sha,
+    detect_kernel,
+    detect_requirements,
+    estimate_duration,
+    extract_title,
+    has_markdown_intro_conclusion,
+    sanitize_title,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -67,12 +141,6 @@ SERIES_ORDER = [
 # ne retient que les séries présentes dans les entrées, l'entrée était donc
 # inerte ; OWNER_MAP portait la même clé morte, retirée dans le même geste.
 
-# Keywords indicating special requirements
-API_KEYWORDS = {"openai", "anthropic", "api_key", "API_KEY", "bearer", "endpoint", "SemanticKernel"}
-GPU_KEYWORDS = {"cuda", "gpu", "torch.device", "ComfyUI", "VRAM"}
-CLOUD_KEYWORDS = {"QuantBook", "quantconnect", "qc-api", "lean-cli", "AlgorithmImports", "QCAlgorithm"}
-WSL_KEYWORDS = {"wsl", "WSL"}
-
 OWNER_MAP = {
     "GenAI": "po-2025",
     "Search": "po-2025",
@@ -92,28 +160,6 @@ OWNER_MAP = {
 # empty until the EPIC names one owner for the whole serie.
 # "SciencesCalcul" is absent for the same reason: the serie is founded by a single
 # feuille (#28135) whose plis will be served by several lanes over time.
-
-
-def estimate_duration(cells_code: int, kernel: str, requirements: dict) -> str:
-    """Estimate notebook execution duration (heuristic)."""
-    if cells_code == 0:
-        return "5min"
-    is_dotnet = ".net" in kernel.lower() or "c#" in kernel.lower()
-    minutes_per_cell = 3 if is_dotnet else 2
-    total = max(5, cells_code * minutes_per_cell)
-    if requirements.get("requires_gpu") or requirements.get("requires_cloud"):
-        total = int(total * 1.5)
-    if total >= 120:
-        return "2h+"
-    if total >= 90:
-        return "1h30"
-    if total >= 60:
-        return "1h"
-    if total >= 30:
-        return "45min"
-    if total >= 15:
-        return "30min"
-    return "15min"
 
 
 # --- Consommation de ressources (champ `resource_cost`) ----------------------
@@ -146,10 +192,6 @@ def estimate_duration(cells_code: int, kernel: str, requirements: dict) -> str:
 # **pour cette machine**, pas pour le monde. C'est pourquoi `external` est
 # rendu a cote de la classe sans la corriger : corriger la classe fabriquerait
 # un chiffre que rien ne mesure.
-EXEC_COST_THRESHOLDS_SECONDS = ((60.0, "LIGHT"), (600.0, "MODERATE"),
-                                (3600.0, "HEAVY"))
-CREATION_COST_THRESHOLDS_REVISIONS = ((2, "LIGHT"), (11, "MODERATE"),
-                                      (34, "HEAVY"))
 
 # Bornes de plausibilite d'une cellule : un ecart negatif (horloge qui recule,
 # horodatage forge) ou superieur a 10 h n'est pas une mesure, c'est un artefact.
@@ -175,45 +217,39 @@ def _cell_seconds(cell: dict) -> float | None:
     return seconds
 
 
+def timed_cell_seconds(code_cells: list) -> list[float]:
+    """Les durees mesurees des cellules, en secondes.
+
+    Les horodatages sont DEJA ECRITS dans le carnet (`metadata.execution`) :
+    l'organe les decode, le module pur ne fait que classer les durees qu'on
+    lui donne -- il ne lit pas l'heure.
+    """
+    return [d for d in (_cell_seconds(c) for c in code_cells) if d is not None]
+
+
 def measure_execution_cost(code_cells: list, requirements: dict) -> dict:
     """Cout d'execution mesure sur les horodatages des cellules.
 
-    `coverage` dit sur quoi la mesure porte, et la classe en depend : un
-    notebook qu'on n'a pas pu chronometrer rend **UNKNOWN**, jamais LIGHT --
-    une absence de mesure n'est pas une mesure a zero, et le rendre leger
-    ferait passer pour bon marche ce qu'on n'a pas ouvert.
+    La MESURE reste ici (les horodatages sont decodes) ; la CLASSE -- classe,
+    couverture, dependances externes -- est decidee par le module pur.
     """
-    timed = [d for d in (_cell_seconds(c) for c in code_cells) if d is not None]
-    external = [name for name, key in (("api", "requires_api"), ("gpu", "requires_gpu"),
-                                       ("cloud", "requires_cloud"), ("wsl", "requires_wsl"))
-                if requirements.get(key)]
-    if not code_cells:
-        coverage = "NONE"
-    elif not timed:
-        coverage = "NONE"
-    elif len(timed) < len(code_cells):
-        coverage = "PARTIAL"
-    else:
-        coverage = "FULL"
+    return catalog_analysis.classify_execution_cost(
+        timed_cell_seconds(code_cells), len(code_cells), requirements)
 
-    if coverage == "NONE":
-        cost_class = "UNKNOWN"
-        wall = None
-    else:
-        wall = round(sum(timed), 1)
-        cost_class = "VERY_HEAVY"
-        for ceiling, name in EXEC_COST_THRESHOLDS_SECONDS:
-            if wall < ceiling:
-                cost_class = name
-                break
-    return {
-        "class": cost_class,
-        "wall_seconds": wall,
-        "cells_timed": len(timed),
-        "cells_code": len(code_cells),
-        "coverage": coverage,
-        "external": external,
-    }
+
+def creation_span_days(git_meta_entry: dict) -> int | None:
+    """L'ecart en jours entre la premiere revision et la derniere validation.
+
+    Les dates sont DECODEES ici : le module pur classe, il ne lit pas le
+    calendrier.
+    """
+    first, last = git_meta_entry.get("first_commit", ""), git_meta_entry.get("last_validation", "")
+    if not first or not last:
+        return None
+    try:
+        return (_dt.date.fromisoformat(last) - _dt.date.fromisoformat(first)).days
+    except ValueError:
+        return None
 
 
 def classify_creation_cost(git_meta_entry: dict | None) -> dict:
@@ -222,51 +258,14 @@ def classify_creation_cost(git_meta_entry: dict | None) -> dict:
     Voir le commentaire de section : proxy faible et assume. Sans historique,
     la classe est **UNKNOWN** -- un notebook dont on ignore l'histoire n'est
     pas un notebook bon marche.
+
+    La MESURE de l'ecart en jours reste ici (les dates sont decodees) ; la
+    CLASSE est decidee par le module pur, qui ne demande la mesure que si
+    l'historique est COMPLETE -- l'ordre d'evaluation d'avant l'extraction.
     """
     gm = git_meta_entry or {}
-    revisions = gm.get("revisions")
-    if not revisions:
-        return {"class": "UNKNOWN", "history": "ABSENT", "revisions": None,
-                "authors": None, "first_commit": "", "span_days": None}
-    if gm.get("history_truncated", True):
-        # Les comptes restent rendus -- ils sont vrais pour la fenetre -- mais
-        # la CLASSE refuse de naitre d'un horizon, et `first_commit` est tu :
-        # sur un clone coupe c'est la date de coupe, pas une date de creation,
-        # et la publier fabriquerait l'age qu'on pretend mesurer.
-        return {"class": "UNKNOWN", "history": "TRUNCATED",
-                "revisions": revisions, "authors": gm.get("authors"),
-                "first_commit": "", "span_days": None}
-    if gm.get("history_unresolved_rename", False):
-        # Le carnet porte un nom nouveau, son histoire est sous un nom
-        # ancien, et rien n'etablit le lien (absent du registre des
-        # renommages, et pas un renommage exact que git aurait vu) : la
-        # chaine n'est pas fermee. La date de premiere revision sous le nom
-        # nouveau est la date du RENOUSSAGE, pas une date de creation --
-        # elle est tuee comme sur un clone coupe, sinon le catalogue
-        # fabriquerait l'age qu'il pretend mesurer.
-        return {"class": "UNKNOWN", "history": "UNRESOLVED_RENAME",
-                "revisions": revisions, "authors": gm.get("authors"),
-                "first_commit": "", "span_days": None}
-    cost_class = "VERY_HEAVY"
-    for ceiling, name in CREATION_COST_THRESHOLDS_REVISIONS:
-        if revisions <= ceiling:
-            cost_class = name
-            break
-    first, last = gm.get("first_commit", ""), gm.get("last_validation", "")
-    span = None
-    if first and last:
-        try:
-            span = (_dt.date.fromisoformat(last) - _dt.date.fromisoformat(first)).days
-        except ValueError:
-            span = None
-    return {
-        "class": cost_class,
-        "history": "COMPLETE",
-        "revisions": revisions,
-        "authors": gm.get("authors"),
-        "first_commit": first,
-        "span_days": span,
-    }
+    return catalog_analysis.classify_creation_cost(
+        gm, span_days=lambda: creation_span_days(gm))
 
 
 # Plafond mesure, pas devine. Sur le pool `[self-hosted, coursia-ephemeral,
@@ -451,187 +450,6 @@ def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
     return lignes
 
 
-def _load_rename_ledger(repo_root: Path) -> dict[str, str]:
-    """Table d'alias `ancien` -> `nouveau`, lue dans le registre des renommages.
-
-    Voir `_load_rename_ledger_rows` pour la lecture du registre.
-    """
-    return {old: new for old, new, _ in _load_rename_ledger_rows(repo_root)}
-
-
-class _AliasEdge(NamedTuple):
-    """Une arete de renommage, datee et ordonnee.
-
-    `order` situe l'arete parmi celles de MEME date : une ligne du registre
-    prend sa position dans le fichier (>= 0), un renommage vu par git prend
-    `-1 - index` -- le commit le plus recent est a l'index 0, donc au plus
-    grand rang. Sans cet ordre, deux aretes du meme jour resteraient
-    indiscernables : l'echange de noms `App-17` du 2026-11-10 en porte deux,
-    et c'est leur ordre qui dit laquelle a vide quel nom (#26198).
-    """
-
-    name: str
-    date: str
-    order: int
-
-
-# Rang d'un evenement sans ordre connu : plus petit que tout ce que produisent
-# les deux sources. `-1` ne suffirait pas -- un renommage git porte
-# `-1 - index`, donc un rang d'autant plus petit que le commit est ancien, et
-# une arete du meme jour qu'une entree se lirait comme ANTERIEURE a elle.
-_ORDRE_MIN = -(10 ** 9)
-
-
-def _alias_edges(commits: list[dict]) -> dict[str, _AliasEdge]:
-    """La table d'alias, chaque arete portant sa date et son rang.
-
-    Memes sources et meme priorite que `_alias_table` -- registre d'abord,
-    puis renommages EXACTS vus par git (`R100`) -- pour que les deux tables
-    portent exactement les memes cles.
-
-    Une seule arete par nom, la plus recente, comme la table plate. En garder
-    plusieurs ferait boucler les renommages aller-retour : un carnet sorti
-    puis revenu au meme nom (`fort-boyard-chsarp.ipynb`, 2026-01-19 puis
-    2026-01-22) rendrait une chaine qui repasse par un nom deja visite, donc
-    `None`, donc l'historique perdu. Une arete unique rend la chaine
-    fonctionnelle : elle ne peut pas se mordre la queue.
-    """
-    edges: dict[str, _AliasEdge] = {}
-    for order, (old, new, date) in enumerate(_load_rename_ledger_rows(REPO_ROOT)):
-        edges[old] = _AliasEdge(new, date, order)
-    for index, commit in enumerate(commits):
-        for old, new in commit["renames"]:
-            if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                edges.setdefault(old, _AliasEdge(new, commit["date"], -1 - index))
-    return edges
-
-
-def _ledger_exits() -> dict[str, list[str]]:
-    """Les dates ou le registre fait SORTIR un chemin.
-
-    Une ligne `B -> C` datee dit que `B` a ete vide a cette date : elle ferme
-    l'incarnation de `B` a compter de la, meme quand git n'y voit qu'un `M`
-    -- c'est le cas d'un nom reste en place et pourtant vide, puis repris par
-    un autre contenu (#26198). Toutes les lignes comptent, y compris celles
-    qu'une ligne plus recente du meme chemin a supplantees dans la table
-    d'alias : c'est la sortie qui ferme l'incarnation, pas la destination.
-    """
-    exits: dict[str, list[str]] = {}
-    for old, _new, date in _load_rename_ledger_rows(REPO_ROOT):
-        if date:
-            exits.setdefault(old, []).append(date)
-    return exits
-
-
-def _is_posterior(mark: tuple[str, int], since: tuple[str, int]) -> bool:
-    """L'arete datee `mark` est-elle posterieure a l'entree datee `since` ?
-
-    Une date manquante d'un cote ou de l'autre ne permet pas d'ordonner les
-    deux evenements : l'arete s'applique alors, comme avant #26198. C'est le
-    seul choix qui ne perde pas d'historique quand la source ne date pas ce
-    qu'elle declare.
-    """
-    date, order = mark
-    since_date, since_order = since
-    if not date or not since_date:
-        return True
-    if date != since_date:
-        return date > since_date
-    return order > since_order
-
-
-def _next_edge(
-    path: str,
-    aliases: dict[str, str],
-    edges: dict[str, _AliasEdge] | None,
-    since: tuple[str, int],
-) -> _AliasEdge | None:
-    """L'arete qui s'applique a une chaine entree dans `path` au moment `since`.
-
-    Sans `edges` (audit, appel d'avant #26198), la table plate fait foi : le
-    successeur declare, sans borne temporelle.
-
-    Avec `edges`, une arete ANTERIEURE a l'entree ne s'applique pas : elle
-    appartient a une incarnation precedente du meme nom -- un autre contenu a
-    emprunte ce chemin, l'a vide en partant, et l'historique de ce contenu ne
-    doit pas suivre celui qui l'a remplace (#26198).
-
-    Le veto est le SEUL role de la date. Choisir parmi plusieurs aretes serait
-    une erreur : sur un renommage aller-retour, la plus ancienne des aretes
-    posterieures ramene a un nom deja parcouru, et la chaine se declare
-    cyclique alors qu'elle est simplement revenue sur ses pas.
-    """
-    edge = edges.get(path) if edges is not None else None
-    if edge is not None:
-        return edge if _is_posterior((edge.date, edge.order), since) else None
-    suivant = aliases.get(path)
-    return None if suivant is None else _AliasEdge(suivant, "", _ORDRE_MIN)
-
-
-def _resolve_current_path(
-    path: str,
-    aliases: dict[str, str],
-    alive: set[str],
-    edges: dict[str, _AliasEdge] | None = None,
-    entry: tuple[str, int] | None = None,
-) -> str | None:
-    """Chemin courant d'un chemin historique, a travers les renommages.
-
-    `aliases` relie un chemin a son successeur ; `alive` porte les chemins qui
-    existent encore. La chaine est suivie jusqu'a son bout -- un maillon
-    intermediaire a disparu, ca ne rompt pas la chaine, c'est son dernier
-    maillon qui compte. Le resultat est le DERNIER maillon vivant : c'est le
-    nom que porte aujourd'hui le carnet.
-
-    `edges` et `entry` rendent la resolution TEMPORELLE : une arete ne
-    s'applique qu'a une chaine entree AVANT elle. Sans eux, la table plate
-    reste celle d'avant #26198 -- l'audit et les appelants existants gardent
-    leur comportement.
-
-    La resolution s'arrete sur un CYCLE -- le registre est un graphe, pas une
-    liste -- et rend alors None plutot qu'un chemin invente.
-    """
-    seen = {path}
-    chain = [path]
-    current = path
-    since = entry or ("", _ORDRE_MIN)
-    while True:
-        edge = _next_edge(current, aliases, edges, since)
-        if edge is None:
-            break
-        if edge.name in seen:
-            return None                  # chaine ambigue : on ne devine pas
-        seen.add(edge.name)
-        chain.append(edge.name)
-        current = edge.name
-        since = (edge.date, edge.order)
-    for node in reversed(chain):
-        if node in alive:
-            return node
-    return path
-
-
-def _rename_chain(path: str, aliases_ci: dict[str, str]) -> list[str]:
-    """Les noms successifs d'un chemin, registre compris.
-
-    La table est indexee SANS CASSE : le depot ecrit `-Csharp` et `-CSharp`
-    pour deux noms distincts, et c'est le second qui porte l'historique du
-    premier. Une chaine s'arrete sur un cycle -- le registre est un graphe --
-    plutot que de boucler.
-    """
-    chain = [path]
-    vus = {path.lower()}
-    current = path
-    while current.lower() in aliases_ci:
-        suivant = aliases_ci[current.lower()]
-        if suivant.lower() in vus:
-            break
-        vus.add(suivant.lower())
-        chain.append(suivant)
-        current = suivant
-    return chain
-
-
 def _run_git_log() -> tuple[list[dict], float]:
     """`git log` du depot, decoupe en commits. Leve `GitMetadataUnavailable`.
 
@@ -693,8 +511,9 @@ def audit_rename_reconnection() -> dict:
 
     # Les cibles du registre : chemin nouveau -> date du renommage le plus
     # ancien qui y aboutit (une chaine de renommages a plusieurs dates).
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
     dates_renommage: dict[str, str] = {}
-    for _ancien, nouveau, date in _load_rename_ledger_rows(REPO_ROOT):
+    for _ancien, nouveau, date in lignes_registre:
         if not nouveau.startswith(prefix):
             continue
         rel = nouveau[len(prefix):]
@@ -738,9 +557,9 @@ def audit_rename_reconnection() -> dict:
         if date_renommage and entry.get("first_commit", "") >= date_renommage:
             apres += 1
 
-    aliases = _alias_table(commits)
-    alive = _alive_paths(commits)
-    rattachements, orphelins = _unresolved_renames(commits, aliases, alive)
+    aliases = catalog_git.alias_table(commits, lignes_registre)
+    alive = catalog_git.alive_paths(commits)
+    rattachements, orphelins = catalog_git.unresolved_renames(commits, aliases, alive)
     return {
         "cibles": len(dates_renommage),
         "avant": avant,
@@ -749,100 +568,6 @@ def audit_rename_reconnection() -> dict:
         "non_raccordes": sorted(rattachements),
         "orphelins": sorted(orphelins),
     }
-
-
-
-def _alias_table(commits: list[dict]) -> dict[str, str]:
-    """La table des renommages connus : registre + renommages exacts vus par git.
-
-    Ce sont deux tables de chemins, jamais des lectures de blob : la passe
-    reste jouable sur le clone PARTIEL du catalogue (#24230).
-    """
-    aliases = _load_rename_ledger(REPO_ROOT)
-    for commit in commits:
-        for old, new in commit["renames"]:
-            if old.endswith(".ipynb") and new.endswith(".ipynb"):
-                aliases.setdefault(old, new)
-    return aliases
-
-
-def _alive_paths(commits: list[dict]) -> set[str]:
-    """Les chemins qui existent encore.
-
-    `git log` rend du plus recent au plus ancien : le PREMIER statut vu pour
-    un chemin est donc son statut actuel. Un chemin renomme n'existe plus sous
-    son ancien nom (`R`), un chemin supprime non plus (`D`) ; `A` et `M` sont
-    les statuts d'un chemin vivant.
-    """
-    statut: dict[str, str] = {}
-    for commit in commits:
-        for old, new in commit["renames"]:
-            statut.setdefault(old, "R")
-            statut.setdefault(new, "A")
-        for path in commit["added"]:
-            statut.setdefault(path, "A")
-        for path in commit["modified"]:
-            statut.setdefault(path, "M")
-        for path in commit["deleted"]:
-            statut.setdefault(path, "D")
-    return {path for path, code in statut.items() if code in ("A", "M")}
-
-
-def _unresolved_renames(
-    commits: list[dict], aliases: dict[str, str], alive: set[str],
-) -> tuple[dict[str, str], set[str]]:
-    """Les renommages que rien n'explique.
-
-    Un ajout est EXPLIQUE quand la chaine d'un fichier supprime dans le meme
-    commit passe par son nom : le renommage est connu, meme si la chaine
-    continue apres (deplacement ulterieur dans un sous-dossier). Un ajout non
-    explique n'est signale que si son nom prolonge un nom supprime dans le
-    meme dossier -- meme famille que le renommage du depot : meme dossier,
-    nom nouveau = nom ancien + suffixe. La comparaison des noms est insensible
-    a la casse (`-Csharp` et `-CSharp` sont deux noms distincts, mais la
-    difference n'est qu'une capitalisation) ; l'egalite, elle, est exacte --
-    un nom qui ne differe que par sa casse reste un renommage a signaler.
-
-    Rend (rattachements, orphelins) :
-    - rattachements : chemin courant du carnet -> chemin historique non
-      explique ; le drapeau va sur l'entree du catalogue ;
-    - orphelins : les renommages non expliques dont AUCUN carnet actuel n'est
-      identifiable -- le registre ne dit pas par quel nom il a ete renomme.
-    """
-    aliases_ci = {k.lower(): v for k, v in aliases.items()}
-    non_resolus: set[str] = set()
-    for commit in commits:
-        ajoutes = [p for p in commit["added"] if p.endswith(".ipynb")]
-        supprimes = [p for p in commit["deleted"] if p.endswith(".ipynb")]
-        for neuf in ajoutes:
-            dossier_n, base_n = neuf.rsplit("/", 1)
-            memes_dossier = [
-                p for p in supprimes
-                if p.rsplit("/", 1)[0].lower() == dossier_n.lower()
-            ]
-            if not memes_dossier:
-                continue
-            if any(noeud.lower() == neuf.lower()
-                   for ancien in memes_dossier
-                   for noeud in _rename_chain(ancien, aliases_ci)):
-                continue                    # rename connu : rien a signaler
-            for ancien in memes_dossier:
-                base_a = ancien.rsplit("/", 1)[1]
-                if base_n[:-6].lower().startswith(base_a[:-6].lower()):
-                    if base_n[:-6] != base_a[:-6]:
-                        non_resolus.add(neuf)
-                    break
-
-    rattachements: dict[str, str] = {}
-    orphelins: set[str] = set()
-    for path in non_resolus:
-        resolved = _resolve_current_path(path, aliases, alive) or path
-        if resolved in alive:
-            rattachements[resolved] = path
-        else:
-            orphelins.add(path)
-    return rattachements, orphelins
-
 
 
 def build_git_metadata() -> dict[str, dict]:
@@ -873,230 +598,44 @@ def build_git_metadata() -> dict[str, dict]:
             decision (``--allow-degraded-git``) -- never this function's, and
             never silent.
     """
+    # Ce qui parle a git, au disque et a l'horloge reste ici ; ce qui se
+    # DECIDE vit dans `scripts/ci/catalog_git_metadata.py` (#26364, tranche
+    # T7) : le module pur ne parle a personne.
     commits, elapsed = _run_git_log()
 
     prefix = f"{GIT_LOG_PATHSPEC}/"
 
-    # Qui existe encore ? `git log` rend du plus recent au plus ancien : le
-    # PREMIER statut vu pour un chemin est donc son statut actuel. Un chemin
-    # renomme n'existe plus sous son ancien nom (`R`), un chemin supprime non
-    # plus (`D`) ; `A` et `M` sont les statuts d'un chemin vivant.
-    alive = _alive_paths(commits)
+    # Le registre des renommages : la seule entree du module pur qui ne vient
+    # pas de git. Il est lu UNE fois, ici.
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
 
-    # Table d'alias : le registre des renommages, complete par les
-    # renommages EXACTS que git a vus (`R100`, contenu identique). Les deux
-    # sources sont des tables de chemins, jamais des lectures de blob. La
-    # version datee sert a la resolution, qui doit distinguer deux
-    # incarnations successives du meme nom (#26198).
-    aliases = _alias_table(commits)
-    edges = _alias_edges(commits)
+    report = catalog_git.build_metadata(
+        commits,
+        ledger_rows=lignes_registre,
+        grafts=shallow_boundaries(),
+        prefix=prefix,
+    )
 
-    # Sorties DECLAREES par le registre : les dates ou une ligne fait sortir
-    # un chemin. Elles ferment l'incarnation a cette date, ce que git ne dit
-    # pas quand le chemin ne bouge pas (#26198).
-    sorties = _ledger_exits()
-
-    metadata: dict[str, dict] = {}
-    raccordes = 0
-
-    # Frontieres d'incarnation : les evenements qui changent l'existence d'un
-    # chemin -- ajout (`A`), renommage (`R` sur l'ancien nom), suppression
-    # (`D`). `git log` rend du plus recent au plus ancien : l'index 0 est le
-    # commit le plus recent, donc un evenement d'index < i est PLUS RECENT que
-    # le commit i.
-    frontieres: dict[str, list[tuple[int, str]]] = {}
-    for index, commit in enumerate(commits):
-        for path in commit["added"]:
-            frontieres.setdefault(path, []).append((index, "A"))
-        for path in commit["deleted"]:
-            frontieres.setdefault(path, []).append((index, "D"))
-        for old, new in commit["renames"]:
-            frontieres.setdefault(old, []).append((index, "R"))
-            frontieres.setdefault(new, []).append((index, "A"))
-
-    def _entry_mark(path: str, index: int) -> tuple[str, int]:
-        """Le moment ou l'incarnation PORTANT le commit `index` entre dans `path`.
-
-        C'est le plus proche `A` au sens du temps, c'est-a-dire -- `git log`
-        rendant du plus recent au plus ancien -- le plus PETIT index parmi les
-        `A` d'index >= `index`. Prendre le plus ancien `A` de tous melangerait
-        les incarnations : un nom renomme puis repris verrait ses aretes de la
-        premiere incarnation s'appliquer aux commits de la seconde, et la
-        chaine repartirait en arriere (#26198).
-
-        Le rang vaut `_ORDRE_MIN`, donc une arete du registre datee du MEME jour
-        reste posterieure et s'applique : un carnet cree puis renomme le meme
-        jour garde son historique. Sans `A` connu -- chemin vu pour la premiere
-        fois sur un `M` -- aucune date, et toute arete s'applique comme avant
-        #26198.
-        """
-        meilleur: int | None = None
-        for idx, code in frontieres.get(path, ()):
-            if code == "A" and idx >= index and (meilleur is None or idx < meilleur):
-                meilleur = idx
-        if meilleur is None:
-            return ("", _ORDRE_MIN)
-        return (commits[meilleur]["date"], _ORDRE_MIN)
-
-    def _incarnation_ended(path: str, index: int) -> bool:
-        """L'incarnation du chemin au commit `index` s'est-elle terminee
-        ENSUITE ?
-
-        C'est ce qui distingue un renommage d'une RENUMEROTATION de nom : un
-        nom supprime puis recree garde sa propre incarnation, et son
-        historique ne doit pas partir vers le successeur du premier.
-
-        Deux signaux, et le second est celui que git ne donne pas : une ligne
-        du registre qui fait sortir `path` ferme son incarnation a cette date,
-        meme quand git n'y voit qu'un `M` (#26198). Sans lui, un nom reste en
-        place et repris par un autre carnet portait l'historique des deux.
-        """
-        date_commit = commits[index]["date"]
-        if date_commit:
-            for date_sortie in sorties.get(path, ()):
-                if date_commit < date_sortie:
-                    return True
-        evenements = frontieres.get(path)
-        if not evenements:
-            return False
-        for j in range(len(evenements) - 1, -1, -1):
-            idx, code = evenements[j]
-            if idx < index:
-                return code in ("R", "D")
-        return False
-
-    for index, commit in enumerate(commits):
-        issue_nums = re.findall(r"#(\d+)", commit["subject"])
-        directes: list[str] = []
-        supprimees: list[str] = []
-        for path in commit["added"] + commit["modified"]:
-            if path.endswith(".ipynb"):
-                directes.append(path)
-        for old, new in commit["renames"]:
-            if new.endswith(".ipynb"):
-                directes.append(new)
-        for path in commit["deleted"]:
-            if path.endswith(".ipynb"):
-                supprimees.append(path)
-
-        vus: dict[str, bool] = {}
-        for path in directes:
-            if _incarnation_ended(path, index):
-                resolved = _resolve_current_path(
-                    path, aliases, alive, edges, _entry_mark(path, index),
-                )
-                if resolved is None:
-                    resolved = path          # chaine ambigue : chemin brut
-                if resolved != path:
-                    raccordes += 1
-            else:
-                resolved = path              # incarnation vivante : son propre nom
-            vus[resolved] = True
-        for path in supprimees:
-            # Une suppression EST le renommage : le chemin disparu porte
-            # l'historique de son successeur.
-            resolved = _resolve_current_path(
-                path, aliases, alive, edges, _entry_mark(path, index),
-            )
-            if resolved is None:
-                resolved = path
-            if resolved != path:
-                raccordes += 1
-            vus.setdefault(resolved, False)
-
-        for resolved, direct in vus.items():
-            if not resolved.startswith(prefix):
-                continue
-            rel = resolved[len(prefix):].replace("\\", "/")
-            entry = metadata.get(rel)
-            if entry is None:
-                entry = metadata[rel] = {
-                    "last_validation": "",
-                    "last_validator": "",
-                    "issues_prs": [],
-                    "revisions": 0,
-                    "_authors": set(),
-                    "_issues": [],
-                    "_alias_issues": [],
-                    "_last_any": ("", ""),
-                }
-            entry["revisions"] += 1
-            entry["_authors"].add(commit["email"])
-            # `git log` rend du plus recent au plus ancien : le dernier commit
-            # vu pour un chemin est donc le plus ancien.
-            entry["first_commit"] = commit["date"]
-            entry["_first_sha"] = commit["sha"]
-            if not entry["_last_any"][0]:
-                entry["_last_any"] = (commit["date"], commit["email"])
-            if direct:
-                # Le commit touche le chemin LUI-MEME : c'est lui qui date la
-                # derniere validation et qui porte les issues du carnet.
-                if not entry["last_validation"]:
-                    entry["last_validation"] = commit["date"]
-                    entry["last_validator"] = commit["email"]
-                    entry["_issues"] = list(issue_nums)
-            else:
-                # Le commit touche un CHEMIN ANCIEN : il compte pour le
-                # chemin courant (revisions, auteurs, premiere revision), et
-                # ses issues rattachent aussi a ce carnet.
-                for num in issue_nums:
-                    if num not in entry["_alias_issues"]:
-                        entry["_alias_issues"].append(num)
-
-    # Un renommage que rien ne raccorde : le carnet porte le nom nouveau, son
-    # historique est sous l'ancien nom, et le registre ne dit rien de ce
-    # lien. La chaine n'est donc pas etablie -- l'etat sera visible, jamais un
-    # COMPLETE silencieux.
-    rattachements, orphelins = _unresolved_renames(commits, aliases, alive)
-    for resolved in rattachements:
-        rel = resolved[len(prefix):].replace("\\", "/")
-        entry = metadata.get(rel)
-        if entry is not None:
-            entry["history_unresolved_rename"] = True
-    non_resolus = set(rattachements.values()) | orphelins
-
-    grafts = shallow_boundaries()
-    truncated_count = 0
-    for entry in metadata.values():
-        entry["authors"] = len(entry.pop("_authors"))
-        first_sha = entry.pop("_first_sha", "")
-        # Les issues du carnet : celles de son dernier commit, plus celles des
-        # commits qui touchaient ses chemins anciens (le renommage et ce qui
-        # l'a precede). Sans renommage, la liste est celle d'avant.
-        issues = list(entry.pop("_issues"))
-        for num in entry.pop("_alias_issues"):
-            if num not in issues:
-                issues.append(num)
-        entry["issues_prs"] = [f"#{n}" for n in issues[:5]]
-        last_any = entry.pop("_last_any")
-        if not entry["last_validation"]:
-            entry["last_validation"], entry["last_validator"] = last_any
-        # Un notebook est coupe si son PROPRE plus vieux commit est une
-        # frontiere de greffe : l'historique s'y arrete faute d'objets, pas
-        # faute de commits. `grafts is None` (question impossible) est traite
-        # comme coupe -- fail-closed.
-        entry["history_truncated"] = grafts is None or first_sha in grafts
-        truncated_count += entry["history_truncated"]
-    if truncated_count:
-        print(f"Git metadata: {truncated_count} notebook(s) a historique COUPE "
+    if report.truncated_count:
+        print(f"Git metadata: {report.truncated_count} notebook(s) a historique COUPE "
               "-- resource_cost.creation y rendra UNKNOWN/TRUNCATED")
-    if raccordes:
-        print(f"Git metadata: {raccordes} commit(s) raccorde(s) a travers un "
+    if report.raccordes:
+        print(f"Git metadata: {report.raccordes} commit(s) raccorde(s) a travers un "
               "renommage -- l'historique precede le carnet renomme")
-    if non_resolus:
-        print(f"Git metadata: {len(non_resolus)} notebook(s) ont un renommage "
+    if report.non_resolus:
+        print(f"Git metadata: {len(report.non_resolus)} notebook(s) ont un renommage "
               "NON RACCORDE (absent du registre, non exact) -- "
               "resource_cost.creation y rendra UNRESOLVED_RENAME")
-        if orphelins:
-            print(f"Git metadata: {len(orphelins)} de ces renommages sont ORPHELINS "
+        if report.orphelins:
+            print(f"Git metadata: {len(report.orphelins)} de ces renommages sont ORPHELINS "
                   "-- aucun carnet actuel n'est identifiable : le registre ne "
                   "dit pas par quel nom le carnet a ete renomme")
 
     # Emitted on every run so a healthy pass is legible too: a low
     # "Preserved curated fields" count only means something next to the number
     # of notebooks git actually dated here.
-    print(f"Git metadata: {len(metadata)} notebooks dates en {elapsed:.1f}s")
-    return metadata
+    print(f"Git metadata: {len(report.metadata)} notebooks dates en {elapsed:.1f}s")
+    return report.metadata
 
 
 def get_head_sha() -> str:
@@ -1179,95 +718,6 @@ def build_forensic_metadata() -> dict[str, dict]:
         return {}
 
 
-def detect_kernel(notebook: dict) -> str:
-    """Extract kernel display name from notebook metadata."""
-    ks = notebook.get("metadata", {}).get("kernelspec", {})
-    return ks.get("display_name", ks.get("name", "unknown"))
-
-
-_MARKDOWN_EMPHASIS_RE = re.compile(r"(\*\*|__|`+)")
-_NOTEBOOK_PREFIX_RE = re.compile(r"^Notebook\s*:\s*", re.IGNORECASE)
-# Emoji / pictograms: symbols & pictographs (astral plane, includes flags
-# U+1F1E6-U+1F1FF and skin-tone modifiers U+1F3FB-U+1F3FF), misc symbols,
-# dingbats, transport, supplemental symbols, variation selector. Flags and
-# skin tones are NOT listed separately: they are subsets of the 1F000-1FAFF
-# range, and re-declaring them triggers CodeQL "overly permissive range"
-# for zero coverage gain (#11852).
-_EMOJI_RE = re.compile(
-    "["
-    "\U0001F000-\U0001FAFF"
-    "\U00002600-\U000027BF"
-    "\U00002190-\U000021FF"
-    "\U00002B00-\U00002BFF"
-    "\U0000FE0F"
-    "]+",
-)
-
-
-def sanitize_title(title: str) -> str:
-    """Normalize a notebook H1 for catalog display (#11840).
-
-    Strips inline markdown (**bold**, __bold__, `code`), emojis, and the
-    redundant "Notebook:" prefix; collapses leftover whitespace.
-    """
-    title = _MARKDOWN_EMPHASIS_RE.sub("", title)
-    title = _EMOJI_RE.sub("", title)
-    title = _NOTEBOOK_PREFIX_RE.sub("", title)
-    return " ".join(title.split())
-
-
-def truncate_at_word(text: str, limit: int) -> str:
-    """Truncate on a word boundary with an ellipsis instead of mid-word cuts."""
-    if len(text) <= limit:
-        return text
-    cut = text[: limit + 1]
-    boundary = cut.rfind(" ")
-    if boundary <= 0:
-        return text[:limit] + "…"
-    return cut[:boundary].rstrip() + "…"
-
-
-def extract_title(notebook: dict) -> str:
-    """Extract title from first markdown heading (sanitized for display)."""
-    for cell in notebook.get("cells", []):
-        if cell["cell_type"] == "markdown":
-            src = "".join(cell.get("source", []))
-            for line in src.split("\n"):
-                line = line.strip()
-                if line.startswith("#"):
-                    return sanitize_title(line.lstrip("#").strip())
-    return ""
-
-
-def detect_requirements(notebook: dict) -> dict:
-    """Detect API/GPU/cloud/WSL requirements from notebook source."""
-    all_source = ""
-    for cell in notebook.get("cells", []):
-        if cell["cell_type"] == "code":
-            all_source += "".join(cell.get("source", [])) + "\n"
-
-    all_lower = all_source.lower()
-
-    def _matches(keywords: set[str]) -> bool:
-        return any(kw.lower() in all_lower for kw in keywords)
-
-    return {
-        "requires_api": _matches(API_KEYWORDS),
-        "requires_gpu": _matches(GPU_KEYWORDS),
-        "requires_cloud": _matches(CLOUD_KEYWORDS),
-        "requires_wsl": _matches(WSL_KEYWORDS),
-    }
-
-
-def check_errors(outputs: list) -> list[str]:
-    """Check for error outputs in a code cell's output list."""
-    errors = []
-    for out in outputs:
-        if out.get("output_type") == "error":
-            errors.append(out.get("ename", "UnknownError"))
-    return errors
-
-
 def _is_research_path(nb_path: Path) -> bool:
     """Check if notebook is in a research/archive/examples/partner-course directory."""
     parts = nb_path.relative_to(NOTEBOOKS_DIR).parts
@@ -1287,50 +737,16 @@ def determine_status(
     DEMO      — outputs present, requires external services
     RESEARCH  — in research/archive/examples path
     BROKEN    — errors in outputs
+
+    La DECISION est dans `scripts/ci/catalog_analyze.py` ; l'organe garde le
+    regard sur le DISQUE : c'est lui qui sait si le carnet est dans un
+    repertoire de recherche.
     """
-    # Research/archive path → RESEARCH (regardless of pedagogical flag)
-    if _is_research_path(nb_path):
-        return "RESEARCH"
-
-    # No code cells at all → NO_CODE, not READY. `all([])` is True by vacuous
-    # truth, so without this guard a markdown-only notebook (01-1b-Video-Slideshow
-    # -Bonus: 2 markdown cells, `forensic_category: NO_CODE`) would be labeled
-    # READY -- "executed" with nothing to execute. Reuse the existing
-    # `forensic_category` vocabulary rather than inventing a new status
-    # (#15080 D01, acceptance 1).
-    if not code_cells:
-        return "NO_CODE"
-
-    # Check for errors in outputs
-    all_errors = []
-    for cell in code_cells:
-        all_errors.extend(check_errors(cell.get("outputs", [])))
-
-    has_outputs = any(cell.get("outputs") for cell in code_cells)
-
-    # Errors present in outputs → BROKEN
-    if all_errors:
-        return "BROKEN"
-
-    # No outputs but requires cloud/api → DEMO (not locally executable)
-    if not has_outputs and code_cells:
-        if (requirements["requires_api"] or requirements["requires_gpu"]
-                or requirements["requires_cloud"]):
-            return "DEMO"
-        return "BROKEN"
-
-    # Has outputs — if ALL code cells have outputs, READY regardless of requires_*
-    # Rationale: outputs present = proof of successful execution in compatible env
-    all_have_outputs = all(cell.get("outputs") for cell in code_cells)
-    if all_have_outputs:
-        return "READY"
-
-    # Some cells missing outputs + requires external services → DEMO
-    if (requirements["requires_api"] or requirements["requires_gpu"]
-            or requirements["requires_cloud"]):
-        return "DEMO"
-
-    return "READY"
+    return catalog_analysis.decide_status(
+        is_research=_is_research_path(nb_path),
+        code_cells=code_cells,
+        requirements=requirements,
+    )
 
 
 def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
@@ -1353,63 +769,6 @@ def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
             src = "".join(cell.get("source", []))
             count += src.upper().count("# TODO")
     return count
-
-
-def _normalize_text(s: str) -> str:
-    """Lowercase, normalize apostrophes, drop fenced code, and strip accents.
-
-    Accent-stripping makes "synthèse"/"synthese" and "résumé"/"resume" both match
-    a single unaccented keyword, removing the latent bug where an accented heading
-    was missed while its unaccented twin was detected.
-
-    Fenced code blocks (``` ... ```) are removed first so a keyword appearing inside
-    a flow diagram (e.g. "resultat -> synthese" in a fenced ASCII diagram) is NOT
-    mistaken for a real "## Synthese" conclusion heading.
-    """
-    s = re.sub(r"```.*?```", " ", s, flags=re.DOTALL)
-    s = s.lower().replace("’", "'").replace("‘", "'")
-    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
-
-
-def has_markdown_intro_conclusion(cells: list) -> tuple[bool, bool]:
-    """Check if notebook has an intro section and a conclusion section.
-
-    Intro keywords are searched in the FIRST 2 markdown cells: the very first cell
-    is frequently a title + navigation header, with the real intro / learning
-    objectives living in the second cell (or phrased "Vue d'ensemble" /
-    "A la fin de ce notebook, vous saurez"). Conclusion keywords are searched in
-    the LAST 3 markdown cells (a conclusion may be followed by a nav/footer cell).
-    Text is accent-stripped via _normalize_text so accented headings are detected.
-
-    This detects existing pedagogical structure more reliably; it does not relax
-    the maturity bar (output/TODO gates in classify_maturity are unchanged).
-    """
-    md_cells = [c for c in cells if c["cell_type"] == "markdown"]
-    if not md_cells:
-        return False, False
-
-    intro_keywords = [
-        "introduction", "objectif", "overview", "vue d'ensemble",
-        "prerequis", "contexte", "vous saurez", "a la fin de ce notebook",
-    ]
-    # First 2 MD cells (title/nav header often precedes the real intro)
-    first_sources = [_normalize_text("".join(c.get("source", []))) for c in md_cells[:2]]
-    has_intro = any(kw in src for src in first_sources for kw in intro_keywords)
-
-    # "bilan" is excluded: as a bare substring it false-positives on body prose
-    # ("le bilan des ressources consommees") without heading a real wrap-up section.
-    # "synthese" is kept (it heads genuine "## Synthese des apprentissages" sections);
-    # _normalize_text strips code fences so it no longer matches flow diagrams.
-    conclusion_keywords = [
-        "conclusion", "resume", "synthese", "recapitulatif", "summary",
-        "points cles", "a retenir", "pour aller plus loin", "next steps",
-    ]
-    # Check last 5 MD cells (conclusion may be followed by exercises + nav/footer)
-    last_sources = [_normalize_text("".join(c.get("source", []))) for c in md_cells[-5:]]
-    has_conclusion = any(
-        kw in src for src in last_sources for kw in conclusion_keywords
-    )
-    return has_intro, has_conclusion
 
 
 def _is_papermill_injected(cell: dict) -> bool:
@@ -1626,288 +985,27 @@ def classify_maturity(
     return "ALPHA"
 
 
-def classify_editorial(
-    notebook: dict,
-    code_cells: list,
-    *,
-    is_template: bool = False,
-) -> str:
-    """Axe 1 — maturite editoriale (DRAFT/ALPHA/BETA/FINAL).
-
-    Cf docs/PARCOURS.md. Orthogonale a la reproductibilite et a la revue scientifique.
-    Heuristique :
-
-        TEMPLATE  — is_template (filenames contenant 'template')
-        DRAFT     — cells_markdown / cells_total < 0.20 OU titre placeholder OU premiere cellule
-                    markdown = # TODO
-        ALPHA     — DRAFT non verifie ET >=1 cellule markdown d'introduction ET >=1 exemple
-        BETA      — cells_markdown >= 0.40 ET conclusion presente ET >=3 cellules code
-                    (proxy structure pedagogique, cf three-exercises-per-notebook)
-        FINAL     — BETA + signal 'editorial_reviewed_by' dans le catalogue (filtre catalogue,
-                    pas le notebook — par defaut on retombe sur BETA)
-
-    Le passage BETA -> FINAL necessite une intervention explicite (PR de revue editorial),
-    pas une heuristique purement structurelle. Cette fonction n'emet donc jamais 'FINAL'
-    depuis le notebook seul — un patch catalogue ou un signal PR fait passer la valeur.
-    """
-    if is_template:
-        return "TEMPLATE"
-
-    cells = notebook.get("cells", [])
-    md_cells = [c for c in cells if c["cell_type"] == "markdown"]
-    code_cells_n = sum(1 for c in cells if c["cell_type"] == "code")
-    total_cells = len(cells)
-    if total_cells == 0:
-        return "DRAFT"
-
-    md_ratio = len(md_cells) / total_cells
-
-    # Premiere cellule markdown : placeholder -> DRAFT
-    first_md = next((c for c in cells if c["cell_type"] == "markdown"), None)
-    first_md_text = "".join(first_md.get("source", [])) if first_md else ""
-    if "TODO" in first_md_text[:200] or "placeholder" in first_md_text[:200].lower():
-        return "DRAFT"
-    if not first_md_text.strip():
-        return "DRAFT"
-
-    # Pas assez de markdown -> DRAFT
-    if md_ratio < 0.20:
-        return "DRAFT"
-
-    has_intro, has_conclusion = has_markdown_intro_conclusion(cells)
-    # >=3 cellules code et >=0.40 markdown et conclusion presente -> BETA
-    if md_ratio >= 0.40 and has_conclusion and code_cells_n >= 3:
-        return "BETA"
-
-    # >=1 markdown d'introduction et >=1 exemple (cellule code avec outputs)
-    effective = _effective_code_cells(code_cells)
-    has_example = any(c.get("outputs") for c in effective)
-    if has_intro and has_example:
-        return "ALPHA"
-
-    return "DRAFT"
-
-
-# Axe 2 — reproductibilite : depend de la categorie forensic (A/B/C/D) et de la
-# coherence last_success_sha / executed_at. Ces deux dernieres infos proviennent du
-# forensic scan (cf scripts/notebook_tools/forensic_scan.py --with-git).
-_FORENSIC_CATEGORY_REPRO = {
-    "A_ALL_EXEC_OK": "EXECUTED",
-    "B_PARTIAL_EXEC": "STATIC_OK",
-    "C_NEVER_EXECUTED": "UNTESTED",
-    "D_HAS_ERRORS": "UNTESTED",
-    "NO_CODE": "STATIC_OK",
-    "PARSE_ERROR": "UNTESTED",
-    # REFERENCE (`metadata.qc_reference == true`) = QC Cloud / full-QCAlgorithm
-    # reference notebook, never executed locally by design (#3776). It is a
-    # DOCUMENT TYPE carried by `forensic_category`, NOT a reproducibility claim.
-    # The execution axis (axe 2) values what the real forensic says: a reference
-    # notebook with no output / no execution_count is UNTESTED, never REPRODUCED
-    # (#14814). REPRODUCED requires the attestation proof (executed_at +
-    # last_success_sha == head_sha), which a never-executed reference lacks.
-    "REFERENCE": "UNTESTED",
-}
-
-
-def _sha_prefix_equal(a: str, b: str) -> bool:
-    """Egalite d'abreges SHA robuste a la largeur (#24860).
-
-    L'historique du champ `last_success_sha` porte des largeurs 9 et 10 issues
-    d'abreges non epingles ; les producteurs sont desormais epingles a 7
-    (forensic_scan.get_last_commit_sha, get_head_sha). Deux abreges designent
-    le meme commit ssi leur prefixe commun -- d'au moins 7 caracteres -- est
-    identique ; une valeur trop courte ne suffit pas a attester.
-    """
-    n = min(len(a), len(b))
-    return n >= 7 and a[:n].lower() == b[:n].lower()
-
-
-def classify_reproducibility(
-    forensic_category: str | None,
-    *,
-    last_success_sha: str | None = None,
-    executed_at: str | None = None,
-    head_sha: str | None = None,
-) -> str:
-    """Axe 2 — reproductibilite (UNTESTED/STATIC_OK/EXECUTED/REPRODUCED).
-
-    Cf docs/PARCOURS.md. La categorie de base vient du forensic scan ; REPRODUCED
-    n'est emis que si `last_success_sha` correspond au SHA HEAD (coherence),
-    c'est-a-dire une attestation d'execution (`executed_at` + SHA coherent),
-    jamais le seul type de document (#14814).
-    """
-    if not forensic_category:
-        return "UNTESTED"
-    base = _FORENSIC_CATEGORY_REPRO.get(forensic_category, "UNTESTED")
-    # Pas de promotion EXECUTED -> REPRODUCED sans coherence SHA.
-    # Comparaison normalisee en prefixe (#24860) : l'attestation ne depend plus
-    # de la largeur d'abrege (historique 9/10 vs epingle 7).
-    if base == "EXECUTED" and last_success_sha and head_sha and _sha_prefix_equal(last_success_sha, head_sha) and executed_at:
-        return "REPRODUCED"
-    return base
-
-
-# Axe 3 — revue scientifique. Heuristique pauvre par defaut (UNREVIEWED) :
-# la promotion necessite un signal catalogue (PR label, peer-review attache, etc.)
-# Cette fonction est un placeholder stable qui ne pretend pas deviner la revue.
-# --- Axe 3 : confiance scientifique (#14831, sign-off user 2026-09-21) -------
-#
-# L'ancienne echelle (UNREVIEWED / AUTHOR_REVIEWED / PEER_REVIEWED /
-# FORMALLY_VERIFIED) mesurait la PROVENANCE d'une relecture : qui a relu, et
-# avec quelle rigueur formelle. Elle etait *inversee* dans ses effets — une
-# serie de recherche active relue par des pairs atteignait le haut de l'echelle,
-# pendant qu'un notebook de cours classique, universellement admis et sans
-# aucun risque, restait UNREVIEWED faute de reviewer nomme.
-#
-# La nouvelle echelle mesure autre chose : **notre propre appreciation du
-# niveau de confiance scientifique dans le contenu**. Elle ne classe pas les
-# relecteurs, elle classe le RISQUE de ce qui est enonce.
-SCIENTIFIC_CONFIDENCE = {
-    # Rien n'a ete apprecie. Ce n'est PAS un mauvais score : c'est l'absence de
-    # jugement, et c'est le defaut honnete.
-    "UNASSESSED": 0,
-    # Contenu communement admis et universellement pratique. Le notebook ne
-    # prend aucun risque sur ce qu'il affirme.
-    "ESTABLISHED": 1,
-    # Protocoles plus avances, executions moins controlees, theories recentes,
-    # interpretations discutables. Le contenu tient, mais il engage.
-    "ADVANCED": 2,
-    # Recherche active — ICT au premier chef. Le contenu est explicitement en
-    # cours d'elaboration, et le dire est la seule position honnete.
-    "RESEARCH": 3,
-}
-
 # Ce que le registre ecrit (minuscules) -> ce que le catalogue emet.
-_CONFIDENCE_FROM_REGISTRY = {
-    "established": "ESTABLISHED",
-    "advanced": "ADVANCED",
-    "research": "RESEARCH",
-}
-
-
-def code_source_sha(notebook: dict) -> str:
-    """Empreinte du CODE d'un notebook — source des cellules code, rien d'autre.
-
-    C'est l'ancre de la retrogradation : une appreciation scientifique porte sur
-    ce que le notebook CALCULE et AFFIRME, donc elle survit a l'enrichissement
-    markdown et meurt au changement de code.
-
-    **Trois exclusions deliberees, chacune pour une raison mesuree :**
-
-    - **le markdown** — la campagne de densification a modifie 178 notebooks en
-      trois semaines sans toucher une ligne de code. Une projection qui
-      l'inclurait retrograderait tout le corpus au premier passage, et une
-      retrogradation qui frappe tout ne signale plus rien.
-    - **les sorties** — une re-execution change les sorties sans changer ce que
-      le notebook affirme. Les inclure ferait de chaque passage kernel une
-      retrogradation.
-    - **`execution_count`** — pur artefact d'ordre d'execution.
-
-    **Empreinte de CONTENU, jamais un blob SHA git** : un squash-merge reecrit
-    les blobs et tuerait l'ancre a chaque merge (#11919). Le contenu, lui,
-    traverse le squash.
-    """
-    import hashlib
-
-    h = hashlib.sha256()
-    for cell in notebook.get("cells", []):
-        if cell.get("cell_type") != "code":
-            continue
-        source = cell.get("source", "")
-        if isinstance(source, list):
-            source = "".join(source)
-        h.update(source.encode("utf-8"))
-        h.update(bytes([0]))  # separateur sans echappement
-    return h.hexdigest()
-
-
-def classify_scientific_review(
-    notebook: dict,
-    *,
-    confidence: str | None = None,
-    reviewed_code_sha: str | None = None,
-    scientific_reviewed_by: str | None = None,
-    last_validator: str | None = None,
-    sorry_free: bool = False,
-) -> dict:
-    """Axe 3 — confiance scientifique. Rend un DICT, plus une chaine.
-
-    Sign-off user 2026-09-21 (#14831). Deux changements de nature :
-
-    1. **L'echelle mesure le risque, pas la provenance** — cf SCIENTIFIC_CONFIDENCE.
-    2. **L'appreciation se perime quand le CODE bouge.** Elle porte sur ce que le
-       notebook calcule ; si le calcul change, l'appreciation ne porte plus sur
-       ce qui est la. La grade est CONSERVEE et `stale` passe a True : perdre la
-       grade effacerait l'information (« personne n'a jamais apprecie ») alors
-       que le fait est autre (« quelqu'un a apprecie, puis le code a bouge »).
-       C'est ce qui rend l'audit permanent, et c'est voulu.
-
-    `sorry_free` et `scientific_reviewed_by` ne PILOTENT plus la grade — ils sont
-    rendus comme **preuves a cote**. Le compte de `sorry` ne concerne qu'une
-    poignee de notebooks : en faire l'indicateur unique d'un axe qui couvre tout
-    le corpus etait un defaut d'echelle.
-    """
-    grade = _CONFIDENCE_FROM_REGISTRY.get((confidence or "").strip().lower(), "UNASSESSED")
-    current_sha = code_source_sha(notebook)
-    stale = bool(grade != "UNASSESSED" and reviewed_code_sha and reviewed_code_sha != current_sha)
-    return {
-        "grade": grade,
-        "stale": stale,
-        "code_sha": current_sha,
-        "reviewed_code_sha": reviewed_code_sha or "",
-        # Preuves conservees, sans effet sur la grade.
-        "reviewed_by": scientific_reviewed_by or "",
-        "peer": bool(
-            scientific_reviewed_by and last_validator and scientific_reviewed_by != last_validator
-        ),
-        "sorry_free": bool(sorry_free),
-    }
-
-
-# Agregat retro-compatible : ancien label monolithique `maturity` derive des 3 axes.
-# Cf docs/PARCOURS.md section "Migration / retro-compatibilite".
-def aggregate_maturity(
-    editorial: str,
-    reproducibility: str,
-    scientific_review: str,
-    *,
-    is_template: bool = False,
-    production_signed: bool = False,
-) -> str:
-    """Calcule le label `maturity` (TEMPLATE/PRODUCTION/BETA/ALPHA/DRAFT).
-
-    **PRODUCTION n'est plus derive** (sign-off user 2026-09-21, #14831).
-
-    PRODUCTION ne decrit pas une propriete mesurable du fichier : il dit que le
-    responsable pedagogique a appose son tampon, et juge le notebook finalise
-    pour etre utilise en cours **par d'autres**. Aucune combinaison d'axes ne
-    peut produire ce fait — le calculer revenait a fabriquer une signature.
-
-    Le signal vient donc de `docs/notebook-metadata/production-scope.md`, dont la
-    colonne « Verdict » est la surface de decision. Un notebook non tranche reste
-    BETA, ce qui est le verdict correct : l'auteur enseigne lui-meme sur les beta
-    et les beta-teste avec ses etudiants.
-
-    `scientific_review` reste **necessaire mais pas suffisant** : il est exige
-    par le validateur de perimetre (`check_production_scope.py`), pas par cet
-    agregat — un axe qui gate ne doit pas etre le meme objet que l'axe qui decrit.
-    """
-    if is_template:
-        return "TEMPLATE"
-    if production_signed:
-        return "PRODUCTION"
-    if editorial in ("BETA", "FINAL") and reproducibility in ("EXECUTED", "REPRODUCED"):
-        return "BETA"
-    if editorial in ("ALPHA", "BETA") and reproducibility in ("STATIC_OK", "EXECUTED"):
-        return "ALPHA"
-    return "DRAFT"
 
 
 def analyze_notebook(
     nb_path: Path, pedagogical: bool, git_meta: dict | None = None,
     qualification_manifest: dict | None = None,
 ) -> dict | None:
-    """Analyze a single notebook and return its catalog entry."""
+    """Analyze a single notebook and return its catalog entry.
+
+    Ce qui parle au monde reste ici : la LECTURE du carnet sur disque, la
+    LECTURE des registres (revue scientifique, roles pedagogiques, tampon de
+    production, contrats de capacite), le manifeste de qualification et la
+    MESURE des durees deja ecrites dans le carnet.
+
+    Ce qui se DECIDE -- le chemin de la serie, le statut, les trois axes de
+    maturite, les couts et l'assemblage de l'entree -- vit dans
+    `scripts/ci/catalog_analyze.py`, qui ne parle a personne.
+
+    `pedagogical` ne change pas l'entree (le statut ne depend pas du mode) :
+    il reste dans la signature parce que le contrat de l'appelant existe.
+    """
     try:
         notebook = json.loads(nb_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -1918,145 +1016,47 @@ def analyze_notebook(
     effective = _effective_code_cells(code_cells)
     rel = nb_path.relative_to(NOTEBOOKS_DIR)
     parts = rel.parts
-
-    # Determine serie and sous-serie
-    serie = parts[0] if parts else ""
-    sous_serie = parts[1] if len(parts) > 2 else ""
-    # Profondeur réelle de l'arbre (#24994) : `sous_serie` garde le PREMIER
-    # segment (compat marqueurs/parcours qui filtrent par égalité), tandis que
-    # `sous_serie_path` / `sous_serie_levels` portent le chemin complet sous la
-    # série, tous niveaux compris. C'est ce niveau-là que le rendu bucketise et
-    # que l'export RDF de l'Epic #24993 réutilisera : la structure du graphe,
-    # pas seulement un affichage.
-    sous_serie_path = "/".join(parts[1:-1])
-    sous_serie_levels = list(parts[1:-1])
-
-    title = extract_title(notebook)
-    kernel = detect_kernel(notebook)
-    technology = technology_for(notebook)
-    requirements = detect_requirements(notebook)
-
-    # Directory-based requirement overrides (stronger than keyword detection)
-    if serie == "QuantConnect":
-        requirements["requires_cloud"] = True
-    if serie in ("GameTheory", "SymbolicAI") and any("Lean" in p for p in parts):
-        requirements["requires_wsl"] = True
-
-    status = determine_status(nb_path, notebook, code_cells, requirements, pedagogical)
-    is_template = "template" in nb_path.stem.lower()
-
-    code_with_outputs = sum(1 for c in effective if c.get("outputs"))
-    code_without_outputs = len(effective) - code_with_outputs
-    md_cells = sum(1 for c in cells if c["cell_type"] == "markdown")
-
     rel_str = str(rel).replace("\\", "/")
     gm = (git_meta or {}).get(rel_str, {})
+
+    # Les LECTURES des registres, dans l'ordre d'avant : le tampon de
+    # production parle sur stderr avant les roles pedagogiques.
     qualification = qualification_for(
         qualification_manifest or {}, f"{NOTEBOOKS_DIR.name}/{rel_str}"
     )
-
-    # Maturity 3-axes (cf docs/PARCOURS.md, issue #8051) :
-    #   1. editorial    = prose pedagogique (DRAFT/ALPHA/BETA/FINAL)
-    #   2. reproducibility = forensic scan (UNTESTED/STATIC_OK/EXECUTED/REPRODUCED)
-    #   3. scientific_review = revue (UNREVIEWED/AUTHOR_REVIEWED/PEER_REVIEWED/FORMALLY_VERIFIED)
-    # + retro-compat `maturity` = agregat des 3 axes (cf aggregate_maturity).
-    editorial = classify_editorial(
-        notebook, effective,
-        is_template=is_template,
-    )
-    reproducibility = classify_reproducibility(
-        forensic_category=gm.get("forensic_category"),
-        last_success_sha=gm.get("last_success_sha"),
-        executed_at=gm.get("executed_at"),
-        head_sha=gm.get("head_sha"),
-    )
-    # Registre curé axe 3 (c.997, issue #14831 voie 1) — analog of
-    # editorial-review-registry (c.764, axe 1). If this notebook has a curated
-    # scientific_reviewed_by in the registry, prefer it over gm (curated beats
-    # git-derived, same convention as _merge_curated_fields).
-    rel_str_for_registry = str(rel) if hasattr(rel, "__fspath__") else str(rel)
+    rel_str_for_registry = str(rel)
     sr_registry = _load_scientific_review_registry()
     sr_curated = sr_registry.get(rel_str_for_registry) or sr_registry.get(rel_str_for_registry.replace("\\", "/")) or {}
-    # `sorry_free` reste rendu comme PREUVE A COTE, il ne pilote plus la grade :
-    # le compte de sorry ne concerne qu'une poignee de notebooks, et en faire
-    # l'indicateur d'un axe qui couvre tout le corpus etait un defaut d'echelle.
-    scientific_review = classify_scientific_review(
-        notebook,
-        confidence=sr_curated.get("confidence"),
-        reviewed_code_sha=sr_curated.get("reviewed_code_sha"),
-        scientific_reviewed_by=sr_curated.get("reviewer") or gm.get("scientific_reviewed_by"),
-        last_validator=gm.get("last_validator"),
-        sorry_free=gm.get("sorry_free", False),
-    )
     production_signed = production_is_signed(_production_scope(), rel_str_for_registry)
-    maturity = aggregate_maturity(
-        editorial, reproducibility, scientific_review["grade"],
-        is_template=is_template,
-        production_signed=production_signed,
-    )
+    pedagogical_role = _load_pedagogical_roles_registry().get(rel_str, "")
+    capability_contracts = contracts_for_entry(rel_str)
 
-    return {
-        "path": rel_str,
-        "title": title or nb_path.stem,
-        "serie": serie,
-        "sous_serie": sous_serie,
-        # Chemin complet et niveaux sous la série (#24994) -- `sous_serie` seul
-        # ne portait que le premier segment et aplatissait DataScienceWithAgents
-        # (113 carnets sur 3 niveaux) et Lean (159 sur 2) en sections plates.
-        "sous_serie_path": sous_serie_path,
-        "sous_serie_levels": sous_serie_levels,
-        "kernel": kernel,
-        # Technologie resolue depuis le `metadata` (#29416) ; le noyau brut reste lisible.
-        "technology": technology,
-        "status": status,
-        # Axes déclarés indépendants du statut historique basé sur le chemin.
-        "difficulte": qualification["difficulte"] if qualification else None,
-        "recherche": qualification["recherche"] if qualification else None,
-        "qualification_justification": qualification["justification"] if qualification else None,
-        # Jugement editorial curé (registre, #15080 critere 4) : a quoi SERT le
-        # notebook pour un etudiant. Independant de `status` par construction --
-        # un corrige resolu est READY et inutilisable comme sujet ; un enonce
-        # sans support peut etre un vrai sujet ouvert.
-        "pedagogical_role": _load_pedagogical_roles_registry().get(rel_str, ""),
-        "maturity": maturity,
-        "editorial": editorial,
-        "reproducibility": reproducibility,
-        # La grade reste une CHAINE : tous les consommateurs lisent ce champ
-        # tel quel. Le detail (peremption, empreintes, preuves) vit a cote,
-        # pour que l'ajout n'oblige personne a changer sa lecture.
-        "scientific_review": scientific_review["grade"],
-        "scientific_review_stale": scientific_review["stale"],
-        "scientific_review_detail": scientific_review,
-        "production_signed": production_signed,
-        "last_success_sha": gm.get("last_success_sha", ""),
-        "executed_at": gm.get("executed_at", ""),
-        "forensic_category": gm.get("forensic_category", ""),
-        "duree_estimee": estimate_duration(len(code_cells), kernel, requirements),
-        "resource_cost": {
-            "schema": 1,
-            "execution": measure_execution_cost(code_cells, requirements),
-            "creation": classify_creation_cost(gm),
-        },
-        "owner_logique": OWNER_MAP.get(serie, ""),
-        "last_validation": gm.get("last_validation", ""),
-        "last_validator": gm.get("last_validator", ""),
-        "issue_pr_associee": ", ".join(gm.get("issues_prs", [])),
-        "cells_total": len(cells),
-        "cells_code": len(code_cells),
-        "cells_markdown": md_cells,
-        "cells_with_outputs": code_with_outputs,
-        "cells_without_outputs": code_without_outputs,
-        "requires_api": requirements["requires_api"],
-        "requires_gpu": requirements["requires_gpu"],
-        "requires_cloud": requirements["requires_cloud"],
-        "requires_wsl": requirements["requires_wsl"],
-        "executable_locally": (
-            not requirements["requires_api"]
-            and not requirements["requires_gpu"]
-            and not requirements["requires_cloud"]
-            and not requirements["requires_wsl"]
-        ),
-    }
+    return catalog_analysis.build_entry(
+        catalog_analysis.NotebookFacts(
+            notebook=notebook,
+            code_cells=code_cells,
+            effective_cells=effective,
+            rel_path=rel_str,
+            rel_parts=tuple(parts),
+            stem=nb_path.stem,
+            is_research=_is_research_path(nb_path),
+            technology=technology_for(notebook),
+            git_entry=gm,
+            qualification=qualification,
+            scientific_review_curated=sr_curated,
+            production_signed=production_signed,
+            pedagogical_role=pedagogical_role,
+            capability_contracts=capability_contracts,
+            timed_cell_seconds=timed_cell_seconds(code_cells),
+            # #26364 (T7) : la MESURE passe par un appelable, elle n'est pas
+            # prise ici. L'organe d'avant l'extraction ne decodait les dates
+            # qu'APRES les retours sans classe (ABSENT, TRUNCATED,
+            # UNRESOLVED_RENAME) : un historique sans classe n'en decode
+            # aucune, quels qu'en soient les champs.
+            creation_span_days=lambda: creation_span_days(gm),
+            owner_map=OWNER_MAP,
+        )
+    )
 
 
 # Fields derived from git history that may be more up-to-date on origin/main
@@ -2654,72 +1654,27 @@ def scan_all_notebooks(
     return entries
 
 
-# Bucket label for notebooks that live directly at serie root (no sous-serie).
-ROOT_BUCKET = "Racine"
+def _existing_notebook_links(entries: list[dict], root: Path) -> set[str]:
+    """Les cibles de lien presentes sur le disque.
 
+    Ce qui parle au disque reste dans l'organe (#26364, tranche T7) : le
+    module pur ne regarde rien, il recoit la liste des cibles presentes et
+    decide de la mise en page. `root` est la racine sous laquelle les
+    cibles sont cherchees -- le depot, ou une racine de test.
 
-def _md_escape_cell(text: str) -> str:
-    """Escape Markdown-sensitive characters inside a table cell (#15490).
-
-    Pipes break the cell, backticks switch to code spans, square brackets open
-    link syntax -- all three appear in real notebook titles/kernels.
-    Backslash is escaped first so it cannot counterfeit the other escapes.
+    Le prefixe des liens est celui du dossier des carnets
+    (`MyIA.AI.Notebooks/`) : les chemins d'entree sont relatifs a ce
+    dossier, l'artefact Markdown vit a la racine du depot.
     """
-    text = text.replace("\\", "\\\\")
-    text = text.replace("|", "\\|")
-    text = text.replace("`", "\\`")
-    text = text.replace("[", "\\[")
-    text = text.replace("]", "\\]")
-    return text
-
-
-def _md_href(path: str) -> str:
-    """Percent-encode a repo-relative path for use as a Markdown href.
-
-    Spaces, accents and parentheses must not leak into the URL: GitHub would
-    break the link at the first space. '/' stays literal (path separators).
-    '&' also stays literal: it is a legal URL sub-delim that Markdown handles
-    raw, and Quarto's link resolver does NOT decode %26 -- encoding it broke
-    the 3 ML.Net `Data&Features` links at render time (measured, #15490).
-    """
-    return quote(path, safe="/&")
-
-
-def _serie_buckets(items: list[dict]) -> list[tuple[str, list[dict]]]:
-    """Group a serie's entries by full sous-serie path; root notebooks under Racine.
-
-    Le bucket est le CHEMIN COMPLET de sous-série (#24994) : un carnet
-    ``Serie/A/B/nb.ipynb`` vit sous ``A/B``, pas sous ``A`` -- chaque niveau de
-    l'arbre reste visible jusqu'au carnet, et les buckets restent disjoints
-    (leur somme réconcilie le total de la série, cf l'assertion des tests).
-    Markdown plafonne les headings à h6 alors que l'arbre réel descend à 5
-    niveaux de sous-série (mesuré #24994) : une heading par bucket portant le
-    chemin complet tient à toute profondeur, là où des headings imbriqués par
-    niveau casseraient. Les entrées synthétiques qui ne portent que
-    ``sous_serie`` (tests, consommateurs tiers) retombent sur ce champ.
-
-    Deterministic order: Racine first, then paths alphabetically
-    (case-insensitive, exact case as tiebreaker).
-    """
-    buckets: dict[str, list[dict]] = {}
-    for e in items:
-        name = e.get("sous_serie_path") or e.get("sous_serie") or ROOT_BUCKET
-        buckets.setdefault(name, []).append(e)
-    return sorted(
-        buckets.items(),
-        key=lambda kv: (kv[0] != ROOT_BUCKET, kv[0].lower(), kv[0]),
-    )
-
-
-def _serie_order(by_serie: dict[str, list[dict]]) -> list[str]:
-    """SERIES_ORDER first (only series present), then the rest, sorted.
-
-    A serie absent from SERIES_ORDER used to be silently dropped from the
-    report; it must still render (#15490).
-    """
-    listed = [s for s in SERIES_ORDER if s in by_serie]
-    rest = sorted(s for s in by_serie if s not in SERIES_ORDER)
-    return listed + rest
+    presents: set[str] = set()
+    for e in entries:
+        path = e.get("path")
+        if not path:
+            continue
+        rel_link = catalog_md.notebook_rel_link(path, NOTEBOOKS_DIR.name)
+        if (root / rel_link).exists():
+            presents.add(rel_link)
+    return presents
 
 
 def generate_markdown_report(entries: list[dict], repo_root: Path | None = None) -> str:
@@ -2742,150 +1697,31 @@ def generate_markdown_report(entries: list[dict], repo_root: Path | None = None)
         ``(missing)`` marker otherwise) DISTINCT from the pedagogical title.
 
     ``repo_root=None`` checks targets against the module's REPO_ROOT.
+
+    Ce qui se REND vit dans ``scripts/ci/catalog_markdown_report.py``
+    (#26364, tranche T7) : le module pur ne parle ni au disque, ni a
+    l'horloge, ni au journal. L'organe garde ce qui parle au disque --
+    l'existence des cibles des liens -- et passe le reste au module.
     """
     root = Path(repo_root) if repo_root is not None else REPO_ROOT
-    ordered = sorted(entries, key=lambda e: e.get("path", ""))
 
-    by_serie: dict[str, list[dict]] = {}
-    status_counts: dict[str, int] = {}
-    maturity_counts: dict[str, int] = {}
-    for e in ordered:
-        by_serie.setdefault(e["serie"], []).append(e)
-        status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-        m = e.get("maturity", "UNKNOWN")
-        maturity_counts[m] = maturity_counts.get(m, 0) + 1
+    # Ce qui parle au disque reste ici ; ce qui se REND part dans le module
+    # pur. Les cibles presentes sont mesurees UNE fois, avant le rendu.
+    existing_links = _existing_notebook_links(entries, root)
 
-    lines = [
-        # Quarto takes the browser-tab title from frontmatter pagetitle;
-        # without it the rendered page is titled by its file slug
-        # ("course_catalog.generated", measured 03/11 on #10921 criterion 5).
-        # The README pages get theirs from hand-written frontmatter (#24259);
-        # this file is generated, so the generator owns its title.
-        "---",
-        "pagetitle: \"CoursIA Notebook Catalog\"",
-        "---",
-        "",
-        # Page-scoped responsive guard: the 8-column notebook tables are wider
-        # than a ~400px viewport; without this rule the PAGE itself scrolls
-        # horizontally on mobile (measured: 904px scrollWidth at 400px). The
-        # style only ships in this generated page, so the rest of the Quarto
-        # site is untouched. GitHub MD rendering sanitizes <style> -- harmless.
-        "<style>",
-        "/* Wide catalog tables scroll inside the page -- never widen the page (#15490). */",
-        "#quarto-document-content table { display: block; overflow-x: auto; }",
-        "</style>",
-        "",
-        "# CoursIA Notebook Catalog",
-        "",
-        f"Total notebooks: {len(ordered)}",
-        "",
-        "## Status Summary",
-        "",
-    ]
-    for status in sorted(status_counts):
-        lines.append(f"- **{status}**: {status_counts[status]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
+    # L'ordre de publication des entrees est une regle du module : il trie
+    # par chemin, donc la page ne depend pas de l'ordre de l'appelant. Les
+    # lignes « Technology Summary » sont rendues par le module pur
+    # `catalog_technologies` ; leur compte ne depend pas de l'ordre.
+    ordered = catalog_md.order_entries(entries)
 
-    # Par technologie, pas par alias de noyau (#29416) ; le noyau brut reste lisible.
-    lines.extend(technology_summary_lines(ordered))
-
-    lines.extend(["", "## Maturity Summary", ""])
-    for maturity in sorted(maturity_counts):
-        lines.append(f"- **{maturity}**: {maturity_counts[maturity]}")
-    lines.append(f"- **TOTAL**: {len(ordered)}")
-
-    series = _serie_order(by_serie)
-
-    # Aggregate serie/sous-serie table: every row is a disjoint bucket, so the
-    # column sums to the grand total exactly (asserted in tests).
-    lines.extend(["", "## Series / Sub-series Totals", ""])
-    lines.append("| Series | Sub-series | Notebooks |")
-    lines.append("|--------|-----------|-----------|")
-    for serie in series:
-        for bucket_name, bucket_items in _serie_buckets(by_serie[serie]):
-            lines.append(
-                f"| {_md_escape_cell(serie)} | {_md_escape_cell(bucket_name)} "
-                f"| {len(bucket_items)} |"
-            )
-    lines.append(f"| **TOTAL** | | **{len(ordered)}** |")
-
-    lines.extend(["", "## By Series", ""])
-    for serie in series:
-        items = by_serie[serie]
-        statuses: dict[str, int] = {}
-        maturities: dict[str, int] = {}
-        for e in items:
-            statuses[e["status"]] = statuses.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturities[m] = maturities.get(m, 0) + 1
-        status_str = ", ".join(
-            f"{_md_escape_cell(s)}:{c}" for s, c in sorted(statuses.items())
-        )
-        mat_str = ", ".join(
-            f"{_md_escape_cell(m)}:{c}" for m, c in sorted(maturities.items())
-        )
-        lines.append(f"### {serie} ({len(items)} notebooks) — {status_str} | {mat_str}")
-        lines.append("")
-        for bucket_name, bucket_items in _serie_buckets(items):
-            lines.append(f"#### {bucket_name} ({len(bucket_items)})")
-            lines.append("")
-            lines.append(
-                "| # | Notebook | Title | Kernel | Status | Maturity | Difficulté | Recherche | Duration | Owner |"
-            )
-            lines.append(
-                "|---|----------|-------|--------|--------|----------|------------|----------|----------|-------|"
-            )
-            for i, e in enumerate(bucket_items, 1):
-                basename = Path(e["path"]).name if e.get("path") else ""
-                # Entry paths are relative to MyIA.AI.Notebooks/, but the MD
-                # artifact lives at repo root: the href AND the existence
-                # check both need the MyIA.AI.Notebooks/ prefix.
-                rel_link = (
-                    f"{NOTEBOOKS_DIR.name}/{e['path']}" if e.get("path") else ""
-                )
-                target = root / rel_link if rel_link else None
-                if target is not None and target.exists():
-                    notebook_cell = (
-                        f"[{_md_escape_cell(basename)}]({_md_href(rel_link)})"
-                    )
-                else:
-                    # Missing target: a link would 404 the rendered page --
-                    # keep the basename visible and SIGNAL the absence.
-                    notebook_cell = f"{_md_escape_cell(basename)} *(missing)*"
-                title = _md_escape_cell(truncate_at_word(e["title"], 50))
-                kernel = _md_escape_cell(truncate_at_word(e["kernel"], 30))
-                status_cell = _md_escape_cell(str(e.get("status", "")))
-                maturity_cell = _md_escape_cell(
-                    str(e.get("maturity", "UNKNOWN"))
-                )
-                duration_cell = _md_escape_cell(
-                    str(e.get("duree_estimee", ""))
-                )
-                owner_cell = _md_escape_cell(
-                    str(e.get("owner_logique", ""))
-                )
-                lines.append(
-                    f"| {i} | {notebook_cell} | {title} | {kernel} "
-                    f"| {status_cell} | {maturity_cell} | "
-                    f"{_md_escape_cell(str(e.get('difficulte') or '—'))} | "
-                    f"{_md_escape_cell(str(e.get('recherche') or '—'))} | "
-                    f"{duration_cell} | {owner_cell} |"
-                )
-            lines.append("")
-
-    # Requirements summary
-    req_counts = {
-        "API": sum(1 for e in entries if e["requires_api"]),
-        "GPU": sum(1 for e in entries if e["requires_gpu"]),
-        "Cloud": sum(1 for e in entries if e["requires_cloud"]),
-        "WSL": sum(1 for e in entries if e["requires_wsl"]),
-        "Local": sum(1 for e in entries if e["executable_locally"]),
-    }
-    lines.extend(["", "## Requirements", ""])
-    for req, count in req_counts.items():
-        lines.append(f"- **{req}**: {count} notebooks")
-
-    return "\n".join(lines)
+    return catalog_md.render_markdown_report(
+        ordered,
+        technology_lines=technology_summary_lines(ordered),
+        existing_links=existing_links,
+        series_order=SERIES_ORDER,
+        notebooks_dir_name=NOTEBOOKS_DIR.name,
+    )
 
 
 def main():
@@ -2918,12 +1754,12 @@ def main():
     )
     parser.add_argument(
         "--status", type=str, default=None,
-        choices=["READY", "DEMO", "RESEARCH", "BROKEN"],
+        choices=list(catalog_cli.STATUS_VALUES),
         help="Filter entries by status",
     )
     parser.add_argument(
         "--maturity", type=str, default=None,
-        choices=["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"],
+        choices=list(catalog_cli.MATURITY_VALUES),
         help="Filter entries by maturity level",
     )
     parser.add_argument(
@@ -2952,19 +1788,12 @@ def main():
         try:
             rapport = audit_rename_reconnection()
         except GitMetadataUnavailable as exc:
-            print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-            raise SystemExit(2)
-        print("=== AUDIT DU RACCORD DES RENOMMAGES ===")
-        print(f"cibles du registre (carnets presents) : {rapport['cibles']}")
-        print(f"AVANT -- premiere revision posterieure au renommage : {rapport['avant']}")
-        print(f"APRES -- premiere revision posterieure au renommage : {rapport['apres']}")
-        print(f"cibles sans aucune revision dans l'historique brut : {rapport['sans_revision']}")
-        print(f"renommages NON RACCORDES : {len(rapport['non_raccordes'])}")
-        for rel in rapport["non_raccordes"]:
-            print(f"    {rel}")
-        print(f"renommages ORPHELINS (aucun carnet actuel identifiable) : {len(rapport['orphelins'])}")
-        for rel in rapport["orphelins"]:
-            print(f"    {rel}")
+            decision = catalog_cli.audit_git_failure(str(exc))
+            for ligne in decision.stderr_lines:
+                print(ligne, file=sys.stderr)
+            raise SystemExit(decision.exit_code)
+        for ligne in catalog_cli.audit_report_lines(rapport):
+            print(ligne)
         return
 
     scan_exclusions: Counter[str] = Counter()
@@ -2972,38 +1801,20 @@ def main():
     try:
         git_meta = build_git_metadata()
     except GitMetadataUnavailable as exc:
-        print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-        print(
-            "  Sans elles, chaque notebook perd last_validation/last_validator, "
-            "scientific_review retombe a UNREVIEWED, et _merge_curated_fields "
-            "restaure justement les deux champs qui auraient revele la panne "
-            "(#14831). Le catalogue produit serait vert et faux.",
-            file=sys.stderr,
-        )
-        if not args.allow_degraded_git:
-            print(
-                "  Abandon sans ecrire de catalogue. Utiliser --allow-degraded-git "
-                "pour generer malgre tout (hors depot git, par exemple).",
-                file=sys.stderr,
-            )
-            sys.exit(2)
-        print(
-            "  --allow-degraded-git: poursuite avec des metadonnees git vides.",
-            file=sys.stderr,
-        )
+        decision = catalog_cli.catalog_git_failure(
+            str(exc), allow_degraded_git=args.allow_degraded_git)
+        for ligne in decision.stderr_lines:
+            print(ligne, file=sys.stderr)
+        if decision.exit_code is not None:
+            sys.exit(decision.exit_code)
         git_meta = {}
     forensic_meta = build_forensic_metadata()
     head_sha = get_head_sha()
-    # Merge forensic metadata into git_meta (forensic wins on overlap for forensic-only keys)
-    for rel, fmeta in forensic_meta.items():
-        gm = git_meta.setdefault(rel, {})
-        for k, v in fmeta.items():
-            if k not in gm or not gm.get(k):
-                gm[k] = v
-        gm["head_sha"] = head_sha
-    # HEAD SHA is shared across all entries (same git checkout)
-    for rel in git_meta:
-        git_meta[rel]["head_sha"] = head_sha
+    # Merge forensic metadata into git_meta (forensic wins on overlap for
+    # forensic-only keys), and attach the HEAD SHA to every entry (same git
+    # checkout). La fusion elle-meme est une DECISION : elle vit dans le
+    # module pur, qui rend un nouveau dict et ne touche pas aux recus.
+    git_meta = catalog_cli.merge_git_metadata(git_meta, forensic_meta, head_sha)
     entries = scan_all_notebooks(
         pedagogical=pedagogical, series_filter=args.series,
         git_meta=git_meta, git_tracked_only=args.git_tracked_only,
@@ -3013,13 +1824,8 @@ def main():
     # Compte des exclusions par motif (#15606 point 2) : la règle d'exclusion
     # du scan est ÉMISE à chaque run pour que l'écart arbre/catalogue se
     # réconcilie sans document humain — la réponse ne se périme pas.
-    total_excl = sum(scan_exclusions.values())
-    print(
-        f"Scan: {len(entries)} notebooks indexes, "
-        f"{total_excl} exclus par la regle (cf scripts/notebook_tools/README.md, Catalogue)"
-    )
-    for motif, n in sorted(scan_exclusions.items(), key=lambda kv: (-kv[1], kv[0])):
-        print(f"  excluded {n:>4}  {motif}")
+    for ligne in catalog_cli.scan_summary_lines(len(entries), scan_exclusions):
+        print(ligne)
 
     # Preserve curated git fields from origin/main for entries not
     # touched on the current branch (prevents stale-branch blanching)
@@ -3037,51 +1843,38 @@ def main():
     # massive spurious reorder diffs (~1300 lines) on every regen even when no entry
     # changed. Sorting by path makes the output identical across platforms = the core
     # of idempotent regeneration.
-    entries.sort(key=lambda e: e.get("path", ""))
+    entries = catalog_cli.order_entries(entries)
 
-    if args.status:
-        entries = [e for e in entries if e["status"] == args.status]
-
-    if args.maturity:
-        entries = [e for e in entries if e.get("maturity") == args.maturity]
+    entries = catalog_cli.filter_entries(
+        entries, status=args.status, maturity=args.maturity)
 
     if args.check:
-        status_counts = {}
-        maturity_counts = {}
-        for e in entries:
-            status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturity_counts[m] = maturity_counts.get(m, 0) + 1
-        print(f"\nCatalog Status Summary ({len(entries)} notebooks)")
-        print("=" * 40)
-        for status in ["READY", "DEMO", "RESEARCH", "BROKEN"]:
-            count = status_counts.get(status, 0)
-            print(f"  {status:<12} {count:>4}")
-        print("-" * 40)
-        for maturity in ["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"]:
-            count = maturity_counts.get(maturity, 0)
-            print(f"  {maturity:<12} {count:>4}")
-        print("=" * 40)
-        print(f"  {'TOTAL':<12} {len(entries):>4}")
+        for ligne in catalog_cli.status_summary_lines(entries):
+            print(ligne)
         return
 
     out_dir = Path(args.output_dir)
+    json_path = out_dir / catalog_cli.JSON_FILENAME
+    md_path = out_dir / catalog_cli.MARKDOWN_FILENAME
 
-    if not args.md_only:
-        json_path = out_dir / "COURSE_CATALOG.generated.json"
-        # write_bytes (not write_text): Path.write_text opens in text mode,
-        # which translates \n to os.linesep on Windows -> CRLF artifacts and
-        # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
-        json_path.write_bytes(
-            json.dumps(entries, indent=2, ensure_ascii=False).encode("utf-8")
-        )
-        print(f"JSON: {json_path} ({len(entries)} entries)")
-
-    if not args.json_only:
-        md_path = out_dir / "COURSE_CATALOG.generated.md"
-        report = generate_markdown_report(entries)
-        md_path.write_bytes(report.encode("utf-8"))
-        print(f"MD:  {md_path}")
+    # Le plan de publication est une DECISION (quels artefacts, dans quel
+    # ordre, et la ligne qui les nomme) ; l'ECRITURE reste ici.
+    for publication in catalog_cli.publication_plan(
+        json_path=str(json_path),
+        md_path=str(md_path),
+        json_only=args.json_only,
+        md_only=args.md_only,
+        entry_count=len(entries),
+    ):
+        if publication.kind == "json":
+            # write_bytes (not write_text): Path.write_text opens in text mode,
+            # which translates \n to os.linesep on Windows -> CRLF artifacts and
+            # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
+            json_path.write_bytes(catalog_cli.catalog_json_bytes(entries))
+        else:
+            report = generate_markdown_report(entries)
+            md_path.write_bytes(report.encode("utf-8"))
+        print(publication.message)
 
 
 if __name__ == "__main__":

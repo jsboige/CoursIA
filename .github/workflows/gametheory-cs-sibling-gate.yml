@@ -1,0 +1,90 @@
+name: GameTheory C# sibling-link gate
+
+# CI gate for the #30244 link-consistency class: a GameTheory C# notebook must
+# not point a PROSE sibling link at a Python twin while the C# twin exists.
+# Checker: check_gametheory_cs_sibling_links.py (issue #30244, 3e option —
+# "un organe de detection de la classe, sur le modele de
+# check_notebook_nav_chain.py").
+#
+# The guard is a RATCHET, not a sweep: the findings recorded in
+# scripts/tests/baseline_gametheory_cs_sibling_links.json (121 links captured on
+# origin/main at this PR's head) are the assumed debt and do NOT block. A PR that
+# ADDS a new such link (absent from the baseline, and imputable to its diff)
+# fails the gate. Correcting an existing link drops it from the baseline set
+# (informational "fixed"), never blocks. The per-link correction stays manual —
+# this guard only keeps the count from growing.
+#
+# The instrument reads a git REF (never a dirty working tree) — the measurement
+# authority prescribed by #30244 ("Autorite : origin/main, jamais un checkout de
+# travail"). In CI the ref is the PR head sha, read from the event.
+
+on:
+  pull_request:
+    paths:
+      - 'MyIA.AI.Notebooks/GameTheory/**'
+      - 'scripts/notebook_tools/check_gametheory_cs_sibling_links.py'
+      - 'scripts/tests/baseline_gametheory_cs_sibling_links.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gametheory-cs-sibling-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cs-sibling-links:
+    name: "GameTheory C# sibling-link gate (#30244)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gate the C# sibling links
+        # The ref is read from the event, never derived from the checkout shape:
+        # a `pull_request` checkout materialises the MERGE ref, which says
+        # nothing about the PR head. (base, head) is what says what the PR
+        # INTRODUCES.
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          BASE=origin/main
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [ "$EVENT" = "pull_request" ]; then
+            BASE="$PR_BASE"
+            HEAD_SHA="$PR_HEAD"
+          fi
+          echo "GameTheory C# sibling links : base=$BASE  head=$HEAD_SHA"
+          python scripts/notebook_tools/check_gametheory_cs_sibling_links.py \
+              --check --ref "$HEAD_SHA" --diff-base "$BASE" \
+              > cs_sibling_gate.log 2>&1
+          EXIT=$?
+          set -e
+          echo "--- gate output ---"
+          cat cs_sibling_gate.log
+          # rc=2 = instrument incident (git illisible, inventaire vide) : la porte
+          # ne peut pas se prononcer — elle NE BLOQUE PAS (l'incident d'instrument
+          # est neutre, jamais un verdict rouge).
+          if [ "$EXIT" = "2" ]; then
+            echo "::notice title=GameTheory C# sibling-link gate indeterminate::L'organe n'a pas pu lire son entree (rc=2) : la porte ne se prononce pas."
+            exit 0
+          fi
+          if [ "$EXIT" = "1" ]; then
+            echo "::error title=GameTheory C# sibling link::Cette PR INTRODUIT un lien de fratrie C# vers un jumeau Python alors que le jumeau C# existe (#30244). Pointer le jumeau C#."
+            exit 1
+          fi
+          exit 0

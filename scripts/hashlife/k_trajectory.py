@@ -65,6 +65,21 @@ import zlib
 from pathlib import Path
 from typing import Sequence
 
+# #26364 (tranche T7) : la COUPE DE DECISION sort dans deux modules PURs --
+# la conversion des mesures en rangees publiees
+# (`scripts/ci/k_trajectory_seed_landscape.py`) et le verdict de
+# discrimination des seeds (`scripts/ci/k_trajectory_seed_verdict.py`) :
+# l'organe ne doit pas grossir (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`). Les modules sont PURs : ni reseau,
+# ni disque, ni horloge, ni journal.
+try:
+    import k_trajectory_seed_landscape as seed_landscape
+    import k_trajectory_seed_verdict as seed_verdict
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import k_trajectory_seed_landscape as seed_landscape
+    import k_trajectory_seed_verdict as seed_verdict
+
 
 # ---------------------------------------------------------------------------
 # Représentation des trajectoires
@@ -2046,7 +2061,7 @@ WOLFRAM_SEED_PRESETS = {
 # Toute discrimination publiee sous ce plancher est un artefact de saturation,
 # pas un resultat : le verdict la declare SATUREE et le CLI refuse d'y ecrire
 # un JSON de resultats.
-WOLFRAM_SEED_MIN_N_CELLS = 512
+WOLFRAM_SEED_MIN_N_CELLS = seed_verdict.MIN_N_CELLS
 
 # Plancher absolu du verdict de discrimination. Un delta absolu inferieur a
 # ce plancher est NONDISCRIMINANT quelle que soit la valeur du ratio
@@ -2060,7 +2075,7 @@ WOLFRAM_SEED_MIN_N_CELLS = 512
 # seuil qui etait deja dans le code avant ce correctif ; les deltas mesures a
 # n=512 sont >= 0.19 (cas reels) et <= 0.03 (bruit), le plancher n'a pas ete
 # choisi pour faire passer un cas limite.
-WOLFRAM_SEED_ABS_DELTA_FLOOR = 0.05
+WOLFRAM_SEED_ABS_DELTA_FLOOR = seed_verdict.ABS_DELTA_FLOOR
 
 
 def wolfram_seed_preset(name: str, n_cells: int) -> list[Cell]:
@@ -2140,6 +2155,72 @@ def _traj_states_to_grid(traj_states: list[list[Cell]]) -> list[list[list[Cell]]
     return [[list(state)] for state in traj_states]
 
 
+def _mesure_lz(
+    rule: int,
+    preset: str,
+    traj_grid: list[list[list[Cell]]],
+    context_sizes: Sequence[int],
+) -> list[dict]:
+    """La MESURE LZ : complexite de la trajectoire 1-D par fenetre.
+
+    Reutilise la fonction existante `measure_k_trajectory` (K_trajectory sur
+    la trajectoire 1-D). Le resultat porte, par fenetre W : `n`, `W`,
+    `k_trajectory` et `k_over_n`.
+    """
+    return measure_k_trajectory(
+        f"wolfram_R{rule}_preset_{preset}", traj_grid, n_values=context_sizes
+    )
+
+
+def _mesure_ksf(
+    traj_states: list[list[Cell]],
+    context_sizes: Sequence[int],
+) -> dict[int, list[int]]:
+    """La MESURE KSF : deltas K(W_t | contexte) par taille de contexte.
+
+    La KSF (Kolmogorov structure function) est calculee directement sur
+    traj_states (generee depuis le preset explicite). On ne passe PAS par
+    ksf_trajectory car celui-ci regenere sa propre trajectoire avec un seed
+    random -- la mesure porterait alors sur une autre trajectoire que celle
+    publiee.
+    """
+    ksf_values_per_W: dict[int, list[int]] = {}
+    for W in context_sizes:
+        ksf_values_per_W[W] = []
+        for t in range(W, len(traj_states)):
+            ctx_states = traj_states[t - W:t]
+            cur_state = traj_states[t]
+            ctx_bytes = pack_states_1d(ctx_states)
+            ctx_plus_cur_bytes = pack_states_1d(ctx_states + [cur_state])
+            k_ctx = lz_compressed_length(ctx_bytes)
+            k_full = lz_compressed_length(ctx_plus_cur_bytes)
+            # K(W_t | context) = K(ctx || W_t) - K(ctx)
+            ksf_values_per_W[W].append(k_full - k_ctx)
+    return ksf_values_per_W
+
+
+def _mesure_blocks(
+    traj_states: list[list[Cell]],
+    block_sizes: Sequence[int],
+) -> list[dict]:
+    """La MESURE blocks : distributions par bloc (entropie et LZ76).
+
+    Pour chaque taille de bloc W, deux distributions sont mesurees : celle
+    de l'entropie de Shannon (trace) et celle de la complexite LZ76
+    normalisee (statistique de verdict, port pli 8). Elles sont rendues
+    BRUTES : le module de decision decide du nom et de l'ordre des cles
+    publiees.
+    """
+    mesures: list[dict] = []
+    for W in block_sizes:
+        mesures.append({
+            "W": W,
+            "entropy": block_entropy_distribution(traj_states, W),
+            "complexity": block_complexity_distribution(traj_states, W),
+        })
+    return mesures
+
+
 def measure_seed_instrument_landscape(
     rules: Sequence[int] = (0, 4, 30, 110),
     presets: Sequence[str] = ("single-cell", "wolfram-0001000", "wolfram-defect", "random-dense"),
@@ -2183,274 +2264,44 @@ def measure_seed_instrument_landscape(
             traj_states = wolfram_trajectory_from_state(init_state, rule, n_steps)
             traj_grid = _traj_states_to_grid(traj_states)
             for instrument in instruments:
-                row: dict = {
-                    "rule": rule,
-                    "preset": preset,
-                    "n_cells": n_cells,
-                    "n_steps": n_steps,
-                    "instrument": instrument,
-                }
-                if instrument == "lz":
-                    # LZ fenetre : K_trajectory sur la trajectoire 1-D
-                    # Reutilise la fonction existante measure_k_trajectory.
-                    lz_results = measure_k_trajectory(
-                        f"wolfram_R{rule}_preset_{preset}", traj_grid, n_values=context_sizes
-                    )
-                    # lz_results : liste de {n, W, k_trajectory, k_over_n}
-                    row["lz_W"] = {str(r["W"]): r["k_trajectory"] for r in lz_results}
-                    row["lz_k_over_n"] = {
-                        str(r["W"]): r["k_over_n"] for r in lz_results
-                    }
-                    last_w = max(int(r["W"]) for r in lz_results)
-                    last_r = next(r for r in lz_results if int(r["W"]) == last_w)
-                    first_r = min(lz_results, key=lambda r: int(r["W"]))
-                    row["k_last"] = last_r["k_trajectory"]
-                    row["k_first"] = first_r["k_trajectory"]
-                    row["k_last_over_first"] = (
-                        row["k_last"] / row["k_first"] if row["k_first"] > 0 else 0.0
-                    )
-                    row["summary"] = (
-                        f"LZ K_last={row['k_last']} K_first={row['k_first']} "
-                        f"ratio={row['k_last_over_first']:.3f}"
-                    )
-                elif instrument == "ksf":
-                    # KSF : Kolmogorov structure function, calculee directement
-                    # sur traj_states (generee depuis le preset explicite).
-                    # On ne passe PAS par ksf_trajectory car celui-ci regenere
-                    # sa propre trajectoire avec un seed random.
-                    ksf_values_per_W: dict[int, list[int]] = {}
-                    for W in context_sizes:
-                        ksf_values_per_W[W] = []
-                        for t in range(W, len(traj_states)):
-                            ctx_states = traj_states[t - W:t]
-                            cur_state = traj_states[t]
-                            ctx_bytes = pack_states_1d(ctx_states)
-                            ctx_plus_cur_bytes = pack_states_1d(ctx_states + [cur_state])
-                            k_ctx = lz_compressed_length(ctx_bytes)
-                            k_full = lz_compressed_length(ctx_plus_cur_bytes)
-                            # K(W_t | context) = K(ctx || W_t) - K(ctx)
-                            ksf_values_per_W[W].append(k_full - k_ctx)
-                    ksf_W_means = {
-                        W: (sum(vs) / len(vs) if vs else 0.0)
-                        for W, vs in ksf_values_per_W.items()
-                    }
-                    # Port pli 7 (correctif #19826) : ksf_mean est en OCTETS,
-                    # les seuils et reperes sont en BITS par cellule (facteur
-                    # 8). La valeur de verdict est ksf_bits_per_cell au plus
-                    # grand contexte -- la seule unite commensurable.
-                    ksf_W_bits_per_cell = {
-                        W: mean_bytes * 8.0 / n_cells
-                        for W, mean_bytes in ksf_W_means.items()
-                    }
-                    row["ksf_W"] = {str(W): v for W, v in ksf_W_means.items()}
-                    row["ksf_W_bits_per_cell"] = {
-                        str(W): round(v, 4) for W, v in ksf_W_bits_per_cell.items()
-                    }
-                    last_w = max(ksf_W_means.keys())
-                    first_w = min(ksf_W_means.keys())
-                    row["ksf_last"] = ksf_W_means[last_w]  # octets (trace)
-                    row["ksf_first"] = ksf_W_means[first_w]  # octets (trace)
-                    row["ksf_last_minus_first"] = row["ksf_last"] - row["ksf_first"]
-                    row["ksf_last_bits_per_cell"] = round(
-                        ksf_W_bits_per_cell[last_w], 4
-                    )
-                    row["summary"] = (
-                        f"KSF W={last_w}: {row['ksf_last_bits_per_cell']:.3f} "
-                        f"bits/cellule ({row['ksf_last']:.3f} octets)"
-                    )
-                elif instrument == "blocks":
-                    # Block decomposition -- port pli 8 (correctif #19836) :
-                    # la statistique de verdict est la complexite LZ76
-                    # normalisee par bloc (sensible a l'arrangement), pas
-                    # l'entropie de Shannon (invariante a l'arrangement :
-                    # H('0101..01') == H(desordre equilibre)). L'entropie
-                    # reste mesuree pour tracabilite.
-                    block_stats: list[dict] = []
-                    for W in block_sizes:
-                        ent = block_entropy_distribution(traj_states, W)
-                        cpx = block_complexity_distribution(traj_states, W)
-                        block_stats.append({
-                            "W": W,
-                            "entropy_mean": ent["mean"],
-                            "entropy_std": ent["std"],
-                            "complexity_mean": cpx["mean"],  # LZ76 normalisee
-                            "complexity_std": cpx["std"],  # LZ76 normalisee
-                            "n_blocks": cpx["n_blocks"],
-                        })
-                    row["blocks_W"] = block_stats
-                    last_w = max(b["W"] for b in block_stats)
-                    last_b = next(b for b in block_stats if b["W"] == last_w)
-                    # Mesures de verdict : mean/std de la complexite LZ76 au
-                    # plus grand W. Les anciennes cles blocks_*_at_W32
-                    # portaient l'entropie de Shannon -- remplacees, pas
-                    # re-remplies, pour ne pas laisser deux sens sous un nom.
-                    row["blocks_lz76_mean_at_Wmax"] = last_b["complexity_mean"]
-                    row["blocks_lz76_std_at_Wmax"] = last_b["complexity_std"]
-                    row["summary"] = (
-                        f"Blocks LZ76 mean@W{last_w}={last_b['complexity_mean']:.3f} "
-                        f"std@W{last_w}={last_b['complexity_std']:.3f} "
-                        f"(n_blocks={last_b['n_blocks']})"
-                    )
+                # La MESURE vit ici ; la CONVERSION en rangees publiees vit
+                # dans scripts/ci/k_trajectory_seed_landscape.py.
+                if instrument == seed_landscape.INSTRUMENT_LZ:
+                    mesures = _mesure_lz(rule, preset, traj_grid, context_sizes)
+                elif instrument == seed_landscape.INSTRUMENT_KSF:
+                    mesures = _mesure_ksf(traj_states, context_sizes)
+                elif instrument == seed_landscape.INSTRUMENT_BLOCKS:
+                    mesures = _mesure_blocks(traj_states, block_sizes)
                 else:
-                    raise ValueError(f"Instrument inconnu: {instrument}")
-                rows.append(row)
+                    raise seed_landscape.unknown_instrument(instrument)
+                rows.append(seed_landscape.landscape_row(
+                    instrument,
+                    mesures,
+                    rule=rule,
+                    preset=preset,
+                    n_cells=n_cells,
+                    n_steps=n_steps,
+                ))
     return rows
 
 
 def seed_discrimination_verdict(landscape: list[dict]) -> dict:
-    """Verdict de discrimination R30 vs R110 sur le paysage de seeds.
+    """Le VERDICT de discrimination R30 vs R110 sur le paysage de seeds.
 
-    Compare, pour chaque instrument et chaque preset, la mesure R30 vs R110.
-    Renvoie :
-    - per_instrument : dict[str, dict[str, verdict]] -- verdict par preset
-    - global : verdict agrege sur tous les presets
-    - discriminative_presets : nombre de presets ou R30 != R110 significatif
-    - total_presets : nombre total de presets testes
-    - measurements : valeurs brutes (v30, v110, delta absolu, ratio) par
-      cellule -- le verdict est falsifiable sans relancer la mesure.
+    La DECISION est dans `scripts/ci/k_trajectory_seed_verdict.py` (module
+    PUR) : l'organe ne fait que lui passer le paysage mesure. Le contrat ne
+    change pas -- memes entrees, memes sorties, meme code de sortie.
 
-    Verdict par preset et par instrument :
-    - 'DISCRIMINANT' : R30 et R110 nettement differents (ratio > 0.20 ET
-      delta absolu >= WOLFRAM_SEED_ABS_DELTA_FLOOR)
-    - 'WEAK-DISCRIMINANT' : difference existe mais petite (ratio > 0.05 et
-      delta absolu >= plancher)
-    - 'NONDISCRIMINANT' : R30 et R110 indistinguables -- y compris quand le
-      ratio normalise est eleve mais le delta absolu est sous le plancher
-      (deux valeurs proches de zero : le ratio y fabrique du bruit)
-    - 'SATURATED' : n_cells < WOLFRAM_SEED_MIN_N_CELLS -- la mesure est un
-      artefact de cadrage, aucun verdict publiable n'en sort
-    - 'INCOMPLETE' : paire R30/R110 manquante dans le paysage
+    Le module decide de tout : la garde d'echelle (SATURATED sous le
+    plancher de cadrage zlib), le plancher absolu (NONDISCRIMINANT des que le
+    delta est du bruit, meme si le ratio normalise est eleve), les seuils de
+    ratio (DISCRIMINANT / WEAK-DISCRIMINANT), la cellule INCOMPLETE (paire
+    R30/R110 manquante) et le verdict global. Il publie aussi les mesures
+    brutes : le verdict est falsifiable sans relancer la mesure.
 
-    Garde d'echelle (reserve c.6078963240) : a n_cells = 64, le verdict
-    publie par la version initiale etait un artefact de saturation zlib, pas
-    une mesure de discrimination.
+    L'organe garde la MESURE ; il ne garde plus la decision.
     """
-    if not landscape:
-        return {
-            "per_instrument": {},
-            "global": "EMPTY",
-            "discriminative_presets": 0,
-            "total_presets": 0,
-            "measurements": {},
-        }
-
-    presets = sorted({r["preset"] for r in landscape})
-    instruments = sorted({r["instrument"] for r in landscape})
-
-    # Garde d'echelle : sous WOLFRAM_SEED_MIN_N_CELLS, la fenetre packee KSF
-    # est sous le plancher de cadrage zlib et R30 / R110 rendent la meme
-    # constante -- toute discrimination y est un artefact (cf. pli 7).
-    n_cells_seen = {r.get("n_cells", 0) for r in landscape}
-    n_cells = max(n_cells_seen) if n_cells_seen else 0
-    if n_cells < WOLFRAM_SEED_MIN_N_CELLS:
-        return {
-            "per_instrument": {
-                instr: {p: "SATURATED" for p in presets}
-                for instr in instruments
-            },
-            "global": (
-                f"WOLFRAM-SEED-SATURATED (n_cells={n_cells} < "
-                f"{WOLFRAM_SEED_MIN_N_CELLS} : la fenetre packee est sous le "
-                f"plancher de cadrage zlib, R30 et R110 y rendent la meme "
-                f"constante -- toute discrimination publiee a cette echelle "
-                f"est un artefact)"
-            ),
-            "discriminative_presets": 0,
-            "total_presets": len(presets) * len(instruments),
-            "measurements": {},
-        }
-
-    # Par (instrument, preset), comparer R30 et R110.
-    # Pour LZ : k_last_over_first (ratio, sans unite).
-    # Pour KSF : ksf_last_bits_per_cell (bits/cellule -- port pli 7).
-    # Pour blocks : blocks_lz76_std_at_Wmax (std LZ76 normalisee -- port pli 8).
-    def measure_value(row: dict) -> float:
-        if row["instrument"] == "lz":
-            return row["k_last_over_first"]
-        if row["instrument"] == "ksf":
-            return row["ksf_last_bits_per_cell"]
-        if row["instrument"] == "blocks":
-            return row["blocks_lz76_std_at_Wmax"]
-        return 0.0
-
-    per_instrument: dict[str, dict[str, str]] = {}
-    measurements: dict[str, dict[str, dict]] = {}
-    discriminative_count = 0
-    for instrument in instruments:
-        per_instrument[instrument] = {}
-        measurements[instrument] = {}
-        for preset in presets:
-            r30 = next(
-                (
-                    r
-                    for r in landscape
-                    if r["instrument"] == instrument
-                    and r["preset"] == preset
-                    and r["rule"] == 30
-                ),
-                None,
-            )
-            r110 = next(
-                (
-                    r
-                    for r in landscape
-                    if r["instrument"] == instrument
-                    and r["preset"] == preset
-                    and r["rule"] == 110
-                ),
-                None,
-            )
-            if r30 is None or r110 is None:
-                per_instrument[instrument][preset] = "INCOMPLETE"
-                continue
-            v30 = measure_value(r30)
-            v110 = measure_value(r110)
-            abs_delta = abs(v30 - v110)
-            denom = max(abs(v30), abs(v110), 1e-9)
-            ratio = abs_delta / denom
-            measurements[instrument][preset] = {
-                "v30": round(v30, 4),
-                "v110": round(v110, 4),
-                "abs_delta": round(abs_delta, 4),
-                "ratio": round(ratio, 4),
-            }
-            if v30 == 0 and v110 == 0:
-                per_instrument[instrument][preset] = "NONDISCRIMINANT"
-                continue
-            # Plancher absolu AVANT le ratio : un delta absolu sous le
-            # plancher est du bruit, quelle que soit la valeur du ratio
-            # normalise (qui explose quand les deux valeurs sont proches de
-            # zero). Sans ce plancher, la normalisation par le max fabrique
-            # un DISCRIMINANT sur du bruit (reserve c.6078963240).
-            if abs_delta < WOLFRAM_SEED_ABS_DELTA_FLOOR:
-                per_instrument[instrument][preset] = "NONDISCRIMINANT"
-                continue
-            if ratio > 0.20:
-                verdict = "DISCRIMINANT"
-            elif ratio > 0.05:
-                verdict = "WEAK-DISCRIMINANT"
-            else:
-                verdict = "NONDISCRIMINANT"
-            per_instrument[instrument][preset] = verdict
-            if verdict == "DISCRIMINANT":
-                discriminative_count += 1
-
-    # Verdict global : un seul preset discriminant sur les 3 instruments ?
-    n_total = len(presets) * len(instruments)
-    if discriminative_count == 0:
-        global_verdict = "NONDISCRIMINANT_CONFIRME"
-    elif discriminative_count == n_total:
-        global_verdict = "DISCRIMINANT_FORT"
-    else:
-        global_verdict = "DISCRIMINANT_FAIBLE"
-
-    return {
-        "per_instrument": per_instrument,
-        "global": global_verdict,
-        "discriminative_presets": discriminative_count,
-        "total_presets": n_total,
-        "measurements": measurements,
-    }
+    return seed_verdict.verdict(landscape)
 
 
 def cmd_wolfram_seed_test(args: argparse.Namespace) -> int:

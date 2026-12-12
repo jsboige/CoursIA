@@ -1,9 +1,9 @@
 ---
 title: "Sciences et calcul"
-subtitle: "Cinq portes d'entrée pour explorer, calculer et vérifier"
+subtitle: "Six portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente cinq entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les six parcours vivent côte à côte sous ce hub et vous pouvez passer de l'un à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -21,9 +21,9 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 
 **Prérequis.** Une pratique élémentaire de Python aide à expérimenter ; les probabilités discrètes facilitent la lecture de l'entropie.
 
-**Points d'entrée.** [Entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](../InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
+**Points d'entrée.** [Entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
 
-**Pour continuer.** Le [hub Information et calcul](../InformationCalcul/README.md) relie notamment compression, complexité et automates.
+**Pour continuer.** Le [hub Information et calcul](Informatique/README.md) relie notamment compression, complexité et automates.
 
 ## Physique
 
@@ -54,3 +54,13 @@ Cette carte présente cinq entrées complémentaires. Choisissez une question pl
 **Point d'entrée.** [Successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb) mesure la frontière de carence et la plus longue chaîne de contrats conformes, avec témoin, contrôle indépendant et contre-témoin. Pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888).
 
 **Pour continuer.** La [série Droit](Droit/README.md) dit ses sources, ses licences et le statut de la recette ; [GameTheory-23](../GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb) montre le geste complet — règles, recherche bornée, preuves — que la phase A du pilote reprendrait.
+
+## Géographie
+
+**Notions.** Projections et systèmes de référence : ce qu'une carte déforme (angles, aires, distances) quand elle pose une surface courbe sur un plan — et comment le mesurer.
+
+**Prérequis.** Python et géométrie élémentaire ; aucune connaissance cartographique préalable, le carnet introduit sur place les repères EPSG.
+
+**Point d'entrée.** [Projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb) transforme des coordonnées entre WGS 84 et Lambert-93, mesure l'étirement des aires (conforme face à équivalente), l'écart géodésique/planaire à l'échelle de la France, et l'effet de la simplification du contour, sur des départements réels.
+
+**Pour continuer.** La [série Géographie](Geographie/README.md) dit ses sources (contours administratifs, licence ODbL), son plan de cinq carnets et son installation ; le jumeau C# (NetTopologySuite) sera évalué au carnet 2.

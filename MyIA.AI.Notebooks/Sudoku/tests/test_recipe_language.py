@@ -10,6 +10,10 @@ Couvre les invariants de la fonction objectif de memorisabilite :
   3. Fonction objectif : le score est la longueur de description, motif plus
      conclusion ; la table et le JSON rendent les memes regles.
   4. Controle negatif : un symbole hors langage est refuse par le parseur.
+  5. Evidence : chaque recette cite exactement ``[def .. derniere ligne]`` de la
+     methode qui la fonde, ou de son helper partage (issue #30995). Les bornes
+     de la plage se lisent sur l'arbre syntaxique, cles par ``(classe, nom)`` ;
+     et la methode citee est bien celle que ``solve()`` joue pour la regle.
 
 Pas d'erreur volontaire (regle C.1) : les controles negatifs construisent des
 recettes *fausses* a partir du parseur, jamais du code qui leve a l'execution.
@@ -31,6 +35,9 @@ sys.path.insert(0, str(_SUDOKU / "scripts"))
 
 from inference_trace import InferenceSolver  # noqa: E402
 import recipe_language as rl  # noqa: E402
+import recompute_recipe_evidence as recalc  # noqa: E402
+
+_ROOT = _SUDOKU.parents[1]
 
 _RULES = tuple(InferenceSolver.RULE_ORDER)
 
@@ -46,11 +53,13 @@ def test_no_recipe_without_a_rule() -> None:
     assert set(rl.RECIPES) == set(_RULES)
 
 
-def test_the_organ_declares_25_rules() -> None:
+def test_the_organ_declares_28_rules() -> None:
     # Ancre l'inventaire mesure : une regle ajoutee a l'organe sans recette fait
     # echouer le test de completude, et ce compte dit laquelle manquait.
-    assert len(_RULES) == 25
-    assert len(set(_RULES)) == 25
+    # 25 au langage v2, plus les deux fish a ailerons du lot 10 (#27533) et le
+    # rectangle vide du lot 11.
+    assert len(_RULES) == 28
+    assert len(set(_RULES)) == 28
 
 
 # --- 2. Langage ferme --------------------------------------------------------
@@ -165,9 +174,148 @@ def test_parameter_is_part_of_the_symbol_not_of_the_cost() -> None:
     assert two.score == three.score == 3
 
 
-def test_every_recipe_cites_its_evidence_in_the_organ() -> None:
-    for recipe in rl.RECIPES.values():
-        assert "inference_trace.py:" in recipe.evidence, recipe.rule
+def test_every_recipe_cites_its_evidence_exactly() -> None:
+    """La plage ``evidence`` est ``[def .. derniere ligne]`` de la methode cible.
+
+    La cible est la methode homonyme, sauf pour les recettes qui enveloppent une
+    implementation partagee : elles citent le helper qui porte l'algorithme
+    (``SHARED_TARGETS`` de l'organe). Une plage decalee, tronquee ou absente
+    fait echouer la suite : c'est la derive que les lots 7 a 10 de #27533 ont
+    produite sans qu'aucun test ne la voie (issue #30995).
+    """
+    expected = recalc.expected_evidence(_ROOT)
+    missing = sorted(set(rl.RECIPES) - set(expected))
+    assert not missing, f"methode cible introuvable dans l'organe pour : {missing}"
+    wrong = {
+        name: {"cite": rl.RECIPES[name].evidence, "attendu": want}
+        for name, want in expected.items()
+        if rl.RECIPES[name].evidence != want
+    }
+    assert not wrong, (
+        "plages evidence perimees ; relancer "
+        "python MyIA.AI.Notebooks/Sudoku/scripts/recompute_recipe_evidence.py --apply "
+        f"puis committer le resultat a part (commit dedie, apres le rebase) : {wrong}"
+    )
+
+
+# --- 5 bis. L'organe de preuve : bornes de plage et cible ---------------------
+
+
+# Organe synthetique : un piege de decoupe par ligne marquee -- une homonyme
+# (``to_dict`` dans deux classes), une banniere entre deux methodes, un
+# commentaire de fin de corps, un bloc de module apres la derniere classe.
+_ORGAN_SPANS = """\
+class Step:
+    def to_dict(self):
+        return {"rule": "x"}
+
+    # -- banniere entre deux methodes : a personne
+
+class Trace:
+    def to_dict(self):
+        return {"steps": []}
+
+    def last(self):
+        total = 0
+        # commentaire de fin de corps : a personne
+
+# bloc de module : a aucune methode
+def verify():
+    return None
+"""
+
+# Organe synthetique : deux helpers parametres par ``rule_name``, quatre regles
+# dont trois sont citees a tort par la table ``_SHARED`` ci-dessous.
+_ORGAN_DISPATCH = """\
+class InferenceSolver:
+    def _tuple(self, n, rule_name):
+        return None
+
+    def _fish(self, n, rule_name):
+        return None
+
+    def _triple(self):
+        return self._tuple(3, "triple")
+
+    def _quad(self):
+        return self._tuple(4, "triple")
+
+    def _x_wing(self):
+        return self._fish(2, "x_wing")
+
+    def _y_wing(self):
+        return self._tuple(2, "y_wing")
+
+    def solve(self):
+        dispatch = {
+            "triple": self._triple,
+            "quad": self._quad,
+            "x_wing": self._fish,
+            "y_wing": self._y_wing,
+        }
+        return dispatch
+"""
+
+_SHARED = {"triple": "_tuple", "quad": "_tuple", "x_wing": "_fish", "y_wing": "_fish"}
+
+
+def test_method_spans_follow_the_syntax_tree_and_are_keyed_by_class() -> None:
+    # ``Trace.last`` s'arrete a sa derniere ligne de code (12), pas au bout du
+    # fichier ; ``Step.to_dict`` garde la sienne, que l'homonyme ne lui vole pas.
+    assert recalc.method_spans(_ORGAN_SPANS) == {
+        ("Step", "to_dict"): (2, 3),
+        ("Trace", "to_dict"): (8, 9),
+        ("Trace", "last"): (11, 12),
+    }
+
+
+def test_a_method_defined_twice_in_a_class_is_refused_not_last_wins() -> None:
+    # Controle negatif : c'est le parseur qui leve, rien n'est leve a la main.
+    source = ("class A:\n    def f(self):\n        return 1\n\n"
+              "    def f(self):\n        return 2\n")
+    with pytest.raises(ValueError, match="definie deux fois"):
+        recalc.method_spans(source)
+
+
+def test_no_span_of_the_organ_leaves_its_class() -> None:
+    # Aucune ligne de code a la colonne 0 dans une plage : la plage d'une
+    # methode ne contient jamais la classe ni le module qui la suivent.
+    lines = (_ROOT / recalc.TRACE_REL).read_text(encoding="utf-8").splitlines()
+    for (cls, name), (start, end) in recalc.method_spans("\n".join(lines)).items():
+        outside = [n for n in range(start, end + 1) if lines[n - 1][:1].strip()]
+        assert not outside, f"{cls}.{name} : la plage sort de sa classe (lignes {outside})"
+
+
+def test_the_cited_method_is_the_one_the_dispatch_plays() -> None:
+    assert recalc.dispatch_gaps(_ROOT) == []
+
+
+def test_each_way_a_citation_can_be_wrong_is_named() -> None:
+    assert recalc.target_gaps(_ORGAN_DISPATCH, list(_SHARED), _SHARED) == [
+        "quad : _tuple est appele sans le nom de la recette en rule_name",
+        "x_wing : solve() joue _fish",
+        "y_wing : _y_wing n'appelle pas _fish",
+    ]
+
+
+def test_a_mistyped_shared_target_is_reported_on_the_real_organ() -> None:
+    # Controle negatif sur l'organe reel : une entree de ``SHARED_TARGETS`` qui
+    # pointe vers une methode reelle mais autre -- vert avant l'invariant de cible.
+    source = (_ROOT / recalc.TRACE_REL).read_text(encoding="utf-8")
+    wrong = dict(recalc.SHARED_TARGETS, x_wing="_fish")
+    assert recalc.target_gaps(source, list(rl.RECIPES), wrong) == [
+        "x_wing : _x_wing n'appelle pas _fish"]
+
+
+def test_apply_writes_nothing_while_a_target_is_not_attested(tmp_path: Path) -> None:
+    scripts = tmp_path / "MyIA.AI.Notebooks" / "Sudoku" / "scripts"
+    scripts.mkdir(parents=True)
+    (scripts / "inference_trace.py").write_text(_ORGAN_DISPATCH, encoding="utf-8")
+    recipes = scripts / "recipe_language.py"
+    cited = 'Recipe("x_wing", ("U",), "ELIM", "inference_trace.py:1-2")\n'
+    recipes.write_text(cited, encoding="utf-8")
+    assert recalc.main(["--root", str(tmp_path), "--apply"]) == 1
+    assert recipes.read_text(encoding="utf-8") == cited
 
 
 # --- CLI ---------------------------------------------------------------------

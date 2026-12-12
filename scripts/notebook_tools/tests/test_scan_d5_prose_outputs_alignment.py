@@ -25,6 +25,9 @@ if _ROOT not in sys.path:
 
 import scan_d5_prose_outputs_alignment as mod
 
+# Nombre de carnets que le smoke test sur corpus reel analyse (#30736).
+SMOKE_LIMIT = 10
+
 
 # --------------------------------------------------------------------------- #
 #  Helpers
@@ -1892,7 +1895,12 @@ class TestIterNotebooks:
 
 
 class TestCorpusScanSmoke:
-    """Smoke test sur le corpus reel avec --limit=10 (CI-friendly)."""
+    """Smoke test sur le corpus reel, borne a 10 carnets analyzes (CI-friendly).
+
+    Le bornage est desormais un parametre du scan (`limit=10`) et non une
+    troncature cosmetique du resultat : sans lui, le test analysait le corpus
+    entier avant de garder 10 elements (#30736).
+    """
 
     def test_scan_real_corpus_limited(self):
         # Cherchons une racine corpus accessible (worktree, copie principale, env var).
@@ -1905,12 +1913,38 @@ class TestCorpusScanSmoke:
         p = next((c for c in candidates if c.exists() and c.is_dir()), candidates[0])
         if not p.exists():
             pytest.skip(f"Corpus {p} non disponible (developper-specific path)")
-        results = mod.scan_corpus(p, exclude_dirs=mod.DEFAULT_EXCLUDE_DIRS)
-        # On prend juste les 10 premiers pour le smoke.
-        results = results[:10]
+        results = mod.scan_corpus(
+            p, exclude_dirs=mod.DEFAULT_EXCLUDE_DIRS, limit=SMOKE_LIMIT
+        )
+        assert len(results) <= SMOKE_LIMIT
         for r in results:
             assert r.error is None or r.findings  # soit OK, soit finding documente
             assert r.n_code_cells >= 0  # au moins parse
+
+
+class TestScanCorpusLimit:
+    """Le bornage du scan est couvert en CI (le smoke reel saute hors CI)."""
+
+    def test_limit_bounds_the_number_of_analyzed_notebooks(self, tmp_path):
+        for i in range(5):
+            _make_notebook(
+                [_markdown_cell(f"# carnet {i}")],
+                tmp_path / f"nb_{i:02d}.ipynb",
+            )
+        results = mod.scan_corpus(tmp_path, limit=2)
+        assert len(results) == 2
+
+    def test_limit_zero_reads_nothing(self, tmp_path):
+        _make_notebook([_markdown_cell("# carnet")], tmp_path / "nb_00.ipynb")
+        assert mod.scan_corpus(tmp_path, limit=0) == []
+
+    def test_without_limit_the_scan_is_complete(self, tmp_path):
+        for i in range(3):
+            _make_notebook(
+                [_markdown_cell(f"# carnet {i}")],
+                tmp_path / f"nb_{i:02d}.ipynb",
+            )
+        assert len(mod.scan_corpus(tmp_path)) == 3
 
 
 # --------------------------------------------------------------------------- #

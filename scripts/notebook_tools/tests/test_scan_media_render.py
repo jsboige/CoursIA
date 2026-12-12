@@ -54,7 +54,7 @@ TRIAGE_30 = [
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-03-MusicGen-Generation-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-05-Multi-Model-TTS-Gateway-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-06-MIDI-Generation-Python.ipynb",
-    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-8-Expressive-TTS-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb",
     # Tranche B — Audio/04-Applications (9)
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/Audio-04-01-Educational-Audio-Content-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb",
@@ -157,6 +157,63 @@ def test_plain_html_without_data_uri_is_not_media(tmp_path):
     assert r.verdict() == "NO_MEDIA_PRIMITIVE"
 
 
+def test_data_uri_in_text_plain_only_is_not_rendered(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {"text/plain": f"data:image/png;base64,{PNG_1PX}"},
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.verdict() == "NO_MEDIA_RENDERED"
+
+
+def test_data_uri_shared_by_html_and_text_plain_counted_once(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "text/html": f'<img src="data:image/png;base64,{PNG_1PX}">',
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {"image": 1}
+
+
+def test_separated_media_mime_is_still_counted_with_text_plain(tmp_path):
+    nb = _write_nb(
+        tmp_path,
+        ["display(Image('x.png'))"],
+        outputs_by_cell={
+            0: [{
+                "data": {
+                    "image/png": [PNG_1PX],
+                    "text/plain": f"data:image/png;base64,{PNG_1PX}",
+                },
+                "metadata": {},
+                "output_type": "display_data",
+            }],
+        },
+    )
+    r = scan_notebook(nb, tmp_path)
+    assert r.data_uris == {}
+    assert r.mimes_separated == {"image/png": 1}
+    assert r.verdict() == "MEDIA_RENDERED"
+
+
 # ---------------------------------------------------------------------------
 # Justesse (c.109, #10985) : un data-URI ne compte que si le payload decode en
 # un media reel (magic binaire verifie). Mesure : 0 data-URI avec src= vs 175
@@ -248,6 +305,102 @@ def test_import_then_real_call(tmp_path):
     r = scan_notebook(nb, tmp_path)
     assert r.primitive_calls == ["display(Audio/Image/Video)"]
     assert r.verdict() == "MEDIA_RENDERED"
+
+
+@pytest.mark.parametrize(("binding", "call"), [
+    ("display_audio_bundle", "display_audio_bundle(audio_bytes)"),
+    ("display_audio_file", "display_audio_file(kokoro_excerpt)"),
+    ("display_audio_array", "display_audio_array(concat_data, concat_sr)"),
+    ("display_audio_file as publish", "publish(kokoro_excerpt)"),
+])
+def test_audio_publisher_detects_loss_of_rendered_output(tmp_path, binding, call):
+    # The Audio series imports the publishers during setup and calls them in later cells.
+    sources = [f"from helpers.audio_helpers import (\n    {binding},\n)", call]
+    output = _html_output(f'<audio src="data:audio/wav;base64,{WAV_MINIMAL}"></audio>')
+    output["data"]["audio/wav"] = WAV_MINIMAL
+    with_output = scan_notebook(_write_nb(tmp_path, sources, {1: [output]}), tmp_path)
+    without_output = scan_notebook(_write_nb(tmp_path, sources), tmp_path)
+
+    assert with_output.mimes_separated == {"audio/wav": 1}
+    assert (with_output.verdict(), without_output.verdict()) == (
+        "MEDIA_RENDERED", "NO_MEDIA_RENDERED",
+    )
+    assert with_output.primitive_calls == without_output.primitive_calls == [binding.split()[0]]
+    assert with_output.verdict(legacy=True) == "NO_MEDIA_PRIMITIVE"
+    assert without_output.verdict(legacy=True) == "NO_MEDIA_PRIMITIVE"
+
+
+@pytest.mark.parametrize("sources", [
+    ["from helpers.audio_helpers import display_audio_file"],
+    ["from helpers.audio_helpers import display_audio_file", "# display_audio_file(path)"],
+    ["from helpers.audio_helpers import display_audio_file", 'example = "display_audio_file(path)"'],
+    ["def display_audio_file(path): return path", "display_audio_file(path)"],
+    ["from other.audio_helpers import display_audio_file", "display_audio_file(path)"],
+    ["from helpers.audio_helpers import display_audio_file", "other_module.display_audio_file(path)"],
+    ["from helpers.audio_helpers import save_audio", "save_audio(samples, rate, path)"],
+    ["from helpers.audio_helpers import display_audio_file", "%%bash\necho 'display_audio_file(path)'"],
+    ["from helpers.audio_helpers import display_audio_file as publish",
+     "publish = print", "publish(path)"],
+    ["def setup():\n    from helpers.audio_helpers import display_audio_file as publish",
+     "publish(path)"],
+], ids=[
+    "import-only", "comment", "string", "local-homonym",
+    "other-import", "other-object", "non-publisher", "shell-cell",
+    "reassigned-alias", "function-local-import",
+])
+def test_audio_publisher_requires_a_call_to_the_imported_helper(tmp_path, sources):
+    result = scan_notebook(_write_nb(tmp_path, sources), tmp_path)
+    assert result.primitive_calls == []
+    assert result.verdict() == "NO_MEDIA_PRIMITIVE"
+
+
+@pytest.mark.parametrize(("cells", "expected"), [
+    pytest.param(
+        ["[publish('x') for publish in [str]]"],
+        "NO_MEDIA_PRIMITIVE", id="comprehension-local-call",
+    ),
+    pytest.param(
+        ["[publish for publish in ['a']]", "publish('file.wav')"],
+        "NO_MEDIA_RENDERED", id="comprehension-preserves-outer-alias",
+    ),
+    pytest.param(
+        ["if True:\n    def publish(path): return path", "publish('file.wav')"],
+        "NO_MEDIA_PRIMITIVE", id="definition-in-if",
+    ),
+    pytest.param(
+        ["def demo():\n    def publish(path): return path\n    return publish('file.wav')", "demo()"],
+        "NO_MEDIA_PRIMITIVE", id="nested-definition",
+    ),
+])
+def test_audio_publisher_follows_python_scope(tmp_path, cells, expected):
+    sources = ["from helpers.audio_helpers import display_audio_file as publish", *cells]
+    assert scan_notebook(_write_nb(tmp_path, sources), tmp_path).verdict() == expected
+
+
+def test_audio_publisher_ignores_non_python_notebook(tmp_path):
+    nb = _nb(["from helpers.audio_helpers import display_audio_file", "display_audio_file(path)"])
+    nb["metadata"]["language_info"] = {"name": "C#"}
+    path = tmp_path / "example.ipynb"
+    path.write_text(json.dumps(nb), encoding="utf-8")
+    assert scan_notebook(path, tmp_path).verdict() == "NO_MEDIA_PRIMITIVE"
+
+
+def test_audio_publisher_skips_csharp_cell_then_resumes_python(tmp_path):
+    nb = _nb([
+        "from helpers.audio_helpers import display_audio_file as publish",
+        '#!csharp\npublish("demo.wav");',
+        'publish("demo.wav")',
+    ])
+    nb["metadata"]["kernelspec"] = {"name": "python3", "language": "python"}
+    nb["cells"][1]["metadata"] = {"polyglot_notebook": {"kernelName": "csharp"}}
+    python_call = nb["cells"].pop()
+    path = tmp_path / "polyglot.ipynb"
+    path.write_text(json.dumps(nb), encoding="utf-8")
+    assert scan_notebook(path, tmp_path).verdict() == "NO_MEDIA_PRIMITIVE"
+
+    nb["cells"].append(python_call)
+    path.write_text(json.dumps(nb), encoding="utf-8")
+    assert scan_notebook(path, tmp_path).verdict() == "NO_MEDIA_RENDERED"
 
 
 # ---------------------------------------------------------------------------

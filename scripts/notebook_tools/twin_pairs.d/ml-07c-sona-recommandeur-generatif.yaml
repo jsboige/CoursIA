@@ -1,0 +1,11 @@
+- name: "ML-07c Sona Recommandeur Generatif"
+  family: ML
+  python: MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Portage BCL fonctionnel des formes d'entrees, des invariants des tirages et du pipeline jouet deterministe ; les sorties aleatoires exactes different entre NumPy et System.Random, mais ne sont pas revendiquees comme identiques."
+  known_differences:
+    - "Les cellules aleatoires conservent les graines conceptuelles mais System.Random ne reproduit pas numpy.random.default_rng ; les valeurs exactes different, et les assertions C# portent sur les formes, bornes, cardinalites et proprietes invariantes."
+    - "Le pipeline jouet utilise le meme catalogue fixe, les memes Semantic IDs, requetes, retrieval et reranking ; ses recommandations et scores sont verifies exactement."
+    - "Les trois exercices restent non resolus dans les deux versions et leurs stubs C# sont compilables sans erreur volontaire."

@@ -99,13 +99,13 @@ Mesure : 2393 carnets, fichiers de dependances du cursus et hors cursus, 16 seri
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity` | IIT | ICT-Series | .NET, Python, autre | aucun | 21 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine` | IIT | ICT-Series | Python | aucun | 3 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie | torch |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles` | IIT | ICT-Series | Python, .NET, autre | aucun | 33 | oui | 1 | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 4 carnet(s) de la serie ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2 | scikit-learn, torch, transformers |
-| `MyIA.AI.Notebooks/InformationCalcul/Automata` | InformationCalcul | Automata | .NET, Python | aucun | 4 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/InformationCalcul/Complexity` | InformationCalcul | Complexity | .NET, Python, Rust | aucun | 84 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/InformationCalcul/Compression` | InformationCalcul | Compression | .NET, Python | aucun | 22 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | torch |
-| `MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean` | InformationCalcul | Compression | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/InformationCalcul/Cryptography` | InformationCalcul | Cryptography | .NET | aucun | 3 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
-| `MyIA.AI.Notebooks/InformationCalcul/InformationTheory` | InformationCalcul | InformationTheory | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/InformationCalcul/SignalProcessing` | InformationCalcul | SignalProcessing | Python, .NET | aucun | 7 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata` | InformationCalcul | Automata | .NET, Python | aucun | 4 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity` | InformationCalcul | Complexity | .NET, Python, Rust | aucun | 84 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression` | InformationCalcul | Compression | .NET, Python | aucun | 22 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | torch |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean` | InformationCalcul | Compression | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography` | InformationCalcul | Cryptography | .NET | aucun | 3 | non | - | - | **exclu** | non | mesure : noyau non-Python (.NET) : hors image CPU Python | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory` | InformationCalcul | InformationTheory | Python | aucun | 3 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing` | InformationCalcul | SignalProcessing | Python, .NET | aucun | 7 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/01-Python-For-Data-Science/notebooks` | ML | DataScienceWithAgents | Python | aucun | 6 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours` | ML | DataScienceWithAgents | Python, .NET, Rust, autre | MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt | 56 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 3 carnet(s) de la serie ; declaration : taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA), torchvision) | transformers |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning` | ML | DataScienceWithAgents | .NET, Python | aucun | 32 | oui | - | - | **exclu** | non | mesure : GPU requis : marqueur mesure dans 12 carnet(s) de la serie | diffusers, scikit-learn, torch, torchvision |
@@ -267,7 +267,7 @@ Mesure : 2393 carnets, fichiers de dependances du cursus et hors cursus, 16 seri
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry` | SymbolicAI | Lean | Python, .NET | aucun | 9 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck` | SymbolicAI | Lean | autre, Python, .NET | aucun | 11 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie` | SymbolicAI | Lean | Python, autre | aucun | 13 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/LINEAR` | SymbolicAI | Lean | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire` | SymbolicAI | Lean | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands` | SymbolicAI | Lean | Python, autre | aucun | 7 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO` | SymbolicAI | Lean | Python, autre | aucun | 4 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds` | SymbolicAI | Lean | Python, .NET | MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements-legacy.txt, MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements.txt, MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-04-Geometrie-Hyperbolique-Python-requirements.txt, MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python-requirements.txt, MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-06-Empilements-Cercles-Python-requirements.txt, MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python-requirements.txt | 9 | non | - | - | **inclus** | non | - | - |
@@ -479,7 +479,7 @@ Paquets **importes** par les carnets d'un groupe mais **absents** de ses fichier
 | `MyIA.AI.Notebooks/IIT/ICT-Series` | datasets, peft, scikit-learn, torch, transformers, trl |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine` | torch |
 | `MyIA.AI.Notebooks/IIT/ICT-Series/lentilles` | scikit-learn, torch, transformers |
-| `MyIA.AI.Notebooks/InformationCalcul/Compression` | torch |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression` | torch |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours` | transformers |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning` | diffusers, scikit-learn, torch, torchvision |
 | `MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/_archive` | torch, torchvision |

@@ -138,6 +138,42 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+# #26364 (T7) : la COUCHE DE DECISION de la gate GPU est un module voisin,
+# `scripts/coordination/debt_ledger_gate.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal), dont chaque decision est
+# testee sur des fixtures enregistrees. L'organe garde ce qui lui appartient :
+# le disque, le depot git, l'horloge et le journal. Meme discipline que
+# `scripts/coordination/merge_ready.py` et son module voisin.
+_COORDINATION_DIR = Path(__file__).resolve().parent
+if str(_COORDINATION_DIR) not in sys.path:
+    sys.path.insert(0, str(_COORDINATION_DIR))
+
+import debt_ledger_gate as gate  # noqa: E402
+
+# #26364 (T7) : la COUCHE DE DECISION de la PUBLICATION est un module voisin,
+# `scripts/coordination/debt_ledger_publish.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal), dont chaque decision est
+# testee sur des fixtures enregistrees. L'organe garde le git, le disque et
+# le journal ; le module garde ce qui se DECIDE. Meme discipline que la gate.
+import debt_ledger_publish as publish_decision  # noqa: E402
+
+# #26364 (T7) : la COUCHE DE DECISION de la REDUCTION est un module voisin,
+# `scripts/coordination/debt_ledger_reduce.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal), dont chaque decision est
+# testee sur des fixtures enregistrees. L'organe garde ce qui lui appartient :
+# l'horloge (`utcnow`), la LECTURE (export, baseline, checkpoint) et le MODELE
+# (les lignes fusionnees, le resume, le texte de statut). Meme discipline que
+# la gate et la publication.
+import debt_ledger_reduce as reduce_decision  # noqa: E402
+
+# #26364 (T7, second passage) : la COUCHE DE DECISION de la COMMANDE
+# `check_pending` est un module voisin,
+# `scripts/coordination/debt_ledger_check_pending.py` -- des fonctions PURES (ni
+# disque, ni reseau, ni horloge, ni journal). L'organe garde ce qui lui
+# appartient : le disque, le depot git, l'horloge et le journal ; il ne recopie
+# rien, il RELIT les decisions dans le module.
+import debt_ledger_check_pending as check_pending  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # 1. CONTRACT -- schemas, ledgers, vocabulary
 # ---------------------------------------------------------------------------
@@ -1012,40 +1048,34 @@ class Record:
 
 
 #: Verdict constants for check_pending (gpu-reservation).
+#:
+#: #26364 (T7) : le VOCABULAIRE est defini UNE fois, dans le module de
+#: decision (`scripts/coordination/debt_ledger_gate.py`). Les alias ci-dessous
+#: gardent le nom historique -- ils sont lus par la chaine et par les tests --
+#: et garantissent que l'organe et le module ne puissent pas diverger sur les
+#: codes de sortie.
+#:
 #: OK_TO_RUN: a `held` observation by `my_lane`, with now in the run window.
 #: NO_OBS: no record for the entity -- the picker should NOT run a workload there.
 #: HOLD: `held` by a different lane, or `held` by us but outside the run window.
 #: RELEASED: terminal state -- the workload ended; the GPU is free to take.
 #: STALE: `held` past expected_end with no release; needs a follow-up observation.
-GPU_PENDING_VERDICTS: tuple[str, ...] = ("OK_TO_RUN", "NO_OBS", "HOLD", "RELEASED", "STALE")
+GPU_PENDING_VERDICTS: tuple[str, ...] = gate.GPU_PENDING_VERDICTS
 
 #: Verdicts rendus par la GATE elle-meme, avant toute lecture du snapshot.
 #: UNREADABLE_SPOOL : un fichier de l'outbox est illisible ; il peut porter une
 #: reservation, donc le ledger est illisible, pas libre.
 #: UNPOSTED : l'outbox porte des observations qui n'ont jamais atteint le
 #: dashboard ; un verdict reduit d'un snapshot ne voit pas ce qui n'a pas voyag.
-VERDICT_UNREADABLE_SPOOL = "UNREADABLE_SPOOL"
-VERDICT_UNPOSTED = "UNPOSTED"
-VERDICT_UNREADABLE = "UNREADABLE"
-GPU_GATE_VERDICTS: tuple[str, ...] = (
-    VERDICT_UNREADABLE_SPOOL,
-    VERDICT_UNPOSTED,
-    VERDICT_UNREADABLE,
-)
+VERDICT_UNREADABLE_SPOOL = gate.VERDICT_UNREADABLE_SPOOL
+VERDICT_UNPOSTED = gate.VERDICT_UNPOSTED
+VERDICT_UNREADABLE = gate.VERDICT_UNREADABLE
+GPU_GATE_VERDICTS: tuple[str, ...] = gate.GPU_GATE_VERDICTS
 
 #: Code de sortie par verdict -- source unique, reprise telle quelle par le
 #: tableau de ``docs/coordination/gpu-reservation.md``. Un verdict qui refuse
 #: porte 1, un etat perime porte 2 (l'appelant decide), un verdict neutre 0.
-GPU_VERDICT_EXIT_CODES: dict[str, int] = {
-    "OK_TO_RUN": 0,
-    "NO_OBS": 0,
-    "RELEASED": 0,
-    "HOLD": 1,
-    VERDICT_UNREADABLE_SPOOL: 1,
-    VERDICT_UNPOSTED: 1,
-    VERDICT_UNREADABLE: 1,
-    "STALE": 2,
-}
+GPU_VERDICT_EXIT_CODES: dict[str, int] = gate.GPU_VERDICT_EXIT_CODES
 
 
 def evaluate_gpu_pending(
@@ -1622,25 +1652,21 @@ def reduce_ledger(
     WRONG (unknown ledger, missing mandatory checkpoint, unreadable export
     shape). Per-observation problems never raise: they land in
     ``snapshot["rejections"]`` with their reason, and the rest still reduces.
+
+    #26364 (T7) : les DECISIONS sont dans le module pur
+    ``scripts/coordination/debt_ledger_reduce.py`` ; ici restent l'horloge,
+    la LECTURE et le MODELE. Le contrat est INCHANGE : memes entrees,
+    memes sorties, memes codes de sortie.
     """
-    if ledger not in LEDGERS:
-        raise LedgerError("UNKNOWN_LEDGER", f"{ledger!r} not in {'/'.join(LEDGERS)}")
-    resolved_config = dict(DEFAULT_CONFIG)
-    if config:
-        resolved_config.update({k: v for k, v in config.items() if k != "ledgers"})
-        if isinstance(config.get("ledgers"), dict):
-            merged = dict(DEFAULT_CONFIG["ledgers"])
-            merged.update(config["ledgers"])
-            resolved_config["ledgers"] = merged
+    refusal = reduce_decision.unknown_ledger(ledger, LEDGERS)
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
+    resolved_config = reduce_decision.resolve_config(DEFAULT_CONFIG, config)
     moment = now or utcnow()
 
-    if prior_snapshot is not None:
-        prior_ledger = prior_snapshot.get("ledger")
-        if prior_ledger is not None and prior_ledger != ledger:
-            raise LedgerError(
-                "CHECKPOINT_LEDGER_MISMATCH",
-                f"prior snapshot ledger={prior_ledger!r} but target is {ledger!r}",
-            )
+    refusal = reduce_decision.checkpoint_ledger_mismatch(prior_snapshot, ledger)
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
 
     window: dict[str, Any] = {"kind": "full", "archives": [], "messages": 0}
     journal_records: list[Record] = []
@@ -1658,57 +1684,62 @@ def reduce_ledger(
         baseline_records = records_from_baseline(baseline, ledger)
 
     # --- archive-aware checkpoint contract (fail-closed) ---------------------
-    if window["kind"] == "incremental" and prior_snapshot is None:
-        raise LedgerError(
-            "MISSING_CHECKPOINT",
-            "an incremental window does not carry the whole journal: the prior "
-            "snapshot is mandatory (pass --snapshot, or --window-full if the "
-            "export really is complete)",
-        )
+    refusal = reduce_decision.missing_checkpoint(
+        window["kind"], prior_snapshot is not None
+    )
+    if refusal is not None:
+        raise LedgerError(refusal.reason, refusal.detail)
+
     checkpoint = (prior_snapshot or {}).get("checkpoint") or {}
-    if checkpoint:
-        previous_newest = checkpoint.get("events", {}).get("newest_observed_at")
-        export_newest = max(
-            (record.observed_at for record in journal_records), default=None
+    facts = reduce_decision.checkpoint_facts(checkpoint)
+    export_newest = max(
+        (record.observed_at for record in journal_records), default=None
+    )
+    export_newest_text = format_utc(export_newest) if export_newest is not None else None
+    previous_moment: datetime | None = None
+    if facts.newest_observed_at:
+        try:
+            previous_moment = parse_utc_timestamp(facts.newest_observed_at, where="checkpoint.newest")
+        except ObservationError:
+            previous_moment = None  # a corrupt checkpoint stamp cannot gate the fold
+    warnings.extend(
+        reduce_decision.checkpoint_ordering_warnings(
+            previous_text=facts.newest_observed_at,
+            previous_moment=previous_moment,
+            export_moment=export_newest,
+            export_text=export_newest_text,
         )
-        if previous_newest and export_newest is not None:
-            try:
-                previous_dt = parse_utc_timestamp(previous_newest, where="checkpoint.newest")
-            except ObservationError:
-                previous_dt = None  # a corrupt checkpoint stamp cannot gate the fold
-                warnings.append("checkpoint_newest_unreadable: ignored for ordering")
-            if previous_dt is not None and export_newest < previous_dt:
-                warnings.append(
-                    f"export_older_than_checkpoint: newest event {format_utc(export_newest)} "
-                    f"is older than the folded checkpoint {previous_newest}; older "
-                    "observations lose on observed_at and cannot regress state"
-                )
+    )
 
     snapshot_records: list[Record] = []
     if prior_snapshot is not None:
         snapshot_records = records_from_snapshot(prior_snapshot, ledger)
 
-    all_records = baseline_records + snapshot_records + journal_records
-
-    already_seen = set(checkpoint.get("events", {}).get("observation_ids_recent") or [])
-    replayed = sum(1 for record in journal_records if record.observation_id in already_seen)
-
-    by_key: dict[str, list[Record]] = {}
-    for record in all_records:
-        by_key.setdefault(record.key, []).append(record)
-
+    by_key = reduce_decision.group_by_key(
+        baseline_records + snapshot_records + journal_records
+    )
     rows = [
-        _merge_row(ledger, records[0].entity, records, resolved_config)
-        for _key, records in sorted(by_key.items())
+        _merge_row(ledger, by_key[key][0].entity, by_key[key], resolved_config)
+        for key in reduce_decision.fold_order(list(by_key))
     ]
 
-    stale_hours = float(resolved_config.get("stale_observation_hours", 72))
-    stale_before = moment - timedelta(hours=stale_hours)
-    for row in rows:
-        # `last_observed_dt` is a live datetime used only for the staleness test:
-        # it must never reach the snapshot, which has to stay JSON-serialisable.
-        newest = max(record.observed_at for record in by_key[row["key"]])
-        row["stale"] = newest < stale_before
+    # The live datetime of a record is used only for the staleness test: it
+    # must never reach the snapshot, which has to stay JSON-serialisable.
+    rows = reduce_decision.stale_rows(
+        rows,
+        reduce_decision.newest_by_key(by_key),
+        reduce_decision.stale_before(
+            moment, float(resolved_config.get("stale_observation_hours", 72))
+        ),
+    )
+
+    events = reduce_decision.checkpoint_events(
+        journal_records,
+        facts,
+        newest_observed_at=export_newest_text,
+        rejected=len(rejections),
+        limit=int(resolved_config.get("observation_ids_recent_max", 200)),
+    )
 
     summary = _summarize(
         ledger,
@@ -1717,71 +1748,29 @@ def reduce_ledger(
         window=window,
         config=resolved_config,
         now=moment,
-        replayed=replayed,
+        replayed=events["replayed"],
     )
 
-    recent_ids = list(
-        dict.fromkeys(
-            [record.observation_id for record in journal_records]
-            + list(checkpoint.get("events", {}).get("observation_ids_recent") or [])
-        )
-    )[: int(resolved_config.get("observation_ids_recent_max", 200))]
-    consumed_total = int(checkpoint.get("events", {}).get("consumed_total", 0)) + len(
-        journal_records
+    checkpoint_out = reduce_decision.checkpoint_payload(
+        schema=CHECKPOINT_SCHEMA,
+        ledger=ledger,
+        folded_at=format_utc(moment),
+        window=window,
+        events=events,
+        folded=reduce_decision.folded_counts(baseline_records, snapshot_records, journal_records),
+        state_digest=digest_of(reduce_decision.state_digest_payload(rows)),
     )
-    state_digest = digest_of(
-        [
-            {"key": row["key"], "fields": row["fields"], "historical": row["historical"]}
-            for row in rows
-        ]
+    snapshot = reduce_decision.snapshot_payload(
+        schema=SNAPSHOT_SCHEMA,
+        ledger=ledger,
+        workspace=_workspace_of(resolved_config, ledger),
+        generated_at=format_utc(moment),
+        counts=summary["rows"],
+        rows=rows,
+        rejections=rejections,
+        warnings=warnings,
+        checkpoint=checkpoint_out,
     )
-    checkpoint_out = {
-        "schema": CHECKPOINT_SCHEMA,
-        "ledger": ledger,
-        "folded_at": format_utc(moment),
-        "window": {
-            "kind": window["kind"],
-            "archives": window["archives"],
-            "messages": window.get("messages", 0),
-            "ignored": window.get("ignored", 0),
-            "path": window.get("path"),
-        },
-        "events": {
-            "consumed_total": consumed_total,
-            "replayed": replayed,
-            "newest_observed_at": max(
-                (format_utc(record.observed_at) for record in journal_records), default=None
-            ),
-            "newest_message_id": next(
-                (
-                    record.message_id
-                    for record in sorted(journal_records, key=Record.sort_key, reverse=True)
-                    if record.message_id
-                ),
-                None,
-            ),
-            "rejected": len(rejections),
-            "observation_ids_recent": recent_ids,
-        },
-        "folded": {
-            "baseline_rows": len({record.key for record in baseline_records}),
-            "checkpoint_rows": len({record.key for record in snapshot_records}),
-            "journal_records": len(journal_records),
-        },
-        "state_digest": state_digest,
-    }
-
-    snapshot = {
-        "schema": SNAPSHOT_SCHEMA,
-        "ledger": ledger,
-        "workspace": _workspace_of(resolved_config, ledger),
-        "generated_at": format_utc(moment),
-        "counts": summary["rows"],
-        "rows": rows,
-        "rejections": rejections,
-        "warnings": warnings,
-        "checkpoint": checkpoint_out,
-    }
     status_text = _status_text(ledger, snapshot, summary, resolved_config)
     return ReduceResult(
         snapshot=snapshot, summary=summary, status_text=status_text, warnings=warnings
@@ -2807,9 +2796,9 @@ def _publish_attempt(
         tmp_root = Path(tempfile.mkdtemp(prefix="git-ledger-"))
     worktree = tmp_root / "wt"
     try:
-        base = base_sha if base_sha is not None else "HEAD"
         rc, _, err = _git(
-            ["worktree", "add", "--detach", "--no-checkout", str(worktree), base],
+            ["worktree", "add", "--detach", "--no-checkout", str(worktree),
+             publish_decision.worktree_base(base_sha)],
             cwd=repo,
         )
         if rc != 0:
@@ -2817,10 +2806,7 @@ def _publish_attempt(
         # Index = arbre de la branche (ou vide a la creation de la branche), SANS
         # extraction : le commit ne peut ni perdre les fichiers des autres
         # machines, ni embarquer le contenu du depot principal.
-        if base_sha is not None:
-            rc, _, err = _git(["read-tree", base_sha], cwd=worktree)
-        else:
-            rc, _, err = _git(["read-tree", "--empty"], cwd=worktree)
+        rc, _, err = _git(publish_decision.index_arguments(base_sha), cwd=worktree)
         if rc != 0:
             raise LedgerError("GIT_WORKTREE_FAILED", f"git read-tree : {_git_reason(err)}")
         target = worktree / ledger / f"{canonical}.jsonl"
@@ -2830,16 +2816,14 @@ def _publish_attempt(
         # ecriture dans un arbre git) ; l'etat publie vit sur la branche, jamais
         # dans le depot principal.
         target.parent.mkdir(parents=True, exist_ok=True)
-        text = (
-            _branch_file_text(repo, rel, remote=remote, rev=base_sha)
-            if base_sha is not None
-            else ""
-        )
-        if text and not text.endswith("\n"):
-            text += "\n"
         # Ajout seul : les lignes distantes existantes sont recopiees telles
         # quelles, les nouvelles sont appendues dans l'ordre du spool.
-        text += "".join(envelope_line(obs) + "\n" for obs in to_publish)
+        text = publish_decision.published_text(
+            _branch_file_text(repo, rel, remote=remote, rev=base_sha)
+            if base_sha is not None
+            else "",
+            [envelope_line(obs) for obs in to_publish],
+        )
         with open(target, "w", encoding="utf-8", newline="\n") as stream:
             stream.write(text)
         rc, _, err = _git(["add", "--", rel], cwd=worktree)
@@ -2861,12 +2845,9 @@ def _publish_attempt(
         if rc != 0:
             raise LedgerError("GIT_COMMIT_FAILED", f"git write-tree : {_git_reason(err)}")
         tree = out.strip()
-        commit_args = [
-            "commit-tree", tree,
-            "-m", f"{ledger}: publish {len(to_publish)} observation(s) from {canonical}",
-        ]
-        if base_sha is not None:
-            commit_args += ["-p", base_sha]
+        commit_args = publish_decision.commit_arguments(
+            tree, ledger, canonical, len(to_publish), base_sha
+        )
         rc, out, err = _git(commit_args, cwd=worktree)
         if rc != 0:
             raise LedgerError(
@@ -2888,16 +2869,10 @@ def _publish_attempt(
             raise LedgerError(
                 "GIT_COMMIT_FAILED", f"git diff-tree {sha} : {_git_reason(err)}"
             )
-        touched = [line.strip() for line in out.splitlines() if line.strip()]
-        if touched != [rel]:
-            # Le sha est nomme : l'operateur voit OUV est le commit (il peut
-            # l'inspecter) au lieu d'apprendre qu'une entree a disparu. Rien
-            # n'a ete pousse -- le worktree temporaire est supprime au finally.
-            raise LedgerError(
-                "GIT_PUBLISH_SCOPE",
-                f"commit {sha} publie sur {touched} au lieu de {rel} seule ; "
-                "rien n'a ete pousse, le worktree temporaire a ete supprime",
-            )
+        touched = publish_decision.touched_paths(out)
+        violation = publish_decision.scope_violation(touched, rel, sha)
+        if violation is not None:
+            raise LedgerError("GIT_PUBLISH_SCOPE", violation)
         # INVARIANT d'ajout seul, mesure sur le commit FABRIQUE et non sur ce
         # qu'on croit avoir lu : aucun identifiant porte par le fichier du
         # PARENT reel (`<sha>^`) ne disparait, et chaque observation a
@@ -2909,22 +2884,21 @@ def _publish_attempt(
             _ids_at(repo, f"{sha}^", rel, remote=remote) if base_sha is not None else set()
         )
         new_ids = _ids_at(repo, sha, rel, remote=remote)
-        wanted_ids = {str(obs["observation_id"]) for obs in to_publish}
-        lost = sorted(parent_ids - new_ids)
-        absent = sorted(wanted_ids - new_ids)
-        if lost or absent:
-            raise LedgerError(
-                "GIT_PUBLISH_LOSS",
-                f"commit {sha} sur {rel} : identifiants du parent perdus "
-                f"{lost or '(aucun)'}, observations a publier absentes "
-                f"{absent or '(aucune)'} ; rien n'a ete pousse, le spool est intact",
-            )
+        loss = publish_decision.loss_report(
+            parent_ids,
+            new_ids,
+            publish_decision.wanted_ids(to_publish),
+            sha,
+            rel,
+        )
+        if loss is not None:
+            raise LedgerError("GIT_PUBLISH_LOSS", loss)
         # La verification d'invariant precede le push : rien n'est publie si
         # elle echoue. Le commit fabrique en plumbing ne deplace PAS la HEAD
         # du worktree : la poussee vise donc le SHA explicite, jamais `HEAD`
         # (qui designait encore la tete du depot principal -- la poussee
         # aurait publie autre chose que ce que l'on vient de fabriquer).
-        push_ref = f"{sha}:refs/heads/{GIT_LEDGER_BRANCH}"
+        push_ref = publish_decision.push_reference(sha, GIT_LEDGER_BRANCH)
         # `--no-verify` : le hook `pre-push` du depot hote (git-lfs) est sans
         # objet ici -- un commit de registre ne peut pas porter d'objet LFS
         # -- mais il appelle `git show-ref`, qui prend ~30 s quand le depot
@@ -2934,27 +2908,22 @@ def _publish_attempt(
         if rc != 0:
             # Le refus se distingue par SA NATURE, pas par le retour du
             # compteur de tentatives. Un non-fast-forward (la tete distante a
-            # bouge) se rejoue ; une AUTHENTIFICATION refusee (rc 128,
-            # « Repository not found » sur un depot prive sans jeton) ne se
-            # rejoue JAMAIS : le message « concurrence » et son remede
-            # « relancer » y sont faux, et la fenetre GPU reste fermee pour
-            # une cause qui ne se repare qu'en fournissant des identifiants.
+            # bouge) se rejoue ; une AUTHENTIFICATION refusee (refus fatal du
+            # transport sur un depot prive sans jeton) ne se rejoue JAMAIS : le
+            # message « concurrence » et son remede « relancer » y sont faux,
+            # et la fenetre GPU reste fermee pour une cause qui ne se repare
+            # qu'en fournissant des identifiants.
             #
-            # La discrimination se fait par le CODE DE SORTIE de git, jamais
-            # par le TEXTE de stderr : ce texte est localise (gettext) et un
-            # siege francophone n'y verrait pas les chaines anglaises.
-            # rc 1 = refus de contenu (non-fast-forward) ; rc 128 = erreur
-            # fatale du transport ou des identifiants.
-            if rc == 1:
-                return None  # refus de contenu : UN retry au-dessus
-            raise LedgerError(
-                "GIT_PUSH_FATAL",
-                f"push {remote}/{GIT_LEDGER_BRANCH} echoue (rc={rc}) : "
-                f"{_git_reason(err)} ; ce refus n'est PAS une concurrence -- "
-                "un rejeu ne le reparera pas. Verifier l'identite git du "
-                "depot PRIVE (jeton exporte dans l'environnement du "
-                "processus) ; rien n'a ete pousse, le spool est intact",
+            # La discrimination est celle du module pur, par le CODE DE
+            # SORTIE de git -- jamais par le TEXTE de stderr : ce texte est
+            # localise (gettext) et un siege francophone n'y verrait pas les
+            # chaines anglaises.
+            refusal = publish_decision.push_refusal(
+                rc, remote, GIT_LEDGER_BRANCH, _git_reason(err)
             )
+            if refusal.retryable:
+                return None  # refus de contenu : UN retry au-dessus
+            raise LedgerError("GIT_PUSH_FATAL", refusal.reason)
         # Belt : le ref distant doit porter NOTRE sha. Un push « reussi » qui
         # publierait autre chose est un echec silencieux du point de vue de
         # l'etat de la flotte -- il est donc refuse ici, explicitement.
@@ -2964,19 +2933,13 @@ def _publish_attempt(
         if rc != 0:
             raise LedgerError(
                 "GIT_PUBLISH_UNVERIFIED",
-                f"ls-remote {remote} : {_git_reason(err)} (poussee vers {sha}) ; "
-                "la poussee a pu ATTERRIR : relancer publish --git --emit "
-                "-- si l'observation est deja sur la branche, ce second essai "
-                "la DRAINE (published=false n'est pas une perte)",
+                publish_decision.ls_remote_failure(remote, _git_reason(err), sha),
             )
-        remote_sha = out.split()[0].strip() if out.split() else ""
-        if remote_sha != sha:
-            raise LedgerError(
-                "GIT_PUBLISH_UNVERIFIED",
-                f"le ref distant porte {remote_sha!r} et non {sha!r} "
-                "(la poussee a publie autre chose que l'observation) ; "
-                "relancer publish --git --emit",
-            )
+        mismatch = publish_decision.verification_failure(
+            publish_decision.remote_sha(out), sha
+        )
+        if mismatch is not None:
+            raise LedgerError("GIT_PUBLISH_UNVERIFIED", mismatch)
         return sha
     finally:
         rc_rm, _, err_rm = _git(
@@ -3640,31 +3603,21 @@ def _parse_entity_string(raw: str, ledger: str) -> dict:
 
 def _print_pending_verdict(
     args: argparse.Namespace,
-    verdict: str,
-    reason: str,
+    verdict: gate.GateVerdict,
     now: datetime,
-    source: str,
-    extra: dict[str, Any] | None = None,
 ) -> None:
-    """Une seule forme de sortie par verdict, quelle que soit la source lue.
+    """Le JOURNAL de la gate : une seule forme de sortie par verdict.
 
-    ``extra`` ajoute des champs de DIAGNOSTIC a la sortie JSON (jamais un
-    second verdict : le champ ``verdict`` reste le seul que l'appelant lit).
+    #26364 (T7) : la FORME de la sortie est rendue par le module de decision
+    (`scripts/coordination/debt_ledger_gate.py`) -- cle par cle, dans le meme
+    ordre que l'historique. L'organe se contente de l'ecrire : il garde le
+    journal, le module garde la forme. Le contrat est inchange : memes
+    arguments, memes codes de sortie, meme verdict sur les memes entrees.
     """
     if args.json_output:
-        payload = {
-            "verdict": verdict,
-            "reason": reason,
-            "entity": args.entity,
-            "now": format_utc(now),
-            "source": source,
-        }
-        if extra:
-            payload.update(extra)
-        print(json.dumps(payload))
+        print(gate.render_json(verdict, args.entity, format_utc(now)))
     else:
-        print(f"{verdict}  {args.entity}  {reason}")
-        print(f"source={source}")
+        print(gate.render_text(verdict, args.entity))
 
 
 def _check_pending_snapshot(
@@ -3682,23 +3635,25 @@ def _check_pending_snapshot(
     snapshot, AUCUNE source n'est lisible et le verdict nomme l'indisponibilite
     (``UNREADABLE``) au lieu de rendre l'entite libre. Avec ``--source local``
     explicite, le comportement historique est preserve (``NO_OBS``).
+
+    #26364 (T7) : la LECTURE du snapshot et l'EVALUATION restent ici -- elles
+    touchent le disque -- mais le VERDICT rendu quand le snapshot MANQUE est
+    celui du module de decision (`check_pending`), et son code de sortie
+    vient de la table unique.
     """
     if not snapshot_path.exists():
-        verdict, reason = (
-            ("UNREADABLE", f"no snapshot at {snapshot_path}")
-            if fail_closed
-            else ("NO_OBS", f"no snapshot at {snapshot_path}")
-        )
-        _print_pending_verdict(args, verdict, reason, now, source=source)
-        return 1 if fail_closed else 0
+        rendered = check_pending.missing_snapshot(str(snapshot_path), source, fail_closed)
+        _print_pending_verdict(args, rendered, now)
+        return rendered.exit_code
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     # A verdict needs the CURRENT state of the entity, and reads several fields
     # off one record -- so it must be fed the merged row, not the per-field
     # checkpoint records (#20077).
     records = record_views_from_snapshot(snapshot, args.ledger)
     verdict, reason = evaluate_gpu_pending(records, entity, now, args.my_lane)
-    _print_pending_verdict(args, verdict, reason, now, source=source)
-    return GPU_VERDICT_EXIT_CODES.get(verdict, 0)
+    rendered = gate.evaluated_verdict(verdict, reason, source=source)
+    _print_pending_verdict(args, rendered, now)
+    return rendered.exit_code
 
 
 def _cli_check_pending(args: argparse.Namespace) -> int:
@@ -3752,26 +3707,28 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     2 for STALE (the caller decides whether to refresh or to hold). All exit
     codes are documented in gpu-reservation.md -- a wrapper that maps them
     to skip/hold/escalate lives one layer up.
-    """
-    if args.ledger != GPU_RESERVATION:
-        print(
-            f"ERROR: check_pending only supports ledger={GPU_RESERVATION!r}, got {args.ledger!r}",
-            file=sys.stderr,
-        )
-        return 2
 
-    if not args.entity:
-        print("ERROR: --entity is required (e.g. 'myia-ai-01#gpu2')", file=sys.stderr)
-        return 2
+    #26364 (T7) : les DECISIONS de cette commande vivent dans les modules
+    voisins -- `scripts/coordination/debt_ledger_gate.py` (le vocabulaire et
+    la FORME des verdicts) et `scripts/coordination/debt_ledger_check_pending.py`
+    (ce que la commande DECIDE : la validite de la demande, l'ORDRE des
+    gardes, le routage de la source, le repli) -- des fonctions PURES.
+    Cette fonction garde ce qui lui appartient : le disque (spool, snapshot),
+    le depot git (fetch, ls-remote), l'horloge (`--now`) et le journal
+    (`print`). Le contrat est INCHANGE : memes arguments, memes codes de
+    sortie, meme verdict, meme forme de sortie.
+    """
+    refusal = check_pending.usage_refusal(args.ledger, GPU_RESERVATION, args.entity)
+    if refusal is not None:
+        print(refusal.message, file=sys.stderr)
+        return refusal.exit_code
 
     try:
         entity = _parse_entity_string(args.entity, args.ledger)
-    except (ValueError, ObservationError) as exc:
-        if isinstance(exc, ObservationError):
-            print(f"ERROR {exc.reason}: {exc.detail}", file=sys.stderr)
-        else:
-            print(f"ERROR entity_mismatch: {exc}", file=sys.stderr)
-        return 2
+    except (ObservationError, ValueError) as exc:
+        refusal = check_pending.entity_refusal(exc)
+        print(refusal.message, file=sys.stderr)
+        return refusal.exit_code
 
     state_dir = Path(args.state_dir) if args.state_dir else default_state_dir()
     base = state_dir / args.ledger
@@ -3786,19 +3743,24 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # verdict explicite, nomme chaque fichier et refuse le lancement. Ce verdict
     # précède UNPOSTED afin que le défaut à réparer ne soit pas masqué par le
     # décompte des enveloppes saines.
+    # #26364 (T7) : la LECTURE du spool reste ici (le disque), la DECISION
+    # -- l'ORDRE des deux gardes -- passe par le module pur.
+    # L'ORDRE EST RESTAURE : le module demande le COMPTE du spool seulement
+    # quand l'outbox ne retient aucun fichier illisible. Compter d'abord peut
+    # lever `UNREADABLE_INPUT` sur une enveloppe lisible dont l'horodatage est
+    # illisible -- le verdict UNREADABLE_SPOOL, qui nomme le fichier a reparer,
+    # ne serait alors jamais rendu.
+    def _compte_du_spool() -> tuple[int, str | None]:
+        spooled = spool_status(base / "spool")[args.ledger]
+        return spooled["pending"], spooled["oldest_observed_at"]
+
     unreadable = spool_unreadable(base / "spool")
-    if unreadable:
-        reason = "; ".join(f"{item['path']} ({item['reason']})" for item in unreadable)
-        if args.json_output:
-            print(json.dumps({
-                "verdict": VERDICT_UNREADABLE_SPOOL,
-                "reason": reason,
-                "entity": args.entity,
-                "now": format_utc(now),
-            }))
-        else:
-            print(f"{VERDICT_UNREADABLE_SPOOL}  {args.entity}  {reason}")
-        return GPU_VERDICT_EXIT_CODES[VERDICT_UNREADABLE_SPOOL]
+    rendered = check_pending.outbox_verdict(
+        unreadable, _compte_du_spool, str(base / "spool")
+    )
+    if rendered is not None:
+        _print_pending_verdict(args, rendered, now)
+        return rendered.exit_code
 
     # An observation still sitting in the local outbox never reached the
     # ledger, so a verdict reduced from any source is blind to it: the gate
@@ -3806,31 +3768,11 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # waits in the spool, and two lanes launch on the same device (#22456).
     # Name the unread state instead of answering around it -- FIRST, whatever
     # the source: an unread outbox invalidates the verdict before git is read.
-    spooled = spool_status(base / "spool")[args.ledger]
-    if spooled["pending"]:
-        reason = (
-            f"{spooled['pending']} observation(s) still pending in {base / 'spool'} "
-            f"(oldest {spooled['oldest_observed_at'] or 'unknown'}) -- post them "
-            "(debt_ledger.py flush, or publish --git --emit) before trusting any verdict"
-        )
-        if args.json_output:
-            print(json.dumps({
-                "verdict": VERDICT_UNPOSTED,
-                "reason": reason,
-                "entity": args.entity,
-                "pending": spooled["pending"],
-                "now": format_utc(now),
-                "source": "local (outbox non vide)",
-            }))
-        else:
-            print(f"{VERDICT_UNPOSTED}  {args.entity}  {reason}")
-            print("source=local (outbox non vide)")
-        return GPU_VERDICT_EXIT_CODES[VERDICT_UNPOSTED]
-
-    source = getattr(args, "source", "auto") or "auto"
-    if source == "local":
+    source = getattr(args, "source", check_pending.SOURCE_AUTO) or check_pending.SOURCE_AUTO
+    if check_pending.source_is_local(source):
+        route = check_pending.local_snapshot_route()
         return _check_pending_snapshot(
-            args, entity, now, snapshot_path, source="local", fail_closed=False
+            args, entity, now, snapshot_path, source=route.source, fail_closed=route.fail_closed
         )
 
     # --source git, ou auto qui tente git d'abord.
@@ -3843,9 +3785,11 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
     # rien affirmer). Mesure par le CODE DE SORTIE de `ls-remote` -- jamais
     # par le texte de stderr, qui est localise et dont le message distingue
     # "ref absent" de "reseau coupe" par une phrase, pas par un code.
-    remote_state = "unknown"
+    # #26364 (T7) : la MESURE reste ici (le depot git), la LECTURE de l'etat
+    # revient au module pur.
+    remote_state = gate.REMOTE_UNKNOWN
     if repo is None or not repo.exists():
-        unavailable = "aucun depot git lisible (git rev-parse --show-toplevel a echoue)"
+        unavailable = check_pending.no_repo()
     else:
         try:
             ensure_git_ledger_remote(repo, args.remote)
@@ -3856,29 +3800,19 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
             # peut pas ici -> UNREADABLE, fail-CLOSED (un device ne se libere
             # pas parce que la cible de reference est mal configuree).
             unavailable = f"{exc.reason}: {exc.detail}"
-            remote_state = "unknown"
-            _print_pending_verdict(
-                args,
-                "UNREADABLE",
-                f"cible de publication inutilisable : {unavailable}",
-                now,
-                source=f"git (cible inutilisable : {unavailable})",
-            )
-            return GPU_VERDICT_EXIT_CODES[VERDICT_UNREADABLE]
+            rendered = gate.unusable_target_verdict(unavailable)
+            _print_pending_verdict(args, rendered, now)
+            return rendered.exit_code
         fetch_error = fetch_git_ledger_branch(repo, remote=args.remote)
         if not git_ledger_ref_available(repo, remote=args.remote):
-            unavailable = (
-                fetch_error
-                or f"branche {args.remote}/{GIT_LEDGER_BRANCH} absente"
+            unavailable = gate.branch_unavailable_message(
+                fetch_error, args.remote, GIT_LEDGER_BRANCH
             )
-            rc_ls, out_ls, err_ls = _git(
+            rc_ls, out_ls, _err_ls = _git(
                 ["ls-remote", args.remote, f"refs/heads/{GIT_LEDGER_BRANCH}"],
                 cwd=repo,
             )
-            if rc_ls == 0:
-                remote_state = "exists" if out_ls.strip() else "absent"
-            else:
-                remote_state = "unknown"
+            remote_state = gate.remote_state(rc_ls, out_ls)
         else:
             observations, _rejections = observations_from_git_ledger(
                 repo, remote=args.remote
@@ -3888,6 +3822,7 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                 for obs in observations
             ]
             verdict, reason = evaluate_gpu_pending(records, entity, now, args.my_lane)
+            stale_sha: str | None = None
             if fetch_error:
                 # Le fetch a echoue : le ref de suivi local n'est que le DERNIER
                 # ETAT CONNU de la branche, pas son etat present. Un hold publie
@@ -3900,70 +3835,27 @@ def _cli_check_pending(args: argparse.Namespace) -> int:
                 rc_sha, out_sha, _ = _git(
                     ["rev-parse", "--short", _tracking_ref(args.remote)], cwd=repo
                 )
-                stale_sha = out_sha.strip() if rc_sha == 0 else "?"
-                _print_pending_verdict(
-                    args,
-                    "UNREADABLE",
-                    f"fetch impossible : {fetch_error} ; le dernier ref local "
-                    f"({stale_sha}) dirait {verdict} ({reason}) -- lecture "
-                    "PERIMEE, diagnostic seulement : elle n'autorise aucun "
-                    "lancement (fail-CLOSED)",
-                    now,
-                    source=(
-                        f"git (fetch impossible : {fetch_error} ; dernier ref "
-                        "local lu pour diagnostic seulement)"
-                    ),
-                    extra={
-                        "stale_ref": {
-                            "sha": stale_sha,
-                            "verdict": verdict,
-                            "reason": reason,
-                        }
-                    },
-                )
-                return GPU_VERDICT_EXIT_CODES[VERDICT_UNREADABLE]
-            _print_pending_verdict(args, verdict, reason, now, source="git")
-            return GPU_VERDICT_EXIT_CODES.get(verdict, 0)
+                stale_sha = out_sha.strip() if rc_sha == 0 else None
+            # #26364 (T7) : la DECISION (verdict de l'etat lu, ou diagnostic
+            # fail-CLOSED du ref perime) passe par le module pur.
+            rendered = check_pending.branch_verdict(verdict, reason, fetch_error, stale_sha)
+            _print_pending_verdict(args, rendered, now)
+            return rendered.exit_code
 
     # Branche git injoignable.
-    if source == "git":
-        _print_pending_verdict(
-            args,
-            "UNREADABLE",
-            f"source git indisponible : {unavailable}",
-            now,
-            source=f"git (indisponible : {unavailable})",
-        )
-        return GPU_VERDICT_EXIT_CODES[VERDICT_UNREADABLE]
-    # auto : repli sur le cache local -- mais SEULEMENT quand la branche
-    # n'existe PAS (mesure par `ls-remote`). Un cache perime n'a pas le
-    # droit d'autoriser un lancement : si la branche existe (elle porte
-    # peut-etre le hold d'une autre machine) ou si le remote est injoignable
-    # (on ne peut rien affirmer), le cache -- anterieur -- ne repond pas a la
-    # place de la source primaire. C'est le double-reservation exact que ce
-    # transport doit empecher.
-    if remote_state != "absent":
-        _print_pending_verdict(
-            args,
-            "UNREADABLE",
-            f"git indisponible : {unavailable} ; la branche "
-            f"{args.remote}/{GIT_LEDGER_BRANCH} "
-            + ("EXISTE" if remote_state == "exists" else "est INCONNUE")
-            + " : elle peut porter le hold d'une autre machine, que le cache "
-            "local (anterieur) ne montre pas. Fail-CLOSED.",
-            now,
-            source=f"git (indisponible : {unavailable})",
-        )
-        return GPU_VERDICT_EXIT_CODES[VERDICT_UNREADABLE]
+    # #26364 (T7) : la DECISION du repli passe par le module pur -- source
+    # `git` demandee, branche EXISTE ou INCONNUE : UNREADABLE, fail-CLOSED.
+    decision = check_pending.fallback(
+        source, unavailable, remote_state, args.remote, GIT_LEDGER_BRANCH
+    )
+    if decision.verdict is not None:
+        _print_pending_verdict(args, decision.verdict, now)
+        return decision.verdict.exit_code
     # La branche n'existe pas : rien n'a jamais ete publie, aucun hold
     # n'existe nulle part : le cache local peut repondre.
+    route = decision.route
     return _check_pending_snapshot(
-        args,
-        entity,
-        now,
-        snapshot_path,
-        source=f"local (branche {args.remote}/{GIT_LEDGER_BRANCH} absente)",
-        fail_closed=True,
+        args, entity, now, snapshot_path, source=route.source, fail_closed=route.fail_closed
     )
 
 

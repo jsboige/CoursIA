@@ -51,14 +51,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from freshness_attribution import (  # noqa: E402
     attribuer,
+    echapper,
     entrees_touchees,
     fichiers_propres,
     message,
+    texte_utf8,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 GENERATEUR = Path("scripts") / "notebook_tools" / "pyodide_eligibility.py"
+STDLIB_CIBLE = GENERATEUR.with_name("pyodide_target_stdlib.py")
 RAPPORT = Path("docs") / "reference" / "pyodide-eligibilite.md"
 REFUS = Path("docs") / "reference" / "pyodide-refus.tsv"
 LOCK = Path("docs") / "reference" / "pyodide-lock.json"
@@ -70,6 +73,7 @@ CACHE = Path("docs") / "reference" / "pyodide-wheel-cache.json"
 MOTIFS_ENTREE: tuple[str, ...] = (
     "*.ipynb",
     str(GENERATEUR).replace("\\", "/"),
+    STDLIB_CIBLE.as_posix(),
     str(RAPPORT).replace("\\", "/"),
     str(REFUS).replace("\\", "/"),
     str(LOCK).replace("\\", "/"),
@@ -97,14 +101,9 @@ NON_BLOQUANT = ("Ce job est advisory : il ne bloque pas la PR, et aucune "
                 "regeneration n'est attendue sur cette branche.")
 
 
-def echapper(texte: str) -> str:
-    """Echappe un texte pour une commande de workflow GitHub (`::notice`).
-
-    `%`, CR et LF sont encodes ; le texte tient sur une seule ligne.
-    """
-    return (texte.replace("%", "%25")
-                .replace("\r", "%0D")
-                .replace("\n", "%0A"))
+# `echapper` vit dans le module partage `freshness_attribution.py` : le
+# detecteur Lean des pages derivees en a le meme besoin (#30822).
+__all__ = ["echapper", "main", "notices", "verifier"]
 
 
 def notices(verdict: dict, attribution: dict | None,
@@ -256,7 +255,7 @@ def main() -> int:
         verdict["base"] = args.base
 
     if args.json:
-        print(json.dumps(verdict, indent=1, ensure_ascii=False))
+        print(texte_utf8(json.dumps(verdict, indent=1, ensure_ascii=False)))
 
     if args.advisory:
         # Mode detecteur (#28841 tranche 2) : la derive est NOMMEE, jamais

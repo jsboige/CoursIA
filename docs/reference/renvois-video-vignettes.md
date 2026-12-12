@@ -1,8 +1,10 @@
 # Renvois vidéo : une vignette choisie sur mosaïque accompagne chaque renvoi horodaté
 
+> REFERENCE — vivante — dernière révision 2026-12-10
+
 **Le geste, en une ligne** : chaque renvoi horodaté vers une vidéo externe porte une vignette — la frame qui montre l'objet du paragraphe, choisie sur une mosaïque d'une vingtaine de frames parmi quatre ou cinq candidates, légendée et créditée.
 
-Cette convention vient du geste 4 de l'Epic #29868 (visualisations pédagogiques) et de l'issue #29781. Sa première application est la PR #29770 — **ouverte à ce jour**, tête `5848a4d0b899` —, paragraphe « L'image du pavage » des carnets Compression. **Rien n'en est encore sur `main`** : la forme ci-dessous est recopiée de cette PR, pas de la branche par défaut.
+Cette convention vient du geste 4 de l'Epic #29868 (visualisations pédagogiques) et de l'issue #29781. Sa première application est la PR #29770, **fusionnée le 2026-12-04**, paragraphe « L'image du pavage » des carnets Compression. **Elle est sur `main`** : la forme ci-dessous est lue de la branche par défaut.
 
 ## Forme mesurée
 
@@ -12,7 +14,7 @@ Cette convention vient du geste 4 de l'Epic #29868 (visualisations pédagogiques
 *Image extraite de [*How to invent entropy*](https://www.youtube.com/watch?v=l6DKRf-fAAM&t=544), 3Blue1Brown (Grant Sanderson), à 9:04. Les quatre mots `0`, `10`, `110` et `111` recouvrent l'arbre sans laisser de trou : 1/2 + 1/4 + 1/8 + 1/8 = 1. Image reproduite sous les conditions données dans la [FAQ de la chaîne](https://www.3blue1brown.com/faq) (moins de 60 s de matière, crédit apparent, lien vers l'original).*
 ```
 
-Exemple recopié tel quel de `Compression-01-ShannonFano-Prefixe-Python.ipynb` sur la branche de #29770 (`5848a4d0b899`), caractère pour caractère ; le jumeau C# porte la même paire de lignes.
+Exemple lu tel quel de `Compression-01-ShannonFano-Prefixe-Python.ipynb` sur `main`, caractère pour caractère ; le jumeau C# porte la même paire de lignes.
 
 Quatre éléments, tous obligatoires :
 
@@ -72,14 +74,17 @@ Une chaîne qui ne dit rien sur la réutilisation ne s'extrapole pas : la règle
 
 Le relevé se rejoue : `git grep -inE "3blue1brown|grant sanderson"`.
 
-Relevé du 2026-12-04 sur `main` (`b38a682418`) — **4 occurrences, aucune dans `Compression/`** (24 carnets) :
+Relevé du 2026-12-09 sur `main` (`f2b6dc1b35`) — les renvois qui mentionnent 3b1b se répartissent en deux groupes. **Les renvois de `Compression/`** y portent la vignette livrée par #29770 ; **les autres**, hors `Compression/` :
 
-- `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Python.ipynb` — une référence bibliographique sans horodatage ni lien : le renvoi doit d'abord devenir horodaté, et l'insertion attend la PR ouverte #29558 sur la même série. Le jumeau C# (`App-07-Wordle-CSharp.ipynb`) ne porte pas la mention : l'orphelin bibliographique existe des deux côtés ;
-- `translations/search-applications/search-applications.csv` — la même référence dans un fichier de traduction de la série Search : un écho, pas un site ;
+- `MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-07-Wordle-Python.ipynb` — une référence bibliographique sans horodatage ni lien : le renvoi doit d'abord devenir horodaté. Le jumeau C# ne porte pas la mention ; l'insertion, qui devait s'appuyer sur la PR #29558 de la série Search, reste à faire — celle-ci est fusionnée le 2026-12-05 sans l'avoir posée ;
+- `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb` (Python) et son jumeau C# — un lien vers *How to invent entropy*, sans horodatage ni vignette : un renvoi horodaté s'y écrit avant d'y poser une vignette ;
 - `slides/06-apprentissage/slides.md` — une mention en prose, sans horodatage ; un renvoi horodaté s'y écrit avant d'y poser une vignette ;
-- `slides/06-apprentissage/extracted/inventory.json` — l'inventaire d'extraction du même deck, qui reprend la mention : un écho, pas un site.
+- `slides/06-apprentissage/extracted/inventory.json` — l'inventaire d'extraction du même deck, qui reprend la mention : un écho, pas un site ;
+- `translations/search-applications/search-applications.csv` — la même référence dans un fichier de traduction de la série Search : un écho, pas un site ;
+- les trois `scripts/notebook_tools/twin_pairs.d/compression-0*.yaml` — l'indexation des jumeaux des carnets Compression : des échos, pas des sites ;
+- la présente page et `docs/transients/2026-12-07-18220-zero-to-ai.md` — la convention et un doc transients qui citent l'exemple : des échos.
 
-**Sur `main`, aucun renvoi horodaté ne porte de vignette, et `Compression/` n'en porte aucun** : la première application vit sur la branche de #29770. Le relevé qu'on rejoue aujourd'hui ne trouve donc rien à poser — c'est le résultat, pas un défaut de la recherche.
+**Sur `main`, les renvois horodatés de `Compression/` portent désormais leur vignette** (livrée par #29770, fusionnée le 2026-12-04). Le relevé qu'on rejoue ne trouve plus rien à y poser ; les sites restants sont des références non encore horodatées (Wordle, InformationTheory-01, slides/06) ou des échos — une vignette s'y posera quand le renvoi sera horodaté, pas avant. C'est le résultat, pas un défaut de la recherche.
 
 ## Voir aussi
 

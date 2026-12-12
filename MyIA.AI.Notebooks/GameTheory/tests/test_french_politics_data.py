@@ -279,9 +279,10 @@ class TestReconciliation:
     def test_ecart_unique_et_explique(self, donnees):
         """Le seul ecart est 98703, ou la liste NFP est codee REG au T1.
 
-        En Corse, la liste du NFP est une liste regionaliste (alliance avec les
-        nationalistes) : ses voix de premier tour ne sont pas identifiables
-        comme NFP, le modele ne peut donc pas lui attribuer le siege.
+        98703 est la 3e circonscription de la Polynesie francaise (departement
+        987) : le candidat y est porte par une liste regionale (nuance REG),
+        donc ses voix de premier tour ne sont pas identifiables comme NFP et le
+        modele ne peut pas lui attribuer le siege.
         """
         from cooperative_games.french_politics_data import _siege_circonscription
 
