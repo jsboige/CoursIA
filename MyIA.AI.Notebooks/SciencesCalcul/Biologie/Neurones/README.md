@@ -1,0 +1,16 @@
+# Neurones — du neurone au cerveau entier
+
+Sous-série **Neuro** de la série Bio (`SciencesCalcul/Biologie/`), issue de l'Epic origami
+[#29936](https://github.com/jsboige/CoursIA/issues/29936). Elle prolonge le pli P5 « Neurones »
+de [#28135](https://github.com/jsboige/CoursIA/issues/28135) jusqu'au cerveau entier :
+populations, signaux, information échangée entre régions, cartes corticales.
+
+Chaque carnet tient le contrat des cinq points : **Modèle** · **Calcul** · **Contrôle
+indépendant** · **Contre-témoin** · **Statut** (mesuré, cité ou ouvert). Les données réelles
+n'entrent qu'avec leur provenance et leur licence vérifiées ; sinon, simulation.
+
+## Carnets
+
+| Carnet | Pli | Question |
+|---|---|---|
+| [03 — Signaux et complexité](Neurones-03-Signaux-et-Complexite-Python.ipynb) | N3 | Comment mesurer la richesse d'un signal cérébral ? |
