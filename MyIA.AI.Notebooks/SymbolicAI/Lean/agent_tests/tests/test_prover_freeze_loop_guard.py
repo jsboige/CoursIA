@@ -18,6 +18,7 @@ behavior + threshold routing, not to spin up SK Agent executors.
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -30,6 +31,25 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
 from prover.workflow import AgentExecutor, ProofMessage  # noqa: E402
+
+
+def _patch_verifier(monkeypatch, factory):
+    """Route le build check a ``factory`` sans importer la stack LLM.
+
+    ``prover/verifier.py`` tire ``prover.config``, qui importe
+    ``python-dotenv`` puis ``agent_framework_openai`` : sur un runner sans la
+    pile, l'import du module REEL meurt. Le conftest #21331 ne reclasse en
+    SKIP que les ``ModuleNotFoundError`` nommant un paquet de la pile, pas
+    ``dotenv`` : le test echoue au lieu d'etre saute.
+
+    Le build check resout ``get_verifier`` a l'appel (par
+    ``from .verifier import get_verifier``) : un module factice pose dans
+    ``sys.modules`` suffit. Meme geste que
+    ``test_prover_lost_progress_veto.py`` (#30776).
+    """
+    stub = types.ModuleType("prover.verifier")
+    stub.get_verifier = factory
+    monkeypatch.setitem(sys.modules, "prover.verifier", stub)
 
 
 # --- helpers ---------------------------------------------------------------
@@ -258,12 +278,10 @@ def _make_tactic_tools(tmp_path):
 def _patch_compile_deps(monkeypatch, verifier):
     """Isolate compile() from lake: fake module resolution + verifier."""
     from prover import tools as tools_mod
-    import prover.verifier as verifier_mod
 
     monkeypatch.setattr(tools_mod, "resolve_lake_module",
                         lambda p: ("/proj", "Mod"))
-    monkeypatch.setattr(verifier_mod, "get_verifier",
-                        lambda project_dir: verifier)
+    _patch_verifier(monkeypatch, lambda project_dir: verifier)
 
 
 def test_compile_first_call_forced_repeats_served_from_cache(tmp_path, monkeypatch):

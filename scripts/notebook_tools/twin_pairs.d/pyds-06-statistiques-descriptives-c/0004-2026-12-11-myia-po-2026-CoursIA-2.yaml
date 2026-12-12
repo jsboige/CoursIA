@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: 578c71f8406f11a5ed440a92507993b853839a9e
+csharp_sha: 185027bbec60e0e85d5da934c41b13eabd5aebce
+content_python_sha: de2a7e722f55d32d94f6c11658fd9bca7b28746ff86ac75527384aaf41e51aee
+content_csharp_sha: 2388aeedfedb48382ab17f3112643cf10d03454a4877a7b1159dbc7633c7af27
+reason: Re-attest the semantically reviewed PyDS-06 Python/C# pair after removing
+  a prose row-count claim; C# notebook content SHA changed, so record the current
+  committed blobs and preserve the prior review provenance.
+audit_kind: manual

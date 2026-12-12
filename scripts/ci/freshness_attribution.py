@@ -41,22 +41,22 @@ ne mesure** :
 from __future__ import annotations
 
 import fnmatch
+import os
 import subprocess
 from pathlib import Path
 
 VERDICTS = ("a_jour", "heritee", "causee", "non_attribuable")
 
 
-def _git(repo: Path | str, *args: str, timeout: int = 120) -> tuple[int, str]:
+def _git(repo: Path | str, *args: str, timeout: int = 120) -> tuple[int, bytes]:
     """Lance `git -C <repo> <args>` et rend `(rc, sortie)` sans jamais lever."""
     try:
         proc = subprocess.run(
             ["git", "-C", str(repo), *args],
-            capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return 1, str(exc)
-    return proc.returncode, proc.stdout or ""
+            capture_output=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return 1, b""
+    return proc.returncode, proc.stdout
 
 
 def base_lisible(repo: Path | str, base: str) -> bool:
@@ -75,18 +75,13 @@ def fichiers_propres(repo: Path | str, base: str) -> list[str] | None:
     """
     if not base_lisible(repo, base):
         return None
-    rc, out = _git(repo, "log", "--no-merges", "--name-only", "--format=",
+    rc, out = _git(repo, "log", "--no-merges", "--name-only", "-z", "--format=",
                    "%s..HEAD" % base)
     if rc != 0:
         return None
-    vus: set[str] = set()
-    resultat: list[str] = []
-    for ligne in out.splitlines():
-        chemin = ligne.strip()
-        if chemin and chemin not in vus:
-            vus.add(chemin)
-            resultat.append(chemin)
-    return resultat
+    # Le séparateur NUL préserve les espaces et sauts de ligne des noms Git.
+    chemins = (os.fsdecode(nom) for nom in out.split(b"\0") if nom)
+    return list(dict.fromkeys(chemins))
 
 
 def entrees_touchees(fichiers: list[str], motifs: tuple[str, ...]) -> list[str]:
@@ -130,6 +125,11 @@ def message(verdict: str, geste: str) -> str:
     return "page a jour"
 
 
+def texte_utf8(texte: str) -> str:
+    """Échappe les octets de nom Git non décodables et conserve les accents."""
+    return texte.encode("utf-8", errors="backslashreplace").decode("utf-8")
+
+
 def echapper(texte: str) -> str:
     """Echappe un texte pour une commande de workflow GitHub (`::notice`).
 
@@ -138,6 +138,7 @@ def echapper(texte: str) -> str:
     census Pyodide et les pages Lean derivees), qui parlent au runner par une
     annotation : une definition, deux consommateurs (#30822).
     """
+    texte = texte_utf8(texte)
     return (texte.replace("%", "%25")
                 .replace("\r", "%0D")
                 .replace("\n", "%0A"))
