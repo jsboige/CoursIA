@@ -220,6 +220,14 @@ def _top_level_metadata_brace(raw: str) -> int:
         pad = line[: len(line) - len(line.lstrip())]
     for m in re.finditer(r"^" + re.escape(pad) + r'"metadata"\s*:\s*\{', raw, re.M):
         return raw.index("{", m.end() - 1)
+    # Repli : l'indentation racine n'est pas toujours homogene (forme mesuree sur
+    # 3D-04/3D-05 : `metadata` a un espace, `nbformat` a deux). Le bloc racine
+    # est alors celui de plus faible indentation parmi les candidats -- les blocs
+    # de cellule sont toujours plus profonds.
+    candidates = list(re.finditer(r"^([ \t]*)\"metadata\"\s*:\s*\{", raw, re.M))
+    if candidates:
+        m = min(candidates, key=lambda mm: len(mm.group(1)))
+        return raw.index("{", m.end() - 1)
     raise ValueError("bloc metadata de niveau racine introuvable")
 
 

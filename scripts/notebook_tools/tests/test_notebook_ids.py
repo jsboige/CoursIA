@@ -113,6 +113,21 @@ def test_insert_one_space_indent_detected(tmp_path):
     assert parsed["metadata"]["coursia"]["id"] == "nb-cccccccccc"
 
 
+def test_insert_tolerates_nbformat_indent_mismatch(tmp_path):
+    # Forme mesuree sur 3D-04/3D-05 : le bloc racine `metadata` est a un espace,
+    # `nbformat` a deux. L'ancrage strict sur `nbformat` ne trouvait alors aucun
+    # `metadata` racine et la frappe echouait ("bloc metadata ... introuvable").
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}}, indent=1)
+    raw = p.read_text(encoding="utf-8").replace('\n "nbformat":', '\n  "nbformat":')
+    assert '\n  "nbformat":' in raw
+    new = notebook_ids.insert_id_into_text(raw, "nb-gggggggggg")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
+    assert parsed["nbformat"] == 4
+
+
 def test_mint_into_file_roundtrip(tmp_path):
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}})
