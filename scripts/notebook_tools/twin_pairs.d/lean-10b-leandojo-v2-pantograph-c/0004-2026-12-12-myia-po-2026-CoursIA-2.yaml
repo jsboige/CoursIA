@@ -1,0 +1,10 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 5a3512157f82f12ebf8ceb4413c5022400f555c6
+csharp_sha: 693e2609b8f2526c77faae2e4ccdfba715803f7d
+content_python_sha: ad9d76047ae8b59101a457f021f48b4a6300221cbde40e255949bd921206be7c
+content_csharp_sha: 9b11233964112c39100f8dc41d7dea3c066efdb1b93618bd32f9a73c5b755a1e
+reason: 'Manual review after Markdown-only consolidation: C# execution cells and outputs
+  are unchanged; Python/C# navigation and documented exercise counts were checked
+  against both notebooks.'
+audit_kind: manual
