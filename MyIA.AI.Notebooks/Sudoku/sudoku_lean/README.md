@@ -266,6 +266,7 @@ ouverte documentée**.
 | `Sudoku/Step.lean` | Étapes d'inférence justifiées — `Board`, `Effect`, `Justified`, `justified_preserves`, `traceJustified_preserves`. |
 | `Sudoku/Singles.lean` | Les deux singles reliés à l'état — `candidateBoard`, `CandidatesComplete`, `naked_single_justified`, `hidden_single_justified`. |
 | `Sudoku/NakedSets.lean` | Les ensembles nus — `NakedCombo`, `naked_combo_elim_justified`, `naked_pair_elim_justified`, `naked_triple_elim_justified`, `naked_quad_elim_justified`. |
+| `Sudoku/HiddenSets.lean` | Les ensembles cachés — `HiddenCombo`, `hidden_present_of_full_house`, `hidden_combo_elim_justified`, `hidden_pair_elim_justified`, `hidden_triple_elim_justified`, `hidden_quad_elim_justified`. |
 | `Sudoku.lean` | Imports parapluie + doc de statut. |
 
 Chaque module a un jumeau anglais `Sudoku/*_en.lean` (même code, docstrings en

@@ -7,6 +7,7 @@ import Sudoku.Step_en
 import Sudoku.Uniqueness_en
 import Sudoku.Singles_en
 import Sudoku.NakedSets_en
+import Sudoku.HiddenSets_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -76,6 +77,20 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   the variant without the equality of the cardinalities is false
   (`counterexample_naked_combo_unbalanced`), and without any constraint nothing is
   justified (`witness_naked_combo_not_justified`).
+- `Sudoku.HiddenSets`: the **hidden sets** (T5b of #29197), the dual rule of the naked
+  sets — the premise `HiddenCombo` (`n` values of a scope whose candidate positions are
+  confined to `n` free cells), the **presence** premise the rule requires in addition
+  (`hidden_present_of_full_house`), the heart `HiddenCombo.values_eq_image`, the
+  statement `hidden_combo_elim_justified` and its corollary `hidden_combo_preserves`,
+  then the three instances `n = 2`, `3`, `4` (`hidden_pair_elim_justified`,
+  `hidden_triple_elim_justified`, `hidden_quad_elim_justified`) and the 9×9 instance
+  `hidden_combo_elim_justified_nine`, 0 `sorry`. Four witnesses bound the statement: the
+  hidden pair removes a value that is still a candidate
+  (`witness_hidden_pair_fires`), it says nothing about cells outside the combo
+  (`witness_hidden_pair_outside_not_justified`) nor about which cell of the combo
+  carries each value (`witness_hidden_pair_inside_not_justified`), and without the full
+  house a genuine `HiddenCombo` justifies a false elimination
+  (`counterexample_hidden_combo_without_presence`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules
