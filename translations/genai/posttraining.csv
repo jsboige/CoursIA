@@ -1462,7 +1462,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb,4545940b,
     return accuracy
 
 print(""Exercice a completer : preference accuracy"")",,,,,,,,d90dbcbf53028c1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb,cell-6d84ccc3,markdown,fr,07bbe0cb5ec5759c,"***
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb,cell-6d84ccc3,markdown,fr,132eac3ee9feead0,"***
 
 ## Bilan — DPO : passer de 4 modèles a 2 sans reward model
 
@@ -1510,12 +1510,12 @@ benchmark ML de trading.
 
 Après PT-02 (SFT, supervised fine-tuning), PT-03 installe l'alignement par
 préférences — la méthode la plus economique en GPU pour specialiser un LLM.
-PT-04 (GRPO, Deepseek-R1) va plus loin : **plus de paires de préférence
+PT-04 (GRPO sur LLM) va plus loin : **plus de paires de préférence
 humaines requises**, seulement des récompenses verifiables (récompenses
 programmatiques sur des tâches a solution unique). C'est la transition de
 l'alignement humain vers l'alignement auto-verifiable.
-",,,,,,,,07bbe0cb5ec5759c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb,b558121d,markdown,fr,437a35450d31bbef,"## 12. Transition vers PT-04 — GRPO (Deepseek-R1)
+",,,,,,,,132eac3ee9feead0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb,b558121d,markdown,fr,c29f478b3d49ff75,"## 12. Transition vers PT-04 — GRPO sur LLM
 
 Le DPO optimise directement sur des **paires de préférence** — mais il necessite encore des données humaines (ou synthetiques) de préférence. Le GRPO (PT-04) va plus loin :
 
@@ -1529,7 +1529,7 @@ Le DPO optimise directement sur des **paires de préférence** — mais il neces
 
 Le GRPO = la technique cle derriere **Deepseek-R1** (janvier 2025) — le prochain notebook (PT-04) sera le livrable central de cette serie.
 
-**Pourquoi GRPO > PPO pour le reasoning** : pas de critic network, advantage calcule par normalisation intra-group (variance naturelle reduite), récompense verifiable (exact match sur math/code).",,,,,,,,437a35450d31bbef,,,,,,,,,,,,,,,
+**Pourquoi GRPO > PPO pour le reasoning** : pas de critic network, advantage calcule par normalisation intra-group (variance naturelle reduite), récompense verifiable (exact match sur math/code).",,,,,,,,c29f478b3d49ff75,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo.ipynb,2a116876,markdown,fr,a5cdaf82443dc986,"[← PT-03 Direct Préférence Optimization (DPO)](PT_03_dpo_direct_preference.ipynb) | [↑ PostTraining](README.md) | [PT-05 Reinforcement Learning with Verifiable →](PT_05_rlvr_verifiable_rewards.ipynb)
 
 ***
@@ -3698,7 +3698,7 @@ BATCH_MODE = ""true""
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo.ipynb,11320909,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""
 ",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb,pt08-c00,markdown,fr,40d92ae685d8eeb3,"**Navigation** : [Version C#](PT_08_grpo_from_scratch_toy_env-CSharp.ipynb) | [← PT-07 Détecter le reward hacking](PT_07_rewardspy_reward_hacking.ipynb) | [↑ PostTraining](README.md) | [PT-09 RLOO (REINFORCE Leave-One-Out) →](PT_09_rloo_from_scratch_toy_env.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb,pt08-c00,markdown,fr,56f47b744f40fd55,"**Navigation** : [Version C#](PT_08_grpo_from_scratch_toy_env-CSharp.ipynb) | [← PT-07 Détecter le reward hacking](PT_07_rewardspy_reward_hacking.ipynb) | [↑ PostTraining](README.md) | [PT-09 RLOO (REINFORCE Leave-One-Out) →](PT_09_rloo_from_scratch_toy_env.ipynb)
 
 ***
 
@@ -3706,7 +3706,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb,pt08-
 
 **Série** : Post-Training SOTA 2024-2  
 **Durée indicative** : 5 minutes CPU ; PyTorch, NumPy, Matplotlib et z3-solver requis.  
-**Prérequis** : [PT-04 — GRPO réel (Qwen3.5-0.8B)](PT_04_grpo.ipynb), bases du policy gradient  
+**Prérequis** : [PT-04 — GRPO sur LLM](PT_04_grpo.ipynb), bases du policy gradient  
 **Objectif** : comprendre la **mécanique** du Group Relative Policy Optimization en l'exécutant
 réellement (pas en simulation), sur un environnement dont la récompense est vérifiée par un **vrai
 solveur SMT (z3)**, et le comparer à PPO.
@@ -3722,7 +3722,7 @@ solveur SMT (z3)**, et le comparer à PPO.
 > sur CPU. La valeur pédagogique est dans **trois idées** que les courbes rendent visibles :
 > 1. le **group-relative advantage** (comparer les completions *entre elles*, pas à un critique appris) ;
 > 2. l'**élimination du critic** (GRPO n'a pas de value network — c'est tout l'intérêt mémoire ; épargne mesurée : **15 297** paramètres, cf cellule §3) ;
-> 3. l'**écart PPO ↔ GRPO** (même clipped objective, mais un baseline empirique vs un baseline appris ; valeurs mesurées dans cette exécution, sans classement universel).",,,,,,,,40d92ae685d8eeb3,,,,,,,,,,,,,,,
+> 3. l'**écart PPO ↔ GRPO** (même clipped objective, mais un baseline empirique vs un baseline appris ; valeurs mesurées dans cette exécution, sans classement universel).",,,,,,,,56f47b744f40fd55,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env.ipynb,pt08-c01,markdown,fr,0ef33aeed5ef0334,"## 1. Le fil rouge : pourquoi GRPO a supprimé le critic
 
 Le **policy gradient** classique (REINFORCE) optimise une politique $\pi_\theta(a \mid s)$ en
@@ -4485,7 +4485,7 @@ PT-09 a déroulé **RLOO** — la **seconde** baseline sans critic — en regard
 
 Les deux notebooks (PT-08 GRPO + PT-09 RLOO) forment la paire pédagogique des **baselines empiriques sans value network** du post-training moderne.
 ",,,,,,,,5786ba372db25f9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,1663996a,markdown,fr,ff3cb68ea6fd020c,"[← PT-09 RLOO (REINFORCE Leave-One-Out)](PT_09_rloo_from_scratch_toy_env.ipynb) | [↑ PostTraining](README.md) | [PT-11a GRPO + RLVR sur Qwen3.5-0.8B →](PT_11a_grpo_rlvr.ipynb) | [Jumeau C#](PT_10_gae_from_scratch_toy_env-CSharp.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,1663996a,markdown,fr,8217f53e938218a6,"[← PT-09 RLOO (REINFORCE Leave-One-Out)](PT_09_rloo_from_scratch_toy_env.ipynb) | [↑ PostTraining](README.md) | [PT-11a GRPO + RLVR sur un vrai LLM →](PT_11a_grpo_rlvr.ipynb) | [Jumeau C#](PT_10_gae_from_scratch_toy_env-CSharp.ipynb)
 
 ***
 
@@ -4505,7 +4505,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,166399
 
 **Continuité de la série** : PT-04 (GRPO via `trl`) → PT-08 (GRPO from-scratch) → PT-09 (RLOO from-scratch, leave-one-out) → **PT-10 (GAE from-scratch, mini-critic)**. On reste sur CPU, MLP ~8.7k params (actor+critic), toy env vérifiable (RLVR).
 
-**Pré-requis** : PT-08, PT-09 (même toy env).",,,,,,,,ff3cb68ea6fd020c,,,,,,,,,,,,,,,
+**Pré-requis** : PT-08, PT-09 (même toy env).",,,,,,,,8217f53e938218a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,eab4f355,code,fr,9fd610690bd4c293,"# Imports et reproductibilité
 import numpy as np
 import torch
@@ -6739,11 +6739,11 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb,19301
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb,50ccc173,markdown,fr,c86f79fa78592c93,"L'entraînement des trois méthodes (REINFORCE, RLOO, GRPO) sur CPU prend environ 15 secondes au total. Les résultats montrent que REINFORCE avec baseline batch atteint une récompense finale de 0,688, RLOO avec baseline leave-one-out obtient 0,715, et GRPO avec baseline de groupe normalisée atteint 0,875, et le classement observé contredit l'intuition « non biaisé donc meilleur » : les deux estimateurs à avantage non biaisé (REINFORCE à baseline batch, RLOO leave-one-out) finissent en dessous de GRPO, dont l'avantage inclut $r_i$ dans la moyenne de groupe. GRPO ne gagne pas par ce biais mais par la normalisation par l'écart-type du groupe, un choix de passage à l'échelle (scaling) du gradient et non d'estimation — cf. l'interprétation ci-dessous.",,,,,,,,c86f79fa78592c93,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb,2262d9e3,markdown,fr,8960ba66bac8ce43,"Les courbes d'apprentissage superposées illustrent la progression des récompenses pour les trois méthodes. On observe que RLOO et GRPO convergent plus rapidement et vers des valeurs plus élevées que REINFORCE, démontrant l'efficacité des baselines leave-one-out et de groupe pour stabiliser et accélérer l'apprentissage par renforcement.",,,,,,,,8960ba66bac8ce43,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb,d7a0cd80,markdown,fr,71d73898049f3c50,"L'analyse du budget paramétrique révèle que l'acteur (policy) compte 1416 paramètres. L'économie de RLOO et GRPO par rapport à une approche type PPO avec critique est estimée à environ 1185 paramètres (46% de réduction), au prix d'un surcoût de 7 évaluations par prompt par rapport à REINFORCE (avec G=8). Ce trade-off illustre le compromis classique entre complexité du modèle et coût computationnel.",,,,,,,,71d73898049f3c50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,34e377ec,markdown,fr,ea542043c39ddb88,"[← PT-11a GRPO + RLVR sur Qwen3.5-0.8B](PT_11a_grpo_rlvr.ipynb) | [↑ PostTraining](README.md) | [PT-11c RLVR sur Qwen3-1.7B/2B →](PT_11c_rlvr_model_scale.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,34e377ec,markdown,fr,728db86987bccdc8,"[← PT-11a GRPO + RLVR sur un vrai LLM](PT_11a_grpo_rlvr.ipynb) | [↑ PostTraining](README.md) | [PT-11c RLVR à plus grande échelle →](PT_11c_rlvr_model_scale.ipynb)
 
 ***
 
-# PT-11b — RLVR sur VRAI LLM (Qwen3.5-0.8B) + rewardspy.watch ONLINE + Z3 Tier-1 verifier
+# PT-11b — RLVR sur VRAI LLM + rewardspy.watch ONLINE + Z3 Tier-1 verifier
 
 Ce carnet montre un pipeline RLVR exécuté sur Qwen3.5-0.8B avec QLoRA 4-bit, des récompenses vérifiables par SymPy et un suivi en ligne du reward hacking. Il examine aussi la convergence et les cas où ce petit modèle ou ce type de récompense ne convient pas. Ce carnet prolonge le parcours Post-Training par une mise en œuvre du RLVR sur un vrai LLM, dans la continuité du [PT-05 pédagogique](PT_05_rlvr_verifiable_rewards.ipynb) ; la [carte de la série](README.md) situe les autres étapes.
 
@@ -6771,7 +6771,7 @@ GRPO + reward vérifiable à des étudiants ; (3) POC avant de scaler sur
 hacking avec `rewardspy.watch_trl` ONLINE.
 
 **Cas où ce notebook ne s'applique pas** : (1) raisonnement math/code
-profond (préférer GRPO DeepSeek-Math, voir PT-04) ; (2) très grands
+profond (le patron GRPO est vu dans PT-04) ; (2) très grands
 modèles > 7B (utiliser `axolotl` avec multi-GPU) ; (3) adaptation
 online continue (préférer PPO/RLHF) ; (4) tasks avec reward subjectif
 (style, factualité ouverte — DPO/FT-04 préférable) ; (5) datasets
@@ -6790,7 +6790,7 @@ pas la capacité de la carte : le même run tient donc sur une carte de
 8 Go. Le pourcentage, lui, ne vaut que rapporté au total **de la machine
 qui a mesuré** — c'est ce que la cellule de training imprime désormais
 (`total_memory` lu sur le périphérique, cf #23026).
-",,,,,,,,ea542043c39ddb88,,,,,,,,,,,,,,,
+",,,,,,,,728db86987bccdc8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,a946312d,markdown,fr,d92b7ceb1f5732b3,"## 1. Env probe — GPU, libs, versions
 
 Avant tout : verifier l'environnement. PT-11b est un grain **DEEP** PostTraining, il necessite
@@ -7285,7 +7285,7 @@ et la longueur, puis comparer visuellement les courbes de reward.
 - **Étape 2 :** comparer en lançant 2 trainings de 50 steps et en plotant les 2 courbes
 - **Indice :** le reward heuristique est BROUILLARD, le reward verificateur est EXACT — la différence est pédagogique
 ",,,,,,,,33b881d90a88475d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,029fa02d,markdown,fr,1bcc13d317f3a596,"***
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,029fa02d,markdown,fr,909624904e58eb9a,"***
 
 ## Bilan — RLVR sur vrai LLM : de la promesse théorique au pipeline executable
 
@@ -7336,7 +7336,7 @@ du run). Trois observations honnêtes :
    d'incidents #10956/#10961 (DM p > 0.05 sur récompense triviale).
 
 **Branchement cross-série** :
-- **PostTraining interne** : PT-04 (GRPO DeepSeek-Math, théorique)
+- **PostTraining interne** : PT-04 (GRPO sur LLM)
   → **PT-11b (RLVR POC)** → PT-12 (SAE 2B interprétation)
 - **FineTuning** : FT-04 (DPO) — alternative quand le verifier
   formel n'est pas disponible
@@ -7346,7 +7346,7 @@ du run). Trois observations honnêtes :
 **Note prospective** : la prochaine itération (PT-13 ?) devrait
 inclure un **held-out set externe** (MATH, GSM8K test split) pour
 transformer la POC en résultat publiable.
-",,,,,,,,1bcc13d317f3a596,,,,,,,,,,,,,,,
+",,,,,,,,909624904e58eb9a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb,0ef325de,markdown,fr,85c16ef1d70c5ec4,"## 13. Transition vers PT-12 — Sparse Autoencoder + 2B post-entraine
 
 PT-12 (futur, lane ai-01 GPU 2) transpose le pipeline PT-11b sur un modèle 2B post-entraine
@@ -7371,11 +7371,11 @@ C'est le **pont vers l'interprétabilité mécaniste** (Anthropic
 triplet (verifier + détecteur + SAE) forme une **stack
 d'évaluation RLVR complète**.
 ",,,,,,,,85c16ef1d70c5ec4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,e02ac28f,markdown,fr,412e9e0799c68729,"[← PT-11c RLVR sur Qwen3-1.7B/2B](PT_11c_rlvr_model_scale.ipynb) | [↑ PostTraining](README.md) | [PT-12 Crédit différé multi-step →](PT_12_multistep_delayed_credit.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,e02ac28f,markdown,fr,576464a6fcae54db,"[← PT-11c RLVR à plus grande échelle](PT_11c_rlvr_model_scale.ipynb) | [↑ PostTraining](README.md) | [PT-12 Crédit différé multi-step →](PT_12_multistep_delayed_credit.ipynb)
 
 ***
 
-# PT-11d — RLVR multi-seed sur Qwen3.5-0.8B
+# PT-11d — RLVR multi-seed
 
 **Contrat initial** : 4 seeds × 100 steps (corps #5105 ICT-25 InoculationRL, mandat user 2026-07-03).
 **Exécution effective commited** : 2 seeds × 20 steps (seeds [0, 42]) sur RTX 3070 8GB — budget GPU compatible mono-GPU laptop (cf. cell 1 §1.1 pour la justification). Le carnet documente explicitement le compromis ; la run 4 seeds × 100 steps est l'objectif de **PT-12** (GPU adequat, RTX 4090 ou A100).
@@ -7410,7 +7410,7 @@ model). Modification : la cellule de training devient une boucle sur
 symetriques et rendent des `dm_stat` bit-identiques pour `e` et `-e`).
 L'intra-seed DM (premier 20% vs dernier 20% de steps par seed) est ajoute
 comme decideur — le DM-vs-null baseline reste affiche comme info secondaire.
-",,,,,,,,412e9e0799c68729,,,,,,,,,,,,,,,
+",,,,,,,,576464a6fcae54db,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,49607ee2,markdown,fr,cd554237816b0c62,"## 1. Env probe — GPU, libs, versions
 
 
@@ -8889,7 +8889,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,f32f2c4a,code,f
     return None
 
 print(""Exercice a completer : comparer heuristique vs verifier sur training reel"")",,,,,,,,653dd30f20b11e4d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,2f3d8e79,markdown,fr,b9d7525890ddee41,"***
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,2f3d8e79,markdown,fr,950eb9b8a8304b43,"***
 
 ## Bilan — RLVR multi-seed : mécanisme reproductible, NO BEATS sur l'amélioration
 
@@ -8901,7 +8901,9 @@ honnête** (100 steps insuffisant pour trancher avec 1 seed).
 PT-11d (ce notebook) ferme le verdict en lançant **4 seeds × 100 steps** et en
 appliquant la conjonction **edge ≥ 2σ cross-seed ET intra-seed DM p<0.05
 `loss_fn='linear'` ET delta > 0**. Issue : **verdict = `MECANISME_REPRO`** —
-edge cross-seed = 11.25σ (×5,6 la barre), mais l'intra-seed DM (premier 20% vs
+edge cross-seed = 11.25σ sur le jeu mixte à 20 points et **14.14σ** sur le jeu
+uniforme à 100 pas (×5,6 et ×7,1 la barre de 2σ : deux portées d'un même
+mécanisme, cf. §12.ter), mais l'intra-seed DM (premier 20% vs
 dernier 20% de steps par seed) ne détecte **aucune amélioration significative**
 sur les courbes de reward (visibles sur `pt11b_reward_curves.png` : 4 courbes
 plates, dents de scie 0.0–0.6 sans tendance). Le harness multi-seed fonctionne
@@ -8938,100 +8940,100 @@ pour une série et son exact opposé — il ne discrimine rien sur le signe du
 signal. `linear` préserve le signe, donc il dit si le modèle est réellement
 **mieux** que la baseline, pas seulement **différent**.
 
-*L'intra-seed est désormais exécutable sur un jeu uniforme `logging_steps=1` — cf. §12.ter : pas d'amélioration mesurée (`intra_delta` −0.0137, p_median 0.362, 3/4 baissent).*",,,,,,,,b9d7525890ddee41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,2beaa746,markdown,fr,fea27b00babc4641,"### Lecture : trois mesures indépendantes convergent — GRPO ne crée pas la qualité
+*L'intra-seed est désormais exécutable sur un jeu uniforme `logging_steps=1` — cf. §12.ter : pas d'amélioration mesurée (`intra_delta` −0.0137, p_median 0.362, 3/4 baissent).*",,,,,,,,950eb9b8a8304b43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,2beaa746,markdown,fr,98de085dd5bd5b1d,"### Lecture : notre mesure locale, et deux mesures externes rapportées qui vont dans le même sens
 
-Notre verdict local `MECANISME_REPRO` (edge cross-seed = 11.25σ, intra-seed
-DM non significatif, `61 à 65 %` des groupes ex æquo → gradient quasi-nul sur G=8)
-est corroboré par **trois mesures indépendantes** rapportées par JohnEnev
-dans la série Substack ""modern-llm"" :
+Le verdict du carnet est `MECANISME_REPRO`, mais il porte sur **deux jeux de
+portée différente**, et les confondre ferait dire au carnet plus qu'il ne mesure :
 
-| Mesure | Local (notre PT-11d) | JohnEnev Part 3 V2 (rapporté) | JohnEnev Part 4 V3 (rapporté) |
+| Jeu | Graines × pas | Cellule | Edge cross-seed | Décideur intra-graines |
+|---|---|---|---|---|
+| Clone CPU-safe (§9.bis) | 2 × 20 | `3e1072db` | **11.25σ** | non exécutable (aucune graine à 22 points) |
+| Protocole du carnet (§12.ter) | 4 × 100 | `f3c47f79` | **14.14σ** | `p_median = 0.362`, `delta = -0.0137`, 3 graines sur 4 en baisse |
+
+Le premier jeu établit un **mécanisme reproductible** ; la cellule de verdict
+dit elle-même qu'il ne tranche pas une amélioration. Le second est le protocole
+annoncé par le titre du carnet, et il tranche : **pas d'amélioration**.
+
+### Deux mesures externes rapportées, et ce qu'elles valent ici
+
+Une série Substack (« modern-llm », parties 3 et 4) rapporte deux autres corpus
+d'entraînement GRPO :
+
+| Mesure | Local (ce carnet) | Partie 3 (rapporté) | Partie 4 (rapporté) |
 |---|---|---|---|
-| Modèle | Qwen3.5-0.8B | V2 (315M, après SFT) | V3 (672M, après SFT) |
-| Tâche | RLVR GSM8K (10 problèmes) | QA post-SFT (open-ended) | QA post-SFT |
-| Perplexité wikitext | (non mesurée) | **46.81 → 71.06** post-GRPO | **22.30 → 32.11** (SFT) → **33.65** (post-GRPO) |
-| Score benchmark | edge 11.25σ, intra-seed n.s. | **−4/6 accuracy** sur 6 benchmarks | GSM8K ~0 (le modèle ne résout aucun problème) |
-| Configuration GRPO | `num_generations=8`, `lr=5e-6` | G=16, lr ~1e-5 (rapporté) | G=16, ~26.7h sur 2×B200 |
+| Modèle | Qwen3.5-0.8B | 315M, après SFT | 672M, après SFT |
+| Tâche | RLVR GSM8K, 10 problèmes | questions-réponses ouvertes | idem |
+| Perplexité wikitext | non mesurée ici | 46.81 → 71.06 après GRPO | 22.30 → 32.11 après SFT, puis 33.65 après GRPO |
+| Score de référence | edge 14.14σ, pas d'amélioration intra-graines | −4 sur 6 benchmarks | GSM8K proche de 0 |
+| Configuration | `num_generations=8`, `lr=5e-6` | G=16, lr de l'ordre de 1e-5 | G=16, environ 26.7 h sur 2×B200 |
 
-**Trois mesures, trois tailles (0,8B / 315M / 672M), trois pools de tâches**
-(GSM8K, QA, GSM8K), trois GPU (RTX 3070 / RTX 4090 / 2×B200) — toutes
-convergent vers **« GRPO n'améliore pas (et dégrade parfois) la qualité
-générale »**.
+**Ce que ces deux colonnes sont, et ce qu'elles ne sont pas.** Elles sont
+**rapportées** : elles n'ont pas été re-mesurées ici, et leur source n'a pas de
+copie au gisement bibliographique partagé — elle n'a donc pas été relue depuis
+une copie archivée, contrairement à la règle que ce dépôt s'applique pour toute
+attribution. Elles ne sont pas non plus **indépendantes l'une de l'autre** :
+même auteur, même série, même famille de pipeline. Ce sont deux points d'un
+même travail, pas deux travaux ; les trois lignes de ce tableau ne sont donc
+pas « trois mesures indépendantes ».
 
-### Pourquoi ce n'est pas un effet de notre configuration sous-optimale
+Ce qu'elles apportent malgré cela : un auteur qui a utilisé G=16 — la
+configuration que la cellule de configuration de ce carnet présente comme le
+levier direct —, sur des modèles plus gros et avec beaucoup plus de calcul,
+observe lui aussi une dégradation de perplexité après GRPO. C'est un
+**faisceau d'indices convergents**, pas une réplication : la configuration
+externe n'a pas été rejouée sur notre modèle.
 
-L'argument « c'est juste qu'on a mal configuré G=2 » est réfuté par les
-**deux mesures externes** : JohnEnev a utilisé G=16 sur ses V2/V3 (la
-configuration que notre cellule 32 cite comme « levier direct »), 100×
-plus de compute que nous, sur des modèles 1,5× à 3× plus gros — et il
-observe la même **dégradation de perplexité** post-GRPO.
-
-La structure du problème est **plus profonde** que le choix de G ou de LR.
-L'auteur la formule ainsi (Part 3, verbatim) :
+La formulation qui structure le mieux ces observations est celle de l'auteur,
+citée telle quelle :
 
 > « *RL ne peut amplifier que ce que le modèle fait déjà parfois, pas créer
 > ce qu'il ne fait jamais.* »
 
-Sur GSM8K à 0,8B : le modèle **ne résout jamais** un problème de train
-(p(1)≈0,17, reward max = 1,0 atteint rarement) → GRPO ne peut pas
-amplifier un signal qui n'existe pas. Sur V3 (672M) : le modèle SFT a
-**ppl 32,11** sur wikitext, mais GRPO le fait passer à **33,65** — il
-*dégrade* ce qui marchait déjà.
+Sur GSM8K à 0,8B, le modèle résout rarement un problème d'entraînement
+(`p(1) ≈ 0,17`, récompense maximale 1,0 atteinte rarement) : GRPO ne peut pas
+amplifier un signal qui n'existe presque pas. Sur le modèle de 672M de la
+source externe, le SFT avait déjà installé la capacité — et le GRPO la dégrade
+au lieu de l'étendre.
 
-### Convergence empirique : trois sources, un signal
+### Ce que cette lecture ne dit PAS
 
-Ce triplet est la **convergence la plus forte** de toute cette PR. Trois
-chercheurs (nous + JohnEnev), trois époques (2026-08), trois pipelines RL,
-**un même verdict** : GRPO ne crée pas la qualité, il l'amplifie ou la
-dégrade. C'est la raison pour laquelle **PT-12 ne monte pas à 2B pour
-GRPO seul** mais combine SFT solide + GRPO court + SAE pour interpréter
-les activations.
+- Ce n'est pas « l'entraînement par RL est inutile en général ». Le cas
+  fréquemment cité de DeepSeek-R1, à une tout autre échelle de paramètres et de
+  calcul, montre l'inverse. **Un seuil de taille entre 7B et 13B circule comme
+  hypothèse ; ce carnet ne le mesure pas** et ne peut donc pas le poser comme
+  résultat : il ne fournit qu'un point à 0,8B, et la source externe deux points
+  entre 315M et 672M, tous du même côté de la frontière supposée.
+- Ce n'est pas « le SFT suffit toujours ». C'est plus étroit : dans ce que ce
+  carnet mesure, le RL n'ajoute rien que le SFT n'ait déjà partiellement
+  installé.
 
-### Ce que cette convergence ne dit PAS
+Conséquence opérationnelle, la seule que ce carnet autorise : **investir dans
+le SFT d'abord, et n'ajouter le RL que si le SFT a déjà installé la capacité
+visée.**
+",,,,,,,,98de085dd5bd5b1d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,d6c0bcea,markdown,fr,7f08660f5e039b1a,"## 14. Transition vers PT-12 — encodeur creux et modèle 2B post-entraîné
 
-- Ce n'est pas « RL post-training est inutile en général » : sur des
-  modèles 70B+ avec des compute massifs (DeepSeek-R1, ~$300k), GRPO
-  crée bien de la capacité. Le plafond semble être autour de 7B-13B
-  *en dessous duquel* le signal GRPO ne passe pas sans SFT massif en
-  amont.
-- Ce n'est pas « SFT suffit toujours » — c'est « SFT est *nécessaire*
-  et le RL ne crée rien au-delà de ce que SFT a déjà partiellement
-  installé ».
+PT-11d conclut la **tranche 0,8B du post-entraînement**. PT-12 étend à
+**2B paramètres** avec deux changements :
 
-Le takeaway opérationnel pour PT-13 et au-delà : **investir dans le SFT
-d'abord, RL ensuite si le SFT a déjà installé la capacité visée**.",,,,,,,,fea27b00babc4641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb,d6c0bcea,markdown,fr,5be9c43dae45cac1,"## 14. Transition vers PT-12 — Sparse Autoencoder + 2B post-entraine
+1. **Encodeur creux (SAE)** sur les activations intermédiaires, pour
+   interpréter les caractéristiques que le GRPO modifie. Référence :
+   *Towards Monosemanticity* (Anthropic, 2024).
+2. **Curriculum** : du facile au difficile (GSM8K primaire → MATH lycée).
 
+**Pourquoi 2B et pas 0,8B**
+- **Capacité** : environ 2,5 fois plus de paramètres pour absorber le signal
+  RLVR.
+- **Mémoire** : environ 3 Go en QLoRA 4 bits, contre 0,5 Go à 0,8B — tient sur
+  une carte de 24 Go.
 
-
-PT-12 (futur, lane `myia-ai-01:CoursIA` GPU 2 RTX 4090 24 Go) : Qwen3.5-2B 
-post-entraine, lu par les SAE d'XAI. Voir issue #10289 étape 2 + `cluster-agents.md` 
-pour le slot GPU 2 dont l'occupation 24/7 est déjà une règle. Voir aussi `See #5105` 
-et `See #7396` (panneau cross-echelle ICT) pour le contexte SAE.
-
-### 14. Transition vers PT-12 — Sparse Autoencoder + 2B post-training
-
-PT-11d conclut la **tranche 0.8B post-training**. PT-12 (à venir)
-étend à **2B params** avec deux innovations :
-
-1. **Sparse Autoencoder (SAE)** sur les activations intermédiaires
-   (référence : Anthropic 2024 Towards Monosemanticity).
-   But : interpréter les features que GRPO modifie.
-2. **Curriculum learning** : du facile au difficile (GSM8K 8
-   primaire → MATH niveau lycée).
-
-**Pourquoi 2B et pas 0.8B** :
-- **Capacité** : 2B a ~2.5× plus de paramètres pour absorber le
-  signal RLVR.
-- **Puissance de calcul** : VRAM nécessaire ~3GB en QLoRA 4-bit
-  (vs 0.5GB pour 0.8B). Sur RTX 3090 24GB OK.
-
-**Note sur la falsifiabilité** : PT-12 hérite du protocole
-**4 seeds × 100 steps** recommandé par #5105 ICT-25 InoculationRL
-pour permettre un **vrai verdict BEATS/NO BEATS** (vs PT-11d
-qui reste sur MECANISME_REPRO).
-",,,,,,,,5be9c43dae45cac1,,,,,,,,,,,,,,,
+**Note sur la falsifiabilité** : PT-12 reprend le protocole **4 graines × 100
+pas** déjà exécuté ici en §12.ter, qui est le seuil à partir duquel un verdict
+BEATS / NO BEATS devient calculable. Ce carnet s'arrête à `MECANISME_REPRO` sur
+son jeu 2×20 et conclut « pas d'amélioration » sur son jeu 4×100 : PT-12 doit
+viser le second, et rejouer une configuration, pas seulement une graine de plus.
+",,,,,,,,7f08660f5e039b1a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_06_eval_comparative.ipynb,9f3c1a7e,markdown,fr,e353eed60fe58607,"### Lecture du tableau — aucun etage ne domine
 
 Les cinq colonnes ne designent pas un classement unique, mais un **vecteur
@@ -9063,14 +9065,14 @@ absolues ne s'invoquent pas comme un resultat.",,,,,,,,e353eed60fe58607,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env.ipynb,40747ac7,markdown,fr,5ab405c661074325,"## Pour aller plus loin — le même entraînement sans critic, sur le vrai LLM
 
 **Étape suivante** — [PT-04 — GRPO avec `trl`, à la main](PT_04_grpo.ipynb) : le vrai `trl.GRPOTrainer` (`num_generations: 4` : le $G$ de ce toy dans son rôle de groupe de complétions par prompt, passé de $8$ en toy à $4$ à l'échelle ; run borné à 3 steps), cellule par cellule. Puis [PT-11a — GRPO réel sur Qwen3.5-0.8B](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit, reward Z3, 800 récompenses (moyenne globale 0.1263, max 1.0000). Pour la voie avec critic que ce notebook a tenue à distance : [PT-10 — GAE](PT_10_gae_from_scratch_toy_env.ipynb) ; pour la baseline empirique jumelle : [PT-08 — GRPO from scratch](PT_08_grpo_from_scratch_toy_env.ipynb).",,,,,,,,5ab405c661074325,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,414ab800,markdown,fr,f3c7b1bab1094b34,"## Pour aller plus loin — les étages réels du transfert
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env.ipynb,414ab800,markdown,fr,10156bdaef904a6a,"## Pour aller plus loin — les étages réels du transfert
 
 Ce toy mesure le critic **à 8 713 paramètres** ; les étages réels de la série sont :
 
 - [PT-04 — GRPO avec `trl`, à la main](PT_04_grpo.ipynb) : le vrai `GRPOTrainer` (`num_generations: 4`, run de démonstration borné à `max_steps: 3`) — implémentation commentée, l'exécution y est conditionnelle (`LOAD_MODEL_AND_TRAIN`).
-- [PT-11a — GRPO réel sur Qwen3.5-0.8B](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit (540 672 paramètres entraînables sur 752 933 696), reward Z3, 800 récompenses, moyenne globale 0.1263, max 1.0000.
+- [PT-11a — GRPO + RLVR sur un vrai LLM](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit (540 672 paramètres entraînables sur 752 933 696), reward Z3, 800 récompenses, moyenne globale 0.1263, max 1.0000.
 
-Précision d'honnêteté sur le bilan du §9 : le « banc valide PT-12 » y est le banc multi-step **toy** de la série (torch + z3, from-scratch) — valide parmi les toys, pas un étage LLM. Aucun notebook de la série n'exécute encore GAE sur un LLM réel : le verdict « aucun gain significatif détecté à 1-step » reste un verdict de toy, et le surcoût du critic à l'échelle LLM (ce que DeepSeek R1 a arbitré) n'est pas mesuré ici.",,,,,,,,f3c7b1bab1094b34,,,,,,,,,,,,,,,
+Précision d'honnêteté sur le bilan du §9 : le « banc valide PT-12 » y est le banc multi-step **toy** de la série (torch + z3, from-scratch) — valide parmi les toys, pas un étage LLM. Aucun notebook de la série n'exécute encore GAE sur un LLM réel : le verdict « aucun gain significatif détecté à 1-step » reste un verdict de toy, et le surcoût du critic à l'échelle LLM (ce que DeepSeek R1 a arbitré) n'est pas mesuré ici.",,,,,,,,10156bdaef904a6a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_12_multistep_delayed_credit.ipynb,80db75ca,markdown,fr,cfdaf0271bdc7667,"### Lecture du résultat : la vérification Z3
 
 La cellule précédente imprime `succès terminaux vérifiés par Z3 : 100/100 (accord fast-path : 100/100)`. Deux conclusions s'en tirent.
@@ -11419,7 +11421,7 @@ RLOO estime la baseline sans la réponse évaluée. GRPO centre et normalise les
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_09_rloo_from_scratch_toy_env-CSharp.ipynb,40747ac7,markdown,fr,e583d52de1b21d8e,"## Pour aller plus loin — le même entraînement sans critic, sur le vrai LLM
 
 **Étape suivante** — [PT-04 — GRPO avec `trl`, à la main](PT_04_grpo.ipynb) : le vrai `trl.GRPOTrainer` (`num_generations: 4` : le $G$ de ce toy dans son rôle de groupe de complétions par prompt, passé de $8$ en toy à $4$ à l'échelle ; run borné à 3 steps), cellule par cellule. Puis [PT-11a — GRPO réel sur Qwen3.5-0.8B](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit, reward Z3, 800 récompenses (moyenne globale 0.1263, max 1.0000). Pour la voie avec critic que ce notebook a tenue à distance : [PT-10 — GAE](PT_10_gae_from_scratch_toy_env-CSharp.ipynb) ; pour la baseline empirique jumelle : [PT-08 — GRPO from scratch](PT_08_grpo_from_scratch_toy_env.ipynb).",,,,,,,,e583d52de1b21d8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb,1663996a,markdown,fr,63c568ade930e3df,"[← PT-09 RLOO (REINFORCE Leave-One-Out)](PT_09_rloo_from_scratch_toy_env-CSharp.ipynb) | [↑ PostTraining](README.md) | [PT-11a GRPO + RLVR sur Qwen3.5-0.8B →](PT_11a_grpo_rlvr.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb,1663996a,markdown,fr,7abe53ae44ccebc1,"[← PT-09 RLOO (REINFORCE Leave-One-Out)](PT_09_rloo_from_scratch_toy_env-CSharp.ipynb) | [↑ PostTraining](README.md) | [PT-11a GRPO + RLVR sur un vrai LLM →](PT_11a_grpo_rlvr.ipynb)
 
 **Jumeau** · [Python](PT_10_gae_from_scratch_toy_env.ipynb)
 ***
@@ -11443,7 +11445,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb
 **Pré-requis** : PT-08, PT-09 (même toy env).
 
 **Prérequis C#** · .NET Interactive, TorchSharp CPU, Z3 4.12.2. La configuration Linux figure dans le README.
-**Durée pédagogique** · 45 min.",,,,,,,,63c568ade930e3df,,,,,,,,,,,,,,,
+**Durée pédagogique** · 45 min.",,,,,,,,7abe53ae44ccebc1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb,eab4f355,code,fr,082cd6bccd12d80f,"#r ""nuget: TorchSharp-cpu, 0.107.0""
 #r ""nuget: Microsoft.Z3, 4.12.2""
 using System;
@@ -11970,22 +11972,22 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb
 // Faire varier la qualité de V(s) avec un bruit contrôlé et mesurer la variance inter-graines.
 Dictionary<int, (double Batch, double Gae)> variancesExercice = null;
 Console.WriteLine(""Exercice 3 à compléter : variances à politique et trajectoires fixées."");",,,,,,,,3c36d2528169d7f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb,414ab800,markdown,fr,77e58b5c226093b9,"## Pour aller plus loin — les étages réels du transfert
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_10_gae_from_scratch_toy_env-CSharp.ipynb,414ab800,markdown,fr,0fc768e61fad4da2,"## Pour aller plus loin — les étages réels du transfert
 
 Ce banc utilise **8 648 paramètres pour l’acteur et 65 pour la tête de valeur**, soit 8 713 paramètres au total ; les étages réels de la série sont :
 
 - [PT-04 — GRPO avec `trl`, à la main](PT_04_grpo.ipynb) : le vrai `GRPOTrainer` (`num_generations: 4`, run de démonstration borné à `max_steps: 3`) — implémentation commentée, l'exécution y est conditionnelle (`LOAD_MODEL_AND_TRAIN`).
-- [PT-11a — GRPO réel sur Qwen3.5-0.8B](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit (540 672 paramètres entraînables sur 752 933 696), reward Z3, 800 récompenses, moyenne globale 0.1263, max 1.0000.
+- [PT-11a — GRPO + RLVR sur un vrai LLM](PT_11a_grpo_rlvr.ipynb) : la boucle complète **exécutée** — QLoRA 4-bit (540 672 paramètres entraînables sur 752 933 696), reward Z3, 800 récompenses, moyenne globale 0.1263, max 1.0000.
 
-Précision d'honnêteté sur le bilan du §9 : le « banc valide PT-12 » y est le banc multi-step **toy** de la série (torch + z3, from-scratch) — valide parmi les toys, pas un étage LLM. Aucun notebook de la série n'exécute encore GAE sur un LLM réel : le bilan en une étape décrit ce banc, et le surcoût du critic à l'échelle LLM (ce que DeepSeek R1 a arbitré) n'est pas mesuré ici.",,,,,,,,77e58b5c226093b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,251578b1,markdown,fr,8911f82ccda1bea1,"[← PT-10 GAE from scratch](PT_10_gae_from_scratch_toy_env.ipynb) | [↑ PostTraining](README.md) | [PT-11b RLVR sur VRAI LLM (Qwen3.5-0.8B) →](PT_11b_grpo_rlvr_on_verifiers.ipynb)
+Précision d'honnêteté sur le bilan du §9 : le « banc valide PT-12 » y est le banc multi-step **toy** de la série (torch + z3, from-scratch) — valide parmi les toys, pas un étage LLM. Aucun notebook de la série n'exécute encore GAE sur un LLM réel : le bilan en une étape décrit ce banc, et le surcoût du critic à l'échelle LLM (ce que DeepSeek R1 a arbitré) n'est pas mesuré ici.",,,,,,,,0fc768e61fad4da2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,251578b1,markdown,fr,2d3a35cceedc43d9,"[← PT-10 GAE from scratch](PT_10_gae_from_scratch_toy_env.ipynb) | [↑ PostTraining](README.md) | [PT-11b RLVR sur VRAI LLM →](PT_11b_grpo_rlvr_on_verifiers.ipynb)
 
 ***
 
-# PT-11a — GRPO + RLVR sur Qwen3.5-0.8B : la série PostTraining quitte le toy env
+# PT-11a — GRPO + RLVR sur un vrai LLM : la série PostTraining quitte le toy env
 
 **Serie** : Post-Training SOTA 2024-2
-**Prérequis** : [PT-04 — GRPO théorique (Deepseek-R1)](PT_04_grpo.ipynb), [PT-05 — RLVR](PT_05_rlvr_verifiable_rewards.ipynb), [PT-08 — GRPO from scratch](PT_08_grpo_from_scratch_toy_env.ipynb)
+**Prérequis** : [PT-04 — GRPO sur LLM](PT_04_grpo.ipynb), [PT-05 — RLVR](PT_05_rlvr_verifiable_rewards.ipynb), [PT-08 — GRPO from scratch](PT_08_grpo_from_scratch_toy_env.ipynb)
 **Objectif** : exécuter un **vrai** entraînement GRPO sur un **vrai LLM** (Qwen3.5-0.8B en QLoRA 4-bit) avec une **récompense vérifiable** (solveur Z3 sur un CSP arithmétique) et une **instrumentation en ligne** de la récompense (rewardspy), en sortie du toy env MLP des notebooks PT-08/09/10.
 
 > **Pourquoi ce notebook existe** : les notebooks PT-08 (GRPO), PT-09 (RLOO) et PT-10 (GAE) démontrent
@@ -12000,11 +12002,13 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,251578b1,markdown,fr
 > de l'audit *offline* post-hoc). C'est l'application du Prong B de la règle SOTA : le vrai moteur, sur
 > un problème qui l'exerce réellement.
 >
-> **Tier-1, vérifiable, reproductible sur GPU consommateur** : Qwen3.5-0.8B en QLoRA 4-bit tient en
-> ~0,8 Go de VRAM (testé sur RTX 3070 8 Go, marge ×10). Le vérificateur Z3 arbitre chaque complétion en ~0,4 ms/appel (chemin complet avec gate
-> solveur — cible Tier-1 < 1 ms, mesuré au §3).
-> L'entraînement complet (~100 pas) prend ~15 min. Aucun cluster H100 nécessaire.
-",,,,,,,,8911f82ccda1bea1,,,,,,,,,,,,,,,
+> **Tier-1, vérifiable, reproductible sur GPU consommateur** : Qwen3.5-0.8B en QLoRA 4-bit occupe une
+> **empreinte estimée** de ~0,8 Go de VRAM — c'est une estimation de conception (0,8 Md de paramètres
+> quantifiés en NF4), **pas une mesure** : la sonde de la cellule 12 rend `0.00 Go` au chargement. Le
+> run committé ici a tourné sur une **RTX 3090 (25,8 Go)**. Le vérificateur Z3 arbitre chaque complétion
+> en ~0,4 ms/appel (chemin complet avec gate solveur — cible Tier-1 < 1 ms, mesuré au §3).
+> L'entraînement complet (100 pas) a pris **10,6 min** (`train_runtime 636,7 s`). Aucun cluster H100
+> nécessaire.",,,,,,,,2d3a35cceedc43d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,6d2c0560,markdown,fr,72889c226e473f19,"## 1. Setup : versions et vérification matérielle
 
 La chaîne est moderne et **non-triviale à installer** : Qwen3.5 a une architecture `qwen3_5` qui
@@ -12449,7 +12453,7 @@ if overall_name in (""OK"", ""INSUFFICIENT_DATA"") and not store.alerts:
 else:
     print(""Lecture : au moins un detecteur a declenche -- voir les alertes ci-dessus."")
 ",,,,,,,,517ce432c3444631,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,1b145584,markdown,fr,471da655e192d02f,"## 10. Verdict honnête
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,1b145584,markdown,fr,2f007c7b4831296e,"## 10. Verdict honnête
 
 **Honnêteté méthodologique (règle C / G.2).** Ce notebook est un **POC** (`[POC]`) : il exhibe un
 seul run d'entraînement, une seule graine, sur 100 pas. Ce n'est **pas** un claim « BEATS » ni une
@@ -12458,7 +12462,7 @@ preuve de supériorité. Ce qu'il prouve, en revanche :
 1. **La chaîne complète fonctionne** : Qwen3.5-0.8B + QLoRA 4-bit + `trl.GRPOTrainer` + reward Z3
    vérifiable + rewardspy en ligne. La récompense **coule** (non nulle) et a une **variance
    non nulle** dans le groupe — le signal group-relative advantage est vivant.
-2. **Le coût est réaliste** : ~15 min sur GPU consommateur 8 Go, ~0,8 Go de VRAM.
+2. **Le coût est réaliste** : 10,6 min mesurées sur une RTX 3090 (25,8 Go).
 3. **L'observabilité est en ligne** : rewardspy instrumente la récompense pendant l'entraînement,
    pas seulement a posteriori comme en PT-07.
 
@@ -12493,63 +12497,27 @@ pas le maximum et les completions d'un groupe diffèrent encore. Une courbe qui 
 parseur : ce n'est **pas** ce qu'on observe. Si le détecteur avait déclenché, ce serait encore
 meilleur pédagogiquement (cf exercice 1 sur l'ajout de contraintes, qui peut créer des
 court-circuits exploitables).
-",,,,,,,,471da655e192d02f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,a49b8626,markdown,fr,4ec909e114f9949b,"### Lecture : « SFT-distillation > RL » — corroboré par JohnEnev bonus NYT Connections
+",,,,,,,,2f007c7b4831296e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,a49b8626,markdown,fr,ad107799129b80da,"### Lecture : « SFT-distillation > RL » — une hypothèse externe, pas une mesure d'ici
 
-Notre POC GRPO sur Qwen3.5-0.8B converge vers une récompense qui **fluctue
-entre 0,05 et 0,18, moyenne ~0,13, sans tendance croissante nette** sur 100 pas —
-le verdict « POC INCONCLUSIVE » est honnête et publiable.
+Le §10 conclut à un POC non conclusif. La question de cette lecture est autre : **qu'est-ce que ce verdict autorise à dire de la comparaison entre SFT et RL ?** Réponse courte : rien.
 
-Cette observation est corroborée par un éclairage externe : **JohnEnev, série
-Substack ""modern-llm"" — bonus NYT Connections** (février 2026). L'auteur montre
-que sur la tâche de **raisonnement logique structuré** NYT Connections, un
-modèle de 14B paramètres (**Qwen2.5-14B-Instruct**, comparable en taille de
-famille à notre Qwen3.5-0.8B mais ~17× plus gros) atteint :
+**Une source sans localisateur ne porte pas une convergence.** Une lecture de ce carnet pourrait invoquer un billet externe pour affirmer qu'une SFT-distillation de traces dépasse le RL sur une tâche de raisonnement structuré, et que ce « pattern » traverse les tailles et les familles de modèles. Une affirmation de ce genre ne tient pas dans un carnet reproductible, pour deux raisons vérifiables :
 
-- **SFT-distillation de traces** (fine-tuning sur des traces de raisonnement
-  GPT-4o annotées manuellement) : **9,3 % → 30,0 %** sur NYT Connections
-- **vs GPT-4o** (modèle frontier servant d'annotateur) : **22,7 %**
-- **Méthode** : pure SFT, **pas de RL** — la distillation de traces explicites
-  suffit à dépasser le modèle source sur cette tâche.
+- **aucun localisateur** — ni URL, ni référence d'archive : le lecteur ne peut pas suivre la source ;
+- **aucune copie au gisement bibliographique partagé**, et rien dans ce carnet ne re-mesure ses chiffres.
 
-### Convergence : la policy de départ doit déjà résoudre
+Une valeur qu'on ne peut ni suivre ni relire ne s'attribue pas à une source. La convergence qu'on en tirerait tombe avec elle : un point externe ne fait pas une traversée des tailles et des familles.
 
-C'est exactement notre diagnostic en local : sur Qwen3.5-0.8B avec 100 pas et
-un signal `moyenne ~0,13` (très en-dessous de la baseline 0,67 du toy env
-PT-08), **le RL n'a pas créé la capacité de résoudre le CSP arithmétique**.
-Le modèle a *parfois* un reward max de 1,0 (cf cellule §9 : « reward max
-observé : 1.0000 »), mais ne le fait pas *en moyenne*. La règle *« RL ne peut
-amplifier que ce que le modèle fait déjà parfois »* (Part 3) s'applique aussi
-à ce POC.
+**Ce qui reste vrai.** Le run committé est **compatible** avec la règle « RL ne peut amplifier que ce que le modèle fait déjà parfois » (Part 3) : le §9 en donne la signature — un plafond parfois touché, une tendance qui ne suit pas. Ce n'est pas une démonstration (un seul entraînement, aucun baseline), mais c'est une lecture des sorties de ce carnet, pas une affirmation empruntée.
 
-### Coût comparatif (bonus JohnEnev)
+**Où la comparaison se mesure.** À l'**exercice 2** : un baseline SFT sur ces instances, avec le même vérificateur Z3. Tant qu'il n'est pas exécuté, « SFT > RL » reste une question ouverte de ce carnet, pas un résultat.
 
-| Dimension | Local (PT-11a POC) | JohnEnev bonus NYT (rapporté) |
-|---|---|---|
-| Modèle | Qwen3.5-0.8B | Qwen2.5-14B-Instruct |
-| Méthode | GRPO + reward Z3 | SFT-distillation de traces |
-| Pas / durée | 100 pas / 15 min | ~20 min/modèle |
-| Coût total | ~0,8 Go VRAM × 15 min | **~10 \$ total** sur A100 80GB |
-| Gain mesuré | reward ~0,13 (POC, non conclusif) | 9,3 % → 30,0 % (+20,7 points) |
+### Ce que cette lecture ne prétend pas
 
-**Lecture** : JohnEnev investit ~10 \$ et un SFT-distillation pour passer 14B
-de 9,3 % à 30,0 % sur NYT Connections — **sans RL**. Notre POC confirme qu'à
-notre échelle (0,8B) et avec notre budget (15 min), GRPO **ne suffit pas** à
-créer la capacité. Le pattern « SFT-distillation > GRPO » traverse les tailles
-(0,8B et 14B) et les familles (Qwen3.5 et Qwen2.5). C'est la convergence
-empirique la plus directe avec notre verdict.
-
-### Ce que ce n'est PAS
-
-- Ce n'est pas un claim « GRPO ne marche jamais » — sur des modèles plus gros
-  (70B+) avec plus de pas et un reward vérifiable, GRPO peut créer (cf
-  DeepSeek-R1, ~\$300k+ de compute).
-- Ce n'est pas « RL est inutile » — mais « RL vient *après* SFT, pas *à la
-  place* de SFT ». La policy de départ doit déjà résoudre parfois.
-
-Le pattern est cohérent avec ce que JohnEnev a observé sur son run GRPO V2
-(Part 3) et que nous reverrons dans PT-11d (multi-seed) : sans SFT solide
-d'abord, GRPO dégrade plus qu'il n'améliore.",,,,,,,,4ec909e114f9949b,,,,,,,,,,,,,,,
+- Que GRPO ne marche jamais — sur des modèles plus gros (70B+) avec plus de pas et un reward vérifiable, GRPO peut créer (cf DeepSeek-R1, ~\$300k+ de compute).
+- Que RL est inutile — mais que RL vient *après* SFT, pas *à la place* de SFT : la policy de départ doit déjà résoudre parfois.
+- Qu'un point externe corrobore quoi que ce soit ici : sans copie archivable et sans localisateur, il n'entre pas dans l'argument.",,,,,,,,ad107799129b80da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,7042e2d2,markdown,fr,f208cbe7c16e1ff5,"## 11. Exercices
 
 > Stubs à compléter (règle C.1 : pas d'erreur volontaire — le notebook s'exécute de bout en bout
@@ -12619,11 +12587,11 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb,e7e76069,markdown,fr
 **Références** : Deepseek-AI, *DeepSeek-R1: Incentivizing Reasoning Capability via RL* (2025) ;
 Shao et al., *DeepSeekMath: GRPO* (2024) ; AvAdiii, *rewardspy* (GitHub).
 ",,,,,,,,4b6c105e0a1abe48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-header,markdown,fr,551e2e59eb1e056e,"[← PT-11b RLVR sur VRAI LLM (Qwen3.5-0.8B)](PT_11b_grpo_rlvr_on_verifiers.ipynb) | [↑ PostTraining](README.md) | [PT-11d RLVR multi-seed sur Qwen3.5-0.8B →](PT_11d_rlvr_multiseed.ipynb)
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-header,markdown,fr,719451786194dcb1,"[← PT-11b RLVR sur VRAI LLM](PT_11b_grpo_rlvr_on_verifiers.ipynb) | [↑ PostTraining](README.md) | [PT-11d RLVR multi-seed →](PT_11d_rlvr_multiseed.ipynb)
 
 ***
 
-# PT-11c — RLVR sur Qwen3-1.7B/2B (cran au-dessus de 0.8B)
+# PT-11c — RLVR à plus grande échelle (le cran au-dessus du petit modèle)
 
 ## Contexte et objectif
 
@@ -12661,7 +12629,7 @@ PT-11c répond à **trois questions ouvertes** :
 
 PT-11c applique la leçon PT-11b : « RL ne peut amplifier que ce que le modèle fait déjà parfois, pas créer ce qu'il ne fait jamais ». À 0.8B, GRPO stagne parce que p(1)≈0.17 sur GSM8K. À 1.7B-2B, p(1) devrait être plus élevé (meilleure baseline). **Si p(1) reste ~0.2, PT-11c livrera un autre `MECANISME_REPRO`** (reproductibilité sans amélioration), ce qui est un **verdict honnête** et non un échec — c'est exactement ce que le protocole est conçu pour produire.
 
-Voir [issue #12653](https://github.com/jsboige/CoursIA/issues/12653) pour le scope et les non-goals.",,,,,,,,551e2e59eb1e056e,,,,,,,,,,,,,,,
+Voir [issue #12653](https://github.com/jsboige/CoursIA/issues/12653) pour le scope et les non-goals.",,,,,,,,719451786194dcb1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-env-header,markdown,fr,b7a15b64bcfaff8b,"## 1. Env probe — GPU, libs, versions
 
 Avant tout : vérifier l'environnement. PT-11c **exige** un GPU (single GPU, idx 0) pour un run d'entraînement ; la passe commitée ici est une **relecture CPU-safe** (`PT11C_TRAIN` absent, aucun entraînement — voir Diagnostic dérive), et l'env probe c02 mesure donc un interpréteur **sans CUDA**. Les mesures GPU citées dans le carnet viennent de la passe du 2026-10-05 sur RTX 3090 24GB ; la mention initiale « RTX 3080 Ti 16GB cible » décrivait l'étage GPU moyen visé et a été conservée comme cible de qualification dans le bilan.
@@ -13563,7 +13531,7 @@ MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-exo3,co
     return {""verdict"": ""INCONCLUSIVE"", ""reason"": ""À implémenter""}
 
 print(""Exercice à compléter : comparaison cross-cran PT-11b (0.8B) vs PT-11c (1.7B/2B)"")",,,,,,,,af1fda8bbf7443bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-bilan-header,markdown,fr,4f242707987c341d,"## Bilan — RLVR sur le cran au-dessus : verdict mémoire + verdict BEATS
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-bilan-header,markdown,fr,59d14bc6a4b51cbe,"## Bilan — RLVR sur le cran au-dessus : verdict mémoire + verdict BEATS
 
 PT-11b (0.8B, 2×20) a livré le verdict `MECANISME_REPRO` (edge cross-seed non archivé, intra-seed DM non informatif). PT-11c (1.7B-2B, 4×100) pousse le protocole jusqu'au bout :
 
@@ -13572,11 +13540,12 @@ PT-11b (0.8B, 2×20) a livré le verdict `MECANISME_REPRO` (edge cross-seed non 
 3. **Comparaison 0.8B vs 1.7B/2B — convergence empirique** : PT-11b (MECANISME_REPRO) et PT-11c (12.68σ / 16.41σ) convergent — GRPO est reproductible mais n'améliore pas la qualité sur ces tailles à budget steps égal. Takeaway opérationnel : **investir dans le SFT d'abord, RL ensuite**.
 
 **Limites reconnues** :
-- `MECANISME_REPRO` n'est pas un échec de protocole : c'est la **convergence empirique** annoncée avec PT-11b et les mesures externes (JohnEnev Part 3/4). Le signal edge monte avec le cran PT-11c (12.68 → 16.41σ) et les fractions de groupes informatifs aussi (0.203-0.230 → 0.285-0.323, #10603) alors que l'intra reste plat — le cran au-dessus **absorbe** le signal sans le convertir en amélioration.
+- `MECANISME_REPRO` n'est pas un échec de protocole : c'est la **convergence empirique** annoncée avec PT-11b, dont la cellule verdict porte le même `MECANISME_REPRO`. Le signal edge monte avec le cran PT-11c (`12.68` → `16.41σ`) et les fractions de groupes informatifs aussi — `0,203`-`0,230` à 1,7B contre `0,285`-`0,323` à 2B, lues dans `_measurements/pt11c_per_seed_metrics.jsonl` (la passe CPU-safe imprime les durées et la VRAM, pas cette fraction) — alors que l'intra reste plat : le cran au-dessus **absorbe** le signal sans le convertir en amélioration.
+- **Une source sans localisateur ne porte pas une convergence.** Une affirmation appuyée sur une source externe non localisée ne tient pas : sans URL ni référence d'archive dans le carnet, et sans copie au gisement bibliographique partagé, elle ne peut pas porter une convergence. Le point tient sur les deux carnets de la série et sur leurs mesures persistées, qui sont, elles, citables.
 - Un futur `BEATS` reste possible à budget steps plus grand ou avec crédit différé multi-step — c'est l'objet de PT-12 (GAE-λ, livré sur `myia-ai-01:CoursIA`).
 - Le scénario `NO BEATS`/`INCONCLUSIVE` (dégradation au cran supérieur) n'est pas observé : le signal est stable d'un cran à l'autre, seulement non converti en amélioration.
 
-",,,,,,,,4f242707987c341d,,,,,,,,,,,,,,,
+",,,,,,,,59d14bc6a4b51cbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb,pt11c-transition-header,markdown,fr,3b473c0479b2965b,"## 12. Transition vers PT-12 — Multi-step delayed credit (cycle futur)
 
 PT-12 (déjà livré sur `myia-ai-01:CoursIA` GPU 2× RTX 4090 24GB) traite un **verdict adjacent** : GAE-λ sur env multi-step à crédit différé causal. PT-11c + PT-12 = couverture complète des estimateurs RL (REINFORCE/GRPO/RLOO/GAE-λ) sur petits modèles.
