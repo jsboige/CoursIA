@@ -416,11 +416,19 @@ REGISTRE: tuple[Entree, ...] = (
                             "kernels-runtime.md, entre dans la table ; les 21 "
                             "carnets de SymbolicAI/ArgumentAnalysis, au nom "
                             "canonique, repassent en conforme",
+                            # Rebasage du 2026-12-12 (tranche T7 de #26364, lane
+                            # mcode-cloud-74) : la couche de CLASSIFICATION sort de
+                            # l'instrument dans un module pur voisin. Le code de
+                            # l'instrument change, donc son identite et son empreinte
+                            # changent ; la GRANDEUR ne change pas -- le harnais
+                            # d'equivalence rejoue l'instrument d'avant et d'apres
+                            # sur le corpus reel (2 582 carnets) et rend les memes
+                            # octets. La valeur de reference est donc conservee.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@a0870aff474d2e2ad883b3dd822560b52d08b61e"),
-                            empreinte=("f0258a1a1c4c5c852ff02a4b07eeeef1cfcdf24ba"
-                                       "68164b3240974327f20a60a")),
+                                        "@066c3c0ed3713048964b9c03ee3db8c45c327b86"),
+                            empreinte=("b71d17c2d615012b07ee5f8e5627683430a66935"
+                                       "99082ca44f68b79177aff4bd")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le
