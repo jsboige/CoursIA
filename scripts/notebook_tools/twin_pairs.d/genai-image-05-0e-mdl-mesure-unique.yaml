@@ -1,0 +1,9 @@
+- name: GenAI Image 05-0e MDL Mesure Unique
+  family: GenAI/Image/05-History
+  python: MyIA.AI.Notebooks/GenAI/Image/05-History/05-0e-MDL-Mesure-Unique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Image/05-History/05-0e-MDL-Mesure-Unique-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux carnets rejouent les memes entrees (les sept programmes du rayon lus par AST, le plasma regenere, le flux d'alea de numpy) et retrouvent les memes valeurs, chacune portee par une assertion executable. Le C# emploie le meme codec en deux parties (Huffman canonique de Compression-02, convention cout_modele de Compression-06), la meme commande xz -9e et le meme PCG64/SeedSequence de numpy pour l'alea."
+  known_differences:
+  - "Le plasma est rendu en double par le C# contre float32 par numpy : 1 092 412 octets xz contre 1 092 368, soit 44 octets (0,004 %). Le flux d'alea est bit-identique (empreinte SHA-256)."
