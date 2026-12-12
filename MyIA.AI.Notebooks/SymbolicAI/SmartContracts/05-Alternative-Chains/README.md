@@ -6,7 +6,7 @@
 
 Cette cinquième sous-série élargit l'horizon au-delà de la EVM Ethereum : **Vyper** (le Solidity « sécurisé par design »), le **XRP Ledger** (consensus UNL, trust lines, DEX), **Bitcoin Script** (le langage à pile et son modèle UTXO), **Move/Sui** (la programmation orientée ressources), et **Solana/Anchor** (Rust, PDAs, CPIs). Chaque notebook confronte le modèle mental Ethereum à un paradigme différent.
 
-**Signature pédagogique multi-langage.** Plusieurs langages (Vyper, Bitcoin Script, Move, Rust) y sont présentés comme chaînes de caractères pour illustration, avec des sorties documentées **honnêtement** selon que le CLI correspondant est installé ou non (audit #3164 : les replis sont disclose, jamais masqués). Avec le CLI installé, ces opérations se reproduisent.
+**Signature pédagogique multi-langage.** Plusieurs carnets présentent du code Vyper, Bitcoin Script, Move ou Rust sous forme illustrative. Les jumeaux SC-21 Python et Rust affichent et font compiler et tester les mêmes fichiers Move localement ; le carnet Python utilise aussi `pysui` pour une sérialisation locale. Les éventuels replis des autres carnets sont explicités, sans être présentés comme une exécution réelle.
 
 **À qui elle s'adresse.** Un lecteur ayant terminé les parties précédentes (concepts Solidity SC-3..6 supposés) et curieux des autres modèles de chaîne. Les prérequis exacts, CLI par CLI, sont en [Installation](#installation).
 
@@ -51,10 +51,10 @@ Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Smar
   - **SC-18** : `pip install vyper web3` ; `anvil` (Foundry) pour le déploiement local ;
   - **SC-19** : `pip install xrpl-py` ; accès au Testnet XRP (faucet). La connexion peut échouer dans certains environnements (`asyncio.run() from running loop`) : le notebook le documente honnêtement et bascule sur une simulation conceptuelle disclose ;
   - **SC-20** : le mini-interpréteur tourne en stdlib (`hashlib`) ; `pip install python-bitcoinlib` optionnel ;
-  - **SC-21** : Sui CLI (Move compiler) ;
+  - **SC-21 Python et Rust** : Sui CLI 1.85.2 testé ; placer `sui` dans le `PATH` du noyau ou définir `SUI_BIN` vers son exécutable. Lancer les carnets depuis leur répertoire ; ils compilent et testent un paquet Move local, sans publication sur un réseau. Python exige aussi `pip install pysui` ;
   - **SC-22** : Solana CLI + Anchor (`cargo install anchor-cli`) + toolchain Rust.
 - **Compagnon C# SC-22** : .NET 10 avec le noyau `.net-csharp` (`RuntimeInformation.FrameworkDescription` imprime `.NET 10.0.15` dans la cellule d'attestation) ; le portage n'utilise que la bibliothèque de base (aucun paquet NuGet).
-- **Sans ces CLI installés**, les notebooks s'affranchissent proprement : sorties documentées comme illustration, replis disclose (audit #3164).
+- **Sans ces CLI installés**, certains notebooks documentent un repli illustratif ; les deux carnets SC-21 exigent le vrai compilateur et signalent son absence.
 
 ## Pour aller plus loin — niveau Recherche
 
