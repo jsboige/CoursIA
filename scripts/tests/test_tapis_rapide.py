@@ -99,11 +99,23 @@ def test_gel_du_fil_et_degel_par_une_lane_habilitee():
     assert etat(lec, 3).ecart == "GEL"
 
 
-def test_parapluie_gele_en_dur_et_ses_enfants():
-    lec = lecture([issue(11601, titre="[EPIC] gele"), issue(2, body="Part of #11601"),
+def test_parapluie_gele_en_dur_et_ses_enfants(monkeypatch):
+    # Parapluie FICTIF injecte dans le module que le tapis lit : plus aucun
+    # parapluie n'est gele en production depuis le degel de #11601 (decision
+    # user relevee le 2026-12-11).
+    monkeypatch.setattr(tr.frozen_campaigns, "FROZEN_UMBRELLAS", {"90001": "17040"})
+    lec = lecture([issue(90001, titre="[EPIC] gele"), issue(2, body="Part of #90001"),
                    issue(3)])
-    assert etat(lec, 11601).ecart == "GEL" and etat(lec, 2).ecart == "GEL"
+    assert etat(lec, 90001).ecart == "GEL" and etat(lec, 2).ecart == "GEL"
     assert etat(lec, 3).ecart is None
+
+
+def test_11601_degele_et_ses_enfants_reviennent_au_tirage():
+    # Degel de #11601 : sans ligne [FROZEN] dans son body, le parapluie et ses
+    # enfants ne sont plus ecartes par la definition partagee.
+    lec = lecture([issue(11601, titre="[umbrella] densite QC"),
+                   issue(2, body="Part of #11601")])
+    assert etat(lec, 11601).ecart != "GEL" and etat(lec, 2).ecart != "GEL"
 
 
 def test_livree_par_le_dernier_evenement_de_livraison():
