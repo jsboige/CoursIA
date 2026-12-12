@@ -201,6 +201,10 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # sur un sha de `main`. Le reecrire rendrait la citation fausse -- c'est
     # l'entree du test, pas une reference a tenir a jour.
     "scripts/tests/fixtures/requalification/corpus.json",
+    # #31805 (tranche GenAI/Video) : instantane de PRs FERMEES, corps et listes
+    # de fichiers cites verbatim a leur date. Les chemins y sont des faits
+    # d'alors ; les reecrire fabriquerait une PR qui n'a jamais porte ce nom.
+    "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
