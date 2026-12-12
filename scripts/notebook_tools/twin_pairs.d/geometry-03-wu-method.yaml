@@ -1,0 +1,10 @@
+- name: Geometry-03 Wu Method
+  family: SciencesCalcul/Mathematiques/Geometry
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03-Wu-Method-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le mandat #30817 impose un portage exact BCL-only sans solveur ni dépendance externe; les calculs C# réimplémentent Wu et Buchberger et vérifient leurs résultats par assertions exactes, y compris contre les références du carnet Python."
+  known_differences:
+    - "Le côté Python utilise SymPy 1.14.0 pour les polynômes, pseudo-restes, bases de Gröbner et résolutions exactes ; le côté C# réimplémente ces opérations avec rationnels BigInteger et polynômes creux BCL-only."
+    - "Le carnet C# condense l'exposé et les sorties de durée; il conserve les calculs exécutables T1, Ceva, les initiales, le témoin négatif et les trois exercices laissés à compléter. Le départage des polynômes de même rang peut produire une chaîne caractéristique et des initiales exprimées différemment; le reste de Wu et la vérification de Gröbner saturée sont testés sur la chaîne C# obtenue."
