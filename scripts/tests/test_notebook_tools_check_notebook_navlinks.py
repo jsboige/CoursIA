@@ -223,3 +223,44 @@ class TestNotebookLabelsMatchingTargets:
         assert [(finding["target"], finding["text"]) for finding in findings] == [
             ("missing.ipynb", "missing.ipynb"),
         ]
+
+
+class TestEncodedNotebookLinks:
+    @pytest.fixture
+    def notebook_with_link(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(cnn, "REPO_ROOT", tmp_path)
+        folder = tmp_path / "SemanticKernel"
+        folder.mkdir()
+        notebook = folder / "guide.ipynb"
+
+        def write_link(target):
+            cell = {"cell_type": "markdown", "source": f"[Suivant >>]({target})"}
+            notebook.write_text(json.dumps({"cells": [cell]}), encoding="utf-8")
+            return notebook
+
+        return write_link
+
+    @pytest.mark.parametrize("fragment", ["", "#section"])
+    def test_reports_encoded_target_only_when_sibling_is_missing(self, notebook_with_link, fragment):
+        target = "Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb" + fragment
+        notebook = notebook_with_link(target)
+        sibling = notebook.with_name("Créateur de mail personnalisé.ipynb")
+        sibling.write_text('{"cells": []}', encoding="utf-8")
+        assert cnn.scan_notebook(notebook) == []
+
+        sibling.unlink()
+        findings = cnn.scan_notebook(notebook)
+        assert [finding["target"] for finding in findings] == [target]
+
+    @pytest.mark.parametrize("target", [
+        "cours%2fseance.ipynb",
+        "cours%5Cseance.ipynb",
+        "https://example.org/une%20seance.ipynb",
+        "/cours/une%20seance.ipynb",
+        "notes%20de%20cours.md",
+        "chapitre%GG.ipynb",
+        "chapitre%FF.ipynb",
+        "chapitre%00.ipynb",
+    ])
+    def test_excluded_targets_stay_silent_when_absent(self, notebook_with_link, target):
+        assert cnn.scan_notebook(notebook_with_link(target)) == []

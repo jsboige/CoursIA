@@ -166,23 +166,35 @@ def _is_checkable_target(target: str, text: str = "") -> bool:
     # (ex. `RollingWindow[T](taille)`, `[](10)` -> target "taille", "10").
     # Un vrai navlink relatif a TOUJOURS une extension (.ipynb/.md/.png...) ou un
     # sous-chemin avec '/'.
-    base = target.split("#")[0]
-    if "/" not in base and "." not in Path(base).name:
+    target_path = target.partition("#")[0]
+    if "%" in target:
+        # Un nom de carnet peut encoder ses espaces et accents. Les separateurs
+        # encodes, en revanche, appartiennent aux liens web exclus du scan.
+        if re.search(r"%(?![0-9a-f]{2})|%(?:2f|5c)", target_path, re.I):
+            return False
+        try:
+            target_path = unquote(target_path, errors="strict")
+        except UnicodeDecodeError:
+            return False
+        if (Path(target_path).suffix.lower() != ".ipynb"
+                or re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", target_path)
+                or target_path.startswith("\\")
+                or re.search(r"[<>{}]", target_path)):
+            return False
+    if re.search(r"[\x00-\x1f\x7f-\x9f]", target_path):
+        return False
+    if "/" not in target_path and "." not in Path(target_path).name:
         return False
     # FP 3 : self-reference code-as-doc `[`Theorem.cs`](Theorem.cs)` (texte == cible).
     # Un libelle egal a une cible .ipynb reste un lien de navigation, a verifier.
-    target_path = target.split("#", 1)[0]
     if (text is not None and text.strip().strip("`") == target.strip()
             and Path(target_path).suffix.lower() != ".ipynb"):
         return False
-    # FP 4 : chemins URL-encodes (%2F = /) : liens web encodes, pas working-tree.
-    if "%" in target:
-        return False
     # Exclure les chemins GitHub-relatifs (remontent au repo root vers /issues/, /pull/,
     # /blob/, /commit/) : ce sont des liens GitHub, pas des fichiers du working tree.
-    parts = target.replace("\\", "/").split("/")
+    parts = target_path.replace("\\", "/").split("/")
     if any(seg in ("issues", "pull", "blob", "commit", "releases", "compare") for seg in parts):
-        if target.count("..") >= 2 or any(seg in ("issues", "pull", "blob", "commit")
+        if target_path.count("..") >= 2 or any(seg in ("issues", "pull", "blob", "commit")
                                           for seg in parts[:4]):
             return False
     return True
