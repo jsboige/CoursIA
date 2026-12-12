@@ -563,40 +563,49 @@ def test_verdict_details_est_une_liste_de_chaines():
 # --- 10. le module ne parle a PERSONNE ---------------------------------------
 
 
-def test_le_module_de_decision_ne_parle_a_ni_disque_ni_reseau_ni_horloge_ni_journal():
-    """Un module de decision pur n'ouvre aucun fichier, ne lance aucun
-    processus et ne consulte aucune horloge : c'est ce qui permet de le
-    tester hors ligne, sur des fixtures enregistrees.
-
-    La lecture se fait sur l'ARBRE SYNTAXIQUE, pas sur le texte : la
-    docstring du module parle de `git show` pour dire ce que le module ne
-    fait PAS, et un tri par motif la confondrait avec un appel reel.
-    """
-    source = (REPO_ROOT / "scripts" / "ci" / "twin_parity_pair.py").read_text(
-        encoding="utf-8")
-    arbre = ast.parse(source)
-    modules_interdits = {
-        "time", "subprocess", "urllib", "requests", "socket", "datetime",
-        "os", "sys", "shutil", "pathlib", "logging",
-    }
-    for noeud in ast.walk(arbre):
+def _verifie_dependances_et_appels(source):
+    """Garde syntaxique des dependances et appels directs, pas une sandbox."""
+    autorises = {"__future__", "dataclasses", "re"}
+    appels_interdits = {"print", "sleep", "exit", "open", "read_text", "write_text",
+                       "__import__", "import_module"}
+    for noeud in ast.walk(ast.parse(source)):
         if isinstance(noeud, ast.Import):
             for alias in noeud.names:
-                assert alias.name.split(".")[0] not in modules_interdits, (
-                    f"le module de decision n'importe pas {alias.name}"
-                )
+                assert alias.name in autorises, f"import interdit : {alias.name}"
         elif isinstance(noeud, ast.ImportFrom):
-            racine = (noeud.module or "").split(".")[0]
-            assert racine not in modules_interdits, (
-                f"le module de decision n'importe pas {noeud.module}"
+            assert noeud.level == 0 and noeud.module in autorises, (
+                f"import interdit : {'.' * noeud.level}{noeud.module or ''}"
             )
-    appels_interdits = {"print", "sleep", "exit", "open", "read_text"}
-    for noeud in ast.walk(arbre):
-        if isinstance(noeud, ast.Call):
-            nom = ast.unparse(noeud.func)
-            assert nom not in appels_interdits, (
-                f"le module de decision n'appelle pas {nom}()"
-            )
+        elif isinstance(noeud, ast.Call):
+            fonction = noeud.func
+            nom = (fonction.id if isinstance(fonction, ast.Name) else
+                   fonction.attr if isinstance(fonction, ast.Attribute) else None)
+            assert nom not in appels_interdits, f"appel interdit : {nom}"
+
+
+def test_le_module_de_decision_ne_parle_a_ni_disque_ni_reseau_ni_horloge_ni_journal():
+    source = (REPO_ROOT / "scripts" / "ci" / "twin_parity_pair.py").read_text(
+        encoding="utf-8")
+    _verifie_dependances_et_appels(source)
+
+
+@pytest.mark.parametrize("source", [
+    "import json", "import re.extra", "from . import re", "from .re import search",
+    "__import__('os')", "importlib.import_module('os')", "builtins.open('x')",
+    "Path('x').write_text('contenu')", "print('x')", "sleep(1)", "exit()",
+    "open('x')", "read_text()",
+])
+def test_garde_syntaxique_rejette_les_formes_interdites(source):
+    # Analyse seulement : les exemples ne sont jamais executes.
+    with pytest.raises(AssertionError):
+        _verifie_dependances_et_appels(source)
+
+
+def test_garde_syntaxique_accepte_les_dependances_autorisees():
+    _verifie_dependances_et_appels(
+        "from __future__ import annotations\nimport dataclasses, re\n"
+        "from re import search\ntexte = 'open() import os'\n"
+    )
 
 
 def test_le_module_de_decision_n_ouvre_aucun_fichier():
