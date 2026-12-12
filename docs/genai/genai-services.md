@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-02
+> REFERENCE — vivante — dernière révision 2026-12-12
 
 # GenAI Services - ComfyUI Image Generation
 
@@ -295,6 +295,8 @@ BATCH_MODE=false
 | GPU0 | RTX 3080Ti | 16 GB | comfyui-qwen, tts-api, serveur d'embeddings vLLM du workspace `vllm` (hors dépôt) |
 | GPU1 | RTX 3090 | 24 GB | comfyui-video, whisper-webui, whisper-api, demucs-api, vllm-zimage, sd-forge-main, forge-turbo, tts-fishaudio, tts-kokoro, tts-qwen, tts-tada, tts-zonos3, musicgen-api, qwen-asr-api |
 
+Le tableau est la **cible** d'allocation ; le **déploiement effectif** en a divergé le 2026-12-10 pour `comfyui-qwen`, passé sur la 3090 (GPU1) alors que sa cible est la 3080 Ti (GPU0). L'écart est daté et mesuré dans le **relevé du 2026-12-12** ; confirmer le GPU1 ou revenir au GPU0 relève de l'arbitrage du ledger GPU, pas de cette page.
+
 **Convention d'index (#28423)** : les composes du banc fixent `CUDA_DEVICE_ORDER=PCI_BUS_ID`, donc l'index de `CUDA_VISIBLE_DEVICES` est celui de `nvidia-smi` — GPU0 = RTX 3080 Ti (`0000:01:00.0`), GPU1 = RTX 3090 (`0000:06:00.0`). Sans cette variable, l'ordre CUDA par défaut est l'inverse et un masque `0` désigne la 3090. Mesuré sur ce banc (WSL2, 2026-11-24) : `device_ids` et `NVIDIA_VISIBLE_DEVICES` n'isolent pas ; seul `CUDA_VISIBLE_DEVICES` isole. Les trois champs désignent néanmoins la même carte, sous une seule variable `GPU_PCI_INDEX`, pour que le conteneur ne voie jamais l'autre carte par accident d'ordre.
 
 **Relevé du 2026-11-27** (`docker inspect` sur les conteneurs du banc) : `comfyui-qwen` (masque `1`, sans ordre) et `tts-api` (masque `1`, sans ordre) sur la 3080 Ti ; `whisper-api`, `demucs-api` et `whisper-webui` (masque `0`, sans ordre) sur la 3090 ; `tts-kokoro` et `tts-tada` (masque `1` + `PCI_BUS_ID`) sur la 3090 ; `qwen3_4b_awq_embedding_server` (workspace `vllm`, hors dépôt ; masque `0` + `PCI_BUS_ID`) sur la 3080 Ti ; `comfyui-video` (`0,1` + `PCI_BUS_ID`) voit les deux cartes. `vllm-zimage` et `tts-fishaudio` ne portent pas de masque `CUDA_VISIBLE_DEVICES` : leur carte se lit à leur VRAM résidente, pas à un index. Les services du tableau absents de ce relevé ne tournaient pas à cette date : leur ligne est la carte cible de la décision #28423 §2, pas une mesure.
@@ -316,6 +318,29 @@ Six services sur sept ont été recréés depuis le compose mergé (`up -d --for
 
 **Relevé du 2026-11-30** (`torch.cuda.get_device_name` pris dans chaque conteneur, masque lu par `docker inspect`) : la déduction du 28/11 sur `whisper-webui` est désormais une **mesure** — masque `0` **sans** ordre, `torch` rend `1 ['NVIDIA GeForce RTX 3090']`, soit sa carte cible. Le placement des autres services est inchangé depuis le 28/11 : `comfyui-qwen` et `tts-api` (masque `0` + `PCI_BUS_ID`) sur la 3080 Ti ; `comfyui-video`, `demucs-api`, `tts-kokoro`, `tts-tada` et `tts-fishaudio` (masque `1` + `PCI_BUS_ID`) sur la 3090 — pour `tts-fishaudio` le témoin se prend avec `/app/.venv/bin/python`, l'image n'ayant pas de `python` dans son `PATH`. `whisper-api` reste sans `torch` (`ctranslate2.get_cuda_device_count()` = 1). La paire `whisper-webui` (masque `0`, sans ordre → 3090) contre `tts-api` (masque `0` + `PCI_BUS_ID` → 3080 Ti) démontre l'inversion d'ordre sur deux conteneurs vivants, et non plus seulement par les faits du 24/11. Plusieurs services du tableau ne tournaient pas ce jour-là — `tts-qwen` (`Exited (137)`, trois jours avant le relevé), `vllm-zimage` (seul son `idle-monitor`), `sd-forge-main`, `forge-turbo`, `tts-zonos3`, `musicgen-api`, `qwen-asr-api` — et leur ligne reste une carte **cible**. La correction du masque de `whisper-webui` (`0` + `PCI_BUS_ID`) reste différée tant que sa configuration est modifiée dans l'arbre d'une autre lane : la re-création s'annonce avant d'être faite.
 
+**Relevé du 2026-12-12** (banc `myia-po-2023` ; masques et états par `docker inspect`, témoin pris *dans* chaque conteneur vivant, log serveur pour `comfyui-qwen`) :
+
+| Service | État | Masque + ordre | Témoin | Carte |
+|---|---|---|---|---|
+| `comfyui-qwen` | `running` (créé 2026-12-10T08:32:50Z) | `1` + `PCI_BUS_ID` | log serveur : `Total VRAM 24576 MB`, `Device: cuda:0 NVIDIA GeForce RTX 3090` | **3090** |
+| `tts-api` | `running` (créé 2026-11-28T13:07:03Z) | `0` + `PCI_BUS_ID` | `torch` : `1 ['NVIDIA GeForce RTX 3080 Ti Laptop GPU']` | 3080 Ti |
+| `whisper-webui` | `running` (créé 2026-11-07T18:27:58Z) | `0`, **sans** ordre | `torch` : `1 ['NVIDIA GeForce RTX 3090']` | 3090 |
+| `tts-fishaudio` | `running` (créé 2026-11-28T13:21:54Z) | `1` + `PCI_BUS_ID` | `/app/.venv/bin/python` : `1 ['NVIDIA GeForce RTX 3090']` | 3090 |
+| `comfyui-video` | `exited` 2026-12-10T08:31:55Z | `1` + `PCI_BUS_ID` | — (arrêté) | 3090 (au masque) |
+| `whisper-api` | `exited` 2026-12-10T08:32:25Z | `1` + `PCI_BUS_ID` | — (arrêté) | 3090 (au masque) |
+| `demucs-api` | `exited` 2026-12-10T08:32:24Z | `1` + `PCI_BUS_ID` | — (arrêté) | 3090 (au masque) |
+| `tts-kokoro` | `exited` 2026-12-10T08:32:24Z | `1` + `PCI_BUS_ID` | — (arrêté) | 3090 (au masque) |
+| `tts-tada` | `exited` 2026-12-10T08:32:25Z | `1` + `PCI_BUS_ID` | — (arrêté) | 3090 (au masque) |
+| `tts-qwen` | `created` (jamais démarré) | `1` + `PCI_BUS_ID` | — | 3090 (au masque) |
+
+VRAM au même instant : GPU0 (3080 Ti) **9 365 MiB** occupés sur 16 384 ; GPU1 (3090) **14 356 MiB** occupés sur 24 576.
+
+Trois écarts au tableau et aux composes commités :
+
+1. **`comfyui-qwen` est sur la 3090 depuis le 2026-12-10**, sa cible restant la 3080 Ti (tableau ci-dessus, en-tête du compose et `.env.example` commités : `GPU_PCI_INDEX=0`). Cause mesurée : le `.env` du clone `CoursIA` du poste po-2023 (celui qui porte le compose au démarrage, hors dépôt `CoursIA-2`, lu le 2026-12-12) fixe `GPU_PCI_INDEX=1` et le commente « Placement reel du service depuis le 10/12/2026 : RTX 3090 externe (index nvidia-smi 1) ». Le conteneur a été recréé le 2026-12-10T08:32:50Z, soit 25 s après l'arrêt des cinq services de la 3090 (08:31:55Z → 08:32:25Z) ; ces cinq portent encore le masque de leur création, pas celui d'un compose rejoué.
+2. **Le même `.env` garde les trois clés legacy** `GPU_DEVICE_ID=0`, `CUDA_VISIBLE_DEVICES=0`, `NVIDIA_VISIBLE_DEVICES=0`, que le compose ne lit plus depuis #28448. Leur `0` désigne la 3080 Ti alors que le service est sur la 3090 : tout outil qui lit ces clés plutôt que `GPU_PCI_INDEX` conclut à la **mauvaise carte**. C'est la troisième convention d'index du dossier, toujours vivante sur le disque. Le retrait de ces trois lignes relève de la lane qui porte ce `.env` (workspace `myia-po-2023:CoursIA`), pas de cette page.
+3. **`whisper-webui` reste sur un masque `0` sans `CUDA_DEVICE_ORDER`** : il est sur sa carte cible (3090) par l'inversion d'ordre, pas par un masque juste. La re-création qui corrigerait le masque reste bloquée par un diff local (`max_new_tokens` de `docker-configurations/services/whisper-webui/configs/default_parameters.yaml` du clone `CoursIA` du poste po-2023), signalé par la lane Maintenance de `po-2024` le 2026-12-12 10:12Z.
+
 **Le témoin doit mesurer l'organe qui choisit la carte, pas seulement le masque.** Sur `comfyui-video`, `torch` rendait bien `RTX 3090` alors que le serveur venait de démarrer sur la 3080 Ti : `ComfyUI/main.py` recopie la valeur de `--cuda-device` dans `CUDA_VISIBLE_DEVICES`, en **remplaçant** le masque du conteneur, avant tout import de `torch`. L'argument attendu est donc l'identifiant `nvidia-smi` — pas une position dans le masque visible. La ligne qui tranche est celle du serveur (`Total VRAM` : `16384 MB` = 3080 Ti, `24576 MB` = 3090). L'entrypoint du service passe désormais cet identifiant tel quel et refuse de démarrer si le masque ne contient pas la carte visée ; le 28/11, avant ce correctif, le banc portait la surcharge `COMFYUI_EXTRA_ARGS="--cuda-device 1"` dans son `.env` local (argparse retient la dernière occurrence).
 
 **Deux faux échecs de santé, même classe.** `comfyui-qwen` (sain à 13:17:54Z, créé à 13:09:03Z, soit près de 9 min pour un budget de 180 s + 5 × 30 s) et `comfyui-video` (sain à 13:32:45Z, créé à 13:24:54Z, près de 8 min pour 300 s + 5 × 30 s) dépassent tous deux `start_period` + `retries` : la sonde les déclare `unhealthy` alors que le serveur ouvre son port peu après, et ils repassent au vert sans intervention. Un `up -d --wait` sur une dépendance `service_healthy` rend donc un échec alors que le service guérit seul ; relancer `up -d` **sans** `--force-recreate` démarre le sidecar idle-monitor resté en attente.
@@ -328,6 +353,8 @@ Le placement du 2026-11-24 reste tel quel. Pendant une réparation de l'embedder
 2. **Arrêt, jamais suppression** : `docker stop`, puis `docker start` dès que le moteur répond. Aucun changement de compose, aucune re-création.
 3. **Prévenir dans le même cycle** : une ligne sur le dashboard `workspace-CoursIA` (services arrêtés, heure d'arrêt, heure de relance, durée).
 4. **Ne pas évincer pendant un cours annoncé** sur les dashboards CoursIA, où les services GenAI peuvent être en usage.
+
+**Le levier `comfyui-qwen` est devenu inopérant.** Depuis le déplacement du 2026-12-10 (relevé du 2026-12-12), `comfyui-qwen` est sur la 3090 : l'arrêter ne libère plus rien sur le GPU 0, où ne restent que `tts-api` et le moteur d'embeddings lui-même. Au 2026-12-12, le GPU 0 compte 7 019 MiB libres sur 16 384 (9 365 occupés) — **en dessous du seuil de 12 288 MiB** exigé par l'initialisation du moteur d'embeddings. L'éviction prévue par le choix (a) ne suffirait donc pas à réparer une panne aujourd'hui : la liste des leviers et la cible de `comfyui-qwen` doivent être re-arbitrées ensemble.
 
 ### Quantization Settings per Service
 
