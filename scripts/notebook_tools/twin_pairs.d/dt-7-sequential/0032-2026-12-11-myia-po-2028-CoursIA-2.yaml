@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2028:CoursIA-2
+python_sha: d22ff8ad0911af53c9ebd1c4c5ce957f6d0d857e
+csharp_sha: 61b124ac8a3f685f95089ab0c82d310ab03fe933
+content_python_sha: d0375de4d944e3f6c16145250ec1b730da3a83d8ade62365a477654d56195eb0
+content_csharp_sha: eebdb48c7824c15d6048a0d928aa9adb633d8dce530c136b22dea7ad149a0135
+reason: 'issue #29916 option C : edition markdown-only du cote C# DecInfer-07-Sequential,
+  ajout d''un sommaire de correspondance vers les 3 carnets DecPyMC-07/07b/07c. Verifie
+  : diff 21 insertions, 0 ligne de code/sortie/execution_count. L''asymetrie C# (carnet
+  unique, charge 14315 sous le seuil 17256) / Python (ventile en 3) est volontaire
+  et documentee, doctrine #12933 (parite des identifiants, liberte des decoupages).'
+audit_kind: manual
