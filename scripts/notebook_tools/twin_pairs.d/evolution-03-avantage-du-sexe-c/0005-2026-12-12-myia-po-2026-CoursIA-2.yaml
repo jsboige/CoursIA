@@ -1,0 +1,11 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: fc87d8851f73cf1777b28c1e7ed9810dc46a3f7d
+csharp_sha: 5076089382a2680d797c75b953f62cb9a43c0d1e
+content_python_sha: 9548964cca82e69e2203deb7570a68425e8e06db5ba6b3fea2e47c094d889d68
+content_csharp_sha: 264e1fa4537246d84ecb0d0ddb128cf959d88d5937e6c6bbacabc28a5ac7a89b
+reason: 'Audit manuel des deux carnets après correction du contrôle C# : le croisement
+  est échantillonné par UneGeneration avec sélection et mutation nulles, et les résultats
+  C# sont documentés séparément des mesures Python en raison des paramètres et générateurs
+  aléatoires distincts.'
+audit_kind: manual
