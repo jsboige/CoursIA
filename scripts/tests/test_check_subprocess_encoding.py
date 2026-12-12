@@ -582,7 +582,9 @@ def test_real_cli_missing_parent_fails_even_if_diff_is_readable(real_git_repo):
     git("diff", "origin/main", "HEAD", "--")
     merge_base = subprocess.run(["git", "merge-base", "origin/main", "HEAD"],
                                 cwd=root, capture_output=True, check=False)
-    assert merge_base.returncode not in (0, 1)
+    assert merge_base.returncode != 0
+    with pytest.raises(subprocess.CalledProcessError):
+        git("rev-list", "--quiet", "origin/main", "HEAD", "--")
     result = _run_real_cli(root)
     assert result.returncode == 2
     assert "cannot read Git comparison" in result.stderr

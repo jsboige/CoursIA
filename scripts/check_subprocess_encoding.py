@@ -226,7 +226,10 @@ def changed_python_files(base: str) -> list[str] | None:
     if merge_base is None:
         return None
     if merge_base.returncode == 1:
-        # No common ancestor (orphan branch): fall back to base tip.
+        # Older Git also returns 1 for a missing parent. Only compare tips
+        # when both histories can actually be traversed.
+        if git_out_bytes("rev-list", "--quiet", base, "HEAD", "--") is None:
+            return None
         mb = base
     elif merge_base.returncode == 0:
         mb = merge_base.stdout.decode("utf-8", errors="replace")
