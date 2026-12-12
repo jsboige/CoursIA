@@ -23,7 +23,6 @@ Status heuristics (B-2 from #623):
 """
 
 import argparse
-import ast
 import datetime as _dt
 import json
 import re
@@ -119,6 +118,28 @@ from catalog_analyze import (  # noqa: F401
     has_markdown_intro_conclusion,
     sanitize_title,
 )
+
+# #26364 (tranche T7) : la COUCHE DE CLASSIFICATION des carnets sort dans
+# `scripts/notebook_tools/catalog_maturity.py` : l'organe garde la LECTURE (le
+# carnet sur disque, le document de production, les registres) et la MESURE
+# (l'introduction et la conclusion d'un carnet) ; le module pur rend les
+# VERDICTS (les cellules qui comptent, les marqueurs d'exercice, le niveau de
+# maturite, la signature du tampon de production).
+if __package__:
+    from . import catalog_maturity
+else:
+    import catalog_maturity
+
+# Les symboles deplaces sont RELUS ici : UNE SEULE definition, dans le module
+# pur. Ils sont reexportes parce que d'autres scripts (et leurs tests) les
+# importent depuis cet organe.
+_is_papermill_injected = catalog_maturity.is_papermill_injected
+_is_comment_only_cell = catalog_maturity.is_comment_only_cell
+_is_outputless_by_design = catalog_maturity.is_outputless_by_design
+_is_exercise_stub = catalog_maturity.is_exercise_stub
+_effective_code_cells = catalog_maturity.effective_code_cells
+count_todos = catalog_maturity.count_todos
+production_is_signed = catalog_maturity.production_is_signed
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -749,169 +770,6 @@ def determine_status(
     )
 
 
-def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
-    """Count # TODO markers across code cells.
-
-    When exclude_executed=True (default), TODOs in cells that have been
-    executed with outputs are excluded — they represent resolved exercises,
-    not incomplete work.
-
-    C.1-compliant exercise stubs (pass, return None, print("Exercice"))
-    are also excluded — they're pedagogically complete, not incomplete.
-    """
-    count = 0
-    for cell in notebook.get("cells", []):
-        if cell["cell_type"] == "code":
-            if exclude_executed and cell.get("outputs"):
-                continue
-            if _is_exercise_stub(cell):
-                continue
-            src = "".join(cell.get("source", []))
-            count += src.upper().count("# TODO")
-    return count
-
-
-def _is_papermill_injected(cell: dict) -> bool:
-    """Check if a code cell is a Papermill-injected parameter cell."""
-    return "injected-parameters" in cell.get("metadata", {}).get("tags", [])
-
-
-def _is_comment_only_cell(cell: dict) -> bool:
-    """Check if a code cell contains only comments (no executable statements)."""
-    source = "".join(cell.get("source", []))
-    if not source.strip():
-        return True
-    lines = [l.strip() for l in source.split("\n") if l.strip()]
-    return all(l.startswith("#") for l in lines)
-
-
-def _is_outputless_by_design(cell: dict) -> bool:
-    """Check if a code cell produces no output by design (not a quality issue).
-
-    Covers: assignments, function/class definitions, imports, comments.
-    These cells never produce visible Jupyter output and should not block promotion.
-    """
-    source = "".join(cell.get("source", []))
-    if not source.strip():
-        return True
-    lines = [l.strip() for l in source.split("\n") if l.strip()]
-    if all(l.startswith("#") for l in lines):
-        return True
-    # Strip IPython magic lines (%matplotlib, %load_ext, etc.) before AST parsing.
-    # Magics are not valid Python and would cause SyntaxError, but they never
-    # produce output that blocks notebook maturity classification.
-    clean_lines = [l for l in source.split("\n") if not l.strip().startswith("%")]
-    clean_source = "\n".join(clean_lines)
-    if not clean_source.strip():
-        return True  # entire cell was IPython magics
-    try:
-        tree = ast.parse(clean_source)
-        outputless = (
-            ast.Assign, ast.AnnAssign,
-            ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
-            ast.Import, ast.ImportFrom,
-        )
-        # Also accept Expr nodes that are bare Call expressions for configuration
-        # (plt.style.use, warnings.filterwarnings, np.set_printoptions, etc.).
-        # These produce no visible output and are purely side-effect configuration.
-        # Exclude print()/display() which DO produce output.
-        _OUTPUT_FUNCS = {"print", "display", "pprint", "show", "render"}
-        for node in ast.iter_child_nodes(tree):
-            if not isinstance(node, outputless):
-                if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
-                    # Get the function name (simple or attribute)
-                    func = node.value.func
-                    fname = ""
-                    if isinstance(func, ast.Name):
-                        fname = func.id
-                    elif isinstance(func, ast.Attribute):
-                        fname = func.attr
-                    if fname not in _OUTPUT_FUNCS:
-                        continue  # config call, no output expected
-                return False
-        return True
-    except SyntaxError:
-        return False
-
-
-def _is_exercise_stub(cell: dict) -> bool:
-    """Check if a code cell is a C.1-compliant exercise stub (pedagogically complete).
-
-    Exercise stubs contain # TODO but also have a valid stub pattern per rule C.1:
-    - pass
-    - return None
-    - print("Exercice a completer") / print("Exercice...")
-    - result = None  # TODO
-    - Comment-only cells with # TODO (no executable code)
-
-    These are NOT incomplete work — they're intentionally stubbed exercises.
-    """
-    source = "".join(cell.get("source", []))
-    upper = source.upper()
-    # Exercise markers per C.1: # TODO, # Etape N, # Indice (accent-tolerant).
-    # Also support C# style // TODO markers (.NET Interactive notebooks).
-    if not any(m in upper for m in ("# TODO", "# ETAPE", "# ÉTAPE", "# INDICE",
-                                     "// TODO", "// ETAPE", "// ÉTAPE", "// INDICE")):
-        return False
-    lines = [l.strip() for l in source.split("\n")
-             if l.strip() and not l.strip().startswith("#") and not l.strip().startswith("//")]
-    # Comment-only cells with an exercise marker are exercise instructions
-    if not lines:
-        return True
-    last_line = lines[-1]
-    # Strip a trailing inline comment so "pass  # TODO: ..." matches "pass".
-    # Safe for the bare-statement patterns below (no '#' inside their code).
-    code_part = last_line.split("#", 1)[0].strip()
-    # C.1 patterns: pass, return None/null, print("Exercice..."), var = None
-    if code_part == "pass":
-        return True
-    if code_part.startswith("return None"):
-        return True
-    if code_part.startswith("return null"):
-        return True
-    if 'print("Exercice' in last_line or "print('Exercice" in last_line:
-        return True
-    if code_part.startswith("print(") and "completer" in last_line.lower():
-        return True
-    # var = None  # TODO pattern (marker already verified above)
-    if code_part.endswith("= None"):
-        return True
-    # Also check all non-comment lines for C# stubs (return null;)
-    # Multi-line C# exercise stubs may end with a closing brace, but the
-    # last executable statement is often "return null;  // TODO etudiant"
-    for line in reversed(lines):
-        # Strip both Python (#) and C# (//) inline comments
-        cp = line
-        if "//" in cp:
-            cp = cp[:cp.index("//")].strip()
-        cp = cp.rstrip(";").strip()
-        if cp == "return null":
-            return True
-        if cp == "}" or cp == "{":
-            continue
-        if cp:
-            break
-    return False
-
-
-def _effective_code_cells(code_cells: list) -> list:
-    """Filter cells excluded from maturity classification.
-
-    Excludes: Papermill injected-parameters, outputless-by-design cells
-    (assignments, function/class definitions, imports, comments), and
-    C.1-compliant exercise stubs (pass / return None / print("Exercice")
-    with a # TODO / # Etape marker). All of these are output-free by design
-    and must not block PRODUCTION promotion (they are already excluded from
-    the TODO count for the same reason).
-    """
-    return [
-        c for c in code_cells
-        if not _is_papermill_injected(c)
-        and not _is_outputless_by_design(c)
-        and not _is_exercise_stub(c)
-    ]
-
-
 def classify_maturity(
     notebook: dict,
     code_cells: list,
@@ -928,64 +786,22 @@ def classify_maturity(
         BETA       — outputs present, <5 TODO, markdown structure
         ALPHA      — partial outputs OR 5-10 TODO
         DRAFT      — no outputs OR >10 TODO OR no markdown cells
+
+    La DECISION est dans `scripts/notebook_tools/catalog_maturity.py` ; l'organe
+    garde la MESURE : c'est lui qui detecte l'introduction et la conclusion du
+    carnet, qu'il passe au module.
     """
-    # Templates are always TEMPLATE regardless of content
-    if is_template:
-        return "TEMPLATE"
     cells = notebook.get("cells", [])
-    md_cells = [c for c in cells if c["cell_type"] == "markdown"]
-    todo_count = count_todos(notebook)
     has_intro, has_conclusion = has_markdown_intro_conclusion(cells)
-
-    effective = _effective_code_cells(code_cells)
-    total_code = len(effective)
-    code_with_outputs = sum(1 for c in effective if c.get("outputs"))
-    code_without_outputs = total_code - code_with_outputs
-    all_have_outputs = total_code > 0 and code_with_outputs == total_code
-    # Allow 1 cell without output (typical student exercise cell)
-    nearly_all_outputs = total_code > 0 and code_without_outputs <= 1
-    has_outputs = code_with_outputs > 0
-
-    # QC Cloud notebooks: no output penalty (require cloud execution)
-    if requires_cloud and total_code > 0 and not has_outputs:
-        has_outputs = True
-        nearly_all_outputs = True
-        all_have_outputs = True
-
-    # No markdown at all → DRAFT
-    if not md_cells:
-        return "DRAFT"
-
-    # No outputs on any code cell → DRAFT
-    if total_code > 0 and not has_outputs:
-        return "DRAFT"
-
-    # >10 TODO → DRAFT
-    if todo_count > 10:
-        return "DRAFT"
-
-    # 5-10 TODO or partial outputs → ALPHA
-    if 5 <= todo_count <= 10:
-        return "ALPHA"
-    if total_code > 0 and not nearly_all_outputs:
-        return "ALPHA"
-
-    # BETA: outputs present, <5 TODO, has some markdown structure
-    kernel_defined = kernel and kernel != "unknown"
-    has_structure = has_intro or has_conclusion or len(md_cells) >= 3
-
-    if has_outputs and todo_count < 5 and has_structure:
-        # PRODUCTION: stricter requirements (all outputs, <=3 TODO, intro+conclusion)
-        # Allow <=3 TODOs: exercise stubs (C.1-compliant) are excluded by count_todos,
-        # so remaining TODOs are legitimate scaffolding/placeholder markers.
-        if kernel_defined and all_have_outputs and todo_count <= 3 and has_intro and has_conclusion:
-            return "PRODUCTION"
-        return "BETA"
-
-    return "ALPHA"
-
-
-# Ce que le registre ecrit (minuscules) -> ce que le catalogue emet.
+    return catalog_maturity.decide_maturity(
+        notebook=notebook,
+        code_cells=code_cells,
+        kernel=kernel,
+        is_template=is_template,
+        requires_cloud=requires_cloud,
+        has_intro=has_intro,
+        has_conclusion=has_conclusion,
+    )
 
 
 def analyze_notebook(
@@ -1013,7 +829,7 @@ def analyze_notebook(
 
     cells = notebook.get("cells", [])
     code_cells = [c for c in cells if c["cell_type"] == "code"]
-    effective = _effective_code_cells(code_cells)
+    effective = catalog_maturity.effective_code_cells(code_cells)
     rel = nb_path.relative_to(NOTEBOOKS_DIR)
     parts = rel.parts
     rel_str = str(rel).replace("\\", "/")
@@ -1027,7 +843,8 @@ def analyze_notebook(
     rel_str_for_registry = str(rel)
     sr_registry = _load_scientific_review_registry()
     sr_curated = sr_registry.get(rel_str_for_registry) or sr_registry.get(rel_str_for_registry.replace("\\", "/")) or {}
-    production_signed = production_is_signed(_production_scope(), rel_str_for_registry)
+    production_signed = catalog_maturity.production_is_signed(
+        _production_scope(), rel_str_for_registry)
     pedagogical_role = _load_pedagogical_roles_registry().get(rel_str, "")
     capability_contracts = contracts_for_entry(rel_str)
 
@@ -1256,15 +1073,6 @@ def _flush_role_entry(current: dict[str, str], out: dict[str, str]) -> None:
 # un N conforme a la table.
 PRODUCTION_SCOPE_PATH = REPO_ROOT / "docs" / "notebook-metadata" / "production-scope.md"
 
-# Ce qui vaut signature dans la colonne Verdict. Fail-CLOSED : tout ce qui n'est
-# pas reconnu laisse la serie NON signee. Une colonne vide -- l'etat actuel des
-# 13 lignes -- ne signe rien, et c'est l'etat correct tant que le user n'a pas
-# repondu.
-_PRODUCTION_YES = ("oui", "yes", "o")
-
-_SCOPE_STRATE_RE = re.compile(r"^##\s+Strate\s+([ABC])\b")
-_SCOPE_GROUP_RE = re.compile(r"^<!--\s*(\S+)\s*-->$")
-_SCOPE_ITEM_RE = re.compile(r"^- \[([ xX])\]\s*`([^`]+)`")
 
 
 _PRODUCTION_SCOPE_CACHE: dict = {}
@@ -1290,6 +1098,8 @@ def _load_production_scope(scope_path=None) -> dict:
     resout aucun groupe : elles ne signent alors RIEN, et l'appelant le dit. Une
     ligne qui signe zero notebook en silence est la panne que ce champ existe
     pour rendre impossible.
+
+    L'organe LIT le document ; le module pur LIT LE TEXTE qu'on lui donne.
     """
     path = Path(scope_path) if scope_path else PRODUCTION_SCOPE_PATH
     out: dict = {"signed": set(), "unresolved": []}
@@ -1299,78 +1109,7 @@ def _load_production_scope(scope_path=None) -> dict:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return out
-
-    strate = group = None
-    groups: dict = {}
-    rows = []
-    for line in text.splitlines():
-        s = line.strip()
-        m = _SCOPE_STRATE_RE.match(s)
-        if m:
-            strate, group = m.group(1), None
-            continue
-        if s.startswith("## "):
-            strate, group = None, None
-            continue
-        m = _SCOPE_GROUP_RE.match(s)
-        if m:
-            group = m.group(1)
-            continue
-        m = _SCOPE_ITEM_RE.match(s)
-        if m and strate == "A":
-            ticked, nb = m.group(1).lower() == "x", m.group(2)
-            groups.setdefault(group, []).append(nb)
-            # Une case cochee vaut signature par elle-meme : c'est le meme geste,
-            # pose notebook par notebook au lieu de serie par serie.
-            if ticked:
-                out["signed"].add(nb)
-            continue
-        if s.startswith("|") and not s.startswith("|--"):
-            cells = [c.strip() for c in s.strip("|").split("|")]
-            if len(cells) == 5 and cells[0].lower() not in ("serie", "série"):
-                rows.append(cells)
-
-    for serie, _cours, tete, _n, verdict in rows:
-        low = verdict.lower()
-        head = low.split("sauf")[0].strip().strip("*` ")
-        if head not in _PRODUCTION_YES:
-            continue
-        base = tete.strip("` ")
-        hits = [g for g, paths in groups.items()
-                if any(nb.endswith("/" + base) for nb in paths)]
-        if len(hits) != 1:
-            out["unresolved"].append(
-                "%s -- tete de serie %r resout %d groupe(s) de strate A"
-                % (serie, base, len(hits))
-            )
-            continue
-        # « oui sauf X » : une exclusion nommee l'emporte toujours sur la
-        # signature de sa serie -- l'inverse transformerait une reserve en
-        # approbation.
-        excluded = []
-        if "sauf" in low:
-            rest = verdict.split("sauf", 1)[1]
-            excluded = [n.strip().strip("`*, ") for n in rest.replace(";", ",").split(",")]
-            excluded = [n for n in excluded if n]
-        for nb in groups[hits[0]]:
-            if any(nb.endswith("/" + n) or Path(nb).name == n for n in excluded):
-                continue
-            out["signed"].add(nb)
-    return out
-
-
-def production_is_signed(scope: dict, notebook_path: str) -> bool:
-    """Le tampon couvre-t-il CE notebook ? Comparaison de chemins exacts.
-
-    Le document ecrit ses chemins en separateurs POSIX ; l'appelant peut porter
-    des separateurs Windows. La normalisation est la seule tolerance accordee --
-    aucune correspondance approximative, aucun repli sur le nom de fichier seul,
-    qui signerait des homonymes d'autres series.
-    """
-    if not scope or not scope.get("signed"):
-        return False
-    norm = str(notebook_path).replace("\\", "/").lstrip("./")
-    return norm in scope["signed"]
+    return catalog_maturity.parse_production_scope(text)
 
 
 def _merge_curated_fields(
