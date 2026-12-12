@@ -331,6 +331,27 @@ def test_check_conservation_id_preserved(tmp_path):
     assert code == 0, failures
 
 
+def test_check_conservation_ignores_non_notebook_targets(tmp_path):
+    # Le registre consigne aussi les deplacements de fichiers compagnons
+    # (.py, .png, .md) : ils ne portent pas d'identifiant et ne doivent pas
+    # produire de constat de conservation.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "B.ipynb", {"coursia": {"id": "nb-6666666666"}})
+    for name in ("diag.py", "fig.png", "notes.md"):
+        (base / name).write_text("x", encoding="utf-8")
+    ledger = tmp_path / "docs" / "reference" / "rename-ledger.tsv"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "S/A.ipynb\tS/B.ipynb\t2026-12-01\tlane\n"
+        "S/old_diag.py\tS/diag.py\t2026-12-01\tlane\n"
+        "S/old_fig.png\tS/fig.png\t2026-12-01\tlane\n"
+        "S/old_notes.md\tS/notes.md\t2026-12-01\tlane\n",
+        encoding="utf-8")
+    code, failures, notes = notebook_ids.check(tmp_path)
+    assert code == 0, failures
+
+
 # --- resolution ---
 
 def test_resolve_id_to_path_and_back(tmp_path):
