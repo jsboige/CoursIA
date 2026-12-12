@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -976,8 +977,15 @@ def run_one(
             record["statut"] = "worktree-echoue"
             return record
         try:
-            _, diff = run_git(root, ["diff", "--name-only", "origin/main", ref], check=False)
-            changed = [line.strip() for line in diff.splitlines() if line.strip()]
+            diff = subprocess.run(
+                ["git", "-C", str(root), "diff", "--name-only", "-z", "origin/main", ref, "--"],
+                capture_output=True,
+            )
+            if diff.returncode != 0:
+                record["statut"] = "non-mesurable"
+                record["detail"] = (diff.stderr or b"git diff a echoue").decode("utf-8", errors="replace")[-300:]
+                return record
+            changed = [os.fsdecode(path) for path in diff.stdout.split(b"\0") if path]
             record["fichiers_touches"] = len(changed)
             if selector is None:
                 record["statut"] = "selecteur-absent"
@@ -989,8 +997,19 @@ def run_one(
                 str(worktree),
                 "--json",
             ]
-            for path in changed:
-                select_cmd += ["--changed", path]
+            if changed:
+                for path in changed:
+                    select_cmd.append(f"--changed={path}")
+            else:
+                # Le diff vide est deja mesure : relire deux fois le meme
+                # commit fige conserve les statistiques du selecteur sans
+                # consulter l'index ni une ref qui pourrait avoir bouge.
+                commit = _rev_parse(worktree, "HEAD")
+                if commit is None:
+                    record["statut"] = "non-mesurable"
+                    record["detail"] = "lecture du commit du worktree impossible"
+                    return record
+                select_cmd += ["--diff", f"{commit}..{commit}"]
             sel = subprocess.run(
                 select_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace"
             )
