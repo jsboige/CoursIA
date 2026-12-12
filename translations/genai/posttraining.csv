@@ -10565,10 +10565,10 @@ signal W-`Dhack`, marginal ici, est-il un effet du bras ou un artefact de
 seed ?** C'est la suite logique du carnet — le transformer d'un constat
 *suggéré* en un résultat *prouvé*, en y apportant les graines et les tests
 manquants.",,,,,,,,cc909028b8fb92c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_21_onset_9b_agregat.ipynb,eeaa05e9,markdown,fr,062d5d1db8549ae6,"## Pour aller plus loin
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_21_onset_9b_agregat.ipynb,eeaa05e9,markdown,fr,3fb012b2912e2ad1,"## Pour aller plus loin
 
-- **[Complexity-08c — Machines de Gödel](../../InformationCalcul/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb)** (rejoint la série Complexity, anciennement ICT-49) : l'auto-amélioration prouvée, en jouet honnête.
-- **[ICT-0 — Cadrage de la série](../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,062d5d1db8549ae6,,,,,,,,,,,,,,,
+- **[Complexity-08c — Machines de Gödel](../../SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb)** (rejoint la série Complexity, anciennement ICT-49) : l'auto-amélioration prouvée, en jouet honnête.
+- **[ICT-0 — Cadrage de la série](../../IIT/ICT-Series/ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,3fb012b2912e2ad1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_08_grpo_from_scratch_toy_env-CSharp.ipynb,2dfb5647,markdown,fr,33808f6317d318ec,"# PT-08 — GRPO from scratch : signal de récompense dans un environnement vérifié par Z3
 
 **Navigation** : [Version Python](PT_08_grpo_from_scratch_toy_env.ipynb) · [PT-07](PT_07_rewardspy_reward_hacking.ipynb) · [PostTraining](README.md) · [PT-09](PT_09_rloo_from_scratch_toy_env.ipynb)

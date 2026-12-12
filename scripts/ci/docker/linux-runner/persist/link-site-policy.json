@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "comment": "Table des sites de la flotte (#28916). Un site ABSENT de cette table est traite comme autorise : la table se remplit des sites a limiter. 'public_ip_prefixes' : prefixes d'adresse IP publique du site (le signal demande par l'owner). 'network_profiles' : motifs du nom de profil reseau du poste Windows (SSID ou libelle).",
+  "sites": [
+    {
+      "id": "hotspot",
+      "action": "limit",
+      "comment": "Partage de connexion d'un telephone : le lien facture mesure sur po-2027 le 27/11 (profil 'Jesse hotspot', debit 52,23 MiB/min). Motif generique : tout profil contenant 'hotspot' est un partage de telephone.",
+      "public_ip_prefixes": [],
+      "network_profiles": ["*hotspot*"]
+    },
+    {
+      "id": "cachan",
+      "action": "limit",
+      "comment": "Site EPITA de Cachan : a limiter selon la demande de l'owner du 06/12 (le wifi de Paris n'est pas le site limite). Les prefixes d'IP publique de ce site doivent etre poses par le proprietaire du siege qui y installe le garde : ils ne sont pas connus du depot, et les inventer serait une mesure fabriquee.",
+      "public_ip_prefixes": [],
+      "network_profiles": []
+    },
+    {
+      "id": "paris",
+      "action": "allow",
+      "comment": "Wifi personnel de Paris : travail lourd autorise.",
+      "public_ip_prefixes": [],
+      "network_profiles": []
+    }
+  ]
+}

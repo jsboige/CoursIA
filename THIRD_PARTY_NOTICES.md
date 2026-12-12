@@ -88,12 +88,34 @@ sous MIT ou Apache-2.0 ne sont pas listées ici.
 |-------|---------|----------------|-----------------|--------|-----------|
 | [pddl](https://crates.io/crates/pddl) | 0.5.0 | **EUPL-1.2 OR MPL-2.0** | MPL-2.0 (copyleft limité aux fichiers du crate) | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
 | [miniplan](https://crates.io/crates/miniplan) | 0.5.0 | **EUPL-1.2** | — | `SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-Rust.ipynb` | © Markus Mayer |
+| [horned-owl](https://crates.io/crates/horned-owl) | 5.0.0 (4.0.0 en transitif, via `rustdl`) | **LGPL-3.0** | LGPL-3.0 (copyleft de la bibliothèque ; obligation de reliaison) | `SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb` | © Phil Lord |
 
 > **Conditions d'usage** (décision du mainteneur du 29/11, #29310) : dépendance
 > crates.io uniquement, **sans vendoring** ; une ligne dans cette table à
 > l'introduction du crate dans un carnet ; aucune clause additionnelle connue
-> sur ces deux crates au relevé du 2026-12-09. Dépendre d'une crate sous EUPL
-> ne place pas le code du dépôt sous EUPL.
+> sur `pddl` et `miniplan` au relevé du 2026-12-09. Dépendre d'une crate sous
+> EUPL ne place pas le code du dépôt sous EUPL.
+>
+> **Cas `horned-owl` (LGPL-3.0)** — décision du mainteneur du 29/11 (réponse à
+> Q230, [fil de #27135](https://github.com/jsboige/CoursIA/issues/27135)) :
+> « quand une licence n'interdit pas un usage d'enseignement non commercial, on
+> l'utilise avec une mention, au lieu de suspendre l'adoption ou de poser la
+> question ». Conditions posées : « dépendance crates.io uniquement, sans
+> recopier le code du crate (pas de vendoring), et une ligne dans
+> `THIRD_PARTY_NOTICES.md` » ; l'obligation de reliaison « est tenue par
+> construction, puisque le dépôt est public et se construit depuis les sources
+> par `cargo` ». Dépendre d'une crate sous LGPL ne place pas le code du dépôt
+> sous LGPL.
+>
+> Relevé du 2026-12-12 : licence lue sur le champ `license` de crates.io pour
+> la version 5.0.0 (la plus récente non retirée au moment du relevé, `yanked` :
+> `false`) ; la version déclarée par le carnet est `5` (`:dep horned-owl = {
+> version = "5", default-features = false }`, `SW-13-Reasoners-Rust.ipynb`,
+> première cellule de code, ligne 16 de la cellule), et Cargo fait coexister la
+> 4.0.0, tirée par `rustdl`. Le crate ne publie pas de champ `authors` : la
+> mention de droit ci-dessus est celle du compte de publication crates.io
+> (`published_by` : Phil Lord, `phillord`), qui est aussi le propriétaire du
+> dépôt `phillord/horned-owl`.
 
 ## 4. Dépendances Lake (Lean)
 

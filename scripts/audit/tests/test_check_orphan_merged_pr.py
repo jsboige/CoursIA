@@ -162,6 +162,21 @@ def test_content_missing_true_when_absent_false_when_identical(tmp_path):
     assert cls["lost"] == [] and cls["present"] == 1
 
 
+@pytest.mark.parametrize("quote_paths", ["true", "false"])
+def test_classify_paths_preserves_git_names(tmp_path, quote_paths):
+    mod = _load()
+    repo = _git_repo(tmp_path)
+    _g(repo, "config", "core.quotePath", quote_paths)
+    names = ["cours/Créateur de mail personnalisé.ipynb", "espace initial/ cours.md"]
+    if os.name == "posix":
+        names.extend([' "tab\tligne\r\nsuivante" ', os.fsdecode(b"nom-\xff")])
+    _commit(repo, "cours", dict.fromkeys(names, "contenu"))
+    old = "ancien/Créateur de mail personnalisé.ipynb"
+    absent = "absent/Été.ipynb"
+    result = mod.classify_delivered_paths(repo, "main", [*names, old, absent])
+    assert result == {"present": len(names), "renamed": {old: [names[0]]}, "lost": [absent]}
+
+
 # --------------------------------------------------------------------------- #
 # The founding scenario (#10972, real timestamps) -- criterion 1: must turn red
 # --------------------------------------------------------------------------- #

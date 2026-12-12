@@ -20,7 +20,7 @@ Aucun organe du depot ne mesure cela :
 - `check_link_label_agreement.py` verifie que le LIBELLE nomme le bon carnet.
 
 Aucun ne verifie la RECIPROCITE, et aucun ne traverse les series : l'archipel
-relie Complexity (InformationCalcul), GameTheory (Coalitions, Sudoku), Search
+relie Complexity (SciencesCalcul/Informatique), GameTheory (Coalitions, Sudoku), Search
 (App-21) et un lac Lean (assignment_lean). Un organe intra-serie ne voit pas
 une arete dont l'autre bout est dans une autre serie.
 

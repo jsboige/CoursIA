@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 
@@ -69,19 +70,18 @@ def _is_machine_path(value: str) -> bool:
     return False
 
 
-def _git(*args: str) -> str:
-    result = subprocess.run(
-        ["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace"
-    )
+def _git(*args: str) -> bytes:
+    result = subprocess.run(["git", *args], capture_output=True)
     if result.returncode != 0:
-        raise RuntimeError(f"git {' '.join(args)} -> rc={result.returncode}: {result.stderr.strip()}")
+        message = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"git {' '.join(args)} -> rc={result.returncode}: {message}")
     return result.stdout
 
 
 def changed_notebooks(base_ref: str, head_ref: str) -> list[str]:
     """Notebooks whose blob differs between base and head."""
-    out = _git("diff", "--name-only", f"{base_ref}...{head_ref}", "--", "*.ipynb")
-    return [line.strip() for line in out.splitlines() if line.strip()]
+    out = _git("diff", "--name-only", "-z", f"{base_ref}...{head_ref}", "--", "*.ipynb")
+    return [os.fsdecode(path) for path in out.split(b"\0") if path]
 
 
 def rename_sources(base_ref: str, head_ref: str) -> dict[str, str]:
@@ -91,19 +91,23 @@ def rename_sources(base_ref: str, head_ref: str) -> dict[str, str]:
     base side reads as empty -- reddening a PR that introduced nothing (the
     one case that contradicted "the stock on ``main`` never reddens anybody").
     """
-    out = _git("diff", "-M", "--name-status", f"{base_ref}...{head_ref}", "--", "*.ipynb")
+    out = _git(
+        "diff", "-M", "--diff-filter=R", "--name-status", "-z",
+        f"{base_ref}...{head_ref}", "--", "*.ipynb",
+    )
+    # With the R filter, each record is status NUL old path NUL new path NUL.
+    fields = out.split(b"\0")[:-1]
     sources: dict[str, str] = {}
-    for line in out.splitlines():
-        parts = line.split("\t")
-        if len(parts) == 3 and parts[0].upper().startswith("R"):
-            sources[parts[2].strip()] = parts[1].strip()
+    for offset in range(0, len(fields), 3):
+        _, old_path, new_path = fields[offset : offset + 3]
+        sources[os.fsdecode(new_path)] = os.fsdecode(old_path)
     return sources
 
 
 def papermill_paths(ref: str, path: str) -> list[str]:
     """Absolute papermill paths recorded in ``path`` at ``ref`` ([] if absent)."""
     try:
-        blob = _git("show", f"{ref}:{path}")
+        blob = _git("show", f"{ref}:{path}").decode("utf-8", errors="replace")
     except RuntimeError:
         return []  # file absent at that ref (added or removed by the PR)
     try:
@@ -145,12 +149,14 @@ def main() -> int:
             introduced.append(
                 {"file": path, "base": len(base_paths), "head": len(head_paths), "new": new_values}
             )
-            print(f"[DEFECT] {path} -- {len(new_values)} chemin(s) absolu(s) introduit(s)")
+            # Git on POSIX can name a file with bytes that cannot be printed as UTF-8.
+            display_path = path.encode("utf-8", errors="backslashreplace").decode("utf-8")
+            print(f"[DEFECT] {display_path} -- {len(new_values)} chemin(s) absolu(s) introduit(s)")
             for entry in new_values:
                 print(f"         {entry}")
 
     if args.json:
-        print(json.dumps({"introduced": introduced, "changed": len(notebooks)}, ensure_ascii=False))
+        print(json.dumps({"introduced": introduced, "changed": len(notebooks)}))
 
     if introduced:
         print(

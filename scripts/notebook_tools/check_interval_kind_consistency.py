@@ -37,6 +37,20 @@ arviz_stats 1.1.0 le vrai HDI d'un resume se calcule par `az.hdi` : `az.summary(
 egales sous un nom de HDI (#31207), et l'appel a `az.hdi` est la forme honnete
 que ce garde doit reconnaitre.
 
+Second controle -- les VALEURS derriere le nom (#31207)
+-------------------------------------------------------
+Le controle ci-dessus compare des NOMS. Il est structurellement aveugle au
+mensonge jumeau : source `ci_kind="hdi"`, sortie nommee `hdi`, valeurs a queues
+egales. Sous arviz_stats 1.1.0, `arviz_stats/summary.py` calcule `.eti(...)` et
+n'utilise `ci_kind` que pour NOMMER les colonnes -- `az.summary(...,
+ci_kind="hdi")` y rend un ETI sous un nom de HDI. Le nom ne prouve donc rien ;
+ce qui prouve, c'est la VERSION qui a produit la sortie. Le garde refuse un
+`az.summary` demandant un HDI des lors que le notebook ne porte aucune trace
+d'arviz >= 1.3 dans ses sorties commitees. Portee volontairement etroite :
+`az.hdi` rend un HDI par construction et `az.plot_dist` passe par
+`arviz_plots` -- aucun des deux n'est juge. Une cellule qui calcule AUSSI un
+`az.hdi` est ecartee, ses colonnes n'etant plus attribuables au resume.
+
 **Rejete -- prose <-> sortie.** Mesure sur l'arbre entier (`origin/main@
 d14b1ac098`) : sur les **18** cellules du depot qui portent une colonne
 d'intervalle, **16 n'ont aucune revendication `HDI`/`ETI` en amont**. Le garde
@@ -49,8 +63,10 @@ un garde qu'on desactive -- lecon #12586 / #15489 defaut 5.
 CE QUE CE GARDE NE FAIT PAS
 ---------------------------
 - Il ne juge pas la prose : cf ci-dessus.
-- Il ne re-execute rien : il lit l'etat committe. Un notebook dont la source et
-  les sorties s'accordent mais qui ment sur son contenu statistique lui echappe.
+- Il ne re-execute rien : il lit l'etat committe. Le second controle couvre le
+  mensonge de VALEURS, mais seulement en l'absence de tout temoin de version ;
+  un notebook qui imprime 1.3.0 dans une cellule alors que la cellule jugee n'a
+  pas ete re-executee sous cette version lui echappe encore.
 - Il ne couvre que les colonnes d'intervalle nommees. Un `az.hdi(...)` dont le
   resultat n'est pas affiche en colonne n'est pas vu.
 - Il ignore les cellules mixtes (qui demandent explicitement deux types a la
@@ -62,6 +78,13 @@ Arbre ENTIER, pas delta. Mesure de la baseline sur `origin/main@d14b1ac098` :
 18 cellules examinees, **0 desaccord**. Un garde bloquant sur un arbre vert ne
 fabrique aucun mur rouge -- c'est la condition qui rend le mode bloquant
 legitime ici, et elle est verifiee, pas supposee.
+
+Le second controle obeit a la meme condition, par une **dette nommee** plutot
+que par un silence : la seule cellule que le mensonge de valeurs atteint
+aujourd'hui (Actuariat-03, cellule 13) est declaree dans `DEBT`, rattachee a
+#31207 et a #31164 qui la corrige. Elle est comptee et affichee, jamais tue ;
+une nouvelle occurrence rougit ; une dette dont la cellule a ete corrigee est
+signalee comme perimee sans faire echouer -- c'est un nettoyage, pas une porte.
 
 Usage
 -----
@@ -110,6 +133,38 @@ EXCLUDED = ("/.lake/", "/_peters/")
 #: C'est CE defaut qui a rendu #15156 silencieux, donc c'est lui qu'on encode.
 DEFAULT_KIND = "eti"
 
+# --- provenance des VALEURS derriere un nom de colonne (#31207) --------------
+#
+# Le premier controle compare des NOMS : il attrape une sortie restee en `hdi`
+# apres que la source est passee au defaut `eti`. Il est structurellement
+# aveugle au mensonge inverse -- source `ci_kind="hdi"`, sortie nommee `hdi`,
+# valeurs a queues egales. Sous arviz_stats 1.1.0,
+# `arviz_stats/summary.py` calcule `.eti(...)` et n'utilise `ci_kind` que pour
+# NOMMER les colonnes : `az.summary(..., ci_kind="hdi")` y rend un ETI sous un
+# nom de HDI. Le nom ne prouve donc rien ; ce qui prouve, c'est la VERSION qui
+# a produit la sortie.
+
+#: Premiere version dont `ci_kind="hdi"` rend de vraies bornes.
+TRUE_HDI_SINCE = (1, 3, 0)
+
+#: Le seul appelant dont le chemin de calcul est defaillant. Les autres sont
+#: hors scope, mesure et non suppose : `az.hdi` rend un HDI par construction, et
+#: `az.plot_dist(ci_kind="hdi")` passe par `arviz_plots`, non touche.
+SUMMARY_CALL = re.compile(r"\baz\.summary\s*\(")
+
+#: Version d'arviz imprimee dans une sortie, p.ex. `ArviZ version : 1.3.0`.
+VERSION_SHOWN = re.compile(r"arviz[^0-9\n]{0,24}(\d+)\.(\d+)\.(\d+)", re.I)
+
+#: Dettes nommees : les cellules dont le mensonge est deja trace a une issue.
+#: Une dette ne fait pas rougir le garde -- un garde bloquant sur un arbre vert
+#: ne fabrique aucun mur rouge -- et sa cle est (chemin, index de cellule) pour
+#: qu'elle meure d'elle-meme quand la cellule est corrigee.
+DEBT: dict[tuple[str, int], str] = {
+    ("MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/"
+     "Actuariat-03-Actuarial-Credibility.ipynb", 13):
+        "#31207 -- HDI reel livre par #31164",
+}
+
 
 def _iter_notebooks(root: Path = NOTEBOOKS):
     for nb in sorted(root.rglob("*.ipynb")):
@@ -120,6 +175,14 @@ def _iter_notebooks(root: Path = NOTEBOOKS):
 
 def _cell_source(cell: dict) -> str:
     return "".join(cell.get("source", []))
+
+
+def _shown(nb_path: Path) -> str:
+    """Chemin affichable : relatif au depot quand il y est, absolu sinon."""
+    try:
+        return nb_path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return nb_path.as_posix()
 
 
 def output_kinds(cell: dict) -> set[str]:
@@ -151,6 +214,62 @@ def examines_interval(source: str) -> bool:
     return bool(CALLERS.search(source) or CI_PROB.search(source))
 
 
+def summary_asks_hdi(source: str) -> bool:
+    """`az.summary` est-il appele ET lui demande-t-on un HDI explicitement ?
+
+    C'est la seule forme dont le chemin de calcul est defaillant sous 1.1.0. Un
+    `az.summary` sans `ci_kind` n'est pas concerne : il annonce deja un ETI, et
+    le premier controle le juge deja.
+    """
+    return bool(SUMMARY_CALL.search(source)
+                and (KIND_HDI.search(source) or LEGACY_HDI_PROB.search(source)))
+
+
+def evidence_versions(doc: dict) -> list[tuple[int, int, int]]:
+    """Versions d'arviz imprimees par les sorties commitees du notebook.
+
+    Un notebook s'execute dans un seul processus : la version imprimee par une
+    cellule vaut pour toutes les autres. C'est le seul temoin de provenance
+    lisible sans re-executer.
+    """
+    found: set[tuple[int, int, int]] = set()
+    for cell in doc.get("cells", []):
+        blob = json.dumps(cell.get("outputs", []) or [])
+        for m in VERSION_SHOWN.finditer(blob):
+            found.add((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    return sorted(found)
+
+
+def unproven_summary_hdi(doc: dict, shown_path: str) -> list[dict]:
+    """Cellules ou `az.summary` demande un HDI sans que la version le prouve.
+
+    Un HDI demande a `az.summary` n'est un vrai HDI qu'a partir d'arviz 1.3 ;
+    avant, la colonne `hdi<N>` porte des quantiles a queues egales (#31207). Le
+    nom de la colonne ne prouve donc rien : faute de temoin de version dans les
+    sorties du notebook, le garde refuse de le croire.
+    """
+    versions = evidence_versions(doc)
+    proven = any(v >= TRUE_HDI_SINCE for v in versions)
+    hits: list[dict] = []
+    for idx, cell in enumerate(doc.get("cells", [])):
+        if cell.get("cell_type") != "code":
+            continue
+        if "hdi" not in output_kinds(cell):
+            continue
+        source = _cell_source(cell)
+        if not summary_asks_hdi(source):
+            continue
+        if HDI_FUNCTION.search(source):
+            # La cellule calcule AUSSI un HDI par `az.hdi` : les colonnes
+            # affichees ne sont plus attribuables au resume. Le garde ne juge
+            # que ce qu'il peut attribuer.
+            continue
+        if proven:
+            continue
+        hits.append({"file": shown_path, "cell": idx, "versions": versions})
+    return hits
+
+
 def examine(nb_path: Path) -> tuple[list[dict], dict]:
     """Rend (desaccords, compteurs) pour un notebook.
 
@@ -168,10 +287,7 @@ def examine(nb_path: Path) -> tuple[list[dict], dict]:
     except (OSError, json.JSONDecodeError) as exc:
         return [], {"unreadable": 1, "detail": str(exc)}
 
-    try:
-        shown = nb_path.relative_to(REPO_ROOT).as_posix()
-    except ValueError:
-        shown = nb_path.as_posix()
+    shown = _shown(nb_path)
 
     issues: list[dict] = []
     counts = {"cells": 0, "explicit": 0, "default": 0, "ambiguous": 0}
@@ -224,8 +340,10 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     issues: list[dict] = []
+    debts: list[dict] = []
+    seen_debt: set[tuple[str, int]] = set()
     totals = {"cells": 0, "explicit": 0, "default": 0, "ambiguous": 0,
-              "notebooks": 0, "unreadable": 0}
+              "notebooks": 0, "unreadable": 0, "hdi_summary": 0}
     for nb in _iter_notebooks(Path(a.root)):
         found, counts = examine(nb)
         totals["notebooks"] += 1
@@ -233,20 +351,44 @@ def main(argv: list[str] | None = None) -> int:
         for k in ("cells", "explicit", "default", "ambiguous"):
             totals[k] += counts.get(k, 0)
         issues.extend(found)
+        # Second controle, sur les VALEURS : voir la section « provenance ».
+        try:
+            doc = json.loads(nb.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue  # deja compte par `examine`
+        for hit in unproven_summary_hdi(doc, _shown(nb)):
+            totals["hdi_summary"] += 1
+            key = (hit["file"], hit["cell"])
+            reason = DEBT.get(key)
+            if reason:
+                seen_debt.add(key)
+                debts.append({**hit, "debt": reason})
+            else:
+                issues.append({**hit, "rule": "hdi-non-prouve"})
+    stale = [k for k in DEBT if k not in seen_debt]
 
     if a.json:
-        print(json.dumps({"totals": totals, "issues": issues},
+        print(json.dumps({"totals": totals, "issues": issues, "debt": debts,
+                          "stale_debt": [list(k) for k in stale]},
                          ensure_ascii=False, indent=2))
         return 1 if issues else 0
 
     print("notebooks lus : %d   cellules a colonne d'intervalle : %d "
-          "(declare explicite=%d, defaut=%d, mixte ecarte=%d)"
+          "(declare explicite=%d, defaut=%d, mixte ecarte=%d)   "
+          "resumes demandant un HDI : %d"
           % (totals["notebooks"], totals["cells"], totals["explicit"],
-             totals["default"], totals["ambiguous"]))
+             totals["default"], totals["ambiguous"], totals["hdi_summary"]))
     if totals["unreadable"]:
         print("   (%d notebook(s) illisible(s) -- ignores, comptes)"
               % totals["unreadable"])
-    if not totals["cells"]:
+    for it in debts:
+        print("   DETTE %s cellule %d : resume HDI sans preuve de version, "
+              "declaree -- %s" % (it["file"], it["cell"], it["debt"]))
+    for key in stale:
+        print("   DETTE PERIMEE %s cellule %d : plus de cellule fautive a cet "
+              "endroit, la declaration peut etre retiree (nettoyage, pas une "
+              "porte)." % key)
+    if not totals["cells"] and not totals["hdi_summary"]:
         print("VERDICT: OK -- aucune cellule a colonne d'intervalle, rien a "
               "verifier.")
         return 0
@@ -258,6 +400,13 @@ def main(argv: list[str] | None = None) -> int:
     print("VERDICT: INTERVALLE AFFICHE != INTERVALLE DECLARE (%d)" % len(issues))
     print("")
     for it in issues:
+        if it.get("rule") == "hdi-non-prouve":
+            seen = ", ".join(".".join(str(x) for x in v)
+                             for v in it["versions"]) or "aucune"
+            print("   %s cellule %d : `az.summary(ci_kind=\"hdi\")` affiche des "
+                  "colonnes HDI sans preuve de version (versions imprimees : "
+                  "%s)" % (it["file"], it["cell"], seen))
+            continue
         print("   %s cellule %d : source demande %s, sortie porte %s (%s)"
               % (it["file"], it["cell"], it["expected"].upper(),
                  "/".join(k.upper() for k in it["shown"]), it["basis"]))
@@ -265,6 +414,12 @@ def main(argv: list[str] | None = None) -> int:
     print("En arviz 1.1, `ci_kind` vaut None par defaut et la bibliotheque le "
           "resout en intervalle equal-tailed ('eti'). Un `ci_prob=` sans "
           "`ci_kind` affiche donc un ETI, pas un HDI.")
+    if any(it.get("rule") == "hdi-non-prouve" for it in issues):
+        print("Sous arviz_stats 1.1.0, `az.summary(..., ci_kind=\"hdi\")` "
+              "calcule un intervalle a queues egales et le NOMME `hdi<N>` : le "
+              "nom de la colonne ne prouve rien (#31207). Re-executer sous "
+              "arviz >= 1.3, ou calculer le HDI par `az.hdi` ; sans re-execution, "
+              "aucune version n'est lisible dans le notebook.")
     print("Corriger la SOURCE (`ci_kind=\"hdi\"`) puis RE-EXECUTER : changer "
           "la source sans re-executer laisse une sortie qui ne correspond plus "
           "au code qui la porte (C.2/H.1). Jamais de retouche manuelle de la "

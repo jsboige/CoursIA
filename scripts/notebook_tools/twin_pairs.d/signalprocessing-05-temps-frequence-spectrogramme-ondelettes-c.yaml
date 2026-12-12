@@ -1,7 +1,7 @@
 - name: "SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes C#"
-  family: InformationCalcul/SignalProcessing
-  python: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-CSharp.ipynb
+  family: SciencesCalcul/Informatique/SignalProcessing
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le sujet est solver-free : les deux côtés calculent directement les transformées et mesures du carnet, sans moteur externe spécialisé atteignable qui soit omis. C# utilise System.Numerics.Complex et une TFD radix-2/Bluestein écrite dans le carnet ; cette implémentation est explicite et vérifiée contre les mesures affichées."
