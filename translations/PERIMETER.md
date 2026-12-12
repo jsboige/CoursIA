@@ -52,6 +52,30 @@ CSV « Autres » : `casestudies`, `gametheory`, `iit`, `ml-datascience`,
 ces CSV tant que la décision d'élargir le périmètre n'est pas prise par
 PR dédiée.
 
+## Affectation des pivots aux séries de carnets — Search (#30933)
+
+La matrice ci-dessus ne porte que les **langues cibles** par CSV ; elle ne dit
+**pas quel CSV couvre quelle série de carnets**. Cette section déclare cette
+affectation pour la série `Search`, avec les valeurs mesurées sur `origin/main`
+(2026-12-12) par `scripts/translation/check_pivot_coverage.py`. Un CSV par
+partie ; le recouvrement assumé (`search-applications` = Part3) est déclaré
+explicitement.
+
+| Pivot | Série de carnets | Carnets (mesuré) |
+|---|---|---|
+| `search-part1` | `Search/Part1-Foundations/` | 71 |
+| `search-part2` | `Search/Part2-CSP/` | 11 valides · 7 refs périmées (découpages, cf #30732) |
+| `search-applications` | `Search/Part3-Cas-pratiques/` | 48 valides · 1 ref périmée |
+| `search-part4` | `Search/Part4-Metaheuristics/` | 41 |
+| `search-part5` | `Search/Part5-Frontieres/` | 28 |
+
+**Décisions d'affectation (arbitrage #30933)** :
+- `search-part3` **supprimé** : son pivot d'origine `Search/Part3-Advanced/` a
+  été fondu dans `Part1-Foundations/` ; le CSV restant dupliquait les 71 carnets
+  de `search-part1` (doublon `multiple` de la couverture).
+- `search-applications` **déclaré** comme le pivot de `Part3-Cas-pratiques/`
+  (recouvrement assumé — le nom descriptif est conservé, pas renommé).
+
 ## Ru-orphelins (résorption, Epic #10038 §4 D3)
 
 51 cellules `text_ru` existaient sur `main` avant cette PR (état mesuré
