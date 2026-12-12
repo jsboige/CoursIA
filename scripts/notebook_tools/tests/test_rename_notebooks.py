@@ -723,6 +723,58 @@ class TestNoyauDiaTts(unittest.TestCase):
             self.assertIn("Audio-02-08-Expressive-TTS-Python.ipynb", table)
 
 
+class TestNoyauGsplat310(unittest.TestCase):
+    """#31805 : `gsplat310` etait un NOYAU HORS TABLE, comme `dia-tts` l'etait
+    (#31009). Les deux carnets de `GenAI/3D` qui le portent tombaient en
+    « A TRANCHER - noyau hors table » : le suffixe `-Python` ne se decidait
+    pas. Le kernelspec mesure dans l'arbre :
+    `{"display_name": "Python 3.10 (gsplat)", "language": "python",
+    "name": "gsplat310"}`."""
+
+    def test_le_noyau_gsplat310_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("gsplat310"), "python")
+        self.assertEqual(rn.kernel_to_suffix("GSPLAT310"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le prefixe a initiale lettre (`Gen3D`) vient de la table explicite de
+        # l'issue, jamais de l'organe : on mesure ici que le SUFFIXE se decide
+        # et que la cible complete satisfait la grammaire.
+        self.assertEqual(
+            rn.canonical_target("Gen3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                                "python", pad_ordinal=True),
+            "Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation(
+                "Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                            "Gen3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                      _nb([_md("Base.")], kernelspec="gsplat310"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/3D", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("RENOMMAGE", table)
+            self.assertIn("Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb",
+                          table)
+
+    def test_le_nom_reel_de_l_arbre_reste_a_trancher_sur_le_prefixe(self):
+        """Temoin du partage des roles : `3D-04-...` (initiale chiffre) est
+        hors `STEM_RE`. L'entree du noyau dans la table ne leve PAS ce motif --
+        la ligne reste A TRANCHER, pour le prefixe cette fois, et la cible
+        lettre porte par la table explicite de l'issue."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                            "3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                      _nb([_md("Base.")], kernelspec="gsplat310"))
+            table = rn.propose("MyIA.AI.Notebooks/GenAI/3D", repo)
+            self.assertNotIn("noyau hors table", table)
+            self.assertIn("A TRANCHER", table)
+            self.assertIn("cible non canonique", table)
+
+
 class TestCodeCellNeverRewritten(unittest.TestCase):
     """Defaut 6 : une reference dans une CELLULE DE CODE avait ete reecrite,
     forgeant une source que plus personne n'a executee (C.2). Invariant I2 :

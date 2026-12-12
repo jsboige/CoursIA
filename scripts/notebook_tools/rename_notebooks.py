@@ -107,9 +107,14 @@ LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 # arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
 # et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique
 # ne se decide pas, et la garde de coherence ne le controle pas.
+# `gsplat310` : meme cas, serie `GenAI/3D` (#31805). Deux carnets portent le
+# kernelspec `{"display_name": "Python 3.10 (gsplat)", "language": "python",
+# "name": "gsplat310"}`, `language_info.name = python`, version 3.10.22. Le
+# noyau est deja classe python par `inventory_names_classify.KERNEL_LOCAL` et
+# documente dans `docs/reference/kernels-runtime.md`.
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts"}
+                  "pycharm", "dia-tts", "gsplat310"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}
