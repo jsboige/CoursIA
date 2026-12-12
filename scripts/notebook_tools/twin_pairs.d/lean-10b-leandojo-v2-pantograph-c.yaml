@@ -8,4 +8,4 @@
   known_differences:
     - "Copie pédagogique déclarée, motif : comparer les concepts de traçage LeanDojo-v2, d'états Pantograph et de pipeline de preuve entre Python et C#, tout en rendant visible la frontière entre sorties Python citées et calcul .NET autonome."
     - "Python exécute LeanDojo-v2, Pantograph et la compilation Lean ; C# BCL ne clone aucun dépôt, n'exécute ni Lean ni Pantograph, ne lit aucun export et recalcule uniquement min/max/total du vecteur de tactiques copié. Les états et la compilation sont des citations, pas une parité d'exécution."
-    - "Le notebook Python compte 14 cellules de code et 0 exercice ; le jumeau C# compte 10 cellules de code et 3 exercices stubbés. Les deux sorties sont autonomes et les différences de mécanique sont intentionnelles."
+    - "Le notebook Python compte 14 cellules de code et 3 exercices ; le jumeau C# compte 10 cellules de code et 3 exercices stubbés. Les deux sorties sont autonomes et les différences de mécanique sont intentionnelles."
