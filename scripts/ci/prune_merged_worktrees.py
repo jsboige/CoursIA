@@ -44,6 +44,13 @@ Ce script est cet organe.
   $ python scripts/ci/prune_merged_worktrees.py --path /c/dev/CoursIA-X
   # ne considere qu'un worktree (test)
 
+  # #30980 : un retrait en echec qui a DESENREGISTRE le chemin sans vider
+  # le dossier laisse un ORPHELIN -- signale, jamais supprime :
+  FAILED    /c/dev/CoursIA-42  branch=fix/X  apply_error=fatal: ...
+  ORPHAN    /c/dev/CoursIA-42  files=16070  bytes=997500000  cause=...
+  ---
+  total=1  removable=1  refused=0  failed=1  skipped=0  orphans=1
+
   $ python scripts/ci/prune_merged_worktrees.py --warn-threshold 20
   # emet sur stderr une ligne [WARN][prune-task] prete a poster sur le
   # dashboard workspace des que refused > 20 (desactive par defaut)
@@ -223,6 +230,19 @@ disques dessus). Les refus sont donc un RAPPORT, pas un echec :
    texte, `max_removals_deferred` dans le JSON). C'est ce qui rend la campagne
    de purge bornable en CLI (protocole "lot <= 20") sans manipulation interne.
    Defaut None = comportement inchange.
+9. **Un dossier non enregistre n'est pas un worktree : l'organe ne le
+   supprime pas.** `git worktree remove` desenregistre le chemin AVANT de
+   vider le dossier : quand le vidage echoue (un processus tiers tient un
+   chemin ouvert dedans -- mesure #30980 : 16 070 fichiers, ~951 Mio), le
+   dossier reste sur disque alors que le registre ne le porte plus. La
+   passe suivante ne l'enumerera donc plus, et rien ne le signale. Depuis
+   #30980, l'organe RELIT l'enregistrement apres un retrait en echec :
+   encore enregistre -> `FAILED` (comme avant) ; desenregistre et dossier
+   sur disque -> une ligne `ORPHAN  <path>  files=<n>  bytes=<n>`, avec la
+   cause probable, et le compteur `orphans=<n>` dans le resume. L'etat des
+   orphelins est conserve sous `.git/` (A COTE du depot) et la ligne est
+   REPETEE a chaque passe tant que le dossier existe. L'organe ne supprime
+   RIEN : la decision appartient a un humain.
 
 ## Run locally
 
@@ -268,6 +288,20 @@ Exit codes:
       `--ignored=matching`)
 - [x] Registre `blocking_untracked` (untracked non-ignores NON toleres)
       expose sur chaque verdict pour la decision humaine
+
+## Acceptance criteria (depuis #30980, les orphelins du retrait en echec)
+
+- [x] Apres un `git worktree remove` en echec, l'organe RELIT
+      l'enregistrement du chemin : encore enregistre -> `FAILED` (comportement
+      d'avant) ; desenregistre et dossier sur disque -> ligne
+      `ORPHAN  <path>  files=<n>  bytes=<n>` avec la cause probable
+- [x] Le compteur `orphans=<n>` figure dans le resume (et `orphans` /
+      `orphans_count` dans le rapport JSON)
+- [x] L'etat des orphelins est conserve sous `.git/` (A COTE du depot) et la
+      ligne est REPETEE a chaque passe tant que le dossier existe -- le
+      chemin n'est plus enumerable par `git worktree list`
+- [x] L'organe ne supprime RIEN : un dossier non enregistre n'est pas un
+      worktree
 
 ## Acceptance criteria (depuis #20067, jambe patch-id du contenu sur main)
 
@@ -3868,11 +3902,284 @@ def apply_removal(wt: WorktreeStatus) -> tuple[bool, str]:
     return False, proc.stderr.strip()
 
 
+# ----------------------------------------------------------------------------
+# Les ORPHELINS (#30980) -- le retrait en echec qui desenregistre le chemin
+# ----------------------------------------------------------------------------
+
+# `git worktree remove` n'est PAS atomique : il DESENREGISTRE le chemin (il
+# retire l'enregistrement administratif) AVANT de vider le dossier. Quand le
+# vidage echoue -- un processus tiers tient un chemin ouvert dans le dossier
+# (kernel Jupyter orphelin, editeur, antivirus...), mesure #30980 : 16 070
+# fichiers, ~951 Mio -- le dossier reste sur disque alors que le registre ne
+# le porte plus.
+#
+# La suite etait MUETTE : le chemin n'est plus enumerable par
+# `git worktree list`, donc la passe suivante ne le verra pas ; et rien ne
+# signalait le dossier restant. La ligne `FAILED` -- que l'issue lit
+# « encore en place, a retenter » -- disait l'inverse du reel.
+#
+# L'ORPHELIN est cet etat : le chemin n'est plus enregistre ET le dossier
+# existe. L'organe le signale ; il ne le SUPPRIME PAS. Un dossier non
+# enregistre n'est pas un worktree : la decision de le retirer appartient a
+# un humain, et l'organe n'a pas d'inventaire de ce qui dort dedans.
+
+# Le nom du fichier d'etat. Il vit dans le repertoire administratif COMMUN du
+# depot (le `.git/` du depot hote) : l'etat est donc A COTE de l'arbre du
+# depot -- il n'est jamais versionne, et il ne pollue pas le checkout -- et
+# il est partage par toutes les fermes qui regardent le meme depot (un
+# worktree lie ecrit dans le `.git/` du depot hote).
+ORPHAN_STATE_FILE = "prune_worktrees_orphans.json"
+
+# La cause PROBABLE d'un orphelin : git a deja desenregistre le chemin, et le
+# dossier n'a pas pu etre vide. Un processus tiers tient un chemin ouvert
+# dedans. L'organe ne peut pas le prouver (il ne tient pas la liste des
+# descripteurs ouverts du systeme) : la cause est donc nommee comme
+# PROBABLE, et le geste reste un geste humain.
+ORPHAN_CAUSE = (
+    "desenregistre-par-git;dossier-probablement-tenu-ouvert"
+    "-par-un-processus-tiers"
+)
+
+
+def _git_common_dir(root: str) -> Path:
+    """Le repertoire administratif COMMUN du depot de `root`.
+
+    `git rev-parse --git-common-dir` remonte au `.git/` du depot HOTE, pas a
+    celui du worktree lie (qui porte un fichier `.git`/pointeur) : l'etat des
+    orphelins est ainsi partage par toutes les fermes du meme depot. Repli :
+    `<root>/.git` quand git ne repond pas.
+    """
+    proc = run_git(root, "rev-parse", "--path-format=absolute",
+                   "--git-common-dir", check=False)
+    if proc.returncode == 0:
+        common = Path(proc.stdout.strip())
+        if common.is_absolute():
+            return common
+    return Path(root) / ".git"
+
+
+def orphan_state_path() -> Path:
+    """Le fichier d'etat des orphelins de la ferme visee par le scan."""
+    return _git_common_dir(current_repo_root()) / ORPHAN_STATE_FILE
+
+
+def load_orphan_state() -> dict:
+    """Les orphelins connus, relus du disque.
+
+    Un etat illisible ou corrompu est traite comme VIDE : l'organe ne
+    s'arrete jamais sur son propre etat, et la passe suivante le reecrira.
+    """
+    try:
+        brut = orphan_state_path().read_text(encoding="utf-8")
+        data = json.loads(brut)
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    entrees = data.get("orphans")
+    if not isinstance(entrees, list):
+        return {}
+    return {
+        e["path"]: e for e in entrees
+        if isinstance(e, dict) and isinstance(e.get("path"), str)
+    }
+
+
+def save_orphan_state(orphans: list) -> None:
+    """Ecrit l'etat des orphelins.
+
+    L'etat est un ETAT, pas une decision : l'organe n'y inscrit que des
+    chemins de dossiers constates. Il ne supprime RIEN du disque de travail
+    -- un dossier non enregistre n'est pas un worktree. Le fichier n'est
+    cree que s'il y a quelque chose a consigner : un depot sain ne porte
+    pas de fichier d'etat.
+    """
+    try:
+        chemin = orphan_state_path()
+        if not orphans and not chemin.exists():
+            return
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text(
+            json.dumps({"version": 1, "orphans": orphans},
+                       ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+    except OSError as exc:
+        # L'etat n'a pas pu etre ecrit : la ligne ORPHAN de CETTE passe est
+        # deja sortie, mais la passe suivante ne repetera pas la ligne. Le
+        # dire vaut mieux que la perdre en silence.
+        print(f"WARNING: etat des orphelins non ecrit ({exc}) : "
+              "la ligne ORPHAN ne sera pas repetee", file=sys.stderr)
+
+
+def _meme_chemin(a: str, b: str) -> bool:
+    """Deux chemins designent-ils le meme dossier ?"""
+    try:
+        return (os.path.normcase(os.path.realpath(a))
+                == os.path.normcase(os.path.realpath(b)))
+    except OSError:
+        return (os.path.normcase(os.path.abspath(a))
+                == os.path.normcase(os.path.abspath(b)))
+
+
+def worktree_encore_enregistre(path: str, repo_root: str) -> bool:
+    """Le chemin est-il encore porte par `git worktree list` ?
+
+    Fail-closed : une lecture impossible repond VRAI (le chemin est traite
+    comme encore enregistre). Declarer un orphelin sur une lecture en echec,
+    ce serait inventer une mesure -- et le retrait echoue de toute facon.
+    """
+    proc = run_git(repo_root, "worktree", "list", "--porcelain", check=False)
+    if proc.returncode != 0:
+        return True
+    for ligne in proc.stdout.splitlines():
+        if ligne.startswith("worktree "):
+            if _meme_chemin(ligne[len("worktree "):].strip(), path):
+                return True
+    return False
+
+
+def detect_orphan(path: str, repo_root: str) -> Optional[dict]:
+    """L'ORPHELIN d'un retrait en echec, ou None s'il n'y en a pas.
+
+    Un retrait en echec laisse deux etats distincts :
+
+    * le chemin est ENCORE enregistre -> le worktree est toujours la, la
+      ligne FAILED suffit (et la passe suivante le reenumerera) ;
+    * le chemin n'est PLUS enregistre et le dossier EXISTE -> git a deja
+      desenregistre le chemin sans vider le dossier. C'est l'ORPHELIN : le
+      dossier n'est plus un worktree, et plus rien ne le signale.
+    """
+    if not Path(path).is_dir():
+        return None
+    if worktree_encore_enregistre(path, repo_root):
+        return None
+    return {"path": str(path), "cause": ORPHAN_CAUSE}
+
+
+def _mesurer_dossier(path: str) -> tuple[int, int]:
+    """(nombre de fichiers, octets) du dossier `path`.
+
+    Les liens symboliques ne sont PAS suivi (un lien vers un repertoire
+    ferait boucler la mesure) : on compte ce qu'on voit, et la taille d'un
+    lien est celle du lien, pas celle de sa cible. Un fichier illisible est
+    compte comme vu, sans sa taille -- une mesure approchee vaut mieux
+    qu'un dossier muet.
+    """
+    fichiers = 0
+    octets = 0
+    for racine, _dossiers, noms in os.walk(path, followlinks=False):
+        for nom in noms:
+            try:
+                st = os.lstat(os.path.join(racine, nom))
+            except OSError:
+                continue
+            fichiers += 1
+            octets += st.st_size
+    return fichiers, octets
+
+
+def collect_orphans(detected: list[dict],
+                    worktrees: Optional[list] = None) -> list[dict]:
+    """Les orphelins de la passe : les detectes ET ceux de l'etat.
+
+    L'etat est ce qui fait tenir l'information d'une passe a l'autre : le
+    chemin d'un orphelin n'est plus enumerable par `git worktree list`, donc
+    la passe suivante ne le reverrait jamais. Tant que le dossier existe,
+    la ligne est REPETEE -- et l'organe ne le supprime pas.
+
+    Un orphelin dont le dossier a disparu sort de l'etat : il n'existe plus.
+    Un chemin que la ferme porte ENCORE (le registre de la passe) n'est pas
+    un orphelin non plus : il a ete reenregistre entre deux passes, et la
+    ligne doit s'eteindre.
+    """
+    connus = load_orphan_state()
+    tous = dict(connus)
+    for orphelin in detected:
+        tous[str(orphelin["path"])] = orphelin
+    # Le registre de la passe : un chemin qu'il porte encore a ete
+    # REENREGISTRE entre deux passes, et la ligne doit s'eteindre. Les
+    # orphelins detectes pendant CETTE passe en sont exclus : ils etaient
+    # enregistres au debut de la passe et le retrait vient de les
+    # desenregistrer -- c'est precisement le cas qu'ils signent.
+    enregistres = [w.get("path") for w in (worktrees or []) if w.get("path")]
+    detectes = {str(o["path"]) for o in detected}
+    vivants: list[dict] = []
+    for chemin in sorted(tous):
+        if not Path(chemin).is_dir():
+            continue
+        if chemin not in detectes and any(
+                _meme_chemin(chemin, p) for p in enregistres):
+            continue  # reenregistre entre deux passes : plus un orphelin
+        entree = dict(tous[chemin])
+        entree["path"] = chemin
+        entree["files"], entree["bytes"] = _mesurer_dossier(chemin)
+        entree["cause"] = ORPHAN_CAUSE
+        vivants.append(entree)
+    return vivants
+
+
+def _ligne_orpheline(orphelin: dict) -> str:
+    """La ligne d'un orphelin : `ORPHAN  <path>  files=<n>  bytes=<n>`."""
+    return (
+        f"ORPHAN  {orphelin['path']}"
+        f"  files={orphelin.get('files', 0)}"
+        f"  bytes={orphelin.get('bytes', 0)}"
+        f"  cause={orphelin.get('cause') or ORPHAN_CAUSE}"
+    )
+
+
+def _texte_avec_orphelines(texte: str, orphans: list[dict]) -> str:
+    """Le rendu texte, complete par les lignes ORPHAN et leur compteur.
+
+    La ligne d'un orphelin est posee juste apres la ligne qui parle de son
+    chemin (la ligne FAILED du retrait qui l'a produit), et les orphelins
+    que le rapport ne mentionne pas -- ceux d'une passe anterieure, dont le
+    chemin n'est plus dans le registre -- sont poses avant le separateur.
+
+    Le compteur `orphans=<n>` rejoint la ligne de resume. Il n'y figure que
+    lorsqu'il y a des orphelins : sans eux, la ligne de resume reste celle
+    d'avant, comme le terme `deferred` qui n'apparait que quand la borne a
+    deferre un verdict.
+    """
+    if not orphans:
+        return texte
+    lignes = texte.split("\n")
+    isoles: list[str] = []
+    for orphelin in orphans:
+        chemin = orphelin.get("path", "")
+        ligne = _ligne_orpheline(orphelin)
+        position = None
+        for index, candidate in enumerate(lignes):
+            if chemin and chemin in candidate:
+                position = index
+                break
+        if position is None:
+            isoles.append(ligne)
+        else:
+            lignes.insert(position + 1, ligne)
+    if isoles:
+        separateur = None
+        for index, candidate in enumerate(lignes):
+            if candidate.strip() == "---":
+                separateur = index
+                break
+        if separateur is None:
+            lignes.extend(isoles)
+        else:
+            lignes[separateur:separateur] = isoles
+    for index, candidate in enumerate(lignes):
+        if candidate.startswith("total=") and "removable=" in candidate:
+            lignes[index] = f"{candidate}  orphans={len(orphans)}"
+            break
+    return "\n".join(lignes)
+
+
 def render_text(
     statuses: list[WorktreeStatus],
     dry_run: bool,
     apply_results: Optional[list[dict]] = None,
     gh_unavailable_reason: Optional[str] = None,
+    orphans: Optional[list[dict]] = None,
 ) -> str:
     """Rendu texte canonique (lisible humain).
 
@@ -3882,10 +4189,18 @@ def render_text(
     l'etiquette `DEFERRED` comme de la banniere de degradation. L'organe
     garde la surface -- le rapport et les tests l'appellent par ce nom --
     et n'y ajoute rien.
+
+    Les ORPHELINS (#30980) sont la seule chose que l'organe ajoute : ils ne
+    sont pas un verdict de worktree (le chemin n'est plus dans le registre),
+    le module de decision ne les connait pas, et leur ligne doit survivre a
+    la passe qui les a produits. L'organe les pose donc -- une ligne
+    `ORPHAN` par dossier -- et ajoute le compteur `orphans=<n>` a la ligne
+    de resume.
     """
-    return prune_decision.render_text(
+    texte = prune_decision.render_text(
         statuses, dry_run=dry_run, apply_results=apply_results,
         gh_unavailable_reason=gh_unavailable_reason)
+    return _texte_avec_orphelines(texte, orphans or [])
 
 
 # ----------------------------------------------------------------------------
@@ -4221,6 +4536,7 @@ def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):
     """
     apply_results: list[dict] = []
     outcomes: list[str] = []
+    orphans: list[dict] = []
     for planned in prune_decision.plan_apply(statuses, args.max_removals):
         s = planned.status
         # #DISK 28/11 : `--max-removals N` borne la passe a N retraits.
@@ -4324,15 +4640,30 @@ def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):
             if casse:
                 ok = False
                 stderr = (stderr + " | " if stderr else "") + casse[0]
-        apply_results.append(prune_decision.removal_result(
+        entree = prune_decision.removal_result(
             s, ok, stderr, cleaned, quarantine_info, pr_open_archive_info,
-            liens))
+            liens)
+        # #30980 : un retrait en echec peut avoir DESENREGISTRE le chemin
+        # sans vider le dossier (un processus tiers tient un chemin ouvert
+        # dedans). La ligne FAILED dit alors l'inverse du reel --
+        # « encore en place, a retenter » -- alors que la passe suivante
+        # ne peut plus l'enumerer. On RELIT donc l'enregistrement du
+        # chemin : encore enregistre -> FAILED comme avant ; desenregistre
+        # et dossier sur disque -> ORPHAN.
+        orphelin = None
+        if not ok:
+            orphelin = detect_orphan(s.path, current_repo_root())
+            if orphelin is not None:
+                orphans.append(orphelin)
+        # Champ TOUJOURS present : absent se lirait « non mesure ».
+        entree["orphan"] = orphelin
+        apply_results.append(entree)
         _progress(progress_on, f"[apply] {'retrait' if ok else 'ECHEC'} {s.path}")
         if ok:
             outcomes.append(prune_decision.OUTCOME_REMOVED)
         else:
             outcomes.append(prune_decision.OUTCOME_APPLY_ERROR)
-    return apply_results, prune_decision.count_outcomes(outcomes)
+    return (apply_results, prune_decision.count_outcomes(outcomes), orphans)
 
 
 def main() -> int:
@@ -4349,8 +4680,10 @@ def main() -> int:
     6. le diagnostic de chaque worktree ;
     7. la persistance des verdicts PR de la passe ;
     8. l'application (`--apply`) ;
-    9. le rapport (JSON ou texte) ;
-    10. les signaux (MUTE, WARN) et le code de sortie.
+    9. les orphelins (#30980) -- les dossiers desenregistres que la
+       ferme ne peut plus enumerer ;
+    10. le rapport (JSON ou texte) ;
+    11. les signaux (MUTE, WARN) et le code de sortie.
 
     Ce qui se DECIDE vit dans `scripts/ci/prune_worktree_decision.py` : ici
     restent le reseau, le disque, l'horloge, le journal et les codes de
@@ -4425,15 +4758,34 @@ def main() -> int:
     # Phase 8 -- l'application (`--apply`).
     apply_results: list[dict] = []
     counters = prune_decision.ApplyCounters()
+    orphans_detectes: list[dict] = []
     if args.apply:
-        apply_results, counters = _apply_pass(
+        apply_results, counters, orphans_detectes = _apply_pass(
             statuses, args, quarantine_root, progress_on)
+
+    # Phase 9 -- les ORPHELINS (#30980).
+    #
+    # Le chemin d'un orphelin n'est plus enumerable par `git worktree list` :
+    # sans l'etat conserve sous `.git/`, la passe suivante ne le reverrait
+    # jamais et le dossier resterait sur disque sans que rien le signale.
+    # L'etat est donc relu (et mesure) a CHAQUE passe, appliquee ou non :
+    # la ligne est repetee tant que le dossier existe. L'organe ne supprime
+    # RIEN -- un dossier non enregistre n'est pas un worktree.
+    orphans = collect_orphans(orphans_detectes, worktrees)
+    if args.apply:
+        save_orphan_state(orphans)
+    # L'entree de rapport porte la MEME mesure que la ligne ORPHAN.
+    mesures = {o["path"]: o for o in orphans}
+    for entree in apply_results:
+        orphelin = entree.get("orphan")
+        if isinstance(orphelin, dict) and orphelin.get("path") in mesures:
+            entree["orphan"] = dict(mesures[orphelin["path"]])
 
     # Le compte des refus : un REFUSE est un VERDICT, pas un evenement
     # d'application -- il se compte sur les statuts, jamais sur la passe.
     refused_count = sum(1 for s in statuses if s.decision == "REFUSE")
 
-    # Phase 9 -- le rapport.
+    # Phase 10 -- le rapport.
     if args.json:
         out = prune_decision.build_json_report(
             statuses,
@@ -4450,18 +4802,26 @@ def main() -> int:
             apply_results=apply_results,
             counters=counters,
         )
+        # #30980 : les orphelins sont une information de la FERME, pas du
+        # verdict d'un worktree -- ils sont donc a cote des `statuses`.
+        # Les deux cles sont TOUJOURS presentes : `orphans_count` est le
+        # compteur lu par un tiers, `orphans` la liste nommee.
+        out["orphans"] = orphans
+        out["orphans_count"] = len(orphans)
         print(json.dumps(out, indent=2, ensure_ascii=False))
     else:
         # Texte
         if args.apply:
             print(render_text(statuses, dry_run=False,
                               apply_results=apply_results,
-                              gh_unavailable_reason=gh_unavailable_reason))
+                              gh_unavailable_reason=gh_unavailable_reason,
+                              orphans=orphans))
             print()
             print(prune_decision.apply_summary_line(counters))
         else:
             print(render_text(statuses, dry_run=True,
-                              gh_unavailable_reason=gh_unavailable_reason))
+                              gh_unavailable_reason=gh_unavailable_reason,
+                              orphans=orphans))
         # #127 : symetrie du signal MUTE en mode texte. Un appelant qui ne
         # lit que stdout doit voir la meme information que le champ JSON
         # `mute` et que la ligne `MUTE:` sur stderr ; sans cette ligne, un
@@ -4487,7 +4847,7 @@ def main() -> int:
         if tip:
             print(tip)
 
-    # Phase 10 -- les signaux et le code de sortie.
+    # Phase 11 -- les signaux et le code de sortie.
     #
     # #127 : un organe muet (scanned=0) n'est PAS une attestation de ferme
     # propre. Averti sur stderr -- le journal de la tache planifiee fusionne
