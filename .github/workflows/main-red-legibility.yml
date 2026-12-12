@@ -98,6 +98,11 @@ jobs:
             # pur). Meme depense locale d'import : sans ce fichier, l'organe
             # sort « instrument incomplet » a chaque passe (#26458).
             scripts/ci/pr_gate_main.py
+            # #26364 (T7, troisième passage) : `pr_gate.py` importe aussi
+            # `pr_gate_verdict` (la couche de décision du verdict, sortie en
+            # module pur). Même dépense locale d'import : sans ce fichier,
+            # l'organe sort « instrument incomplet » à chaque passe (#26458).
+            scripts/ci/pr_gate_verdict.py
 
       - name: Set up Python
         uses: actions/setup-python@v5
