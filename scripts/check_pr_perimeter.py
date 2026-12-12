@@ -202,6 +202,28 @@ except ImportError:  # meme shim que pr_perimeter_signal (tests hors scripts/ci/
     )
 
 
+# #26364 (tranche T7) : la COUCHE DE DECISION du TEXTE DU DIFF sort dans
+# `scripts/ci/pr_perimeter_diff_text.py` -- ce que vaut une lecture du diff
+# unifie (le texte rendu, l'avertissement de degradation, la NON-MESURE et le
+# fail-closed) et l'ordre des transports SANS rendu. L'organe garde la
+# RECUPERATION (les appels `gh`) et les EFFETS (le journal, les codes de
+# sortie) : il mesure, applique et imprime.
+try:
+    import pr_perimeter_diff_text
+except ImportError:  # meme shim que pr_perimeter_candidates (tests hors scripts/ci/)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import pr_perimeter_diff_text
+
+# Le vocabulaire de la lecture du diff est RELU ici, depuis le module pur :
+# une seule definition, deux consommateurs -- jamais deux copies qui
+# divergeraient. Le re-export marque F401 est la compatibilite de surface
+# (la suite de tests existante atteint ce symbole par l'organe, et `_run_gh`
+# s'en sert pour son propre downgrade).
+from pr_perimeter_diff_text import (  # noqa: E402
+    _is_transient_gh_failure,  # noqa: F401
+)
+
+
 # Keys whose direction is known by construction. value: "lower" means a lower
 # number is tighter (sorry-baseline: accepting MORE sorries = looser);
 # "higher" means a higher number is tighter (a density floor).
@@ -446,110 +468,12 @@ def _run_gh_rc(args: list[str]) -> tuple[int, str, str]:
     return proc.returncode, proc.stdout, proc.stderr
 
 
-# Signatures of a TRANSIENT, positively recognised `gh` transport failure.
-#
-# The budget is shared by account, so a fleet burst exhausts it for every
-# caller at once (measured 2026-09-21: four `perimeter review guard` runs on
-# four distinct heads in three hours, all refused). `#17229` measured the
-# `user ID` spelling and the `installation` one, this file's runs the
-# `site ID installation` one -- one regex covers the three.
-#
-# NARROW ON PURPOSE. Only a recognised signature downgrades; any other `gh`
-# failure stays fail-closed (exit 2). A guard that downgrades on "something
-# went wrong" is indistinguishable from a disarmed guard.
-_TRANSIENT_GH_SIGNATURES = (
-    re.compile(r"API rate limit (?:already )?exceeded", re.IGNORECASE),
-)
-
-
-def _is_transient_gh_failure(stderr: str) -> bool:
-    """True when ``stderr`` PROVES a transient transport failure.
-
-    Proves, not suspects: an unrecognised failure must not downgrade, or the
-    fail-closed contract documented on ``_run_gh_rc`` silently disappears.
-    """
-    return any(p.search(stderr or "") for p in _TRANSIENT_GH_SIGNATURES)
-
-
-# Signature of a `gh` RENDERING refusal -- NOT a transport failure.
-#
-# Newer `gh` refuses to PRINT a diff whose payload carries terminal escape
-# sequences ("the diff contains terminal escape sequences; pass
-# --allow-escape-sequences to output it anyway"). One committed artefact
-# carrying ANSI colour codes is enough to trigger it -- measured 2026-10-29
-# on #22341: 11 ESC bytes in the diff, all of them from a captured CI log
-# (`scripts/results/3d_enveloppe_8go/traces/3d02-enveloppe.log`, a raw
-# papermill trace kept as evidence).
-#
-# The refusal is a limit of the RENDERER: the diff exists, GitHub computes
-# it, and the very same bytes are readable over a transport that has no
-# renderer. Treating that refusal like an unreadable PR made the guard
-# answer "PERIMETRE NON MESURABLE" on a PR whose perimeter it could read
-# perfectly well -- an UNKNOWN verdict produced by a PRINTING limit.
-#
-# NARROW ON PURPOSE, like the transient signatures above: only this
-# recognised signature opens a fallback transport. Every other `gh pr diff`
-# failure stays fail-closed (exit 2).
-_ESCAPE_SEQUENCE_GH_SIGNATURE = re.compile(
-    r"contains terminal escape sequences", re.IGNORECASE
-)
-
-
-# Signature of a `gh pr diff` SIZE refusal -- the sibling of the 300-FILE cap
-# handled in `_pr_diff_text` (#14911), on the SIZE axis.
-#
-# GitHub refuses to COMPUTE a diff that exceeds its size budget and answers
-# `HTTP 406: PullRequest.diff too_large` -- measured 2026-11-07 on #24992, whose
-# full patch was 20 988 lines, over the 20 000-line budget of the REST diff.
-#
-# The two caps were treated ASYMMETRICALLY: the file-count cap returned an
-# empty diff + a warning (the guard continued), the size cap fell through to
-# `sys.exit(2)` ("PERIMETRE NON MESURABLE") -- so the guard LOST a measurement
-# it could make by another route. The blocking perimeter checks read the
-# paginated `/pulls/<pr>/files` list, which carries no size cap; the unified
-# diff only serves baseline-move detection, which is ADVISORY (it never blocks
-# in `--scan-thread`, the CI wiring). Losing it costs the reader one line of
-# context, not a verdict.
-#
-# NARROW ON PURPOSE, like its siblings: only these recognised signatures
-# degrade to an empty diff. Every other `gh pr diff` failure stays
-# fail-closed (exit 2).
-_DIFF_SIZE_CAP_SIGNATURES = (
-    "too_large",
-    "diff too large",
-    "diff is too large",
-    "exceeded the maximum diff size",
-)
-
-
-# Signature of a `gh pr diff` COMPUTATION refusal -- the third member of the
-# family, after the 300-FILE cap (#14911) and the SIZE cap (#25085).
-#
-# GitHub declines to COMPUTE the diff at all and answers
-# `HTTP 422: Server Error: Sorry, this diff is taking too long to generate`,
-# with `PullRequest.diff not_available` in the payload -- measured 2026-11-27
-# on #28393 (97 files, 30 audio notebooks renamed, base64 outputs sitting on
-# single lines of 850 KB to 3.84 MB; blobs up to 23.5 MB). The SAME command
-# surfaces under a second spelling on a runner (`stream error: stream ID 3;
-# CANCEL; received from peer`): three attempts, two heads, same refusal, so a
-# mere re-run does not lift it.
-#
-# The refusal says nothing about the PERIMETER: `GET /pulls/N/files` returned
-# all 97 files in 0.9 s while the diff was still refused. The blocking
-# perimeter checks read that paginated list; the unified diff only serves the
-# baseline-move detection, which is ADVISORY in `--scan-thread` (the CI
-# wiring, l.2876). So the guard degrades exactly like its two siblings instead
-# of answering "PERIMETRE NON MESURABLE" on a PR whose perimeter it reads
-# perfectly well.
-#
-# The TRANSPORT spelling is deliberately NOT recognised: `stream error ...
-# CANCEL; received from peer` names the stream that closed, not the failure
-# that closed it -- it can carry this refusal or another one, and recognising
-# it would widen the net past what was measured.
-_DIFF_TIME_CAP_SIGNATURES = (
-    "is taking too long to generate",
-    "PullRequest.diff not_available",
-)
+# Les signatures de la lecture du diff -- plafond du NOMBRE de fichiers
+# (#14911), plafond de TAILLE (#25085), refus de CALCULER le diff (#28874),
+# refus d'IMPRESSION (#22341) -- et la doctrine du downgrade transient sont
+# dans `scripts/ci/pr_perimeter_diff_text.py` : le module pur les porte,
+# l'organe les RELIT (`_is_transient_gh_failure` est importe plus haut ; il
+# sert aussi au downgrade de `_run_gh`, sur le meme module).
 
 
 def _exit_unmeasurable(reason: str) -> None:
@@ -587,86 +511,52 @@ def _run_gh(args: list[str]) -> str:
 def _pr_diff_text(pr: int) -> str:
     """The PR unified diff, for baseline-move detection only.
 
-    ``gh pr diff`` asks GitHub to compute the whole diff, which is capped at
-    300 files (HTTP 406) -- a hard crash on legitimate large PRs such as a
-    data migration that touches >1000 registry files (#14911). Baseline moves
-    are ADVISORY (they never block in ``--scan-thread``, the CI wiring): when
-    the diff is unavailable because of the size cap we return an empty diff
-    (moves == []) and warn -- the blocking perimeter checks run off the
-    paginated ``/pulls/<pr>/files`` list, which has no such cap and is
-    unaffected. Any other ``gh pr diff`` failure stays fail-closed.
+    #26364 (tranche T7) : la DECISION vit dans
+    `scripts/ci/pr_perimeter_diff_text.py` -- le texte rendu, l'avertissement
+    de degradation, le refus d'impression et la doctrine du downgrade
+    transient. Cette fonction n'en est plus que le point d'entree : elle
+    MESURE (les appels `gh`), APPLIQUE (le journal, les codes de sortie) et
+    rend le texte du diff, octet pour octet.
 
-    The SIZE cap is the sibling of the file-count cap, and is degraded the same
-    way (#25085): GitHub refuses to compute a diff beyond its size budget
-    (``HTTP 406: PullRequest.diff too_large`` -- measured 2026-11-07 on
-    #24992, 20 988 lines), and the guard used to answer "PERIMETRE NON
-    MESURABLE" on a PR whose perimeter it could read perfectly well through
-    the paginated file list. Only the advisory baseline-move detection is lost,
-    and the warning says so.
-
-    The COMPUTATION refusal is the third member of the family, degraded the
-    same way (#28874): GitHub declines to compute the diff at all and answers
-    ``HTTP 422: this diff is taking too long to generate`` /
-    ``PullRequest.diff not_available`` -- measured 2026-11-27 on #28393, where
-    ``/pulls/28393/files`` returned all 97 files in 0.9 s. A re-run does not
-    lift it (three attempts, two heads). Its transport-level spelling
-    (``stream error ... CANCEL``) is left unrecognised on purpose: see
-    ``_DIFF_TIME_CAP_SIGNATURES``.
-
-    One failure is a RENDERING refusal, not an unreadable diff: a payload
-    carrying terminal escape sequences (ANSI colour codes inside a committed
-    artefact -- measured 2026-10-29 on #22341). The bytes are readable over a
-    transport that has no renderer, so the measurement is retried there
-    instead of being declared impossible (#22341).
+    La LECTURE, elle, reste ici : `gh pr diff` asks GitHub to compute the
+    whole diff, which is capped at 300 files (HTTP 406) -- a hard crash on
+    legitimate large PRs such as a data migration that touches >1000
+    registry files (#14911). Baseline moves are ADVISORY (they never block in
+    ``--scan-thread``, the CI wiring): when the diff is unavailable because
+    of a cap, the guard returns an empty diff (moves == []) and warns -- the
+    blocking perimeter checks run off the paginated ``/pulls/<pr>/files``
+    list, which has no such cap and is unaffected. Any other ``gh pr diff``
+    failure stays fail-closed.
     """
     rc, stdout, stderr = _run_gh_rc(["pr", "diff", str(pr)])
-    if rc == 0:
-        return stdout
-    if "maximum number of files" in (stderr or ""):
-        print(
-            f"::warning::gh pr diff {pr} indisponible (diff > 300 fichiers) : "
-            "detection des baseline-moves retractee a vide ; le perimetre est lu "
-            f"via /pulls/{pr}/files pagine (sans ce plafond).",
-            file=sys.stderr,
-        )
-        return ""
-    if any(sig in (stderr or "") for sig in _DIFF_SIZE_CAP_SIGNATURES):
-        print(
-            f"::warning::gh pr diff {pr} indisponible (diff au-dela du plafond de "
-            "TAILLE de l'API) : detection des baseline-moves retractee a vide ; "
-            f"le perimetre est lu via /pulls/{pr}/files pagine (sans ce plafond).",
-            file=sys.stderr,
-        )
-        return ""
-    if any(sig in (stderr or "") for sig in _DIFF_TIME_CAP_SIGNATURES):
-        print(
-            f"::warning::gh pr diff {pr} indisponible (GitHub a refuse de "
-            "CALCULER le diff) : detection des baseline-moves retractee a vide ; "
-            f"le perimetre est lu via /pulls/{pr}/files pagine (la liste des "
-            "fichiers reste lisible et sans ce plafond).",
-            file=sys.stderr,
-        )
-        return ""
-    if _ESCAPE_SEQUENCE_GH_SIGNATURE.search(stderr or ""):
+    lecture = pr_perimeter_diff_text.decide_diff_text(pr, rc, stdout, stderr)
+    if lecture.needs_fallback:
+        # Refus d'IMPRESSION (#22341) : le diff se lit par un transport sans
+        # rendu. Si tous les transports manquent, on retombe sur le chemin
+        # d'erreur general -- sur le STDERR de la lecture principale.
         diff = _pr_diff_text_without_renderer(pr)
         if diff is not None:
-            print(
-                f"::warning::gh pr diff {pr} refuse d'imprimer un diff porte par des "
-                "sequences d'echappement ; diff relu par un transport sans rendu.",
-                file=sys.stderr,
-            )
+            for ligne in lecture.warnings:
+                print(ligne, file=sys.stderr)
             return diff
-    print(f"gh error: {(stderr or '').strip()[:400]}", file=sys.stderr)
-    if _is_transient_gh_failure(stderr):
-        _exit_unmeasurable(
-            "le budget d'API GitHub est epuise pendant la lecture du diff "
-            "(aucune mesure effectuee)"
-        )
-    sys.exit(2)
+        lecture = pr_perimeter_diff_text.decide_failed_read(stderr)
+    for ligne in lecture.warnings:
+        print(ligne, file=sys.stderr)
+    if lecture.error is not None:
+        print(lecture.error, file=sys.stderr)
+    if lecture.unmeasurable is not None:
+        _exit_unmeasurable(lecture.unmeasurable)
+    if lecture.fatal:
+        sys.exit(2)
+    return lecture.text or ""
 
 
 def _pr_diff_text_without_renderer(pr: int) -> Optional[str]:
     """The same unified diff, over transports that have NO renderer.
+
+    #26364 (tranche T7) : l'ORDRE des transports et la FORME de leur ligne
+    d'erreur sont dans `scripts/ci/pr_perimeter_diff_text.py` ; l'organe
+    garde la RECUPERATION (les appels `gh`).
 
     Two of them, in order:
 
@@ -696,30 +586,19 @@ def _pr_diff_text_without_renderer(pr: int) -> Optional[str]:
     Returns None when every transport misses: the caller then keeps the
     fail-closed verdict (exit 2) it would have had without this function.
     """
-    attempts = [["pr", "diff", "--allow-escape-sequences", str(pr)]]
     try:
         repo = json.loads(
             _run_gh(["repo", "view", "--json", "nameWithOwner"])
         )["nameWithOwner"]
     except (SystemExit, ValueError, KeyError, TypeError):
         repo = None
-    if repo:
-        api_base = [
-            "api",
-            f"repos/{repo}/pulls/{pr}",
-            "-H",
-            "Accept: application/vnd.github.v3.diff",
-        ]
-        attempts.append([*api_base, "--allow-escape-sequences"])
-        attempts.append(list(api_base))
-    for args in attempts:
+    for args in pr_perimeter_diff_text.fallback_transports(pr, repo):
         rc, stdout, stderr = _run_gh_rc(args)
-        if rc == 0:
-            return stdout
-        print(
-            f"gh error ({' '.join(args[:3])}): {(stderr or '').strip()[:200]}",
-            file=sys.stderr,
-        )
+        lecture = pr_perimeter_diff_text.decide_fallback(args, rc, stdout, stderr)
+        if lecture.text is not None:
+            return lecture.text
+        if lecture.error is not None:
+            print(lecture.error, file=sys.stderr)
     return None
 
 
