@@ -18,8 +18,11 @@ Ce qui se DÉCIDE ici
   (warning), LISTING INCOMPLET, LECTURE API INCOMPLETE, la note de
   profondeur VIVANTE, et la réponse au prédicat POOL LOSS / POOL ABSENT ;
 * le prédicat par HÔTE (`evaluate_host_loss`) ;
-* le verdict du MIROIR (`mirror_verdict`) ;
 * la PORTE DE MESURE (`gate_measurement`).
+
+Le verdict du MIROIR (`mirror_verdict`) reste dans l'organe : le job
+« Miroir d'objets » télécharge l'organe SEUL et l'exécute hors du dépôt
+(contrat d'autonomie #26453).
 
 Ce qui reste dans l'organe
 --------------------------
@@ -34,13 +37,12 @@ Les formes mesurées sont décrites ici par STRUCTURE (`typing.Protocol`) :
 le module n'importe pas l'organe (la flèche est à sens unique), il lit
 seulement les attributs qu'il nomme. Les mêmes constantes qu'avant sont
 RELUES, jamais recopiées : `DEFAULT_LABEL`,
-`LIVE_DEPTH_SATURATION_THRESHOLD`, `MIRROR_WARN_MARKER` et
-`DEFAULT_MIRROR_COUNTER_FRESH_S` vivent désormais ici, et l'organe les
+`LIVE_DEPTH_SATURATION_THRESHOLD` vit désormais ici, et l'organe le
 RELIT depuis ce module.
 
-Les quatre noms historiques restent des ALIAS dans l'organe : les
-consommateurs existants (`rs.evaluate`, `mod.evaluate_host_loss`,
-`rs.mirror_verdict`, `rs.gate_measurement`) les trouvent sans changer.
+Les noms historiques restent des ALIAS dans l'organe : les consommateurs
+existants (`rs.evaluate`, `mod.evaluate_host_loss`, `rs.gate_measurement`)
+les trouvent sans changer.
 """
 
 from __future__ import annotations
@@ -60,16 +62,6 @@ DEFAULT_LABEL = "coursia-linux"
 # saturation, donc elle n'est pas payée (114 appels par invocation, sur un
 # quota horaire partagé par tous les workflows du dépôt).
 LIVE_DEPTH_SATURATION_THRESHOLD = 800
-# Fraîcheur maximale du compteur pour qu'une panne soit dite ACTIVE : au
-#-delà, la boucle de rafraîchissement est arrêtée (service désactivé, hôte
-# éteint) -- c'est un constat DIFFÉRENT d'un miroir qui échoue, et le
-# confondre produirait un rouge permanent sur un état figé depuis des
-# semaines. La comparaison se fait sur la date de MODIFICATION du compteur,
-# qui est réécrite à chaque échec ET à chaque succès.
-DEFAULT_MIRROR_COUNTER_FRESH_S = 600.0
-# Le marqueur que le superviseur écrit dans SON journal, et que la décision
-# cite (verbatim) quand elle nomme la cause d'un miroir figé.
-MIRROR_WARN_MARKER = "[WARN][mirror]"
 
 
 # --- Les formes mesurées, décrites par STRUCTURE --------------------------
@@ -142,19 +134,6 @@ class _DeclaredHosts(Protocol):
     source: str
     error: str
     available: bool
-
-
-class _MirrorState(Protocol):
-    """L'état du miroir d'objets, tel que l'hôte qui le porte l'écrit."""
-
-    available: bool
-    reason: str
-    fails: int | None
-    counter_age_s: float | None
-    ok_age_s: float | None
-    warn_line: str
-    fails_path: str
-    threshold: int
 
 
 @dataclass
@@ -290,66 +269,6 @@ def evaluate_host_loss(inv: _Inventory,
                 f"(#20697)"
             )
     return out
-
-
-def mirror_verdict(state: _MirrorState,
-                   counter_fresh_s: float = DEFAULT_MIRROR_COUNTER_FRESH_S,
-                   ) -> tuple[list[str], list[str], list[str]]:
-    """(errors, warnings, notes) de l'état du miroir.
-
-    La panne ACTIVE (compteur d'échecs >= seuil ET compteur fraîchement
-    réécrit) est un ROUGE : la boucle tourne et le miroir échoue -- c'est
-    exactement l'incident du 26/10, où le miroir était figé depuis 19 jours.
-    Un compteur figé (vieux) est une NOTE : la boucle est arrêtée ou l'état
-    est ancien, et la cause n'est pas la même -- un rouge permanent sur un
-    état figé apprendrait à être ignoré (cf la discipline anti-FP de cet
-    organe).
-    """
-    errors: list[str] = []
-    warnings: list[str] = []
-    notes: list[str] = []
-    if not state.available:
-        notes.append(f"miroir: etat non lisible ici ({state.reason}) -- "
-                     f"ce passage ne conclut rien sur le miroir")
-        return errors, warnings, notes
-
-    fails = state.fails
-    age = state.counter_age_s
-    if fails is None:
-        notes.append("miroir: compteur d'echecs illisible "
-                     f"({state.fails_path}) -- l'etat du miroir n'est pas "
-                     f"conclu")
-    else:
-        fresh = age is not None and age <= counter_fresh_s
-        if fails >= state.threshold and fresh:
-            line = state.warn_line or (f"{MIRROR_WARN_MARKER} refresh en echec "
-                                       f"{fails} fois de suite")
-            errors.append(
-                f"MIROIR FIGE: {line} -- {fails} echec(s) consecutifs "
-                f"(seuil {state.threshold}), compteur reecrit il y a "
-                f"{age:.0f}s. La boucle de rafraichissement tourne et echoue : "
-                f"chaque checkout retelecharge l'historique complet depuis le "
-                f"serveur. Verifier la propriete du miroir (chown) et le reseau."
-            )
-        elif fails >= state.threshold:
-            notes.append(
-                f"miroir: {fails} echec(s) consecutifs recorded(s) (seuil "
-                f"{state.threshold}) MAIS le compteur n'est plus reecrit "
-                f"(dernier ecrit il y a {age:.0f}s) : la boucle de "
-                f"rafraichissement est arretee ou l'etat est fige depuis "
-                f"longtemps -- cause differente d'un miroir qui echoue, donc "
-                f"pas un rouge."
-                if age is not None else
-                f"miroir: {fails} echec(s) consecutifs records (seuil "
-                f"{state.threshold}), age du compteur inconnu -- pas un rouge."
-            )
-        else:
-            notes.append(f"miroir: {fails} echec(s) consecutif(s) (seuil "
-                         f"{state.threshold}) -- aucun gel constate")
-    if state.ok_age_s is not None:
-        notes.append(f"miroir: dernier rafraichissement reussi il y a "
-                     f"{state.ok_age_s:.0f}s")
-    return errors, warnings, notes
 
 
 def gate_measurement(

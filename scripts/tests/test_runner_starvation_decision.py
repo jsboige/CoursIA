@@ -344,7 +344,8 @@ def test_le_suffixe_de_slot_est_jete_pour_nommer_l_hote():
     assert decision._host_of("") == ""
 
 
-# --- 6. Le verdict du miroir (#26453) -------------------------------------
+# --- 6. Le verdict du miroir (#26453) -- il vit dans l'ORGANE ---------
+# (contrat d'autonomie : le job « Miroir d'objets » exécute l'organe seul)
 
 
 def _miroir(**kwargs) -> rs.MirrorState:
@@ -354,14 +355,14 @@ def _miroir(**kwargs) -> rs.MirrorState:
 def test_un_miroir_illisible_est_une_note_jamais_un_rouge():
     """Hors de l'hote du miroir, l'absence du miroir ne prouve rien."""
     state = _miroir(available=False, reason="fichiers absents")
-    errors, warnings, notes = decision.mirror_verdict(state)
+    errors, warnings, notes = rs.mirror_verdict(state)
     assert errors == [] and warnings == []
     assert any("ne conclut rien sur le miroir" in n for n in notes), notes
 
 
 def test_un_compteur_illisible_est_une_note():
     state = _miroir(available=True, fails=None, fails_path="/x/fails")
-    errors, _warnings, notes = decision.mirror_verdict(state)
+    errors, _warnings, notes = rs.mirror_verdict(state)
     assert errors == []
     assert any("compteur d'echecs illisible (/x/fails)" in n for n in notes), notes
 
@@ -369,7 +370,7 @@ def test_un_compteur_illisible_est_une_note():
 def test_un_compteur_sous_le_seuil_ne_dit_pas_de_gel():
     state = _miroir(available=True, fails=1, threshold=3,
                     counter_age_s=10.0)
-    errors, _warnings, notes = decision.mirror_verdict(state)
+    errors, _warnings, notes = rs.mirror_verdict(state)
     assert errors == []
     assert any("aucun gel constate" in n for n in notes), notes
 
@@ -378,7 +379,7 @@ def test_un_compteur_frais_au_seuil_est_un_rouge_qui_cite_la_ligne_verbatim():
     """La boucle tourne et le miroir echoue : c'est le cas fondateur."""
     state = _miroir(available=True, fails=3, threshold=3, counter_age_s=30.0,
                     warn_line="[WARN][mirror] refresh en echec 3 fois de suite")
-    errors, _warnings, _notes = decision.mirror_verdict(state)
+    errors, _warnings, _notes = rs.mirror_verdict(state)
     assert len(errors) == 1, errors
     assert "MIROIR FIGE" in errors[0]
     assert "[WARN][mirror] refresh en echec 3 fois de suite" in errors[0]
@@ -389,28 +390,28 @@ def test_un_compteur_vieux_au_seuil_est_une_note_pas_un_rouge_permanent():
     """Un compteur FIGE prouve que la boucle est arretee : cause differente
     d'un miroir qui echoue -- un rouge permanent s'apprend a etre ignore."""
     state = _miroir(available=True, fails=3, threshold=3, counter_age_s=7200.0)
-    errors, _warnings, notes = decision.mirror_verdict(state)
+    errors, _warnings, notes = rs.mirror_verdict(state)
     assert errors == []
     assert any("n'est plus reecrit" in n for n in notes), notes
 
 
 def test_un_compteur_au_seuil_sans_age_connu_est_une_note():
     state = _miroir(available=True, fails=3, threshold=3, counter_age_s=None)
-    errors, _warnings, notes = decision.mirror_verdict(state)
+    errors, _warnings, notes = rs.mirror_verdict(state)
     assert errors == []
     assert any("age du compteur inconnu" in n for n in notes), notes
 
 
 def test_sans_ligne_de_journal_la_decision_en_ecrit_une_elle():
     state = _miroir(available=True, fails=3, threshold=3, counter_age_s=5.0)
-    errors, _warnings, _notes = decision.mirror_verdict(state)
+    errors, _warnings, _notes = rs.mirror_verdict(state)
     assert len(errors) == 1
     assert "[WARN][mirror] refresh en echec 3 fois de suite" in errors[0]
 
 
 def test_le_dernier_rafraichissement_reussi_est_publie():
     state = _miroir(available=True, fails=0, threshold=3, ok_age_s=12.4)
-    _errors, _warnings, notes = decision.mirror_verdict(state)
+    _errors, _warnings, notes = rs.mirror_verdict(state)
     assert any("dernier rafraichissement reussi il y a 12s" in n for n in notes), notes
 
 
@@ -418,7 +419,7 @@ def test_la_fraicheur_du_compteur_est_un_parametre_du_verdict():
     """Un compteur plus vieux que la seuil de fraicheur : la panne n'est
     plus ACTIVE."""
     state = _miroir(available=True, fails=3, threshold=3, counter_age_s=100.0)
-    errors, _warnings, _notes = decision.mirror_verdict(state, counter_fresh_s=10.0)
+    errors, _warnings, _notes = rs.mirror_verdict(state, counter_fresh_s=10.0)
     assert errors == []
 
 
@@ -624,7 +625,6 @@ def test_l_organe_expose_la_decision_par_son_nom_historique():
     doivent trouver la decision sans changer : ce sont des ALIAS."""
     assert rs.evaluate is decision.evaluate
     assert rs.evaluate_host_loss is decision.evaluate_host_loss
-    assert rs.mirror_verdict is decision.mirror_verdict
     assert rs.gate_measurement is decision.gate_measurement
 
 
@@ -633,9 +633,12 @@ def test_l_organe_expose_le_verdict_et_les_constantes_relues():
     assert rs.DEFAULT_LABEL == decision.DEFAULT_LABEL
     assert rs.LIVE_DEPTH_SATURATION_THRESHOLD == \
         decision.LIVE_DEPTH_SATURATION_THRESHOLD
-    assert rs.MIRROR_WARN_MARKER == decision.MIRROR_WARN_MARKER
-    assert rs.DEFAULT_MIRROR_COUNTER_FRESH_S == \
-        decision.DEFAULT_MIRROR_COUNTER_FRESH_S
+    # le verdict du MIROIR et ses deux constantes restent dans l'organe
+    # (contrat d'autonomie #26453) : ils ne sont plus relus du module.
+    assert rs.MIRROR_WARN_MARKER == "[WARN][mirror]"
+    assert rs.DEFAULT_MIRROR_COUNTER_FRESH_S == 600.0
+    assert not hasattr(decision, "mirror_verdict")
+    assert not hasattr(decision, "MIRROR_WARN_MARKER")
 
 
 def test_l_organe_expose_les_aides_qui_l_testait_deja():

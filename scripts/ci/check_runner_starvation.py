@@ -85,29 +85,55 @@ from datetime import datetime, timezone
 # (`gh api`, le journal du miroir, les compteurs d'appels), le VOCABULAIRE
 # des données mesurées, les COMMANDES et les CODES DE SORTIE ; il ne
 # décide plus.
+#
+# CONTRAT D'AUTONOMIE (#26453) : le job « Miroir d'objets » de
+# `.github/workflows/mirror-state-pr-advisory.yml` TÉLÉCHARGE CET ORGANE
+# SEUL (raw.githubusercontent, à son chemin canonique) et l'exécute HORS du
+# dépôt avec `--mirror-only`. L'import du module est donc TOLÉRANT : absent,
+# il ne casse pas l'organe, et le verdict du MIROIR -- qui ne dépend
+# d'aucune décision du module -- reste rendu. Le reste de la mesure exige
+# le module.
 try:
     import runner_starvation_decision as _decision
 except ImportError:  # même shim que k_trajectory (tests hors scripts/ci/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import runner_starvation_decision as _decision
+    try:
+        import runner_starvation_decision as _decision
+    except ImportError:
+        _decision = None
 
 # ALIAS de compatibilité : ces noms vivaient dans l'organe avant
 # l'extraction. Ils y restent, RELUS depuis le module pur -- ce sont des
 # POINTEURS, pas une décision de l'organe. Le contrat historique est donc
 # intact pour les consommateurs existants (`rs.evaluate`,
-# `mod.evaluate_host_loss`, `rs.mirror_verdict`, `rs.gate_measurement`,
-# `rs._host_of`, `rs._busy_slots`, `mod.Verdict`, ...).
-DEFAULT_LABEL = _decision.DEFAULT_LABEL
-DEFAULT_MIRROR_COUNTER_FRESH_S = _decision.DEFAULT_MIRROR_COUNTER_FRESH_S
-LIVE_DEPTH_SATURATION_THRESHOLD = _decision.LIVE_DEPTH_SATURATION_THRESHOLD
-MIRROR_WARN_MARKER = _decision.MIRROR_WARN_MARKER
-Verdict = _decision.Verdict
-evaluate = _decision.evaluate
-evaluate_host_loss = _decision.evaluate_host_loss
-gate_measurement = _decision.gate_measurement
-mirror_verdict = _decision.mirror_verdict
-_busy_slots = _decision._busy_slots
-_host_of = _decision._host_of
+# `mod.evaluate_host_loss`, `rs.gate_measurement`, `rs._host_of`,
+# `rs._busy_slots`, `mod.Verdict`, ...).
+if _decision is not None:
+    DEFAULT_LABEL = _decision.DEFAULT_LABEL
+    LIVE_DEPTH_SATURATION_THRESHOLD = _decision.LIVE_DEPTH_SATURATION_THRESHOLD
+    Verdict = _decision.Verdict
+    evaluate = _decision.evaluate
+    evaluate_host_loss = _decision.evaluate_host_loss
+    gate_measurement = _decision.gate_measurement
+    _busy_slots = _decision._busy_slots
+    _host_of = _decision._host_of
+else:  # organe seul, hors du dépôt : seul `--mirror-only` est autonome
+
+    def _module_absent(*args, **kwargs):
+        raise RuntimeError(
+            "runner_starvation_decision est introuvable : hors du dépôt, cet "
+            "organe ne rend que le verdict du MIROIR (`--mirror-only`). "
+            "Relancez la mesure complète depuis le dépôt."
+        )
+
+    DEFAULT_LABEL = None
+    LIVE_DEPTH_SATURATION_THRESHOLD = None
+    Verdict = None
+    evaluate = _module_absent
+    evaluate_host_loss = _module_absent
+    gate_measurement = _module_absent
+    _busy_slots = _module_absent
+    _host_of = _module_absent
 
 DEFAULT_REPO = "jsboige/CoursIA"
 DEFAULT_STARVE_MINUTES = 15.0
@@ -379,6 +405,23 @@ DEFAULT_MIRROR_PATH = "/opt/hostedtoolcache/coursia-mirror.git"
 MIRROR_LOG_TAIL_BYTES = 64 * 1024
 
 
+# --- le verdict du MIROIR reste ICI (#26453) ------------------------------
+#
+# Le job « Miroir d'objets » exécute cet organe SEUL, téléchargé à son chemin
+# canonique : le verdict du miroir ne peut donc dépendre d'aucun module
+# voisin. Il est déplacé VERBATIM depuis `runner_starvation_decision.py`,
+# qui ne le porte plus. Le reste de la décision (evaluate,
+# evaluate_host_loss, gate_measurement) vit toujours dans le module pur.
+#
+# Fraîcheur maximale du compteur pour qu'une panne soit dite ACTIVE : au
+#-delà, la boucle de rafraîchissement est arrêtée -- c'est un constat
+# DIFFÉRENT d'un miroir qui échoue.
+DEFAULT_MIRROR_COUNTER_FRESH_S = 600.0
+# Le marqueur que le superviseur écrit dans SON journal, et que le verdict
+# cite (verbatim) quand il nomme la cause d'un miroir figé.
+MIRROR_WARN_MARKER = "[WARN][mirror]"
+
+
 @dataclass
 class MirrorState:
     """Etat du miroir d'objets, tel que l'hote qui le porte l'ecrit."""
@@ -392,6 +435,66 @@ class MirrorState:
     log_path: str = ""
     fails_path: str = ""
     threshold: int = DEFAULT_MIRROR_FAIL_WARN
+
+
+def mirror_verdict(state: MirrorState,
+                   counter_fresh_s: float = DEFAULT_MIRROR_COUNTER_FRESH_S,
+                   ) -> tuple[list[str], list[str], list[str]]:
+    """(errors, warnings, notes) de l'état du miroir.
+
+    La panne ACTIVE (compteur d'échecs >= seuil ET compteur fraîchement
+    réécrit) est un ROUGE : la boucle tourne et le miroir échoue -- c'est
+    exactement l'incident du 26/10, où le miroir était figé depuis 19 jours.
+    Un compteur figé (vieux) est une NOTE : la boucle est arrêtée ou l'état
+    est ancien, et la cause n'est pas la même -- un rouge permanent sur un
+    état figé apprendrait à être ignoré (cf la discipline anti-FP de cet
+    organe).
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    notes: list[str] = []
+    if not state.available:
+        notes.append(f"miroir: etat non lisible ici ({state.reason}) -- "
+                     f"ce passage ne conclut rien sur le miroir")
+        return errors, warnings, notes
+
+    fails = state.fails
+    age = state.counter_age_s
+    if fails is None:
+        notes.append("miroir: compteur d'echecs illisible "
+                     f"({state.fails_path}) -- l'etat du miroir n'est pas "
+                     f"conclu")
+    else:
+        fresh = age is not None and age <= counter_fresh_s
+        if fails >= state.threshold and fresh:
+            line = state.warn_line or (f"{MIRROR_WARN_MARKER} refresh en echec "
+                                       f"{fails} fois de suite")
+            errors.append(
+                f"MIROIR FIGE: {line} -- {fails} echec(s) consecutifs "
+                f"(seuil {state.threshold}), compteur reecrit il y a "
+                f"{age:.0f}s. La boucle de rafraichissement tourne et echoue : "
+                f"chaque checkout retelecharge l'historique complet depuis le "
+                f"serveur. Verifier la propriete du miroir (chown) et le reseau."
+            )
+        elif fails >= state.threshold:
+            notes.append(
+                f"miroir: {fails} echec(s) consecutifs recorded(s) (seuil "
+                f"{state.threshold}) MAIS le compteur n'est plus reecrit "
+                f"(dernier ecrit il y a {age:.0f}s) : la boucle de "
+                f"rafraichissement est arretee ou l'etat est fige depuis "
+                f"longtemps -- cause differente d'un miroir qui echoue, donc "
+                f"pas un rouge."
+                if age is not None else
+                f"miroir: {fails} echec(s) consecutifs records (seuil "
+                f"{state.threshold}), age du compteur inconnu -- pas un rouge."
+            )
+        else:
+            notes.append(f"miroir: {fails} echec(s) consecutif(s) (seuil "
+                         f"{state.threshold}) -- aucun gel constate")
+    if state.ok_age_s is not None:
+        notes.append(f"miroir: dernier rafraichissement reussi il y a "
+                     f"{state.ok_age_s:.0f}s")
+    return errors, warnings, notes
 
 
 def _read_int_file(path: str) -> tuple[int | None, float | None]:
