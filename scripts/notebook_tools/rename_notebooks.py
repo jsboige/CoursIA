@@ -598,9 +598,17 @@ class RefForms:
     stem: str
     urlencoded: str
     abbrev: str            # Prefixe-NN<lettre> nu
+    # Vrai quand l'ancien basename est SANS prefixe de serie mais UNIQUE dans
+    # l'arbre suivi : les formes filename/stem redeviennent alors sures (une
+    # seule cible possible dans tout le corpus). Mesure #31805 : les series
+    # GenAI numerotees `01-1-...` n'ont pas de prefixe, donc STEM_RE ne mord
+    # pas et seul le chemin complet etait reecrit -- les liens relatifs des
+    # README et des cellules markdown restaient perimes.
+    legacy_unique: bool = False
 
 
-def ref_forms(old_rel: str, new_rel: str) -> RefForms:
+def ref_forms(old_rel: str, new_rel: str,
+              legacy_unique: bool = False) -> RefForms:
     filename = old_rel.rsplit("/", 1)[-1]
     stem = re.sub(r"\.ipynb$", "", filename, flags=re.I)
     m = STEM_RE.match(stem)
@@ -608,7 +616,7 @@ def ref_forms(old_rel: str, new_rel: str) -> RefForms:
     if m:
         abbrev = f"{m.group('prefix')}-{m.group('num')}{m.group('accr')}"
     return RefForms(old_rel, new_rel, old_rel, filename, stem,
-                    stem.replace(" ", "%20"), abbrev)
+                    stem.replace(" ", "%20"), abbrev, legacy_unique)
 
 
 def _new_stem(forms: RefForms) -> str:
@@ -628,6 +636,26 @@ def _tail_of(stem: str) -> str:
         if low.endswith(t):
             return stem[-len(t):]
     return ""
+
+
+def tracked_basename_counts(repo: Path) -> dict[str, int]:
+    """Occurrences de chaque basename dans l'arbre SUIVI (git ls-files).
+
+    Sert la seule exception mesuree de #31805 : un ancien nom sans prefixe de
+    serie n'autorise les formes filename/stem que s'il est UNIQUE -- sinon on
+    retombe sur le danger generique des basenames (README.md & co).
+    """
+    r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"],
+                       capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    if r.returncode != 0:
+        return {}
+    counts: dict[str, int] = {}
+    for rel in r.stdout.split("\0"):
+        if rel:
+            name = rel.rsplit("/", 1)[-1]
+            counts[name] = counts.get(name, 0) + 1
+    return counts
 
 
 def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Pattern[str], str, str]]:
@@ -654,7 +682,13 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # le corpus : 1 038 fichiers planifies et 1 394 liens refuses par la
         # garde path_refused (#19154) -- plan inexploitable. On ne garde alors
         # que la forme complete, inambigue (le referent par chemin).
-        if STEM_RE.match(f.stem):
+        #
+        # Exception MESUREE (#31805) : un basename SANS prefixe mais UNIQUE
+        # dans l'arbre suivi ne peut designer qu'une cible -- la meme garde
+        # n'a rien a proteger. C'est le cas des series GenAI numerotees
+        # (`01-1-Titre.ipynb`) : sans cette exception, les liens relatifs des
+        # README et des cellules markdown restaient sur l'ancien nom.
+        if STEM_RE.match(f.stem) or f.legacy_unique:
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
@@ -1772,7 +1806,15 @@ def main(argv: list[str] | None = None) -> int:
             # promet un second renommage -- le dire, ne pas le taire.
             print(f"AVERTISSEMENT : {old} -> {new} : {viol} (second renommage attendu)")
 
-    forms_list = [ref_forms(old, new) for old, new in pairs]
+    counts = tracked_basename_counts(repo)
+    forms_list = []
+    for old, new in pairs:
+        name = old.rsplit("/", 1)[-1]
+        stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
+        forms_list.append(ref_forms(
+            old, new,
+            legacy_unique=(counts.get(name, 0) == 1
+                           and not STEM_RE.match(stem))))
     plan = scan_referents(forms_list, repo)
     plan.moves = pairs
     report(plan, pairs)

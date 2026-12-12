@@ -393,6 +393,53 @@ class TestStemIsNotADirectoryComponent(unittest.TestCase):
             self.assertIn("(sub/S-01-Alpha-Python.ipynb)", after)
 
 
+class TestLegacyUniqueBasename(unittest.TestCase):
+    """#31805 : un ancien nom SANS prefixe de serie (`01-1-Titre.ipynb`) mais
+    UNIQUE dans l'arbre suivi doit reecrire ses liens relatifs. Mesure : les
+    23 carnets GenAI/Video n'avaient aucun prefixe, donc STEM_RE ne mordait
+    pas et seul le chemin complet etait reecrit -- les README et les cellules
+    markdown de navigation restaient sur l'ancien nom (404 apres renommage)."""
+
+    OLD = ("MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
+           "01-1-Video-Operations-Basics.ipynb")
+    NEW = ("MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
+           "Video-01-1-Video-Operations-Basics-Python.ipynb")
+
+    def test_unique_legacy_name_rewrites_relative_link(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [le voisin](01-1-Video-Operations-Basics.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
+                                "Voisin.ipynb", nb)
+            rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW,
+                                             legacy_unique=True)])
+            after = p.read_text(encoding="utf-8")
+            self.assertIn("(Video-01-1-Video-Operations-Basics-Python.ipynb)", after)
+
+    def test_without_uniqueness_only_the_full_path_is_rewritten(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            nb = _nb([_md("Voir [le voisin](01-1-Video-Operations-Basics.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
+                                "Voisin.ipynb", nb)
+            rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW)])
+            after = p.read_text(encoding="utf-8")
+            self.assertIn("(01-1-Video-Operations-Basics.ipynb)", after)
+            self.assertNotIn("Video-01-1-Video-Operations-Basics-Python.ipynb", after)
+
+    def test_basename_counts_are_git_tracked(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _git(repo, "init")
+            _write(repo, "a/01-1-Unique.ipynb", "x")
+            _write(repo, "b/HELLO.md", "x")
+            _write(repo, "c/HELLO.md", "x")
+            _git(repo, "add", "-A")
+            counts = rn.tracked_basename_counts(repo)
+            self.assertEqual(counts.get("01-1-Unique.ipynb"), 1)
+            self.assertEqual(counts.get("HELLO.md"), 2)
+
+
 class TestRenameDocumentationLine(unittest.TestCase):
     """D2 (#24807) : la prose qui DOCUMENTE un renommage garde son membre
     ancien -- le reecrire ferait `nouveau -> nouveau`. Cas mesure :
