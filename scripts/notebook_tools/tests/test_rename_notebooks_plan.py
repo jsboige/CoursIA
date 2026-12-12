@@ -609,3 +609,42 @@ def test_l_organe_ne_grossit_pas():
     lignes = len((_OUTILS / "rename_notebooks.py")
                  .read_text(encoding="utf-8").splitlines())
     assert lignes < 1300, "l'organe fait %d lignes" % lignes
+
+
+# ---------------------------------------------------------------------------
+# Le contrat de la delegation, verifie par l'equivalence
+# ---------------------------------------------------------------------------
+
+def test_propose_table_rend_la_ligne_de_table_attendue():
+    """La FORME de la table est un contrat : les gardes la relisent."""
+    table = plan.propose_table([plan.NotebookEntry("A/ML-7-X.ipynb", _nb())])
+    lignes = table.splitlines()
+    assert lignes[0] == "| Actuel | Cible | Noyau | Verdict | Preuve / note |"
+    assert lignes[1] == "|---|---|---|---|---|"
+    assert lignes[2] == ("| `A/ML-7-X.ipynb` | `A/ML-07-X-Python.ipynb` | python3 |"
+                         " RENOMMAGE | — |")
+
+
+def test_canonical_target_ne_renumerote_jamais():
+    """Le numero traverse tel quel : seul le zero-pad est une mise en forme."""
+    assert plan.canonical_target("ML-42-X", "python") == "ML-42-X-Python.ipynb"
+    assert plan.canonical_target("ML-7-X", "python") == "ML-07-X-Python.ipynb"
+
+
+def test_l_organe_measure_puis_le_module_decide(tmp_path):
+    """Le contrat de la delegation : l'organe mesure, le module decide.
+
+    L'organe mesure les carnets du dossier et passe au module des
+    `NotebookEntry` ; le module rend la table. Les deux chemins doivent
+    rendre EXACTEMENT la meme chose -- c'est ce que le harnais d'equivalence
+    verifie sur l'ensemble des scenarios.
+    """
+    carnet = _nb()
+    (tmp_path / "Serie").mkdir()
+    for nom in ("ML-7-X.ipynb", "ML-07-Y.ipynb"):
+        (tmp_path / "Serie" / nom).write_text(json.dumps(carnet),
+                                              encoding="utf-8")
+    table = rn.propose("Serie", repo=tmp_path)
+    mesure = [plan.NotebookEntry(rel, carnet)
+              for rel in sorted(["Serie/ML-7-X.ipynb", "Serie/ML-07-Y.ipynb"])]
+    assert table == plan.propose_table(mesure)
