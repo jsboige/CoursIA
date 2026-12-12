@@ -87,6 +87,17 @@ jobs:
       - name: Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Garde-fou du verrou d'exigences (#31519)
+        # La chaine `semantic-kernel -> openapi-core -> werkzeug` peut rendre
+        # le verrou NON RESOLVABLE (dependabot #27673 : werkzeug 3.1.9 contre
+        # `openapi-core 0.19.5`, qui exige `werkzeug<3.1.2`). La resolution
+        # echoue alors plus tard, dans le build, avec un message qui ne nomme
+        # pas la cause. Ce pas la nomme ici, et distingue le cas « ne se
+        # resout pas » du cas « se resout mais casse a l'execution »
+        # (`openapi-core<0.20` avec `werkzeug>=3.1.4`, amont #938/#1041).
+        run: |
+          python3 scripts/ci/check_learning_lock_constraints.py
+
       - name: Construction (mesuree, sans publication)
         id: build
         uses: docker/build-push-action@v6

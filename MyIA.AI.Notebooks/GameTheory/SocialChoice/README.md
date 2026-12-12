@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GameTheory-SocialChoice
-pedagogical_count: 29
-breakdown: SocialChoice=29
-maturity: BETA=27, ALPHA=2
+pedagogical_count: 34
+breakdown: SocialChoice=34
+maturity: BETA=32, ALPHA=2
 -->
 
 [↑ GameTheory](../README.md) · [Entrée : 01 — le théorème d'Arrow](ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb) · [capstone 16l](../GameTheory-16l-Capstone-Choix-Social-Python.ipynb)

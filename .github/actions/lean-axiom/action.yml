@@ -49,6 +49,10 @@ inputs:
       nothing. Nothing enumerated is dropped. A pin no target module carries
       fails the run (dead configuration). Empty (default) = the historical
       rule, the enumeration alone.
+      A witness file kept OUT of the lib globs (no olean, so `import <module>`
+      cannot resolve -- `Check.lean` of the kls and sensitivity lakes) is
+      executed as a file (`lake env lean Check.lean`), which is how its
+      notebook already runs it (#29546).
     required: false
     default: ''
 

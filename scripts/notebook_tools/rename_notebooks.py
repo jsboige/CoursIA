@@ -196,6 +196,11 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
     # qui n'existait pas encore (#29328).
     "scripts/notebook_tools/pedagogy_density.py",
+    # #28195 : ce corpus rejoue des corps d'issue DATES, dont un recensement
+    # qui cite les carnets par leur nom d'alors en se declarant « verbatim »
+    # sur un sha de `main`. Le reecrire rendrait la citation fausse -- c'est
+    # l'entree du test, pas une reference a tenir a jour.
+    "scripts/tests/fixtures/requalification/corpus.json",
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")

@@ -400,6 +400,17 @@ def _parse_duree_to_minutes(s: str) -> int:
     raise ValueError(f"duree_estimee non reconnue: {s!r}")
 
 
+_KERNEL_TWIN_RE = re.compile(r"-(CSharp|FSharp|Rust)\.ipynb$")
+
+
+def _format_minutes_as_duree(minutes: int) -> str:
+    """Inverse of ``_parse_duree_to_minutes`` on the closed enum (``45min``, ``1h``, ``1h15``)."""
+    hours, rest = divmod(minutes, 60)
+    if hours == 0:
+        return f"{rest}min"
+    return f"{hours}h" if rest == 0 else f"{hours}h{rest}"
+
+
 def _expected_total_minutes(manifest, catalog, branch_or_accretion_ids,
                             *, notebook_paths=None):
     """Sum of oracle-parsed minutes for the notebooks in the given groups.
@@ -519,8 +530,13 @@ class TestActuariatManifest:
         catalog_paths = {entry["path"] for entry in catalog}
         selected = [path for group in manifest["branches"] + manifest["accretions"]
                     for path in group["notebooks"]]
+        # Les jumeaux de noyau (C#, Rust, F#) sont des variantes d'une lecon,
+        # pas des lecons : le parcours suit le noyau Python et ne les selectionne
+        # pas (le jumeau C# de DecPyMC-06, #30991, est entre au catalogue par la
+        # regeneration #30616 et a rougi main, #31428).
         dec_pymc = {path for path in catalog_paths
-                    if path.startswith("Probas/DecisionTheory/DecPyMC/")}
+                    if path.startswith("Probas/DecisionTheory/DecPyMC/")
+                    and not _KERNEL_TWIN_RE.search(path)}
 
         assert len(selected) == len(set(selected))
         assert dec_pymc <= set(selected)
@@ -610,10 +626,13 @@ class TestActuariatManifest:
         speed_run = ["fondations-probabilistes", "decision-sous-incertitude",
                      "actuariat", "theorie-des-jeux"]
         baseline = _expected_total_minutes(manifest, catalog, speed_run)
-        # +15 min on DecPyMC-02 (45min -> 1h)
+        # +15 min on DecPyMC-02, relative to whatever the catalogue holds now:
+        # a hard-coded target ("45min -> 1h") went inert once the regeneration
+        # #30616 set DecPyMC-02 to 1h itself (#31428).
         target = next(entry for entry in catalog
                       if entry["path"] == "Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb")
-        target["duree_estimee"] = "1h"
+        target["duree_estimee"] = _format_minutes_as_duree(
+            _parse_duree_to_minutes(target["duree_estimee"]) + 15)
         after = _expected_total_minutes(manifest, catalog, speed_run)
         assert after == baseline + 15, (
             f"L oracle ne suit pas le catalogue : baseline={baseline}, apres+15min={after}"

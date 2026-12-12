@@ -22159,13 +22159,12 @@ int? exp_avec_arret = null; // TODO etudiant : e_repair du carnet (ou re-mesurez
 int? exp_sans_arret = null; // TODO etudiant : compter les expansions en vidant U entierement
 Console.WriteLine(""Exercice 3 a completer : expansions evitees par la clause d'arret"");
 Console.WriteLine(""Attendu : arret des le but coherent (12 expansions) vs vidage complet plus couteux"");",,,,,,,,e7b4994b9e887a99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb,cell-041,markdown,fr,b5e872b216bd4fca,"### Exemple guidé — généraliser la preuve de non-recollabilité
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb,cell-041,markdown,fr,7693dec184c0b0fd,"### Exemple guidé — généraliser la preuve de non-recollabilité
 
 `s=count_global_numberings` enumere les etiquetages injectifs pour trois fenetres et une liste de portails fixee. La generalisation a `k` fenetres et `m` portails ne change que le **graphe des contraintes** : l'enumeration reste `m!` permutations, et chaque table `(z_from, z_to, binding)` ajoute une famille d'egalites a verifier.
 
 L'exemple ci-dessous prend la liste de tables en argument au lieu des trois tables nommees, et rend le compte **et** le nombre d'etiquetages testes.
-
-*Résolution rédigée par la lane `myia-po-2023:CoursIA` — PR [#27647](https://github.com/jsboige/CoursIA/pull/27647), issue [#27604](https://github.com/jsboige/CoursIA/issues/27604).*",,,,,,,,b5e872b216bd4fca,,,,,,,,,,,,,,,
+",,,,,,,,7693dec184c0b0fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-CSharp.ipynb,cell-042,code,fr,634512c8e6b6e352,"// Exemple guide -- exercice 4 resolu : k fenetres, m portails
 int count_global_numberings_k(
     List<(int r, int c)> portals,
@@ -23418,13 +23417,12 @@ exp_avec_arret = None   # TODO etudiant : e_repair du carnet (ou re-mesurez-le)
 exp_sans_arret = None   # TODO etudiant : compter les expansions en vidant U entierement
 print(""Exercice 3 a completer : expansions evitees par la clause d'arret"")
 print(f""Attendu : arret des le but coherent (12 expansions) vs vidage complet plus couteux"")",,,,,,,,7623c61e613cbd1a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,q1324,markdown,fr,aa69ddb7df5db6cc,"### Exemple guidé — généraliser la preuve de non-recollabilité
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,q1324,markdown,fr,9f011a58174ce6ad,"### Exemple guidé — généraliser la preuve de non-recollabilité
 
 `s=count_global_numberings` enumere les etiquetages injectifs pour trois fenêtres et une liste de portails fixee. La generalisation a `k` fenêtres et `m` portails ne change que le **graphe des contraintes** : l'enumeration reste `m!` permutations, et chaque table `(z_from, z_to, binding)` ajoute une famille d'egalites a vérifier.
 
 L'exemple ci-dessous prend la liste de tables en argument au lieu des trois tables nommees, et rend le compte **et** le nombre d'etiquetages testes.
-
-*Résolution rédigée par la lane `myia-po-2023:CoursIA` — PR [#27647](https://github.com/jsboige/CoursIA/pull/27647), issue [#27604](https://github.com/jsboige/CoursIA/issues/27604).*",,,,,,,,aa69ddb7df5db6cc,,,,,,,,,,,,,,,
+",,,,,,,,9f011a58174ce6ad,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb,q1319,code,fr,6535a92e044d26f0,"# Exemple guide -- exercice 4 resolu : k fenetres, m portails
 from itertools import permutations
 
@@ -52212,11 +52210,10 @@ MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.
 #   2. calculer les deux frontieres sur la meme grille de cibles
 #   3. tracer les deux courbes et commenter l'ecart
 print(""Exercice a completer : frontiere sous contrainte de concentration w_i <= 30%."")",,,,,,,,5ddb66fdb291f1ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,7cea4ad7,markdown,fr,0f2a79e9327114ef,"### Exemple guidé — le portefeuille de variance minimale globale (exercice 2)
+MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,7cea4ad7,markdown,fr,b572781a030b9374,"### Exemple guidé — le portefeuille de variance minimale globale (exercice 2)
 
 Une seule QP suffit si l'on retire la contrainte de rendement : `min w^T Sigma w` sous `somme(w) = 1` et `w >= 0`. Le point obtenu est l'**extrémité basse de la frontière** du §3 — le rendement cible n'y mord pas, puisque le portefeuille le moins risqué rend déjà plus que le minimum des rendements attendus. La cellule suivante vérifie les trois propriétés annoncées : les poids forment un portefeuille, la variance coïncide avec le premier point de `frontier`, et la restriction à deux actifs redonne la formule fermée de l'exemple résolu.
-
-*Résolution rédigée par la lane `myia-po-2027:CoursIA` — PR [#27653](https://github.com/jsboige/CoursIA/pull/27653), issue [#27606](https://github.com/jsboige/CoursIA/issues/27606).*",,,,,,,,0f2a79e9327114ef,,,,,,,,,,,,,,,
+",,,,,,,,b572781a030b9374,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09f-ConvexOptimisation-Python.ipynb,fc798e24,code,fr,ba6c74b3d506db16,"# Exercice 2 — exemple guide : le portefeuille de variance minimale globale.
 # Une seule QP, sans contrainte de rendement : somme(w) = 1 et w >= 0 suffisent.
 w_gmv = cp.Variable(n_assets)

@@ -1,0 +1,13 @@
+date: '2026-12-10'
+by: myia-po-2028:CoursIA
+python_sha: 376b60bfdd1db626b6b30582e52839f0bce0c1a5
+csharp_sha: c3527a016a96deba3ab83896c815cd58d1ec1da8
+content_python_sha: 0561fb5648532d74e5548c4584aa0ef6b461eca2b79b657162f72adce81b9498
+content_csharp_sha: 13afa0346561fe4ec55d927402e4d7dcbc096583fce2c62652536cd64dc2525a
+reason: 'Lecture des deux carnets : le seul mouvement est cote C#, ou la cellule de
+  mesure des desaccords a recu 12 lignes de commentaire pour la garde Uncommented
+  code (#26690), sans changer une instruction. Carnet re-execute en entier (14/14
+  cellules, 0 echec) : les quatre grandeurs de la source sont identiques (6535 desaccords
+  / 49900 pas = 13.10 %, etat moyen [-0.0133 -0.0031 0.0005 -0.0017]). Le cote Python
+  est intact : aucune parite a re-etablir, seule l empreinte du carnet C# se deplace.'
+audit_kind: manual

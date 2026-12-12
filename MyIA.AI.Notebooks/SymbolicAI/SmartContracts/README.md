@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SmartContracts
-pedagogical_count: 38
-breakdown: SmartContracts=38
-maturity: BETA=36, ALPHA=1, DRAFT=1
+pedagogical_count: 40
+breakdown: SmartContracts=40
+maturity: BETA=38, ALPHA=1, DRAFT=1
 -->
 
 **Ce que vous y apprenez.** Des primitives cryptographiques aux contrats déployés, cette série relie construction, tests et preuve. Hachage, signatures et arbres de Merkle introduisent les mécanismes des chaînes ; Solidity donne ensuite les moyens d'écrire des jetons, des marchés et des règles de gouvernance. Tests, fuzzing et vérification formelle posent des questions distinctes sur leur fiabilité. Les preuves à divulgation nulle et le chiffrement homomorphe montrent comment concilier confidentialité et vérifiabilité, notamment pour le vote ; les autres architectures de chaînes, les ponts et les déploiements ouvrent enfin le regard au-delà de l'EVM.
@@ -439,7 +439,7 @@ Les techniques de vérification formelle de cette série (le carnet 14, le fuzzi
 | SC-11 LLM-Assisted Contracts | [Lean-07](../Lean/Lean-07-LLM-Integration-Lean-Python.ipynb), [Lean-08](../Lean/Lean-08-Agentic-Proving-Python.ipynb), [Lean-09](../Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Le même paradigme d'assistance par modèle de langage, appliqué à la génération de smart contracts d'un côté, aux preuves de l'autre |
 | SC-9 DAO Governance / SC-17 E2E Voting | [GameTheory](../../GameTheory/README.md) ([Arrow.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Arrow.lean), [Voting.lean](../../GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/Voting.lean)) | Les hypothèses du théorème d'Arrow éclairent les limites de certaines règles de choix social ; elles doivent être vérifiées avant de les appliquer à un vote donné. Des propriétés de règles de vote (ensemble de Banks, monotonie, STV) sont étudiées dans Voting.lean. Le chiffrement homomorphique (16) et les ZKP (15) sont les briques cryptographiques qui rendent le vote E2E possible |
 | SC-15 ZK-SNARKs / SC-23 Cross-Chain Bridges | [SemanticWeb](../SemanticWeb/README.md) | Une ontologie OWL ou des contraintes SHACL décrivent un domaine comme une interface décrit un contrat : les deux séries séparent la définition des connaissances de leur vérification |
-| 07, 07b et 07c | [Lean — companions VERIF](../Lean/VERIF/README.md) | [VERIF-02](../Lean/VERIF/VERIF-02-ERC20-Invariant-Companion.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) en donne la version native |
+| 07, 07b et 07c | [Lean — companions VERIF](../Lean/VERIF/README.md) | [VERIF-02](../Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) démontre l'invariant que 07b observe sur des traces ; [VERIF-03](../Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) en donne la version native |
 | 08 et 09 | [Probas — Décision](../../Probas/DecisionTheory/README.md) | Minimax Regret ([DecPyMC-06](../../Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb)), indice de Gittins ([DecInfer-07b](../../Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb)) et échantillonnage de Thompson ([DecInfer-08](../../Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb)) : choisir des paramètres (slippage, garanties, réserves) sous incertitude |
 | 09 et 17 | [Tweety](../Tweety/README.md) | Les préférences et règles de vote ([Tweety-09](../Tweety/Tweety-09-Preferences-Python.ipynb)) donnent leur formalisme aux mécanismes de vote exécutés sur chaîne |
 | 02b et 26 | [ICT — Greffe 4](../../IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb) | Ferme la boucle argumentation → choix social → SmartContracts en branchant le graphe argumentatif, les règles de vote et le comptage exécutable ; pilote le projet [`greffe4-vote`](greffe4-vote/) |

@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 241
-breakdown: root=159, SocialChoice=29, Dynamics=27, Metajeux=17, Coalitions=8, gateway=1
-maturity: BETA=231, DRAFT=7, ALPHA=3
+pedagogical_count: 250
+breakdown: root=153, SocialChoice=34, Dynamics=28, Metajeux=17, GameTheory-17-MultiAgent-RL=9, Coalitions=8, gateway=1
+maturity: BETA=240, ALPHA=5, DRAFT=5
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -293,7 +293,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | 13b | [Résolution sûre, jumeau C#](GameTheory-13b-Safe-Subgame-Solving-CSharp.ipynb) | Jumeau C# du 13b : reproduction, audit des poids de chemin, meilleure réponse énumérée ; la loi survit, les valeurs absolues non | C# | Recherche |
 | 13d | [CFR optimiste](GameTheory-13d-Optimistic-CFR-Python.ipynb) · [C#](GameTheory-13d-Optimistic-CFR-CSharp.ipynb) | Variante pédagogique optimiste : prédiction et mesure de l’exploitabilité | Python · C# | Recherche |
 | 13e | [Réviser un modèle d'adversaire](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) · [C#](GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb) | Révision à noyaux d'une base de croyances sur l'adversaire : Z3 décide la consistance, l'enracinement est mesuré, et le coût du refus d'évidence est payé en gain cumulé | Python · C# | Recherche |
-| 13f | [Ataraxos, le patron en trois briques](GameTheory-13f-Ataraxos-Patron-Python.ipynb) | Distillation du patron de conception Ataraxos (apprendre par auto-jeu, chercher au temps de test) exécutée de bout en bout sur Kuhn Poker : les trois briques du moteur en Python autonome | Python | Recherche |
+| 13f | [Ataraxos, le patron en trois briques](GameTheory-13f-Ataraxos-Patron-Python.ipynb) · [C#](GameTheory-13f-Ataraxos-Patron-CSharp.ipynb) | Distillation du patron de conception Ataraxos (apprendre par auto-jeu, chercher au temps de test) exécutée de bout en bout sur Kuhn Poker : les trois briques du moteur, en Python autonome et en portage C# BCL | Python · C# | Recherche |
 | 13g | [Ataraxos, l'organe natif à budget réduit](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) | L'organe réel `AtaraxosAI/doudizhu` (nanopokerlib C++20, MARVEL, Yomi, Kagami) installé, entraîné 2 itérations et invoqué à budget réduit : la non-monotonie mesurée défait le récit « plus de budget = mieux » | Python | Recherche |
 | 13h | Coordination dans le temps — [Python](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb) · [C#](GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb) | Ablation tabulaire inspirée de la coordination temporelle d'Ataraxos (correction de regrets et pondération des moyennes), mesurée par exploitabilité exacte sur Kuhn (64 stratégies pures, valeur `-1/18`) : la pondération des itérations récentes gagne de 27 à 30 %, alors que le schéma planifié mène très tôt puis perd en fin de budget — le résultat négatif est mesuré, pas contourné | Python · C# | Recherche |
 
@@ -766,9 +766,9 @@ Abréviations : **OR94** Osborne & Rubinstein, *A Course in Game Theory* (1994) 
 | 09 | [BackwardInduction](GameTheory-09-BackwardInduction-Python.ipynb) | OR94 §6.1 ; LBS ch. 4 |
 | 10 | [ForwardInduction-SPE](GameTheory-10-ForwardInduction-SPE-Python.ipynb) | OR94 §6.2 « Subgame Perfect Equilibrium », puis ch. 6 (pp. 110-114) ; LBS ch. 4 |
 | 11 | [BayesianGames](GameTheory-11-BayesianGames-Python.ipynb) | OR94 §2.6 et ch. 12 §12.3 ; LBS ch. 7 (§7.1.3 *Epistemic Types*) ; SLB ch. 6 |
-| 12 | [ReputationGames](GameTheory-12-ReputationGames-Python.ipynb) | LBS ch. 6 « Repeated and Stochastic Games » et ch. 7 ; SLB ch. 6 |
+| 12 | [ReputationGames](GameTheory-12-ReputationGames-Python.ipynb) | OR94 ch. 12 « Sequential Equilibrium » §12.3.2 « Modeling Reputation » (p. 238-243), socle ch. 8 §8.5 « Trigger Strategies: Nash Folk Theorems » (p. 143) ; LBS ch. 6 « Repeated and Stochastic Games » (§6.1 p. 49, §6.2 p. 50, §6.3 p. 53) et ch. 7 ; SLB ch. 6 |
 | 13 | [ImperfectInfo-CFR](GameTheory-13-ImperfectInfo-CFR-Python.ipynb) | OR94 ch. 11-12 ; SLB ch. 5 |
-| 14 | [DifferentialGames](GameTheory-14-DifferentialGames-Python.ipynb) | aucun chapitre : les jeux différentiels sont hors du champ des manuels archivés ; référence du carnet, Isaacs (1965) |
+| 14 | [DifferentialGames](GameTheory-14-DifferentialGames-Python.ipynb) | aucun chapitre des trois manuels généraux (OR94, LBS, SLB) ; le gisement porte un rayon dédié dont deux cours couvrent le sujet : Bressan (2010) §4.1-4.2 (p. 25, 29), §5.2 (p. 39) et §6 (p. 41) ; Cardaliaguet (2010) ch. 3 §3.1.3 (p. 29). Œuvre fondatrice non déposée au gisement : Isaacs (1965) |
 | 15 | [CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) | OR94 ch. 13 « The Core » et ch. 14 ; Brandt et al. ch. 16 ; SLB ch. 12 |
 | 16 | [MechanismDesign](GameTheory-16-MechanismDesign-Python.ipynb) | SLB ch. 10-11 ; Brandt et al. ch. 14 |
 | 17 | [MultiAgent-RL](GameTheory-17-MultiAgent-RL-Python.ipynb) | SLB ch. 7 « Learning and Teaching » |

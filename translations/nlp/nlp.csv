@@ -500,12 +500,14 @@ for invalide in (-0.1, 1.1, math.nan):
     else:
         raise AssertionError(""probabilité invalide acceptée"")
 print(f""MLE unigramme : PP={pp_main}, zéros={zeros_uni}/{n_uni} ; test vide : non applicable"")",,,,,,,,69b694e74cc47ad0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-13,markdown,fr,d15780f26cf3d5b8,"#### Que mesure la perplexité ?
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-13,markdown,fr,bbed6887ce4906b1,"#### Que mesure la perplexité ?
 
 Elle est l'exponentielle de la moyenne des log-pertes sur **tous** les événements de test. Un seul zéro rend cette valeur infinie ; un test vide est non applicable. On ne retire pas les événements impossibles du dénominateur.
 
 Lorsque toutes les probabilités sont positives, la perplexité est la moyenne géométrique de leurs inverses. Elle s'interprète comme un nombre effectif de choix : un modèle uniforme sur `|V|` tokens donne une perplexité de `|V|` sur des événements de ce vocabulaire.
-",,,,,,,,d15780f26cf3d5b8,,,,,,,,,,,,,,,
+
+La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [distillation de la partie 2 de « Compression is Intelligence »](../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).
+",,,,,,,,bbed6887ce4906b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-14,markdown,fr,37965741cfb0a281,"### Lecture du résultat
 
 L'oracle de comptage et NLTK concordent sur `corbeau` (2/358 ≈ 0,005587). Sur les **70** tokens de test, **15** ont une probabilité unigramme MLE nulle ; la perplexité standard est donc infinie. Une moyenne conditionnée aux seuls événements non nuls répondrait à une autre question.
@@ -3413,12 +3415,14 @@ var oraclePp=Perplexite(test.SelectMany(s=>s).Select(w=>(double)countsUni.GetVal
 if(!double.IsPositiveInfinity(Perplexite(new[]{0.5,0.0}).Pp.Value) || Perplexite(Array.Empty<double>()).Pp!=null || !double.IsPositiveInfinity(Perplexite(new[]{double.Epsilon}).Pp.Value))throw new Exception(""Contrat perplexité incorrect"");
 bool invalid=false;try{Perplexite(new[]{double.NaN});}catch(ArgumentException){invalid=true;}if(!invalid)throw new Exception(""NaN accepté"");
 Console.WriteLine($""MLE unigramme : PP={oraclePp.Pp}, zéros={oraclePp.Zeros}/{oraclePp.N} ; vide = NA ; probabilités invalides refusées"");",,,,,,,,c4188e516de3afb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-13,markdown,fr,d15780f26cf3d5b8,"#### Que mesure la perplexité ?
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-13,markdown,fr,bbed6887ce4906b1,"#### Que mesure la perplexité ?
 
 Elle est l'exponentielle de la moyenne des log-pertes sur **tous** les événements de test. Un seul zéro rend cette valeur infinie ; un test vide est non applicable. On ne retire pas les événements impossibles du dénominateur.
 
 Lorsque toutes les probabilités sont positives, la perplexité est la moyenne géométrique de leurs inverses. Elle s'interprète comme un nombre effectif de choix : un modèle uniforme sur `|V|` tokens donne une perplexité de `|V|` sur des événements de ce vocabulaire.
-",,,,,,,,d15780f26cf3d5b8,,,,,,,,,,,,,,,
+
+La perplexité est aussi un coût de compression : le lien avec la cross-entropy par token, et la raison pour laquelle un compresseur généraliste comme gzip n'en donne qu'une estimation grossière, sont détaillés dans la [distillation de la partie 2 de « Compression is Intelligence »](../SciencesCalcul/Informatique/Compression/distillation-3b1b-compression-02-entropie-croisee.md).
+",,,,,,,,bbed6887ce4906b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-14,markdown,fr,c6a109b962223d69,"### Lecture du résultat
 
 L'oracle de comptage et NLTK concordent sur `corbeau` (2/360 ≈ 0,005556). Sur les **70** tokens de test, **15** ont une probabilité unigramme MLE nulle ; la perplexité standard est donc infinie. Une moyenne conditionnée aux seuls événements non nuls répondrait à une autre question.

@@ -67,10 +67,58 @@ except ImportError:  # meme shim que catalog_git_metadata
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import catalog_markdown_report as catalog_md
 
+# #26364 (tranche T7) : la COUCHE DE DECISION de la commande `main` sort
+# dans `scripts/ci/catalog_main.py` : l'organe garde la surface argv et les
+# effets (git, disque, sortie), le module pur decide (le rapport d'audit,
+# la politique de panne git, la fusion des metadonnees, la ligne de scan,
+# l'ordre et les filtres, le resume de statut, le plan de publication).
+try:
+    import catalog_main as catalog_cli
+except ImportError:  # meme shim que catalog_markdown_report
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_main as catalog_cli
+
 # `truncate_at_word` vit desormais dans le module de rendu ; il est
 # reexporte ici parce que `generate_parcours.py` et ses tests l'importent
 # depuis cet organe.
 from catalog_markdown_report import truncate_at_word  # noqa: F401
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de l'analyse d'un carnet sort
+# dans `scripts/ci/catalog_analyze.py` : l'organe garde la lecture du
+# carnet sur disque, la lecture des registres et la mesure des durees ; le
+# module pur decide le chemin, le statut, les trois axes de maturite, les
+# couts et l'entree publiee. Les symboles deplaces sont RELUS ici (une seule
+# definition, dans le module) -- ils sont reexportes parce que d'autres
+# scripts les importent depuis cet organe.
+try:
+    import catalog_analyze as catalog_analysis
+except ImportError:  # meme shim que catalog_main
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_analyze as catalog_analysis
+
+from catalog_analyze import (  # noqa: F401
+    API_KEYWORDS,
+    CLOUD_KEYWORDS,
+    GPU_KEYWORDS,
+    WSL_KEYWORDS,
+    _EMOJI_RE,
+    _MARKDOWN_EMPHASIS_RE,
+    _NOTEBOOK_PREFIX_RE,
+    _normalize_text,
+    _sha_prefix_equal,
+    aggregate_maturity,
+    check_errors,
+    classify_editorial,
+    classify_reproducibility,
+    classify_scientific_review,
+    code_source_sha,
+    detect_kernel,
+    detect_requirements,
+    estimate_duration,
+    extract_title,
+    has_markdown_intro_conclusion,
+    sanitize_title,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
@@ -93,12 +141,6 @@ SERIES_ORDER = [
 # ne retient que les séries présentes dans les entrées, l'entrée était donc
 # inerte ; OWNER_MAP portait la même clé morte, retirée dans le même geste.
 
-# Keywords indicating special requirements
-API_KEYWORDS = {"openai", "anthropic", "api_key", "API_KEY", "bearer", "endpoint", "SemanticKernel"}
-GPU_KEYWORDS = {"cuda", "gpu", "torch.device", "ComfyUI", "VRAM"}
-CLOUD_KEYWORDS = {"QuantBook", "quantconnect", "qc-api", "lean-cli", "AlgorithmImports", "QCAlgorithm"}
-WSL_KEYWORDS = {"wsl", "WSL"}
-
 OWNER_MAP = {
     "GenAI": "po-2025",
     "Search": "po-2025",
@@ -118,28 +160,6 @@ OWNER_MAP = {
 # empty until the EPIC names one owner for the whole serie.
 # "SciencesCalcul" is absent for the same reason: the serie is founded by a single
 # feuille (#28135) whose plis will be served by several lanes over time.
-
-
-def estimate_duration(cells_code: int, kernel: str, requirements: dict) -> str:
-    """Estimate notebook execution duration (heuristic)."""
-    if cells_code == 0:
-        return "5min"
-    is_dotnet = ".net" in kernel.lower() or "c#" in kernel.lower()
-    minutes_per_cell = 3 if is_dotnet else 2
-    total = max(5, cells_code * minutes_per_cell)
-    if requirements.get("requires_gpu") or requirements.get("requires_cloud"):
-        total = int(total * 1.5)
-    if total >= 120:
-        return "2h+"
-    if total >= 90:
-        return "1h30"
-    if total >= 60:
-        return "1h"
-    if total >= 30:
-        return "45min"
-    if total >= 15:
-        return "30min"
-    return "15min"
 
 
 # --- Consommation de ressources (champ `resource_cost`) ----------------------
@@ -172,10 +192,6 @@ def estimate_duration(cells_code: int, kernel: str, requirements: dict) -> str:
 # **pour cette machine**, pas pour le monde. C'est pourquoi `external` est
 # rendu a cote de la classe sans la corriger : corriger la classe fabriquerait
 # un chiffre que rien ne mesure.
-EXEC_COST_THRESHOLDS_SECONDS = ((60.0, "LIGHT"), (600.0, "MODERATE"),
-                                (3600.0, "HEAVY"))
-CREATION_COST_THRESHOLDS_REVISIONS = ((2, "LIGHT"), (11, "MODERATE"),
-                                      (34, "HEAVY"))
 
 # Bornes de plausibilite d'une cellule : un ecart negatif (horloge qui recule,
 # horodatage forge) ou superieur a 10 h n'est pas une mesure, c'est un artefact.
@@ -201,45 +217,39 @@ def _cell_seconds(cell: dict) -> float | None:
     return seconds
 
 
+def timed_cell_seconds(code_cells: list) -> list[float]:
+    """Les durees mesurees des cellules, en secondes.
+
+    Les horodatages sont DEJA ECRITS dans le carnet (`metadata.execution`) :
+    l'organe les decode, le module pur ne fait que classer les durees qu'on
+    lui donne -- il ne lit pas l'heure.
+    """
+    return [d for d in (_cell_seconds(c) for c in code_cells) if d is not None]
+
+
 def measure_execution_cost(code_cells: list, requirements: dict) -> dict:
     """Cout d'execution mesure sur les horodatages des cellules.
 
-    `coverage` dit sur quoi la mesure porte, et la classe en depend : un
-    notebook qu'on n'a pas pu chronometrer rend **UNKNOWN**, jamais LIGHT --
-    une absence de mesure n'est pas une mesure a zero, et le rendre leger
-    ferait passer pour bon marche ce qu'on n'a pas ouvert.
+    La MESURE reste ici (les horodatages sont decodes) ; la CLASSE -- classe,
+    couverture, dependances externes -- est decidee par le module pur.
     """
-    timed = [d for d in (_cell_seconds(c) for c in code_cells) if d is not None]
-    external = [name for name, key in (("api", "requires_api"), ("gpu", "requires_gpu"),
-                                       ("cloud", "requires_cloud"), ("wsl", "requires_wsl"))
-                if requirements.get(key)]
-    if not code_cells:
-        coverage = "NONE"
-    elif not timed:
-        coverage = "NONE"
-    elif len(timed) < len(code_cells):
-        coverage = "PARTIAL"
-    else:
-        coverage = "FULL"
+    return catalog_analysis.classify_execution_cost(
+        timed_cell_seconds(code_cells), len(code_cells), requirements)
 
-    if coverage == "NONE":
-        cost_class = "UNKNOWN"
-        wall = None
-    else:
-        wall = round(sum(timed), 1)
-        cost_class = "VERY_HEAVY"
-        for ceiling, name in EXEC_COST_THRESHOLDS_SECONDS:
-            if wall < ceiling:
-                cost_class = name
-                break
-    return {
-        "class": cost_class,
-        "wall_seconds": wall,
-        "cells_timed": len(timed),
-        "cells_code": len(code_cells),
-        "coverage": coverage,
-        "external": external,
-    }
+
+def creation_span_days(git_meta_entry: dict) -> int | None:
+    """L'ecart en jours entre la premiere revision et la derniere validation.
+
+    Les dates sont DECODEES ici : le module pur classe, il ne lit pas le
+    calendrier.
+    """
+    first, last = git_meta_entry.get("first_commit", ""), git_meta_entry.get("last_validation", "")
+    if not first or not last:
+        return None
+    try:
+        return (_dt.date.fromisoformat(last) - _dt.date.fromisoformat(first)).days
+    except ValueError:
+        return None
 
 
 def classify_creation_cost(git_meta_entry: dict | None) -> dict:
@@ -248,51 +258,14 @@ def classify_creation_cost(git_meta_entry: dict | None) -> dict:
     Voir le commentaire de section : proxy faible et assume. Sans historique,
     la classe est **UNKNOWN** -- un notebook dont on ignore l'histoire n'est
     pas un notebook bon marche.
+
+    La MESURE de l'ecart en jours reste ici (les dates sont decodees) ; la
+    CLASSE est decidee par le module pur, qui ne demande la mesure que si
+    l'historique est COMPLETE -- l'ordre d'evaluation d'avant l'extraction.
     """
     gm = git_meta_entry or {}
-    revisions = gm.get("revisions")
-    if not revisions:
-        return {"class": "UNKNOWN", "history": "ABSENT", "revisions": None,
-                "authors": None, "first_commit": "", "span_days": None}
-    if gm.get("history_truncated", True):
-        # Les comptes restent rendus -- ils sont vrais pour la fenetre -- mais
-        # la CLASSE refuse de naitre d'un horizon, et `first_commit` est tu :
-        # sur un clone coupe c'est la date de coupe, pas une date de creation,
-        # et la publier fabriquerait l'age qu'on pretend mesurer.
-        return {"class": "UNKNOWN", "history": "TRUNCATED",
-                "revisions": revisions, "authors": gm.get("authors"),
-                "first_commit": "", "span_days": None}
-    if gm.get("history_unresolved_rename", False):
-        # Le carnet porte un nom nouveau, son histoire est sous un nom
-        # ancien, et rien n'etablit le lien (absent du registre des
-        # renommages, et pas un renommage exact que git aurait vu) : la
-        # chaine n'est pas fermee. La date de premiere revision sous le nom
-        # nouveau est la date du RENOUSSAGE, pas une date de creation --
-        # elle est tuee comme sur un clone coupe, sinon le catalogue
-        # fabriquerait l'age qu'il pretend mesurer.
-        return {"class": "UNKNOWN", "history": "UNRESOLVED_RENAME",
-                "revisions": revisions, "authors": gm.get("authors"),
-                "first_commit": "", "span_days": None}
-    cost_class = "VERY_HEAVY"
-    for ceiling, name in CREATION_COST_THRESHOLDS_REVISIONS:
-        if revisions <= ceiling:
-            cost_class = name
-            break
-    first, last = gm.get("first_commit", ""), gm.get("last_validation", "")
-    span = None
-    if first and last:
-        try:
-            span = (_dt.date.fromisoformat(last) - _dt.date.fromisoformat(first)).days
-        except ValueError:
-            span = None
-    return {
-        "class": cost_class,
-        "history": "COMPLETE",
-        "revisions": revisions,
-        "authors": gm.get("authors"),
-        "first_commit": first,
-        "span_days": span,
-    }
+    return catalog_analysis.classify_creation_cost(
+        gm, span_days=lambda: creation_span_days(gm))
 
 
 # Plafond mesure, pas devine. Sur le pool `[self-hosted, coursia-ephemeral,
@@ -597,8 +570,6 @@ def audit_rename_reconnection() -> dict:
     }
 
 
-
-
 def build_git_metadata() -> dict[str, dict]:
     """Build last-commit metadata for all notebooks via git log.
 
@@ -747,84 +718,6 @@ def build_forensic_metadata() -> dict[str, dict]:
         return {}
 
 
-def detect_kernel(notebook: dict) -> str:
-    """Extract kernel display name from notebook metadata."""
-    ks = notebook.get("metadata", {}).get("kernelspec", {})
-    return ks.get("display_name", ks.get("name", "unknown"))
-
-
-_MARKDOWN_EMPHASIS_RE = re.compile(r"(\*\*|__|`+)")
-_NOTEBOOK_PREFIX_RE = re.compile(r"^Notebook\s*:\s*", re.IGNORECASE)
-# Emoji / pictograms: symbols & pictographs (astral plane, includes flags
-# U+1F1E6-U+1F1FF and skin-tone modifiers U+1F3FB-U+1F3FF), misc symbols,
-# dingbats, transport, supplemental symbols, variation selector. Flags and
-# skin tones are NOT listed separately: they are subsets of the 1F000-1FAFF
-# range, and re-declaring them triggers CodeQL "overly permissive range"
-# for zero coverage gain (#11852).
-_EMOJI_RE = re.compile(
-    "["
-    "\U0001F000-\U0001FAFF"
-    "\U00002600-\U000027BF"
-    "\U00002190-\U000021FF"
-    "\U00002B00-\U00002BFF"
-    "\U0000FE0F"
-    "]+",
-)
-
-
-def sanitize_title(title: str) -> str:
-    """Normalize a notebook H1 for catalog display (#11840).
-
-    Strips inline markdown (**bold**, __bold__, `code`), emojis, and the
-    redundant "Notebook:" prefix; collapses leftover whitespace.
-    """
-    title = _MARKDOWN_EMPHASIS_RE.sub("", title)
-    title = _EMOJI_RE.sub("", title)
-    title = _NOTEBOOK_PREFIX_RE.sub("", title)
-    return " ".join(title.split())
-
-
-def extract_title(notebook: dict) -> str:
-    """Extract title from first markdown heading (sanitized for display)."""
-    for cell in notebook.get("cells", []):
-        if cell["cell_type"] == "markdown":
-            src = "".join(cell.get("source", []))
-            for line in src.split("\n"):
-                line = line.strip()
-                if line.startswith("#"):
-                    return sanitize_title(line.lstrip("#").strip())
-    return ""
-
-
-def detect_requirements(notebook: dict) -> dict:
-    """Detect API/GPU/cloud/WSL requirements from notebook source."""
-    all_source = ""
-    for cell in notebook.get("cells", []):
-        if cell["cell_type"] == "code":
-            all_source += "".join(cell.get("source", [])) + "\n"
-
-    all_lower = all_source.lower()
-
-    def _matches(keywords: set[str]) -> bool:
-        return any(kw.lower() in all_lower for kw in keywords)
-
-    return {
-        "requires_api": _matches(API_KEYWORDS),
-        "requires_gpu": _matches(GPU_KEYWORDS),
-        "requires_cloud": _matches(CLOUD_KEYWORDS),
-        "requires_wsl": _matches(WSL_KEYWORDS),
-    }
-
-
-def check_errors(outputs: list) -> list[str]:
-    """Check for error outputs in a code cell's output list."""
-    errors = []
-    for out in outputs:
-        if out.get("output_type") == "error":
-            errors.append(out.get("ename", "UnknownError"))
-    return errors
-
-
 def _is_research_path(nb_path: Path) -> bool:
     """Check if notebook is in a research/archive/examples/partner-course directory."""
     parts = nb_path.relative_to(NOTEBOOKS_DIR).parts
@@ -844,50 +737,16 @@ def determine_status(
     DEMO      — outputs present, requires external services
     RESEARCH  — in research/archive/examples path
     BROKEN    — errors in outputs
+
+    La DECISION est dans `scripts/ci/catalog_analyze.py` ; l'organe garde le
+    regard sur le DISQUE : c'est lui qui sait si le carnet est dans un
+    repertoire de recherche.
     """
-    # Research/archive path → RESEARCH (regardless of pedagogical flag)
-    if _is_research_path(nb_path):
-        return "RESEARCH"
-
-    # No code cells at all → NO_CODE, not READY. `all([])` is True by vacuous
-    # truth, so without this guard a markdown-only notebook (01-1b-Video-Slideshow
-    # -Bonus: 2 markdown cells, `forensic_category: NO_CODE`) would be labeled
-    # READY -- "executed" with nothing to execute. Reuse the existing
-    # `forensic_category` vocabulary rather than inventing a new status
-    # (#15080 D01, acceptance 1).
-    if not code_cells:
-        return "NO_CODE"
-
-    # Check for errors in outputs
-    all_errors = []
-    for cell in code_cells:
-        all_errors.extend(check_errors(cell.get("outputs", [])))
-
-    has_outputs = any(cell.get("outputs") for cell in code_cells)
-
-    # Errors present in outputs → BROKEN
-    if all_errors:
-        return "BROKEN"
-
-    # No outputs but requires cloud/api → DEMO (not locally executable)
-    if not has_outputs and code_cells:
-        if (requirements["requires_api"] or requirements["requires_gpu"]
-                or requirements["requires_cloud"]):
-            return "DEMO"
-        return "BROKEN"
-
-    # Has outputs — if ALL code cells have outputs, READY regardless of requires_*
-    # Rationale: outputs present = proof of successful execution in compatible env
-    all_have_outputs = all(cell.get("outputs") for cell in code_cells)
-    if all_have_outputs:
-        return "READY"
-
-    # Some cells missing outputs + requires external services → DEMO
-    if (requirements["requires_api"] or requirements["requires_gpu"]
-            or requirements["requires_cloud"]):
-        return "DEMO"
-
-    return "READY"
+    return catalog_analysis.decide_status(
+        is_research=_is_research_path(nb_path),
+        code_cells=code_cells,
+        requirements=requirements,
+    )
 
 
 def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
@@ -910,63 +769,6 @@ def count_todos(notebook: dict, *, exclude_executed: bool = True) -> int:
             src = "".join(cell.get("source", []))
             count += src.upper().count("# TODO")
     return count
-
-
-def _normalize_text(s: str) -> str:
-    """Lowercase, normalize apostrophes, drop fenced code, and strip accents.
-
-    Accent-stripping makes "synthèse"/"synthese" and "résumé"/"resume" both match
-    a single unaccented keyword, removing the latent bug where an accented heading
-    was missed while its unaccented twin was detected.
-
-    Fenced code blocks (``` ... ```) are removed first so a keyword appearing inside
-    a flow diagram (e.g. "resultat -> synthese" in a fenced ASCII diagram) is NOT
-    mistaken for a real "## Synthese" conclusion heading.
-    """
-    s = re.sub(r"```.*?```", " ", s, flags=re.DOTALL)
-    s = s.lower().replace("’", "'").replace("‘", "'")
-    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
-
-
-def has_markdown_intro_conclusion(cells: list) -> tuple[bool, bool]:
-    """Check if notebook has an intro section and a conclusion section.
-
-    Intro keywords are searched in the FIRST 2 markdown cells: the very first cell
-    is frequently a title + navigation header, with the real intro / learning
-    objectives living in the second cell (or phrased "Vue d'ensemble" /
-    "A la fin de ce notebook, vous saurez"). Conclusion keywords are searched in
-    the LAST 3 markdown cells (a conclusion may be followed by a nav/footer cell).
-    Text is accent-stripped via _normalize_text so accented headings are detected.
-
-    This detects existing pedagogical structure more reliably; it does not relax
-    the maturity bar (output/TODO gates in classify_maturity are unchanged).
-    """
-    md_cells = [c for c in cells if c["cell_type"] == "markdown"]
-    if not md_cells:
-        return False, False
-
-    intro_keywords = [
-        "introduction", "objectif", "overview", "vue d'ensemble",
-        "prerequis", "contexte", "vous saurez", "a la fin de ce notebook",
-    ]
-    # First 2 MD cells (title/nav header often precedes the real intro)
-    first_sources = [_normalize_text("".join(c.get("source", []))) for c in md_cells[:2]]
-    has_intro = any(kw in src for src in first_sources for kw in intro_keywords)
-
-    # "bilan" is excluded: as a bare substring it false-positives on body prose
-    # ("le bilan des ressources consommees") without heading a real wrap-up section.
-    # "synthese" is kept (it heads genuine "## Synthese des apprentissages" sections);
-    # _normalize_text strips code fences so it no longer matches flow diagrams.
-    conclusion_keywords = [
-        "conclusion", "resume", "synthese", "recapitulatif", "summary",
-        "points cles", "a retenir", "pour aller plus loin", "next steps",
-    ]
-    # Check last 5 MD cells (conclusion may be followed by exercises + nav/footer)
-    last_sources = [_normalize_text("".join(c.get("source", []))) for c in md_cells[-5:]]
-    has_conclusion = any(
-        kw in src for src in last_sources for kw in conclusion_keywords
-    )
-    return has_intro, has_conclusion
 
 
 def _is_papermill_injected(cell: dict) -> bool:
@@ -1183,288 +985,27 @@ def classify_maturity(
     return "ALPHA"
 
 
-def classify_editorial(
-    notebook: dict,
-    code_cells: list,
-    *,
-    is_template: bool = False,
-) -> str:
-    """Axe 1 — maturite editoriale (DRAFT/ALPHA/BETA/FINAL).
-
-    Cf docs/PARCOURS.md. Orthogonale a la reproductibilite et a la revue scientifique.
-    Heuristique :
-
-        TEMPLATE  — is_template (filenames contenant 'template')
-        DRAFT     — cells_markdown / cells_total < 0.20 OU titre placeholder OU premiere cellule
-                    markdown = # TODO
-        ALPHA     — DRAFT non verifie ET >=1 cellule markdown d'introduction ET >=1 exemple
-        BETA      — cells_markdown >= 0.40 ET conclusion presente ET >=3 cellules code
-                    (proxy structure pedagogique, cf three-exercises-per-notebook)
-        FINAL     — BETA + signal 'editorial_reviewed_by' dans le catalogue (filtre catalogue,
-                    pas le notebook — par defaut on retombe sur BETA)
-
-    Le passage BETA -> FINAL necessite une intervention explicite (PR de revue editorial),
-    pas une heuristique purement structurelle. Cette fonction n'emet donc jamais 'FINAL'
-    depuis le notebook seul — un patch catalogue ou un signal PR fait passer la valeur.
-    """
-    if is_template:
-        return "TEMPLATE"
-
-    cells = notebook.get("cells", [])
-    md_cells = [c for c in cells if c["cell_type"] == "markdown"]
-    code_cells_n = sum(1 for c in cells if c["cell_type"] == "code")
-    total_cells = len(cells)
-    if total_cells == 0:
-        return "DRAFT"
-
-    md_ratio = len(md_cells) / total_cells
-
-    # Premiere cellule markdown : placeholder -> DRAFT
-    first_md = next((c for c in cells if c["cell_type"] == "markdown"), None)
-    first_md_text = "".join(first_md.get("source", [])) if first_md else ""
-    if "TODO" in first_md_text[:200] or "placeholder" in first_md_text[:200].lower():
-        return "DRAFT"
-    if not first_md_text.strip():
-        return "DRAFT"
-
-    # Pas assez de markdown -> DRAFT
-    if md_ratio < 0.20:
-        return "DRAFT"
-
-    has_intro, has_conclusion = has_markdown_intro_conclusion(cells)
-    # >=3 cellules code et >=0.40 markdown et conclusion presente -> BETA
-    if md_ratio >= 0.40 and has_conclusion and code_cells_n >= 3:
-        return "BETA"
-
-    # >=1 markdown d'introduction et >=1 exemple (cellule code avec outputs)
-    effective = _effective_code_cells(code_cells)
-    has_example = any(c.get("outputs") for c in effective)
-    if has_intro and has_example:
-        return "ALPHA"
-
-    return "DRAFT"
-
-
-# Axe 2 — reproductibilite : depend de la categorie forensic (A/B/C/D) et de la
-# coherence last_success_sha / executed_at. Ces deux dernieres infos proviennent du
-# forensic scan (cf scripts/notebook_tools/forensic_scan.py --with-git).
-_FORENSIC_CATEGORY_REPRO = {
-    "A_ALL_EXEC_OK": "EXECUTED",
-    "B_PARTIAL_EXEC": "STATIC_OK",
-    "C_NEVER_EXECUTED": "UNTESTED",
-    "D_HAS_ERRORS": "UNTESTED",
-    "NO_CODE": "STATIC_OK",
-    "PARSE_ERROR": "UNTESTED",
-    # REFERENCE (`metadata.qc_reference == true`) = QC Cloud / full-QCAlgorithm
-    # reference notebook, never executed locally by design (#3776). It is a
-    # DOCUMENT TYPE carried by `forensic_category`, NOT a reproducibility claim.
-    # The execution axis (axe 2) values what the real forensic says: a reference
-    # notebook with no output / no execution_count is UNTESTED, never REPRODUCED
-    # (#14814). REPRODUCED requires the attestation proof (executed_at +
-    # last_success_sha == head_sha), which a never-executed reference lacks.
-    "REFERENCE": "UNTESTED",
-}
-
-
-def _sha_prefix_equal(a: str, b: str) -> bool:
-    """Egalite d'abreges SHA robuste a la largeur (#24860).
-
-    L'historique du champ `last_success_sha` porte des largeurs 9 et 10 issues
-    d'abreges non epingles ; les producteurs sont desormais epingles a 7
-    (forensic_scan.get_last_commit_sha, get_head_sha). Deux abreges designent
-    le meme commit ssi leur prefixe commun -- d'au moins 7 caracteres -- est
-    identique ; une valeur trop courte ne suffit pas a attester.
-    """
-    n = min(len(a), len(b))
-    return n >= 7 and a[:n].lower() == b[:n].lower()
-
-
-def classify_reproducibility(
-    forensic_category: str | None,
-    *,
-    last_success_sha: str | None = None,
-    executed_at: str | None = None,
-    head_sha: str | None = None,
-) -> str:
-    """Axe 2 — reproductibilite (UNTESTED/STATIC_OK/EXECUTED/REPRODUCED).
-
-    Cf docs/PARCOURS.md. La categorie de base vient du forensic scan ; REPRODUCED
-    n'est emis que si `last_success_sha` correspond au SHA HEAD (coherence),
-    c'est-a-dire une attestation d'execution (`executed_at` + SHA coherent),
-    jamais le seul type de document (#14814).
-    """
-    if not forensic_category:
-        return "UNTESTED"
-    base = _FORENSIC_CATEGORY_REPRO.get(forensic_category, "UNTESTED")
-    # Pas de promotion EXECUTED -> REPRODUCED sans coherence SHA.
-    # Comparaison normalisee en prefixe (#24860) : l'attestation ne depend plus
-    # de la largeur d'abrege (historique 9/10 vs epingle 7).
-    if base == "EXECUTED" and last_success_sha and head_sha and _sha_prefix_equal(last_success_sha, head_sha) and executed_at:
-        return "REPRODUCED"
-    return base
-
-
-# Axe 3 — revue scientifique. Heuristique pauvre par defaut (UNREVIEWED) :
-# la promotion necessite un signal catalogue (PR label, peer-review attache, etc.)
-# Cette fonction est un placeholder stable qui ne pretend pas deviner la revue.
-# --- Axe 3 : confiance scientifique (#14831, sign-off user 2026-09-21) -------
-#
-# L'ancienne echelle (UNREVIEWED / AUTHOR_REVIEWED / PEER_REVIEWED /
-# FORMALLY_VERIFIED) mesurait la PROVENANCE d'une relecture : qui a relu, et
-# avec quelle rigueur formelle. Elle etait *inversee* dans ses effets — une
-# serie de recherche active relue par des pairs atteignait le haut de l'echelle,
-# pendant qu'un notebook de cours classique, universellement admis et sans
-# aucun risque, restait UNREVIEWED faute de reviewer nomme.
-#
-# La nouvelle echelle mesure autre chose : **notre propre appreciation du
-# niveau de confiance scientifique dans le contenu**. Elle ne classe pas les
-# relecteurs, elle classe le RISQUE de ce qui est enonce.
-SCIENTIFIC_CONFIDENCE = {
-    # Rien n'a ete apprecie. Ce n'est PAS un mauvais score : c'est l'absence de
-    # jugement, et c'est le defaut honnete.
-    "UNASSESSED": 0,
-    # Contenu communement admis et universellement pratique. Le notebook ne
-    # prend aucun risque sur ce qu'il affirme.
-    "ESTABLISHED": 1,
-    # Protocoles plus avances, executions moins controlees, theories recentes,
-    # interpretations discutables. Le contenu tient, mais il engage.
-    "ADVANCED": 2,
-    # Recherche active — ICT au premier chef. Le contenu est explicitement en
-    # cours d'elaboration, et le dire est la seule position honnete.
-    "RESEARCH": 3,
-}
-
 # Ce que le registre ecrit (minuscules) -> ce que le catalogue emet.
-_CONFIDENCE_FROM_REGISTRY = {
-    "established": "ESTABLISHED",
-    "advanced": "ADVANCED",
-    "research": "RESEARCH",
-}
-
-
-def code_source_sha(notebook: dict) -> str:
-    """Empreinte du CODE d'un notebook — source des cellules code, rien d'autre.
-
-    C'est l'ancre de la retrogradation : une appreciation scientifique porte sur
-    ce que le notebook CALCULE et AFFIRME, donc elle survit a l'enrichissement
-    markdown et meurt au changement de code.
-
-    **Trois exclusions deliberees, chacune pour une raison mesuree :**
-
-    - **le markdown** — la campagne de densification a modifie 178 notebooks en
-      trois semaines sans toucher une ligne de code. Une projection qui
-      l'inclurait retrograderait tout le corpus au premier passage, et une
-      retrogradation qui frappe tout ne signale plus rien.
-    - **les sorties** — une re-execution change les sorties sans changer ce que
-      le notebook affirme. Les inclure ferait de chaque passage kernel une
-      retrogradation.
-    - **`execution_count`** — pur artefact d'ordre d'execution.
-
-    **Empreinte de CONTENU, jamais un blob SHA git** : un squash-merge reecrit
-    les blobs et tuerait l'ancre a chaque merge (#11919). Le contenu, lui,
-    traverse le squash.
-    """
-    import hashlib
-
-    h = hashlib.sha256()
-    for cell in notebook.get("cells", []):
-        if cell.get("cell_type") != "code":
-            continue
-        source = cell.get("source", "")
-        if isinstance(source, list):
-            source = "".join(source)
-        h.update(source.encode("utf-8"))
-        h.update(bytes([0]))  # separateur sans echappement
-    return h.hexdigest()
-
-
-def classify_scientific_review(
-    notebook: dict,
-    *,
-    confidence: str | None = None,
-    reviewed_code_sha: str | None = None,
-    scientific_reviewed_by: str | None = None,
-    last_validator: str | None = None,
-    sorry_free: bool = False,
-) -> dict:
-    """Axe 3 — confiance scientifique. Rend un DICT, plus une chaine.
-
-    Sign-off user 2026-09-21 (#14831). Deux changements de nature :
-
-    1. **L'echelle mesure le risque, pas la provenance** — cf SCIENTIFIC_CONFIDENCE.
-    2. **L'appreciation se perime quand le CODE bouge.** Elle porte sur ce que le
-       notebook calcule ; si le calcul change, l'appreciation ne porte plus sur
-       ce qui est la. La grade est CONSERVEE et `stale` passe a True : perdre la
-       grade effacerait l'information (« personne n'a jamais apprecie ») alors
-       que le fait est autre (« quelqu'un a apprecie, puis le code a bouge »).
-       C'est ce qui rend l'audit permanent, et c'est voulu.
-
-    `sorry_free` et `scientific_reviewed_by` ne PILOTENT plus la grade — ils sont
-    rendus comme **preuves a cote**. Le compte de `sorry` ne concerne qu'une
-    poignee de notebooks : en faire l'indicateur unique d'un axe qui couvre tout
-    le corpus etait un defaut d'echelle.
-    """
-    grade = _CONFIDENCE_FROM_REGISTRY.get((confidence or "").strip().lower(), "UNASSESSED")
-    current_sha = code_source_sha(notebook)
-    stale = bool(grade != "UNASSESSED" and reviewed_code_sha and reviewed_code_sha != current_sha)
-    return {
-        "grade": grade,
-        "stale": stale,
-        "code_sha": current_sha,
-        "reviewed_code_sha": reviewed_code_sha or "",
-        # Preuves conservees, sans effet sur la grade.
-        "reviewed_by": scientific_reviewed_by or "",
-        "peer": bool(
-            scientific_reviewed_by and last_validator and scientific_reviewed_by != last_validator
-        ),
-        "sorry_free": bool(sorry_free),
-    }
-
-
-# Agregat retro-compatible : ancien label monolithique `maturity` derive des 3 axes.
-# Cf docs/PARCOURS.md section "Migration / retro-compatibilite".
-def aggregate_maturity(
-    editorial: str,
-    reproducibility: str,
-    scientific_review: str,
-    *,
-    is_template: bool = False,
-    production_signed: bool = False,
-) -> str:
-    """Calcule le label `maturity` (TEMPLATE/PRODUCTION/BETA/ALPHA/DRAFT).
-
-    **PRODUCTION n'est plus derive** (sign-off user 2026-09-21, #14831).
-
-    PRODUCTION ne decrit pas une propriete mesurable du fichier : il dit que le
-    responsable pedagogique a appose son tampon, et juge le notebook finalise
-    pour etre utilise en cours **par d'autres**. Aucune combinaison d'axes ne
-    peut produire ce fait — le calculer revenait a fabriquer une signature.
-
-    Le signal vient donc de `docs/notebook-metadata/production-scope.md`, dont la
-    colonne « Verdict » est la surface de decision. Un notebook non tranche reste
-    BETA, ce qui est le verdict correct : l'auteur enseigne lui-meme sur les beta
-    et les beta-teste avec ses etudiants.
-
-    `scientific_review` reste **necessaire mais pas suffisant** : il est exige
-    par le validateur de perimetre (`check_production_scope.py`), pas par cet
-    agregat — un axe qui gate ne doit pas etre le meme objet que l'axe qui decrit.
-    """
-    if is_template:
-        return "TEMPLATE"
-    if production_signed:
-        return "PRODUCTION"
-    if editorial in ("BETA", "FINAL") and reproducibility in ("EXECUTED", "REPRODUCED"):
-        return "BETA"
-    if editorial in ("ALPHA", "BETA") and reproducibility in ("STATIC_OK", "EXECUTED"):
-        return "ALPHA"
-    return "DRAFT"
 
 
 def analyze_notebook(
     nb_path: Path, pedagogical: bool, git_meta: dict | None = None,
     qualification_manifest: dict | None = None,
 ) -> dict | None:
-    """Analyze a single notebook and return its catalog entry."""
+    """Analyze a single notebook and return its catalog entry.
+
+    Ce qui parle au monde reste ici : la LECTURE du carnet sur disque, la
+    LECTURE des registres (revue scientifique, roles pedagogiques, tampon de
+    production, contrats de capacite), le manifeste de qualification et la
+    MESURE des durees deja ecrites dans le carnet.
+
+    Ce qui se DECIDE -- le chemin de la serie, le statut, les trois axes de
+    maturite, les couts et l'assemblage de l'entree -- vit dans
+    `scripts/ci/catalog_analyze.py`, qui ne parle a personne.
+
+    `pedagogical` ne change pas l'entree (le statut ne depend pas du mode) :
+    il reste dans la signature parce que le contrat de l'appelant existe.
+    """
     try:
         notebook = json.loads(nb_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -1475,149 +1016,47 @@ def analyze_notebook(
     effective = _effective_code_cells(code_cells)
     rel = nb_path.relative_to(NOTEBOOKS_DIR)
     parts = rel.parts
-
-    # Determine serie and sous-serie
-    serie = parts[0] if parts else ""
-    sous_serie = parts[1] if len(parts) > 2 else ""
-    # Profondeur réelle de l'arbre (#24994) : `sous_serie` garde le PREMIER
-    # segment (compat marqueurs/parcours qui filtrent par égalité), tandis que
-    # `sous_serie_path` / `sous_serie_levels` portent le chemin complet sous la
-    # série, tous niveaux compris. C'est ce niveau-là que le rendu bucketise et
-    # que l'export RDF de l'Epic #24993 réutilisera : la structure du graphe,
-    # pas seulement un affichage.
-    sous_serie_path = "/".join(parts[1:-1])
-    sous_serie_levels = list(parts[1:-1])
-
-    title = extract_title(notebook)
-    kernel = detect_kernel(notebook)
-    technology = technology_for(notebook)
-    requirements = detect_requirements(notebook)
-
-    # Directory-based requirement overrides (stronger than keyword detection)
-    if serie == "QuantConnect":
-        requirements["requires_cloud"] = True
-    if serie in ("GameTheory", "SymbolicAI") and any("Lean" in p for p in parts):
-        requirements["requires_wsl"] = True
-
-    status = determine_status(nb_path, notebook, code_cells, requirements, pedagogical)
-    is_template = "template" in nb_path.stem.lower()
-
-    code_with_outputs = sum(1 for c in effective if c.get("outputs"))
-    code_without_outputs = len(effective) - code_with_outputs
-    md_cells = sum(1 for c in cells if c["cell_type"] == "markdown")
-
     rel_str = str(rel).replace("\\", "/")
     gm = (git_meta or {}).get(rel_str, {})
+
+    # Les LECTURES des registres, dans l'ordre d'avant : le tampon de
+    # production parle sur stderr avant les roles pedagogiques.
     qualification = qualification_for(
         qualification_manifest or {}, f"{NOTEBOOKS_DIR.name}/{rel_str}"
     )
-
-    # Maturity 3-axes (cf docs/PARCOURS.md, issue #8051) :
-    #   1. editorial    = prose pedagogique (DRAFT/ALPHA/BETA/FINAL)
-    #   2. reproducibility = forensic scan (UNTESTED/STATIC_OK/EXECUTED/REPRODUCED)
-    #   3. scientific_review = revue (UNREVIEWED/AUTHOR_REVIEWED/PEER_REVIEWED/FORMALLY_VERIFIED)
-    # + retro-compat `maturity` = agregat des 3 axes (cf aggregate_maturity).
-    editorial = classify_editorial(
-        notebook, effective,
-        is_template=is_template,
-    )
-    reproducibility = classify_reproducibility(
-        forensic_category=gm.get("forensic_category"),
-        last_success_sha=gm.get("last_success_sha"),
-        executed_at=gm.get("executed_at"),
-        head_sha=gm.get("head_sha"),
-    )
-    # Registre curé axe 3 (c.997, issue #14831 voie 1) — analog of
-    # editorial-review-registry (c.764, axe 1). If this notebook has a curated
-    # scientific_reviewed_by in the registry, prefer it over gm (curated beats
-    # git-derived, same convention as _merge_curated_fields).
-    rel_str_for_registry = str(rel) if hasattr(rel, "__fspath__") else str(rel)
+    rel_str_for_registry = str(rel)
     sr_registry = _load_scientific_review_registry()
     sr_curated = sr_registry.get(rel_str_for_registry) or sr_registry.get(rel_str_for_registry.replace("\\", "/")) or {}
-    # `sorry_free` reste rendu comme PREUVE A COTE, il ne pilote plus la grade :
-    # le compte de sorry ne concerne qu'une poignee de notebooks, et en faire
-    # l'indicateur d'un axe qui couvre tout le corpus etait un defaut d'echelle.
-    scientific_review = classify_scientific_review(
-        notebook,
-        confidence=sr_curated.get("confidence"),
-        reviewed_code_sha=sr_curated.get("reviewed_code_sha"),
-        scientific_reviewed_by=sr_curated.get("reviewer") or gm.get("scientific_reviewed_by"),
-        last_validator=gm.get("last_validator"),
-        sorry_free=gm.get("sorry_free", False),
-    )
     production_signed = production_is_signed(_production_scope(), rel_str_for_registry)
-    maturity = aggregate_maturity(
-        editorial, reproducibility, scientific_review["grade"],
-        is_template=is_template,
-        production_signed=production_signed,
-    )
+    pedagogical_role = _load_pedagogical_roles_registry().get(rel_str, "")
+    capability_contracts = contracts_for_entry(rel_str)
 
-    return {
-        "path": rel_str,
-        "title": title or nb_path.stem,
-        "serie": serie,
-        "sous_serie": sous_serie,
-        # Chemin complet et niveaux sous la série (#24994) -- `sous_serie` seul
-        # ne portait que le premier segment et aplatissait DataScienceWithAgents
-        # (113 carnets sur 3 niveaux) et Lean (159 sur 2) en sections plates.
-        "sous_serie_path": sous_serie_path,
-        "sous_serie_levels": sous_serie_levels,
-        "kernel": kernel,
-        # Technologie resolue depuis le `metadata` (#29416) ; le noyau brut reste lisible.
-        "technology": technology,
-        "status": status,
-        # Axes déclarés indépendants du statut historique basé sur le chemin.
-        "difficulte": qualification["difficulte"] if qualification else None,
-        "recherche": qualification["recherche"] if qualification else None,
-        "qualification_justification": qualification["justification"] if qualification else None,
-        # Jugement editorial curé (registre, #15080 critere 4) : a quoi SERT le
-        # notebook pour un etudiant. Independant de `status` par construction --
-        # un corrige resolu est READY et inutilisable comme sujet ; un enonce
-        # sans support peut etre un vrai sujet ouvert.
-        "pedagogical_role": _load_pedagogical_roles_registry().get(rel_str, ""),
-        "maturity": maturity,
-        "editorial": editorial,
-        "reproducibility": reproducibility,
-        # La grade reste une CHAINE : tous les consommateurs lisent ce champ
-        # tel quel. Le detail (peremption, empreintes, preuves) vit a cote,
-        # pour que l'ajout n'oblige personne a changer sa lecture.
-        "scientific_review": scientific_review["grade"],
-        "scientific_review_stale": scientific_review["stale"],
-        "scientific_review_detail": scientific_review,
-        "production_signed": production_signed,
-        "last_success_sha": gm.get("last_success_sha", ""),
-        "executed_at": gm.get("executed_at", ""),
-        "forensic_category": gm.get("forensic_category", ""),
-        "duree_estimee": estimate_duration(len(code_cells), kernel, requirements),
-        "resource_cost": {
-            "schema": 1,
-            "execution": measure_execution_cost(code_cells, requirements),
-            "creation": classify_creation_cost(gm),
-        },
-        # Contrat de capacite (#30992) : les contrats COMPLETS du registre qui
-        # exposent ce carnet (vide si aucun). Ajoute sans reecrire les champs
-        # existants ; le generateur est fail-ouvert (registre absent -> []).
-        "capability_contracts": contracts_for_entry(rel_str),
-        "owner_logique": OWNER_MAP.get(serie, ""),
-        "last_validation": gm.get("last_validation", ""),
-        "last_validator": gm.get("last_validator", ""),
-        "issue_pr_associee": ", ".join(gm.get("issues_prs", [])),
-        "cells_total": len(cells),
-        "cells_code": len(code_cells),
-        "cells_markdown": md_cells,
-        "cells_with_outputs": code_with_outputs,
-        "cells_without_outputs": code_without_outputs,
-        "requires_api": requirements["requires_api"],
-        "requires_gpu": requirements["requires_gpu"],
-        "requires_cloud": requirements["requires_cloud"],
-        "requires_wsl": requirements["requires_wsl"],
-        "executable_locally": (
-            not requirements["requires_api"]
-            and not requirements["requires_gpu"]
-            and not requirements["requires_cloud"]
-            and not requirements["requires_wsl"]
-        ),
-    }
+    return catalog_analysis.build_entry(
+        catalog_analysis.NotebookFacts(
+            notebook=notebook,
+            code_cells=code_cells,
+            effective_cells=effective,
+            rel_path=rel_str,
+            rel_parts=tuple(parts),
+            stem=nb_path.stem,
+            is_research=_is_research_path(nb_path),
+            technology=technology_for(notebook),
+            git_entry=gm,
+            qualification=qualification,
+            scientific_review_curated=sr_curated,
+            production_signed=production_signed,
+            pedagogical_role=pedagogical_role,
+            capability_contracts=capability_contracts,
+            timed_cell_seconds=timed_cell_seconds(code_cells),
+            # #26364 (T7) : la MESURE passe par un appelable, elle n'est pas
+            # prise ici. L'organe d'avant l'extraction ne decodait les dates
+            # qu'APRES les retours sans classe (ABSENT, TRUNCATED,
+            # UNRESOLVED_RENAME) : un historique sans classe n'en decode
+            # aucune, quels qu'en soient les champs.
+            creation_span_days=lambda: creation_span_days(gm),
+            owner_map=OWNER_MAP,
+        )
+    )
 
 
 # Fields derived from git history that may be more up-to-date on origin/main
@@ -2315,12 +1754,12 @@ def main():
     )
     parser.add_argument(
         "--status", type=str, default=None,
-        choices=["READY", "DEMO", "RESEARCH", "BROKEN"],
+        choices=list(catalog_cli.STATUS_VALUES),
         help="Filter entries by status",
     )
     parser.add_argument(
         "--maturity", type=str, default=None,
-        choices=["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"],
+        choices=list(catalog_cli.MATURITY_VALUES),
         help="Filter entries by maturity level",
     )
     parser.add_argument(
@@ -2349,19 +1788,12 @@ def main():
         try:
             rapport = audit_rename_reconnection()
         except GitMetadataUnavailable as exc:
-            print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-            raise SystemExit(2)
-        print("=== AUDIT DU RACCORD DES RENOMMAGES ===")
-        print(f"cibles du registre (carnets presents) : {rapport['cibles']}")
-        print(f"AVANT -- premiere revision posterieure au renommage : {rapport['avant']}")
-        print(f"APRES -- premiere revision posterieure au renommage : {rapport['apres']}")
-        print(f"cibles sans aucune revision dans l'historique brut : {rapport['sans_revision']}")
-        print(f"renommages NON RACCORDES : {len(rapport['non_raccordes'])}")
-        for rel in rapport["non_raccordes"]:
-            print(f"    {rel}")
-        print(f"renommages ORPHELINS (aucun carnet actuel identifiable) : {len(rapport['orphelins'])}")
-        for rel in rapport["orphelins"]:
-            print(f"    {rel}")
+            decision = catalog_cli.audit_git_failure(str(exc))
+            for ligne in decision.stderr_lines:
+                print(ligne, file=sys.stderr)
+            raise SystemExit(decision.exit_code)
+        for ligne in catalog_cli.audit_report_lines(rapport):
+            print(ligne)
         return
 
     scan_exclusions: Counter[str] = Counter()
@@ -2369,38 +1801,20 @@ def main():
     try:
         git_meta = build_git_metadata()
     except GitMetadataUnavailable as exc:
-        print(f"ERREUR: metadonnees git indisponibles -- {exc}", file=sys.stderr)
-        print(
-            "  Sans elles, chaque notebook perd last_validation/last_validator, "
-            "scientific_review retombe a UNREVIEWED, et _merge_curated_fields "
-            "restaure justement les deux champs qui auraient revele la panne "
-            "(#14831). Le catalogue produit serait vert et faux.",
-            file=sys.stderr,
-        )
-        if not args.allow_degraded_git:
-            print(
-                "  Abandon sans ecrire de catalogue. Utiliser --allow-degraded-git "
-                "pour generer malgre tout (hors depot git, par exemple).",
-                file=sys.stderr,
-            )
-            sys.exit(2)
-        print(
-            "  --allow-degraded-git: poursuite avec des metadonnees git vides.",
-            file=sys.stderr,
-        )
+        decision = catalog_cli.catalog_git_failure(
+            str(exc), allow_degraded_git=args.allow_degraded_git)
+        for ligne in decision.stderr_lines:
+            print(ligne, file=sys.stderr)
+        if decision.exit_code is not None:
+            sys.exit(decision.exit_code)
         git_meta = {}
     forensic_meta = build_forensic_metadata()
     head_sha = get_head_sha()
-    # Merge forensic metadata into git_meta (forensic wins on overlap for forensic-only keys)
-    for rel, fmeta in forensic_meta.items():
-        gm = git_meta.setdefault(rel, {})
-        for k, v in fmeta.items():
-            if k not in gm or not gm.get(k):
-                gm[k] = v
-        gm["head_sha"] = head_sha
-    # HEAD SHA is shared across all entries (same git checkout)
-    for rel in git_meta:
-        git_meta[rel]["head_sha"] = head_sha
+    # Merge forensic metadata into git_meta (forensic wins on overlap for
+    # forensic-only keys), and attach the HEAD SHA to every entry (same git
+    # checkout). La fusion elle-meme est une DECISION : elle vit dans le
+    # module pur, qui rend un nouveau dict et ne touche pas aux recus.
+    git_meta = catalog_cli.merge_git_metadata(git_meta, forensic_meta, head_sha)
     entries = scan_all_notebooks(
         pedagogical=pedagogical, series_filter=args.series,
         git_meta=git_meta, git_tracked_only=args.git_tracked_only,
@@ -2410,13 +1824,8 @@ def main():
     # Compte des exclusions par motif (#15606 point 2) : la règle d'exclusion
     # du scan est ÉMISE à chaque run pour que l'écart arbre/catalogue se
     # réconcilie sans document humain — la réponse ne se périme pas.
-    total_excl = sum(scan_exclusions.values())
-    print(
-        f"Scan: {len(entries)} notebooks indexes, "
-        f"{total_excl} exclus par la regle (cf scripts/notebook_tools/README.md, Catalogue)"
-    )
-    for motif, n in sorted(scan_exclusions.items(), key=lambda kv: (-kv[1], kv[0])):
-        print(f"  excluded {n:>4}  {motif}")
+    for ligne in catalog_cli.scan_summary_lines(len(entries), scan_exclusions):
+        print(ligne)
 
     # Preserve curated git fields from origin/main for entries not
     # touched on the current branch (prevents stale-branch blanching)
@@ -2434,51 +1843,38 @@ def main():
     # massive spurious reorder diffs (~1300 lines) on every regen even when no entry
     # changed. Sorting by path makes the output identical across platforms = the core
     # of idempotent regeneration.
-    entries.sort(key=lambda e: e.get("path", ""))
+    entries = catalog_cli.order_entries(entries)
 
-    if args.status:
-        entries = [e for e in entries if e["status"] == args.status]
-
-    if args.maturity:
-        entries = [e for e in entries if e.get("maturity") == args.maturity]
+    entries = catalog_cli.filter_entries(
+        entries, status=args.status, maturity=args.maturity)
 
     if args.check:
-        status_counts = {}
-        maturity_counts = {}
-        for e in entries:
-            status_counts[e["status"]] = status_counts.get(e["status"], 0) + 1
-            m = e.get("maturity", "UNKNOWN")
-            maturity_counts[m] = maturity_counts.get(m, 0) + 1
-        print(f"\nCatalog Status Summary ({len(entries)} notebooks)")
-        print("=" * 40)
-        for status in ["READY", "DEMO", "RESEARCH", "BROKEN"]:
-            count = status_counts.get(status, 0)
-            print(f"  {status:<12} {count:>4}")
-        print("-" * 40)
-        for maturity in ["PRODUCTION", "BETA", "TEMPLATE", "ALPHA", "DRAFT"]:
-            count = maturity_counts.get(maturity, 0)
-            print(f"  {maturity:<12} {count:>4}")
-        print("=" * 40)
-        print(f"  {'TOTAL':<12} {len(entries):>4}")
+        for ligne in catalog_cli.status_summary_lines(entries):
+            print(ligne)
         return
 
     out_dir = Path(args.output_dir)
+    json_path = out_dir / catalog_cli.JSON_FILENAME
+    md_path = out_dir / catalog_cli.MARKDOWN_FILENAME
 
-    if not args.md_only:
-        json_path = out_dir / "COURSE_CATALOG.generated.json"
-        # write_bytes (not write_text): Path.write_text opens in text mode,
-        # which translates \n to os.linesep on Windows -> CRLF artifacts and
-        # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
-        json_path.write_bytes(
-            json.dumps(entries, indent=2, ensure_ascii=False).encode("utf-8")
-        )
-        print(f"JSON: {json_path} ({len(entries)} entries)")
-
-    if not args.json_only:
-        md_path = out_dir / "COURSE_CATALOG.generated.md"
-        report = generate_markdown_report(entries)
-        md_path.write_bytes(report.encode("utf-8"))
-        print(f"MD:  {md_path}")
+    # Le plan de publication est une DECISION (quels artefacts, dans quel
+    # ordre, et la ligne qui les nomme) ; l'ECRITURE reste ici.
+    for publication in catalog_cli.publication_plan(
+        json_path=str(json_path),
+        md_path=str(md_path),
+        json_only=args.json_only,
+        md_only=args.md_only,
+        entry_count=len(entries),
+    ):
+        if publication.kind == "json":
+            # write_bytes (not write_text): Path.write_text opens in text mode,
+            # which translates \n to os.linesep on Windows -> CRLF artifacts and
+            # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
+            json_path.write_bytes(catalog_cli.catalog_json_bytes(entries))
+        else:
+            report = generate_markdown_report(entries)
+            md_path.write_bytes(report.encode("utf-8"))
+        print(publication.message)
 
 
 if __name__ == "__main__":

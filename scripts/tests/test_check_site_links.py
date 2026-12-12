@@ -167,6 +167,39 @@ def test_run_check_signals_truncation_beyond_max_links(monkeypatch) -> None:
     assert result.broken == []
 
 
+@pytest.mark.parametrize(("count", "status", "expected_rc", "warns"), [
+    (17, 200, 0, False),  # sous 90 %
+    (18, 200, 0, False),  # exactement 90 %
+    (19, 200, 0, True),
+    (20, 200, 0, True),   # la borne reste inclusive
+    (21, 200, 2, True),   # troncature
+    (19, 404, 1, True),   # un lien casse garde son verdict
+])
+def test_main_warns_near_link_limit(monkeypatch, capsys, count, status, expected_rc, warns):
+    mod = _load()
+    html = "".join(f'<a href="p{i}">lien</a>' for i in range(count))
+    # Les deux pages contiennent les memes liens.
+    monkeypatch.setattr(mod, "fetch_text", lambda url, timeout: html)
+    monkeypatch.setattr(mod, "probe_status", lambda url, timeout: status if url.endswith("/p0") else 200)
+    args = ["--base-url", BASE, "--page", "/a", "--page", "/b", "--max-links", "20"]
+
+    assert mod.main([*args, "--json"]) == expected_rc
+    json_output = capsys.readouterr()
+    report = json.loads(json_output.out)
+    assert report["checked"] == min(count, 20)
+    assert mod.main(args) == expected_rc
+    text_output = capsys.readouterr()
+    if warns:
+        warning, = report["warnings"]
+        assert f"{count} liens" in warning and "max_links=20" in warning
+        assert f"[site-links] {warning}" in text_output.out.splitlines()
+        assert f"::warning::{warning}" in json_output.err.splitlines()
+        assert f"::warning::{warning}" in text_output.err.splitlines()
+    else:
+        assert report["warnings"] == []
+        assert "::warning::" not in json_output.err + text_output.err
+
+
 def test_main_exit_codes(monkeypatch) -> None:
     """main() maps the three states to 0 / 1 / 2."""
     mod = _load()

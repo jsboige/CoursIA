@@ -23890,7 +23890,7 @@ static int[,] GeneratePuzzle(int k, int seed)
 
 Console.WriteLine(""Exercice 3 : methode GeneratePuzzle definie (stub). A implementer."");
 ",,,,,,,,94eafa224cbbf6c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb,2fc6ad9c5164,markdown,fr,8e5da024f17d0f6e,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb,2fc6ad9c5164,markdown,fr,87555e292fe10d9a,"***
 ## Conclusion
 
 Ce twin C# a reconstruit depuis zero les quatre solveurs Sudoku du notebook Python :
@@ -23929,8 +23929,7 @@ La **Tranche 2 (section 4)** confronte le socle from-scratch au moteur de produc
 ## Navigation
 
 [<< App-20 Python](App-20-SudokuBenchmark-Python.ipynb) | [Index](../README.md) | [App-7 Wordle >>](App-07-Wordle-Python.ipynb)
-
-*Marathon #4956 -- parite .NET / Python, volet Search / Applications / CSP. Tranche 2 native-both EPIC #10382.*",,,,,,,,8e5da024f17d0f6e,,,,,,,,,,,,,,,
+",,,,,,,,87555e292fe10d9a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-Python.ipynb,ee885a95,markdown,fr,b7c409427198d381,"# App-20 — Benchmark comparatif des solveurs Sudoku Python
 
 [← Recherche](../README.md) | [↑ Search/Part3-Cas-pratiques](../README.md) | [App-21 VoiceLeading >>](App-21-VoiceLeading-Python.ipynb)

@@ -1,0 +1,205 @@
+- name: "MGS-27 ForensicBasedInvestigation vs mealpy (Rust)"
+  family: MGS-vs-mealpy
+  csharp: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-27-ForensicBasedInvestigation-vs-Mealpy-Rust.ipynb
+  measures:
+    - id: ref_grid_shape
+      description: >-
+        Forme de la grille de reference (36 cellules vides, 45 indices fixes,
+        36 genes R1). Verifiee AVANT toute mesure de moteur : si le substrat
+        differait, aucune comparaison de conflits ne serait interpretable.
+        Egalite stricte du texte, accents compris.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 2
+          pattern: "Grille de r\\S+rence : \\d+ cellules vides, \\d+ indices fixes, \\d+ g\\S+nes R1"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "Grille de r\\S+rence : \\d+ cellules vides, \\d+ indices fixes, \\d+ g\\S+nes R1"
+          transform: text
+    - id: witness_conflicts_seed7
+      description: >-
+        Conflits de la course temoin (graine 7, population 50, 200 generations)
+        — 39 des deux cotes. C'est la grandeur qui porte la these du carnet :
+        le portage Rust reproduit le chiffre du .NET, il ne l'approxime pas.
+        Le texte de la ligne differe (`MGS FBI` cote C#, `Portage Rust FBI`
+        cote Rust) ; le motif ne capture que le nombre.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "graine 7, t\\S+moin\\) : (\\d+) conflits"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "graine 7, t\\S+moin\\) : (\\d+) conflits"
+          transform: int
+    - id: witness_evals_seed7
+      description: >-
+        Evaluations consommees par la meme course temoin (7962 des deux cotes).
+        Distincte des conflits : un portage peut rendre le bon nombre de
+        conflits en ayant change la trajectoire, et le budget le trahit.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "conflits, (\\d+) \\S+valuations"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "conflits, (\\d+) \\S+valuations"
+          transform: int
+    - id: bench_conflicts_seed0
+      description: >-
+        Conflits finaux du noyau sur la graine 0 dans la table de bench du
+        carnet. Ligne `MGS` cote C#, `noyau` cote Rust.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+0\\s+(\\d+)\\s+\\d+"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+0\\s+(\\d+)\\s+\\d+"
+          transform: int
+    - id: bench_conflicts_seed1
+      description: Conflits finaux du noyau, graine 1 (37 des deux cotes).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+1\\s+(\\d+)\\s+\\d+"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+1\\s+(\\d+)\\s+\\d+"
+          transform: int
+    - id: bench_conflicts_seed7
+      description: Conflits finaux du noyau, graine 7 (39 des deux cotes).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+7\\s+(\\d+)\\s+\\d+"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+7\\s+(\\d+)\\s+\\d+"
+          transform: int
+    - id: bench_conflicts_seed42
+      description: Conflits finaux du noyau, graine 42 (25 des deux cotes).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+42\\s+(\\d+)\\s+\\d+"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+42\\s+(\\d+)\\s+\\d+"
+          transform: int
+    - id: bench_evals_seed0
+      description: >-
+        Evaluations du noyau, graine 0 (7988). Le budget n'est pas une
+        constante du protocole : il depend du nombre d'interrupteurs A2
+        fermes, donc de la trajectoire. Un portage qui afficherait 8050
+        aurait change l'algorithme.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+0\\s+\\d+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+0\\s+\\d+\\s+(\\d+)"
+          transform: int
+    - id: bench_evals_seed1
+      description: Evaluations du noyau, graine 1 (8138).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+1\\s+\\d+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+1\\s+\\d+\\s+(\\d+)"
+          transform: int
+    - id: bench_evals_seed7
+      description: Evaluations du noyau, graine 7 (7962).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+7\\s+\\d+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+7\\s+\\d+\\s+(\\d+)"
+          transform: int
+    - id: bench_evals_seed42
+      description: Evaluations du noyau, graine 42 (8172).
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "\\nMGS\\s+42\\s+\\d+\\s+(\\d+)"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "\\nnoyau\\s+42\\s+\\d+\\s+(\\d+)"
+          transform: int
+    - id: determinism_pairs
+      description: >-
+        Nombre de paires graine-moteur dont les conflits sont identiques sur
+        les trois repetitions (8/8 des deux cotes). Le noyau Rust est pur : pas
+        d'horloge, pas d'ordre de HashMap, pas d'accumulateur flottant partage
+        — le determinisme est une propriete du portage, pas du langage.
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 10
+          pattern: "pour (\\d+)/8 paires"
+          transform: int
+        rust:
+          cell: 9
+          pattern: "pour (\\d+)/8 paires"
+          transform: int
+    - id: control_engine_budget
+      description: >-
+        Budget d'evaluations de la seconde ecriture Rust (le « controle ») sur
+        la graine 7 : 10000, soit 50 x 200. Cette grandeur n'a pas de jumeau
+        C# : le controle n'est pas une reimplementation du compose, c'est une
+        autre lecture de la meme spec (StdRng, parametres par enfant,
+        reinsertion triee, dernier maximum, mutation active). Elle est declaree
+        pour que l'ecart de budget soit une mesure, pas une impression — et
+        parce que 10000 = 50 x 200 est precisement le signe que la branche
+        `NoOp` n'existe pas dans cette ecriture.
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 6
+          pattern: "Contr\\S+le Rust FBI \\(graine 7, t\\S+moin\\) : \\d+ conflits, (\\d+) \\S+valuations"
+          transform: int
+        csharp:
+          absent: >-
+            Le jumeau C# ne contient pas cette seconde ecriture : il compare le
+            compose MGS a mealpy, pas deux portages du meme compose. Declare
+            ABSENT, pas mesure.

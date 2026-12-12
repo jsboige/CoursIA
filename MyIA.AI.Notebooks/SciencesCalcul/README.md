@@ -19,7 +19,7 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 | **Mathématiques** | Objets et structures : l'énoncé exact d'un problème, sa solution fermée, et ce qu'une preuve ajoute au calcul. Le parcours se construit ; le calcul exact s'apprend avec l'outil, dans la série SymPy. | Dérivées et intégration ; Python pour les exemples numériques. | L'outil d'abord : la [série SymPy](../SymbolicAI/SymPy/README.md), dont l'étape sur [l'équation différentielle linéaire](../SymbolicAI/SymPy/SymPy-05-Equation-Differentielle-Lineaire-Python.ipynb) obtient une forme close, la contrôle et mesure l'écart d'un solveur ; le [triangle scalaire](Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb) présente les intégrales par plusieurs voies de calcul. |
 | **Physique** | Lois de conservation, symétries, intégrales et information quantique : confronter un modèle à un calcul et à ses limites. | Python et calcul différentiel pour débuter ; algèbre linéaire ou mécanique selon la branche. | [Parcours Physique](Physique/README.md), puis [équation de Burgers et volumes finis](Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb). |
 | **Biologie** | Croissance des populations, épidémies et structures moléculaires : contrôler un modèle du vivant par une référence indépendante. | Python et équations différentielles pour les dynamiques ; géométrie spatiale pour les structures. | [Bio & Médecine](Biologie/README.md), puis [populations et épidémies](Biologie/Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb). |
-| **Information et calcul** | Entropie, compression, canaux bruités, automates et complexité : mesurer l'information et le coût des opérations. | Python et probabilités élémentaires pour l'entrée par l'entropie. | [Information et calcul](../InformationCalcul/README.md), puis [entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb). |
+| **Information et calcul** | Entropie, compression, canaux bruités, automates et complexité : mesurer l'information et le coût des opérations. | Python et probabilités élémentaires pour l'entrée par l'entropie. | [Information et calcul](Informatique/README.md), puis [entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb). |
 | **Droit** | Règles écrites traduites en hypothèses déclarées : frontières de conformité, chaînes maximales et témoins — et la frontière où l'interprétation, qui n'est pas un calcul, commence. | Python et logique élémentaire. | [Droit](Droit/README.md), pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888), puis [successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb). |
 | **Géographie** | La carte comme calcul contrôlé : projections et systèmes de référence, déformations mesurées (aires, distances, simplification) sur des contours administratifs réels. | Python et géométrie élémentaire. | [Géographie](Geographie/README.md), puis [projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb). |
 
@@ -27,7 +27,7 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 
 Une équation différentielle relie les dynamiques de population aux modèles physiques : les carnets invitent à comparer une solution de référence et une approximation, sans confondre accord numérique et preuve générale. L'information fournit une autre perspective sur les mêmes questions de représentation et de mesure ; les applications quantiques relient notamment algèbre linéaire, physique et théorie de l'information.
 
-Les séries liées restent à leurs emplacements actuels pendant la construction de ce hub. Les preuves Lean restent dans leurs séries et sont reliées depuis les sujets qu'elles éclairent, sans déplacement de leurs bibliothèques.
+Les six parcours vivent désormais sous ce hub, chacun dans son dossier ; seules les séries d'outils restent à leur emplacement. Les preuves Lean restent dans leurs séries et sont reliées depuis les sujets qu'elles éclairent, sans déplacement de leurs bibliothèques.
 
 Le calcul exact a sa série d'outil dans la famille SymbolicAI : [SymPy](../SymbolicAI/SymPy/README.md) apprend à construire, transformer et résoudre des expressions, puis à passer au numérique et à lire une preuve. Les carnets de ce hub s'en servent ; ils n'enseignent pas l'outil.
 
@@ -51,7 +51,7 @@ L'arc d'apprentissage de Lean, dans l'ordre :
 10. [Lean-09-SK-Multi-Agents-Lean-Python](../SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 11. [Lean-10-LeanDojo](../SymbolicAI/Lean/Lean-10-LeanDojo.ipynb)
 12. [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](../SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb)
-13. [VERIF-01-Confiance-Preuves-Native](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Native.ipynb)
+13. [VERIF-01-Confiance-Preuves-Lean](../SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb)
 
 ### Apprendre un sujet avec Lean
 
@@ -80,7 +80,7 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100](../SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Native-Companion](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Native-Companion.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
 ## Carte des théories
 
@@ -157,7 +157,7 @@ Le chaînage est : division et primalité → calcul modulaire et fonctions arit
 
 | Palier | Carnets existants |
 |---|---|
-| P0 — Euclide et primalité | [NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python](Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb). Division euclidienne, algorithme d'Euclide et Bézout, crible et primalité par trois voies, décomposition en facteurs premiers. |
+| P0 — Euclide et primalité | [NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python](Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) et [Rust](Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb). Division euclidienne, algorithme d'Euclide et Bézout, crible et primalité par trois voies, décomposition en facteurs premiers. |
 | P1 — congruences et fonctions arithmétiques | [28-inversion-mobius-phi-euler](../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) ; [01b-chevalley-warning-divisibilite-solutions](../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb). |
 | P2 — résidus, équations et partitions | [11-corps-quadratiques-reciprocite-quadratique](../SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) ; [13-jacobi-kronecker-reciprocite-II](../SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb) ; [15-quatre-carres-lagrange](../SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb) ; [26-trois-carres-legendre](../SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb) ; [27-pell-fermat](../SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb) ; [29-reciprocite-quadratique-legendre](../SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb) ; [30-fonction-partition-nombres-pentagonaux](../SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb). |
 | P3 — réciprocité et local-global | [14-formes-quadratiques-composition-gauss](../SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb) ; [24-hasse-minkowski-principe-local-global](../SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-global.ipynb). |
@@ -255,7 +255,7 @@ Le chaînage est : représenter un nœud → le distinguer par invariants → re
 
 Les comptes de sous-séries mesurent **tous** les fichiers `.ipynb` sous `origin/main`, après exclusion des seuls suffixes `_en.ipynb`. Les comptes par palier reprennent les placements détaillés ci-dessus, y compris les réemplois d'un même carnet dans plusieurs théories ou paliers lorsqu'il couvre réellement ces sujets. Un total par théorie compte une fois chaque chemin placé dans son escalier ; les illustrations explicitement hors escalier ne sont pas ajoutées. Les paliers vides valent zéro. Ces deux conventions évitent de présenter les réemplois comme des carnets nouveaux ou les variantes de noyau comme des notions nouvelles.
 
-Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés. Depuis, `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python` a été ajouté au palier P0 de la branche élémentaire (section 5) : les comptes de cette branche et les deux lignes de synthèse qui la reprennent sont remesurés avec lui.
+Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`. Les introductions des carnets ont été lues à la révision précédente `05bd1588163337f1871df972bac1251584347654` ; entre les deux, seuls `ANALYSE-13` et `ANALYSE-14` ont été modifiés et `ANALYSE-14b/c/d` ajoutés. Ces trois carnets et le README de la sous-série `Analyse` ont été lus à la révision courante, et tous les chemins cités y sont revalidés. Depuis, `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python`, puis son jumeau `NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust`, ont été ajoutés au palier P0 de la branche élémentaire (section 5) : les comptes de cette branche et les deux lignes de synthèse qui la reprennent sont remesurés avec eux.
 
 ### Comptes par théorie et par palier
 
@@ -279,7 +279,7 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 |  | P1 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb` |
 |  | P2 | 0 | VIDE |
 |  | P3 | 3 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb` — applications seulement, formes canoniques et produit scalaire toujours absents |
-| Nombres — élémentaire | P0 | 1 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb` |
+| Nombres — élémentaire | P0 | 2 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb` ; `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb` |
 |  | P1 | 2 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb` |
 |  | P2 | 7 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb` |
 |  | P3 | 2 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb` ; `MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/24-hasse-minkowski-principe-local-global.ipynb` |
@@ -317,10 +317,10 @@ Révision mesurée : `origin/main` = `1cdc867124f34994a48d40dfa80a7c7736e9a771`.
 | Anneaux et corps | 4 | 17 | 1 (P0) | anneaux, morphismes, idéaux et quotients généraux |
 | Théorie de Galois | 4 | 5 | 2 (P0, P1) | correspondance de Galois ; **capstone sans accès propre** |
 | Algèbre linéaire | 4 | 5 | 1 (P2) | produit scalaire, spectral et formes canoniques ; **capstones applicatifs sans accès complet** |
-| Théorie des nombres — élémentaire | 4 | 12 | 0 | hommages et illustrations encore seuls à P2–P3 |
+| Théorie des nombres — élémentaire | 4 | 13 | 0 | hommages et illustrations encore seuls à P2–P3 |
 | Théorie des nombres — algébrique | 4 | 11 | 0 | entiers algébriques et anneaux d'entiers généraux |
 | Théorie des nombres — analytique | 4 | 15 | 0 | introduction autonome à la théorie analytique |
-| **Théorie des nombres — trois branches, dédoublonnée** | **12 paliers de branche** | **35** | **0** | illustrations encore seules à P2–P3 |
+| **Théorie des nombres — trois branches, dédoublonnée** | **12 paliers de branche** | **36** | **0** | illustrations encore seules à P2–P3 |
 | Analyse | 4 | 28 | 0 | parcours progressif limites–continuité–dérivation ; 7 carnets périphériques hors escalier |
 | Géométrie | 4 | 18 | 0 | variétés différentielles ; rampe de géométrie hyperbolique |
 | Topologie et catégories | 4 | 7 | 1 (P0) | première topologie générale ; sites, topos et schémas non enseignés depuis leurs définitions |

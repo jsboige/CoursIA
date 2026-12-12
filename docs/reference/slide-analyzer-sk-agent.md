@@ -1,6 +1,6 @@
 # Slide Analyzer — observabilité sk-agent (prompts canoniques + grille comparative Marp vs PPTX)
 
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-11
 
 > **Origine** : fichier `.claude/agent-memory/slide-analyzer/MEMORY.md` (relocalisé en c.1301+210 dans le cadre de l'EPIC #9535, item 7 — agent-memory relocalisation en doc pérenne). Le contenu est conservé tel quel (anti-régression : cf triage jsboigeEpita, durable vs scratch) ; seul un sommaire FR est ajouté.
 >
@@ -9,14 +9,45 @@
 ## Sk-agent analyze_image : comportement observé
 
 ### Model Used
-- sk-agent routes requests to `glm-4.6v` regardless of the `model` parameter value.
-- Specifying `qwen3-vl-8b-thinking` does NOT change the underlying model.
+- **Mesuré sur le siège hub** (routage vers `glm-4.6v`) — pas un invariant de sk-agent : les
+  appels y partaient vers `glm-4.6v` quelle que soit la valeur du paramètre `model`.
+- Le **preset mesuré** sur ce siège était `vision-analyst` ; y préciser `qwen3-vl-8b-thinking`
+  ne changeait pas le modèle servi.
+
+### Routage et comportement par modèle (mesures par siège)
+
+Le routage `glm-4.6v` quel que soit le paramètre `model`, et le risque
+d'hallucination sur slides logo-heavy, sont **spécifiques au siège/routage où ils
+ont été mesurés** (routage hub vers `glm-4.6v`) — pas un invariant universel de
+sk-agent. Le modèle réellement servi dépend du siège et de sa config sk-agent :
+
+- **Siège 27B (vLLM local `swift-1.5-27b`)** — mesuré 2026-12-10, pilote A/B (P5
+  de #30873, issue #31457) : le preset `vision-analyst` route vers vLLM **local**
+  `swift-1.5-27b` (gratuit, hors du rate-limit du hub Sonnet) ; c'est le seul preset
+  mesuré par ce pilote — `qwen-local` et `vision-local-owui` n'ont été exercés par
+  aucun des dix appels, leur routage n'est donc pas établi ici. Sur 5 slides × 2 bras (10 appels, 10/10 complétés,
+  0 null, **0 hallucination**) : (1) le cas d'hallucination logo de `glm-4.6v`
+  **ne se reproduit pas** (la slide 17 est du texte post-#19578) ; (2) les deux bras
+  sont **complémentaires, non imbriqués** — le prompt structuré 4 points (A) sert la
+  critique design/qualité, le prompt court (B) la sensibilité aux défauts de rendu
+  et aux coquilles ; (3) **aucune économie de token** du prompt court (~7 000
+  prompt-tokens, domination par l'image).
+
+**Conséquence pour l'usage** : les deux prompts canoniques ci-dessous restent des
+prompts de référence sur les deux routages mesurés (`glm-4.6v` sur le hub,
+`swift-1.5-27b` en local) ; mais le motif « prompt court =
+anti-hallucination » est **dépendant du modèle/routage** (documenté pour `glm-4.6v`
+hub), pas une loi générale. Sur un siège à vision locale, le prompt structuré (A)
+peut être pris en premier sans hallucination mesurée.
 
 ### Hallucination Risk on slide.017
-- On the "Qui fait de l'IA" logo-grid slide, the standard English prompt triggered a hallucination:
-  the agent returned a fake web URL (`searxng-web_url_read`) instead of analyzing the image.
-- Root cause likely: logo-heavy slides with many brand images confuse the model's tool-calling heuristics.
-- Fix: use a shorter French prompt — this reliably forces direct image description.
+- Observation initiale (2026-02-21, slide 17 encore en grille de logos) : le prompt anglais
+  standard a déclenché une hallucination — l'agent renvoyait une fausse URL web
+  (`searxng-web_url_read`) au lieu d'analyser l'image.
+- **Ne pas conclure à un effet du modèle sur le cas des logos** : dans le pilote #31457, la slide 17
+  testée est **textuelle** (post-#19578) et **aucune hallucination n'y est observée sur ces cinq
+  images** — le cas d'hallucination logo n'est plus reproductible sur ce slide.
+- Le prompt court FR reste un repli utile en cas de réponse vide/hallucinée (voir ci-dessous).
 
 ### Prompt Effectiveness (tested 2026-02-21)
 

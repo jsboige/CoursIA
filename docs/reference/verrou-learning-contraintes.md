@@ -1,0 +1,129 @@
+# Verrou d'exigences de l'image d'apprentissage — la chaine `semantic-kernel -> openapi-core -> werkzeug`
+
+> REFERENCE — vivante — dernière révision 2026-12-11
+
+**Issue d'origine** : [#31519](https://github.com/jsboige/CoursIA/issues/31519) (montee `werkzeug` 3.1.1 -> 3.1.9 proposee par dependabot #27673).
+**Mesure** : 2026-12-11, bornes amont lues dans le `requires_dist` publie sur PyPI.
+**Garde-fou** : [`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py).
+
+Ce document etablit **ce qui bloque**, avec les sources, et **ce qui serait un contournement** plutot qu'une resolution. Il ne decide pas : le retrait de `semantic-kernel` du projet de l'image est une decision de contenu, elle appartient au coordinateur et a l'user.
+
+## 1. Le symptome
+
+Le job `construire-temoins` du workflow [`learning-image-ghcr.yml`](../../.github/workflows/learning-image-ghcr.yml) (« Construire et executer les 7 temoins ») echoue a la **resolution** des dependances :
+
+```text
+Because openapi-core==0.19.5 depends on werkzeug<3.1.2 and you require openapi-core==0.19.5,
+we can conclude that you require werkzeug<3.1.2.
+And because you require werkzeug==3.1.9, we can conclude that your requirements are unsatisfiable.
+```
+
+Dans le verrou [`requirements-learning.lock.txt`](../../docker-configurations/notebook-runner/requirements-learning.lock.txt), `openapi-core==0.19.5` est tire par `semantic-kernel`. Le message ne nomme pas la chaine : il s'arrete au premier maillon.
+
+## 2. La matrice mesuree
+
+Toutes les bornes ci-dessous sont mesurees (PyPI `requires_dist`, le 2026-12-11), pas supposees.
+
+| Paquet | Versions | Borne amont | Source |
+|---|---|---|---|
+| `openapi-core` | 0.19.0 - 0.19.4 | `werkzeug` (sans borne) | PyPI `requires_dist` |
+| `openapi-core` | 0.19.5 | `werkzeug<3.1.2` | PyPI ; amont [`python-openapi/openapi-core#971`](https://github.com/python-openapi/openapi-core/issues/971) (2025-03-12, issue `#938`) |
+| `openapi-core` | >= 0.20.0 | `werkzeug>=2.1.0` | PyPI ; amont [`python-openapi/openapi-core#1041`](https://github.com/python-openapi/openapi-core/issues/1041) (accommodation des types de `werkzeug` 3.1.4 + resolution de la CVE, publiee en 0.20.0) |
+| `semantic-kernel` | les 141 versions publiees (1.48.0 la derniere) | `openapi_core<0.20,>=0.18` | PyPI `requires_dist`, **mesure exhaustive** des 141 versions |
+| `werkzeug` | >= 3.1.4 | corrige `CVE-2025-66221` (`GHSA-hgf8-39gv-g3f2`) | `pallets/werkzeug` 3.1.4 ; OSV |
+
+Deux consequences, et elles se combinent :
+
+1. **`semantic-kernel` interdit `openapi-core>=0.20`.** Aucune des 141 versions publiees ne l'admet : la borne haute est `<0.20` sur les 123 versions qui dependent d'`openapi-core`, et les 18 autres sont des `dev` sans dependance. Ce n'est pas un etat transitoire d'une version : c'est une borne ecrite dans toutes les versions publiees.
+2. **`openapi-core 0.19.5` interdit `werkzeug>=3.1.2`.** Cette borne n'est pas une precaution : elle a ete posee en amont le 2025-03-12 (`#971`, issue `#938`) parce que `openapi-core 0.19.x` ne supporte pas les changements de types de `werkzeug` 3.1.4. L'accommodation n'est arrivee qu'en `openapi-core 0.20.0` (`#1041`).
+
+## 3. Verdict : la combinaison demandee est infaisable en amont
+
+L'issue demande « la plus petite montee d'`openapi-core` (ou de `semantic-kernel`) qui accepte `werkzeug>=3.1.9` ». La reponse mesuree :
+
+| Combinaison | Resolution | Execution |
+|---|---|---|
+| `openapi-core 0.19.5` + `werkzeug 3.1.9` | **echoue** (« unsatisfiable ») | — |
+| `openapi-core 0.19.4` + `werkzeug 3.1.9` | aboutit (0.19.4 ne borne pas `werkzeug`) | **casse** : `openapi-core` ne supporte pas les types de `werkzeug` 3.1.4 (`#938`, `#1041`) |
+| `openapi-core 0.20.0` + `werkzeug 3.1.9` | aboutit | correcte — mais **exige** une `semantic-kernel` qui admette `openapi-core>=0.20`, qui n'existe pas |
+| `openapi-core 0.20.0` + `werkzeug 3.1.9`, **sans** `semantic-kernel` | aboutit | correcte |
+
+Autrement dit : `werkzeug>=3.1.9` et `semantic-kernel` sont **mutuellement exclusifs** aujourd'hui, dans les versions publiees. La deuxieme ligne du tableau est le piege : elle « resout », et c'est exactement ce que la borne de 0.19.5 (`#971`) pretendait empecher. Baisser `openapi-core` a 0.19.4 pour « faire passer » la resolution serait un contournement, pas une resolution.
+
+## 4. Les deux voies de sortie
+
+Aucune des deux n'est un geste de resolution ; ce sont des decisions.
+
+**(a) Retirer `semantic-kernel` du projet de l'image.** `semantic-kernel` entre dans l'image par le manifeste consolide [`docs/curriculum/manifeste-dependances.json`](../../docs/curriculum/manifeste-dependances.json) (il est declare par une vingtaine de familles). L'exclusion se declare dans [`learning_image_policy.json`](../../docker-configurations/notebook-runner/learning_image_policy.json), qui exige pour chaque exclusion **un motif et une source** ; l'exclusion separe ensuite le projet de l'image de ce que le manifeste demande, et `openapi-core` part avec `semantic-kernel` (il n'est tire que par lui). Cout : les carnets qui utilisent `semantic_kernel` (cas `GenAI/CaseStudies/Barbie-Schreck`, application `cross-series/matching-cv`) ne tournent plus dans l'image.
+
+**(b) Attendre une `semantic-kernel` qui admette `openapi-core>=0.20`.** Aucun automatisme ne peut produire cette version : elle est publiee par le projet amont. Le suivi naturel est un signalement en amont et une re-mesure periodique de la matrice.
+
+En attendant, l'image reste sur `werkzeug 3.1.1`, ce qui la laisse sous `CVE-2025-66221` (voir §5).
+
+## 5. Portee reelle de la CVE-2025-66221
+
+`CVE-2025-66221` (`GHSA-hgf8-39gv-g3f2`) porte sur `werkzeug.safe_join()`, qui accepte les noms de peripheriques speciaux Windows (`CON`, `AUX`, ...) ; `send_from_directory` peut alors ouvrir un fichier dont la lecture bloque indefiniment. Le correctif est en `werkzeug 3.1.4`.
+
+Portee, mesuree :
+
+- le chemin vulnerable suppose une application **Windows** qui sert un chemin demande par l'utilisateur ;
+- l'image d'apprentissage est une **Ubuntu 24.04** (`learning_image_policy.json`, `target`) : l'exposition y est theorique ;
+- elle est reelle sur les **postes Windows des etudiants** qui installent ce verrou hors image.
+
+C'est la raison pour laquelle le garde-fou classe cet etat en **avertissement** et non en erreur : le verrou est coherent, il porte une exposition connue et datee.
+
+## 6. Le garde-fou
+
+[`scripts/ci/check_learning_lock_constraints.py`](../../scripts/ci/check_learning_lock_constraints.py) lit le verrou et nomme la contrainte qui le tient. Il ne re-resout rien et ne modifie rien.
+
+```bash
+python scripts/ci/check_learning_lock_constraints.py          # verdict humain
+python scripts/ci/check_learning_lock_constraints.py --json   # verdict machine
+python scripts/ci/check_learning_lock_constraints.py --matrix  # la matrice mesuree
+```
+
+| Regle | Classe | Ce qu'elle attrape |
+|---|---|---|
+| R1 | erreur | `openapi-core 0.19.5` avec `werkzeug>=3.1.2` — le verrou ne se resout pas (le cas dependabot) |
+| R2 | erreur | `openapi-core<0.20` avec `werkzeug>=3.1.4` — le verrou se resout mais casse a l'execution (`#938`, `#1041`) |
+| R3 | erreur | `semantic-kernel` avec `openapi-core>=0.20` — aucune version publiee de `semantic-kernel` ne l'admet |
+| R4 | avertissement | `werkzeug<3.1.4` — exposition `CVE-2025-66221`, avec sa portee reelle |
+
+Le garde est cable dans le workflow de l'image (`Construire et executer les 7 temoins`), **avant** la construction : une hausse proposee qui viole R1/R2/R3 echoue immediatement, avec la cause nommee, au lieu d'echouer plus tard dans la resolution. Ses tests sont dans [`scripts/tests/test_check_learning_lock_constraints.py`](../../scripts/tests/test_check_learning_lock_constraints.py).
+
+## 7. Regenerer le verrou (quand la voie est ouverte)
+
+La regenereation ne se fait **jamais** a la main (recipe du manifeste consolide, #28878 / #29501) :
+
+```bash
+python scripts/notebook_tools/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
+uv pip compile .tmp/req-uv.txt \
+  --python-platform linux --python-version 3.12 --prerelease=allow \
+  --extra-index-url https://download.pytorch.org/whl/cpu \
+  --index-strategy unsafe-best-match --generate-hashes
+```
+
+Les quatre options `uv` (`linux`, `3.12`, `--prerelease=allow`, index CPU torch + `unsafe-best-match`) ne sont pas negociables : elles sont celles du verrou versionne.
+
+## 8. Comment re-mesurer la matrice
+
+La matrice du §2 est un etat date. Pour la re-mesurer :
+
+```bash
+# bornes de `semantic-kernel` sur `openapi_core` (les 141 versions)
+python - <<'PY'
+import json, re, urllib.request
+from packaging.version import Version
+sk = json.load(urllib.request.urlopen("https://pypi.org/pypi/semantic-kernel/json"))
+for v in sorted(sk["releases"], key=Version):
+    d = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/semantic-kernel/{v}/json"))
+    for r in d["info"].get("requires_dist") or []:
+        if re.search(r"openapi[-_]core", r, re.I):
+            print(v, r)
+PY
+
+# bornes de `werkzeug` pour une version d'`openapi-core`
+python -c "import json,urllib.request;d=json.load(urllib.request.urlopen('https://pypi.org/pypi/openapi-core/0.20.0/json'));print([r for r in d['info']['requires_dist'] if 'werkzeug' in r])"
+```
+
+Une re-mesure qui change la matrice doit mettre a jour les constantes du garde-fou **et** le §2 de ce document, dans la meme PR.

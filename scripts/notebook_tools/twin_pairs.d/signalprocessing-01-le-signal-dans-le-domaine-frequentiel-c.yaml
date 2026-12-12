@@ -1,0 +1,31 @@
+- name: "SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel C#"
+  family: SciencesCalcul/Informatique/SignalProcessing
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: |
+    Le jumeau C# refait le meme parcours avec la seule bibliotheque standard de .NET
+    (System, System.Numerics) : TFD ecrite dans le carnet (radix-2, plus Bluestein pour
+    les tailles non puissances de deux : 1000, 700, 7, 3), convolution circulaire a la
+    main, convolution lineaire directe, filtre passe-bas par masque spectral, fenetre de
+    Hann calculee par sa formule. La source Python s'appuie sur np.fft et np.convolve ;
+    les deux carnets calculent la MEME grandeur aux memes tailles, donc les valeurs
+    affichees se comparent terme a terme. Aucun moteur atteignable n'est saute : le sujet
+    pedagogique EST la transformee de Fourier et le theoreme de convolution — il n'existe
+    pas d'organe du depot qui porterait cette semantique a la place du carnet, et la spec
+    du grain interdit la bibliotheque externe (NuGet) qui la calculerait. Aucune identite
+    n'est remplacee par une sortie de repli : les onze grandeurs imprimees sont assertees
+    egales a celles du carnet Python (50,0 Hz ; 501 bins ; 400 et 300 Hz ; 500 puis 0 ;
+    0,45 et 0,68 ; [6,4,4,6] ; ecart 5,5 et residu machine ; 900 / 388 / 0 / 588 / 7 /
+    temoin / 0). Les seules valeurs qui different sont des residus d'arrondi, nommes en
+    prose dans la lecture de resultat.
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2028:CoursIA, portage ecrit a la main, sans harnais nb_coder) : portage C# de SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel.ipynb, 29 cellules contre 28 pour la source — la cellule 1 est le preambule du jumeau (usings, culture invariante, AssertClose, Sci3, TFD radix-2 + Bluestein, IFFT), que la source n'a pas puisqu'elle importe numpy. Les 18 cellules markdown sont portees a l'identique (memes sections, memes lectures de resultat, memes exercices, meme bibliographie), a l'exception des renvois de code (rfft -> les N/2+1 premiers bins) et du lien de la bibliographie, qui pointe vers le carnet 02 C#. Execution reelle sur kernel .net-csharp, noyau neuf (dotnet_executor.py) : 11 cellules, 0 erreur. Premiere attestation ecrite par check_twin_parity --update, en DERNIERE operation (cf #8957)."
+    - "Transformee de Fourier : np.fft (pocketfft) dans la source ; dans le jumeau une TFD ecrite dans le carnet (radix-2, plus Bluestein pour les tailles non puissances de deux), aux memes tailles N = 1000, N_bad = 700, 4, 7 et 3 que la source. Toutes les grandeurs imprimees sont identiques au dernier chiffre affiche ; seuls les residus d'arrondi changent d'implementation : l'ecart apres remplissage vaut 1.998e-15 cote C# contre 1.3322676295501878e-15 cote Python. La lecture de resultat du jumeau nomme ce fait et cite sa propre mesure, la source gardant la sienne."
+    - "Remplissage et controle exhaustif : np.convolve dans la source ; convolution lineaire ecrite a la main dans le jumeau (meme objet, longueur N+M-1). np.allclose est reproduit a la main avec ses deux defauts (atol 1e-9, rtol 1e-5, comparaison a atol + rtol.|ref|) : le comptage exhaustif des 900 paires binaires rend EXACTEMENT les memes nombres que la source (388 paires en desaccord sans remplissage, 0 a la borne, 588 ou un remplissage plus court suffit, L maximal 7, temoin (4, 4, [0,0,0,1], [0,0,0,1]), 0 ecart a la loi du support). L'enumeration suit l'ordre d'itertools.product pour que le temoin du pire cas soit le meme."
+    - "Affichage des tableaux : la source imprime la representation numpy ([0.5 2. 4. 6. 5.5 2. 0.] et [6. 4. 4. 6.]) ; le jumeau imprime une liste separee par des virgules ([0.5, 2, 4, 6, 5.5, 2, 0] et [6, 4, 4, 6]), le zero negatif normalise en 0 pour ne pas afficher « -0 ». Memes nombres, autre mise en forme."
+    - "Assertions : la source porte six assert et un np.testing.assert_allclose ; le jumeau les rend par AssertClose (tolerance nommee, une unite du dernier chiffre imprime) plus deux throw explicites pour les inegalites (filtrer supprime la 200 Hz, Hann concentre l'energie). Le jumeau ajoute les assertions de valeur sur les grandeurs imprimees (500,0 / 500,0 / 500,0 / 0,0 ; 0,45 et 0,68 ; 5,5 ; les six compteurs) et sur le temoin du pire cas."
+    - "Exercices : les trois stubs de la source (def exercice_phase / exercice_passe_haut / exercice_snr, corps « return None » precede de TODO etudiant) deviennent trois methodes C# compilables (object ExercicePhase / ExercicePasseHaut / ExerciceSnr) au corps « return null » precede de « TODO etudiant », avec les consignes et les indices de la source en commentaire. Chaque cellule imprime une ligne « a completer » : aucune erreur volontaire, le carnet s'execute de bout en bout (C.1), et chaque cellule code porte une sortie (C.2)."
+    - "Ni figure ni alea des deux cotes : le carnet 01 ne trace rien et ne tire aucun nombre au hasard (contrairement au carnet 02, ou les deux jumeaux divergent sur la source de bruit). Il n'y a donc ici aucune grandeur stochastique a declarer : les onze valeurs affichees sont des grandeurs deterministes, reproductibles bit a bit."
+    - "Liens entrants : la cellule 0 du carnet Python gagne « | [Version C#] » en fin de ligne de navigation (seule modification du fichier Python : 1 ligne de la cellule markdown 0, les 10 cellules code et leurs sorties sont intactes) ; la cellule 0 du jumeau porte « | [Version Python] » et son « → » pointe vers le carnet 02 C#, qui existe. Le « << » du carnet 02 C# continue de pointer vers le carnet 01 Python : c'est l'etat anterieur du depot, auquel le precedent de la serie (carnet 03 C# -> carnet 02 Python) donne sa forme ; le corriger est un autre grain. La ligne du carnet 01 dans le README de la serie gagne « . [jumeau C#] », comme les lignes 02, 03 et 04."

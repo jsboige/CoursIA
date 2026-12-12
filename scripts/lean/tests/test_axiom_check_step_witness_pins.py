@@ -73,6 +73,32 @@ class LeanVerifier:
                     "STUB_FAIL_RAW", "error: unknown constant"),
                 "witness_declarations": carried,
             }
+        unmeasured = [d.strip() for d in
+                      os.environ.get("STUB_WITNESS_UNMEASURED", "").split(",")
+                      if d.strip()]
+        if unmeasured:
+            # Forme du vrai moteur quand une pin portee n'a laisse AUCUNE
+            # ligne de verdict (garde R1, #29546) : la sonde a reussi (rc 0),
+            # les axiomes sont mesures, la COUVERTURE est incomplete.
+            measured = [d for d in carried if d not in unmeasured]
+            return {
+                "declarations": carried,
+                "axioms": [],
+                "forbidden": [],
+                "has_sorry": False,
+                "success": False,
+                "error": (
+                    "witness_pin_unmeasured: %d/%d pinned witness command(s) "
+                    "carried by the file have no verdict in its output -- Lean "
+                    "never executed them (unmeasured: %s)"
+                    % (len(unmeasured), len(carried), ", ".join(unmeasured))
+                ),
+                "empty_reason": None,
+                "raw_output": "",
+                "witness_declarations": carried,
+                "witness_measured": measured,
+                "witness_unmeasured": unmeasured,
+            }
         decls = [f"{module}.stubDecl{i}" for i in range(n)] + carried
         return {
             "declarations": decls,
@@ -84,6 +110,7 @@ class LeanVerifier:
             "empty_reason": None if decls else reason,
             "raw_output": "",
             "witness_declarations": carried,
+            "witness_measured": carried,
         }
 '''
 
@@ -106,7 +133,7 @@ def _build_workspace(root: Path) -> Path:
 
 def _run(root: Path, modules: str, pins: str = "", decls: int = 0,
          carried: str = "", empty_reason: str = "",
-         fail_module: str = "") -> subprocess.CompletedProcess:
+         fail_module: str = "", unmeasured: str = "") -> subprocess.CompletedProcess:
     log = root / "stub_calls.log"
     if log.exists():
         log.unlink()
@@ -124,6 +151,7 @@ def _run(root: Path, modules: str, pins: str = "", decls: int = 0,
         "STUB_WITNESS_CARRIED": carried,
         "STUB_EMPTY_REASON": empty_reason,
         "STUB_FAIL_MODULE": fail_module,
+        "STUB_WITNESS_UNMEASURED": unmeasured,
         "STUB_LOG": str(log),
     })
     return subprocess.run(
@@ -228,6 +256,36 @@ def test_un_nom_epingle_qui_ne_resout_pas_fait_echouer_la_jambe(
     )) == 1, proc.stdout
     assert not _lines(proc.stdout, "NOTE: lake-level vacuity by design"), (
         proc.stdout)
+
+
+def test_une_pin_portee_mais_non_mesuree_fait_echouer_la_jambe(
+        tmp_path: Path) -> None:
+    """Garde R1 (#29546, reserve P3 de la revue NanoClaw) : une pin que la
+    source porte mais que Lean n'a pas executee (un `#exit` au-dessus) est un
+    TROU DE MESURE, pas une mesure. La jambe est rouge, le log distingue les
+    portees des mesurees, et il ne dit PAS « rien mesure » : les axiomes ont
+    ete lus, c'est la couverture qui est incomplete."""
+    root = _build_workspace(tmp_path / "ws")
+    proc = _run(root, "Alpha", pins=PINS, carried=PINS,
+                unmeasured="Pin.alpha")
+
+    assert proc.returncode == 1, proc.stdout
+    assert _lines(
+        proc.stdout,
+        "  pinned witness commands (carried by the source, NOT measured): "
+        "Pin.alpha"), proc.stdout
+    assert _lines(
+        proc.stdout,
+        "  pinned witness commands (measured): Pin.beta"), proc.stdout
+    assert _lines(
+        proc.stdout,
+        "  declarations: (mesure incomplète -- 1/2 pinned witness command(s) "
+        "carried by the source without a verdict in the probe output)"
+    ), proc.stdout
+    assert _lines(proc.stdout, "  error: witness_pin_unmeasured"), proc.stdout
+    # Les axiomes ont ete MESURES : le log ne doit pas les dire non mesures.
+    assert not _lines(proc.stdout, "  axioms: (non mesuré"), proc.stdout
+    assert len(_lines(proc.stdout, "  FAIL")) == 1, proc.stdout
 
 
 def test_un_module_qui_enumere_garde_son_audit_et_gagne_sa_pin(

@@ -10,7 +10,7 @@
       reference: python
       sides:
         python:
-          cell: 9
+          cell: 10
           pattern: "Backtracking simple: resolu=\\w+, (\\d+) appels"
           transform: int
         csharp:
@@ -27,7 +27,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "Backtracking MRV: resolu=\\w+, (\\d+) appels"
           transform: int
         csharp:
@@ -44,7 +44,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "Norvig: resolu=\\w+, (\\d+) appels"
           transform: int
         csharp:
@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "BT \\+ MRV\\s+: (\\d+)/16 resolus"
           transform: int
         csharp:
@@ -78,7 +78,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "Norvig\\s+: (\\d+)/16 resolus"
           transform: int
         csharp:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 34
+          cell: 35
           pattern: "OR-Tools CP-SAT\\s+: (\\d+)/16 resolus"
           transform: int
         csharp:
@@ -122,7 +122,7 @@
       reference: python
       sides:
         python:
-          cell: 48
+          cell: 49
           pattern: "Simulated Annealing: resolu=\\w+, (\\d+) iterations"
           transform: int
         csharp:
@@ -140,7 +140,7 @@
       case_insensitive: true
       sides:
         python:
-          cell: 48
+          cell: 49
           pattern: "Simulated Annealing: resolu=(\\w+)"
           transform: text
         csharp:
@@ -159,7 +159,7 @@
       reference: python
       sides:
         python:
-          cell: 54
+          cell: 55
           pattern: "Norvig \\+ FC\\s+Easy\\s+[\\d.]+ \\[[\\d.\\-]+\\]\\s+(\\d+)/\\d+"
           transform: int
         csharp:

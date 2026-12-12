@@ -78,10 +78,10 @@ attributions:
 
   - arxiv_id: "2102.09544"
     notebook: "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb"
-    cell_index: 52
+    cell_index: 53
     expected_citation: "[Cappart et al. (2021) : Combinatorial optimization and reasoning with graph neural networks](https://arxiv.org/abs/2102.09544)"
     source_pr: "#12838"
-    correction: "Référence GNN+combinatorial: placeholder 'Graph Neural Networks for combinatorial optimization' (arxiv:2012.01806, lien mort) -> Cappart et al. 2021 (Combinatorial Optimization and Reasoning with Graph Neural Networks, arXiv:2102.09544, référence canonique)"
+    correction: "Référence GNN+combinatorial: placeholder 'Graph Neural Networks for combinatorial optimization' (arxiv:2012.01806, lien mort) -> Cappart et al. 2021 (Combinatorial Optimization and Reasoning with Graph Neural Networks, arXiv:2102.09544, référence canonique). Déplacement d'index : cell_index 52 -> 53, opéré le 2026-12-10 car #31407 a insere la cellule raw de vignette quarto en index 0, decalant d'un rang les cellules suivantes (citation verifiee presente en cellule 53). La date d'attribution d'origine (2026-08-24, passe #12838) est conservee dans le champ `date`."
     date: "2026-08-24"
 
   # ===== Passe 6 — rescan du 2026-09-24 (PR #17622) =====

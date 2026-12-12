@@ -863,6 +863,7 @@ from series_saturation import (  # noqa: E402
     DELIVERY_UNAVAILABLE,
     enrich_parent_families,
     EXPANSION,
+    MERGED_FIELDS_NO_FILES,
     NEUTRAL,
     SERIES_SCALE_DEFAULT,
     cited_issues,
@@ -914,6 +915,19 @@ from check_run_state import fold_latest  # noqa: E402
 # resolution, une jambe ne serait jamais designee. Resolution importee,
 # jamais recopiee.
 from matrix_legs import base_leg_name  # noqa: E402
+
+try:
+    # #26364 (T7) : la COUCHE DE DECISION du backlog rouge est un module
+    # voisin, `scripts/ci/picker_red_backlog.py` -- des fonctions PURES, sans
+    # reseau ni horloge ni disque ni journal, epinglees par des tests sur
+    # fixtures enregistrees (modele `scripts/ci/pr_gate_main.py`, meme
+    # tranche). L'organe garde les EFFETS (le reseau, l'horloge, le fil des
+    # PRs) et le point d'entree ; le module garde la DECISION (les causes,
+    # le classement, les declencheurs, le rendu).
+    import picker_red_backlog
+except ImportError:  # pragma: no cover - meme repli que gh_identity
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import picker_red_backlog
 
 # Source de verite des organes bornes au diff (#19645) : un check qui ne lit
 # QUE les lignes ajoutees par la PR (ou compare base-vs-head par delta_argv)
@@ -3810,6 +3824,7 @@ def merged_prs_index(cache: PayloadCache | None = None,
         prs, fetch_err = fetch_merged(
             MERGED_PR_WINDOW_DAYS,
             now=NOW,
+            fields=MERGED_FIELDS_NO_FILES,
             cache=cache,
             cache_mode=cache_mode,
             cache_status=cache_status,
@@ -8351,14 +8366,18 @@ def lane_open_prs(lane: str, prs: list[dict]) -> list[dict]:
 # reparation. Les trois autres sont RENDUES (texte + JSON) dans une liste
 # « en attente d'autrui » : elles sont dites, elles ne bloquent pas.
 
-RED_CLASS_LANE = "lane"
-RED_CLASS_COORDINATEUR = "coordinateur"
-RED_CLASS_GEL = "gel"
-RED_CLASS_INFRA = "infra"
+# #26364 (T7) : le VOCABULAIRE des classes vit dans le module de DECISION
+# (`scripts/ci/picker_red_backlog.py`) -- une seule definition, jamais deux.
+# L'organe le re-expose sous ses noms historiques : le classement de la lane,
+# les tests epingles et les selecteurs de rendu continuent de lire ces noms.
+RED_CLASS_LANE = picker_red_backlog.RED_CLASS_LANE
+RED_CLASS_COORDINATEUR = picker_red_backlog.RED_CLASS_COORDINATEUR
+RED_CLASS_GEL = picker_red_backlog.RED_CLASS_GEL
+RED_CLASS_INFRA = picker_red_backlog.RED_CLASS_INFRA
 
 #: Les trois classes qui n'attendent PAS la lane : elles sont rendues, pas
 #: opposees. L'ordre est celui de l'affichage.
-RED_CLASSES_OTHERS = (RED_CLASS_COORDINATEUR, RED_CLASS_GEL, RED_CLASS_INFRA)
+RED_CLASSES_OTHERS = picker_red_backlog.RED_CLASSES_OTHERS
 
 #: Autorites habilitees a poser un gel de PR. La forme canonique du marqueur
 #: est `[FROZEN] <motif court> -- <autorite>` (#24516) : l'autorite y est
@@ -8935,29 +8954,25 @@ def red_backlog(lane: str, threshold_hours: float,
     `wip_triggered` (compte >= plafond ; plafond 0 = desactive). Le compte
     reutilise le MEME payload `fetch_open_prs` que le garde rouge -- pas de
     seconde requete, pas de second avis sur ce qu'est une PR de la lane.
+
+    #26364 (T7) : la DECISION (les causes, le classement par QUI PEUT AGIR,
+    les declencheurs, le rendu) est dans `scripts/ci/picker_red_backlog.py`,
+    un module PUR -- ni reseau, ni horloge, ni disque, ni journal. Ici, on
+    garde les EFFETS : les appels GitHub, la lecture du fil des PRs, l'heure.
+    Le contrat de rendu est inchange : memes cles, meme ordre, memes valeurs.
     """
     try:
         prs = fetch_open_prs()
     except Exception as exc:  # noqa: BLE001 - le garde ne doit jamais bloquer sur une panne reseau
-        sat_threshold = saturation_hours if saturation_hours is not None else threshold_hours
-        return {"unavailable": f"{type(exc).__name__}", "red": [],
-                "triggers": [], "unattributed_blocked": [],
-                # #25522 : meme contrat de rendu quand la mesure est
-                # indisponible -- une liste vide, jamais une cle absente.
-                "red_classes": {}, "waiting_others": [],
-                "red_count": 0, "red_all_count": 0,
-                "nits_unavailable": None, "base_inherited": [],
-                "infra_rerun": [], "base_undecided": [],
-                "base_unresolved": [], "dwell_waiting": [],
-                "saturation_hours": sat_threshold,
-                # Q41 : le volet WIP partage la panne du garde rouge -- un
-                # garde qui ne peut pas mesurer ne bloque pas (meme principe
-                # que le rouge ci-dessus), mais le compte rendu le DIT.
-                "wip_prs": [], "wip_count": None, "wip_cap": wip_cap,
-                "wip_triggered": False}
+        sat_threshold = picker_red_backlog.resolve_saturation_hours(
+            saturation_hours, threshold_hours)
+        return picker_red_backlog.unavailable_backlog(
+            f"{type(exc).__name__}", saturation_hours=sat_threshold,
+            wip_cap=wip_cap)
 
     mine, others = [], []
-    sat_threshold = saturation_hours if saturation_hours is not None else threshold_hours
+    sat_threshold = picker_red_backlog.resolve_saturation_hours(
+        saturation_hours, threshold_hours)
     for pr in prs:
         if pr.get("isDraft"):
             continue
@@ -9010,7 +9025,7 @@ def red_backlog(lane: str, threshold_hours: float,
         inherited, infra_rerun, base_undecided = split_base_corroboration(
             corroborated, names_by_key, fetch_main_head_probe(organ_cache),
             diff_bounded=_diff_bounded_check_names())
-    red = []
+    red_entries: list[dict] = []
     dwell_waiting: list[dict] = []
     for pr in mine:
         state = states.get(pr["number"])
@@ -9069,32 +9084,16 @@ def red_backlog(lane: str, threshold_hours: float,
                                  # l'organe, et la cause doit alors etre
                                  # conservee (fail-closed).
                                  review_points_clear=(nits_by_pr.get(pr["number"]) or {}).get("count") == 0)
-        nits_info = nits_by_pr.get(pr["number"]) or {}
-        n_nits = nits_info.get("count", 0)
-        if n_nits:
-            # Un point de review non leve est une cause A PART ENTIERE : la PR
-            # peut etre verte et sans conflit et rester non mergeable (B.0).
-            causes.insert(0, f"{n_nits} point(s) de review non leve(s) -> repondre, "
-                             f"corriger en citant le commit, ou ouvrir une issue de suivi nommee")
-            # #16926 : QUI tient la reserve et sous quelle voix, sans rejouer
-            # check_unaddressed_nits a la main -- auteurs depuis les entrees
-            # blocking deja en main, verdict latest-wins via l'organe
-            # pool_review_verdicts (prefixe de corps, pas reviewDecision).
-            detail_bits = []
-            if nits_info.get("authors"):
-                detail_bits.append("reserve(s) de : " + ", ".join(nits_info["authors"]))
-            if nits_info.get("verdict"):
-                surface = nits_info.get("verdict_surface") or "surface inconnue"
-                detail_bits.append(f"dernier verdict : {nits_info['verdict']} ({surface})")
-            if detail_bits:
-                causes.insert(1, " -- ".join(detail_bits))
         # #12830 : 3e etat file-saturation (cf docstring file_saturation_cause).
         # Seuil par defaut = threshold_hours (meme qu'aged) pour ne pas creer
         # un nouveau param a retenir ; surchargeable via --saturation-hours.
-        sat_threshold = saturation_hours if saturation_hours is not None else threshold_hours
         sat_cause = file_saturation_cause(state, _hours_since(pr["createdAt"]), sat_threshold)
-        if sat_cause:
-            causes.append(sat_cause)
+        # #26364 (T7) : la DECISION des CAUSES part au module PUR -- la
+        # reserve de review non levee passe EN TETE (c'est la seule cause
+        # qu'un `gh pr update-branch` ne levera jamais), la file saturee se
+        # ferme apres les causes de fond.
+        causes = picker_red_backlog.red_causes(
+            causes, nits_by_pr.get(pr["number"]) or {}, sat_cause)
         if causes:
             # #13967 : verdict adjacency par organe. La cause ROUGE la plus
             # frequente (mesure 2026-09-01 = 13/25) etait silencieusement
@@ -9112,139 +9111,33 @@ def red_backlog(lane: str, threshold_hours: float,
                 is_adj = bool(pr["is_adjacency"])
             else:
                 is_adj = _is_adjacency_red(pr.get("body") or "")
-            red.append({"number": pr["number"], "title": pr["title"],
-                        "age_hours": round(age),
-                        "causes": causes,
-                        "is_adjacency": is_adj})
-    red.sort(key=lambda r: -r["age_hours"])
+            red_entries.append({"number": pr["number"], "title": pr["title"],
+                                "age_hours": round(age),
+                                "causes": causes,
+                                "is_adjacency": is_adj})
 
-    # #25522 : classement par QUI PEUT AGIR. Seule la classe `lane` arme la
-    # file de reparation (`nits`, `aged`, `count`) ; les trois autres classes
-    # sont RENDUES -- elles sont dites, elles ne bloquent pas le tapis.
-    red_all = list(red)
-    red_classes = classify_red_prs(lane, mine, red_all, nits_by_pr, states)
-    red = [r for r in red_all
-           if red_classes.get(r["number"], {}).get("class") == RED_CLASS_LANE]
-    waiting_others = [
-        {"number": r["number"], "title": r["title"],
-         "age_hours": r["age_hours"],
-         "class": red_classes[r["number"]]["class"],
-         "reason": red_classes[r["number"]]["reason"],
-         "causes": r["causes"]}
-        for r in red_all
-        if red_classes.get(r["number"], {}).get("class") != RED_CLASS_LANE]
+    # #26364 (T7) : le TRI est une DECISION -- il passe au module PUR. Il est
+    # pose ICI parce que le classement par QUI PEUT AGIR se lit dans cet ordre
+    # (son index JSON est indexe par numero de PR, dans l'ordre de la liste) :
+    # le module applique la meme regle, sur la meme fonction.
+    red_entries = picker_red_backlog.sort_red_entries(red_entries)
+    red_classes = classify_red_prs(lane, mine, red_entries, nits_by_pr, states)
 
-    # #15910 : un agregateur tranche par DWELL n'est PAS « non resolu ». Sans ce
-    # retrait, `impute_base_reds` (qui a lu l'annotation AVANT la boucle) le
-    # classe dans `base_unresolved` et la sortie annonce « organe non lisible --
-    # pas pu trancher » sur le rouge dont on vient d'etablir qu'il n'y a rien a
-    # reparer : deux lignes qui se contredisent, et la lane repart chercher.
-    # Portee volontairement limitee aux PRs de la lane : lire le DWELL d'une PR
-    # etrangere couterait jusqu'a 16 lectures d'annotation sur l'echantillon de
-    # corroboration, pour une surface qui ne decide rien pour cette lane.
-    resolved_dwell = {(item["check"], item["number"]) for item in dwell_waiting}
-    if resolved_dwell:
-        unresolved_aggregates[:] = [pair for pair in unresolved_aggregates
-                                    if pair not in resolved_dwell]
-
-    triggers = []
-    # `.get("count")` et non le dict brut : depuis #16926 la valeur est un
-    # dict, TOUJOURS truthy -- `{"count": 0}` (evaluee claire) aurait sinon
-    # declenche le trigger nits sur une ardoise propre.
-    if any((nits_by_pr.get(r["number"]) or {}).get("count") for r in red):
-        # D'abord dans la liste : c'est l'ordre dans lequel le mandat du
-        # 2026-08-24 veut que la lane les traite.
-        triggers.append("nits")
-    # `file_saturation` precede `aged` : une PR file-saturee est l'attribution
-    # directe d'un narrow de file CI (cf issue #12830), et la lane doit
-    # distinguer ce cas des rouges substance. Le critere dans `blocking_causes`
-    # exige que rien d'autre ne soit deja en cause -- si la PR a un FAIL
-    # substance ET est en file-saturation, elle reste categorisee rouge
-    # substance (cause FAIL gagne).
-    file_saturated = [r for r in red
-                       if any("file_saturation" in c for c in r["causes"])
-                       and r["age_hours"] >= threshold_hours]
-    if file_saturated:
-        triggers.append("file_saturation")
-    aged = [r for r in red if r["age_hours"] >= threshold_hours]
-    if aged:
-        triggers.append("aged")
-    if len(red) >= count_threshold:
-        triggers.append("count")
-    # #12830 : declencheur saturation, distinct de count/aged/nits pour qu'une
-    # PR file-saturated isolee (pas de rouge substance, pas de point review)
-    # puisse declencher le refus quand meme.
-    if any("file-saturation" in c for r in red for c in r["causes"]):
-        triggers.append("saturation")
-
-    unattributed = unattributed_blocked_prs(prs)
-    # Les NUMEROS, pas un compte : le coordinateur est le seul a pouvoir les
-    # reprendre (cf skill coordinate, phase 3.5), et un compte ne se traite pas.
-    unresolved_by_name: dict[str, set[int]] = {}
-    for name, number in unresolved_aggregates:
-        unresolved_by_name.setdefault(name, set()).add(number)
-    # Q41 : volet WIP -- meme payload que le garde rouge (pas de seconde
-    # requete), brouillons compris, oldest first. Les causes bloquantes deja
-    # calculees par le garde rouge sont reportees sur les entrees concernees :
-    # la file WIP dit POURQUOI chaque PR attend quand la cause est connue,
-    # sans payer un etat GraphQL supplementaire pour les PRs vertes.
-    wip_prs = lane_open_prs(lane, prs)
-    causes_by_number = {r["number"]: r["causes"] for r in red_all}
-    for entry in wip_prs:
-        entry["causes"] = causes_by_number.get(entry["number"], [])
-    return {"red": red, "aged": aged, "triggers": triggers,
-            # #25522 : le classement complet (les quatre classes) et la liste
-            # « en attente d'autrui ». Les deux sont rendus dans le JSON
-            # (`red_backlog`) et la liste est imprimee dans la sortie texte.
-            "red_classes": {str(n): v for n, v in red_classes.items()},
-            "waiting_others": waiting_others,
-            "red_count": len(red),
-            "red_all_count": len(red_all),
-            "red_hours": threshold_hours, "red_count_threshold": count_threshold,
-            "saturation_hours": sat_threshold,
-            "unattributed_blocked": unattributed,
-            "base_inherited": [{"check": name, "corroborated_by": nums}
-                               for name, nums in sorted(inherited.items())],
-            # #17154 : meme corroboration, mais le check est VERT sur `main` --
-            # instabilite d'execution, geste = rejeu. Classe distincte de
-            # `base_inherited` : la lane PEUT la lever (cf infra_rerun_cause).
-            "infra_rerun": [{"check": name, "corroborated_by": nums}
-                            for name, nums in sorted(infra_rerun.items())],
-            # #17154 : corrobore, mais ABSENT du rollup de `main` -- on n'a pas
-            # tranche (un agregateur PR-only n'y figure jamais). Impute a la
-            # base par defaut, et DIT, pour que l'absence de mesure ne se lise
-            # pas comme un acquittement (#14567).
-            "base_undecided": [{"check": name, "corroborated_by": nums}
-                               for name, nums in sorted(base_undecided.items())],
-            # #14567 : quand un agregateur n'a pas pu etre tranche, le dire --
-            # sinon l'absence d'imputation se lirait comme une acquittement.
-            #
-            # Revue `myia-po-2023` (30/10) : la sortie ne distinguait pas les
-            # PRs **de la lane** des PRs **etrangeres** dans le meme
-            # agregateur, et annoncait pour les deux « le rouge RESTE a la
-            # lane ». La phrase ne vaut que pour les premieres : une lane qui
-            # lisait six numeros etrangers (chacun avec le tag d'une autre
-            # lane) est alle chercher un defaut d'attribution inexistant.
-            # La decoupe est faite ici, ou le tag de lane de chaque PR est
-            # connu (`lane_by`), pas au moment de l'affichage.
-            "base_unresolved": [{"check": name, "prs": sorted(nums),
-                                 "prs_lane": sorted(n for n in nums
-                                                   if lane_by.get(n) == lane),
-                                 "prs_foreign": sorted(n for n in nums
-                                                      if lane_by.get(n) != lane)}
-                                for name, nums in sorted(unresolved_by_name.items())],
-            # #15910 : les agregateurs rouges par DWELL. Ni un defaut a
-            # reparer, ni un rouge impute a la base : un minuteur qu'aucune
-            # lane ne peut avancer en poussant (pousser le remet a zero).
-            # #26564 : meme categorie pour l'INCONCLUSIVE (`kind` distingue).
-            "dwell_waiting": dwell_waiting,
-            "nits_unavailable": nits_unavailable,
-            # Q41 : plafond de WIP. wip_triggered porte le verdict (compte >=
-            # plafond, plafond 0 = desactive) ; le refus lui-meme reste a
-            # main(), qui connait --ignore-wip.
-            "wip_prs": wip_prs, "wip_count": len(wip_prs),
-            "wip_cap": wip_cap,
-            "wip_triggered": wip_cap > 0 and len(wip_prs) >= wip_cap}
+    # #26364 (T7) : la DECISION elle-meme -- le classement qui arme la file,
+    # les declencheurs, le rendu de la file et des etats de base. Le module est
+    # PUR : il ne parle a personne, il ne decide qu'a partir des observations
+    # mesurees ci-dessus.
+    return picker_red_backlog.decide_red_backlog(
+        lane=lane, threshold_hours=threshold_hours,
+        count_threshold=count_threshold, saturation_hours=sat_threshold,
+        wip_cap=wip_cap, red_entries=red_entries,
+        red_classes=red_classes, nits_by_pr=nits_by_pr,
+        nits_unavailable=nits_unavailable, dwell_waiting=dwell_waiting,
+        lane_by=lane_by, inherited=inherited, infra_rerun=infra_rerun,
+        base_undecided=base_undecided,
+        unresolved_aggregates=unresolved_aggregates,
+        unattributed=unattributed_blocked_prs(prs),
+        wip_prs=lane_open_prs(lane, prs))
 
 
 def print_base_inherited(backlog: dict) -> None:
@@ -14828,6 +14721,7 @@ def main(argv: list[str] | None = None) -> int:
     umbrella_numbers = [it["number"] for it in pool if it["klass"] == "umbrella"]
     delivery_prs, delivery_fetch_err = fetch_merged(
         delivery_window_days,
+        fields=MERGED_FIELDS_NO_FILES,
         cache=payload_cache,
         cache_mode=effective_cache_mode,
         cache_status=cache_status,

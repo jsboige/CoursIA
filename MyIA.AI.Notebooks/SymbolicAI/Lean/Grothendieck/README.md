@@ -16,8 +16,11 @@ suppose une familiarité avec Lean 4 et Mathlib et les notions de base de la th�
 catégories (objet, morphisme, foncteur, transformation naturelle) ; GROTH-07 (Python),
 seulement l'algèbre linéaire sur le corps à deux éléments et la notion d'anneau commutatif.
 Les carnets natifs s'exécutent sous le noyau `lean4-wsl` (Lean 4 dans WSL) et supposent
-leur lac déjà construit ; GROTH-02 et GROTH-03, sous noyau Python 3, lisent les sources du
-lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Une entrée sans
+leur lac déjà construit ; GROTH-02 et GROTH-03 (Python), sous noyau Python 3, lisent les sources du
+lac sur le disque et en exécutent les extraits par `subprocess` sous WSL. Le jumeau C# de
+GROTH-03, sous noyau `.net-csharp`, fait les deux mêmes choses **depuis .NET** : lecture des
+sources par `File.ReadAllText`, compilation des extraits par `Process.Start` vers WSL, et
+recoupement du compte des `sorry` avec l'organe canonique du dépôt. Une entrée sans
 prérequis existe : [Grothendieck en images](../Lean-15-Lean-Grothendieck-Visuel-Python.ipynb).
 
 ## Comment lire ce README — Découverte
@@ -44,7 +47,7 @@ certificat `#print axioms` pour dire de quels axiomes un énoncé dépend.
 |---|---|---|---|---|
 | 01 | [Catégories en Mathlib](GROTH-01-Categories-Mathlib-Lean.ipynb) | Lire les signatures de `Category`, `Functor` et `NatTrans`, puis construire une catégorie à deux objets, un foncteur et une transformation naturelle, et vérifier leurs lois plutôt que les décréter ; lire une adjonction et les trois axiomes d'une topologie dans le lac | Master | [GROTH-05](GROTH-05-MvPowerSeries-Lean.ipynb) |
 | 02 | [Hommage à Grothendieck : le langage grothendieckien](GROTH-02-Tribut-Python.ipynb) | La méthode de la « mer qui monte » et ses limites ; catégories et foncteurs, cribles et topologies, faisceaux et site de Zariski ; distinguer ce que Mathlib donne déjà, ce qu'il ne donne qu'en partie et ce qui lui manque | Master | [GROTH-03](GROTH-03-Atelier-Python.ipynb) |
-| 03 | [Atelier pratique](GROTH-03-Atelier-Python.ipynb) | Manipuler les modules du lac `grothendieck_lean` : `CategoryAndSites`, `SchemesTour`, `ZariskiSite` ; lire les trois axiomes d'une topologie en Lean et passer du concret à l'abstrait ; se calibrer sur des micro-preuves | Master ; après 02 | [GROTH-04](GROTH-04-Companion-Lean.ipynb) |
+| 03 | [Atelier pratique](GROTH-03-Atelier-Python.ipynb) · [jumeau C#](GROTH-03-Atelier-CSharp.ipynb) | Manipuler les modules du lac `grothendieck_lean` : `CategoryAndSites`, `SchemesTour`, `ZariskiSite` ; lire les trois axiomes d'une topologie en Lean et passer du concret à l'abstrait ; se calibrer sur des micro-preuves ; côté C#, piloter le compilateur Lean depuis .NET et recouper le compte des `sorry` avec l'organe canonique du dépôt | Master ; après 02 | [GROTH-04](GROTH-04-Companion-Lean.ipynb) |
 | 04 | [Le lac Grothendieck par ses énoncés](GROTH-04-Companion-Lean.ipynb) | Les modules du lac lus par leurs énoncés : catégories comma, monades, cribles et génération, faisceaux et faisceautisation, points et cohomologie, schémas et topologie de Zariski ; le certificat d'axiomes de chaque lemme lu dans le noyau | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
 
 ### Le fil du parcours — Master
@@ -173,6 +176,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 | GROTH-05b, GROTH-07 (Python), GROTH-08 et GROTH-09 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 lit en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signale quand elle ne l'est pas |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
+| GROTH-03 (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; WSL avec `lean` pour la compilation des extraits ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
 | GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |
 | GROTH-06 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`formal_groups_lean`](formal_groups_lean/README.md) construit |

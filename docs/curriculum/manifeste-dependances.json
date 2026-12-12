@@ -3770,7 +3770,7 @@
         "dynamic_service_calls": 0,
         "companion_files": [
           "MyIA.AI.Notebooks/GenAI/Image/05-History/symmetry_art.py",
-          "MyIA.AI.Notebooks/InformationCalcul/Compression/symbol_codec_bridge.py"
+          "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/symbol_codec_bridge.py"
         ]
       },
       "verdict": "exclu",
@@ -8761,7 +8761,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17c-TorchLens-InspectionRepresentations-Python.ipynb"
+          "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
@@ -8879,7 +8879,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/Automata",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata",
       "series": "InformationCalcul",
       "subseries": "Automata",
       "kernel_families": [
@@ -8914,7 +8914,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/Complexity",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity",
       "series": "InformationCalcul",
       "subseries": "Complexity",
       "kernel_families": [
@@ -8957,7 +8957,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/Compression",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
       "series": "InformationCalcul",
       "subseries": "Compression",
       "kernel_families": [
@@ -9000,7 +9000,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean",
       "series": "InformationCalcul",
       "subseries": "Compression",
       "kernel_families": [
@@ -9039,7 +9039,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/Cryptography",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Cryptography",
       "series": "InformationCalcul",
       "subseries": "Cryptography",
       "kernel_families": [
@@ -9078,7 +9078,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
       "series": "InformationCalcul",
       "subseries": "InformationTheory",
       "kernel_families": [
@@ -9111,7 +9111,7 @@
       "packages": []
     },
     {
-      "group": "MyIA.AI.Notebooks/InformationCalcul/SignalProcessing",
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
       "series": "InformationCalcul",
       "subseries": "SignalProcessing",
       "kernel_families": [

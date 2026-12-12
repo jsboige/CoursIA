@@ -3,7 +3,7 @@ title: "Sciences et calcul"
 subtitle: "Six portes d'entrée pour explorer, calculer et vérifier"
 ---
 
-Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les séries restent à leur place et vous pouvez passer de l'une à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
+Cette carte présente six entrées complémentaires. Choisissez une question plutôt qu'un outil : les six parcours vivent côte à côte sous ce hub et vous pouvez passer de l'un à l'autre selon vos besoins. Le [hub Sciences et calcul](../SciencesCalcul/README.md) rassemble leurs parcours.
 
 ## Mathématiques
 
@@ -21,9 +21,9 @@ Cette carte présente six entrées complémentaires. Choisissez une question plu
 
 **Prérequis.** Une pratique élémentaire de Python aide à expérimenter ; les probabilités discrètes facilitent la lecture de l'entropie.
 
-**Points d'entrée.** [Entropie et information mutuelle](../InformationCalcul/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](../InformationCalcul/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
+**Points d'entrée.** [Entropie et information mutuelle](Informatique/InformationTheory/InformationTheory-01-Entropie-Et-Information-Mutuelle.ipynb) étudie l'information d'une source ; [Compter des pas](Informatique/Complexity/Complexity-01-StepCounting-Python.ipynb) mesure le coût d'un calcul.
 
-**Pour continuer.** Le [hub Information et calcul](../InformationCalcul/README.md) relie notamment compression, complexité et automates.
+**Pour continuer.** Le [hub Information et calcul](Informatique/README.md) relie notamment compression, complexité et automates.
 
 ## Physique
 
