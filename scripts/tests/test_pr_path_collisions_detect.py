@@ -419,7 +419,7 @@ class TestPlanActions(unittest.TestCase):
 
     def test_le_plan_couvre_les_porteuses_de_marqueur_hors_collision(self):
         # L'union est le correctif structurel de #13489 : une PR resolue
-        # reste planifiable (retrait) meme si elle ne collisionne plus.
+        # reste planifiable (retrait) même si elle ne collisionne plus.
         plans = plan_actions([], [], {}, {8: ("42", "corps vif")},
                              "2026-01-01T00:00Z")
         self.assertEqual([p.number for p in plans], [8])
@@ -461,7 +461,7 @@ class TestResumeHumain(unittest.TestCase):
         self.assertIn("issues=#500", _format_human_summary(resultat))
 
     def test_le_resume_plafonne_les_collisions_a_vingt(self):
-        # 21 PRs sur un meme chemin : 210 paires, le resume en montre 20.
+        # 21 PRs sur un même chemin : 210 paires, le résumé en montre 20.
         pool = [_pr(i, ["n/x.ipynb"]) for i in range(21)]
         resume = _format_human_summary(detect_path_collisions(pool))
         self.assertIn("... and 190 more (see JSON)", resume)
@@ -543,11 +543,11 @@ class TestAides(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# PURETE : l'arbre syntaxique du module, et ses temoins negatifs
+# PURETÉ : l'arbre syntaxique du module, et ses témoins négatifs
 # ---------------------------------------------------------------------------
 
-# Les seuls modules que la couche de decision a le droit d'importer. Tout le
-# reste est un effet : reseau, disque, horloge, processus, aleatoire.
+# Les seuls modules que la couche de décision a le droit d'importer. Tout le
+# reste est un effet : réseau, disque, horloge, processus, aléatoire.
 IMPORTS_AUTORISES = {
     "__future__", "re", "dataclasses", "typing", "collections", "itertools",
     "functools", "math", "enum", "abc", "types", "copy", "string",
@@ -561,8 +561,8 @@ APPELS_INTERDITS = {
     "breakpoint", "exit", "quit",
 }
 
-# Les methodes qui produisent un effet observable : lecture de fichier, ecriture,
-# appel reseau, lecture d'horloge, tirage aleatoire.
+# Les méthodes qui produisent un effet observable : lecture de fichier,
+# écriture, appel réseau, lecture d'horloge, tirage aléatoire.
 METHODES_INTERDITES = {
     "read_text", "write_text", "read_bytes", "write_bytes", "mkdir", "rmdir",
     "unlink", "open", "read", "write", "readlines", "writelines", "urlopen",
@@ -573,7 +573,7 @@ METHODES_INTERDITES = {
 
 
 def _violations(source: str) -> list[str]:
-    """Les impuretes de `source`, lues dans son ARBRE SYNTAXIQUE.
+    """Les impuretés de `source`, lues dans son ARBRE SYNTAXIQUE.
 
     Analyse statique, pas d'execution : le module fautif n'a pas besoin de
     tourner pour etre signale.
@@ -656,7 +656,7 @@ class TestPureteDuModule(unittest.TestCase):
         self.assertTrue(violations)
 
     def test_un_fragment_pur_n_est_pas_signale(self):
-        # Le temoin du temoin : sans ce controle, un garde qui signale
+        # Le témoin du témoin : sans ce contrôle, un garde qui signale
         # TOUT passerait aussi bien qu'un garde qui ne signale RIEN.
         self.assertEqual(_violations("def f(x):\n    return x + 1\n"), [])
         self.assertEqual(

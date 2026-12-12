@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La couche de DETECTION des collisions de chemins (organ #13359/#13615).
+"""La couche de DÉTECTION des collisions de chemins (organ #13359/#13615).
 
 L'organe `scripts/check_pr_path_collisions.py` parle au réseau (les
 lectures `gh`, les écritures de commentaires et de libellés) et à l'horloge

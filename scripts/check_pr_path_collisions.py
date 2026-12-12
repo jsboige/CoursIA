@@ -32,6 +32,20 @@ posts (or updates/retracts) ONE advisory comment naming the other PR(s) and the
 shared paths. The comment is marker-framed and idempotent: a re-run never
 creates a duplicate; a PR whose collisions are resolved loses its comment.
 
+Où vit la décision (#26364, tranche T7)
+-----------------------------------------
+La COUCHE DE DÉCISION de cet organe -- le regroupement des PRs par chemin
+partagé, le tiering (fort / faible / terminal), les exclusions, le rendu du
+commentaire d'avertissement, le plan post/update/retract et le résumé humain
+-- vit dans ``scripts/pr_path_collisions_detect.py``, un module PUR : aucune
+lecture de fichier, aucun appel réseau, aucune écriture, aucun code de sortie,
+aucune lecture de l'horloge. Cet organe garde les EFFETS (la lecture du pool de
+PRs, l'écriture des commentaires et des libellés, la fenêtre des PRs
+fusionnées) et RELIT chaque symbole depuis le module -- une seule définition,
+deux consommateurs. ``label_strong_pairs`` reste ici : elle écrit sur
+GitHub. Seul son cœur pur -- les numéros à libeller -- est calculé par le
+module.
+
 Tiering and false positives (#13615)
 ------------------------------------
 Each pair carries a tier, computed from the issues each PR cites (title ``#N``
@@ -154,11 +168,11 @@ import sys
 import tempfile
 from typing import Iterable
 
-# La COUCHE DE DETECTION des collisions de chemins sort dans
-# `scripts/pr_path_collisions_detect.py` : le module ne parle a personne --
-# ni reseau, ni horloge, ni disque, ni journal : il DECIDE, l'organe LIT. La
-# LECTURE du pool de PRs, les ECRITURES (commentaires, libelles) et
-# l'horloge de la fenetre des PRs fusionnees restent ici.
+# La COUCHE DE DÉTECTION des collisions de chemins sort dans
+# `scripts/pr_path_collisions_detect.py` : le module ne parle à personne --
+# ni réseau, ni horloge, ni disque, ni journal : il DÉCIDE, l'organe LIT. La
+# LECTURE du pool de PRs, les ÉCRITURES (commentaires, libellés) et
+# l'horloge de la fenêtre des PRs fusionnées restent ici.
 try:
     import pr_path_collisions_detect
 except ImportError:  # charge via importlib dans les tests (hors scripts/)
@@ -166,8 +180,8 @@ except ImportError:  # charge via importlib dans les tests (hors scripts/)
     import pr_path_collisions_detect  # type: ignore[no-redef]  # noqa: E402
 
 # La surface de l'organe ne change pas : chaque symbole ci-dessous est RELU
-# depuis le module -- une seule definition, deux consommateurs (l'organe et ses
-# consommateurs : la suite de tests, le harnais d'equivalence). Jamais une
+# depuis le module -- une seule définition, deux consommateurs (l'organe et ses
+# consommateurs : la suite de tests, le harnais d'équivalence). Jamais une
 # recopie : une copie divergerait en silence au premier changement de lane.
 COMMENT_MARKER_START = pr_path_collisions_detect.COMMENT_MARKER_START
 COMMENT_MARKER_END = pr_path_collisions_detect.COMMENT_MARKER_END
@@ -524,6 +538,11 @@ def label_strong_pairs(
     no NEW unchecked write is added here). Adding an already-present label is
     a no-op success, so this is idempotent per re-run. Never removes: once a
     pair resolves, the resolution note speaks for it.
+
+    Cette fonction n'a pas été déplacée dans le module de détection : elle
+    ÉCRIT sur GitHub. Seule sa DÉCISION -- les numéros à libeller -- est pure,
+    et le module la calcule (``label_target_numbers``) : l'organe mesure,
+    le module décide.
     """
     if dry_run:
         return
