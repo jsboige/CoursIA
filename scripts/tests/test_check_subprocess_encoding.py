@@ -179,21 +179,6 @@ def test_main_files_mode_skips_vendored_and_non_py(tmp_path):
     assert cse.main([str(vendored)]) == 0
 
 
-def test_main_base_mode(monkeypatch, capsys):
-    monkeypatch.setattr(cse, "git_out", lambda *a: {
-        ("merge-base", "origin/main", "HEAD"): "abc123\n",
-        ("diff", "--name-only", "--diff-filter=AM", "abc123", "HEAD"):
-            "scripts/a.py\n_peters/b.py\nnotebook.ipynb\n",
-    }[a])
-    # No files on disk with those names -> 0 violations, exit 0, paths filtered.
-    # .ipynb now in scope (#19475): the diff yields 2 files (a.py + notebook.ipynb);
-    # both are non-existent on disk so neither is read -> 0 violations.
-    assert cse.main(["--base", "origin/main"]) == 0
-    out = capsys.readouterr().out
-    assert "= 2 changed file(s)" in out
-    assert ".ipynb" in out
-
-
 # ---- #24039: a pure rename cannot introduce a site ----
 
 def test_staged_pure_renames_keeps_only_r100_destination(monkeypatch):
@@ -442,3 +427,163 @@ def test_inherited_sites_matches_normalized_snippet(monkeypatch):
                         "subprocess.run(cmd,\n   capture_output=True,\n   text=True)\n")
     sites = cse.inherited_sites("old/x.py")
     assert sites == {"(cmd, capture_output=True, text=True)"}
+
+
+@pytest.fixture
+def real_git_repo(tmp_path):
+    """Run the actual CLI from a small repository, including its rename probe."""
+    import shutil
+    import subprocess
+
+    root = tmp_path / "repo"
+    (root / "scripts" / "audit").mkdir(parents=True)
+    scripts = Path(cse.__file__).parent
+    shutil.copy2(scripts / "check_subprocess_encoding.py", root / "scripts")
+    shutil.copy2(scripts / "audit" / "git_index_renames.py", root / "scripts" / "audit")
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, capture_output=True,
+                              encoding="utf-8", check=True)
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    git("config", "diff.renames", "true")
+    git("add", "scripts")
+    git("commit", "-qm", "base")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    return root, git
+
+
+def _run_real_cli(root, base="origin/main", cwd=None):
+    import os
+    import subprocess
+    return subprocess.run([sys.executable, str(root / "scripts/check_subprocess_encoding.py"),
+                           "--base", base], cwd=cwd or root, capture_output=True,
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8:surrogateescape"},
+                          encoding="utf-8", errors="replace", check=False)
+
+
+@pytest.mark.parametrize("quote", ["true", "false"])
+@pytest.mark.parametrize("name", ["Créateur de mail personnalisé", "Createur de mail personnalise"])
+def test_real_cli_notebook_paths(real_git_repo, quote, name):
+    root, git = real_git_repo
+    nb = root / f"{name}.ipynb"
+    _nb_for_write([{"cell_type": "code", "source": ["subprocess.run(['x'], text=True)\n"]}], nb)
+    git("add", "--all")
+    git("commit", "-qm", "notebook")
+    git("config", "core.quotePath", quote)
+    result = _run_real_cli(root)
+    assert result.returncode == 1, result.stderr
+    assert f"{name}.ipynb:cell_00:1:" in result.stdout
+    assert "1 subprocess call(s)" in result.stdout
+
+
+def test_real_cli_filters_and_unusual_names(real_git_repo):
+    import os
+    root, git = real_git_repo
+    names = [" leading.py", "trailing .py"]
+    if os.name == "posix":
+        names += ["tab\tname.py", "line\nname.py", "carriage\r.py",
+                  os.fsdecode(b"invalid-\xff.py")]
+    for name in names:
+        (root / name).write_text("subprocess.run(['x'], text=True)\n", encoding="utf-8")
+    (root / "_peters").mkdir()
+    (root / "_peters" / "excluded.py").write_text("subprocess.run(['x'], text=True)\n")
+    (root / "ignored.txt").write_text("subprocess.run(['x'], text=True)\n")
+    git("add", "--all")
+    git("commit", "-qm", "special paths")
+    result = _run_real_cli(root)
+    assert result.returncode == 1, result.stderr
+    assert f"{len(names)} subprocess call(s)" in result.stdout
+    assert "excluded.py" not in result.stdout
+    assert "ignored.txt" not in result.stdout
+    for name in names:
+        assert os.fsencode(name).decode("utf-8", errors="replace").replace("\r", "\n") in result.stdout
+
+
+def test_real_cli_clean_failure_and_orphan_fallback(real_git_repo):
+    root, git = real_git_repo
+    clean = _run_real_cli(root)
+    assert clean.returncode == 0
+    assert "0 changed file(s), 0 violation(s)" in clean.stdout
+    error = _run_real_cli(root, "no-such-ref")
+    assert error.returncode == 2
+    assert "cannot read Git comparison" in error.stderr
+    assert "0 violation(s)" not in error.stdout
+    git("checkout", "--orphan", "other")
+    (root / "orphan.py").write_text("subprocess.run(['x'], text=True)\n")
+    git("add", "orphan.py")
+    git("commit", "-qm", "orphan")
+    orphan = _run_real_cli(root)
+    assert orphan.returncode == 1, orphan.stderr
+    assert "orphan.py:1:" in orphan.stdout
+
+
+def test_real_cli_base_from_subdirectory(real_git_repo):
+    root, git = real_git_repo
+    _nb_for_write([{"cell_type": "code", "source": ["subprocess.run(['x'], text=True)\n"]}],
+                  root / "nested.ipynb")
+    (root / "nested.py").write_text("subprocess.run(['x'], text=True)\n")
+    git("add", "--all")
+    git("commit", "-qm", "files")
+    result = _run_real_cli(root, cwd=root / "scripts")
+    assert result.returncode == 1, result.stderr
+    assert "nested.ipynb:cell_00:1:" in result.stdout
+    assert "nested.py:1:" in result.stdout
+    assert "2 subprocess call(s)" in result.stdout
+
+
+def test_real_cli_only_added_and_modified_not_renamed_or_deleted(real_git_repo):
+    root, git = real_git_repo
+    for name in ("old.py", "deleted.py", "modified.py"):
+        (root / name).write_text("subprocess.run(['x'], text=True)\n")
+    git("add", "--all")
+    git("commit", "-qm", "existing")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
+    git("mv", "old.py", "renamed.py")
+    git("rm", "deleted.py")
+    (root / "modified.py").write_text("# changed\nsubprocess.run(['x'], text=True)\n")
+    (root / "added.py").write_text("subprocess.check_output(['different'], text=True)\n")
+    git("add", "--all")
+    git("commit", "-qm", "changes")
+    result = _run_real_cli(root)
+    assert result.returncode == 1, result.stderr
+    assert "2 subprocess call(s)" in result.stdout
+    assert "modified.py:2:" in result.stdout
+    assert "added.py:1:" in result.stdout
+    assert "renamed.py" not in result.stdout
+    assert "deleted.py" not in result.stdout
+
+
+def test_real_cli_ref_named_like_tracked_path(real_git_repo):
+    root, git = real_git_repo
+    (root / "HEAD").write_text("tracked path\n")
+    (root / "bad.py").write_text("subprocess.run(['x'], text=True)\n")
+    git("add", "--all")
+    git("commit", "-qm", "paths")
+    result = _run_real_cli(root)
+    assert result.returncode == 1, result.stderr
+    assert "bad.py:1:" in result.stdout
+
+
+def test_real_cli_missing_parent_fails_even_if_diff_is_readable(real_git_repo):
+    import subprocess
+    root, git = real_git_repo
+    tree = git("rev-parse", "HEAD^{tree}").stdout.strip()
+    commit = (f"tree {tree}\n"
+              f"parent {'1' * len(tree)}\n"
+              "author Test <test@example.com> 1 +0000\n"
+              "committer Test <test@example.com> 1 +0000\n\nmissing parent\n")
+    obj = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"],
+                         input=commit, cwd=root, capture_output=True,
+                         encoding="utf-8", check=True).stdout.strip()
+    git("update-ref", "HEAD", obj)
+    git("diff", "origin/main", "HEAD", "--")
+    merge_base = subprocess.run(["git", "merge-base", "origin/main", "HEAD"],
+                                cwd=root, capture_output=True, check=False)
+    assert merge_base.returncode not in (0, 1)
+    result = _run_real_cli(root)
+    assert result.returncode == 2
+    assert "cannot read Git comparison" in result.stderr
+    assert "0 violation(s)" not in result.stdout
