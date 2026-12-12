@@ -2,11 +2,11 @@
 
 # ICT — Index de la documentation de cadrage et de synthèse
 
-> **Portée.** Index thématique des 12 documents de cadrage, de synthèse et de détail de la série ICT (Integrated / Integrated-Coordination Theory de la strate 7). Tous sont au **grade C-documentaire** : positionnement, consolidation, cartographie — *aucun ne revendique un résultat démontré* ; ils nomment, articulent ou cartographient ce que les notebooks ICT expérimentent.
+> **Portée.** Index thématique des documents de cadrage, de synthèse et de détail de la série ICT (Integrated / Integrated-Coordination Theory de la strate 7). Tous sont au **grade C-documentaire** : positionnement, consolidation, cartographie — *aucun ne revendique un résultat démontré* ; ils nomment, articulent ou cartographient ce que les notebooks ICT expérimentent.
 >
 > **Épics de rattachement.** [#4588](https://github.com/jsboige/CoursIA/issues/4588) (Epic umbrella ICT) · [#7395](https://github.com/jsboige/CoursIA/issues/7395) (méta-proxy ICT). Les issues-sources de chaque jambe sont citées dans le document correspondant.
 
-## Cartographie des 12 documents
+## Cartographie des documents
 
 Les documents se répartissent en **trois modes d'écriture** explicitement distingués dans [`d1-c4-rencontre-meta.md`](d1-c4-rencontre-meta.md) §0 — *vertical* (un fil de lecture), *horizontal* (une cartographie), *méta* (une articulation entre deux livrables).
 
@@ -68,6 +68,7 @@ liens de navigation rétablis après la descente d'un niveau.
 
 | Document | Rôle |
 |----------|------|
+| [`ict11-capstone-phifk-note-de-conception.md`](ict11-capstone-phifk-note-de-conception.md) | Capstone du palier 11 : bancs et organes Φ/F/K, Čech, nerf et recollement de frontière ; critères de crédit et limites de portée. Issue [#28195](https://github.com/jsboige/CoursIA/issues/28195). |
 | [`palier14-ict19-note-de-conception.md`](palier14-ict19-note-de-conception.md) | Palier 14 « Enjeu » : déplacement de `ICT-19` et `ICT-19b` vers la sous-série `ICT-19/`, périmètre choisi contre les paliers 11-13, et réparation des liens entrants comme sortants. |
 | [`palier15-ict20-note-de-conception.md`](palier15-ict20-note-de-conception.md) | Palier 15 « Lentilles et représentations » : les 27 carnets du palier en 4 tranches (T1 substrat livrée, T2 observateur, T3 lentilles — attend #24452, T4 inoculation), argument de chaîne de lecture, et l'addendum T1 (ré-exécution ICT-22, `_quarto.yml`, liens croisés hors série). Issue [#20298](https://github.com/jsboige/CoursIA/issues/20298). |
 | [`queue-hors-strates-note-de-conception.md`](queue-hors-strates-note-de-conception.md) | Note de conception de la **queue « hors strates »** de la série ICT : destination de chacun des 8 carnets hors strates (40a/40b/47/47b/48-Onset/48-Wolfram/49/50) et clôture des trois options ouvertes (47b, 40b, 48-Onset). Note seule, mouvement différé. Issue [#20298](https://github.com/jsboige/CoursIA/issues/20298). |
