@@ -406,7 +406,7 @@
       "target": "../../../GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "surface": "notebook",
       "target": "../decision_theory_lean/Discount.lean"
     },

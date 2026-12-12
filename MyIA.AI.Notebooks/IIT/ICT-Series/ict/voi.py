@@ -9,8 +9,8 @@ observer avant d'agir.
 
 | Notebook                                       | Moteur    | Calcul                |
 |------------------------------------------------|-----------|-----------------------|
-| ``DecInfer/DecInfer-05-Value-Information.ipynb``| Infer.NET | bayesien deterministe |
-| ``PyMC/DecPyMC-05-Value-Information.ipynb``     | PyMC      | bayesien + MCMC       |
+| ``DecInfer/DecInfer-05-Value-Information-CSharp.ipynb``| Infer.NET | bayesien deterministe |
+| ``PyMC/DecPyMC-05-Value-Information-Python.ipynb``     | PyMC      | bayesien + MCMC       |
 | ``Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb`` | PyMC   | bayesien applique     |
 
 **Tranche 1/3 (cette PR) — interface analytique commune NumPy.** Ce module
