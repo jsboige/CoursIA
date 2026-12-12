@@ -1531,7 +1531,7 @@ def self_test(cwd=None):
         print("SKIP #14513 replay: c4b99a3ec4/c109cf4eb not in this clone")
     else:
         nb_path = ("MyIA.AI.Notebooks/GenAI/PostTraining/"
-                   "PT_11c_grpo_qwen17_rlvr.ipynb")
+                   "PT_11c_rlvr_model_scale.ipynb")
         base_nb = read_notebook_at(c4b99a3ec4, nb_path, cwd=cwd)
         head_nb = read_notebook_at(c109cf4eb, nb_path, cwd=cwd)
         b_meta = [loc for loc, _ in scan(base_nb)["MACHINE_PATH"]
