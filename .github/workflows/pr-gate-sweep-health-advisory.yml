@@ -247,20 +247,33 @@ jobs:
 
       - name: Aggregate probe verdicts (a red probe must not silence the other)
         if: always()
+        env:
+          # #30633 : le check NEUTRE est poste par `gh api` -- SANS jeton
+          # dans l'environnement du step, `gh` refuse d'ecrire et le signal
+          # n'est pas publie ("check neutre non publie", run 48921599785 du
+          # 12/12). Le jeton doit porter `checks: write` (deja declare au
+          # niveau du workflow).
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           # Les deux sondes portent continue-on-error : elles s'executent toutes
-          # les deux quelle que soit la couleur de l'autre, et CE step porte le
-          # rouge agrage. Un echec de sonde n'est donc jamais avalé, et aucune
-          # sonde n'est skippée par l'echec de l'autre (dispatch ai-01
+          # les deux quelle que soit la couleur de l'autre, et CE step porte
+          # le verdict agrégé. Un echec de sonde n'est donc jamais avalé, et
+          # aucune sonde n'est skippée par l'echec de l'autre (dispatch ai-01
           # 2026-09-10 : "les exécuter toutes deux puis agréger rc rouge").
+          # #30633 : depuis le 12/12, CE step ne porte plus le ROUGE -- il
+          # nomme le verdict (avertissement) et le signal part en check-run
+          # NEUTRE. Les `::error::` d'origine Passaient au `::warning::` :
+          # la meme condition est deja signalee en erreur par la SONDE
+          # elle-meme (dans son propre log), et l'agregateur ne doit pas
+          # la re-signaler en rouge une seconde fois.
           rc=0
           if [ "${{ steps.cadence.outcome }}" = "failure" ]; then
-            echo "::error::[sweep-health] served-cadence probe RED -- details in its step log above (#15332)"
+            echo "::warning::[sweep-health] served-cadence probe RED -- details in its step log above (#15332)"
             rc=1
           fi
           if [ "${{ steps.sweep_age.outcome }}" = "failure" ]; then
-            echo "::error::[sweep-health] sweep-age probe RED -- details in its step log above (#11860 / #12588)"
+            echo "::warning::[sweep-health] sweep-age probe RED -- details in its step log above (#11860 / #12588)"
             rc=1
           fi
           if [ "$rc" -eq 0 ]; then
@@ -271,12 +284,29 @@ jobs:
           # advisory ne peint pas le commit de main en rouge. Le signal part
           # en check-run NEUTRE : le verdict reste lisible sur la page du
           # commit, le statut combine ne bouge pas.
+          #
+          # 2026-12-12 (#30633, run 48921599785) : le `{ ... } | python3 ...`
+          # d'origine tuait le step DEUX FOIS. (a) le groupe s'achevait sur
+          # un `[ ... ] && echo` dont le predicat est FAUX quand la sonde
+          # opposee est verte : le groupe rendait 1, `pipefail` le
+          # propageait, et le shell du runner (`bash -e`) tuait le step
+          # AVANT le `exit 0` -- le job concluait `failure` et le commit
+          # de main restait ROUGE ; (b) le pipeline ne portait aucun jeton,
+          # donc `gh` refusait d'ecrire le check neutre.
+          # Les deux sont corriges : le rapport part dans un fichier (plus de
+          # pipeline), les predicats sont des `if` (un `if` non pris rend 0),
+          # et la publication ne peut pas faire echouer le step.
           {
             echo "PR gate sweep health advisory : au moins une sonde rouge."
-            [ "${{ steps.cadence.outcome }}" = "failure" ] && \
+            if [ "${{ steps.cadence.outcome }}" = "failure" ]; then
               echo "- served-cadence probe RED -- details in its step log (#15332)"
-            [ "${{ steps.sweep_age.outcome }}" = "failure" ] && \
+            fi
+            if [ "${{ steps.sweep_age.outcome }}" = "failure" ]; then
               echo "- sweep-age probe RED -- details in its step log (#11860 / #12588)"
-          } | python3 scripts/ci/publish_neutral_advisory.py \
-            --name "PR gate sweep health advisory (signal)"
+            fi
+          } > sweep-health-report.txt
+          cat sweep-health-report.txt
+          python3 scripts/ci/publish_neutral_advisory.py \
+            --name "PR gate sweep health advisory (signal)" \
+            < sweep-health-report.txt || true
           exit 0
