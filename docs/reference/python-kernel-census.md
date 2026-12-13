@@ -54,7 +54,7 @@ Le carnet `Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` en est l'exemple m
 sorti du compte A le 2026-12-13 (kernel `acestep`), son runtime est toujours **3.10.20**.
 
 Autrement dit : **la série A ne peut pas servir de jauge de convergence tant que le prédicat
-A n'est pas comparé au prédicat B.** C'est la décision D6 (§ 8).
+A n'est pas comparé au prédicat B.** C'est l'objet de la décision D6, tranchée (§ 8).
 
 ### 1.2 Deux carnets sans version déclarée
 
@@ -301,6 +301,11 @@ Candidats déterministes CPU, sans barrière extérieure détectée à la lectur
 (`scripts/notebook_tools/twin_pairs.d/`) ; ré-exécuter le seul côté Python ferait **rougeir**
 `check_twin_parity.py`. Une fournée honnête ré-exécute **les deux côtés** de chaque paire.
 
+**État de la fournée au 13/12 : première tranche livrée.** `GameTheory-11c` (côté Python et côté
+C#) et `GALOIS-01` ont été ré-exécutés sous le canon 3.13 sans écart numérique ; la paire
+`GameTheory-11c` est attestée (`audit_kind: measured`). `GROTH-07` reste hors de cette lane :
+une PR est ouverte sur la paire par une autre lane.
+
 **Précondition — installabilité dans le canon 3.13 : MESURÉE le 13/12.** Le canon est l'env conda
 `coursia-canonical` (kernel `python3` → `~/.conda/envs/coursia-canonical/python.exe`),
 **Python 3.13.16**, avec `numpy 2.5.2`, `scipy 1.18.1`, `matplotlib 3.10.3`, `sympy 1.14.0`,
@@ -312,39 +317,40 @@ kernel `python3` du canon) s'applique. Restent non mesurés : `transformers` (pi
 
 ---
 
-## 8. Décisions demandées (une lettre par ligne suffit)
+## 8. Décisions retenues (13/12)
 
-Les décisions D1 à D4 du dossier du 28/11 restent ouvertes ; le 13/12 en ajoute deux. Elles sont
-portées au registre `ASK-USER` du dashboard `global` (une lane, une entrée) — c'est là qu'elles
-doivent vivre, pas dans un fil d'issue.
+Les sept décisions sont **tranchées**. Leur arbitrage ne demande rien au mainteneur : c'est un
+choix de prédicat de mesure, de forme de note ou d'ordre de file. Le coordinateur (`myia-ai-01`)
+a arbitré **D6** le 13/12 ; il a renvoyé **D1 à D5 et D7** à la lane, qui tranche par sa
+recommandation. La phrase d'arbitrage est écrite sur l'issue #23384.
 
-- **D1 — les 95 carnets QC Cloud.** (a) les sortir du périmètre de convergence tant que l'image
-  QC Cloud n'est pas en 3.13 ; (b) les garder dans le compte comme « attente de l'image QC
-  Cloud » ; (c) ouvrir un chantier d'exécution via QC Cloud. *Recommandation : (a).*
-- **D2 — le témoin et la sonde.** (a) canon non applicable : ils attestent un autre runtime ;
-  (b) les ré-exécuter sous le canon. *Recommandation : (a).*
-- **D3 — `RLPT-00e` (3.14.3).** (a) le tenir pour au-dessus du canon, rien à faire ; (b) le
-  ré-exécuter en 3.13. *Recommandation : (a).*
-- **D4 — les 15 carnets GenAI hors QC.** (a) chaque pile garde son canon : après une
-  ré-exécution réelle dans sa pile, le carnet prend un kernelspec nommé et sort du compte A ;
-  (b) les laisser dans le compte ; (c) une fournée par pile dès que la pile s'installe en 3.13
-  sans faire descendre de bibliothèque. *Recommandation : (c) pour les piles qui passent la
-  mesure, (a) pour les autres.*
-- **D5 — le hors canon par construction (6 carnets, § 5).** (a) les sortir du compte de
-  convergence et l'écrire dans le corps de l'issue (numpy 1.x, `pyphi`, 3.14, témoin, sonde) ;
-  (b) les garder dans le compte et rouvrir la question à chaque passage. *Recommandation : (a).*
-  Sans (a), le compte reste un compte de **dette** et surestime le travail restant.
-- **D6 — le prédicat de mesure (nouveau, § 1.1).** (a) le prédicat de référence devient le
-  **runtime réel** (prédicat B, 170 carnets), le prédicat A étant démontré **aveugle** sur 49
-  carnets et **faux positif** sur la série (déclarations de noyau véridique) ; (b) garder A comme
-  prédicat unique, et accepter que la série se trompe à la baisse ; (c) publier les deux séries
-  côte à côte, avec A comme historique et B comme jauge de dette. *Recommandation : (c) puis
-  (a)* — la série historique reste lisible, et la jauge de travail est honnête.
-- **D7 — les 50 carnets à kernel nommé ou absent (nouveau, § 1.1).** (a) les compter dans le plan de
-  convergence (ils sont hors canon, kernel ou pas) ; (b) les déclarer hors périmètre parce que
-  leur kernel est nommé (un kernel nommé est une déclaration d'intention, pas une preuve
-  d'exécution au canon). *Recommandation : (a)*, en distinguant les 10 `pyphi` (hors canon par
-  construction, § 5) des 40 autres.
+| Décision | Retenue | Arbitre par |
+|---|---|---|
+| **D1** — les 95 carnets QC Cloud | **(a)** hors périmètre de convergence tant que l'image QC Cloud n'est pas en 3.13 | lane |
+| **D2** — le témoin et la sonde | **(a)** canon non applicable : ils attestent un autre runtime | lane |
+| **D3** — `RLPT-00e` (3.14.3) | **(a)** au-dessus du canon, rien à faire | lane |
+| **D4** — les 15 carnets GenAI hors QC | **(c)** une fournée par pile dès que la pile s'installe en 3.13 sans faire descendre de bibliothèque, puis **(a)** pour les piles qui ne passent pas la mesure | lane |
+| **D5** — le hors canon par construction (§ 5) | **(a)** sortis du compte de convergence et inscrits dans le corps de l'issue | lane |
+| **D6** — le prédicat de mesure | **(c)** puis **(a)** : les deux séries publiées côte à côte, A en historique, B en jauge de dette ; la convergence se mesure sur B | coordinateur |
+| **D7** — les 50 carnets à kernel nommé ou absent | **(a)** : ils entrent dans le plan de convergence, en distinguant les `pyphi` (hors canon par construction, § 5) des autres | lane |
+
+**D6 — le prédicat de mesure.** Le prédicat A reste lisible comme **série historique** (son
+prédicat est écrit, donc reproductible) ; le prédicat B (runtime réel) devient la **jauge de
+dette** et **c'est sur B que la convergence se mesure**. Motif : A est démontré **aveugle** sur 50
+carnets (§ 1.1) et **faux positif** sur sa propre série — la campagne de noyau véridique
+(#31871, #31897) fait baisser A sans aucune convergence de runtime, `Audio-02-09` en est
+l'exemple mesuré. Un registre qui ment sur sa tendance est pire qu'un registre qui change de
+méthode.
+
+**D1 et D7 — le périmètre de convergence.** D1 sort la famille QC Cloud du périmètre tant que
+son image n'est pas en 3.13 ; D7 y fait entrer les carnets à kernel nommé, qui sont hors canon
+au même titre que les autres. Un kernel nommé est une **déclaration d'intention**, pas une preuve
+d'exécution au canon : il ne fonde pas une exclusion.
+
+**D5 — le hors canon par construction.** Ces carnets sortent du **compte de convergence** et sont
+inscrits dans le corps de l'issue. Sans cela, le compte reste un compte de **dette** et
+surestime le travail restant : converger le noyau y produirait une régression, pas une
+convergence.
 
 ---
 
