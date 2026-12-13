@@ -37,7 +37,8 @@ Usage (two modes):
         CI already drops every rename status via ``--diff-filter=AM``, so
         neither rename arm fires there.
 
-Exit code 1 iff at least one violation is reported. Vendored / external
+Exit code 1 iff at least one violation is reported; exit code 2 if the
+Git comparison in --base mode cannot be read. Vendored / external
 subtrees (see EXCLUDE_MARKERS) are out of scope in both modes.
 
 # ``.ipynb`` rationale (#19475): the ratchet hook filters on
@@ -66,6 +67,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import re
 import subprocess
 import sys
@@ -161,15 +163,27 @@ def scan_source(src: str) -> list[tuple[int, str]]:
     return findings
 
 
-def git_out(*args: str) -> str | None:
+def git_run(*args: str) -> subprocess.CompletedProcess[bytes] | None:
+    """Run Git without text conversion, preserving path bytes and status."""
     try:
-        proc = subprocess.run(
-            ["git", *args], cwd=REPO_ROOT, capture_output=True,
-            encoding="utf-8", errors="replace", check=False,
+        return subprocess.run(
+            ["git", *args], cwd=REPO_ROOT, capture_output=True, check=False,
         )
     except OSError:
         return None
-    return proc.stdout if proc.returncode == 0 else None
+
+
+def git_out_bytes(*args: str) -> bytes | None:
+    proc = git_run(*args)
+    return proc.stdout if proc is not None and proc.returncode == 0 else None
+
+
+def git_out(*args: str) -> str | None:
+    out = git_out_bytes(*args)
+    if out is None:
+        return None
+    # Match subprocess text mode's UTF-8 replacement and universal newlines.
+    return io.TextIOWrapper(io.BytesIO(out), encoding="utf-8", errors="replace").read()
 
 
 def scan_ipynb(path: str) -> list[tuple[int, int, str]]:
@@ -205,19 +219,28 @@ def scan_ipynb(path: str) -> list[tuple[int, int, str]]:
     return findings
 
 
-def changed_python_files(base: str) -> list[str]:
+def changed_python_files(base: str) -> list[str] | None:
     """Files changed between merge-base(base, HEAD) and HEAD
     (paths for .py and .ipynb; other extensions are ignored)."""
-    mb = git_out("merge-base", base, "HEAD")
-    if mb is None:
-        # No common ancestor (orphan branch): fall back to base tip.
+    merge_base = git_run("merge-base", base, "HEAD")
+    if merge_base is None:
+        return None
+    if merge_base.returncode == 1:
+        # Older Git also returns 1 for a missing parent. Only compare tips
+        # when both histories can actually be traversed.
+        if git_out_bytes("rev-list", "--quiet", base, "HEAD", "--") is None:
+            return None
         mb = base
-    out = git_out("diff", "--name-only", "--diff-filter=AM", mb.strip(), "HEAD")
+    elif merge_base.returncode == 0:
+        mb = merge_base.stdout.decode("utf-8", errors="replace")
+    else:
+        return None
+    out = git_out_bytes("diff", "--name-only", "-z", "--diff-filter=AM", mb.strip(), "HEAD", "--")
     if out is None:
-        return []
-    keep = (".py", ".ipynb")
-    return [l.strip() for l in out.splitlines()
-            if l.strip().endswith(keep) and not excluded(l.strip())]
+        return None
+    paths = (os.fsdecode(path) for path in out.split(b"\0") if path)
+    return [path for path in paths
+            if path.endswith((".py", ".ipynb")) and not excluded(path)]
 
 
 def staged_pure_renames() -> set[str]:
@@ -258,6 +281,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.base:
         targets = changed_python_files(args.base)
+        if targets is None:
+            print(f"subprocess-encoding ratchet: cannot read Git comparison for {args.base!r}",
+                  file=sys.stderr)
+            return 2
         inherited: dict[str, set[str]] = {}
     else:
         renames = git_index_renames.staged_renames_with_old()
@@ -283,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     py_count = 0
     ipynb_count = 0
     for f in targets:
-        path = Path(f)
+        path = REPO_ROOT / f if args.base else Path(f)
         if not path.is_file():
             continue
         try:
@@ -293,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
         old_sites = inherited.get(f, set())
         if f.endswith(".ipynb"):
             ipynb_count += 1
-            for cell_idx, line, snippet in scan_ipynb(f):
+            for cell_idx, line, snippet in scan_ipynb(str(path)):
                 if snippet in old_sites:
                     continue  # inherited from the rename source (#24066)
                 violations += 1

@@ -82,6 +82,11 @@ from . import replace_sorry_policy
 # (sans agent_framework, sans Lean 4, sans réseau).
 from . import compile_policy
 
+# Décisions pures de l'organe de vérification de build après édition
+# (#26364, tranche T7). Même contrat : stdlib-only, sans import relatif,
+# donc chargeable par chemin de fichier sur un runner nu.
+from . import build_check_policy
+
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
 
@@ -1537,12 +1542,11 @@ class TacticTools:
         Capped at the first 4 errors and the first 60 chars of each message so
         cosmetic noise (hint positions, timings) cannot mask a repeat. Returns
         None for an empty list — no errors, no signature.
+
+        La décision pure vit dans ``build_check_policy`` (#26364, tranche T7) ;
+        l'organe garde le compteur de série, qui est un état de session.
         """
-        if not errors:
-            return None
-        return tuple(
-            (e.get("line"), str(e.get("message", ""))[:60]) for e in errors[:4]
-        )
+        return build_check_policy.error_signature(errors)
 
     def _bump_error_signature_streak(self, errors: list) -> int:
         """Track consecutive build fails carrying the same normalized signature.
@@ -1555,11 +1559,11 @@ class TacticTools:
         sig = self._error_signature(errors)
         if sig is None:
             return self._same_error_signature_streak
-        if sig == self._last_error_signature:
-            self._same_error_signature_streak += 1
-        else:
-            self._last_error_signature = sig
-            self._same_error_signature_streak = 1
+        (self._last_error_signature,
+         self._same_error_signature_streak) = (
+            build_check_policy.next_signature_streak(
+                self._last_error_signature, self._same_error_signature_streak,
+                sig))
         return self._same_error_signature_streak
 
     def _error_signature_loop_error(self, errors: list) -> Optional[Dict]:
@@ -1568,23 +1572,13 @@ class TacticTools:
         Mirrors the BUILD_FAIL_STORM wording: a hard error directing the agent
         to stop editing this target and change strategy, since distinct edits
         keep hitting the same compile error.
+
+        La FORME du verdict est décidée par ``build_check_policy``
+        (#26364, tranche T7) ; l'organe garde le compteur de série.
         """
-        if not errors or self._same_error_signature_streak < self._error_signature_threshold:
-            return None
-        first = errors[0]
-        return {
-            "error": (
-                f"LOOP_DETECTED: {self._same_error_signature_streak} consecutive "
-                f"build failures with the SAME compile error signature "
-                f"(line {first.get('line')}: {str(first.get('message', ''))[:60]}). "
-                f"Different edits keep hitting this same error — editing further "
-                f"is the same pathology. CHANGE STRATEGY: decompose elsewhere, "
-                f"use an alternative lemma, or submit your best tactic and yield."
-            ),
-            "reverted": True,
-            "errors": errors[:8],
-            "loop_detected": True,
-        }
+        return build_check_policy.loop_detected_payload(
+            self._same_error_signature_streak, self._error_signature_threshold,
+            errors)
 
     def _build_fail_storm_guard(self, tool_name: str) -> Optional[str]:
         """Intra-turn entry-guard: stop editing once the fail streak hits the cap.
@@ -1647,6 +1641,11 @@ class TacticTools:
         the LOST_PROGRESS veto, which restores the last build-verified
         content instead and snapshots both the rejected edit and, when it
         differs, the entry state (``entry_state_path``).
+
+        La décision (quels diagnostics sont fatals, quel contenu restaurer,
+        quels instantanés prendre, quelle FORME du verdict rendre) vit dans
+        ``build_check_policy`` ; cette méthode MESURE l'état du monde puis
+        APPLIQUE la décision (#26364, tranche T7).
         """
         try:
             from .verifier import get_verifier
@@ -1674,11 +1673,7 @@ class TacticTools:
             # for stagnation purposes — count it so the workflow / intra-turn
             # guards see the streak (otherwise 14 invisible fails burned 1352s).
             self._bump_compile_fail()
-            return {
-                "error": f"Verifier crashed during {operation} build-check: {e}. Reverted.",
-                "reverted": True,
-                "errors": [],
-            }
+            return build_check_policy.verifier_crash_payload(operation, e)
 
         if result.get("success"):
             # P1 fix + #1500: track delta0 even on clean build success from
@@ -1706,26 +1701,12 @@ class TacticTools:
         # Check if the ONLY errors are sorry-related (not syntax errors)
         # When sorry exists in a file, lake build always fails — but the
         # replacement might still be valid if no new syntax errors were introduced.
-        raw_output = result.get("raw_output", "") or result.get("errors", "")
-        non_sorry_errors = []
-        skip_patterns = [
-            "declaration uses `sorry`",
-            "uses `sorry`",
-            "Some required targets logged failures",
-            "Lean exited with code 1",
-            "error: build failed",
-            "compiled configuration is invalid",
-        ]
-        for err in _parse_lean_errors(raw_output):  # #6790: authoritative parser
-            msg = err["message"]
-            if any(skip in msg for skip in skip_patterns):
-                continue
-            if "unsolved goals" in msg:
-                continue
-            non_sorry_errors.append({"line": err["line"], "message": msg})
+        raw_output = build_check_policy.raw_output_of(result)
+        fatal_errors = build_check_policy.non_sorry_errors(
+            _parse_lean_errors(raw_output))  # #6790: authoritative parser
 
         # If only sorry-related errors, accept the replacement (don't revert)
-        if not non_sorry_errors:
+        if not fatal_errors:
             # P1 fix + #1500: track delta0 on sorry-only build success from
             # file_replace, build-aware (see the success-path note above).
             _content = Path(self._filepath).read_text(encoding="utf-8")
@@ -1750,65 +1731,41 @@ class TacticTools:
         current_content = Path(self._filepath).read_text(encoding="utf-8")
         current_sorry_count = count_real_sorries(current_content)
         original_sorry_count = count_real_sorries(original_content)
-        if current_sorry_count < original_sorry_count and non_sorry_errors:
+        if build_check_policy.is_lost_progress_veto(
+                current_sorry_count, original_sorry_count, fatal_errors):
             preserved_path = self._preserve_lost_progress(current_content)
-            if self._last_build_ok_content is not None:
-                restore_content = self._last_build_ok_content
-                restored_from = "last_build_ok"
-            else:
-                restore_content = original_content
-                restored_from = "entry_state"
-            Path(self._filepath).write_text(restore_content, encoding="utf-8")
+            plan = build_check_policy.restore_plan(
+                original_content, self._last_build_ok_content)
+            Path(self._filepath).write_text(plan.restore_content, encoding="utf-8")
             # The entry state is not always the verified content: an edit
             # accepted with build_check=False since the last verified build
             # leaves unverified lines on disk. Restoring the verified content
             # drops them, so keep them retrievable too (review 6213767495).
             entry_state_path: Optional[Path] = None
-            if original_content != restore_content:
+            if plan.snapshot_entry_state:
                 entry_state_path = self._preserve_lost_progress(
                     original_content, suffix=".entry_state")
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="lost_progress_veto",
-                    content=(f"LOST_PROGRESS VETO: sorry {original_sorry_count}->"
-                             f"{current_sorry_count} but {len(non_sorry_errors)} "
-                             f"non-sorry errors. Progress preserved at "
-                             f"{preserved_path}; file restored to {restored_from}."
-                             + (f" Unverified entry state preserved at "
-                                f"{entry_state_path}."
-                                if entry_state_path is not None else "")),
+                    content=build_check_policy.veto_trace_content(
+                        original_sorry_count, current_sorry_count,
+                        len(fatal_errors), preserved_path, plan.restored_from,
+                        entry_state_path),
                     duration_s=0.01,
-                    tool_result=str(non_sorry_errors[:3]),
+                    tool_result=str(fatal_errors[:3]),
                 )
             # #1453 forensic (cycle-98): the veto preserves progress but the
             # edit's build STILL failed -- count it for streak parity with
             # compile() (which increments on every fail regardless of sorry
             # progress), so the storm guard sees repeated vetoes too.
             self._bump_compile_fail()
-            veto_result = {
-                "error": (
-                    f"BUILD has {len(non_sorry_errors)} non-sorry errors, but sorry "
-                    f"count decreased {original_sorry_count}->{current_sorry_count}. "
-                    f"The file is back to its last compiling state "
-                    f"({restored_from}); your progress is saved at {preserved_path}."
-                    + (f" The unverified content this edit started from is "
-                       f"saved at {entry_state_path}."
-                       if entry_state_path is not None else "")
-                    + " Re-apply it in smaller steps that keep the build green."
-                ),
-                "reverted": True,
-                "restored_from": restored_from,
-                "sorry_progress": True,
-                "preserved_path": str(preserved_path),
-                "errors": non_sorry_errors[:8],
-            }
-            if entry_state_path is not None:
-                veto_result["entry_state_path"] = str(entry_state_path)
-            return veto_result
+            return build_check_policy.veto_payload(
+                original_sorry_count, current_sorry_count, fatal_errors,
+                plan.restored_from, preserved_path, entry_state_path)
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
-        raw_output = result.get("raw_output", "") or result.get("errors", "")
         errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
         # #1453 forensic (cycle-98): the dominant-path gap — this is the branch
         # that fired 14x invisibly on Voting L338. Bump the streak so the
@@ -1826,8 +1783,8 @@ class TacticTools:
             if self._trace:
                 self._trace.log(
                     agent="TacticTools", role="error_signature_loop",
-                    content=(f"LOOP_DETECTED: same compile error signature "
-                             f"{self._same_error_signature_streak}x after {operation}."),
+                    content=build_check_policy.loop_trace_content(
+                        self._same_error_signature_streak, operation),
                     duration_s=0.01,
                     tool_result=raw_output[:300],
                 )
@@ -1836,21 +1793,14 @@ class TacticTools:
         if self._trace:
             self._trace.log(
                 agent="TacticTools", role="build_check",
-                content=f"BUILD-FAIL after {operation}: {len(errors)} errors. Reverted.",
+                content=build_check_policy.build_fail_trace_content(
+                    operation, len(errors)),
                 duration_s=0.01,
                 tool_result=raw_output[:300],
             )
 
-        return {
-            "error": (
-                f"BUILD FAILED after {operation}: {len(errors)} compile errors. "
-                f"File reverted to previous state. Fix the tactic and try again."
-            ),
-            "reverted": True,
-            "errors": errors[:8],
-            "raw_output_preview": raw_output[:400],
-        }
-
+        return build_check_policy.build_failed_payload(
+            operation, errors, raw_output)
     def file_replace_lines(self, start: int, end: int, new_content: str,
                            build_check: bool = True,
                            allow_structural: bool = False) -> str:

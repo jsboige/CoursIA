@@ -38,6 +38,10 @@ Pinent le contrat de sûreté (issues #14195 + #14509 acceptance) :
    trouvé au dry-run inaugural).
 10. `WorktreeStatus.decision` = `SKIP_CURRENT` pour le worktree depuis
     lequel le script est lancé.
+11. #30980 : un `git worktree remove` en echec qui DESENREGISTRE le chemin
+    laisse un dossier sur disque que la passe suivante ne peut plus
+    enumerer : l'organe le signale `ORPHAN` (et repete la ligne tant que le
+    dossier existe), sans jamais le supprimer.
 
 Tests d'intégration end-to-end (subprocess réel) :
 - dry-run sur un worktree `main` ne tente jamais `worktree remove`.
@@ -5563,3 +5567,275 @@ class TestDiagnoseStatusCarriedFields:
         assert s.pr_state == "MERGED"
         assert s.pr_number == _MERGED_PR["number"]
         assert s.ignored_cache == ["cache.bin"]
+
+# ---------------------------------------------------------------------------
+# #30980 -- le retrait en echec qui desenregistre le worktree
+# ---------------------------------------------------------------------------
+
+
+class TestOrphanAfterFailedRemoval:
+    """#30980 : un `git worktree remove` en echec peut DESENREGISTRE le
+    chemin sans vider le dossier.
+
+    Mesure de l'issue : le dossier existe encore (16 070 fichiers, ~951 Mio)
+    et il n'apparait plus dans `git worktree list`. La ligne `FAILED` se
+    lit « encore en place, a retenter » -- alors que la passe suivante ne
+    peut plus l'enumerer. Le dossier reste sur disque et plus rien ne le
+    signale.
+
+    La simulation : git retire l'enregistrement administratif AVANT de vider
+    le dossier ; quand le vidage echoue (un processus tiers tient un chemin
+    ouvert dedans), l'enregistrement est deja parti. On reproduit cet etat
+    FINAL en retirant l'enregistrement administratif du worktree et en
+    faisant echouer le retrait. C'est le postcondition que l'organe doit
+    savoir lire -- pas la mecanique interne de git, qui n'est pas le sujet.
+    """
+
+    # Le registre de la ferme, dans l'etat ou git le laisse apres un
+    # retrait qui desenregistre le chemin : la passe suivante ne le porte
+    # plus. C'est le faux `list_worktrees` qui le reproduit.
+    _enregistre = True
+
+    def _statut(self, wt: Path) -> pmw.WorktreeStatus:
+        """Le verdict REMOVE du worktree temoin."""
+        return pmw.WorktreeStatus(
+            path=str(wt),
+            branch="feature/e2e",
+            is_current=False,
+            pr_state="MERGED",
+            pr_number=424242,
+            pr_url="https://example/pr/424242",
+            ahead_count=0,
+            has_source_dirty=False,
+            untracked_paths=[],
+            decision="REMOVE",
+            refusal_reason=None,
+        )
+
+    def _desenregistrer(self, wt: Path) -> None:
+        """Retire l'enregistrement administratif du worktree (comme git).
+
+        L'enregistrement administratif est le `gitdir` du worktree lie
+        (`<repo>/.git/worktrees/<nom>`). Le retirer -- c'est ce que git
+        fait quand il vide le dossier -- suffit : `git worktree list` ne
+        porte plus le chemin, et le dossier reste sur disque.
+        """
+        if not wt.exists():
+            return  # le dossier est deja parti : rien a desenregistrer
+        admin = Path(_git_ok(
+            str(wt), "rev-parse", "--absolute-git-dir").stdout.strip())
+        shutil.rmtree(str(admin), ignore_errors=True)
+        # Le registre ne porte plus le chemin, desormais.
+        self._enregistre = False
+
+    def _passe(self, tmp_path, monkeypatch, super_repo, wt, retirer,
+               appliquer=True, json_=False):
+        """Une passe de l'organe sur la ferme temoin.
+
+        `retirer` joue le role de git (le faux `apply_removal`) : c'est lui
+        qui repond au geste de retrait.
+        """
+        monkeypatch.setattr(pmw, "_SCAN_ROOT_OVERRIDE", None)
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(
+            pmw, "list_worktrees",
+            lambda: ([] if not self._enregistre else
+                     [{"path": str(wt), "branch": "feature/e2e"}]))
+        monkeypatch.setattr(pmw, "probe_gh_availability", lambda: None)
+        monkeypatch.setattr(
+            pmw, "get_pr_resolution",
+            lambda: pmw.PrResolution(cache_path=None))
+        monkeypatch.setattr(pmw, "clean_tolerated_artifacts", lambda s: [])
+        monkeypatch.setattr(
+            pmw, "diagnose_worktree",
+            lambda path, cur, **kw: self._statut(wt))
+        monkeypatch.setattr(pmw, "apply_removal", retirer)
+        argv = ["prune_merged_worktrees.py", "--path", str(super_repo)]
+        if appliquer:
+            argv.append("--apply")
+        if json_:
+            argv.append("--json")
+        monkeypatch.setattr(sys, "argv", argv)
+        return pmw.main()
+
+    def test_le_retrait_echoue_qui_desenregistre_est_signale_orphan(
+        self, tmp_path, monkeypatch, capsys,
+    ):
+        """Le retrait echoue ET le chemin n'est plus enregistre -> ORPHAN.
+
+        C'est le cas de l'issue : le dossier est sur disque, le registre ne
+        le porte plus, et la ligne FAILED seule dirait « encore en place ».
+        """
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            self._desenregistrer(wt)
+            return False, "fatal: unable to remove directory"
+
+        rc = self._passe(tmp_path, monkeypatch, super_repo, wt,
+                         retrait_echoue)
+        sortie = capsys.readouterr().out
+        lignes = [l for l in sortie.splitlines() if l.startswith("ORPHAN")]
+        assert len(lignes) == 1, (
+            "un retrait en echec qui desenregistre le chemin doit produire "
+            f"UNE ligne ORPHAN :\n{sortie}")
+        ligne = lignes[0]
+        assert str(wt) in ligne, ligne
+        assert "files=" in ligne and "bytes=" in ligne, ligne
+        assert "cause=" in ligne, ligne
+        # Le resume compte les orphelins.
+        assert "orphans=1" in sortie, sortie
+        # Le retrait a bien echoue : l'echec reste un echec (exit 2).
+        assert rc == 2, rc
+        # L'organe ne supprime RIEN : un dossier non enregistre n'est pas
+        # un worktree.
+        assert wt.is_dir(), "l'organe a supprime le dossier orphelin"
+        assert (wt / "feature.txt").is_file()
+
+    def test_l_etat_des_orphelins_est_conserve_sous_git(
+        self, tmp_path, monkeypatch, capsys,
+    ):
+        """L'etat des orphelins vit A COTE du depot, sous `.git/`."""
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            self._desenregistrer(wt)
+            return False, "fatal: unable to remove directory"
+
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue)
+        capsys.readouterr()
+        etat = super_repo / ".git" / pmw.ORPHAN_STATE_FILE
+        assert etat.is_file(), (
+            f"l'etat des orphelins doit etre conserve sous .git/ : {etat}")
+        data = json.loads(etat.read_text(encoding="utf-8"))
+        assert [o["path"] for o in data["orphans"]] == [str(wt)], data
+        assert data["orphans"][0]["files"] >= 1, data
+        assert data["orphans"][0]["cause"] == pmw.ORPHAN_CAUSE, data
+
+    def test_la_ligne_orphan_est_repetee_a_la_passe_suivante(
+        self, tmp_path, monkeypatch, capsys,
+    ):
+        """D'une passe a l'autre, la ligne est REPETEE.
+
+        Le chemin n'est plus enumerable par `git worktree list` : sans
+        l'etat conserve sous `.git/`, la passe suivante ne le reverrait
+        jamais et le dossier resterait muet.
+        """
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            self._desenregistrer(wt)
+            return False, "fatal: unable to remove directory"
+
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue)
+        capsys.readouterr()
+        listing = _git_ok(
+            str(super_repo), "worktree", "list", "--porcelain").stdout
+        assert str(wt) not in listing, (
+            "le registre ne doit plus porter le chemin : c'est la "
+            "precondition de la repetition")
+
+        # La passe suivante : meme en dry-run, l'orphelin est signale.
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue,
+                    appliquer=False)
+        sortie = capsys.readouterr().out
+        lignes = [l for l in sortie.splitlines() if l.startswith("ORPHAN")]
+        assert len(lignes) == 1, (
+            f"la ligne ORPHAN doit etre repetee tant que le dossier "
+            f"existe :\n{sortie}")
+        assert str(wt) in lignes[0], lignes[0]
+        assert "orphans=1" in sortie, sortie
+        assert wt.is_dir()
+
+    def test_un_retrait_echoue_qui_garde_l_enregistrement_reste_failed(
+        self, tmp_path, monkeypatch, capsys,
+    ):
+        """Le chemin ENCORE enregistre -> FAILED, comme avant.
+
+        Le cas n'est pas un orphelin : le registre porte encore le chemin,
+        la passe suivante le reenumerera, et rien n'est perdu.
+        """
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            return False, "fatal: unable to remove directory"
+
+        rc = self._passe(tmp_path, monkeypatch, super_repo, wt,
+                         retrait_echoue)
+        sortie = capsys.readouterr().out
+        assert "FAILED" in sortie, sortie
+        assert "ORPHAN" not in sortie, sortie
+        assert "orphans=" not in sortie, sortie
+        assert rc == 2, rc
+        assert not (super_repo / ".git" / pmw.ORPHAN_STATE_FILE).exists(), (
+            "un retrait qui garde l'enregistrement n'ecrit aucun etat")
+
+    def test_le_json_porte_les_orphelins(self, tmp_path, monkeypatch, capsys):
+        """Le rapport JSON nomme les orphelins et les compte."""
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            self._desenregistrer(wt)
+            return False, "fatal: unable to remove directory"
+
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue,
+                    json_=True)
+        out = json.loads(capsys.readouterr().out)
+        assert out["orphans_count"] == 1, out
+        assert out["orphans"][0]["path"] == str(wt), out["orphans"]
+        assert out["orphans"][0]["files"] >= 1, out["orphans"]
+        assert out["orphans"][0]["bytes"] >= 0, out["orphans"]
+        assert out["orphans"][0]["cause"] == pmw.ORPHAN_CAUSE, out["orphans"]
+        # L'entree de rapport du retrait nomme son orphelin.
+        assert out["apply_results"][0]["orphan"]["path"] == str(wt), out
+
+    def test_un_orphelin_dont_le_dossier_a_disparu_sort_de_l_etat(
+        self, tmp_path, monkeypatch, capsys,
+    ):
+        """Un dossier disparu n'est plus un orphelin : l'etat est vide.
+
+        L'etat est rafraichi par la passe --apply (le dry-run ne modifie
+        rien : il se contente de relire l'etat et de dire ce qui reste).
+        """
+        super_repo, wt = _make_repo_with_feature_worktree(tmp_path)
+
+        def retrait_echoue(s):
+            self._desenregistrer(wt)
+            return False, "fatal: unable to remove directory"
+
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue)
+        capsys.readouterr()
+        etat = super_repo / ".git" / pmw.ORPHAN_STATE_FILE
+        assert etat.is_file()
+        # Le dossier part (a la main -- l'organe ne le supprime pas).
+        shutil.rmtree(str(wt))
+        assert not wt.exists()
+        self._passe(tmp_path, monkeypatch, super_repo, wt, retrait_echoue)
+        sortie = capsys.readouterr().out
+        assert "ORPHAN" not in sortie, sortie
+        assert "orphans=" not in sortie, sortie
+        data = json.loads(etat.read_text(encoding="utf-8"))
+        assert data["orphans"] == [], data
+
+    def test_un_chemin_reenregistre_s_eteint(self, tmp_path, monkeypatch):
+        """Un chemin que la ferme porte ENCORE n'est plus un orphelin.
+
+        Un dossier desenregistre peut etre REENREGISTRE (l'operateur le
+        rajoute a la ferme). La ligne doit alors s'eteindre : le chemin
+        n'est plus un orphelin, c'est un worktree.
+        """
+        dossier = tmp_path / "wt"
+        dossier.mkdir()
+        (dossier / "f").write_text("x", encoding="utf-8")
+        entree = {"path": str(dossier), "files": 1, "bytes": 1,
+                  "cause": pmw.ORPHAN_CAUSE}
+        monkeypatch.setattr(
+            pmw, "load_orphan_state", lambda: {str(dossier): entree})
+        # La ferme porte encore le chemin -> pas d'orphelin.
+        assert pmw.collect_orphans([], [{"path": str(dossier)}]) == []
+        # La ferme ne le porte plus -> l'orphelin est la, et il est mesure.
+        orphelins = pmw.collect_orphans([], [])
+        assert len(orphelins) == 1, orphelins
+        assert orphelins[0]["path"] == str(dossier)
+        assert orphelins[0]["files"] == 1
+        assert orphelins[0]["bytes"] == 1

@@ -3,11 +3,11 @@
  "generated_at": "2026-10-25T16:12:39+00:00",
  "total_findings": 38,
  "notebooks": {
-  "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/fort-boyard-python.ipynb": {
+  "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python.ipynb": {
    "H1-DEEP": 1,
    "HINT-AS-HEADING": 3
   },
-  "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/fort-boyard-python_en.ipynb": {
+  "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python_en.ipynb": {
    "H1-DEEP": 1,
    "HINT-AS-HEADING": 3
   },

@@ -75,10 +75,39 @@ from typing import Sequence
 try:
     import k_trajectory_seed_landscape as seed_landscape
     import k_trajectory_seed_verdict as seed_verdict
+    import k_trajectory_wolfram_verdict as wolfram_decision
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import k_trajectory_seed_landscape as seed_landscape
     import k_trajectory_seed_verdict as seed_verdict
+    import k_trajectory_wolfram_verdict as wolfram_decision
+
+# #26364 (tranche T7) : la COUPE DE DECISION de la FAMILLE WOLFRAM sort
+# dans un module PUR (`scripts/ci/k_trajectory_wolfram_verdict.py`) : le
+# verdict par trajectoire, le verdict final cross-regles, le verdict par
+# classe et le verdict final cross-classes. L'organe garde la MESURE (numpy,
+# zlib, `ict.wolfram_step`), les COMMANDES et les ECRITURES ; il ne
+# decide plus.
+#
+# Ces quatre ALIAS gardent les noms historiques pour les consommateurs
+# existants (`from k_trajectory import wolfram_verdict`, cf.
+# `scripts/hashlife/tests/test_wolfram_mode.py`) : ce sont des POINTEURS
+# vers le module pur, pas une decision de l'organe.
+wolfram_verdict = wolfram_decision.verdict
+wolfram_cross_verdict = wolfram_decision.cross_verdict
+wolfram_class_verdict = wolfram_decision.class_verdict
+wolfram_4classes_cross_verdict = wolfram_decision.four_classes_cross_verdict
+
+#: Le plancher de mesure concluante de l'automate 1-D : sous n_cells = 512,
+#: la fenetre packee reste sous le plancher de cadrage zlib, toutes les
+#: regles rendent la meme constante et la classification ne mesure plus le
+#: contenu. RELU du module pur : l'organe ne redemande pas la valeur, il ne
+#: fait que la relire.
+WOLFRAM_MIN_N_CELLS = wolfram_decision.MIN_N_CELLS
+
+#: La table des classes canoniques de Wolframe (regle -> etiquette, nom).
+#: RELUE du module pur -- c'est elle qui decide de l'etiquette publiee.
+WOLFRAM_CLASS_MAP = wolfram_decision.CLASS_MAP
 
 
 # ---------------------------------------------------------------------------
@@ -676,121 +705,6 @@ def measure_wolfram_corpus(n_cells: int = 1024, n_steps: int | None = None, seed
     return all_results
 
 
-def wolfram_verdict(results: list[dict]) -> dict:
-    """Verdict cross-règles pour les trajectoires Wolframe, hors zone de saturation.
-
-    Le classement s'appuie sur la **fraction de compression** à la fenêtre max :
-
-        frac = K(t, W_last) / raw_packed_bytes
-
-    où raw_packed_bytes = n_steps * ceil(n_cells / 8) (métadonnée posée par
-    `measure_wolfram_trajectory`). Cette grandeur est insensible au plancher
-    de cadrage zlib (~11 octets par fenêtre : en-tête + bloc stocké), contrairement
-    au ratio brut K(W_last)/K(W_first) qui, pour un contenu incompressible,
-    vaut mécaniquement (c + 11/W_last) / (c + 11) avec c = ceil(n_cells/8) --
-    une constante de cadrage, pas un signal (mesuré : Rule 30 à n=1024 rend
-    ratio 0.922 = exactement cette arithmétique, K(W=1)/état = 139.00 = 128+11).
-
-    Zone de saturation : à n_cells = 64, chaque état packé ne porte que 8 octets,
-    sous le plancher de cadrage zlib ; Rule 30 et Rule 110 y mesurent identiques
-    à l'octet près (1026 -> 523 toutes les deux, cf. JSON n=64 historique).
-    Tout verdict de discrimination fabriqué à cette taille est un artefact.
-    Plancher documenté : n_cells >= 512 (64 octets d'état vs 11 de cadrage).
-
-    Classification à n_cells >= 512 (frac à W_last) :
-    - frac >= 0.98 : INCOMPRESSIBLE -- chaque fenêtre au plafond d'entropie.
-    - frac <= 0.70 : COMPRESSIBLE -- structure régulière trouvée par LZ.
-    - sinon : WEAK.
-    """
-    by_name: dict[str, list[dict]] = {}
-    for r in results:
-        by_name.setdefault(r["trajectory"], []).append(r)
-
-    verdicts = {}
-    for name, runs in by_name.items():
-        runs_sorted = sorted(runs, key=lambda r: r["n"])
-        if len(runs_sorted) < 2:
-            verdicts[name] = "INCONCLUSIVE (insufficient data points)"
-            continue
-        first_k = runs_sorted[0]["k_trajectory"]
-        last_k = runs_sorted[-1]["k_trajectory"]
-        ratio = last_k / first_k if first_k > 0 else float("inf")
-        n_cells = runs_sorted[0].get("n_cells")
-        raw = runs_sorted[0].get("raw_packed_bytes")
-
-        if not n_cells or not raw:
-            verdicts[name] = f"INCONCLUSIVE (metadonnees de cadrage absentes, ratio {ratio:.3f})"
-            continue
-        content_bytes = (n_cells + 7) // 8
-        if n_cells < 512:
-            verdicts[name] = (
-                f"WOLFRAM-SATURATED (n_cells={n_cells} : {content_bytes} octets/etat sous le "
-                f"plancher de cadrage zlib ~11 octets/fenetre ; Rule 30 et Rule 110 y sont "
-                f"identiques a l'octet pres, ratio {ratio:.3f} non concluant ; n_cells >= 512 requis)"
-            )
-            continue
-        frac = last_k / raw
-
-        if "R30" in name:
-            if frac >= 0.98:
-                verdicts[name] = (
-                    f"WOLFRAM-CHAOTIC-INCOMPRESSIBLE (frac {frac:.3f} >= 0.98 -- le chaos "
-                    "classe III porte une entropie proche du maximum : aucune fenetre ne "
-                    "compresse ; le collapse LZ observe sur la soupe 2-D ne transfere pas au 1-D)"
-                )
-            elif frac <= 0.70:
-                verdicts[name] = f"WOLFRAM-CHAOTIC-COMPRESSIBLE (frac {frac:.3f} <= 0.70 -- collapse LZ du chaos, discriminant soupe)"
-            else:
-                verdicts[name] = f"WOLFRAM-WEAK (frac {frac:.3f} in (0.70, 0.98))"
-        elif "R110" in name:
-            if frac <= 0.70:
-                verdicts[name] = (
-                    f"WOLFRAM-TURING-STRUCTURED-COMPRESSIBLE (frac {frac:.3f} <= 0.70 -- la "
-                    "structure emergente de Rule 110 (fond periodique + particules) est "
-                    "reguliere, donc LZ-compressible ; l'instrument mesure la regularite, "
-                    "pas la Turing-completude)"
-                )
-            elif frac >= 0.98:
-                verdicts[name] = f"WOLFRAM-TURING-INCOMPRESSIBLE (frac {frac:.3f} >= 0.98 -- auto-entretien LZ-confirme)"
-            else:
-                verdicts[name] = f"WOLFRAM-WEAK (frac {frac:.3f} in (0.70, 0.98))"
-        else:
-            verdicts[name] = f"INCONCLUSIVE (regle inconnue, frac {frac:.3f})"
-
-    return verdicts
-
-
-def wolfram_cross_verdict(wv: dict) -> str:
-    """Verdict final cross-règles Wolframe.
-
-    Hypothèse d'origine (transfert du discriminant soupe 2-D au 1-D) :
-    CONFIRMED = Rule 30 CHAOTIC-COMPRESSIBLE + Rule 110 TURING-INCOMPRESSIBLE.
-
-    Mesure à n_cells >= 512 (seed 33) : la discrimination entre les deux règles
-    est RÉELLE, mais la direction est INVERSÉE -- Rule 30 (chaos) incompressible,
-    Rule 110 (Turing-complet) compressible -- d'où REFUTED. Une mesure en zone
-    saturée (n_cells < 512) rend INCONCLUSIVE : l'instrument n'y voit que son
-    propre cadrage.
-    """
-    r30_keys = [n for n in wv if "R30" in n]
-    r110_keys = [n for n in wv if "R110" in n]
-    r30_compressible = any("CHAOTIC-COMPRESSIBLE" in wv[k] for k in r30_keys)
-    r110_incompressible = any("TURING-INCOMPRESSIBLE" in wv[k] for k in r110_keys)
-    r30_incompressible = any("CHAOTIC-INCOMPRESSIBLE" in wv[k] for k in r30_keys)
-    r110_compressible = any("STRUCTURED-COMPRESSIBLE" in wv[k] for k in r110_keys)
-    saturated = any("SATURATED" in wv[k] for k in r30_keys + r110_keys)
-
-    if saturated:
-        return "WOLFRAM-CROSS-DIMENSION-INCONCLUSIVE"
-    if r30_compressible and r110_incompressible:
-        return "WOLFRAM-CROSS-DIMENSION-CONFIRMED"
-    if r30_incompressible and r110_compressible:
-        return "WOLFRAM-CROSS-DIMENSION-REFUTED"
-    if r30_compressible or r110_incompressible:
-        return "WOLFRAM-CROSS-DIMENSION-PARTIAL"
-    return "WOLFRAM-CROSS-DIMENSION-INCONCLUSIVE"
-
-
 def cmd_wolfram(args: argparse.Namespace) -> int:
     """Mode wolfram : mesure K_trajectory sur automates 1-D Wolframe.
 
@@ -842,29 +756,14 @@ def cmd_wolfram(args: argparse.Namespace) -> int:
     return 0
 
 
-"""Extension pli 4 cross-classes pour k_trajectory.py -- a inserer apres wolfram_cross_verdict()."""
-
 # ---------------- Pli 4 : cross-classes 4 regles ----------------
 
 
-# Seuils partages avec wolfram_verdict()
-_FRAGILE = 0.7
-_ENTRENED = 0.95
-
-# Plancher de mesure concluante pour l'automate 1-D : sous n_cells = 512, la
-# fenetre packee reste sous le plancher de cadrage zlib, toutes les regles
-# rendent la meme constante et la classification ne mesure plus le contenu.
-# Mesure 2026-10-09 : a n_cells = 64, R30 et R110 rendent un ratio identique
-# de 0.510 (K(W=1) = 1026, K(W=64) = 523 = 512 + 11).
-WOLFRAM_MIN_N_CELLS = 512
-
-
-WOLFRAM_CLASS_MAP = {
-    0: ("I", "uniforme"),
-    4: ("II", "periodique"),
-    30: ("III", "chaotique"),
-    110: ("IV", "Turing-complet"),
-}
+# Les SEUILS de la classification (FRAGILE, ENTRENED) et la TABLE DES
+# CLASSES vivent dans le module PUR
+# `scripts/ci/k_trajectory_wolfram_verdict.py` : l'organe les RELIT
+# (WOLFRAM_MIN_N_CELLS, WOLFRAM_CLASS_MAP -- cf. le bloc de delegation
+# plus haut) et ne les redemande pas. La MESURE reste ici.
 
 
 def measure_wolfram_4classes(
@@ -896,153 +795,6 @@ def measure_wolfram_4classes(
             )
         )
     return all_results
-
-
-def wolfram_class_verdict(results: list[dict]) -> dict:
-    """Verdict par regle, calibre pour les 4 classes Wolframe.
-
-    Pour chaque regle, calcule le ratio K(t, W_last) / K(t, W_first) et
-    classifie en utilisant les conventions de WOLFRAM :
-
-    - WOLFRAM-COLLAPSED : ratio < _FRAGILE (LZ collapse : I/II attendu).
-    - WOLFRAM-WEAK-COLLAPSE : _FRAGILE <= ratio < _ENTRENED
-      (entropie partielle, III/IV attendu).
-    - WOLFRAM-ENTRENED : ratio >= _ENTRENED
-      (LZ ne collapse pas, entropie maximale).
-
-    Cas particuliers :
-    - Si rule in {0, 4} et verdict WOLFRAM-ENTRENED : VERDICT-REFUTED
-      (les classes I/II doivent collapse ; non-collapse contredit la
-      classification Wolframe).
-    - Si rule in {30, 110} et verdict WOLFRAM-COLLAPSED : VERDICT-REFUTED
-      (les classes III/IV ne doivent pas collapse ; ce serait un signal
-      qu'on n'instrumente pas correctement le regime attendu).
-    """
-    by_name: dict[str, list[dict]] = {}
-    for r in results:
-        by_name.setdefault(r["trajectory"], []).append(r)
-
-    verdicts = {}
-    for name, runs in by_name.items():
-        runs_sorted = sorted(runs, key=lambda r: r["n"])
-        if len(runs_sorted) < 2:
-            verdicts[name] = "INCONCLUSIVE (insufficient data points)"
-            continue
-        first_k = runs_sorted[0]["k_trajectory"]
-        last_k = runs_sorted[-1]["k_trajectory"]
-        ratio = last_k / first_k if first_k > 0 else float("inf")
-
-        # Identifier la regle depuis le nom (format: wolfram_R<N>_n<NC>_seed<S>)
-        try:
-            rule = int(name.split("_R")[1].split("_")[0])
-        except (IndexError, ValueError):
-            verdicts[name] = f"INCONCLUSIVE (parse fail, ratio {ratio:.3f})"
-            continue
-
-        try:
-            n_cells = int(name.split("_n")[1].split("_")[0])
-        except (IndexError, ValueError):
-            n_cells = None
-
-        if n_cells is not None and n_cells < WOLFRAM_MIN_N_CELLS:
-            verdicts[name] = (
-                f"WOLFRAM-SATURATED (n_cells={n_cells} < {WOLFRAM_MIN_N_CELLS} : "
-                f"la fenetre packee est sous le plancher de cadrage zlib, "
-                f"ratio {ratio:.3f} mesure le cadrage, pas le contenu)"
-            )
-            continue
-
-        klass = WOLFRAM_CLASS_MAP.get(rule)
-        if klass is None:
-            verdicts[name] = f"INCONCLUSIVE (regle {rule} hors 4 classes, ratio {ratio:.3f})"
-            continue
-
-        klass_label, klass_name = klass
-        if ratio < _FRAGILE:
-            raw = f"WOLFRAM-COLLAPSED (ratio {ratio:.3f} < {_FRAGILE})"
-        elif ratio < _ENTRENED:
-            raw = f"WOLFRAM-WEAK-COLLAPSE (ratio {ratio:.3f} in [{_FRAGILE},{_ENTRENED}))"
-        else:
-            raw = f"WOLFRAM-ENTRENED (ratio {ratio:.3f} >= {_ENTRENED})"
-
-        # Calibrer par classe
-        if klass_label in ("I", "II"):
-            if ratio < _ENTRENED:
-                verdicts[name] = f"CLASS-{klass_label}-CONFIRMED ({raw})"
-            else:
-                verdicts[name] = (
-                    f"CLASS-{klass_label}-REFUTED ({raw} -- "
-                    f"{klass_name} doit collapse sous LZ)"
-                )
-        else:  # III, IV
-            if ratio >= _FRAGILE:
-                verdicts[name] = f"CLASS-{klass_label}-CONFIRMED ({raw})"
-            else:
-                verdicts[name] = (
-                    f"CLASS-{klass_label}-REFUTED ({raw} -- "
-                    f"{klass_name} doit avoir entropie partielle)"
-                )
-
-    return verdicts
-
-
-def wolfram_4classes_cross_verdict(cv: dict) -> str:
-    """Verdict final sur les 4 classes Wolframe vs K_trajectory.
-
-    Renvoie un verdict falsifiable en fonction du pattern observe :
-
-    - ALL-EXPECTED : I/II collapse, III/IV WEAK-COLLAPSE ou ENTREPRED.
-      C'est le resultat attendu selon la classification Wolframe 2002.
-
-    - I/II-INVERSE : I ou II reste WEAK ou ENTREPRED alors qu'il devrait
-      collapse. Le discriminant detecte une entropie dans une trajectoire
-      qui n'en a pas -- faux positif.
-
-    - III/IV-INVERSE : III ou IV collapse alors qu'il devrait garder de
-      l'entropie. Faux negatif -- le K_trajectory manque l'information
-      structurelle.
-
-    - PARTIAL : une ou plusieurs classes confirment, une ou plusieurs
-      contredisent. Resultat mixte.
-
-    - INDETERMINATE : donnees insuffisantes (donnees manquantes ou
-      ratio bruite).
-    """
-    saturated = [n for n, v in cv.items() if "SATURATED" in v]
-    if saturated and len(saturated) == len(cv):
-        return (
-            f"WOLFRAM-4CLASSES-SATURATED ({len(saturated)}/{len(cv)} classes sous "
-            f"le plancher de cadrage zlib -- aucune classification n'y est concluante)"
-        )
-
-    confirmed = []
-    refuted = []
-    for name, verdict_str in cv.items():
-        if "CONFIRMED" in verdict_str:
-            confirmed.append(name)
-        elif "REFUTED" in verdict_str:
-            refuted.append(name)
-        # INCONCLUSIVE et SATURATED ignores
-
-    if not confirmed and not refuted:
-        return "WOLFRAM-4CLASSES-INDETERMINATE (donnees insuffisantes)"
-    if not refuted:
-        return f"WOLFRAM-4CLASSES-ALL-EXPECTED ({len(confirmed)}/{len(cv)} classes confirment)"
-
-    refuted_classes = set()
-    for n in refuted:
-        try:
-            rule = int(n.split("_R")[1].split("_")[0])
-            klass = WOLFRAM_CLASS_MAP.get(rule, ("?",))[0]
-            refuted_classes.add(klass)
-        except (IndexError, ValueError):
-            pass
-
-    if refuted_classes.issubset({"I", "II"}):
-        return f"WOLFRAM-4CLASSES-I/II-INVERSE ({len(refuted)}/{len(cv)} contredisent -- faux positif sur structure simple)"
-    if refuted_classes.issubset({"III", "IV"}):
-        return f"WOLFRAM-4CLASSES-III/IV-INVERSE ({len(refuted)}/{len(cv)} contredisent -- faux negatif sur entropie)"
-    return f"WOLFRAM-4CLASSES-PARTIAL ({len(confirmed)} confirm / {len(refuted)} refute)"
 
 
 def cmd_wolfram_4classes(args: argparse.Namespace) -> int:
