@@ -203257,7 +203257,7 @@ Gale–Shapley ?*
 > **synthétise** en les calibrant sur la distribution réelle de la demande. C'est déclaré ici
 > et dans les figures. Toute affirmation sur la *procédure* Parcoursup s'appuie sur la
 > méthodologie officielle, archivée et lue (cf. § Références).",,,,,,,,ee2c0c7bb9677685,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,030fe442,markdown,fr,0f666eb1ab6af25f,**Navigation** : [<< ChoixSocial-02 — mariage stable](ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) | [Index de la série](README.md) | [Comités et quotas (07)](ChoixSocial-07-Committees-Core-Python.ipynb),,,,,,,,0f666eb1ab6af25f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,030fe442,markdown,fr,2911f7901ac666eb,**Navigation** : [<< ChoixSocial-02 — mariage stable](ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) | [Index de la série](README.md) | [Comités et quotas (07)](ChoixSocial-07-Committees-Core-Python.ipynb) | [Manipulation de l'appariement stable (14) >>](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb),,,,,,,,2911f7901ac666eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,ec49aade,code,fr,4e27535329f30818,"import random
 # Imports du carnet : graine fixee pour la reproductibilite, mesure du temps,
 # cache CSV temporaire et lecture de l'API data.gouv.fr.
