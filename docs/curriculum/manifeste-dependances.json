@@ -2415,7 +2415,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Audio/_archive/04-14-VoiceLeading-RenduGenAI.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Audio/_archive/Audio-04-14-VoiceLeading-RenduGenAI-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [
