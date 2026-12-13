@@ -19,11 +19,11 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous explorez des fondements** : Constructeur et Chaînes interrogent la formulation des lois et le statut de leurs conséquences. Leur lecture demande de séparer modèle illustratif, résultat démontré et conjecture.
 - **Vous programmez en C# ou en Rust** : les jumeaux sont liés à côté du carnet Python dans chaque table locale. La section « Approfondissements » dit ce qu'ils changent au contrôle, et « Installation » donne leurs noyaux.
 
-Aucune séquence n'est imposée entre les branches. Les numéros des carnets décrivent une progression à l'intérieur de chaque sous-série ; les README locaux portent les tables complètes et les exercices.
+Aucune séquence n'est imposée entre les branches. Les numéros des carnets décrivent une progression à l'intérieur de chaque sous-série ; les README locaux portent les arcs, les prérequis et les exercices de chaque parcours.
 
 ## Parcours principal — choisir une question, de la Licence à la Recherche
 
-| Question | Sous-série et premier carnet | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
+| Question | Parcours ou carnet d'entrée | Ce qu'on y apprend | Prérequis et public | Pour approfondir |
 |---|---|---|---|---|
 | Comment une loi de conservation produit-elle un choc ? | [Numérique](Numerique/README.md) → [Burgers et volumes finis](Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb) | Caractéristiques, solutions faibles, vitesse de choc, flux de Godunov et de Rusanov, ordre de convergence mesuré. | Licence : Python, dérivées partielles et intégration ; jumeau C#. | Le palier [Numérique-01b](Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) : ce que l'ordre deux ajoute, et où il disparaît. [Numérique-02](Numerique/Numerique-02-Maxwell-Relativiste-Volumes-Finis-C.ipynb) : mesurer un solveur C dont les équations sont prouvées ailleurs. |
 | Que permet de déduire une symétrie ? | [Jauge](Jauge/README.md) → [Théorème de Noether](Jauge/Jauge-01-Theoreme-Noether-Python.ipynb) | Conservation, covariance locale U(1) et SU(2), variables de lien, plaquettes et boucles de Wilson. | Licence avancée puis Master : mécanique lagrangienne, nombres complexes et matrices ; jumeaux C# des trois premiers carnets. | Du calcul symbolique au Monte Carlo sur réseau, puis aux spineurs de [Jauge-04](Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb) et aux structures complexes de [Jauge-05](Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb). |
@@ -31,8 +31,9 @@ Aucune séquence n'est imposée entre les branches. Les numéros des carnets dé
 | Comment tester l'intrication d'un état mixte par le calcul ? | [Information quantique](InformationQuantique/README.md) → [Werner, PPT, distillabilité](InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb) | États mixtes et purification, critère PPT, seuils de distillabilité des états de Werner, canaux à rupture d'intrication. Chaque seuil cité est recalculé sur des matrices explicites. | Licence avancée et Master : algèbre linéaire, numpy ; jumeau C# du premier carnet. | [InfoQuant-02](InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb) : la question trois-copies du trou de distillabilité, face à un préprint 2026. |
 | Peut-on formuler une loi comme une tâche impossible ? | [Constructeur](Constructeur/README.md) → [Les lois comme tâches](Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) | Tâches, constructeurs, conservation, non-clonage et témoin de non-classicité dans un modèle jouet. | Licence : Python de base ; notions de qubit pour la dernière partie. Jumeaux C# et Rust. | Discuter ce que l'exemple de médiateur permet d'inférer. |
 | Comment examiner un programme physique fondé sur un axiome informationnel ? | [Chaînes](Chaines/README.md) → [Intrication et constante de structure fine](Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) | Rejouer une énumération, examiner une valeur candidate et distinguer résultats mesurés, cités et ouverts. | Recherche : algèbre linéaire, notions d'intrication, lecture critique d'une prépublication. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust. | Suivre la source chapitre par chapitre : groupes des rotations et de Lorentz, spin, symétries discrètes, jusqu'au groupe de jauge du modèle standard dans [Chaînes-16](Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). |
+| Comment comparer des grandeurs physiques sur plusieurs ordres de grandeur ? | [Échelles](Echelles/README.md) → [Échelles-01 — longueurs, de Planck à l'univers observable](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer des échelles, distinguer mesures et positions symboliques, puis étudier unités, rapports sans dimension et lois d'échelle. | Licence : Python, logarithmes et calcul numérique ; les prérequis propres à chaque carnet sont indiqués dans le README d'Échelles. | L'arc de dix carnets, ses dépendances et les limites de chaque étape sont détaillés dans [Échelles](Echelles/README.md). |
 
-## Sous-séries — ce que contient chaque dossier
+## Repères détaillés — sous-séries
 
 ### Numérique — Licence
 
@@ -62,9 +63,17 @@ Les carnets suivants prennent la source chapitre par chapitre. La mécanique qua
 
 Les énoncés principaux y sont le plus souvent des théorèmes conditionnels ; la signature un contre trois, au carnet 11, est le premier de cet arc que la source donne comme théorème établi. Avec l'intégrale de chemin, la sous-série rencontre son premier objet que la source déclare ouvert ; au carnet 16, elle mesure un écart entre une phrase de la source et l'objet que le carnet sait construire. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust, sans dépendance externe.
 
+### Échelles — Licence, avec prolongements vers le Master
+
+[Échelles](Echelles/README.md) organise un parcours de dix carnets : des longueurs et durées aux masses, unités naturelles, rapports sans dimension, analyse dimensionnelle, lois d'échelle, températures, cosmologie et flot de renormalisation. Le README local donne pour chacun une portée et des prérequis, et distingue le premier carnet disponible des étapes encore à construire.
+
+[Échelles-01](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) recalcule des longueurs depuis des constantes sourcées, distingue les tailles mesurées des positions symboliques et confronte le niveau de preuve d'une source à une référence indépendante. Il sert de point d'entrée au parcours, sans prétendre couvrir les carnets suivants.
+
+L'arc, les dépendances, les références et les conditions d'exécution sont documentés dans le [README d'Échelles](Echelles/README.md).
+
 ## Approfondissements — Licence avancée et Master
 
-Cette section relie les branches. Les approfondissements propres à chaque sous-série sont dans son README.
+Cette section relie les branches. Les approfondissements propres à chaque sous-série sont dans son README ; l'arc Échelles est détaillé dans les repères ci-dessus.
 
 ### Conservation : de l'identité continue au calcul discret
 
