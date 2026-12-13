@@ -78,10 +78,10 @@ Les séries thématiques de GenAI démontent chaque composant ; ces quatre proje
 
 | # | Projet | Notebook | Technologies | Contenu |
 |---|--------|----------|-------------|---------|
-| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [barbie-schreck.ipynb](Barbie-Schreck/barbie-schreck.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
-| 2 | [Recipe-Maker](Recipe-Maker/README.md) | [receipe_maker.ipynb](Recipe-Maker/receipe_maker.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
-| 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [medical_chatbot.ipynb](Medical-Chatbot/medical_chatbot.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
-| 4 | [Fort-Boyard](Fort-Boyard/README.md) | [fort-boyard-python.ipynb](Fort-Boyard/fort-boyard-python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
+| 1 | [Barbie-Schreck](Barbie-Schreck/README.md) | [CaseStudy-barbie-schreck-Python.ipynb](Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb) | Semantic Kernel, OpenAI DALL-E | Duel verbal contraint entre Barbie et l'Âne de Shrek avec génération d'images |
+| 2 | [Recipe-Maker](Recipe-Maker/README.md) | [CaseStudy-receipe_maker-Python.ipynb](Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb) | Semantic Kernel, OpenAI, PDF | Collaboration multi-agents pour générer une recette personnalisée avec export PDF |
+| 3 | [Medical-Chatbot](Medical-Chatbot/README.md) | [CaseStudy-medical_chatbot-Python.ipynb](Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb) | Semantic Kernel, OpenAI, plugins | Chatbot médical avec plugins de vérification, logging et terminaison par limite d'échanges |
+| 4 | [Fort-Boyard](Fort-Boyard/README.md) | [CaseStudy-fort-boyard-Python.ipynb](Fort-Boyard/CaseStudy-fort-boyard-Python.ipynb) | Semantic Kernel, OpenAI | Jeu de devinettes entre le Père Fouras et un candidat, avec stratégies de terminaison |
 
 Chaque projet contient 3 exercices permettant d'étendre le système (ajout de contraintes, nouveaux agents, stratégies de terminaison personnalisées).
 

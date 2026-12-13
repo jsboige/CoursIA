@@ -27,6 +27,10 @@ vivent aussi : la regle vaut pour l'organe, l'attestation et le recensement.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
+from twin_pairs_layout import PairPaths, resolve_pair_paths as _resolve_pair_paths
+
 
 def cotes_declarees(pair: dict) -> tuple:
     """Les cotes DECLARES d'une entree du registre : ``(python, csharp, rust)``.
@@ -81,6 +85,15 @@ def est_documentation_registre(nom: str) -> bool:
     lignes) : les modules freres partagent la decision sans la dupliquer.
     """
     return nom.startswith("_")
+
+
+def resolve_pair_paths(registry_dir: Path, slug: str, family: str | None) -> PairPaths:
+    """Resout la paire et ses deux emplacements d'audits pendant la migration.
+
+    Le detail des chemins est centralise dans ``twin_pairs_layout`` afin que
+    l'organe de parite et ses lecteurs partagent le meme contrat.
+    """
+    return _resolve_pair_paths(registry_dir, slug, family)
 
 
 def squash_base_ref(organ, repo_root) -> str:

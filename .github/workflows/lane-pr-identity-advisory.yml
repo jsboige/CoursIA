@@ -1,0 +1,110 @@
+name: Lane PR identity advisory
+
+# #31403 — la PR qui porte un tag de lane (`Grain: ... lane <machine:workspace>`)
+# devrait etre ouverte sous l'IDENTITE de cette lane : le compte qui ouvre la
+# PR est l'auteur affiche sur `main` apres fusion (squash). Constat mesure dans
+# l'issue : sur 400 commits de `main`, 86 % portaient l'identite personnelle du
+# mainteneur — la provenance de la flotte n'etait pas lisible de l'exterieur.
+#
+# Decision du mainteneur (2026-12-09 22:13Z) et precision (2026-12-10) :
+# option (b) d'abord (compte de siege), option (a) en repli (App de siege).
+#
+# Le job est **ADVISORY** : il sort TOUJOURS en 0 et porte son verdict par des
+# annotations `::warning::` et par le resume de job. Un garde qui rouge sur une
+# PR ne doit jamais bloquer une livraison ; le role de ce job est de RENDRE
+# VISIBLE l'ecart, pas de l'imposer.
+#
+# Ce que l'organe mesure (`scripts/ci/check_lane_pr_identity.py`) :
+#   - la PR porte-t-elle un tag `Grain:` de lane ?
+#   - si oui, le compte qui l'a ouverte est-il celui de CETTE lane
+#     (compte de siege, App de siege) ?
+# Les identites viennent de la source de verite unique `scripts/ci/gh_identity.py`
+# (`HOST_ACCOUNTS`, `APP_DOSSIER_LANES`) : la garde n'en derive aucune.
+#
+# Declencheur : `pull_request` (types `opened`, `synchronize`, `reopened`,
+# `edited` — l'edition de body peut porter le tag apres coup).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Numero de PR a controler'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  # Le suffixe `meta-edit` separe une edition qui ne parle NI a la base NI au
+  # corps (edition de titre) du run reel : une edition de titre n'annule donc
+  # pas le verdict en file. Forme imposee par
+  # `scripts/ci/apply_edited_trigger_guard.py` (cle de groupe non separee).
+  group: lane-pr-identity-${{ github.event.pull_request.number || inputs.pr }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  identity:
+    name: "Identite d'ouverture de la PR (advisory)"
+    # Runner heberge : la garde est du Python pur, elle n'a besoin d'aucune
+    # ressource locale du parc. Forme hybride de debordement (#23053) :
+    # PR meme-depot ET vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux
+    # locale ; tout le reste (forks, dispatch) retombe sur ubuntu-latest.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    # Garde same-repo universelle : un fork n'atteint pas ce job.
+    # PLUS le garde `edited` (#25510) : le verdict de cet organe depend du
+    # BODY de la PR (le tag `Grain:` y vit) et de sa BASE ; une edition qui
+    # ne parle a aucun des deux ne doit pas annuler le run en file.
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null || github.event.changes.body != null)
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (sparse, scripts only)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: "Controles positifs de l'organe (avant de croire sa sortie)"
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/tests/test_check_lane_pr_identity.py -q
+
+      - name: "Identite d'ouverture de la PR"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          PR="${{ github.event.pull_request.number || inputs.pr }}"
+          {
+            echo "## Identite d'ouverture de la PR"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          python scripts/ci/check_lane_pr_identity.py --pr "$PR" --json 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || rc="${PIPESTATUS[0]}"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -eq 2 ]; then
+            echo "::warning::lane-pr-identity: mesure IMPOSSIBLE (rc=2) -- aucun constat n'est porte sur la PR"
+          elif [ "$rc" -eq 0 ]; then
+            # Le code de retour de l'organe est 0 tant qu'il n'est pas en
+            # `--strict` : le verdict se lit dans le JSON. On le relit pour
+            # porter l'annotation, jamais pour faire rougir le job.
+            verdict=$(python scripts/ci/check_lane_pr_identity.py --pr "$PR" --json 2>/dev/null \
+              | python -c "import json,sys; print(json.load(sys.stdin).get('verdict',''))" 2>/dev/null || echo '')
+            case "$verdict" in
+              SHARED-LOGIN|AUTRE-LANE|IDENTITE-INCONNUE)
+                echo "::warning::lane-pr-identity: $verdict -- l'auteur affiche sur 'main' ne sera pas celui de la lane"
+                ;;
+            esac
+          fi
+          exit 0
