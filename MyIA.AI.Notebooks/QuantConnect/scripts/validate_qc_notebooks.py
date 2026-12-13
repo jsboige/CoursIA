@@ -17,7 +17,7 @@ Arguments:
 
 Examples:
     python validate_qc_notebooks.py ../Python --quick
-    python validate_qc_notebooks.py ../Python/QC-Py-01-Setup.ipynb --verbose
+    python validate_qc_notebooks.py ../Python/QC-Py-01-Setup-Python.ipynb --verbose
     python validate_qc_notebooks.py .. --all --quick
 """
 

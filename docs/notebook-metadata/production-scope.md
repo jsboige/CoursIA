@@ -40,7 +40,7 @@ Le détail par notebook suit en strate A ci-dessous : consultation, plus décisi
 
 | Série | Cours | Tête de série | N proposés | Verdict |
 |-------|-------|---------------|------------|---------|
-| QuantConnect Python | ECE IA Finance Ing4 + Partner Algo Trading | `QC-Py-02-Platform-Fundamentals.ipynb` | 35 | |
+| QuantConnect Python | ECE IA Finance Ing4 + Partner Algo Trading | `QC-Py-02-Platform-Fundamentals-Python.ipynb` | 35 | |
 | GenAI Image — Foundation | EPF GenAI Bachelor 3A | `01-1-Generation-Image-Texte-API.ipynb` | 5 | |
 | GenAI Audio — Foundation | EPF GenAI Bachelor 3A | `Audio-01-1-OpenAI-TTS-Intro-Python.ipynb` | 5 | |
 | GenAI Video — Foundation | EPF GenAI Bachelor 3A | `01-1-Video-Operations-Basics.ipynb` | 5 | |

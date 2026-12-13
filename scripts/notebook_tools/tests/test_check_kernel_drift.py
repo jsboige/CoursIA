@@ -553,7 +553,7 @@ def test_canonical_transition_scoped_qcpy16_38_to_313_accepted():
     a = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     b = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is True
 
 
@@ -612,7 +612,7 @@ def test_canonical_transition_scoped_reverse_still_refused():
     a = {"language_version": "3.13.14", "kernelspec_name": "python3"}
     b = {"language_version": "3.8.10", "kernelspec_name": "python3"}
     path = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-            "QC-Py-16-Alternative-Data.ipynb")
+            "QC-Py-16-Alternative-Data-Python.ipynb")
     assert ckd.accepted_canonical_transition(a, b, nb_path=path) is False
 
 

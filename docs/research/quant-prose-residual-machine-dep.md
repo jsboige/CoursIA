@@ -40,7 +40,7 @@
 | `Sudoku-18-Comparison-CSharp.ipynb` | 2 | 0 | 3 | 0 |
 | `Sudoku-18-Comparison-Python.ipynb` | 1 | 2 | 2 | 0 |
 | `Infer-01b-Premiers-Modeles.ipynb` | 0 | 0 | 4 | 10 |
-| `QC-Py-26-LLM-Trading-Signals.ipynb` | 0 | 0 | 4 | 0 |
+| `QC-Py-26-LLM-Trading-Signals-Python.ipynb` | 0 | 0 | 4 | 0 |
 | `Sudoku-10-ORTools-CSharp.ipynb` | 0 | 0 | 4 | 0 |
 | `App-02-GraphColoring-CSharp.ipynb` | 0 | 0 | 3 | 0 |
 | `Sudoku-18b-Statistical-Comparison-Python.ipynb` | 0 | 0 | 3 | 0 |

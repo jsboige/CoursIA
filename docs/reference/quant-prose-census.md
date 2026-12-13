@@ -129,11 +129,11 @@ Recensement chiffré des valeurs quantitatives écrites en dur dans les cellules
 
 | Notebook | Drainable |
 |---|---|
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-12-Backtesting-Analysis.ipynb` | 47 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-28-Market-Regime-Detection.ipynb` | 43 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-31-Transformer-Training.ipynb` | 41 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-17-Sentiment-Analysis.ipynb` | 36 |
-| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-10-Risk-Portfolio-Management.ipynb` | 35 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-12-Backtesting-Analysis-Python.ipynb` | 47 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-28-Market-Regime-Detection-Python.ipynb` | 43 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-31-Transformer-Training-Python.ipynb` | 41 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-17-Sentiment-Analysis-Python.ipynb` | 36 |
+| `MyIA.AI.Notebooks\QuantConnect\Python\QC-Py-10-Risk-Portfolio-Management-Python.ipynb` | 35 |
 
 ### RL (drainable total = 143)
 

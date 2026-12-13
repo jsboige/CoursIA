@@ -201,7 +201,7 @@ def self_test():
     # GAP) : l'ancien controle etait vrai par construction et la mutation
     # EXEMPTABLE_VERDICTS = {"PARTIAL", "NOT_FROM_1"} restait verte.
     qc_root_nb = ("MyIA.AI.Notebooks/QuantConnect/Python/"
-                  "QC-Py-02-Platform-Fundamentals.ipynb")
+                  "QC-Py-02-Platform-Fundamentals-Python.ipynb")
     exempt_controls += [
         (f"{v} under the QC root is NOT exempt", qc_root_nb, v, False)
         for v in sorted(DIRTY_VERDICTS)

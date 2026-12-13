@@ -679,7 +679,7 @@ CANONICAL_LANGUAGE_TRANSITIONS = {
 # hand-edit, ce que personne ne doit faire.
 CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     ("MyIA.AI.Notebooks/QuantConnect/Python/"
-     "QC-Py-16-Alternative-Data.ipynb",
+     "QC-Py-16-Alternative-Data-Python.ipynb",
      "python3", "3.8", "3.13"):
         "Python 3.8 -> 3.13 : re-execution selective du sous-ensemble local "
         "de QC-Py-16 (#19181, cas par cas)",
