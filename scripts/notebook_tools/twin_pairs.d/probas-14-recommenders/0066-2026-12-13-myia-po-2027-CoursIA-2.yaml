@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA-2
+python_sha: e0dcd13c5222a9a6634636b7ef03455813e673b8
+csharp_sha: bab3b6d65a89ef7b1c2299010ebcde385b770ebb
+content_python_sha: c8a2384e8114e5f57c8b70bbefe58a4c7be26280f932332be6cd4e35031268c2
+content_csharp_sha: 1b7b10211705d6d06263c7f037384a715a4b2cade82c64121a4639bbc6d03582
+reason: 'Fournee SVG #26783 tranche 2 : les 3 emissions de graphe de facteurs de Infer-14-Recommenders
+  passent sur l''organe dual-mime deja sur main (FactorGraphHelper.GetLatestFactorGraphDisplay
+  -> record FactorGraphDisplay, image/svg+xml + text/html) ; re-execution reelle kernel
+  .net-csharp (100 s, 34 cellules de code, 0 erreur, 0 execution_count nul) ; gardes
+  locales vertes : detect_svg_html_only (0 sortie html-only), detect_svg_decimal_commas
+  (0 defaut), check_uncommented_code (0 cellule signalee). Cote Python non touche
+  : python_sha inchange. Attestation refaite en DERNIERE operation (cf #8957).'
+audit_kind: measured
