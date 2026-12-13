@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "generated_from": "92b8d4402dbec740d9a8f7de4604dd6e1babc44a",
+  "generated_from": "bb3e06e40500184ae4ae8c118dbe4f8c6bca188c",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 23122,
-    "notebooks": 2601,
+    "tracked_files": 23200,
+    "notebooks": 2604,
     "dependency_files": 58,
     "curriculum_dependency_files": 51,
     "infra_dependency_files": 7,
@@ -544,14 +544,14 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 62,
+        ".net-csharp": 61,
         "coursia-ml-training": 3,
         "gametheory-wsl": 2,
         "lean4-wsl": 8,
-        "python3": 63,
-        "rust": 16
+        "python3": 62,
+        "rust": 15
       },
-      "notebook_count": 154,
+      "notebook_count": 151,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -877,13 +877,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 14,
+        ".net-csharp": 15,
         "lean4-wsl": 1,
-        "python3": 13,
+        "python3": 14,
         "python3-wsl": 1,
-        "rust": 5
+        "rust": 6
       },
-      "notebook_count": 34,
+      "notebook_count": 37,
       "dependency_files": [],
       "package_count": 20,
       "requires_python": "",
@@ -20143,9 +20143,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 12,
-        "python3": 16
+        "python3": 17
       },
-      "notebook_count": 28,
+      "notebook_count": 29,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -20552,9 +20552,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 2
+        "python3": 4
       },
-      "notebook_count": 2,
+      "notebook_count": 4,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -24835,7 +24835,6 @@
       "specifiers": [
         ">=1.21,<2.0",
         ">=1.24",
-        ">=1.24,<2.0",
         ">=1.24,<2.5"
       ],
       "sources": [
@@ -24856,16 +24855,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies",
-          "occurrences": 45
-        },
-        {
-          "spec": ">=1.24,<2.0",
-          "equivalent_spellings": [
-            ">=1.24,<2.0"
-          ],
-          "file": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-05-Dynamique-Tresses-Python-requirements.txt",
-          "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds",
-          "occurrences": 3
+          "occurrences": 48
         },
         {
           "spec": ">=1.24,<2.5",
@@ -26791,8 +26781,7 @@
       "specs": [
         ">=1.24.0",
         ">=1.21,<2.0",
-        ">=1.24",
-        ">=1.24,<2.0"
+        ">=1.24"
       ],
       "groups": [
         "MyIA.AI.Notebooks/GameTheory/Coalitions",
