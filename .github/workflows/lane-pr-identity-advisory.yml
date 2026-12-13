@@ -80,7 +80,7 @@ jobs:
           set -o pipefail
           PR="${{ github.event.pull_request.number || inputs.pr }}"
           {
-            echo '## Identite d\'ouverture de la PR'
+            echo "## Identite d'ouverture de la PR"
             echo
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
