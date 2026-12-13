@@ -1,0 +1,12 @@
+date: '2026-12-13'
+by: myia-po-2027:CoursIA-2
+python_sha: 5301ad7440d518a49ac00dcf97764e1961a5c3d6
+csharp_sha: 3eca5b4c439bfec79673f9c15306689aecdfbc31
+content_python_sha: 736bea21775b0ca146ba6c431b4735427b32a315cf886a94718582a83d2d1645
+content_csharp_sha: c006422764a67473f211aa07c30f8a4e336704dd0b6304b999ca4656a30b8c19
+reason: 'Fournee SVG #26783 tranche 1 : double MIME image/svg+xml + text/html sur
+  le record PlotSvg ; re-execution reelle kernel .net-csharp (41 s, 0 erreur, 0 execution_count
+  nul) ; gardes locales vertes : detect_svg_html_only (0 sortie html-only), detect_svg_decimal_commas
+  (0 defaut), check_uncommented_code (0 cellule signalee). Cote Python non touche
+  : python_sha inchange. Attestation refaite en DERNIERE operation (cf #8957).'
+audit_kind: measured
