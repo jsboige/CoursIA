@@ -398,6 +398,10 @@ def _check_conservation(root: Path, ids: dict[Path, str | None]) -> tuple[list[s
             target = (repo / nouveau).resolve()
         if not target.is_file():
             continue
+        # le registre porte aussi les deplacements de fichiers compagnons
+        # (.py, .png, .md) : seuls les carnets portent un identifiant.
+        if target.suffix != ".ipynb":
+            continue
         ident = ids.get(target)
         if ident is None:
             failures.append(

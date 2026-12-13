@@ -63,7 +63,10 @@ elevenlabs>=0.2.0
 bark>=0.1.0
 
 # Music generation
-audiocraft>=1.0.0
+# audiocraft (MusicGen, AudioGen, EnCodec) : son pin torch==2.1.0 n'a pas
+# de roue pour Python 3.13, le kernel canon de la serie Audio -> sous
+# 3.13, installation SANS ses dependances (cf. requirements-audio-audiocraft.txt)
+audiocraft>=1.3.0; python_version < "3.13"
 demucs>=4.0.0
 
 # Video understanding (Qwen-VL)
