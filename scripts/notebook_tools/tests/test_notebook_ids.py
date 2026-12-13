@@ -113,6 +113,21 @@ def test_insert_one_space_indent_detected(tmp_path):
     assert parsed["metadata"]["coursia"]["id"] == "nb-cccccccccc"
 
 
+def test_insert_metadata_when_papermill_contains_nbformat_keys(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    metadata = {
+        "papermill": {"nbformat": 4, "nbformat_minor": 5},
+        "kernelspec": {"name": "python3"},
+    }
+    p = _mk_nb(base, "A.ipynb", metadata)
+    raw = p.read_text(encoding="utf-8")
+    new = notebook_ids.insert_id_into_text(raw, "nb-gggggggggg")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
+    assert parsed["metadata"]["papermill"] == metadata["papermill"]
+
+
 def test_mint_into_file_roundtrip(tmp_path):
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}})
@@ -326,6 +341,27 @@ def test_check_conservation_id_preserved(tmp_path):
     ledger.parent.mkdir(parents=True)
     ledger.write_text(
         "ancien\tnouveau\tdate\tlane\nS/A.ipynb\tS/B.ipynb\t2026-12-01\tlane\n",
+        encoding="utf-8")
+    code, failures, notes = notebook_ids.check(tmp_path)
+    assert code == 0, failures
+
+
+def test_check_conservation_ignores_non_notebook_targets(tmp_path):
+    # Le registre consigne aussi les deplacements de fichiers compagnons
+    # (.py, .png, .md) : ils ne portent pas d'identifiant et ne doivent pas
+    # produire de constat de conservation.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "B.ipynb", {"coursia": {"id": "nb-6666666666"}})
+    for name in ("diag.py", "fig.png", "notes.md"):
+        (base / name).write_text("x", encoding="utf-8")
+    ledger = tmp_path / "docs" / "reference" / "rename-ledger.tsv"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "S/A.ipynb\tS/B.ipynb\t2026-12-01\tlane\n"
+        "S/old_diag.py\tS/diag.py\t2026-12-01\tlane\n"
+        "S/old_fig.png\tS/fig.png\t2026-12-01\tlane\n"
+        "S/old_notes.md\tS/notes.md\t2026-12-01\tlane\n",
         encoding="utf-8")
     code, failures, notes = notebook_ids.check(tmp_path)
     assert code == 0, failures
