@@ -115,8 +115,9 @@ def test_insert_one_space_indent_detected(tmp_path):
 
 def test_insert_tolerates_nbformat_indent_mismatch(tmp_path):
     # Forme mesuree sur 3D-04/3D-05 : le bloc racine `metadata` est a un espace,
-    # `nbformat` a deux. L'ancrage strict sur `nbformat` ne trouvait alors aucun
-    # `metadata` racine et la frappe echouait ("bloc metadata ... introuvable").
+    # un `nbformat` imbrique en a deux. L'ancrage d'alors, sur `nbformat`, ne
+    # trouvait aucun `metadata` racine et la frappe echouait ("bloc metadata
+    # ... introuvable").
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}}, indent=1)
     raw = p.read_text(encoding="utf-8").replace('\n "nbformat":', '\n  "nbformat":')
@@ -126,6 +127,37 @@ def test_insert_tolerates_nbformat_indent_mismatch(tmp_path):
     parsed = json.loads(new)
     assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
     assert parsed["nbformat"] == 4
+
+
+def test_insert_metadata_when_papermill_contains_nbformat_keys(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    metadata = {
+        "papermill": {"nbformat": 4, "nbformat_minor": 5},
+        "kernelspec": {"name": "python3"},
+    }
+    p = _mk_nb(base, "A.ipynb", metadata)
+    raw = p.read_text(encoding="utf-8")
+    new = notebook_ids.insert_id_into_text(raw, "nb-gggggggggg")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
+    assert parsed["metadata"]["papermill"] == metadata["papermill"]
+
+
+def test_insert_falls_back_when_first_key_indent_differs(tmp_path):
+    # L'ancrage sur la premiere cle du document ne trouve rien si cette cle n'a
+    # pas l'indentation du bloc `metadata` racine : le repli prend alors le
+    # candidat de plus faible indentation, celui de la racine -- jamais celui
+    # d'une cellule.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}}, indent=1)
+    raw = p.read_text(encoding="utf-8").replace('\n "cells": [', '\n  "cells": [')
+    assert '\n  "cells": [' in raw and '\n "cells": [' not in raw
+    new = notebook_ids.insert_id_into_text(raw, "nb-hhhhhhhhhh")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-hhhhhhhhhh"
+    assert all("coursia" not in cell["metadata"] for cell in parsed["cells"])
 
 
 def test_mint_into_file_roundtrip(tmp_path):
@@ -341,6 +373,27 @@ def test_check_conservation_id_preserved(tmp_path):
     ledger.parent.mkdir(parents=True)
     ledger.write_text(
         "ancien\tnouveau\tdate\tlane\nS/A.ipynb\tS/B.ipynb\t2026-12-01\tlane\n",
+        encoding="utf-8")
+    code, failures, notes = notebook_ids.check(tmp_path)
+    assert code == 0, failures
+
+
+def test_check_conservation_ignores_non_notebook_targets(tmp_path):
+    # Le registre consigne aussi les deplacements de fichiers compagnons
+    # (.py, .png, .md) : ils ne portent pas d'identifiant et ne doivent pas
+    # produire de constat de conservation.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    _mk_nb(base, "B.ipynb", {"coursia": {"id": "nb-6666666666"}})
+    for name in ("diag.py", "fig.png", "notes.md"):
+        (base / name).write_text("x", encoding="utf-8")
+    ledger = tmp_path / "docs" / "reference" / "rename-ledger.tsv"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "S/A.ipynb\tS/B.ipynb\t2026-12-01\tlane\n"
+        "S/old_diag.py\tS/diag.py\t2026-12-01\tlane\n"
+        "S/old_fig.png\tS/fig.png\t2026-12-01\tlane\n"
+        "S/old_notes.md\tS/notes.md\t2026-12-01\tlane\n",
         encoding="utf-8")
     code, failures, notes = notebook_ids.check(tmp_path)
     assert code == 0, failures
