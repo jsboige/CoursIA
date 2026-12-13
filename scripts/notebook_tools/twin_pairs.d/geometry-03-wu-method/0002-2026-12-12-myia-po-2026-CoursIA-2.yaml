@@ -1,0 +1,11 @@
+date: '2026-12-12'
+by: myia-po-2026:CoursIA-2
+python_sha: 801321982094096612649ee7814a772c5938e0a5
+csharp_sha: 47d79206f4b130ba1073fb8dcb909574f421c381
+content_python_sha: 354c262c7b762cba7a800d770f7fb62fc11e25ca1c3799dad233b4606c4f5416
+content_csharp_sha: 76e2a9faa122d5a035dff27dd6fb92bc479b6d7287b8661b822703353b6fc4a6
+reason: 'Relecture comparee apres correction du departage de polynomes : la chaine
+  caracteristique de Ceva et ses trois initiales sont comparees terme a terme aux
+  expressions du carnet Python par assertions executables ; identifiant stable nb-430b967e43
+  ajoute au carnet C# ; sorties reexecutees et persistees.'
+audit_kind: manual

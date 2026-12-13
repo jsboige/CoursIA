@@ -2595,6 +2595,64 @@ class TestScanExclusions:
         assert [e["path"] for e in entries] == ["SerieA/keep.ipynb"]
 
 
+# --- analyze_notebook : le cout de creation garde l'ordre d'avant (#26364, T7) ---
+
+
+class TestCoutDeCreationOrdreDEvaluation:
+    """Un historique absent, coupe ou non resolu rend son verdict SANS decoder
+    aucune date : c'est l'ordre d'evaluation de l'organe d'avant l'extraction
+    de sa couche de decision. Decoder avant le retour levait sur une date qui
+    n'est pas une chaine, et le carnet sortait du catalogue."""
+
+    SANS_CLASSE = (
+        ({"revisions": 0, "history_truncated": False}, "ABSENT"),
+        ({"revisions": 2, "history_truncated": True}, "TRUNCATED"),
+        ({"revisions": 2, "history_truncated": False,
+          "history_unresolved_rename": True}, "UNRESOLVED_RENAME"),
+    )
+
+    def _entree(self, tmp_path, monkeypatch, git_entry):
+        import generate_catalog as gc
+
+        root = tmp_path / "MyIA.AI.Notebooks"
+        monkeypatch.setattr(gc, "NOTEBOOKS_DIR", root)
+        nb_path = root / "SerieA" / "nb.ipynb"
+        _write_nb(nb_path, [_code("x = 1", [_stream_output("ok")])])
+        return analyze_notebook(
+            nb_path, pedagogical=True,
+            git_meta={"SerieA/nb.ipynb": git_entry},
+        )
+
+    @pytest.mark.parametrize("git_entry, histoire", SANS_CLASSE)
+    def test_un_historique_sans_classe_ne_decode_aucune_date(
+        self, tmp_path, monkeypatch, git_entry, histoire,
+    ):
+        # Des dates qui ne sont pas des chaines : le verdict ne les lit pas.
+        git_entry = dict(git_entry, first_commit=20240101,
+                         last_validation=20240601)
+        entry = self._entree(tmp_path, monkeypatch, git_entry)
+        assert entry is not None, "le carnet entre dans le catalogue"
+        assert entry["resource_cost"]["creation"] == {
+            "class": "UNKNOWN", "history": histoire,
+            "revisions": None if histoire == "ABSENT" else 2,
+            "authors": None, "first_commit": "", "span_days": None,
+        }
+
+    def test_un_historique_complet_mesure_toujours_l_ecart(
+        self, tmp_path, monkeypatch,
+    ):
+        """Temoin positif : la mesure est bien demandee quand l'historique est
+        complet."""
+        entry = self._entree(tmp_path, monkeypatch, {
+            "revisions": 2, "history_truncated": False,
+            "first_commit": "2024-01-01", "last_validation": "2024-06-01",
+        })
+        assert entry["resource_cost"]["creation"] == {
+            "class": "LIGHT", "history": "COMPLETE", "revisions": 2,
+            "authors": None, "first_commit": "2024-01-01", "span_days": 152,
+        }
+
+
 # --- build_git_metadata : l'echec est bruyant, jamais un dict vide (#14831) ---
 
 

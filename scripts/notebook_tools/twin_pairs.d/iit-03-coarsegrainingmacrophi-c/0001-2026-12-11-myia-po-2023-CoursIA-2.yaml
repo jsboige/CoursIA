@@ -1,0 +1,16 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA-2
+python_sha: ae7f1017f49c1fd9b755d970ef529d1e5ebb6808
+csharp_sha: 015c95ae131e740d1a09263a7dc59c31591142db
+content_python_sha: 1ac8b92900b000fab470ee42477dbbd8e8a9c9185e9d87c4aea8ab3506c5df2f
+content_csharp_sha: d2971ccc88ddf90be0b58b0c73e364206b6114676f4a795d8a1a2f45cab8454b
+reason: 'Lecture manuelle des deux cotes (2026-12-11, myia-po-2023:CoursIA-2) : le
+  carnet C# a ete relu cellule par cellule contre le jumeau Python (23 cellules, meme
+  plan, 8 cellules de code). Les 5 valeurs affichees par la source (EI micro 1.0000,
+  Phi micro a l''etat 111 = 0.0000, EI du reseau canonique 1.1486, Phi MICRO a l''etat
+  (0,0,0,0) = 0.1139, ecart de coherence 0.0000) et les 4 partitions de 3 noeuds ont
+  ete relues dans la SOURCE et RECALCULEES par le moteur BCL partage (ICT-Series/PyPhiBcl.cs)
+  sur kernel .net-csharp (execution_count 1..8, 0 erreur), puis confrontees : 0 ecart.
+  La TPM canonique du reseau macro_network est la seule donnee recopiee ; elle est
+  une matrice de transition, pas un resultat.'
+audit_kind: manual

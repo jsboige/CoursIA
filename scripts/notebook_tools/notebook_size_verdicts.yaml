@@ -12,11 +12,11 @@ verdicts:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
   MyIA.AI.Notebooks/GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb:
     garde: "Carnet SemanticKernel à conserver en l’état dans l’attente de la décision #21356."
-  MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
-  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
-  MyIA.AI.Notebooks/InformationCalcul/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."

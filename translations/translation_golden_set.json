@@ -682,45 +682,6 @@
    "sha1_en": "59719de75189fdc6a79d810c1a471a75696db376"
   },
   {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
-   "sha1_fr": "9f712e4c3639dfb489757a4f2a5a417a9ead51d8",
-   "sha1_en": "8a95f7f333ebed7ff333798abba121e71d7b996a",
-   "sources_sha1_fr": "d2ed8b49f68e2b2d914222865a63a71873cd60be",
-   "sources_sha1_en": "191ba81150e0ada139a87f6f68bc2547a7ced645"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
-   "sha1_fr": "54decb8ac25ee849c352fd989e0c05668e4dc35c",
-   "sha1_en": "c72eedde92edd9202a12cbd598eece5e3bad6e84",
-   "sources_sha1_fr": "3f3e6d92a9b770377ec6cf63e98b4831f22994b8",
-   "sources_sha1_en": "6a0bf87c9cbe8863d5c22a16ffcecd6dc45047b6"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/PrefixCodes.lean",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/PrefixCodes_en.lean",
-   "sha1_fr": "36a945b00622747b4ab95a08ff794d1d2439b608",
-   "sha1_en": "2ca1923add04b74f31188c7d2b47b310796e00cf"
-  },
-  {
-   "kind": "readme",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/README.md",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/README.en.md",
-   "sha1_fr": "501d0fe24af308260e01d4dee24775bf28918ebe",
-   "sha1_en": "03a7496332f2b4630b4e68454e9e58913f2823c0"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/SymbolCodec.lean",
-   "en": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression_lean/SymbolCodec_en.lean",
-   "sha1_fr": "d7571f3b5082ddf236204a17ea537c6812c19c34",
-   "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
-  },
-  {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/EffectiveTheory/CircleOfDays.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/EffectiveTheory/CircleOfDays_en.lean",
@@ -1697,6 +1658,45 @@
    "sha1_en": "bb04d3aebe5f924d62fd495896827e246aec5f91"
   },
   {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03-HierarchieTemporelle-Python_en.ipynb",
+   "sha1_fr": "82b01e543591af36045a6e8deee3c2cd85359812",
+   "sha1_en": "7c381a85a2ec67d455ba6dc8ac85e5a77342bc4b",
+   "sources_sha1_fr": "b22f18f6e14482f90307774160a544a319a18518",
+   "sources_sha1_en": "c69cc6fd2e551fbb2e4adb8bb64a552a7830b11e"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
+   "sha1_fr": "e52bd75524b93d33be95d3699b5b2479c5174293",
+   "sha1_en": "fdeeff0484f09685e2caf0af889edad1e26f7001",
+   "sources_sha1_fr": "5f31fce879f9c6c313f62c93a099b6d3c916fc1a",
+   "sources_sha1_en": "3ea2fdc36436e45262f32b8f1cb63705248b123c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/PrefixCodes.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/PrefixCodes_en.lean",
+   "sha1_fr": "36a945b00622747b4ab95a08ff794d1d2439b608",
+   "sha1_en": "2ca1923add04b74f31188c7d2b47b310796e00cf"
+  },
+  {
+   "kind": "readme",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.md",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/README.en.md",
+   "sha1_fr": "501d0fe24af308260e01d4dee24775bf28918ebe",
+   "sha1_en": "03a7496332f2b4630b4e68454e9e58913f2823c0"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec_en.lean",
+   "sha1_fr": "d7571f3b5082ddf236204a17ea537c6812c19c34",
+   "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
+  },
+  {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/Chaines/Enumeration.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean/Chaines/Enumeration_en.lean",
@@ -2001,10 +2001,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "95edde44646c30320f47d2b4f13ac37a33067549",
-   "sha1_en": "50f315942f90bbc80538ee0fc9c5efa4aae6f2bc",
-   "sources_sha1_fr": "091887400d44780316826ba5d0aead00459d41be",
-   "sources_sha1_en": "5b17b355e1a9c499c56f3fb011d14d4be6b6091c"
+   "sha1_fr": "136693456562765a621be4491b04c0d873373d3d",
+   "sha1_en": "ecf6248f9e7371411a0fcfb57f674e20ac9fe16c",
+   "sources_sha1_fr": "e0ae139e571ea339a59621a0622af55fa5b57534",
+   "sources_sha1_en": "7b6d40b28893576705b061d28de3c7dcbc9ca559"
   },
   {
    "kind": "notebook",
@@ -2037,10 +2037,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
-   "sha1_fr": "41f91f49a4f1a7ee928a8af76602979edd4570d0",
-   "sha1_en": "cd20b71af006fb4ae3bee272ebf3878d8a914273",
-   "sources_sha1_fr": "5683b5e4c5da4a781504e9652f18d84e4a216b6b",
-   "sources_sha1_en": "bade2d848ecca75a4566493b59185c1a079d4f4f"
+   "sha1_fr": "47d917e3832472bf37bcaee1cfbd153df18ace44",
+   "sha1_en": "4212e9534a6756f3b45034c657a4091d09437ec7",
+   "sources_sha1_fr": "76923cd5af8bd65b3597492ddf1bc8525d6d1bda",
+   "sources_sha1_en": "a35b757290b524459549cc919a573351346825be"
   },
   {
    "kind": "notebook",
@@ -3189,10 +3189,10 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb",
-   "sha1_fr": "655ba211929b96320d30252bb6a4075a3d50f036",
-   "sha1_en": "7c61dacbbd147677d164d7c3c861727dc36ede80",
-   "sources_sha1_fr": "843b7ab4e423d23f35b9bbff43a947829991452d",
-   "sources_sha1_en": "e2741676169edf09b78ce363df8e1609c9151551"
+   "sha1_fr": "28b79ecd8a2c962adf4c91810cae780433eac5ec",
+   "sha1_en": "dc7b4db34ed21b5be8b431655ca63c12db8a5b58",
+   "sources_sha1_fr": "4808984a81f6b9c88fddb4f979eb424ee1470af9",
+   "sources_sha1_en": "3f472ae89daefae7871f1c0114761af3e9496c2c"
   },
   {
    "kind": "lean",
@@ -3646,7 +3646,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean/README.en.md",
-   "sha1_fr": "4d145e5f4585616c754ca5323b9e353e41dadecf",
+   "sha1_fr": "b4f1dae6cac539a5ff0dc600993ed9e150e94632",
    "sha1_en": "5b9dfc5470c010498674c8ae84eb1df2127e0475"
   },
   {

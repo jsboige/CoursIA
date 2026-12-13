@@ -1,7 +1,7 @@
 - name: "Complexity-03b Hartmanis-Stearns Hierarchie Temporelle"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03b-HartmanisStearns-HierarchieTemporelle-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-01 (myia-po-2028:CoursIA-2, #28306 G3 renommage ICT) : cibles de lien de navigation reecrites des deux cotes (Py + C#) — le lien vers le carnet Axelrod ICT pointe desormais sur le nom renomme ICT-09 (cible ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) ; le libelle visible « ICT-13 » est conserve tel que livre par le script de renommage. Markdown seul, aucune cellule code touchee (exception C.2). Rebaseline = attestation des blobs post-renommage."

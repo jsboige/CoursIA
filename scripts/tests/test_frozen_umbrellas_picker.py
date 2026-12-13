@@ -20,6 +20,11 @@ Ce que ces tests verrouillent :
 
 La lecture ne doit pas passer par le reseau : un test qui sort sur le
 reseau verifie l'etat de GitHub, pas le code.
+
+Depuis le degel de #11601 (decision user relevee le 2026-12-11, #11601
+c.7623857030), la definition de production est VIDE : ces tests gelent un
+parapluie FICTIF injecte (``parapluie_fictif``), pour que la garantie reste
+prouvee sans dependre d'un gel de production.
 """
 
 import importlib.util
@@ -43,6 +48,18 @@ sys.modules["pick_idle_grain_local"] = pig
 _spec.loader.exec_module(pig)
 
 
+# Parapluie FICTIF (aucune issue de ce numero) gele sous le veto effectif #17040.
+PARAPLUIE_FICTIF = "90001"
+VETO = "17040"
+
+
+@pytest.fixture
+def parapluie_fictif(monkeypatch):
+    """Gele le seul parapluie fictif dans la definition PARTAGEE, le temps
+    du test -- le tapis lit le meme objet module, il doit voir l'injection."""
+    monkeypatch.setattr(frozen_campaigns, "FROZEN_UMBRELLAS", {PARAPLUIE_FICTIF: VETO})
+
+
 @pytest.fixture
 def pas_de_reseau(monkeypatch):
     """Toute sortie reseau fait echouer le test.
@@ -57,18 +74,29 @@ def pas_de_reseau(monkeypatch):
     monkeypatch.setattr(pig, "_issue_body", _boom)
 
 
-def test_la_definition_partagee_est_lue_par_le_tapis():
+def test_la_definition_partagee_est_lue_par_le_tapis(parapluie_fictif):
     """Le tapis importe la definition PARTAGEE : deux organes qui ne
     lisent pas la meme chose derivent, et c'est exactement le defaut
     qu'on corrige."""
     assert pig.frozen_campaigns is not None
     assert pig.frozen_campaigns is frozen_campaigns
-    assert frozen_campaigns.FROZEN_UMBRELLAS, (
-        "la definition des parapluies geles est vide : le test ne prouve "
-        "plus rien")
+    assert pig.frozen_campaigns.FROZEN_UMBRELLAS == {PARAPLUIE_FICTIF: VETO}, (
+        "l'injection du parapluie fictif n'est pas vue par le tapis : les "
+        "tests ci-dessous ne prouveraient plus rien")
 
 
-def test_le_tapis_voit_gele_chaque_cle_de_frozen_umbrellas(pas_de_reseau):
+def test_11601_degele_n_est_plus_gele_par_la_definition(monkeypatch):
+    """Degel de #11601 (decision user relevee le 2026-12-11) : la definition
+    de production ne gele plus aucun parapluie, et le tapis ne voit plus
+    #11601 gele PAR ELLE (un marqueur de body se lit a part, regle A)."""
+    assert frozen_campaigns.FROZEN_UMBRELLAS == {}
+    assert pig.frozen_umbrella_veto(11601) is None
+    monkeypatch.setattr(pig, "_issue_comments", lambda n: ([], None))
+    monkeypatch.setattr(pig, "_issue_body", lambda n: "corps sans marqueur")
+    assert pig.has_frozen_marker(11601) is False
+
+
+def test_le_tapis_voit_gele_chaque_cle_de_frozen_umbrellas(parapluie_fictif, pas_de_reseau):
     """LA garantie demandee : chaque cle de la definition est vue gelee par
     le tapis, sans acces reseau."""
     for key, veto in frozen_campaigns.FROZEN_UMBRELLAS.items():
@@ -79,7 +107,7 @@ def test_le_tapis_voit_gele_chaque_cle_de_frozen_umbrellas(pas_de_reseau):
             f"#{key} : la source du gel ne nomme pas le veto ({gel!r})")
 
 
-def test_le_tapis_ecarte_un_parapluie_gele_par_veto(pas_de_reseau):
+def test_le_tapis_ecarte_un_parapluie_gele_par_veto(parapluie_fictif, pas_de_reseau):
     """Le filtre bon marche (marqueurs de cloture) ecarte aussi un
     parapluie gele par un veto : le gel est un veto transversal, pas une
     particularite de l'urne `grain`."""
@@ -87,7 +115,7 @@ def test_le_tapis_ecarte_un_parapluie_gele_par_veto(pas_de_reseau):
         assert pig.has_recent_delivery_marker(int(key)) is True
 
 
-def test_la_cause_du_gel_nomme_le_veto_et_son_degel(pas_de_reseau):
+def test_la_cause_du_gel_nomme_le_veto_et_son_degel(parapluie_fictif, pas_de_reseau):
     """La cause dit WHY, et dit comment le gel se leve : un gel de veto
     user ne se leve pas par un `[UNFROZEN]` de lane."""
     key, veto = next(iter(frozen_campaigns.FROZEN_UMBRELLAS.items()))

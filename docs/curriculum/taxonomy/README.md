@@ -33,7 +33,7 @@ Trois règles ont guidé la densification. **Les 18 concepts du pilote sont inta
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py --density --json
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
-  concepts --notebook MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-03-LZ77-CSharp.ipynb
+  concepts --notebook MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb
 ```
 
 Les notions qu'un carnet nomme sans les définir ni les démontrer restent hors taxonomie : la description de la PR de la tranche en tient la liste. Les ponts **inter-séries** relèvent de la tranche 3 de #26646 : à ce jour `--bridges` ne relève aucune paire candidate impliquant Compression.

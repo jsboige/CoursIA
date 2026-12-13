@@ -1,0 +1,5 @@
+{
+  "path": "scripts/coordination/claim_scope.py",
+  "lines": 1084,
+  "note": "Lecture de la clause `paths:` : module NEUF, cree le 12/12 par la tranche T7 de #26364. Module PUR : il lit la clause, apparie les motifs et calcule l'algebre des perimetres (intersection, portee, creation) ; il ne lit aucun fichier, n'ouvre aucune connexion, ne consulte aucune horloge et n'ecrit rien -- la purete est prouvee sur l'arbre syntaxique du module par `scripts/tests/test_claim_scope.py` (aucun import hors os/re/fnmatch/functools/typing, aucun appel d'I/O, aucun import de l'organe). Du monde, il ne recoit qu'une MESURE injectee par l'organe : la liste des chemins suivis. 1084 lignes mesurees le 12/12 (wc -l) ; le module depasse le plafond des scripts neufs (800), il est donc EPINGLE ici, avec son motif, pour que le cliquet le fasse descendre avec la suite de la scission T4."
+}
