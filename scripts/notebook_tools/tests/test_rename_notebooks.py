@@ -405,14 +405,16 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
     n'ouvre rien (defaut 1 de #28490) : un nom generique unique reste en
     forme complete seule (temoin : TestIndexedStemShortForms)."""
 
-    # Chemins de FIXTURE, hors de l'arbre reel : la PR qui porte cette classe
-    # renomme la serie `GenAI/3D`, et la garde extraction-orphelins (#13902)
-    # lit un chemin complet de fichier deplace, cite par un fichier restant,
-    # comme un consommateur orphelin. Les stems, eux, sont ceux de la serie
-    # (`LEGACY_3D` ci-dessous) : ce sont eux que ces cas mettent a l'epreuve.
+    # Chemins et noms de FIXTURE, tous FICTIFS : cette PR renomme la serie
+    # `GenAI/3D`, et la garde extraction-orphelins (#13902) lit, dans un
+    # fichier restant, un chemin complet ou une cible de lien `](nom)`
+    # designant un fichier deplace comme un consommateur orphelin. Les
+    # fixtures gardent la FORME du prefixe legacy (`LEGACY_PREFIX_RE`, ce que
+    # ces cas mettent a l'epreuve) ; les dix vrais noms, eux, sont dans
+    # `LEGACY_3D` ci-dessous, sans extension.
     DIR = "MyIA.AI.Notebooks/Fixture/Serie"
-    OLD = f"{DIR}/3D-01-NeRF-Depuis-Zero-Python.ipynb"
-    NEW = f"{DIR}/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb"
+    OLD = f"{DIR}/3D-01-Notion-De-Base-Python.ipynb"
+    NEW = f"{DIR}/Gen3D-01-Notion-De-Base-Python.ipynb"
 
     #: Les dix anciens noms de la serie (arbre d'avant renommage).
     LEGACY_3D = (
@@ -471,13 +473,13 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
     def test_neighbor_links_rewritten_when_legacy_name_is_unique(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            neighbor = f"{self.DIR}/3D-02-NeRF-Critique-Python.ipynb"
+            neighbor = f"{self.DIR}/3D-02-Notion-Suivante-Python.ipynb"
             self._repo(repo, [
                 (self.OLD, _nb([_md("Base.")])),
                 (neighbor, _nb([
-                    _md("**Navigation** : [<< precedent](3D-01-NeRF-Depuis-Zero-Python.ipynb)"
-                        " | [Version C#](3D-01-NeRF-Depuis-Zero-CSharp.ipynb)"),
-                    _md("Le carnet 3D-01-NeRF-Depuis-Zero-Python introduit le modele."),
+                    _md("**Navigation** : [<< precedent](3D-01-Notion-De-Base-Python.ipynb)"
+                        " | [Version C#](3D-01-Notion-De-Base-CSharp.ipynb)"),
+                    _md("Le carnet 3D-01-Notion-De-Base-Python introduit le modele."),
                 ])),
             ])
             forms = self._forms()
@@ -487,22 +489,22 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
             self.assertEqual(plan.mixed_refused, [])
             rn.rewrite_file(repo / neighbor, forms)
             after = (repo / neighbor).read_text(encoding="utf-8")
-            self.assertIn("](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
-            self.assertIn("Gen3D-01-NeRF-Depuis-Zero-Python introduit", after)
+            self.assertIn("](Gen3D-01-Notion-De-Base-Python.ipynb)", after)
+            self.assertIn("Gen3D-01-Notion-De-Base-Python introduit", after)
             # Le jumeau C# n'est pas dans la table : sa mention survit entiere.
-            self.assertIn("3D-01-NeRF-Depuis-Zero-CSharp.ipynb", after)
+            self.assertIn("3D-01-Notion-De-Base-CSharp.ipynb", after)
 
     def test_legacy_name_shared_by_two_files_keeps_full_path_only(self):
         """Deux carnets de series differentes portent le meme basename : le nom
         nu est AMBIGUE -- seule la forme complete se reecrit."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            other = "MyIA.AI.Notebooks/Autre/3D-01-NeRF-Depuis-Zero-Python.ipynb"
+            other = "MyIA.AI.Notebooks/Fixture/Autre/3D-01-Notion-De-Base-Python.ipynb"
             carrier = "MyIA.AI.Notebooks/GenAI/notes.md"
             self._repo(repo, [
                 (self.OLD, _nb([_md("Base.")])),
                 (other, _nb([_md("Homonyme.")])),
-                (carrier, "nu : (3D-01-NeRF-Depuis-Zero-Python.ipynb)\n"
+                (carrier, "nu : (3D-01-Notion-De-Base-Python.ipynb)\n"
                           f"complet : {self.OLD}\n"),
             ])
             forms = self._forms()
@@ -511,7 +513,7 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
             self.assertIn(carrier, plan.rewrites)
             rn.rewrite_file(repo / carrier, forms)
             after = (repo / carrier).read_text(encoding="utf-8")
-            self.assertIn("nu : (3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
+            self.assertIn("nu : (3D-01-Notion-De-Base-Python.ipynb)", after)
             self.assertIn(f"complet : {self.NEW}", after)
 
     def test_without_uniqueness_only_the_full_path_is_rewritten(self):
@@ -519,12 +521,12 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
         en forme complete seule (fail-closed)."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            nb = _nb([_md("Voir [le voisin](3D-01-NeRF-Depuis-Zero-Python.ipynb).")])
-            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/Voisin.ipynb", nb)
+            nb = _nb([_md("Voir [le voisin](3D-01-Notion-De-Base-Python.ipynb).")])
+            p = _write_nb(repo, f"{self.DIR}/Voisin.ipynb", nb)
             rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW)])
             after = p.read_text(encoding="utf-8")
-            self.assertIn("(3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
-            self.assertNotIn("Gen3D-01-NeRF-Depuis-Zero-Python.ipynb", after)
+            self.assertIn("(3D-01-Notion-De-Base-Python.ipynb)", after)
+            self.assertNotIn("Gen3D-01-Notion-De-Base-Python.ipynb", after)
 
     def test_rebase_helper_sees_bare_old_name_after_the_move(self):
         """Apres le git mv l'ancien nom a disparu de l'arbre : l'unicite se
