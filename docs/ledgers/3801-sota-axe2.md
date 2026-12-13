@@ -2299,7 +2299,7 @@ La série démontre la **chaîne de post-training moderne à la DeepSeek-R1/Qwen
 |----------|-------------|-----------------------------------------------|
 | **PT_02_sft_baseline** | HuggingFace `SFTTrainer` + `peft` LoRA | trainer=True, lora=True, outputs entraînés |
 | **PT_03_dpo_direct_preference** | `DPOTrainer` (DPO, Rafailov 2023) | trainer=True, lora=True |
-| **PT_04_grpo_deepseek_r1** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
+| **PT_04_grpo** | **`GRPOTrainer`** (GRPO, DeepSeek-R1) + `peft` LoRA r=8 | `LoraConfig(target_modules=[q,k,v,o,gate,up,down]...)`, `print("CUDA disponible : RTX 3070 Laptop (8.0 Go)")`, reward shaping length/keyword/coherence multi-composant |
 | **PT_05_rlvr_verifiable_rewards** | RLVR (math verifier sympy-style) | `extract_answer('The answer is 42') = 42.0`, `extract_answer('#### 19') = 19.0`, `extract_answer('\boxed{3.1...}')` — parser de réponse + verifier mathématique testé avec outputs réels |
 | **PT_07_rewardspy_reward_hacking** | **`rewardspy 0.1.0`** (AvAdiii, 7 détecteurs) | `rewardspy 0.1.0` + `Python API: ['watch','show','read_jsonl']` + `CLI: rewardspy.EXE` + `Simulation GRPO dégénérée 60 steps` + `[ALERT] step=30 detecteur=component` — **récompense-hacking détecté en sortie réelle** |
 
