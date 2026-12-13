@@ -23,7 +23,7 @@ Ce que l'artefact porte, et pourquoi :
   seed, dataset, tailles des partitions, versions.
 
 Le protocole reprend exactement celui du carnet de reference
-``2.9g-Geometrie-de-la-Verite`` : prompt = amorce few-shot (deux exemples
+``MLC-09g-Geometrie-de-la-Verite-Python`` : prompt = amorce few-shot (deux exemples
 etiquetes, ``PREFIX``) + enonce + ``" This statement is:"``, activation =
 dernier token du bloc ``l`` (``hidden_states[l + 1]``). L'amorce n'est pas
 decorative : sans elle le modele ne met aucune masse sur les tokens de
@@ -76,7 +76,7 @@ DATASETS = {
 
 TAIL = " This statement is:"
 
-#: Amorce few-shot du carnet de reference ``2.9g-Geometrie-de-la-Verite``.
+#: Amorce few-shot du carnet de reference ``MLC-09g-Geometrie-de-la-Verite-Python``.
 #: Sans elle, le modele ne met aucune masse sur les tokens de lecture : mesure
 #: du 2026-10-21 sur Qwen3.5-2B-Base zero-shot, la continuation la plus
 #: probable apres ``" This statement is:"`` est un saut de ligne (p = 0,57) et

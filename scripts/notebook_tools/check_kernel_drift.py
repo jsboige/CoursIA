@@ -711,7 +711,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # #22979). D'ou la portee par PREFIXE de repertoire ci-dessous, qui
     # couvre la serie entiere sans elargir au kernelspec (#23187).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.8c-Borne-Temoin-Concentration.ipynb",
+     "MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
      "coursia-ml-training", "3.11", "3.13"):
         "Python 3.11 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours, declare par son requirements.txt "
@@ -777,7 +777,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # entree) pour la meme raison que 2.8c : le kernelspec est partage par
     # une trentaine de carnets hors serie (reserve de revue #22979).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.9d-Features-Circulaires-Helice-Nombres.ipynb",
+     "MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
      "coursia-ml-training", "3.10", "3.13"):
         "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "
@@ -790,7 +790,7 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
     # ``test_canonical_transition_scoped_29g_still_refused`` qui gardait cette
     # porte, il tombe avec sa tranche (voie 1 de #23292).
     ("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-     "2.9g-Geometrie-de-la-Verite.ipynb",
+     "MLC-09g-Geometrie-de-la-Verite-Python.ipynb",
      "coursia-ml-training", "3.10", "3.13"):
         "Python 3.10 -> 3.13 sous `coursia-ml-training` : convergence vers le "
         "canon de la serie 02-ML-Cours par re-execution (#23292, voie 1) ; "

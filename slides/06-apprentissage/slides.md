@@ -219,7 +219,7 @@ layout: dense
 
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
 
 
 ---
@@ -266,7 +266,7 @@ layout: dense
 <img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
 
 <div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
-<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">2.4-Arbres-Forets-Ensembles.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
 <pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">arbre = DecisionTreeClassifier(random_state=42)   # critere de purete : Gini par defaut
 arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
 # accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
@@ -554,7 +554,7 @@ layout: two-cols
 <!-- fermeture dense-list AVANT ::right:: : un div ouvert qui traverse le separateur de colonnes atterrit dans deux conteneurs Slidev et casse le template Vue (Element is missing end tag, build head 22472d3c1828). -->
 
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb">2.9-Grokking-Generalisation.ipynb</a> (double-descente).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb">MLC-13-Analyse-Erreurs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
 ::right::
 
@@ -584,12 +584,12 @@ $$T = \sum_{j=1}^{J} \frac{(N\hat{p}_j - N p_j)^2}{N p_j}$$
 
 <div class="dense-list">
 
-- **Mesuré dans 2.8-Theorie-PAC** (deux demi-lunes, 40 exemples d’entraînement, régression logistique sur caractéristiques polynomiales) : du degré 5 au degré 7, l’accuracy d’entraînement reste à **0,925**, mais celle du test passe de **0,914** à **0,897**.
+- **Mesuré dans MLC-08-Theorie-PAC-Python** (deux demi-lunes, 40 exemples d’entraînement, régression logistique sur caractéristiques polynomiales) : du degré 5 au degré 7, l’accuracy d’entraînement reste à **0,925**, mais celle du test passe de **0,914** à **0,897**.
 - **Le raffinement** : une classe d’hypothèses plus riche ne garantit pas une meilleure généralisation. Ici, la complexité ajoutée ne gagne rien à l’entraînement et coûte au test.
 
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb">2.8-Theorie-PAC.ipynb</a> (degré polynomial et écart train / test), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb">2.5-Biais-Variance-CV-ROC.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a> (degré polynomial et écart train / test), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb">MLC-05-Biais-Variance-CV-ROC-Python.ipynb</a>.</p>
 
 
 ---
@@ -621,7 +621,7 @@ layout: two-cols
 
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb">2.10-Optimisation-Hyperparametres.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb">MLC-10-Optimisation-Hyperparametres-Python.ipynb</a>.</p>
 
 
 ::right::
@@ -668,7 +668,7 @@ $$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)
 :deep(.loss-stack p) { margin: 6px 0; }
 </style>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb">2.11-Regularisation-Sparse-LASSO.ipynb</a> (pénalisation de la complexité).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb">MLC-11-Regularisation-Sparse-LASSO-Python.ipynb</a> (pénalisation de la complexité).</p>
 
 
 ---
@@ -689,7 +689,7 @@ layout: two-cols
 <img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="display:block; margin:40px auto 18px; max-width:100%;">
 <img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="display:block; margin:10px auto; max-width:100%;">
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb">2.8-Theorie-PAC.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
 
 
 ---
@@ -707,7 +707,7 @@ layout: two-cols
 - Flot de gradient et analyse convexe : `GradientFlow.lean`
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb">2.8b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb">2.8c-Borne-Temoin-Concentration.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb">2.8d-Lean-Novikoff-Convergence.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb">MLC-08b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb">MLC-08c-Borne-Temoin-Concentration-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb">MLC-08d-Novikoff-Convergence-Lean.ipynb</a>.</p>
 
 ---
 layout: two-cols
@@ -723,7 +723,7 @@ layout: two-cols
 - **Boosting** : les exemples portent un poids, d’abord $w_j = 1$, puis augmenté pour ceux que les hypothèses précédentes classent mal ; les $K$ hypothèses sont combinées, pondérées par leur performance.
 - **AdaBoost** converge vers un classifieur parfait sur l’entraînement si $K$ est grand, même avec des **souches de décision** (arbres à un seul nœud) ; il approche bien l’apprentissage bayésien.
 - **Apprentissage en ligne**, quand les données changent vite : on ajuste au fil des prédictions. La majorité pondérée aléatoire borne le regret face au meilleur expert en pénalisant les mauvais.
-- **Mesuré dans 2.4-Arbres-Forets-Ensembles** (cancer du sein, 569 exemples, partition 70 / 30) : une forêt de 100 arbres obtient **1,000** à l’entraînement et **0,936** au test, contre **0,918** au test pour l’arbre seul sur la même partition.
+- **Mesuré dans MLC-04-Arbres-Forets-Ensembles-Python** (cancer du sein, 569 exemples, partition 70 / 30) : une forêt de 100 arbres obtient **1,000** à l’entraînement et **0,936** au test, contre **0,918** au test pour l’arbre seul sur la même partition.
 - **Le raffinement** : le vote améliore le test, mais un score d’entraînement parfait n’efface pas l’écart de généralisation.
 
 </div>
@@ -734,7 +734,7 @@ layout: two-cols
 
 <!-- Bagging = echantillons paralleles, Boosting = echantillons séquentiels ponderes -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
 
 
 ---
@@ -778,7 +778,7 @@ layout: two-cols
 
 <!-- Regression : lineaire = droite, polynomiale = courbe, risque de surapprentissage -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb">2.3-Regression-lineaire-logistique.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb">MLC-03-Regression-lineaire-logistique-Python.ipynb</a>.</p>
 
 
 ---
@@ -896,7 +896,7 @@ dW1 = X.T @ dZ1</pre>
 </div>
 </div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb">2.2-Descente-de-gradient.ipynb</a> (la mise à jour des poids).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.1-Retropropagation.ipynb">3.1-Retropropagation.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
 
 
 ---
@@ -2207,7 +2207,7 @@ flowchart LR
 - Méthodes agglomératives.
 - Méthodes spectrales.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb">2.6-Clustering-KMeans-PCA.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb">ML-08-Clustering-CSharp.ipynb</a> (C#/ML.NET).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb">MLC-06-Clustering-KMeans-PCA-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ML.Net/ML-08-Clustering-CSharp.ipynb">ML-08-Clustering-CSharp.ipynb</a> (C#/ML.NET).</p>
 
 
 ---

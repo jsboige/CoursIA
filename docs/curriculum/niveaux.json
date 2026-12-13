@@ -10,7 +10,7 @@
         "Search/Part1-Foundations/Search-02-Uninformed.ipynb",
         "Sudoku/Sudoku-01-Backtracking-Python.ipynb",
         "Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
         "GenAI/Texte/01_OpenAI_Intro.ipynb"
       ]
     },
@@ -21,11 +21,11 @@
         "decouverte"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
         "NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
         "NLP/02_NGrammes_Modeles_De_Langue.ipynb",
         "Probas/PyMC/PyMC-01-Setup.ipynb",
@@ -47,8 +47,8 @@
         "GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
         "GenAI/Texte/10_LocalLlama.ipynb",
         "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
         "QuantConnect/Python/QC-Py-02-Platform-Fundamentals.ipynb"
       ]
     },
@@ -67,7 +67,7 @@
         "RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb",
         "SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb",
         "SymbolicAI/Lean/Lean-03-Propositions-Proofs-Lean.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb"
       ]
     },
     {
@@ -84,7 +84,7 @@
         "GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb",
         "RL/RL-12-Distributional-RL-C51-Python.ipynb",
         "RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
         "SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
       ]
     }

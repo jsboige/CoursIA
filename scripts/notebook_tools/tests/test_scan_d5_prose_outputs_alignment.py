@@ -1438,17 +1438,17 @@ class TestNotebookCrossReferenceFilter:
 
     La prose pedagogique pointe un autre notebook de la serie via un lien
     markdown dont le TEXTE est l'indice : « la theorie du
-    [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du
-    [2.6](2.6-Clustering-KMeans-PCA.ipynb) ». Le nombre (2.8, 2.6) est
+    [2.8](MLC-08-Theorie-PAC-Python.ipynb) », « l'ACP du
+    [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) ». Le nombre (2.8, 2.6) est
     l'IDENTIFIANT du notebook pointe, pas une mesure. Verifie firsthand :
     25/10895 orphelins corpus (0.23%), concentres dans
     ML\\DataScienceWithAgents\\02-ML-Cours (cellules de conclusion/navigation).
     """
 
     def test_helper_link_match(self):
-        # « theorie du [2.8](2.8-Theorie-PAC.ipynb) » -- 2.8 est l'indice du
+        # « theorie du [2.8](MLC-08-Theorie-PAC-Python.ipynb) » -- 2.8 est l'indice du
         # notebook pointe, pas une mesure.
-        text = "Relions ce constat a la sample complexity du [2.8](2.8-Theorie-PAC.ipynb)."
+        text = "Relions ce constat a la sample complexity du [2.8](MLC-08-Theorie-PAC-Python.ipynb)."
         assert mod._is_notebook_cross_reference(2.8, text) is True
 
     def test_helper_link_with_path_subdir(self):
@@ -1531,13 +1531,13 @@ class TestNotebookCrossReferenceFilter:
         # dans un lien .ipynb ET comme occurrence hors-lien (potentielle vraie
         # mesure en prose), on NE filtre PAS -- l'occurrence hors-lien pourrait
         # etre le measurand legitime. Le conservatisme prime.
-        text = "Le ratio mesure est 2.8, cf. [2.8](2.8-Theorie-PAC.ipynb)."
+        text = "Le ratio mesure est 2.8, cf. [2.8](MLC-08-Theorie-PAC-Python.ipynb)."
         assert mod._is_notebook_cross_reference(2.8, text) is False
 
     def test_helper_long_link_text_leading_index(self):
-        # Cas reel 2.9-Grokking : le lien a un texte long « [<< 2.8-Theorie-PAC] »
+        # Cas reel 2.9-Grokking : le lien a un texte long « [<< MLC-08-Theorie-PAC-Python] »
         # ou l'indice 2.8 est en tete. L'indice dans le texte ET dans l'URL.
-        text = "Retour sur la theorie du [<< 2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb)."
+        text = "Retour sur la theorie du [<< MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb)."
         assert mod._is_notebook_cross_reference(2.8, text) is True
 
     def test_integration_navigation_cell_suppressed(self, tmp_path):
@@ -1551,7 +1551,7 @@ class TestNotebookCrossReferenceFilter:
         nb = tmp_path / "nav.ipynb"
         _make_notebook([
             _markdown_cell("# 2.9 Grokking\n"
-                           "**Navigation** : [<< 2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) "
+                           "**Navigation** : [<< MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) "
                            "| [>> 3.1-Suite](3.1-Suite.ipynb)"),
             _code_cell("print(0.5)", [{"text": "0.5\n"}]),
         ], nb)
@@ -1569,7 +1569,7 @@ class TestNotebookCrossReferenceFilter:
         nb = tmp_path / "mixed.ipynb"
         _make_notebook([
             _markdown_cell("Le ratio observe est 0.69, cf. la theorie du "
-                           "[2.8](2.8-Theorie-PAC.ipynb) pour le contexte."),
+                           "[2.8](MLC-08-Theorie-PAC-Python.ipynb) pour le contexte."),
             _code_cell("print(0.1875)", [{"text": "0.1875\n"}]),
         ], nb)
         result = mod.analyze_notebook(nb)

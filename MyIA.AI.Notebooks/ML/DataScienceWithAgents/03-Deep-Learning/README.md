@@ -7,9 +7,9 @@
 ## Pourquoi cette série — découverte
 
 Le socle [`02-ML-Cours`](../02-ML-Cours/README.md) laisse un chaînon ouvert. La descente de
-gradient y est ouverte à la main ([2.2](../02-ML-Cours/2.2-Descente-de-gradient.ipynb)) — mais
+gradient y est ouverte à la main ([2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb)) — mais
 sur **une droite** ; le premier réseau de neurones de la formation
-([2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)) est entraîné en PyTorch **boîte
+([2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)) est entraîné en PyTorch **boîte
 noire** : `loss.backward()` et tout suit. Entre les deux, personne n'a écrit la
 **rétropropagation** à la main — l'étape où l'on comprend réellement *pourquoi* un réseau apprend.
 
@@ -185,9 +185,9 @@ La série se referme sur le diagnostic : reconnaître lequel des mécanismes pr�
 ## Prérequis — découverte
 
 - [02-ML-Cours](../02-ML-Cours/README.md) en entier — en particulier [2.2 (descente de
-  gradient)](../02-ML-Cours/2.2-Descente-de-gradient.ipynb), [2.8 (théorie PAC, la borne que
-  ce notebook confronte)](../02-ML-Cours/2.8-Theorie-PAC.ipynb) et
-  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)
+  gradient)](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
+  ce notebook confronte)](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
+  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)
 - NumPy niveau [1.2](../01-Python-For-Data-Science/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)
 
@@ -257,11 +257,11 @@ Cette série ancre ses carnets dans la **référence canonique du deep learning*
 | ch. 5 | Machine learning de base | [3.0-Théorie-Information](3.0-Theorie-Information.ipynb) (entropie, KL) |
 | ch. 6 (6.5) | Réseaux feedforward, backprop | [3.1-Rétropropagation Python](3.1-Retropropagation.ipynb) · [C#](3.1-Retropropagation-CSharp.ipynb) — gradients manuels et témoin autograd TorchSharp ; données et baseline sklearn via Python.NET en C# |
 | ch. 7 (5.2.2, 7.5, 7.8) | Régularisation | [3.3-Régularisation](3.3-Regularisation.ipynb) |
-| ch. 8 (8.1-8.3) | Optimisation pour le deep learning | [2.2-Descente-de-gradient](../02-ML-Cours/2.2-Descente-de-gradient.ipynb) (carnet 02, ancrage par [#19329](https://github.com/jsboige/CoursIA/pull/19329)) |
+| ch. 8 (8.1-8.3) | Optimisation pour le deep learning | [MLC-02-Descente-de-gradient-Python](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) (carnet 02, ancrage par [#19329](https://github.com/jsboige/CoursIA/pull/19329)) |
 | ch. 9 | Réseaux convolutifs | [4.1-Conv-NumPy-Torch-Allclose](../04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb) |
 | ch. 14 | Autoencodeurs | (passerelle vers [3.6](3.6-Modeles-Generatifs.ipynb) / [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), ch. 20) |
 | ch. 20 (20.10.3, 20.10.4, 20.10.5) | Modèles génératifs profonds (VAE, GAN, débruitage) | [3.6-Modeles-Generatifs](3.6-Modeles-Generatifs.ipynb), [3.6b-Modeles-Generatifs-PyTorch](3.6b-Modeles-Generatifs-PyTorch.ipynb) |
 
-**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](3.1-Retropropagation.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/2.2-Descente-de-gradient.ipynb) et [3.2](3.2-Optimisateurs.ipynb)), ch. 9 (pour [4.1](../04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](3.2-Optimisateurs.ipynb) et son [jumeau C#](3.2-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
+**Lecture recommandée du livre** pour cette série : ch. 6 (pour [3.1](3.1-Retropropagation.ipynb)), ch. 8 (pour [2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) et [3.2](3.2-Optimisateurs.ipynb)), ch. 9 (pour [4.1](../04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb)), ch. 20 (pour [3.6](3.6-Modeles-Generatifs.ipynb), [3.6b](3.6b-Modeles-Generatifs-PyTorch.ipynb), [3.6c](3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb), [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb), [3.6e](3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb)). Le carnet [3.2 Optimisateurs Python](3.2-Optimisateurs.ipynb) et son [jumeau C#](3.2-Optimisateurs-CSharp.ipynb) comparent les règles manuelles à PyTorch ou TorchSharp, avec le jeu scikit-learn transmis via Python.NET côté C#. Le livre est **PDF archivé** dans le gisement partagé — voir [docs/reference/bibliography-hygiene.md](../../../../docs/reference/bibliography-hygiene.md).
 
 **Survey unificateur** (à lire en complément pour la série 3.6) : Luo, C. (2022), *Understanding Diffusion Models: A Unified Perspective* — démontre dans « Three Equivalent Interpretations » (p. 15-17, éq. 115-118) que prédire $\epsilon$, prédire $x_0$ et régresser le score sont trois réparamétrisations du même objectif ; c'est l'arc de fond des carnets 3.6, 3.6c, 3.6d, 3.6e. Ancré par le [3.6d](3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb) (passerelle vers le score) et le [3.10-Modeles-Generatifs-Diffusion-SOTA](3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) (librerie `diffusers`).

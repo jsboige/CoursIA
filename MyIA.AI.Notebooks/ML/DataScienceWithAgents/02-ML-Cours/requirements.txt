@@ -8,22 +8,22 @@ pandas
 scipy==1.14.1
 scikit-learn==1.5.2
 matplotlib
-statsmodels              # 2.3-Regression-lineaire-logistique
+statsmodels              # MLC-03-Regression-lineaire-logistique-Python
 
-# 2.6-Clustering-KMeans-PCA
+# MLC-06-Clustering-KMeans-PCA-Python
 umap-learn
 
 # 2.9-Grokking / 2.9b-GenEFT / 2.9c / 2.9d / 2.9e (apprentissage profond jouet, CPU suffisant)
 torch
 torchvision
 
-# 2.10-Optimisation-Hyperparametres
+# MLC-10-Optimisation-Hyperparametres-Python
 optuna
 
 # 2.11b / 2.11d / 2.11e / 2.11f (optimisation convexe)
 cvxpy
 
-# 2.12-Donnees-Desequilibrees
+# MLC-12-Donnees-Desequilibrees-Python
 imbalanced-learn
 
 # 2.14-Explicabilite / 2.14b-XAI
@@ -31,6 +31,6 @@ shap
 lime
 dice-ml
 
-# 2.15-Donnee-Comme-Responsabilite-Python
+# MLC-15-Donnee-Comme-Responsabilite-Python
 # pins mesurees sous py3.13 (PR #18247) : diffprivlib 0.6.6 exige scipy 1.14.1 + scikit-learn 1.5.2 (pins ci-dessus)
 diffprivlib==0.6.6

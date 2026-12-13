@@ -21,7 +21,7 @@ breaks rendering on at least one common renderer, not a post-render check):
     raw ``|`` WITHOUT protecting code spans, so a row like
     `` | ceci | `P[|emp-true|>eps]` | ... | `` acquires excess columns, drifts
     from the header, and the WHOLE table is demoted to a paragraph (renders as
-    literal pipes + ``\n``). Confirmed on 2.8c-Borne-Temoin-Concentration cell[12]
+    literal pipes + ``\n``). Confirmed on MLC-08c-Borne-Temoin-Concentration-Python cell[12]
     (#12220). Escaping the pipe as ``\\|`` inside the code span is safe on every
     renderer -- this is the actionable fix.
 

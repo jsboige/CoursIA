@@ -16,8 +16,8 @@
         "donnees"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb"
       ]
     },
     {
@@ -27,11 +27,11 @@
         "workflow-ml"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb"
       ]
     },
     {
@@ -41,10 +41,10 @@
         "apprentissage-supervise"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb"
       ]
     },
     {
@@ -54,10 +54,10 @@
         "evaluation-validation"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb"
       ]
     },
     {
@@ -67,8 +67,8 @@
         "apprentissage-supervise"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb"
       ]
     },
     {
@@ -93,13 +93,13 @@
       "description": "Detour theorique : theorie PAC (bornes de generalisation), grokking et phenomenes de generalisation, modeles non-parametriques, bornes de concentration (Lean-temoine pour Novikoff). Ce detour eclaire pourquoi un modele marche ou pas ; il n'est pas un pre-requis pour la mise en service.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "description": "Detour methodologique : clustering (KMeans, PCA), representations contrastives, modeles generatifs (diffusion, VAE, GAN). Le ML Engineer peut avoir besoin de clustering ou de representations non-supervisees, mais elles relevent souvent d'un parcours distinct (data scientist, chercheur).",
       "branch": "evaluation-validation",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb"
@@ -130,8 +130,8 @@
       "description": "Detour methodologique : SVM (Support Vector Machines), SMO from scratch, comparaison SOTA. Les SVM restent une methode de reference sur petits datasets ; leur mechanique (noyau, marge, dualite) eclaire la pensee des modeles a noyaux en general.",
       "branch": "apprentissage-supervise",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb"
       ]
     },
     {
@@ -139,11 +139,11 @@
       "description": "Detour optimisation : operateurs proximaux, comparaison LASSO SOTA, ADMM from scratch, CVXPY. Ce detour eclaire la mecanique des optimiseurs de la branche deep-learning-budget ; il n'est pas un pre-requis pour les algorithmes classiques.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb"
       ]
     },
     {

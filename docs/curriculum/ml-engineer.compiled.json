@@ -41,7 +41,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
           "title": "2.1 — Le workflow d'apprentissage automatique",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -54,7 +54,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.2-Descente-de-gradient.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
           "title": "2.2 — La descente de gradient : comment un modèle apprend",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -76,7 +76,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3-Regression-lineaire-logistique.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
           "title": "2.3 — Régression linéaire et régression logistique",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -89,7 +89,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3b-Naive-Bayes-Generatif.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
           "title": "Naive Bayes génératif vs régression logistique discriminative",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -102,7 +102,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
           "title": "Régression en grande dimension — quand p >> n : ridge, PCR, PLS",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -115,7 +115,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
           "title": "Modèle gaussien, frontière LDA / QDA",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -128,7 +128,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
           "title": "2.4 — Arbres de décision, forêts aléatoires et boosting",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -150,7 +150,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -163,7 +163,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
           "title": "2.10 — Optimisation d'hyperparamètres : grille, hasard, bayésien — et quand s'arrêter",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -176,7 +176,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
           "title": "2.12 — Données déséquilibrées : la courbe PR, les stratégies de rééchantillonnage et le seuil qui coûte",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -189,7 +189,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb",
           "title": "2.13 — Analyse d'erreurs : diagnostiquer un modèle entraîné",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -211,7 +211,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -224,7 +224,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
           "title": "2.5c — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -237,7 +237,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
           "title": "2.5d — Dérive de distribution au déploiement : détecter, corriger, savoir quand on ne peut pas",
           "duration_minutes": 45,
           "kernel": "Python 3.11 (coursia-drift)",
@@ -250,7 +250,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb",
           "title": "2.15 — La donnée comme responsabilité : inférence d'appartenance et confidentialité différentielle",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -272,7 +272,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
           "title": "2.14 — Explicabilité (XAI) : SHAP, LIME et contrefactuels",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -285,7 +285,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb",
           "title": "2.14b — SHAP et do-calculus : la jonction attribution causalité",
           "duration_minutes": 30,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -394,7 +394,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
           "title": "2.7 — Modèles non paramétriques : SVM et k plus proches voisins",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -407,7 +407,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
           "title": "2.8 — Théorie de l'apprentissage : PAC et dimension de Vapnik-Chervonenkis",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -420,7 +420,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb",
           "title": "2.8b - Théorie PAC en Lean : l'arc du lake learning_theory_lean",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
@@ -433,7 +433,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
           "title": "2.8c — Borne + Témoin extrémal + Concentration : ce que learning_theory_lean sait déjà faire",
           "duration_minutes": 15,
           "kernel": "Python (coursia-ml-training)",
@@ -446,7 +446,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb",
           "title": "Novikoff : la convergence du perceptron, démontrée et rejouée",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
@@ -459,7 +459,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
           "title": "2.9 — Grokking : la généralisation qui arrive en retard",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -472,7 +472,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb",
           "title": "2.9c — Grokking : le diagramme de phases",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -568,7 +568,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
           "title": "2.6 — Clustering (KMeans) et réduction de dimension (PCA)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -629,7 +629,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
           "title": "2.7b — SMO from scratch : SVM soft-margin, boucle de Platt, KKT et gap de dualité",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -642,7 +642,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb",
           "title": "2.7c — SVM SOTA : LIBSVM sous le capot de sklearn.svm.SVC",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -664,7 +664,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb",
           "title": "2.11b — Operateurs proximaux : ISTA et FISTA from scratch",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -677,7 +677,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
           "title": "2.11c — Lasso SOTA : coordinate descent, LassoCV, et quand le SOTA prend le relais",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -690,7 +690,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb",
           "title": "2.11d — ADMM from scratch",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -703,7 +703,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb",
           "title": "2.11e — CVXPY : le problème déclaré, le solveur choisi",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -716,7 +716,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb",
           "title": "2.11f — Comparaison bloc A / bloc B : le tableau croisé de l'optimisation convexe",
           "duration_minutes": 30,
           "kernel": "Python 3",

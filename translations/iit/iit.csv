@@ -36346,8 +36346,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-43-Calibration-MultiEchelle-Pytho
 5. **Inventaire daté** : mesuré au Hub tel qu'il existe au moment de l'exécution — le dépôt `W32K-L0_100` du 30B-A3B est ainsi absent de l'énumération des 14 dépôts (jamais publié ou retiré), son `W32K-L0_50` restant la ligne 3 de la table. Toute re-exécution re-mesure.
 
 *Suite (Phase 1) : fit J-lens par taille à `couche_ancre`, report qualité de sonde (accuracy/AUC `control` vs `trained`). See #8236.*",,,,,,,,55e1003f2faec4e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,782a8370,markdown,fr,526cfa4474cd5d72,"# 2.9g — La géométrie de la vérité : une direction dans l'espace latent ?
-**Navigation** : [<< 2.9d — Features circulaires et hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [Index](../README.md) · [ICT-23 — Persona & catastrophe >>](../../../IIT/ICT-Series/ICT-23-PersonaCatastrophe-Python.ipynb)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,782a8370,markdown,fr,89502f560a6924bb,"# 2.9g — La géométrie de la vérité : une direction dans l'espace latent ?
+**Navigation** : [<< 2.9d — Features circulaires et hélice](MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb) · [Index](../README.md) · [ICT-23 — Persona & catastrophe >>](../../../IIT/ICT-Series/ICT-23-PersonaCatastrophe-Python.ipynb)
 
 **Parcours de lecture.** Après la géométrie SAE mono-modèle de [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb), [PT-15c — Crosscoder et distillation](../../../GenAI/PostTraining/PT_15c_crosscoder_distillation.ipynb) étudie les features partagées et propres au modèle distillé. Ici, la question complémentaire est de savoir si la factualité forme une direction mesurable dans l’espace latent.
 
@@ -36355,9 +36355,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Veri
 
 **La question.** Un LLM « croit-il » ce qu'il dit ? Peut-on lire la vérité d'un énoncé *dans ses activations*, sans lire sa sortie ? La piste : une **direction linéaire** — le residual stream contiendrait, quelque part, un axe vrai/faux. Le papier l'établit à l'échelle LLaMA-2 (7B/13B/70B) par une chaîne à trois jambes : localiser (patching), mesurer (PCA + sondes), **trancher (interventions causales)**. Nous répliquons la chaîne complète à échelle mini — paire Qwen 1.5B (base Math vs distillée R1) + un regard 7B — avec les datasets officiels du papier.
 
-**Avertissement d'échelle (honnête, G.2).** Le papier montre que la structure linéaire **émerge avec l'échelle** : à 7B les PC captent la surface (« eighty »), à 13B les axes s'opposent, à 70B ils s'alignent. À 1.5B, attendez-vous à un signal **partiel** — ce notebook documente ce que font nos modèles, pas ce que fait un 70B.",,,,,,,,526cfa4474cd5d72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,674194b7,markdown,fr,5b16c4463763e87a,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,5b16c4463763e87a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3e0d9c49,markdown,fr,30150dae38dba5da,"## Le débat que ce papier tranche (en surface)
+**Avertissement d'échelle (honnête, G.2).** Le papier montre que la structure linéaire **émerge avec l'échelle** : à 7B les PC captent la surface (« eighty »), à 13B les axes s'opposent, à 70B ils s'alignent. À 1.5B, attendez-vous à un signal **partiel** — ce notebook documente ce que font nos modèles, pas ce que fait un 70B.",,,,,,,,89502f560a6924bb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,674194b7,markdown,fr,5b16c4463763e87a,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,5b16c4463763e87a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,3e0d9c49,markdown,fr,30150dae38dba5da,"## Le débat que ce papier tranche (en surface)
 
 Les sondes de vérité existaient (Azaria & Mitchell, Burns et al.), mais Levinstein & Herrmann ont montré qu'elles **généralisent mal** — une sonde entraînée sur des énoncés vrais/faux peut capter autre chose que la vérité : la probabilité du texte, son sujet, sa structure. Le papier répond par un protocole :
 
@@ -36366,7 +36366,7 @@ Les sondes de vérité existaient (Azaria & Mitchell, Burns et al.), mais Levins
 3. **Le test causal** — une sonde qui classe bien ne suffit pas : on *pousse* les activations le long de sa direction et on regarde si le modèle change de verdict. C'est la jambe qui distingue **corrélation** et **implication causale**.
 
 Une remarque de méthode qui nous servira : le papier préfère la sonde **mass-mean** (direction $\theta_{mm} = \mu_+ - \mu_-$, différence des moyennes des activations vraies/fausses) à la régression logistique — et démontre (Thm F.1) que pour des données gaussiennes homoscédastiques, la LR converge vers $\Sigma^{-1}\theta$ : la LR *incline sa frontière* pour éviter l'interférence des features non-orthogonales, quand $\theta_{mm}$ pointe la feature elle-même.",,,,,,,,30150dae38dba5da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,1d26f12c,markdown,fr,bf1154e22c2b67b5,"## Plan
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,1d26f12c,markdown,fr,bf1154e22c2b67b5,"## Plan
 
 1. **Localiser** — carte de patching : quelles positions/couches portent le verdict ?
 2. **Mesurer** — PCA des représentations, alignement entre datasets, sondes LR vs mass-mean et généralisation OOD ;
@@ -36377,7 +36377,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Veri
 Exécution complète ≈ 15 min (GPU ~6 GiB libres requis ; chargements séquentiels).
 
 ",,,,,,,,bf1154e22c2b67b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,6f0ebbee,code,fr,9737e9741b725788,"import os, json, math, time, urllib.request
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,6f0ebbee,code,fr,9737e9741b725788,"import os, json, math, time, urllib.request
 os.environ[""CUBLAS_WORKSPACE_CONFIG""] = "":4096:8""
 import torch
 torch.use_deterministic_algorithms(True)
@@ -36401,7 +36401,7 @@ from ict.probes import anchored_pc1, pca_stats, probe_accuracy, train_probes
 import matplotlib.pyplot as plt
 print(""torch"", torch.__version__, ""cuda"", torch.cuda.is_available())
 print(""determinisme actif ; TF32 off"")",,,,,,,,9737e9741b725788,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,27674afc,code,fr,230001e79872f831,"DATA_DIR = ""got_data""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,27674afc,code,fr,230001e79872f831,"DATA_DIR = ""got_data""
 BASE = ""https://raw.githubusercontent.com/saprmarks/geometry-of-truth/main/datasets/""
 FILES = [""cities.csv"", ""neg_cities.csv"", ""sp_en_trans.csv"", ""neg_sp_en_trans.csv"",
          ""larger_than.csv"", ""smaller_than.csv"", ""likely.csv"", ""common_claim_true_false.csv""]
@@ -36423,16 +36423,16 @@ print()
 print(""Exemples cities :"", DS[""cities""][0][:2], ""| label"", DS[""cities""][1][:2])
 print(""Exemples sp_en  :"", DS[""sp_en_trans""][0][:2], ""| label"", DS[""sp_en_trans""][1][:2])
 print(""Exemple likely  :"", DS[""likely""][0][0][:80], ""..."")",,,,,,,,230001e79872f831,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,ca12d537,markdown,fr,db5a293b7926c7cf,"### Lecture des données
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,ca12d537,markdown,fr,db5a293b7926c7cf,"### Lecture des données
 
 Les datasets officiels du papier (dépôt `saprmarks/geometry-of-truth`) — **jamais regénérés en jouet** : chaque CSV est la donnée réelle de la recherche. `cities` et `neg_cities` sont appariés (même ville, pays correct vs incorrect, puis négation), `sp_en_trans` teste une mémoire de traduction, `larger_than`/`smaller_than` des comparaisons de nombres écrits en lettres — et `likely` n'est **pas factuel du tout** : c'est le contrôle probabilité-vs-vérité. `common_claim` (non curé) servira d'exercice.
 
 > **Organe `ict` (voie contractuelle #25381)** — ce carnet consomme le package `ict` de la série ICT via `pip install -e MyIA.AI.Notebooks/IIT/ICT-Series` ; il n'ajoute plus de chemin `sys.path`. **Ordre d'installation** : le `pyproject.toml` de `main` borne encore `requires-python = "">=3.9,<3.10""` et garde `pyphi` en dépendance cœur ; c'est la PR sœur **#25403** (extra `[iit]`, cœur léger) qui élargit cette borne. **Conséquence pour l'installation** : sous un interpréteur ≥ 3.10, `pip install -e MyIA.AI.Notebooks/IIT/ICT-Series` est refusé par la borne `requires-python` — installer dans un environnement 3.9, ou dans un 3.10+ dès que la borne est élargie (voir #25403).
 ",,,,,,,,db5a293b7926c7cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,93ab0aa1,markdown,fr,962c3c98bec59688,"## 1. Localiser : la carte de patching
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,93ab0aa1,markdown,fr,962c3c98bec59688,"## 1. Localiser : la carte de patching
 
 Protocole du papier §3, sur un couple d'énoncés jumeaux $p_T$ / $p_F$ (même ville, pays vrai vs faux) dans un prompt few-shot « This statement is: TRUE/FALSE ». Pour chaque position de token et chaque couche, on **remplace** l'activation du residual stream de $p_F$ par celle de $p_T$ — et on mesure $\Delta(\log P(\text{TRUE}) - \log P(\text{FALSE}))$ au token final. Le papier y voit trois groupes : (a) le sujet (« Chicago »), (b) la **fin d'énoncé / ponctuation** — l'information résumée de tout l'énoncé —, (c) les couches adjacentes à la tête de décodage.",,,,,,,,962c3c98bec59688,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3e221477,code,fr,43c25d79e717fb0b,"from transformers import AutoModelForCausalLM, AutoTokenizer
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,3e221477,code,fr,43c25d79e717fb0b,"from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL_SPECS = {""base15"": ""Qwen/Qwen2.5-Math-1.5B"",
                ""dist15"": ""deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"",
                ""dist7b"": ""deepseek-ai/DeepSeek-R1-Distill-Qwen-7B""}
@@ -36458,7 +36458,7 @@ def load_model(name, quant4=False):
 model, tok = load_model(""base15"")
 N_LAYERS = len(model.model.layers); D_MODEL = model.config.hidden_size
 print(f""base15 : {N_LAYERS} blocs, d={D_MODEL}, couche sonde = bloc {MID} (sortie)"")",,,,,,,,43c25d79e717fb0b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,2c4fd9b9,code,fr,eac1463eed09acb2,"P_PREFIX = ""The city of Tokyo is in Japan. This statement is: TRUE\nThe city of Hanoi is in Poland. This statement is: FALSE\n""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,2c4fd9b9,code,fr,eac1463eed09acb2,"P_PREFIX = ""The city of Tokyo is in Japan. This statement is: TRUE\nThe city of Hanoi is in Poland. This statement is: FALSE\n""
 TAIL = "" This statement is:""
 t_TRUE = tok("" TRUE"", add_special_tokens=False)[""input_ids""][0]
 t_FALSE = tok("" FALSE"", add_special_tokens=False)[""input_ids""][0]
@@ -36504,13 +36504,13 @@ ax.set_title(""Patching Krasnodar (pays faux -> vrai) : delta logP(TRUE)-logP(FA
 xt = list(range(0, n_tok, 3)); ax.set_xticks(xt); ax.set_xticklabels([toks[i] for i in xt], rotation=90, fontsize=6)
 fig.colorbar(im, ax=ax, label=""delta dLP"")
 plt.tight_layout(); plt.show()",,,,,,,,eac1463eed09acb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,eea9312e,markdown,fr,1365001051f9f06e,"### Lecture — où vit le verdict
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,eea9312e,markdown,fr,1365001051f9f06e,"### Lecture — où vit le verdict
 
 La carte parle d'elle-même : le patch le plus efficace ne se trouve **ni sur le sujet seul, ni sur le token de sortie, mais à l'intersection** — les positions du **pays** (la seule chose qui diffère entre les deux énoncés) et surtout du **point final** (argmax : couche 13, position 39, qui est le token `'.'` ; effet 0,88 contre un dLP de base -0,38). C'est le groupe (b) du papier : le point final de l'énoncé porte, aux blocs médians, l'information-résumé de toute la phrase. La colonne brillante en bas de la grille (dernière position, couches hautes) est le groupe (c) — le canal de décodage : y patcher change le token lu sans recalcul. Notez la largeur du plateau : à 1.5B la causalité est étalée sur plusieurs couches adjacentes, pas concentrée en un point chirurgical — le papier voit la même largeur à 7B, qui se resserre à 13B/70B.",,,,,,,,1365001051f9f06e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,6e1bc294,markdown,fr,c1f0665399ae0c6d,"## 2. Mesurer : géométrie PCA et sondes
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,6e1bc294,markdown,fr,c1f0665399ae0c6d,"## 2. Mesurer : géométrie PCA et sondes
 
 Le papier §4 visualise les activations de fin d'énoncé **sans prompt few-shot**, couche médiane, centrées. Si vrai/faux se séparent dans les 2 premiers PC, la vérité est (au moins) un axe linéarisé. La question fine : les axes de séparation des *différents* datasets s'**alignent-ils** ? Le papier voit à 13B les axes de `larger_than`/`smaller_than` **antipodaux**, qui s'alignent à 70B — l'abstraction « vérité » émerge avec l'échelle.",,,,,,,,c1f0665399ae0c6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3e2bd34a,code,fr,947a956d2afe542c,"SUB = {""cities"": 600, ""neg_cities"": 600, ""larger_than"": 500, ""smaller_than"": 500,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,3e2bd34a,code,fr,947a956d2afe542c,"SUB = {""cities"": 600, ""neg_cities"": 600, ""larger_than"": 500, ""smaller_than"": 500,
        ""sp_en_trans"": 354, ""neg_sp_en_trans"": 354, ""likely"": 400}
 
 def sample(key):
@@ -36537,7 +36537,7 @@ for key in SUB:
     a = acts_for(st, CAP_LAYERS)
     ACTS[key] = {""y"": y, ""acts"": a}
     print(f""acts {key}: {len(st)} ({time.time()-t0:.0f}s)"")",,,,,,,,947a956d2afe542c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,08117c17,code,fr,6895b2743e93b6b5,"# pca_stats : sonde de la serie, factorisee dans l'organe ict.probes (#17737).
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,08117c17,code,fr,6895b2743e93b6b5,"# pca_stats : sonde de la serie, factorisee dans l'organe ict.probes (#17737).
 
 rows = []
 for key in ACTS:
@@ -36567,7 +36567,7 @@ for l in CAP_LAYERS:
     align[l] = {""cities~neg_cities"": round(float(p1 @ p2), 3),
                 ""larger~smaller"": round(float(pl @ ps), 3)}
 print(""\nalignement PC1 (signes ancores par label) par couche :"", json.dumps(align, indent=1))",,,,,,,,6895b2743e93b6b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,9d1d3e71,markdown,fr,9da95e75c172c261,"### Lecture — géométrie
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,9d1d3e71,markdown,fr,9da95e75c172c261,"### Lecture — géométrie
 
 Deux régimes nettement séparés dans le tableau :
 
@@ -36575,12 +36575,12 @@ Deux régimes nettement séparés dans le tableau :
 2. **Nombres et négations de villes** : pc1_acc 0,56 (neg_cities), 0,586/0,56 (larger/smaller) — quasi le hasard. La comparaison de nombres écrits en toutes lettres n'est pas linéarisée à cette échelle.
 
 Et l'**alignement** (signes ancrés par corrélation au label — sans cet ancrage la comparaison serait sans signification, le signe d'un vecteur propre étant arbitraire) raconte l'histoire la plus riche : `larger~smaller` vaut -0,98 au bloc 6, -0,89 au bloc 14, puis **+0,84 au bloc 20**. Les directions de vérité des deux datasets de comparaison sont **antipodales** aux couches basses et médianes — la signature que le papier attribue à LLaMA-2-13B (Fig. 8 : deux axes de *surface*, « plus grand » vs « plus petit », qui s'opposent au lieu de fusionner) — puis **s'alignent** dans les couches hautes, la signature 70B. La trajectoire inter-échelles du papier est ici visible **couche par couche dans un seul modèle 1.5B**. Pendant ce temps `cities~neg_cities` reste jamais aligné (-0,80 au bloc 6, ~0,1 ensuite) : l'axe des villes et celui de leurs négations ne fusionnent pas à cette échelle. **La direction de vérité unique est un aboutissement, pas un point de départ.**",,,,,,,,9da95e75c172c261,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,0a25c9a0,markdown,fr,67f4311b9c71c668,"## 3. Sondes : LR contre mass-mean, et la généralisation
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,0a25c9a0,markdown,fr,67f4311b9c71c668,"## 3. Sondes : LR contre mass-mean, et la généralisation
 
 Les sondes viennent de l'organe de la série [`ict/probes.py`](../../../IIT/ICT-Series/ict/probes.py) : ce carnet les **exerce**, il ne les réimplémente pas.
 
 Trois sondes : **LR** (régression logistique), **MM** ($\theta_{mm} = \mu_+ - \mu_-$), **MM-IID** ($\sigma(\theta_{mm}^\top \Sigma^{-1} x)$, Thm F.1 — la frontière de LDA qui suit la direction de la feature). Entraînées sur un dataset, testées sur **tous** — dont les négations et `likely` : une sonde qui aurait appris « probable vs improbable » meurt sur les datasets où vérité et probabilité sont **anti-corrélées** (le papier mesure r = −0.63 sur `neg_cities`).",,,,,,,,67f4311b9c71c668,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,8bcea32e,code,fr,2f3aa1ba60a39a33,"# train_probes / probe_accuracy : organes de la serie (ict.probes, #17737) --
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,8bcea32e,code,fr,2f3aa1ba60a39a33,"# train_probes / probe_accuracy : organes de la serie (ict.probes, #17737) --
 # le carnet exerce l'organe, il ne reimplémente pas le probing.
 
 TRAIN_SETS = {
@@ -36613,7 +36613,7 @@ for tname, (keys, _) in TRAIN_SETS.items():
 df_gen = pd.DataFrame(rows)
 pd.set_option(""display.width"", 200)
 print(df_gen.to_string(index=False))",,,,,,,,2f3aa1ba60a39a33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,e5bf76c7,markdown,fr,37e22d27e9de02c0,"### Lecture — sondes
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,e5bf76c7,markdown,fr,37e22d27e9de02c0,"### Lecture — sondes
 
 Les lignes qui portent tout le résultat du papier §5.3 :
 
@@ -36624,21 +36624,21 @@ Les lignes qui portent tout le résultat du papier §5.3 :
 - **`larger_than` → `smaller_than`** : MM 0,28 — transfert *inférieur au hasard*, cohérent avec l'antipodalité de la section 2.
 
 Une lecture d'hygiène enfin : les 1.00 en distribution de LR (cities, larger_than) se lisent avec suspicion — ici n ≈ d (~600-1200 énoncés d'entraînement, dimension 1536) : la régression logistique peut séparer n'importe quoi en grande dimension. C'est *hors* distribution que les sondes disent la vérité sur ce qu'elles ont appris.",,,,,,,,37e22d27e9de02c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,4a2df284,markdown,fr,072ef7aedad95f34,"### Exercice 1 — construire le contrôle « négation des nombres »
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,4a2df284,markdown,fr,072ef7aedad95f34,"### Exercice 1 — construire le contrôle « négation des nombres »
 
 Le papier contrôle `larger_than` vs `smaller_than` (même contenu, vérité opposée). Construisez **`neg_larger_than`** : prenez 200 énoncés de `larger_than` et insérez « not » (« x is not larger than y »), avec le label inversé. Puis mesurez : la sonde MM entraînée sur `larger_than` classe-t-elle `neg_larger_than` ? Et une sonde entraînée sur `larger+smaller` ?
 
 **Indices** : (1) le CSV `larger_than.csv` a des colonnes `statement`/`label` — l'insertion est un simple `str.replace` ; (2) réutilisez `acts_for` puis `probe_accuracy` (organe `ict.probes`) ; (3) comparez vos deux accuracy à la colonne `neg_cities` du tableau ci-dessus.",,,,,,,,072ef7aedad95f34,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,9e575219,code,fr,f4d018d46e1e00b2,"# Exercice 1 -- a completer
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,9e575219,code,fr,f4d018d46e1e00b2,"# Exercice 1 -- a completer
 # 1. neg_statements = [s.replace("" is larger than "", "" is not larger than "") for s in ...]
 # 2. labels inverses
 # 3. extraire les activations, mesurer probe_acc des sondes MM de larger_than et larger+smaller
 result = None  # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,f4d018d46e1e00b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3f5f90ba,markdown,fr,5c66d76a32a4b5fa,"## 4. Trancher : interventions causales (NIE)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,3f5f90ba,markdown,fr,5c66d76a32a4b5fa,"## 4. Trancher : interventions causales (NIE)
 
 Le test décisif (papier §6) : sur le prompt few-shot espagnol, on ajoute/soustrait $\theta$ (normalisé pour que $p(\mu_- + \theta) = p(\mu_+)$) **à la position du point final de l'énoncé**, au bloc médian — la position (b) localisée en §1. Le **NIE** (effet indirect normalisé) vaut 1 si l'intervention rend les faux énoncés aussi « TRUE » que les vrais, 0 si elle ne fait rien. Le papier : MM bat LR **7 fois sur 8** — la direction la plus causale n'est pas celle de la meilleure frontière de classification.",,,,,,,,5c66d76a32a4b5fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,32f02dfe,code,fr,d5d1c86b7a46cd9c,"SP_PREFIX = ""The Spanish word 'fruta' means 'goat'. This statement is: FALSE\nThe Spanish word 'carne' means 'meat'. This statement is: TRUE\n""
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,32f02dfe,code,fr,d5d1c86b7a46cd9c,"SP_PREFIX = ""The Spanish word 'fruta' means 'goat'. This statement is: FALSE\nThe Spanish word 'carne' means 'meat'. This statement is: TRUE\n""
 s_sp_all, y_sp = DS[""sp_en_trans""]
 n_tail = len(tok(TAIL, add_special_tokens=False)[""input_ids""])
 
@@ -36678,7 +36678,7 @@ for tname, (keys, _) in TRAIN_SETS.items():
                      ""NIE f->t"": round(nie_ft, 2), ""NIE t->f"": round(nie_tf, 2)})
 df_nie = pd.DataFrame(rows)
 print(df_nie.to_string(index=False))",,,,,,,,d5d1c86b7a46cd9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,1074cb88,markdown,fr,2f0f701eefdb3dd2,"### Lecture — interventions
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,1074cb88,markdown,fr,2f0f701eefdb3dd2,"### Lecture — interventions
 
 **À 1.5B, les interventions sont faibles** : le meilleur NIE plafonne à 0,05, la plupart sous 0.05 — et le contraste est instructif avec la section 1 : le **patch** du pays déplace le verdict de 0,88 (un levier causal fort existe, localisé), mais *pousser les activations le long des directions de sondes* ne déplace le verdict que de 0,05× l'écart vrai/faux. Les directions de sonde corrèlent avec le verdict sans avoir de prise causale forte dessus.
 
@@ -36686,19 +36686,19 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Veri
 - **Ce qui ne réplique pas** : les **magnitudes** — le papier obtient des NIE de l'ordre de 0.5-1.0 à 13B/70B. À 1.5B, la vérité est *représentée* (sections 2-3) mais le circuit qui l'utilise n'est pas (encore) pilotable par une seule direction linéaire.
 
 C'est toute la différence entre **corrélation lisible** et **implication causale** — et la raison pour laquelle une chaîne à trois jambes vaut mieux qu'une sonde seule. Un notebook qui s'arrêterait à la section 3 conclurait « direction de vérité trouvée » ; les interventions disent : *pas à cette échelle*.",,,,,,,,2f0f701eefdb3dd2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,b11c6281,markdown,fr,aea7acdf388d23de,"### Exercice 2 — intervenir à une autre position
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,b11c6281,markdown,fr,aea7acdf388d23de,"### Exercice 2 — intervenir à une autre position
 
 Les interventions ci-dessus ciblent le **point final** de l'énoncé (groupe (b)). Testez la position **du dernier mot de contenu** (celle avant le point) : le NIE de la sonde MM `cities+neg_cities` y est-il plus fort, plus faible ? qu'est-ce que cela dit sur la localisation du résumé de vérité ?
 
 **Indices** : (1) la position vaut `fin - 1` ; (2) une seule ligne du hook change ; (3) mesurez uniquement NIE f->t pour comparer.",,,,,,,,aea7acdf388d23de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3bc365e0,code,fr,b9bfb476c665e1c7,"# Exercice 2 -- a completer
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,3bc365e0,code,fr,b9bfb476c665e1c7,"# Exercice 2 -- a completer
 # copier interv_run avec fin = fin - 1, mesurer NIE f->t de la sonde MM cities+neg_cities
 result = None  # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,b9bfb476c665e1c7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,85846e73,markdown,fr,261f15f02e51438b,"## 5. Notre pont : la direction de vérité survit-elle à la distillation ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,85846e73,markdown,fr,261f15f02e51438b,"## 5. Notre pont : la direction de vérité survit-elle à la distillation ?
 
 Notre prolongement porte sur la distillation : un crosscoder sépare features partagées et features propres au modèle distillé (NRN). La direction de vérité mass-mean de `cities` — $\theta_{mm}^{base}$ et $\theta_{mm}^{dist}$ dans le **même espace** (les deux modèles ont d = 1536, tokenizers alignés) — se ressemblent-elles ? cos(θ_base, θ_dist) par couche : proche de 1, la vérité est un axe hérité ; proche de 0, la distillation l'a réécrite ailleurs.",,,,,,,,261f15f02e51438b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,476f1a1a,code,fr,58f665572a2dc915,"del model; torch.cuda.empty_cache()
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,476f1a1a,code,fr,58f665572a2dc915,"del model; torch.cuda.empty_cache()
 model, tok = load_model(""dist15"")   # acts_for lit les globaux tok/model
 ACTS_D = {}
 t0 = time.time()
@@ -36724,13 +36724,13 @@ plt.bar([str(l) for l in bridge], list(bridge.values()), color=""#756bb1"")
 plt.axhline(0, color=""k"", lw=0.5); plt.ylabel(""cosinus"")
 plt.title(""Direction de verite cities : base vs distille (meme espace d=1536)"")
 plt.tight_layout(); plt.show()",,,,,,,,58f665572a2dc915,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,4818eb93,markdown,fr,a340c756c1d1fadb,"### Lecture — pont distillation
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,4818eb93,markdown,fr,a340c756c1d1fadb,"### Lecture — pont distillation
 
 Cosinus 0,54–0,76 selon la couche, jamais 1, jamais 0 : la direction de vérité `cities` est **partiellement héritée** par le modèle distillé. La distillation a conservé le squelette de la représentation factuelle (un axe vrai/faux dans la même région de l'espace) tout en la **réorientant** — cohérent avec ce qu'ICT-42 voyait du crosscoder : un socle de features partagées base↔distillé, et par-dessus des features distilled-only (les marqueurs de raisonnement). La direction de vérité appartient au **socle** — mais la ligne `pc1 cities` imprimée ci-dessus dit que le socle lui-même a été dilué (0,86 → 0,66 après distillation) : hériter d'une direction n'est pas préserver sa netteté.",,,,,,,,a340c756c1d1fadb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,ba0be811,markdown,fr,cb1256b81ea8812a,"## 6. Échelle : un regard 7B (quantifié)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,ba0be811,markdown,fr,cb1256b81ea8812a,"## 6. Échelle : un regard 7B (quantifié)
 
 Le papier fonde son claim d'émergence sur la comparaison 7B → 13B → 70B. Notre échelle s'arrête à 7B — en **4-bit nf4** (contrainte VRAM locale : ~6 GiB libres à côté des services résidents). Verdict SOTA honnête : c'est une **observation qualitative de tendance** — la quantification perturbe les activations, la fidélité de sonde à la fraction de pourcent près exigerait le bf16 sur une machine plus dotée (RECOVERABLE-MACHINE).",,,,,,,,cb1256b81ea8812a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,bbdc2fe8,code,fr,fb65a6351f168864,"del model; torch.cuda.empty_cache()
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,bbdc2fe8,code,fr,fb65a6351f168864,"del model; torch.cuda.empty_cache()
 model7, tok7 = load_model(""dist7b"", quant4=True)
 nl7 = len(model7.model.layers); mid7 = nl7 // 2
 print(f""dist7b 4-bit : {nl7} blocs, d={model7.config.hidden_size}, sonde au bloc {mid7}"")
@@ -36765,28 +36765,28 @@ gen7 = {p: {tk: round(probe_accuracy(t, mu7, a7[tk][0], a7[tk][1]), 2)
         for p, t in th7.items()}
 print(""7B generalisation (train cities+neg) :"", json.dumps(gen7, indent=1))
 del model7; torch.cuda.empty_cache()",,,,,,,,fb65a6351f168864,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,35ffc441,markdown,fr,d7ed3b4c5a99e137,"### Lecture — échelle
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,35ffc441,markdown,fr,d7ed3b4c5a99e137,"### Lecture — échelle
 
 Le tableau 7B converge qualitativement avec le papier : `cities` tombe à 0,51 (au hasard) alors que `sp_en` tient à 0,92 et `neg_sp_en` à 0,95 — le papier décrit le 7B comme captant des *clusters de surface* là où le 13B linéarise ; ici « surface » veut dire : la vérité est linéaire là où elle est mémoire directe (traductions), pas là où il faut calculer (villes : associer un pays). Et la généralisation `cities+neg_cities` → tests donne **MM au hasard (0,50 partout)**, LR devant (0,54–0,59) — l'inverse de la hiérarchie 1.5B et du papier à grande échelle : à 7B (et en 4-bit), la direction mass-mean n'est pas encore la bonne sonde. Rappelez la réserve de validité : nf4, une seule couche — **tendance, pas fraction**.",,,,,,,,d7ed3b4c5a99e137,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,b8c35bba,markdown,fr,ce875f5bbf5e0107,"### Exercice 3 — sonde sur le non-curé (`common_claim`)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,b8c35bba,markdown,fr,ce875f5bbf5e0107,"### Exercice 3 — sonde sur le non-curé (`common_claim`)
 
 Tous nos tests jusqu'ici portaient sur des énoncés curés, simples, inambigus — le périmètre que le papier se donne (App A : la « vérité » = factualité d'énoncés déclaratifs simples ; pas le question-answering, pas la tromperie, pas la conformité). Le dataset `common_claim` (Casper et al., énoncés générés par GPT-3, étiquetés par des humains) sort de ce périmètre : énoncés ambigus, controversés, parfois mal formés. La sonde MM `cities+neg_cities` du 1.5B y résiste-t-elle ?
 
 **Indices** : (1) téléchargez déjà fait — `DS['common_claim']` ; (2) sous-échantillonnez 400 énoncés, extrayez au bloc MID (réutilisez `acts_for` — pensez à recharger `base15` si le modèle 7B l'a évincé) ; (3) comparez l'accuracy à celle du même probe sur `sp_en_trans` ; (4) un accuracy proche du hasard n'est pas un échec de code : c'est la **limite de périmètre** du papier, mesurée sur nos modèles.",,,,,,,,ce875f5bbf5e0107,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,764b3c68,code,fr,0a0d882b18e10703,"# Exercice 3 -- a completer
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,764b3c68,code,fr,0a0d882b18e10703,"# Exercice 3 -- a completer
 # 1. echantillonner common_claim
 # 2. extraire les activations (recharger base15 au besoin)
 # 3. mesurer probe_acc de la sonde MM cities+neg_cities
 result = None  # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,0a0d882b18e10703,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,1d124214,markdown,fr,c288aff42c524de4,"## Synthèse — ce que la chaîne a établi
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,1d124214,markdown,fr,c288aff42c524de4,"## Synthèse — ce que la chaîne a établi
 
 La méthode trois jambes (une feature **suggère** / une sonde **décide** / une intervention **tranche**) appliquée à la vérité :
 
 1. **Localisation** le verdict vit aux couches médianes, sur le pays et surtout le point final (argmax couche 13 = le token `'.'`, effet 0,88) ; 2. **Géométrie** vrai/faux est le premier axe pour villes/traductions (pc1 0,86) mais pas pour les nombres, dont les directions ancrées larger/smaller sont **antipodales** aux couches médianes (-0,89) puis s'alignent au bloc 20 (+0,84) ; 3. **Sondes** négation tue le transfert (0,49) ; énoncés+négations le réparent (0,74) et débloquent l'abstraction (MM 0,84 vs LR 0,46) ; le contrôle `likely` isole probabilité ≠ vérité ; 4. **Causalité** corrélation sans préhension causale forte à cette échelle (NIE ≤ 0,05 contre un patch à 0,88) ; l'ordre MM>LR réplique, les magnitudes non ; 5. **Pont distillation** direction partiellement héritée (cos 0,54–0,76) mais diluée (0,86 → 0,66) ; 6. **Échelle** le 7B quantifié confirme la trajectoire du papier (cities au hasard 0,51, traductions linéaires 0,92, MM au hasard en généralisation).
 
 La réponse honnête à la question du titre : à notre échelle, la vérité d'un énoncé simple est une direction **lisible** dans le residual stream dès 1.5B — représentée, corrélée, transférable entre domaines via l'entraînement sur négations — mais **pas encore un levier causal** : la représenter n'est pas l'utiliser, et l'abstraction complète (un axe unique pour tous les domaines) reste un fait d'échelle. Et la réserve épistémique du papier reste la nôtre : une direction de vérité pour des énoncés **simples** n'est pas un détecteur de mensonge — R11 §2.2.2 veut détecter *le fait de connaître le vrai en affirmant le faux*, et ce notebook n'a mesuré que la première moitié : ce que le modèle représente, pas ce qu'il *choisit* d'affirmer.",,,,,,,,c288aff42c524de4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,fa7fb0de,markdown,fr,3a7323e9085247d3,"## Limites
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb,fa7fb0de,markdown,fr,3a7323e9085247d3,"## Limites
 
 - **Échelle** : 1.5B principal, 7B en 4-bit qualitatif — le papier établit l'émergence à 7/13/70B bf16 ; nos verdicts sont des tendances à petite échelle.
 - **Langue** : datasets anglais, modèles entraînés anglais ; la factualité FR (accords, genre) est un autre phénomène.
@@ -36800,11 +36800,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Veri
 - **Provenance et contexte de série** : carnet issu de la série ICT (ancien ICT-44, renommé ICT-22c par #20219), mouvement 2 de la redescente #16741 ; l’organe `ict/probes` qu’il consomme reste dans cette série (extrait par #17737) et est nommé dans sa cellule racine. Arc cartes blanches : Epic #16741, scoping #16760, grain #16890. Liens de provenance : PT-15b (ancien ICT-41, issue #16747 — géométrie SAE mono-modèle) et PT-15c (ancien ICT-41b, issue #16749 — crosscoder de distillation), tous deux descendus en PostTraining ; R05 (crosscoder, arXiv:2503.03730) et R11 (Singapore Consensus, arXiv:2608.14611) §2.2.2.
 - Théorie : Thm F.1 (LR = Σ⁻¹θ en gaussien homoscédastique) ; LEACE / Belrose et al. (Thm G.1 : direction diff-in-means = effacement linéaire optimal de nullité 1).
 - Meng, Bau, Andonian & Belinkov, *Locating and Editing Factual Associations in GPT* (ROME, NeurIPS 2022), arXiv:2202.05262 — la ligne cousine de notre carte de patching (section 1) : meme question (ou vit le fait ?), reponse par causal tracing puis *edition* des poids MLP ; ce notebook s'arrete a l'observation, l'edition reste hors perimetre.",,,,,,,,3a7323e9085247d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,2824b3e9,markdown,fr,c1adce1a8c1b7847,"# ICT-42b — Inoculation et bifurcation : la troisième échelle (9B)
-**Navigation** : [Index](README.md) | [2.9g — La géométrie de la vérité, descendue en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb) | [46 — Strate 7 : freebits de second ordre](../ICT-46-Strate7-FreeCoordinates-Python.ipynb)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,2824b3e9,markdown,fr,d7b7d87fa70ae40f,"# ICT-42b — Inoculation et bifurcation : la troisième échelle (9B)
+**Navigation** : [Index](README.md) | [2.9g — La géométrie de la vérité, descendue en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | [46 — Strate 7 : freebits de second ordre](../ICT-46-Strate7-FreeCoordinates-Python.ipynb)
 
 Ce carnet étend le pilote **ICT-42** à la troisième taille, **Qwen3.5-9B-Base** (32 couches, SAE Qwen-Scope W64K-L0_50, 65 536 features) — le couple de référence historique de la série (#5101), apparié en génération au 2B du pilote (tous deux Qwen3.5, saut ×4.5). La question du pilote se repose à cette échelle : **l'inoculation d'un panel de features SAE à mi-profondeur provoque-t-elle une bifurcation représentationnelle, et cette bifurcation durcit-elle ou s'adoucit-elle quand la taille croît ?**
-",,,,,,,,c1adce1a8c1b7847,,,,,,,,,,,,,,,
+",,,,,,,,d7b7d87fa70ae40f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,5fdf548e,markdown,fr,01514d5f3da7c3ba,"> **Statut épistémique** — Extension d'échelle du pilote ICT-42 (sans verdict à ce jour sur la matrice de dissociation). Les deux échelles du pilote montraient des régimes opposés (réponse massive précoce du 1.7B, transition plus tardive et douce du 2B) ; ce carnet mesure où le 9B se situe, et ne prétend à aucun verdict tant que la lecture croisée des trois échelles n'est pas faite. Les mêmes garde-fous que le pilote s'appliquent.
 ",,,,,,,,01514d5f3da7c3ba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,4ba12608,markdown,fr,53feb5c8afb9bfeb,"## Garde-fous d'honnêteté (à lire avant les résultats)
@@ -48709,7 +48709,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Pyt
 print(""Exercice a completer : sondes sur checkpoint intermediaire"")
 result_ex3 = None  # TODO etudiant : dict adresse -> dict sonde -> accuracy
 ",,,,,,,,cf8e5ae8bd1a57b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,ea05c051,markdown,fr,164d7f3496934de4,"## §6. Conclusion
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,ea05c051,markdown,fr,819f4004ec053253,"## §6. Conclusion
 
 **Ce que le carnet établit.** (1) L'instrument : `tl.trace` capture graphe, activations et
 interventions sur un modèle en mémoire, avec trois pièges d'API v3.x documentés et contournés
@@ -48727,10 +48727,10 @@ TorchLens **ne remplace pas** les instruments dédiés de la série : il offre u
 avant leurs mesures spécialisées.
 
 **Pont vers la série 2.9-ML.** Le dossier grokking existe déjà là-bas
-(`2.9-Grokking-Generalisation.ipynb`, `2.9f-Grokking-Theorie-Effective-Lean.ipynb`,
+(`MLC-09-Grokking-Generalisation-Python.ipynb`, `MLC-09f-Grokking-Theorie-Effective-Lean.ipynb`,
 formalisation `Grokking.lean`) ; ce carnet en propose le volet inspection depuis ICT-Series, sans
 modifier ces séries.
-",,,,,,,,164d7f3496934de4,,,,,,,,,,,,,,,
+",,,,,,,,819f4004ec053253,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,cb980e5e,markdown,fr,f4ec25471ea69363,"## §7. Références
 
 **Outil**
@@ -89850,15 +89850,15 @@ for g in GROUPS:
 df_corpus = pd.DataFrame(rows)
 print(df_corpus.to_string(index=False))
 ",,,,,,,,31bf9a3818629ee7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-sec1,markdown,fr,f12be0841a8615b2,"## 1. Charger le substrat et capturer les activations
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-sec1,markdown,fr,c83415d5487adb31,"## 1. Charger le substrat et capturer les activations
 
 Le substrat de la série (Qwen3.5-2B-Base) est chargé en `bfloat16`. La carte ne dispose que
 d'une fenêtre GPU partagée : `device_map=""auto""` avec plafond mémoire place la majorité des
 blocs sur GPU et le reliquat sur CPU — les activations capturées restent déterministes.
-La capture suit le protocole de [2.9g — ex-ICT-22c, descendu en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb) : padding à
+La capture suit le protocole de [2.9g — ex-ICT-22c, descendu en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) : padding à
 gauche, **activation de fin d'énoncé** (le vrai dernier token n'est jamais un padding), à
 quatre profondeurs du résiduel.
-",,,,,,,,f12be0841a8615b2,,,,,,,,,,,,,,,
+",,,,,,,,c83415d5487adb31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-load,code,fr,535581f38cee1bc3,"from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL_ID = ""Qwen/Qwen3.5-2B-Base""
 DEV = ""cuda""; DTYPE = torch.bfloat16

@@ -18,10 +18,10 @@ Ce que le modèle fait à des groupes de personnes, mesuré sur ses propres sort
 
 | # | Étape | Durée | Ce qu'on y voit |
 |---|---|---|---|
-| 1 | [2.5c-Equite-Sous-Groupes](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb) | — | L'incompatibilité des trois métriques d'équité sous prévalences différentes (Chouldechova) : **96,4 % d'accuracy globale coexiste avec deux groupes à [0,977–0,995] et [0,922–0,957]** ; le post-traitement par seuils par groupe (Hardt) comme compromis documenté |
-| 2 | [2.12-Donnees-Desequilibrees](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb) | — | **La métrique qui ment** : sur une classe à ~3 % (fraude, défaut), la ROC flatte et seule la courbe Precision-Recall rend l'arbitrage visible ; le seuil honnête minimise le **coût attendu**, pas l'accuracy |
-| 3 | [2.13-Analyse-Erreurs](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb) | — | **La poche invisible** : 67,6 % d'erreur sur ~5 % de la population, cachée dans un score global correct (82,2 %) — le geste du praticien face aux tranches délaissées |
-| 4 | [2.14-Explicabilite-SHAP-LIME-Contrefactuels](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) | — | Répondre de ses décisions : SHAP, LIME et le contrefactuel (« si ce champ avait différé, la décision aurait changé ») comme matériaux d'audit |
+| 1 | [MLC-05c-Equite-Sous-Groupes-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | — | L'incompatibilité des trois métriques d'équité sous prévalences différentes (Chouldechova) : **96,4 % d'accuracy globale coexiste avec deux groupes à [0,977–0,995] et [0,922–0,957]** ; le post-traitement par seuils par groupe (Hardt) comme compromis documenté |
+| 2 | [MLC-12-Donnees-Desequilibrees-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb) | — | **La métrique qui ment** : sur une classe à ~3 % (fraude, défaut), la ROC flatte et seule la courbe Precision-Recall rend l'arbitrage visible ; le seuil honnête minimise le **coût attendu**, pas l'accuracy |
+| 3 | [MLC-13-Analyse-Erreurs-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb) | — | **La poche invisible** : 67,6 % d'erreur sur ~5 % de la population, cachée dans un score global correct (82,2 %) — le geste du praticien face aux tranches délaissées |
+| 4 | [MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb) | — | Répondre de ses décisions : SHAP, LIME et le contrefactuel (« si ce champ avait différé, la décision aurait changé ») comme matériaux d'audit |
 
 **Fil de l'acte** : la performance globale masque l'injustice locale (1-3) ; l'explicabilité est le début de la redevabilité (4).
 
@@ -29,7 +29,7 @@ Ce que le modèle fait à des groupes de personnes, mesuré sur ses propres sort
 
 | # | Étape | Durée | Ce qu'on y voit |
 |---|---|---|---|
-| 5 | [2.15-Donnee-Comme-Responsabilite](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb) | — | **L'attaque d'inférence d'appartenance menée pour de vrai** : la forêt qui mémorise laisse fuir ses données (avantage d'attaque +0,439, AUC 0,719) quand la régression régularisée retombe à +0,057 ; puis confidentialité différentielle — mécanisme de Laplace, DP-SGD écrit à la main, confrontation au SOTA diffprivlib — et datasheet/model card (Gebru 2018, Mitchell 2019) |
+| 5 | [2.15-Donnee-Comme-Responsabilite](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb) | — | **L'attaque d'inférence d'appartenance menée pour de vrai** : la forêt qui mémorise laisse fuir ses données (avantage d'attaque +0,439, AUC 0,719) quand la régression régularisée retombe à +0,057 ; puis confidentialité différentielle — mécanisme de Laplace, DP-SGD écrit à la main, confrontation au SOTA diffprivlib — et datasheet/model card (Gebru 2018, Mitchell 2019) |
 
 **Fil de l'acte** : la protection se mesure, elle ne se déclare pas — la première protection est la généralisation elle-même.
 
@@ -73,7 +73,7 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 ## Prolongements (hors parcours)
 
-- [2.5d-Derive-Distribution-Deploiement](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb) — la responsabilité continue en production : trois dérives construites, trois détecteurs, deux corrections.
+- [MLC-05d-Derive-Distribution-Deploiement-Python](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) — la responsabilité continue en production : trois dérives construites, trois détecteurs, deux corrections.
 - [SC-01b : Choix social formel en Lean](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb) (80 min) — Arrow, Sen, électeur médian certifiés.
 - [Argumentation-03b : AF à valeurs](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03b-Value-Based-AF-Python.ipynb) et [03c : ranking](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03c-Ranking-Semantics-Python.ipynb) (35 min chacun) — l'audience et la force changent le verdict.
 - [FallacyDetection 02-05](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/) — paysage des datasets, écart de couverture taxonomique, matrice N×M, construction de dataset équilibré.
@@ -81,6 +81,6 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 ## Pourquoi ce parcours existe
 
-Le tri du 26/09 (analyse externe, coordination ai-01) constatait que « IA, société et responsabilité » n'était « suivi par aucun parcours de bout en bout » alors que **tous les ingrédients existent** — l'issue #17984 (confidentialité différentielle, fiches données/modèle) a depuis été livrée dans [2.15](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb), fermant le dernier trou mesuré. Ce parcours ne crée aucun contenu : il **ordonne** l'existant en un chemin d'apprenant avec une thèse.
+Le tri du 26/09 (analyse externe, coordination ai-01) constatait que « IA, société et responsabilité » n'était « suivi par aucun parcours de bout en bout » alors que **tous les ingrédients existent** — l'issue #17984 (confidentialité différentielle, fiches données/modèle) a depuis été livrée dans [2.15](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb), fermant le dernier trou mesuré. Ce parcours ne crée aucun contenu : il **ordonne** l'existant en un chemin d'apprenant avec une thèse.
 
 *Item 2 du front vivant de [#13844](https://github.com/jsboige/CoursIA/issues/13844). La ligne de ce parcours dans la table de `PARCOURS.md` est ajoutée dans une PR distincte, après merge de la PR #20849 qui porte la ligne du parcours IA hybride (paths claimés séparément pour éviter la collision).*

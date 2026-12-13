@@ -57,7 +57,7 @@
     [29, "Généralisation et surapprentissage Toute sorte de « bruits »", false, false, 298],
     [30, "Choix de la meilleure hypothèse Ensembles d’apprentissage et", false, false, 364],
     [31, "Du taux d’erreur à la perte Perte Générale: Importance de la", false, true, 526],
-    [32, "Théorie de l’apprentissage Référence : 2.8-Theorie-PAC.ipynb", false, false, 241],
+    [32, "Théorie de l’apprentissage Référence : MLC-08-Theorie-PAC-Python.ipynb", false, false, 241],
     [33, "PAC learning en Lean : la théorie, prouvée formellement Les ", false, false, null],
     [34, "Méthodes d’ensemble Jusqu’à présent: 1 seule hypothèse Appre", false, false, 513],
     [35, "Questions?", false, false, null],
