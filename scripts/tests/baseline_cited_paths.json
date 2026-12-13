@@ -2053,7 +2053,7 @@
     {
       "source": "scripts/secrets/render_envs.py",
       "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/GenAI/00-5-ComfyUI-Local-Test.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb"
     },
     {
       "source": "scripts/secrets/render_settings_json.py",

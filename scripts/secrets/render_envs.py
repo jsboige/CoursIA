@@ -211,7 +211,7 @@ SECRET_KEYS: frozenset[str] = frozenset({
     # COMFYUI_VIDEO_PASSWORD -> container env COMFYUI_PASSWORD.
     "COMFYUI_VIDEO_PASSWORD",
     # Qwen / ComfyUI-Login bearer token (#10265). Consumed by:
-    #   - MyIA.AI.Notebooks/GenAI/00-5-ComfyUI-Local-Test.ipynb cell as
+    #   - MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb cell as
     #     ``os.getenv("COMFYUI_API_TOKEN") or os.getenv("QWEN_API_TOKEN")``
     #   - scripts/genai-stack/core/auth_manager.py:281
     #   - scripts/genai-stack/_archive/utils/reconstruct_env.py:46 (legacy
