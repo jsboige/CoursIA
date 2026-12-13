@@ -3,8 +3,13 @@
 
 Deux lectures, deterministes l'une et l'autre (aucun modele de vision) :
 
-    python mesurer_equilibre.py trame IMAGE.png [IMAGE.png ...] [--tuiles REPERTOIRE]
+    python mesurer_equilibre.py trame IMAGE [IMAGE ...] [--tuiles REPERTOIRE]
     python mesurer_equilibre.py poids [REV] [--contre REV] [--top N] [--depot DIR]
+
+Prerequis : Pillow pour `trame` (`pip install pillow`) ; `poids` lit un clone
+local qui contient les revisions mesurees (les revisions d'un depot distant ne
+sont pas lues). Les images lues sont PNG ou JPEG ; une image tronquee est
+signalee par son nom et n'empeche pas de mesurer les suivantes.
 
 `trame` mesure une image extraite du film : part d'encre, boite englobante de
 l'encre (bandeau de date compris) et grille de densite 12 x 8, le tout en
@@ -67,6 +72,10 @@ def mesurer_trame(chemin: Path, tuiles: Path | None) -> bool:
     """Imprime les mesures d'une trame ; faux si elle n'a pas pu etre lue."""
     try:
         image = Image.open(chemin)
+        # `open` ne lit que l'en-tete : une image tronquee n'echoue qu'au
+        # decodage des pixels. Forcer la lecture ici, pour que l'echec porte
+        # le nom du fichier et laisse mesurer les images suivantes.
+        image.load()
     except (OSError, ValueError) as err:
         print(f"illisible : {chemin} ({err})", file=sys.stderr)
         return False
