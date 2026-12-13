@@ -65,6 +65,21 @@ def test_fresh_hub_classifies_produced_empty_and_silent_lanes():
     assert result["lanes"]["myia-po-2025:CoursIA-2"]["status"] == "PRODUIT"
 
 
+def test_feed_exposes_latest_observed_pr_and_six_hour_hub_output_tokens():
+    hub = {"status": "FRAIS", "lanes": {LANE: lane_hub(1, 3, 5)}}
+    prs = [pr(LANE, 4), pr(LANE, 1)]
+
+    result = feed.build_feed(NOW, prs, hub, hub_cutovers=())
+    row = result["lanes"][LANE]
+    markdown = feed.render_markdown(result)
+
+    assert row["last_pr_observed_at"] == "2026-12-13T17:30:00Z"
+    assert row["hub_output_tokens_6h"] == 60
+    assert "Dernière PR observée (UTC)" in markdown
+    assert "Tokens sortants 6 h" in markdown
+    assert "| 60 | 2026-12-13T17:30:00Z |" in markdown
+
+
 def test_cutover_window_suppresses_silent_verdict_and_is_reported():
     hub = {"status": "FRAIS", "lanes": {LANE: lane_hub(0, 0, 0)}}
     result = feed.build_feed(NOW, [], hub)
@@ -104,6 +119,8 @@ def test_missing_or_stale_hub_is_unknown_not_zero():
     active = feed.build_feed(NOW, [pr(LANE, 1)], missing)
     assert active["lanes"][LANE]["status"] == "ACTIF (GitHub seul)"
     assert active["lanes"][LANE]["hub_requests"]["6h"] is None
+    assert active["lanes"][LANE]["hub_output_tokens_6h"] is None
+    assert active["lanes"][LANE]["last_pr_observed_at"] == "2026-12-13T17:30:00Z"
     assert active["lane_roster_complete"] is False
 
     silent = feed.build_feed(NOW, [], missing, explicit_lanes=LANE)
@@ -201,6 +218,8 @@ def test_cloud_families_are_grouped_in_markdown_but_json_keeps_each_lane():
     assert "myia-po-2025:CoursIA" in markdown
     assert "myia-po-2025:CoursIA" in result["lanes"]
     assert "PR créées 2/6/24 h 0/0/0" in markdown
+    assert "| 1980 |" in markdown
+    assert "| 120 |" in markdown
 
 
 def test_graphql_pagination_is_bounded_to_three_calls():

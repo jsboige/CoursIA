@@ -189,6 +189,14 @@ def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: 
     for hours in WINDOWS_HOURS:
         values = [row["hub_requests"][f"{hours}h"] for _, row in lanes]
         requests[f"{hours}h"] = sum(values) if all(value is not None for value in values) else None
+    token_values = [row["hub_output_tokens_6h"] for _, row in lanes]
+    output_tokens_6h = (
+        sum(token_values)
+        if all(isinstance(value, int) and not isinstance(value, bool) for value in token_values)
+        else None
+    )
+    last_pr_values = [row.get("last_pr_observed_at") for _, row in lanes]
+    last_pr_observed_at = max((value for value in last_pr_values if value is not None), default=None)
     activity = windows["6h"]["created"] > 0 or windows["6h"]["merged"] > 0
     if not hub_fresh:
         status = "ACTIF (GitHub seul)" if activity else "SILENCIEUX (GitHub seul)"
@@ -208,6 +216,8 @@ def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: 
         "status": status,
         "prs": windows,
         "hub_requests": requests,
+        "hub_output_tokens_6h": output_tokens_6h,
+        "last_pr_observed_at": last_pr_observed_at,
         "hub_cutover_windows": cutovers,
         "seat_count": len(lanes),
     }
@@ -272,6 +282,15 @@ def _requests_for(hub_lane: dict[str, Any], hours: int) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
+def _output_tokens_for(hub_lane: dict[str, Any], hours: int) -> int | None:
+    windows = hub_lane.get("windows", {})
+    window = windows.get(f"{hours}h", windows.get(str(hours), {})) if isinstance(windows, dict) else {}
+    if not isinstance(window, dict):
+        return None
+    value = window.get("output_tokens")
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
 def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]) -> list[str]:
     """Combine lanes explicites, sieges canoniques, PR observees et hub frais."""
     lanes = set(seat.ROLES)
@@ -299,6 +318,15 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
     counts = _window_counts(prs, now)
     lanes = expected_lanes(explicit_lanes, prs, hub)
     cutover_windows = _cutover_windows(now, hub_cutovers)
+    latest_pr_created: dict[str, datetime] = {}
+    for pr in prs:
+        created = pr.get("createdAt")
+        if not isinstance(created, str):
+            continue
+        lane = seat.pr_seat(pr)
+        created_at = parse_utc(created)
+        if created_at > latest_pr_created.get(lane, datetime.min.replace(tzinfo=timezone.utc)):
+            latest_pr_created[lane] = created_at
     rows: dict[str, Any] = {}
     for lane in lanes:
         hub_lane = hub["lanes"].get(lane, {}) if hub["status"] == "FRAIS" else {}
@@ -320,9 +348,12 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
             status, status_reason = "INCONNU", "hub_cutover_window"
         else:
             status, status_reason = "SILENCIEUX", "zero_hub_requests"
+        last_pr = latest_pr_created.get(lane)
         rows[lane] = {
             "role": seat.role_of(lane), "status": status, "status_reason": status_reason,
             "prs": window_rows, "hub_requests": requests,
+            "last_pr_observed_at": last_pr.isoformat().replace("+00:00", "Z") if last_pr else None,
+            "hub_output_tokens_6h": _output_tokens_for(hub_lane, 6),
             "hub_cutover_windows": [f"{hours}h" for hours in WINDOWS_HOURS
                                     if cutover_windows[f"{hours}h"]],
             "hub": hub_lane if hub["status"] == "FRAIS" else None,
@@ -371,18 +402,21 @@ def render_markdown(feed: dict[str, Any]) -> str:
              f"Sources : GitHub {feed['sources']['github']['status']} ; hub {feed['sources']['hub']['status']}",
              f"Roster complet : {'oui' if feed['lane_roster_complete'] else 'non (lanes connues seulement)'}",
              f"Fenêtre de bascule hub : {cutover_summary}", cluster_summary,
-             "", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Bascule |",
-             "|---|---|---|---:|---:|---:|---:|---|"]
+             "", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Tokens sortants 6 h | Dernière PR observée (UTC) | Bascule |",
+             "|---|---|---|---:|---:|---:|---:|---:|---|---|"]
     for lane, row in entries[:MAX_MARKDOWN_LANES]:
         created_counts = "/".join(str(row["prs"][f"{h}h"]["created"]) for h in WINDOWS_HOURS)
         opened = "/".join(str(row["prs"][f"{h}h"]["opened"]) for h in WINDOWS_HOURS)
         merged_counts = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
         requests = "/".join("?" if row["hub_requests"][f"{h}h"] is None else str(row["hub_requests"][f"{h}h"])
                              for h in WINDOWS_HOURS)
+        output_tokens = row.get("hub_output_tokens_6h")
+        output_tokens_text = "?" if output_tokens is None else str(output_tokens)
+        last_pr = row.get("last_pr_observed_at") or "—"
         cutover = "/".join(row["hub_cutover_windows"]) or "—"
         lines.append(
             f"| {lane} | {row['role']} | {row['status']} | {created_counts} | {opened} | "
-            f"{merged_counts} | {requests} | {cutover} |"
+            f"{merged_counts} | {requests} | {output_tokens_text} | {last_pr} | {cutover} |"
         )
     omitted = len(entries) - min(len(entries), MAX_MARKDOWN_LANES)
     if omitted:
