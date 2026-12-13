@@ -22,7 +22,7 @@ STRUCTURE = {
     12: ("ReputationGames", []),
     13: ("ImperfectInfo-CFR", []),
     14: ("DifferentialGames", []),
-    15: ("CooperativeGames", ["15b-Lean-CooperativeGames", "15c-CooperativeGames-Python"]),
+    15: ("CooperativeGames", ["15b-Lean-CooperativeGames"]),
     16: ("MechanismDesign", ["16b-Lean-SocialChoice", "16c-SocialChoice-Python"]),
     17: ("MultiAgent-RL", []),
 }
@@ -35,7 +35,6 @@ SIDE_TRACKS = {
     "8b": (8, "Formalisation Lean des jeux combinatoires"),
     "8c": (8, "Approfondissement Python des jeux combinatoires"),
     "15b": (15, "Formalisation Lean des jeux cooperatifs"),
-    "15c": (15, "Exemples avances de jeux cooperatifs"),
     "16b": (16, "Formalisation Lean du choix social"),
     "16c": (16, "Simulations Python du choix social"),
 }
