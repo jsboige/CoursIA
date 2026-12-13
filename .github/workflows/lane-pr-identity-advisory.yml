@@ -40,7 +40,11 @@ permissions:
   issues: read
 
 concurrency:
-  group: lane-pr-identity-${{ github.event.pull_request.number || inputs.pr }}
+  # Le suffixe `meta-edit` separe une edition qui ne parle NI a la base NI au
+  # corps (edition de titre) du run reel : une edition de titre n'annule donc
+  # pas le verdict en file. Forme imposee par
+  # `scripts/ci/apply_edited_trigger_guard.py` (cle de groupe non separee).
+  group: lane-pr-identity-${{ github.event.pull_request.number || inputs.pr }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -52,9 +56,10 @@ jobs:
     # locale ; tout le reste (forks, dispatch) retombe sur ubuntu-latest.
     runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
     # Garde same-repo universelle : un fork n'atteint pas ce job.
-    if: >-
-      github.event.pull_request.head.repo.full_name == null
-      || github.event.pull_request.head.repo.full_name == github.repository
+    # PLUS le garde `edited` (#25510) : le verdict de cet organe depend du
+    # BODY de la PR (le tag `Grain:` y vit) et de sa BASE ; une edition qui
+    # ne parle a aucun des deux ne doit pas annuler le run en file.
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null || github.event.changes.body != null)
     timeout-minutes: 10
     steps:
       - name: Checkout (sparse, scripts only)

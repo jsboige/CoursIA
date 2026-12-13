@@ -229,18 +229,30 @@ def classify(author: str | None, body: str | None) -> tuple[str, list[str]]:
 
 
 def fetch_pr(pr_number: int, repo: str) -> dict:
-    """{author, body} de la PR (via `gh api`). Lève en cas d'échec."""
+    """{author, body} de la PR (via `gh pr view`). Lève en cas d'échec.
+
+    La forme `--json body,author` est celle que l'inventaire
+    `body_consuming_guards.py` RECONNAIT (canal `api-gh`) : c'est elle qui
+    declare ce script consommateur du body, et donc ce qui fait que le
+    workflow qui l'appelle est classé PR_METADATA_DEPENDENT et rejoue sur
+    une edition de body. Une forme non reconnue (un `gh api --jq` composite)
+    ferait classer le workflow CONTENT_ONLY : le garde ne rejouerait pas sur
+    l'edition du body -- celle qui porte le tag `Grain:` apres coup.
+    """
     proc = subprocess.run(
-        ["gh", "api", f"repos/{repo}/pulls/{pr_number}",
-         "--jq", "{author:.user.login,body:.body}"],
+        ["gh", "pr", "view", str(pr_number), "--repo", repo,
+         "--json", "body,author"],
         capture_output=True, text=True, encoding="utf-8", timeout=60,
     )
     if proc.returncode != 0:
         raise RuntimeError(
-            f"gh api pulls/{pr_number} : rc={proc.returncode} "
+            f"gh pr view {pr_number} : rc={proc.returncode} "
             f"{proc.stderr.strip()[:200]}"
         )
-    return json.loads(proc.stdout or "{}")
+    data = json.loads(proc.stdout or "{}")
+    author = data.get("author")
+    login = author.get("login") if isinstance(author, dict) else None
+    return {"author": login, "body": data.get("body")}
 
 
 def main() -> int:
