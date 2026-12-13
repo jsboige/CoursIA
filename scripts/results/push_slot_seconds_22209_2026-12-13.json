@@ -17,113 +17,175 @@
       "head_sha": "3f2c8bbc8dc5d95f1ef06e55987a374167b40eae",
       "jobs_heberges": 131,
       "jobs_self_hosted": 6,
-      "jobs_self_hosted_par_workflow": {
-        "Mirror state advisory (PR)": 1,
-        "PR gate": 1,
-        "Pedagogy Density Advisory": 1,
-        "Scripts & Notebook-Tools Tests": 2,
-        "Validation Matrix": 1
-      },
       "mesure_complete": true,
+      "par_workflow": {
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 8
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 64
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 0
+        },
+        "Scripts & Notebook-Tools Tests": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 1599
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 26
+        }
+      },
       "pr": 31911,
       "runs": 35,
       "secondes_attente": 16,
-      "secondes_slot": 1697,
-      "secondes_slot_par_workflow": {
-        "Mirror state advisory (PR)": 8,
-        "PR gate": 64,
-        "Pedagogy Density Advisory": 0,
-        "Scripts & Notebook-Tools Tests": 1599,
-        "Validation Matrix": 26
-      }
+      "secondes_slot": 1697
     },
     {
       "fichiers_touches": 2,
       "head_sha": "732e123a4e6135973956aa3eb4ddb091026fca7e",
       "jobs_heberges": 92,
       "jobs_self_hosted": 31,
-      "jobs_self_hosted_par_workflow": {
-        "Always-on commenters": 1,
-        "Always-on guards": 1,
-        "Always-on guards -- edited": 1,
-        "Catalog Drift Check": 1,
-        "Creation provenance advisory": 1,
-        "Enrich-quality gate": 1,
-        "Flat directories census": 1,
-        "Local path waiver guard": 1,
-        "Mirror state advisory (PR)": 1,
-        "Notebook Exec Sequence Ratchet": 1,
-        "Notebook Execution Required": 2,
-        "Notebook Factor Graph Labels Ratchet": 1,
-        "Notebook Kernel Drift Guard": 1,
-        "Notebook Math Render": 1,
-        "Notebook Validation": 1,
-        "Notebook-ids gate": 1,
-        "PR gate": 1,
-        "Pedagogy Density Advisory": 2,
-        "Scripts & Notebook-Tools Tests": 4,
-        "Secret Scan": 1,
-        "Twin Parity Check": 2,
-        "Twin alignment advisory": 1,
-        "Validation Matrix": 1,
-        "pyodide-census-freshness": 1,
-        "quarto-render-list-freshness": 1
-      },
       "mesure_complete": true,
+      "par_workflow": {
+        "Always-on commenters": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 110
+        },
+        "Always-on guards": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 641
+        },
+        "Always-on guards -- edited": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 73
+        },
+        "Catalog Drift Check": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 254
+        },
+        "Creation provenance advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 29
+        },
+        "Enrich-quality gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 17
+        },
+        "Flat directories census": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 36
+        },
+        "Local path waiver guard": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 13
+        },
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 9
+        },
+        "Notebook Exec Sequence Ratchet": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 22
+        },
+        "Notebook Execution Required": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 46
+        },
+        "Notebook Factor Graph Labels Ratchet": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 73
+        },
+        "Notebook Kernel Drift Guard": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 24
+        },
+        "Notebook Math Render": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 19
+        },
+        "Notebook Validation": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 17
+        },
+        "Notebook-ids gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 19
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 81
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 14
+        },
+        "Scripts & Notebook-Tools Tests": {
+          "jobs_self_hosted": 4,
+          "secondes_slot": 2159
+        },
+        "Secret Scan": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 15
+        },
+        "Twin Parity Check": {
+          "jobs_self_hosted": 2,
+          "secondes_slot": 575
+        },
+        "Twin alignment advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 29
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 23
+        },
+        "pyodide-census-freshness": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 93
+        },
+        "quarto-render-list-freshness": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 81
+        }
+      },
       "pr": 31925,
       "runs": 27,
       "secondes_attente": 5300,
-      "secondes_slot": 4472,
-      "secondes_slot_par_workflow": {
-        "Always-on commenters": 110,
-        "Always-on guards": 641,
-        "Always-on guards -- edited": 73,
-        "Catalog Drift Check": 254,
-        "Creation provenance advisory": 29,
-        "Enrich-quality gate": 17,
-        "Flat directories census": 36,
-        "Local path waiver guard": 13,
-        "Mirror state advisory (PR)": 9,
-        "Notebook Exec Sequence Ratchet": 22,
-        "Notebook Execution Required": 46,
-        "Notebook Factor Graph Labels Ratchet": 73,
-        "Notebook Kernel Drift Guard": 24,
-        "Notebook Math Render": 19,
-        "Notebook Validation": 17,
-        "Notebook-ids gate": 19,
-        "PR gate": 81,
-        "Pedagogy Density Advisory": 14,
-        "Scripts & Notebook-Tools Tests": 2159,
-        "Secret Scan": 15,
-        "Twin Parity Check": 575,
-        "Twin alignment advisory": 29,
-        "Validation Matrix": 23,
-        "pyodide-census-freshness": 93,
-        "quarto-render-list-freshness": 81
-      }
+      "secondes_slot": 4472
     },
     {
       "fichiers_touches": 1,
       "head_sha": "90d1906761a19958a3b5704e249516a17f3fdd40",
       "jobs_heberges": 114,
       "jobs_self_hosted": 4,
-      "jobs_self_hosted_par_workflow": {
-        "Mirror state advisory (PR)": 1,
-        "PR gate": 1,
-        "Pedagogy Density Advisory": 1,
-        "Validation Matrix": 1
-      },
       "mesure_complete": true,
+      "par_workflow": {
+        "Mirror state advisory (PR)": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 11
+        },
+        "PR gate": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 129
+        },
+        "Pedagogy Density Advisory": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 0
+        },
+        "Validation Matrix": {
+          "jobs_self_hosted": 1,
+          "secondes_slot": 31
+        }
+      },
       "pr": 31913,
       "runs": 26,
       "secondes_attente": 10,
-      "secondes_slot": 171,
-      "secondes_slot_par_workflow": {
-        "Mirror state advisory (PR)": 11,
-        "PR gate": 129,
-        "Pedagogy Density Advisory": 0,
-        "Validation Matrix": 31
-      }
+      "secondes_slot": 171
     }
   ],
   "rejouer": "python scripts/ci/measure_push_slot_seconds.py --repo jsboige/CoursIA --head-sha <sha> --markdown"
