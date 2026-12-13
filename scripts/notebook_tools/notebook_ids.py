@@ -216,6 +216,14 @@ def _top_level_metadata_brace(raw: str) -> int:
     pad = line[: len(line) - len(line.lstrip(" \t"))]
     for m in re.finditer(r"^" + re.escape(pad) + r'"metadata"\s*:\s*\{', raw, re.M):
         return raw.index("{", m.end() - 1)
+    # Repli : l'ancrage ne trouve rien si la premiere cle du document n'a pas
+    # l'indentation du bloc `metadata` racine. Le bloc racine est alors celui de
+    # plus faible indentation parmi les candidats -- les blocs de cellule sont
+    # toujours plus profonds.
+    candidates = list(re.finditer(r"^([ \t]*)\"metadata\"\s*:\s*\{", raw, re.M))
+    if candidates:
+        m = min(candidates, key=lambda mm: len(mm.group(1)))
+        return raw.index("{", m.end() - 1)
     raise ValueError("bloc metadata de niveau racine introuvable")
 
 
@@ -397,6 +405,10 @@ def _check_conservation(root: Path, ids: dict[Path, str | None]) -> tuple[list[s
         if not target.is_file():
             target = (repo / nouveau).resolve()
         if not target.is_file():
+            continue
+        # le registre porte aussi les deplacements de fichiers compagnons
+        # (.py, .png, .md) : seuls les carnets portent un identifiant.
+        if target.suffix != ".ipynb":
             continue
         ident = ids.get(target)
         if ident is None:

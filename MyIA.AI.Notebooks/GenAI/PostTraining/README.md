@@ -23,6 +23,12 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 L'ajustement supervisé (**SFT**) apprend à reproduire des réponses choisies ; l'optimisation directe des préférences (**DPO**) exploite des paires de réponses préférées et rejetées. L'optimisation relative à un groupe (**GRPO**) construit un avantage par comparaison entre les réponses produites, tandis que l'apprentissage par renforcement à récompense vérifiable (**RLVR**) utilise un vérificateur pour calculer la récompense. Ces choix répondent à des données et des objectifs différents : disposer d'une récompense calculable ne garantit ni qu'elle mesure correctement la tâche, ni qu'elle fournisse un signal d'apprentissage suffisant.
 
+## Convention de titre
+
+Le **nom d'un carnet nomme la technique, jamais le modèle** : le modèle est un paramètre d'exécution, pas une notion. Le modèle réellement utilisé reste traçable dans la prose du carnet et ses sorties commises ; l'état de référence des familles qui y figurent (OpenAI) vit dans [docs/genai/model-mapping.md](../../../docs/genai/model-mapping.md). Suivre le SOTA = mettre à jour la ligne du modèle et ré-exécuter, sans toucher au titre. Une présentation ciblée d'un nouveau modèle se range dans l'étage de gradation correspondant. Un carnet peut nommer des modèles dans son titre quand son sujet **est** la comparaison (bake-off, onboarding d'un modèle précis).
+
+Cette série applique la convention depuis #25845 : `PT_04_grpo`, `PT_11a_grpo_rlvr`, `PT_11b_grpo_rlvr_on_verifiers`, `PT_11c_rlvr_model_scale` et `PT_11d_rlvr_multiseed` ne nomment plus le modèle ; les modèles exécutés (Qwen3.5-0.8B, Qwen3-1.7B/2B) restent cités en prose, dans les paramètres et dans les sorties.
+
 ## Parcours principal — lecture guidée et prérequis
 
 Les variantes du palier 11 sont présentées sous [Approfondissements](#autour-de-11--modèles-de-langage-et-répétition-des-expériences) : il n'existe pas de fichier PT-11 sans lettre, d'où le passage de 10 à 12 dans la table. Les prérequis indiquent la profondeur de lecture ; les expériences sur modèles de langage et les interventions causales demandent un bagage avancé.
@@ -32,7 +38,7 @@ Les variantes du palier 11 sont présentées sous [Approfondissements](#autour-d
 | 01 | [Introduction au post-training](PT_01_intro_post_training.ipynb) | Choisir un signal de supervision et lire une estimation de coût ou de mémoire. | Entrée du parcours ; CPU. | Arbre de décision et hypothèses des estimations. |
 | 02 | [Référence SFT](PT_02_sft_baseline.ipynb) | Préparer données et template, construire la loss supervisée et entraîner un adaptateur LoRA. | PyTorch et Transformers ; entraînement GPU optionnel. | Qualité des données, rang LoRA, contrôle du run. |
 | 03 | [Optimisation directe de préférences](PT_03_dpo_direct_preference.ipynb) | Relier Bradley–Terry, modèle de référence et loss DPO ; évaluer des paires choisies/rejetées. | Après 02 ; GPU pour le run. | Sensibilité à beta et séparation des données. |
-| 04 | [GRPO et raisonnement](PT_04_grpo_deepseek_r1.ipynb) | Construire avantages de groupe, clipping et pénalité KL, puis un dispositif d'évaluation. | Après 02–03 ; tests CPU, entraînement conditionnel GPU. | Palier 08, [variantes 11](#autour-de-11--modèles-de-langage-et-répétition-des-expériences) et palier 13. |
+| 04 | [GRPO et raisonnement](PT_04_grpo.ipynb) | Construire avantages de groupe, clipping et pénalité KL, puis un dispositif d'évaluation. | Après 02–03 ; tests CPU, entraînement conditionnel GPU. | Palier 08, [variantes 11](#autour-de-11--modèles-de-langage-et-répétition-des-expériences) et palier 13. |
 | 05 | [Récompenses vérifiables](PT_05_rlvr_verifiable_rewards.ipynb) | Extraire une réponse, la confronter à la cible et distinguer exactitude et crédit partiel. | Après 04 ; SymPy, entraînement conditionnel GPU. | Limites du parseur et qualité du vérificateur. |
 | 06 | [Comparaison des méthodes](PT_06_eval_comparative.ipynb) | Organiser un choix de méthode et un protocole comparatif à partir de scénarios de coût. | Après 02–05 ; CPU. | Les valeurs GSM8K de cette synthèse sont estimatives. |
 | 07 | [Détecter le détournement de récompense](PT_07_rewardspy_reward_hacking.ipynb) | Instrumenter une récompense, lire un journal et repérer des comportements de Goodhart. | Notion de récompense ; `rewardspy`. | Trajectoire synthétique et analyse hors ligne. |
@@ -49,6 +55,7 @@ Les variantes du palier 11 sont présentées sous [Approfondissements](#autour-d
 | 19 | [Stratification inter-tailles](PT_19_stratification_inter_tailles.ipynb) | Comparer l'uptake de faille et l'effet d'une inoculation à travers les tailles du modèle, sur des mesures déjà enregistrées. | Lecture d'artefacts JSON produits par les runs GPU de la série ICT ; CPU. | Déplacé depuis ICT-25b (#20298, fournée F3) ; le Cohen's d change de signe entre tailles. |
 | 20 | [L'instrument change-t-il la géométrie ? (ICT-47b)](PT_20_instrument_axe_douleur.ipynb) | Mesurer si la quantification (int8, 4-bit NF4) déplace la géométrie des directions émotionnelles, et documenter la barrière d'échelle au lieu de la contourner. | Après 15b ; GPU local, chargement de modèles 2B/9B. | La question d'ICT-47 au-delà du 9B reste ouverte ; l'effet d'instrument est borné au centième. |
 | 21 | [Onset/SAE Qwen3.5-9B-Base, agrégat de quatre graines (ICT-48)](PT_21_onset_9b_agregat.ipynb) | Agréger quatre graines (W et S) et comparer 0.5B, 2B, 9B avec l'organe `ict.onset_compare` ; lire le verdict onset plutôt que de le supposer. | Après 20 ; CPU, artefacts committés dans l'organe ICT-Series. | Le seuil de significativité formel (5 graines) n'est pas atteint ; 27B et au-delà restent hors champ. |
+| 23 | [Factoriel encodeur × volume](PT_23-Factoriel-Encodeur-Volume-Python.ipynb) | Croiser deux tailles d'encodeur (mmBERT-base contre ModernBERT-large) et deux volumes d'affinage sur le même banc typé, avec quatre graines et un verdict nommé par comparaison. | Après 18 ; lecture CPU des agrégats commités, contrôle GPU optionnel sur une carte 24 Go. | Le palier 22 est réservé par le corpus de faits fictifs ([#27376](https://github.com/jsboige/CoursIA/issues/27376)) ; l'axe volume est un BEATS mesuré sur les deux encodeurs, l'axe encodeur reste INCONCLUSIVE à 2σ. |
 
 ### Du signal d'apprentissage à la preuve d'un gain
 
@@ -96,10 +103,10 @@ Ces méthodes peuvent se compléter : choisir selon les données disponibles et 
 
 | Variante | Apport | Prérequis et limite à lire |
 |---|---|---|
-| [11a — Qwen et Z3](PT_11a_grpo_qwen35_rlvr.ipynb) | Relier QLoRA, GRPO, vérificateur de contraintes et instrumentation de récompense pendant un entraînement. | Paliers 04–08 ; GPU. Le fonctionnement du mécanisme n'établit pas à lui seul une amélioration comparative. |
-| [11b — Variantes de vérificateur](PT_11b_grpo_qwen_rlvr_on_verifiers.ipynb) | Comparer arithmétique SymPy et contraintes Z3 ; mesurer les groupes dont les réponses reçoivent des récompenses différentes. | Après 11a ; GPU. L'évaluation enregistrée est post-entraînement seulement. |
-| [11c — Changement d'échelle](PT_11c_grpo_qwen17_rlvr.ipynb) | Lire des journaux de modèles de tailles différentes et comparer les variations entre graines. | Après 11a ; l'analyse sauvegardée est accessible sur CPU. Le verdict de reproductibilité du mécanisme n'est pas un gain d'apprentissage. |
-| [11d — Répétition du protocole](PT_11d_multiseed_qwen35_4x100.ipynb) | Distinguer journal d'un run, jeu uniforme de mesures et décision statistique au sein d'une graine. | Après 11a–11c. Le nom du fichier ne décrit pas à lui seul la boucle effectivement exécutée. |
+| [11a — GRPO + RLVR avec Z3](PT_11a_grpo_rlvr.ipynb) | Relier QLoRA, GRPO, vérificateur de contraintes et instrumentation de récompense pendant un entraînement. | Paliers 04–08 ; GPU. Le fonctionnement du mécanisme n'établit pas à lui seul une amélioration comparative. |
+| [11b — Variantes de vérificateur](PT_11b_grpo_rlvr_on_verifiers.ipynb) | Comparer arithmétique SymPy et contraintes Z3 ; mesurer les groupes dont les réponses reçoivent des récompenses différentes. | Après 11a ; GPU. L'évaluation enregistrée est post-entraînement seulement. |
+| [11c — Changement d'échelle](PT_11c_rlvr_model_scale.ipynb) | Lire des journaux de modèles de tailles différentes et comparer les variations entre graines. | Après 11a ; l'analyse sauvegardée est accessible sur CPU. Le verdict de reproductibilité du mécanisme n'est pas un gain d'apprentissage. |
+| [11d — Répétition du protocole](PT_11d_rlvr_multiseed.ipynb) | Distinguer journal d'un run, jeu uniforme de mesures et décision statistique au sein d'une graine. | Après 11a–11c. |
 
 ### Autour de 15 — représentation et distillation
 

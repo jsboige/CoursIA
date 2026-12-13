@@ -20,7 +20,7 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| — | [RedTeam-Beyond-Injection](RedTeam-Beyond-Injection.ipynb) | Quatre familles mesurées une par une : jailbreaks (six gabarits d'attaque × deux cibles de politique bénignes contre `qwen2.5:7b` servi en local, 1/12 réussi), empoisonnement (détournement d'un TF-IDF from scratch par trois documents piégés, backdoor d'un classifieur de sentiment — déclencheur de 0 % à 100 % avec contrôle), chaîne d'approvisionnement (typosquatting par distance de Levenshtein, 5/5 détectés ; intégrité SHA-256), bac à sable (allow-list de mission + prison de chemins opposées à huit tentatives, 6/8 bloquées). Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
+| — | [RedTeam-Beyond-Injection-Python](RedTeam-Beyond-Injection-Python.ipynb) | Quatre familles mesurées une par une : jailbreaks (six gabarits d'attaque × deux cibles de politique bénignes contre `qwen2.5:7b` servi en local, 1/12 réussi), empoisonnement (détournement d'un TF-IDF from scratch par trois documents piégés, backdoor d'un classifieur de sentiment — déclencheur de 0 % à 100 % avec contrôle), chaîne d'approvisionnement (typosquatting par distance de Levenshtein, 5/5 détectés ; intégrité SHA-256), bac à sable (allow-list de mission + prison de chemins opposées à huit tentatives, 6/8 bloquées). Trois exercices C.1. | Découverte | [GenAI Security](../README.md) |
 
 ## Approfondissements (Découverte)
 

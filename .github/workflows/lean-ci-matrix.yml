@@ -23,7 +23,7 @@ name: Lean CI Matrix
 # TOUS les lakes du manifeste -- lake_matrix_dispatch.py porte la liste
 # GATE_SELF_COVER.
 #
-# SUSPENSION D'UNE JAMBE (#28095, tracker #29362) : une entree de
+# SUSPENSION D'UNE JAMBE (#28095, tracker #29465) : une entree de
 # manifeste peut porter la cle `ci-leg: suspended-until-cached` -- la
 # jambe n'est alors JAMAIS dispatchee (decision du coordinateur du
 # 08/12) : ni par le self-cover du gate, ni par une PR qui touche le lac
