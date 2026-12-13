@@ -1,0 +1,10 @@
+date: '2026-12-11'
+by: myia-po-2026:CoursIA-2
+python_sha: aeefc13c84d17a4807a92bb1f1bad3216cdb0bf3
+csharp_sha: 77c2deef399eba9c38baf98685a45f41d46ad04f
+content_python_sha: 24d692b326479ddb4b842cfdd2724ed8d57e217064e70ef35a4b7d91455982c4
+content_csharp_sha: a441b8b113b5ab2563038d408fea997fb2cc1326ef7270d349494339dc14e608
+reason: Manual review of both notebooks confirms the C# companion remains an honest
+  BCL-only citation and calculation companion; the C# structure and source citations
+  are intentional and Python remains the authoritative source.
+audit_kind: manual

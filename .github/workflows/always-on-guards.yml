@@ -96,7 +96,7 @@ concurrency:
 
 jobs:
   always-on-guards:
-    name: "Always-on guards -- 18 organes, 1 checkout"
+    name: "Always-on guards -- 19 organes, 1 checkout"
     # Routage #14283 : premier consommateur GitHub-hosted du depot une fois
     # secret-scan bascule -- 2650 runs same-repo en 5 jours (2026-08-28 ->
     # 2026-09-02), timeout 25 min, aucun filtre `paths:`. Le pool Linux
@@ -1470,6 +1470,60 @@ jobs:
             --changed-from "origin/${{ github.base_ref }}"
 
       # -----------------------------------------------------------------
+      # Coherence entre le CONTRAT de dependances d'un carnet et son
+      # EXECUTION enregistree (#23384).
+      #
+      # Chaque carnet Python peut porter un fichier requirements jumeau
+      # (`<Carnet>-requirements.txt`). Ce fichier ENREGISTRE l'environnement
+      # d'execution ; il ne CONTRAINT pas l'API utilisee. L'organe
+      # scripts/notebook_tools/check_requirements_contract.py detecte le cas
+      # ou la version reellement affichee par le carnet commite viole une
+      # borne declaree dans son propre contrat.
+      #
+      # Cas fondateur mesure sur `origin/main` (23141 fichiers, 2593 carnets
+      # dont 8 avec contrat) : UN SEUL carnet incoherent -- KNOTS-06, dont le
+      # contrat portait `numpy>=1.24,<2.0` alors que l'execution enregistree
+      # est numpy 2.5.2. La transition etait accidentelle (enrichissement
+      # #30977, qui a re-execute le carnet sans relire son contrat).
+      #
+      # Portee = les carnets ET les contrats touches par la PR : une PR qui
+      # re-execute un carnet sous une nouvelle version de numpy, ou qui
+      # change un contrat, est mesuree sur ces seuls fichiers. Un carnet
+      # intact n'est pas dans la portee -- sinon la dette pre-existante de
+      # `main` rougirait toutes les PR jusqu'a sa reparation (PR dediee).
+      # -----------------------------------------------------------------
+      - name: "Coherence contrat / execution des carnets (#23384)"
+        id: requirements_contract
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          git fetch origin "${{ github.base_ref }}" -q
+          git diff --name-only "origin/${{ github.base_ref }}"...HEAD \
+            -- '*.ipynb' '*-requirements.txt' > changed-paths.txt || true
+          if [ ! -s changed-paths.txt ]; then
+            echo "Aucun carnet ni contrat de dependances touche : rien a mesurer."
+            exit 0
+          fi
+          set +e
+          python3 scripts/notebook_tools/check_requirements_contract.py \
+            --paths-file changed-paths.txt --json > requirements-contract.json
+          rc=$?
+          set -e
+          cat requirements-contract.json
+          # Les tests de l'organe tournent dans le MEME job (un seul
+          # checkout) : un organe dont les tests ne sont jamais joues en CI
+          # ne prouve rien de sa propre correction (precedent #18835 :
+          # « organe non arme »).
+          python3 -m pytest \
+            scripts/notebook_tools/tests/test_check_requirements_contract.py -q
+          trc=$?
+          if [ "${rc}" != "0" ]; then
+            exit "${rc}"
+          fi
+          exit "${trc}"
+
+      # -----------------------------------------------------------------
       # #23046 (tranche #22519) -- cliquet de couverture du gate d'axiomes.
       #
       # L'organe scripts/lean/check_axiom_gate_coverage.py (livre par #23019)
@@ -1566,6 +1620,7 @@ jobs:
           check env_example_secrets "${{ steps.env_example_secrets.outcome }}"
           check oss_signature "${{ steps.oss_signature.outcome }}"
           check execution_signature "${{ steps.execution_signature.outcome }}"
+          check requirements_contract "${{ steps.requirements_contract.outcome }}"
           check axiom_gate_coverage "${{ steps.axiom_gate_coverage.outcome }}"
           if [ -n "$FAILED" ]; then
             echo "::error::Organes bloquants en echec :$FAILED (le detail est dans les steps correspondants ci-dessus)."

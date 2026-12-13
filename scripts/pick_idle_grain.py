@@ -929,6 +929,20 @@ except ImportError:  # pragma: no cover - meme repli que gh_identity
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
     import picker_red_backlog
 
+try:
+    # #26364 (T7) : la COUCHE DE DECISION de la boucle de service du tapis
+    # est un module voisin, `scripts/ci/picker_belt_replacements.py` -- des
+    # fonctions PURES, sans reseau ni horloge ni disque ni journal, epinglees
+    # par des tests sur fixtures enregistrees (modele
+    # `scripts/ci/picker_red_backlog.py`, meme tranche). L'organe garde les
+    # EFFETS (les sondes, l'horloge, l'instantane, le journal) et le point
+    # d'entree ; le module garde la DECISION (ce qu'un candidat devient, et
+    # pourquoi, sous la forme exacte des entrees de rapport).
+    import picker_belt_replacements
+except ImportError:  # pragma: no cover - meme repli que picker_red_backlog
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ci"))
+    import picker_belt_replacements
+
 # Source de verite des organes bornes au diff (#19645) : un check qui ne lit
 # QUE les lignes ajoutees par la PR (ou compare base-vs-head par delta_argv)
 # ne peut pas heriter d'un rouge de main -- l'imputation a la base disait a
@@ -12890,20 +12904,21 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
     """La boucle de service du tapis : claims, livraison, remplacement.
 
     Extraite de ``main`` (#19390) pour etre testable sans harnais complet :
-    chaque predicat du tapis (claim tenu, livraison marquee, fail-OPEN de
-    sonde, plafond de budget) se teste sur CETTE boucle, sans appeler
+    chaque predicat du tapis se teste sur CETTE boucle, sans appeler
     ``main`` -- le fichier de test n'appelle ``main`` qu'a pool vide,
     convention etablie.
+
+    #26364 (T7) : la DECISION de cette boucle (ce qu'un candidat devient,
+    pourquoi, et la FORME des entrees de rapport) est dans le module pur
+    ``scripts/ci/picker_belt_replacements.py`` ; l'organe garde les EFFETS
+    (les sondes, l'horloge, l'instantane, le journal) et le point d'entree.
 
     ``probe_budget`` (entier > 0) borne les sondes de livraison, meme
     doctrine que ``check_claims`` : le tapis ne paie une requete commentaire
     que pour les candidats qu'il considere reellement. Le caller lui passe
     ``belt_probe_budget(belt_check_window)`` -- la valeur doit couvrir la tete
     que la boucle peut servir, sinon les candidats au-dela ne sont pas lus.
-    Epuisement = ``DELIVERED_SIGNAL_UNPROBED`` ; le candidat concerne est
-    alors ECARTE (« a sonder », c2817) et l'etat de retour le nomme dans
-    ``budget_unprobed``. Avant c2817, il etait servi en fail-OPEN -- le
-    tapis remettait alors un grain neuf sur un travail jamais lu (#19969). ``delivered_probe`` et ``merged_pr_probe``
+    Epuisement = ``DELIVERED_SIGNAL_UNPROBED``. ``delivered_probe`` et ``merged_pr_probe``
     (tests) remplacent les sondes reseau ; ``claims_probe`` (tests) remplace
     la verification au fil de l'eau des items hors fenetre ;
     ``recent_marker_probe`` (tests) remplace le filtre bon marche du dernier
@@ -12948,19 +12963,9 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
     lecture du DERNIER COMMENTAIRE en echec], "marker_unread": [numeros servis
     sur une lecture du marqueur RECENT en echec], "cover_failures": [numeros
     dont la sonde de couverture a echoue], "time_budget_hit": bool}``.
-    ``claim_unread``
-    est le pendant du ``failures`` de livraison : deux lectures qui n'ont pas
-    ABOUTI, servies quand meme (fail-OPEN) et rapportees a la lane (#20265).
-    ``container_unread`` est le meme pendant pour la SONDE DE LIVRAISON DU
-    CONTENEUR : une umbrella dont le dernier commentaire n'a pas pu etre lu
-    peut porter un marqueur ``[INFO] candidate-delivered`` -- le candidat est
-    alors servi sans que la sortie le distingue d'un conteneur libre
-    (mesure #17528, 2026-10-26).
-    ``marker_unread`` est le meme pendant pour la SONDE DU MARQUEUR RECENT
-    (``has_recent_delivery_marker``) : son ``None`` -- lecture ratee -- etait
-    lui aussi **muet**, et indiscernable d'un « pas de marqueur » dans le
-    rapport (mesure #17528, 2026-10-26 : le picker a signale `403` sur deux
-    candidats du meme run, et l'echec de la SONDE n'etait nomme nulle part).
+    Les seaux ``*_unread`` sont les pendants du ``failures`` de livraison :
+    des lectures qui n'ont pas ABOUTI, servies quand meme (fail-OPEN) et
+    rapportees a la lane -- jamais muettes (#20265, #17528).
 
     ``prime_truncated`` (#21436, 2026-10-30) compte les issues de tete que le
     mur de temps a fait **ecarter du priming** : l'instantane n'est pas un
@@ -13190,45 +13195,43 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
             return not (_closure_dossier_verdict(body) == "CLOSE"
                         or _closure_announced_close(body))
 
-        def counted_probe(number, lane_name):
-            # L'echeance passe AVANT le plafond de sondes : les deux sont
-            # fail-CLOSED (#22983 pour l'echeance, c2817 pour le plafond)
-            # -- un candidat non lu n'est jamais servi. Le plafond reste
-            # dit a la lane (« a sonder »).
-            if expired():
+        def _sonde_admise(number, appel):
+            """Une sonde peut-elle encore etre EMISE ? (la decision est pure)
+
+            Les EFFETS restent ici : le budget baisse, l'etat des refus est
+            note. Le module pur (#26364, T7) decide QUELLE porte est fermee
+            -- le mur de temps d'abord (#22983), le plafond de sondes ensuite
+            (c2817) : les deux sont fail-CLOSED, un candidat non lu n'est
+            jamais servi. Le plafond reste dit a la lane (« a sonder »).
+            """
+            admission = picker_belt_replacements.probe_admission(
+                expired=expired(), budget_left=budget[0])
+            if admission == picker_belt_replacements.SONDE_MUR_ATTEINT:
                 deadline_unprobed.add(number)
                 return DELIVERED_SIGNAL_UNPROBED
-            if budget[0] <= 0:
+            if admission == picker_belt_replacements.SONDE_PLAFOND_EPUISE:
                 state["budget_hit"] = True
                 budget_unprobed.add(number)
                 return DELIVERED_SIGNAL_UNPROBED
             budget[0] -= 1
-            return user_probe(number, lane_name)
+            return appel()
+
+        def counted_probe(number, lane_name):
+            return _sonde_admise(
+                number, lambda: user_probe(number, lane_name))
 
         def counted_merged_pr_probe(number, lane_name):
-            if expired():
-                deadline_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            if budget[0] <= 0:
-                state["budget_hit"] = True
-                budget_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            budget[0] -= 1
-            return user_merged_pr_probe(number, lane_name)
+            return _sonde_admise(
+                number, lambda: user_merged_pr_probe(number, lane_name))
 
         def counted_revocation_probe(number, lane_name, merged_at):
             # #22987 -- meme budget, meme echeance, meme fail-CLOSED que la
             # sonde qu'elle prolonge : atteinte seulement sur un candidat
             # deja retenu par « PR MERGEE ».
-            if expired():
-                deadline_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            if budget[0] <= 0:
-                state["budget_hit"] = True
-                budget_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            budget[0] -= 1
-            return user_revocation_probe(number, lane_name, merged_at)
+            return _sonde_admise(
+                number,
+                lambda: user_revocation_probe(number, lane_name,
+                                              merged_at))
 
         def counted_cover_probe(number):
             # #16589 etait cable sur la seule voie PONDEREE : le tapis rendait
@@ -13239,15 +13242,8 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
             # meme servi #22374). Meme doctrine que la voie ponderee : la sonde
             # de couverture partage le MEME budget que la sonde de livraison,
             # avec le meme fail-OPEN dit a la lane.
-            if expired():
-                deadline_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            if budget[0] <= 0:
-                state["budget_hit"] = True
-                budget_unprobed.add(number)
-                return DELIVERED_SIGNAL_UNPROBED
-            budget[0] -= 1
-            return user_cover_probe(number)
+            return _sonde_admise(number,
+                                  lambda: user_cover_probe(number))
 
         if claims_probe is None:
             # #22983 -- la sonde unitaire du tapis est STRICTE elle aussi :
@@ -13327,29 +13323,35 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
         # l'instantane ne couvre pas rend `BLOCKED` (instantane absent), donc
         # une extension sans priming n'aurait rien pu servir en production.
         window = max_iters
-        tranche = max_iters if max_iters > 0 else 1
+        # #26364 (T7) : le calcul de la TRANCHE d'extension est dans le
+        # module pur.
+        tranche = picker_belt_replacements.service_tranche(max_iters)
         positions = 0
         state["service_window"] = window
         state["service_window_extended"] = False
         state["service_tranches_primed"] = 0
         for i, it in enumerate(belt_pool):
             if i >= window:
-                if (len(belt_picks) < args.grains and not expired()
-                        and window < len(belt_pool)):
-                    next_window = min(window + tranche, len(belt_pool))
-                    if next_window <= window:
-                        break
-                    fresh = [int(x["number"])
-                             for x in belt_pool[window:next_window]
-                             if x.get("number")
-                             and int(x["number"]) not in belt_claims]
-                    window = next_window
-                    state["service_window"] = window
-                    state["service_window_extended"] = True
-                    if fresh:
-                        _extend_tranche(fresh)
-                else:
+                # #26364 (T7) : la DECISION d'EXTENSIONNER la fenetre de
+                # service (et le calcul des numeros frais) est dans le module
+                # pur ; l'organe garde l'EFFET (primer la tranche neuve).
+                # L'echeance n'est lue que si le quota n'est pas atteint :
+                # c'est l'ordre de lecture d'origine, et `expired()` a un
+                # effet de bord (il pose `time_budget_hit`).
+                extension = picker_belt_replacements.service_window_extension(
+                    grains_atteints=len(belt_picks) >= args.grains,
+                    expire=(expired()
+                            if len(belt_picks) < args.grains else False),
+                    window=window, tranche=tranche,
+                    pool_size=len(belt_pool), pool=belt_pool,
+                    claims=belt_claims)
+                if extension is None:
                     break
+                window, fresh = extension
+                state["service_window"] = window
+                state["service_window_extended"] = True
+                if fresh:
+                    _extend_tranche(fresh)
             if len(belt_picks) >= args.grains:
                 break
             positions += 1
@@ -13361,9 +13363,10 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                 # claim n'a jamais ete lu (fail-OPEN par mur de temps) :
                 # le candidat est ECARTE, raison nommee. Le mur reste une
                 # BORNE de duree ; il ne decide plus du verdict.
-                code, human = CLAIM_CODE_BLOCKED, (
-                    "budget de temps epuise : claim non verifie -- candidat "
-                    "ecarte, pas servi")
+                # #26364 (T7) : la FORME de l'ecartement par le mur de
+                # temps est dans le module pur.
+                code, human = (CLAIM_CODE_BLOCKED,
+                               picker_belt_replacements.claim_timeout_entry())
                 belt_claims[n] = (code, human)
             else:
                 # Verification au fil de l'eau : on n'a pas regarde plus
@@ -13374,54 +13377,40 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                 extra = claims_probe([n])
                 code, human = extra.get(n, (CLAIM_CODE_ERROR, "(no check)"))
                 belt_claims[n] = (code, human)
-            if code == CLAIM_CODE_BLOCKED:
-                belt_withheld.append((it, human))
+            # #26364 (T7) : la DECISION du claim est dans le module pur --
+            # l'organe garde le CODE (le vocabulaire du claim lui appartient).
+            decision = picker_belt_replacements.claim_decision(
+                code, human, code_tenu=CLAIM_CODE_BLOCKED)
+            if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
+                belt_withheld.append((it, decision.motif))
                 continue
-            # #19309 -- le GEL est un VETO transversal, pas un veto de classe.
-            # Il passe AVANT le plafond EPIC et avant les filtres de
-            # livraison, parce que le gel est une decision explicite du
-            # coordinateur : un candidat gel doit dire « GEL », jamais
-            # « PLAFOND EPIC » ni « LIVRAISON », et ne doit surtout pas
-            # revenir au tirage suivant.
-            #
-            # Le gel s'applique a TOUTES les classes (grain, umbrella,
-            # delivered) : la regle A vit dans le corps, la regle B dans le
-            # fil, et ni l'une ni l'autre ne depend de la classe. Ce que
-            # cette porte ne fait PAS -- contrairement au filtre de
-            # livraison -- c'est heriter des marqueurs de livraison des
-            # ENFANTS d'un parapluie : un EPIC n'est pas livre parce que ses
-            # sous-grains le sont.
+            # #19309 -- le GEL est un VETO transversal, valable pour toutes
+            # les classes : la doctrine complete est dans le module de
+            # DECISION (`picker_belt_replacements.gel_decision`).
             gel = user_frozen_probe(n)
-            if gel is None:
-                # Lecture en echec : fail-OPEN, mais DIT (meme doctrine que
-                # `claim_unread` / `marker_unread` -- le silence n'est pas
-                # un fail-OPEN, c'est un trou).
+            # #26364 (T7) : la DECISION du gel est dans le module pur --
+            # y compris son fail-OPEN signale (une lecture en echec est
+            # assumee, mais DITE : le silence n'est pas un fail-OPEN, c'est
+            # un trou).
+            decision = picker_belt_replacements.gel_decision(gel)
+            if decision.illisible:
                 state["frozen_unread"].append(n)
-            elif gel:
+            if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
                 state["frozen_filtered"] += 1
-                belt_withheld.append((it, (
-                    f"GEL ({gel}) : l'item est gele. Regle A = ligne "
-                    f"`[FROZEN] ...` dans le corps ; regle B = en-tete "
-                    f"`[FROZEN]` dans le fil. Le degel consiste a retirer la "
-                    f"ligne du corps, ou a poster `[UNFROZEN]` depuis une lane "
-                    f"habilitee. Un `[RELEASED]` ne leve pas un gel. "
-                    f"Candidat remplace dans la meme urne.")))
+                belt_withheld.append((it, decision.motif))
                 continue
-            # #22500 -- plafond hebdomadaire d'un EPIC hors consolidation. Le
-            # tapis ne peut pas empecher une lane de CREER un sous-grain ; il
-            # peut refuser de lui reproposer le meme EPIC tant qu'un sous-grain
-            # y a ete cree ou claimé dans la semaine. Quand le pool porte deja
-            # des sous-grains ouverts de cet EPIC, ils sont nommes : « passe au
-            # candidat suivant » sans dire lequel revient a laisser la lane
-            # re-decouvrir ce que l'organe savait.
+            # #22500 -- plafond hebdomadaire d'un EPIC hors consolidation :
+            # la doctrine et la nomination des sous-grains sont dans le module
+            # de DECISION (`picker_belt_replacements.epic_decision`).
             epic_cause = umbrella_visit_cause(it)
             if epic_cause is not None:
-                siblings = [p for p in belt_pool
-                            if p is not it and it["number"] in parent_refs(p)][:2]
-                if siblings:
-                    names = ", ".join(f"#{p.get('number')}" for p in siblings)
-                    epic_cause += f" Sous-grains ouverts : {names}."
-                belt_withheld.append((it, epic_cause))
+                # #26364 (T7) : la FORME de l'ecartement (et la NOMINATION
+                # des sous-grains ouverts) est dans le module pur.
+                siblings = [p.get("number") for p in belt_pool
+                            if p is not it and it["number"] in parent_refs(p)]
+                decision = picker_belt_replacements.epic_decision(
+                    epic_cause, siblings)
+                belt_withheld.append((it, decision.motif))
                 continue
             # Sonde de livraison (#19390) : la voie ponderee ecartait et
             # remplacait les candidats marques [INFO] candidate-delivered,
@@ -13487,9 +13476,12 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                     # indisponible) -> la sonde garde son comportement anterieur.
                     delivery_age_h = _visit_age_hours(
                         it.get("last_delivery_stamp"), NOW)
-                    merged_pr_expired = bool(
-                        delivery_age_h is not None
-                        and delivery_age_h >= CONSOLIDATION_LAG_H)
+                    # #26364 (T7) : le predicat d'EXPIRATION est dans le
+                    # module pur -- l'organe garde la MESURE (l'age).
+                    merged_pr_expired = (
+                        picker_belt_replacements.merged_pr_expiry(
+                            age_hours=delivery_age_h,
+                            lag_hours=CONSOLIDATION_LAG_H))
                     # Le mur de temps est atteint : la sonde n'est pas lue (elle
                     # coute) et rien n'est neutralise -- fail-OPEN explicite.
                     # Le TUPLE est forme ici : un `False` nu n'est pas
@@ -13510,7 +13502,7 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                         verdict = (False, False, None)
                     else:
                         verdict = user_delivery_event_probe(n)
-                    if verdict is None:
+                    if picker_belt_replacements.sonde_illisible(verdict):
                         # Lecture en echec : fail-OPEN, rien n'est neutralise --
                         # mais l'echec est PUBLIE (mesure #17528, 2026-10-26 :
                         # un `None` indistinguable d'un « pas de marqueur » est
@@ -13525,23 +13517,22 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                     # #19253 : le marqueur du 30/10 a expire et la
                     # consolidation a ete resservie trois fois dans la
                     # journee, alors que son dossier CLOSE datait du 02/11.
-                    terminal_closure = bool(delivered_flag and stamp is None)
+                    terminal_closure = (
+                        picker_belt_replacements.consolidation_terminal_closure(
+                            delivered=delivered_flag, has_stamp=stamp is not None))
                     age_h = _visit_age_hours(stamp, NOW)
                     # #25159 (reserve coordinateur 12:25Z) : un `[DELIVERED]`
                     # SANS lane ne pose pas `delivered_flag` mais pose bien
-                    # `recent_flag` et `stamp`. Exiger `delivered_flag` pour
-                    # expirer le laissait vivre indefiniment : `recent_flag`
-                    # l'ecartait de l'urne des grains a chaque tirage, et sans
-                    # etat il n'entrait pas non plus dans l'urne des livrees --
-                    # l'issue sortait des DEUX urnes pour toujours. Le marqueur
-                    # expire des que l'evenement est RECENT et porte une heure
-                    # (une cloture terminale rend `stamp=None` : elle reste
-                    # inexpirable, c'est le contrat #19253).
-                    marker_expired = bool(
-                        (delivered_flag or recent_flag)
-                        and stamp is not None
-                        and age_h is not None
-                        and age_h >= CONSOLIDATION_LAG_H)
+                    # `recent_flag` et `stamp` -- le marqueur expire des que
+                    # l'evenement est RECENT et porte une heure (une cloture
+                    # terminale rend `stamp=None` : elle reste inexpirable,
+                    # c'est le contrat #19253). Le predicat est dans le module
+                    # de DECISION.
+                    marker_expired = (
+                        picker_belt_replacements.consolidation_expiry(
+                            delivered=delivered_flag, recent=recent_flag,
+                            has_stamp=stamp is not None, age_hours=age_h,
+                            lag_hours=CONSOLIDATION_LAG_H))
                 else:
                     if expired() and not marker_read_is_local(n):
                         # #22983 -- lecture RESEAU non emise -> ecarte.
@@ -13557,44 +13548,34 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                         # et les deux verdicts doivent etre distincts dans la
                         # sortie (conteneur livre / non livre).
                         state.setdefault("marker_unread", []).append(n)
-                if recent_flag is True and not marker_expired:
+                # #24461 (c) point 4 -- le MOTIF d'ecartement est NOMME :
+                # la cause rendue dit POURQUOI l'issue a ete ecartee.
+                # Lecture par l'instantane local : ZERO requete. La DECISION
+                # et la FORME sont dans le module pur ; l'organe garde la
+                # LECTURE du motif.
+                motif = _delivery_motif(n)
+                decision = picker_belt_replacements.delivery_marker_decision(
+                    recent=recent_flag, expired=marker_expired,
+                    terminal=terminal_closure, motif=motif,
+                    motif_suffix=delivery_grammar.MOTIF_SUFFIX)
+                if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
                     state["recent_filtered"] += 1
-                    # #24461 (c) point 4 -- le MOTIF d'ecartement est
-                    # NOMME : la cause rendue dit POURQUOI l'issue a ete
-                    # ecartee, pour que l'urne de l'adjoint l'instruise
-                    # sans re-deriver la grammaire. Lecture par l'instantane
-                    # local : ZERO requete.
-                    motif = _delivery_motif(n)
-                    belt_withheld.append(
-                        (it,
-                         ("LIVRAISON (dossier de cloture CLOSE) : le dossier "
-                          "`[CLOSURE PREFLIGHT]` de cette issue porte un "
-                          "verdict CLOSE -- elle est resolue, aucun grain a "
-                          "servir. Signal terminal : la regle des 48 h ne "
-                          "l'expire pas. Candidat remplace hors budget de "
-                          "sonde." if terminal_closure else
-                          "LIVRAISON (recent) : marqueur de cloture sur le "
-                          "dernier commentaire ([DELIVERED] / "
-                          "[FROZEN] / [INFO] candidate-delivered)."
-                          + ((" " + delivery_grammar.MOTIF_SUFFIX + motif)
-                             if motif else "")
-                          + " Candidat remplace hors budget de sonde.")))
+                    belt_withheld.append((it, decision.motif))
                     continue
-                # Le motif est calcule UNE FOIS par candidat, avant les deux
+                # Le motif a ete lu UNE FOIS par candidat, avant les deux
                 # sites d'ecartement : il est lu dans l'instantane local
                 # (ZERO requete) et sert a nommer la cause.
-                motif = _delivery_motif(n)
                 reason = delivered_signal_reason(
                     it, args.lane, counted_probe, state["failures"],
                     counted_merged_pr_probe, counted_revocation_probe,
                     skip_marker=marker_expired,
                     skip_merged_pr=merged_pr_expired)
-                if reason is not None:
-                    belt_withheld.append(
-                        (it, "LIVRAISON : " + reason
-                         + ((" " + delivery_grammar.MOTIF_SUFFIX + motif)
-                            if motif else "")
-                         + " Candidat remplace dans la meme urne."))
+                # #26364 (T7) : la DECISION du signal de livraison (et sa
+                # FORME) est dans le module pur.
+                decision = picker_belt_replacements.delivery_signal_decision(
+                    reason, motif, delivery_grammar.MOTIF_SUFFIX)
+                if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
+                    belt_withheld.append((it, decision.motif))
                     continue
                 # #16589/#21757 : la sonde de PR couvrante vient APRES le filtre
                 # de livraison -- un travail deja livre prime sur un travail en
@@ -13604,10 +13585,11 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                 cover = open_cover_reason(
                     it, counted_cover_probe,
                     state.setdefault("cover_failures", []))
-                if cover is not None:
-                    belt_withheld.append(
-                        (it, "EN COURS : " + cover
-                         + " Candidat remplace dans la meme urne."))
+                # #26364 (T7) : la DECISION de la PR couvrante (et sa FORME)
+                # est dans le module pur.
+                decision = picker_belt_replacements.cover_decision(cover)
+                if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
+                    belt_withheld.append((it, decision.motif))
                     continue
             elif it.get("klass") == "umbrella" and not args.include_delivered:
                 # Umbrella livree : le MARQUEUR DE CONTENEUR pose dans le dernier
@@ -13631,7 +13613,10 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                     recent = False
                 else:
                     recent = user_container_marker_probe(n)
-                if recent is None:
+                # #26364 (T7) : la DECISION du marqueur de CONTENEUR (et
+                # sa FORME) est dans le module pur ; l'organe garde la LECTURE.
+                decision = picker_belt_replacements.container_decision(recent)
+                if decision.illisible:
                     # La lecture a ECHOUE (reseau, 403, payload illisible) : l'etat
                     # de livraison du CONTENEUR est INCONNU, pas « libre ». Le
                     # fail-OPEN reste assume (le candidat est servi -- on ne refuse
@@ -13643,15 +13628,9 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                     # -- le tapis a resservi un conteneur deja livre, et rien dans
                     # la sortie ne distinguait ce cas d'un conteneur libre.
                     state.setdefault("container_unread", []).append(n)
-                if recent is True:
+                if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
                     state["recent_filtered"] += 1
-                    belt_withheld.append(
-                        (it,
-                         ("LIVRAISON (conteneur) : le dernier commentaire "
-                          "porte le marqueur `[INFO] candidate-delivered` -- "
-                          "l'umbrella est livree, plus rien a faire dedans. "
-                          "Reservee au coordinateur/adjoint (urne `delivered`, "
-                          "#15069). Candidat remplace hors budget de sonde.")))
+                    belt_withheld.append((it, decision.motif))
                     continue
             # FREE, FREE_STALE, OWNED_BY_ME, ERROR -- servable.
             # ERROR (check indisponible, parse rate...) est servable par
@@ -13662,7 +13641,10 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
             # claim INCONNU, et rien ne le distinguait d'un claim verifie libre.
             # Le signal de livraison annoncait deja sa lecture ratee ; le claim
             # le fait ici, au moment ou le candidat est retenu.
-            if args.lane and code == CLAIM_CODE_ERROR:
+            # #26364 (T7) : la DECISION « ce claim illisible se dit-il ? »
+            # est dans le module pur.
+            if picker_belt_replacements.claim_illisible(
+                    code, code_illisible=CLAIM_CODE_ERROR, lane=args.lane):
                 state["claim_unread"].append(n)
             # Gate GPU (#22747) : meme verdict, meme fail-CLOSED sur cible
             # resolue, meme motif nomme que sur la voie ponderee -- le tapis est
@@ -13674,16 +13656,19 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
             gpu_cause = gpu_gate_reason(
                 it, args, gpu_probe,
                 state.setdefault("gpu_target_unresolved", []))
-            if gpu_cause is not None:
-                belt_withheld.append((it, "GPU : " + gpu_cause))
+            # #26364 (T7) : la DECISION du gate GPU (et sa FORME) est dans
+            # le module pur ; l'organe garde la MESURE (la lecture du ledger).
+            decision = picker_belt_replacements.gpu_decision(gpu_cause)
+            if decision.verdict == picker_belt_replacements.VERDIKT_ECARTE:
+                belt_withheld.append((it, decision.motif))
                 continue
             if n in deadline_unprobed:
                 # #22983 -- fail-CLOSED : une sonde n'a pas pu etre emise
                 # (mur de temps atteint). Servir ce candidat serait un
                 # fail-OPEN par mur de temps : il est ecarte, et la
                 # raison est nommee.
-                belt_withheld.append((it, "mur de temps atteint : sonde non "
-                                      "emise -- candidat ecarte, pas servi"))
+                belt_withheld.append(
+                    (it, picker_belt_replacements.deadline_entry()))
                 continue
             if n in budget_unprobed:
                 # c2817 -- le PLAFOND DE SONDES ne peut plus servir un
@@ -13698,9 +13683,8 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
                 # il le remplace dans la meme urne, comme les autres
                 # ecartements.
                 state.setdefault("budget_unprobed", []).append(n)
-                belt_withheld.append((it, "a sonder : plafond de sondes de "
-                                      "livraison atteint -- livraison NON "
-                                      "verifiee, candidat ecarte, pas servi"))
+                belt_withheld.append(
+                    (it, picker_belt_replacements.probe_budget_entry()))
                 continue
             belt_picks.append(it)
         # #25522 point 4 : la sortie doit dire CE QUE la boucle a couvert,
@@ -13712,8 +13696,10 @@ def belt_pick_with_replacements(belt_pool, belt_claims, args, probe_budget,
         # « le pool est vide » de « les 70 positions vues etaient toutes
         # livrees ».
         state["service_positions"] = positions
-        state["pending_deliveries"] = sum(
-            1 for _, cause in belt_withheld if cause.startswith("LIVRAISON"))
+        # #26364 (T7) : le COMPTE des livraisons en attente est dans le
+        # module pur -- c'est lui qui porte le prefixe `LIVRAISON`.
+        state["pending_deliveries"] = (
+            picker_belt_replacements.count_pending_deliveries(belt_withheld))
         return belt_picks, belt_withheld, state
 
 

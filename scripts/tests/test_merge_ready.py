@@ -828,41 +828,56 @@ def test_skip_file_under_github_dir(tmp_path):
     assert lines[-1]["reason"].startswith("scope:.github:")
 
 
-def test_skip_frozen_umbrella_in_title(tmp_path):
+# Plus aucun parapluie gele en production (#13410 rouvert le 2026-10-07,
+# #11601 degele par decision user relevee le 2026-12-11) : le skip de gel se
+# mesure sur un parapluie FICTIF, injecte dans le module meme que merge_ready
+# lit (celui de sa ``frozen_umbrella_exclusion``).
+PARAPLUIE_FICTIF = "90001"
+RAISON_FICTIVE = f"frozen:#{PARAPLUIE_FICTIF}(veto #17040)"
+
+
+@pytest.fixture
+def parapluie_fictif(monkeypatch):
+    organe = sys.modules[mr.frozen_umbrella_exclusion.__module__]
+    monkeypatch.setattr(organe, "FROZEN_UMBRELLAS", {PARAPLUIE_FICTIF: "17040"})
+
+
+def test_skip_frozen_umbrella_in_title(tmp_path, parapluie_fictif):
     # #17021 : mergee sous le veto densite #17040 sur un dossier READY.
-    # #13410 ROUVERT le 2026-10-07 : le skip se mesure sur #11601, seul gele.
-    view = default_view(title="enrich(qc,#11601): densite QC-Py-06b — tranche g2")
+    view = default_view(title=f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive — tranche g2")
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
     assert not any(" merge " in f" {flat} " for flat in runner.flat())
 
 
-def test_skip_frozen_umbrella_in_body(tmp_path):
-    view = default_view(body=GRAIN_MED + "\n\nSee #11601 (densite QC).")
+def test_skip_frozen_umbrella_in_body(tmp_path, parapluie_fictif):
+    view = default_view(body=GRAIN_MED + f"\n\nSee #{PARAPLUIE_FICTIF} (densite fictive).")
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
 
 
-def test_frozen_umbrella_prefix_number_not_matched():
+def test_frozen_umbrella_prefix_number_not_matched(parapluie_fictif):
     # #13410 ne gele plus (reouverture user 2026-10-07) ; le garde-fou (?!\d)
-    # se mesure sur #11601, seul parapluie gele en vie.
+    # se mesure sur le parapluie fictif.
     assert mr.frozen_umbrella_exclusion("fix: #13410.", None) is None
-    assert mr.frozen_umbrella_exclusion("fix: #116010", "voir #116011") is None
-    assert mr.frozen_umbrella_exclusion("fix: #11601.", None) is not None
+    assert mr.frozen_umbrella_exclusion("fix: #900010", "voir #900011") is None
+    assert mr.frozen_umbrella_exclusion(f"fix: #{PARAPLUIE_FICTIF}.", None) is not None
 
 
-def test_frozen_umbrella_qc_density_round2():
-    # #11601 gele le 2026-09-23 sous le meme veto #17040 (#17386 en est la PR ouverte).
+def test_qc_density_round2_degelee():
+    # #11601 gele le 2026-09-23 sous le veto #17040, degele par decision user
+    # relevee le 2026-12-11 (#11601 c.7623857030) : ni le titre ni le body ne
+    # gelent plus une PR qui s'en reclame.
     assert (
         mr.frozen_umbrella_exclusion("enrich(qc,#11601): densite QC-Py-06b", None)
-        == "frozen:#11601(veto #17040)"
+        is None
     )
-    assert mr.frozen_umbrella_exclusion("fix: #116010", None) is None
+    assert mr.frozen_umbrella_exclusion("fix(x): ordinaire", "See #11601 (densite QC).") is None
 
 
 def test_grain_deep_approuve_passe_le_filtre(tmp_path):
@@ -2001,16 +2016,16 @@ def test_wt_vibe_prefix_lifted_with_13410_reopening():
     assert mr.frozen_umbrella_exclusion("fix(x): ordinaire", None, None) is None
 
 
-def test_skip_frozen_umbrella_avant_les_organes(tmp_path):
+def test_skip_frozen_umbrella_avant_les_organes(tmp_path, parapluie_fictif):
     # Le skip de perimetre precede les organes : la PR gelee n'y est pas
     # passee. (Forme branche wt/vibe-* levee avec la reouverture de #13410,
     # 2026-10-07.)
-    view = default_view(title="enrich(qc,#11601): densite QC-Py-07")
+    view = default_view(title=f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive")
     view["headRefName"] = "feature/densite-qc-7"
     runner = ScriptedRunner(views={123: view})
     rc, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
     assert rc == 0
-    assert lines[-1]["reason"] == "frozen:#11601(veto #17040)"
+    assert lines[-1]["reason"] == RAISON_FICTIVE
     assert not any("check_unaddressed_nits.py" in flat for flat in runner.flat())
 
 

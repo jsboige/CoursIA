@@ -529,7 +529,7 @@ def test_http_named_request_no_default_param_unresolved():
     """#28517 : la forme dominante COMPLETE (corps encode par variable +
     Request par nom + urlopen par nom) est CLASSEE ; le model portant un
     parametre sans defaut reste non resolu (limite declaree), jamais accuse.
-    C'est la forme exacte d'Oversight-Scaling-Laws-Nim cellule 15."""
+    C'est la forme exacte d'Oversight-Scaling-Laws-Nim-Python cellule 15."""
     report = _analyze(nb(
         code('import json\n'
              'import os\n'

@@ -1,0 +1,15 @@
+date: '2026-12-12'
+by: myia-po-2023:CoursIA-2
+python_sha: 5dccdadb38c9d5279e9e81366ee194a473ed6197
+csharp_sha: 6cc459150724de8f08cba8113ba1e64f34b9b99a
+content_python_sha: 828962ac62b1d21254cd95236375c0cdb181aa7a38ba01583d53947cfeeb552f
+content_csharp_sha: a280f2dc912eab44afb84a06e25a7191f2bff69fff11f1f854d9ffae7e1b5f87
+reason: 'Re-lecture firsthand des deux cotes a la tete 860f72629c : le cote Python
+  compte 22 cellules dont 9 cellules de code (compteurs 1..9 contigus, 0 erreur) et
+  le cote C# 25 cellules dont 12 cellules de code (compteurs 1..12 contigus, 0 erreur)
+  -- le ''12 cellules de code par cote'' de l''attestation precedente decrivait le
+  seul port C#. Depuis 75f18c23ee, la seule variation du cote Python est markdown
+  (cellule 2 : lien de nav ''Version C#'' -> ''Jumeau C#'', puis cellule 13 : apostrophe
+  manquante de la Lecture 3, ''la experience'' -> ''l''experience'') ; aucun code,
+  aucune sortie, aucun execution_count touche des deux cotes ; cote C# invariant (6cc45915).'
+audit_kind: manual

@@ -21,6 +21,9 @@ Two things are pinned here:
      2026-09-13, that naive form mismatches on 108 of 108 deck links.
   3. **Anti-silent-scan** -- `slides/` present but holding no deck must fail
      loudly rather than report a clean scan from an empty scope.
+  4. **The product-name bound (#31857)** -- a model name that looks like a
+     notebook id (`MiniMax video-01`) must not be read as a citation, while
+     the bare token (`Video-01`) stays one.
 """
 from __future__ import annotations
 
@@ -293,6 +296,99 @@ def test_main_surfaces_unreadable_paths_without_changing_rc(tmp_path, monkeypatc
     assert [u["path"] for u in payload["unreadable"]] == ["MyIA.AI.Notebooks/Serie/README.md"]
     assert payload["findings"] == []
     assert "chemin illisible" in captured.err
+
+
+VIDEO_FAMILIES = {"video"}
+
+
+def test_model_name_is_not_read_as_a_notebook_id():
+    """#31857 positive witness: `MiniMax video-01` is a MODEL, not a citation.
+
+    Measured on the renamed Video corpus (`origin/feature/31805-rename-video-v2`,
+    2026-12-13): the series renaming turned the family name into a current word
+    (`video`), so the guard read the MiniMax model name `video-01` as the
+    ordinal of the `Video` family and reported a disagreement on a link that is
+    perfectly coherent -- 2 false positives out of 270 findings, the two the
+    issue names.
+
+    Before the bound, both labels below yielded one finding each; they yield
+    none now. The witness fails before the fix and passes after it.
+    """
+    target = "Video-04-5b-Video-Cloud-API-v1-Python.ipynb"
+    for label in (
+        "04-5b MiniMax video-01 v1 >>",
+        "MiniMax video-01 (v1) — Service cloud generation video…",
+    ):
+        src = f"[{label}]({target})"
+        assert organ.check_text(src, "<test>", VIDEO_FAMILIES) == [], label
+
+
+def test_legacy_chain_label_designates_its_target():
+    """#31857 bound (a): the inherited identity in the label head is coherent.
+
+    `Video-04-5b-…` and `04-5b-…` are the SAME notebook before and after the
+    series renaming (#16231). A label that opens on the inherited identity
+    designates its target; the other identifiers it carries are a gloss.
+    """
+    src = "[04-5b Video-01](Video-04-5b-Video-Cloud-API-v1-Python.ipynb)"
+    assert organ.check_text(src, "<test>", VIDEO_FAMILIES) == []
+
+
+def test_bare_generic_token_stays_a_citation():
+    """#31857 negative control, mandatory: `Video-01` alone is a citation.
+
+    The `Video` family owns a `Video-01` group, so the bare token names real
+    notebooks: pointing it elsewhere IS a disagreement and must stay red. The
+    product list is anchored on the whole expression (`MiniMax video-01`), not
+    on the token, precisely to keep this control alive.
+    """
+    src = "[Video-01](Video-04-5b-Video-Cloud-API-v1-Python.ipynb)"
+    findings = organ.check_text(src, "<test>", VIDEO_FAMILIES)
+    assert len(findings) == 1
+    assert findings[0]["says"] == "video-1"
+    assert findings[0]["points_to"] == "video-4"
+
+
+def test_legacy_chain_concordance_is_exact():
+    """#31857 negative control: the inherited identity must match exactly.
+
+    `04-5b` does not designate `Video-04-2`: the concordance is refused, and
+    the label is read as the citation it is.
+    """
+    src = "[04-5b Video-01](Video-04-2-Workflows-Python.ipynb)"
+    findings = organ.check_text(src, "<test>", VIDEO_FAMILIES)
+    assert len(findings) == 1
+    assert findings[0]["says"] == "video-1"
+    assert findings[0]["points_to"] == "video-4"
+
+
+def test_product_phrase_neither_opens_a_label_nor_yields_an_identifier():
+    """The bound is read at the two entry points of the comparison."""
+    assert organ.leading_label_id("MiniMax video-01 (v1) — Service cloud") is None
+    assert organ.labels_in_text("MiniMax video-01 (v1) — Service cloud") == []
+
+
+def test_product_name_never_produces_a_finding_in_the_corpus():
+    """Invariant on the real corpus: the model name never yields a finding.
+
+    Wherever the corpus mentions `MiniMax video-01`, the guard must not report
+    a disagreement citing `video-NN`. On `main` the renamed Video series is not
+    merged yet, so the invariant is checked on the sites that carry the model
+    name; the string witnesses above pin the rule itself.
+    """
+    families = organ.corpus_families(REPO_ROOT)
+    offenders = []
+    for path in sorted(REPO_ROOT.glob("MyIA.AI.Notebooks/**/*.ipynb")):
+        if organ.EXCLUDE_PARTS & set(path.parts):
+            continue
+        raw = path.read_text(encoding="utf-8", errors="ignore")
+        if "minimax video-01" not in raw.lower():
+            continue
+        rel = path.relative_to(REPO_ROOT).as_posix()
+        for finding in organ.check_text(raw, rel, families):
+            if finding["says"].startswith("video-"):
+                offenders.append(finding)
+    assert offenders == [], f"le nom de modele ne doit jamais produire un desaccord: {offenders}"
 
 
 if __name__ == "__main__":
