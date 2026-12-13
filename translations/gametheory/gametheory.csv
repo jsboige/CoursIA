@@ -146678,7 +146678,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,5b96cfba,
 - [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) -- le voisin le plus proche : même exigence de gel pré-enregistré, même discipline de contrôle négatif et de modèle nul, mais sur l'**incitation** plutôt que sur la coopération.
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : le cadre de conception de mécanismes et le théorème d'impossibilité qui borne les promesses d'incitation.
 ",,,,,,,,171927f86e76f9ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,36dd129d,markdown,fr,1588aaf74cdad174,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,36dd129d,markdown,fr,1588aaf74cdad174,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
 
 **GameTheory-16i** (*matching*) approfondit le [carnet 16](GameTheory-16-MechanismDesign-CSharp.ipynb), qui introduit l’algorithme, la stabilité et l’avantage du côté proposant.
 
@@ -146692,7 +146692,7 @@ Gale et Shapley (1962) ont posé l’algorithme d’acceptation différée. Ce c
 
 **Navigation** : [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-CSharp.ipynb) | [jumeau Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb).
 ",,,,,,,,1588aaf74cdad174,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,8ff9ff36,code,fr,ef1367bdfb9ba43f,"#nullable enable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,8ff9ff36,code,fr,ef1367bdfb9ba43f,"#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -146833,14 +146833,14 @@ List<List<string>> Permute(List<string> xs)
 string Show(IReadOnlyDictionary<string, string> m) => ""{"" + string.Join("", "", m.OrderBy(kv => kv.Key).Select(kv => $""{kv.Key}: {kv.Value}"")) + ""}"";
 Console.WriteLine($""BCL .NET {Environment.Version} ; Gale–Shapley, oracle de stabilité et énumérateur de bijections prêts."");
 ",,,,,,,,ef1367bdfb9ba43f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,d025cf05,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,d025cf05,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
 
 On a **n hommes** et **n femmes**, chacun avec une **liste de préférences** complète et strictement ordonnée sur l'autre sexe. Un **appariage** associe chaque homme à une femme (bijection).
 
 Une **paire bloquante** est une paire (homme, femme) *non* appariés ensemble, où **les deux** préféreraient s'associer l'un à l'autre plutôt qu'à leur partenaire actuel. Un appariage est **stable** s'il n'admet **aucune** paire bloquante.
 
 L'intuition : un appariage instable « s'effondre » — la paire bloquante s'unit et rompt les deux mariages existants. La question est : *existe-t-il toujours un appariage stable, et comment le trouver ?*",,,,,,,,0ed29ef65df92072,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,754e12fd,code,fr,5e330fe3940884f6,"var HOMMES = new List<string>
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,754e12fd,code,fr,5e330fe3940884f6,"var HOMMES = new List<string>
 {
     ""m1"",
     ""m2"",
@@ -146919,13 +146919,13 @@ Console.WriteLine();
 foreach (var f in FEMMES)
     Console.WriteLine($""{f} : {string.Join("" > "", F_prefs[f])}"");
 ",,,,,,,,5e330fe3940884f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,20dc53fb,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,20dc53fb,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
 
 La sortie ci-dessus expose la structure du conflit : chaque homme a un premier choix **distinct** (`m1→w1`, `m2→w2`, `m3→w3`) — pas de compétition apparente — et chaque femme aussi (`w1→m3`, `w2→m1`, `w3→m2`). Mais ces deux « mondes idéaux » ne coïncident pas : `w1` veut `m3`, qui préfère `w3` ; `w2` veut `m1`, qui préfère `w1`. Personne n'est partagé, et pourtant aucun accord évident n'émerge — c'est exactement la situation où le critère réaliste n'est plus l'unanimité mais la **stabilité** : un appariement qu'aucun couple ne veut quitter ensemble.
 
 Concrètement, cette instance admet **deux** appariements stables, et c'est ce qui rend l'exemple instructif : le premier, `{m1: w1, m2: w2, m3: w3}`, et le second, `{m1: w2, m2: w3, m3: w1}`. Vérifions pourquoi chacun est stable : on cherche une **paire bloquante**, c'est-à-dire un homme et une femme qui s'aiment mutuellement plus que leur partenaire actuel. Dans le premier, `w1` aimerait `m3`, mais `m3` est engagé à `w3` qu'il préfère — le couple `(m3, w1)` n'est donc pas bloquant, car un des deux (en l'occurrence `m3`) n'a aucune envie de fuir ; le même raisonnement élimine chaque autre frustration. Le raisonnement tient symétriquement dans le second appariement. Deux structures stables coexistent et aucune n'est « la » solution : le choix entre elles dépendra de **qui propose**, comme le mesurera la section suivante. C'est ce qui distingue l'appariage stable d'un problème d'optimisation à solution unique.
 ",,,,,,,,1f8635908d21fe99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,1bf1a242,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,1bf1a242,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
 
 L'algorithme fait **proposer** à un côté (ici les hommes) :
 
@@ -146940,12 +146940,12 @@ Pour ancrer le mécanisme, suivons les premières itérations sur l'instance A. 
 
 L'algorithme **termine toujours** (chaque proposition élimine définitivement une paire homme-femme, et il en est un nombre fini) et produit un appariage **stable**.
 ",,,,,,,,a30071af8b5516f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,58952238,markdown,fr,db56040c18d26fab,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,58952238,markdown,fr,db56040c18d26fab,"
 ### Exercice 1 — Reconstruire l’acceptation différée
 <a id=""exercice-1""></a>
 
 Complétez le squelette de Gale–Shapley. Vérifiez A, un cas à deux agents avec remplacement, un singleton et le cas vide ; une réponse vide ne convient que pour `n=0`.",,,,,,,,db56040c18d26fab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,40425767,code,fr,d5d573f1a7e6bcce,"#nullable enable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,40425767,code,fr,d5d573f1a7e6bcce,"#nullable enable
 // Exercice 1 : A, remplacement à deux agents, singleton et vide.
 Dictionary<string, string>? GaleShapleyEtudiant(IReadOnlyList<string> ps, Dictionary<string, List<string>> pp, IReadOnlyList<string> rs, Dictionary<string, List<string>> rp) => null; // TODO étudiant : boucle deferred acceptance.
 var deuxP = new Dictionary<string, List<string>>
@@ -147045,10 +147045,10 @@ foreach (var(pp, rp)in new[]
 
 Console.WriteLine(gsExercisePass ? ""Exercice 1 : quatre tailles/fixtures, ordres inversés et remplacements validés"" : ""Exercice 1 à compléter : acceptation différée sur plusieurs fixtures"");
 ",,,,,,,,d5d573f1a7e6bcce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,a0b15003,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,a0b15003,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
 
 Les réponses étudiantes restent ouvertes. La cellule suivante calcule le résultat du modèle de référence sur les préférences affichées.",,,,,,,,ad85dc66bd38755a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,f97bc81e,code,fr,8d510b1177357be9,"var appariage = GaleShapley(HOMMES, H_prefs, FEMMES, F_prefs);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,f97bc81e,code,fr,8d510b1177357be9,"var appariage = GaleShapley(HOMMES, H_prefs, FEMMES, F_prefs);
 var pb = FindBlockingPair(appariage, H_prefs, F_prefs);
 Console.WriteLine($""Appariage produit (hommes proposent) : {Show(appariage)}"");
 Console.WriteLine($""Paire bloquante : {(pb is null ? ""aucune"" : ""("" + pb.Proposer + "", "" + pb.Respondent + "")"")} → {(IsStable(HOMMES, H_prefs, FEMMES, F_prefs, appariage) ? ""stable"" : ""INSTABLE"")}"");
@@ -147081,7 +147081,7 @@ catch (ArgumentException)
 
 Console.WriteLine($""Validation des préférences : liste dupliquée rejetée={badInputRejected}; côtés déséquilibrés rejetés={unbalancedRejected}; l'instance A est stable={IsStable(HOMMES, H_prefs, FEMMES, F_prefs, appariage)}."");
 ",,,,,,,,8d510b1177357be9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,dc4932f7,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,dc4932f7,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
 
 La mesure le confirme : l'algorithme **termine** et l'appariement produit — ici `{m1: w1, m2: w2, m3: w3}` — ne contient **aucune paire bloquante** (`trouver_paire_bloquante` retourne `None`).
 
@@ -147091,12 +147091,12 @@ Pourquoi la termination est-elle si forte ici ? Chaque fois qu'un homme est reje
 
 C'est le théorème d'**existence** de Gale–Shapley : *pour des listes strictes complètes de même taille, il existe au moins un appariement stable* — et l'algorithme le trouve en **temps polynomial** (O(n²) propositions au plus).
 ",,,,,,,,af8b421821c3d0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,ef0efc69,markdown,fr,2d3422862ac7a4c4,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,ef0efc69,markdown,fr,2d3422862ac7a4c4,"
 ### Exercice 2 — Vérifier la stabilité
 <a id=""exercice-2""></a>
 
 Implémentez un oracle qui renvoie une paire bloquante pour le fixture instable et `null` pour l’appariement stable. Les fixtures comprennent des cas à deux et trois agents. Renseignez le callback après avoir implémenté la fonction ; chaque paire fournie doit être un blocage effectif.",,,,,,,,2d3422862ac7a4c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,f3ce5a50,code,fr,b874d7abda4adfe1,"#nullable enable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,f3ce5a50,code,fr,b874d7abda4adfe1,"#nullable enable
 BlockingPair? TrouverPaireBloquanteEtudiant(IReadOnlyDictionary<string, string> match, Dictionary<string, List<string>> pp, Dictionary<string, List<string>> rp) => null; // TODO étudiant
 Func<IReadOnlyDictionary<string, string>, Dictionary<string, List<string>>, Dictionary<string, List<string>>, BlockingPair?>? verificateurEtudiant = null; // TODO : affecter la fonction implémentée.
 bool IsActualBlocking(BlockingPair pair, IReadOnlyDictionary<string, string> match, Dictionary<string, List<string>> pp, Dictionary<string, List<string>> rp)
@@ -147134,10 +147134,10 @@ else
     Console.WriteLine($""Exercice 2 : {checks} bijections, stabilité et paires effectivement bloquantes contrôlées"");
 }
 ",,,,,,,,b874d7abda4adfe1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,dd03b493,markdown,fr,08063e5fb921c9b2,"## 3. Comparer les deux côtés proposant
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,dd03b493,markdown,fr,08063e5fb921c9b2,"## 3. Comparer les deux côtés proposant
 
 Exécutez Gale–Shapley dans les deux sens, puis énumérez les six bijections pour compter les appariages stables de l’instance A.",,,,,,,,08063e5fb921c9b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,9c90cb4d,code,fr,f888fb4021481c02,"var m_opt = GaleShapley(HOMMES, H_prefs, FEMMES, F_prefs);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,9c90cb4d,code,fr,f888fb4021481c02,"var m_opt = GaleShapley(HOMMES, H_prefs, FEMMES, F_prefs);
 var fRaw = GaleShapley(FEMMES, F_prefs, HOMMES, H_prefs);
 var f_opt = fRaw.ToDictionary(kv => kv.Value, kv => kv.Key);
 Console.WriteLine($""Équilibre hommes proposent : {Show(m_opt)}"");
@@ -147149,7 +147149,7 @@ foreach (var hName in HOMMES)
 var stableA = AllBijections(HOMMES, FEMMES).Where(m => IsStable(HOMMES, H_prefs, FEMMES, F_prefs, m)).ToList();
 Console.WriteLine($""Oracle indépendant : {stableA.Count} appariages stables sur {AllBijections(HOMMES, FEMMES).Count} bijections."");
 ",,,,,,,,f888fb4021481c02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,707cae30,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,707cae30,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
 
 La sortie montre **deux appariements stables distincts** sur la même instance : `{m1: w1, m2: w2, m3: w3}` quand les hommes proposent, `{m1: w2, m2: w3, m3: w1}` quand les femmes proposent (`Identiques ? False`).
 
@@ -147157,10 +147157,10 @@ Le tableau de rangs imprimé est la lecture clé : **chaque** homme passe du 1er
 
 Formulé en général, ce théorème (souvent attribué à Gale–Shapley–Roth) dit plus que cette instance ne montre : quand les hommes proposent, **chaque** homme obtient le **meilleur** partenaire qu'il peut espérer parmi **tous** les appariements stables, et **chaque** femme son **pire**. « Meilleur » et « pire » se comparent sur l'ensemble **complet** des équilibres stables, pas seulement sur les deux que nous voyons ici. Sur l'instance A il n'y en a que deux, si bien que « meilleur » et « pire » tombent exactement sur les deux extrêmes observés. Mais sur des instances plus grandes, le nombre d'équilibres stables peut exploser (il n'existe pas de borne polynomiale sur ce nombre), et l'écart entre le meilleur et le pire stable d'un même agent devient considérable. C'est ce qui donne tout son poids à la règle « qui propose » : l'avantage du proposeur n'est pas un artifact de symétrie de cet exemple, c'est une **structure** du mécanisme.
 ",,,,,,,,1b3de9f4638e5849,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,a6a0a83b,markdown,fr,0841d7beab7f215d,"## 4. Instance C : déclarations stratégiques
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,a6a0a83b,markdown,fr,0841d7beab7f215d,"## 4. Instance C : déclarations stratégiques
 
 Cette seconde instance fait parcourir la file de propositions et permet de comparer les résultats d’une recherche finie de mensonges aux théorèmes du modèle.",,,,,,,,0841d7beab7f215d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,93a74afd,code,fr,7aa15ec86e46dc15,"var C_H = new Dictionary<string, List<string>>
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,93a74afd,code,fr,7aa15ec86e46dc15,"var C_H = new Dictionary<string, List<string>>
 {
     {
         ""m1"",
@@ -147247,10 +147247,10 @@ int stableCountC = AllBijections(C_H.Keys.ToList(), C_F.Keys.ToList()).Count(m =
 Console.WriteLine($""Hommes pouvant gagner par déclaration : {menGain} sur {C_H.Count} ; C porte {stableCountC} bijections stables sur 6."");
 Console.WriteLine($""Instance C avec rejets en chaîne ; résultat invariant à l'ordre des proposeurs={orderIndependent}."");
 ",,,,,,,,7aa15ec86e46dc15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,c3943914,markdown,fr,b4ca1dbd3c876f70,"### (B) Rechercher une déclaration de répondante
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,c3943914,markdown,fr,b4ca1dbd3c876f70,"### (B) Rechercher une déclaration de répondante
 
 Après les six déclarations testées pour chaque homme, énumérez les permutations des listes des femmes. Évaluez les partenaires selon leurs préférences vraies.",,,,,,,,b4ca1dbd3c876f70,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,e88d3419,code,fr,712bc6e8c4127a88,"var part = C_honnete.ToDictionary(kv => kv.Value, kv => kv.Key);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,e88d3419,code,fr,712bc6e8c4127a88,"var part = C_honnete.ToDictionary(kv => kv.Value, kv => kv.Key);
 (string Woman, List<string> Declaration, string HonestPartner, int HonestRank, string NewPartner, int NewRank)? trouve = null;
 foreach (var f in C_F.Keys)
 {
@@ -147288,7 +147288,7 @@ var manipulatedWomenMatch = manipulatedMenMatch.ToDictionary(kv => kv.Value, kv 
 Console.WriteLine($""Rangs déclarés-vrais : w1 {RangF(""w1"", part[""w1""])}→{RangF(""w1"", manipulatedWomenMatch[""w1""])} ; w2 {RangF(""w2"", part[""w2""])}→{RangF(""w2"", manipulatedWomenMatch[""w2""])} ; w3 {RangF(""w3"", part[""w3""])}→{RangF(""w3"", manipulatedWomenMatch[""w3""])}."");
 Console.WriteLine($""Rangs hommes : m1 {RangM(""m1"", C_honnete[""m1""])}→{RangM(""m1"", manipulatedMenMatch[""m1""])} ; m2 {RangM(""m2"", C_honnete[""m2""])}→{RangM(""m2"", manipulatedMenMatch[""m2""])} ; m3 {RangM(""m3"", C_honnete[""m3""])}→{RangM(""m3"", manipulatedMenMatch[""m3""])}."");
 ",,,,,,,,712bc6e8c4127a88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,0d64d48d,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,0d64d48d,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
 
 La mesure **(A)** est surprenante : **aucun homme** ne peut améliorer son appariement en mentant sur ses préférences (`0 sur 3`, recherche exhaustive sur toutes les permutations de chaque liste). Le théorème d’optimalité du proposant porte sur les appariages stables du modèle classique. La recherche exhaustive ici ne porte que sur six déclarations par homme et cette instance 3×3. Le **côté proposeur est protégé**.
 
@@ -147298,16 +147298,16 @@ La protection unilatérale du proposant est un résultat stratégique du modèle
 
 L'algorithme n'est donc pas *sans stratagème* (*not strategy-proof*), mais **uniquement du côté des répondants**. D'où le principe de conception : **donner le pouvoir de proposer au côté qu'on veut protéger**. Le NRMP utilise depuis 1998 une variante résidents-proposants ; quotas et couples du dispositif réel dépassent le modèle biparti simple étudié ici.
 ",,,,,,,,86ef6e4feef5e00f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,c9025faa,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,c9025faa,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
 
 Les trois exercices répartis dans le carnet font **reconstruire** l'algorithme et ses vérifications depuis zéro, pour que la non-stratégicité cesse d'être un résultat qu'on subit et devienne un mécanisme qu'on peut manipuler : implémenter la boucle de *deferred acceptance*, écrire un **vérificateur de stabilité** indépendant (qui ne suppose pas l'algorithme pour conclure), puis **chercher activement** un mensonge gagnant du côté répondant — l'expérience qui rend tangible l'asymétrie mesurée au résultat 3.
 ",,,,,,,,08e8a913be726f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,e2f28719,markdown,fr,de84361c33d67817,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,e2f28719,markdown,fr,de84361c33d67817,"
 ### Exercice 3 — Chercher une déclaration profitable
 <a id=""exercice-3""></a>
 
 Le stub doit distinguer l’absence de gain sur A du gain mesuré pour w2 sur C. La garde vérifie que la liste retournée est complète et qu’elle produit réellement une amélioration.",,,,,,,,de84361c33d67817,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,ca7b0c17,code,fr,ecd43624880d42f9,"#nullable enable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,ca7b0c17,code,fr,ecd43624880d42f9,"#nullable enable
 // Exercice 3 — stub de recherche de déclaration profitable.
 List<string>? DeclarationProfitableEtudiante(string f, Dictionary<string, List<string>> proposerPrefs, Dictionary<string, List<string>> vraiRespondentPrefs) => null; // TODO étudiant
 bool HasProfitableLie(string woman, Dictionary<string, List<string>> pp, Dictionary<string, List<string>> truePrefs)
@@ -147344,7 +147344,7 @@ bool IsActualProfitableDeclaration(string woman, Dictionary<string, List<string>
 bool liePass = !HasProfitableLie(""w1"", H_prefs, F_prefs) && lieOnA is null && HasProfitableLie(""w2"", C_H, C_F) && IsActualProfitableDeclaration(""w2"", C_H, C_F, lieOnC);
 Console.WriteLine($""Exercice 3 — {(liePresent ? (liePass ? ""réponse validée"" : ""réponse incorrecte"") : ""à compléter"")}; répondante sans gain sur A et gain sur C testés={liePass}; null est accepté sur A, mais pas sur w2 en C."");
 ",,,,,,,,ecd43624880d42f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,85d00d08,markdown,fr,0f9de4f088b0c79a,"## À retenir
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,85d00d08,markdown,fr,0f9de4f088b0c79a,"## À retenir
 
 Gale–Shapley termine sur des listes strictes complètes de même taille et produit un appariage stable. Dans A, l’énumération des six bijections trouve deux résultats stables ; dans C, elle en trouve trois. La proposition des hommes ou des femmes sélectionne des extrêmes différents, comme le prédit l’optimalité du côté proposant.
 
@@ -147354,7 +147354,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb,41b7833d,markdown,fr,39202f8f5907ad0f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,41b7833d,markdown,fr,39202f8f5907ad0f,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 
@@ -147394,7 +147394,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp
 - **NRMP**, [*How the Matching Algorithm Works*](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/) ; variante résidents-proposants utilisée depuis 1998, institution créée en 1952.
 - [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb), [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-CSharp.ipynb), [GameTheory-16h](GameTheory-16h-Cooperation-LLM-CSharp.ipynb), [GameTheory-16j](GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb).
 ",,,,,,,,39202f8f5907ad0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,36dd129d,markdown,fr,9d26f957995d3ecc,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,36dd129d,markdown,fr,9d26f957995d3ecc,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
 
 **GameTheory-16i** (sous-famille *matching*) — **approfondissement** du [carnet 16](GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
 
@@ -147412,7 +147412,7 @@ Ce carnet implémente l’algorithme, rappelle l’existence et l’optimalité 
 
 **Navigation** : [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) | [jumeau Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb).
 ",,,,,,,,9d26f957995d3ecc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,8ff9ff36,code,fr,87eb9cf7eecaa343,"import random
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,8ff9ff36,code,fr,87eb9cf7eecaa343,"import random
 from itertools import permutations
 
 random.seed(42)
@@ -147462,14 +147462,14 @@ def trouver_paire_bloquante(appariage, prop_prefs, resp_prefs):
 
 print(""Algorithme Gale–Shapley et oracle de paire bloquante définis ; listes strictes complètes attendues."")
 ",,,,,,,,87eb9cf7eecaa343,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,d025cf05,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,d025cf05,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
 
 On a **n hommes** et **n femmes**, chacun avec une **liste de préférences** complète et strictement ordonnée sur l'autre sexe. Un **appariage** associe chaque homme à une femme (bijection).
 
 Une **paire bloquante** est une paire (homme, femme) *non* appariés ensemble, où **les deux** préféreraient s'associer l'un à l'autre plutôt qu'à leur partenaire actuel. Un appariage est **stable** s'il n'admet **aucune** paire bloquante.
 
 L'intuition : un appariage instable « s'effondre » — la paire bloquante s'unit et rompt les deux mariages existants. La question est : *existe-t-il toujours un appariage stable, et comment le trouver ?*",,,,,,,,0ed29ef65df92072,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,754e12fd,code,fr,7d59063a98625219,"# Instance A (3 x 3) : une instance a DEUX appariages stables distincts
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,754e12fd,code,fr,7d59063a98625219,"# Instance A (3 x 3) : une instance a DEUX appariages stables distincts
 HOMMES = [""m1"", ""m2"", ""m3""]
 FEMMES = [""w1"", ""w2"", ""w3""]
 
@@ -147490,13 +147490,13 @@ print()
 for f in FEMMES:
     print(f""{f} : {' > '.join(F_prefs[f])}"")
 ",,,,,,,,7d59063a98625219,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,20dc53fb,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,20dc53fb,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
 
 La sortie ci-dessus expose la structure du conflit : chaque homme a un premier choix **distinct** (`m1→w1`, `m2→w2`, `m3→w3`) — pas de compétition apparente — et chaque femme aussi (`w1→m3`, `w2→m1`, `w3→m2`). Mais ces deux « mondes idéaux » ne coïncident pas : `w1` veut `m3`, qui préfère `w3` ; `w2` veut `m1`, qui préfère `w1`. Personne n'est partagé, et pourtant aucun accord évident n'émerge — c'est exactement la situation où le critère réaliste n'est plus l'unanimité mais la **stabilité** : un appariement qu'aucun couple ne veut quitter ensemble.
 
 Concrètement, cette instance admet **deux** appariements stables, et c'est ce qui rend l'exemple instructif : le premier, `{m1: w1, m2: w2, m3: w3}`, et le second, `{m1: w2, m2: w3, m3: w1}`. Vérifions pourquoi chacun est stable : on cherche une **paire bloquante**, c'est-à-dire un homme et une femme qui s'aiment mutuellement plus que leur partenaire actuel. Dans le premier, `w1` aimerait `m3`, mais `m3` est engagé à `w3` qu'il préfère — le couple `(m3, w1)` n'est donc pas bloquant, car un des deux (en l'occurrence `m3`) n'a aucune envie de fuir ; le même raisonnement élimine chaque autre frustration. Le raisonnement tient symétriquement dans le second appariement. Deux structures stables coexistent et aucune n'est « la » solution : le choix entre elles dépendra de **qui propose**, comme le mesurera la section suivante. C'est ce qui distingue l'appariage stable d'un problème d'optimisation à solution unique.
 ",,,,,,,,1f8635908d21fe99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,1bf1a242,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,1bf1a242,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
 
 L'algorithme fait **proposer** à un côté (ici les hommes) :
 
@@ -147511,12 +147511,12 @@ Pour ancrer le mécanisme, suivons les premières itérations sur l'instance A. 
 
 L'algorithme **termine toujours** (chaque proposition élimine définitivement une paire homme-femme, et il en est un nombre fini) et produit un appariage **stable**.
 ",,,,,,,,a30071af8b5516f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,877652c7,markdown,fr,16018e78fa1516ae,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,877652c7,markdown,fr,16018e78fa1516ae,"
 ### Exercice 1 — Reconstruire l’acceptation différée
 <a id=""exercice-1""></a>
 
 Implémentez la boucle de propositions avec la pile LIFO et les préférences affichées. Le code précédent fournit un modèle complet à étudier.",,,,,,,,16018e78fa1516ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,40425767,code,fr,830f5211811bd741,"# Exercice 1
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,40425767,code,fr,830f5211811bd741,"# Exercice 1
 # TODO etudiant : completer la boucle de recherche deferee (deferred acceptance).
 # A chaque tour, un homme libre propose a la premiere femme de sa liste qu'il n'a
 # pas encore sollicitee ; une femme engagee garde son pretendu qu'elle prefere.
@@ -147540,17 +147540,17 @@ for pp,rp in [(H_prefs,F_prefs),(DEUX_P,DEUX_R),({'p':['r']},{'r':['p']}),({},{}
         break
 else: print(""Exercice 1 : quatre fixtures et ordres inversés validés"")
 ",,,,,,,,830f5211811bd741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,e94c7f3c,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,e94c7f3c,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
 
 Les réponses étudiantes restent ouvertes. La cellule suivante calcule le résultat du modèle de référence sur les préférences affichées.",,,,,,,,ad85dc66bd38755a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,f97bc81e,code,fr,4762f6a8d8b2d119,"# Résultat 1 : l'algorithme termine et produit un appariage STABLE
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,f97bc81e,code,fr,4762f6a8d8b2d119,"# Résultat 1 : l'algorithme termine et produit un appariage STABLE
 appariage = gale_shapley(HOMMES, H_prefs, FEMMES, F_prefs)
 print(""Appariage produit (hommes proposent) :"", appariage)
 
 pb = trouver_paire_bloquante(appariage, H_prefs, F_prefs)
 print(""Paire bloquante :"", pb, ""  ->  stable"" if pb is None else ""  ->  INSTABLE"")
 ",,,,,,,,4762f6a8d8b2d119,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,dc4932f7,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,dc4932f7,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
 
 La mesure le confirme : l'algorithme **termine** et l'appariement produit — ici `{m1: w1, m2: w2, m3: w3}` — ne contient **aucune paire bloquante** (`trouver_paire_bloquante` retourne `None`).
 
@@ -147560,12 +147560,12 @@ Pourquoi la termination est-elle si forte ici ? Chaque fois qu'un homme est reje
 
 C'est le théorème d'**existence** de Gale–Shapley : *pour des listes strictes complètes de même taille, il existe au moins un appariement stable* — et l'algorithme le trouve en **temps polynomial** (O(n²) propositions au plus).
 ",,,,,,,,af8b421821c3d0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,420e18f7,markdown,fr,0299105ed4ca46b9,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,420e18f7,markdown,fr,0299105ed4ca46b9,"
 ### Exercice 2 — Vérifier une paire bloquante
 <a id=""exercice-2""></a>
 
 Écrivez un oracle indépendant de Gale–Shapley : il doit détecter une paire qui se préfère mutuellement et renvoyer `None` seulement si le matching est stable.",,,,,,,,0299105ed4ca46b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,f3ce5a50,code,fr,15bd1e18eaf8616a,"# Exercice 2
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,f3ce5a50,code,fr,15bd1e18eaf8616a,"# Exercice 2
 # TODO etudiant : ecrire un verificateur de stabilite.
 # # Indice : pour chaque homme p apparie a r, parcourez la liste de p AU-DESSUS de r ;
 # #         si une telle femme r2 prefere p a son partenaire actuel, c'est une paire bloquante.
@@ -147592,10 +147592,10 @@ else:
             controles+=1
     print(f""Exercice 2 : {controles} bijections et paires effectivement bloquantes contrôlées"")
 ",,,,,,,,15bd1e18eaf8616a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,825640d6,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,825640d6,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
 
 Les réponses étudiantes restent ouvertes. La cellule suivante calcule le résultat du modèle de référence sur les préférences affichées.",,,,,,,,ad85dc66bd38755a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,9c90cb4d,code,fr,32ae80eeab5c6203,"# Résultat 2 : les DEUX equilibres stables, et l'avantage du cote proposeur
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,9c90cb4d,code,fr,32ae80eeab5c6203,"# Résultat 2 : les DEUX equilibres stables, et l'avantage du cote proposeur
 m_opt = gale_shapley(HOMMES, H_prefs, FEMMES, F_prefs)   # hommes proposent
 f_opt = gale_shapley(FEMMES, F_prefs, HOMMES, H_prefs)   # femmes proposent
 f_opt = {f: h for h, f in f_opt.items()}                 # re-exprime en {homme: femme}
@@ -147613,7 +147613,7 @@ for h in HOMMES:
 stables_A=[dict(zip(HOMMES,ordre)) for ordre in permutations(FEMMES) if trouver_paire_bloquante(dict(zip(HOMMES,ordre)),H_prefs,F_prefs) is None]
 print(f""Oracle indépendant : {len(stables_A)} appariages stables sur 6 bijections pour A."")
 ",,,,,,,,32ae80eeab5c6203,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,707cae30,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,707cae30,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
 
 La sortie montre **deux appariements stables distincts** sur la même instance : `{m1: w1, m2: w2, m3: w3}` quand les hommes proposent, `{m1: w2, m2: w3, m3: w1}` quand les femmes proposent (`Identiques ? False`).
 
@@ -147621,10 +147621,10 @@ Le tableau de rangs imprimé est la lecture clé : **chaque** homme passe du 1er
 
 Formulé en général, ce théorème (souvent attribué à Gale–Shapley–Roth) dit plus que cette instance ne montre : quand les hommes proposent, **chaque** homme obtient le **meilleur** partenaire qu'il peut espérer parmi **tous** les appariements stables, et **chaque** femme son **pire**. « Meilleur » et « pire » se comparent sur l'ensemble **complet** des équilibres stables, pas seulement sur les deux que nous voyons ici. Sur l'instance A il n'y en a que deux, si bien que « meilleur » et « pire » tombent exactement sur les deux extrêmes observés. Mais sur des instances plus grandes, le nombre d'équilibres stables peut exploser (il n'existe pas de borne polynomiale sur ce nombre), et l'écart entre le meilleur et le pire stable d'un même agent devient considérable. C'est ce qui donne tout son poids à la règle « qui propose » : l'avantage du proposeur n'est pas un artifact de symétrie de cet exemple, c'est une **structure** du mécanisme.
 ",,,,,,,,1b3de9f4638e5849,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,c877b712,markdown,fr,ad5027b820534280,"### Témoin exécuté — l'optimalité du côté proposeur, vérifiée par calcul
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,c877b712,markdown,fr,ad5027b820534280,"### Témoin exécuté — l'optimalité du côté proposeur, vérifiée par calcul
 
 La cellule précédente énonce le théorème d'optimalité de Gale–Shapley — *quand les hommes proposent, chaque homme obtient son meilleur partenaire stable, chaque femme son pire* — et l'argumente à partir du comptage : l'instance A n'admet que **deux** appariements stables, donc les deux extrêmes observés **sont** le meilleur et le pire. Ce témoin **calcule** la prédiction au lieu de l'inférer : il parcourt les `stables_A` énumérés par l'oracle et vérifie que `m_opt` donne à chaque agent son rang minimal et `f_opt` son rang maximal, dans les deux directions.",,,,,,,,ad5027b820534280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,41e34e37,code,fr,62a9123969059629,"# Témoin c2044 — l'optimalite du cote proposeur, VERIFIEE par calcul sur les
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,41e34e37,code,fr,62a9123969059629,"# Témoin c2044 — l'optimalite du cote proposeur, VERIFIEE par calcul sur les
 # stables_A deja enumeres par l'oracle (cellule precedente), pas inferes du compte.
 def rang(agent, prefs, part):
     """"""Rang (1 = premier choix) de `part` dans la liste de `agent`.""""""
@@ -147658,10 +147658,10 @@ for f in FEMMES:
     assert ro == worst, f""{f}: m_opt ({ro}) != pire stable ({worst})""
     assert rf == best, f""{f}: f_opt ({rf}) != meilleur stable ({best})""
     print(f""  {f} : f_opt {rf}e = MIN, m_opt {ro}e = MAX  (stables : {rangaux})"")",,,,,,,,62a9123969059629,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,53a7f044,markdown,fr,cb4327672f11efd0,"### Lecture du résultat
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,53a7f044,markdown,fr,cb4327672f11efd0,"### Lecture du résultat
 
 Le calcul **confirme et précise** l'argument de la cellule précédente. Le théorème d'optimalité ne reposait ici que sur le comptage (deux stables ⇒ les deux observés sont les extrêmes) ; le témoin l'exhibe désormais par calcul : sur les `stables_A` énumérés, `m_opt` donne à **chaque** homme son rang le plus bas (1er) et `f_opt` son rang le plus haut (2e), et le miroir tient côté femmes. « Meilleur » et « pire » ne sont plus une inférence sur le compte : ce sont des égalités vérifiées sur l'ensemble complet des équilibres stables — c'est précisément la portée générale du théorème, qui ne dépend pas de ce qu'il n'y en a que deux ici.",,,,,,,,cb4327672f11efd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,93a74afd,code,fr,df072724c449576d,"# Instance C (3 x 3) : le cote proposeur est protege, le cote repondant non
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,93a74afd,code,fr,df072724c449576d,"# Instance C (3 x 3) : le cote proposeur est protege, le cote repondant non
 C_H = {
     ""m1"": [""w2"", ""w1"", ""w3""],
     ""m2"": [""w2"", ""w3"", ""w1""],
@@ -147692,10 +147692,10 @@ for h in C_H:
             break
 print(""\n(A) Hommes pouvant s'ameliorer en mentant :"", hommes, ""sur"", len(C_H))
 ",,,,,,,,df072724c449576d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,5c748714,markdown,fr,1398c1065be0c20c,"### (B) Examiner les déclarations des répondantes
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,5c748714,markdown,fr,1398c1065be0c20c,"### (B) Examiner les déclarations des répondantes
 
 La cellule précédente énumère les six permutations déclarées pour chacun des trois hommes. On effectue maintenant la même recherche, répondante par répondante, en évaluant les partenaires selon les préférences vraies.",,,,,,,,1398c1065be0c20c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,e88d3419,code,fr,3ee7baeec52e0661,"# (B) Une FEMME peut-elle s'ameliorer en mentant ? Recherche EXHAUSTIVE.
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,e88d3419,code,fr,3ee7baeec52e0661,"# (B) Une FEMME peut-elle s'ameliorer en mentant ? Recherche EXHAUSTIVE.
 part = {f: h for h, f in C_honnete.items()}
 trouve = None
 for f in C_F:
@@ -147726,7 +147726,7 @@ if trouve:
     print(""Rangs vrais femmes :"",{w:(rang_f(w,part[w]),rang_f(w,femmes_modifiees[w])) for w in C_F})
     print(""Rangs vrais hommes :"",{h:(rang_m(h,C_honnete[h]),rang_m(h,hommes_modifies[h])) for h in C_H})
 ",,,,,,,,3ee7baeec52e0661,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,0d64d48d,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,0d64d48d,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
 
 La mesure **(A)** est surprenante : **aucun homme** ne peut améliorer son appariement en mentant sur ses préférences (`0 sur 3`, recherche exhaustive sur toutes les permutations de chaque liste). Le théorème d’optimalité du proposant porte sur les appariages stables du modèle classique. La recherche exhaustive ici ne porte que sur six déclarations par homme et cette instance 3×3. Le **côté proposeur est protégé**.
 
@@ -147736,12 +147736,12 @@ La protection unilatérale du proposant est un résultat stratégique du modèle
 
 L'algorithme n'est donc pas *sans stratagème* (*not strategy-proof*), mais **uniquement du côté des répondants**. D'où le principe de conception : **donner le pouvoir de proposer au côté qu'on veut protéger**. Le NRMP utilise depuis 1998 une variante résidents-proposants ; quotas et couples du dispositif réel dépassent le modèle biparti simple étudié ici.
 ",,,,,,,,86ef6e4feef5e00f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,f877b072,markdown,fr,2306d9fb8a8d7405,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,f877b072,markdown,fr,2306d9fb8a8d7405,"
 ### Exercice 3 — Rechercher un mensonge profitable
 <a id=""exercice-3""></a>
 
 Pour une répondante, énumérez ses déclarations complètes et comparez le partenaire obtenu à sa préférence vraie. Une absence de gain doit rester distincte d’un stub non rempli.",,,,,,,,2306d9fb8a8d7405,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,ca7b0c17,code,fr,75fe7ec5668a8419,"# Exercice 3
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,ca7b0c17,code,fr,75fe7ec5668a8419,"# Exercice 3
 # TODO etudiant : le cote PROPOSEUR (hommes) est protege, mais le cote REPONDANT (femmes)
 # non. Pour une femme donnee, trouver une declaration mensongere (une permutation de sa
 # liste de preferences) qui lui donne un partenaire strictement MEILLEUR (un rang plus
@@ -147768,11 +147768,11 @@ else:
         else: assert len(reponse)==len(rp[femme]) and set(reponse)==set(rp[femme]) and profitable(reponse), ""Ex3 déclaration sans gain""
     print(""Exercice 3 : absence de gain et déclaration effectivement profitable validées"")
 ",,,,,,,,75fe7ec5668a8419,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,c9025faa,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,c9025faa,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
 
 Les trois exercices répartis dans le carnet font **reconstruire** l'algorithme et ses vérifications depuis zéro, pour que la non-stratégicité cesse d'être un résultat qu'on subit et devienne un mécanisme qu'on peut manipuler : implémenter la boucle de *deferred acceptance*, écrire un **vérificateur de stabilité** indépendant (qui ne suppose pas l'algorithme pour conclure), puis **chercher activement** un mensonge gagnant du côté répondant — l'expérience qui rend tangible l'asymétrie mesurée au résultat 3.
 ",,,,,,,,08e8a913be726f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,85d00d08,markdown,fr,0f9de4f088b0c79a,"## À retenir
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,85d00d08,markdown,fr,0f9de4f088b0c79a,"## À retenir
 
 Gale–Shapley termine sur des listes strictes complètes de même taille et produit un appariage stable. Dans A, l’énumération des six bijections trouve deux résultats stables ; dans C, elle en trouve trois. La proposition des hommes ou des femmes sélectionne des extrêmes différents, comme le prédit l’optimalité du côté proposant.
 
@@ -147782,7 +147782,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb,41b7833d,markdown,fr,27973419a11627ed,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,41b7833d,markdown,fr,27973419a11627ed,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 
@@ -147822,7 +147822,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Python
 - **NRMP**, [*How the Matching Algorithm Works*](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/) ; variante résidents-proposants utilisée depuis 1998, institution créée en 1952.
 - [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb), [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb), [GameTheory-16h](GameTheory-16h-Cooperation-LLM-Python.ipynb), [GameTheory-16j](GameTheory-16j-Screening-Loyer-Information-Python.ipynb).
 ",,,,,,,,27973419a11627ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,345f30f3,markdown,fr,95d1f7f7cdfd2493,"# Appariage stable (Rust) — qui peut tricher dans Gale–Shapley ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,345f30f3,markdown,fr,95d1f7f7cdfd2493,"# Appariage stable (Rust) — qui peut tricher dans Gale–Shapley ?
 
 **GameTheory-16i** (sous-famille *matching*) — **approfondissement** du [carnet 16](GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
 
@@ -147840,7 +147840,7 @@ Ce carnet implémente l’algorithme, rappelle l’existence et l’optimalité 
 
 **Navigation** : [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb).
 ",,,,,,,,95d1f7f7cdfd2493,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,9a3c14f4,code,fr,1580556ce68a5160,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,9a3c14f4,code,fr,1580556ce68a5160,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -147947,14 +147947,14 @@ fn trouver_paire_bloquante(appariage: &Matching, prop_prefs: &Prefs, resp_prefs:
 // Le portage n'utilise que `std`.
 
 println!(""Algorithme Gale–Shapley et oracle de paire bloquante définis ; listes strictes complètes attendues."");",,,,,,,,1580556ce68a5160,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,85ca43f9,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,85ca43f9,markdown,fr,0ed29ef65df92072,"## 1. Le problème de l'appariage stable
 
 On a **n hommes** et **n femmes**, chacun avec une **liste de préférences** complète et strictement ordonnée sur l'autre sexe. Un **appariage** associe chaque homme à une femme (bijection).
 
 Une **paire bloquante** est une paire (homme, femme) *non* appariés ensemble, où **les deux** préféreraient s'associer l'un à l'autre plutôt qu'à leur partenaire actuel. Un appariage est **stable** s'il n'admet **aucune** paire bloquante.
 
 L'intuition : un appariage instable « s'effondre » — la paire bloquante s'unit et rompt les deux mariages existants. La question est : *existe-t-il toujours un appariage stable, et comment le trouver ?*",,,,,,,,0ed29ef65df92072,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,8e677c15,code,fr,7ef62b4df083463c,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,8e677c15,code,fr,7ef62b4df083463c,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -147995,13 +147995,13 @@ println!();
 for &f in femmes.iter() {
     println!(""{} : {}"", f, prefs_of(&f_prefs, f).join("" > ""));
 };",,,,,,,,7ef62b4df083463c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,254f4407,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,254f4407,markdown,fr,1f8635908d21fe99,"### Lecture de l'instance A
 
 La sortie ci-dessus expose la structure du conflit : chaque homme a un premier choix **distinct** (`m1→w1`, `m2→w2`, `m3→w3`) — pas de compétition apparente — et chaque femme aussi (`w1→m3`, `w2→m1`, `w3→m2`). Mais ces deux « mondes idéaux » ne coïncident pas : `w1` veut `m3`, qui préfère `w3` ; `w2` veut `m1`, qui préfère `w1`. Personne n'est partagé, et pourtant aucun accord évident n'émerge — c'est exactement la situation où le critère réaliste n'est plus l'unanimité mais la **stabilité** : un appariement qu'aucun couple ne veut quitter ensemble.
 
 Concrètement, cette instance admet **deux** appariements stables, et c'est ce qui rend l'exemple instructif : le premier, `{m1: w1, m2: w2, m3: w3}`, et le second, `{m1: w2, m2: w3, m3: w1}`. Vérifions pourquoi chacun est stable : on cherche une **paire bloquante**, c'est-à-dire un homme et une femme qui s'aiment mutuellement plus que leur partenaire actuel. Dans le premier, `w1` aimerait `m3`, mais `m3` est engagé à `w3` qu'il préfère — le couple `(m3, w1)` n'est donc pas bloquant, car un des deux (en l'occurrence `m3`) n'a aucune envie de fuir ; le même raisonnement élimine chaque autre frustration. Le raisonnement tient symétriquement dans le second appariement. Deux structures stables coexistent et aucune n'est « la » solution : le choix entre elles dépendra de **qui propose**, comme le mesurera la section suivante. C'est ce qui distingue l'appariage stable d'un problème d'optimisation à solution unique.
 ",,,,,,,,1f8635908d21fe99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,375f4c14,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,375f4c14,markdown,fr,a30071af8b5516f9,"## 2. L'algorithme de Gale–Shapley (*deferred acceptance*)
 
 L'algorithme fait **proposer** à un côté (ici les hommes) :
 
@@ -148016,12 +148016,12 @@ Pour ancrer le mécanisme, suivons les premières itérations sur l'instance A. 
 
 L'algorithme **termine toujours** (chaque proposition élimine définitivement une paire homme-femme, et il en est un nombre fini) et produit un appariage **stable**.
 ",,,,,,,,a30071af8b5516f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,0021d9d6,markdown,fr,16018e78fa1516ae,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,0021d9d6,markdown,fr,16018e78fa1516ae,"
 ### Exercice 1 — Reconstruire l’acceptation différée
 <a id=""exercice-1""></a>
 
 Implémentez la boucle de propositions avec la pile LIFO et les préférences affichées. Le code précédent fournit un modèle complet à étudier.",,,,,,,,16018e78fa1516ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,743b7d2a,code,fr,845ce728fa6bdc6c,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,743b7d2a,code,fr,845ce728fa6bdc6c,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -148203,10 +148203,10 @@ let mut termine = true;
 if termine {
     println!(""Exercice 1 : quatre fixtures et ordres inversés validés"");
 };",,,,,,,,845ce728fa6bdc6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,5ccff15e,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,5ccff15e,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
 
 Les réponses étudiantes restent ouvertes. La cellule suivante calcule le résultat du modèle de référence sur les préférences affichées.",,,,,,,,ad85dc66bd38755a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,b011979f,code,fr,60b1abc4d4213729,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,b011979f,code,fr,60b1abc4d4213729,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -148357,7 +148357,7 @@ println!(""Appariage produit (hommes proposent) : {}"", py_dict_repr(&appariage)
 let pb = trouver_paire_bloquante(&appariage, &h_prefs, &f_prefs);
 let verdict = if pb.is_none() { ""  ->  stable"" } else { ""  ->  INSTABLE"" };
 println!(""Paire bloquante : {} {}"", py_pair_repr(pb), verdict);",,,,,,,,60b1abc4d4213729,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,11c0d12e,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,11c0d12e,markdown,fr,af8b421821c3d0e6,"### Résultat 1 — Existence
 
 La mesure le confirme : l'algorithme **termine** et l'appariement produit — ici `{m1: w1, m2: w2, m3: w3}` — ne contient **aucune paire bloquante** (`trouver_paire_bloquante` retourne `None`).
 
@@ -148367,12 +148367,12 @@ Pourquoi la termination est-elle si forte ici ? Chaque fois qu'un homme est reje
 
 C'est le théorème d'**existence** de Gale–Shapley : *pour des listes strictes complètes de même taille, il existe au moins un appariement stable* — et l'algorithme le trouve en **temps polynomial** (O(n²) propositions au plus).
 ",,,,,,,,af8b421821c3d0e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,0d23b955,markdown,fr,0299105ed4ca46b9,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,0d23b955,markdown,fr,0299105ed4ca46b9,"
 ### Exercice 2 — Vérifier une paire bloquante
 <a id=""exercice-2""></a>
 
 Écrivez un oracle indépendant de Gale–Shapley : il doit détecter une paire qui se préfère mutuellement et renvoyer `None` seulement si le matching est stable.",,,,,,,,0299105ed4ca46b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,b85c3977,code,fr,8e832a0cea720be9,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,b85c3977,code,fr,8e832a0cea720be9,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -148582,10 +148582,10 @@ match verificateur_etudiant {
         println!(""Exercice 2 : {} bijections et paires effectivement bloquantes contrôlées"", controles);
     }
 };",,,,,,,,8e832a0cea720be9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,6d551169,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,6d551169,markdown,fr,ad85dc66bd38755a,"### Exécuter le résultat de référence
 
 Les réponses étudiantes restent ouvertes. La cellule suivante calcule le résultat du modèle de référence sur les préférences affichées.",,,,,,,,ad85dc66bd38755a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,5677385b,code,fr,6f41cc7261f880fe,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,5677385b,code,fr,6f41cc7261f880fe,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -148770,7 +148770,7 @@ let stables_a: Vec<Matching> = permutations(&femmes.to_vec()).iter().filter_map(
     if trouver_paire_bloquante(&appariage, &h_prefs, &f_prefs).is_none() { Some(appariage) } else { None }
 }).collect();
 println!(""Oracle indépendant : {} appariages stables sur 6 bijections pour A."", stables_a.len());",,,,,,,,6f41cc7261f880fe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,dd9ea2e6,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,dd9ea2e6,markdown,fr,1b3de9f4638e5849,"### Résultat 2 — L'avantage du côté proposeur
 
 La sortie montre **deux appariements stables distincts** sur la même instance : `{m1: w1, m2: w2, m3: w3}` quand les hommes proposent, `{m1: w2, m2: w3, m3: w1}` quand les femmes proposent (`Identiques ? False`).
 
@@ -148778,10 +148778,10 @@ Le tableau de rangs imprimé est la lecture clé : **chaque** homme passe du 1er
 
 Formulé en général, ce théorème (souvent attribué à Gale–Shapley–Roth) dit plus que cette instance ne montre : quand les hommes proposent, **chaque** homme obtient le **meilleur** partenaire qu'il peut espérer parmi **tous** les appariements stables, et **chaque** femme son **pire**. « Meilleur » et « pire » se comparent sur l'ensemble **complet** des équilibres stables, pas seulement sur les deux que nous voyons ici. Sur l'instance A il n'y en a que deux, si bien que « meilleur » et « pire » tombent exactement sur les deux extrêmes observés. Mais sur des instances plus grandes, le nombre d'équilibres stables peut exploser (il n'existe pas de borne polynomiale sur ce nombre), et l'écart entre le meilleur et le pire stable d'un même agent devient considérable. C'est ce qui donne tout son poids à la règle « qui propose » : l'avantage du proposeur n'est pas un artifact de symétrie de cet exemple, c'est une **structure** du mécanisme.
 ",,,,,,,,1b3de9f4638e5849,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,04306452,markdown,fr,ad5027b820534280,"### Témoin exécuté — l'optimalité du côté proposeur, vérifiée par calcul
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,04306452,markdown,fr,ad5027b820534280,"### Témoin exécuté — l'optimalité du côté proposeur, vérifiée par calcul
 
 La cellule précédente énonce le théorème d'optimalité de Gale–Shapley — *quand les hommes proposent, chaque homme obtient son meilleur partenaire stable, chaque femme son pire* — et l'argumente à partir du comptage : l'instance A n'admet que **deux** appariements stables, donc les deux extrêmes observés **sont** le meilleur et le pire. Ce témoin **calcule** la prédiction au lieu de l'inférer : il parcourt les `stables_A` énumérés par l'oracle et vérifie que `m_opt` donne à chaque agent son rang minimal et `f_opt` son rang maximal, dans les deux directions.",,,,,,,,ad5027b820534280,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,abf8af82,code,fr,39d32ddb14ef34a8,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,abf8af82,code,fr,39d32ddb14ef34a8,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -148986,10 +148986,10 @@ for &f in femmes.iter() {
     assert!(rf == best, ""{}: f_opt ({}) != meilleur stable ({})"", f, rf, best);
     println!(""  {} : f_opt {}e = MIN, m_opt {}e = MAX  (stables : {:?})"", f, rf, ro, rangaux);
 };",,,,,,,,39d32ddb14ef34a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,f94fdc7c,markdown,fr,cb4327672f11efd0,"### Lecture du résultat
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,f94fdc7c,markdown,fr,cb4327672f11efd0,"### Lecture du résultat
 
 Le calcul **confirme et précise** l'argument de la cellule précédente. Le théorème d'optimalité ne reposait ici que sur le comptage (deux stables ⇒ les deux observés sont les extrêmes) ; le témoin l'exhibe désormais par calcul : sur les `stables_A` énumérés, `m_opt` donne à **chaque** homme son rang le plus bas (1er) et `f_opt` son rang le plus haut (2e), et le miroir tient côté femmes. « Meilleur » et « pire » ne sont plus une inférence sur le compte : ce sont des égalités vérifiées sur l'ensemble complet des équilibres stables — c'est précisément la portée générale du théorème, qui ne dépend pas de ce qu'il n'y en a que deux ici.",,,,,,,,cb4327672f11efd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,b5248b9f,code,fr,90847fa699744ecb,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,b5248b9f,code,fr,90847fa699744ecb,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -149171,10 +149171,10 @@ for &h in keys(&c_h).iter() {
 }
 println!();
 println!(""(A) Hommes pouvant s'ameliorer en mentant : {} sur {}"", hommes, c_h.len());",,,,,,,,90847fa699744ecb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,ca059e2c,markdown,fr,1398c1065be0c20c,"### (B) Examiner les déclarations des répondantes
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,ca059e2c,markdown,fr,1398c1065be0c20c,"### (B) Examiner les déclarations des répondantes
 
 La cellule précédente énumère les six permutations déclarées pour chacun des trois hommes. On effectue maintenant la même recherche, répondante par répondante, en évaluant les partenaires selon les préférences vraies.",,,,,,,,1398c1065be0c20c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,999b7741,code,fr,58e877cd0bb1d4e2,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,999b7741,code,fr,58e877cd0bb1d4e2,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -149389,7 +149389,7 @@ if let Some((f, decl, _, _, _, _)) = trouve {
         rank_of(&c_h, h, match_get(&hommes_modifies, h).expect(""apparie"")) + 1)).collect();
     println!(""Rangs vrais hommes : {{{}}}"", rangs_h.join("", ""));
 };",,,,,,,,58e877cd0bb1d4e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,38cee0c8,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,38cee0c8,markdown,fr,86ef6e4feef5e00f,"### Résultat 3 — La non-stratégicité : qui peut tricher ?
 
 La mesure **(A)** est surprenante : **aucun homme** ne peut améliorer son appariement en mentant sur ses préférences (`0 sur 3`, recherche exhaustive sur toutes les permutations de chaque liste). Le théorème d’optimalité du proposant porte sur les appariages stables du modèle classique. La recherche exhaustive ici ne porte que sur six déclarations par homme et cette instance 3×3. Le **côté proposeur est protégé**.
 
@@ -149399,12 +149399,12 @@ La protection unilatérale du proposant est un résultat stratégique du modèle
 
 L'algorithme n'est donc pas *sans stratagème* (*not strategy-proof*), mais **uniquement du côté des répondants**. D'où le principe de conception : **donner le pouvoir de proposer au côté qu'on veut protéger**. Le NRMP utilise depuis 1998 une variante résidents-proposants ; quotas et couples du dispositif réel dépassent le modèle biparti simple étudié ici.
 ",,,,,,,,86ef6e4feef5e00f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,1d14c6ef,markdown,fr,2306d9fb8a8d7405,"
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,1d14c6ef,markdown,fr,2306d9fb8a8d7405,"
 ### Exercice 3 — Rechercher un mensonge profitable
 <a id=""exercice-3""></a>
 
 Pour une répondante, énumérez ses déclarations complètes et comparez le partenaire obtenu à sa préférence vraie. Une absence de gain doit rester distincte d’un stub non rempli.",,,,,,,,2306d9fb8a8d7405,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,19077917,code,fr,f51043e00e38818f,"type Pair = (&'static str, &'static str);
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,19077917,code,fr,f51043e00e38818f,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
 
@@ -149625,11 +149625,11 @@ if reponses.iter().all(|x| x.is_none()) {
     }
     println!(""Exercice 3 : absence de gain et déclaration effectivement profitable validées"");
 };",,,,,,,,f51043e00e38818f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,92d9503d,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,92d9503d,markdown,fr,08e8a913be726f4e,"## Exercices — récapitulatif
 
 Les trois exercices répartis dans le carnet font **reconstruire** l'algorithme et ses vérifications depuis zéro, pour que la non-stratégicité cesse d'être un résultat qu'on subit et devienne un mécanisme qu'on peut manipuler : implémenter la boucle de *deferred acceptance*, écrire un **vérificateur de stabilité** indépendant (qui ne suppose pas l'algorithme pour conclure), puis **chercher activement** un mensonge gagnant du côté répondant — l'expérience qui rend tangible l'asymétrie mesurée au résultat 3.
 ",,,,,,,,08e8a913be726f4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,d3c6bb57,markdown,fr,0f9de4f088b0c79a,"## À retenir
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,d3c6bb57,markdown,fr,0f9de4f088b0c79a,"## À retenir
 
 Gale–Shapley termine sur des listes strictes complètes de même taille et produit un appariage stable. Dans A, l’énumération des six bijections trouve deux résultats stables ; dans C, elle en trouve trois. La proposition des hommes ou des femmes sélectionne des extrêmes différents, comme le prédit l’optimalité du côté proposant.
 
@@ -149639,7 +149639,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb,6fe9d336,markdown,fr,51c3cdf495e41ae4,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,6fe9d336,markdown,fr,51c3cdf495e41ae4,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 2. L’énumération de C ne trouve aucun homme qui gagne en mentant. Est-ce le théorème général ?
