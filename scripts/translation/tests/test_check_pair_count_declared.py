@@ -500,7 +500,8 @@ class TestAcceptance:
 def _commit_test(repo, label):
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
     subprocess.run(["git", "commit", "-q", "-m", label], cwd=repo, check=True)
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True,
+                                   encoding="utf-8", errors="replace").strip()
 
 
 def test_source_seule_supprimee_et_both_supprimes():
@@ -571,7 +572,7 @@ def test_cli_json_suppression_source(tmp_path):
     script = Path(__file__).resolve().parents[1] / "check_pair_count_declared.py"
     result = subprocess.run([sys.executable, str(script), "--base", base, "--head", head,
                              "--repo-root", str(repo), "--no-disk-count", "--json"],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert result.returncode == 1
     report = json.loads(result.stdout)
     assert report["pair_changes"][0]["status"] == "orphaned"
