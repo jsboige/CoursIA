@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Reproductibilité des socles 3D — mesure sur deux postes
 

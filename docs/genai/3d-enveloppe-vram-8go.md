@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-09
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Enveloppe GPU de la famille NeRF sur l'étage pionnier 8 Go
 
