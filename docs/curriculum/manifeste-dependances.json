@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_from": "bb3e06e40500184ae4ae8c118dbe4f8c6bca188c",
+  "generated_from": "371bd3e1622dad9c4188cd70ec97b0b91c53dd65",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
     "tracked_files": 23200,
@@ -25009,7 +25009,7 @@
       ],
       "resolution": {
         "policy": "retenir l'intersection des bornes (la plus stricte)",
-        "version": ",<1.46",
+        "version": "<1.46",
         "note": "bornes communes : lower=- upper=1.46"
       }
     },
