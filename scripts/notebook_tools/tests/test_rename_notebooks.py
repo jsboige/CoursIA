@@ -405,8 +405,14 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
     n'ouvre rien (defaut 1 de #28490) : un nom generique unique reste en
     forme complete seule (temoin : TestIndexedStemShortForms)."""
 
-    OLD = "MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb"
-    NEW = "MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb"
+    # Chemins de FIXTURE, hors de l'arbre reel : la PR qui porte cette classe
+    # renomme la serie `GenAI/3D`, et la garde extraction-orphelins (#13902)
+    # lit un chemin complet de fichier deplace, cite par un fichier restant,
+    # comme un consommateur orphelin. Les stems, eux, sont ceux de la serie
+    # (`LEGACY_3D` ci-dessous) : ce sont eux que ces cas mettent a l'epreuve.
+    DIR = "MyIA.AI.Notebooks/Fixture/Serie"
+    OLD = f"{DIR}/3D-01-NeRF-Depuis-Zero-Python.ipynb"
+    NEW = f"{DIR}/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb"
 
     #: Les dix anciens noms de la serie (arbre d'avant renommage).
     LEGACY_3D = (
@@ -465,7 +471,7 @@ class TestLegacyPrefixShortForms(unittest.TestCase):
     def test_neighbor_links_rewritten_when_legacy_name_is_unique(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            neighbor = "MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb"
+            neighbor = f"{self.DIR}/3D-02-NeRF-Critique-Python.ipynb"
             self._repo(repo, [
                 (self.OLD, _nb([_md("Base.")])),
                 (neighbor, _nb([
