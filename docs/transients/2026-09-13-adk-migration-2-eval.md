@@ -39,7 +39,7 @@
 
 ## 3. Patterns utilisés par `utils/adk_runtime.py` (mesuré)
 
-Énumération exhaustive — fichier `MyIA.AI.Notebooks/ML/DataScienceWithAgents/Track2-GoogleADK/utils/adk_runtime.py` (355 LOC) :
+Énumération exhaustive — fichier `MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/utils/adk_runtime.py` (355 LOC) :
 
 | Pattern ADK 2.x | Usage | Sensibilité |
 |---|---|---|
