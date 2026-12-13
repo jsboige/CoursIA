@@ -113,6 +113,21 @@ def test_insert_one_space_indent_detected(tmp_path):
     assert parsed["metadata"]["coursia"]["id"] == "nb-cccccccccc"
 
 
+def test_insert_metadata_when_papermill_contains_nbformat_keys(tmp_path):
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    metadata = {
+        "papermill": {"nbformat": 4, "nbformat_minor": 5},
+        "kernelspec": {"name": "python3"},
+    }
+    p = _mk_nb(base, "A.ipynb", metadata)
+    raw = p.read_text(encoding="utf-8")
+    new = notebook_ids.insert_id_into_text(raw, "nb-gggggggggg")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
+    assert parsed["metadata"]["papermill"] == metadata["papermill"]
+
+
 def test_mint_into_file_roundtrip(tmp_path):
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}})
