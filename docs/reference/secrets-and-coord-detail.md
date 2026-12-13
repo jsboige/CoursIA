@@ -1,6 +1,6 @@
 # Secrets hygiene & coordinator discipline — detail
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 
 

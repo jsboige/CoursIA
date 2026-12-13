@@ -1,6 +1,6 @@
 # Argumentation EPITA 2025 — catalogue de traçabilité par capacité
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Part de** [#16457](https://github.com/jsboige/CoursIA/issues/16457) (Axe 2 — distillation-outil) · **porté par** [#26422](https://github.com/jsboige/CoursIA/issues/26422)
 **Mesuré** 2026-11-13 via l'API GitHub sur `jsboigeEpita/2025-Epita-Intelligence-Symbolique` (repo de 297 Mo, non cloné : lecture des arbres par API).

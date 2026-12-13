@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-31
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Onset-drop detection — classifier onset/mid/end des spans d'omission
 

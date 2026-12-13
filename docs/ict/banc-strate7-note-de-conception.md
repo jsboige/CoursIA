@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 ## Note de conception — banc unique de la strate 7 ICT (capstone) — phase 1 (note avant tout carnet)
 
