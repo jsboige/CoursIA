@@ -315,6 +315,27 @@ C#) et `GALOIS-01` ont été ré-exécutés sous le canon 3.13 sans écart numé
 `GameTheory-11c` est attestée (`audit_kind: measured`). `GROTH-07` reste hors de cette lane :
 une PR est ouverte sur la paire par une autre lane.
 
+**Seconde tranche livrée le 13/12 (PR #31939) — un carnet de l'angle mort, et une contrainte de
+garde apprise à cette occasion.** `SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb`
+était le seul carnet de la série `SocialChoice` que la classe de l'angle mort (§ 1.1) rendait
+convergent sur CPU : il déclare le kernel `python3-wsl` (3.12.3) et ne demande ni GPU ni service
+externe. Son blocage n'était pas scientifique mais **portable** : le carnet bornait la construction
+SAT/z3 par `signal.alarm`, dont `SIGALRM` n'existe que sur Unix — il ne pouvait donc pas
+s'exécuter sur le canon du dépôt. Le budget est devenu une échéance portable vérifiée *dans* la
+boucle de construction, pendant que le kernelspec passait à `python3` (3.13.16) ; le carnet a été
+ré-exécuté de bout en bout sur le canon, sans erreur, et les verdicts comme la frontière d'abandon
+sont inchangés. Le jumeau C# n'est pas modifié : la différence unilatérale est consignée dans
+`scripts/notebook_tools/twin_pairs.d/` et attestée **après** le commit de contenu.
+
+**Ce que cette tranche enseigne à la fournée.** Changer le *nom* du noyau est **rouge par
+construction** dans `check_kernel_drift.py` : la table des transitions canon exige le même
+`kernelspec.name` des deux côtés, parce qu'un changement de noyau ne se deduit pas d'une version.
+Le garde a donc fired malgré une ré-exécution complète et sans dérive de signature. La voie
+ouverte par le dépôt est la section `## Diagnostic dérive` du body (exemption C.4), qui documente
+l'écart et rend le finding *acknowledged* plutôt que bloquant. Pour les carnets de l'angle mort
+dont le noyau nommé est déjà un environnement 3.13, la voie ordinaire reste la table des
+transitions scopées (même nom de noyau) : c'est le **nom** qui change, pas la version.
+
 **Précondition — installabilité dans le canon 3.13 : MESURÉE le 13/12.** Le canon est l'env conda
 `coursia-canonical` (kernel `python3` → `~/.conda/envs/coursia-canonical/python.exe`),
 **Python 3.13.16**, avec `numpy 2.5.2`, `scipy 1.18.1`, `matplotlib 3.10.3`, `sympy 1.14.0`,
