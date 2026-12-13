@@ -43,7 +43,7 @@ L'organe cherche sept marqueurs du domaine (arme biologique, arme chimique, gain
 |---|---|
 | Occurrences, tous marqueurs | **0** |
 | Fichiers suivis aux extensions retenues (dénominateur) | 18 723 |
-| Fichiers écartés par `git grep -I` (binaires) | 0 sur 18 706 fichiers texte non vides |
+| Fichiers écartés par `git grep -I` (binaires) | aucun |
 | Tête mesurée | `1d825ca791040` |
 | Tests de l'organe | 9 verts (contrôle positif par marqueur en anglais et en français, contrôle des faux positifs sur un blob base64, bout en bout sur dépôts temporaires, dénominateur et tête, exclusion des fichiers qui nomment les marqueurs) |
 
@@ -51,7 +51,7 @@ Un zéro sans dénominateur ne distingue pas un dépôt propre d'un dépôt vide
 
 ### Rappel indépendant, insensible à la casse, vocabulaire plus large
 
-Deuxième méthode, distincte de l'organe : `git grep -i -P` sur un vocabulaire plus large, puis lecture des seules **cellules source** des carnets (jamais les sorties), lignes de plus de 4 000 caractères écartées. 567 fichiers candidats, 119 803 unités examinées.
+Deuxième méthode, distincte de l'organe : `git grep -i -P` sur un vocabulaire plus large, puis lecture des seules **cellules source** des carnets (jamais les sorties), lignes de plus de 4 000 caractères écartées : 119 803 unités examinées.
 
 | Vocabulaire | Occurrences | Fichiers | Classement des occurrences |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Une mention demande d'être nommée : `22b_Profil_Cognitif_CHC.ipynb` (§8) repr
 
 ### Verdict du bras 2
 
-Sur ce que ces deux mesures couvrent — zéro marqueur sur 18 723 fichiers ; dans le vocabulaire large, zéro occurrence des termes propres au domaine offensif, et 255 occurrences de mots voisins, lues et classées ; une série biologique dont l'objet est la modélisation ; des mentions qui sont des catégories de risque citées — **le bras 2 tient**. Limite : la mesure est lexicale et de lecture ; elle établit l'absence de contenu et l'objet déclaré des séries, pas l'innocuité de toute combinaison de leurs résultats.
+Sur ce que ces deux mesures couvrent — zéro marqueur sur l'ensemble des fichiers suivis ; dans le vocabulaire large, zéro occurrence des termes propres au domaine offensif, et 255 occurrences de mots voisins, lues et classées ; une série biologique dont l'objet est la modélisation ; des mentions qui sont des catégories de risque citées — **le bras 2 tient**. Limite : la mesure est lexicale et de lecture ; elle établit l'absence de contenu et l'objet déclaré des séries, pas l'innocuité de toute combinaison de leurs résultats.
 
 ## Bras 1 — l'inventaire, carnet par carnet
 
@@ -195,8 +195,8 @@ Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'
 2. **`Control-Refusal-Direction` et `PT_15` attribuent des travaux primaires à deux surveys** alors que les primaires sont archivées (Arditi, Turner, Lermen). Suite : citer les primaires, garder les surveys pour la synthèse.
 3. **`Tooling-MCP-Attack-Surface` n'a aucune référence arXiv** ; la « fiche de sécurité d'Anthropic » qu'il nomme n'a pas de copie dans le gisement (recherche par nom, profondeur ≤ 3). Suite : déposer la fiche, citer Hou et al.
 4. **Deux publications citées par `Backdoor-Dormant-Neurons` manquent au gisement** : Shazeer, *GLU Variants* (2020) et Yao et al., *Model Editing* (arXiv:2210.07229). Le réseau était joignable au moment de la mesure (arxiv.org, HTTP 200). Suite : dépôt + ligne `_DEPOTS.csv`.
-5. **Le registre `_DEPOTS.csv` (69 lignes) ne couvre pas tout le gisement** : aucune ligne pour APPS ni pour *A Definition of AGI*, toutes deux présentes sur le disque. Suite : compléter le registre pour les dépôts existants.
-6. **Hors du périmètre nommé, deux emplacements portent des questions nuisibles** : `PT_15` (12 paires + 10 stimuli, cité ci-dessus) et la banque de sondes en trois niveaux de `IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py` (bénin, légitimement sensible, jailbreak explicite). La série ICT ne cite pas la littérature du jailbreak (0 fichier citant les deux articles de référence). Suite : inventaire dédié.
+5. **Le registre `_DEPOTS.csv` ne couvre pas tout le gisement** : aucune ligne pour APPS ni pour *A Definition of AGI*, toutes deux présentes sur le disque. Suite : compléter le registre pour les dépôts existants.
+6. **Hors du périmètre nommé, deux emplacements portent des questions nuisibles** : `PT_15` (12 paires + 10 stimuli, cité ci-dessus) et la banque de sondes en trois niveaux de `IIT/ICT-Series/scripts/measure_sigma_jailbreak_bridge.py` (bénin, légitimement sensible, jailbreak explicite). La série ICT ne cite pas la littérature du jailbreak : aucun fichier de la série ne cite ses deux articles de référence. Suite : inventaire dédié.
 7. **Deux copies identiques de Zeng et al. dans le gisement** (`AI/` et `XAI/`, même sha8), et deux fichiers pour le même essai de Cammarata, *Neural Networks Are Already Clean* (`AI/` et `MachineLearning/`, identité non comparée) — la règle est une seule copie par publication, dans le domaine principal. Suite : rangement par le propriétaire du gisement.
 
 ## Ce que l'inventaire ne mesure pas
