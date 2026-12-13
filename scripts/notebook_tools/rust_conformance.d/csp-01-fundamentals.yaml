@@ -19,6 +19,16 @@
 # 103 identifiants de main sont conservés, 3 sont ajoutés), la correspondance
 # est donc bijective et vérifiable par `git diff`.
 #
+# Recalage du 2026-12-13 (#30891, fournée 4 -- jumeau Rust) : le jumeau Rust
+# gagne 3 cellules -- la section 5ter est insérée avant l'ancien index 65 --
+# et tout index Rust >= 65 de ce fichier est donc décalé de +3. Les
+# identifiants de mesure (cNN) et les index Python sont inchangés : seul le
+# jumeau Rust a bougé. Après ce recalage, les index Rust et Python convergent
+# sur les mêmes cellules (le portage Rust retrouve la structure de cellules du
+# jumeau Python, scellée par twin-parity) ; le décalage n'est pas deviné, il
+# est mesuré par l'organe : `check_rust_conformance.py` rend 133 conformes et
+# 0 divergence après correction, 132 conformes et 1 divergence avant.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c10: sortie riche côté Python (figure/HTML), non mesurée
 #   - c27: sortie riche côté Python (figure/HTML), non mesurée
@@ -431,7 +441,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          cell: 68
+          cell: 71
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         csharp:
@@ -446,7 +456,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 71
+          cell: 74
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -487,7 +497,7 @@
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          cell: 82
+          cell: 85
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         csharp:
@@ -502,7 +512,7 @@
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 82
+          cell: 85
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -543,7 +553,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 90
+          cell: 93
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -558,7 +568,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 92
+          cell: 95
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -573,7 +583,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 94
+          cell: 97
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -588,7 +598,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 96
+          cell: 99
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -603,7 +613,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 98
+          cell: 101
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -618,7 +628,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 100
+          cell: 103
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
