@@ -347,6 +347,21 @@ bibliothèque** : le fixer déterministe (`scripts/notebook_tools/batch_reexecut
 kernel `python3` du canon) s'applique. Restent non mesurés : `transformers` (piles GenAI) et
 `numpy 1.x` (hors canon par construction, § 5).
 
+**Précondition — reproductibilité des sorties : MESURÉE le 13/12.** Une convergence ne peut
+certifier que ce qui se rejoue à l'identique. La mesure porte sur
+`Search/_archive/Exploration_non_informée_et_informée_intro.ipynb` (kernel `python3`, version
+enregistrée 3.12.13), candidat de la classe « sans barrière » : la cellule d'algorithme
+génétique **n'est pas amorcée**. Deux exécutions consécutives du carnet sur le **même** poste,
+le **même** interpréteur (3.13.16) et les **mêmes** bibliothèques donnent deux résultats
+différents — `Fitness = 16` puis `Fitness = 20`, avec des solutions distinctes — et la cellule
+A*/UCS diffère aussi (durées). Le carnet a donc été **rejoué puis laissé intact** : commiter
+cette ré-exécution aurait encodé un tirage aléatoire, pas une convergence.
+
+Ce que cela ajoute à la fournée : le critère « sources et sorties identiques » ne porte que
+sur les cellules **déterministes**. Un carnet qui porte une cellule stochastique non amorcée
+exige qu'on fixe l'amorce **avant** la tranche — c'est un changement de contenu, donc un grain
+distinct, à ne pas confondre avec la convergence du runtime.
+
 ---
 
 ## 8. Décisions retenues (13/12)
