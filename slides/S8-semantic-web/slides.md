@@ -518,7 +518,7 @@ g.add((KG.Turing, KG.workedAt, KG.Bletchley_Park))
 results = g.query("SELECT ?p WHERE { <http://mykg.../Turing> ?rel ?p }")
 ```
 
-> **Notebook** : `SW-11-Python-KnowledgeGraphs.ipynb` — 55 min
+> **Notebook** : `SW-11-KnowledgeGraphs-Python.ipynb` — 55 min
 
 </div>
 

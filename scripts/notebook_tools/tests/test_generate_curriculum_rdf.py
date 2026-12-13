@@ -18,7 +18,7 @@ from generate_curriculum_rdf import (
 
 def test_catalogue_fixture_builds_and_passes_shacl():
     entries = [
-        {"path": "SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb",
+        {"path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb",
          "title": "Knowledge Graphs", "serie": "SymbolicAI",
          "sous_serie": "SemanticWeb", "requires_api": False,
          "requires_gpu": True, "requires_cloud": False, "requires_wsl": False,

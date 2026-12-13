@@ -641,12 +641,12 @@
       "target": "../Part2-CSP/CSP-7-Soft.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb",
       "surface": "notebook",
       "target": "docs/coursia_contrib/governance_voting_methods.ipynb"
     },
