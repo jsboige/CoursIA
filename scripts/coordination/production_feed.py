@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Flux de production par lane, sans modele ni appels hors sources mesurees.
+
+La recherche GitHub est bornee a trois appels GraphQL par execution. Les lanes
+sont attribuees avec les fonctions canoniques de ``seat_production``. Le flux
+hub est lu depuis ``hub-traffic-latest.json``; son absence ou sa peremption
+reste ``INCONNU`` et n'est jamais assimilee a zero.
+
+Configuration :
+  COURSIA_PRODUCTION_FEED_DIR : dossier de sortie (defaut GDrive de la mission)
+  COURSIA_HUB_TRAFFIC_PATH    : fichier hub (defaut dans le dossier de sortie)
+  COURSIA_PRODUCTION_FEED_LANES : lanes attendues, separees par des virgules
+
+Schema hub lu : ``generated_at`` UTC et ``lanes`` (ou ``sieges``), indexe par
+``machine:workspace``. Chaque lane porte ``windows`` avec les cles ``2h``,
+``6h`` et ``24h``; chaque fenetre porte ``requests``, ``output_tokens``,
+``providers``, ``errors`` et ``last_request``. Les champs supplementaires sont
+conserves dans le JSON d'archive, pas interpretes comme preuve de trafic.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import seat_production as seat  # noqa: E402
+
+REPO = "jsboige/CoursIA"
+WINDOWS_HOURS = (2, 6, 24)
+PERIOD_MINUTES = 30
+HUB_STALE_AFTER = timedelta(minutes=2 * PERIOD_MINUTES)
+HUB_ACTIVITY_THRESHOLD = 0
+MAX_GRAPHQL_CALLS = 3
+MAX_MARKDOWN_LANES = 52
+
+PR_SEARCH_QUERY = """
+query($q: String!, $after: String) {
+  search(query: $q, type: ISSUE, first: 100, after: $after) {
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      ... on PullRequest {
+        number body state createdAt mergedAt headRefName
+        author { login }
+      }
+    }
+  }
+}
+"""
+
+
+def parse_utc(value: str) -> datetime:
+    """Parse un horodatage ISO-8601 en UTC, en acceptant le suffixe Z."""
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError(f"horodatage sans fuseau : {value}")
+    return parsed.astimezone(timezone.utc)
+
+
+def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[str, Any]], int]:
+    """Lit les PRs mises a jour en 24 h, avec un plafond strict de 3 requetes."""
+    cutoff = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    search = f"repo:{REPO} is:pr updated:>={cutoff}"
+    after: str | None = None
+    calls = 0
+    prs: list[dict[str, Any]] = []
+    while calls < MAX_GRAPHQL_CALLS:
+        command = ["gh", "api", "graphql", "-f", f"query={PR_SEARCH_QUERY}", "-f", f"q={search}"]
+        if after:
+            command.extend(["-F", f"after={after}"])
+        result = runner(command, capture_output=True, text=True, encoding="utf-8")
+        calls += 1
+        if result.returncode != 0:
+            raise RuntimeError(f"gh GraphQL a echoue (code {result.returncode}) : {result.stderr.strip()[:300]}")
+        try:
+            payload = json.loads(result.stdout)
+            connection = payload["data"]["search"]
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            raise RuntimeError("reponse GraphQL incomplete ou invalide") from exc
+        if not isinstance(connection, dict):
+            raise RuntimeError("reponse GraphQL search invalide")
+        nodes = connection.get("nodes")
+        if not isinstance(nodes, list) or any(not isinstance(node, dict) for node in nodes):
+            raise RuntimeError("reponse GraphQL nodes invalide")
+        prs.extend(nodes)
+        page = connection.get("pageInfo") or {}
+        if not isinstance(page, dict):
+            raise RuntimeError("reponse GraphQL pageInfo invalide")
+        if not page.get("hasNextPage"):
+            return prs, calls
+        after = page.get("endCursor")
+        if not after:
+            raise RuntimeError("pagination GraphQL incomplete : endCursor absent")
+    raise RuntimeError(f"resultats GitHub depassent le plafond de {MAX_GRAPHQL_CALLS} appels; flux non publie")
+
+
+def _window_counts(prs: list[dict[str, Any]], now: datetime) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for hours in WINDOWS_HOURS:
+        since = now - timedelta(hours=hours)
+        counts[str(hours)] = {}
+        for pr in prs:
+            lane = seat.pr_seat(pr)
+            row = counts[str(hours)].setdefault(lane, {"opened": 0, "merged": 0})
+            created = pr.get("createdAt")
+            if created and parse_utc(created) >= since and (pr.get("state") or "").upper() == "OPEN":
+                row["opened"] += 1
+            merged = pr.get("mergedAt")
+            if merged and parse_utc(merged) >= since:
+                row["merged"] += 1
+    return counts
+
+
+def read_hub(path: Path, now: datetime) -> dict[str, Any]:
+    """Lit le snapshot hub sans repli; renvoie son etat de fraicheur explicite."""
+    if not path.is_file():
+        return {"status": "INCONNU", "reason": "absent", "path": str(path), "lanes": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("le snapshot hub doit etre un objet")
+        generated_at = data.get("generated_at")
+        if not isinstance(generated_at, str):
+            raise ValueError("generated_at doit etre une chaine ISO-8601")
+        generated = parse_utc(generated_at)
+        age = now - generated
+        if age < timedelta(0) or age > HUB_STALE_AFTER:
+            return {"status": "INCONNU", "reason": "perime", "path": str(path),
+                    "generated_at": generated.isoformat().replace("+00:00", "Z"),
+                    "age_seconds": int(age.total_seconds()), "lanes": {}}
+        lanes = data.get("lanes", data.get("sieges"))
+        if (not isinstance(lanes, dict)
+                or any(not isinstance(name, str) or not isinstance(value, dict)
+                       for name, value in lanes.items())):
+            raise ValueError("le champ lanes/sieges doit associer des noms a des objets")
+        return {"status": "FRAIS", "reason": None, "path": str(path),
+                "generated_at": generated.isoformat().replace("+00:00", "Z"),
+                "age_seconds": int(age.total_seconds()), "roster_complete": data.get("roster_complete") is True,
+                "lanes": lanes}
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        return {"status": "INCONNU", "reason": f"invalide: {exc}", "path": str(path), "lanes": {}}
+
+
+def _requests_for(hub_lane: dict[str, Any], hours: int) -> int | None:
+    windows = hub_lane.get("windows", {})
+    window = windows.get(f"{hours}h", windows.get(str(hours), {})) if isinstance(windows, dict) else {}
+    if not isinstance(window, dict):
+        return None
+    value = window.get("requests")
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]) -> list[str]:
+    """Combine lanes explicites, sieges canoniques, PR observees et hub frais."""
+    lanes = set(seat.ROLES)
+    lanes.update(part.strip() for part in explicit.split(",") if part.strip())
+    lanes.update(seat.pr_seat(pr) for pr in prs)
+    if hub["status"] == "FRAIS":
+        lanes.update(hub["lanes"])
+    return sorted(lanes)
+
+
+def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
+               explicit_lanes: str = "", activity_threshold: int = HUB_ACTIVITY_THRESHOLD) -> dict[str, Any]:
+    counts = _window_counts(prs, now)
+    lanes = expected_lanes(explicit_lanes, prs, hub)
+    rows: dict[str, Any] = {}
+    for lane in lanes:
+        hub_lane = hub["lanes"].get(lane, {}) if hub["status"] == "FRAIS" else {}
+        window_rows = {f"{hours}h": counts[str(hours)].get(lane, {"opened": 0, "merged": 0})
+                       for hours in WINDOWS_HOURS}
+        requests = {f"{hours}h": _requests_for(hub_lane, hours) for hours in WINDOWS_HOURS}
+        opened_6h = window_rows["6h"]["opened"]
+        traffic_6h = requests["6h"]
+        if hub["status"] != "FRAIS" or traffic_6h is None:
+            status = "INCONNU"
+        elif opened_6h > 0:
+            status = "PRODUIT"
+        elif traffic_6h > activity_threshold:
+            status = "A VIDE"
+        else:
+            status = "SILENCIEUX"
+        rows[lane] = {
+            "role": seat.role_of(lane), "status": status,
+            "prs": window_rows, "hub_requests": requests,
+            "hub": hub_lane if hub["status"] == "FRAIS" else None,
+        }
+    return {
+        "generated_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "window_hours": list(WINDOWS_HOURS), "activity_threshold_requests_6h": activity_threshold,
+        "sources": {
+            "github": {"status": "FRAIS", "queried_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+                        "age_seconds": 0, "graphql_calls": None},
+            "hub": {key: value for key, value in hub.items() if key != "lanes"},
+        },
+        "lane_roster_complete": hub["status"] == "FRAIS" and hub.get("roster_complete") is True,
+        "lanes": rows,
+    }
+
+
+def render_markdown(feed: dict[str, Any]) -> str:
+    rows = feed["lanes"]
+    lines = [f"Production par lane — {feed['generated_at']} UTC",
+             f"Sources : GitHub {feed['sources']['github']['status']} ; hub {feed['sources']['hub']['status']}",
+             f"Roster complet : {'oui' if feed['lane_roster_complete'] else 'non (lanes connues seulement)'}",
+             "", "| Lane | Role | Etat 6 h | PR ouvertes 2/6/24 h | PR fusionnees 2/6/24 h | Hub req. 2/6/24 h |",
+             "|---|---|---|---:|---:|---:|"]
+    for lane, row in sorted(rows.items())[:MAX_MARKDOWN_LANES]:
+        opened = "/".join(str(row["prs"][f"{h}h"]["opened"]) for h in WINDOWS_HOURS)
+        merged = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
+        requests = "/".join("?" if row["hub_requests"][f"{h}h"] is None else str(row["hub_requests"][f"{h}h"])
+                             for h in WINDOWS_HOURS)
+        lines.append(f"| {lane} | {row['role']} | {row['status']} | {opened} | {merged} | {requests} |")
+    omitted = len(rows) - min(len(rows), MAX_MARKDOWN_LANES)
+    if omitted:
+        lines.append(f"{omitted} lanes supplementaires : consulter production-latest.json.")
+    return "\n".join(lines) + "\n"
+
+
+def _atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        Path(temporary).replace(path)
+    except Exception:
+        try:
+            Path(temporary).unlink()
+        except OSError:
+            pass
+        raise
+
+
+def write_outputs(feed: dict[str, Any], output_dir: Path) -> None:
+    json_text = json.dumps(feed, ensure_ascii=False, indent=2) + "\n"
+    markdown = render_markdown(feed)
+    _atomic_write(output_dir / "production-latest.json", json_text)
+    _atomic_write(output_dir / "production-latest.md", markdown)
+    with (output_dir / "production-history.jsonl").open("a", encoding="utf-8", newline="\n") as history:
+        history.write(json.dumps(feed, ensure_ascii=False, separators=(",", ":")) + "\n")
+        history.flush()
+        os.fsync(history.fileno())
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--output-dir", type=Path, default=Path(os.environ["COURSIA_PRODUCTION_FEED_DIR"])
+                        if os.environ.get("COURSIA_PRODUCTION_FEED_DIR") else None)
+    parser.add_argument("--hub-path", type=Path, default=None)
+    parser.add_argument("--lanes", default=os.environ.get("COURSIA_PRODUCTION_FEED_LANES", ""))
+    parser.add_argument("--activity-threshold", type=int, default=HUB_ACTIVITY_THRESHOLD)
+    parser.add_argument("--dry-run", action="store_true", help="calcule le JSON sans ecrire")
+    ns = parser.parse_args(argv)
+    if ns.activity_threshold < 0:
+        parser.error("--activity-threshold doit etre positif ou nul")
+    if not ns.dry_run and ns.output_dir is None:
+        parser.error("definir --output-dir ou COURSIA_PRODUCTION_FEED_DIR (aucune destination implicite)")
+    hub_path = ns.hub_path
+    if hub_path is None:
+        configured_hub = os.environ.get("COURSIA_HUB_TRAFFIC_PATH")
+        if configured_hub:
+            hub_path = Path(configured_hub)
+        elif ns.output_dir is not None:
+            hub_path = ns.output_dir / "hub-traffic-latest.json"
+        else:
+            parser.error("definir --hub-path ou COURSIA_HUB_TRAFFIC_PATH pour lire le hub")
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    try:
+        prs, graphql_calls = fetch_recent_prs(now)
+        hub = read_hub(hub_path, now)
+        feed = build_feed(now, prs, hub, ns.lanes, ns.activity_threshold)
+        feed["sources"]["github"]["graphql_calls"] = graphql_calls
+        if ns.dry_run:
+            print(json.dumps(feed, ensure_ascii=False, indent=2))
+        else:
+            write_outputs(feed, ns.output_dir)
+            print(f"Production feed ecrit ({len(feed['lanes'])} lanes, {graphql_calls} appels GraphQL, hub {hub['status']}).")
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"production_feed: echec fail-closed : {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
