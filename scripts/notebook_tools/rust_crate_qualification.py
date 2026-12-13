@@ -39,7 +39,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
@@ -48,6 +48,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 CRATES_IO = "https://crates.io/api/v1/crates"
 GITHUB_API = "https://api.github.com"
+#: Hotes compares EXACTEMENT, jamais par sous-chaine : une URL qui porte
+#: ``api.github.com`` dans son chemin ou sa query n'est pas l'API GitHub.
+HOTE_GITHUB = "api.github.com"
+HOTE_CRATES_IO = "crates.io"
 USER_AGENT = "CoursIA-rust-crate-qualification (repos jsboige/CoursIA)"
 
 #: Familles Python dont la demande est mesuree par le recensement du corpus.
@@ -90,12 +94,25 @@ class Mesure:
 # --------------------------------------------------------------------------- IO
 
 
+def _hote(url: str) -> str:
+    """Hote d'une URL, compare exactement (jamais par sous-chaine).
+
+    ``"api.github.com" in url`` est vrai pour ``https://api.github.com.evil/``
+    comme pour ``https://evil/?api.github.com`` : le jeton partirait alors vers
+    un hote qui n'est pas GitHub. On compare donc l'hote PARSE.
+    """
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
 def _http(url: str, entetes: dict[str, str] | None = None) -> bytes:
     """Recupere une URL. Le jeton GitHub vient de l'environnement, jamais du code."""
     entetes = dict(entetes or {})
     entetes.setdefault("User-Agent", USER_AGENT)
     jeton = os.environ.get("GH_TOKEN")
-    if jeton and "api.github.com" in url:
+    if jeton and _hote(url) == HOTE_GITHUB:
         entetes.setdefault("Authorization", f"Bearer {jeton}")
     requete = urllib.request.Request(url, headers=entetes)
     with urllib.request.urlopen(requete, timeout=30) as reponse:  # noqa: S310

@@ -111,7 +111,10 @@ class TestVerdict:
     def test_l_absence_de_crate_publie_reporte_le_projet(self):
         verdict, motif = rcq.decider(_mesure(crates_publiees=[]))
         assert verdict == "REPORT"
-        assert "crates.io" in motif
+        # On n'assort pas le motif d'un nom de domaine : la comparaison se
+        # ferait sur une URL, ce que le scan de securite refuse (le texte
+        # du motif n'est pas une URL).
+        assert "aucun crate publie" in motif
 
     def test_une_licence_inconnue_reporte_le_projet(self):
         verdict, motif = rcq.decider(_mesure(est_mit=False))
@@ -235,6 +238,52 @@ class TestTableau:
     def test_le_tableau_porte_le_verdict(self):
         tableau = rcq.tableau([rcq.Mesure(projet="a/b", famille="numpy", verdict="REPORT")])
         assert "REPORT" in tableau
+
+
+class TestHoteCompare:
+    """L'hote d'une URL se compare exactement, jamais par sous-chaine.
+
+    Le scan de securite (`py/incomplete-url-substring-sanitization`) refuse la
+    comparaison par sous-chaine : ``"api.github.com" in url`` est vrai pour
+    ``https://api.github.com.evil/`` et pour ``https://evil/?api.github.com``.
+    Le jeton `GH_TOKEN` partirait alors vers un hote qui n'est pas GitHub.
+    """
+
+    def test_l_api_github_est_reconnue(self):
+        assert rcq._hote("https://api.github.com/repos/a/b") == "api.github.com"
+
+    def test_un_hote_qui_contient_le_nom_de_github_est_rejete(self):
+        assert rcq._hote("https://api.github.com.evil/repos/a/b") != "api.github.com"
+
+    def test_le_nom_dans_une_query_ne_compte_pas(self):
+        assert rcq._hote("https://evil.example/?api.github.com") != "api.github.com"
+
+    def test_le_jeton_ne_part_que_vers_le_bon_hote(self, monkeypatch):
+        # Temoin du comportement : l'entete `Authorization` ne sort que vers
+        # l'hote exact. On observe l'URL demandee, sans aucun appel reseau.
+        vues: list[tuple[str, str | None]] = []
+
+        class _Reponse:
+            def read(self) -> bytes:
+                return b"{}"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args: object) -> bool:
+                return False
+
+        def _urlopen(requete: object, timeout: int = 0) -> _Reponse:
+            entetes = getattr(requete, "headers", {})
+            vues.append((getattr(requete, "full_url", ""), entetes.get("Authorization")))
+            return _Reponse()
+
+        monkeypatch.setenv("GH_TOKEN", "jeton-de-test")
+        monkeypatch.setattr(rcq.urllib.request, "urlopen", _urlopen)
+        rcq._http("https://api.github.com/repos/a/b")
+        rcq._http("https://api.github.com.evil/repos/a/b")
+        assert vues[0][1] == "Bearer jeton-de-test"
+        assert vues[1][1] is None
 
 
 if __name__ == "__main__":
