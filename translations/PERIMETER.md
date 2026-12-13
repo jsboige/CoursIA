@@ -41,7 +41,7 @@ déclaré).
 | `translations/genai/texte.csv` | - | - | - | - | - | - | - | (pre-T3) |
 | `translations/genai/video.csv` | - | - | - | - | - | - | - | (pre-T3) |
 | `translations/partner-course-quant-trading/partner-course.csv` | **en** | - | - | - | - | - | - | #10032 (en) |
-| Autres 25 CSV (search-, probas-, gametheory, …) | - | - | - | - | - | - | - | (pre-T3) |
+| Autres 24 CSV (search-, probas-, gametheory, …) | - | - | - | - | - | - | - | (pre-T3) |
 
 CSV « Autres » : `casestudies`, `gametheory`, `iit`, `ml-datascience`,
 `mlnet`, `planners`, `probas_decinfer`, `probas_infer`, `probas_pymc`,
