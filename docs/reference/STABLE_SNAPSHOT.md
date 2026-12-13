@@ -1,6 +1,6 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
