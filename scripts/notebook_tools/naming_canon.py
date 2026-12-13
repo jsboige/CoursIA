@@ -107,7 +107,18 @@ INDEX_RE = re.compile(r"^(\d+(?:[.\-]\d+)*)([a-z]?)(?![.\-]\d)[._\-\s]", re.I)
 # d'accretion). Le `(?!\d)` distingue le premier chiffre d'un numero a deux
 # chiffres (`GameTheory-22` : le `2` suit le `2`, pas de coupure) du chiffre
 # unique (`GameTheory-3a` : le `a` suit le `3`, coupure).
-SERIES_NUM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z])?(?!\d)")
+#
+# #31801 / c0337 -- le prefixe est une SEQUENCE de tokens a tiret, chacun
+# demarrant par une lettre (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs`,
+# `Evaluation-Livraison` : 79 carnets). Le `(?:-[A-Za-z][A-Za-z0-9]*)*` est
+# borne par la lettre d'ouverture de chaque token : un token qui commence par
+# un CHIFFRE ne fait pas partie du prefixe, donc `Audio-04-01` reste
+# `prefix=Audio, num=04` (le `04`/`01` sont des niveaux d'index, pas des
+# tokens de serie) et `3D-01` reste hors portee (le `3` ouvre le nom).
+SERIES_NUM_RE = re.compile(
+    r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*)-"
+    r"(?P<num>\d+)(?P<accr>[a-z])?(?!\d)"
+)
 
 _IPYNB_RE = re.compile(r"\.ipynb$", re.I)
 
