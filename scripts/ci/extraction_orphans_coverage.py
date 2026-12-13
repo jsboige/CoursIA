@@ -118,15 +118,11 @@ EXCLUDED_PREFIXES = ("scripts/tests/fixtures/",)
 EXCLUDED_FILES = frozenset({
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
-    # Le test de l'outil de renommage (et lui seul : l'outil reste un
-    # consommateur vivant). Ses fixtures ecrivent, dans un depot TEMPORAIRE,
-    # des carnets qui n'ont jamais existe dans le depot -- par ex.
-    # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`,
-    # dossier `MyIA.AI.Notebooks/DecInfer/` absent de l'arbre de main -- pour
-    # y verifier D2 (#24807) : la prose qui DOCUMENTE un renommage garde son
-    # membre ancien. La garde y lisait, sous la forme `tail`, une reference au
-    # VRAI carnet de la serie DecInfer des qu'un renommage le retirait (mesure
-    # sur la tete de #31902 : 1 constat, `DecInfer-01b-Lean-ExpectedUtility.ipynb`).
+    # Le test de l'outil de renommage, et lui seul (l'outil reste un
+    # consommateur vivant) : ses fixtures ecrivent, dans un depot temporaire,
+    # des carnets qui n'ont jamais existe dans le depot (D2, #24807), par ex.
+    # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
+    # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
 })
 
@@ -283,12 +279,8 @@ def is_historical_record(path: str, today: date) -> bool:
     Alignement avec l'organe sœur move_subtree.py (mesure du deplacement de
     Physique, #28764) : les fixtures figes sous `scripts/tests/fixtures/` et
     l'organe + son test -- qui nomment un sous-arbre source qui doit le rester
-    -- ne sont pas des consommateurs vivants non plus. Meme cas, par chemin
-    exact, pour le test de l'outil de renommage : ses carnets de fixture
-    n'ont jamais existe dans le depot (mesure sur #31902).
-
-    L'exclusion est BORNEE au chemin exact : un autre test du dossier, ou
-    l'outil de renommage lui-meme, reste un consommateur vivant.
+    -- ne sont pas des consommateurs vivants non plus, ni, par chemin exact,
+    le test de l'outil de renommage (motif dans EXCLUDED_FILES).
 
     Records nommes (cf. REALLOCATION_PLANS) et artefact de resultat date
     (cf. is_dated_results_artifact, qui recoit le jour courant -- injecte
