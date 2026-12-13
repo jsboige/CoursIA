@@ -108,6 +108,23 @@ ID_IN_LABEL_RE = re.compile(
     re.I,
 )
 
+# --- #31857 : deux bornes pour le chemin « meme famille » ------------------
+#
+# (a) CONCORDANCE -- le libelle designe la CIBLE par sa forme heritee
+#     (« 04-5b » pour « Video-04-5b-… ») : les autres identifiants du
+#     libelle sont alors de la glose, pas un desaccord. La borne est etroite
+#     et mesuree : la chaine doit OUVRIR le libelle et comporter au moins
+#     deux rangs -- c'est l'identite legacy d'un carnet. Un rang seul (« 01 »)
+#     est partage par plusieurs series et ne designe rien.
+# (b) NOMS DE PRODUITS -- une citation « famille-NN » qui fait partie d'une
+#     expression complete (« MiniMax video-01 ») n'est pas une citation de
+#     carnet : c'est le nom d'un modele. Liste courte, tenue a la main, comme
+#     la forme (b) de #31857 ; l'ancrage sur l'expression ENTIERE laisse le
+#     jeton nu (« Video-01 », groupe de la serie) disponible comme citation.
+LEGACY_CHAIN_RE = re.compile(r"^\s*(\d{1,3}[a-z]?(?:[-_]\d{1,3}[a-z]?)+)", re.I)
+ORDINAL_PART_RE = re.compile(r"\d{1,3}[a-z]?", re.I)
+PRODUCT_PHRASES = ("minimax video-01",)
+
 
 def target_id(filename: str):
     """(prefixe, numero, lettre) depuis un nom de fichier notebook, ou None."""
@@ -117,6 +134,42 @@ def target_id(filename: str):
     return (m.group("pre").lower(), int(m.group("num")), (m.group("let") or "").lower())
 
 
+def ordinal_chain(filename: str):
+    """Chaine ordinale d'un nom de carnet : `['04', '5b']` pour `Video-04-5b-…`.
+
+    Les rangs sont pris dans le nom jusqu'au premier segment non ordinal. Le
+    nom renomme `Video-04-5b-…` et le nom herite `04-5b-…` portent la meme
+    chaine : c'est ce qui permet de reconnaitre le second dans un libelle.
+    """
+    chain = []
+    for part in re.split(r"[-_]", Path(filename).stem):
+        if ORDINAL_PART_RE.fullmatch(part):
+            chain.append(part.lower())
+        elif chain:
+            break
+    return chain
+
+
+def leading_legacy_chain(label: str):
+    """Chaine ordinale qui OUVRE le libelle, ou `[]` (#31857 (a))."""
+    m = LEGACY_CHAIN_RE.match(label)
+    if not m:
+        return []
+    return [x.lower() for x in re.split(r"[-_]", m.group(1)) if x]
+
+
+def mask_product_phrases(text: str) -> str:
+    """Neutralise les expressions de nom de produit (#31857 (b)).
+
+    Le remplacement conserve la longueur et la position : un motif
+    d'identifiant ne peut plus s'apparier, ni en traversant le masque.
+    """
+    out = text
+    for phrase in PRODUCT_PHRASES:
+        out = re.sub(re.escape(phrase), lambda m: " " * len(m.group(0)), out, flags=re.I)
+    return out
+
+
 def labels_in_text(text: str, families=None):
     """Identifiants `famille-NN[l]` cites dans le libelle.
 
@@ -124,9 +177,12 @@ def labels_in_text(text: str, families=None):
     les prefixes presents dans le corpus sont retenus (#23684). La restriction
     n'est pas cosmetique : sans elle, une date (`2024-01`), une version ou un
     numero d'issue ressemblant a un identifiant entreraient dans la comparaison.
+
+    Les expressions de nom de produit sont neutralisees avant la lecture (#31857) :
+    « MiniMax video-01 » est un modele, pas une citation de carnet.
     """
     out = []
-    for fam, n, l in ID_IN_LABEL_RE.findall(text):
+    for fam, n, l in ID_IN_LABEL_RE.findall(mask_product_phrases(text)):
         fam = fam.lower()
         if families is not None and fam not in families:
             continue
@@ -147,8 +203,11 @@ def leading_label_id(text: str, families=None):
     nom de modele `Z-Image (Lumina-2)` -- et rougit 87 fois a tort sur le
     corpus mesure le 2026-11-06. La tete seule separe la citation d'identifiant
     du vocabulaire du domaine.
+
+    Les expressions de nom de produit sont neutralisees avant la lecture
+    (#31857) : « MiniMax video-01 » ne peut pas ouvrir un libelle.
     """
-    s = text.lstrip(LEAD_STRIP)
+    s = mask_product_phrases(text).lstrip(LEAD_STRIP)
     m = ID_IN_LABEL_RE.match(s)
     if not m:
         return None
@@ -165,6 +224,13 @@ def check_text(source: str, path: str, families=None):
         if not tid:
             continue
         prefix, tnum, tlet = tid
+        # (a) concordance (#31857) : le libelle ouvre sur l'identite heritee
+        # de la cible -> il la designe, et les autres identifiants du libelle
+        # sont de la glose. Borne etroite : deux rangs au moins (l'identite
+        # legacy d'un carnet), une chaine, et elle en tete.
+        chain = ordinal_chain(target)
+        if len(chain) >= 2 and leading_legacy_chain(label) == chain:
+            continue
         lead = leading_label_id(label, families)
         for lfam, lnum, llet in labels_in_text(label, families):
             # Famille de la cible : comportement inchange (toute position).
@@ -244,7 +310,7 @@ def iter_scan_files(root: Path, globs, unreadable: list):
 
 # Univers de familles fige pour le self-test : il doit rendre le meme verdict
 # quelle que soit la machine, y compris sur un corpus partiel (#23684).
-SELF_TEST_FAMILIES = {"ict", "lean", "gametheory", "search", "dynamics", "analyse", "pt"}
+SELF_TEST_FAMILIES = {"ict", "lean", "gametheory", "search", "dynamics", "analyse", "pt", "video"}
 
 SELF_TEST_CASES = [
     # (source, nb_findings_attendus, intitule)
@@ -265,6 +331,18 @@ SELF_TEST_CASES = [
      "#23684 controle NEGATIF : famille differente + ordinal CORRECT -- doit passer"),
     ("[ANALYSE-06](../Analyse/ANALYSE-06b-Etude.ipynb)", 1,
      "#23684 meme famille, lettre perdue -- doit ROUGIR"),
+    # #31857 -- le renommage de serie a fait du nom de famille un mot courant
+    # (`video`), et le nom de modele `MiniMax video-01` a ete lu comme un
+    # ordinal de carnet. Deux faux positifs mesures sur le corpus renomme.
+    ("[MiniMax video-01 (v1) — Service cloud generation video]"
+     "(Video-04-5b-Video-Cloud-API-v1-Python.ipynb)", 0,
+     "#31857 nom de modele -- doit passer"),
+    ("[04-5b MiniMax video-01 v1 >>](Video-04-5b-Video-Cloud-API-v1-Python.ipynb)", 0,
+     "#31857 identite heritee -- doit passer"),
+    ("[Video-01](Video-04-5b-Video-Cloud-API-v1-Python.ipynb)", 1,
+     "#31857 jeton nu -- doit ROUGIR"),
+    ("[04-5b Video-01](Video-04-2-Workflows-Python.ipynb)", 1,
+     "#31857 concordance non exacte -- doit ROUGIR"),
 ]
 
 

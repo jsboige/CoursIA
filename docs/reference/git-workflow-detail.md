@@ -1,6 +1,6 @@
 # Git workflow — détail : verbatim force-push, incidents, rationale
 
-> REFERENCE — vivante — dernière révision 2026-12-12
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 Détail durable de [`.claude/rules/git-workflow.md`](../../.claude/rules/git-workflow.md) (harness-hygiene tier 2). La règle porte le périmètre opératoire ; ce fichier porte les verbatims et les incidents qui le fondent.
 
@@ -149,6 +149,28 @@ Détail déporté de la puce « Safe reference syntax » de la règle. Le mandat
 Mesuré sur `origin/main` sur 500 commits : **299 numéros d'issues distincts cités de cette façon, 186 encore ouverts** ; parmi les **162** cités par un verbe de correction, **95 encore ouverts** — des issues dont le fix est déjà sur `main`, qui gonflent le tapis de travail déjà fait. GitHub ne ferme que si le mot-clé **précède immédiatement** la référence ; tout ce qui s'intercale est du texte.
 
 L'organe de triage : `python scripts/ci/list_scope_swallowed_issues.py` (`--json`, `--all-forms`) nomme les paires (issue ouverte, commit de correction). Il ne ferme rien, ne commente rien : triage et fermeture reviennent au coordinateur (G.9).
+
+## 7. Identité d'ouverture des PR — qui ouvre, qui apparaît sur `main` (#31403)
+
+**Le constat.** Une PR fusionnée en squash porte l'auteur du **compte qui a ouvert la PR**, pas l'identité git des commits. Mesuré dans #31403 sur 400 commits de `main` : **86 %** portaient l'identité personnelle du mainteneur. La provenance de la flotte n'était pas lisible de l'extérieur — l'historique affichait un auteur unique pour des dizaines de grains produits par des sièges distincts.
+
+**La décision du mainteneur** (sign-off du 2026-12-09 22:13Z, « Je suis d'accord » ; précision du 2026-12-10) :
+
+- **option (b) d'abord** — une lane dont le **siège** a un compte ouvre sous `GH_TOKEN=$(gh auth token --user <compte-siège>)` ;
+- **option (a) en repli** — une lane dont le siège n'a pas de compte ouvre sous son **App de siège** (`coursia-lane-<siège>[bot]`).
+
+**Ce qui existe déjà, et qu'il ne faut pas réinventer.** `scripts/ci/gh_identity.py` est la source de vérité unique des identités de la flotte : `HOST_ACCOUNTS` (les comptes de siège, mesurés le 2026-09-22), `APP_LOGIN_PREFIX` + `APP_DOSSIER_LANES` (les Apps de siège), `SHARED_LOGIN` (le compte partagé). L'organe les **lit** ; il n'en dérive aucune. `scripts/coordination/detect_shared_login.py` mesure, lui, l'**usure locale** du compte partagé (par qui les appels sont passés) : c'est une sonde d'ambiance, pas une mesure d'identité d'ouverture — les deux ne se recouvrent pas.
+
+**L'organe advisory** : `scripts/ci/check_lane_pr_identity.py --pr N [--json] [--strict]`.
+
+- Il ne classe **pas une personne** : la seule question posée est « *le compte qui ouvre est-il celui de cette lane ?* ». Aucun login n'est comparé à une liste de comptes « suspects ».
+- La lane est lue dans le **tag `Grain:`** du body (`Grain: <TIER>/<GENRE> — lane <machine:workspace> — prev: …`). Une PR sans ce tag est **hors périmètre** (`SANS-TAG`) : elle n'appartient à aucune lane, la garde n'a rien à dire d'elle.
+- Verdicts : `IDENTITE-LANE` (le compte est celui de la lane) · `EXEMPTE` (lane exemptée, avec la **décision écrite** qui la justifie) · `SHARED-LOGIN` (constat : login partagé alors que la PR porte une lane) · `AUTRE-LANE` (identité d'un autre siège) · `IDENTITE-INCONNUE` (auteur inconnu de la flotte).
+- **Advisory par construction** : le job sort **toujours** 0 et porte son verdict par annotations `::warning::` et par le résumé de job. `--strict` (usage local) rend 1 sur un constat. Un garde qui rouge sur une PR ne doit pas bloquer une livraison ; le rôle de ce job est de rendre l'écart **visible**.
+
+**La table d'exemptions** est courte et chaque entrée **cite sa décision** : `myia-ai-01:CoursIA-2` y figure parce que le siège `ai-01` porte deux lanes (coordinateur `myia-ai-01:CoursIA` et cette lane) et que l'ouverture de PR y est épinglée sur `jsboige` par la décision #19308 — la levée de réserve B.0 exige l'auteur `jsboige` (`comment author must be 'jsboige'`). **Une bascule d'identité sur ce siège est un arbitrage du coordinateur, pas un geste d'agent** : l'exemption porte la décision, elle ne la contourne pas.
+
+**Le témoin.** L'organe n'existait pas sur `origin/main` (mesuré : `git show origin/main:scripts/ci/check_lane_pr_identity.py` → absent) ; les 18 tests de `scripts/tests/test_check_lane_pr_identity.py` échouent sur cette base et passent sur la branche (18 passed). La logique de classification est **pure** (`classify(author, body)`), sans réseau : les tests ne dépendent pas de GitHub.
 
 ## Voir aussi
 

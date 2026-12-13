@@ -56,6 +56,35 @@ def test_run_state_classe_les_conclusions(conclusion, attendu):
     assert mrs.run_state({"conclusion": conclusion}) == attendu
 
 
+@pytest.mark.parametrize(("log_text", "expected"), [
+    ("INTERNALERROR> KeyError: <WorkerController gw1>\n", mrs.INFRA),
+    ("short test summary info\nFAILED tests/test_content.py::test_bad\n"
+     "INTERNALERROR> KeyError: <WorkerController gw1>\n", mrs.RED),
+    ("", mrs.RED),
+])
+def test_rapport_reclasse_seulement_les_morts_xdist_verifiees(
+        monkeypatch, log_text, expected):
+    """Une mort xdist prouvee est infra; log absent ou test nomme reste rouge."""
+    run = _run(7, "c1", "failure", "2026-11-10T00:00:00Z",
+               "2026-11-10T00:10:00Z")
+    commits = [_commit("c1")]
+
+    def fake_fetch(path):
+        if "actions/workflows" in path:
+            return {"workflow_runs": [run]}
+        return commits
+
+    monkeypatch.setattr(mrs.job_deaths, "fetch_run_jobs", lambda run_id: [
+        {"id": 77, "conclusion": "failure"},
+    ])
+    monkeypatch.setattr(mrs.job_deaths, "fetch_job_log", lambda job_id: log_text)
+    report = mrs.sentinel_report(
+        repo="o/r", workflow="w.yml", branch="main", fetch=fake_fetch,
+        guard_names={}, fetch_checks=lambda repo, sha: [],
+    )
+    assert report["verdict"] == expected
+
+
 def test_un_run_annule_ne_prouve_ni_le_rouge_ni_le_vert():
     """Un `cancelled` ne dit rien de la qualite du code : jamais un vert."""
     assert mrs.run_state({"conclusion": "cancelled"}) == mrs.UNKNOWN
@@ -282,7 +311,7 @@ def test_la_latence_ne_conserve_que_les_runs_qui_ont_rendu_un_verdict():
 
 # --- rapport complet ---------------------------------------------------------
 
-def test_le_rapport_combine_les_quatre_vues():
+def test_le_rapport_combine_les_quatre_vues(monkeypatch):
     commits = [_commit("c2", "rouge"), _commit("c1", "vert")]
     runs = [
         _run(2, "c2", "failure", "2026-11-10T00:00:00Z", "2026-11-10T00:20:00Z"),
@@ -297,6 +326,7 @@ def test_le_rapport_combine_les_quatre_vues():
     def fake_checks(repo, sha):
         return []
 
+    monkeypatch.setattr(mrs.job_deaths, "fetch_run_jobs", lambda run_id: [])
     report = mrs.sentinel_report(repo="o/r", workflow="w.yml", branch="main",
                                  fetch=fake_fetch, guard_names={},
                                  fetch_checks=fake_checks)

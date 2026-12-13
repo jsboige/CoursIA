@@ -146,12 +146,12 @@
       "target": "docs/languages.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
       "surface": "notebook",
       "target": "../../scripts/notebook_tools/fallacy_coverage_matrix.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
       "surface": "notebook",
       "target": "../scripts/notebook_tools/fallacy_coverage_matrix.py"
     },
@@ -2245,7 +2245,5 @@
       "surface": "md-prose",
       "target": "translations/quantconnect/README.md"
     }
-  ],
-  "occurrences": 21574,
-  "fichiers": 9176
+  ]
 }

@@ -54,7 +54,7 @@ Du débat informel à la sémantique formelle : comment une position survit-elle
 |---|---|---|---|
 | 10 | [Argumentation-01 : Modèle de Toulmin](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Python.ipynb) | 30 min | Les 6 composants d'un argument (claim/data/warrant/backing/qualifier/rebuttal), audit de complétude, **pont computationnel vers Dung** : les rebuttals deviennent des attaques |
 | 11 | [Argumentation-02 : Détection de sophismes](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02-Fallacies-Detection-Python.ipynb) | — | Les sophismes détectés par règles — le versant symbolique |
-| 12 | [FallacyDetection-01 : Taxonomie](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb) | — | Le versant GenAI du même problème : taxonomies académiques vs taxonomy Argumentum, ce que le NLP sait (et ne sait pas) reconnaître |
+| 12 | [FallacyDetection-01 : Taxonomie](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb) | — | Le versant GenAI du même problème : taxonomies académiques vs taxonomy Argumentum, ce que le NLP sait (et ne sait pas) reconnaître |
 | 13 | [Argumentation-03 : Sémantiques de Dung](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb) | 35 min | Grounded, preferred, stable **reconstruites de zéro** sur un cas où les trois divergent : quel claim survit au débat dépend de la sémantique choisie |
 | 14 | [Gouvernance Multi-Agents](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb) | 35 min | **Agréger des positions d'agents** : scrutins sur les mêmes préférences, justice de Gini, bruit byzantin vs choix social formel — la jonction des actes 3 et 4 |
 
@@ -66,8 +66,8 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 | # | Étape | Durée | Ce qu'on y voit |
 |---|---|---|---|
-| 15 | [Backdoor-Code-From-Scratch](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb) | — | **La porte dérobée construite pour être comprise** : un déclencheur caché dans le code, et ce qu'il faut pour le détecter |
-| 16 | [Oversight-Scaling-Laws-Statistics](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb) et [Wargames](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb) | — | **Les statistiques d'oversight** : la couverture de surveillance suit-elle une loi d'échelle ? Wargames : l'adversaire réagit à la surveillance — mesurer, pas supposer |
+| 15 | [Backdoor-Code-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch-Python.ipynb) | — | **La porte dérobée construite pour être comprise** : un déclencheur caché dans le code, et ce qu'il faut pour le détecter |
+| 16 | [Oversight-Scaling-Laws-Statistics-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb) et [Wargames](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb) | — | **Les statistiques d'oversight** : la couverture de surveillance suit-elle une loi d'échelle ? Wargames : l'adversaire réagit à la surveillance — mesurer, pas supposer |
 
 **Fil de l'acte** : surveiller est une discipline quantitative — l'oversight se démontre par des mesures, pas par des intentions.
 
