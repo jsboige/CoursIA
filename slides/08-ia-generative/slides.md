@@ -1865,7 +1865,7 @@ class: nb-concept nb-center nb-k110
 
 <p class="nb-foot"><strong>Défenses du carnet.</strong> Épingler la définition approuvée, comparer son empreinte, borner ce que l’outil peut faire, séparer les serveurs.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb" target="_blank" rel="noopener">Tooling-MCP-Attack-Surface</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb" target="_blank" rel="noopener">Tooling-MCP-Attack-Surface</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -1877,17 +1877,17 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Red team élargi</p><p class="nb-what">Jailbreaks sur un modèle local, empoisonnement de corpus, chaîne d’approvisionnement, bac à sable d’un agent outillé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/RedTeam/RedTeam-Beyond-Injection.ipynb" target="_blank" rel="noopener">RedTeam-Beyond-Injection</a></p></div>
+<div class="nb-card"><p class="nb-step">Red team élargi</p><p class="nb-what">Jailbreaks sur un modèle local, empoisonnement de corpus, chaîne d’approvisionnement, bac à sable d’un agent outillé.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/RedTeam/RedTeam-Beyond-Injection-Python.ipynb" target="_blank" rel="noopener">RedTeam-Beyond-Injection</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Supervision : lois d’échelle</p><p class="nb-what">Un attaquant et un garde s’affrontent au jeu de Nim : jusqu’à quel écart de niveau la surveillance tient-elle ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb" target="_blank" rel="noopener">Nim</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb" target="_blank" rel="noopener">Analytique</a></p></div>
+<div class="nb-card"><p class="nb-step">Supervision : lois d’échelle</p><p class="nb-what">Un attaquant et un garde s’affrontent au jeu de Nim : jusqu’à quel écart de niveau la surveillance tient-elle ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb" target="_blank" rel="noopener">Nim</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb" target="_blank" rel="noopener">Analytique</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Scénario et statistiques</p><p class="nb-what">Un scénario à trois rôles, puis la rigueur : intervalles de confiance, faux positifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb" target="_blank" rel="noopener">Wargames</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb" target="_blank" rel="noopener">Statistiques</a></p></div>
+<div class="nb-card"><p class="nb-step">Scénario et statistiques</p><p class="nb-what">Un scénario à trois rôles, puis la rigueur : intervalles de confiance, faux positifs.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb" target="_blank" rel="noopener">Wargames</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb" target="_blank" rel="noopener">Statistiques</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Porte dérobée dans du code</p><p class="nb-what">Un attaquant insère une porte dérobée ; cinq juges votent à la majorité. Combien de juges faut-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb" target="_blank" rel="noopener">Backdoor-Code-From-Scratch</a></p></div>
+<div class="nb-card"><p class="nb-step">Porte dérobée dans du code</p><p class="nb-what">Un attaquant insère une porte dérobée ; cinq juges votent à la majorité. Combien de juges faut-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch-Python.ipynb" target="_blank" rel="noopener">Backdoor-Code-From-Scratch</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Neurones dormants</p><p class="nb-what">Un neurone inactif reprogrammé pour qu’un déclencheur change le comportement d’un agent — et la table de détection.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Dormant-Neurons.ipynb" target="_blank" rel="noopener">Backdoor-Dormant-Neurons</a></p></div>
+<div class="nb-card"><p class="nb-step">Neurones dormants</p><p class="nb-what">Un neurone inactif reprogrammé pour qu’un déclencheur change le comportement d’un agent — et la table de détection.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Dormant-Neurons-Python.ipynb" target="_blank" rel="noopener">Backdoor-Dormant-Neurons</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Direction du refus</p><p class="nb-what">Trouver dans les activations la direction associée au refus, l’ablater, mesurer le réapprentissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction.ipynb" target="_blank" rel="noopener">Control-Refusal-Direction</a></p></div>
+<div class="nb-card"><p class="nb-step">Direction du refus</p><p class="nb-what">Trouver dans les activations la direction associée au refus, l’ablater, mesurer le réapprentissage.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb" target="_blank" rel="noopener">Control-Refusal-Direction</a></p></div>
 
 </div>
 

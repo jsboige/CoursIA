@@ -66,8 +66,8 @@ Le déploiement n'est pas la fin de la responsabilité. La série [GenAI/Securit
 
 | # | Étape | Durée | Ce qu'on y voit |
 |---|---|---|---|
-| 15 | [Backdoor-Code-From-Scratch](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb) | — | **La porte dérobée construite pour être comprise** : un déclencheur caché dans le code, et ce qu'il faut pour le détecter |
-| 16 | [Oversight-Scaling-Laws-Statistics](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb) et [Wargames](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb) | — | **Les statistiques d'oversight** : la couverture de surveillance suit-elle une loi d'échelle ? Wargames : l'adversaire réagit à la surveillance — mesurer, pas supposer |
+| 15 | [Backdoor-Code-From-Scratch](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch-Python.ipynb) | — | **La porte dérobée construite pour être comprise** : un déclencheur caché dans le code, et ce qu'il faut pour le détecter |
+| 16 | [Oversight-Scaling-Laws-Statistics](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb) et [Wargames](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb) | — | **Les statistiques d'oversight** : la couverture de surveillance suit-elle une loi d'échelle ? Wargames : l'adversaire réagit à la surveillance — mesurer, pas supposer |
 
 **Fil de l'acte** : surveiller est une discipline quantitative — l'oversight se démontre par des mesures, pas par des intentions.
 
