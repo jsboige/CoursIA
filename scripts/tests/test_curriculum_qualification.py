@@ -84,9 +84,9 @@ def test_manifeste_livre_est_valide():
 _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb',
     'MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb',
-    'MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb',
+    'MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb',
     'MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb',
-    'MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb',
+    'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
     'MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb',
     'MyIA.AI.Notebooks/NLP/07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb',
     'MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb',
@@ -150,7 +150,7 @@ def test_pilote_refuse_orphelin_et_doublon(extra_path):
 
 def test_champ_difficulte_expose_pour_le_generateur():
     manifest = cq.load_manifest()
-    path = "MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb"
+    path = "MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb"
     found = cq.qualification_for(manifest, path)
     assert found is not None
     assert found["difficulte"] == "D3"

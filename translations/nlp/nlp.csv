@@ -721,7 +721,7 @@ MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,cell-38,markdown,fr,d2
 - Un zéro rend la perplexité infinie : MLE produit **15/70** zéros en unigramme et **43/76** en bigramme. Un test vide est non applicable.
 - À ordre 2, Laplace obtient **109,021** sans zéro ; Kneser-Ney a **15/76** zéros et une perplexité infinie. L'ordre 1 de Kneser-Ney est `NA` dans cette API.
 - Le nombre d'événements varie avec le padding ; les chiffres de ce petit test ne fondent pas un classement général. Les générations illustrent le contexte local.",,,,,,,,d2de0ca52118da48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m001,markdown,fr,5ee977a729f39150,"# Champs aléatoires conditionnels linéaires : l'étiquetage séquentiel from scratch
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m001,markdown,fr,5ee977a729f39150,"# Champs aléatoires conditionnels linéaires : l'étiquetage séquentiel from scratch
 
 > **Suite directe du [01_TAL_Du_Mot_Aux_Dependances](./01_TAL_Du_Mot_Aux_Dependances.ipynb)** : le 01 extrayait les entités nommées via spaCy — un pipeline prêt à l'emploi dont on a **mesuré** les limites (2/5 sur le jeu d'or). Ce notebook franchit le pas suivant : modéliser directement la distribution des **étiquettes** d'une séquence, c'est-à-dire apprendre à dire « ici commence une personne, là finit une organisation » **en tenant compte du contexte des deux côtés**.
 
@@ -730,7 +730,7 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m001,markdown,fr,5ee977
 **Approche** : tout est construit from scratch sur CPU — scores d'émission et de transition, algorithme avant/arrière pour la log-partition, descente de gradient sur la NLL, décodage de Viterbi. Chaque valeur est ensuite confrontée à un **témoin bibliothèque** (`sklearn-crfsuite`, le wrapper Python de CRFsuite) entraîné sur les **mêmes splits, mêmes features, mêmes métriques**. Le pattern d'étalonnage de la série (22 contre `sacrebleu`) se poursuit ici.
 
 **Corpus fil rouge** : un petit corpus NER français embarqué, dérivé explicitement du registre RGPD du 01 — annoté à la main au format BIO, splitté train/test une fois pour toutes.",,,,,,,,5ee977a729f39150,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,d11a9330f2aa602b,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,d11a9330f2aa602b,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
 
@@ -746,7 +746,7 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m002,markdown,fr,d11a93
 - Avoir parcouru `23_TAL` (corpus et notion d'entité nommée)
 
 ### Durée estimée : 75 minutes",,,,,,,,d11a9330f2aa602b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m003,markdown,fr,090cbd8b83c5c39d,"## 1. Le corpus NER fil rouge — annoté BIO, splitté une fois
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m003,markdown,fr,090cbd8b83c5c39d,"## 1. Le corpus NER fil rouge — annoté BIO, splitté une fois
 
 Le 23 mesurait le NER de spaCy sur le registre RGPD. Ici nous **construisons le corpus d'entraînement nous-mêmes** : assez grand pour que le CRF ait quelque chose à apprendre, assez petit pour être **relu à la main** ligne à ligne.
 
@@ -755,7 +755,7 @@ Trois choix pédagogiques :
 1. **Trois types d'entités** — `PER` (personnes), `ORG` (organisations), `LOC` (lieux). Le référentiel `RGPD` / la « loi Informatique et Libertés » sont annotés `ORG`, conformément à la convention CoNLL-2003 qui range normes et référentiels dans cette catégorie.
 2. **Schéma BIO** : `B-X` ouvre une entité de type X, `I-X` la continue, `O` est hors entité. Ce schéma est ce qui rend la contrainte « un `I-X` ne suit qu'un `B-X` ou un `I-X` » **exprimable** — donc apprenable par les transitions du CRF, et vérifiable dans sa matrice de transition (section 4).
 3. **Split déterministe par phrase entière** : aucune phrase n'appartient aux deux ensembles. C'est la règle absolue de l'évaluation séquentielle — une fuite entre train et test rendrait les scores de la section 6 illisibles.",,,,,,,,090cbd8b83c5c39d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c004,code,fr,c493f84dcbba6d7a,"from collections import Counter
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c004,code,fr,c493f84dcbba6d7a,"from collections import Counter
 
 # Corpus NER francais annote a la main.
 # Chaque phrase : liste de (token, etiquette BIO).
@@ -837,14 +837,14 @@ print(f""Schema BIO    : {LABELS}"")
 print()
 print(""Phrase de train :"", "" "".join(t for t, _ in TRAIN[0]))
 print(""Phrase de test  :"", "" "".join(t for t, _ in TEST[0]))",,,,,,,,c493f84dcbba6d7a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m005,markdown,fr,a97017bf0dd6d99e,"### Lecture — le corpus fil rouge : 20 phrases, 178 tokens, 45 entités
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m005,markdown,fr,a97017bf0dd6d99e,"### Lecture — le corpus fil rouge : 20 phrases, 178 tokens, 45 entités
 
 **20 phrases, 178 tokens et 45 entités** : c'est minuscule — et c'est le choix pédagogique. Sur un corpus industriel comportant des milliers de phrases, la dynamique d'apprentissage serait plus coûteuse à inspecter ; ici, chaque poids bouge de façon mesurable d'une époque à l'autre, et chaque erreur est lisible à la main.
 
 Le schéma BIO transforme la nature du problème : une entité multi-tokens comme `Acme SAS` cesse d'être deux décisions indépendantes pour devenir une **contrainte de séquence** (`B-ORG` puis `I-ORG`). C'est cette contrainte que la baseline token-wise de la section 5 ne pourra pas exploiter, et que le CRF capturera dans sa matrice de transition.
 
 Le corpus est bâti pour contenir des cas **délibérément difficiles** : `Acme` apparaît seule (`B-ORG`) comme nom d'entreprise plausible de personne ; `Total` et `Renault` sont aussi des noms communs capitalisés ; `Boulogne` et `Lille` apparaissent au test mais **jamais au train**. Ces trois familles de cas fournissent la matière de l'analyse d'erreurs de la section 9.",,,,,,,,a97017bf0dd6d99e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m006,markdown,fr,e8fea26b88c8956e,"## 2. Features locales — ce que le CRF regarde autour de chaque mot
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m006,markdown,fr,e8fea26b88c8956e,"## 2. Features locales — ce que le CRF regarde autour de chaque mot
 
 Un linear-chain CRF combine deux familles de scores :
 
@@ -861,7 +861,7 @@ Les quatre familles, et l'indice linguistique que chacune encode :
 | **Contexte ±1** | `prev=`, `next=`, `prev_title`, `next_title` | `chez Acme`, `à Paris` — la préposition annonce la catégorie |
 | **Contexte bigramme** | `prev2=prev\|cur` | `le tribunal de paris` : une paire de mots plus spécifique |
 | **Lexique / morphologie** | `word=`, `prefix2=`, `suffix3=` | `-s` final, `In-` de *Informatique* |",,,,,,,,e8fea26b88c8956e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c007,code,fr,e0ded974742bf9d1,"def word_shape(tok):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c007,code,fr,e0ded974742bf9d1,"def word_shape(tok):
     """"""Forme orthographique : X = majuscule, x = minuscule, d = chiffre.""""""
     return """".join(""X"" if c.isupper() else ""x"" if c.islower() else ""d"" if c.isdigit() else c for c in tok)
 
@@ -916,7 +916,7 @@ for i, (tok, lab) in enumerate(ex[:5]):
 print()
 taille = [len(f) for s in SENTENCES for f in extract_features(s)]
 print(f""Features par position : min={min(taille)}, max={max(taille)}, moyenne={sum(taille)/len(taille):.1f}"")",,,,,,,,e0ded974742bf9d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m008,markdown,fr,08e25a78c7fe81a2,"### Lecture — une dizaine d'indicatrices actives par position
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m008,markdown,fr,08e25a78c7fe81a2,"### Lecture — une dizaine d'indicatrices actives par position
 
 Chaque position produit **une dizaine d'indicatrices actives**. Lisez la ligne de `Jean` (position 0, gold `B-PER`) : `BOS`, `is_title`, `shape=Xxx`, `word=jean`, `next=dupont`. Aucune de ces features ne dit « personne » — mais **leur conjonction** est une signature : mot capitalisé initial, suivi d'un autre mot capitalisé, en début de phrase.
 
@@ -925,7 +925,7 @@ Symétriquement, `Paris` (position 6) porte `prev=à` et `is_title` : la structu
 Le modèle ne « comprend » rien : il **compte des co-occurrences pondérées**. Mais c'est précisément cette comptabilité, sommée sur tout le treillis par forward/backward, qui résout globalement les ambiguïtés qu'aucune décision locale ne trancherait.
 
 Ces features seront transmises **telles quelles** au témoin `sklearn-crfsuite` (section 7) : c'est la condition d'une comparaison honnête — seul l'optimiseur différera.",,,,,,,,08e25a78c7fe81a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m009,markdown,fr,215fe3d0fe913ae8,"## 3. Le CRF linéaire from scratch — scores, forward/backward, Viterbi
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m009,markdown,fr,215fe3d0fe913ae8,"## 3. Le CRF linéaire from scratch — scores, forward/backward, Viterbi
 
 **Le modèle.** Soit une phrase `x = (x₁, …, x_T)` et une séquence d'étiquettes `y = (y₁, …, y_T)`. Le score non normalisé d'une séquence :
 
@@ -946,7 +946,7 @@ $$\frac{\partial \mathcal{L}}{\partial \theta_k} = \underbrace{\mathbb{E}_{y \si
 C'est la forme canonique d'un **modèle exponentiel** : le gradient est l'**écart** entre ce que le modèle anticipe et ce que les données disent. Quand les deux coïncident, le gradient s'annule — le modèle est calibré, et la NLL est à son minimum atteignable.
 
 L'implémentation suit Sutton & McCallum (2012, *An Introduction to Conditional Random Fields*, §2-4) : tout est mené **en log-espace**, pour que les séquences longues ne fassent pas sous-flotter les probabilités vers zéro.",,,,,,,,215fe3d0fe913ae8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c010,code,fr,11b2b167aa5d125d,"import numpy as np
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c010,code,fr,11b2b167aa5d125d,"import numpy as np
 
 class LinearChainCRF:
     """"""CRF lineaire from scratch : emissions (features binaires) + transitions.
@@ -1072,7 +1072,7 @@ class LinearChainCRF:
 print(""Classe LinearChainCRF definie :"")
 for nom in [""emission_scores"", ""forward"", ""backward"", ""marginals"", ""score"", ""nll"", ""gradient"", ""viterbi"", ""predict""]:
     print(f""  .{nom}()"")",,,,,,,,11b2b167aa5d125d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m011,markdown,fr,c25eafbcf6d42855,"### Lecture — trois décisions d'implémentation qui font la différence
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m011,markdown,fr,c25eafbcf6d42855,"### Lecture — trois décisions d'implémentation qui font la différence
 
 Trois décisions d'implémentation font la différence entre un CRF qui **apprend** et un CRF qui diverge :
 
@@ -1081,7 +1081,7 @@ Trois décisions d'implémentation font la différence entre un CRF qui **appren
 3. **Le gradient est un écart, pas une amplitude.** `attendu sous le modèle − compté sur le gold`. Oublier un signe, ou l'un des deux termes, fait **monter** la NLL au lieu de la faire descendre. La cellule suivante vérifie ce gradient **numériquement**, avant de s'en servir.
 
 Vérifier l'instrument avant de mesurer avec : c'est la discipline du notebook 22, appliquée ici au gradient.",,,,,,,,c25eafbcf6d42855,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c012,code,fr,d39b6a34b292e871,"def gradient_check(crf, feats_seq, gold, eps=1e-6, n_sondes=12):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c012,code,fr,d39b6a34b292e871,"def gradient_check(crf, feats_seq, gold, eps=1e-6, n_sondes=12):
     """"""Compare le gradient analytique a une difference finie centree.
 
     Renvoie l'erreur relative max sur un echantillon de poids.
@@ -1133,7 +1133,7 @@ print(""Controle des marginales (doivent sommer a 1 par position) :"")
 print(f""  somme min={marg_probe.sum(axis=1).min():.10f}  max={marg_probe.sum(axis=1).max():.10f}"")
 print(f""  log Z = {logZ_probe:.4f}  |  log(|Y|^T) = T*log(L) = {len(feats_probe) * np.log(crf_probe.L):.4f}"")
 print(f""  (poids nuls => toutes les sequences equiprobables => log Z = T*log(L) exactement)"")",,,,,,,,d39b6a34b292e871,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m013,markdown,fr,8d3c64b62da58ed6,"### Lecture — le gradient vérifié : deux contrôles, deux verdicts
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m013,markdown,fr,8d3c64b62da58ed6,"### Lecture — le gradient vérifié : deux contrôles, deux verdicts
 
 Deux contrôles, deux verdicts :
 
@@ -1141,12 +1141,12 @@ Deux contrôles, deux verdicts :
 2. **Les marginales somment à 1 par position**, et `log Z` vaut **exactement** `T · log|𝒴|`. C'est le témoin du modèle non entraîné : avec des poids tous nuls, toutes les séquences d'étiquettes ont le même score (0), donc la distribution est uniforme sur les `|𝒴|^T` séquences et `Z = |𝒴|^T`. Un `log Z` différent de cette valeur indiquerait un bug dans forward — pas dans les données.
 
 C'est le même geste que le témoin `PP = V` du notebook 24 : **prouver l'instrument sur un cas à réponse connue d'avance**, avant de l'utiliser pour mesurer ce qu'on ne connaît pas.",,,,,,,,8d3c64b62da58ed6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m014,markdown,fr,198905b708529ec6,"## 4. Apprentissage itératif — descente de gradient sur la NLL
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m014,markdown,fr,198905b708529ec6,"## 4. Apprentissage itératif — descente de gradient sur la NLL
 
 L'optimisation est une **descente de gradient full-batch** avec régularisation L2 : à chaque époque on somme les gradients des 16 phrases du train, on ajoute la pénalité `λ·θ`, et on met à jour. Sur un corpus de cette taille, le full-batch est exact (pas de bruit stochastique) et sa trajectoire est lisible d'un bout à l'autre.
 
 **Hyperparamètres** : taux d'apprentissage `0.05`, régularisation `λ = 0.01`, 100 époques. Ils ont été retenus pour que la NLL descende **visiblement et sans osciller** — la courbe ci-dessous le confirme. L'exercice 2 vous fera balayer ces valeurs et mesurer leur effet réel.",,,,,,,,198905b708529ec6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c015,code,fr,1eed2c22ce698782,"def train_crf(train_sents, labels, extract_fn=None, n_epochs=100, lr=0.05, l2=0.01, verbose_every=25):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c015,code,fr,1eed2c22ce698782,"def train_crf(train_sents, labels, extract_fn=None, n_epochs=100, lr=0.05, l2=0.01, verbose_every=25):
     """"""Entraine un LinearChainCRF par descente de gradient full-batch.
 
     Retourne (crf, historique_nll). extract_fn permet de rejouer l'entrainement
@@ -1186,14 +1186,14 @@ print(f""NLL initiale : {history[0]:.3f}   ->   NLL finale : {history[-1]:.3f}""
 print(f""Reduction : {(1 - history[-1] / history[0]) * 100:.1f} %"")
 print(f""Poids d'emission appris : {sum(len(d) for d in crf_fs.W.values())} sur {len(crf_fs.W)} features"")
 print(f""Non-monotone ? {'non - la NLL descend a chaque epoque' if all(b <= a + 1e-9 for a, b in zip(history, history[1:])) else 'OUI (a investiguer)'}"")",,,,,,,,1eed2c22ce698782,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m016,markdown,fr,ff9864ad975d2656,"### Lecture — la NLL décroît de façon monotone
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m016,markdown,fr,ff9864ad975d2656,"### Lecture — la NLL décroît de façon monotone
 
 La NLL **décroît de façon monotone** sur les 100 époques — la preuve opérationnelle, après la vérification numérique, que le gradient et le pas sont corrects. Un signe inversé ferait monter la courbe ; un pas trop grand la ferait osciller ou exploser ; un pas trop petit la laisserait plate.
 
 La trajectoire est typique d'un modèle exponentiel bien conditionné : chute rapide au début — les features les plus discriminantes (`prev=à`, `is_title`, `word=cnil`) s'installent en premier — puis un plateau, quand le modèle a extrait tout ce que le corpus contient. Arrêter l'entraînement plus tôt laisserait des poids sous-estimés ; aller plus loin n'apporterait rien sur ce corpus et commencerait à sur-ajuster.
 
 La cellule suivante ouvre le modèle et lit les poids appris : c'est le moment où le CRF **cesse d'être une boîte noire**.",,,,,,,,ff9864ad975d2656,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c017,code,fr,f3534e21a9dad84f,"import matplotlib.pyplot as plt
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c017,code,fr,f3534e21a9dad84f,"import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(figsize=(6.5, 3.2))
 ax.plot(range(1, len(history) + 1), history, ""-"", linewidth=1.6, color=""#1f77b4"")
@@ -1213,7 +1213,7 @@ for lab in [""B-PER"", ""B-ORG"", ""B-LOC"", ""I-ORG""]:
         print(f""      {w:+6.2f}  {f}"")
     for f, w in poids[-3:]:
         print(f""      {w:+6.2f}  {f}"")",,,,,,,,f3534e21a9dad84f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m018,markdown,fr,f10e7ef439ea8cb2,"### Lecture — les poids extrêmes : ce que le modèle a découvert
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m018,markdown,fr,f10e7ef439ea8cb2,"### Lecture — les poids extrêmes : ce que le modèle a découvert
 
 C'est le moment où le CRF **devient lisible**. Les poids extrêmes racontent, sans aucune annotation au-delà des étiquettes gold, ce que le modèle a découvert :
 
@@ -1222,7 +1222,7 @@ C'est le moment où le CRF **devient lisible**. Les poids extrêmes racontent, s
 - vers **`B-ORG`** : `shape=XXXX`, `is_upper` et `word=acme` dominent — le sigle en capitales et un nom fréquent du train portent le signal organisation.
 
 La cellule suivante examine la seconde moitié du modèle — celle qui porte le mot « séquentiel » — et c'est là que le CRF se distingue d'un classifieur token-wise.",,,,,,,,f10e7ef439ea8cb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c019,code,fr,34286b303f613f6d,"import pandas as pd
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c019,code,fr,34286b303f613f6d,"import pandas as pd
 
 transitions = pd.DataFrame(
     crf_fs.A[:crf_fs.L, :],
@@ -1253,7 +1253,7 @@ display(
     ).style.set_caption(""Trois meilleures transitions vers chaque etiquette de continuation"")
 )
 ",,,,,,,,34286b303f613f6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m020,markdown,fr,3308cea5180b2214,"### Lecture — la matrice de transition : la grammaire BIO apprise
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m020,markdown,fr,3308cea5180b2214,"### Lecture — la matrice de transition : la grammaire BIO apprise
 
 **Voilà la grammaire BIO, apprise et rien qu'apprise.** La matrice `A` n'est pas initialisée avec les règles du schéma — elle part de zéro et converge vers elles, parce que le corpus les contient :
 
@@ -1262,12 +1262,12 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m020,markdown,fr,3308ce
 - les transitions **depuis `START`** donnent la distribution des étiquettes en début de phrase : `O` et `B-*` sont les plus plausibles, tandis que les `I-*` reçoivent des poids négatifs — apprendre cela décourage le modèle d'ouvrir une continuation à la première position.
 
 C'est, en une matrice, la différence entre prédiction **locale** et prédiction **structurée** : le modèle favorise `B-ORG I-ORG` face à `O I-ORG`. Aucune de ses décisions n'ignore ce score de transition, puisque Viterbi optimise le score de la séquence entière.",,,,,,,,3308cea5180b2214,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m021,markdown,fr,880112fd1d1ed48c,"## 5. Baseline token-wise — le classifieur greedy qui ignore la séquence
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m021,markdown,fr,880112fd1d1ed48c,"## 5. Baseline token-wise — le classifieur greedy qui ignore la séquence
 
 Avant de juger le CRF, établissons la **baseline honnête** : une régression logistique multinomiale (scikit-learn) entraînée **position par position**, avec les **mêmes features**, qui prédit chaque étiquette **indépendamment** de ses voisines. C'est ce que produit l'approche « NER = classification de tokens » — et c'est le concurrent que le CRF doit battre pour justifier sa structure.
 
 On mesure aussi une **baseline triviale** (toujours `O`, la classe majoritaire) pour calibrer le plancher.",,,,,,,,880112fd1d1ed48c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c022,code,fr,d8a58c42d7dac92f,"from sklearn.linear_model import LogisticRegression
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c022,code,fr,d8a58c42d7dac92f,"from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction import DictVectorizer
 
 def sent_to_XY(sents):
@@ -1323,14 +1323,14 @@ print(""METRIQUES TOKEN-LEVEL sur le test :"")
 tok_maj = token_level_report(Y_test, pred_maj, ""Majorite (toujours O)"")
 tok_greedy = token_level_report(Y_test, [l for s in pred_greedy_sents for l in s], ""LogReg token-wise (greedy)"")
 tok_crf = token_level_report(Y_test, [l for s in pred_crf_sents for l in s], ""CRF from scratch (Viterbi)"")",,,,,,,,d8a58c42d7dac92f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m023,markdown,fr,9fbdd39f9f4d4e51,"### Lecture — trois niveaux : plancher majoritaire, émissions, structure
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m023,markdown,fr,9fbdd39f9f4d4e51,"### Lecture — trois niveaux : plancher majoritaire, émissions, structure
 
 Trois niveaux de lecture s'empilent ici :
 
 1. **La classe majoritaire est un plancher réel, et trompeur.** `O` couvre l'essentiel des tokens ; un modèle qui ne prédit qu'elle obtient une accuracy élevée et **zéro entité détectée** — d'où l'échec du F1. C'est la raison pour laquelle le NER ne s'évalue jamais à l'accuracy seule, et c'est un piège classique que ce notebook rend visible.
 2. **La régression logistique capture les émissions, pas les transitions.** Elle domine largement la majorité : les features `prev=à`, `is_title`, `word=cnil` sont informatives, et un classifieur local en tire déjà beaucoup. Mais rien dans son entraînement ne l'empêche de produire `O I-ORG` — une suite **illégale** au regard du schéma. Sur le split mesuré, ce risque ne se matérialise pas : ses prédictions contiennent zéro violation.
 3. **Le CRF ajoute un score de structure globale.** Viterbi arbitre la séquence entière, mais aucune transition n'est interdite en dur : la légalité BIO est favorisée par les données, pas garantie. Sur ce split, le CRF et le greedy obtiennent exactement les mêmes métriques token-level ; la section suivante vérifie si cette égalité persiste au niveau entité.",,,,,,,,9fbdd39f9f4d4e51,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c024,code,fr,7a2f813b451a49d2,"def sequence_illegale(labels_seq):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c024,code,fr,7a2f813b451a49d2,"def sequence_illegale(labels_seq):
     """"""Compte les violations du schema BIO : un I-X non precede de B-X/I-X.""""""
     n = 0
     for i, l in enumerate(labels_seq):
@@ -1348,7 +1348,7 @@ for name, preds in [(""LogReg token-wise (greedy)"", pred_greedy_sents), (""CRF 
 print()
 print(""(Ici les deux modeles font 0 violation. Le CRF score les transitions globalement,"")
 print("" mais sans masque BIO code en dur il ne garantit pas formellement la legalite.)"")",,,,,,,,7a2f813b451a49d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m025,markdown,fr,61358b1dddd79a07,"### Lecture — zéro violation mesurée : ce que ça démontre, et ce que ça ne démontre pas
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m025,markdown,fr,61358b1dddd79a07,"### Lecture — zéro violation mesurée : ce que ça démontre, et ce que ça ne démontre pas
 
 La ligne mesurée tranche autrement que l'intuition : **les deux systèmes produisent ici zéro violation BIO**. Ce petit test ne démontre donc pas un avantage de légalité du CRF ; il montre seulement que le greedy n'offre aucune garantie structurelle, tandis que le CRF score explicitement les transitions.
 
@@ -1357,12 +1357,12 @@ Pour la régression logistique, chaque position est une décision isolée : rien
 Pour le CRF, la contrainte est structurelle : la transition `O → I-ORG` a un poids fortement négatif (appris, section 4) et Viterbi maximise le score de la **séquence** — il pénalise une suite que le modèle juge improbable au global. La légalité reste une mesure après coup tant qu'aucun masque BIO n'interdit formellement ces chemins.
 
 Sur ce corpus, aucune violation n'est observée pour le greedy ni pour le CRF. La comparaison doit donc porter sur les métriques et les erreurs réellement mesurées, pas sur un avantage structurel supposé.",,,,,,,,61358b1dddd79a07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m026,markdown,fr,cabdc6a2f0c33b1e,"## 6. Métriques entité-level — le vrai juge du NER
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m026,markdown,fr,cabdc6a2f0c33b1e,"## 6. Métriques entité-level — le vrai juge du NER
 
 L'accuracy token-level est trompeuse, et le notebook 23 l'avait déjà montré sous une autre forme : une entité `B-ORG I-ORG` dont un seul token est mal prédit compte pour 50 % au niveau token et **0 % au niveau entité**. L'évaluation CoNLL est **stricte** : une entité prédite n'est correcte que si ses **bornes et son type** correspondent exactement à une entité du gold.
 
 On implémente ici l'extraction d'entités depuis une séquence BIO et le calcul des P/R/F1 strictes — puis on **vérifie l'implémentation contre `seqeval`**, la référence du domaine.",,,,,,,,cabdc6a2f0c33b1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c027,code,fr,c3b968d5b339bd63,"def extract_entities(labels_seq):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c027,code,fr,c3b968d5b339bd63,"def extract_entities(labels_seq):
     """"""Spans d'entites (type, debut, fin_exclue) depuis une sequence BIO.""""""
     ents, i = [], 0
     while i < len(labels_seq):
@@ -1411,7 +1411,7 @@ print(""  tokens    :"", "" "".join(toks))
 print(""  gold BIO  :"", "" "".join(labs))
 print(""  spans gold:"", [(t, a, b, "" "".join(toks[a:b])) for t, a, b in extract_entities(labs)])
 print(""  spans pred:"", [(t, a, b, "" "".join(toks[a:b])) for t, a, b in extract_entities(pred_crf_sents[0])])",,,,,,,,c3b968d5b339bd63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m028,markdown,fr,6eab3319b77855a3,"### Lecture — le verdict entité-level redistribue les positions
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m028,markdown,fr,6eab3319b77855a3,"### Lecture — le verdict entité-level redistribue les positions
 
 Le verdict entité-level **redistribue les positions**, et c'est le message central du notebook.
 
@@ -1420,7 +1420,7 @@ Lisez les compteurs `tp/fp/fn` plutôt que les pourcentages seuls. La baseline m
 L'exemple détaillé montre le mécanisme concrètement : les spans gold `(type, début, fin, texte)` et les spans prédits se comparent span à span, pas token à token. C'est cette vue qui rend une erreur de frontière **visible** — un `Acme` seul au lieu d'`Acme SAS` saute aux yeux dans la liste, alors qu'il se noierait dans une accuracy token-level.
 
 L'échelle reste honnête : sur ~10 entités de test, chaque entité pèse environ 10 points de F1. C'est la raison pour laquelle la section 8 (ablation) porte le message plus que le score absolu — une ablation compare des **variantes** dans les mêmes conditions, ce qui immunise son verdict contre la petitesse du jeu.",,,,,,,,6eab3319b77855a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c029,code,fr,6666d3da96511850,"from seqeval.metrics import precision_score, recall_score, f1_score
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c029,code,fr,6666d3da96511850,"from seqeval.metrics import precision_score, recall_score, f1_score
 
 gold_lists = [[l for _, l in s] for s in TEST]
 
@@ -1447,14 +1447,14 @@ for t in types:
               & set([e for e in extract_entities(ps) if e[0] == t]))
             for s, ps in zip(TEST, pred_crf_sents))
     print(f""  {t:6s} {g:10d} {p:10d} {c:9d}"")",,,,,,,,6666d3da96511850,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m030,markdown,fr,47f7b8c4b0fd9e3b,"### Lecture — écart nul avec seqeval : le troisième étalon de la série
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m030,markdown,fr,47f7b8c4b0fd9e3b,"### Lecture — écart nul avec seqeval : le troisième étalon de la série
 
 **L'écart avec `seqeval` est nul** sur les trois métriques et les deux systèmes : notre extraction BIO et notre comptage strict reproduisent exactement la référence du domaine. C'est le troisième étalon de la série — après `sacrebleu` (22) — et le même geste : **prouver l'instrument avant de l'utiliser pour juger**.
 
 Cette égalité n'était pas gratuite. Elle exige d'avoir implémenté exactement la convention CoNLL : une entité est un span **maximal** commençant par `B-X` et poursuivi par les `I-X` de même type ; comparer les ensembles de `(type, début, fin)` suffit alors à décrire l'évaluation stricte. Les variantes relâchées (type seul, recouvrement partiel) donneraient des chiffres différents — d'où l'importance de nommer la convention quand on publie un score.
 
 Le tableau par type complète la lecture : il sépare ce qu'un F1 agrégé mélange. Un type détecté systématiquement mais aux bornes fausses, ou un type rare jamais trouvé, se voient ici distinctement — et préparent l'analyse d'erreurs de la section 9.",,,,,,,,47f7b8c4b0fd9e3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m031,markdown,fr,786539213e4ba0bd,"## 7. Témoin bibliothèque — `sklearn-crfsuite` sur les mêmes données
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m031,markdown,fr,786539213e4ba0bd,"## 7. Témoin bibliothèque — `sklearn-crfsuite` sur les mêmes données
 
 Le témoin externe : `sklearn-crfsuite`, le wrapper Python de **CRFsuite** (Okazaki 2007) — l'implémentation C++ de référence du domaine. On l'entraîne avec :
 
@@ -1463,7 +1463,7 @@ Le témoin externe : `sklearn-crfsuite`, le wrapper Python de **CRFsuite** (Okaz
 - l'algorithme **L-BFGS** avec régularisation L2 `c2 = 0.01` — l'optimiseur quasi-newtonien standard des CRF, plus efficace que notre descente de gradient à pas fixe.
 
 Ce que le témoin doit établir : que nos prédictions from scratch sont **du même ordre** que celles d'une implémentation industrielle. Un écart massif trahirait un bug dans notre forward/backward ; une égalité exacte n'est **pas** attendue — l'optimiseur, l'initialisation et la gestion des transitions `all_possible_transitions=True` diffèrent.",,,,,,,,786539213e4ba0bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c032,code,fr,d34846ce25157011,"import sklearn_crfsuite
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c032,code,fr,d34846ce25157011,"import sklearn_crfsuite
 
 X_tr, Y_tr = [[extract_features(s) for s in TRAIN], [[l for _, l in s] for s in TRAIN]]
 X_te, Y_te = [[extract_features(s) for s in TEST], [[l for _, l in s] for s in TEST]]
@@ -1494,7 +1494,7 @@ print(""Top transitions apprises par le temoin (preuve independante de la gramma
 top = sorted(crf_lib.transition_features_.items(), key=lambda kv: -kv[1])[:6]
 for (a, b), w in top:
     print(f""  {str(a):6s} -> {str(b):6s}  {w:+.3f}"")",,,,,,,,d34846ce25157011,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m033,markdown,fr,46b086eaa2ea6fd0,"### Lecture — le témoin CRFsuite : trois faits qui se lisent ensemble
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m033,markdown,fr,46b086eaa2ea6fd0,"### Lecture — le témoin CRFsuite : trois faits qui se lisent ensemble
 
 Trois faits se lisent ensemble, et aucun ne se lit seul :
 
@@ -1505,7 +1505,7 @@ Trois faits se lisent ensemble, et aucun ne se lit seul :
 L'accord token-level élevé entre les deux CRF complète le tableau : les désaccords se concentrent sur les entités ambiguës (`Acme` seule, `Total` en tête de phrase) — celles où le corpus est trop mince pour trancher, et que la section 9 examine une à une.
 
 **Verdict SOTA : SOTA-OK** — le vrai outil (`sklearn-crfsuite` / CRFsuite) est installé, invoqué sur les mêmes données, et sert d'étalon. Aucune sortie n'est simulée ni fabriquée.",,,,,,,,46b086eaa2ea6fd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m034,markdown,fr,e95ab5ce5d57cb13,"## 8. Ablation mesurée — quelle famille de features porte le CRF ?
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m034,markdown,fr,e95ab5ce5d57cb13,"## 8. Ablation mesurée — quelle famille de features porte le CRF ?
 
 Le modèle combine quatre familles de features. Laquelle fait réellement le travail ? On **ré-entraîne le CRF from scratch** en retirant une famille à la fois — tout le reste inchangé (mêmes splits, mêmes hyperparamètres, même initialisation) — et on mesure la perte de F1 entité-level.
 
@@ -1518,7 +1518,7 @@ Le modèle combine quatre familles de features. Laquelle fait réellement le tra
 | **− lexique/morphologie** | `word=`, `prefix2=`, `suffix3=` | le lexique est-il indispensable à cette échelle ? |
 
 Si une famille retirée ne coûte rien, elle était **décorative** ; si elle coûte cher, elle porte le modèle. C'est une ablation contrôlée : une seule famille est retirée à la fois, puis le modèle est entièrement réentraîné.",,,,,,,,e95ab5ce5d57cb13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c035,code,fr,40ee25ddd6b0e341,"def features_sans_casse(sent):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c035,code,fr,40ee25ddd6b0e341,"def features_sans_casse(sent):
     return [{k: v for k, v in f.items()
              if not (k.startswith(""shape="") or k in (""is_title"", ""is_upper""))}
             for f in extract_features(sent)]
@@ -1561,7 +1561,7 @@ print(""-"" * 56)
 for nom, (P, R, F1) in resultats.items():
     tag = ""reference"" if nom == ""complet"" else f""{F1 - F10:+.3f}""
     print(f""{nom:22s} {P:6.3f} {R:6.3f} {F1:6.3f} {tag:>10s}"")",,,,,,,,40ee25ddd6b0e341,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m036,markdown,fr,a9a8b641babcd0d7,"### Lecture — l'ablation localise le savoir, à l'échelle du banc
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m036,markdown,fr,a9a8b641babcd0d7,"### Lecture — l'ablation localise le savoir, à l'échelle du banc
 
 L'ablation **localise le savoir**, avec un verdict plus nuancé que l'hypothèse initiale :
 
@@ -1578,7 +1578,7 @@ Le graphique rend l'ablation immédiatement lisible : la barre de référence en
 Un mot d'honnêteté sur la lecture : sur ~10 entités de test, une différence d'une entité déplace le F1 d'environ 10 points. Les écarts de l'ordre de 0,05 sont donc à la limite de la résolution de ce banc d'essai. Ce qui reste solide est l'écart **franc** du retrait casse/forme. Les écarts de `0.047` à `0.053` — lexique et bigramme — correspondent à une seule entité et doivent rester descriptifs. L'exécution est déterministe (initialisation nulle, full-batch), mais ce déterminisme ne transforme pas un petit test en preuve de généralisation.
 
 C'est une leçon de méthode autant que de NER : **un banc d'essai minuscule dit des choses robustes sur les ordres de grandeur, pas sur les décimales.** Savoir ce que son instrument peut trancher fait partie de la lecture.",,,,,,,,a9a8b641babcd0d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c037,code,fr,beaf0594add2f982,"import matplotlib.pyplot as plt
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c037,code,fr,beaf0594add2f982,"import matplotlib.pyplot as plt
 
 noms = list(resultats.keys())
 f1s = [resultats[k][2] for k in noms]
@@ -1597,10 +1597,10 @@ ax.set_xlim(0, max(f1s) * 1.22)
 ax.grid(axis=""x"", alpha=0.3)
 plt.tight_layout()
 plt.show()",,,,,,,,beaf0594add2f982,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m039,markdown,fr,aa0fc6ca35534df5,"## 9. Analyse d'erreurs — lire une à une ce que le modèle rate
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m039,markdown,fr,aa0fc6ca35534df5,"## 9. Analyse d'erreurs — lire une à une ce que le modèle rate
 
 Dernière étape de la boucle : regarder les erreurs **individuellement**. Sur un corpus de cette taille c'est possible, et c'est la partie la plus instructive — chaque erreur a une cause nommable, et les trois modèles permettent de distinguer les erreurs qui leur sont communes (elles viennent des données) de celles qui sont propres à l'un (elles viennent du modèle).",,,,,,,,aa0fc6ca35534df5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c040,code,fr,9f18b4ee3f6f93f6,"def erreurs_par_phrase(gold_sent, pred_seq):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c040,code,fr,9f18b4ee3f6f93f6,"def erreurs_par_phrase(gold_sent, pred_seq):
     """"""(spans manques, spans inventes) pour une phrase.""""""
     toks = [t for t, _ in gold_sent]
     ge = set(extract_entities([l for _, l in gold_sent]))
@@ -1625,7 +1625,7 @@ for k, (gold_sent, pred) in enumerate(zip(TEST, pred_crf_sents), 1):
     n_inventes += len(inventes)
 print()
 print(f""Bilan : {n_manques} entites manquees, {n_inventes} entites inventees"")",,,,,,,,9f18b4ee3f6f93f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m041,markdown,fr,df2d7146170ac7cd,"### Lecture — l'unique erreur observée et les trois familles de risque
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m041,markdown,fr,df2d7146170ac7cd,"### Lecture — l'unique erreur observée et les trois familles de risque
 
 L'unique erreur observée est `Marseille`, un lieu absent du train et placé en fin de phrase. Elle illustre directement la première famille ci-dessous ; les deux autres sont des risques généraux à surveiller, mais ne sont pas observés dans cette exécution :
 
@@ -1634,7 +1634,7 @@ L'unique erreur observée est `Marseille`, un lieu absent du train et placé en 
 3. **Frontières d'entités.** Un span gold `B-ORG I-ORG` prédit `B-ORG` seul se comptabilise à la fois comme un faux positif et un faux négatif — c'est le cas le plus coûteux, et celui que la structure du CRF réduit le plus. *Remède : features de transition plus riches, ou plus d'exemples d'entités multi-tokens.*
 
 Le notebook 23 mesurait les mêmes trois familles d'erreur chez spaCy — dates manquées, ORG/PER instables, frontières. **Le modèle a changé, la taxonomie des erreurs est demeurée** : c'est un résultat en soi, et il indique que ces difficultés appartiennent à la tâche, pas à un modèle particulier.",,,,,,,,df2d7146170ac7cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c042,code,fr,fdbbb47bb3494543,"print(""Contraste des trois systemes sur les phrases du test les plus difficiles :"")
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c042,code,fr,fdbbb47bb3494543,"print(""Contraste des trois systemes sur les phrases du test les plus difficiles :"")
 print()
 
 for k in range(len(TEST)):
@@ -1651,7 +1651,7 @@ for k in range(len(TEST)):
         for name, n_ok, n_gold, n_fp in inter:
             print(f""      {name:7s} -> {n_ok}/{n_gold} entites correctes, {n_fp} inventee(s)"")
         print()",,,,,,,,fdbbb47bb3494543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m043,markdown,fr,2a648a3cb11dae35,"### Lecture — le croisement des trois systèmes : données, structure ou optimisation
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m043,markdown,fr,2a648a3cb11dae35,"### Lecture — le croisement des trois systèmes : données, structure ou optimisation
 
 Ce tableau surligne ce que les scores agrégés masquent : **sur quels cas précis les trois systèmes divergent-ils ?**
 
@@ -1662,10 +1662,10 @@ Deux motifs se dégagent, et ils sont instructifs :
 - **L'erreur du CRF from scratch que le témoin ne fait pas** est compatible avec un effet d'optimisation : après 100 époques à pas fixe, il manque `Marseille`, alors que L-BFGS le retrouve. L'exercice 2 permet de tester cette hypothèse sans la transformer en certitude.
 
 Cette lecture **croisée** est la vraie valeur de la section : un seul modèle qui se trompe ne dit rien ; trois modèles dont on sait lequel se trompe et pourquoi disent où est la difficulté — dans les données, dans la structure, ou dans l'optimisation. C'est la même discipline que la comparaison mots/lemmes/BPE du 23 et l'étalonnage contre `sacrebleu` du 22.",,,,,,,,2a648a3cb11dae35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m044,markdown,fr,f035a9e0214f35e7,"## Exercices
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m044,markdown,fr,f035a9e0214f35e7,"## Exercices
 
 Trois exercices sur le code et les données du notebook. Rappel de la règle C.1 du dépôt : le notebook s'exécute **de bout en bout** même non complété — les stubs affichent un message et rendent `None`, jamais une erreur volontaire.",,,,,,,,f035a9e0214f35e7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m045,markdown,fr,ff3bc1837ff30cbb,"### Exercice 1 — Décodage marginal (MPM) contre Viterbi
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m045,markdown,fr,ff3bc1837ff30cbb,"### Exercice 1 — Décodage marginal (MPM) contre Viterbi
 
 Viterbi retourne la séquence **globalement la plus probable**. Une alternative est le décodage **MPM** (*maximum posterior marginal*) : prendre, à chaque position, l'étiquette la plus probable **indépendamment** — `argmax_l P(yᵢ = l | x)`, calculée par les marginales de `marginals()`.
 
@@ -1675,7 +1675,7 @@ Complétez `decode_mpm`, appliquez-le aux phrases du test, et comparez son F1 en
 **Étape 1 :** E = crf.emission_scores(extract_features(sent)), puis marg, _ = crf.marginals(E).
 **Étape 2 :** argmax par ligne, mapper les indices vers crf.labels.
 **Étape 3 :** entity_prf1 sur les predictions MPM, comparer a pred_crf_sents.",,,,,,,,ff3bc1837ff30cbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c046,code,fr,fbc3b6fedda65111,"def decode_mpm(crf, sent):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c046,code,fr,fbc3b6fedda65111,"def decode_mpm(crf, sent):
     """"""Decodage marginal : argmax de P(y_i = l | x) a chaque position.""""""
     # TODO etudiant : implementer les 3 etapes decrites ci-dessus.
     print(""Exercice a completer"")
@@ -1689,7 +1689,7 @@ decode_mpm(crf_fs, TEST[0])
 # print(f""MPM     : P={P:.3f} R={R:.3f} F1={F1:.3f}"")
 # print(f""Viterbi : P={P0:.3f} R={R0:.3f} F1={F10:.3f}"")
 # print(f""Sequences illesgales MPM : {sum(sequence_illegale(p) for p in pred_mpm)}"")",,,,,,,,fbc3b6fedda65111,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m047,markdown,fr,927275396a48b299,"### Exercice 2 — Balayage d'hyperparamètres : l'effet du pas et de la régularisation
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m047,markdown,fr,927275396a48b299,"### Exercice 2 — Balayage d'hyperparamètres : l'effet du pas et de la régularisation
 
 `lr = 0.05` et `l2 = 0.01` ont été choisis « pour que la NLL descende sans osciller ». Mesurez ce choix : complétez `sweep_hyperparams`, qui ré-entraîne le CRF pour chaque paire d'une grille et retourne le F1 entité-level de chaque configuration.
 
@@ -1702,14 +1702,14 @@ Trois régimes à observer, et à **expliquer** :
 **Étape 1 :** boucle sur les lr, boucle sur les l2.
 **Étape 2 :** entraîner, predire (crf.predict(s)), mesurer (entity_prf1).
 **Étape 3 :** afficher le tableau lr x l2 des F1.",,,,,,,,927275396a48b299,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c048,code,fr,c2441b8dd35c2c32,"def sweep_hyperparams(lrs=(0.02, 0.05, 0.1, 1.0), l2s=(0.0, 0.01, 0.1), n_epochs=100):
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c048,code,fr,c2441b8dd35c2c32,"def sweep_hyperparams(lrs=(0.02, 0.05, 0.1, 1.0), l2s=(0.0, 0.01, 0.1), n_epochs=100):
     """"""F1 entite-level test pour chaque paire (lr, l2).""""""
     # TODO etudiant : implementer le double balayage decrit ci-dessus.
     print(""Exercice a completer"")
     return None
 
 sweep_hyperparams()",,,,,,,,c2441b8dd35c2c32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m049,markdown,fr,19c4129fdca42bd0,"### Exercice 3 — Une feature gazetteer : injecter une liste de lieux
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m049,markdown,fr,19c4129fdca42bd0,"### Exercice 3 — Une feature gazetteer : injecter une liste de lieux
 
 La section 9 a montré des lieux manqués faute d'exemples au train. Le remède classique du NER industriel est le **gazetteer** : une liste de référence (villes, pays, organisations connues) dont l'appartenance devient une feature binaire `in_lexicon`.
 
@@ -1721,7 +1721,7 @@ Complétez `extract_with_gazetteer`, qui enveloppe `extract_features` en ajoutan
 **Étape 1 :** écrire l'enveloppe (copier la dict de extract_features, ajouter gaz_loc).
 **Étape 2 :** train_crf(TRAIN, LABELS, extract_fn=extract_with_gazetteer).
 **Étape 3 :** entity_prf1 + comparaison a résultats[""complet""].",,,,,,,,19c4129fdca42bd0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,c050,code,fr,48acefb41b25c1cc,"VILLES = {""paris"", ""lyon"", ""marseille"", ""bordeaux"", ""nantes"", ""toulouse"", ""lille"", ""nice"", ""boulogne""}
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,c050,code,fr,48acefb41b25c1cc,"VILLES = {""paris"", ""lyon"", ""marseille"", ""bordeaux"", ""nantes"", ""toulouse"", ""lille"", ""nice"", ""boulogne""}
 
 def extract_with_gazetteer(sent):
     """"""extract_features + feature binaire gaz_loc (token present dans VILLES).""""""
@@ -1737,7 +1737,7 @@ extract_with_gazetteer(TEST[0])
 # P, R, F1, *_ = entity_prf1(TEST, preds)
 # print(f""avec gazetteer : P={P:.3f} R={R:.3f} F1={F1:.3f}"")
 # print(f""sans gazetteer : P={resultats['complet'][0]:.3f} R={resultats['complet'][1]:.3f} F1={resultats['complet'][2]:.3f}"")",,,,,,,,48acefb41b25c1cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b36a5af0ca83,"## À retenir
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b36a5af0ca83,"## À retenir
 **La structure comme hypothèse, la mesure comme preuve.**
 
 
@@ -1760,9 +1760,9 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,m051,markdown,fr,8c86b3
 **Ponts dans le dépôt** : le NER de spaCy et son jeu d'or vivent dans `23_TAL_Du_Mot_Aux_Dependances` ; le HMM, cousin génératif du CRF, est couvert par `Probas/Infer/Infer-13` et plusieurs notebooks QuantConnect ; la contrainte de sortie structurée côté LLM par `03_Structured_Outputs`. Ce notebook prolonge l'arc TAL du dépôt, du NER prêt à l'emploi (23) vers l'étiquetage structuré construit from scratch (25).
 
 **Verdict SOTA : SOTA-OK** — implémentation from scratch vérifiée contre la référence `sklearn-crfsuite`/CRFsuite sur les mêmes données, gradient prouvé numériquement, métriques étalonnées contre `seqeval`. Aucune sortie de substitution, aucun téléchargement, aucune fabrication.",,,,,,,,8c86b36a5af0ca83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,13393e23,markdown,fr,1f9298e2afa659e6,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,13393e23,markdown,fr,246e1a0573d4bc5c,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
-**Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](03_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](05-HMM-Viterbi.ipynb)
+**Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](05_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](03-HMM-Viterbi.ipynb)
 
 **Sommaire** : [1. CFG explicite](#1-une-grammaire-a-contexte-libre-explicite) · [2. Productions et CNF](#2-productions-completes-et-forme-normale-de-chomsky) · [3. Recognizer CYK](#3-le-recognizer-cyk-programmation-dynamique-en-table-triangulaire) · [4. PCFG et treebank](#4-la-pcfg-estimer-les-probabilites-sur-un-mini-treebank) · [5. Viterbi et inside](#5-viterbi-et-inside-la-meilleure-derivation-nest-pas-la-phrase) · [6. Ambiguïté mesuree](#6-ambiguïté-mesuree-compter-les-derivations-et-peser-les-lectures) · [7. Témoin NLTK](#7-témoin-nltk-verifier-notre-parseur-contre-la-reference) · [8. Exercices](#8-exercices) · [Conclusion](#à-retenir)
 
@@ -1795,7 +1795,7 @@ A la fin de ce notebook, vous saurez :
 - notions du notebook [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) (catégories Det/N/V/P) recommandees.
 
 ### Durée estimee : 55 minutes
-",,,,,,,,1f9298e2afa659e6,,,,,,,,,,,,,,,
+",,,,,,,,246e1a0573d4bc5c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,904e9168,markdown,fr,11e1e96dcb833958,"## 1. Une grammaire a contexte libre explicite
 
 Une **CFG** est un quadruplet : non-terminaux `N` (`S`, `NP`, `VP`, `PP`, `Det`, `N`, `V`, `P`), terminaux `T` (les mots), un axiome `S`, et des **règles de production** `A -> alpha` ou `A` est un non-terminal et `alpha` une sequence de symboles. Le « contexte libre » signifie que la recriture d'un non-terminal ne depend **pas** de son entourage — c'est ce qui rend le parsing polynomial possible.
@@ -2716,7 +2716,7 @@ Ce notebook a construit, mesure et verifie une chaîne complete de parsing proba
 
 **Ponts** : [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'etage mot/dependances que cette grammaire sous-tend ; la série `Search` pour la programmation dynamique qui est le moteur de CYK ; [`RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb`](../GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb) pour la frontière entre analyse symbolique (ici) et encodage sous-mot des LLM. Pour aller plus loin : l'**algorithme Earley** (leve la contrainte CNF), le **PCFG lexicalise** (Collins), et les parseurs a transitions qui ont succede aux PCFG en production.
 ",,,,,,,,31360ee6fd719c23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m001,markdown,fr,1f29a65d214dc4d8,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m001,markdown,fr,f805e11997c3bbc0,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
 
 **Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](04_PCFG_CYK_Parsing.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)
 
@@ -2728,10 +2728,10 @@ Le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) a modél
 
 **Approche** : tout est construit from scratch sur CPU — estimation MLE des transitions et émissions, lissage add-1, forward en log-espace, Viterbi avec backpointers. Chaque algorithme est ensuite confronté à un **témoin bibliothèque réellement exécuté** : `hmmlearn` recharge **les mêmes paramètres** et doit reproduire forward et Viterbi à l'identique ; `nltk` entraîne son propre HMM supervisé **sans lissage** — et son effondrement mesuré sur les mots inconnus justifie le nôtre.
 
-**Position dans la série** : le HMM est le modèle **génératif** de l'étiquetage séquentiel ; le [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb) en montrera le pendant **discriminatif** (CRF linéaire, Lafferty et al. 2001), qui apprend les mêmes transitions mais conditionnellement aux mots. Les deux notebooks partagent le même plan d'expérience : baseline token-wise, témoin bibliothèque, analyse d'erreurs.
-**Version jumelle** : [C#](05-HMM-Viterbi-CSharp.ipynb).
-",,,,,,,,1f29a65d214dc4d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m002,markdown,fr,b58832491d832ebb,"## Objectifs d'apprentissage
+**Position dans la série** : le HMM est le modèle **génératif** de l'étiquetage séquentiel ; le [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb) en montrera le pendant **discriminatif** (CRF linéaire, Lafferty et al. 2001), qui apprend les mêmes transitions mais conditionnellement aux mots. Les deux notebooks partagent le même plan d'expérience : baseline token-wise, témoin bibliothèque, analyse d'erreurs.
+**Version jumelle** : [C#](03-HMM-Viterbi-CSharp.ipynb).
+",,,,,,,,f805e11997c3bbc0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m002,markdown,fr,b58832491d832ebb,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
 
@@ -2747,14 +2747,14 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m002,markdown,fr,b58832491d832ebb,"##
 - Avoir parcouru le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) (MLE, lissage, perplexité)
 
 ### Durée estimée : 55 minutes",,,,,,,,b58832491d832ebb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m003,markdown,fr,5de529bc4d39bb0d,"## 1. Le corpus — un mini-POS français synthétique
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m003,markdown,fr,e61793c2638c0eeb,"## 1. Le corpus — un mini-POS français synthétique
 
-Le corpus embarqué ci-dessous est **synthétique** : il a été **rédigé à la main pour ce notebook** (dépôt CoursIA, issue #17695), dans le prolongement du registre du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb).
+Le corpus embarqué ci-dessous est **synthétique** : il a été **rédigé à la main pour ce notebook** (dépôt CoursIA, issue #17695), dans le prolongement du registre du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb).
 
 > **Provenance et statut** — Corpus **synthétique, écrit pour ce notebook** ; il **n'est pas** un corpus de référence (ni Universal Dependencies, ni French Treebank) et ses statistiques n'ont valeur que pédagogique. Il est conçu pour exposer de façon auditable trois phénomènes : (a) des mots ambigus **NOM/VER** (*porte*, *voile*, *coupe*, *garde*, *avance*), (b) des clitiques **DET/PRON** (*le*, *la*, *les*), (c) une phrase-test où **les deux lectures d'un même mot cohabitent** (*le matelot voile la voile*). Licence : celle du dépôt.
 
-Le jeu d'étiquettes compte 8 catégories : `DET`, `NOM`, `VER`, `ADJ`, `PREP`, `PRON`, `ADV`, `PUNCT` — un POS simplifié, volontairement resserré pour que le treillis de la section 4 reste lisible cellule par cellule.",,,,,,,,5de529bc4d39bb0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c004,code,fr,ff76f90e314e02d4,"import sys
+Le jeu d'étiquettes compte 8 catégories : `DET`, `NOM`, `VER`, `ADJ`, `PREP`, `PRON`, `ADV`, `PUNCT` — un POS simplifié, volontairement resserré pour que le treillis de la section 4 reste lisible cellule par cellule.",,,,,,,,e61793c2638c0eeb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c004,code,fr,ff76f90e314e02d4,"import sys
 from collections import Counter
 import numpy as np
 import nltk
@@ -2762,10 +2762,10 @@ import hmmlearn
 
 print(f""Python {sys.version.split()[0]} | numpy {np.__version__} | nltk {nltk.__version__} | hmmlearn {hmmlearn.__version__}"")
 print(""Imports OK : numpy (algebre), nltk (temoin II), hmmlearn (temoin I)"")",,,,,,,,ff76f90e314e02d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m005,markdown,fr,7968670f7a3504d7,"### Lecture — l'environnement réellement exécuté
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m005,markdown,fr,7968670f7a3504d7,"### Lecture — l'environnement réellement exécuté
 
 La cellule ci-dessus confirme les **versions effectives** de l'environnement d'exécution — elles sont la source de vérité pour ce notebook (aucune version n'est épinglée à la main dans la prose). Tout ce qui suit tourne sur CPU, sans hasard : **aucune graine n'est nécessaire**, l'estimation MLE et les deux algorithmes de programmation dynamique sont déterministes.",,,,,,,,7968670f7a3504d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c006,code,fr,1f9cdad7b4fc28f4,"# Corpus POS francais SYNTHETIQUE (provenance : redige pour CoursIA #17695, cf. section 1).
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c006,code,fr,1f9cdad7b4fc28f4,"# Corpus POS francais SYNTHETIQUE (provenance : redige pour CoursIA #17695, cf. section 1).
 # Chaque phrase : liste de (token, etiquette). 8 categories.
 CORPUS = [
     # --- contexte NOM pour les mots ambigus porte / voile / coupe / garde / avance ---
@@ -2820,10 +2820,10 @@ CORPUS = [
 n_tok = sum(len(s) for s in CORPUS)
 vocab_corpus = sorted({w for s in CORPUS for w, _ in s})
 print(f""Corpus : {len(CORPUS)} phrases, {n_tok} tokens, {len(vocab_corpus)} types, {len(set(t for s in CORPUS for _, t in s))} etiquettes"")",,,,,,,,1f9cdad7b4fc28f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m007,markdown,fr,76c5a292ac13d901,"### Lecture — le corpus synthétique en chiffres
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m007,markdown,fr,76c5a292ac13d901,"### Lecture — le corpus synthétique en chiffres
 
 **42 phrases, 250 tokens, 98 types, 8 étiquettes** (sortie ci-dessus) : c'est un corpus miniature délibéré — assez petit pour auditer chaque phrase, assez structuré pour que les comptages MLE portent. Les phrases sont organisées en quatre blocs visibles dans le code : contextes **NOM** des mots ambigus, contextes **VER**, phrases à **clitiques** (*il le garde* : `le` est alors pronom), et phrases de fond non ambiguës. Les dix dernières phrases constituent le **test** — choisies pour placer certains mots ambigus dans leur contexte **minoritaire** du train (*la voile*, *le garde*, *une avance*, *la coupe*, *la porte*, et *la* pronom : 7 des 22 occurrences d'ambigus y sont minoritaires, les autres restent en contexte majoritaire), et pour contenir des mots inconnus (*robe*, *matelot*, *vérité*…).",,,,,,,,76c5a292ac13d901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c008,code,fr,bb0110fbae50ee16,"# Split deterministe, une fois pour toutes : les 10 dernieres phrases = test.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c008,code,fr,bb0110fbae50ee16,"# Split deterministe, une fois pour toutes : les 10 dernieres phrases = test.
 TRAIN = CORPUS[:-10]
 TEST = CORPUS[-10:]
 
@@ -2858,10 +2858,10 @@ ax.set_title(""Distribution des 8 etiquettes dans le train"")
 ax.grid(alpha=0.3, axis=""y"")
 plt.tight_layout()
 plt.show()",,,,,,,,bb0110fbae50ee16,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m009,markdown,fr,442c74126f240d33,"### Lecture — ambiguïté et inconnus, les deux ennemis mesurés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m009,markdown,fr,442c74126f240d33,"### Lecture — ambiguïté et inconnus, les deux ennemis mesurés
 
 La sortie ci-dessus liste **8 mots ambigus** : les cinq NOM/VER (*avance, coupe, garde, porte, voile*) et les trois clitiques DET/PRON (*la, le, les*). Elle liste aussi **8 types inconnus** du train présents dans le test — c'est le second problème : un MLE brut donnerait `P(w|t) = 0` pour chacun, donc une vraisemblance nulle sur huit des dix phrases de test. Ces deux listes pilotent tout le notebook : l'ambiguïté justifie Viterbi (sections 4–5), les inconnus justifient le lissage (section 2) et expliquent l'effondrement du témoin NLTK (section 8). La distribution du train — `DET` et `NOM` largement en tête — est visible sur la figure : c'est un français de phrases simples, avec un verbe par phrase.",,,,,,,,442c74126f240d33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m010,markdown,fr,0c38e716a67b1c1b,"## 2. Le HMM — deux distributions et une hypothèse markovienne
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m010,markdown,fr,0c38e716a67b1c1b,"## 2. Le HMM — deux distributions et une hypothèse markovienne
 
 Un HMM d'étiquetage suppose que la phrase annotée $(w_1, \dots, w_T, t_1, \dots, t_T)$ est générée ainsi :
 
@@ -2874,7 +2874,7 @@ où — avec $K = 8$ états et un vocabulaire $V$ :
 - $B \in \mathbb{R}^{K \times V}$ est la matrice d'**émissions** $P(w_i \mid t_i)$ — chaque état tire son mot.
 
 Sur un corpus annoté, l'estimation par maximum de vraisemblance est un simple **comptage** : chaque occurrence de bigramme d'étiquettes incrémente $A$, chaque paire (étiquette, mot) incrémente $B$. Le piège est elsewhere : les zéros. Une transition jamais vue, un mot jamais émis par une étiquette, un mot **inconnu** du train — chacun vaut $\log 0 = -\infty$ et tue la suite. Nous appliquons le lissage **add-1** (Laplace) des deux côtés, avec un symbole d'inconnu `<UNK>` ajouté au vocabulaire — exactement le remède du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb), transposé aux étiquettes.",,,,,,,,0c38e716a67b1c1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c011,code,fr,5b4dea1d96087bf7,"ALPHA_T, ALPHA_E = 1.0, 1.0      # lissage add-1 (Laplace) : transitions et emissions
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c011,code,fr,5b4dea1d96087bf7,"ALPHA_T, ALPHA_E = 1.0, 1.0      # lissage add-1 (Laplace) : transitions et emissions
 UNK = ""<UNK>""
 
 def estimer_hmm(corpus, alpha_t=ALPHA_T, alpha_e=ALPHA_E):
@@ -2914,10 +2914,10 @@ print(f""Parametres estimes : pi ({K}), A ({K}x{K}), B ({K}x{V}, dont <UNK>)"")
 print(f""P(NOM | DET)   = {A[tag_idx['DET'], tag_idx['NOM']]:.3f}"")
 print(f""P(VER | PRON)  = {A[tag_idx['PRON'], tag_idx['VER']]:.3f}"")
 print(f""P(<UNK>| ADV)  = {B[tag_idx['ADV'], UNK_I]:.4f}  (l'ADV, etiquette la plus rare, capte les inconnus)"")",,,,,,,,5b4dea1d96087bf7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m012,markdown,fr,ebf8f80d278d2f28,"### Lecture — trois tables, et un effet de bord du lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m012,markdown,fr,ebf8f80d278d2f28,"### Lecture — trois tables, et un effet de bord du lissage
 
 Les transitions racontent la grammaire du corpus : `P(NOM | DET)` et `P(VER | PRON)` (sortie ci-dessus) sont les deux colonnes qui feront tout le travail de la section 5 — un déterminant appelle un nom, un pronom appelle un verbe. L'effet de bord visible sur la troisième ligne est un **piège classique du add-1** : l'étiquette la plus rare (`ADV` ici) reçoit la probabilité d'inconnu **la plus élevée**, puisque le lissage répartit la masse $\alpha$ sur un dénominateur plus petit. Conséquence mesurée en section 9 : un mot inconnu **verbal** (*tourne*) sera d'abord attiré par `ADV` au niveau des émissions — le décodage de séquence le classe pourtant `PUNCT` au lieu de `VER`, comme le montre l'analyse d'erreurs en section 9.",,,,,,,,ebf8f80d278d2f28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c013,code,fr,186a8ff28a31b3f7,"AMBIGUS_NV = [""porte"", ""voile"", ""coupe"", ""garde"", ""avance""]
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c013,code,fr,186a8ff28a31b3f7,"AMBIGUS_NV = [""porte"", ""voile"", ""coupe"", ""garde"", ""avance""]
 print(""Emissions lissees des mots ambigus NOM/VER :"")
 print(f""{'mot':8s} {'P(w|NOM)':>10s} {'P(w|VER)':>10s}   rapport VER/NOM"")
 for w in AMBIGUS_NV:
@@ -2942,10 +2942,10 @@ ax.set_title(""Les cinq mots ambigus : emission nominale contre verbale"")
 ax.legend(); ax.grid(alpha=0.3, axis=""y"")
 plt.tight_layout()
 plt.show()",,,,,,,,186a8ff28a31b3f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m014,markdown,fr,1720dabb2941f4da,"### Lecture — les émissions ordonnent, mais ne décident pas
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m014,markdown,fr,1720dabb2941f4da,"### Lecture — les émissions ordonnent, mais ne décident pas
 
 Pour chacun des cinq mots, l'émission **verbale** domine la nominale dans le train (rapports supérieurs à 1 dans la sortie) : *porte* apparaît plus souvent comme verbe. Un décideur qui ne regarde que `P(w|t)` — qui coïncide ici avec le tag majoritaire pour ces mots — choisit ici **VER**, et se trompera sur *la porte verte*. La figure montre l'écart : réel, mais **modeste** (l'émission nominale reste du même ordre de grandeur). C'est précisément cette marge étroite qui rend le renversement par contexte possible : une transition `DET → NOM` massive suffit à la faire basculer. Les clitiques sont dans le même cas, `P(la|DET)` dominant `P(la|PRON)` — la section 5 montrera le cas *il la garde*, où les deux ambiguïtés se superposent.",,,,,,,,1720dabb2941f4da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m015,markdown,fr,1aeadfbc3ebf4782,"## 3. Forward — la vraisemblance P(W) en log-espace
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m015,markdown,fr,38b63cfe737645e2,"## 3. Forward — la vraisemblance P(W) en log-espace
 
 Avant de décoder, mesurons : quelle probabilité le modèle accorde-t-il à une **phrase** ? L'algorithme forward calcule
 
@@ -2955,8 +2955,8 @@ la somme sur **tous les chemins d'étiquettes** possibles — à distinguer soig
 
 $$\alpha_1(k) = \log\pi_k + \log B_k(w_1), \qquad \alpha_i(k) = \log \sum_j e^{\,\alpha_{i-1}(j) + \log A_{jk}} + \log B_k(w_i),$$
 
-réalisée avec `np.logaddexp` — le compagnon exact de la somme en log-espace. La table $\alpha$ cumule des **sommes partielles** : à ne pas confondre avec la table $\delta$ du **max** que Viterbi remplira sur le même treillis (section 4). C'est la même table triangulaire que la log-partition du CRF du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb), et la même famille que la vraisemblance n-gramme du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) — mais marginalisée sur des états **cachés** au lieu d'être conditionnée aux mots observés.",,,,,,,,1aeadfbc3ebf4782,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c016,code,fr,d3d2b9720b6d4992,"def forward_log(words_seq):
+réalisée avec `np.logaddexp` — le compagnon exact de la somme en log-espace. La table $\alpha$ cumule des **sommes partielles** : à ne pas confondre avec la table $\delta$ du **max** que Viterbi remplira sur le même treillis (section 4). C'est la même table triangulaire que la log-partition du CRF du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb), et la même famille que la vraisemblance n-gramme du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) — mais marginalisée sur des états **cachés** au lieu d'être conditionnée aux mots observés.",,,,,,,,38b63cfe737645e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c016,code,fr,d3d2b9720b6d4992,"def forward_log(words_seq):
     """"""log P(W) par l'algorithme forward, en log-espace (logaddexp).""""""
     T = len(words_seq)
     alpha = np.full((T, K), -np.inf)
@@ -2973,17 +2973,17 @@ for i, s in enumerate(TEST):
 lp_v = forward_log([w for w, _ in TEST[8]])
 print()
 print(f""Phrase a double lecture  : log P(W) = {lp_v:.3f}  (somme sur les {K}^{len(TEST[8])} chemins d'etats)"")",,,,,,,,d3d2b9720b6d4992,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m017,markdown,fr,e7126f178ee183c3,"### Lecture — des vraisemblances finies, grâce au lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m017,markdown,fr,e7126f178ee183c3,"### Lecture — des vraisemblances finies, grâce au lissage
 
 Chaque phrase du test reçoit une vraisemblance **finie** (aucun `-inf` dans la sortie) : c'est le lissage add-1 en acte — sans lui, chaque phrase contenant un inconnu vaudrait $\log 0$. Les phrases courtes et attendues (*il la garde*.) sont mieux loties que les longues avec inconnus (*le concierge ouvre la porte verte*.) : chaque token ajoute un facteur de probabilité < 1. Cette quantité servira de **jauge** au témoin `hmmlearn` (section 7) : sa méthode `score` doit reproduire ces valeurs à la précision machine.",,,,,,,,e7126f178ee183c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m018,markdown,fr,4b0214b7ed4da7a2,"## 4. Viterbi et backpointers — le chemin le plus probable
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m018,markdown,fr,4b0214b7ed4da7a2,"## 4. Viterbi et backpointers — le chemin le plus probable
 
 Décoder, c'est passer de la **somme** au **max** : quel chemin d'étiquettes $T^*$ maximise $P(T \mid W)$ ?
 
 $$\delta_i(k) = \max_j \big[\, \delta_{i-1}(j) + \log A_{jk} \,\big] + \log B_k(w_i), \qquad \mathrm{bp}_i(k) = \arg\max_j \big[\, \delta_{i-1}(j) + \log A_{jk} \,\big].$$
 
 La table $\delta$ se remplit comme la table $\alpha$ du forward, sur le même treillis ; la différence est le `max` au lieu de la somme, et le **backpointer** $\mathrm{bp}$ qui mémorise, pour chaque état au temps $i$, l'état prédécesseur gagnant. Le chemin se reconstruit **à l'envers** : état final $= \arg\max_k \delta_T(k)$, puis on suit les backpointers jusqu'au début. Coût : $O(T \cdot K^2)$ — le même treillis que forward, 8 états, une dizaine de positions : tout tient dans une figure.",,,,,,,,4b0214b7ed4da7a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c019,code,fr,60d6a9853517be5d,"def viterbi(words_seq):
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c019,code,fr,60d6a9853517be5d,"def viterbi(words_seq):
     """"""Chemin d'etiquettes le plus probable + treillis + backpointers.""""""
     T = len(words_seq)
     dlt = np.full((T, K), -np.inf)
@@ -3015,10 +3015,10 @@ for i in [1, 8]:
     print(f""test[{i}] : {' '.join(mots(s))}"")
     print(f""   or      : {' '.join(gold(s))}"")
     print(f""   viterbi : {' '.join(TAGS[k] for k in chemin)}   (logP chemin = {dlt[-1].max():.3f})"")",,,,,,,,60d6a9853517be5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m020,markdown,fr,4bb57e79d52c41a4,"### Lecture — le double sens résolu dans la même phrase
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m020,markdown,fr,4bb57e79d52c41a4,"### Lecture — le double sens résolu dans la même phrase
 
 Sur la phrase à double lecture *le matelot voile la voile*., Viterbi rend `DET NOM VER DET NOM` : le **premier** *voile* (après un syntagme nominal sujet) est décodé verbe, le **second** (après le déterminant *la*) est décodé nom — exactement l'or. Aucun décideur token par token ne peut produire ce couple, puisqu'il voit deux fois le même mot et doit répondre deux étiquettes différentes : la décision vient de la **position dans la chaîne**, portée par les transitions. Le score agrégé du test est prometteur ; il sera comparé honnêtement aux baselines en section 6 et aux témoins en sections 7–8. La valeur `logP chemin` est le **max** de Viterbi — strictement inférieure au `log P(W)` de la section 3, qui somme les chemins : leur différence est le log du rapport entre la somme totale et la masse du meilleur chemin.",,,,,,,,4bb57e79d52c41a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c021,code,fr,3c0bc86485bd131b,"# Treillis complet de la phrase a double lecture : texte puis figure.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c021,code,fr,3c0bc86485bd131b,"# Treillis complet de la phrase a double lecture : texte puis figure.
 s = TEST[8]
 ws = mots(s)
 chemin, dlt, bp = viterbi(ws)
@@ -3042,10 +3042,10 @@ ax.set_title(""Treillis Viterbi (ecart log-prob au meilleur etat ; cercles = che
 fig.colorbar(im, ax=ax, label=""delta_t(k) - max_k delta_t(k)"")
 plt.tight_layout()
 plt.show()",,,,,,,,3c0bc86485bd131b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m022,markdown,fr,f7cc665e1f82c741,"### Lecture — lire le treillis et ses backpointers
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m022,markdown,fr,f7cc665e1f82c741,"### Lecture — lire le treillis et ses backpointers
 
 Le tableau texte donne, position par position, les deux états dominants et leur **prédécesseur gagnant** : on y lit la competition `NOM` contre `VER` aux positions de *voile*, et le détachement progressif du chemin optimal. La figure rend le même treillis visible : l'échelle est **l'écart au meilleur état de chaque position** (le maximum des $\delta$ de chaque colonne étant non croissant), et les cercles blancs tracent le chemin de Viterbi reconstruit par les backpointers. Le chemin global reconstruit peut passer par un état qui n’est pas le maximum local de sa colonne ; les backpointers relient les choix compatibles. Les positions ambiguës se reconnaissent à leurs scores proches.",,,,,,,,f7cc665e1f82c741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m023,markdown,fr,4ffc8346bd03a583,"## 5. Le cas non dégénéré — là où le contexte renverse la décision
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m023,markdown,fr,4ffc8346bd03a583,"## 5. Le cas non dégénéré — là où le contexte renverse la décision
 
 Toute la démonstration tient dans deux phrases minimales :
 
@@ -3055,7 +3055,7 @@ Toute la démonstration tient dans deux phrases minimales :
 | *elle porte une robe* | `porte` → VER | `porte` → **VER** (car `PRON → VER`) |
 
 Le **même mot**, deux sorties différentes — pilotées par l'état précédent. Ce n'est pas un cas dégénéré fabriqué pour la cause : les paires minimales sont dans le test, et la mesure ci-dessous énumère **tous** les tokens où l'argmax des émissions seules et le décodage Viterbi divergent, avec le contexte autour, l'étiquette d'or, et le verdict.",,,,,,,,4ffc8346bd03a583,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c024,code,fr,376d33c958780fcf,"def argmax_emissions(words_seq):
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c024,code,fr,376d33c958780fcf,"def argmax_emissions(words_seq):
     """"""Decideur token par token : argmax_k P(w | t) a chaque position.""""""
     return [TAGS[int(np.argmax(logB[:, wi(w)]))] for w in words_seq]
 
@@ -3075,13 +3075,13 @@ for i, s in enumerate(TEST):
             print(f""{(' '.join(ws))[:33]:34s} {ws[j]:9s} {emis[j]:6s} {vit[j]:8s} {gold(s)[j]:6s} {'CORRIGE' if bon else 'PERDU'}  [{ctx}]"")
 print()
 print(f""Total : {flips} renversements, dont {flips_vers_or} vers l'etiquette d'or"")",,,,,,,,376d33c958780fcf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m025,markdown,fr,55ba47b98c16a49f,"### Lecture — le contexte change réellement la décision, et souvent pour le mieux
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m025,markdown,fr,55ba47b98c16a49f,"### Lecture — le contexte change réellement la décision, et souvent pour le mieux
 
 La sortie énumère **tous** les renversements — chacun est un token où la **même** information locale (l'émission) existe, mais où la chaîne de transitions impose un autre état. Les inconnus dominent la liste (*robe*, *matelot*, *vérité*…) : l'émission d'un inconnu est quasi uniforme, donc **inutilisable seule** — c'est le contexte (`une _`, `le _`) qui les résout, presque toujours vers l'or (`CORRIGÉ`). Les mots ambigus y figurent aussi : *la voile rouge*, *le garde ferme*, *la coupe brille*, *une avance rapide*, le second *voile* du *matelot*, et *la porte verte* — **six** renversements VER→NOM, tous vers l'or, exactement là où l'émission se trompait. Le verdict `PERDU` signifie que le nouvel état est faux, sans nécessairement dire que l’ancien était correct. La colonne montre aussi ces erreurs : le renversement est une **règle de décision globale**, pas une garantie locale — le cas *il la garde* (section 9) y perd. Le bilan net se mesure en section 6.",,,,,,,,55ba47b98c16a49f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m026,markdown,fr,ac57af984d744bb7,"## 6. La baseline indépendante par token — le plancher à battre
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m026,markdown,fr,cd34cfc8c2c38adb,"## 6. La baseline indépendante par token — le plancher à battre
 
-La baseline décide chaque token **indépendamment** de ses voisins : pour un mot vu au train, l'étiquette **majoritaire** de ses occurrences ; pour un inconnu, l'étiquette majoritaire **globale**. C'est le « tag le plus fréquent » des manuels — le même plancher que la baseline token-wise du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb). Trois systèmes montent sur le banc : la baseline, les émissions seules du HMM (section 5), et le Viterbi complet.",,,,,,,,ac57af984d744bb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c027,code,fr,5e6710a662466a8d,"# Baseline : tag majoritaire par mot (inconnus -> tag global majoritaire).
+La baseline décide chaque token **indépendamment** de ses voisins : pour un mot vu au train, l'étiquette **majoritaire** de ses occurrences ; pour un inconnu, l'étiquette majoritaire **globale**. C'est le « tag le plus fréquent » des manuels — le même plancher que la baseline token-wise du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb). Trois systèmes montent sur le banc : la baseline, les émissions seules du HMM (section 5), et le Viterbi complet.",,,,,,,,cd34cfc8c2c38adb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c027,code,fr,5e6710a662466a8d,"# Baseline : tag majoritaire par mot (inconnus -> tag global majoritaire).
 cnt_by_word = {}
 for sent in TRAIN:
     for w, t in sent:
@@ -3123,15 +3123,15 @@ ax.grid(alpha=0.3, axis=""y"")
 plt.xticks(rotation=12)
 plt.tight_layout()
 plt.show()",,,,,,,,5e6710a662466a8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m028,markdown,fr,e086efbf823e9157,"### Lecture — trois niveaux mesurés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m028,markdown,fr,e086efbf823e9157,"### Lecture — trois niveaux mesurés
 
 La baseline et les émissions seules obtiennent chacune **38/53**, mais leurs prédictions ne sont pas identiques : elles divergent sur les huit inconnus, pour lesquels le repli majoritaire donne `DET` et l'émission lissée favorise `ADV`. Ces deux choix sont faux sur les huit tokens, d'où le même compte. En général l'argmax de $P(w|t)$ et le tag majoritaire d'un mot diffèrent aussi sur des mots connus, car l'émission est normalisée par les effectifs de chaque étiquette.
 
 Le Viterbi complet atteint **47/53**, soit environ **17 points** de plus sur ce test. C'est une mesure sur ce corpus, pas une garantie générale. Le triptyque baseline / émissions / séquence permet de lire ce que les transitions changent avant de comparer les témoins.",,,,,,,,e086efbf823e9157,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m029,markdown,fr,ac93672c31c15334,"## 7. Témoin bibliothèque I — hmmlearn, les mêmes paramètres rechargés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m029,markdown,fr,ac93672c31c15334,"## 7. Témoin bibliothèque I — hmmlearn, les mêmes paramètres rechargés
 
 Premier témoin : le paquet `hmmlearn` fournit `CategoricalHMM`, un HMM à émissions catégorielles. Nous l'alimentons avec **nos** paramètres estimés ($\pi$, $A$, $B$ telles quelles) — il n'apprend rien. Ses deux méthodes clés implémentent **indépendamment** nos deux algorithmes : `score` (forward : $\log P(W)$, la somme des chemins) et `predict` (Viterbi : le chemin optimal). La concordance attendue est **exacte** — même modèle, mêmes calculs, autre code : c'est un étalonnage d'implémentation, pas de modélisation.",,,,,,,,ac93672c31c15334,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c030,code,fr,bcc3e1d3741f1c5c,"from hmmlearn.hmm import CategoricalHMM
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c030,code,fr,bcc3e1d3741f1c5c,"from hmmlearn.hmm import CategoricalHMM
 
 h = CategoricalHMM(n_components=K, init_params="""")   # aucun re-apprentissage
 h.startprob_, h.transmat_, h.emissionprob_ = PI, A, B
@@ -3149,10 +3149,10 @@ for s in TEST:
 print(f""TEMOIN hmmlearn (memes parametres pi/A/B, algorithmes independants) :"")
 print(f""  max |score - forward_log|      = {max_ecart:.2e}  (precision machine attendue)"")
 print(f""  tokens ou predict != viterbi   = {mismatches}"")",,,,,,,,bcc3e1d3741f1c5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m031,markdown,fr,b1316b34236f8417,"### Lecture — concordance numérique et de chemin avec le témoin
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m031,markdown,fr,b1316b34236f8417,"### Lecture — concordance numérique et de chemin avec le témoin
 
 Écart de l'ordre de $10^{-15}$ entre le `score` de hmmlearn et notre forward (limite de la double précision), et **zéro** token de divergence entre `predict` et notre Viterbi : sur les dix phrases du test, les deux implémentations indépendantes rendent des valeurs indiscernables à la précision machine. C'est un **contrôle de cohérence croisé**, pas une démonstration formelle — il n'établit pas l'exactitude des algorithmes sur toute entrée, mais il corrobore fortement la section 3 (la somme forward), la section 4 (le max Viterbi et ses backpointers) et le lissage, puisque la matrice `B` lissée est partie de l'état du témoin. Verdict SOTA : le notebook exécute le vrai outil (`hmmlearn` installé, invoqué, sorties ci-dessus) — **SOTA-OK**, sans substitution.",,,,,,,,b1316b34236f8417,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m032,markdown,fr,a940a0e9e16cdd1e,"## Exercice 1 — backward et décodage marginal (MPM)
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m032,markdown,fr,a940a0e9e16cdd1e,"## Exercice 1 — backward et décodage marginal (MPM)
 
 Viterbi maximise la probabilité du **chemin entier** ; rien ne garantit que chaque position, prise isolément, y soit la plus probable. Le décodage **marginal** (maximum *a posteriori* par position) choisit à chaque position $i$ l'état $\arg\max_k P(t_i = k \mid W)$ — le chemin qui **minimise le nombre d'erreurs attendu par token**, au prix de possibles suites localement improbables.
 
@@ -3164,7 +3164,7 @@ Viterbi maximise la probabilité du **chemin entier** ; rien ne garantit que cha
 - **Étape 3** — $\log P(t_i = k \mid W) = \alpha_i(k) + \beta_i(k) - \log P(W)$, puis `argmax` par position — où $\alpha_i(k)$ est la **somme** forward, et non le max de Viterbi $\delta_i(k)$ : confondre les deux tables fausserait les postérieures, et c'est précisément ce que cet exercice apprend à distinguer.
 
 > **Indice** : `np.logaddexp.reduce` sert exactement comme dans `forward_log` ; et `log P(W)` est déjà la valeur retournée par `forward_log`.",,,,,,,,a940a0e9e16cdd1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c033,code,fr,6e18c1aab86bb25f,"def backward_log(words_seq):
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c033,code,fr,6e18c1aab86bb25f,"def backward_log(words_seq):
     """"""beta_t(k) = log P(w_{t+1..T} | t_i = k), en log-espace.""""""
     # TODO etudiant : Etapes 1-2 decrites ci-dessus.
     print(""Exercice a completer"")
@@ -3183,10 +3183,10 @@ decode_mpm(mots(TEST[8]))
 #     vit = [TAGS[k] for k in viterbi(mots(s))[0]]
 #     ecart = sum(a != b for a, b in zip(mpm, vit))
 #     print(f""test[{i}] MPM vs Viterbi : {ecart} token(s) divergent"")",,,,,,,,6e18c1aab86bb25f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m034,markdown,fr,5f7dab12aa4f8031,"## 8. Témoin bibliothèque II — nltk, un pipeline complet sans lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m034,markdown,fr,5f7dab12aa4f8031,"## 8. Témoin bibliothèque II — nltk, un pipeline complet sans lissage
 
 Second témoin : `nltk.tag.hmm.HiddenMarkovModelTrainer` entraîne **de bout en bout** un HMM supervisé sur notre train — estimation **et** décodage lui appartiennent. À la différence de notre estimation, celle de NLTK est un MLE **sans lissage** : le moindre mot absent du train rend son émission nulle dans chaque état, et le chemin qui le traverse disparaît. Notre test contient 8 types inconnus (section 1) : la prédiction est mesurable, pas devinée. Note d'exécution : NLTK convertit ses log-probabilités nulles ($-\infty$) en cast `float32` interne, ce qui déclenche des `RuntimeWarning: overflow encountered in cast` — bénins pour le chemin retourné, ignorés ci-dessous pour la lisibilité.",,,,,,,,5f7dab12aa4f8031,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c035,code,fr,2c7d8ee5b30567b5,"import warnings
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c035,code,fr,2c7d8ee5b30567b5,"import warnings
 from nltk.tag import hmm as nltk_hmm
 
 train_nltk = [list(s) for s in TRAIN]
@@ -3216,12 +3216,12 @@ for i in phrases_avec_inconnu:
 print(f""=> {len(phrases_avec_inconnu)}/10 phrases de vraisemblance nulle en MLE pur ;""
       f"" seules les {10 - len(phrases_avec_inconnu)} phrases restantes restent decodables."")
 ",,,,,,,,2c7d8ee5b30567b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m036,markdown,fr,4179184c548b3d75,"### Lecture — l'effondrement du non-lissage, et ses limites d'interprétation
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m036,markdown,fr,4179184c548b3d75,"### Lecture — l'effondrement du non-lissage, et ses limites d'interprétation
 
 Là où notre HMM lissé décode proprement, le pipeline NLTK **sans lissage** s'effondre : accuracy moitié moindre, accord partiel avec nos chemins. Le contrôle ci-dessus ancre le mécanisme sur **notre propre pipeline** : huit des dix phrases du test contiennent un type inconnu, et en MLE pur chacune a une vraisemblance strictement nulle — c'est le $\log 0$ de la section 2 à l'œuvre.
 
 Nuance d'honnêteté : ce contraste est **illustratif**, pas une isolation causale stricte. Le score exact de NLTK dépend aussi de sa convention de repli sur les chemins de vraisemblance nulle (des suites guidées par les seuls tokens connus, différentes des nôtres) ; ce que le contraste isole, c'est la **cause dominante commune** — l'absence de lissage. Ce témoin n'est pas un contre-exemple pour NLTK : son API documente ce choix et fournit des estimateurs lissables ; c'est le même contraste que le MLE nu contre Laplace dans le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb).",,,,,,,,4179184c548b3d75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m037,markdown,fr,4858f592ac70542a,"## Exercice 2 — le poids du lissage : balayage de α
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m037,markdown,fr,4858f592ac70542a,"## Exercice 2 — le poids du lissage : balayage de α
 
 Le add-1 de la section 2 est un choix, pas une nécessité. Que gagne-t-on ou perd-on à l'adoucir (α = 0.01) ou à le durcir (α = 5) ?
 
@@ -3232,7 +3232,7 @@ Le add-1 de la section 2 est un choix, pas une nécessité. Que gagne-t-on ou pe
 - **Étape 3** — afficher la courbe `accuracy(α)` et comparer les valeurs à α = 1 ; ce test est descriptif, choisir α pour généraliser demande une validation séparée.
 
 > **Indice** : les transitions et π restent celles du train (α_t inchangé) ; seules les émissions bougent — et avec elles le sort des 8 inconnus du test.",,,,,,,,4858f592ac70542a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c038,code,fr,eea6b399e1e9f511,"def balayage_alpha(alphas=(0.01, 0.1, 0.5, 1.0, 5.0)):
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c038,code,fr,eea6b399e1e9f511,"def balayage_alpha(alphas=(0.01, 0.1, 0.5, 1.0, 5.0)):
     """"""Re-estimer B avec lissage add-alpha, decoder le TEST, retourner {alpha: accuracy}.""""""
     # TODO etudiant : Etapes 1-3 decrites ci-dessus.
     print(""Exercice a completer"")
@@ -3243,10 +3243,10 @@ balayage_alpha()
 # res = balayage_alpha()
 # for a, acc in res.items():
 #     print(f""alpha = {a:5.2f} -> accuracy = {acc:.3f}"")",,,,,,,,eea6b399e1e9f511,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m039,markdown,fr,123cd105ad8c1219,"## 9. Analyse d'erreurs — six tokens résistent
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m039,markdown,fr,7eb3acd3a0d94974,"## 9. Analyse d'erreurs — six tokens résistent
 
-Aucune métrique ne vaut la lecture des erreurs une à une — la discipline du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb), appliquée à notre Viterbi.",,,,,,,,123cd105ad8c1219,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c040,code,fr,4dab5b49e3f38468,"print(""Erreurs du Viterbi sur le TEST (token, contexte, predit contre or) :"")
+Aucune métrique ne vaut la lecture des erreurs une à une — la discipline du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb), appliquée à notre Viterbi.",,,,,,,,7eb3acd3a0d94974,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c040,code,fr,4dab5b49e3f38468,"print(""Erreurs du Viterbi sur le TEST (token, contexte, predit contre or) :"")
 n_err = 0
 for i, s in enumerate(TEST):
     ws = mots(s)
@@ -3257,10 +3257,10 @@ for i, s in enumerate(TEST):
             ctx = "" "".join(ws[max(0, j - 2):j + 3])
             print(f""  test[{i}] {ws[j]:10s} predit={vit[j]:6s} or={gold(s)[j]:6s}  [{ctx}]"")
 print(f""\nTotal : {n_err} tokens en erreur sur {sum(len(gold(s)) for s in TEST)}"")",,,,,,,,4dab5b49e3f38468,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m041,markdown,fr,3ef4277a2977b78f,"### Lecture — trois familles d'erreurs, une leçon
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m041,markdown,fr,3ef4277a2977b78f,"### Lecture — trois familles d'erreurs, une leçon
 
 Les erreurs se groupent en familles (sortie ci-dessus) : le **clitique objet** (*il la garde* : notre chaîne préfère `PRON DET` à `PRON PRON`, car le train n'offre que quatre clitiques contre des dizaines de `la` déterminants) ; l'**inconnu verbal** (*tourne* : l'émission d'inconnu pointe vers l'état rare `ADV`, piège documenté en section 2, et la transition qui suit ne suffit pas toujours à le rattraper) ; et l'**alternance ADJ/VER en fin de syntagme** (*coupe brille* : après un nom, `NOM ADJ .` et `NOM VER .` sont tous deux plausibles dans ce petit train). Plusieurs pistes restent à mesurer : ajouter des clitiques au train, adapter le traitement des inconnus ou utiliser des poids de transition **conditionnés aux mots**, comme dans le CRF du notebook 03. L'exercice 2 fait varier le lissage des émissions ; l'exercice 3 ajoute le mot ambigu *couche* au train. Aucun ne démontre ici la correction des clitiques.",,,,,,,,3ef4277a2977b78f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m042,markdown,fr,e11eeb84d46d0426,"## Exercice 3 — étendre le corpus : le mot « couche »
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m042,markdown,fr,e11eeb84d46d0426,"## Exercice 3 — étendre le corpus : le mot « couche »
 
 Ajouter des phrases d'entraînement déplace les comptages MLE. Cet exercice étudie le mot ambigu *couche* ; il ne mesure pas à lui seul une correction des erreurs de clitiques.
 
@@ -3271,14 +3271,14 @@ Ajouter des phrases d'entraînement déplace les comptages MLE. Cet exercice ét
 - **Étape 3** — décoder une phrase-test contenant *couche* en contexte minoritaire, et rapporter : le chemin obtenu, la réponse de l'argmax d'émissions, et l'effet sur l'accuracy du test d'origine.
 
 > **Indice** : les paramètres de l'HMM ne « savent » rien du mot *couche* avant vos phrases — chaque sens doit apparaître au moins deux fois pour lutter contre le contexte.",,,,,,,,e11eeb84d46d0426,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,c043,code,fr,f28b26da0baf6b02,"def etendre_avec_couche():
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,c043,code,fr,f28b26da0baf6b02,"def etendre_avec_couche():
     """"""Ajouter des phrases 'couche' (NOM et VER) au train, re-estimer, re-decoder.""""""
     # TODO etudiant : Etapes 1-3 decrites ci-dessus.
     print(""Exercice a completer"")
     return None
 
 etendre_avec_couche()",,,,,,,,f28b26da0baf6b02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m044,markdown,fr,46746b47e7b97c26,"## À retenir
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,m044,markdown,fr,53197e0e0cdef46c,"## À retenir
 **La séquence comme preuve, la mesure comme juge.**
 
 
@@ -3291,7 +3291,7 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m044,markdown,fr,46746b47e7b97c26,"##
 5. **Deux témoins bibliothèque réellement exécutés** : `hmmlearn` chargé avec nos paramètres reproduit forward (`score`) et Viterbi (`predict`) **à l'identique** (écart machine, zéro divergence) ; `nltk` entraîné sans lissage s'effondre sur les inconnus — la mesure de ce que le add-1 achète ;
 6. **Une analyse d'erreurs lue une à une** : clitiques objets, inconnus verbaux, alternance ADJ/VER — trois familles qui suggèrent de comparer davantage de données, le lissage des émissions et des poids conditionnels comme ceux du CRF ; les exercices 2 et 3 mesurent respectivement un balayage du lissage et un ajout de phrases avec *couche*.
 
-**Étape suivante** : le [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb) garde le treillis et le Viterbi, mais **réécrit la paramétrisation** — scores d'émission et de transition appris discriminativement, conditionnellement aux mots et à leurs traits, par maximisation de la vraisemblance conditionnelle. Le génératif et le discriminatif, même banc d'expérience.",,,,,,,,46746b47e7b97c26,,,,,,,,,,,,,,,
+**Étape suivante** : le [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb) garde le treillis et le Viterbi, mais **réécrit la paramétrisation** — scores d'émission et de transition appris discriminativement, conditionnellement aux mots et à leurs traits, par maximisation de la vraisemblance conditionnelle. Le génératif et le discriminatif, même banc d'expérience.",,,,,,,,53197e0e0cdef46c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,nav60965789,markdown,fr,7f9aa38d3eb9dbc4,"**Navigation** : [Index de la série](README.md) | **01 (ce notebook)** | [Suivant — 02. Modèles de langue n-grammes >>](02_NGrammes_Modeles_De_Langue.ipynb) | [02 — version C#](02_NGrammes_Modeles_De_Langue-CSharp.ipynb)
 ",,,,,,,,7f9aa38d3eb9dbc4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,fin-verif-nlp,markdown,fr,4a9f1a08de19ed52,"## Vérifiez votre compréhension
@@ -3324,8 +3324,8 @@ Un n-gramme prédit chaque mot à partir de ses `n-1` prédécesseurs. Ce carnet
 
 Chaque section entraîne un modèle, mesure les zéros et la perplexité sur le test, puis interprète les sorties. Le train contient 360 tokens NLTK ; le test en contient 70. En bigramme avec frontières, MLE a 43 zéros sur 76 événements, Laplace a une perplexité de 110,077 sans zéro, et Kneser-Ney possède 15 zéros et une perplexité infinie. Ces nombres dépendent du corpus et des conventions de vocabulaire et de padding.
 ",,,,,,,,7d23ccbf06cf3bec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,nave667cade,markdown,fr,a834ba773ccaa569,"**Navigation** : [<< Précédent — 01. TAL, du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | [Index de la série](README.md) | **02 (ce notebook)** | [Suivant — 03. CRF et étiquetage séquentiel >>](03_CRF_Etiquetage_Sequentiel.ipynb)
-",,,,,,,,a834ba773ccaa569,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,nave667cade,markdown,fr,ace9b97445fe85fa,"**Navigation** : [<< Précédent — 01. TAL, du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | [Index de la série](README.md) | **02 (ce notebook)** | [Suivant — 03. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)
+",,,,,,,,ace9b97445fe85fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-01,markdown,fr,338acb0d21bbecbe,"## 1. Corpus fil rouge -- un seul texte, deux partitions
 ",,,,,,,,338acb0d21bbecbe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,cell-02,markdown,fr,5bd5c31819b41fc5,"Le corpus synthétique d'extraits de fables est séparé en entraînement et test : **299 et 64 mots séparés par des espaces**. La tokenisation NLTK, qui sépare aussi la ponctuation, donnera d'autres comptes. Ce petit banc sert à examiner les effets des comptes nuls, non à classer les modèles en général.
@@ -3644,15 +3644,15 @@ MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,fin-verif-nlp-0
 4. Le padding ajoute `n-1` frontières de chaque côté de chaque phrase.
 
 </details>",,,,,,,,b2c2c76929b1bf14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,9e3d8400710671b1,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,572cf63161e1434f,"## Pour aller plus loin
 
-**Carnet suivant** : [03_CRF_Etiquetage_Sequentiel.ipynb](03_CRF_Etiquetage_Sequentiel.ipynb) — l'étiquetage séquentiel, où la structure de la sortie remplace l'indépendance des tokens.
+**Carnet suivant** : [05_CRF_Etiquetage_Sequentiel.ipynb](05_CRF_Etiquetage_Sequentiel.ipynb) — l'étiquetage séquentiel, où la structure de la sortie remplace l'indépendance des tokens.
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing*, ch. « N-gram Language Models » (lissage et perplexité, jusqu'au Kneser-Ney interpolé) ; Manning & Schütze, *Foundations of Statistical Natural Language Processing*, ch. 6.
 - **Dans le dépôt** : [01_TAL_Du_Mot_Aux_Dependances.ipynb](01_TAL_Du_Mot_Aux_Dependances.ipynb) (lemmatiser avant d'estimer : moins de types, moins de zéros) ; la série `RAG-et-Memoire-Semantique`, pour prolonger l'étude des modèles de recherche.
-",,,,,,,,9e3d8400710671b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,nave667cade,markdown,fr,a834ba773ccaa569,"**Navigation** : [<< Précédent — 01. TAL, du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | [Index de la série](README.md) | **02 (ce notebook)** | [Suivant — 03. CRF et étiquetage séquentiel >>](03_CRF_Etiquetage_Sequentiel.ipynb)
-",,,,,,,,a834ba773ccaa569,,,,,,,,,,,,,,,
+",,,,,,,,572cf63161e1434f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,nave667cade,markdown,fr,ace9b97445fe85fa,"**Navigation** : [<< Précédent — 01. TAL, du mot aux dépendances](01_TAL_Du_Mot_Aux_Dependances.ipynb) | [Index de la série](README.md) | **02 (ce notebook)** | [Suivant — 03. CRF et étiquetage séquentiel >>](05_CRF_Etiquetage_Sequentiel.ipynb)
+",,,,,,,,ace9b97445fe85fa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,4e833d6d,markdown,fr,5f8c24e7267242c0,Les comptes MLE sont vérifiés. Calculons maintenant la perplexité et définissons les cas zéro et vide.,,,,,,,,5f8c24e7267242c0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,66d6de84,markdown,fr,b2ee06bf4d703367,"### Exercice 1 — Vocabulaire et OOV
 
@@ -3738,16 +3738,16 @@ MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,fin-verif-nlp-0,markdo
 4. Le padding ajoute `n-1` frontières de chaque côté de chaque phrase.
 
 </details>",,,,,,,,b2c2c76929b1bf14,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,fin-loin-nlp-1,markdown,fr,9e3d8400710671b1,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/02_NGrammes_Modeles_De_Langue.ipynb,fin-loin-nlp-1,markdown,fr,572cf63161e1434f,"## Pour aller plus loin
 
-**Carnet suivant** : [03_CRF_Etiquetage_Sequentiel.ipynb](03_CRF_Etiquetage_Sequentiel.ipynb) — l'étiquetage séquentiel, où la structure de la sortie remplace l'indépendance des tokens.
+**Carnet suivant** : [05_CRF_Etiquetage_Sequentiel.ipynb](05_CRF_Etiquetage_Sequentiel.ipynb) — l'étiquetage séquentiel, où la structure de la sortie remplace l'indépendance des tokens.
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing*, ch. « N-gram Language Models » (lissage et perplexité, jusqu'au Kneser-Ney interpolé) ; Manning & Schütze, *Foundations of Statistical Natural Language Processing*, ch. 6.
 - **Dans le dépôt** : [01_TAL_Du_Mot_Aux_Dependances.ipynb](01_TAL_Du_Mot_Aux_Dependances.ipynb) (lemmatiser avant d'estimer : moins de types, moins de zéros) ; la série `RAG-et-Memoire-Semantique`, pour prolonger l'étude des modèles de recherche.
-",,,,,,,,9e3d8400710671b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,nav39635fec,markdown,fr,040eec34bdad95d1,"**Navigation** : [<< Précédent — 02. Modèles de langue n-grammes](02_NGrammes_Modeles_De_Langue.ipynb) | [Index de la série](README.md) | **03 (ce notebook)** | [Suivant — 04. Grammaires PCFG et parsing CYK >>](04_PCFG_CYK_Parsing.ipynb) | [04 — version C#](04_PCFG_CYK_Parsing-CSharp.ipynb)
+",,,,,,,,572cf63161e1434f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,nav39635fec,markdown,fr,040eec34bdad95d1,"**Navigation** : [<< Précédent — 02. Modèles de langue n-grammes](02_NGrammes_Modeles_De_Langue.ipynb) | [Index de la série](README.md) | **03 (ce notebook)** | [Suivant — 04. Grammaires PCFG et parsing CYK >>](04_PCFG_CYK_Parsing.ipynb) | [04 — version C#](04_PCFG_CYK_Parsing-CSharp.ipynb)
 ",,,,,,,,040eec34bdad95d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdown,fr,ba113d083fa1838e,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdown,fr,ba113d083fa1838e,"## Vérifiez votre compréhension
 
 1. Avant tout entraînement, le CRF from scratch est « prouvé avant d'être utilisé » : quelles sont les deux vérifications instrumentaires ?
 2. L'ablation de la section 8 localise le savoir : quelle famille de features domine sur ce split, et laquelle est légèrement nuisible ?
@@ -3763,16 +3763,16 @@ MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-verif-nlp-0,markdow
 
 </details>
 ",,,,,,,,ba113d083fa1838e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/03_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,62895e0bb03cd5f6,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/05_CRF_Etiquetage_Sequentiel.ipynb,fin-loin-nlp-1,markdown,fr,6cd8efa4c33f277b,"## Pour aller plus loin
 
 **Carnet suivant** : [04_PCFG_CYK_Parsing.ipynb](04_PCFG_CYK_Parsing.ipynb) — une autre prédiction structurée : la structure de sortie est un arbre, et la programmation dynamique (CYK) y joue le rôle de Viterbi.
 
 - **Lectures** : Lafferty, McCallum & Pereira 2001 (l'article fondateur) ; Sutton & McCallum 2012, *An Introduction to Conditional Random Fields* — la référence des équations des sections 3 et 4.
-- **Dans le dépôt** : [05-HMM-Viterbi.ipynb](05-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `03_Structured_Outputs`), descendantes directes de la contrainte de sortie.
-",,,,,,,,62895e0bb03cd5f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,630ab4d35ce87a91,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
+- **Dans le dépôt** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — le cousin génératif du CRF : même treillis, même Viterbi, paramétrisation estimée par comptage ; et les sorties structurées des LLM (série `GenAI`, `03_Structured_Outputs`), descendantes directes de la contrainte de sortie.
+",,,,,,,,6cd8efa4c33f277b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,13393e23,markdown,fr,a53e799a432614a5,"# Grammaires probabilistes et parsing CYK — de la CFG a la derivation la plus probable
 
-**Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](03_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](05-HMM-Viterbi.ipynb)
+**Navigation** : [<< Précédent — 03. CRF et étiquetage séquentiel](05_CRF_Etiquetage_Sequentiel.ipynb) | [Index de la série](README.md) | **04 (ce notebook)** | [Suivant — 05. HMM et Viterbi >>](03-HMM-Viterbi.ipynb)
 
 **Sommaire** : [1. CFG explicite](#1-une-grammaire-a-contexte-libre-explicite) · [2. Productions et CNF](#2-productions-completes-et-forme-normale-de-chomsky) · [3. Recognizer CYK](#3-le-recognizer-cyk-programmation-dynamique-en-table-triangulaire) · [4. PCFG et treebank](#4-la-pcfg-estimer-les-probabilites-sur-un-mini-treebank) · [5. Viterbi et inside](#5-viterbi-et-inside-la-meilleure-derivation-nest-pas-la-phrase) · [6. Ambiguïté mesuree](#6-ambiguïté-mesuree-compter-les-derivations-et-peser-les-lectures) · [7. Témoin NLTK](#7-témoin-nltk-verifier-notre-parseur-contre-la-reference) · [8. Exercices](#8-exercices) · [Conclusion](#à-retenir)
 
@@ -3807,7 +3807,7 @@ A la fin de ce notebook, vous saurez :
 ### Durée estimee : 55 minutes
 
 **Version jumelle** : [Python](04_PCFG_CYK_Parsing.ipynb). Avant Jupyter, installer CPython et NLTK et définir `PYTHONNET_PYDLL` vers la bibliothèque partagée ; `PYTHONHOME` et `PYTHONPATH` peuvent sélectionner l’environnement. Python.NET sert uniquement aux témoins NLTK.
-",,,,,,,,630ab4d35ce87a91,,,,,,,,,,,,,,,
+",,,,,,,,a53e799a432614a5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,904e9168,markdown,fr,11e1e96dcb833958,"## 1. Une grammaire a contexte libre explicite
 
 Une **CFG** est un quadruplet : non-terminaux `N` (`S`, `NP`, `VP`, `PP`, `Det`, `N`, `V`, `P`), terminaux `T` (les mots), un axiome `S`, et des **règles de production** `A -> alpha` ou `A` est un non-terminal et `alpha` une sequence de symboles. Le « contexte libre » signifie que la recriture d'un non-terminal ne depend **pas** de son entourage — c'est ce qui rend le parsing polynomial possible.
@@ -4241,13 +4241,13 @@ MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,fin-verif-nlp-0,markdown,
 
 </details>
 ",,,,,,,,2d78d676d28a7981,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,8a900f5014dc2832,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,429c9708983fd711,"## Pour aller plus loin
 
-**Carnet suivant** : [05-HMM-Viterbi.ipynb](05-HMM-Viterbi.ipynb) — la même programmation dynamique, des scores cette fois appris : le treillis de Viterbi y étiquette une séquence au lieu d'analyser un arbre.
+**Carnet suivant** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — la même programmation dynamique, des scores cette fois appris : le treillis de Viterbi y étiquette une séquence au lieu d'analyser un arbre.
 
 - **Lectures** : l'algorithme d'**Earley** (lève la contrainte CNF) ; Collins, « Head-Driven Statistical Models for Natural Language Parsing » (PCFG lexicalisée) ; Jurafsky & Martin, ch. « Constituency Parsing ».
 - **Dans le dépôt** : [01_TAL_Du_Mot_Aux_Dependances.ipynb](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'étage mots/dépendances que cette grammaire sous-tend ; la série `Search`, cœur de la programmation dynamique qui fait tourner CYK.
-",,,,,,,,8a900f5014dc2832,,,,,,,,,,,,,,,
+",,,,,,,,429c9708983fd711,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,8b2e0b6c,markdown,fr,43537d3b0fc61f36,"### Exercice 1 — Lisser les règles non observées
 
 Appliquez add-one à **toutes les 25 productions**, y compris les comptes nuls, puis calculez inside pour « une robot voit le ballon ». `une` est dans le lexique mais absente du treebank ; `zorglub` reste hors lexique et sa probabilité est nulle sans extension lexicale.",,,,,,,,43537d3b0fc61f36,,,,,,,,,,,,,,,
@@ -4345,14 +4345,14 @@ MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,fin-verif-nlp-0,markdown,fr,2d78
 
 </details>
 ",,,,,,,,2d78d676d28a7981,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,fin-loin-nlp-1,markdown,fr,8a900f5014dc2832,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,fin-loin-nlp-1,markdown,fr,429c9708983fd711,"## Pour aller plus loin
 
-**Carnet suivant** : [05-HMM-Viterbi.ipynb](05-HMM-Viterbi.ipynb) — la même programmation dynamique, des scores cette fois appris : le treillis de Viterbi y étiquette une séquence au lieu d'analyser un arbre.
+**Carnet suivant** : [03-HMM-Viterbi.ipynb](03-HMM-Viterbi.ipynb) — la même programmation dynamique, des scores cette fois appris : le treillis de Viterbi y étiquette une séquence au lieu d'analyser un arbre.
 
 - **Lectures** : l'algorithme d'**Earley** (lève la contrainte CNF) ; Collins, « Head-Driven Statistical Models for Natural Language Parsing » (PCFG lexicalisée) ; Jurafsky & Martin, ch. « Constituency Parsing ».
 - **Dans le dépôt** : [01_TAL_Du_Mot_Aux_Dependances.ipynb](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'étage mots/dépendances que cette grammaire sous-tend ; la série `Search`, cœur de la programmation dynamique qui fait tourner CYK.
-",,,,,,,,8a900f5014dc2832,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m001,markdown,fr,31ee6d30231bd101,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
+",,,,,,,,429c9708983fd711,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m001,markdown,fr,2f175a6d006f1eec,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
 
 **Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](04_PCFG_CYK_Parsing.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)
 
@@ -4364,12 +4364,12 @@ Le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) a modél
 
 **Approche** : tout est construit from scratch sur CPU — estimation MLE des transitions et émissions, lissage add-1, forward en log-espace, Viterbi avec backpointers. Chaque algorithme est ensuite confronté à un **témoin bibliothèque réellement exécuté** : `hmmlearn` recharge **les mêmes paramètres** et doit reproduire forward et Viterbi à l'identique ; `nltk` entraîne son propre HMM supervisé **sans lissage** — et son effondrement mesuré sur les mots inconnus justifie le nôtre.
 
-**Position dans la série** : le HMM est le modèle **génératif** de l'étiquetage séquentiel ; le [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb) en montrera le pendant **discriminatif** (CRF linéaire, Lafferty et al. 2001), qui apprend les mêmes transitions mais conditionnellement aux mots. Les deux notebooks partagent le même plan d'expérience : baseline token-wise, témoin bibliothèque, analyse d'erreurs.
-**Version jumelle** : [Python](05-HMM-Viterbi.ipynb).
+**Position dans la série** : le HMM est le modèle **génératif** de l'étiquetage séquentiel ; le [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb) en montrera le pendant **discriminatif** (CRF linéaire, Lafferty et al. 2001), qui apprend les mêmes transitions mais conditionnellement aux mots. Les deux notebooks partagent le même plan d'expérience : baseline token-wise, témoin bibliothèque, analyse d'erreurs.
+**Version jumelle** : [Python](03-HMM-Viterbi.ipynb).
 
 **Interopérabilité** : installer CPython, NumPy, hmmlearn et NLTK. Avant Jupyter, définir `PYTHONNET_PYDLL` vers la bibliothèque partagée Python et au besoin `PYTHONHOME` et `PYTHONPATH` pour sélectionner l’environnement. Python.NET ne sert qu’aux deux témoins ; les calculs principaux sont en C#.
-",,,,,,,,31ee6d30231bd101,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m002,markdown,fr,3603e574c0291665,"## Objectifs d'apprentissage
+",,,,,,,,2f175a6d006f1eec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m002,markdown,fr,3603e574c0291665,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
 
@@ -4385,14 +4385,14 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m002,markdown,fr,3603e574c0291
 - Avoir parcouru le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) (MLE, lissage, perplexité)
 
 ### Durée estimée : 55 minutes",,,,,,,,3603e574c0291665,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m003,markdown,fr,5de529bc4d39bb0d,"## 1. Le corpus — un mini-POS français synthétique
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m003,markdown,fr,e61793c2638c0eeb,"## 1. Le corpus — un mini-POS français synthétique
 
-Le corpus embarqué ci-dessous est **synthétique** : il a été **rédigé à la main pour ce notebook** (dépôt CoursIA, issue #17695), dans le prolongement du registre du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb).
+Le corpus embarqué ci-dessous est **synthétique** : il a été **rédigé à la main pour ce notebook** (dépôt CoursIA, issue #17695), dans le prolongement du registre du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb).
 
 > **Provenance et statut** — Corpus **synthétique, écrit pour ce notebook** ; il **n'est pas** un corpus de référence (ni Universal Dependencies, ni French Treebank) et ses statistiques n'ont valeur que pédagogique. Il est conçu pour exposer de façon auditable trois phénomènes : (a) des mots ambigus **NOM/VER** (*porte*, *voile*, *coupe*, *garde*, *avance*), (b) des clitiques **DET/PRON** (*le*, *la*, *les*), (c) une phrase-test où **les deux lectures d'un même mot cohabitent** (*le matelot voile la voile*). Licence : celle du dépôt.
 
-Le jeu d'étiquettes compte 8 catégories : `DET`, `NOM`, `VER`, `ADJ`, `PREP`, `PRON`, `ADV`, `PUNCT` — un POS simplifié, volontairement resserré pour que le treillis de la section 4 reste lisible cellule par cellule.",,,,,,,,5de529bc4d39bb0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c004,code,fr,4841cd85743af644,"// Environnement du carnet : Python.NET 3.1.0 épingle et boîte à outils SVG (barres groupées, échelles invariantes).
+Le jeu d'étiquettes compte 8 catégories : `DET`, `NOM`, `VER`, `ADJ`, `PREP`, `PRON`, `ADV`, `PUNCT` — un POS simplifié, volontairement resserré pour que le treillis de la section 4 reste lisible cellule par cellule.",,,,,,,,e61793c2638c0eeb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c004,code,fr,4841cd85743af644,"// Environnement du carnet : Python.NET 3.1.0 épingle et boîte à outils SVG (barres groupées, échelles invariantes).
 #r ""nuget: pythonnet, 3.1.0""
 using System;
 using System.Linq;
@@ -4433,10 +4433,10 @@ using(Py.GIL()) {
     Console.WriteLine($""Python {sys.version} | NumPy {np.__version__} | hmmlearn {hm.__version__} | NLTK {nltk.__version__}"");
 }
 ",,,,,,,,4841cd85743af644,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m005,markdown,fr,7968670f7a3504d7,"### Lecture — l'environnement réellement exécuté
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m005,markdown,fr,7968670f7a3504d7,"### Lecture — l'environnement réellement exécuté
 
 La cellule ci-dessus confirme les **versions effectives** de l'environnement d'exécution — elles sont la source de vérité pour ce notebook (aucune version n'est épinglée à la main dans la prose). Tout ce qui suit tourne sur CPU, sans hasard : **aucune graine n'est nécessaire**, l'estimation MLE et les deux algorithmes de programmation dynamique sont déterministes.",,,,,,,,7968670f7a3504d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c006,code,fr,5c2217cb39d71da4,"// Corpus POS français synthétique, rédigé pour ce carnet.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c006,code,fr,5c2217cb39d71da4,"// Corpus POS français synthétique, rédigé pour ce carnet.
 var corpus = new (string Word,string Tag)[][] {
     new (string Word,string Tag)[] { (""la"", ""DET""), (""porte"", ""NOM""), (""verte"", ""ADJ""), (""est"", ""VER""), (""fermée"", ""ADJ""), (""."", ""PUNCT"") },
     new (string Word,string Tag)[] { (""une"", ""DET""), (""voile"", ""NOM""), (""blanche"", ""ADJ""), (""glisse"", ""VER""), (""sur"", ""PREP""), (""la"", ""DET""), (""mer"", ""NOM""), (""."", ""PUNCT"") },
@@ -4482,10 +4482,10 @@ var corpus = new (string Word,string Tag)[][] {
     new (string Word,string Tag)[] { (""le"", ""DET""), (""concierge"", ""NOM""), (""ouvre"", ""VER""), (""la"", ""DET""), (""porte"", ""NOM""), (""verte"", ""ADJ""), (""."", ""PUNCT"") }
 };
 Console.WriteLine($""Corpus : {corpus.Length} phrases, {corpus.Sum(s=>s.Length)} tokens, {corpus.SelectMany(s=>s).Select(x=>x.Word).Distinct().Count()} types, {corpus.SelectMany(s=>s).Select(x=>x.Tag).Distinct().Count()} étiquettes"");",,,,,,,,5c2217cb39d71da4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m007,markdown,fr,76c5a292ac13d901,"### Lecture — le corpus synthétique en chiffres
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m007,markdown,fr,76c5a292ac13d901,"### Lecture — le corpus synthétique en chiffres
 
 **42 phrases, 250 tokens, 98 types, 8 étiquettes** (sortie ci-dessus) : c'est un corpus miniature délibéré — assez petit pour auditer chaque phrase, assez structuré pour que les comptages MLE portent. Les phrases sont organisées en quatre blocs visibles dans le code : contextes **NOM** des mots ambigus, contextes **VER**, phrases à **clitiques** (*il le garde* : `le` est alors pronom), et phrases de fond non ambiguës. Les dix dernières phrases constituent le **test** — choisies pour placer certains mots ambigus dans leur contexte **minoritaire** du train (*la voile*, *le garde*, *une avance*, *la coupe*, *la porte*, et *la* pronom : 7 des 22 occurrences d'ambigus y sont minoritaires, les autres restent en contexte majoritaire), et pour contenir des mots inconnus (*robe*, *matelot*, *vérité*…).",,,,,,,,76c5a292ac13d901,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c008,code,fr,7b57fb13d92989c3,"var train=corpus.Take(corpus.Length-10).ToArray(); var test=corpus.Skip(corpus.Length-10).ToArray();
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c008,code,fr,7b57fb13d92989c3,"var train=corpus.Take(corpus.Length-10).ToArray(); var test=corpus.Skip(corpus.Length-10).ToArray();
 string[] tags={""DET"",""NOM"",""VER"",""ADJ"",""PREP"",""PRON"",""ADV"",""PUNCT""};
 var tagIndex=tags.Select((x,i)=>(x,i)).ToDictionary(x=>x.x,x=>x.i); int K=tags.Length;
 var trainWords=train.SelectMany(x=>x).Select(x=>x.Word).ToHashSet();
@@ -4497,10 +4497,10 @@ Console.WriteLine($""Mots ambigus ({ambiguous.Length}) : {string.Join("", "",amb
 Console.WriteLine($""Inconnus du train ({unknown.Length}) : {string.Join("", "",unknown)}"");
 Console.WriteLine(""Distribution TRAIN : ""+string.Join("", "",tags.Select((t,i)=>$""{t}={dist[i]}"")));
 Bars(""Distribution des étiquettes du train"", ""occurrences"",tags,new[]{dist},new[]{""Train""},new[]{""#1f77b4""},Math.Ceiling(dist.Max()/10)*10);",,,,,,,,7b57fb13d92989c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m009,markdown,fr,442c74126f240d33,"### Lecture — ambiguïté et inconnus, les deux ennemis mesurés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m009,markdown,fr,442c74126f240d33,"### Lecture — ambiguïté et inconnus, les deux ennemis mesurés
 
 La sortie ci-dessus liste **8 mots ambigus** : les cinq NOM/VER (*avance, coupe, garde, porte, voile*) et les trois clitiques DET/PRON (*la, le, les*). Elle liste aussi **8 types inconnus** du train présents dans le test — c'est le second problème : un MLE brut donnerait `P(w|t) = 0` pour chacun, donc une vraisemblance nulle sur huit des dix phrases de test. Ces deux listes pilotent tout le notebook : l'ambiguïté justifie Viterbi (sections 4–5), les inconnus justifient le lissage (section 2) et expliquent l'effondrement du témoin NLTK (section 8). La distribution du train — `DET` et `NOM` largement en tête — est visible sur la figure : c'est un français de phrases simples, avec un verbe par phrase.",,,,,,,,442c74126f240d33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m010,markdown,fr,0c38e716a67b1c1b,"## 2. Le HMM — deux distributions et une hypothèse markovienne
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m010,markdown,fr,0c38e716a67b1c1b,"## 2. Le HMM — deux distributions et une hypothèse markovienne
 
 Un HMM d'étiquetage suppose que la phrase annotée $(w_1, \dots, w_T, t_1, \dots, t_T)$ est générée ainsi :
 
@@ -4513,7 +4513,7 @@ où — avec $K = 8$ états et un vocabulaire $V$ :
 - $B \in \mathbb{R}^{K \times V}$ est la matrice d'**émissions** $P(w_i \mid t_i)$ — chaque état tire son mot.
 
 Sur un corpus annoté, l'estimation par maximum de vraisemblance est un simple **comptage** : chaque occurrence de bigramme d'étiquettes incrémente $A$, chaque paire (étiquette, mot) incrémente $B$. Le piège est elsewhere : les zéros. Une transition jamais vue, un mot jamais émis par une étiquette, un mot **inconnu** du train — chacun vaut $\log 0 = -\infty$ et tue la suite. Nous appliquons le lissage **add-1** (Laplace) des deux côtés, avec un symbole d'inconnu `<UNK>` ajouté au vocabulaire — exactement le remède du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb), transposé aux étiquettes.",,,,,,,,0c38e716a67b1c1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c011,code,fr,e541a4b7dd70cdeb,"var vocab=trainWords.OrderBy(x=>x,StringComparer.Ordinal).Concat(new[]{""<UNK>""}).ToArray();
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c011,code,fr,e541a4b7dd70cdeb,"var vocab=trainWords.OrderBy(x=>x,StringComparer.Ordinal).Concat(new[]{""<UNK>""}).ToArray();
 var wordIndex=vocab.Select((x,i)=>(x,i)).ToDictionary(x=>x.x,x=>x.i); int V=vocab.Length;
 int Wi(string w) => wordIndex.GetValueOrDefault(w,wordIndex[""<UNK>""]);
 var pi=Enumerable.Repeat(1.0,K).ToArray(); var A=new double[K,K]; var B=new double[K,V];
@@ -4525,18 +4525,18 @@ for(int i=0;i<K;i++) { for(int j=0;j<K;j++) logA[i,j]=Math.Log(A[i,j]); for(int 
 if(Math.Abs(pi.Sum()-1)>1e-12 || Enumerable.Range(0,K).Any(i=>Math.Abs(Enumerable.Range(0,K).Sum(j=>A[i,j])-1)>1e-12 || Math.Abs(Enumerable.Range(0,V).Sum(j=>B[i,j])-1)>1e-12)) throw new Exception(""Normalisation HMM incorrecte"");
 Console.WriteLine($""Paramètres pi ({K}), A ({K}x{K}), B ({K}x{V}, dont UNK)"");
 Console.WriteLine($""P(NOM|DET)={A[tagIndex[""DET""],tagIndex[""NOM""]]:F3} ; P(VER|PRON)={A[tagIndex[""PRON""],tagIndex[""VER""]]:F3} ; P(UNK|ADV)={B[tagIndex[""ADV""],Wi(""<UNK>"")]:F4}"");",,,,,,,,e541a4b7dd70cdeb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m012,markdown,fr,ebf8f80d278d2f28,"### Lecture — trois tables, et un effet de bord du lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m012,markdown,fr,ebf8f80d278d2f28,"### Lecture — trois tables, et un effet de bord du lissage
 
 Les transitions racontent la grammaire du corpus : `P(NOM | DET)` et `P(VER | PRON)` (sortie ci-dessus) sont les deux colonnes qui feront tout le travail de la section 5 — un déterminant appelle un nom, un pronom appelle un verbe. L'effet de bord visible sur la troisième ligne est un **piège classique du add-1** : l'étiquette la plus rare (`ADV` ici) reçoit la probabilité d'inconnu **la plus élevée**, puisque le lissage répartit la masse $\alpha$ sur un dénominateur plus petit. Conséquence mesurée en section 9 : un mot inconnu **verbal** (*tourne*) sera d'abord attiré par `ADV` au niveau des émissions — le décodage de séquence le classe pourtant `PUNCT` au lieu de `VER`, comme le montre l'analyse d'erreurs en section 9.",,,,,,,,ebf8f80d278d2f28,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c013,code,fr,31496fa787950ea0,"string[] ambigusNV={""porte"",""voile"",""coupe"",""garde"",""avance""};
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c013,code,fr,31496fa787950ea0,"string[] ambigusNV={""porte"",""voile"",""coupe"",""garde"",""avance""};
 var pn=ambigusNV.Select(w=>B[tagIndex[""NOM""],Wi(w)]).ToArray(); var pv=ambigusNV.Select(w=>B[tagIndex[""VER""],Wi(w)]).ToArray();
 for(int i=0;i<ambigusNV.Length;i++) Console.WriteLine($""{ambigusNV[i],-8} P(w|NOM)={pn[i]:F4} P(w|VER)={pv[i]:F4} rapport={pv[i]/pn[i]:F2}"");
 foreach(string w in new[]{""le"",""la"",""les""}) Console.WriteLine($""{w,-8} P(w|DET)={B[tagIndex[""DET""],Wi(w)]:F4} P(w|PRON)={B[tagIndex[""PRON""],Wi(w)]:F4}"");
 Bars(""Émissions des cinq mots ambigus"", ""P(mot|tag)"",ambigusNV,new[]{pn,pv},new[]{""P(mot|NOM)"",""P(mot|VER)""},new[]{""#1f77b4"",""#d62728""},Math.Ceiling(Math.Max(pn.Max(),pv.Max())*100)/100);",,,,,,,,31496fa787950ea0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m014,markdown,fr,1720dabb2941f4da,"### Lecture — les émissions ordonnent, mais ne décident pas
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m014,markdown,fr,1720dabb2941f4da,"### Lecture — les émissions ordonnent, mais ne décident pas
 
 Pour chacun des cinq mots, l'émission **verbale** domine la nominale dans le train (rapports supérieurs à 1 dans la sortie) : *porte* apparaît plus souvent comme verbe. Un décideur qui ne regarde que `P(w|t)` — qui coïncide ici avec le tag majoritaire pour ces mots — choisit ici **VER**, et se trompera sur *la porte verte*. La figure montre l'écart : réel, mais **modeste** (l'émission nominale reste du même ordre de grandeur). C'est précisément cette marge étroite qui rend le renversement par contexte possible : une transition `DET → NOM` massive suffit à la faire basculer. Les clitiques sont dans le même cas, `P(la|DET)` dominant `P(la|PRON)` — la section 5 montrera le cas *il la garde*, où les deux ambiguïtés se superposent.",,,,,,,,1720dabb2941f4da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m015,markdown,fr,833b065fecbc46f1,"## 3. Forward — la vraisemblance P(W) en log-espace
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m015,markdown,fr,5310f72c06f50c6a,"## 3. Forward — la vraisemblance P(W) en log-espace
 
 Avant de décoder, mesurons : quelle probabilité le modèle accorde-t-il à une **phrase** ? L'algorithme forward calcule
 
@@ -4546,8 +4546,8 @@ la somme sur **tous les chemins d'étiquettes** possibles — à distinguer soig
 
 $$\alpha_1(k) = \log\pi_k + \log B_k(w_1), \qquad \alpha_i(k) = \log \sum_j e^{\,\alpha_{i-1}(j) + \log A_{jk}} + \log B_k(w_i),$$
 
-réalisée avec `LogSumExp` — le compagnon exact de la somme en log-espace. La table $\alpha$ cumule des **sommes partielles** : à ne pas confondre avec la table $\delta$ du **max** que Viterbi remplira sur le même treillis (section 4). C'est la même table triangulaire que la log-partition du CRF du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb), et la même famille que la vraisemblance n-gramme du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) — mais marginalisée sur des états **cachés** au lieu d'être conditionnée aux mots observés.",,,,,,,,833b065fecbc46f1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c016,code,fr,30fb5090179a60c3,"double LogSumExp(IEnumerable<double> values) { var a=values.ToArray(); if(a.Length==0) return double.NegativeInfinity; double m=a.Max(); return double.IsNegativeInfinity(m)?m:m+Math.Log(a.Sum(x=>Math.Exp(x-m))); }
+réalisée avec `LogSumExp` — le compagnon exact de la somme en log-espace. La table $\alpha$ cumule des **sommes partielles** : à ne pas confondre avec la table $\delta$ du **max** que Viterbi remplira sur le même treillis (section 4). C'est la même table triangulaire que la log-partition du CRF du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb), et la même famille que la vraisemblance n-gramme du [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb) — mais marginalisée sur des états **cachés** au lieu d'être conditionnée aux mots observés.",,,,,,,,5310f72c06f50c6a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c016,code,fr,30fb5090179a60c3,"double LogSumExp(IEnumerable<double> values) { var a=values.ToArray(); if(a.Length==0) return double.NegativeInfinity; double m=a.Max(); return double.IsNegativeInfinity(m)?m:m+Math.Log(a.Sum(x=>Math.Exp(x-m))); }
 double Forward(int[] words,double[] lp,double[,] la,double[,] lb) {
     if(words.Length==0) return 0.0; int k=lp.Length; var prev=Enumerable.Range(0,k).Select(i=>lp[i]+lb[i,words[0]]).ToArray();
     for(int t=1;t<words.Length;t++) { int tt=t; var next=new double[k]; for(int j=0;j<k;j++) { int jj=j; next[j]=LogSumExp(Enumerable.Range(0,k).Select(i=>prev[i]+la[i,jj]))+lb[j,words[tt]]; } prev=next; }
@@ -4557,17 +4557,17 @@ double ForwardWords(string[] ws) => Forward(ws.Select(Wi).ToArray(),logPi,logA,l
 if(!double.IsNegativeInfinity(LogSumExp(new[]{double.NegativeInfinity,double.NegativeInfinity})) || ForwardWords(Array.Empty<string>())!=0) throw new Exception(""Contrats somme vide / séquence vide"");
 for(int i=0;i<test.Length;i++) { var words=test[i].Select(x=>x.Word).ToArray(); Console.WriteLine($""test[{i}] {string.Join("" "",words),-40} logP={ForwardWords(words):F3}""); }
 Console.WriteLine(""Séquence vide : log P=0 ; logsumexp de valeurs toutes -inf : -inf"");",,,,,,,,30fb5090179a60c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m017,markdown,fr,e7126f178ee183c3,"### Lecture — des vraisemblances finies, grâce au lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m017,markdown,fr,e7126f178ee183c3,"### Lecture — des vraisemblances finies, grâce au lissage
 
 Chaque phrase du test reçoit une vraisemblance **finie** (aucun `-inf` dans la sortie) : c'est le lissage add-1 en acte — sans lui, chaque phrase contenant un inconnu vaudrait $\log 0$. Les phrases courtes et attendues (*il la garde*.) sont mieux loties que les longues avec inconnus (*le concierge ouvre la porte verte*.) : chaque token ajoute un facteur de probabilité < 1. Cette quantité servira de **jauge** au témoin `hmmlearn` (section 7) : sa méthode `score` doit reproduire ces valeurs à la précision machine.",,,,,,,,e7126f178ee183c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m018,markdown,fr,4b0214b7ed4da7a2,"## 4. Viterbi et backpointers — le chemin le plus probable
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m018,markdown,fr,4b0214b7ed4da7a2,"## 4. Viterbi et backpointers — le chemin le plus probable
 
 Décoder, c'est passer de la **somme** au **max** : quel chemin d'étiquettes $T^*$ maximise $P(T \mid W)$ ?
 
 $$\delta_i(k) = \max_j \big[\, \delta_{i-1}(j) + \log A_{jk} \,\big] + \log B_k(w_i), \qquad \mathrm{bp}_i(k) = \arg\max_j \big[\, \delta_{i-1}(j) + \log A_{jk} \,\big].$$
 
 La table $\delta$ se remplit comme la table $\alpha$ du forward, sur le même treillis ; la différence est le `max` au lieu de la somme, et le **backpointer** $\mathrm{bp}$ qui mémorise, pour chaque état au temps $i$, l'état prédécesseur gagnant. Le chemin se reconstruit **à l'envers** : état final $= \arg\max_k \delta_T(k)$, puis on suit les backpointers jusqu'au début. Coût : $O(T \cdot K^2)$ — le même treillis que forward, 8 états, une dizaine de positions : tout tient dans une figure.",,,,,,,,4b0214b7ed4da7a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c019,code,fr,6f2493916c15b149,"(int[],double[,],int[]) Viterbi(int[] words,double[] lp,double[,] la,double[,] lb) {
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c019,code,fr,6f2493916c15b149,"(int[],double[,],int[]) Viterbi(int[] words,double[] lp,double[,] la,double[,] lb) {
     int n=words.Length,k=lp.Length; if(n==0) return (Array.Empty<int>(),new double[0,k],Array.Empty<int>());
     var d=new double[n,k]; var back=new int[n*k]; for(int j=0;j<k;j++) d[0,j]=lp[j]+lb[j,words[0]];
     for(int t=1;t<n;t++) for(int j=0;j<k;j++) { int best=0; for(int i=1;i<k;i++) if(d[t-1,i]+la[i,j]>d[t-1,best]+la[best,j]) best=i; back[t*k+j]=best; d[t,j]=d[t-1,best]+la[best,j]+lb[j,words[t]]; }
@@ -4586,10 +4586,10 @@ int correct=0,total=0; foreach(var sent in test) { var path=Decode(sent.Select(x
 Console.WriteLine($""Oracle 4 chemins : log somme={Math.Log(probs.Sum()):F12}, chemin={string.Join("","",oPath)} ; meilleur préfixe = 0"");
 Console.WriteLine($""Viterbi TEST : {correct}/{total} = {(double)correct/total:F3}"");
 foreach(int n in new[]{1,8}) { var sent=test[n]; var (path,d,_)=Decode(sent.Select(x=>x.Word).ToArray()); Console.WriteLine($""test[{n}] : {string.Join("" "",sent.Select(x=>x.Word))}\n or : {string.Join("" "",sent.Select(x=>x.Tag))}\n Viterbi : {string.Join("" "",path.Select(x=>tags[x]))} | logP chemin {d[sent.Length-1,path[^1]]:F3}""); }",,,,,,,,6f2493916c15b149,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m020,markdown,fr,4bb57e79d52c41a4,"### Lecture — le double sens résolu dans la même phrase
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m020,markdown,fr,4bb57e79d52c41a4,"### Lecture — le double sens résolu dans la même phrase
 
 Sur la phrase à double lecture *le matelot voile la voile*., Viterbi rend `DET NOM VER DET NOM` : le **premier** *voile* (après un syntagme nominal sujet) est décodé verbe, le **second** (après le déterminant *la*) est décodé nom — exactement l'or. Aucun décideur token par token ne peut produire ce couple, puisqu'il voit deux fois le même mot et doit répondre deux étiquettes différentes : la décision vient de la **position dans la chaîne**, portée par les transitions. Le score agrégé du test est prometteur ; il sera comparé honnêtement aux baselines en section 6 et aux témoins en sections 7–8. La valeur `logP chemin` est le **max** de Viterbi — strictement inférieure au `log P(W)` de la section 3, qui somme les chemins : leur différence est le log du rapport entre la somme totale et la masse du meilleur chemin.",,,,,,,,4bb57e79d52c41a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c021,code,fr,295fac747d595507,"var ws=test[8].Select(x=>x.Word).ToArray(); var (chemin,dlt,bp)=Decode(ws);
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c021,code,fr,295fac747d595507,"var ws=test[8].Select(x=>x.Word).ToArray(); var (chemin,dlt,bp)=Decode(ws);
 Console.WriteLine($""Phrase : {string.Join("" "",ws)} ; Viterbi : {string.Join("" "",chemin.Select(i=>tags[i]))}"");
 for(int t=0;t<ws.Length;t++) { int tt=t; var best=Enumerable.Range(0,K).OrderByDescending(i=>dlt[tt,i]).Take(2); Console.WriteLine($""{ws[t],-9} ""+string.Join("" | "",best.Select(i=>$""{tags[i]} {dlt[tt,i]:F2} <- {(tt==0?""—"":tags[bp[tt*K+i]])}""))); }
 var fig=new StringBuilder(StartSvg(""Treillis Viterbi : écart au meilleur état par position""));
@@ -4602,10 +4602,10 @@ for(int t=0;t<ws.Length;t++) { double max=Enumerable.Range(0,K).Max(i=>dlt[t,i])
 for(int k=0;k<K;k++) fig.Append(Text(x0-10,y0+(k+.65)*ch,tags[k],""end""));
 for(int j=0;j<6;j++) { int shade=240-185*j/5; fig.Append($""<rect x='{F(590+j*20)}' y='110' width='20' height='18' fill='#{shade:X2}{shade:X2}FF'/>""); }
 fig.Append(Text(590,150,""0"", ""start"")); fig.Append(Text(710,150,F(minDelta),""end"")); fig.Append(Text(650,175,""écart log-score"")); fig.Append(Text(650,215,""cercle : chemin"")); fig.Append(""</svg>""); display(new PlotSvg(fig.ToString()));",,,,,,,,295fac747d595507,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m022,markdown,fr,f7cc665e1f82c741,"### Lecture — lire le treillis et ses backpointers
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m022,markdown,fr,f7cc665e1f82c741,"### Lecture — lire le treillis et ses backpointers
 
 Le tableau texte donne, position par position, les deux états dominants et leur **prédécesseur gagnant** : on y lit la competition `NOM` contre `VER` aux positions de *voile*, et le détachement progressif du chemin optimal. La figure rend le même treillis visible : l'échelle est **l'écart au meilleur état de chaque position** (le maximum des $\delta$ de chaque colonne étant non croissant), et les cercles blancs tracent le chemin de Viterbi reconstruit par les backpointers. Le chemin global reconstruit peut passer par un état qui n’est pas le maximum local de sa colonne ; les backpointers relient les choix compatibles. Les positions ambiguës se reconnaissent à leurs scores proches.",,,,,,,,f7cc665e1f82c741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m023,markdown,fr,4ffc8346bd03a583,"## 5. Le cas non dégénéré — là où le contexte renverse la décision
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m023,markdown,fr,4ffc8346bd03a583,"## 5. Le cas non dégénéré — là où le contexte renverse la décision
 
 Toute la démonstration tient dans deux phrases minimales :
 
@@ -4615,18 +4615,18 @@ Toute la démonstration tient dans deux phrases minimales :
 | *elle porte une robe* | `porte` → VER | `porte` → **VER** (car `PRON → VER`) |
 
 Le **même mot**, deux sorties différentes — pilotées par l'état précédent. Ce n'est pas un cas dégénéré fabriqué pour la cause : les paires minimales sont dans le test, et la mesure ci-dessous énumère **tous** les tokens où l'argmax des émissions seules et le décodage Viterbi divergent, avec le contexte autour, l'étiquette d'or, et le verdict.",,,,,,,,4ffc8346bd03a583,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c024,code,fr,793fa9f1c320afef,"string[] Emissions(string[] words) => words.Select(w=>tags[Enumerable.Range(0,K).OrderByDescending(i=>B[i,Wi(w)]).First()]).ToArray();
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c024,code,fr,793fa9f1c320afef,"string[] Emissions(string[] words) => words.Select(w=>tags[Enumerable.Range(0,K).OrderByDescending(i=>B[i,Wi(w)]).First()]).ToArray();
 int flips=0,versOr=0;
 for(int s=0;s<test.Length;s++) { var sent=test[s]; var w=sent.Select(x=>x.Word).ToArray(); var em=Emissions(w); var path=Decode(w).Item1;
  for(int j=0;j<w.Length;j++) if(em[j]!=tags[path[j]]) { flips++; bool bon=tags[path[j]]==sent[j].Tag; if(bon) versOr++; Console.WriteLine($""test[{s}] {w[j],-10} émission={em[j],-5} Viterbi={tags[path[j]],-5} or={sent[j].Tag,-5} {(bon?""CORRIGÉ"":""PERDU"")} [{string.Join("" "",w.Skip(Math.Max(0,j-1)).Take(3))}]""); } }
 Console.WriteLine($""Total : {flips} renversements, dont {versOr} vers l'or"");",,,,,,,,793fa9f1c320afef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m025,markdown,fr,55ba47b98c16a49f,"### Lecture — le contexte change réellement la décision, et souvent pour le mieux
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m025,markdown,fr,55ba47b98c16a49f,"### Lecture — le contexte change réellement la décision, et souvent pour le mieux
 
 La sortie énumère **tous** les renversements — chacun est un token où la **même** information locale (l'émission) existe, mais où la chaîne de transitions impose un autre état. Les inconnus dominent la liste (*robe*, *matelot*, *vérité*…) : l'émission d'un inconnu est quasi uniforme, donc **inutilisable seule** — c'est le contexte (`une _`, `le _`) qui les résout, presque toujours vers l'or (`CORRIGÉ`). Les mots ambigus y figurent aussi : *la voile rouge*, *le garde ferme*, *la coupe brille*, *une avance rapide*, le second *voile* du *matelot*, et *la porte verte* — **six** renversements VER→NOM, tous vers l'or, exactement là où l'émission se trompait. Le verdict `PERDU` signifie que le nouvel état est faux, sans nécessairement dire que l’ancien était correct. La colonne montre aussi ces erreurs : le renversement est une **règle de décision globale**, pas une garantie locale — le cas *il la garde* (section 9) y perd. Le bilan net se mesure en section 6.",,,,,,,,55ba47b98c16a49f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m026,markdown,fr,ac57af984d744bb7,"## 6. La baseline indépendante par token — le plancher à battre
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m026,markdown,fr,cd34cfc8c2c38adb,"## 6. La baseline indépendante par token — le plancher à battre
 
-La baseline décide chaque token **indépendamment** de ses voisins : pour un mot vu au train, l'étiquette **majoritaire** de ses occurrences ; pour un inconnu, l'étiquette majoritaire **globale**. C'est le « tag le plus fréquent » des manuels — le même plancher que la baseline token-wise du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb). Trois systèmes montent sur le banc : la baseline, les émissions seules du HMM (section 5), et le Viterbi complet.",,,,,,,,ac57af984d744bb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c027,code,fr,3a227c8466742c0e,"var countsByWord=train.SelectMany(s=>s).GroupBy(x=>x.Word).ToDictionary(g=>g.Key,g=>g.GroupBy(x=>x.Tag).OrderByDescending(h=>h.Count()).First().Key);
+La baseline décide chaque token **indépendamment** de ses voisins : pour un mot vu au train, l'étiquette **majoritaire** de ses occurrences ; pour un inconnu, l'étiquette majoritaire **globale**. C'est le « tag le plus fréquent » des manuels — le même plancher que la baseline token-wise du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb). Trois systèmes montent sur le banc : la baseline, les émissions seules du HMM (section 5), et le Viterbi complet.",,,,,,,,cd34cfc8c2c38adb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c027,code,fr,3a227c8466742c0e,"var countsByWord=train.SelectMany(s=>s).GroupBy(x=>x.Word).ToDictionary(g=>g.Key,g=>g.GroupBy(x=>x.Tag).OrderByDescending(h=>h.Count()).First().Key);
 string global=train.SelectMany(s=>s).GroupBy(x=>x.Tag).OrderByDescending(g=>g.Count()).First().Key;
 string[] Baseline(string[] words) => words.Select(w=>countsByWord.GetValueOrDefault(w,global)).ToArray();
 int CountCorrect(Func<string[],string[]> fn) => test.Sum(s=>{ var pred=fn(s.Select(x=>x.Word).ToArray()); return pred.Where((x,i)=>x==s[i].Tag).Count(); });
@@ -4636,15 +4636,15 @@ foreach(var sent in test) { var words=sent.Select(x=>x.Word).ToArray(); var a=Ba
 Console.WriteLine($""Désaccords baseline / émissions : {differences}/{totalTest} tokens"");
 string[] names={""Majorité/mot"",""Émissions"",""Viterbi""}; for(int i=0;i<3;i++) Console.WriteLine($""{names[i],-15} {counts[i]}/{totalTest} = {(double)counts[i]/totalTest:F3}"");
 Bars(""Trois règles de décision sur le test"",""accuracy"",names,new[]{counts.Select(x=>(double)x/totalTest).ToArray()},new[]{""Accuracy par token""},new[]{""#2ca02c""},1);",,,,,,,,3a227c8466742c0e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m028,markdown,fr,e086efbf823e9157,"### Lecture — trois niveaux mesurés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m028,markdown,fr,e086efbf823e9157,"### Lecture — trois niveaux mesurés
 
 La baseline et les émissions seules obtiennent chacune **38/53**, mais leurs prédictions ne sont pas identiques : elles divergent sur les huit inconnus, pour lesquels le repli majoritaire donne `DET` et l'émission lissée favorise `ADV`. Ces deux choix sont faux sur les huit tokens, d'où le même compte. En général l'argmax de $P(w|t)$ et le tag majoritaire d'un mot diffèrent aussi sur des mots connus, car l'émission est normalisée par les effectifs de chaque étiquette.
 
 Le Viterbi complet atteint **47/53**, soit environ **17 points** de plus sur ce test. C'est une mesure sur ce corpus, pas une garantie générale. Le triptyque baseline / émissions / séquence permet de lire ce que les transitions changent avant de comparer les témoins.",,,,,,,,e086efbf823e9157,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m029,markdown,fr,ac93672c31c15334,"## 7. Témoin bibliothèque I — hmmlearn, les mêmes paramètres rechargés
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m029,markdown,fr,ac93672c31c15334,"## 7. Témoin bibliothèque I — hmmlearn, les mêmes paramètres rechargés
 
 Premier témoin : le paquet `hmmlearn` fournit `CategoricalHMM`, un HMM à émissions catégorielles. Nous l'alimentons avec **nos** paramètres estimés ($\pi$, $A$, $B$ telles quelles) — il n'apprend rien. Ses deux méthodes clés implémentent **indépendamment** nos deux algorithmes : `score` (forward : $\log P(W)$, la somme des chemins) et `predict` (Viterbi : le chemin optimal). La concordance attendue est **exacte** — même modèle, mêmes calculs, autre code : c'est un étalonnage d'implémentation, pas de modélisation.",,,,,,,,ac93672c31c15334,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c030,code,fr,9f3342982042f606,"using(Py.GIL()) {
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c030,code,fr,9f3342982042f606,"using(Py.GIL()) {
  dynamic np=Py.Import(""numpy""); dynamic hmm=Py.Import(""hmmlearn.hmm"");
  PyList Row(IEnumerable<double> xs) { var r=new PyList(); foreach(double x in xs) { using var v=new PyFloat(x); r.Append(v); } return r; }
  PyList Matrix(double[,] m) { var r=new PyList(); for(int i=0;i<m.GetLength(0);i++) { using var row=Row(Enumerable.Range(0,m.GetLength(1)).Select(j=>m[i,j])); r.Append(row); } return r; }
@@ -4656,10 +4656,10 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c030,code,fr,9f3342982042f606,
   maxDiff=Math.Max(maxDiff,Math.Abs(score-ForwardWords(words))); mismatch+=decoded.Where((v,i)=>v!=Decode(words).Item1[i]).Count(); }
  Console.WriteLine($""Témoin hmmlearn : écart max forward {maxDiff:E3} ; désaccords de chemin {mismatch}"");
 }",,,,,,,,9f3342982042f606,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m031,markdown,fr,2f62b34159628d19,"### Lecture — concordance numérique et de chemin avec le témoin
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m031,markdown,fr,2f62b34159628d19,"### Lecture — concordance numérique et de chemin avec le témoin
 
 Sur cette exécution, l'écart maximal affiché entre le `score` de hmmlearn et notre forward est **0** en double précision ; `predict` et Viterbi ne divergent sur aucun des 53 tokens du test. Le témoin a reçu les mêmes paramètres $\pi$, $A$ et $B$, sans réapprentissage. C'est un contrôle croisé sur ces dix phrases, pas une démonstration de correction pour toute entrée.",,,,,,,,2f62b34159628d19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m032,markdown,fr,787cabd2ffdf53cb,"## Exercice 1 — backward et décodage marginal (MPM)
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m032,markdown,fr,787cabd2ffdf53cb,"## Exercice 1 — backward et décodage marginal (MPM)
 
 Viterbi maximise la probabilité du **chemin entier** ; rien ne garantit que chaque position, prise isolément, y soit la plus probable. Le décodage **marginal** (maximum *a posteriori* par position) choisit à chaque position $i$ l'état $\arg\max_k P(t_i = k \mid W)$ — le chemin qui **minimise le nombre d'erreurs attendu par token**, au prix de possibles suites localement improbables.
 
@@ -4671,7 +4671,7 @@ Viterbi maximise la probabilité du **chemin entier** ; rien ne garantit que cha
 - **Étape 3** — $\log P(t_i = k \mid W) = \alpha_i(k) + \beta_i(k) - \log P(W)$, puis `argmax` par position — où $\alpha_i(k)$ est la **somme** forward, et non le max de Viterbi $\delta_i(k)$ : confondre les deux tables fausserait les postérieures, et c'est précisément ce que cet exercice apprend à distinguer.
 
 > **Indice** : `LogSumExp` sert exactement comme dans `ForwardWords` ; et `log P(W)` est déjà la valeur retournée par `ForwardWords`.",,,,,,,,787cabd2ffdf53cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c033,code,fr,208407e6fec6dbb7,"// Exercice 1 : table forward complète, backward et décodage marginal.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c033,code,fr,208407e6fec6dbb7,"// Exercice 1 : table forward complète, backward et décodage marginal.
 double[,] ForwardTable(string[] words) { /* TODO : somme des chemins vers chaque état. */ return null; }
 double[,] Backward(string[] words) { /* TODO : somme des suffixes depuis chaque état. */ return null; }
 int[] DecodeMpm(string[] words) { /* TODO : combiner alpha et beta, puis argmax. */ return null; }
@@ -4702,10 +4702,10 @@ bool ValiderMpm(string[] words) {
 var ex1=DecodeMpm(new[]{""la"",""porte""});
 if(ex1==null) Console.WriteLine(""Exercice 1 à compléter"");
 else Console.WriteLine(ValiderMpm(new[]{""la"",""porte""}) && ValiderMpm(new[]{""il"",""la"",""garde""}) ? ""Fixtures alpha, beta et MPM validées par énumération"" : ""Réponse incorrecte"");",,,,,,,,208407e6fec6dbb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m034,markdown,fr,5f7dab12aa4f8031,"## 8. Témoin bibliothèque II — nltk, un pipeline complet sans lissage
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m034,markdown,fr,5f7dab12aa4f8031,"## 8. Témoin bibliothèque II — nltk, un pipeline complet sans lissage
 
 Second témoin : `nltk.tag.hmm.HiddenMarkovModelTrainer` entraîne **de bout en bout** un HMM supervisé sur notre train — estimation **et** décodage lui appartiennent. À la différence de notre estimation, celle de NLTK est un MLE **sans lissage** : le moindre mot absent du train rend son émission nulle dans chaque état, et le chemin qui le traverse disparaît. Notre test contient 8 types inconnus (section 1) : la prédiction est mesurable, pas devinée. Note d'exécution : NLTK convertit ses log-probabilités nulles ($-\infty$) en cast `float32` interne, ce qui déclenche des `RuntimeWarning: overflow encountered in cast` — bénins pour le chemin retourné, ignorés ci-dessous pour la lisibilité.",,,,,,,,5f7dab12aa4f8031,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c035,code,fr,927eadfa57c121f8,"using(Py.GIL()) {
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c035,code,fr,927eadfa57c121f8,"using(Py.GIL()) {
  dynamic nh=Py.Import(""nltk.tag.hmm""); dynamic warnings=Py.Import(""warnings""); dynamic builtins=Py.Import(""builtins"");
  using var training=new PyList();
  foreach(var sent in train) { using var row=new PyList(); foreach(var (word,tag) in sent) { using var w=new PyString(word); using var t=new PyString(tag); using var pair=new PyTuple(new PyObject[]{w,t}); row.Append(pair); } training.Append(row); }
@@ -4723,12 +4723,12 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c035,code,fr,927eadfa57c121f8,
 var oovSentences=test.Select((s,i)=>(s,i)).Where(x=>x.s.Any(t=>!trainWords.Contains(t.Word))).ToArray();
 foreach(var x in oovSentences) Console.WriteLine($""test[{x.i}] {string.Join("" "",x.s.Select(t=>t.Word))} : inconnus {string.Join("", "",x.s.Select(t=>t.Word).Where(w=>!trainWords.Contains(w)))}"");
 Console.WriteLine($""MLE non lissé : {oovSentences.Length}/{test.Length} phrases contiennent un inconnu"");",,,,,,,,927eadfa57c121f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m036,markdown,fr,4179184c548b3d75,"### Lecture — l'effondrement du non-lissage, et ses limites d'interprétation
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m036,markdown,fr,4179184c548b3d75,"### Lecture — l'effondrement du non-lissage, et ses limites d'interprétation
 
 Là où notre HMM lissé décode proprement, le pipeline NLTK **sans lissage** s'effondre : accuracy moitié moindre, accord partiel avec nos chemins. Le contrôle ci-dessus ancre le mécanisme sur **notre propre pipeline** : huit des dix phrases du test contiennent un type inconnu, et en MLE pur chacune a une vraisemblance strictement nulle — c'est le $\log 0$ de la section 2 à l'œuvre.
 
 Nuance d'honnêteté : ce contraste est **illustratif**, pas une isolation causale stricte. Le score exact de NLTK dépend aussi de sa convention de repli sur les chemins de vraisemblance nulle (des suites guidées par les seuls tokens connus, différentes des nôtres) ; ce que le contraste isole, c'est la **cause dominante commune** — l'absence de lissage. Ce témoin n'est pas un contre-exemple pour NLTK : son API documente ce choix et fournit des estimateurs lissables ; c'est le même contraste que le MLE nu contre Laplace dans le [02_NGrammes_Modeles_De_Langue](02_NGrammes_Modeles_De_Langue.ipynb).",,,,,,,,4179184c548b3d75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m037,markdown,fr,fe473d7f34206867,"## Exercice 2 — le poids du lissage : balayage de α
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m037,markdown,fr,fe473d7f34206867,"## Exercice 2 — le poids du lissage : balayage de α
 
 Le add-1 de la section 2 est un choix, pas une nécessité. Que gagne-t-on ou perd-on à l'adoucir (α = 0.01) ou à le durcir (α = 5) ?
 
@@ -4739,7 +4739,7 @@ Le add-1 de la section 2 est un choix, pas une nécessité. Que gagne-t-on ou pe
 - **Étape 3** — afficher la courbe `accuracy(α)` et comparer les valeurs à α = 1 ; ce test est descriptif, choisir α pour généraliser demande une validation séparée.
 
 > **Indice** : les transitions et π restent celles du train (α_t inchangé) ; seules les émissions bougent — et avec elles le sort des 8 inconnus du test.",,,,,,,,fe473d7f34206867,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c038,code,fr,e166ee2f9909866d,"// Exercice 2 : réestimer les seules émissions pour plusieurs valeurs alpha.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c038,code,fr,e166ee2f9909866d,"// Exercice 2 : réestimer les seules émissions pour plusieurs valeurs alpha.
 Dictionary<double,double> BalayageAlpha(double[] alphas) { /* TODO : figer pi/A, reconstruire B et mesurer le test. */ return null; }
 var alphasEx=new[]{0.01,0.1,0.5,1.0,5.0}; var ex2=BalayageAlpha(alphasEx);
 if(ex2==null) Console.WriteLine(""Exercice 2 à compléter"");
@@ -4750,15 +4750,15 @@ else {
     valide=valide && autres!=null && autres.Count==2 && autres.TryGetValue(0.2,out var a) && autres.TryGetValue(2.0,out var b) && double.IsFinite(a) && double.IsFinite(b) && Math.Abs(a-47.0/53)<1e-9 && Math.Abs(b-44.0/53)<1e-9;
     Console.WriteLine(valide ? ""Fixtures du balayage validées"" : ""Réponse incorrecte"");
 }",,,,,,,,e166ee2f9909866d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m039,markdown,fr,123cd105ad8c1219,"## 9. Analyse d'erreurs — six tokens résistent
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m039,markdown,fr,7eb3acd3a0d94974,"## 9. Analyse d'erreurs — six tokens résistent
 
-Aucune métrique ne vaut la lecture des erreurs une à une — la discipline du [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb), appliquée à notre Viterbi.",,,,,,,,123cd105ad8c1219,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c040,code,fr,62ea470173f87c01,"int erreurs=0; for(int i=0;i<test.Length;i++) { var s=test[i]; var w=s.Select(x=>x.Word).ToArray(); var path=Decode(w).Item1; for(int j=0;j<w.Length;j++) if(tags[path[j]]!=s[j].Tag) { erreurs++; Console.WriteLine($""test[{i}] {w[j],-10} prédit={tags[path[j]],-5} or={s[j].Tag,-5} [{string.Join("" "",w.Skip(Math.Max(0,j-2)).Take(5))}]""); } }
+Aucune métrique ne vaut la lecture des erreurs une à une — la discipline du [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb), appliquée à notre Viterbi.",,,,,,,,7eb3acd3a0d94974,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c040,code,fr,62ea470173f87c01,"int erreurs=0; for(int i=0;i<test.Length;i++) { var s=test[i]; var w=s.Select(x=>x.Word).ToArray(); var path=Decode(w).Item1; for(int j=0;j<w.Length;j++) if(tags[path[j]]!=s[j].Tag) { erreurs++; Console.WriteLine($""test[{i}] {w[j],-10} prédit={tags[path[j]],-5} or={s[j].Tag,-5} [{string.Join("" "",w.Skip(Math.Max(0,j-2)).Take(5))}]""); } }
 Console.WriteLine($""Total : {erreurs}/{totalTest} tokens en erreur"");",,,,,,,,62ea470173f87c01,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m041,markdown,fr,3ef4277a2977b78f,"### Lecture — trois familles d'erreurs, une leçon
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m041,markdown,fr,3ef4277a2977b78f,"### Lecture — trois familles d'erreurs, une leçon
 
 Les erreurs se groupent en familles (sortie ci-dessus) : le **clitique objet** (*il la garde* : notre chaîne préfère `PRON DET` à `PRON PRON`, car le train n'offre que quatre clitiques contre des dizaines de `la` déterminants) ; l'**inconnu verbal** (*tourne* : l'émission d'inconnu pointe vers l'état rare `ADV`, piège documenté en section 2, et la transition qui suit ne suffit pas toujours à le rattraper) ; et l'**alternance ADJ/VER en fin de syntagme** (*coupe brille* : après un nom, `NOM ADJ .` et `NOM VER .` sont tous deux plausibles dans ce petit train). Plusieurs pistes restent à mesurer : ajouter des clitiques au train, adapter le traitement des inconnus ou utiliser des poids de transition **conditionnés aux mots**, comme dans le CRF du notebook 03. L'exercice 2 fait varier le lissage des émissions ; l'exercice 3 ajoute le mot ambigu *couche* au train. Aucun ne démontre ici la correction des clitiques.",,,,,,,,3ef4277a2977b78f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m042,markdown,fr,67cec01d95686f31,"## Exercice 3 — étendre le corpus : le mot « couche »
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m042,markdown,fr,67cec01d95686f31,"## Exercice 3 — étendre le corpus : le mot « couche »
 
 Ajouter des phrases d'entraînement déplace les comptages MLE. Cet exercice étudie le mot ambigu *couche* ; il ne mesure pas à lui seul une correction des erreurs de clitiques.
 
@@ -4769,7 +4769,7 @@ Ajouter des phrases d'entraînement déplace les comptages MLE. Cet exercice ét
 - **Étape 3** — décoder une phrase-test contenant *couche* en contexte minoritaire, et rapporter : le chemin obtenu, la réponse de l'argmax d'émissions, et l'effet sur l'accuracy du test d'origine.
 
 > **Indice** : les paramètres de l'HMM ne « savent » rien du mot *couche* avant vos phrases — chaque sens doit apparaître au moins deux fois pour lutter contre le contexte.",,,,,,,,67cec01d95686f31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,c043,code,fr,676403c757cd69b3,"// Exercice 3 : les exemples fournis sont ajoutés au TRAIN seulement.
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,c043,code,fr,676403c757cd69b3,"// Exercice 3 : les exemples fournis sont ajoutés au TRAIN seulement.
 (string[] Chemin,string[] Emissions,double Accuracy)? EtendreAvecCouche(
     (string Word,string Tag)[][] ajout, string[] phrase) {
     // TODO : réestimer avec train + ajout, décoder phrase et mesurer le TEST initial.
@@ -4796,7 +4796,7 @@ else {
   double.IsFinite(autreCorpus.Value.Accuracy) && Math.Abs(autreCorpus.Value.Accuracy-47.0/53)<1e-9;
  Console.WriteLine(valide ? ""Fixtures extension validées"" : ""Réponse incorrecte"");
 }",,,,,,,,676403c757cd69b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m044,markdown,fr,7845a65e784bd28f,"## À retenir
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,m044,markdown,fr,eb01f68af75c59cb,"## À retenir
 **La séquence comme preuve, la mesure comme juge.**
 
 
@@ -4809,8 +4809,8 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,m044,markdown,fr,7845a65e784bd
 5. **Deux témoins bibliothèque réellement exécutés** : `hmmlearn` chargé avec nos paramètres reproduit forward (`score`) et Viterbi (`predict`) **à l'identique** (écart machine, zéro divergence) ; `nltk` entraîné sans lissage s'effondre sur les inconnus — la mesure de ce que le add-1 achète ;
 6. **Une analyse d'erreurs lue une à une** : clitiques objets, inconnus verbaux, alternance ADJ/VER — trois familles qui suggèrent de comparer davantage de données, le lissage des émissions et des poids conditionnels comme ceux du CRF ; les exercices 2 et 3 mesurent respectivement un balayage du lissage et un ajout de phrases avec *couche*.
 
-**Étape suivante** : le [03_CRF_Etiquetage_Sequentiel](03_CRF_Etiquetage_Sequentiel.ipynb) garde le treillis et le Viterbi, mais **réécrit la paramétrisation** — scores d'émission et de transition appris discriminativement, conditionnellement aux mots et à leurs traits, par maximisation de la vraisemblance conditionnelle. Le génératif et le discriminatif, même banc d'expérience.",,,,,,,,7845a65e784bd28f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,37b220933aa8f2e1,"## Vérifiez votre compréhension
+**Étape suivante** : le [05_CRF_Etiquetage_Sequentiel](05_CRF_Etiquetage_Sequentiel.ipynb) garde le treillis et le Viterbi, mais **réécrit la paramétrisation** — scores d'émission et de transition appris discriminativement, conditionnellement aux mots et à leurs traits, par maximisation de la vraisemblance conditionnelle. Le génératif et le discriminatif, même banc d'expérience.",,,,,,,,eb01f68af75c59cb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,37b220933aa8f2e1,"## Vérifiez votre compréhension
 
 1. Le banc mesure trois niveaux (classe majoritaire par mot, émissions seules, Viterbi complet) : combien vaut l'hypothèse markovienne en points d'accuracy ?
 2. Que reproduit exactement le témoin `hmmlearn`, et que démontre au contraire l'effondrement du témoin NLTK sans lissage ?
@@ -4826,14 +4826,14 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,37
 
 </details>
 ",,,,,,,,37b220933aa8f2e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,8864307582f82bc4,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,8e18cfc3b9d939f9,"## Pour aller plus loin
 
 **Carnet suivant** : [06-Recherche-Information-TFIDF-BM25.ipynb](06-Recherche-Information-TFIDF-BM25.ipynb) — la même arithmétique de probabilités et de fréquences, tournée vers l'utilisateur : classer des documents.
 
 - **Lectures** : Rabiner 1989, « A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition » ; Jurafsky & Martin, ch. « Sequence Labeling » et l'annexe HMM.
-- **Dans le dépôt** : [03_CRF_Etiquetage_Sequentiel.ipynb](03_CRF_Etiquetage_Sequentiel.ipynb) — le même treillis et le même Viterbi, paramétrisation discriminative cette fois ; [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) pour le même contraste MLE/lissage.
-",,,,,,,,8864307582f82bc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,fin-verif-nlp-0,markdown,fr,37b220933aa8f2e1,"## Vérifiez votre compréhension
+- **Dans le dépôt** : [05_CRF_Etiquetage_Sequentiel.ipynb](05_CRF_Etiquetage_Sequentiel.ipynb) — le même treillis et le même Viterbi, paramétrisation discriminative cette fois ; [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) pour le même contraste MLE/lissage.
+",,,,,,,,8e18cfc3b9d939f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,fin-verif-nlp-0,markdown,fr,37b220933aa8f2e1,"## Vérifiez votre compréhension
 
 1. Le banc mesure trois niveaux (classe majoritaire par mot, émissions seules, Viterbi complet) : combien vaut l'hypothèse markovienne en points d'accuracy ?
 2. Que reproduit exactement le témoin `hmmlearn`, et que démontre au contraire l'effondrement du témoin NLTK sans lissage ?
@@ -4849,16 +4849,16 @@ MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,fin-verif-nlp-0,markdown,fr,37b220933
 
 </details>
 ",,,,,,,,37b220933aa8f2e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,fin-loin-nlp-1,markdown,fr,8864307582f82bc4,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,fin-loin-nlp-1,markdown,fr,8e18cfc3b9d939f9,"## Pour aller plus loin
 
 **Carnet suivant** : [06-Recherche-Information-TFIDF-BM25.ipynb](06-Recherche-Information-TFIDF-BM25.ipynb) — la même arithmétique de probabilités et de fréquences, tournée vers l'utilisateur : classer des documents.
 
 - **Lectures** : Rabiner 1989, « A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition » ; Jurafsky & Martin, ch. « Sequence Labeling » et l'annexe HMM.
-- **Dans le dépôt** : [03_CRF_Etiquetage_Sequentiel.ipynb](03_CRF_Etiquetage_Sequentiel.ipynb) — le même treillis et le même Viterbi, paramétrisation discriminative cette fois ; [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) pour le même contraste MLE/lissage.
-",,,,,,,,8864307582f82bc4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb,0afa28a8,markdown,fr,f7c98a07e0f6c3f4,"# NLP — Carnet 06 : recherche d'information depuis zéro en C# (TF-IDF, BM25)
+- **Dans le dépôt** : [05_CRF_Etiquetage_Sequentiel.ipynb](05_CRF_Etiquetage_Sequentiel.ipynb) — le même treillis et le même Viterbi, paramétrisation discriminative cette fois ; [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) pour le même contraste MLE/lissage.
+",,,,,,,,8e18cfc3b9d939f9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb,0afa28a8,markdown,fr,64a78446ddee62c7,"# NLP — Carnet 06 : recherche d'information depuis zéro en C# (TF-IDF, BM25)
 
-**Navigation** : [<< Précédent — 05. HMM et Viterbi](05-HMM-Viterbi.ipynb) | [Index de la série](README.md) | [Version Python](06-Recherche-Information-TFIDF-BM25.ipynb) | **06 (ce notebook)** | [Suivant — 07. Vecteurs de mots](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb)
+**Navigation** : [<< Précédent — 05. HMM et Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | [Version Python](06-Recherche-Information-TFIDF-BM25.ipynb) | **06 (ce notebook)** | [Suivant — 07. Vecteurs de mots](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb)
 
 La série a modélisé des mots, des séquences et des structures. Ce carnet inverse la question : au lieu de demander « quelle est la probabilité de ce texte ? », nous cherchons « quel document répond à cette requête ? ». Nous allons calculer et comparer, sans moteur externe, le comptage brut, TF-IDF cosinus et une variante pédagogique de BM25.
 
@@ -4866,7 +4866,7 @@ La série a modélisé des mots, des séquences et des structures. Ce carnet inv
 >
 > **Objectifs** : construire un corpus tokenisé et sa fréquence documentaire ; calculer TF-IDF et BM25 ; ordonner des documents avec des ex æquo déterministes ; mesurer Recall@k et analyser ce qu’il ne mesure pas.
 >
-> Les listes de termes sont déjà tokenisées : le carnet reproduit exactement le corpus miniature du jumeau Python. Nous conservons ses répétitions et ses accents tels quels, sans ajouter de pipeline de normalisation.",,,,,,,,f7c98a07e0f6c3f4,,,,,,,,,,,,,,,
+> Les listes de termes sont déjà tokenisées : le carnet reproduit exactement le corpus miniature du jumeau Python. Nous conservons ses répétitions et ses accents tels quels, sans ajouter de pipeline de normalisation.",,,,,,,,64a78446ddee62c7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb,b676ad2d,code,fr,91d1662f62e0fac1,"using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -5372,8 +5372,8 @@ MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25-CSharp.ipynb,338fe7be,
 - Le [jumeau Python](06-Recherche-Information-TFIDF-BM25.ipynb) expose les mêmes corpus, paramètres et rangs avec les mêmes formules.
 - La référence classique est *Introduction to Information Retrieval*, Manning, Raghavan et Schütze, chapitre 6. Pour une variante de production, lire la formule et la configuration réellement utilisées par le moteur choisi ; le nom BM25 seul ne garantit pas des scores identiques.
 - Le [carnet 07 — vecteurs de mots](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb) passe du classement lexical aux représentations par cooccurrence.",,,,,,,,77945c801b1fbf54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb,9ebc4859,markdown,fr,dcd852b4064d9f45,"# NLP — Carnet 06 : la recherche d'information depuis zéro (TF-IDF, BM25)
-**Navigation** : [<< Précédent — 05. HMM et décodage de Viterbi](05-HMM-Viterbi.ipynb) | [Index de la série](README.md) | [Jumeau C#](06-Recherche-Information-TFIDF-BM25-CSharp.ipynb) | **06 (ce notebook)** | [Suivant — 07. Vecteurs de mots (cooccurrence, PPMI, SVD) >>](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb)
+MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb,9ebc4859,markdown,fr,33c5a524604f19f4,"# NLP — Carnet 06 : la recherche d'information depuis zéro (TF-IDF, BM25)
+**Navigation** : [<< Précédent — 05. HMM et décodage de Viterbi](03-HMM-Viterbi.ipynb) | [Index de la série](README.md) | [Jumeau C#](06-Recherche-Information-TFIDF-BM25-CSharp.ipynb) | **06 (ce notebook)** | [Suivant — 07. Vecteurs de mots (cooccurrence, PPMI, SVD) >>](07-Vecteurs-de-Mots-Coocc-PPMI-SVD.ipynb)
 
 La série a modélisé la probabilité d'un texte : la probabilité d'un mot et d'un n-gramme
 (carnet 02), d'une séquence d'étiquettes (03), d'un arbre (04), d'une chaîne d'états cachés (05).
@@ -5395,7 +5395,7 @@ On implémente **depuis zéro** trois classifieurs, du naïf au canonique :
 Et on **mesure** la qualité de classement (`Recall@3`) sur trois requêtes portant chacune un
 ensemble de documents pertinents étiqueté. Le résultat est **calculé dans une sortie**, pas
 raconté.
-",,,,,,,,dcd852b4064d9f45,,,,,,,,,,,,,,,
+",,,,,,,,33c5a524604f19f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/06-Recherche-Information-TFIDF-BM25.ipynb,994b1f44,code,fr,fa9cdb007574d05c,"import math
 import numpy as np
 
@@ -9525,13 +9525,13 @@ MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb
 
 - **Lectures** : Ng & Jordan, « On Discriminative vs. Generative Classifiers : Logistic Regression and Naive Bayes » (NIPS 2001) — le couple exact que les carnets 10 et 11 incarnent, et pourquoi le génératif devance le discriminatif sur les petits échantillons ; Jurafsky & Martin, *Speech and Language Processing* (3e éd., draft), ch. « Logistic Regression ».
 - **Dans le dépôt** : [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) — l'autre tradition d'estimation de la série ; la série `RAG-et-Memoire-Semantique`, où la représentation en sac-de-mots devient une question de recherche d'information.",,,,,,,,06f75eb578372127,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb,a1viterbi01,markdown,fr,d2f16ad2a7dad914,"# Service HMM / Viterbi — Kernel Gateway
+MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb,a1viterbi01,markdown,fr,df8df19e92e51477,"# Service HMM / Viterbi — Kernel Gateway
 
-Exposition REST du decodage **Viterbi** (et de l'algorithme de l'avant) du carnet phare [05-HMM-Viterbi.ipynb](../05-HMM-Viterbi.ipynb) — raisonnement probabiliste sur la durée, ch. 14 d'AIMA.
+Exposition REST du decodage **Viterbi** (et de l'algorithme de l'avant) du carnet phare [03-HMM-Viterbi.ipynb](../03-HMM-Viterbi.ipynb) — raisonnement probabiliste sur la durée, ch. 14 d'AIMA.
 
 Feuille de service du **pli 1** de l'Epic AIMA-Gateway #19571. Le carnet pédagogique n'est pas modifie : ce dossier `gateway/` ajoute un carnet de service a cote, sur le même motif que les pilotes `GameTheory/gateway/`, `Probas/gateway/` et `Z3-API/gateway/`.
 
-**Contrat** : `POST /nlp/viterbi` — corps = modèle HMM (états, observations, `pi`, `A`, `B`), réponse = chemin optimal de Viterbi + log-probabilités. Le detail du contrat et le verdict SOTA sont dans le [README](README.md) de ce dossier.",,,,,,,,d2f16ad2a7dad914,,,,,,,,,,,,,,,
+**Contrat** : `POST /nlp/viterbi` — corps = modèle HMM (états, observations, `pi`, `A`, `B`), réponse = chemin optimal de Viterbi + log-probabilités. Le detail du contrat et le verdict SOTA sont dans le [README](README.md) de ce dossier.",,,,,,,,df8df19e92e51477,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb,a1viterbi02,code,fr,469aca9f3b3217c2,"# Preparation : charger le coeur du service (testable hors kernel) et definir
 # l'exemple meteo du carnet phare.
 import importlib.util
