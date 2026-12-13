@@ -93,7 +93,7 @@ acestep import OK <class 'acestep.pipeline_ace_step.ACEStepPipeline'>
 
 ### 4.4 Ce que disent les sorties committées
 
-Les sorties du carnet (exécution du 2026-11-08, `execution_count` contigus sur les 14 cellules de code) nomment l'environnement et le matériel réellement employés :
+Les sorties du carnet (exécution du 2026-11-08, `execution_count` contigus sur les cellules de code) nomment l'environnement et le matériel réellement employés :
 
 ```text
 GPU : NVIDIA GeForce RTX 3090 (24.0 GB VRAM)
