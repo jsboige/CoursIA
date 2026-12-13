@@ -36,19 +36,39 @@ La suite dépend de la recette : si la maîtrise d'ouvrage retient le terrain, l
 
 La qualification complète des sources ouvertes de la recette (LEGI, KALI, ACCO, Judilibre, les six dépôts de jurisprudence Lexifina, croisement avec data.gouv.fr) vit sur l'issue [#29888](https://github.com/jsboige/CoursIA/issues/29888). **Aucun texte juridique, décision ou donnée n'est recopié dans le dépôt** ; la voie officielle d'accès est la DILA (data.gouv.fr, API PISTE).
 
+## Choisir un parcours
+
+- **Python** : suivre le modèle, l'énumération des paires et la programmation dynamique avec la seule bibliothèque standard.
+- **C#** : relire le même problème dans un second langage. Pour comparer les deux carnets, partir du même calendrier fictif et vérifier d'abord les frontières de carence, puis la couverture du poste dans la chaîne témoin. Les deux sorties enregistrées donnent 24 jours couverts si l'exemption est retenue, contre 16 si la carence est toujours exigée. Cet écart compare deux hypothèses du modèle, pas deux décisions juridiques.
+
+La comparaison des langages ne remplace pas le contrôle indépendant : dans chaque carnet, revenir à la section « Contrôle indépendant » pour confronter la programmation dynamique à l'énumération sans mémoïsation, puis lire le contre-témoin pour voir ce que le contrôle détecte.
+
 ## Installation — pratique, tous niveaux
 
-Le pilote tourne sur le noyau `python3` **sans aucune dépendance externe** (bibliothèque standard seule, `dataclasses` incluse), sans GPU ni réseau, et est livré avec ses sorties.
+### Python (`python3`)
+
+Le calcul utilise uniquement la bibliothèque standard (`dataclasses` incluse), sans GPU ni réseau après installation de l'environnement. Les sorties sont visibles sans ré-exécution.
 
 ```bash
 python -m venv .venv-droit
 source .venv-droit/bin/activate
 python -m pip install jupyterlab ipykernel
-python -m ipykernel install --user --name coursia-droit --display-name "Python — Droit"
-jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb
+python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb
 ```
 
-Sous Windows, activer l'environnement avec `.\.venv-droit\Scripts\Activate.ps1`. Les [commandes communes](../../../docs/reference/common-commands.md) complètent l'aide à l'environnement.
+Sous Windows PowerShell, activer l'environnement avec `.\.venv-droit\Scripts\Activate.ps1` à la place de `source`. Dans JupyterLab, sélectionner le noyau `python3` fourni par l'environnement.
+
+### C# (`.net-csharp`)
+
+Avec Jupyter installé comme ci-dessus, préparer le SDK .NET et .NET Interactive en suivant la [procédure du dépôt](../../../docs/reference/kernels-runtime.md). Après l'installation de l'outil, enregistrer ses noyaux et vérifier que `.net-csharp` figure dans la liste :
+
+```bash
+dotnet interactive jupyter install
+jupyter kernelspec list
+python -m jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-01-Successions-CDD-Recherche-Bornee-CSharp.ipynb
+```
+
+Sélectionner le noyau `.net-csharp` dans JupyterLab, puis exécuter les cellules dans l'ordre. Voir aussi les [commandes communes](../../../docs/reference/common-commands.md).
 
 ## Statut et gouvernance
 

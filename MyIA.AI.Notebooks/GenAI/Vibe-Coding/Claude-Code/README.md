@@ -134,11 +134,11 @@ Une série de **notebooks Jupyter** pour apprendre et expérimenter avec `claude
 
 | Notebook | Durée | Description |
 |----------|-------|-------------|
-| [01-Claude-CLI-Bases](notebooks/01-Claude-CLI-Bases.ipynb) | 20 min | Installation, première commande, modèles |
-| [02-Claude-CLI-Sessions](notebooks/02-Claude-CLI-Sessions.ipynb) | 25 min | Gestion des conversations et sessions |
-| [03-Claude-CLI-References](notebooks/03-Claude-CLI-References.ipynb) | 25 min | @-mentions, contexte fichiers, CLAUDE.md |
-| [04-Claude-CLI-Agents](notebooks/04-Claude-CLI-Agents.ipynb) | 30 min | Agents Explore, Plan, subagents |
-| [05-Claude-CLI-Automatisation](notebooks/05-Claude-CLI-Automatisation.ipynb) | 30 min | Pipelines, scripts, hooks |
+| [Vibe-01-Claude-CLI-Bases-Python](notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb) | 20 min | Installation, première commande, modèles |
+| [Vibe-02-Claude-CLI-Sessions-Python](notebooks/Vibe-02-Claude-CLI-Sessions-Python.ipynb) | 25 min | Gestion des conversations et sessions |
+| [Vibe-03-Claude-CLI-References-Python](notebooks/Vibe-03-Claude-CLI-References-Python.ipynb) | 25 min | @-mentions, contexte fichiers, CLAUDE.md |
+| [Vibe-04-Claude-CLI-Agents-Python](notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb) | 30 min | Agents Explore, Plan, subagents |
+| [Vibe-05-Claude-CLI-Automatisation-Python](notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | 30 min | Pipelines, scripts, hooks |
 
 **Durée totale : 2h10** | [README des notebooks](notebooks/README.md)
 
