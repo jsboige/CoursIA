@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 675e7d415a4bf46b6c86730aba44a7f36ed4a433
+csharp_sha: 1d34be94f324743acd6eb0b514adbed941c13753
+content_python_sha: c9f717a15dd370759ccf8541939ff1f315f42fb01eef32d0e00c17560bb08fda
+content_csharp_sha: d6b36b97e3446302196d02a10b30fa741087173bf15f7f2485713c1bbc8f43da
+reason: 'Rebaseline #31808 (tranche 1) : les deux jumeaux Search-13 ont reçu des referents
+  canoniques vers les notebooks Search renommés ; le contenu source a bougé, attestation
+  mise à jour après vérification de la cohérence des liens.'
+audit_kind: measured

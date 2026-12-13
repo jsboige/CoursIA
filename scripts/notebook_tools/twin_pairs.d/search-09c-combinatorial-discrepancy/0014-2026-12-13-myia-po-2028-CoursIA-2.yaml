@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2028:CoursIA-2
+python_sha: 64ea29916ed82c160cecd1273c69a22e5a69fe0c
+csharp_sha: 6b14776ed73a043fccadcdbf90afd4ed3a5960ca
+content_python_sha: f36cd8750a2521de166df2b09ac5c745ce8c516eaae087a4878977559745b563
+content_csharp_sha: 9a146c08b99444b420ecd0a590177a42101c00d6ca3a658f69b03464a4094abe
+reason: 'Rebaseline #31808 (tranche 1) : renommage canonique des 31 carnets Search/Part1
+  + reecriture des referents (220 fichiers) ont deplace le blob de ce jumeau ; parite
+  pedagogique inchangee, attestation (le blob SHA se deplace), pas reparation.'
+audit_kind: measured
