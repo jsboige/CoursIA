@@ -128085,10 +128085,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp
 - **Lectures** : Alchourron, Gärdenfors & Makinson (1985), *On the Logic of Theory Change* — la triade expansion / contraction / révision ; Darwiche & Pearl (1994) — la révision itérée, dont la limite est assumée dans la conclusion de ce carnet.
 - **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.
 ",,,,,,,,dbb873c57d4f69e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,013915df2589bc36,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-CSharp.ipynb,26e04390,markdown,fr,178a37abd131b63d,"***
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
-",,,,,,,,013915df2589bc36,,,,,,,,,,,,,,,
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
+",,,,,,,,178a37abd131b63d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,titre,markdown,fr,9657152221026ed7,"# GameTheory-13e : Réviser un modèle d'adversaire -- changer d'avis en perdant le moins possible
 
 **Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13f-Ataraxos-Patron >>](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
@@ -128862,10 +128862,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python
 - **Lectures** : Alchourron, Gärdenfors & Makinson (1985), *On the Logic of Theory Change* — la triade expansion / contraction / révision ; Darwiche & Pearl (1994) — la révision itérée, dont la limite est assumée dans la conclusion de ce carnet.
 - **Hors série** : [Tweety-04 — Belief Revision](../SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb) — la première attestation, sur bases propositionnelles et JVM.
 ",,,,,,,,dbb873c57d4f69e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,26e04390,markdown,fr,013915df2589bc36,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb,26e04390,markdown,fr,178a37abd131b63d,"***
 
-**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
-",,,,,,,,013915df2589bc36,,,,,,,,,,,,,,,
+**Navigation** : [<< 13d-Optimistic-CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) | [Index](README.md) | [13g-Ataraxos-Organe-Natif >>](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
+",,,,,,,,178a37abd131b63d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c00-titre,markdown,fr,2e5138df853cdf4a,"# GameTheory-13f : Ataraxos — le patron en trois briques sur Kuhn Poker
 
 **Navigation** : precedent GameTheory-13e-Revision-Croyances-Adversaire (lien entrant pose chez lui) · [Index](README.md)
@@ -129519,7 +129519,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,61b04de
 
 </details>
 ",,,,,,,,6e1bc1510ad2b75e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c21-raccords,markdown,fr,f2b0e1a7cb76c6b8,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c21-raccords,markdown,fr,b5dd14bd5e977c8b,"## Pour aller plus loin
 
 | Voisin | Raccord |
 |---|---|
@@ -129533,16 +129533,16 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb,nb13f-c
 **Transition dans la série** : le 13f se lit après le 13 (le CFR fournit le point de comparaison) et en parallèle du 13e (les croyances). Les exercices 1-3 couvrent les trois degrés de liberté du patron — budget de recherche, calendrier d'amortissement, qualité des croyances — qui sont exactement ceux que le papier règle à l'échelle.
 
 
-**Carnet suivant.** : [GameTheory-13g — Ataraxos en conditions réelles](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron confronté à l'organe natif, à budget réduit.
+**Carnet suivant.** : [GameTheory-13g — Ataraxos en conditions réelles](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron confronté à l'organe natif, à budget réduit.
 
 **Lectures.** : Sokota, Vinitsky, Hu, Kolter & Farina (2025/2026), *Scalable Decision Making for Games of Imperfect Information*, arXiv:2511.07312 — le papier dont les trois briques sont ici réduites à un jouet.
-",,,,,,,,f2b0e1a7cb76c6b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fff16ce8,markdown,fr,9e62fb999ddb69d6,"# Ataraxos en conditions reelles : l'organe natif a budget reduit
+",,,,,,,,b5dd14bd5e977c8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fff16ce8,markdown,fr,9e62fb999ddb69d6,"# Ataraxos en conditions reelles : l'organe natif a budget reduit
 
 Ce carnet est le **deuxieme temps** de l'EPIC Ataraxos ([#20408](https://github.com/jsboige/CoursIA/issues/20408)). Le premier (`GameTheory-13f-Ataraxos-Patron-Python.ipynb`) reconstruisait a main, sur Kuhn poker, le **patron** a trois briques (politique, croyances, recherche d'equivalence de mise a jour) pour en lire la mecanique. Ici, le patron cede la place a l'original : nous installons et invoquons **l'organe natif** [`AtaraxosAI/doudizhu`](https://github.com/AtaraxosAI/doudizhu) (MIT) sur le vrai jeu Dou Dizhu, a **budget d'entraînement et de recherche reduits**, et nous mesurons ce qui survit a cette reduction.
 
 **Plan.** (1) L'organe et sa structure. (2) Installation reelle sous Windows, avec ses deux adaptations mesurées. (3) Validation par la suite de tests native. (4) Entraînement reduit des deux premières briques, et ce que les valeurs par defaut ne survivent pas. (5) La mesure centrale : recherche update-equiv contre politique directe, sur une échelle de budgets. (6) Lecture honnete de ce qui survit et de ce qui ne survit pas.",,,,,,,,9e62fb999ddb69d6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,a0907b81,markdown,fr,99274f525c7a709d,"## 1. L'organe
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,a0907b81,markdown,fr,99274f525c7a709d,"## 1. L'organe
 
 Le dépôt `AtaraxosAI/doudizhu` isolé en un commit l'infrastructure de recherche qui a produit les agents MARVEL/Yomi/Kagami. Cinq modules :
 
@@ -129563,7 +129563,7 @@ L'organe embarque **trois échelles du jeu** — c'est sa propre reponse native 
 | `doudizhu_tiny` | 6 | 5 | 60 |
 
 `doudizhu_tiny` est la variante par defaut du moteur d'inference Kagami : cinq cartes en main, soixante pas d'horizon. Tout ce qui suit s'y deroule, sauf mention contraire.",,,,,,,,99274f525c7a709d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fb04f1bd,code,fr,89ea2124e20e185d,"""""""Présence de l'organe et lecture de ses constantes natives.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fb04f1bd,code,fr,89ea2124e20e185d,"""""""Présence de l'organe et lecture de ses constantes natives.
 
 L'organe vit hors dépôt (repertoire isolé, code externe non confiance) ; son
 chemin se surcharge par la variable d'environnement ATARAXOS_ORGAN. En son
@@ -129598,7 +129598,7 @@ else:
     print(""Organ absent -- constantes relevées le 2026-10-12 (Windows/mingw) :"")
     for name, line in CONSTANTS_RELEVEES.items():
         print(f""{name}: {line}"")",,,,,,,,89ea2124e20e185d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2668a853,markdown,fr,92dbb74bef81a895,"Les trois échelles sont chargees depuis le runtime C++ lui-meme : la reduction de budget n'est pas une astuce de notre cru, c'est une dimension que l'organe expose nativement, jusqu'au moteur d'inference qui prend `doudizhu_tiny` pour defaut.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2668a853,markdown,fr,92dbb74bef81a895,"Les trois échelles sont chargees depuis le runtime C++ lui-meme : la reduction de budget n'est pas une astuce de notre cru, c'est une dimension que l'organe expose nativement, jusqu'au moteur d'inference qui prend `doudizhu_tiny` pour defaut.
 
 ## 2. Installation reelle sous Windows
 
@@ -129610,7 +129610,7 @@ Deux adaptations ont été nécessaires, toutes deux **mesurées** :
 2. **Runtime MinGW.** Le module compile `.pyd` depend de `libwinpthread-1.dll` (constaté par `objdump -p`, toutes les autres dependances etant statiquees par `-static-libstdc++ -static-libgcc`). La DLL est copiée a cote du module — le repertoire du module est premier dans l'ordre de recherche Windows.
 
 Le temoin que l'installation est saine ne vient pas de nous : c'est la **suite de tests de l'organe lui-meme**.",,,,,,,,92dbb74bef81a895,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,060b3f74,code,fr,edf8bb26aff8640f,"""""""Suite de tests native de l'organe : le controle positif de l'installation.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,060b3f74,code,fr,edf8bb26aff8640f,"""""""Suite de tests native de l'organe : le controle positif de l'installation.
 
 50 tests Kagami (moteur de jeu Dou Dizhu + routines de recherche) et 46 tests
 evaluations, hors marqueur `external` (agents de reference externes optionnels).
@@ -129629,7 +129629,7 @@ else:
     print(""kagami/tests : 50 passed in 3.78s"")
     print(""evaluations  : 46 passed, 5 deselected (external) in 2.42s"")
     print(""rc = 0"")",,,,,,,,edf8bb26aff8640f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,0464af99,markdown,fr,6af7b41e67b0380e,"**96/96 tests natifs verts** sur le runtime compile MinGW. L'organe est opérationnel : chaque assertion de son moteur de jeu et de ses routines de recherche s'exécute contre notre build.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,0464af99,markdown,fr,6af7b41e67b0380e,"**96/96 tests natifs verts** sur le runtime compile MinGW. L'organe est opérationnel : chaque assertion de son moteur de jeu et de ses routines de recherche s'exécute contre notre build.
 
 ## 3. Entraînement a budget reduit : ce que les defauts ne survivent pas
 
@@ -129648,7 +129648,7 @@ Puis l'entraînement reduit, sur les deux échelles du jeu, avec `--rollout-batc
 | MARVEL sur `doudizhu_tiny` (5 cartes) | 40,2 |
 
 Yomi suit le meme patron (batch 8 pour rester sous la contrainte mémoire). Les checkpoints produits — politique et croyances, chacun 2 iterations — servent a la mesure centrale : ce sont des reseaux **volontairement sous-entraines**, et c'est precisement ce que la mesure suivante doit affronter.",,,,,,,,6af7b41e67b0380e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,b04ebf7b,code,fr,f8002df970112c2d,"""""""Releve d'entraînement : les chiffres ci-dessus, charges et raties.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,b04ebf7b,code,fr,f8002df970112c2d,"""""""Releve d'entraînement : les chiffres ci-dessus, charges et raties.
 
 Ces valeurs sont les sorties relevées des runs du 2026-10-12 (journaux des
 processus, organ Windows/mingw, torch 2.14.1+cpu). Le carnet les charge pour
@@ -129673,7 +129673,7 @@ print(f""Budget d'iteration vs papier : MARVEL 1/{int(rapport_budget_marvel)}, "
       f""Yomi 1/{int(rapport_budget_yomi)}"")
 print(f""Chocs mémoire a defauts intacts : {releve['oom_full_default_go']} Go (MARVEL), ""
       f""{releve['oom_yomi_default_go']} Go (Yomi)"")",,,,,,,,f8002df970112c2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,324142f2,markdown,fr,7df09753511f7d54,"La reduction n'est pas un rabot uniforme : elle divise le **cout d'iteration** par cinq (changement de jeu), le **nombre d'iterations** par mille (MARVEL) ou vingt mille (Yomi), et supprime deux **chocs mémoire** par des tailles de tampon explicitement baissées. Chacun de ces chiffres se lit dans le tableau de la cellule précédente — aucun n'est une impression.
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,324142f2,markdown,fr,7df09753511f7d54,"La reduction n'est pas un rabot uniforme : elle divise le **cout d'iteration** par cinq (changement de jeu), le **nombre d'iterations** par mille (MARVEL) ou vingt mille (Yomi), et supprime deux **chocs mémoire** par des tailles de tampon explicitement baissées. Chacun de ces chiffres se lit dans le tableau de la cellule précédente — aucun n'est une impression.
 
 ## 4. La mesure centrale : recherche contre politique directe
 
@@ -129684,7 +129684,7 @@ Le harnais (reproduit en Annexe du dépôt d'origine, adapte fidelement des test
 3. **Politique cherchee.** Le meme moteur, configure `update_equivalent(routine=""update-equiv"", search_beta=1)`, charge en plus le checkpoint Yomi (échantillonnage des croyances) et fait tourner les rollouts de recherche a budget B. L'échelle : **B dans {4, 16, 64}**, contre un defaut organe de 512.
 
 Les quatre briques sont reelles et nativement invoquees : moteur C++, politique MARVEL, croyances Yomi, recherche Kagami. Les résultats ci-dessous sont ceux relevés le 2026-10-12 ; la cellule suivante les analyse.",,,,,,,,7df09753511f7d54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,18d5c047,code,fr,49fc86d5eb436b57,"""""""Mesures relevées : 6 donnes x (direct + 3 budgets de recherche).
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,18d5c047,code,fr,49fc86d5eb436b57,"""""""Mesures relevées : 6 donnes x (direct + 3 budgets de recherche).
 
 Source : harnais de mesure du 2026-10-12 sur les checkpoints tiny 2-iterations.
 kl[i] = KL(politique directe || politique cherchee au budget budgets[i]).
@@ -129712,7 +129712,7 @@ mesures = pd.DataFrame([
     ]
 ])
 mesures",,,,,,,,49fc86d5eb436b57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,4f1ec28d,code,fr,097aeb57c012fc71,"""""""Agregats et figure : la divergence direct-vs-recherche le long de l'échelle de budget.""""""
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,4f1ec28d,code,fr,097aeb57c012fc71,"""""""Agregats et figure : la divergence direct-vs-recherche le long de l'échelle de budget.""""""
 import matplotlib.pyplot as plt
 
 agg = pd.DataFrame([
@@ -129742,7 +129742,7 @@ plt.show()
 surcout = (agg.set_index(""budget"")[""s_par_requete""] / agg.set_index(""budget"").loc[""direct"", ""s_par_requete""])
 print(""Surcout temporel par requete vs direct :"")
 print(surcout.drop(""direct"").round(0).astype(int).to_string())",,,,,,,,097aeb57c012fc71,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,7d0b48a4,markdown,fr,a954b562a928984b,"## 5. Lecture : ce qui survit, ce qui ne survit pas
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,7d0b48a4,markdown,fr,a954b562a928984b,"## 5. Lecture : ce qui survit, ce qui ne survit pas
 
 **Ce qui survit.** La machinerie complete, invoquee nativement, repond a l'échelle reduite. Des le plus petit budget (B=4), la politique cherchee s'écarte massivement de la directe (KL moyen 1,22 nat ; l'action dominante se renverse sur trois des six donnes). Le cout reste borne : 0,36 s a 1,34 s par requete, contre 8 ms pour la directe — un facteur 45 a 170, paye pour faire parler un modele de croyances qui n'a vu que 2 iterations d'entraînement.
 
@@ -129759,10 +129759,10 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,7d0b48a4
 | Yomi (croyances, 2 iter.) | invoquable, peu fiable | non-monotonie de la KL en budget |
 | Kagami update-equiv (B=4..64) | oui | KL 0,44-1,51 ; renversements 50-83 % |
 | `evaluations` (matches) | non — gate PerfectDou | import chain + `CalledProcessError` relevés |",,,,,,,,a954b562a928984b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,deb28258,markdown,fr,57c07bd1234675b5,"## 6. Exercices
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,deb28258,markdown,fr,57c07bd1234675b5,"## 6. Exercices
 
 Les trois exercices suivants travaillent sur les mesures relevées ci-dessus (la cellule `mesures` reste en mémoire). Ils se completent **sans erreur d'execution** : un stub rend `None` ou imprime un message, le carnet reste executable de bout en bout.",,,,,,,,57c07bd1234675b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,e2afe6be,code,fr,f84faa9ccbc9dd82,"# Exercice 1 -- Entropies croisees par donne
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,e2afe6be,code,fr,f84faa9ccbc9dd82,"# Exercice 1 -- Entropies croisees par donne
 #
 # Les colonnes KL_4, KL_16, KL_64 de `mesures` mesurent l'écart entre politique
 # directe et politique cherchee. Calculez, pour chaque donne, le BUDGET qui
@@ -129775,7 +129775,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,e2afe6be
 resultat_argmax = None  # TODO etudiant
 print(""Exercice a completer : repartition des budgets argmax"")
 resultat_argmax",,,,,,,,f84faa9ccbc9dd82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,f981750a,code,fr,e465199a93003dce,"# Exercice 2 -- Le surcout temporel en loi de puissance
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,f981750a,code,fr,e465199a93003dce,"# Exercice 2 -- Le surcout temporel en loi de puissance
 #
 # La theorie de la recherche par rollouts annonce un cout lineaire en budget B.
 # Les temps moyens par requete relevés : B=4 -> 0,360 s, B=16 -> 0,503 s,
@@ -129790,7 +129790,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,f981750a
 exposant_cout = None  # TODO etudiant
 print(""Exercice a completer : exposant du cout en fonction du budget"")
 exposant_cout",,,,,,,,e465199a93003dce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2274035b,code,fr,d13d2193bdd0a582,"# Exercice 3 -- Un temoin de bruit par permutation des graines
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2274035b,code,fr,d13d2193bdd0a582,"# Exercice 3 -- Un temoin de bruit par permutation des graines
 #
 # La donne 5 explose a B=16 (KL 4,04) quand ses voisines decroissent. Une
 # hypothese : le modele de croyances, sous-entraîné, produit des determinisations
@@ -129807,7 +129807,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2274035b
 moyenne_sans_donne_5 = None  # TODO etudiant
 print(""Exercice a completer : moyenne KL_16 sans la donne 5"")
 moyenne_sans_donne_5",,,,,,,,d13d2193bdd0a582,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,2bade672,markdown,fr,a6e9813824ffe1c9,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,2bade672,markdown,fr,a6e9813824ffe1c9,"## À retenir
 
 L'organe natif s'installe et repond sous Windows avec une chaine non-MSVC, se valide par sa propre suite de tests, et s'entraîne a une fraction infime de son budget papier — a condition d'abaisser explicitement ses tampons, que les defauts dimensionnent pour un GPU que la mesure n'a pas. La recherche d'equivalence de mise a jour vit a cette échelle : elle deplace massivement la politique des le plus petit budget essaye.
 
@@ -129825,7 +129825,7 @@ Ce qu'elle ne fait pas, et que la mesure etablit : **produire un signal qui se r
 2. **À budget réduit, le signal ne se raffine pas avec le budget.** L'écart moyen entre politique cherchée et politique directe vaut **1,22** nats en B=4, **1,51** en B=16 et **0,44** en B=64 : la moyenne n'est pas monotone, et une donne sur six va en sens inverse (KL **4,039** en B=16 pendant que ses voisines décroissent).
 3. **Le surcoût de la recherche est mesuré, pas supposé.** Une requête coûte **45×**, **63×** ou **168×** le temps d'une requête directe selon le budget ; à budget réduit, chaque rollout hérite de l'incertitude de toute la chaîne, et le goulot est **en amont** (le modèle de croyances), pas dans la routine de recherche.
 ",,,,,,,,a6e9813824ffe1c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,9115c509,markdown,fr,5b9dedfb27fd1a57,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,9115c509,markdown,fr,5b9dedfb27fd1a57,"## Vérifiez votre compréhension
 
 1. Que prouve la suite de tests native de l'organe — et que ne prouve-t-elle pas ?
 2. Les trois budgets de recherche donnent-ils un écart moyen monotone ?
@@ -129841,22 +129841,22 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,9115c509
 
 </details>
 ",,,,,,,,5b9dedfb27fd1a57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,fa82a345,markdown,fr,573772e7d9538e6d,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,fa82a345,markdown,fr,573772e7d9538e6d,"## Pour aller plus loin
 
 - **Carnet suivant** : [GameTheory-13h — Ataraxos, amortissement dynamique](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb) — l'ablation exacte du calendrier de mise à jour, sur un jouet à équilibre connu.
 - **Dans la même série** : [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron que cette exécution à budget réduit contredit ; [GameTheory-13e — Révision de croyances](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — la révision symbolique, contre l'apprentissage mesuré ici.
 - **Lectures** : Sokota, Vinitsky, Hu, Kolter & Farina (2025/2026), *Scalable Decision Making for Games of Imperfect Information*, arXiv:2511.07312 — le papier du patron ; l'organe lui-même est [`AtaraxosAI/doudizhu`](https://github.com/AtaraxosAI/doudizhu) (MIT, Python), invoqué ici à une fraction de son budget (MARVEL 1/1000, Yomi 1/20000).
 ",,,,,,,,573772e7d9538e6d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif.ipynb,65f5bcdf,markdown,fr,991bc8fb7e93f5b0,"***
+MyIA.AI.Notebooks/GameTheory/GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb,65f5bcdf,markdown,fr,991bc8fb7e93f5b0,"***
 
 **Navigation** : [<< 13f-Ataraxos-Patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) | [Index](README.md) | [13h-Ataraxos-DynamicDamping >>](GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb)
 ",,,,,,,,991bc8fb7e93f5b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,2101ec3e,markdown,fr,202351c956697e6f,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,2101ec3e,markdown,fr,fd06e52d062023b9,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
 
 > Sous-serie « autour de 13 » (information imparfaite). Compagnon de
 > [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
 > (le patron en trois briques, grain A de #20408), de
-> [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+> [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
 > (l'organe natif invoque, grain B) et de
 > [GameTheory-13d-Optimistic-CFR-Python.ipynb](GameTheory-13d-Optimistic-CFR-Python.ipynb)
 > (la famille de mise a jour dont les variantes sont mesurees ici).
@@ -129912,7 +129912,7 @@ l'exploitabilite vraie.
 3. Le CFR comme reference de convergence.
 4. Quatre regimes de mise a jour a budget egal.
 5. Verdict mesure, avec son resultat negatif.
-6. Limites de la transposition, exercices, bilan.",,,,,,,,202351c956697e6f,,,,,,,,,,,,,,,
+6. Limites de la transposition, exercices, bilan.",,,,,,,,fd06e52d062023b9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d93dddfe,markdown,fr,4ce395b700444f45,"## 1. Le jeu : arbre, information sets, payoffs
 
 Trois conventions portent tout le reste :
@@ -130489,7 +130489,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
 
 </details>
 ",,,,,,,,17df521390f52329,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d4bab2a1,markdown,fr,88a65de54dfcd604,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,d4bab2a1,markdown,fr,34c1b6580eab5102,"## Pour aller plus loin
 
 **Lectures.** — bibliographie héritée du carnet Python versionné ; le port reprend ce contexte sans revendiquer une nouvelle lecture des sources primaires :
 
@@ -130510,7 +130510,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
   — la famille de mise a jour dont les variantes sont mesurees ici.
 - [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
   — le patron en trois briques (grain A de #20408).
-- [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+- [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
   — l'organe natif `AtaraxosAI/doudizhu` invoque (grain B de #20408).
 
 ***
@@ -130518,18 +130518,18 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
 
 **Carnet suivant.** : [GameTheory-14 — Jeux différentiels et équilibres de Stackelberg](GameTheory-14-DifferentialGames-Python.ipynb) — l'information imparfaite et l'équilibre de Stackelberg.
 
-**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron sur l'organe réel.
-",,,,,,,,88a65de54dfcd604,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,e8a7392c,markdown,fr,45b5b8d665990196,"***
+**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron sur l'organe réel.
+",,,,,,,,34c1b6580eab5102,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb,e8a7392c,markdown,fr,d5a76791b9b43348,"***
 
-**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) | [Index](README.md)
-",,,,,,,,45b5b8d665990196,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,2101ec3e,markdown,fr,0afa909b87334a0e,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
+**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) | [Index](README.md)
+",,,,,,,,d5a76791b9b43348,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,2101ec3e,markdown,fr,17dc8bc53941ba18,"# GameTheory-13h — La coordination dans le temps, mesuree sur un jouet exact
 
 > Sous-serie « autour de 13 » (information imparfaite). Compagnon de
 > [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
 > (le patron en trois briques, grain A de #20408), de
-> [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+> [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
 > (l'organe natif invoque, grain B) et de
 > [GameTheory-13d-Optimistic-CFR-Python.ipynb](GameTheory-13d-Optimistic-CFR-Python.ipynb)
 > (la famille de mise a jour dont les variantes sont mesurees ici).
@@ -130585,7 +130585,7 @@ l'exploitabilite vraie.
 3. Le CFR comme reference de convergence.
 4. Quatre regimes de mise a jour a budget egal.
 5. Verdict mesure, avec son resultat negatif.
-6. Limites de la transposition, exercices, bilan.",,,,,,,,0afa909b87334a0e,,,,,,,,,,,,,,,
+6. Limites de la transposition, exercices, bilan.",,,,,,,,17dc8bc53941ba18,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d93dddfe,markdown,fr,4ce395b700444f45,"## 1. Le jeu : arbre, information sets, payoffs
 
 Trois conventions portent tout le reste :
@@ -131134,7 +131134,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
 
 </details>
 ",,,,,,,,762b0b028e102a45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d4bab2a1,markdown,fr,88a65de54dfcd604,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,d4bab2a1,markdown,fr,34c1b6580eab5102,"## Pour aller plus loin
 
 **Lectures.** — bibliographie héritée du carnet Python versionné ; le port reprend ce contexte sans revendiquer une nouvelle lecture des sources primaires :
 
@@ -131155,7 +131155,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
   — la famille de mise a jour dont les variantes sont mesurees ici.
 - [GameTheory-13f-Ataraxos-Patron-Python.ipynb](GameTheory-13f-Ataraxos-Patron-Python.ipynb)
   — le patron en trois briques (grain A de #20408).
-- [GameTheory-13g-Ataraxos-Organe-Natif.ipynb](GameTheory-13g-Ataraxos-Organe-Natif.ipynb)
+- [GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb)
   — l'organe natif `AtaraxosAI/doudizhu` invoque (grain B de #20408).
 
 ***
@@ -131163,12 +131163,12 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
 
 **Carnet suivant.** : [GameTheory-14 — Jeux différentiels et équilibres de Stackelberg](GameTheory-14-DifferentialGames-Python.ipynb) — l'information imparfaite et l'équilibre de Stackelberg.
 
-**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) — le même patron sur l'organe réel.
-",,,,,,,,88a65de54dfcd604,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,e8a7392c,markdown,fr,45b5b8d665990196,"***
+**Dans la même série.** : [GameTheory-13d — Optimistic CFR](GameTheory-13d-Optimistic-CFR-Python.ipynb) — la famille de mise à jour dont les variantes sont mesurées ici ; [GameTheory-13f — Ataraxos, le patron](GameTheory-13f-Ataraxos-Patron-Python.ipynb) — le patron en trois briques ; [GameTheory-13g — Ataraxos, l'organe natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) — le même patron sur l'organe réel.
+",,,,,,,,34c1b6580eab5102,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb,e8a7392c,markdown,fr,d5a76791b9b43348,"***
 
-**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif.ipynb) | [Index](README.md)
-",,,,,,,,45b5b8d665990196,,,,,,,,,,,,,,,
+**Navigation** : [<< 13g-Ataraxos-Organe-Natif](GameTheory-13g-Ataraxos-Organe-Natif-Python.ipynb) | [Index](README.md)
+",,,,,,,,d5a76791b9b43348,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb,6664c674,markdown,fr,bb5e9f35b803331e,"# Jeux répétés : le tournoi et la fragilité de la coopération
 
 **Objectifs** : calculer un équilibre répété et comparer huit stratégies en tournoi.
