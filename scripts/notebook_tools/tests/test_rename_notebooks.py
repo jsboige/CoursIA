@@ -1472,6 +1472,45 @@ class TestPropose(unittest.TestCase):
             self.assertIn("S-03-Gamma-Lean-Python", table)
 
 
+class TestProposePrefixFilter(unittest.TestCase):
+    """--propose --prefix : ne proposer que les carnets d'une serie (c0337).
+
+    Le filtre lit le prefixe de serie par `naming_canon.SERIES_NUM_RE` --
+    donc il sait lire les prefixees a tiret (QC-Py, Argumentation-Obs) que
+    le filtre de repertoire seul ne pouvait pas separer dans un dossier
+    multi-series (#31801 : 79 carnets)."""
+
+    def test_prefix_selects_matching_series_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, "MyIA.AI.Notebooks/S/QC-Py-05-Foo-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/S/Other-01-Bar-Python.ipynb",
+                      _nb([_md("y")]))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "serie")
+
+            table = rn.propose("MyIA.AI.Notebooks/S", repo, prefix="QC-Py")
+        self.assertIn("QC-Py-05-Foo-Python", table)
+        self.assertNotIn("Other-01-Bar-Python", table)
+
+    def test_no_prefix_includes_all_series(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, "MyIA.AI.Notebooks/S/QC-Py-05-Foo-Python.ipynb",
+                      _nb([_md("x")]))
+            _write_nb(repo, "MyIA.AI.Notebooks/S/Other-01-Bar-Python.ipynb",
+                      _nb([_md("y")]))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "serie")
+
+            table = rn.propose("MyIA.AI.Notebooks/S", repo)
+        self.assertIn("QC-Py-05-Foo-Python", table)
+        self.assertIn("Other-01-Bar-Python", table)
+
+
 class TestReview17801Guards(unittest.TestCase):
     """Controles positifs des trois points de la review ai-01 (#17801,
     review 5316644366) : chacun FABRIQUE le defaut constate, puis verifie que
