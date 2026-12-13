@@ -1,0 +1,14 @@
+date: '2026-12-12'
+by: myia-po-2023:CoursIA
+python_sha: c62e1d992646fc06d2b897bfb2ac3d0e4887bee2
+csharp_sha: f3e15ef43455ed7ca4d7a1c4cce9c3ae92e9ee55
+content_python_sha: d89857c664adf8f6ee99337de35bff0c045d23f512d5406eb12264a0e390341f
+content_csharp_sha: 65ea469c688c73472aa95791d64eea3d5a4dc60df2fd2008e9b67896bdce14c2
+reason: 'Renommage de PT_04 (GRPO) et reecriture des titres (#25845) : le jumeau Python
+  a change (lien de navigation vers PT_04_grpo.ipynb, titre sans nom de modele) ;
+  le jumeau C# ne reference pas ce carnet et ne porte pas de nom de modele dans son
+  titre. Le deplacement est donc asymetrique mais neutre semantiquement -- lecture
+  humaine des deux cotes sur le diff : aucune cellule de code, aucune sortie et aucun
+  execution_count modifie ; seuls des textes markdown (titre H1 et lien de navigation)
+  ont bouge.'
+audit_kind: manual
