@@ -140,7 +140,7 @@ Concepts clés et architecture des pipelines : [03-Orchestration/README.md](03-O
 | [Audio-03-2-Audio-Pipeline-Orchestration-Python](03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | Pipelines STT->LLM->TTS, podcast | Mixed | ~14 GB |
 | [Audio-03-3-Realtime-Voice-API-Python](03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb) | OpenAI Realtime API, WebSocket | OpenAI API | 0 |
 | [Audio-03-4-TTS-Streaming-Local-Pipecat-Python](03-Orchestration/Audio-03-4-TTS-Streaming-Local-Pipecat-Python.ipynb) | TTS streaming local Kokoro via pipecat, RTF et TTFA | Local (Kokoro ONNX) | 0 |
-| [03-5-MCP-Audio](03-Orchestration/03-5-MCP-Audio.ipynb) | Serveur MCP audio (transcription, synthèse, analyse) et choix d'outils par un agent | Local (CPU) | 0 |
+| [Audio-03-05-MCP-Audio-Python](03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb) | Serveur MCP audio (transcription, synthèse, analyse) et choix d'outils par un agent | Local (CPU) | 0 |
 
 ### 04-Applications - Cas d'usage production
 
