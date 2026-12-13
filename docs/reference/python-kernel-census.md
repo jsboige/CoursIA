@@ -32,9 +32,11 @@ Le prédicat A ne compte que les carnets dont le `kernelspec` est le kernel **g�
 `pyphi`, `gametheory-wsl`, `acestep`, `dia-tts`…) sort du compte A **même si son runtime
 Python est hors canon**.
 
-Mesure au 2026-12-13 : **50 carnets** sont hors canon 3.13 par leur version runtime déclarée,
-et **n'apparaissent pas** dans le compte A — 49 à `kernelspec` nommé, plus 1 à `kernelspec`
-**absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`, 3.10.22).
+Mesure au 2026-12-13 : **50 carnets n'apparaissent pas** dans le compte A — 49 à `kernelspec`
+nommé, plus 1 à `kernelspec` **absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`,
+3.10.22). Parmi eux, **49 sont hors canon par leur version runtime déclarée** ; le 50ᵉ
+(`GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb`, kernel `coursia-ml-training`) n'a
+**pas** de version déclarée : il est **inconnu**, pas « hors canon » (§ 1.2).
 
 | Kernel nommé | Carnets | Versions |
 |---|---|---|
@@ -72,6 +74,10 @@ témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
 
 **Instruments** :
 
+- les **trois populations** (prédicat A, prédicat B, angle mort) et la part de chacune à version
+  déclarée :
+  `python scripts/notebook_tools/notebook_env_census.py . --off-canon`
+  (l'organe du dépôt, mode `--off-canon`, PR #31937) ;
 - agrégat de versions et de kernelspec :
   `python scripts/notebook_tools/notebook_env_census.py "MyIA.AI.Notebooks/**/*.ipynb" --json`
   (l'organe du dépôt) ;
@@ -93,7 +99,10 @@ témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
 ## 2. État mesuré au 2026-12-13 (`d4e183413d`)
 
 Re-mesuré le même jour sur `27d47bb9ea` : **A = 122, B = 172, angle mort = 50, inchangés** ;
-seul le total du périmètre bouge (2 583 → 2 584, un carnet ajouté sur `main`).
+seul le total du périmètre bouge (2 583 → 2 584, un carnet ajouté sur `main`). Ces trois
+chiffres sont **reproduits par l'organe** (`notebook_env_census.py . --off-canon`, PR #31937)
+sur cette base : l'organe donne A = 122 (dont 121 à version déclarée), B = 172 (dont 170) et
+l'angle mort = 50 (dont 49) — c'est-à-dire exactement les lignes du tableau ci-dessous.
 
 | Mesure | Valeur |
 |---|---|
