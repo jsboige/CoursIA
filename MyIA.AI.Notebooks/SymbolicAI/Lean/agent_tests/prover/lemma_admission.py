@@ -31,10 +31,18 @@ What the admission does, and what it deliberately does not:
   confirm a name, it cannot refute one. An oracle that is absent, empty or
   of another key (stale) is the same named state: no refusal.
 * Only a name that is not a single Lean identifier is refused otherwise.
+
+A refusal is not the end of it (#31855, pass 34 trace): it carries the real
+names nearest to the refused one (``oracle_neighbors``), and the same oracle
+screens what travels to the TacticAgent -- a SearchAgent summary
+(``existence_check``), a search goal (``absent_names_in_text``) -- and says
+which names nobody holds. The oracle's own cache is written once, complete:
+a concurrent batch of admissions used to read it half-loaded.
 """
 
 import os
 import re
+import threading
 from pathlib import Path
 from typing import Dict, List
 
@@ -61,6 +69,9 @@ ENVIRONMENT_INDEX_STATE: Dict[str, object] = {
     "loaded": False, "index": None, "error": None, "lake_root": None,
 }
 COMMENT_TOKEN_RE = re.compile(r"(?=-/|/-|--)")
+
+# #31855: one loader at a time. See ``environment_index_or_none``.
+_INDEX_LOAD_LOCK = threading.Lock()
 
 
 def blank_comments(text: str) -> str:
@@ -213,19 +224,32 @@ def environment_index_or_none(lake_root=None):
     raises and the reason lands in ``ENVIRONMENT_INDEX_STATE["error"]``).
     Absent, empty, unreadable and stale all land in the same state: no oracle,
     therefore no refusal (absence of verdict, #24581).
+
+    The state is written once, complete, under ``_INDEX_LOAD_LOCK`` (#31855).
+    It used to be marked ``loaded`` with ``index`` None BEFORE the dump was
+    read; an admission arriving during the read -- a batch of tool calls runs
+    concurrently -- found the lake "loaded, no oracle" and stored the name as
+    ``unconfirmed``. Measured on the pass 34 trace (12/12): of the same batch,
+    ``tsum_mul_left`` was confirmed by the oracle and ``tendsto_summable``
+    admitted two calls later without it; replayed with 5 threads, 6 divergences
+    in 6 attempts.
     """
-    if ENVIRONMENT_INDEX_STATE["loaded"] and \
-            ENVIRONMENT_INDEX_STATE["lake_root"] == str(lake_root or ""):
-        return ENVIRONMENT_INDEX_STATE["index"]
-    ENVIRONMENT_INDEX_STATE.update(
-        {"loaded": True, "index": None, "error": None,
-         "lake_root": str(lake_root or "")})
-    try:
-        from .lean_environment_index import load_index
-        ENVIRONMENT_INDEX_STATE["index"] = load_index(lake_root)
-    except Exception as exc:  # absent / empty / stale: a named state, no crash
-        ENVIRONMENT_INDEX_STATE["error"] = f"{type(exc).__name__}: {exc}"
-    return ENVIRONMENT_INDEX_STATE["index"]
+    with _INDEX_LOAD_LOCK:
+        root = str(lake_root or "")
+        if ENVIRONMENT_INDEX_STATE["loaded"] and \
+                ENVIRONMENT_INDEX_STATE["lake_root"] == root:
+            return ENVIRONMENT_INDEX_STATE["index"]
+        index = None
+        error = None
+        try:
+            from .lean_environment_index import load_index
+            index = load_index(lake_root)
+        except Exception as exc:  # absent / empty / stale: a named state, no crash
+            error = f"{type(exc).__name__}: {exc}"
+        ENVIRONMENT_INDEX_STATE.update(
+            {"loaded": True, "index": index, "error": error,
+             "lake_root": root})
+        return index
 
 
 def lake_name_suggestions(raw: str, local: set, limit: int = 5) -> List[str]:
@@ -235,6 +259,122 @@ def lake_name_suggestions(raw: str, local: set, limit: int = 5) -> List[str]:
                     if name != raw and name.rsplit(".", 1)[-1] == short),
                    key=lambda item: (len(item), item))
     return found[:limit]
+
+
+#: How many real names a refusal cites.
+NEIGHBOR_LIMIT = 5
+#: A token shorter than this selects no neighbour on its own (``of``, ``lt``).
+_NEIGHBOR_MIN_TOKEN = 4
+#: Names of a group the edit distance is computed on, nearest in length
+#: first: the distance between two names is at least their difference of
+#: length.
+_NEIGHBOR_CANDIDATES = 300
+
+
+def edit_distance(left: str, right: str) -> int:
+    """Levenshtein distance between two short names."""
+    if left == right:
+        return 0
+    if len(left) < len(right):
+        left, right = right, left
+    previous = list(range(len(right) + 1))
+    for i, char_left in enumerate(left, 1):
+        current = [i]
+        for j, char_right in enumerate(right, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1,
+                               previous[j - 1] + (char_left != char_right)))
+        previous = current
+    return previous[-1]
+
+
+def name_tokens(name: str) -> set:
+    """The parts of a name that can make two names neighbours: split on
+    ``_`` and ``.``, 4 letters or more, case-folded -- ``Summable.mul_left``
+    and ``summable_mul_left`` share ``summable`` and ``left``."""
+    return {part for part in name.replace(".", "_").lower().split("_")
+            if len(part) >= _NEIGHBOR_MIN_TOKEN}
+
+
+def writable_name(name: str) -> bool:
+    """False for a private or auxiliary declaration (``_private.0.Foo``,
+    ``Foo.bar._proof_1``): an agent does not write such a name."""
+    return not any(part.startswith("_") for part in name.split("."))
+
+
+def oracle_neighbors(raw: str, oracle,
+                     limit: int = NEIGHBOR_LIMIT) -> List[str]:
+    """Real names of ``oracle`` nearest to a refused name, nearest first.
+
+    A refusal that says only "absent" leaves the agent to guess again: on
+    the pass 34 trace ``tendsto_coe_tsum`` was refused twice and the summary
+    still put it forward as "the correct lemma name" (#31855). What Lean's
+    environment holds is the useful half of a refusal, so the refusal
+    carries the nearest names.
+
+    "Nearest" is read on tokens (``name_tokens``), most shared first: for
+    ``summable_mul_left`` the oracle holds ``Summable.mul_left``,
+    ``summable_mul_left_iff`` and ``Summable.tsum_mul_left`` under two
+    shared tokens, and the edit distance alone ranked ``summable_mul_left_iff``
+    then ``antitone_mul_left``, ``isometry_mul_left`` (measured 13/12 on
+    the 795,211 names of this seat's dump). Inside a count: the refused
+    short name itself under another namespace, or a name extending it; then
+    the edit distance of the short name, its length, its name. Tokens are
+    counted, not weighed by how rare they are. The order depends on the
+    oracle alone, not on the set's iteration order (which changes with
+    every process): two refusals of one name cite the same names. Private
+    and auxiliary declarations are skipped. One pass over the dump, then
+    tokens and distance on the survivors only: 0.5 to 1.1 s per refused
+    name on that seat.
+    """
+    wanted = name_tokens(raw)
+    if not wanted or not writable_name(raw):
+        return []
+    leaf = raw.rsplit(".", 1)[-1]
+    probes = list(wanted)
+    groups = {}  # (- tokens shared, rank) -> [(length difference, short, name)]
+    for name in oracle.names:
+        if name == raw:
+            continue
+        folded = name.lower()
+        if not any(probe in folded for probe in probes):
+            continue
+        if not writable_name(name):
+            continue
+        shared = len(wanted & name_tokens(name))
+        if not shared:
+            continue
+        short = name.rsplit(".", 1)[-1]
+        rank = 0 if (short == leaf or short.startswith(leaf)) else 1
+        groups.setdefault((-shared, rank), []).append(
+            (abs(len(short) - len(leaf)), short, name))
+    found: List[str] = []
+    for key in sorted(groups):
+        members = groups[key]
+        if key[1] == 0:
+            # The refused short name itself, or a longer name that starts
+            # with it: the distance is 0, or exactly the difference of
+            # length, so none is computed.
+            members.sort(key=lambda item: (item[0], item[2]))
+            found += [name for _delta, _short, name in members]
+        else:
+            members.sort()
+            near = sorted(
+                (edit_distance(short, leaf), len(short), name)
+                for _delta, short, name in members[:_NEIGHBOR_CANDIDATES])
+            found += [name for _distance, _length, name in near]
+        if len(found) >= limit:
+            break
+    return found[:max(0, limit)]
+
+
+def neighbors_phrase(neighbors) -> str:
+    """The sentence that hands the nearest real names to the agent."""
+    names = list(neighbors or [])
+    if not names:
+        return (" No near name was found in Lean's environment: search "
+                "again, with other words.")
+    return (" Lean's environment holds nearest to it: "
+            + ", ".join(f"`{item}`" for item in names) + ".")
 
 
 def admit_discovered_lemma(name: str, filepath: str) -> Dict:
@@ -278,7 +418,8 @@ def admit_discovered_lemma(name: str, filepath: str) -> Dict:
         # Only a complete source authorises a refusal; the environment is one.
         return {"admitted": False, "reason": "not_in_environment", "name": raw,
                 "oracle": oracle.key,
-                "suggestions": lake_name_suggestions(raw, local)}
+                "suggestions": lake_name_suggestions(raw, local),
+                "neighbors": oracle_neighbors(raw, oracle)}
 
     index = mathlib_index_or_none()
     short = raw.rsplit(".", 1)[-1]
@@ -320,13 +461,16 @@ def refusal_payload(decision: Dict) -> Dict:
         message = (
             f"Lemma {name!r} was not admitted: Lean's own environment "
             f"does not hold this name (exact oracle "
-            f"{decision.get('oracle')!r}). Get the exact name from "
-            f"search_mathlib or search_via_lsp before adding it."
+            f"{decision.get('oracle')!r})."
+            + neighbors_phrase(decision.get("neighbors"))
+            + " Get the exact name from search_mathlib or search_via_lsp "
+            + "before adding it."
         )
     else:
         message = "Lemma name is empty; nothing was admitted."
     return {"error": message, "admitted": False, "reason": reason,
-            "suggestions": decision.get("suggestions") or []}
+            "suggestions": decision.get("suggestions") or [],
+            "neighbors": decision.get("neighbors") or []}
 
 
 def unconfirmed_notes(decision: Dict) -> List[str]:
@@ -356,3 +500,186 @@ def unconfirmed_notes(decision: Dict) -> List[str]:
                  "exact name from search_mathlib or search_via_lsp before "
                  "relying on it.")
     return notes
+
+
+# ── #31855: what a text puts forward that nobody holds ──────────────────────
+
+#: The block ``existence_check`` writes ahead of a text goes under this
+#: marker, as the verifier's verdict goes under ``HARNESS FEEDBACK``.
+EXISTENCE_CHECK_MARKER = "HARNESS EXISTENCE CHECK"
+
+#: A bare declaration name of the shape lemmas take: a lowercase letter,
+#: then an underscore. Prose writes no underscore. Not a name: a token
+#: written in attribute position (``state.unsolved_goals``) or glued to a
+#: longer one. A dotted token is left alone on purpose -- ``Panel.lean`` and
+#: ``RepeatedGames.Panel`` are paths as often as names -- and is checked
+#: when it is added (``admit_discovered_lemma``).
+TEXT_NAME_RE = re.compile(
+    r"(?<![A-Za-z0-9_'.])[a-z][A-Za-z0-9]*_[A-Za-z0-9_']+"
+    r"(?![A-Za-z0-9_'])")
+
+#: A notice the harness writes itself (the fallback injected for an empty
+#: response, a failure notice) opens with this. It carries no candidate: it
+#: is not the agent's text.
+HARNESS_NOTICE_PREFIX = "[harness]"
+
+#: Words of the harness that are shaped like a lemma name and are not one:
+#: the search results and the state snapshot the SearchAgent reads.
+_HARNESS_LABELS = (
+    "search_mathlib", "search_via_lsp", "kb_exact", "kb_similar",
+    "unsolved_goals", "last_error", "tactic_history", "discovered_lemmas",
+    "error_type", "proof_found", "sorry_count", "next_agent",
+)
+_HARNESS_WORDS: List[frozenset] = []
+
+
+def harness_identifiers() -> frozenset:
+    """Identifiers of the harness that are shaped like a lemma name.
+
+    The tools the agents call are what a summary quotes besides lemmas;
+    their names carry underscores and none is a declaration. Without this
+    list a summary quoting ``add_discovered_lemma`` would report an absent
+    name. The tools are read from ``prover.tools`` once, at call time: that
+    module imports this one.
+    """
+    if not _HARNESS_WORDS:
+        words = set(_HARNESS_LABELS)
+        try:
+            from . import tools
+            for value in vars(tools).values():
+                if isinstance(value, type):
+                    words.update(name for name in vars(value)
+                                 if "_" in name[1:])
+        except Exception:  # the labels remain when the stack is not loaded
+            pass
+        _HARNESS_WORDS.append(frozenset(words))
+    return _HARNESS_WORDS[0]
+
+
+def absent_names_in_text(text: str, filepath: str) -> Dict[str, List[str]]:
+    """``{name: nearest real names}`` for the names of a text that Lean's
+    environment does not hold, in order of first appearance.
+
+    Measured on the pass 34 trace (#31855): three SearchAgent summaries in
+    a row led their candidate list with a name the exact oracle had just
+    refused, and each reached the TacticAgent as written. The screen reads
+    the bare names of lemma shape the text carries (``TEXT_NAME_RE``),
+    leaves the harness's own identifiers alone, and asks the exact oracle
+    about the rest. Only the oracle authorises an absence: with no oracle
+    for this lake the result is empty, and the text travels as written.
+    A name the project declares is not absent (``admit_discovered_lemma``
+    agrees); the project's sources are read once, and only when the oracle
+    refused a name. A notice the harness wrote is not read: its words
+    (``reasoning_content``) are not candidates -- the first run of this
+    screen reported one.
+    """
+    found: Dict[str, List[str]] = {}
+    if not text or text.startswith(HARNESS_NOTICE_PREFIX):
+        return found
+    names: List[str] = []
+    for match in TEXT_NAME_RE.finditer(text):
+        if match.group(0) not in names:
+            names.append(match.group(0))
+    if not names:
+        return found
+    lake_root = None
+    if filepath:
+        try:
+            lake_root, _module = resolve_lake_module(filepath)
+        except Exception:
+            lake_root = None
+    oracle = environment_index_or_none(lake_root)
+    if oracle is None:
+        return found
+    harness = harness_identifiers()
+    local = None  # the project's declarations, read once if they are needed
+    for name in names:
+        if name in harness or oracle.contains(name):
+            continue
+        if lake_root is not None and local is None:
+            try:
+                local = scan_local_declarations(Path(lake_root))
+            except Exception:
+                local = set()
+        if local and name in local:
+            continue
+        found[name] = oracle_neighbors(name, oracle)
+    return found
+
+
+def absent_search_entries(text: str, filepath: str) -> List[Dict]:
+    """Search-result entries for the names of ``text`` that Lean's
+    environment does not hold, an absent name ahead of the results
+    (#31855).
+
+    Measured on the pass 34 trace: 18 searches, 6 of them beginning with a
+    name nobody holds, each answered "Found N lemmas" without a word on the
+    name asked about -- so it was asked about again. The entries are not
+    counted in ``max_results``: the caller concatenates. Empty without the
+    exact oracle for this lake: a static source cannot refute.
+    """
+    return [
+        {"name": f"ABSENT:{name}",
+         "statement": (
+             "Not a declaration of Lean's environment: do not use it. "
+             "Real names nearest to it: "
+             + (", ".join(near) if near else "none found")),
+         "namespace": "", "relevance": 1.0,
+         "source": "lean-environment", "neighbors": list(near)}
+        for name, near in absent_names_in_text(text, filepath).items()]
+
+
+def absent_names_sentence(entries: List[Dict]) -> str:
+    """What a search answer in plain text says of its absent entries."""
+    return "".join(
+        "\nLean's own environment does not hold `"
+        + entry["name"][len("ABSENT:"):]
+        + "`: it is not a declaration, do not use it. Nearest real names: "
+        + (", ".join(entry["neighbors"]) or "none found") + "."
+        for entry in entries)
+
+
+def existence_check_header(absent: Dict[str, List[str]],
+                           oracle_key: str) -> str:
+    """The block written ahead of a text whose names nobody holds.
+
+    Pure: the caller logs and prepends. It says which names are absent and
+    which real names stand next to them -- the half a bare "absent" leaves
+    the agent to guess.
+    """
+    lines = [
+        f"{EXISTENCE_CHECK_MARKER} (exact oracle {oracle_key}): the text "
+        "below puts forward names Lean's own environment does NOT hold. "
+        "They are not declarations -- do not use them in any tactic. The "
+        "real names nearest to each:",
+    ]
+    for name, near in absent.items():
+        if near:
+            lines.append(f"  - {name} -> "
+                         + ", ".join(f"`{item}`" for item in near))
+        else:
+            lines.append(f"  - {name} -> (no near name in Lean's "
+                         "environment: search again, with other words)")
+    lines.append("---")
+    return "\n".join(lines) + "\n"
+
+
+def existence_check(text: str, filepath: str):
+    """``(header, {absent name: nearest real names})`` for a text that puts
+    forward at least one name Lean's environment does not hold, else None.
+
+    ``None`` is the common case and the whole contract of "unchanged": no
+    oracle for this lake, no name of lemma shape, or every one held.
+    """
+    absent = absent_names_in_text(text, filepath)
+    if not absent:
+        return None
+    oracle = None
+    if filepath:
+        try:
+            lake_root, _module = resolve_lake_module(filepath)
+            oracle = environment_index_or_none(lake_root)
+        except Exception:
+            oracle = None
+    key = getattr(oracle, "key", "") or ""
+    return existence_check_header(absent, key), absent
