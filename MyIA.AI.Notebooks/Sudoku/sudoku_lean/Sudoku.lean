@@ -9,6 +9,7 @@ import Sudoku.Singles
 import Sudoku.NakedSets
 import Sudoku.HiddenSets
 import Sudoku.LockedCandidates
+import Sudoku.Wings
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -109,6 +110,18 @@ Voir issue #4055 (roadmap Lean #4038).
   sont fausses — sans présence (`counterexample_locked_without_presence`), sans
   confinement (`counterexample_locked_without_confined`), sans position
   (`counterexample_locked_without_spot`).
+- `Sudoku.Wings` : les **règles à aile** (T5e de #29197) — le motif `XYWing` (pivot à
+  deux valeurs `{x, y}`, deux ailes paires du pivot à deux valeurs `{x, z}` et `{y, z}`)
+  et le motif `XYZWing` (pivot à **trois** valeurs `{x, y, z}`), les énoncés
+  `xy_wing_elim_justified` / `xyz_wing_elim_justified` et leurs corollaires de
+  préservation, les prémisses de valeur étant énoncées **au niveau des solutions**
+  (le plateau `candidateBoard` Lean est le plateau initial, il ne peut pas exprimer la
+  grille de travail du solveur Python — les énoncés sont donc plus faibles que la règle
+  Python, ce qui suffit pour la soundness), 0 `sorry`. Les témoins bornent l'énoncé :
+  le motif XY déclenche bien l'élimination (`witness_xy_wing_fires`), de même le motif
+  XYZ (`witness_xyz_wing_fires`), et la géométrie de la cible est indispensable — sans
+  la seconde aile (`counterexample_xy_wing_target_blind_to_wing₂`) ni le pivot
+  (`counterexample_xyz_wing_target_blind_to_pivot`) l'élimination n'est plus justifiée.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
