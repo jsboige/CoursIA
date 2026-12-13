@@ -125,127 +125,46 @@ from pathlib import Path
 from typing import NamedTuple
 
 # ----------------------------------------------------------------------------
-# Classe « artifact » (#9377) -- compteurs d'artefacts du depot
+# Tranche T7 (#26364) : la COUCHE DE CONSTAT sort dans un module PUR voisin
 # ----------------------------------------------------------------------------
-# Noms d'artefacts du depot. Un nombre colle a l'un d'eux est une mesure d'etat
-# du depot, donc perissable. Volontairement restreint : « 4 proprietes de Nash »
-# ou « 3 joueurs » sont du contenu pedagogique, pas de l'etat de depot, et ne
-# doivent jamais declencher.
-ARTIFACT_NOUNS = r"(?:lignes?|lines?|cellules?|cells?|notebooks?|modules?|fichiers?|files?)"
-
-# Formes attrapees : « (140 lignes) », « ~525 lignes », « **224** notebooks »,
-# « 87 cellules ». Le nombre doit preceder immediatement le nom d'artefact.
+# `prose_claims_findings` est le module du CONSTAT : il reçoit du texte (ou des
+# structures déjà lues) et rend des constats -- les compteurs d'une ligne de
+# prose, la carte des lignes non-prose d'un carnet, les lignes ajoutees d'un
+# diff. L'organe garde ce qui lui appartient : le disque, `git`, l'horloge. Il
+# ne fait plus que MESURER puis TOURNER le constat.
 #
-# Note fix (#9434 angle-mort t2) : le lookbehind exclut aussi « # » -- un nombre
-# precedent immediatement un diese est une reference (issue/PR GitHub « #5101 »,
-# couleur hex « #333333 », ancre/titre markdown), jamais une mesure d'artefact.
-COUNT_RE = re.compile(
-    r"(?<![\w.#])~?\*{0,2}\d{1,6}\*{0,2}\s+" + ARTIFACT_NOUNS + r"(?![\w-])",
-    re.IGNORECASE,
-)
+# Le module vit dans LE MEME dossier que l'organe : il est donc trouvable par
+# le meme `sys.path` que l'organe lui-même. Le repli ne sert qu'aux
+# consommateurs qui importent l'organe par un chemin (importlib) sans avoir
+# ajoute ce dossier au `sys.path`.
+try:
+    import prose_claims_findings as pcf
+except ImportError:  # pragma: no cover - même shim que check_twin_parity.py
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import prose_claims_findings as pcf
 
-# Quantites d'un modele de domaine, pas compteurs d'artefacts du depot.
-# Ces motifs sont volontairement relationnels : le nombre doit etre lie a la
-# grille ou a la matrice de couverture, et l'exemption porte sur cette seule
-# occurrence. « 81 cellules de code » et « 729 lignes dans le notebook »
-# restent des compteurs d'artefacts, meme dans une phrase qui parle aussi du
-# Sudoku.
-DOMAIN_GRID_CELLS_RE = re.compile(
-    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+"
-    r"(?:cellules?|cells?))\s+"
-    r"(?:de\s+la\s+grille(?:\s+de\s+sudoku)?|du\s+sudoku|"
-    r"of\s+(?:the\s+)?(?:9\s*[x×]\s*9\s+)?(?:sudoku\s+)?grid)"
-    r"(?![\w-])",
-    re.IGNORECASE,
-)
-DOMAIN_GRID_CELLS_REVERSED_RE = re.compile(
-    r"\bgrille\s+(?:de\s+)?sudoku\s+de\s+"
-    r"(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+cellules?)\b",
-    re.IGNORECASE,
-)
-DOMAIN_COVERAGE_FACTOR_RE = re.compile(
-    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+lignes?)\*{0,2}"
-    r"(?:\s+(?:maximum|max))?\s*=\s*"
-    r"(?P<dimensions>\d{1,6}\s+(?:lignes?|positions?)\s*[x×]\s*"
-    r"\d{1,6}\s+(?:colonnes?|valeurs?)"
-    r"(?:\s*[x×]\s*\d{1,6}\s+valeurs?)?)\b",
-    re.IGNORECASE,
-)
-DOMAIN_COVERAGE_MATRIX_DIMENSION_RE = re.compile(
-    r"\b(?:matrice|matrix)\b.{0,60}?\b\d{1,6}\s+colonnes?\s*[x×]\s*"
-    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+lignes?)\*{0,2}"
-    r"(?:\s+(?:maximum|max))?\b",
-    re.IGNORECASE,
-)
-DOMAIN_COVERAGE_PAIR_RE = re.compile(
-    r"\b(?:matrice|matrix)\b.{0,100}"
-    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+"
-    r"(?:lignes?|lines?))\*{0,2}(?:\s+(?:maximum|max))?"
-    r"\s*[,(:]?\s*(?:une\s+par\s+couple\s+cellule[-–]valeur|"
-    r"one\s+for\s+each\s+cell[-–]value\s+pair)\b",
-    re.IGNORECASE,
-)
-# Dimensions enumerees d'une structure (grille, plateau, matrice, table de
-# verite) : « (8 lignes, 3 colonnes) », « 9 lignes + 9 colonnes + 9 blocs »,
-# « Swordfish (3 lignes, 3 colonnes) », « 6 lignes x 7 colonnes »,
-# « 3 lignes/colonnes ». Le nombre est RELATIONNEL : il est suivi d'une
-# seconde dimension sur la meme enumeration. Un « 140 lignes » seul, un
-# « 9 lignes de code » ou un « 64 lignes » sans colonnes restent des
-# compteurs d'artefacts -- et un inventaire d'artefact a deux dimensions
-# (« le carnet contient N lignes, N colonnes », « le CSV compte N lignes,
-# N colonnes ») reste signale par le garde de prefixe de
-# _is_domain_model_quantity.
-DOMAIN_GRID_ENUMERATION_RE = re.compile(
-    r"(?<![\w.#])(?P<count>~?\*{0,2}\d{1,6}\*{0,2}\s+lignes?)\*{0,2}"
-    r"\s*(?:[,+/]\s*|[x×]\s*|\bet\s+)"
-    r"(?:\*{0,2}\d{1,6}\*{0,2}\s+)?(?:colonnes?|columns?)\b",
-    re.IGNORECASE,
-)
+# Le VOCABULAIRE du constat (les motifs, les marqueurs) est RELU depuis le
+# module, jamais recopie : une seule definition, deux consommateurs. Les noms
+# restent accessibles dans l'espace de noms de l'organe -- d'autres scripts du
+# depot (`check_machine_dep_timing.py`) et des tests les importent d'ici.
+ARTIFACT_NOUNS = pcf.ARTIFACT_NOUNS
+COUNT_RE = pcf.COUNT_RE
+DOMAIN_GRID_CELLS_RE = pcf.DOMAIN_GRID_CELLS_RE
+DOMAIN_GRID_CELLS_REVERSED_RE = pcf.DOMAIN_GRID_CELLS_REVERSED_RE
+DOMAIN_COVERAGE_FACTOR_RE = pcf.DOMAIN_COVERAGE_FACTOR_RE
+DOMAIN_COVERAGE_MATRIX_DIMENSION_RE = pcf.DOMAIN_COVERAGE_MATRIX_DIMENSION_RE
+DOMAIN_COVERAGE_PAIR_RE = pcf.DOMAIN_COVERAGE_PAIR_RE
+DOMAIN_GRID_ENUMERATION_RE = pcf.DOMAIN_GRID_ENUMERATION_RE
 
 
 def _is_domain_model_quantity(line: str, count: re.Match[str]) -> bool:
-    """Dit si cette occurrence décrit explicitement un modèle mathématique."""
-    span = count.span()
-    patterns = (
-        DOMAIN_GRID_CELLS_RE,
-        DOMAIN_GRID_CELLS_REVERSED_RE,
-        DOMAIN_COVERAGE_FACTOR_RE,
-        DOMAIN_COVERAGE_MATRIX_DIMENSION_RE,
-        DOMAIN_COVERAGE_PAIR_RE,
-        DOMAIN_GRID_ENUMERATION_RE,
-    )
-    for pattern in patterns:
-        for match in pattern.finditer(line):
-            # Un inventaire attribué à un artefact reste signalé ; une simple
-            # mention du carnet présentant un modèle ne suffit pas. Le préfixe
-            # est « nom de l'artefact + verbe de dénombrement », immédiatement
-            # avant le compte ; ses chiffres et espaces de fin sont retirés,
-            # sinon « le CSV compte 51 561 lignes » le laisse finir par « 51 ».
-            # Un fichier de données nommé est aussi un artefact : ses
-            # « N lignes × M colonnes » décrivent le fichier, pas un modèle.
-            prefix = re.sub(
-                r"[\d\s]*$", "", line[line.rfind(";", 0, span[0]) + 1:span[0]]
-            )
-            if re.search(
-                r"\b(?:notebook|carnet|fichier|source\s+file|sortie|output|"
-                r"registre|ledger|csv|readme|d[ée]p[ôo]t|repo)\s+"
-                r"(?:contient|compte|comprend|poss[èe]de|a|fait|affiche|"
-                r"documente|annonce|has|contains|counts|lists)"
-                r"(?:\s+(?:aussi|également|egalement|also))?\s*$"
-                r"|\b(?:matrice|matrix)\s+de\s+donn[ée]es\s+du\s+"
-                r"fichier\s+source\s+a\s*$"
-                r"|`?[\w./\\-]+\.(?:csv|tsv|json|parquet|dat|txt|xlsx?)`?"
-                r"\s*\|?\s*$",
-                prefix, re.IGNORECASE,
-            ):
-                continue
-            if match.span("count") == span:
-                return True
-            if "dimensions" in match.re.groupindex:
-                start, end = match.span("dimensions")
-                if start <= span[0] and span[1] <= end:
-                    return True
-    return False
+    """Dit si cette occurrence décrit explicitement un modèle mathématique.
+
+    Le JUGEMENT lui-même vit dans le module pur `prose_claims_findings` ; ce
+    nom reste exposé ici parce que les consommateurs de l'organe lisent
+    l'organe, pas le module.
+    """
+    return pcf.is_domain_model_quantity(line, count)
 
 # ----------------------------------------------------------------------------
 # Allowlist MOTIVEE de la classe « artifact » (#23111)
@@ -1879,8 +1798,7 @@ GENERATED_HEADER_RE = re.compile(
 
 def _declares_generated(text: str) -> bool:
     """Vrai si l'en-tete revendique un generateur proprietaire."""
-    head = "\n".join(text.splitlines()[:20])
-    return bool(GENERATED_HEADER_RE.search(head))
+    return pcf.declares_generated(text)
 
 
 def _skipped(path: Path) -> bool:
@@ -1925,67 +1843,24 @@ def _notebook_is_seeded(nb_path: Path) -> bool:
     return False
 
 
-def _exempt_spans(path: str, line: str) -> list[tuple[int, int]]:
-    """Spans de la ligne couverts par une exemption motivee propre a ce fichier.
-
-    Le span est ce qui rend l'exemption BORNEE : elle ne protege pas le
-    fichier, elle protege une portion de ligne. Un compteur voisin -- meme
-    ligne, meme nom d'artefact -- reste flague.
-    """
-    spans: list[tuple[int, int]] = []
-    for exemption in ARTIFACT_EXEMPTIONS:
-        if exemption.path != path:
-            continue
-        spans.extend(m.span() for m in exemption.motif.finditer(line))
-    return spans
-
 
 def _findings_in_text(
     text: str, location: str, classes: set[str], path: str | None = None
 ) -> list[tuple[str, str, str]]:
     """Rend [(location, classe, snippet)] pour les classes demandees.
 
-    La ligne est l'unite de co-occurrence pour stochastic (mot-clef + nombre sur
-    la meme ligne) : evite les faux positifs d'un nombre et d'un mot-clef eloignes.
-    La ligne est aussi l'unite d'exemption pacing (cf STUDENT_PACING_RE) : un
-    « (Duree) (estimée) : X minutes » est TN pedagogique, jamais un compteur
-    machine ; la ligne entiere est exoneree de la classe ``machine``.
+    Le CONSTAT lui-même vit dans le module pur `prose_claims_findings` : il
+    reçoit le texte, les classes et l'allowlist motivée, et rend les constats.
+    L'organe ne fait que TOURNER la table d'exemptions -- une table de
+    decisions humaines, pas un constat -- et le chemin du fichier.
 
     ``path`` (defaut : la partie fichier de ``location``, qui porte un suffixe
     `` MD[<i>]`` pour une cellule de carnet) selectionne les exemptions motivees
     de la classe ``artifact`` (cf ARTIFACT_EXEMPTIONS).
     """
-    target = location.split(" MD[")[0] if path is None else path
-    out: list[tuple[str, str, str]] = []
-    for line in text.splitlines():
-        if any(m in line for m in GENERATED_MARKERS):
-            continue
-        # Student-pacing exemption (arbitrage jsboige 14:05:37Z #9434) :
-        # la ligne est TN pedagogique, on ne rapporte pas la duree machine.
-        # Les autres classes (artifact, env, structural, stochastic) restent
-        # actives : un « ~50 minutes » colle a un artefact (lignes) reste flag.
-        is_pacing = STUDENT_PACING_RE.search(line) is not None
-        if "artifact" in classes:
-            exempt = _exempt_spans(target, line)
-            for m in COUNT_RE.finditer(line):
-                if _is_domain_model_quantity(line, m):
-                    continue
-                if any(start <= m.start() and m.end() <= end for start, end in exempt):
-                    continue
-                out.append((location, "artifact", m.group(0).strip()))
-        if "machine" in classes and not is_pacing:
-            for m in MACHINE_RE.finditer(line):
-                out.append((location, "machine", m.group(0).strip()))
-        if "env" in classes:
-            for m in ENV_RE.finditer(line):
-                out.append((location, "env", m.group(0).strip()))
-        if "structural" in classes:
-            for m in STRUCTURAL_RE.finditer(line):
-                out.append((location, "structural", m.group(0).strip()))
-        if "stochastic" in classes and STOCHASTIC_KW_RE.search(line):
-            for m in STOCHASTIC_NUM_RE.finditer(line):
-                out.append((location, "stochastic", m.group(0).strip()))
-    return out
+    return pcf.findings_in_text(
+        text, location, classes, exemptions=ARTIFACT_EXEMPTIONS, path=path
+    )
 
 
 # Racine du depot PORTANT cet organe : les exemptions de ``ARTIFACT_EXEMPTIONS``
@@ -2014,6 +1889,11 @@ def _scan_rel(path: Path, root: Path, repo_root: Path | None) -> str:
 def scan_all(
     root: Path, classes: set[str], repo_root: Path | None = None
 ) -> list[tuple[str, str, str]]:
+    """Rend les constats du STOCK : tous les fichiers du perimetre scanne.
+
+    L'organe PARCOURT le depot et LIT les fichiers ; le CONSTAT ligne a ligne
+    vit dans le module pur.
+    """
     findings: list[tuple[str, str, str]] = []
 
     for nb in root.rglob("*.ipynb"):
@@ -2039,13 +1919,7 @@ def scan_all(
         if _declares_generated(text):
             continue
         # Neutralise les blocs generes delimites par des marqueurs.
-        if "CATALOG-STATUS:START" in text:
-            text = re.sub(
-                r"<!--\s*CATALOG-STATUS:START.*?CATALOG-STATUS:END\s*-->",
-                "",
-                text,
-                flags=re.DOTALL,
-            )
+        text = pcf.neutralize_catalog_block(text)
         # Pour un .md isole, on n'a pas de cellule code amont a verifier : on
         # garde stochastic en advisory (incertitude documentee, pas de gate seed).
         findings += _findings_in_text(text, rel, classes)
@@ -2074,53 +1948,14 @@ HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 def _ipynb_non_prose_lines(rel: str) -> set[int]:
     """Lignes (1-based) situees dans une region NON-PROSE d'un notebook.
 
-    Deux regions :
-
-    - le bloc ``outputs`` d'une cellule : la prose d'une cellule et une charge
-      utile de sortie se ressemblent ligne a ligne (toutes deux sont des
-      chaines nues, `    "print(...)\\n",` contre `      "  Angel.lean   65
-      lignes\\n",`), et seul le bloc les separe ;
-    - le bloc ``source`` d'une cellule **code** (#22564 D3) : docstrings et
-      commentaires compris. « Une cellule code qui compte et affiche ... On
-      ne la regarde pas » (en-tete) : un commentaire Python qui decrit un
-      appel (« forward 1 ligne ») ou une empreinte memoire (« negligeables
-      sur 1 ligne ») est de la prose technique legitime, pas une mesure
-      figee en markdown. Le ``source`` d'une cellule markdown reste LA prose
-      visee et n'entre pas dans la carte.
-
-    Les champs `"source"` et `"outputs"` sont a la MEME profondeur, et chaque
-    bloc se referme sur une ligne dont l'indentation est celle de la cle.
-    C'est cette carte qui separe les regions -- le filtre ligne-a-ligne de
-    `scan_diff` ne peut pas le faire seul (il ignore ``cell_type``).
+    L'organe LIT le fichier (c'est sa mesure) ; la CARTE des regions non-prose
+    est un constat pur, elle vit dans le module.
     """
     try:
         text = Path(rel).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return set()
-    inside: set[int] = set()
-    base: int | None = None
-    cell_type: str | None = None
-    for num, raw in enumerate(text.splitlines(), start=1):
-        indent = len(raw) - len(raw.lstrip(" "))
-        if base is None:
-            match = CELL_TYPE_RE.match(raw)
-            if match:
-                cell_type = match.group(1)
-            outputs_match = OUTPUTS_OPEN_RE.match(raw)
-            if outputs_match:
-                base = len(outputs_match.group(1))
-                continue
-            if cell_type == "code":
-                source_match = SOURCE_OPEN_RE.match(raw)
-                if source_match:
-                    base = len(source_match.group(1))
-                    continue
-            continue
-        if indent == base and raw.strip().startswith("]"):
-            base = None
-            continue
-        inside.add(num)
-    return inside
+    return pcf.non_prose_lines(text)
 
 
 class DiffUnreadable(RuntimeError):
@@ -2142,6 +1977,9 @@ def scan_diff(diff_range: str, classes: set[str]) -> list[tuple[str, str, str]]:
 
     Leve :class:`DiffUnreadable` quand git ne resout pas la plage -- l'echec
     d'infrastructure ne se confond pas avec un diff propre.
+
+    L'organe MESURE (git, les fichiers) ; le module pur DECIDE de ce qui est
+    de la prose, et de ce qui est un constat.
     """
     try:
         proc = subprocess.run(
@@ -2179,52 +2017,28 @@ def scan_diff(diff_range: str, classes: set[str]) -> list[tuple[str, str, str]]:
     # contrat CI ne demande que la classe artifact par defaut : on applique le
     # gate seed stochastic seulement en --all (scan_all). En diff, stochastic
     # reste advisory brut (incertitude documentee).
-    current = "?"
-    new_ln = 0
-    for line in diff.splitlines():
-        if line.startswith("+++ b/"):
-            current = line[6:]
-            new_ln = 0
+    for rel, ln, text in pcf.added_lines(diff):
+        if _skipped(Path(rel)):
             continue
-        hunk = HUNK_RE.match(line)
-        if hunk:
-            # `--unified=0` : le corps du hunk ne porte que les lignes ajoutees
-            # et supprimees, donc la 1re ligne "+" est la ligne <c> du nouveau
-            # fichier. On se place juste avant pour que `+= 1` y tombe.
-            new_ln = int(hunk.group(1)) - 1
-            continue
-        if not line.startswith("+") or line.startswith("+++"):
-            continue
-        if not (current.endswith(".ipynb") or current.endswith(".md")):
-            continue
-        new_ln += 1
-        if _skipped(Path(current)):
-            continue
-        if current.endswith(".md") and _is_generated_file(current):
+        if rel.endswith(".md") and _is_generated_file(rel):
             continue
         # La charge utile d'une SORTIE et le SOURCE d'une cellule CODE
-        # ressemblent a s'y meprendre a de la prose (`"      \"  Angel.lean
-        # 65 lignes\\n\","` comme `"""... forward 1 ligne."""`) : le premier
-        # est le compte-rendu d'une cellule *code* qui compte et affiche, le
-        # second est du code -- docstrings et commentaires compris --, et la
-        # doctrine de l'en-tete declare les deux legitimes ("On ne la regarde
-        # pas."). Le filtre ligne-a-ligne ne peut pas les attribuer a un type
-        # de cellule ; la carte par fichier, si.
-        if current.endswith(".ipynb") and _is_non_prose(current, new_ln):
-            continue
-        # Dans un .ipynb, seule une valeur de "source" est de la prose. Les
-        # champs de metadonnees (`"notes": "... 14/14 cells executed."`, ecrit
-        # par le populateur metadata.cost) sont machine-ecrits : ils portent
-        # legitimement des chiffres et ne derivent pas en prose.
-        if current.endswith(".ipynb"):
-            body = line[1:].lstrip()
-            if any(k in line for k in ('"output_type"', '"execution_count"', '"outputs"')):
+        # ressemblent a s'y meprendre a de la prose : le premier est le
+        # compte-rendu d'une cellule *code* qui compte et affiche, le second
+        # est du code -- docstrings et commentaires compris --, et la doctrine
+        # de l'en-tete declare les deux legitimes ("On ne la regarde pas.").
+        # Le filtre ligne-a-ligne ne peut pas les attribuer a un type de
+        # cellule ; la carte par fichier, si.
+        if rel.endswith(".ipynb"):
+            if _is_non_prose(rel, ln):
                 continue
-            if JSON_KEY_RE.match(body):  # "<cle>": ... avec <cle> != source
+            # Dans un .ipynb, seule une valeur de "source" est de la prose.
+            # Les champs de metadonnees ("notes": "... 14/14 cells executed.",
+            # ecrit par le populateur metadata.cost) sont machine-ecrits : ils
+            # portent legitimement des chiffres et ne derivent pas en prose.
+            if not pcf.is_ipynb_prose_line(text):
                 continue
-            if '"source"' not in line and not body.startswith('"'):
-                continue
-        findings += _findings_in_text(line[1:], current, classes)
+        findings += _findings_in_text(text, rel, classes)
 
     return findings
 
@@ -2236,9 +2050,7 @@ def _emit_grouped(findings: list[tuple[str, str, str]], strict: bool, structural
         if not findings:
             print("[OK] classe structural : aucun speedup deterministe en prose.")
             return 0
-        by_file: dict[str, list[str]] = {}
-        for loc, _klass, snippet in findings:
-            by_file.setdefault(loc.split(" MD[")[0], []).append(snippet)
+        by_file = pcf.group_by_file(findings)
         print(
             f"[LEGITIME -- structural] {len(findings)} speedup(s) deterministe(s) en "
             f"prose, {len(by_file)} fichier(s). Exclus du signalement (ne derive pas). :\n"
@@ -2253,9 +2065,7 @@ def _emit_grouped(findings: list[tuple[str, str, str]], strict: bool, structural
         return 0
 
     # Regroupe les findings par classe, puis par fichier dans chaque classe.
-    by_class: dict[str, dict[str, list[str]]] = {}
-    for loc, klass, snippet in findings:
-        by_class.setdefault(klass, {}).setdefault(loc.split(" MD[")[0], []).append(snippet)
+    by_class = pcf.group_by_class(findings)
 
     total = len(findings)
     label = "REFUS" if strict else "ADVISORY"
@@ -2284,9 +2094,7 @@ def _emit_legacy(findings: list[tuple[str, str, str]], strict: bool) -> int:
         print("[OK] aucun compteur quantitatif en prose.")
         return 0
 
-    by_file: dict[str, list[str]] = {}
-    for loc, _klass, snippet in findings:
-        by_file.setdefault(loc.split(" MD[")[0], []).append(snippet)
+    by_file = pcf.group_by_file(findings)
 
     label = "REFUS" if strict else "ADVISORY"
     print(f"[{label}] {len(findings)} compteur(s) quantitatif(s) en prose, {len(by_file)} fichier(s) :\n")
