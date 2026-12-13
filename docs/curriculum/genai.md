@@ -73,7 +73,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 18 | [LLM audio omni-modal - Qwen2-Audio](../../MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb) | BETA | Non |
 | 19 | [Transcription audio - Qwen3-ASR](../../MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb) | BETA | Non |
 | 20 | [Comprehension audio omni-modale - Qwen3-Omni](../../MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-15-Comprehension-Audio-Omni-Modale-Python.ipynb) | BETA | Non |
-| 21 | [MCP audio : exposer la transcription, la synthèse et…](../../MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/03-5-MCP-Audio.ipynb) | BETA | Non |
+| 21 | [MCP audio : exposer la transcription, la synthèse et…](../../MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-05-MCP-Audio-Python.ipynb) | BETA | Non |
 | 22 | [Comparaison Multi-Modèles Audio](../../MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb) | BETA | Non |
 | 23 | [Orchestration de Pipelines Audio](../../MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb) | BETA | Non |
 | 24 | [OpenAI Realtime Voice API](../../MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb) | BETA | Non |
@@ -121,11 +121,11 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb) | BETA | Oui |
-| 2 | [02 — Paysage des datasets de detection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb) | BETA | Non |
-| 3 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb) | BETA | Oui |
-| 4 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/04_coverage_matrix.ipynb) | BETA | Oui |
-| 5 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/05_dataset_builder.ipynb) | BETA | Oui |
+| 1 | [01 — Introduction : taxonomies de sophismes et terrain…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-01-taxonomy-intro-Python.ipynb) | BETA | Oui |
+| 2 | [02 — Paysage des datasets de detection de sophismes](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | BETA | Non |
+| 3 | [03 — Écart de couverture taxonomique : académique vs…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | BETA | Oui |
+| 4 | [04 — Matrice de couverture cross-notebooks](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb) | BETA | Oui |
+| 5 | [05 — Constructeur du dataset de Phase 2 : produit…](../../MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb) | BETA | Oui |
 
 ## GenAI/FineTuning (22 notebooks)
 
@@ -158,7 +158,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb) | BETA | Oui |
+| 1 | [01 — Détection d'humour : le problème, binaire contre…](../../MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb) | BETA | Oui |
 
 ## GenAI/Image (35 notebooks)
 
@@ -308,18 +308,18 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Agent par capacités — séparer le plan des données](../../MyIA.AI.Notebooks/GenAI/Security/Capability/Capability-Plan-Data-Separation.ipynb) | BETA | Oui |
-| 2 | [Contrôle par interpretabilite — direction du refus,…](../../MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction.ipynb) | BETA | Non |
-| 3 | [Backdoor Code — Houdini a trois etages contre un Guard…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb) | BETA | Oui |
-| 4 | [Sécurité des modèles de texte — détecter une porte…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Detection-Spectral-Clustering.ipynb) | BETA | Non |
-| 5 | [Neurones dormants — reprogrammer un neurone endormi…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Dormant-Neurons.ipynb) | BETA | Non |
-| 6 | [Oversight-Scaling-Laws-Analytics](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb) | BETA | Oui |
-| 7 | [Oversight — Scaling Laws sur le jeu de Nim (R12,…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim.ipynb) | BETA | Non |
-| 8 | [Oversight-Scaling-Laws-Statistics](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb) | BETA | Oui |
-| 9 | [Oversight-Scaling-Laws-Wargames](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb) | BETA | Oui |
-| 10 | [Red team au-delà de l'injection — jailbreaks,…](../../MyIA.AI.Notebooks/GenAI/Security/RedTeam/RedTeam-Beyond-Injection.ipynb) | BETA | Oui |
-| 11 | [Surface d'attaque des outils MCP — le piège de la…](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb) | BETA | Non |
-| 12 | [Auditer un serveur MCP public réel — data.gouv.fr](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb) | BETA | Non |
+| 1 | [Agent par capacités — séparer le plan des données](../../MyIA.AI.Notebooks/GenAI/Security/Capability/Capability-Plan-Data-Separation-Python.ipynb) | BETA | Oui |
+| 2 | [Contrôle par interpretabilite — direction du refus,…](../../MyIA.AI.Notebooks/GenAI/Security/Control/Control-Refusal-Direction-Python.ipynb) | BETA | Non |
+| 3 | [Backdoor Code — Houdini a trois etages contre un Guard…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch-Python.ipynb) | BETA | Oui |
+| 4 | [Sécurité des modèles de texte — détecter une porte…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Detection-Spectral-Clustering-Python.ipynb) | BETA | Non |
+| 5 | [Neurones dormants — reprogrammer un neurone endormi…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Dormant-Neurons-Python.ipynb) | BETA | Non |
+| 6 | [Oversight-Scaling-Laws-Analytics-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics-Python.ipynb) | BETA | Oui |
+| 7 | [Oversight — Scaling Laws sur le jeu de Nim (R12,…](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb) | BETA | Non |
+| 8 | [Oversight-Scaling-Laws-Statistics-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics-Python.ipynb) | BETA | Oui |
+| 9 | [Oversight-Scaling-Laws-Wargames-Python](../../MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames-Python.ipynb) | BETA | Oui |
+| 10 | [Red team au-delà de l'injection — jailbreaks,…](../../MyIA.AI.Notebooks/GenAI/Security/RedTeam/RedTeam-Beyond-Injection-Python.ipynb) | BETA | Oui |
+| 11 | [Surface d'attaque des outils MCP — le piège de la…](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb) | BETA | Non |
+| 12 | [Auditer un serveur MCP public réel — data.gouv.fr](../../MyIA.AI.Notebooks/GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv-Python.ipynb) | BETA | Non |
 
 ## GenAI/SemanticKernel (21 notebooks)
 
