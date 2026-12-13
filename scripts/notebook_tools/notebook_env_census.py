@@ -13,6 +13,7 @@ re-execution produira du drift contre une partie du corpus, par construction.
 Usage:
     python scripts/notebook_tools/notebook_env_census.py <repertoire-ou-glob> [--json]
     python scripts/notebook_tools/notebook_env_census.py <repertoire-ou-glob> --off-canon
+    python scripts/notebook_tools/notebook_env_census.py <repertoire-ou-glob> --eligibility
 
 Perimetre : un repertoire est parcouru recursivement ; les archives (`_archive*`) et les
 repertoires de travail jetable (`.tmp`, `_runtime`) sont retires. Le perimetre du census
@@ -248,6 +249,264 @@ def _expand(target: str) -> list[pathlib.Path]:
     return [p]
 
 
+# --- La partition d'eligibilite ------------------------------------------------
+#
+# « Hors canon » n'est pas « convergable » : la population hors canon se partage en
+# familles de **dette reelle** et de **non-dette**. Les decisions D1-D5 de la note
+# (`docs/reference/python-kernel-census.md` § 8) les tracent deja -- a la main. L'organe
+# les calcule, pour que la note cesse d'etre un tableau recopie.
+#
+#   outillage           le carnet n'est pas un carnet de cours : il vit hors de
+#                       `MyIA.AI.Notebooks/` et atteste un runtime qui lui est propre
+#                       (D2).
+#   plateforme          la famille QC Cloud : l'interpreteur est fixe par la
+#                       plateforme, qui execute les algorithmes deployes sur son propre
+#                       canon (D1).
+#   contrat             la serie epingle un environnement que le canon ne peut pas
+#                       heberger : converger y produirait une regression (D5).
+#   hors_canon_avance   la version declaree est plus recente que le canon : converger
+#                       serait une retrogradation, pas une convergence (D3).
+#   inconnu             aucune version declaree : le runtime est ignore, pas hors canon.
+#   actionnable         le reste -- la seule famille que la re-execution traite :
+#     dont canonique      le saut vers le canon est dans la table des transitions
+#                         canoniques de `check_kernel_drift.py` : le fixer suffit.
+#     dont hors_table     le saut n'y est pas : converger demande une decision de
+#                         politique (entree de table portee, ou modernisation), pas un
+#                         fixer.
+#
+# La lecture des pins d'environnement n'est pas reimplementee : le detecteur natif
+# (`check_kernel_drift.canonical_env_hint`) fait deja le travail, avec les memes regex
+# et la meme marche d'ancetres. Le census l'appelle et lui pose la question -- « ce pin
+# peut-il heberger le CANON ? » -- en passant la version canonique en
+# `base_language_version` : son `version_conflict` repond.
+
+COURSE_ROOT = "MyIA.AI.Notebooks/"
+PLATFORM_ROOT = "MyIA.AI.Notebooks/QuantConnect/"
+
+# La majeure de NumPy que porte le canon local (`coursia-canonical` : numpy 2.5.2).
+# Un pin `numpy<2` interdit cette ligne : le carnet ne peut pas tourner dans le canon.
+CANON_NUMPY_MAJOR = 2
+
+
+def _load_kernel_drift():
+    """Charge l'organe natif de lecture des pins d'environnement.
+
+    L'import est local au module, jamais global : le census est un instrument
+    autonome, il ne doit pas dependre d'un `sys.path` prepare par l'appelant.
+    """
+    here = pathlib.Path(__file__).resolve().parent
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    import check_kernel_drift
+
+    return check_kernel_drift
+
+
+def _rel_to_root(path: pathlib.Path, root: pathlib.Path) -> str:
+    """Chemin du carnet relatif a la racine du depot (posix), pour comparer a un prefixe."""
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _numpy_pin_excludes(pin: str | None, major: int = CANON_NUMPY_MAJOR) -> bool:
+    """Le pin interdit-il la majeure `major` de NumPy ?
+
+    Lecture par borne superieure : une borne `< 2` (ou `< 2.0`) exclut la ligne 2.x.
+    Le cas `< 2.0.1` -- qui exclut 2.0.0 mais admet 2.0.1 -- est traite comme
+    **excluant** : un contrat est une decision de dette (« ce carnet peut-il converger
+    ? »), pas une deduction de compatibilite fine. En cas de doute, on ne converge pas :
+    converger un carnet sous une pile incompatible produit une regression, la seule
+    issue que la note refuse par principe.
+    """
+    if not pin:
+        return False
+    for match in re.finditer(r"<\s*(\d+)(?:\.(\d+))?", str(pin)):
+        bound = int(match.group(1))
+        minor = match.group(2)
+        if bound < major or (bound == major and minor in (None, "0")):
+            return True
+    return False
+
+
+def _companion_requirements(path: pathlib.Path) -> pathlib.Path | None:
+    """Le fichier de dependances **par carnet** (`<carnet>-requirements.txt`).
+
+    Le depot a deux conventions : `requirements.txt` / `pyproject.toml` -- lues par le
+    detecteur natif -- et `<carnet>-requirements.txt`, un fichier par carnet, qui
+    s'adresse a ce carnet seul. Le detecteur natif ne voit pas la seconde : sa marche
+    d'ancetres s'arrete aux deux premiers noms.
+
+    L'angle n'est pas cosmetique : `KNOTS-05-…-Python-requirements.txt` epingle
+    `numpy>=1.24,<2.0`, et sans cette lecture la partition classerait ce carnet
+    « actionnable » alors que son pin interdit le canon.
+    """
+    companion = path.with_name(path.stem + "-requirements.txt")
+    return companion if companion.is_file() else None
+
+
+def _pin_conflict(ckd, path: pathlib.Path, root: pathlib.Path, canon: str, numpy_major: int):
+    """Renvoie `(motif, detail)` si un artefact d'environnement interdit le canon.
+
+    Deux sources, dans cet ordre : l'artefact d'ancetre (detecteur natif), puis le
+    fichier de dependances par carnet (convention propre au depot).
+    """
+    hint = ckd.canonical_env_hint(str(path), root=str(root), base_language_version=canon)
+    if hint:
+        if hint.get("version_conflict"):
+            return "requires-python", hint.get("requires_python")
+        if _numpy_pin_excludes(hint.get("numpy_pin"), numpy_major):
+            return "numpy", hint.get("numpy_pin")
+
+    companion = _companion_requirements(path)
+    if companion is not None:
+        text = companion.read_text(encoding="utf-8", errors="replace")
+        spec = ckd._REQUIRES_PYTHON_RE.search(text)
+        if spec and ckd._requires_python_allows(spec.group(1), canon) is False:
+            return "requires-python", spec.group(1)
+        pin = ckd._NUMPY_PIN_RE.search(text)
+        if pin and _numpy_pin_excludes(pin.group(1), numpy_major):
+            return "numpy", pin.group(1)
+    return None, None
+
+
+def eligibility(
+    paths: list[pathlib.Path],
+    canon: str = CANON_VERSION_PREFIX,
+    root: pathlib.Path | None = None,
+    numpy_major: int = CANON_NUMPY_MAJOR,
+) -> dict:
+    """Partitionne la population hors canon par eligibilite a converger.
+
+    La population consideree est celle des predicats A et B reunis : un carnet dont le
+    `language_info` n'est pas du Python et dont le `kernelspec` n'est pas generique
+    n'est pas un carnet Python, whatever sa version.
+
+    Le saut vers le canon est evalue avec la **table des transitions canoniques** de
+    l'organe natif : c'est elle qui dit, au repos, quels sauts sont admissibles. Un
+    carnet dont la version declaree est une 3.8 ou une 3.9 n'en fait pas partie -- le
+    passage au canon y est une decision, pas un fixer.
+    """
+    ckd = _load_kernel_drift()
+    root = pathlib.Path(root) if root else pathlib.Path.cwd()
+    canon_version = ckd._version_tuple(canon)
+
+    familles: dict[str, list[str]] = {
+        "outillage": [],
+        "plateforme": [],
+        "contrat": [],
+        "hors_canon_avance": [],
+        "inconnu": [],
+        "actionnable_canonique": [],
+        "actionnable_hors_table": [],
+    }
+    motifs: list[tuple[str, str]] = []
+    familles_detail: dict[str, dict[str, str]] = {}
+
+    for nb in paths:
+        doc = json.loads(nb.read_text(encoding="utf-8"))
+        meta = doc.get("metadata") or {}
+        kernelspec = meta.get("kernelspec")
+        kernelspec = kernelspec if isinstance(kernelspec, dict) else {}
+        language_info = meta.get("language_info")
+        language_info = language_info if isinstance(language_info, dict) else {}
+        kernel = _scalar(kernelspec.get("name"))
+        language = _scalar(language_info.get("name"))
+        version = _scalar(language_info.get("version"))
+
+        candidat_python = bool(language) and language.startswith("python") or kernel in GENERIC_KERNELS
+        if not candidat_python:
+            continue
+        if version is not None and version.startswith(canon):
+            continue
+
+        rel = _rel_to_root(nb, root)
+        if not rel.startswith(COURSE_ROOT):
+            famille = "outillage"
+        elif rel.startswith(PLATFORM_ROOT):
+            famille = "plateforme"
+        else:
+            motif, detail = _pin_conflict(ckd, nb, root, canon, numpy_major)
+            if motif:
+                famille = "contrat"
+                motifs.append((rel, f"{motif}={detail}"))
+            elif version is None:
+                famille = "inconnu"
+            else:
+                base_version = ckd._version_tuple(version)
+                if base_version and canon_version and base_version > canon_version:
+                    famille = "hors_canon_avance"
+                else:
+                    base_info = {
+                        "kernelspec_name": kernel or "",
+                        "language_version": version or "",
+                    }
+                    head_info = {
+                        "kernelspec_name": kernel or "",
+                        "language_version": canon,
+                    }
+                    transition = ckd.accepted_canonical_transition(
+                        base_info, head_info, nb_path=str(nb)
+                    )
+                    famille = "actionnable_canonique" if transition else "actionnable_hors_table"
+
+        familles[famille].append(rel)
+        familles_detail[rel] = {"famille": famille, "version": version or ""}
+
+    return {
+        "canon": canon,
+        "numpy_major": numpy_major,
+        "familles": familles,
+        "details": familles_detail,
+        "contrats": motifs,
+        "hors_canon": sum(len(v) for v in familles.values()),
+    }
+
+
+def _report_eligibility(
+    paths: list[pathlib.Path], canon: str, as_json: bool, root: pathlib.Path | None
+) -> int:
+    """Rapporte la partition d'eligibilite."""
+    data = eligibility(paths, canon=canon, root=root)
+    familles = data["familles"]
+    if as_json:
+        payload = {
+            "canon": data["canon"],
+            "numpy_major": data["numpy_major"],
+            "notebooks": len(paths),
+            "hors_canon": data["hors_canon"],
+            "familles": {k: len(v) for k, v in familles.items()},
+            "notebooks_detail": familles,
+            "contrats": data["contrats"],
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"notebooks : {len(paths)}   canon : {data['canon']}")
+    print(f"\n== partition d'eligibilite (hors canon : {data['hors_canon']}) ==")
+    for name in (
+        "outillage",
+        "plateforme",
+        "contrat",
+        "hors_canon_avance",
+        "inconnu",
+        "actionnable_canonique",
+        "actionnable_hors_table",
+    ):
+        print(f"  {name:26} {len(familles[name]):>5}")
+    if data["contrats"]:
+        print("\n== motifs de contrat ==")
+        for rel, motif in data["contrats"]:
+            print(f"  {motif:28} {rel}")
+    print(
+        "\nReserve : « actionnable » dit ce que le contrat et le nom de noyau autorisent."
+        "\nIl ne dit pas que le carnet s'execute : la lecture du code (GPU, service externe,"
+        "\nmodele absent) reste un verdict a confirmer par une execution."
+    )
+    return 0
+
+
 def _report_off_canon(paths: list[pathlib.Path], canon: str, as_json: bool) -> int:
     """Rapporte les trois populations du mode `--off-canon`."""
     data = off_canon(paths, canon=canon)
@@ -308,12 +567,26 @@ def main(argv: list[str] | None = None) -> int:
         default=CANON_VERSION_PREFIX,
         help=f"prefixe de version canonique (defaut : {CANON_VERSION_PREFIX})",
     )
+    ap.add_argument(
+        "--eligibility",
+        action="store_true",
+        help="partitionne les carnets hors canon par eligibilite a converger",
+    )
+    ap.add_argument(
+        "--root",
+        default=None,
+        help="racine du depot pour la lecture des artefacts d'environnement (defaut : repertoire courant)",
+    )
     args = ap.parse_args(argv)
 
     paths = _expand(args.target)
     if not paths:
         print(f"aucun notebook pour {args.target!r}", file=sys.stderr)
         return 0
+
+    if args.eligibility:
+        root = pathlib.Path(args.root) if args.root else pathlib.Path.cwd()
+        return _report_eligibility(paths, canon=args.canon, as_json=args.json, root=root)
 
     if args.off_canon:
         return _report_off_canon(paths, canon=args.canon, as_json=args.json)
