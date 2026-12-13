@@ -68,7 +68,6 @@
     "scripts/notebook_tools/check_prose_quantitative_claims.py",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/check_source_collapse.py",
-    "scripts/notebook_tools/check_split_reading_cells.py",
     "scripts/notebook_tools/check_twin_index_collisions.py",
     "scripts/notebook_tools/count_exercises.py",
     "scripts/notebook_tools/detect_markdown_rendering.py",
