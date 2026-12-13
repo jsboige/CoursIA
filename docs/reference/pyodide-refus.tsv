@@ -935,24 +935,24 @@ MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/quantbook.ipynb	projec
 MyIA.AI.Notebooks/QuantConnect/projects/VIX-TermStructure/research.ipynb	projects	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/research.ipynb	projects	suffisance	suffisance=absent_distribution:QuantConnect : absent de la distribution;absent_distribution:QuantConnect.Research : absent de la distribution
 MyIA.AI.Notebooks/QuantConnect/projects/Vol-GARCH-Target/research.ipynb	projects	suffisance	suffisance=absent_distribution:QuantConnect : absent de la distribution;absent_distribution:QuantConnect.Research : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-19-BTC-ML-Python.ipynb	research	import_absent	import_absent=AlgorithmImports
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-09-Composite-FF-AW-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-10-Composite-Mom-Regime-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-02-Day-Of-Week-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-05-Fifty-Two-Week-High-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-13-IV-Rank-Strike-Clusters-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-20-M11ef-Ensemble-Python.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-15-M12-HAR-RV-J-Python.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-17-M12-HF-BTC-Local-Python.ipynb	research	suffisance	suffisance=hors_serie:har_model : module hors serie non livre par le bundle;hors_serie:intraday_loader : module hors serie non livre par le bundle;hors_serie:m11g_fee_aware_kelly : module hors serie non livre par le bundle;hors_serie:m12_har_rv_j : module hors serie non livre par le bundle
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-18-M12-HF-DM-Test-Python.ipynb	research	suffisance	suffisance=hors_serie:har_model : module hors serie non livre par le bundle;hors_serie:intraday_loader : module hors serie non livre par le bundle;hors_serie:m12_har_rv_j : module hors serie non livre par le bundle;hors_serie:m12_hf_har_rv_j : module hors serie non livre par le bundle
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-03-Month-Of-Year-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-11-Regime-Pairs-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-08-Risk-Parity-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-26-RL-GRPO-Python.ipynb	research	gpu	gpu=torch,torch.nn,torch.optim,usage CUDA explicite
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-24-RL-Multi-Asset-Python.ipynb	research	gpu	gpu=torch,torch.distributions,torch.nn,torch.optim
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-23-RL-Reward-Shaping-Python.ipynb	research	gpu,suffisance	gpu=torch,torch.distributions,torch.nn,torch.optim,usage CUDA explicite;suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-25-RL-Tactical-Overlay-Python.ipynb	research	gpu	gpu=torch,torch.nn,torch.optim,usage CUDA explicite
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-14-ST-Reversal-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-04-Turn-Of-Month-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
-MyIA.AI.Notebooks/QuantConnect/research/QCResearch-12-VRP-Putwrite-Python.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_btc_ml.ipynb	research	import_absent	import_absent=AlgorithmImports
+MyIA.AI.Notebooks/QuantConnect/research/research_composite_ff_aw.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_composite_mom_regime.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_day_of_week.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_fifty_two_week_high.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_iv_rank_strike_clusters.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_m11ef_ensemble.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_m12_har_rv_j.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_m12_har_rv_j_minute.ipynb	research	import_absent,suffisance	import_absent=AlgorithmImports;suffisance=absent_distribution:QuantConnect.Research : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_m12_hf_btc_local.ipynb	research	suffisance	suffisance=hors_serie:har_model : module hors serie non livre par le bundle;hors_serie:intraday_loader : module hors serie non livre par le bundle;hors_serie:m11g_fee_aware_kelly : module hors serie non livre par le bundle;hors_serie:m12_har_rv_j : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/QuantConnect/research/research_m12_hf_dm_test.ipynb	research	suffisance	suffisance=hors_serie:har_model : module hors serie non livre par le bundle;hors_serie:intraday_loader : module hors serie non livre par le bundle;hors_serie:m12_har_rv_j : module hors serie non livre par le bundle;hors_serie:m12_hf_har_rv_j : module hors serie non livre par le bundle
+MyIA.AI.Notebooks/QuantConnect/research/research_month_of_year.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_regime_pairs.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_risk_parity.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_rl_grpo.ipynb	research	gpu	gpu=torch,torch.nn,torch.optim,usage CUDA explicite
+MyIA.AI.Notebooks/QuantConnect/research/research_rl_multi_asset.ipynb	research	gpu	gpu=torch,torch.distributions,torch.nn,torch.optim
+MyIA.AI.Notebooks/QuantConnect/research/research_rl_reward_shaping.ipynb	research	gpu,suffisance	gpu=torch,torch.distributions,torch.nn,torch.optim,usage CUDA explicite;suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_rl_tactical_overlay.ipynb	research	gpu	gpu=torch,torch.nn,torch.optim,usage CUDA explicite
+MyIA.AI.Notebooks/QuantConnect/research/research_st_reversal.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_turn_of_month.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
+MyIA.AI.Notebooks/QuantConnect/research/research_vrp_putwrite.ipynb	research	suffisance	suffisance=absent_distribution:yfinance : absent de la distribution
