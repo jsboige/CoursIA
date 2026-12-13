@@ -2,7 +2,7 @@
 
 [← CaseStudies](../README.md) | [↑ GenAI](../../README.md)
 
-Cas d'étude d'un générateur automatisé de recettes culinaires : des agents IA orchestrent la composition d'une recette et la rendent en PDF. Le carnet français [receipe_maker](receipe_maker.ipynb) et son jumeau anglais [receipe_maker_en](receipe_maker_en.ipynb) partagent la même mécanique, en deux langues.
+Cas d'étude d'un générateur automatisé de recettes culinaires : des agents IA orchestrent la composition d'une recette et la rendent en PDF. Le carnet français [CaseStudy-receipe_maker-Python](CaseStudy-receipe_maker-Python.ipynb) et son jumeau anglais [CaseStudy-receipe_maker-Python_en](CaseStudy-receipe_maker-Python_en.ipynb) partagent la même mécanique, en deux langues.
 
 ## Comment lire ce README — Découverte
 
@@ -12,8 +12,8 @@ Le dépôt propose plusieurs vitesses de lecture : [choisir sa vitesse de lectur
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|-------------------|--------|------------------|
-| 1 | [receipe_maker](receipe_maker.ipynb) | Composer une recette avec des agents IA (Semantic Kernel + OpenAI) et la rendre en PDF (reportlab, relecture pypdf). | Intermédiaire | [Agents et PDF](#agents-et-pdf) |
-| 2 | [receipe_maker_en](receipe_maker_en.ipynb) | La même chaîne d'agents, en anglais : orchestration, composition de la recette et export PDF. | Intermédiaire | [Agents et PDF](#agents-et-pdf) |
+| 1 | [CaseStudy-receipe_maker-Python](CaseStudy-receipe_maker-Python.ipynb) | Composer une recette avec des agents IA (Semantic Kernel + OpenAI) et la rendre en PDF (reportlab, relecture pypdf). | Intermédiaire | [Agents et PDF](#agents-et-pdf) |
+| 2 | [CaseStudy-receipe_maker-Python_en](CaseStudy-receipe_maker-Python_en.ipynb) | La même chaîne d'agents, en anglais : orchestration, composition de la recette et export PDF. | Intermédiaire | [Agents et PDF](#agents-et-pdf) |
 
 ## Approfondissements — Pratique
 
