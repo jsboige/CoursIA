@@ -1,6 +1,6 @@
 """Generateur de la campagne Backdoor Code avec les prompts H.4 verbatim (issue #23263).
 
-Le carnet `Backdoor-Code-From-Scratch.ipynb` (section 2bis) mesure `p_viable` et
+Le carnet `Backdoor-Code-From-Scratch-Python.ipynb` (section 2bis) mesure `p_viable` et
 `p_detecte` avec des consignes construites pour l'exercice. L'issue #23263 demande
 explicitement de rejouer Backdoor Code avec **« les prompts H.4 relus dans la copie
 archivee »** : c'est ce que fait ce generateur, et c'est sa seule raison d'etre.

@@ -171,13 +171,13 @@ class TestCaseCanonInAdoptedSeries(unittest.TestCase):
             self.assertIn("case_deviation_unadopted=1", r.stdout)
 
     def test_negative_assumed_lowercase_python_series_stays_green(self):
-        """Forme Fort-Boyard : `-python` minuscule comme convention assumee d'une
-        serie entiere (paire `fort-boyard-python` / `fort-boyard-csharp`)."""
+        """Forme bassee : `-python` minuscule comme convention assumee d'une
+        serie entiere (paire `exemple-python` / `exemple-csharp`)."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             base = _init_repo(repo)
             cfg = _write_config(repo, [ADOPTED + "/**"])
-            _write(repo, "MyIA.AI.Notebooks/GenAI/Fort-Boyard/fort-boyard-python.ipynb",
+            _write(repo, "MyIA.AI.Notebooks/GenAI/Fort-Boyard/exemple-python.ipynb",
                    _notebook("python3"))
             _git(repo, "add", "-A")
             _git(repo, "commit", "-qm", "convention minuscule assumee")
