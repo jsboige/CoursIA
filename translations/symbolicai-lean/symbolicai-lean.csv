@@ -9157,11 +9157,11 @@ Le théorème KS et sa generalisation au théorème de libre arbitre demolissent
 ***
 
 **Navigation** : [<< Lean-12 Sensitivity](Lean-12-Sensitivity-Theorem.ipynb) | [Index](README.md) | [Lean-13b CHSH-Tsirelson natif >>](Lean-13b-CHSH-Tsirelson-Lean.ipynb)",,,,,,,,ca8c91f70c64137c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,abb4bf69,markdown,fr,b4a85f3dbb67e29f,"# Lean-14 — Dérivées symboliques de Brzozowski : la finitude qui garantit le *matching* linéaire
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,abb4bf69,markdown,fr,39ae68e51865c42a,"# Lean-14 — Dérivées symboliques de Brzozowski : la finitude qui garantit le *matching* linéaire
 
-**Série SymbolicAI/Lean** — Pont vers l'Epic #2978 (*le Sudoku comme regex symbolique*), livrable **C (Lean)**. See #2978 (partial), See #2162 (homonymie Conway).
+**Série SymbolicAI/Lean** — Pont vers *le Sudoku comme regex symbolique*. Voir la note d'homonymie Conway ci-dessous.
 
-> *Note d'homonymie posée d'entrée.* Le héros de notre Epic Lean `conway_lean` (#2162) est **John Horton Conway**, mathématicien, créateur du *Game of Life*. Le célèbre *sudoku en regex Perl* (Perlmonks, 2002) est l'œuvre de **Damian Conway**, linguiste-informaticien. **Deux Conway distincts.** Les deux se « rencontrent » dans cette série : l'un par la reconnaissance par regex, l'autre par la formalisation du Jeu de la Vie. Ce notebook documente ce clin d'œil, pas une confusion.",,,,,,,,b4a85f3dbb67e29f,,,,,,,,,,,,,,,
+> *Note d'homonymie posée d'entrée.* Le héros de notre Epic Lean `conway_lean` (#2162) est **John Horton Conway**, mathématicien, créateur du *Game of Life*. Le célèbre *sudoku en regex Perl* (Perlmonks, 2002) est l'œuvre de **Damian Conway**, linguiste-informaticien. **Deux Conway distincts.** Les deux se « rencontrent » dans cette série : l'un par la reconnaissance par regex, l'autre par la formalisation du Jeu de la Vie. Ce notebook documente ce clin d'œil, pas une confusion.",,,,,,,,39ae68e51865c42a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,2c3d28bf,markdown,fr,4e3cdf431f35e605,"## 1. Le problème : pourquoi un reconnaisseur regex *devrait* être linéaire
 
 Un reconnaisseur d'expressions régulières (*regex matcher*) lit un mot caractère par caractère. Deux familles :
@@ -9277,9 +9277,9 @@ Trois résultats de ce programme se répondent, et la finitude des dérivées en
 | **Décomposition monadique** (Veanes et al., CAV'14) | quand une contrainte multi-variable s'éclate en prédicats **mono-variable** | gouverne l'émission côté *resolution* (cf Sudoku-13 section 6b) |
 
 > **Le même fil, trois notebooks.** La finitude (*Prouver*, ici) garantit que la reconnaissance non-backtracking de RE# (*Vérifier*) termine en temps linéaire ; la décomposition monadique décide quand Z3 (*Résoudre*) atterrit la grille sans saturer. Les mêmes auteurs (Veanes, Ebner) signent la formalisation Lean **et** la théorie des automates symboliques : la preuve de ce notebook et le moteur du [Sudoku-13](../../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb) sont deux faces d'un seul programme.",,,,,,,,9ee72f50be677b30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,a1fe6bb8,markdown,fr,d95e8fb1e6d0a70b,"## 6. Le pont vers l'Epic Conway #2162
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,a1fe6bb8,markdown,fr,f53495b81d49c5be,"## 6. Le pont vers le programme Conway
 
-Ce notebook est le **troisième pilier** du triptyque #2978 :
+Ce notebook est le **troisième pilier** du triptyque *le Sudoku comme regex symbolique* :
 
 | Pilier | Outil | Rôle |
 |--------|-------|------|
@@ -9291,7 +9291,7 @@ Les trois opérations distinctes du paysage regex symbolique : **résoudre ≠ v
 
 Et le clin d'œil final : le héros de notre Epic Lean `conway_lean` — la formalisation du *Game of Life* de **John Horton Conway** — « croise » ici le *sudoku en regex* de **Damian Conway**. Deux Conway, deux génies, une même série SymbolicAI/Lean.
 
-Voir [`conway_lean`](JeuDeLaVie/conway_lean/) (Epic #2162, preuve de correction Hashlife) et le notebook [`Lean-16-Conway-Homme-et-Oeuvre-Lean-Python`](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb).",,,,,,,,d95e8fb1e6d0a70b,,,,,,,,,,,,,,,
+Voir [`conway_lean`](JeuDeLaVie/conway_lean/) (preuve de correction Hashlife) et le notebook [`Lean-16-Conway-Homme-et-Oeuvre-Lean-Python`](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb).",,,,,,,,f53495b81d49c5be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,f0ac26b6,markdown,fr,0ee4fa96b40820ed,"## Exercices
 
 Cette section compte deux familles d'exercices. Les **trois exercices Lean** ci-dessous se complètent dans le fichier `Finiteness/Basic.lean` du mini-projet, puis se valident par `lake build Finiteness` (cellule ci-dessus). Les **trois exercices Python** qui les suivent (`nullable`, `derivative`, `matches`) se résolvent directement dans leurs cellules : ils ne passent ni par `Basic.lean` ni par `lake build`, et se vérifient par les tests commentés dans chaque énoncé.
@@ -38421,8 +38421,7 @@ C'est le contre-exemple dans la **plus petite dimension possible** pour un carre
 3. **§3** — le moteur (backtracking borné + mesure du rang des périodes) et quatre expériences mesurées : un témoin périodique, une tuile qui ne pave **aucune** boîte (et pourquoi c'est un théorème), une tuile à période minimale **prouvée** égale à 4, et un piège : une tuile qui **semble** apériodique sur petite fenêtre.
 4. **§4** — lecture honnête : ce que les fenêtres finies peuvent et ne peuvent pas établir, avec les mesures du §3 comme preuves.
 
-**Jumeau C#** : [ANALYSE-09-Tuilage-Aperiodique-CSharp](ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb)
-",,,,,,,,4fedbbcc80d5bf0e,,,,,,,,,,,,,,,
+**Jumeau C#** : [ANALYSE-09-Tuilage-Aperiodique-CSharp](ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb)",,,,,,,,4fedbbcc80d5bf0e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb,9a64e407,markdown,fr,f14329085d51c0cb,"## 1. Définitions — tuile, pavage, périodicité totale
 
 **Tuile.** Une *tuile* est une partie **finie** non vide T ⊂ ℤ³. Ses éléments sont des cellules ; on pense à un polycube connexe, mais la définition n'exige pas la connexité.
@@ -38684,8 +38683,7 @@ def _independent_basis(vectors: list[Cell]) -> list[Cell]:
                 pivots.append(j)
                 kept.append(v)
                 break
-    return kept
-",,,,,,,,a23b2d387fc0576d,,,,,,,,,,,,,,,
+    return kept",,,,,,,,a23b2d387fc0576d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb,95545d8d,code,fr,d323136e826c9330,"def mesurer(nom: str, cells: set[Cell], win: tuple[int, int, int]) -> dict[str, object]:
     """"""Resout une fenetre, mesure le rang des periodes, imprime et retourne.""""""
     placement, nodes = place_tiles(win, cells)
@@ -58205,11 +58203,11 @@ Suite naturelle :
   escalier en est l'entrée de la sous-série.
 
 *Fil rouge : le milieu de l'hypoténuse, cinq fois.*",,,,,,,,4a0418f4626588cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-00,markdown,fr,4f9f5051fe163175,"# Lean-39 : Capstone — la sous-série « GOL »
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-00,markdown,fr,879f9dc1c39e6c04,"# Lean-39 : Capstone — la sous-série « GOL »
 
-**Série** : [SymbolicAI/Lean](README.md) — carnet d'escalier de la marche GOL (le Jeu de la Vie), après [Lean-38](Lean-38-Capstone-Geometry-Lean-Python.ipynb).
+**Série** : [SymbolicAI/Lean](README.md) — carnet d'escalier de la marche GOL (le Jeu de la Vie), après [Lean-38](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb).
 
-**Navigation** : [<< Lean-38 Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | [Index](README.md) | [Lean-17 Pont vers les Nœuds >>](Lean-17-Conway-Bridge-to-Knots-Python.ipynb)",,,,,,,,4f9f5051fe163175,,,,,,,,,,,,,,,
+**Navigation** : [<< Lean-38 Capstone Geometry](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | [Index](README.md) | [Lean-17 Pont vers les Nœuds >>](Lean-17-Conway-Bridge-to-Knots-Python.ipynb)",,,,,,,,879f9dc1c39e6c04,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb,c39-01,markdown,fr,0f6ad17e323a4444,"## 1. Le geste
 
 La série Lean rend hommage à Conway depuis [Lean-16](Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb). La sous-série GOL — dix carnets, de [GOL-01](JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) à [GOL-09](JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb), [GOL-08b](JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) inclus — fait gravir au Jeu de la Vie ce que nous appelons **l'échelle des témoins** :
@@ -74700,8 +74698,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-36-Structures-Finies-MUH-Lean.ipynb,bf801
 
 Les théorèmes `tegmark_*` disent la même chose que l'axiomatique (A2) du papier — chaque connecteur se reconstruit depuis le seul NAND — mais ici ce sont des **égalités prouvées** entre les tables du module, pas une affirmation citée. `Examples.c3_auto` ferme la boucle ouverte au §4 (« *easy to see* ») : le groupe d'automorphismes de `C₃` est calculé en entier, et le doublage qui le génère est une involution — `c3Double 1 = 2`, donc `c3Double 2 = 1` par `c3Double_c3Double`.
 ",,,,,,,,34a3789e0ded1302,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb,0c0da557,markdown,fr,95b06376c161b6a9,"**Navigation** : [<< Lean-36 Structures finies MUH](Lean-36-Structures-Finies-MUH-Lean.ipynb) | [Index](README.md) | [Lean-38 Capstone Geometry >>](Lean-38-Capstone-Geometry-Lean-Python.ipynb)
-",,,,,,,,95b06376c161b6a9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb,0c0da557,markdown,fr,a10d6e528b1e5b27,"**Navigation** : [<< Lean-36 Structures finies MUH](Lean-36-Structures-Finies-MUH-Lean.ipynb) | [Index](README.md) | [Lean-38 Capstone Geometry >>](../../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb)
+",,,,,,,,a10d6e528b1e5b27,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/01-zeta-1859.ipynb,de7aff24,markdown,fr,d769b34b064c40eb,"## À retenir
 
 1. **Le produit eulérien converge plus vite que la somme.** Au même seuil, l'erreur de la somme vaut 0,00995 contre 0,00299 pour le produit à N = 100, 0,001 contre 0,000209 à N = 1000, et 0,0001 contre 1,61e-5 à N = 10000 : le rapport passe de 3,33 à 4,79 puis à 6,19.
@@ -75315,8 +75313,7 @@ comptage sur le même bitstream). Seul `witness_glider_lz76` est évalué par `d
 réducteur du noyau ; `witness_glider_perplexity` s'en déduit par
 `rw [windowedPerplexity, witness_glider_lz76]` puis `norm_num` (`Perplexity.lean:1102-1106`).
 Jamais `native_decide` : aucun axiome nouveau.",,,,,,,,2eb779a6a7f5e30b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,3b8bb153,markdown,fr,3a8a72bc658f3fb3,"**Navigation** : [<< Lean-13 Kochen-Specker](Lean-13-Kochen-Specker.ipynb) | [Index](README.md) | [Lean-14b Finiteness compagnon Lean >>](Lean-14b-Finiteness-Lean.ipynb)
-",,,,,,,,3a8a72bc658f3fb3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,3b8bb153,markdown,fr,3a8a72bc658f3fb3,**Navigation** : [<< Lean-13 Kochen-Specker](Lean-13-Kochen-Specker.ipynb) | [Index](README.md) | [Lean-14b Finiteness compagnon Lean >>](Lean-14b-Finiteness-Lean.ipynb),,,,,,,,3a8a72bc658f3fb3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb,342f86cf,markdown,fr,199d6eceec6c48c2,"## References
 
 * Stanford, C., Veanes, M. & Bjørner, N. (2021). *Symbolic Boolean Derivatives for Extended Regex Constraints* (PLDI) -- verification PyMuPDF 2026-10-05, 16 pages. Papier central de ce carnet : les derivees booleennes sur les regex etendues.
@@ -81474,7 +81471,7 @@ Quatre expériences :
 | B0 | prisme L×{0} | la tuile ne pave **aucune** boîte alignée | théorème : coin forcé, induction, case (1,1) morte |
 | B1 | domino troué {(0,0,0),(2,0,0)} | rang 2 puis rang 3 quand la fenêtre grandit | période x minimale **exactement 4** dans tout pavage |
 | B2 | cube dilaté {0,2}³ | rang 0 puis rang 3 | le motif d'ancres {0,1}³ + 4ℤ³ donne un pavage de groupe de périodes 4ℤ³ ; aucune unicité globale n'est affirmée |",,,,,,,,c0f86cdb0a7394a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-004,code,fr,4e0580a0ec4f1ab8,"// Moteur de calcul pour le carnet ANALYSE-09-Tuilage-Aperiodique-Python
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-004,code,fr,89377e76bc1f46e7,"// Moteur de calcul pour le carnet ANALYSE-09-Tuilage-Aperiodique-CSharp
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -81659,7 +81656,7 @@ public static class TilingEngine
         }
         return kept;
     }
-}",,,,,,,,4e0580a0ec4f1ab8,,,,,,,,,,,,,,,
+}",,,,,,,,89377e76bc1f46e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb,cell-005,code,fr,f6ae86a6e1fb9432,"// Mesurer, comparer et afficher une fenêtre
 var comparaisonsParite = new List<(string Experience, bool Conforme)>();
 
@@ -81864,8 +81861,7 @@ verifiees apres copie) :
 | Critical local smoothing for the three-dimensional wave equation (OpenAI, 24/09/2026, 165 p.) | `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\Formalized Physics and PDE Solvers\2026 - OpenAI - Critical local smoothing for the three-dimensional wave equation.pdf` | `79299093c07ea305c5d094e58ab10d76...` |
 
 Portee de la formalisation Lean : `openai/math`, `lean/docs/079.md`. Surface de confiance :
-`lean/ComparatorChallenges/LocalSmoothing.lean`, six enonces.
-",,,,,,,,aca4a469e8d9d5ba,,,,,,,,,,,,,,,
+`lean/ComparatorChallenges/LocalSmoothing.lean`, six enonces.",,,,,,,,aca4a469e8d9d5ba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,31da7517,markdown,fr,248c6387ca56ef9a,"## 1. Ce que dit Sogge — le pire cas focalise plus que le cas typique
 
 Une onde qui arrive d'une **coque spherique mince** peut avoir, a l'instant ou ses rayons convergent, une
