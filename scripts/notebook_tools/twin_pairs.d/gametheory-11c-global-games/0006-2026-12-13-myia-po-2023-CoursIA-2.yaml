@@ -1,0 +1,14 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 05aae26578ed668bdc9cd24413d7ff2cfbca71ac
+csharp_sha: 414ee4598ad812e7b406ce2db315fc127ab5a7e3
+content_python_sha: 38cf2bebc8a25f3e9d711a4901f029d6d8a2a427e46474e5e5beb4ed2f3dc8c4
+content_csharp_sha: 871ee79953340592e15832d85e900e6836d1a2173516d112b284408510adba2c
+reason: 'convergence Python 3.13 du cote Python (PR de la tranche #23384) : re-execution
+  reelle au canon 3.13.16, 10 cellules de code, 0 erreur. Audit firsthand : 28/28
+  sources de cellules identiques ; sorties texte identiques cellule par cellule ;
+  les deux figures sont re-rendues par le matplotlib du canon (cellule 9 : 375 ->
+  374 px de haut ; cellule 11 : 11,6 % de pixels differents) -- donnees tracees identiques,
+  rendu re-affiche. Cote C# inchange. Variation non structurelle : metadata de noyau,
+  horodatages, re-rendu graphique.'
+audit_kind: manual

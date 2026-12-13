@@ -541,8 +541,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/barbie-schreck_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python_en.ipynb",
    "sha1_fr": "1a77be57f6c2b8f654e7680eedf49265986ad2aa",
    "sha1_en": "0e108205a2e0f069e916138da7e3e359e059ceb7",
    "sources_sha1_fr": "4ea3f81f1db73ea602d02da4e434ff1dcc68eb13",
@@ -550,8 +550,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/fort-boyard-python.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/fort-boyard-python_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Fort-Boyard/CaseStudy-fort-boyard-Python_en.ipynb",
    "sha1_fr": "e8e4f1dffcfe38e89d2b6377ba9b0bae6496ea1c",
    "sha1_en": "c5443facad21e95a164f7624a5250904b8d54bfe",
    "sources_sha1_fr": "fe9880915385a88c90789fb26e12110df893be3f",
@@ -559,8 +559,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python_en.ipynb",
    "sha1_fr": "bb977f143b961e16df22d8301d9b7d5cd196fc5d",
    "sha1_en": "8c4014f7789a296da99409ba26c81f951012dc68",
    "sources_sha1_fr": "24488e904f44fc5d3ac215ffebc8e81dbf47a094",
@@ -568,8 +568,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb",
-   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/receipe_maker_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python_en.ipynb",
    "sha1_fr": "207dfd8771fb4e3a236b00b6ef7655566e018b24",
    "sha1_en": "05e5dab7c499bc4dc81cd73f215af52be6111373",
    "sources_sha1_fr": "47c396b0f79eb3e8a1015b057823cc19bb6668b5",

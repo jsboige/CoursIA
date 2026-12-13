@@ -419,7 +419,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb",
+          "path": "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
           "title": "Docteur vs ChatGPT : Chatbot medical multi-agent",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -432,7 +432,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb",
+          "path": "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
           "title": "Duel Verbal : Barbie vs l'Âne de Shrek",
           "duration_minutes": 45,
           "kernel": "Python 3 (ipykernel)",
@@ -445,7 +445,7 @@
           }
         },
         {
-          "path": "GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb",
+          "path": "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb",
           "title": "Générateur de Recettes PDF",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -846,7 +846,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb",
           "title": "Claude CLI - Les Bases",
           "duration_minutes": 45,
           "kernel": "base",
@@ -859,7 +859,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb",
           "title": "Claude CLI - Agents et Subagents",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -872,7 +872,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb",
           "title": "Claude CLI - Automatisation Avancee",
           "duration_minutes": 45,
           "kernel": "Python 3",
