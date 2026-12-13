@@ -60,9 +60,9 @@ def test_fresh_hub_classifies_produced_empty_and_silent_lanes():
     assert result["lanes"][LANE]["prs"]["2h"]["opened"] == 1
     assert result["lanes"]["myia-po-2027:CoursIA-2"]["status"] == "A VIDE"
     assert result["lanes"]["myia-po-2028:CoursIA-2"]["status"] == "SILENCIEUX"
-    # Une PR fusionnee est comptee comme livraison, mais ne remplace pas une PR ouverte.
+    # Une fusion compte comme activite de production, meme si la PR a ete creee hors fenetre.
     assert result["lanes"]["myia-po-2025:CoursIA-2"]["prs"]["6h"]["merged"] == 1
-    assert result["lanes"]["myia-po-2025:CoursIA-2"]["status"] == "SILENCIEUX"
+    assert result["lanes"]["myia-po-2025:CoursIA-2"]["status"] == "PRODUIT"
 
 
 def test_cutover_window_suppresses_silent_verdict_and_is_reported():
@@ -101,10 +101,18 @@ def test_missing_or_stale_hub_is_unknown_not_zero():
     finally:
         tmp.unlink(missing_ok=True)
 
-    unknown = feed.build_feed(NOW, [pr(LANE, 1)], missing)
-    assert unknown["lanes"][LANE]["status"] == "INCONNU"
-    assert unknown["lanes"][LANE]["hub_requests"]["6h"] is None
-    assert unknown["lane_roster_complete"] is False
+    active = feed.build_feed(NOW, [pr(LANE, 1)], missing)
+    assert active["lanes"][LANE]["status"] == "ACTIF (GitHub seul)"
+    assert active["lanes"][LANE]["hub_requests"]["6h"] is None
+    assert active["lane_roster_complete"] is False
+
+    silent = feed.build_feed(NOW, [], missing, explicit_lanes=LANE)
+    assert silent["lanes"][LANE]["status"] == "SILENCIEUX (GitHub seul)"
+
+    merged_only = feed.build_feed(
+        NOW, [pr(LANE, 8, state="MERGED", merged_hours_ago=3)], missing
+    )
+    assert merged_only["lanes"][LANE]["status"] == "ACTIF (GitHub seul)"
 
 
 def test_hub_future_timestamp_and_invalid_counts_fail_closed():
@@ -120,7 +128,8 @@ def test_hub_future_timestamp_and_invalid_counts_fail_closed():
 
     malformed = {"status": "FRAIS", "lanes": {LANE: {"windows": {"6h": {"requests": "0"}}}}}
     result = feed.build_feed(NOW, [], malformed)
-    assert result["lanes"][LANE]["status"] == "INCONNU"
+    assert result["lanes"][LANE]["status"] == "SILENCIEUX (GitHub seul)"
+    assert result["lanes"][LANE]["hub_requests"]["6h"] is None
 
 
 def test_malformed_hub_json_shapes_fail_closed():
@@ -141,9 +150,57 @@ def test_malformed_hub_json_shapes_fail_closed():
 def test_three_windows_use_timestamp_boundaries_and_lane_tag():
     prs = [pr(LANE, 1), pr(LANE, 3), pr(LANE, 7), pr(LANE, 25)]
     counts = feed._window_counts(prs, NOW)
+    assert counts["2"][LANE]["created"] == 1
+    assert counts["6"][LANE]["created"] == 2
+    assert counts["24"][LANE]["created"] == 3
     assert counts["2"][LANE]["opened"] == 1
     assert counts["6"][LANE]["opened"] == 2
     assert counts["24"][LANE]["opened"] == 3
+
+
+def test_created_counts_include_closed_prs_and_cluster_uses_created_and_merged_times():
+    lane = "myia-po-2025:CoursIA"
+    prs = [
+        pr(lane, 1, state="OPEN"),
+        pr(lane, 4, state="CLOSED"),
+        pr(lane, 8, state="MERGED", merged_hours_ago=3),
+        pr(lane, 2, state="MERGED", merged_hours_ago=1),
+    ]
+    result = feed.build_feed(NOW, prs, {"status": "INCONNU", "lanes": {}})
+    row = result["lanes"][lane]["prs"]
+
+    assert row["2h"] == {"created": 2, "opened": 1, "merged": 1}
+    assert row["6h"] == {"created": 3, "opened": 1, "merged": 2}
+    assert row["24h"] == {"created": 4, "opened": 1, "merged": 2}
+    assert result["cluster"]["windows"]["2h"]["created"] == 2
+    assert result["cluster"]["windows"]["6h"]["created"] == 3
+    assert result["cluster"]["windows"]["24h"]["created"] == 4
+    assert result["cluster"]["windows"]["24h"]["merged"] == 2
+    assert result["cluster"]["merged_4h"] == 2
+    assert result["cluster"]["merge_floor_4h"] == 20
+
+
+def test_cloud_families_are_grouped_in_markdown_but_json_keeps_each_lane():
+    cloud_lanes = {
+        f"mcode-cloud-{number}:CoursIA": lane_hub(1, 2, 3)
+        for number in range(33)
+    }
+    cloud_lanes.update({
+        f"cloud:{provider}": lane_hub(1, 2, 3)
+        for provider in ("openai", "claude")
+    })
+    result = feed.build_feed(
+        NOW, [], {"status": "FRAIS", "lanes": cloud_lanes}, hub_cutovers=()
+    )
+    markdown = feed.render_markdown(result)
+
+    assert "sessions cloud (mcode-cloud-*) — 33 sièges" in markdown
+    assert "sessions cloud (cloud:*) — 2 sièges" in markdown
+    assert "mcode-cloud-0:CoursIA" not in markdown
+    assert "mcode-cloud-0:CoursIA" in result["lanes"]
+    assert "myia-po-2025:CoursIA" in markdown
+    assert "myia-po-2025:CoursIA" in result["lanes"]
+    assert "PR créées 2/6/24 h 0/0/0" in markdown
 
 
 def test_graphql_pagination_is_bounded_to_three_calls():
@@ -200,7 +257,8 @@ def test_markdown_is_below_sixty_lines_even_with_many_lanes():
     result = feed.build_feed(NOW, [], {"status": "FRAIS", "lanes": lanes})
     markdown = feed.render_markdown(result)
     assert len(markdown.splitlines()) < 60
-    assert "lanes supplementaires" in markdown
+    assert "lignes de sièges supplémentaires" in markdown
+    assert "Cluster : PR créées 2/6/24 h" in markdown
 
 
 def test_expected_lane_roster_combines_explicit_pr_hub_and_known_seats():

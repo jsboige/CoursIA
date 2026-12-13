@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,8 @@ import seat_production as seat  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 WINDOWS_HOURS = (2, 6, 24)
+CLUSTER_MERGE_WINDOW_HOURS = 4
+CLUSTER_MERGE_FLOOR_4H = 20
 PERIOD_MINUTES = 30
 HUB_STALE_AFTER = timedelta(minutes=2 * PERIOD_MINUTES)
 HUB_ACTIVITY_THRESHOLD = 0
@@ -41,7 +44,7 @@ HUB_ACTIVITY_THRESHOLD = 0
 # assimilable a un silence ordinaire lorsqu'elle est encore dans les 24 h.
 HUB_CUTOVERS = (datetime(2026, 12, 13, 18, 4, tzinfo=timezone.utc),)
 MAX_GRAPHQL_CALLS = 3
-MAX_MARKDOWN_LANES = 51
+MAX_MARKDOWN_LANES = 49
 
 PR_SEARCH_QUERY = """
 query($q: String!, $after: String) {
@@ -104,20 +107,130 @@ def fetch_recent_prs(now: datetime, runner=subprocess.run) -> tuple[list[dict[st
 
 
 def _window_counts(prs: list[dict[str, Any]], now: datetime) -> dict[str, dict[str, int]]:
+    """Compte les PR creees, encore ouvertes et fusionnees par horodatage."""
     counts: dict[str, dict[str, int]] = {}
     for hours in WINDOWS_HOURS:
         since = now - timedelta(hours=hours)
         counts[str(hours)] = {}
         for pr in prs:
             lane = seat.pr_seat(pr)
-            row = counts[str(hours)].setdefault(lane, {"opened": 0, "merged": 0})
+            row = counts[str(hours)].setdefault(lane, {"created": 0, "opened": 0, "merged": 0})
             created = pr.get("createdAt")
-            if created and parse_utc(created) >= since and (pr.get("state") or "").upper() == "OPEN":
-                row["opened"] += 1
+            if created and parse_utc(created) >= since:
+                row["created"] += 1
+                if (pr.get("state") or "").upper() == "OPEN":
+                    row["opened"] += 1
             merged = pr.get("mergedAt")
             if merged and parse_utc(merged) >= since:
                 row["merged"] += 1
     return counts
+
+
+def _cluster_counts(prs: list[dict[str, Any]], counts: dict[str, dict[str, int]],
+                    now: datetime) -> dict[str, Any]:
+    """Agrege les fenetres de production et le plancher des fusions sur 4 h."""
+    windows: dict[str, dict[str, int]] = {}
+    for hours in WINDOWS_HOURS:
+        lane_counts = counts[str(hours)].values()
+        windows[f"{hours}h"] = {
+            key: sum(row[key] for row in lane_counts)
+            for key in ("created", "opened", "merged")
+        }
+    merge_since = now - timedelta(hours=CLUSTER_MERGE_WINDOW_HOURS)
+    merged_4h = sum(
+        1 for pr in prs
+        if pr.get("mergedAt") and parse_utc(pr["mergedAt"]) >= merge_since
+    )
+    return {
+        "windows": windows,
+        "merged_4h": merged_4h,
+        "merge_window_hours": CLUSTER_MERGE_WINDOW_HOURS,
+        "merge_floor_4h": CLUSTER_MERGE_FLOOR_4H,
+    }
+
+
+def _github_only_status(window: dict[str, int]) -> tuple[str, str]:
+    """Decrit uniquement la production PR quand le signal hub est indisponible."""
+    if window["created"] or window["merged"]:
+        return "ACTIF (GitHub seul)", "github_pr_created_or_merged"
+    return "SILENCIEUX (GitHub seul)", "zero_github_pr_created_or_merged"
+
+
+EPHEMERAL_FAMILIES = (
+    (re.compile(r"^mcode-cloud-\d+:CoursIA$"), "sessions cloud (mcode-cloud-*)"),
+    (re.compile(r"^cloud:[^:]+$"), "sessions cloud (cloud:*)"),
+    (re.compile(r"^bonus:[^:]+$"), "sessions bonus (bonus:*)"),
+    (re.compile(r"^non-attribue:[^:]+$"), "PR non attribuées (non-attribue:*)"),
+    (re.compile(r"^login:[^:]+$"), "comptes de connexion (login:*)"),
+)
+
+
+KNOWN_WORKER_LANES = tuple(f"myia-po-{year}:CoursIA" for year in range(2023, 2029))
+
+
+def _ephemeral_family(lane: str) -> str | None:
+    for pattern, label in EPHEMERAL_FAMILIES:
+        if pattern.fullmatch(lane):
+            return label
+    return None
+
+
+def _aggregate_markdown_row(lanes: list[tuple[str, dict[str, Any]]], hub_fresh: bool,
+                            activity_threshold: int) -> dict[str, Any]:
+    """Agrege une famille de lignes uniquement pour le rendu Markdown."""
+    windows = {
+        f"{hours}h": {
+            key: sum(row["prs"][f"{hours}h"][key] for _, row in lanes)
+            for key in ("created", "opened", "merged")
+        }
+        for hours in WINDOWS_HOURS
+    }
+    requests = {}
+    for hours in WINDOWS_HOURS:
+        values = [row["hub_requests"][f"{hours}h"] for _, row in lanes]
+        requests[f"{hours}h"] = sum(values) if all(value is not None for value in values) else None
+    activity = windows["6h"]["created"] > 0 or windows["6h"]["merged"] > 0
+    if not hub_fresh:
+        status = "ACTIF (GitHub seul)" if activity else "SILENCIEUX (GitHub seul)"
+    elif activity:
+        status = "PRODUIT"
+    elif requests["6h"] is None:
+        status = "INCONNU"
+    elif requests["6h"] > activity_threshold:
+        status = "A VIDE"
+    elif any(row["status_reason"] == "hub_cutover_window" for _, row in lanes):
+        status = "INCONNU"
+    else:
+        status = "SILENCIEUX"
+    cutovers = sorted({window for _, row in lanes for window in row["hub_cutover_windows"]})
+    return {
+        "role": "sessions cloud" if "cloud" in lanes[0][0] or "mcode-cloud" in lanes[0][0] else "sièges éphémères",
+        "status": status,
+        "prs": windows,
+        "hub_requests": requests,
+        "hub_cutover_windows": cutovers,
+        "seat_count": len(lanes),
+    }
+
+
+def _markdown_entries(rows: dict[str, Any], hub_fresh: bool,
+                      activity_threshold: int) -> list[tuple[str, dict[str, Any]]]:
+    """Compresse les familles volatiles sans retirer les travailleurs visibles."""
+    families: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    entries: list[tuple[str, dict[str, Any]]] = []
+    for lane, row in sorted(rows.items()):
+        family = _ephemeral_family(lane)
+        if family:
+            families.setdefault(family, []).append((lane, row))
+        else:
+            entries.append((lane, row))
+    for family, members in sorted(families.items()):
+        if len(members) == 1:
+            entries.extend(members)
+            continue
+        summary = _aggregate_markdown_row(members, hub_fresh, activity_threshold)
+        entries.append((f"{family} — {len(members)} sièges", summary))
+    return sorted(entries, key=lambda item: (item[0].startswith("sessions cloud"), item[0]))
 
 
 def read_hub(path: Path, now: datetime) -> dict[str, Any]:
@@ -162,6 +275,7 @@ def _requests_for(hub_lane: dict[str, Any], hours: int) -> int | None:
 def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]) -> list[str]:
     """Combine lanes explicites, sieges canoniques, PR observees et hub frais."""
     lanes = set(seat.ROLES)
+    lanes.update(KNOWN_WORKER_LANES)
     lanes.update(part.strip() for part in explicit.split(",") if part.strip())
     lanes.update(seat.pr_seat(pr) for pr in prs)
     if hub["status"] == "FRAIS":
@@ -188,17 +302,20 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
     rows: dict[str, Any] = {}
     for lane in lanes:
         hub_lane = hub["lanes"].get(lane, {}) if hub["status"] == "FRAIS" else {}
-        window_rows = {f"{hours}h": counts[str(hours)].get(lane, {"opened": 0, "merged": 0})
+        window_rows = {f"{hours}h": counts[str(hours)].get(
+            lane, {"created": 0, "opened": 0, "merged": 0})
                        for hours in WINDOWS_HOURS}
         requests = {f"{hours}h": _requests_for(hub_lane, hours) for hours in WINDOWS_HOURS}
-        opened_6h = window_rows["6h"]["opened"]
+        github_activity_6h = (
+            window_rows["6h"]["created"] > 0 or window_rows["6h"]["merged"] > 0
+        )
         traffic_6h = requests["6h"]
         if hub["status"] != "FRAIS" or traffic_6h is None:
-            status, status_reason = "INCONNU", "hub_absent_stale_or_incomplete"
-        elif opened_6h > 0:
-            status, status_reason = "PRODUIT", "open_pr_in_window"
+            status, status_reason = _github_only_status(window_rows["6h"])
+        elif github_activity_6h:
+            status, status_reason = "PRODUIT", "github_pr_created_or_merged"
         elif traffic_6h > activity_threshold:
-            status, status_reason = "A VIDE", "hub_activity_without_open_pr"
+            status, status_reason = "A VIDE", "hub_activity_without_pr_production"
         elif cutover_windows["6h"]:
             status, status_reason = "INCONNU", "hub_cutover_window"
         else:
@@ -221,6 +338,7 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
     return {
         "generated_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "window_hours": list(WINDOWS_HOURS), "activity_threshold_requests_6h": activity_threshold,
+        "cluster": _cluster_counts(prs, counts, now),
         "measurement_warnings": warnings,
         "sources": {
             "github": {"status": "FRAIS", "queried_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
@@ -238,22 +356,38 @@ def render_markdown(feed: dict[str, Any]) -> str:
     cutover_summary = "; ".join(
         f"{item['at']} ({'/'.join(item['affected_windows'])})" for item in warnings
     ) or "aucune"
+    cluster = feed["cluster"]
+    created = "/".join(str(cluster["windows"][f"{h}h"]["created"]) for h in WINDOWS_HOURS)
+    merged = "/".join(str(cluster["windows"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
+    cluster_summary = (
+        f"Cluster : PR créées 2/6/24 h {created} ; fusionnées {merged} ; "
+        f"fusions 4 h {cluster['merged_4h']}/{cluster['merge_floor_4h']} (plancher)"
+    )
+    entries = _markdown_entries(
+        rows, feed["sources"]["hub"]["status"] == "FRAIS",
+        feed["activity_threshold_requests_6h"],
+    )
     lines = [f"Production par lane — {feed['generated_at']} UTC",
              f"Sources : GitHub {feed['sources']['github']['status']} ; hub {feed['sources']['hub']['status']}",
              f"Roster complet : {'oui' if feed['lane_roster_complete'] else 'non (lanes connues seulement)'}",
-             f"Fenêtre de bascule hub : {cutover_summary}",
-             "", "| Lane | Role | Etat 6 h | PR ouvertes 2/6/24 h | PR fusionnees 2/6/24 h | Hub req. 2/6/24 h | Bascule |",
-             "|---|---|---|---:|---:|---:|---|"]
-    for lane, row in sorted(rows.items())[:MAX_MARKDOWN_LANES]:
+             f"Fenêtre de bascule hub : {cutover_summary}", cluster_summary,
+             "", "| Lane | Rôle | État 6 h | PR créées 2/6/24 h | Encore ouvertes* | PR fusionnées 2/6/24 h | Hub req. 2/6/24 h | Bascule |",
+             "|---|---|---|---:|---:|---:|---:|---|"]
+    for lane, row in entries[:MAX_MARKDOWN_LANES]:
+        created_counts = "/".join(str(row["prs"][f"{h}h"]["created"]) for h in WINDOWS_HOURS)
         opened = "/".join(str(row["prs"][f"{h}h"]["opened"]) for h in WINDOWS_HOURS)
-        merged = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
+        merged_counts = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
         requests = "/".join("?" if row["hub_requests"][f"{h}h"] is None else str(row["hub_requests"][f"{h}h"])
                              for h in WINDOWS_HOURS)
         cutover = "/".join(row["hub_cutover_windows"]) or "—"
-        lines.append(f"| {lane} | {row['role']} | {row['status']} | {opened} | {merged} | {requests} | {cutover} |")
-    omitted = len(rows) - min(len(rows), MAX_MARKDOWN_LANES)
+        lines.append(
+            f"| {lane} | {row['role']} | {row['status']} | {created_counts} | {opened} | "
+            f"{merged_counts} | {requests} | {cutover} |"
+        )
+    omitted = len(entries) - min(len(entries), MAX_MARKDOWN_LANES)
     if omitted:
-        lines.append(f"{omitted} lanes supplementaires : consulter production-latest.json.")
+        lines.append(f"{omitted} lignes de sièges supplémentaires : consulter production-latest.json.")
+    lines.append("* Encore ouvertes = PR créées dans chaque fenêtre et toujours ouvertes.")
     return "\n".join(lines) + "\n"
 
 
