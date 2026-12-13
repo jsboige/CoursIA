@@ -19,7 +19,7 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 - **Vous explorez des fondements** : Constructeur et Chaînes interrogent la formulation des lois et le statut de leurs conséquences. Leur lecture demande de séparer modèle illustratif, résultat démontré et conjecture.
 - **Vous programmez en C# ou en Rust** : les jumeaux sont liés à côté du carnet Python dans chaque table locale. La section « Approfondissements » dit ce qu'ils changent au contrôle, et « Installation » donne leurs noyaux.
 
-Aucune séquence n'est imposée entre les branches. Les numéros des carnets décrivent une progression à l'intérieur de chaque sous-série ; l'entrée autonome sur l'échelle des longueurs est décrite ci-dessous, et les README locaux portent les tables complètes et les exercices de leur sous-série.
+Aucune séquence n'est imposée entre les branches. Les numéros des carnets décrivent une progression à l'intérieur de chaque sous-série ; les README locaux portent les arcs, les prérequis et les exercices de chaque parcours.
 
 ## Parcours principal — choisir une question, de la Licence à la Recherche
 
@@ -31,9 +31,9 @@ Aucune séquence n'est imposée entre les branches. Les numéros des carnets dé
 | Comment tester l'intrication d'un état mixte par le calcul ? | [Information quantique](InformationQuantique/README.md) → [Werner, PPT, distillabilité](InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb) | États mixtes et purification, critère PPT, seuils de distillabilité des états de Werner, canaux à rupture d'intrication. Chaque seuil cité est recalculé sur des matrices explicites. | Licence avancée et Master : algèbre linéaire, numpy ; jumeau C# du premier carnet. | [InfoQuant-02](InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb) : la question trois-copies du trou de distillabilité, face à un préprint 2026. |
 | Peut-on formuler une loi comme une tâche impossible ? | [Constructeur](Constructeur/README.md) → [Les lois comme tâches](Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) | Tâches, constructeurs, conservation, non-clonage et témoin de non-classicité dans un modèle jouet. | Licence : Python de base ; notions de qubit pour la dernière partie. Jumeaux C# et Rust. | Discuter ce que l'exemple de médiateur permet d'inférer. |
 | Comment examiner un programme physique fondé sur un axiome informationnel ? | [Chaînes](Chaines/README.md) → [Intrication et constante de structure fine](Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) | Rejouer une énumération, examiner une valeur candidate et distinguer résultats mesurés, cités et ouverts. | Recherche : algèbre linéaire, notions d'intrication, lecture critique d'une prépublication. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust. | Suivre la source chapitre par chapitre : groupes des rotations et de Lorentz, spin, symétries discrètes, jusqu'au groupe de jauge du modèle standard dans [Chaînes-16](Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb). |
-| Que vaut vraiment une échelle de longueurs, une fois recalculée ? | [De Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer la longueur de Planck, la distance comobile à l'univers observable, la circonférence terrestre et le diamètre du proton depuis des constantes sourcées ; confronter chaque valeur recalculée à une grandeur de même nature ; compter les positions symboliques de l'axe et opposer le niveau de preuve affiché à une source indépendante. | Licence : Python, intégration numérique, logarithmes ; les constantes sont fournies avec leur source. | Le témoin négatif du carnet : la liste des relais recalculés et l'écart exhibé sur la fiche de la longueur de Planck, dans [Échelles-01](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb). |
+| Comment comparer des grandeurs physiques sur plusieurs ordres de grandeur ? | [Échelles](Echelles/README.md) → [Échelles-01 — longueurs, de Planck à l'univers observable](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) | Recalculer des échelles, distinguer mesures et positions symboliques, puis étudier unités, rapports sans dimension et lois d'échelle. | Licence : Python, logarithmes et calcul numérique ; les prérequis propres à chaque carnet sont indiqués dans le README d'Échelles. | L'arc de dix carnets, ses dépendances et les limites de chaque étape sont détaillés dans [Échelles](Echelles/README.md). |
 
-## Repères détaillés — sous-séries et entrée autonome
+## Repères détaillés — sous-séries
 
 ### Numérique — Licence
 
@@ -63,33 +63,17 @@ Les carnets suivants prennent la source chapitre par chapitre. La mécanique qua
 
 Les énoncés principaux y sont le plus souvent des théorèmes conditionnels ; la signature un contre trois, au carnet 11, est le premier de cet arc que la source donne comme théorème établi. Avec l'intégrale de chemin, la sous-série rencontre son premier objet que la source déclare ouvert ; au carnet 16, elle mesure un écart entre une phrase de la source et l'objet que le carnet sait construire. La plupart des carnets ont un jumeau C#, une partie aussi un jumeau Rust, sans dépendance externe.
 
-### Échelle des longueurs — entrée autonome
+### Échelles — Licence, avec prolongements vers le Master
 
-Échelles-01 est une entrée autonome de Physique, et non une sous-série d'un seul carnet. Elle confronte une échelle de longueurs publiée par un site de vulgarisation aux constantes que l'on peut recalculer soi-même. Le carnet ne reprend ni texte ni visuel du site : seuls les faits sont cités, avec leurs limites.
+[Échelles](Echelles/README.md) organise un parcours de dix carnets : des longueurs et durées aux masses, unités naturelles, rapports sans dimension, analyse dimensionnelle, lois d'échelle, températures, cosmologie et flot de renormalisation. Le README local donne pour chacun une portée et des prérequis, et distingue le premier carnet disponible des étapes encore à construire.
 
-#### L'axe du site, recompté plutôt que raconté
+[Échelles-01](Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) recalcule des longueurs depuis des constantes sourcées, distingue les tailles mesurées des positions symboliques et confronte le niveau de preuve d'une source à une référence indépendante. Il sert de point d'entrée au parcours, sans prétendre couvrir les carnets suivants.
 
-Le site place 64 fiches entre $10^{-35}$ m et $10^{+41}$ m. Le carnet en tire trois lectures, toutes comptées et non estimées : $18$ positions sont **symboliques** — la fiche marque une sortie de l'échelle, pas une taille — et $46$ portent une **taille mesurée**. Les 18 positions symboliques se répartissent entre les parties I, II et III : 4, 3 et 11. Le carnet trace l'axe décade par décade, en texte et en figure, avec le seuil de $26{,}9$, position de la fiche « univers observable », qui sépare les deux régimes.
-
-#### Le niveau de preuve, avec ce qu'il ne dit pas
-
-Le site range ses fiches sur quatre niveaux, du fait établi à la spéculation. Le carnet reprend cette répartition (34, 8, 14 et 8 fiches) et en examine un cas : la loi de Hubble est rangée « établi », alors que le PDG 2020 enregistre une tension non résolue de $4{,}4$ à $5{,}3\,\sigma$ entre Planck 2018 et SH0ES. Le libellé du site est confronté à une source indépendante, sans être repris comme jugement.
-
-#### Le témoin négatif, exigé du carnet
-
-Les six relais recalculés sont confrontés à une grandeur de même nature. Le carnet exhibe aussi l'écart de la comparaison que le site fait lui-même sur sa fiche de la longueur de Planck : « environ aussi haute qu'un grand arbre » donne 160 m avec les chiffres du site et 131 m avec les constantes recalculées. Deux écarts possibles sont écartés par écrit : le nombre arrondi « $10^{27}$ m » et l'arrondi « $7° \approx 1/50$ de cercle », tous deux énoncés par le site. La hauteur d'un grand arbre reste un ordre de grandeur usuel, pas une constante sourcée ; cette fragilité est signalée dans le carnet.
-
-#### Exercices, sources et installation
-
-Les trois exercices non résolus sont répartis dans le carnet : prolonger le calcul de distance comobile, comparer les distances de l'expérience d'Ératosthène, puis choisir un seuil pour séparer tailles mesurées et positions symboliques.
-
-Les constantes proviennent du *Review of Particle Physics 2020* du Particle Data Group (tableaux 1.1, p. 137, et 2.1, p. 138-139 ; p. 461 et 1826) et de la résolution B3 de l'Union astronomique internationale (2015, p. 8). Le paquet du site a été archivé au gisement partagé ; aucune licence d'usage n'étant déclarée, le carnet n'en reprend aucun contenu visuel ou textuel.
-
-Le rendu de l'axe demande Python 3.10 ou plus récent, `numpy` et `matplotlib`. En l'absence de `matplotlib`, le carnet trace l'axe en texte seul ; les calculs ne dépendent que de la bibliothèque standard.
+L'arc, les dépendances, les références et les conditions d'exécution sont documentés dans le [README d'Échelles](Echelles/README.md).
 
 ## Approfondissements — Licence avancée et Master
 
-Cette section relie les branches. Les approfondissements propres à chaque sous-série sont dans son README ; ceux de l'entrée autonome sont décrits dans les repères détaillés ci-dessus.
+Cette section relie les branches. Les approfondissements propres à chaque sous-série sont dans son README ; l'arc Échelles est détaillé dans les repères ci-dessus.
 
 ### Conservation : de l'identité continue au calcul discret
 
