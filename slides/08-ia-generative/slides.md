@@ -1688,7 +1688,7 @@ flowchart TD
 
 </div>
 
-<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo_deepseek_r1.ipynb">PT_04_grpo_deepseek_r1.ipynb</a>.</p>
+<p v-click="4" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_04_grpo.ipynb">PT_04_grpo.ipynb</a>.</p>
 
 ---
 layout: image-overlay
@@ -1754,7 +1754,7 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">RLVR sur un petit modèle</p><p class="nb-what">GRPO et récompenses vérifiables sur Qwen3.5-0.8B, puis sur le cran au-dessus, avec plusieurs graines.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_qwen35_rlvr.ipynb" target="_blank" rel="noopener">PT-11a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_qwen_rlvr_on_verifiers.ipynb" target="_blank" rel="noopener">PT-11b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_grpo_qwen17_rlvr.ipynb" target="_blank" rel="noopener">PT-11c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_multiseed_qwen35_4x100.ipynb" target="_blank" rel="noopener">PT-11d</a></p></div>
+<div class="nb-card"><p class="nb-step">RLVR sur un petit modèle</p><p class="nb-what">GRPO et récompenses vérifiables sur Qwen3.5-0.8B, puis sur le cran au-dessus, avec plusieurs graines.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11a_grpo_rlvr.ipynb" target="_blank" rel="noopener">PT-11a</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11b_grpo_rlvr_on_verifiers.ipynb" target="_blank" rel="noopener">PT-11b</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11c_rlvr_model_scale.ipynb" target="_blank" rel="noopener">PT-11c</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb" target="_blank" rel="noopener">PT-11d</a></p></div>
 
 <div class="nb-card"><p class="nb-step">La preuve comme récompense</p><p class="nb-what">Vericoding : récompenser un programme parce qu’il est formellement vérifié.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/PostTraining/PT_16_vericoding_formal_verification.ipynb" target="_blank" rel="noopener">PT-16</a></p></div>
 
