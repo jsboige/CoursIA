@@ -100,7 +100,7 @@ lu sur la section Prérequis réelle du notebook quand elle existe (marqué
 ### Mise en place
 
 1. **[Environment Setup](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb)**
-   (`00-GenAI-Environment/00-1`, 30 min)
+   (`00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb`, 30 min)
    - **Apporte** : l'environnement complet de la série — Python, fichier
      `.env`, clés, dépendances — installé et vérifié une fois pour toutes
      les étapes suivantes.
