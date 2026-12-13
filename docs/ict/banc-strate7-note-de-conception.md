@@ -9,7 +9,7 @@ Cette note est la **phase 1** : elle fixe l'architecture du banc, avant tout car
 ### Plateau mesure (origin/main = `e89519fe26fd`)
 
 - **ICT-46** — premier barreau de la strate 7 (#18052) : le banc exécutable `MyIA.AI.Notebooks/IIT/ICT-Series/ict/free_coordinates.py`, 9 sections + 3 exercices, tournant les **six proxys** sur un mini-jeu évolutif `G_t` à coups ontologiques. Sur `main`.
-- **Six proxys** du banc (définis dans `free_coordinates.py`, testés dans `tests/test_free_coordinates.py`) : `O_t = |L_{t+1}\L_t|` (`expansion_ontology`), `ΔA_t = |A_{t+1}\A_t|` (`political_opening`), `C_t = |AdmExt(G_t)|` (`non_canonicity`), `P(R) = D(Pr(traj|do R)‖Pr(traj|do ¬R))` en bits (`performative_power`, marginalisation par équivalence optionnelle), **institutionnalisation** (`institutionalization`), `I(R) = undo_cost/pose_cost` (`irreversibility_debt`) — plus la jambe Aaronson `FixedSpacePredictor`.
+- **Six proxys** du banc (définis dans `free_coordinates.py`, testés dans `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_free_coordinates.py`) : `O_t = |L_{t+1}\L_t|` (`expansion_ontology`), `ΔA_t = |A_{t+1}\A_t|` (`political_opening`), `C_t = |AdmExt(G_t)|` (`non_canonicity`), `P(R) = D(Pr(traj|do R)‖Pr(traj|do ¬R))` en bits (`performative_power`, marginalisation par équivalence optionnelle), **institutionnalisation** (`institutionalization`), `I(R) = undo_cost/pose_cost` (`irreversibility_debt`) — plus la jambe Aaronson `FixedSpacePredictor`.
 - **Sondage firsthand des organes candidats** (lectures `file:line` ci-dessous) — **point structurel qui structure toute la note** : sur les six séries candidates, **seules trois** portent un **organe importable** dans leur série :
 
   | Série | Organe importable | Preuve |

@@ -943,7 +943,7 @@ Valeurs complètes (écart-type, z, bootstrap, Newey-West, p brutes et p de Holm
 | Stratégie | Chemin | Type | Statut (best-guess) | Signal source (fichier/ligne ou nom) |
 |-----------|--------|------|---------------------|--------------------------------------|
 | `Research-Executor` | `projects/Research-Executor/` | Harness d'exécution recherche | Utilitaire | README : « Utility (research execution harness, not a trading strategy) » + main.py: class ResearchExecutor(QCAlgorithm) |
-| `_docs` | `projects/_docs/` | Documentation / audits | Utilitaire | dossier de docs (OPTIMIZATION_BACKLOG.md, REGIME_ANALYSIS.md, …) ; pas d'algo. L'audit projets vit dans `docs/audits/QUANTCONNECT_PROJECTS_AUDIT.md` (déplacé #9535) |
+| `_docs` | `projects/_docs/` | Documentation / audits | Utilitaire | dossier de docs (OPTIMIZATION_BACKLOG.md, REGIME_ANALYSIS.md, …) ; pas d'algo. L'audit projets vit dans `MyIA.AI.Notebooks/QuantConnect/docs/audits/QUANTCONNECT_PROJECTS_AUDIT.md` (déplacé #9535) |
 
 ### Incertitudes prioritaires — résolues firsthand (spot-check code, c.570)
 
