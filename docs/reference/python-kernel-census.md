@@ -25,25 +25,27 @@ est pas documenté et le compte ne se reproduit ni par A ni par B (mesure du 13/
 B = 1 645 carnets Python). **Ce document ne continue donc pas la série du 02/12** : il continue la
 série du prédicat **A**, la seule méthode dont le prédicat est écrit et donc reproductible.
 
-### 1.1 L'angle mort du prédicat A — 49 carnets
+### 1.1 L'angle mort du prédicat A — 50 carnets
 
 Le prédicat A ne compte que les carnets dont le `kernelspec` est le kernel **générique**
 (`python3` / `python`). Or un carnet qui déclare un kernel **nommé** (`coursia-ml-training`,
 `pyphi`, `gametheory-wsl`, `acestep`, `dia-tts`…) sort du compte A **même si son runtime
 Python est hors canon**.
 
-Mesure au 2026-12-13 : **49 carnets** sont hors canon 3.13 par leur version runtime déclarée,
-et **n'apparaissent pas** dans le compte A.
+Mesure au 2026-12-13 : **50 carnets** sont hors canon 3.13 par leur version runtime déclarée,
+et **n'apparaissent pas** dans le compte A — 49 à `kernelspec` nommé, plus 1 à `kernelspec`
+**absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`, 3.10.22).
 
 | Kernel nommé | Carnets | Versions |
 |---|---|---|
-| `coursia-ml-training` | 20 | 3.10.19 → 3.12.15 |
+| `coursia-ml-training` | 21 | 3.10.19 → 3.12.15 |
 | `pyphi` | 6 | 3.9.25 |
 | `pyphi-iit` | 4 | 3.9.23 → 3.9.25 |
 | `python3-wsl` | 5 | 3.12.3 |
 | `gametheory-wsl` | 2 | 3.11.16 → 3.11.17 |
 | `gsplat310` | 2 | 3.10.22 |
 | `acestep` · `dia-tts` · `rvc-wsl` · `basicpitch-t4` · `py310-gpu` · `coursia-drift` · `coursia-argumentanalysis` · `leandojo-v2` · `python3-sc16-concrete-wsl` | 1 chacun | 3.10.19 → 3.12.3 |
+| *aucun `kernelspec` déclaré* | 1 | 3.10.22 |
 
 **Le risque de mesure est immédiat et en cours** : la campagne « déclaration de noyau véridique »
 (#31897, #31871) fait passer des carnets de `python3` à un kernel nommé. Ce geste est **correct**
@@ -52,7 +54,7 @@ Le carnet `Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` en est l'exemple m
 sorti du compte A le 2026-12-13 (kernel `acestep`), son runtime est toujours **3.10.20**.
 
 Autrement dit : **la série A ne peut pas servir de jauge de convergence tant que le prédicat
-A n'est pas comparé au prédicat B.** C'est la décision D6 (§ 7).
+A n'est pas comparé au prédicat B.** C'est la décision D6 (§ 8).
 
 ### 1.2 Deux carnets sans version déclarée
 
@@ -78,6 +80,14 @@ témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
   cellules**, pas par sous-chaîne : un carnet QC embarque le `main.py` du jumeau cloud dans une
   cellule « REFERENCE QC », et une recherche de sous-chaîne les compterait à tort.
 
+  **Piège mesuré le 13/12 (corrigé le même jour)** : une cellule qui mélange une **ligne magique**
+  (`%matplotlib inline`) et un import n'est pas du Python — `ast.parse` la lève en `SyntaxError`.
+  Sauter toute la cellule à ce `SyntaxError` (au lieu de **retirer les lignes magiques ligne à
+  ligne** puis de parser le reste) **efface l'import qu'elle porte** : c'est ainsi que
+  `QC-Py-08` et quatre de ses voisins ont été crus « exécutables localement » alors que leur
+  cellule porte `from AlgorithmImports import *` (§ 4.1). Un carnet non parseable peut **porter**
+  un import QC ; une cellule à magie se parse après retrait des magies.
+
 ---
 
 ## 2. État mesuré au 2026-12-13 (`d4e183413d`)
@@ -88,13 +98,13 @@ témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
 | famille kernel `python3` / `python` (prédicat A) | 1 484 |
 | language_info `python` (prédicat B) | 1 645 |
 | **hors canon 3.13, kernel générique (A)** | **121** (version déclarée) + 1 (version absente) = **122** |
-| **hors canon 3.13, kernel nommé (§ 1.1)** | **49** |
+| **hors canon 3.13, kernel nommé ou absent (§ 1.1)** | **50** (49 nommés + 1 sans `kernelspec`) |
 | **hors canon 3.13, kernel générique ou nommé (B)** | **170** (version déclarée) + 2 (version absente) = **172** |
-| dont sous `QuantConnect/` (A) | 96 (90 d'exécution QC Cloud + 6 locaux) |
+| dont sous `QuantConnect/` (A) | 96 (95 d'exécution QC Cloud + 1 local) |
 | dont hors `QuantConnect/` (A) | 26 (25 avec version déclarée + 1 sans) |
 
-**Le chiffre à retenir n'est pas 122 mais 170** : 122 est le compte du prédicat historique, 170
-est celui du runtime réel (kernel générique ou nommé). L'écart de 48 est l'angle mort du § 1.1.
+**Le chiffre à retenir n'est pas 122 mais 172** : 122 est le compte du prédicat historique, 172
+est celui du runtime réel (kernel générique ou nommé). L'écart de 50 est l'angle mort du § 1.1.
 
 Répartition du résiduel A (hors QC) par classe de barrière (lecture du code, pas des
 sous-chaînes) :
@@ -166,25 +176,35 @@ dans le dossier du 28/11).
 peut exiger un modèle, un fichier ou une dépendance absente du poste : la lecture ne le prouve
 pas. Ces verdicts sont à confirmer par une exécution, pas par une chaîne de caractères.
 
-### 4.1 La classe QC exécutable localement est rechargée
+### 4.1 La classe QC exécutable localement : **un seul carnet**, pas six
+
+> **Correction du 13/12 (mesurée le jour même, avant merge).** Une première version de ce
+> document annonçait **six** carnets « QC exécutables localement ». C'est **faux** : cinq d'entre
+> eux portent `from AlgorithmImports import *`. Le tri AST avait **sauté** la cellule qui porte
+> cet import, parce qu'elle contient aussi une ligne magique `%matplotlib inline` : le `SyntaxError`
+> du parsemage avait fait **ignorer la cellule entière** (piège décrit dans § 1, « Instruments »).
+> La cellule porte bien l'import, relu dans le carnet :
+>
+> | Carnet | Cellule | Import porté |
+> |---|---|---|
+> | `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 5 | `from AlgorithmImports import *` |
+> | `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 5 | idem |
+> | `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 4 | idem |
 
 Le 28/11, la classe « QC exécutable localement » était **épuisée** par la PR #28943 (fusionnée
-le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Elle est **rechargée** aujourd'hui de 5 carnets,
-tous en `3.11.0` / `3.11.14` :
+le 29/11 : `QC-Py-27`, `QC-Py-35`, `QC-Py-41`). Après correction, elle ne contient qu'**un**
+carnet :
 
-| Carnet | Version |
-|---|---|
-| `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 3.11.0 |
-| `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 3.11.0 |
-| `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 3.11.0 |
-| `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 3.11.0 |
-| `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 3.11.14 |
+| Carnet | Version | Nature |
+|---|---|---|
+| `QuantConnect/projects/Research-Executor/runner.ipynb` | 3.11.14 | **n'est pas un carnet de cours** : outil d'exécution du cloud de recherche |
 
-S'y ajoute `QuantConnect/projects/Research-Executor/runner.ipynb` (3.11.14), qui **n'est pas un
-carnet de cours** (outil d'exécution du cloud de recherche).
-
-Ces six carnets n'ont **ni import QC réel ni appel `QuantBook()`** : le tri a été fait par AST sur
-le code des cellules.
+Vérifié sur les 96 carnets de la famille : **95 sont d'exécution QC Cloud** (import
+`AlgorithmImports` ou appel `QuantBook()`), **1 est sans dépendance QC** (le `runner` ci-dessus).
+Les 95 autres sont donc hors d'atteinte d'une exécution locale, et relèvent de l'exécution via
+QC Cloud (dossier de l'image QC Cloud) comme les 90 que ce document comptait avant correction.
 
 ### 4.2 Répartition de la famille QC (96 carnets)
 
@@ -257,31 +277,35 @@ dans le tableau du § 4).
 Le dossier du 28/11 concluait : « aucune fournée homogène ne s'ouvre avant » la réponse aux
 décisions. La lecture du 13/12 change deux choses :
 
-1. **la classe QC locale est rechargée** (§ 4.1) et n'a aucune précondition extérieure à la lane
-   — exécution locale, CPU, sans API, sans GPU ;
-2. **l'angle mort du prédicat A** (§ 1.1) ouvre une classe plus large et plus diverse : 49
-   carnets à kernel nommé, dont 20 `coursia-ml-training` (formation ML : GPU, multi-seed) et 10
-   `pyphi` (3.9.x, hors canon par construction).
+1. **l'angle mort du prédicat A** (§ 1.1) ouvre une classe plus large et plus diverse : 50
+   carnets à kernel nommé ou absent, dont 21 `coursia-ml-training` (formation ML : GPU,
+   multi-seed) et 10 `pyphi` (3.9.x, hors canon par construction) ;
+2. **la classe « QC exécutable localement » ne contient aucun carnet de cours** (§ 4.1) : le seul
+   carnet sans dépendance QC (`runner.ipynb`) est un outil du cloud de recherche. La fournée ne
+   peut donc **pas** s'appuyer sur la famille QC — contre ce qu'annonçait la première version de
+   ce document.
 
 Candidats déterministes CPU, sans barrière extérieure détectée à la lecture :
 
 | Carnet | Version | Note |
 |---|---|---|
-| `QuantConnect/Python/QC-Py-08-Multi-Asset-Strategies.ipynb` | 3.11.0 | QC local |
-| `QuantConnect/Python/QC-Py-10-Risk-Portfolio-Management.ipynb` | 3.11.0 | QC local |
-| `QuantConnect/Python/QC-Py-10b-Portfolio-Risk-Controls.ipynb` | 3.11.0 | QC local |
-| `QuantConnect/Python/QC-Py-10c-Risk-Models-Layered-Strategy.ipynb` | 3.11.0 | QC local |
-| `QuantConnect/Python/QC-Py-11-Technical-Indicators.ipynb` | 3.11.14 | QC local |
-| `GameTheory/GameTheory-11c-Global-Games-Python.ipynb` | 3.12.3 | jeu fini, CPU |
-| `SymbolicAI/Lean/Galois/GALOIS-01…` | 3.12.3 | SymPy, CPU |
-| `SymbolicAI/Lean/Grothendieck/GROTH-07…` | 3.12.3 | CPU |
+| `GameTheory/GameTheory-11c-Global-Games-Python.ipynb` | 3.12.3 | jeu fini, CPU — **jumeau C#** : `GameTheory-11c-Global-Games-CSharp.ipynb` |
+| `SymbolicAI/Lean/Galois/GALOIS-01…-Python.ipynb` | 3.12.3 | SymPy, CPU — **sans jumeau C#** |
+| `SymbolicAI/Lean/Grothendieck/GROTH-07…-Python.ipynb` | 3.12.3 | CPU — **jumeau C#** ; PR #31930 ouverte sur la paire, hors périmètre d'une autre lane |
 | `IIT/ICT-Series/ICT-35e-HumorCompression…` | 3.8.0 | **Python 3.8** : hors du champ du fixer 3.13 |
 
-**Précondition non levée** : l'installabilité de chaque pile dans le canon 3.13 n'a **pas** été
-mesurée (numpy 2 vs 1, `scikit-learn`, `sympy`, `transformers`). C'est le même point que le
-dossier du 28/11 : un fixer déterministe (`scripts/notebook_tools/batch_reexecute.py` sous le
-kernel `python3` du canon) s'applique **si** la pile s'installe sans faire descendre de
-bibliothèque. Une ré-exécution de repli ne se commite pas (C.2).
+**Contrainte de parité** : deux de ces carnets de cours sont **jumeaux** d'un carnet C#
+(`scripts/notebook_tools/twin_pairs.d/`) ; ré-exécuter le seul côté Python ferait **rougeir**
+`check_twin_parity.py`. Une fournée honnête ré-exécute **les deux côtés** de chaque paire.
+
+**Précondition — installabilité dans le canon 3.13 : MESURÉE le 13/12.** Le canon est l'env conda
+`coursia-canonical` (kernel `python3` → `~/.conda/envs/coursia-canonical/python.exe`),
+**Python 3.13.16**, avec `numpy 2.5.2`, `scipy 1.18.1`, `matplotlib 3.10.3`, `sympy 1.14.0`,
+`scikit-learn 1.6.1`, `pandas 3.1.1`. Les deux piles de la fournée (`numpy`/`scipy`/`matplotlib`
+pour `GameTheory-11c`, `sympy` pour `GALOIS-01`) sont **installées et sans descente de
+bibliothèque** : le fixer déterministe (`scripts/notebook_tools/batch_reexecute.py` sous le
+kernel `python3` du canon) s'applique. Restent non mesurés : `transformers` (piles GenAI) et
+`numpy 1.x` (hors canon par construction, § 5).
 
 ---
 
@@ -291,7 +315,7 @@ Les décisions D1 à D4 du dossier du 28/11 restent ouvertes ; le 13/12 en ajout
 portées au registre `ASK-USER` du dashboard `global` (une lane, une entrée) — c'est là qu'elles
 doivent vivre, pas dans un fil d'issue.
 
-- **D1 — les 90 carnets QC Cloud.** (a) les sortir du périmètre de convergence tant que l'image
+- **D1 — les 95 carnets QC Cloud.** (a) les sortir du périmètre de convergence tant que l'image
   QC Cloud n'est pas en 3.13 ; (b) les garder dans le compte comme « attente de l'image QC
   Cloud » ; (c) ouvrir un chantier d'exécution via QC Cloud. *Recommandation : (a).*
 - **D2 — le témoin et la sonde.** (a) canon non applicable : ils attestent un autre runtime ;
@@ -313,23 +337,23 @@ doivent vivre, pas dans un fil d'issue.
   prédicat unique, et accepter que la série se trompe à la baisse ; (c) publier les deux séries
   côte à côte, avec A comme historique et B comme jauge de dette. *Recommandation : (c) puis
   (a)* — la série historique reste lisible, et la jauge de travail est honnête.
-- **D7 — les 49 carnets à kernel nommé (nouveau, § 1.1).** (a) les compter dans le plan de
+- **D7 — les 50 carnets à kernel nommé ou absent (nouveau, § 1.1).** (a) les compter dans le plan de
   convergence (ils sont hors canon, kernel ou pas) ; (b) les déclarer hors périmètre parce que
   leur kernel est nommé (un kernel nommé est une déclaration d'intention, pas une preuve
   d'exécution au canon). *Recommandation : (a)*, en distinguant les 10 `pyphi` (hors canon par
-  construction, § 5) des 39 autres.
+  construction, § 5) des 40 autres.
 
 ---
 
 ## 9. Ce que ce document ne dit pas
 
-- **L'installabilité dans le canon 3.13 n'a pas été mesurée.** Aucun carnet n'a été exécuté pour
-  cette mesure : les classes « sans barrière » sont des lectures de code, pas des verdicts
-  d'exécution.
+- **L'installabilité dans le canon 3.13 n'a été mesurée que pour deux piles** (numpy/scipy/
+  matplotlib, sympy — § 7). Les classes « sans barrière » restent des lectures de code pour les
+  autres, pas des verdicts d'exécution.
 - **La prose quantitative n'a pas été re-dérivée.** Une convergence ré-exécute les carnets et
   réécrit leur prose par script (jamais à la main dans le JSON) ; ce document ne préjuge pas de
   ces écarts.
-- **Les 90 carnets QC Cloud ne sont pas inventoriés un à un** : ils sont comptés et classés par
+- **Les 95 carnets QC Cloud ne sont pas inventoriés un à un** : ils sont comptés et classés par
   sous-famille (§ 4.2).
 - **Le compte du 02/12 (114) n'est pas comparable** au 122 de ce document : prédicat non écrit,
   cf § 1.
