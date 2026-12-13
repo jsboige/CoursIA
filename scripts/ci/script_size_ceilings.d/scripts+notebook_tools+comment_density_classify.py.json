@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/comment_density_classify.py",
+  "lines": 494,
+  "note": "Module NEUF : la COUCHE DE CLASSIFICATION des lignes, extraite de `scripts/notebook_tools/check_code_comment_density.py` (voir `scripts+notebook_tools+check_code_comment_density.py.json` pour l'abaissement du 12/12 dans la PR #26364, tranche T7). Le module classe chaque ligne physique d'une cellule (CODE, COMMENT, STRING_CONT, BLANK, EXCLUDED), rend le COMPTE des lignes de code et de commentaire, et rend le VERDICT du ratchet. Il ne parle a PERSONNE -- ni reseau, ni disque, ni horloge, ni journal (verifie sur son arbre syntaxique) : il recoit des lignes de code deja lues et rend des comptes et des verdicts. Il ne rend AUCUN code de sortie et ne lit AUCUN carnet : l'organe garde la lecture, les statistiques et les effets. Plafond pose des la creation : le module tient sous le plafond des scripts neufs (800 lignes), il est epingle comme les autres modules de la tranche T7 pour que le cliquet le fasse BAISSER."
+}

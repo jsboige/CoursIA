@@ -940,6 +940,16 @@ def has_label(issue: dict, name: str) -> bool:
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
+    # Windows console default is cp1252: a non-ASCII char in a verdict line (e.g.
+    # the "→" a container verdict prints) raises UnicodeEncodeError and kills the
+    # sweep mid-run. Reconfigure stdout/stderr to UTF-8, substituting a
+    # replacement char for any residual unencodable byte, so the sweep survives
+    # arbitrary verdict text. Pure robustness: no classification/labeling change.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass  # stream without reconfigure (e.g. captured) — nothing to do
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="log classifications, apply no labels")
     ap.add_argument("--repo", default=None, help="repo (default: gh default / GITHUB_REPOSITORY)")
