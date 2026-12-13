@@ -392,6 +392,66 @@ def test_screen_does_not_read_a_notice_the_harness_wrote(tmp_path, monkeypatch):
         '"tendsto_summable partial sums"})', target)) == ["tendsto_summable"]
 
 
+def test_screen_reads_a_name_whole_never_a_prefix_of_it(
+        tmp_path, monkeypatch):
+    """Two false absents, measured on this screen (13/12, PR #31915): it
+    took ``mul_left_cancel`` out of ``mul_left_cancel₀`` -- a subscript is
+    part of a Lean name -- and ``my_namespace`` out of
+    ``my_namespace.valid_lemma``, and asked the oracle about the prefix of
+    a name it held. A token is read whole or left alone."""
+    target = _lake(tmp_path)
+    held = HELD | {"mul_left_cancel₀", "my_namespace.valid_lemma"}
+    monkeypatch.setattr(admission, "environment_index_or_none",
+                        lambda lake_root=None: _Oracle(held))
+
+    # held under its full name: neither is absent
+    assert absent_names_in_text(
+        "voir `mul_left_cancel₀` et `my_namespace.valid_lemma`.", target) == {}
+
+    # a dotted token is left alone whole, held or not
+    assert absent_names_in_text(
+        "voir `my_namespace.valid_lemma`, `Mathlib.geom_sum_range` et "
+        "Panel.lean.", target) == {}
+
+    # the subscripted name nobody holds comes out whole
+    monkeypatch.setattr(admission, "environment_index_or_none",
+                        lambda lake_root=None: _Oracle(HELD))
+    assert list(absent_names_in_text(
+        "voir `mul_left_cancel₀`.", target)) == ["mul_left_cancel₀"]
+    # ... under the name it was written with: `tendsto_summable` is absent
+    # too, and a prefix of this one
+    assert list(absent_names_in_text(
+        "`tendsto_summable₀` prolonge un autre nom.", target)) == [
+        "tendsto_summable₀"]
+
+
+def test_screen_ends_a_name_where_a_name_cannot_continue(
+        tmp_path, monkeypatch):
+    """The marks of a sentence end a name; nothing a name is written with
+    does. A token glued to a letter or a digit is not a bare name."""
+    target = _lake(tmp_path)
+    monkeypatch.setattr(admission, "environment_index_or_none",
+                        lambda lake_root=None: _Oracle(HELD))
+
+    for text in (
+            "il reste tendsto_summable.",
+            "«tendsto_summable»",
+            # a narrow no-break space, then a no-break space
+            "tendsto_summable" + chr(0x202F) + ":",
+            "tendsto_summable" + chr(0xA0) + "est tenu",
+            "l'outil laisse l'tendsto_summable entier",
+            "tendsto_summable's statement",
+            "(tendsto_summable, tendsto_summable)",
+    ):
+        assert list(absent_names_in_text(text, target)) == [
+            "tendsto_summable"], text
+    for text in ("πtendsto_summable", "2tendsto_summable"):
+        assert list(absent_names_in_text(text, target)) == [], text
+    # a name qualified from the root (``.foo`` in Lean) is the bare name
+    assert list(absent_names_in_text(".tendsto_sum", target)) == [
+        "tendsto_sum"]
+
+
 def test_header_lists_each_absent_name_with_its_real_neighbours():
     header = existence_check_header(
         {"tendsto_summable": ["tendsto_sum_nat_add"], "summable_mul_left": []},

@@ -508,15 +508,54 @@ def unconfirmed_notes(decision: Dict) -> List[str]:
 #: marker, as the verifier's verdict goes under ``HARNESS FEEDBACK``.
 EXISTENCE_CHECK_MARKER = "HARNESS EXISTENCE CHECK"
 
-#: A bare declaration name of the shape lemmas take: a lowercase letter,
-#: then an underscore. Prose writes no underscore. Not a name: a token
-#: written in attribute position (``state.unsolved_goals``) or glued to a
-#: longer one. A dotted token is left alone on purpose -- ``Panel.lean`` and
-#: ``RepeatedGames.Panel`` are paths as often as names -- and is checked
-#: when it is added (``admit_discovered_lemma``).
-TEXT_NAME_RE = re.compile(
-    r"(?<![A-Za-z0-9_'.])[a-z][A-Za-z0-9]*_[A-Za-z0-9_']+"
-    r"(?![A-Za-z0-9_'])")
+#: The shape of a bare declaration name, as lemmas take: a lowercase letter,
+#: then an underscore. Prose writes no underscore. It is read on a whole
+#: token (``fullmatch``), never on a part of one.
+TEXT_NAME_RE = re.compile(r"[a-z][\w']*_[\w']+")
+
+
+def _is_name_char(text: str, index: int) -> bool:
+    """Whether ``text[index]`` is written inside a Lean declaration name.
+
+    Letters and digits of any script (``str.isalnum``: the subscript of
+    ``mul_left_cancel₀`` and a Greek letter are part of the name), the
+    underscore and the prime, and the dot of a namespace. Every other
+    character ends a token. A prime closes a name (``f'``); an apostrophe
+    between two letters is the elision of prose (``l'existence``) and
+    separates two words.
+    """
+    char = text[index]
+    if char.isalnum() or char in "._":
+        return True
+    if char != "'":
+        return False
+    before = text[index - 1] if index else ""
+    after = text[index + 1] if index + 1 < len(text) else ""
+    return not (before.isalpha() and after.isalpha())
+
+
+def _text_name_tokens(text: str) -> List[str]:
+    """The name tokens of ``text``, in order of appearance.
+
+    A token is the longest run of characters a declaration name is written
+    with. A dot is part of the run, so a dotted name comes out whole
+    (``my_namespace.valid_lemma``, never ``my_namespace``), and the dot
+    that closes a sentence is cut from the name it closes. A regex read on
+    the text itself took ``mul_left_cancel`` out of ``mul_left_cancel₀``:
+    the screen then asked the exact oracle about a prefix of a real name.
+    """
+    tokens: List[str] = []
+    start = None
+    for index in range(len(text)):
+        if _is_name_char(text, index):
+            if start is None:
+                start = index
+        elif start is not None:
+            tokens.append(text[start:index].strip("."))
+            start = None
+    if start is not None:
+        tokens.append(text[start:].strip("."))
+    return [token for token in tokens if token]
 
 #: A notice the harness writes itself (the fallback injected for an empty
 #: response, a failure notice) opens with this. It carries no candidate: it
@@ -563,23 +602,29 @@ def absent_names_in_text(text: str, filepath: str) -> Dict[str, List[str]]:
     Measured on the pass 34 trace (#31855): three SearchAgent summaries in
     a row led their candidate list with a name the exact oracle had just
     refused, and each reached the TacticAgent as written. The screen reads
-    the bare names of lemma shape the text carries (``TEXT_NAME_RE``),
-    leaves the harness's own identifiers alone, and asks the exact oracle
-    about the rest. Only the oracle authorises an absence: with no oracle
-    for this lake the result is empty, and the text travels as written.
-    A name the project declares is not absent (``admit_discovered_lemma``
-    agrees); the project's sources are read once, and only when the oracle
-    refused a name. A notice the harness wrote is not read: its words
-    (``reasoning_content``) are not candidates -- the first run of this
-    screen reported one.
+    the bare names of lemma shape the text carries (``TEXT_NAME_RE``), each
+    as a whole token (``_text_name_tokens``), leaves the harness's own
+    identifiers alone, and asks the exact oracle about the rest. A dotted
+    token is left alone on purpose -- ``Panel.lean`` and
+    ``RepeatedGames.Panel`` are paths as often as names -- whole, never cut
+    to its first segment; it is checked when it is added
+    (``admit_discovered_lemma``). Only the oracle authorises an absence:
+    with no oracle for this lake the result is empty, and the text travels
+    as written. A name the project declares is not absent
+    (``admit_discovered_lemma`` agrees); the project's sources are read
+    once, and only when the oracle refused a name. A notice the harness
+    wrote is not read: its words (``reasoning_content``) are not
+    candidates -- the first run of this screen reported one.
     """
     found: Dict[str, List[str]] = {}
     if not text or text.startswith(HARNESS_NOTICE_PREFIX):
         return found
     names: List[str] = []
-    for match in TEXT_NAME_RE.finditer(text):
-        if match.group(0) not in names:
-            names.append(match.group(0))
+    for token in _text_name_tokens(text):
+        is_bare_name = ("." not in token
+                        and TEXT_NAME_RE.fullmatch(token) is not None)
+        if is_bare_name and token not in names:
+            names.append(token)
     if not names:
         return found
     lake_root = None
