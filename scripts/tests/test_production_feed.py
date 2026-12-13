@@ -53,7 +53,8 @@ def test_fresh_hub_classifies_produced_empty_and_silent_lanes():
         "myia-po-2025:CoursIA-2": lane_hub(0, 0, 0),
     })
     prs = [pr(LANE, 1), pr("myia-po-2025:CoursIA-2", 8, state="MERGED", merged_hours_ago=3)]
-    result = feed.build_feed(NOW, prs, {"status": "FRAIS", "lanes": hub["lanes"]}, explicit_lanes="", activity_threshold=0)
+    result = feed.build_feed(NOW, prs, {"status": "FRAIS", "lanes": hub["lanes"]},
+                             explicit_lanes="", activity_threshold=0, hub_cutovers=())
 
     assert result["lanes"][LANE]["status"] == "PRODUIT"
     assert result["lanes"][LANE]["prs"]["2h"]["opened"] == 1
@@ -62,6 +63,27 @@ def test_fresh_hub_classifies_produced_empty_and_silent_lanes():
     # Une PR fusionnee est comptee comme livraison, mais ne remplace pas une PR ouverte.
     assert result["lanes"]["myia-po-2025:CoursIA-2"]["prs"]["6h"]["merged"] == 1
     assert result["lanes"]["myia-po-2025:CoursIA-2"]["status"] == "SILENCIEUX"
+
+
+def test_cutover_window_suppresses_silent_verdict_and_is_reported():
+    hub = {"status": "FRAIS", "lanes": {LANE: lane_hub(0, 0, 0)}}
+    result = feed.build_feed(NOW, [], hub)
+    row = result["lanes"][LANE]
+
+    assert row["status"] == "INCONNU"
+    assert row["status_reason"] == "hub_cutover_window"
+    assert row["hub_cutover_windows"] == ["2h", "6h", "24h"]
+    assert result["measurement_warnings"] == [{
+        "type": "hub_cutover",
+        "at": "2026-12-13T18:04:00Z",
+        "affected_windows": ["2h", "6h", "24h"],
+    }]
+    assert "Fenêtre de bascule hub" in feed.render_markdown(result)
+
+    after_six_hours = feed.HUB_CUTOVERS[0] + timedelta(hours=7)
+    later = feed.build_feed(after_six_hours, [], hub)
+    assert later["lanes"][LANE]["status"] == "SILENCIEUX"
+    assert later["lanes"][LANE]["hub_cutover_windows"] == ["24h"]
 
 
 def test_missing_or_stale_hub_is_unknown_not_zero():

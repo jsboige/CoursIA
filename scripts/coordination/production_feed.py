@@ -37,8 +37,11 @@ WINDOWS_HOURS = (2, 6, 24)
 PERIOD_MINUTES = 30
 HUB_STALE_AFTER = timedelta(minutes=2 * PERIOD_MINUTES)
 HUB_ACTIVITY_THRESHOLD = 0
+# Le basculement du hub du 13/12 a coupe neuf reponses; la fenetre n'est pas
+# assimilable a un silence ordinaire lorsqu'elle est encore dans les 24 h.
+HUB_CUTOVERS = (datetime(2026, 12, 13, 18, 4, tzinfo=timezone.utc),)
 MAX_GRAPHQL_CALLS = 3
-MAX_MARKDOWN_LANES = 52
+MAX_MARKDOWN_LANES = 51
 
 PR_SEARCH_QUERY = """
 query($q: String!, $after: String) {
@@ -166,10 +169,22 @@ def expected_lanes(explicit: str, prs: list[dict[str, Any]], hub: dict[str, Any]
     return sorted(lanes)
 
 
+def _cutover_windows(now: datetime, hub_cutovers: tuple[datetime, ...]) -> dict[str, list[datetime]]:
+    active = [cutover for cutover in hub_cutovers
+              if now - timedelta(hours=24) <= cutover <= now]
+    return {
+        f"{hours}h": [cutover for cutover in active
+                      if now - timedelta(hours=hours) <= cutover <= now]
+        for hours in WINDOWS_HOURS
+    }
+
+
 def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
-               explicit_lanes: str = "", activity_threshold: int = HUB_ACTIVITY_THRESHOLD) -> dict[str, Any]:
+               explicit_lanes: str = "", activity_threshold: int = HUB_ACTIVITY_THRESHOLD,
+               hub_cutovers: tuple[datetime, ...] = HUB_CUTOVERS) -> dict[str, Any]:
     counts = _window_counts(prs, now)
     lanes = expected_lanes(explicit_lanes, prs, hub)
+    cutover_windows = _cutover_windows(now, hub_cutovers)
     rows: dict[str, Any] = {}
     for lane in lanes:
         hub_lane = hub["lanes"].get(lane, {}) if hub["status"] == "FRAIS" else {}
@@ -179,21 +194,34 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
         opened_6h = window_rows["6h"]["opened"]
         traffic_6h = requests["6h"]
         if hub["status"] != "FRAIS" or traffic_6h is None:
-            status = "INCONNU"
+            status, status_reason = "INCONNU", "hub_absent_stale_or_incomplete"
         elif opened_6h > 0:
-            status = "PRODUIT"
+            status, status_reason = "PRODUIT", "open_pr_in_window"
         elif traffic_6h > activity_threshold:
-            status = "A VIDE"
+            status, status_reason = "A VIDE", "hub_activity_without_open_pr"
+        elif cutover_windows["6h"]:
+            status, status_reason = "INCONNU", "hub_cutover_window"
         else:
-            status = "SILENCIEUX"
+            status, status_reason = "SILENCIEUX", "zero_hub_requests"
         rows[lane] = {
-            "role": seat.role_of(lane), "status": status,
+            "role": seat.role_of(lane), "status": status, "status_reason": status_reason,
             "prs": window_rows, "hub_requests": requests,
+            "hub_cutover_windows": [f"{hours}h" for hours in WINDOWS_HOURS
+                                    if cutover_windows[f"{hours}h"]],
             "hub": hub_lane if hub["status"] == "FRAIS" else None,
         }
+    warnings = []
+    for cutover in cutover_windows["24h"]:
+        warnings.append({
+            "type": "hub_cutover",
+            "at": cutover.isoformat().replace("+00:00", "Z"),
+            "affected_windows": [f"{hours}h" for hours in WINDOWS_HOURS
+                                 if cutover_windows[f"{hours}h"]],
+        })
     return {
         "generated_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "window_hours": list(WINDOWS_HOURS), "activity_threshold_requests_6h": activity_threshold,
+        "measurement_warnings": warnings,
         "sources": {
             "github": {"status": "FRAIS", "queried_at": now.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
                         "age_seconds": 0, "graphql_calls": None},
@@ -206,17 +234,23 @@ def build_feed(now: datetime, prs: list[dict[str, Any]], hub: dict[str, Any],
 
 def render_markdown(feed: dict[str, Any]) -> str:
     rows = feed["lanes"]
+    warnings = feed.get("measurement_warnings", [])
+    cutover_summary = "; ".join(
+        f"{item['at']} ({'/'.join(item['affected_windows'])})" for item in warnings
+    ) or "aucune"
     lines = [f"Production par lane — {feed['generated_at']} UTC",
              f"Sources : GitHub {feed['sources']['github']['status']} ; hub {feed['sources']['hub']['status']}",
              f"Roster complet : {'oui' if feed['lane_roster_complete'] else 'non (lanes connues seulement)'}",
-             "", "| Lane | Role | Etat 6 h | PR ouvertes 2/6/24 h | PR fusionnees 2/6/24 h | Hub req. 2/6/24 h |",
-             "|---|---|---|---:|---:|---:|"]
+             f"Fenêtre de bascule hub : {cutover_summary}",
+             "", "| Lane | Role | Etat 6 h | PR ouvertes 2/6/24 h | PR fusionnees 2/6/24 h | Hub req. 2/6/24 h | Bascule |",
+             "|---|---|---|---:|---:|---:|---|"]
     for lane, row in sorted(rows.items())[:MAX_MARKDOWN_LANES]:
         opened = "/".join(str(row["prs"][f"{h}h"]["opened"]) for h in WINDOWS_HOURS)
         merged = "/".join(str(row["prs"][f"{h}h"]["merged"]) for h in WINDOWS_HOURS)
         requests = "/".join("?" if row["hub_requests"][f"{h}h"] is None else str(row["hub_requests"][f"{h}h"])
                              for h in WINDOWS_HOURS)
-        lines.append(f"| {lane} | {row['role']} | {row['status']} | {opened} | {merged} | {requests} |")
+        cutover = "/".join(row["hub_cutover_windows"]) or "—"
+        lines.append(f"| {lane} | {row['role']} | {row['status']} | {opened} | {merged} | {requests} | {cutover} |")
     omitted = len(rows) - min(len(rows), MAX_MARKDOWN_LANES)
     if omitted:
         lines.append(f"{omitted} lanes supplementaires : consulter production-latest.json.")
