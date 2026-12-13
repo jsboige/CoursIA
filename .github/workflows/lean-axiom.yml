@@ -198,7 +198,11 @@ jobs:
         # new restore-keys, so they expire by LRU without ever being served.
         # RESTORE SEUL (#19658) : le SAVE appartient au job `ci` du meme run
         # (et, hors run, a `main` seul) -- cette jambe ne fait que consommer.
-        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path)) }}
+        # CLE PAR REV DE LA DEPENDANCE (#29465, acceptance 3) : le
+        # manifeste porte les revs epingles, son hash EST cette cle. Sans
+        # lui, un changement de pin ne changeait pas la cle : le cache
+        # `.lake` d'un ancien rev etait servi tel quel.
+        key: lake-${{ inputs.display-name }}-${{ runner.os }}-${{ hashFiles(format('{0}/lakefile.lean', inputs.project-path), format('{0}/lakefile.toml', inputs.project-path), format('{0}/lean-toolchain', inputs.project-path), format('{0}/lake-manifest.json', inputs.project-path)) }}
         restore-keys: lake-${{ inputs.display-name }}-${{ runner.os }}-
 
     # #27727 tranche 2 : HIT du cache partage = il est le provider de la source

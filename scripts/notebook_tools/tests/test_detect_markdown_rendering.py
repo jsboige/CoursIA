@@ -577,7 +577,7 @@ class TestYamlBlockOpenNoClose:
     """Pin the new ``yaml_block_open_no_close`` rule (#11630).
 
     Reproduces the 2026-08-17 main breakage on
-    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb``
+    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb``
     (was ``MyIA.AI.Notebooks/FallacyDetection/`` before tranche 1 of #13581):
     8 of 20 cells started with ``---\\n### Dataset N -- ...`` (no closing
     ``---``), and Pandoc extended the YAML block through every following cell
@@ -750,7 +750,7 @@ class TestQuartoClosure:
     """Pin the ``--closure`` mode of detect_markdown_rendering.
 
     The 2026-08-17 main breakage on
-    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb``
+    ``MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb``
     (formerly ``MyIA.AI.Notebooks/FallacyDetection/``, pre-#13581 tranche 1)
     was NOT detectable by a repo-wide scan + filter on the PR's touched
     paths: the PR that broke main (#11480) didn't touch the broken notebook
