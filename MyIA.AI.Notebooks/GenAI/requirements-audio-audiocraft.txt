@@ -1,16 +1,26 @@
 # GenAI CoursIA - Meta AudioCraft (MusicGen, AudioGen, EnCodec)
 #
-# Installation -- le paquet S'installe SANS ses dependances :
+# Installation -- le paquet s'installe SANS ses dependances :
 #
 #   pip install --no-deps -r requirements-audio-audiocraft.txt
 #   pip install av einops flashy hydra-core hydra_colorlog julius num2words \
 #               sentencepiece "spacy>=3.6.1" "transformers>=4.31.0" encodec \
-#               torchmetrics gradio protobuf tqdm huggingface_hub
+#               torchmetrics gradio protobuf tqdm huggingface_hub xformers
 #
 # Pourquoi : audiocraft 1.3.0 exige torch==2.1.0, torchaudio<2.1.2,
 # torchvision==0.16.0, torchtext==0.16.0, av==11.0.0 et xformers<0.0.23 ;
 # aucune de ces versions n'a de roue pour Python 3.13, le kernel canon de la
 # serie Audio. torch, torchaudio et torchvision viennent de requirements.txt.
+#
+# xformers est exige AU MOMENT DE L'IMPORT : audiocraft.modules.transformer
+# fait `from xformers import ops`. Le pin xformers<0.0.23 d'audiocraft n'a pas
+# de roue pour Python 3.13 non plus ; la version installable sur le kernel
+# canon est xformers 0.0.36 (roue py3-none-any, torch>=2.10).
+#
+# Mesure (kernel canon Python 3.13, torch 2.15.0+cpu) :
+#   pip install --no-deps -r requirements-audio-audiocraft.txt
+#   pip install <les dependances ci-dessus>
+#   python -c "from audiocraft.models import AudioGen, MusicGen"   -> OK
 #
 # Les dependances listees ci-dessus sont celles de audiocraft/requirements.txt
 # que requirements-audio.txt ne pose pas deja (demucs et librosa y figurent).
