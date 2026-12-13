@@ -173,7 +173,7 @@ dans le dossier du 28/11).
 | `GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb` | 3.12.13 | GPU | `torch` cuda |
 | `GenAI/Video/03-Orchestration/03-2-Video-Workflow-Orchestration.ipynb` | 3.12.13 | API externe | orchestration + LLM |
 | `GenAI/Video/04-Applications/04-5-Video-Cloud-API.ipynb` | 3.11.9 | sans barrière (lecture) | API vidéo cloud |
-| `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | sans barrière | Python 3.8 : hors des versions que le dépôt supporte |
+| `IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb` | 3.8.0 | hors canon par construction | `requires-python >=3.9,<3.10` : le canon ne peut pas l'héberger — voir § 5 et § 9.1 |
 | `IIT/IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb` | 3.9.23 | hors canon par construction | `pyphi` — voir § 5 |
 | `RL/PostTraining/RLPT-00e-DPO-TRL-Python.ipynb` | 3.14.3 | hors canon par construction | au-dessus du canon |
 | `SciencesCalcul/Informatique/Compression/Compression-06c-…-Python.ipynb` | — | version non déclarée | exécuté par papermill le 2026-12-06, version non enregistrée |
@@ -246,6 +246,8 @@ environnement qui ne peut pas les faire tourner.
 
 S'y ajoutent deux carnets **Python 3.8** (`Tooling-MCP-Audit-DataGouv`, `ICT-35e`) : hors des
 versions que le dépôt supporte, ils relèvent d'une **modernisation**, pas d'un fixer de 3.13.
+`ICT-35e` porte en outre un **contrat** : la série `ICT-Series` épingle
+`requires-python >=3.9,<3.10`, donc son environnement n'est pas un remède suivable (§ 9.1).
 
 Le point commun des trois premiers : **converger le noyau aurait produit une régression**, parce
 que la pile requise n'a pas de version compatible avec 3.13. Les versions affichées sont alors
@@ -384,7 +386,68 @@ convergence.
 
 ---
 
-## 9. Ce que ce document ne dit pas
+## 9. La partition d'éligibilité — calculée par l'organe
+
+Les sections 4 et 5 classaient le résiduel **à la main**, ligne par ligne. L'organe
+`notebook_env_census.py` porte désormais un mode `--eligibility` qui calcule cette
+partition : la population hors canon (prédicats A ∪ B) se partage en familles de
+**dette réelle** et de **non-dette**.
+
+Mesure sur `efdfed86d5e6` (`origin/main` au 13/12) :
+
+| Famille | Carnets | Ce qu'elle dit |
+|---|---|---|
+| `outillage` | 2 | le carnet vit hors de `MyIA.AI.Notebooks/` : le témoin et la sonde attestent un runtime qui leur est propre (D2) |
+| `plateforme` | 96 | la famille QC Cloud : l'interpréteur est fixé par la plateforme (D1) |
+| `contrat` | 17 | la série épingle un environnement que le canon ne peut pas héberger (D5) |
+| `hors_canon_avance` | 1 | `RLPT-00e` (3.14.3) : converger serait une rétrogradation (D3) |
+| `inconnu` | 2 | aucune version déclarée |
+| `actionnable_canonique` | 19 | le saut vers le canon est dans la table des transitions canoniques : le fixer suffit |
+| `actionnable_hors_table` | 35 | le saut n'y est pas : converger demande une décision, pas un fixer |
+
+Commande de reproduction :
+
+```
+python scripts/notebook_tools/notebook_env_census.py . --eligibility
+```
+
+La lecture des pins n'est pas réimplémentée : le détecteur natif
+(`check_kernel_drift.canonical_env_hint`) la fait déjà, et l'organe lui pose la question —
+« ce pin peut-il héberger le canon ? ».
+
+### 9.1 Ce que la partition corrige
+
+`ICT-35e-HumorCompression-Python.ipynb` était classé « sans barrière » en § 4 : la
+lecture du code n'y voyait aucune barrière. La série `ICT-Series` épingle
+`requires-python >=3.9,<3.10` — le carnet est **bloqué par contrat**, comme `IIT-10`.
+Sa ré-exécution sous 3.13 a été **tentée puis abandonnée** : l'organe de drift écrit que
+l'environnement épinglé n'est pas un remède suivable, et que le carnet ne peut tourner
+que dans une interpreter de la même majeure.mineure que celle de la base.
+
+### 9.2 Un pin que le détecteur natif ne voit pas
+
+La convention du dépôt `<carnet>-requirements.txt` (un fichier par carnet) échappe à la
+marche d'ancêtres du détecteur natif, qui ne lit que `requirements.txt` et
+`pyproject.toml`. `KNOTS-05` et `KNOTS-07` épinglent `numpy>=1.24,<2.0` par ce canal :
+sans cette lecture, ils passeraient pour actionnables alors que leur pin interdit le
+canon. L'organe de census lit ce canal en plus.
+
+### 9.3 Ce que la partition ne dit pas
+
+« Actionnable » dit ce que le contrat et le nom de noyau autorisent. Cela ne dit pas que
+le carnet s'exécute : la lecture du code (GPU, service externe, modèle absent) reste un
+verdict à confirmer par une exécution (réserve du § 4).
+
+Et l'inventaire des `actionnable` est **presque épuisé pour la convergence locale** : ce
+qui reste relève des piles GPU (GenAI Image, Video, Audio, PostTraining), des appels
+d'API externe (Medical-Chatbot, recherche web, MCP), des noyaux nommés dont
+l'environnement n'est pas au canon (`coursia-ml-training` est en 3.11.16 sur ce poste ;
+`open_spiel` n'est pas dans l'environnement canon), et des carnets déjà livrés par cette
+campagne. C'est une **lecture de code**, pas un verdict d'exécution.
+
+---
+
+## 10. Ce que ce document ne dit pas
 
 - **L'installabilité dans le canon 3.13 n'a été mesurée que pour deux piles** (numpy/scipy/
   matplotlib, sympy — § 7). Les classes « sans barrière » restent des lectures de code pour les
@@ -403,7 +466,9 @@ convergence.
 
 - [#23384](https://github.com/jsboige/CoursIA/issues/23384) — l'issue et ses dossiers de mesure
 - [`notebook_env_census.py`](../../scripts/notebook_tools/notebook_env_census.py) — l'organe
-  d'agrégat du dépôt
+  d'agrégat du dépôt ; ses modes `--off-canon` (prédicats A et B, angle mort) et
+  `--eligibility` (partition d'éligibilité, § 9) rendent les mesures de ce document
+  reproductibles ligne à ligne
 - [`batch_reexecute.py`](../../scripts/notebook_tools/batch_reexecute.py) — le fixer de
   ré-exécution sous le kernel canon
 - [`check_kernel_drift.py`](../../scripts/notebook_tools/check_kernel_drift.py) — le ratchet
