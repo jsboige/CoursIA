@@ -2351,5 +2351,153 @@ class TestFormeAccretion(unittest.TestCase):
             self.assertIn("padding d'ordinal", table)
 
 
+class TestIndexedStemShortForms(unittest.TestCase):
+    """#27170 : un stem INDEXE EN TETE (`2.3b-Naive-Bayes-Generatif`) est hors
+    `STEM_RE` -- l'outil ne reecrivait que sa forme complete. Mesure du 09/12
+    sur `02-ML-Cours` (53 carnets) : 440 liens de navigation voisins restaient
+    pendants (`](2.3b-Naive-Bayes-Generatif.ipynb)`). Les formes courtes y
+    sont admises ssi le basename ancien est UNIQUE dans l'arbre, mesure AVANT
+    le git mv ; l'unicite seule n'ouvre rien (defaut 1 de #28490, garde ferme).
+    """
+
+    OLD_I = "MyIA.AI.Notebooks/S/02-Cours/2.3b-Naive-Bayes-Generatif.ipynb"
+    NEW_I = "MyIA.AI.Notebooks/S/02-Cours/2-03b-Naive-Bayes-Generatif.ipynb"
+
+    def _repo(self, repo: Path, files: list) -> None:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, body in files:
+            if isinstance(body, dict):
+                _write_nb(repo, rel, body)
+            else:
+                _write(repo, rel, body)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.OLD_I, self.NEW_I)]
+
+    def test_neighbor_links_rewritten_when_indexed_stem_is_unique(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            neighbor = "MyIA.AI.Notebooks/S/02-Cours/2.3c-Regression.ipynb"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("**Navigation** : [<< precedent](2.3b-Naive-Bayes-Generatif.ipynb)"
+                        " | [Version C#](2.3b-Naive-Bayes-Generatif-CSharp.ipynb)"),
+                    _md("Le carnet 2.3b-Naive-Bayes-Generatif introduit la generation."),
+                ])),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(neighbor, plan.rewrites)
+            self.assertEqual(plan.mixed_refused, [])
+            rn.rewrite_file(repo / neighbor, forms)
+            after = (repo / neighbor).read_text(encoding="utf-8")
+            self.assertIn("](2-03b-Naive-Bayes-Generatif.ipynb)", after)
+            self.assertIn("2-03b-Naive-Bayes-Generatif introduit", after)
+            # Le jumeau C# n'est pas dans la table : sa mention survit entiere.
+            self.assertIn("2.3b-Naive-Bayes-Generatif-CSharp.ipynb", after)
+
+    def test_indexed_stem_shared_by_two_files_keeps_full_path_only(self):
+        """Deux carnets de series differentes portent le meme basename : le nom
+        nu est AMBIGUE -- seule la forme complete se reecrit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            other = "MyIA.AI.Notebooks/S/Autre/2.3b-Naive-Bayes-Generatif.ipynb"
+            carrier = "MyIA.AI.Notebooks/S/notes.md"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (other, _nb([_md("Homonyme.")])),
+                (carrier, "nu : (2.3b-Naive-Bayes-Generatif.ipynb)\n"
+                          f"complet : {self.OLD_I}\n"),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(carrier, plan.rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : (2.3b-Naive-Bayes-Generatif.ipynb)", after)
+            self.assertIn(f"complet : {self.NEW_I}", after)
+
+    def test_unique_generic_name_still_gets_full_path_only(self):
+        """Defaut 1 de #28490 : un basename generique UNIQUE
+        (`Introduction.ipynb`) ne gagne pas les formes courtes pour autant."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            old = "MyIA.AI.Notebooks/S/Introduction.ipynb"
+            new = "MyIA.AI.Notebooks/S/S-00-Introduction.ipynb"
+            carrier = "MyIA.AI.Notebooks/S/notes.md"
+            self._repo(repo, [
+                (old, _nb([_md("Base.")])),
+                (carrier, f"nu : [intro](Introduction.ipynb)\ncomplet : {old}\n"),
+            ])
+            forms = [rn.ref_forms(old, new)]
+            self.assertIn(carrier, rn.scan_referents(forms, repo).rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : [intro](Introduction.ipynb)", after)
+            self.assertIn(f"complet : {new}", after)
+
+    def test_forms_built_outside_a_scan_stay_fail_closed(self):
+        """Sans passe de scan, `unique_name` est inconnu (FAUX) : un stem
+        indexe ne produit que le motif du chemin complet."""
+        olds = [old for _, _, old, _ in rn.build_patterns(self._forms())]
+        self.assertEqual(olds, [self.OLD_I])
+
+    def test_code_cell_reference_is_never_rewritten(self):
+        """I2 : une reference en cellule de code est LISTEE, jamais reecrite --
+        l'ouverture des formes courtes ne desserre pas l'invariant."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            neighbor = "MyIA.AI.Notebooks/S/02-Cours/2.3c-Regression.ipynb"
+            self._repo(repo, [
+                (self.OLD_I, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("[precedent](2.3b-Naive-Bayes-Generatif.ipynb)"),
+                    _code('nb = nbformat.read("2.3b-Naive-Bayes-Generatif.ipynb",'
+                          ' as_version=4)\n'),
+                ])),
+            ])
+            plan = rn.scan_referents(self._forms(), repo)
+
+            self.assertIn(neighbor, plan.mixed_refused)
+            self.assertNotIn(neighbor, plan.rewrites)
+            self.assertEqual([c[0] for c in plan.code_cells], [neighbor])
+
+    def test_rebase_helper_sees_bare_old_name_after_the_move(self):
+        """Apres le git mv l'ancien nom a disparu de l'arbre : l'unicite se
+        mesure alors sur le nom NOUVEAU. Une ligne AJOUTEE par une branche qui
+        cite l'ancien nom nu est vue, puis reecrite."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, self.NEW_I, _nb([_md("Base.")]))
+            _write(repo, rn.LEDGER_RELPATH,
+                   "ancien\tnouveau\tdate\tlane\n"
+                   f"{self.OLD_I}\t{self.NEW_I}\t2026-12-09\ttest\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "apres le renommage")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            p = _write(repo, "docs/notes.md",
+                       f"a voir : {self.OLD_I.rsplit('/', 1)[-1]}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "branche : ligne ajoutee, ancien nom nu")
+            _git(repo, "update-ref", "refs/remotes/origin/main", base)
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(rn.rebase_helper(apply=False, repo=repo), 0)
+            self.assertIn("docs/notes.md", out.getvalue())
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
+            self.assertIn(f"a voir : {self.NEW_I.rsplit('/', 1)[-1]}",
+                          p.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
