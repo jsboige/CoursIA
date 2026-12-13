@@ -24,13 +24,13 @@ Les carnets liés à un **noyau dédié** (`dia-tts`, `rvc-wsl`, `basicpitch-t4`
 
 ## 2. État mesuré au 2026-12-13
 
-52 carnets, dont **5 hors 3.13.x** ; **2** seulement sous le prédicat de la poche.
+52 carnets, dont **5 hors 3.13.x** ; **2** seulement sous le prédicat de la poche. (L'un des cinq, `Audio-02-11`, est migré au canon par la PR #31898 du même cycle : le tableau reste la mesure de `main` au 2026-12-13, avant merge.)
 
 | Carnet | `language_info.version` | `kernelspec.name` | Verdict |
 | --- | --- | --- | --- |
 | `02-Advanced/Audio-02-08-Expressive-TTS-Python.ipynb` | 3.10.20 | `dia-tts` | hors canon, **noyau dédié** — hors poche |
 | `02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb` | 3.10.20 | `acestep` | **barrière amont** (§4) — sort de la poche par la correction de déclaration |
-| `02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` | 3.10.22 | `python3` | migré au canon par la PR AudioGen du même cycle (#25355) |
+| `02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` | 3.10.22 | `python3` | migré au canon par la PR AudioGen du même cycle (#31898, issue #25355) — encore 3.10.22 sur `main` au moment de la mesure |
 | `02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` | 3.10.21 | `rvc-wsl` | hors canon, **noyau dédié** — hors poche |
 | `04-Applications/04-Musique/Audio-04-18-Basic-Pitch-Transcription-Python.ipynb` | 3.11 | `basicpitch-t4` | hors canon, **noyau dédié** — hors poche |
 
