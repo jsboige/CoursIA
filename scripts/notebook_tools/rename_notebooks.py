@@ -240,6 +240,17 @@ PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 # `build_patterns` sous une condition d'unicite MESUREE (`RefForms.unique_name`).
 INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
 
+# Prefixe de serie LEGACY a initiale CHIFFRE (`3D-01-NeRF-Depuis-Zero`) : la
+# grammaire exige une initiale lettree (#16231), donc il n'entre ni dans
+# `STEM_RE` (initiale chiffre) ni dans `INDEXED_RE` (des lettres suivent le
+# chiffre) -- il tient pourtant lieu d'identifiant de serie. Mesure #31805
+# (13/12, serie `GenAI/3D`, arbre d'avant renommage) : sans ces formes,
+# les liens relatifs des carnets voisins et des README de la serie
+# restaient sur l'ancien nom. Les formes courtes y sont admises par
+# `build_patterns` sous la meme condition d'unicite MESUREE que `INDEXED_RE`
+# (`RefForms.unique_name`).
+LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
+
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
 
@@ -615,13 +626,6 @@ class RefForms:
     stem: str
     urlencoded: str
     abbrev: str            # Prefixe-NN<lettre> nu
-    # Vrai quand l'ancien basename est SANS prefixe de serie mais UNIQUE dans
-    # l'arbre suivi : les formes filename/stem redeviennent alors sures (une
-    # seule cible possible dans tout le corpus). Mesure #31805 : les series
-    # GenAI numerotees `01-1-...` n'ont pas de prefixe, donc STEM_RE ne mord
-    # pas et seul le chemin complet etait reecrit -- les liens relatifs des
-    # README et des cellules markdown restaient perimes.
-    legacy_unique: bool = False
     # #27170 : le basename (ancien ; nouveau pour le rebase-helper)
     # n'appartient qu'a UN SEUL fichier tracke. Pose par
     # `_annotate_unique_names` ; FAUX par defaut -- une forme construite hors
@@ -629,8 +633,7 @@ class RefForms:
     unique_name: bool = False
 
 
-def ref_forms(old_rel: str, new_rel: str,
-              legacy_unique: bool = False) -> RefForms:
+def ref_forms(old_rel: str, new_rel: str) -> RefForms:
     filename = old_rel.rsplit("/", 1)[-1]
     stem = re.sub(r"\.ipynb$", "", filename, flags=re.I)
     m = STEM_RE.match(stem)
@@ -638,8 +641,7 @@ def ref_forms(old_rel: str, new_rel: str,
     if m:
         abbrev = f"{m.group('prefix')}-{m.group('num')}{m.group('accr')}"
     return RefForms(old_rel, new_rel, old_rel, filename, stem,
-                    stem.replace(" ", "%20"), abbrev,
-                    legacy_unique=legacy_unique)
+                    stem.replace(" ", "%20"), abbrev)
 
 
 def _new_stem(forms: RefForms) -> str:
@@ -659,26 +661,6 @@ def _tail_of(stem: str) -> str:
         if low.endswith(t):
             return stem[-len(t):]
     return ""
-
-
-def tracked_basename_counts(repo: Path) -> dict[str, int]:
-    """Occurrences de chaque basename dans l'arbre SUIVI (git ls-files).
-
-    Sert la seule exception mesuree de #31805 : un ancien nom sans prefixe de
-    serie n'autorise les formes filename/stem que s'il est UNIQUE -- sinon on
-    retombe sur le danger generique des basenames (README.md & co).
-    """
-    r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"],
-                       capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
-    if r.returncode != 0:
-        return {}
-    counts: dict[str, int] = {}
-    for rel in r.stdout.split("\0"):
-        if rel:
-            name = rel.rsplit("/", 1)[-1]
-            counts[name] = counts.get(name, 0) + 1
-    return counts
 
 
 def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Pattern[str], str, str]]:
@@ -707,12 +689,6 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # que la forme complete, inambigue (le referent par chemin).
         #
         #
-        # Exception MESUREE (#31805) : un basename SANS prefixe mais UNIQUE
-        # dans l'arbre suivi ne peut designer qu'une cible -- la meme garde
-        # n'a rien a proteger. C'est le cas des series GenAI numerotees
-        # (`01-1-Titre.ipynb`) : sans cette exception, les liens relatifs des
-        # README et des cellules markdown restaient sur l'ancien nom.
-        #
         # #27170 : un stem INDEXE EN TETE (`3.5-Phenomenes-de-Generalisation`)
         # est hors STEM_RE, mais l'index y tient lieu d'identifiant de serie --
         # sans prefixe, il n'est unique que MESURE. Les formes courtes y sont
@@ -720,8 +696,15 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # (`unique_name`, pose par le scan AVANT le git mv). Mesure 09/12 sur
         # `02-ML-Cours` (53 carnets) : sans elles, 440 liens de navigation
         # voisins restaient pendants (forme courte `](<stem>-indexe>.ipynb)`).
-        if (STEM_RE.match(f.stem) or f.legacy_unique
-                or (INDEXED_RE.match(f.stem) and f.unique_name)):
+        #
+        # #31805 : meme garde pour un PREFIXE DE SERIE LEGACY a initiale
+        # chiffre (`3D-01-NeRF-Depuis-Zero`), hors STEM_RE comme d'INDEXED_RE.
+        # L'unicite seule n'ouvre toujours rien : un nom generique unique
+        # (`Introduction.ipynb`) reste en forme complete seule.
+        if (STEM_RE.match(f.stem)
+                or (f.unique_name
+                    and (INDEXED_RE.match(f.stem)
+                         or LEGACY_PREFIX_RE.match(f.stem)))):
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
@@ -1871,15 +1854,7 @@ def main(argv: list[str] | None = None) -> int:
             # promet un second renommage -- le dire, ne pas le taire.
             print(f"AVERTISSEMENT : {old} -> {new} : {viol} (second renommage attendu)")
 
-    counts = tracked_basename_counts(repo)
-    forms_list = []
-    for old, new in pairs:
-        name = old.rsplit("/", 1)[-1]
-        stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
-        forms_list.append(ref_forms(
-            old, new,
-            legacy_unique=(counts.get(name, 0) == 1
-                           and not STEM_RE.match(stem))))
+    forms_list = [ref_forms(old, new) for old, new in pairs]
     plan = scan_referents(forms_list, repo)
     plan.moves = pairs
     report(plan, pairs)

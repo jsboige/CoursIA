@@ -393,51 +393,162 @@ class TestStemIsNotADirectoryComponent(unittest.TestCase):
             self.assertIn("(sub/S-01-Alpha-Python.ipynb)", after)
 
 
-class TestLegacyUniqueBasename(unittest.TestCase):
-    """#31805 : un ancien nom SANS prefixe de serie (`01-1-Titre.ipynb`) mais
-    UNIQUE dans l'arbre suivi doit reecrire ses liens relatifs. Mesure : les
-    23 carnets GenAI/Video n'avaient aucun prefixe, donc STEM_RE ne mordait
-    pas et seul le chemin complet etait reecrit -- les README et les cellules
-    markdown de navigation restaient sur l'ancien nom (404 apres renommage)."""
+class TestLegacyPrefixShortForms(unittest.TestCase):
+    """#31805 : un stem a PREFIXE DE SERIE LEGACY a initiale chiffre
+    (`3D-01-NeRF-Depuis-Zero-Python`) est hors `STEM_RE` (initiale chiffre)
+    comme d'`INDEXED_RE` (des lettres suivent le chiffre) -- l'outil ne
+    reecrivait que sa forme complete. Mesure du 13/12 sur l'arbre d'avant le
+    renommage de `GenAI/3D` (10 carnets) : organe de #27170 seul, 23 fichiers /
+    110 occurrences reecrits ; formes du prefixe legacy admises, 32 fichiers /
+    396 occurrences. L'unicite est mesuree par le meme organe que #27170
+    (`unique_name`, dans le scan ET dans le rebase-helper) ; elle seule
+    n'ouvre rien (defaut 1 de #28490) : un nom generique unique reste en
+    forme complete seule (temoin : TestIndexedStemShortForms)."""
 
-    OLD = ("MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
-           "01-1-Video-Operations-Basics.ipynb")
-    NEW = ("MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
-           "Video-01-1-Video-Operations-Basics-Python.ipynb")
+    OLD = "MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb"
+    NEW = "MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb"
 
-    def test_unique_legacy_name_rewrites_relative_link(self):
+    #: Les dix anciens noms de la serie (arbre d'avant renommage).
+    LEGACY_3D = (
+        "10-SIG-3D-Tiles-Python",
+        "3D-01-NeRF-Depuis-Zero-Python",
+        "3D-02-NeRF-Critique-Python",
+        "3D-03-Gaussian-Splats-Concepts",
+        "3D-04-3DGS-From-Scratch-with-gsplat",
+        "3D-05-3DGS-Optimization-Tradeoffs",
+        "3D-07-Flow-Matching-Voxel-Joint-Python",
+        "3D-08-Rendu-Analytique-vs-Radiance-Field-Python",
+        "3D-09-Photogrammetrie-MNT-Python",
+        "3D-11-Qualifier-un-MNT-SIG-Python",
+    )
+
+    def _repo(self, repo: Path, files: list) -> None:
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.email", "test@example.invalid")
+        _git(repo, "config", "user.name", "test")
+        for rel, body in files:
+            if isinstance(body, dict):
+                _write_nb(repo, rel, body)
+            else:
+                _write(repo, rel, body)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "base")
+
+    def _forms(self) -> list[rn.RefForms]:
+        return [rn.ref_forms(self.OLD, self.NEW)]
+
+    def test_the_ten_old_3d_names_carry_an_identifier(self):
+        """Chaque ancien nom de la serie tombe sous une des formes admises --
+        la mesure 32 fichiers / 396 occurrences repose la-dessus. Neuf par le
+        prefixe legacy, un par l'index de tete."""
+        for stem in self.LEGACY_3D:
+            self.assertTrue(rn.STEM_RE.match(stem)
+                            or rn.INDEXED_RE.match(stem)
+                            or rn.LEGACY_PREFIX_RE.match(stem), stem)
+        self.assertEqual(sum(1 for s in self.LEGACY_3D
+                             if rn.LEGACY_PREFIX_RE.match(s)), 9)
+        self.assertEqual(sum(1 for s in self.LEGACY_3D
+                             if rn.INDEXED_RE.match(s)), 1)
+
+    def test_generic_names_are_not_legacy_prefixes(self):
+        """Un nom sans identifiant de serie ne rentre pas dans la forme du
+        prefixe legacy : son unicite ne lui ouvrira pas les formes courtes."""
+        for stem in ("Introduction", "Tutoriel-ComfyUI", "Bakeoff-large"):
+            self.assertIsNone(rn.STEM_RE.match(stem), stem)
+            self.assertIsNone(rn.INDEXED_RE.match(stem), stem)
+            self.assertIsNone(rn.LEGACY_PREFIX_RE.match(stem), stem)
+        # Deux formes deja prises en charge ailleurs : le prefixe legacy ne
+        # les recouvre pas.
+        self.assertIsNone(rn.LEGACY_PREFIX_RE.match("10-SIG-3D-Tiles-Python"))
+        self.assertIsNone(rn.LEGACY_PREFIX_RE.match("01-1-Video-Operations-Basics"))
+
+    def test_neighbor_links_rewritten_when_legacy_name_is_unique(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            nb = _nb([_md("Voir [le voisin](01-1-Video-Operations-Basics.ipynb).")])
-            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
-                                "Voisin.ipynb", nb)
-            rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW,
-                                             legacy_unique=True)])
-            after = p.read_text(encoding="utf-8")
-            self.assertIn("(Video-01-1-Video-Operations-Basics-Python.ipynb)", after)
+            neighbor = "MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb"
+            self._repo(repo, [
+                (self.OLD, _nb([_md("Base.")])),
+                (neighbor, _nb([
+                    _md("**Navigation** : [<< precedent](3D-01-NeRF-Depuis-Zero-Python.ipynb)"
+                        " | [Version C#](3D-01-NeRF-Depuis-Zero-CSharp.ipynb)"),
+                    _md("Le carnet 3D-01-NeRF-Depuis-Zero-Python introduit le modele."),
+                ])),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(neighbor, plan.rewrites)
+            self.assertEqual(plan.mixed_refused, [])
+            rn.rewrite_file(repo / neighbor, forms)
+            after = (repo / neighbor).read_text(encoding="utf-8")
+            self.assertIn("](Gen3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
+            self.assertIn("Gen3D-01-NeRF-Depuis-Zero-Python introduit", after)
+            # Le jumeau C# n'est pas dans la table : sa mention survit entiere.
+            self.assertIn("3D-01-NeRF-Depuis-Zero-CSharp.ipynb", after)
+
+    def test_legacy_name_shared_by_two_files_keeps_full_path_only(self):
+        """Deux carnets de series differentes portent le meme basename : le nom
+        nu est AMBIGUE -- seule la forme complete se reecrit."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            other = "MyIA.AI.Notebooks/Autre/3D-01-NeRF-Depuis-Zero-Python.ipynb"
+            carrier = "MyIA.AI.Notebooks/GenAI/notes.md"
+            self._repo(repo, [
+                (self.OLD, _nb([_md("Base.")])),
+                (other, _nb([_md("Homonyme.")])),
+                (carrier, "nu : (3D-01-NeRF-Depuis-Zero-Python.ipynb)\n"
+                          f"complet : {self.OLD}\n"),
+            ])
+            forms = self._forms()
+            plan = rn.scan_referents(forms, repo)
+
+            self.assertIn(carrier, plan.rewrites)
+            rn.rewrite_file(repo / carrier, forms)
+            after = (repo / carrier).read_text(encoding="utf-8")
+            self.assertIn("nu : (3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
+            self.assertIn(f"complet : {self.NEW}", after)
 
     def test_without_uniqueness_only_the_full_path_is_rewritten(self):
+        """Une forme construite hors scan ignore l'unicite (FAUX) : elle reste
+        en forme complete seule (fail-closed)."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            nb = _nb([_md("Voir [le voisin](01-1-Video-Operations-Basics.ipynb).")])
-            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/Video/01-Foundation/"
-                                "Voisin.ipynb", nb)
+            nb = _nb([_md("Voir [le voisin](3D-01-NeRF-Depuis-Zero-Python.ipynb).")])
+            p = _write_nb(repo, "MyIA.AI.Notebooks/GenAI/3D/Voisin.ipynb", nb)
             rn.rewrite_file(p, [rn.ref_forms(self.OLD, self.NEW)])
             after = p.read_text(encoding="utf-8")
-            self.assertIn("(01-1-Video-Operations-Basics.ipynb)", after)
-            self.assertNotIn("Video-01-1-Video-Operations-Basics-Python.ipynb", after)
+            self.assertIn("(3D-01-NeRF-Depuis-Zero-Python.ipynb)", after)
+            self.assertNotIn("Gen3D-01-NeRF-Depuis-Zero-Python.ipynb", after)
 
-    def test_basename_counts_are_git_tracked(self):
+    def test_rebase_helper_sees_bare_old_name_after_the_move(self):
+        """Apres le git mv l'ancien nom a disparu de l'arbre : l'unicite se
+        mesure alors sur le nom NOUVEAU. Une ligne AJOUTEE par une branche qui
+        cite l'ancien nom nu d'un stem a prefixe legacy est vue, puis
+        reecrite."""
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            _git(repo, "init")
-            _write(repo, "a/01-1-Unique.ipynb", "x")
-            _write(repo, "b/HELLO.md", "x")
-            _write(repo, "c/HELLO.md", "x")
+            _init_repo(repo)
+            _write_nb(repo, self.NEW, _nb([_md("Base.")]))
+            _write(repo, rn.LEDGER_RELPATH,
+                   "ancien\tnouveau\tdate\tlane\n"
+                   f"{self.OLD}\t{self.NEW}\t2026-12-12\ttest\n")
             _git(repo, "add", "-A")
-            counts = rn.tracked_basename_counts(repo)
-            self.assertEqual(counts.get("01-1-Unique.ipynb"), 1)
-            self.assertEqual(counts.get("HELLO.md"), 2)
+            _git(repo, "commit", "-qm", "apres le renommage")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            p = _write(repo, "docs/notes.md",
+                       f"a voir : {self.OLD.rsplit('/', 1)[-1]}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "branche : ligne ajoutee, ancien nom nu")
+            _git(repo, "update-ref", "refs/remotes/origin/main", base)
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(rn.rebase_helper(apply=False, repo=repo), 0)
+            self.assertIn("docs/notes.md", out.getvalue())
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
+            self.assertIn(f"a voir : {self.NEW.rsplit('/', 1)[-1]}",
+                          p.read_text(encoding="utf-8"))
 
 
 class TestRenameDocumentationLine(unittest.TestCase):
