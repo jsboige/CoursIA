@@ -111,3 +111,11 @@ def test_cache_base_is_not_read_as_valid_when_missing(tmp_path, monkeypatch) -> 
     missing = tmp_path / "absent.sha"
     monkeypatch.setattr(qir, "CACHE_BASE", missing)
     assert qir.cache_base() is None
+
+
+def test_render_list_file_contains_one_source_per_line(tmp_path) -> None:
+    output = tmp_path / "quarto" / "render-list.txt"
+    qir.write_render_list(output, ["docs/guide.qmd", "MyIA.AI.Notebooks/example.ipynb"])
+    assert output.read_text(encoding="utf-8") == (
+        "docs/guide.qmd\nMyIA.AI.Notebooks/example.ipynb\n"
+    )

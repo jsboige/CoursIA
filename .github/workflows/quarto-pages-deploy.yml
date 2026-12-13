@@ -354,7 +354,7 @@ jobs:
             echo "reason=full render requested" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --apply --github-output)
+          ARGS=(--head "$GITHUB_SHA" --mode "$MODE" --render-list "$RUNNER_TEMP/quarto-render-list.txt" --github-output)
           if [ -n "$DISPATCH_CACHE_BASE" ]; then
             ARGS+=(--expected-base "$DISPATCH_CACHE_BASE")
           fi
@@ -371,14 +371,19 @@ jobs:
         # post-rendu (assemblage du site : index de recherche sur 3122 pages,
         # manifests) est muette dans le log, mesurable 2:56-15:09 selon le pool.
         run: |
-          set -o pipefail
-          RENDER_ARGS=(render --to html)
+          set -euo pipefail
           if [ "${{ steps.render-scope.outputs.mode }}" = scoped ]; then
-            RENDER_ARGS+=(--no-clean)
+            while IFS= read -r document; do
+              [ -n "$document" ] || continue
+              quarto render "$document" --to html --no-clean 2>&1 \
+                | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
+                | tee -a render-timed.log
+            done < "$RUNNER_TEMP/quarto-render-list.txt"
+          else
+            quarto render --to html 2>&1 \
+              | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
+              | tee render-timed.log
           fi
-          quarto "${RENDER_ARGS[@]}" 2>&1 \
-            | while IFS= read -r line; do printf '%(%H:%M:%S)T %s\n' -1 "$line"; done \
-            | tee render-timed.log
 
       - name: Snapshot full site for comparison
         if: steps.render-scope.outputs.comparison == 'true'
@@ -392,11 +397,16 @@ jobs:
             --mode compare \
             --compare-scope index.qmd \
             --compare-scope README.md \
-            --apply
+            --render-list "$RUNNER_TEMP/quarto-compare-render-list.txt"
 
       - name: Rerender comparison pages incrementally
         if: steps.render-scope.outputs.comparison == 'true'
-        run: quarto render --to html --no-clean
+        run: |
+          set -euo pipefail
+          while IFS= read -r document; do
+            [ -n "$document" ] || continue
+            quarto render "$document" --to html --no-clean
+          done < "$RUNNER_TEMP/quarto-compare-render-list.txt"
 
         # Pas de --execute : sinon ça tente de ré-exécuter les notebooks = impossible
         # sans kernels .NET Interactive / Lean 4 / conda Python spécialisés.

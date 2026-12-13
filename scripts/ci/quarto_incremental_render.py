@@ -203,6 +203,12 @@ def write_github_output(mode: str, reason: str) -> None:
             stream.write(f"reason={encoded_reason}\n")
 
 
+def write_render_list(path: Path, files: list[str]) -> None:
+    """Write selected source paths for explicit one-file Quarto renders."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{name}\n" for name in files), encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--head", required=True, help="commit being rendered")
@@ -210,7 +216,8 @@ def main() -> int:
     parser.add_argument("--expected-base", help="require this exact cached source commit")
     parser.add_argument("--compare-scope", action="append", default=[],
                         help="document to rerender in same-commit comparison mode")
-    parser.add_argument("--apply", action="store_true", help="apply a scoped render list")
+    parser.add_argument("--render-list", type=Path,
+                        help="write selected source paths for explicit Quarto renders")
     parser.add_argument("--github-output", action="store_true")
     args = parser.parse_args()
 
@@ -232,13 +239,6 @@ def main() -> int:
             if mode != "scoped" or set(files) != set(args.compare_scope) or len(files) != len(args.compare_scope):
                 print("::error::comparison scope is not exactly renderable", file=sys.stderr)
                 return 2
-            if args.apply:
-                current = qrs.QUARTO_YML.read_text(encoding="utf-8")
-                qrs.QUARTO_YML.write_text(qrs.restrict_yaml(current, files), encoding="utf-8")
-                actual = qrs.render_list_entries(qrs.QUARTO_YML.read_text(encoding="utf-8"))
-                if actual != files:
-                    print("::error::comparison render list differs from selection", file=sys.stderr)
-                    return 2
     elif args.mode == "incremental" and base is None:
         reason = "incremental render requested but cached base is missing or invalid"
     elif args.expected_base and base != args.expected_base:
@@ -253,14 +253,9 @@ def main() -> int:
             reason = "_quarto.yml has an empty render list"
         else:
             mode, files, reason = choose_scope(base, head, entries)
-            if mode == "scoped" and args.apply:
-                current = qrs.QUARTO_YML.read_text(encoding="utf-8")
-                qrs.QUARTO_YML.write_text(qrs.restrict_yaml(current, files), encoding="utf-8")
-                actual = qrs.render_list_entries(qrs.QUARTO_YML.read_text(encoding="utf-8"))
-                if actual != files:
-                    print("::error::scoped render list differs from selection", file=sys.stderr)
-                    return 2
 
+    if args.render_list:
+        write_render_list(args.render_list, files)
     print(f"[quarto-incremental] base={base or 'none'} head={head}")
     print(f"[quarto-incremental] mode={mode} ({reason})")
     for path in files:
