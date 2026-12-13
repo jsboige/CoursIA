@@ -314,6 +314,22 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         self.assertEqual(m.group("num"), "10")
         self.assertEqual(m.group("title"), "RL-DQN-Trading-Python")
 
+    def test_stem_and_series_num_read_the_same_prefix_fragment(self):
+        """#31973 : UN seul organe porte la grammaire du prefixe. Les deux motifs
+        compiles incorporent le fragment partage et jugent pareil un nom de
+        serie -- jamais une copie, qui avait diverge (`QC-Py` accepte par
+        l'un, refuse par l'autre)."""
+        import naming_canon as nc  # noqa: E402
+        fragment = "(?P<prefix>" + nc.SERIES_PREFIX_PATTERN + ")"
+        self.assertIn(fragment, nc.SERIES_NUM_RE.pattern)
+        self.assertIn(fragment, rn.STEM_RE.pattern)
+        for name in ("QC-Py-Cloud-10-RL-DQN-Trading-Python",
+                     "QC-Py-01-Setup-Python", "ML-07-Intro-Python",
+                     "Audio-04-01-Titre-Python"):
+            a, b = nc.SERIES_NUM_RE.match(name), rn.STEM_RE.match(name)
+            self.assertEqual((a.group("prefix"), a.group("num")),
+                             (b.group("prefix"), b.group("num")), name)
+
     def test_digit_opening_token_stays_out_of_the_prefix(self):
         """Controle negatif : un token qui ouvre par un chiffre est un niveau
         d'index, jamais un token de serie -- la forme d'accretion est inchangee."""
