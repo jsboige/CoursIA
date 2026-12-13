@@ -284,7 +284,7 @@ local instance rectangleExampleCompatibleDecidable (clue : Fin 3) (σ : Solution
     · rintro ⟨h, hagree⟩
       exact ⟨fun s hs _ _ hx hy he => h ⟨s, hs⟩ _ _ hx hy he, hagree⟩
     · rintro ⟨h, hagree⟩
-      exact ⟨fun s _ _ hx hy he => h s _ _ hx hy he, hagree⟩)
+      exact ⟨fun s _ _ hx hy he => h s.val s.property hx hy he, hagree⟩)
 
 /-- Les trois coins serrés et les deux candidats de la cible, pour tout indice `7`. -/
 def rectangleExamplePremises (clue : Fin 3) :
