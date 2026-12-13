@@ -153,13 +153,13 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-# Les DECISIONS d'un run sortent dans `scripts/lean/lean_exec_command.py` :
-# le choix du backend et la forme de ses refus, la classe d'un refus
-# d'admission, le budget de threads de l'enfant, la forme des messages de la
-# file. L'organe garde ce qui parle au monde -- verrou, lease d'arbre,
-# registre des backends, sondes, spawn, horloge, journal -- et le module ne
-# lit aucun etat ne rend aucun code de sortie (cliquet de taille
-# `scripts/ci/script_size_ceilings.d/`).
+# Les DECISIONS d'un run sortent dans deux modules purs :
+# `lean_exec_command.py` (le choix du backend, la classe d'un refus
+# d'admission, le budget de threads, la forme des messages de la file) et
+# `lean_exec_terminaison.py` (quand et comment un run se termine, quel
+# verdict il rend, la forme du message). L'organe garde ce qui parle au
+# monde -- verrou, lease, registre, sondes, spawn, horloge, journal, tuee
+# -- et les modules ne lisent aucun etat (cliquet `script_size_ceilings.d`).
 try:
     from lean_exec_command import (  # noqa: E402
         CLASSE_REJOUABLE,
@@ -171,6 +171,7 @@ try:
         message_file_pleine,
         threads_effectifs,
     )
+    import lean_exec_terminaison as term  # noqa: E402
 except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from lean_exec_command import (  # noqa: E402
@@ -183,14 +184,17 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
         message_file_pleine,
         threads_effectifs,
     )
+    import lean_exec_terminaison as term  # noqa: E402
 
-EXIT_OK = 0
-EXIT_CHILD = 1
-EXIT_TIMEOUT = 124
+# Les codes de sortie d'un run ADMIS et termine sont decides par
+# `lean_exec_terminaison` ; ceux d'un run qui n'a jamais demarre restent ici.
+EXIT_OK = term.EXIT_OK
+EXIT_CHILD = term.EXIT_CHILD
+EXIT_TIMEOUT = term.EXIT_TIMEOUT
 EXIT_REFUSED = 125
-EXIT_ORPHANS = 126
+EXIT_ORPHANS = term.EXIT_ORPHANS
 EXIT_INTERNAL = 127
-EXIT_INTERRUPTED = 130
+EXIT_INTERRUPTED = term.EXIT_INTERRUPTED
 
 # winbase.h:416 -- CREATE_SUSPENDED n'est exporte ni par subprocess ni par
 # _winapi (mesure Hermes c.5649329240 sur Modules/_winapi.c v3.13.5 : les
@@ -1530,22 +1534,9 @@ def count_lean_workers(root_pid: int,
     )
 
 
-def budget_violation_reason(own: int, granted: int, budget: int) -> str | None:
-    """Raison d'une violation du budget de concurrence, ou ``None``.
-
-    Le seuil est la **parallélisme accordee** (`granted`), qui est elle-meme
-    bornee par les places reservees dans le cap machine (`budget`). Comparer
-    au seul `budget` tuait les runs qui utilisaient exactement la
-    parallélisme qu'on leur avait accordee (#26480) ; compter les processus
-    du scheduler `lake` decalait le seuil d'une unite.
-
-    Fonction **pure** : elle se teste sans Windows, sans Lake, sans
-    toolchain -- le temoin du defaut.
-    """
-    if own <= granted:
-        return None
-    return (f"{own} compilations lean > parallélisme accordée {granted} "
-            f"(places reservees {budget})")
+#: La raison d'une violation du budget vit dans le module de terminaison
+#: (c'est lui qui decide de la tuee) ; l'alias garde le nom public.
+budget_violation_reason = term.budget_violation_reason
 
 
 def effective_granted(granted: int, budget: int) -> int:
@@ -1831,35 +1822,37 @@ def _emit(result: dict, as_json: bool) -> int:
     if as_json:
         print(json.dumps(result, indent=2))
     else:
-        print(
-            f"[lean_exec] {result['status']} exit={result['exit_code']} "
-            f"duration={result.get('duration_s', 0):.1f}s "
-            f"orphans={len(result.get('orphans', []))}",
-            file=sys.stderr,
-        )
-        for key in ("child_exit_code", "reason", "budget_violation"):
-            if result.get(key) is not None:
-                print(f"[lean_exec] {key}: {result[key]}", file=sys.stderr)
+        # La FORME du message est decidee par `lean_exec_terminaison`.
+        for ligne in term.lignes_verdict(result):
+            print(ligne, file=sys.stderr)
     return result["exit_code"]
 
 
 def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
                         confined: bool) -> list[int]:
-    """Tue l'arbre par tous les moyens, puis verifie la postcondition."""
-    if os.name == "nt":
-        if confined and job is not None and job.handle:
+    """Tue l'arbre par tous les moyens, puis verifie la postcondition.
+
+    L'ordre des signaux et les delais de grace sont decides par le module
+    `lean_exec_terminaison` ; l'organe n'execute que le plan.
+    """
+    plan = term.plan_terminaison(
+        windows=os.name == "nt", confine=confined,
+        job_actif=job is not None and job.handle)
+    for action, delai_s in plan.actions:
+        if action == term.ACTION_ARBRE:
+            kill_pids(term.ordre_descendance(descendants_of(proc.pid)))
+        elif action == term.ACTION_JOB:
             job.terminate()
-            time.sleep(1.0)
-        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
-    else:
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
-            pass
-        kill_pids(sorted(descendants_of(proc.pid), reverse=True))
+        elif action == term.ACTION_KILLPG:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        if delai_s:
+            time.sleep(delai_s)
     orphans = []
-    for _ in range(4):
-        time.sleep(1.5)
+    for _ in range(plan.tours_balayage):
+        time.sleep(plan.delai_balayage_s)
         orphans = find_orphans(proc.pid, job if confined else None)
         if not orphans:
             break
@@ -2225,57 +2218,62 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                    started_mono: float, result: dict,
                    child_out_fh, child_err_fh, child_in_fh, tree_lease,
                    run_id: str, as_json: bool) -> int:
-    """Surveille le processus admis, nettoie ses ressources et rend son verdict."""
+    """Surveille le processus admis et rend son verdict ; les DECISIONS
+    sont dans `lean_exec_terminaison.py`, l'organe garde les EFFETS.
+    """
     # --- Supervision : timeout / interruption / violation de budget ---
-    status = "ok"
+    status = term.STATUT_OK
     child_exit = None
     killed = False
     orphans: list[int] = []
     try:
         while True:
             try:
-                child_exit = proc.wait(timeout=2.0)
+                child_exit = proc.wait(timeout=term.INTERVALLE_SUPERVISION_S)
                 break
             except subprocess.TimeoutExpired:
-                if timeout_s is not None and (
-                    _horloge_monotone() - started_mono > timeout_s
-                ):
-                    status = "timeout"
-                    killed = True
-                    orphans = _terminate_run_tree(proc, job, confined)
-                    break
+                expire = term.delai_depasse(
+                    timeout_s, _horloge_monotone() - started_mono)
+                workers = None
                 # Budget supervise : ce run ne doit jamais heberger plus de
                 # COMPILATIONS lean vivantes que la parallélisme accordee
                 # (qui est elle-meme bornee par les places reservees dans le
                 # cap machine). Le seuil n'est plus decale par les processus
                 # du scheduler `lake` (#26480).
-                if confined and os.name == "nt" and job is not None:
-                    own = count_lean_workers(proc.pid)
-                    reason = budget_violation_reason(own, granted, budget)
-                    if reason is not None:
-                        result["budget_violation"] = reason
-                        status = "timeout"
-                        killed = True
-                        orphans = _terminate_run_tree(proc, job, confined)
-                        break
+                if (not expire and confined and os.name == "nt"
+                        and job is not None):
+                    workers = count_lean_workers(proc.pid)
+                verdict = term.decider_supervision(
+                    expire=expire, workers=workers,
+                    granted=granted, budget=budget)
+                if not verdict.tuer:
+                    continue
+                if verdict.reason is not None:
+                    result["budget_violation"] = verdict.reason
+                status = verdict.status or status
+                killed = True
+                orphans = _terminate_run_tree(proc, job, confined)
+                break
     except KeyboardInterrupt:
-        status = "interrupted"
+        verdict = term.decider_interruption()
+        status = verdict.status or status
         killed = True
         orphans = _terminate_run_tree(proc, job, confined)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:
-        for _ in range(2):
-            time.sleep(1.0)
+        plan = term.plan_postcondition()
+        for _ in range(plan.tours):
+            time.sleep(plan.delai_tour_s)
             orphans = find_orphans(proc.pid, job if confined else None)
             if not orphans:
                 break
             kill_pids(orphans)
-        time.sleep(1.0)
+        time.sleep(plan.delai_final_s)
         orphans = find_orphans(proc.pid, job if confined else None)
         if orphans:
             kill_pids(orphans)
-            time.sleep(1.5)
+            time.sleep(plan.delai_apres_tuee_s)
             orphans = find_orphans(proc.pid, job if confined else None)
 
     if job is not None:
@@ -2299,18 +2297,8 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
         "orphans": orphans,
         "duration_s": round(_horloge_monotone() - started_mono, 2),
     })
-    if orphans:
-        result["exit_code"] = EXIT_ORPHANS
-        result["reason"] = f"cleanup incomplete: survivors {orphans}"
-    elif status == "timeout":
-        result["exit_code"] = EXIT_TIMEOUT
-    elif status == "interrupted":
-        result["exit_code"] = EXIT_INTERRUPTED
-    elif child_exit is not None and child_exit != 0:
-        result["exit_code"] = EXIT_CHILD
-        result["status"] = "child_failed"
-    else:
-        result["exit_code"] = EXIT_OK
+    result.update(term.verdict_fin(
+        status=status, child_exit=child_exit, orphans=orphans).maj_resultat())
     return _emit(result, as_json)
 
 

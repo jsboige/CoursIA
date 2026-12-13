@@ -1,0 +1,92 @@
+- name: "ICT-35c-HumorDepthProfile-SAE C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35c-HumorDepthProfile-SAE-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: >-
+    L'organe canonique du depot pour cette mesure est le module Python
+    `ict/humor_pairs.py` (MyIA.AI.Notebooks/IIT/ICT-Series/ict/humor_pairs.py) :
+    `measure_humor_differential` (null croise a 2048 tirages, jambe feature-z
+    par flip de signe intra-paire, controle d'edition, verdict pre-registre) et
+    le contrat du corpus `MyIA.AI.Notebooks/GameTheory/humour_banc/organ.py`
+    (validation, construction des paires). Ces organes sont en NumPy : ils ne
+    sont pas invocables depuis le noyau .NET Interactive, et les traces `.npz`
+    sont des artefacts committes que la source lit deja. Le jumeau C# n'introduit
+    donc aucun moteur de substitution : il rend la MEME semantique en BCL seule
+    (aucun paquet NuGet, aucun reseau) sur les MEMES entrees (meme corpus, memes
+    6 traces, meme graine 42, meme protocole pre-registre), et chaque valeur
+    affichee par la source est RECALCULEE puis portee par une assertion
+    executable -- aucune valeur n'est recopiee depuis la sortie Python. C'est le
+    contrat meme d'un jumeau : le port vers un second langage est l'objet de la
+    PR, pas un contournement. Verdict SOTA-OK : la source et le jumeau sont deux
+    implementations du meme protocole, comparees valeur par valeur.
+  known_differences:
+    - >-
+      Portage C# de ICT-35c-HumorDepthProfile-SAE-Python.ipynb (lane
+      myia-po-2023:CoursIA-2, issue #30800, parent #14035). Execution reelle sur
+      kernel .net-csharp : 25 cellules dont 12 cellules de code, compteurs 1..12
+      contigus, 0 erreur. Le jumeau rejoue la chaine complete de la source :
+      corpus + paires (120 instances, 30 paires), manifeste des 6 traces, mesure
+      pre-registree par couche (jambe trained puis jambe control), Jaccard top-5
+      (entre couches et trained-vs-control), puis les trois exercices.
+    - >-
+      Aleatoire -- le flux PCG64 de numpy est rejoue BIT-EXACT : etat 128 bits +
+      inc 128 bits, advance-then-output, sortie 32 bits par demi-mots (la moitie
+      basse d'abord, numpy met en cache la moitie haute du mot precedent),
+      Lemire pour le tirage des signes (choice([-1., 1.], size=(n,1)), indice =
+      bit de poids fort d'un tirage 32 bits), permutation descendante de
+      Fisher-Yates avec rejet masque (j = next32 & mask(i), rejet tant que
+      val > i). Deux temoins d'egalite contre numpy sont asseres dans le carnet :
+      la premiere permutation seed 42 ([29,16,7,25,24,22,5,21,26,10,19,20,9,6,18,3,0,15,17,23,12,11,14,28,2,4,27,1,13,8])
+      et les 30 premiers signes
+      ([-1,1,1,-1,-1,1,-1,1,-1,-1,1,1,1,1,1,1,1,-1,1,-1,1,-1,-1,1,1,1,-1,1,1,-1]).
+    - >-
+      Mesure -- la source materialise le tableau `null_means` (2048 x 32768,
+      537 Mo) et les features-z par flip de signe intra-paire. Le jumeau evite ce
+      tableau par une identite algebrique equivalente : somme_d T[d,f] =
+      somme_i colSum[i] * diffs[i,f] et somme_d T[d,f]^2 = somme_{i,k}
+      Gram[i,k] * diffs[i,f] * diffs[k][f] (Gram = Gramme colonne de la matrice
+      des signes), d'ou la meme moyenne, la meme E[x^2] et le meme z. Les valeurs
+      affichees (delta_pair, null_p99, delta_ctrl, ratio_vs_ctrl) sont identiques
+      a la source a 1e-9 relatif ; l'ecart reel ne vient que de l'ordre de
+      sommation (numpy somme par paires, C# sequentiel), de l'ordre de 1e-13 en
+      relatif. Aucune marge n'est proche : le seul feature au-dela de |z|>3 est a
+      -3,11 et la frontiere de top-5 la plus serree est a 0,0073 -- l'ecart
+      d'ordre du flottant ne peut franchir aucun de ces seuils.
+    - >-
+      Lecture des artefacts -- la source charge les `.npz` par numpy (float16
+      `<f2`, int32 `<i4`, unicode `<U11`, meta JSON `<U646`, allow_pickle=False) ;
+      le jumeau lit le zip et les en-tetes `.npy` lui-meme (sans pickle, avec
+      rejet explicite de fortran_order: True) et applique le meme decoupage de
+      cles que numpy (rsplit sur le separateur double tiret bas, en 3 morceaux :
+      set_name, idx, field).
+    - >-
+      Controle par oracle -- les 6 lignes de manifeste (couche, prompts, frac,
+      tokens, L0=50.00, k=50), les 3 lignes trained, les 3 lignes control et les
+      12 lignes de Jaccard sont reprises CARACTERE POUR CARACTERE de la sortie
+      commitee du jumeau Python ; les 15 identifiants de features du top-5 sont
+      asseres a l'identique, de meme que le nombre de features au-dela de |z|>3
+      et le verdict pre-registre (INCONCLUSIVE aux trois profondeurs, sur les
+      deux jambes).
+    - >-
+      Exercices : stub compilable sans erreur volontaire (C.1) --
+      Console.WriteLine("Exercice a completer") et marqueurs TODO etudiant ;
+      aucune solution divulguee, les trois exercices de la source restent
+      entiers.
+    - >-
+      Fichiers et culture : le noyau .net-csharp travaille dans le repertoire du
+      carnet, la source Python dans la racine de la serie ICT ; les chemins sont
+      donc differents des deux cotes, les contenus lus sont identiques. Les
+      sorties du kernel .NET sont terminees par CRLF, celles du kernel Python par
+      LF ; la comparaison se fait apres normalisation. Le point decimal est
+      epingle par CultureInfo.InvariantCulture.
+    - >-
+      Metadonnees : le carnet C# porte metadata.coursia.id ; aucun bloc
+      papermill n'est present. La banniere probeAddresses du noyau .NET est
+      retiree par l'outil canonique scripts/notebook_tools/strip_probe_banner.py
+      apres execution (normalisation toleree, pas une retouche de sortie).
+    - >-
+      Livraison (lane myia-po-2023:CoursIA-2, 2026-12-11, issue #30800) :
+      premiere attestation ecrite par check_twin_parity.py --update en derniere
+      operation, apres le commit de contenu et apres normalisation.
