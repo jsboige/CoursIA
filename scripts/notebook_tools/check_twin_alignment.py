@@ -53,6 +53,16 @@ qui ne correspond plus au carnet est **perimee** : c'est un finding a part
 (`declaration_perimee`), parce que la divergence qu'elle declarait peut
 s'etre refermee ou s'etre deplacee.
 
+La decision sortie du fichier
+-----------------------------
+#26364 (tranche T7) : la **DECISION** -- quels ecarts existent, et si chacun
+est declare par le registre -- vit desormais dans un module NEUF et PUR,
+`scripts/notebook_tools/twin_alignment_gaps.py`. L'organe garde la LECTURE
+(les carnets, les registres, l'arbre git) et les EFFETS (le rapport, l'ecriture
+sur stdout) : il lit les carnets, en tire les signatures, puis demande la
+decision au module. La frontiere est un contrat, verifie sur l'arbre
+syntaxique par `scripts/tests/test_twin_alignment_gaps.py`.
+
 Sorties
 -------
 * ``0`` -- le releve est termine (always : l'outil est advisory) ;
@@ -90,6 +100,11 @@ if str(TOOLS_DIR) not in sys.path:
 from count_exercises import count_exercises_in_notebook  # noqa: E402
 from check_interp_positioning import INTERP_HEADER_RE  # noqa: E402
 
+# #26364 tranche T7 : la DECISION des ecarts d'alignement sort dans un module
+# PUR (`twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
+# des registres, et les effets (le rapport). Le module ne lit rien.
+import twin_alignment_gaps as _gaps  # noqa: E402
+
 # Les deux registres de familles : une paire Python/C# du registre de parite,
 # un triplet Python/C#/Rust du registre de conformance Rust.
 REGISTRIES: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -101,37 +116,6 @@ REGISTRIES: tuple[tuple[str, tuple[str, ...]], ...] = (
 # est le titre du carnet). Meme convention que `check_interp_positioning`
 # (SECTION_HEADER_RE : `#{2,3}`).
 SECTION_HEADER_RE = re.compile(r"^\s*(#{2,3})\s+(\S.*?)\s*$")
-
-# Une clause d'asymetrie de famille : elle declare que les deux cotes ne
-# couvrent pas la meme chose. C'est la forme dominante du registre (77 entrees
-# mesurees au 2026-12-01).
-FAMILY_ASYMMETRY_RE = re.compile(r"^\s*asym[ée]trie\b", re.IGNORECASE)
-
-# Une declaration qui cite un nombre de cellules (« Python (54 cellules) ») :
-# si ce nombre ne correspond plus au carnet, la declaration est perimee.
-DECLARED_CELL_COUNT_RE = re.compile(
-    r"\b(python|c#|csharp|rust)\s*\(\s*(\d+)\s*cellules?\s*\)", re.IGNORECASE
-)
-
-# Les mots vides francais : ils ne portent pas d'information d'alignement et
-# les retirer evite des faux positifs (le mot « la » apparait partout).
-STOPWORDS = frozenset(
-    "a au aux avec ce ces dans de des du elle en et eux il je la le les leur lui "
-    "ma mais me meme mes moi ne nos notre nous on ou par pas pour qu que qui sa "
-    "se ses son sur ta te tes toi ton tu un une vos votre vous c d j l m n s t y "
-    "est sont etre plus moins tout tous toute toutes autre autres".split()
-)
-
-# Les marqueurs de commentaire a retirer d'un libelle d'exercice.
-COMMENT_MARKER_RE = re.compile(r"^\s*(#|//|--|\*)\s*")
-
-# Les mentions de duree : « Introduction (~3 min) » et « Introduction 3 min ».
-# Le jumeau qui n'annonce pas de duree n'enseigne pas autre chose : la duree
-# est une indication de lecture, pas une section. Elle est donc retiree du
-# libelle, sinon deux titres identiques ne matchent jamais.
-_DURATION_UNIT = r"(?:min|mins|minute|minutes|h|heure|heures)"
-_DURATION_PAREN_RE = re.compile(rf"\(\s*~?\s*\d+\s*{_DURATION_UNIT}\s*\)", re.IGNORECASE)
-_DURATION_SUFFIX_RE = re.compile(rf"\s+~?\d+\s*{_DURATION_UNIT}\s*$", re.IGNORECASE)
 
 # Les titres qui sont une METADONNEE pedagogique et non une section : les
 # deux jumeaux n'ont pas les memes indications de duree, et leur absence
@@ -146,64 +130,28 @@ _INTERP_ANCHOR_TITLE_RE = re.compile(
     r"^(interpretation|lecture resultat|lecture resultats|lecture du resultat)s?\b"
 )
 
-_ACCENTS = str.maketrans(
-    "àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ", "aaaeeeeiioouuucAAAEEEEIIOOUUUC"
-)
-_NUMBER_PREFIX_RE = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.?)\s+")
-_EXERCISE_MARKER_RE = re.compile(
-    r"\bexercices?\s*(?:\d+\s*)?[:\-–]?\s*", re.IGNORECASE
-)
-_EXERCISE_ORDINAL_RE = re.compile(r"\bexercices?\s*(\d+)", re.IGNORECASE)
-
-# Le seuil d'appariement de deux titres (Jaccard sur les jetons significatifs).
-MATCH_THRESHOLD = 0.5
-
-
-def normalize_title(title: str) -> str:
-    """Forme canonique d'un libelle, pour la comparaison entre jumeaux.
-
-    Les numeros de section sont effaces : les deux jumeaux n'ont pas
-    forcement le meme nombre de sections, donc le meme contenu porte des
-    numeros differents. Ce qui doit matcher, c'est le CONTENU du libelle.
-    Les mentions de duree sont retirees : « Introduction (~3 min) » et
-    « Introduction » designent la meme section.
-    Les mots vides sont retires : « Lecture du resultat » et « Lecture des
-    resultats » ne partagent que des mots vides, ils ne doivent pas matcher.
-    """
-    text = _NUMBER_PREFIX_RE.sub("", title.strip())
-    text = _DURATION_PAREN_RE.sub("", text)
-    text = _DURATION_SUFFIX_RE.sub("", text)
-    text = text.translate(_ACCENTS).lower()
-    text = re.sub(r"[^a-z0-9 ]+", " ", text)
-    words = [w for w in text.split() if w not in STOPWORDS]
-    return " ".join(words)
-
-
-def exercise_key(preview: str) -> str:
-    """La cle d'appariement d'un exercice, d'apres son libelle.
-
-    Le libelle porte le sujet (« Apprendre mother/2 (la mere) »). La cle est
-    ce libelle normalise, prefixe « Exercice N : » retire. On ne compare JAMAIS
-    des indices de cellules : les deux jumeaux n'ont pas la meme longueur, un
-    index ne designe rien de comparable.
-    """
-    text = COMMENT_MARKER_RE.sub("", preview or "")
-    text = _EXERCISE_MARKER_RE.sub("", text)
-    return normalize_title(text)
-
-
-def exercise_ordinal(preview: str) -> int | None:
-    """Le numero declare d'un exercice, quand il en porte un.
-
-    Un carnet qui ne numerote pas ses exercices ne peut pas etre mesure sur
-    la renumerotation : le resultat est `None`, pas un ecart.
-    """
-    match = _EXERCISE_ORDINAL_RE.search(preview or "")
-    return int(match.group(1)) if match else None
+# Le VOCABULAIRE de la decision : les trois motifs que la decision doit
+# reconnaitre. Ce sont des reglements d'ecriture, pas des mesures du monde ;
+# l'organe les tient (et un test peut les remplacer pour verifier qu'une
+# detection mord), le module les recoit en parametre -- il ne garde aucun
+# etat global.
+_DURATION_PAREN_RE = _gaps.DURATION_PAREN_RE
+_DURATION_SUFFIX_RE = _gaps.DURATION_SUFFIX_RE
+FAMILY_ASYMMETRY_RE = _gaps.FAMILY_ASYMMETRY_RE
 
 
 class Incident(Exception):
     """Le corpus n'a pas pu etre lu : pas de verdict possible."""
+
+
+def _vocabulaire() -> _gaps.Vocabulaire:
+    """Le vocabulaire que l'organe impose a la decision.
+
+    Les trois motifs sont lus ICI, a chaque appel : un test qui les remplace
+    (contre-temoin par mutation) change bien la decision.
+    """
+    return _gaps.Vocabulaire(
+        _DURATION_PAREN_RE, _DURATION_SUFFIX_RE, FAMILY_ASYMMETRY_RE)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -247,6 +195,56 @@ def _first_line(text: str) -> str:
             return stripped
     return ""
 
+
+# --- la forme canonique des libelles (deleguee au module pur) ---------------
+
+def normalize_title(title: str) -> str:
+    """Forme canonique d'un libelle, pour la comparaison entre jumeaux.
+
+    Les numeros de section sont effaces : les deux jumeaux n'ont pas
+    forcement le meme nombre de sections, donc le meme contenu porte des
+    numeros differents. Ce qui doit matcher, c'est le CONTENU du libelle.
+    Les mentions de duree sont retirees : « Introduction (~3 min) » et
+    « Introduction » designent la meme section.
+    Les mots vides sont retires : « Lecture du resultat » et « Lecture des
+    resultats » ne partagent que des mots vides, ils ne doivent pas matcher.
+    """
+    return _gaps.normalize_title(title, vocabulaire=_vocabulaire())
+
+
+def exercise_key(preview: str) -> str:
+    """La cle d'appariement d'un exercice, d'apres son libelle.
+
+    Le libelle porte le sujet (« Apprendre mother/2 (la mere) »). La cle est
+    ce libelle normalise, prefixe « Exercice N : » retire. On ne compare JAMAIS
+    des indices de cellules : les deux jumeaux n'ont pas la meme longueur, un
+    index ne designe rien de comparable.
+    """
+    return _gaps.exercise_key(preview, vocabulaire=_vocabulaire())
+
+
+def exercise_ordinal(preview: str) -> int | None:
+    """Le numero declare d'un exercice, quand il en porte un.
+
+    Un carnet qui ne numerote pas ses exercices ne peut pas etre mesure sur
+    la renumerotation : le resultat est `None`, pas un ecart.
+    """
+    return _gaps.exercise_ordinal(preview)
+
+
+def align_titles(
+    a: list[str], b: list[str]
+) -> tuple[list[tuple[str, str]], list[str], list[str]]:
+    """Apparie deux listes de titres.
+
+    Rend les paires appariees, les titres de `a` non apparies et ceux de `b`
+    non apparies. La regle elle-meme vit dans le module pur ; l'organe n'en
+    garde que l'entree, pour que le vocabulaire reste le sien.
+    """
+    return _gaps.align_titles(a, b, vocabulaire=_vocabulaire())
+
+
+# --- la lecture des carnets et des registres -------------------------------
 
 def section_titles(notebook: dict[str, Any]) -> list[str]:
     """Les titres de section (h2/h3) du carnet, dans l'ordre, normalises.
@@ -324,115 +322,6 @@ def exercise_entries(repo: Path, rel_path: str) -> list[dict[str, Any]]:
             "libelle": (hit.preview or "").strip()[:160],
         })
     return entries
-
-
-def _tokens(title: str) -> set[str]:
-    return set(normalize_title(title).split())
-
-
-def _score(source: str, candidate: str) -> float:
-    """Le recouvrement entre deux titres.
-
-    Deux titres sont apparies si l'un contient les jetons de l'autre
-    (« Plateau » et « Representation du plateau »), ou si leur recouvrement
-    de Jaccard atteint le seuil.
-    """
-    src = _tokens(source)
-    cand = _tokens(candidate)
-    if not src or not cand:
-        return 0.0
-    union = len(src | cand)
-    score = len(src & cand) / union if union else 0.0
-    if src <= cand or cand <= src:
-        score = max(score, MATCH_THRESHOLD)
-    return score
-
-
-def align_titles(
-    a: list[str], b: list[str]
-) -> tuple[list[tuple[str, str]], list[str], list[str]]:
-    """Apparie deux listes de titres.
-
-    Rend les paires appariees, les titres de `a` non apparies et ceux de `b`
-    non apparies.
-
-    L'appariement est un **appariement glouton par score decroissant** (et non
-    titre par titre) : on classe tous les couples candidats par recouvrement,
-    puis on prend les meilleurs un par un en ecarteant les titres deja pris.
-    Un appariement titre par titre ferait dependre le resultat de l'ORDRE des
-    sections : un titre generique (« Plateau ») consommait alors le candidat
-    d'un titre precis, et la paire paraissait divergente a tort.
-    """
-    candidates: list[tuple[float, int, int]] = []
-    for i, source in enumerate(a):
-        for j, candidate in enumerate(b):
-            score = _score(source, candidate)
-            if score >= MATCH_THRESHOLD:
-                candidates.append((score, i, j))
-    candidates.sort(key=lambda item: (-item[0], item[1], item[2]))
-
-    taken_a: set[int] = set()
-    taken_b: set[int] = set()
-    matched: list[tuple[str, str]] = []
-    for _score_value, i, j in candidates:
-        if i in taken_a or j in taken_b:
-            continue
-        taken_a.add(i)
-        taken_b.add(j)
-        matched.append((a[i], b[j]))
-    matched.sort(key=lambda pair: a.index(pair[0]))
-    unmatched_a = [item for index, item in enumerate(a) if index not in taken_a]
-    unmatched_b = [item for index, item in enumerate(b) if index not in taken_b]
-    return matched, unmatched_a, unmatched_b
-
-
-def _declared_differences(entry: dict[str, Any]) -> list[str]:
-    """Les declarations d'une paire, sous forme de liste de textes."""
-    raw = entry.get("known_differences") or []
-    if isinstance(raw, str):
-        raw = [raw]
-    return [item for item in raw if isinstance(item, str)]
-
-
-def _family_asymmetry(declarations: list[str]) -> bool:
-    """La paire porte-t-elle une clause d'asymetrie de famille ?
-
-    Une telle clause dit en clair que les deux cotes ne couvrent pas la meme
-    chose : elle declare toute divergence de structure de la paire.
-    """
-    return any(FAMILY_ASYMMETRY_RE.match(text) for text in declarations)
-
-
-def _mentions(declarations: list[str], needle: str) -> bool:
-    """Une declaration mentionne-t-elle l'element `needle` ?
-
-    La recherche est par MOT ENTIER, sur la forme normalisee : `backtracking`
-    ne doit pas matcher `backtracking_hint`. Un needle trop court (< 4
-    caracteres) n'est pas searchable : trop de faux positifs.
-    """
-    if not needle or len(needle) < 4:
-        return False
-    normalized = normalize_title(needle)
-    if not normalized:
-        return False
-    for text in declarations:
-        haystack = normalize_title(text)
-        if re.search(
-            rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])", haystack
-        ):
-            return True
-    return False
-
-
-def _mentions_interpretation(declarations: list[str]) -> bool:
-    """Une declaration parle-t-elle des interpretations (ou des lectures) ?"""
-    for text in declarations:
-        haystack = normalize_title(text)
-        if re.search(r"(?<![a-z0-9])interpretation(?![a-z0-9])", haystack):
-            return True
-        if re.search(r"(?<![a-z0-9])lectures?( des? resultats?| du resultat)?(?![a-z0-9])", haystack):
-            return True
-    return False
 
 
 def _entries(repo: Path, registry_rel: str) -> list[tuple[str, dict[str, Any]]]:
@@ -513,75 +402,21 @@ def compare_side(repo: Path, family: dict[str, Any], key: str) -> dict[str, Any]
     }
 
 
-def _order_divergence(a: list[str], b: list[str]) -> bool:
-    """Les deux suites contiennent les memes elements, mais dans un autre ordre.
+def _signatures(repo: Path, family: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Les signatures des membres presents de la famille (la MESURE).
 
-    On ne compare que les elements COMMUNS : un element present d'un seul
-    cote est deja signale comme ecart, il ne doit pas polluer le verdict
-    d'ordre.
+    C'est ici que s'arrete la lecture : l'organe lit les carnets, le module
+    decide sur ces mesures.
     """
-    common_a = [item for item in a if item in b]
-    common_b = [item for item in b if item in a]
-    if not common_a or len(set(common_a)) != len(common_a):
-        return False
-    return common_a != common_b
+    signatures: dict[str, dict[str, Any]] = {}
+    for key in family["membres"]:
+        signature = compare_side(repo, family, key)
+        if signature is not None:
+            signatures[key] = signature
+    return signatures
 
 
-def _gap(
-    family: dict[str, Any],
-    label: str,
-    item: str,
-    present: str,
-    absent: str,
-    declarations: list[str],
-    family_declared: bool,
-) -> dict[str, Any]:
-    """Un ecart structurel, avec son statut de declaration."""
-    declared = family_declared or _mentions(declarations, item)
-    return {
-        "famille": family["nom"],
-        "registre": family["registre"],
-        "type": label,
-        "cote_present": present,
-        "cote_absent": absent,
-        "detail": f"{present} porte '{item}', {absent} ne le porte pas",
-        "statut": "declare" if declared else "non_declare",
-    }
-
-
-def _stale_declarations(
-    family: dict[str, Any], signatures: dict[str, dict[str, Any]]
-) -> list[dict[str, Any]]:
-    """Les declarations qui citent un nombre de cellules perime.
-
-    Une declaration « Python (54 cellules) » qui ne correspond plus au carnet
-    decrit une realite qui n'existe plus : la divergence qu'elle declarait
-    peut s'etre refermee, ou s'etre deplacee. C'est un finding, pas un ecart
-    de structure.
-    """
-    gaps: list[dict[str, Any]] = []
-    for text in _declared_differences(family["entry"]):
-        for match in DECLARED_CELL_COUNT_RE.finditer(text):
-            side, count = match.group(1).lower(), int(match.group(2))
-            key = {"c#": "csharp", "csharp": "csharp", "python": "python", "rust": "rust"}.get(side)
-            signature = signatures.get(key) if key else None
-            if signature is None:
-                continue
-            if signature["cellules"] != count:
-                gaps.append({
-                    "famille": family["nom"],
-                    "registre": family["registre"],
-                    "type": "declaration_perimee",
-                    "cote_present": key,
-                    "cote_absent": "",
-                    "detail": (
-                        f"la declaration cite {count} cellules pour {key}, "
-                        f"le carnet en porte {signature['cellules']}"
-                    ),
-                    "statut": "non_declare",
-                })
-    return gaps
-
+# --- la decision et le releve (delegues au module pur) ---------------------
 
 def alignment_gaps(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
     """Les ecarts de structure entre deux membres d'une famille.
@@ -597,86 +432,12 @@ def alignment_gaps(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
     Chaque ecart porte son statut : ``declare`` si une declaration de la
     paire le couvre, ``non_declare`` sinon. Seuls les seconds sont des
     findings.
+
+    L'organe lit les carnets ; la DECISION (quels ecarts, et quel statut)
+    est dans `scripts/notebook_tools/twin_alignment_gaps.py`.
     """
-    declarations = _declared_differences(family["entry"])
-    family_declared = _family_asymmetry(declarations)
-    signatures: dict[str, dict[str, Any]] = {}
-    for key in family["membres"]:
-        signature = compare_side(repo, family, key)
-        if signature is not None:
-            signatures[key] = signature
-
-    keys = sorted(signatures)
-    gaps: list[dict[str, Any]] = []
-    for index, key_a in enumerate(keys):
-        for key_b in keys[index + 1:]:
-            a, b = signatures[key_a], signatures[key_b]
-            matched_s, unmatched_a, unmatched_b = align_titles(a["sections"], b["sections"])
-            for item in unmatched_a:
-                gaps.append(_gap(family, "section_absente", item, key_a, key_b,
-                                 declarations, family_declared))
-            for item in unmatched_b:
-                gaps.append(_gap(family, "section_absente", item, key_b, key_a,
-                                 declarations, family_declared))
-            if _order_divergence([m[0] for m in matched_s], [m[1] for m in matched_s]):
-                gaps.append({
-                    "famille": family["nom"],
-                    "registre": family["registre"],
-                    "type": "ordre_divergent",
-                    "cote_present": key_a,
-                    "cote_absent": key_b,
-                    "detail": (
-                        f"les sections communes a {key_a} et {key_b} ne sont pas "
-                        "dans le meme ordre"
-                    ),
-                    "statut": "declare" if family_declared else "non_declare",
-                })
-
-            keys_a = [e["cle"] for e in a["exercices"]]
-            keys_b = [e["cle"] for e in b["exercices"]]
-            matched_e, unmatched_ea, unmatched_eb = align_titles(keys_a, keys_b)
-            for item in unmatched_ea:
-                gaps.append(_gap(family, "exercice_absent", item, key_a, key_b,
-                                 declarations, family_declared))
-            for item in unmatched_eb:
-                gaps.append(_gap(family, "exercice_absent", item, key_b, key_a,
-                                 declarations, family_declared))
-            index_a = {e["cle"]: e for e in a["exercices"]}
-            index_b = {e["cle"]: e for e in b["exercices"]}
-            for left, right in matched_e:
-                num_a = index_a[left]["numero"]
-                num_b = index_b[right]["numero"]
-                if num_a is not None and num_b is not None and num_a != num_b:
-                    declared = family_declared or _mentions(declarations, left)
-                    gaps.append({
-                        "famille": family["nom"],
-                        "registre": family["registre"],
-                        "type": "exercice_renumerote",
-                        "cote_present": key_a,
-                        "cote_absent": key_b,
-                        "detail": (
-                            f"l'exercice '{left}' porte le numero {num_a} chez "
-                            f"{key_a} et le numero {num_b} chez {key_b}"
-                        ),
-                        "statut": "declare" if declared else "non_declare",
-                    })
-
-            if a["interpretations"] != b["interpretations"]:
-                declared = family_declared or _mentions_interpretation(declarations)
-                gaps.append({
-                    "famille": family["nom"],
-                    "registre": family["registre"],
-                    "type": "interpretation_ecart",
-                    "cote_present": key_a,
-                    "cote_absent": key_b,
-                    "detail": (
-                        f"{key_a} porte {a['interpretations']} interpretation(s), "
-                        f"{key_b} en porte {b['interpretations']}"
-                    ),
-                    "statut": "declare" if declared else "non_declare",
-                })
-    gaps.extend(_stale_declarations(family, signatures))
-    return gaps
+    return _gaps.family_gaps(
+        family, _signatures(repo, family), vocabulaire=_vocabulaire())
 
 
 def examine(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
@@ -684,79 +445,22 @@ def examine(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
     return [gap for gap in alignment_gaps(repo, family) if gap["statut"] == "non_declare"]
 
 
-def _measure_pair(
-    key_a: str, key_b: str,
-    a: dict[str, Any], b: dict[str, Any],
-) -> dict[str, Any]:
-    """Les mesures d'une paire de membres, sans les ecarts."""
-    matched_s, unmatched_a, unmatched_b = align_titles(a["sections"], b["sections"])
-    keys_a = [e["cle"] for e in a["exercices"]]
-    keys_b = [e["cle"] for e in b["exercices"]]
-    matched_e, unmatched_ea, unmatched_eb = align_titles(keys_a, keys_b)
-    return {
-        "cotes": [key_a, key_b],
-        "sections": {
-            key_a: len(a["sections"]), key_b: len(b["sections"]),
-            "appariees": len(matched_s),
-            "non_apparies": len(unmatched_a) + len(unmatched_b),
-        },
-        "exercices": {
-            key_a: len(a["exercices"]), key_b: len(b["exercices"]),
-            "apparies": len(matched_e),
-            "non_apparies": len(unmatched_ea) + len(unmatched_eb),
-        },
-        "interpretations": {key_a: a["interpretations"], key_b: b["interpretations"]},
-    }
-
-
 def _report_for(repo: Path, selected: list[dict[str, Any]]) -> dict[str, Any]:
-    """Le releve sur une liste de familles selectionnees."""
-    gaps: list[dict[str, Any]] = []
-    per_family: list[dict[str, Any]] = []
+    """Le releve sur une liste de familles selectionnees.
+
+    L'organe lit les carnets une fois par famille et en tire les mesures ;
+    le module assemble le releve (totaux, par type, verdict par famille).
+    """
+    lectures: list[dict[str, Any]] = []
     for family in selected:
-        here = alignment_gaps(repo, family)
-        gaps.extend(here)
-        undeclared = [g for g in here if g["statut"] == "non_declare"]
-        if not here:
-            continue
-        signatures = {
-            key: compare_side(repo, family, key)
-            for key in family["membres"]
-        }
-        signatures = {k: v for k, v in signatures.items() if v}
-        keys = sorted(signatures)
-        paires = []
-        for index, key_a in enumerate(keys):
-            for key_b in keys[index + 1:]:
-                paires.append(_measure_pair(key_a, key_b, signatures[key_a], signatures[key_b]))
-        per_family.append({
-            "famille": family["nom"],
-            "registre": family["registre"],
-            "membres": family["membres"],
-            "verdict": "divergence_non_declaree" if undeclared else "divergence_declaree",
-            "ecarts_declares": len([g for g in here if g["statut"] == "declare"]),
-            "ecarts_non_declares": len(undeclared),
-            "non_declares": undeclared,
-            "paires": paires,
+        signatures = _signatures(repo, family)
+        lectures.append({
+            "family": family,
+            "gaps": _gaps.family_gaps(
+                family, signatures, vocabulaire=_vocabulaire()),
+            "signatures": signatures,
         })
-    undeclared_all = [g for g in gaps if g["statut"] == "non_declare"]
-    return {
-        "total_familles": len(selected),
-        "familles_avec_ecart": len(per_family),
-        "familles_non_alignees": len([f for f in per_family if f["verdict"] == "divergence_non_declaree"]),
-        "ecarts_total": len(gaps),
-        "ecarts_declares": len([g for g in gaps if g["statut"] == "declare"]),
-        "ecarts_non_declares": len(undeclared_all),
-        "par_type": _par_type(undeclared_all),
-        "familles": per_family,
-    }
-
-
-def _par_type(gaps: list[dict[str, Any]]) -> dict[str, int]:
-    counts: dict[str, int] = {}
-    for gap in gaps:
-        counts[gap["type"]] = counts.get(gap["type"], 0) + 1
-    return dict(sorted(counts.items()))
+    return _gaps.build_report(lectures, vocabulaire=_vocabulaire())
 
 
 def census(repo: Path) -> dict[str, Any]:
