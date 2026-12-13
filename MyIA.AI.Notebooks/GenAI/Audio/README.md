@@ -258,6 +258,17 @@ pip install -r requirements.txt
 pip install -r requirements-audio.txt
 ```
 
+`audiocraft` (MusicGen, AudioGen, EnCodec) s'installe à part, sans ses
+dépendances : son pin `torch==2.1.0` n'a pas de roue pour Python 3.13, le kernel
+canon de la série.
+
+```bash
+pip install --no-deps -r requirements-audio-audiocraft.txt
+pip install av einops flashy hydra-core hydra_colorlog julius num2words \
+            sentencepiece "spacy>=3.6.1" "transformers>=4.31.0" encodec \
+            torchmetrics gradio protobuf tqdm huggingface_hub
+```
+
 ### GPU (pour notebooks locaux)
 
 - Minimum : 4 GB VRAM (Demucs, Kokoro)
