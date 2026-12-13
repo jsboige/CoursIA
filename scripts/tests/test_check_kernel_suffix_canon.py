@@ -560,7 +560,7 @@ class TestKernelFamilyTable(unittest.TestCase):
         for ks, want in (("python3", "python"), ("python3-lean", "python"),
                          ("leandojo-v2", "python"),
                          ("coursia-ml-training", "python"),
-                         ("dia-tts", "python"),
+                         ("dia-tts", "python"), ("gsplat310", "python"),
                          ("lean4-wsl", "lean"), ("lean4-wsl-linear", "lean"),
                          ("lean4-wsl-perc", "lean"), (".net-csharp", "csharp"),
                          ("rust", "rust")):
@@ -606,6 +606,62 @@ class TestDiaTtsEnvironment(unittest.TestCase):
 
             r = _run_guard(repo, cfg, base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("unknown_kernel", r.stdout)
+
+
+class TestGsplat310Environment(unittest.TestCase):
+    """#31805 : `gsplat310` est l'environnement PYTHON des carnets `3D-04` et
+    `3D-05` de `GenAI/3D` -- kernelspec `{"display_name": "Python 3.10
+    (gsplat)", "language": "python", "name": "gsplat310"}`. Avant son entree
+    dans la table miroir, le noyau etait `unknown_kernel` (verdict `info`) : le
+    suffixe `-Python` que leur donne le renommage canonique n'etait pas
+    verifie."""
+
+    def test_le_noyau_gsplat310_appartient_a_la_famille_python(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cksc_gsplat310_under_test", _SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.kernel_family("gsplat310"), "python")
+
+    def test_le_carnet_gsplat310_est_controle_par_la_garde(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                         "Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb",
+                   _notebook("gsplat310"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "carnet gsplat310")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("unknown_kernel", r.stdout)
+            self.assertNotIn("no_kernel_suffix", r.stdout)
+
+    def test_un_suffixe_absent_est_un_defaut_visible(self):
+        """Le temoin negatif : le suffixe canonique manque, la garde le voit.
+
+        Mesure : l'etat rendu est `[advisory:no_kernel_suffix]`, et l'exit
+        reste 0 -- le cliquet #17784 veut le suffixe PRESENT sans bloquer sur
+        son absence. Ce qui distingue un noyau connu d'un noyau inconnu, c'est
+        l'ETAT rendu : `no_kernel_suffix` (defaut vu) contre `unknown_kernel`
+        (carnet echappe a la garde)."""
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            base = _init_repo(repo)
+            cfg = _write_config(repo, [])
+            _write(repo, "MyIA.AI.Notebooks/GenAI/3D/"
+                         "Gen3D-04-3DGS-From-Scratch-with-gsplat.ipynb",
+                   _notebook("gsplat310"))
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "carnet gsplat310 sans suffixe")
+
+            r = _run_guard(repo, cfg, base)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("[advisory:no_kernel_suffix]", r.stdout)
             self.assertNotIn("unknown_kernel", r.stdout)
 
 
