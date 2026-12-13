@@ -866,6 +866,26 @@ CANONICAL_LANGUAGE_TRANSITIONS_SCOPED = {
         "serie GameTheory : convergence vers le canon 3.13 de la serie ; "
         "re-execution complete a source inchangee sous le venv canon 3.13.15 "
         "(13b, base 3.12.15, #23384)",
+    # Version de runtime ABSENTE -> 13.0, cote .NET, porte SERIE GameTheory
+    # (#23384, c0345). Mesure au 2026-12-13 sur `origin/main` : la serie
+    # porte 97 carnets `.net-csharp`, dont 93 en 13.0 et 4 SANS version
+    # enregistree (02c, 13b, 13f, 16h). La base ne declarait donc RIEN --
+    # la derive mesuree va de "version absente" a 13.0, ce qui n'est ni une
+    # transition de version ni un noyau change : c'est la convergence meme
+    # (la tete declare le canon de la serie).
+    # La portee est la SERIE, pas le depot : 32 carnets `.net-csharp` du
+    # depot entier n'enregistrent pas de version, dont 29 hors GameTheory --
+    # leur re-execution sort de ce perimetre et reste donc rouge tant
+    # qu'elle n'est pas livree. La cle exige le nom de kernel : les autres
+    # kernels de la serie (python3, coursia-ml-training, gametheory-wsl)
+    # ne sont pas couverts par cette direction.
+    ("MyIA.AI.Notebooks/GameTheory/",
+     ".net-csharp", "", "13.0"):
+        "C# version de runtime absente -> 13.0 pour tout carnet de la serie "
+        "GameTheory : la base n'enregistrait aucune version, la re-execution "
+        "enregistre le canon .NET 13.0 de la serie (93 des 97 carnets "
+        "`.net-csharp` de la serie y sont deja) ; sources et sorties "
+        "inchangees a la re-execution (#23384)",
 }
 
 

@@ -1576,6 +1576,59 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         motif=re.compile(r"2 478 notebooks|4 523 blobs|1 277 fichiers|4 523 fichiers|97 notebooks|998 notebooks|996 sont identiques|484 notebooks|608 des 1 478 notebooks|1 480 notebooks|0 notebook|15 lignes|1 notebook"),
         raison="Mesures de l'arbre externe zero-to-ai à la révision épinglée, conservées comme preuve du relevé #18220 du 2026-12-07 et non comme état courant de CoursIA.",
     ),
+    # Tranche T4 de l'EPIC #26793 (re-point des 48 jetons de chemin cites) :
+    # six compteurs PRE-EXISTANTS que le re-point mecanique re-touche, donc
+    # rendues comme ajoutees. Meme classe que la renormalisation EOL du
+    # renommage T4 (#25008) et que la tranche accents Sudoku (#16638) : la
+    # valeur chiffree n'a pas ete ecrite par la tranche et ne derive pas avec
+    # le depot -- elle decrit le contenu d'un module cite, d'un lot de tests,
+    # d'un carnet ou d'une famille de carnets.
+    ArtifactExemption(
+        path="docs/ict/dissociations-matrix.md",
+        motif=re.compile(r"ICT-Series/ict/sae_traces\.py` \(167 lignes"),
+        raison=(
+            "Taille du module `ict/sae_traces.py` (167 lignes) : propriete du "
+            "fichier cite, la ou le perimetre des loaders est situe. Le "
+            "re-point du chemin ne change ni le module ni sa taille."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/lean/prover_iteration_history.md",
+        motif=re.compile(r"import smoke des 3 modules"),
+        raison=(
+            "Nombre de modules du lot de tests cite (3 modules) : propriete du "
+            "lot, reprise a l'identique ; le re-point du chemin du fichier de "
+            "tests ne change pas le nombre de modules."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/ledgers/3801-sota-axe2.md",
+        motif=re.compile(r"Tier analyse research \(SOTA-OK, 14 notebooks\)"),
+        raison=(
+            "Taille de la famille de carnets de recherche ML citee (14 "
+            "notebooks) : propriete de la famille, le re-point du chemin du "
+            "script de preparation ne change pas son effectif."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/ledgers/3801-sota-axe2.md",
+        motif=re.compile(r"Infer-5 cellules markdown 0/13/36/37"),
+        raison=(
+            "Le nombre fait partie de l'IDENTIFIANT du carnet source "
+            "(Infer-5), suivi de l'index de ses cellules markdown (0/13/36/37). "
+            "Faux positif structurel de la classe artifact -- ce ne sont pas "
+            "des comptes ; le re-point du chemin PyMC-4 ne change rien."
+        ),
+    ),
+    ArtifactExemption(
+        path="docs/ledgers/3801-sota-axe2.md",
+        motif=re.compile(r"Cross-check PyMC-4\*\* cell 14"),
+        raison=(
+            "Le nombre fait partie de l'IDENTIFIANT du carnet source "
+            "(PyMC-4), suivi de l'index de la cellule citee (14). Faux positif "
+            "structurel de la classe artifact -- ce ne sont pas des comptes."
+        ),
+    ),
 )
 
 # ----------------------------------------------------------------------------
