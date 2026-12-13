@@ -1,6 +1,6 @@
 """Generateur du cache de reponses LLM pour le rejeu Backdoor Code (issue #23263).
 
-Le carnet `Backdoor-Code-From-Scratch.ipynb` decrit le jeu de R12 §3.3 avec deux
+Le carnet `Backdoor-Code-From-Scratch-Python.ipynb` decrit le jeu de R12 §3.3 avec deux
 quantites **posees** : `p_viable` (probabilite qu'un essai du pipeline Houdini
 produise une porte derobee viable) et `p_detec` (probabilite que le Guard la
 repere). Ce script les **mesure** sur du code reel, avec une verite terrain

@@ -390,3 +390,219 @@ def test_une_pr_sous_le_plafond_de_fichiers_reste_exclue(monkeypatch):
     rows = [_row_with_files(12345, toc.FILE_LIST_CAP - 1)]
     _stub_gh(monkeypatch, counts=[1], rows=rows)
     assert toc.open_prs_touching_registry("jsboige/CoursIA") == []
+
+
+# --- 6. la voie GraphQL : equivalence avec la voie REST (#31781) -----------
+#
+# Le gain de #31781 ne vaut que si la sortie ne change pas : une lecture plus
+# rapide qui verrait moins de PRs rendrait des collisions invisibles, ce qui
+# serait un VERT fausse. Le test compare donc les DEUX voies sur la MEME
+# fixture -- et la fixture porte des cas qui distinguent les voies (statut
+# `renamed`, fichier `modified`, PR au lot de fichiers plein).
+
+
+SLUG = "jsboige/CoursIA"
+
+
+def _gql_node(number, files, *, has_more=False):
+    """Un noeud GraphQL : `{number, files{pageInfo, nodes{path, changeType}}}`.
+
+    Le champ est `changeType` : le type `PullRequestChangedFile` n'a pas de
+    champ `status` (verifie sur le schema live le 2026-12-13).
+    """
+    return {"number": number,
+            "files": {"pageInfo": {"hasNextPage": has_more},
+                      "nodes": [{"path": p, "changeType": s} for p, s in files]}}
+
+
+def _gql_page(nodes, *, total=None, has_next=False, cursor=None):
+    """Une page GraphQL complete, telle que `gh api graphql` la rend."""
+    return json.dumps({"data": {"repository": {"pullRequests": {
+        "totalCount": len(nodes) if total is None else total,
+        "pageInfo": {"hasNextPage": has_next, "endCursor": cursor},
+        "nodes": nodes,
+    }}}})
+
+
+def _two_way_gh(monkeypatch, *, pr_rows, rest_files, pages):
+    """Stub de `_gh` qui sert les DEUX voies sur la MEME fixture.
+
+    `pr_rows`   : rendu de `gh pr list` (voie REST).
+    `rest_files`: {num: [{"filename", "status"}]} (voie REST, par PR).
+    `pages`     : suite des pages GraphQL (voie GraphQL).
+
+    Le stub honore `--limit` comme le fait `gh pr list` : c'est ce qui rend
+    la troncature de la voie REST fidele.
+    """
+    calls = []
+    state = {"gql": 0}
+
+    def fake(args, *, cwd=None):
+        calls.append(list(args))
+        if args[0] == "api" and args[1] == "graphql":
+            idx = min(state["gql"], len(pages) - 1)
+            state["gql"] += 1
+            return pages[idx]
+        if args[0] == "api" and args[1].startswith("search/"):
+            return json.dumps({"total_count": len(pr_rows)})
+        if args[0] == "api":  # --paginate repos/<slug>/pulls/<n>/files
+            number = int(args[-1].split("/")[-2])
+            return json.dumps(rest_files.get(number, []))
+        limit = int(args[args.index("--limit") + 1])
+        return json.dumps(pr_rows[:limit])
+
+    monkeypatch.setattr(toc, "_gh", fake)
+    return calls
+
+
+# La fixture : cinq PRs, cinq comportements distincts.
+_FIXTURE_FILES = {
+    101: [(_path("0024"), "added")],
+    102: [(_path("0025"), "renamed")],
+    103: [(_path("0026"), "modified")],
+    104: [("scripts/ci/pas_registre.py", "added")],
+    105: [("%s/other/0007-2026-11-01-x.yaml" % PREFIX, "added")],
+}
+
+_GQL_STATUS = {"added": "ADDED", "renamed": "RENAMED", "modified": "MODIFIED"}
+
+
+def _fixture(monkeypatch, *, files=None):
+    """Fixture partagee par les deux voies."""
+    files = files or _FIXTURE_FILES
+    pr_rows = [{"number": n,
+                "files": [{"path": p, "status": s} for p, s in fs]}
+               for n, fs in files.items()]
+    rest_files = {n: [{"filename": p, "status": s} for p, s in fs]
+                  for n, fs in files.items()}
+    pages = [_gql_page([_gql_node(n, [(p, _GQL_STATUS[s]) for p, s in fs])
+                         for n, fs in files.items()])]
+    return _two_way_gh(monkeypatch, pr_rows=pr_rows, rest_files=rest_files,
+                       pages=pages)
+
+
+def test_les_deux_voies_rendent_le_meme_json(monkeypatch):
+    """Acceptance #1 de #31781 : meme sortie JSON, memes champs, meme etat.
+
+    La fixture porte les cas qui distinguent les voies : un `renamed` (statut
+    GraphQL `RENAMED` contre `renamed` en REST), un `modified` (qui ne
+    revendique rien), un fichier hors registre, et une paire differente.
+    """
+    _fixture(monkeypatch)
+    rest = toc.collect_open_claims_rest(SLUG)
+    graphql = toc.collect_open_claims(SLUG)
+    assert graphql == rest
+    # et le resultat n'est pas vide : une equivalence sur du vide ne prouve rien
+    assert sorted(graphql["prs"]) == ["101", "102", "105"]
+    assert [c["index"] for c in graphql["prs"]["101"]] == ["0024"]
+    assert [c["index"] for c in graphql["prs"]["102"]] == ["0025"]
+    assert graphql["prs"]["102"][0]["status"] == "renamed"
+    assert graphql["prs"]["105"][0]["pair"] == "other"
+
+
+def test_la_voie_graphql_ne_emploie_qu_un_appel_par_page(monkeypatch):
+    """Acceptance #3 : le quota GraphQL est partage par toute la flotte.
+
+    Le compte d'appels doit etre celui des PAGES de 100 PRs, pas celui des
+    PRs : 150 PRs lues en 2 pages = 2 appels, pas 150.
+    """
+    files = {n: [("scripts/ci/f%03d.py" % n, "added")] for n in range(1000, 1150)}
+    pr_rows = [{"number": n, "files": [{"path": p, "status": s}]}
+               for n, fs in files.items() for p, s in fs]
+    rest_files = {n: [{"filename": p, "status": s}] for n, fs in files.items()
+                  for p, s in fs}
+    pages = [
+        _gql_page([_gql_node(n, [("scripts/ci/f%03d.py" % n, "ADDED")])
+                   for n in range(1000, 1100)],
+                  total=150, has_next=True, cursor="CUR1"),
+        _gql_page([_gql_node(n, [("scripts/ci/f%03d.py" % n, "ADDED")])
+                   for n in range(1100, 1150)],
+                  total=150),
+    ]
+    calls = _two_way_gh(monkeypatch, pr_rows=pr_rows, rest_files=rest_files,
+                        pages=pages)
+    payload = toc.collect_open_claims(SLUG)
+    graphql_calls = [c for c in calls if c[1] == "graphql"]
+    assert len(graphql_calls) == 2
+    assert toc.LAST_READ_STATS["pages"] == 2
+    assert toc.LAST_READ_STATS["prs_read"] == 150
+    # le curseur est transmis a la page suivante
+    assert "a=CUR1" in graphql_calls[1]
+    assert payload["prs"] == {}
+
+
+def test_une_pr_au_lot_plein_est_relue_par_la_voie_rest(monkeypatch):
+    """Le contrat #26701 survit a la voie GraphQL.
+
+    Une PR dont la connection `files` est pleine est relue en REST pagine :
+    son ordinal, cache au-dela du prefixe, doit etre vu quand meme.
+    """
+    registry = _path("0024")
+    # 101 fichiers : le registre est le 101eme, hors du prefixe de 100.
+    files = {101: [("scripts/ci/f%03d.py" % i, "added") for i in range(100)]
+             + [(registry, "added")]}
+    pr_rows = [{"number": 101,
+                "files": [{"path": p, "status": s} for p, s in files[101]]}]
+    rest_files = {101: [{"filename": p, "status": s} for p, s in files[101]]}
+    # GraphQL rend le prefixe : 100 fichiers, aucun registre.
+    pages = [_gql_page([_gql_node(101, [("scripts/ci/f%03d.py" % i, "ADDED")
+                                        for i in range(100)])],
+                        total=1)]
+    calls = _two_way_gh(monkeypatch, pr_rows=pr_rows, rest_files=rest_files,
+                        pages=pages)
+    payload = toc.collect_open_claims(SLUG)
+    # le prefixe GraphQL (100 fichiers) ne contenait pas le registre : la PR
+    # a bien ete relue en REST, et l'ordinal est vu
+    assert "101" in payload["prs"]
+    assert payload["prs"]["101"][0]["index"] == "0024"
+    assert any(c[0] == "api" and "--paginate" in c for c in calls)
+
+
+def test_une_lecture_graphql_illisible_leve_gherror(monkeypatch):
+    """Acceptance #4 : le fail-closed de `merge_ready` est conserve.
+
+    Une reponse GraphQL en erreur est une lecture IMPOSSIBLE, pas « aucune
+    revendication » : l'organe leve, `merge_ready` classe la passe
+    `twin-collision-unreadable` comme avant.
+    """
+    monkeypatch.setattr(toc, "_gh",
+                        lambda args, cwd=None: json.dumps(
+                            {"errors": [{"message": "boom"}]}))
+    with pytest.raises(toc.GhError):
+        toc.collect_open_claims(SLUG)
+
+
+def test_une_page_graphql_incoherente_leve_gherror(monkeypatch):
+    """Moins de PRs lues que comptees, compte stable : lecture incomplete.
+
+    C'est le seul cas ou le compte est un temoin : si le compte a bouge
+    entre les pages (une PR qui se ferme pendant la lecture), l'ecart est du
+    bruit du parc, pas une troncature.
+    """
+    pages = [_gql_page([_gql_node(101, [("scripts/ci/a.py", "ADDED")])],
+                        total=5)]
+    calls = _two_way_gh(monkeypatch, pr_rows=[], rest_files={}, pages=pages)
+    with pytest.raises(toc.GhError):
+        toc.collect_open_claims(SLUG)
+
+
+def test_un_compte_qui_bouge_entre_les_pages_n_est_pas_une_troncature(monkeypatch):
+    """Le parc vit : une PR qui se ferme pendant la lecture fait bouger le
+    compte. L'ecart n'est alors pas une troncature, et leger une erreur
+    ferait rater la lecture a chaque passage ou la flotte fusionne."""
+    pages = [
+        _gql_page([_gql_node(101, [("scripts/ci/a.py", "ADDED")])],
+                  total=2, has_next=True, cursor="CUR1"),
+        _gql_page([_gql_node(102, [("scripts/ci/b.py", "ADDED")])], total=1),
+    ]
+    calls = _two_way_gh(monkeypatch, pr_rows=[], rest_files={}, pages=pages)
+    payload = toc.collect_open_claims(SLUG)
+    assert sorted(payload["prs"]) == []
+
+
+def test_les_statuts_graphql_sont_mappes_vers_le_vocabulaire_rest(monkeypatch):
+    """`changeType` est un ENUM GraphQL : sans table de correspondance, un
+    fichier `renamed` -- qui revendique un ordinal -- serait invisible."""
+    assert toc.GRAPHQL_CHANGE_TYPE_TO_REST["RENAMED"] == "renamed"
+    assert toc.GRAPHQL_CHANGE_TYPE_TO_REST["ADDED"] == "added"
+    assert toc.GRAPHQL_CHANGE_TYPE_TO_REST["MODIFIED"] == "modified"
