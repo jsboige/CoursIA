@@ -11600,16 +11600,16 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb",
           "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb",
           "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22c-Regime-Substrates-Python.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24-Autoencoders-Anomaly.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-25-Reinforcement-Learning.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-32-RL-DQN-Trading.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading.ipynb"
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23-State-Space-Models-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24-Autoencoders-Anomaly-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-25-Reinforcement-Learning-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-32-RL-DQN-Trading-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb"
         ],
         "api_key_count": 2,
         "network_services": [],
@@ -11714,7 +11714,7 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/QuantConnect/Python/research/research_lstm.ipynb"
+          "MyIA.AI.Notebooks/QuantConnect/Python/research/QC-Py-Research-02-LSTM-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],

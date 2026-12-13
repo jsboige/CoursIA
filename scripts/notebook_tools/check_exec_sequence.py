@@ -187,7 +187,7 @@ def self_test():
     # PARTIAL and leave everything else gated.
     exempt_controls = [
         ("qc-cloud PARTIAL is exempt",
-         "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-Platform-Fundamentals.ipynb",
+         "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-02-Platform-Fundamentals-Python.ipynb",
          "PARTIAL", True),
         ("pii-empty PARTIAL is exempt",
          "MyIA.AI.Notebooks/GradeBook.ipynb", "PARTIAL", True),

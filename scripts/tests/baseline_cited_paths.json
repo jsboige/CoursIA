@@ -566,7 +566,7 @@
       "target": "../scripts/dm_test.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM.ipynb",
+      "source": "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/dm_test.py"
     },

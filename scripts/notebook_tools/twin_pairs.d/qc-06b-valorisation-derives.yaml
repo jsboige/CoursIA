@@ -1,6 +1,6 @@
 - name: "QC-06b Valorisation-Derives"
   family: QuantConnect
-  python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-06b-Derivatives-Valuation-From-Scratch.ipynb
+  python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-06b-Derivatives-Valuation-From-Scratch-Python.ipynb
   csharp: MyIA.AI.Notebooks/QuantConnect/CSharp/QC-06b-Valorisation-Derives-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
