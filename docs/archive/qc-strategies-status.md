@@ -177,8 +177,8 @@ Every notebook in the QC tree falls into exactly one type:
 |------|-------|-----------|
 | **(d)** | 33 | QC-Py-01 to 28 (course series), QC-Py-35, QC-Py-40/41 (+ outputs) |
 | **(a)** | 14 | QC-Py-04 (QuantBook live), QC-Py-Cloud-01 to 07 (cloud-deploy descriptors) |
-| **(c)** | 6 | QC-Py-30 to 34 (local yfinance training), QC-Py-Dataset-Workflow |
-| **(b)** | 2 | research/research_classification (-> QC-Py-19), research/research_lstm (-> QC-Py-22) |
+| **(c)** | 6 | QC-Py-30 to 34 (local yfinance training), QC-Py-Outils-01-Dataset-Workflow-Python |
+| **(b)** | 2 | research/QC-Py-Research-01-Classification-Python (-> QC-Py-19), research/QC-Py-Research-02-LSTM-Python (-> QC-Py-22) |
 
 Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnect/Python/README.md).
 
@@ -216,9 +216,9 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 | `projects/<Name>/quantbook.ipynb` | (a) | QC Cloud | `projects/EMA-Cross-Stocks/quantbook.ipynb` |
 | `projects/<Name>/research.ipynb` | (b) | QC Cloud + local | `projects/MomentumStrategy/research.ipynb` |
 | `research/<topic>.ipynb` | (c) | Local (yfinance) | `research/research_rl_ppo.ipynb` |
-| `Python/QC-Py-XX-*.ipynb` | (d) | Course material | `Python/QC-Py-15-Parameter-Optimization.ipynb` |
-| `Python/QC-Py-Cloud-XX-*.ipynb` | (a) | QC Cloud descriptor | `Python/QC-Py-Cloud-07-TemporalCNN.ipynb` |
-| `Python/QC-Py-XX-<model>-Training.ipynb` | (c) | Local training | `Python/QC-Py-30-LSTM-Training.ipynb` |
+| `Python/QC-Py-XX-*.ipynb` | (d) | Course material | `Python/QC-Py-15-Parameter-Optimization-Python.ipynb` |
+| `Python/QC-Py-Cloud-XX-*.ipynb` | (a) | QC Cloud descriptor | `Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` |
+| `Python/QC-Py-XX-<model>-Training.ipynb` | (c) | Local training | `Python/QC-Py-30-LSTM-Training-Python.ipynb` |
 | `ML-Training-Pipeline/*.ipynb` | (c) | Local training | `ML-Training-Pipeline/research_l4_decision_transformer.ipynb` |
 | `partner-course-quant-trading/` | (b) | QC Cloud + local | Course examples + kit-transitoire |
 
