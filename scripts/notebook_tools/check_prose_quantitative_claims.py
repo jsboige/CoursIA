@@ -773,7 +773,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/3D/"
-            "3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
+            "Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
         ),
         motif=re.compile(r"exactement \d{1,6} cellules passent le seuil"),
         raison=(
@@ -787,7 +787,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/3D/"
-            "3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
+            "Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
         ),
         motif=re.compile(r"une médiane de \d{1,6} cellules"),
         raison=(
@@ -799,7 +799,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/3D/"
-            "3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
+            "Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
         ),
         motif=re.compile(r"\d{1,6} cellules en joint et \d{1,6} en séquentiel"),
         raison=(
@@ -811,7 +811,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/GenAI/3D/"
-            "3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
+            "Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb"
         ),
         motif=re.compile(r"\(\d{1,6} à \d{1,6} cellules contre \d{1,6}\)"),
         raison=(
