@@ -1,0 +1,15 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: 372b3de08e16e3523b409a46f32163e324d84a07
+csharp_sha: d248b5c643f3e4f350df402aaaf0dc779b2d7bb4
+content_python_sha: f5bbfc10f9b68514817c336ee89a9b660ae147508bfff2c70b7bbb7798271202
+content_csharp_sha: b3332ce4ff48ca115f902c9646016d0b8e2d8d19a8616ed27284b9f962a66435
+rust_sha: d0590d6bb064da70109064c8ed2f2f67658cb494
+content_rust_sha: a7c60f6148b47c666bc989d5508289822e0791db46c046b648fa5912bb6c4904
+reason: 'renommage canon #31812 : relecture integrale des trois faces (diff complet
+  base -> tete de chaque face). Python : 3 lignes (titre de la premiere cellule, input_path/output_path
+  papermill). C# : 2 lignes (lien de navigation vers la face Python renommee). Rust
+  : 2 lignes (liens de navigation et de renvoi vers les faces Python et C# renommees).
+  Aucune source de cellule de code, aucune sortie, aucun execution_count modifie ;
+  les trois faces restent en parite de substance, seul le nom canonique change.'
+audit_kind: manual
