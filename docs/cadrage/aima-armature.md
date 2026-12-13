@@ -42,7 +42,7 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 24 | Deep Learning for NLP | `GenAI/Texte` · `GenAI/Integrations-DotNet` · `GenAI/RAG-et-Memoire-Semantique` | Semantic Kernel (`Microsoft.SemanticKernel`), vLLM/Qwen locaux, function calling, RAG | 41 |
 | 25 | Computer Vision | `ML/DataScienceWithAgents/04-Vision` · `GenAI/Image` · `GenAI/Video` | classifieurs vision (04-Vision), génération ComfyUI/Qwen-VL | 101 (série) + 24 |
 | 26 | Robotics | **aucun** | — | 0 |
-| 27 | Philosophy, Ethics, and Safety of AI | `GenAI/Security` (`Control`, `Oversight`) + [singapore-consensus-self-audit.md](singapore-consensus-self-audit.md) | wargames d'oversight (`Oversight-Scaling-Laws-Wargames`), statistiques d'escalade — l'audit Singapore est un document, pas un exécutant | 6 |
+| 27 | Philosophy, Ethics, and Safety of AI | `GenAI/Security` (`Control`, `Oversight`) + [singapore-consensus-self-audit.md](singapore-consensus-self-audit.md) | wargames d'oversight (`Oversight-Scaling-Laws-Wargames-Python`), statistiques d'escalade — l'audit Singapore est un document, pas un exécutant | 6 |
 | 28 | The Future of AI | **aucun** | — (chapitre prospectif, pas d'organe attendu) | 0 |
 | App. A | Mathematical Background | `Complexity` | analyse de complexité mesurée (O(·) empirique) | 9 |
 

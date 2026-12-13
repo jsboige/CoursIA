@@ -1,0 +1,9 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: b3442fe63ab08dd3a09ba1e11c1a27aa933e4d94
+csharp_sha: f1e96947decc3606ae75e2848cceec289a0e7ae8
+content_python_sha: fd10751a403bed9a53e5b7f2f4f31d7741938546ca5f0629118a83f1d99f5d18
+content_csharp_sha: a9befd846b6b94ca7c1e50c0c18aa73d5b41d307ac30f434ff8c61093bd41fe6
+reason: renvoi vers GROTH-07b ajoute sur les deux faces (contenu identique), attestation
+  a rebaseliner
+audit_kind: manual
