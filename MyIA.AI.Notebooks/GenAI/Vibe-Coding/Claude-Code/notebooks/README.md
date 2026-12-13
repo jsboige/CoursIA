@@ -33,11 +33,11 @@ Avant d'exécuter ces notebooks, assurez-vous d'avoir :
 
 | # | Notebook | Ce qu'on y apprend | Public | Durée | Pour approfondir |
 |---|---|---|---|---|---|
-| 01 | [Claude CLI — Les Bases](01-Claude-CLI-Bases.ipynb) | Vérifier que la CLI est bien installée et présente dans le `PATH`, lancer une première commande `claude -p`, lire les deux formats de sortie (texte et JSON), choisir un modèle, faire analyser du code. | Découverte | 20 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
-| 02 | [Claude CLI — Gestion des Sessions](02-Claude-CLI-Sessions.ipynb) | Pourquoi `claude -p` est sans état, comment continuer une conversation avec `-c`, comment reprendre une session précise par son identifiant, et comment le contexte conversationnel s'accumule. | Découverte | 25 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
-| 03 | [Claude CLI — Références et Contexte](03-Claude-CLI-References.ipynb) | Référencer un fichier par `@-mention`, borner une plage de lignes (`@fichier:10-20`), viser un répertoire entier, et comprendre ce que change un `CLAUDE.md` dans le contexte injecté — sur un mini-projet complet. | Licence | 25 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
-| 04 | [Claude CLI — Agents et Sous-agents](04-Claude-CLI-Agents.ipynb) | Les agents intégrés : `Explore` pour la recherche de code, `Plan` pour la planification, la création de sous-agents personnalisés et la parallélisation de tâches — et ce que le mode `-p` refuse d'approuver, donc quels outils leur donner. | Licence | 30 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
-| 05 | [Claude CLI — Automatisation avancée](05-Claude-CLI-Automatisation.ipynb) | Construire un pipeline d'automatisation : `subprocess` vers la CLI, intégration dans des scripts Bash ou PowerShell, commandes slash (`/commit`, `/review`), hooks `PreToolUse`/`PostToolUse`, et une revue de code automatisée. | Recherche | 30 min | [Documentation officielle](https://docs.claude.com/code) |
+| 01 | [Claude CLI — Les Bases](Vibe-01-Claude-CLI-Bases-Python.ipynb) | Vérifier que la CLI est bien installée et présente dans le `PATH`, lancer une première commande `claude -p`, lire les deux formats de sortie (texte et JSON), choisir un modèle, faire analyser du code. | Découverte | 20 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
+| 02 | [Claude CLI — Gestion des Sessions](Vibe-02-Claude-CLI-Sessions-Python.ipynb) | Pourquoi `claude -p` est sans état, comment continuer une conversation avec `-c`, comment reprendre une session précise par son identifiant, et comment le contexte conversationnel s'accumule. | Découverte | 25 min | [Guide d'installation](../docs/INSTALLATION-CLAUDE-CODE.md) |
+| 03 | [Claude CLI — Références et Contexte](Vibe-03-Claude-CLI-References-Python.ipynb) | Référencer un fichier par `@-mention`, borner une plage de lignes (`@fichier:10-20`), viser un répertoire entier, et comprendre ce que change un `CLAUDE.md` dans le contexte injecté — sur un mini-projet complet. | Licence | 25 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
+| 04 | [Claude CLI — Agents et Sous-agents](Vibe-04-Claude-CLI-Agents-Python.ipynb) | Les agents intégrés : `Explore` pour la recherche de code, `Plan` pour la planification, la création de sous-agents personnalisés et la parallélisation de tâches — et ce que le mode `-p` refuse d'approuver, donc quels outils leur donner. | Licence | 30 min | [Cheat sheet](../docs/CHEAT-SHEET.md) |
+| 05 | [Claude CLI — Automatisation avancée](Vibe-05-Claude-CLI-Automatisation-Python.ipynb) | Construire un pipeline d'automatisation : `subprocess` vers la CLI, intégration dans des scripts Bash ou PowerShell, commandes slash (`/commit`, `/review`), hooks `PreToolUse`/`PostToolUse`, et une revue de code automatisée. | Recherche | 30 min | [Documentation officielle](https://docs.claude.com/code) |
 
 Les durées sont indicatives et valent pour une lecture active ; le mode simulation décrit plus bas permet de parcourir les carnets sans clé API.
 
@@ -55,11 +55,11 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 ```
 notebooks/
 ├── README.md                    # Ce fichier
-├── 01-Claude-CLI-Bases.ipynb
-├── 02-Claude-CLI-Sessions.ipynb
-├── 03-Claude-CLI-References.ipynb
-├── 04-Claude-CLI-Agents.ipynb
-├── 05-Claude-CLI-Automatisation.ipynb
+├── Vibe-01-Claude-CLI-Bases-Python.ipynb
+├── Vibe-02-Claude-CLI-Sessions-Python.ipynb
+├── Vibe-03-Claude-CLI-References-Python.ipynb
+├── Vibe-04-Claude-CLI-Agents-Python.ipynb
+├── Vibe-05-Claude-CLI-Automatisation-Python.ipynb
 ├── helpers/
 │   ├── __init__.py
 │   └── claude_cli.py            # Fonctions utilitaires
@@ -80,7 +80,7 @@ Ouvrez les notebooks dans VS Code ou Jupyter Lab :
 
 ```bash
 # VS Code
-code 01-Claude-CLI-Bases.ipynb
+code Vibe-01-Claude-CLI-Bases-Python.ipynb
 
 # Jupyter Lab
 jupyter lab
@@ -182,7 +182,7 @@ Pour une exécution propre, retirez ces variables et activez le mode sûr de la 
 ```bash
 cd MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks
 U=$(env | grep -E '^(CLAUDECODE|CLAUDE_[A-Z_]*|MCP_[A-Z_]*)=' | cut -d= -f1 | sed 's/^/-u /' | tr '\n' ' ')
-env $U CLAUDE_CODE_SAFE_MODE=1 python -m papermill 04-Claude-CLI-Agents.ipynb 04-Claude-CLI-Agents.ipynb -k python3 --cwd .
+env $U CLAUDE_CODE_SAFE_MODE=1 python -m papermill Vibe-04-Claude-CLI-Agents-Python.ipynb Vibe-04-Claude-CLI-Agents-Python.ipynb -k python3 --cwd .
 ```
 
 Un dossier de configuration vide (`CLAUDE_CONFIG_DIR` pointé vers un répertoire neuf) ne convient pas : la CLI s'y considère comme non connectée.
@@ -198,7 +198,7 @@ La parade est de donner à chaque agent les outils de son rôle, et eux seuls :
 - un agent d'analyse reçoit les seuls outils de lecture : `--tools "Read,Glob,Grep"` ;
 - un agent qui écrit et exécute travaille dans une copie temporaire du projet, avec des droits précis : `--allowedTools Write "Bash(python -m pytest *)"`.
 
-Le carnet [04-Claude-CLI-Agents](04-Claude-CLI-Agents.ipynb) applique ces deux voies (section « Les permissions en mode `claude -p` ») ; le helper les transmet par `run_claude(..., extra_args=[...])`.
+Le carnet [Vibe-04-Claude-CLI-Agents-Python](Vibe-04-Claude-CLI-Agents-Python.ipynb) applique ces deux voies (section « Les permissions en mode `claude -p` ») ; le helper les transmet par `run_claude(..., extra_args=[...])`.
 
 ## Ressources
 
