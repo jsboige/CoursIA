@@ -60,8 +60,9 @@ A n'est pas comparé au prédicat B.** C'est la décision D6 (§ 7).
 `PT_13_dapo_drgrpo_corrections.ipynb` (`kernelspec: coursia-ml-training`) n'ont **pas** de
 `language_info.version`. Ils ne sont pas « hors canon » : ils sont **inconnus** — leur version n'a
 pas été enregistrée. Le premier a pourtant bien été exécuté (métadonnées `papermill` du
-2026-12-06, 11 cellules de code, 11 `execution_count`, 11 sorties). Un prédicat littéral
-« la version ne commence pas par 3.13 » les compterait à tort : ils sont comptés à part.
+2026-12-06) : chacune de ses cellules de code porte un `execution_count` et une sortie. Un
+prédicat littéral « la version ne commence pas par 3.13 » les compterait à tort : ils sont
+comptés à part.
 
 **Périmètre** : tout `*.ipynb` du dépôt **hors `_archive`** — donc `MyIA.AI.Notebooks/`, les
 témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
