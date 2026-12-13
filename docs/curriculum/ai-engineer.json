@@ -112,7 +112,7 @@
       ],
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
-        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb",
+        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb"
       ]

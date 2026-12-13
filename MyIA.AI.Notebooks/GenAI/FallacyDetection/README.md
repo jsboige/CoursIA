@@ -17,11 +17,11 @@ Série de notebooks pour la **détection et classification de sophismes** (falla
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [01_taxonomy_intro.ipynb](01_taxonomy_intro.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 02 | [02_fallacy_datasets_landscape.ipynb](02_fallacy_datasets_landscape.ipynb) | Paysage des datasets annotés en accès réel (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 03 | [03_taxonomy_coverage_gap.ipynb](03_taxonomy_coverage_gap.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 04 | [04_coverage_matrix.ipynb](04_coverage_matrix.ipynb) | Matrice de couverture cross-notebooks N×M (sophismes, formalismes, domaines, preuve) + heatmap (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
-| 05 | [05_dataset_builder.ipynb](05_dataset_builder.ipynb) | Phase 2, tranche A : produit cartésien Scénarii × taxonomies, équilibrage par exposant $\alpha$, splits déterministes sans fuite de scénario, prompts sans circularité (3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 01 | [Fallacy-01-taxonomy-intro-Python.ipynb](Fallacy-01-taxonomy-intro-Python.ipynb) | Introduction : sophismes formels/informels, taxonomie Argumentum vs taxonomies académiques (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 02 | [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) | Paysage des datasets annotés en accès réel (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 03 | [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb) | Écart de couverture taxonomique académique vs Argumentum (≥ 3 exercices) | Découverte | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 04 | [Fallacy-04-coverage-matrix-Python.ipynb](Fallacy-04-coverage-matrix-Python.ipynb) | Matrice de couverture cross-notebooks N×M (sophismes, formalismes, domaines, preuve) + heatmap (≥ 3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
+| 05 | [Fallacy-05-dataset-builder-Python.ipynb](Fallacy-05-dataset-builder-Python.ipynb) | Phase 2, tranche A : produit cartésien Scénarii × taxonomies, équilibrage par exposant $\alpha$, splits déterministes sans fuite de scénario, prompts sans circularité (3 exercices) | Recherche | [Survey SOTA](../../../docs/research/fallacy-detection-survey.md) |
 
 ## Approfondissements (Découverte)
 
@@ -38,9 +38,9 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 |---|---|---|
 | 1 — Survey SOTA | [docs/research/fallacy-detection-survey.md](../../../docs/research/fallacy-detection-survey.md) | livré |
 | 1 — Extraction Jessynoo | [data/jessynoo_rfallacy_anonymized.csv](data/jessynoo_rfallacy_anonymized.csv) + [scripts/fallacy_detection/extract_jessynoo_fallacy.py](../../../scripts/fallacy_detection/extract_jessynoo_fallacy.py) | livré |
-| 1 — Paysage datasets | [02_fallacy_datasets_landscape.ipynb](02_fallacy_datasets_landscape.ipynb) — 7 datasets testés en accès réel | livré |
+| 1 — Paysage datasets | [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) — 7 datasets testés en accès réel | livré |
 | 1 — Inventaire SAE Qwen | ≥ 3 tailles (gate de faisabilité) : [_research/qwen_sae_inventory.md](../_research/qwen_sae_inventory.md) — verdict **OK, 3 bases Qwen3.5** couvertes (9B en usage dans le harnais ICT) | livré |
-| 2 — Dataset builder | tranche A : [05_dataset_builder.ipynb](05_dataset_builder.ipynb) + [scripts/fallacy_detection/cartesian_dataset_builder.py](../../../scripts/fallacy_detection/cartesian_dataset_builder.py) — couples (scénario, nœud) sur **167 × (1407 + 222)**, splits dans [data/phase2/](data/phase2/) ; tranches B (génération des textes par LLM auto-hébergé) et C (test humain externe) à venir ([#17578](https://github.com/jsboige/CoursIA/issues/17578)) | tranche A livrée |
+| 2 — Dataset builder | tranche A : [Fallacy-05-dataset-builder-Python.ipynb](Fallacy-05-dataset-builder-Python.ipynb) + [scripts/fallacy_detection/cartesian_dataset_builder.py](../../../scripts/fallacy_detection/cartesian_dataset_builder.py) — couples (scénario, nœud) sur **167 × (1407 + 222)**, splits dans [data/phase2/](data/phase2/) ; tranches B (génération des textes par LLM auto-hébergé) et C (test humain externe) à venir ([#17578](https://github.com/jsboige/CoursIA/issues/17578)) | tranche A livrée |
 | 2 — Lot apparié avec/sans sophisme | section 2(b) de la revue EPITA : [paired_scenario_corpus.py](../../../scripts/fallacy_detection/paired_scenario_corpus.py) + lot mesuré 110 bras (55 paires, rôle constant, polarité variable — le raccourci rôle→polarité tombe à 0,500) dans [data/teacher/](data/teacher/) (`paired_scenario_*.{jsonl,json,md}`, empreintes SHA-256 au rapport, rejeu sans clé via `--report-only`) | pilote livré |
 | 3 — Fine-tuning (série FT) | mémorisation du motif général→particulier | Phase 3 |
 | 4 — Post-training (série PT) | utilisation du workflow | Phase 4 |
@@ -75,7 +75,7 @@ Huit groupes de colonnes : `text_<lang>`, `desc_<lang>`, `example_<lang>`, `link
 
 Deux voies complémentaires, pas exclusives :
 
-1. **Corpus académiques annotés réellement obtenables** — déjà mesurés en Phase 1 dans [02_fallacy_datasets_landscape.ipynb](02_fallacy_datasets_landscape.ipynb) (Logic 13 + MAFALDA L2 23 = 27 classes après déduplication de 9 doublons). Le paysage montre un écart de **plus d'un ordre de grandeur** avec la taxonomie Argumentum : couverture ~3 % des feuilles et ~2 % des nœuds (mesuré dans [03_taxonomy_coverage_gap.ipynb](03_taxonomy_coverage_gap.ipynb)). C'est utile mais structurellement limité : aucune académie n'a produit 1407 fine-grained fallacies étiquetées.
+1. **Corpus académiques annotés réellement obtenables** — déjà mesurés en Phase 1 dans [Fallacy-02-fallacy-datasets-landscape-Python.ipynb](Fallacy-02-fallacy-datasets-landscape-Python.ipynb) (Logic 13 + MAFALDA L2 23 = 27 classes après déduplication de 9 doublons). Le paysage montre un écart de **plus d'un ordre de grandeur** avec la taxonomie Argumentum : couverture ~3 % des feuilles et ~2 % des nœuds (mesuré dans [Fallacy-03-taxonomy-coverage-gap-Python.ipynb](Fallacy-03-taxonomy-coverage-gap-Python.ipynb)). C'est utile mais structurellement limité : aucune académie n'a produit 1407 fine-grained fallacies étiquetées.
 
 2. **Corpus synthétique par produit cartésien Scénarii × taxonomies** — Argumentum fournit aussi `Cards/Scenarii/Argumentum Scenarii - Cards.csv` (167 scénarii en 7 catégories, copie verbatim dans [data/argumentum_scenarii_cards.csv](data/argumentum_scenarii_cards.csv), licence dans [data/NOTICE-SCENARII](data/NOTICE-SCENARII)). Le produit cartésien avec les deux taxonomies hors racine, `167 × (1407 sophismes + 222 vertus) = 272 043` couples (scénario, nœud), fournit, par construction, **un couple étiqueté par construction pour chaque nœud** — une consigne, pas une annotation validée (état des trois briques ci-dessous) — et les vertus donnent au classifieur la classe « argument sain » sans laquelle il ne verrait que des sophismes. La génération du label est triviale (c'est le second facteur du couple) ; la production du `body` est le travail de la Phase 2 — typiquement via un LLM conditionné à l'étiquette (template par sophisme, paraphrase, validation humaine sur un échantillon). Cette voie est **la seule** qui porte la couverture uniforme de la taxonomie qu'aucun corpus naturel ne donne, et c'est ce qui justifie l'échelle des phases 3-5.
 
@@ -91,7 +91,7 @@ Les deux voies sont complémentaires : le corpus académique **porte le protocol
 
 ### Format des splits de la Phase 2 (`data/phase2/`)
 
-Produits par [05_dataset_builder.ipynb](05_dataset_builder.ipynb) ou par la CLI ci-dessous, avec les paramètres par défaut ($\alpha = 0{,}5$, budgets 12 000 sophismes + 2 000 vertus, graine 0). Le rejeu lit uniquement les **copies versionnées** des sources (taxonomies et scénarii sous `data/`, pas le sous-module vivant) et tourne **hors ligne** ; l'option `--out` est obligatoire et désigne un dossier jetable :
+Produits par [Fallacy-05-dataset-builder-Python.ipynb](Fallacy-05-dataset-builder-Python.ipynb) ou par la CLI ci-dessous, avec les paramètres par défaut ($\alpha = 0{,}5$, budgets 12 000 sophismes + 2 000 vertus, graine 0). Le rejeu lit uniquement les **copies versionnées** des sources (taxonomies et scénarii sous `data/`, pas le sous-module vivant) et tourne **hors ligne** ; l'option `--out` est obligatoire et désigne un dossier jetable :
 
 ```bash
 python scripts/fallacy_detection/cartesian_dataset_builder.py --out /tmp/fd_replay
