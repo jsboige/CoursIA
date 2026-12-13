@@ -131,6 +131,38 @@ except ImportError as e:
     )
     sys.exit(2)
 
+# --- le mode STRICT du canon (#31801) ---------------------------------------
+#
+# `inventory_names_strict.py` est, comme `inventory_names_classify.py`, une
+# couche PURE : il ne lit rien, ne parle a personne, ne rend aucun code de
+# sortie. Il rend l'ECART de chaque carnet au CANON STRICT (prefixe de serie
+# + padding >= 2 chiffres + suffixe de noyau a la casse canonique).
+#
+# Il ne reecrit AUCUNE grammaire : il compose les jugements des organes
+# natifs (`naming_canon.parse_name`, `check_kernel_suffix_canon.
+# raw_kernel_suffix` / `KERNEL_CANONICAL`). Les exemptions qu'il declare
+# sont PUBLIEES (chemin + motif) : jamais un skip silencieux.
+try:
+    from scripts.notebook_tools.inventory_names_strict import (
+        GAPS as _STRICT_GAPS,
+        StrictRegistryError as _StrictRegistryError,
+        load_exceptions as _load_strict_exceptions,
+        strict_summary as _strict_summary,
+    )
+except ImportError as e:
+    sys.stderr.write(
+        "error: inventory_notebook_names.py depends on inventory_names_strict "
+        "(the pure strict layer of #31801). "
+        "Run from repo root. Original: %s\n" % e
+    )
+    sys.exit(2)
+
+# Le registre des exemptions DECLAREES du mode strict. Il est lu DANS la
+# revision mesuree, comme les carnets : la mesure reste une fonction de la
+# revision seule (cf #23623) et se reproduit a l'identique sur toute
+# machine.
+STRICT_EXCEPTIONS_PATH = "scripts/notebook_tools/naming_canon_exceptions.json"
+
 
 def _git(args):
     """Sous-process git avec MSYS_NO_PATHCONV (chemins Windows)."""
@@ -251,6 +283,21 @@ def notebooks_at(ref: str) -> list[str]:
     """
     out = _git(["ls-tree", "-r", "-z", "--name-only", ref])
     return [p for p in out.split("\0") if p.strip().lower().endswith(".ipynb")]
+
+
+def _strict_exceptions_at(ref: str) -> list[dict]:
+    """Exemptions DÉCLARÉES du mode strict, lues DANS la révision mesurée.
+
+    Révision antérieure à l'existence du registre → AUCUNE exemption : le
+    mode reste fail-closed (plus d'écarts signalés, jamais moins). Un
+    registre illisible ou non motivé fait ÉCHOUER l'appelant (l'organe
+    n'invente pas d'exemption pour continuer).
+    """
+    try:
+        texte = _git(["show", "%s:%s" % (ref, STRICT_EXCEPTIONS_PATH)])
+    except (RuntimeError, OSError):
+        return []
+    return _load_strict_exceptions(texte)
 
 
 def build_inventory(ref: str, baseline: int | None = None) -> dict:
@@ -405,6 +452,25 @@ def _fmt_human(inv: dict) -> str:
                      % (e["classification"], e["family"], e["path"],
                         e["index"], e["kernelspec"]))
         lines.append("      %s" % e.get("reason"))
+    strict = inv.get("strict")
+    if strict:
+        lines.append("")
+        lines.append("--- mode strict (#31801) ---")
+        lines.append("  total=%d juge=%d conforme=%d hors-canon=%d exemptes=%d"
+                     % (strict["total"], strict["judged"], strict["conforme"],
+                        strict["off_canon"], len(strict["exempted"])))
+        for gap in _STRICT_GAPS:
+            lines.append("  %-12s %d" % (gap, strict["by_gap"][gap]))
+        lines.append("  --- par série (hors-canon / total) ---")
+        for serie in sorted(strict["by_series"],
+                            key=lambda s: (-strict["by_series"][s]["off_canon"], s)):
+            s = strict["by_series"][serie]
+            lines.append("  %-58s %d/%d" % (serie or "(racine)",
+                                            s["off_canon"], s["total"]))
+        lines.append("  --- exemptes (%d) ---" % len(strict["exempted"]))
+        for e in strict["exempted"]:
+            lines.append("  %s" % e["path"])
+            lines.append("      %s (%s)" % (e["note"], e["source"]))
     return "\n".join(lines) + "\n"
 
 
@@ -471,6 +537,9 @@ def main():
                          "entries (classification --base))")
     ap.add_argument("--json", action="store_true",
                     help="sortie JSON machine (defaut: humain)")
+    ap.add_argument("--strict", action="store_true",
+                    help="mode strict : ecarts au canon strict par serie "
+                         "(prefixe + padding + suffixe de noyau, #31801)")
     ap.add_argument("--self-test", action="store_true",
                     help="controles positifs et negatifs")
     a = ap.parse_args()
@@ -479,6 +548,15 @@ def main():
         return self_test()
 
     inv = build_inventory(a.base, baseline=a.baseline)
+    if a.strict:
+        try:
+            exemptions = _strict_exceptions_at(a.base)
+        except _StrictRegistryError as e:
+            sys.stderr.write(
+                "error: registre d'exemptions illisible a %s : %s\n"
+                % (a.base, e))
+            return 2
+        inv["strict"] = _strict_summary(inv["entries"], exemptions)
     if a.json:
         # RFC 8259 : le JSON est de l'UTF-8, meme sous Windows. Pipe,
         # stdout herite de la page de code locale (cp1252) et le premier
