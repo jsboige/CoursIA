@@ -147,7 +147,7 @@ l'installateur tranche.
 | WSL + `elan`/`lean` | 43 carnets Lean | `wsl --install -d Ubuntu`, puis elan |
 | Graphviz (exécutable) | le paquet Python `graphviz` ne suffit pas | `choco install graphviz` / `brew install graphviz` / `apt-get install graphviz` |
 | MiniZinc (optionnel) | `Search/App-08-MiniZinc-Python` | installateur MiniZinc — hors `requirements.txt`, le carnet le signale |
-| OpenSpiel (optionnel) | `Search/Part1-Foundations/Search-07-MCTS-And-Beyond` — pas de roue Windows | à installer sous WSL/Linux |
+| OpenSpiel (optionnel) | `Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python` — pas de roue Windows | à installer sous WSL/Linux |
 
 ---
 

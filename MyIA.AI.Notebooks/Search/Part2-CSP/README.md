@@ -28,7 +28,7 @@ Les numéros donnent un ordre de lecture conseillé, pas une chaîne de dépenda
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|----------|--------------------|---------------------|------------------|
-| 1 | Fondamentaux — [Python](CSP-01-Fundamentals-Python.ipynb) · [C#](CSP-01-Fundamentals-CSharp.ipynb) · [Rust](CSP-01-Fundamentals-Rust.ipynb) | Écrire un problème comme un triplet (X, D, C), le résoudre par backtracking, ordonner la recherche avec deux heuristiques (MRV : la variable la plus contrainte ; LCV : la valeur la moins contraignante), puis exploiter la **forme** du graphe : composantes connexes, backjumping dirigé par les conflits, coupe-cycle et CSP en arbre. Sur les 8-Reines, MRV ramène la recherche de 876 à 572 affectations ; avec la Tasmanie intercalée, le backjumping explore 27 nœuds au lieu de 59. | Découverte. Le backtracking de la Partie 1 ([Search-2](../Part1-Foundations/Search-02-Uninformed.ipynb)). | [Autour de 1](#autour-de-1) |
+| 1 | Fondamentaux — [Python](CSP-01-Fundamentals-Python.ipynb) · [C#](CSP-01-Fundamentals-CSharp.ipynb) · [Rust](CSP-01-Fundamentals-Rust.ipynb) | Écrire un problème comme un triplet (X, D, C), le résoudre par backtracking, ordonner la recherche avec deux heuristiques (MRV : la variable la plus contrainte ; LCV : la valeur la moins contraignante), puis exploiter la **forme** du graphe : composantes connexes, backjumping dirigé par les conflits, coupe-cycle et CSP en arbre. Sur les 8-Reines, MRV ramène la recherche de 876 à 572 affectations ; avec la Tasmanie intercalée, le backjumping explore 27 nœuds au lieu de 59. | Découverte. Le backtracking de la Partie 1 ([Search-2](../Part1-Foundations/Search-02-Uninformed-Python.ipynb)). | [Autour de 1](#autour-de-1) |
 | 2 | Consistance et propagation — [Python](CSP-02-Consistency-Python.ipynb) · [C#](CSP-02-Consistency-CSharp.ipynb) · [Rust](CSP-02-Consistency-Rust.ipynb) | Réduire les domaines par déduction locale : consistance de nœud, AC-3, Forward Checking, maintien de l'arc-consistance (MAC). Sur les 8-Reines, la recherche sans propagation tente 876 affectations, Forward Checking 67, MAC 20. | Découverte. L'étape 1. | [Autour de 2](#autour-de-2) |
 | 3 | Contraintes globales — [Python](CSP-03-Advanced-Python.ipynb) · [C#](CSP-03-Advanced-CSharp.ipynb) | Modéliser avec `AllDifferent`, `Cumulative`, `Circuit` et `Table`, que les solveurs propagent par des algorithmes dédiés ; énumérer toutes les solutions, casser les symétries (les 92 solutions des 8-Reines se réduisent à 35), améliorer une solution par recherche à grand voisinage (LNS), puis quitter les solveurs industriels pour la structure du problème : backjumping, coupe-cycle, décomposition arborescente, chacun muni de son compteur face au retour arrière chronologique. | Licence. Les étapes 1 et 2. | [Autour de 3](#autour-de-3) |
 | 4 | Ordonnancement — [Python](CSP-04-Scheduling-Python.ipynb) · [C#](CSP-04-Scheduling-CSharp.ipynb) · [Rust](CSP-04-Scheduling-Rust.ipynb) | Poser un atelier (Job-Shop), un projet à ressources limitées (RCPSP) et un planning d'infirmiers avec des variables d'intervalle. Sur l'atelier de trois jobs et trois machines, CP-SAT prouve une durée totale de 11, quand la règle gloutonne « tâche la plus courte d'abord » s'arrête à 18. | Licence. L'étape 3. | [Autour de 4](#autour-de-4) |
@@ -49,7 +49,7 @@ flowchart LR
     S --> V["CSP-7 Souple / CSP-8 Temporel / CSP-9 Distribué"]
 ```
 
-Les flèches indiquent des prérequis conseillés. Les étapes 7, 8 et 9 ne dépendent pas les unes des autres. Toutes supposent les bases de la Partie 1 : formalisation en espace d'états ([Search-1](../Part1-Foundations/Search-01-StateSpace.ipynb)) et backtracking ([Search-2](../Part1-Foundations/Search-02-Uninformed.ipynb)).
+Les flèches indiquent des prérequis conseillés. Les étapes 7, 8 et 9 ne dépendent pas les unes des autres. Toutes supposent les bases de la Partie 1 : formalisation en espace d'états ([Search-1](../Part1-Foundations/Search-01-StateSpace-Python.ipynb)) et backtracking ([Search-2](../Part1-Foundations/Search-02-Uninformed-Python.ipynb)).
 
 ## Approfondissements — Licence et lectures avancées
 
@@ -191,7 +191,7 @@ La partie illustre ce pont dans le code, à deux endroits. L'étape 6 décrit la
 - [Z3-Linq2Z3](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md) prolonge l'étape 10 du côté SMT, en C#.
 - [Planners](../../SymbolicAI/Planners/README.md) et [Tweety](../../SymbolicAI/Tweety/README.md) poursuivent le raisonnement déclaratif vers la planification et la logique formelle.
 - [Infer](../../Probas/Infer/README.md) aborde les modèles graphiques probabilistes, autre manière de raisonner à partir de dépendances locales.
-- Relire [Search-2](../Part1-Foundations/Search-02-Uninformed.ipynb) après l'étape 2 donne la mesure du saut : la recherche en profondeur y apparaît comme une résolution de contraintes sans propagation.
+- Relire [Search-2](../Part1-Foundations/Search-02-Uninformed-Python.ipynb) après l'étape 2 donne la mesure du saut : la recherche en profondeur y apparaît comme une résolution de contraintes sans propagation.
 
 ## Ressources — tous niveaux
 

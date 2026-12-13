@@ -1,7 +1,7 @@
 """Genere ``img_bfs_arbre.png`` : l'expansion BFS depuis Arad (frontiere en file FIFO).
 
 Figure tiree de l'implémentation ``breadth_first_search`` du carnet
-``Search-02-Uninformed.ipynb`` : noeuds developpes en trait plein (bleu),
+``Search-02-Uninformed-Python.ipynb`` : noeuds developpes en trait plein (bleu),
 frontiere (noeuds generes, non encore developpes) en tirets verts.
 
 Elle remplace l'illustration BFS d'origine non etablie (census

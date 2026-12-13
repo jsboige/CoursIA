@@ -9,12 +9,12 @@
     "exercise"
   ],
   "notebooks": [
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-CSharp.ipynb",
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb",
     "MyIA.AI.Notebooks/Search/Part2-CSP/CSP-10-Optimisation-Z3-CSharp.ipynb",
@@ -64,7 +64,7 @@
       "decimal_path": "1.1.1",
       "depth": 2,
       "label_fr": "Espaces d'états et formulation",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -72,7 +72,7 @@
       "decimal_path": "1.1.2",
       "depth": 2,
       "label_fr": "Recherche non informée",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -80,7 +80,7 @@
       "decimal_path": "1.1.3",
       "depth": 2,
       "label_fr": "Recherche informée (A*)",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -88,7 +88,7 @@
       "decimal_path": "1.1.4",
       "depth": 2,
       "label_fr": "Recherche locale et métaheuristiques",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -96,7 +96,7 @@
       "decimal_path": "1.1.5",
       "depth": 2,
       "label_fr": "Recherche adversariale (minimax)",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -104,7 +104,7 @@
       "decimal_path": "1.1.6",
       "depth": 2,
       "label_fr": "Monte Carlo Tree Search",
-      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb"
     },
     {
       "level": "notebook",
@@ -279,7 +279,7 @@
       "definition_en": "Formalizing a search problem as a state graph: initial state, actions, transition model, goal test, and path cost. See AIMA ch. 3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "formal-section"
         }
       ],
@@ -296,7 +296,7 @@
       "definition_en": "The five components of a search problem: initial state, action set, transition model, goal test, and path-cost function; carried by an abstract class.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "abstract-class"
         }
       ],
@@ -315,7 +315,7 @@
       "definition_en": "The sliding puzzle as a canonical search problem: state = tile configuration, actions = moves, with a parity invariant bounding the reachable states.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "puzzle-impl"
         }
       ],
@@ -334,7 +334,7 @@
       "definition_en": "Canonical discrete state space: 8 states (position x 2 dirty/clean rooms), actions Left/Right/Suck, solved by an action sequence. See AIMA ch. 3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "vacuum-impl"
         }
       ],
@@ -353,11 +353,11 @@
       "definition_en": "Classifying a search problem by its properties: fully observable, deterministic, static, discrete, single agent; these properties drive the choice of algorithm.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "properties-interpretation"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "properties-table"
         }
       ],
@@ -376,11 +376,11 @@
       "definition_en": "Formulating route finding on a weighted graph: step count and total path cost are two distinct measures of the same solution.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "route-impl"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
           "cell_id": "route-comparison"
         }
       ],
@@ -399,7 +399,7 @@
       "definition_en": "Search algorithms using no knowledge of the goal beyond the problem definition: BFS, DFS, UCS, IDDFS. See AIMA ch. 3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
           "cell_id": "e29ffacd"
         }
       ],
@@ -424,7 +424,7 @@
       "definition_en": "Explores the graph by increasing depth; optimal in step count at uniform cost, complete, but with high space memory.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
           "cell_id": "a11be67e"
         },
         {
@@ -457,7 +457,7 @@
       "definition_en": "Explores one branch before backtracking; low space memory (depth), not optimal, incomplete on loops.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
           "cell_id": "f77a0545"
         }
       ],
@@ -476,7 +476,7 @@
       "definition_en": "BFS generalized to non-uniform costs: expands the lowest path-cost node; optimal in cost.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
           "cell_id": "22e34d1b"
         }
       ],
@@ -495,7 +495,7 @@
       "definition_en": "Re-runs DFS at increasing depth; combines BFS optimality with DFS's memory frugality, at the price of re-exploration overhead.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
           "cell_id": "d70d0737"
         }
       ],
@@ -514,7 +514,7 @@
       "definition_en": "Search guided by a heuristic h estimating the distance to the goal; includes greedy search and A*. See AIMA ch. 3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
           "cell_id": "intro-section"
         }
       ],
@@ -533,7 +533,7 @@
       "definition_en": "Expands the node minimizing the heuristic h; fast but generally neither optimal nor complete.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
           "cell_id": "greedy-section"
         }
       ],
@@ -558,7 +558,7 @@
       "definition_en": "Expands the node minimizing f(n) = g(n) + h(n); optimal if h is admissible, complete on finite spaces. See AIMA ch. 3.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
           "cell_id": "astar-section"
         }
       ],
@@ -577,7 +577,7 @@
       "definition_en": "Bounded-memory version of A*: iterations by increasing f-bound, for spaces too wide for the open list.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
           "cell_id": "ida-section"
         }
       ],
@@ -596,7 +596,7 @@
       "definition_en": "An admissible heuristic never overestimates the true cost; a consistent (monotone) one guarantees A* optimality without re-opening nodes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
           "cell_id": "heuristic-design-section"
         }
       ],
@@ -615,7 +615,7 @@
       "definition_en": "Paradigm that explores the state space by successive mutations of a single solution, no tree: hill climbing, annealing, tabu. See AIMA 3e ch. 4.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "section-1-intro"
         }
       ],
@@ -634,7 +634,7 @@
       "definition_en": "Climbs to the best neighbor; stuck by local maxima, hence stochastic and random-restart variants.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "hill-climbing-1d"
         }
       ],
@@ -653,7 +653,7 @@
       "definition_en": "Probabilistically accepts degradations according to a decreasing temperature to cross local maxima; the cooling schedule drives convergence.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "sa-1d"
         }
       ],
@@ -672,7 +672,7 @@
       "definition_en": "Temporarily forbids returning to recently visited states (tabu memory) to escape cycles and local maxima.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "tabu-search-nqueens"
         }
       ],
@@ -691,7 +691,7 @@
       "definition_en": "Against local optima of hill climbing: restarts from random initial states, success becoming near-certain when each trial has nonzero success probability.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "random-restart"
         }
       ],
@@ -710,11 +710,11 @@
       "definition_en": "Temperature decay law of simulated annealing; it governs the exploration/exploitation trade-off: fast cooling freezes in a local optimum, slow cooling limits that risk; convergence of logarithmic cooling (T ~ c/log t) is guaranteed only under assumptions (sufficiently large constant c), not for every law of this form.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "sa-cooling-intro"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-04-LocalSearch-Python.ipynb",
           "cell_id": "interp-sa-cooling"
         }
       ],
@@ -769,7 +769,7 @@
       "definition_en": "Search in a two-player zero-sum game: one agent maximizes, the other minimizes. See AIMA 3e ch. 5 / 4e ch. 4.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "intro-section"
         }
       ],
@@ -788,7 +788,7 @@
       "definition_en": "Recursively evaluates each position assuming optimal play on both sides; gives the safe strategy of a zero-sum game.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "minimax-section"
         }
       ],
@@ -807,7 +807,7 @@
       "definition_en": "Prunes the minimax tree of branches that cannot affect the decision; same result, fewer nodes, sensitive to move ordering.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "alphabeta-section"
         }
       ],
@@ -826,7 +826,7 @@
       "definition_en": "Caches already-evaluated positions (Zobrist hash) to avoid recomputing the same subgames reached by different move orders.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "transposition-section"
         }
       ],
@@ -845,11 +845,11 @@
       "definition_en": "Formalizing a two-player zero-sum game: states, MAX and MIN players, legal moves, terminal test and zero-sum utility; the base model whose value minimax computes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "game-model-section"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "game-class"
         }
       ],
@@ -872,11 +872,11 @@
       "definition_en": "Iteratively deepening the search depth with heuristic evaluation of non-terminal states: time budget allocated across tiers, retaining the result of the last completed depth, with no guarantee on the game's true best move.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "iterative-deepening-section"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-06-AdversarialSearch-Python.ipynb",
           "cell_id": "iterative-deepening-impl"
         }
       ],
@@ -895,7 +895,7 @@
       "definition_en": "Selectively builds a search tree through four phases (selection, expansion, simulation, backpropagation), without exhaustive evaluation; suited to large game spaces.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "mcts-intro-section"
         }
       ],
@@ -914,11 +914,11 @@
       "definition_en": "Exploration/exploitation rule that guides MCTS selection toward promising or under-visited branches.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "mcts-intro-section"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "mcts-node-class"
         }
       ],
@@ -937,7 +937,7 @@
       "definition_en": "Pairs a neural network (policy + value) with MCTS to guide search and evaluate positions; the AlphaGo/AlphaZero lineage.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "alphago-section"
         }
       ],
@@ -956,7 +956,7 @@
       "definition_en": "One MCTS episode loop: in-tree bandit selection, node expansion, rollout simulation to a terminal state, and backpropagation of the reward along the traversed path.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "mcts-algorithm"
         }
       ],
@@ -976,11 +976,11 @@
       "definition_en": "Analyzing how MCTS decisions converge with the simulation budget: the played value converges to the optimal move's value, measurable on solved games such as Tic-Tac-Toe.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "cdfd37bf"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb",
           "cell_id": "conv-interp-01"
         }
       ],

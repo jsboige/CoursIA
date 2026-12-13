@@ -1,6 +1,6 @@
 - name: "Search-03 Informed"
   family: Search/Part1-Foundations
-  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed.ipynb
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-Python.ipynb
   csharp: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03-Informed-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK

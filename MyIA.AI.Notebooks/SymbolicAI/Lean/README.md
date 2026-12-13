@@ -169,7 +169,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
-| 18 | [Search-03e-AStar-Optimality](../../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Optimalité de A* sous heuristique admissible : graphe pondéré ℝ≥0 et coût additif `pathCost`, prédicats `Admissible`/`Consistent`, théorème phare `admissible_le_suffix_cost` (borne en f), téléscopage `consistent_implies_path_bound` + monotonie de f - companion `search_lean` (lake `Search/`, 0 sorry, registre #3801 prong B) | 35 min |
+| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | Optimalité de A* sous heuristique admissible : graphe pondéré ℝ≥0 et coût additif `pathCost`, prédicats `Admissible`/`Consistent`, théorème phare `admissible_le_suffix_cost` (borne en f), téléscopage `consistent_implies_path_bound` + monotonie de f - companion `search_lean` (lake `Search/`, 0 sorry, registre #3801 prong B) | 35 min |
 
 ### Partie 7 : Digestions de résultats profonds et companions (Sendov, Tao, PFR, MIMO, Galois, ERC-20, calibration, décision, Hopf S⁶, Hecke, groupes formels, Euler et Navier–Stokes, Geometry)
 
@@ -333,7 +333,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 19c | [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) | 6 | 0 | **NOUVEAU** (kernel `python3`) |
 | 19d | [Lean-19d-Inference-Bayesian-Beta-Binomial-Python](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) | 8 | 0 | **NOUVEAU** (kernel `python3`) |
-| 18 | [Search-03e-AStar-Optimality](../../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | 11 | 0 | **NOUVEAU** |
+| 18 | [Search-03e-AStar-Optimality-Lean-Python](../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | 11 | 0 | **NOUVEAU** |
 | 20 | [Lean-20-Capstone-Digestions-Tao-Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb) | 5 | 3 | **NOUVEAU** |
 | ANALYSE-01 | [ANALYSE-01-Sendov-Lean-Python](Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) | 10 | 0 | **NOUVEAU** (kernel `python3`) |
 | ANALYSE-02 | [ANALYSE-02-Tao-Lean-Python](Analyse/ANALYSE-02-Tao-Lean-Python.ipynb) | 9 | 0 | **NOUVEAU** (kernel `python3`) |

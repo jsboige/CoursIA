@@ -20319,7 +20319,7 @@
         "gpu": true,
         "gpu_notebooks": [
           "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-CSharp.ipynb",
-          "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond.ipynb"
+          "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb"
         ],
         "api_key_count": 1,
         "network_services": [],

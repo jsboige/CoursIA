@@ -1344,7 +1344,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
     ArtifactExemption(
         path=(
             "MyIA.AI.Notebooks/Search/Part1-Foundations/"
-            "Search-08-DancingLinks.ipynb"
+            "Search-08-DancingLinks-Python.ipynb"
         ),
         motif=re.compile(r"grille de 3 lignes par 5 colonnes"),
         raison=(

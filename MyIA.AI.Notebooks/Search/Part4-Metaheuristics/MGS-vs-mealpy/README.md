@@ -145,7 +145,7 @@ Les résultats de qualité sont reproductibles à la graine près. Les temps, eu
 ### Liens avec les autres parcours
 
 - [Partie 4 : Métaheuristiques composables](../README.md) présente la bibliothèque et l'idée que les composants comptent plus que les métaphores.
-- [Search-11 : métaheuristiques](../../Part1-Foundations/Search-11-Metaheuristics.ipynb) introduit en Python les familles d'algorithmes comparées ici, déjà avec mealpy.
+- [Search-11 : métaheuristiques](../../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb) introduit en Python les familles d'algorithmes comparées ici, déjà avec mealpy.
 
 ## Ressources — tous niveaux
 

@@ -30075,18 +30075,18 @@ Les notices ci-dessous sont recopiées de la bibliographie du preprint (pages 28
 
 Ces quatorze travaux ne couvrent pas tout ce que le preprint cite. Le tableau 1 et la notice historique nomment aussi Borůvka (1926, deux articles), Jarník (1930), Kruskal (1956), Prim (1957), Yao (1975), Johnson (1975), Cheriton et Tarjan (1976), Fredman et Tarjan (1987), Gabow-Galil-Spencer (1984 puis 1986), Chazelle (1997, puis 2000 pour le tas mou), Graham et Hell (1985) et la traduction des deux articles de 1926 par Nešetřil et al. (2001) ; leurs notices complètes sont dans la bibliographie du preprint, pages 28 à 30.
 ",,,,,,,,fed63b12edd229fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb,2e715268,markdown,fr,231fcea967efd583,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb,2e715268,markdown,fr,1a4051c295a5242a,"## Pour aller plus loin
 
 - **Carnet jumeau** : [Complexity-03k, volet 3 — version C#](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-CSharp.ipynb) — les mêmes expériences, compteurs compris, en C# sur .NET Interactive.
 - **Les autres volets** : [Volet 1 — l'instrument et les trois classiques](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb) et [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) — ce qui précède dans l'étude.
 - **L'arbre couvrant comme base d'un matroïde** : [Complexity-04d — la secrétaire matroïdale](Complexity-04d-Secretaire-Matroidal-Python.ipynb) — le même objet, du côté des matroïdes.
 - **La fonction d'Ackermann** : [Complexity-07b — le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) — où `alpha` trouve sa place parmi les fonctions à croissance rapide.
-- **Le même objet, côté bibliothèque** : [Search-02b — NetworkX](../../../Search/Part1-Foundations/Search-02b-NetworkX.ipynb) — l'arbre couvrant à travers l'API d'une bibliothèque de graphes.
+- **Le même objet, côté bibliothèque** : [Search-02b — NetworkX](../../../Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb) — l'arbre couvrant à travers l'API d'une bibliothèque de graphes.
 - **Le socle de la série** : [Complexity-03 — la hiérarchie temporelle](Complexity-03-HierarchieTemporelle-Python.ipynb) — dont ce carnet est une accrétion.
 - **Source principale** : Sanjeev Khanna, Aaron Putterman, Junkai Song, *A Deterministic Linear Time Algorithm for Minimum Spanning Tree*, ECCC Report TR26-339 (23 novembre 2026), [eccc.weizmann.ac.il/report/2026/339](https://eccc.weizmann.ac.il/report/2026/339/) — copie archivée au gisement `Bibliographie IA/Automata/Complexity Theory and Hardness` (PDF et notice ECCC). Toute attribution du carnet se lit contre cette copie.
 - **Source secondaire** : Scott Aaronson, *I've been drinking wine in my kitchen*, billet du 24 novembre 2026, [scottaaronson.blog/?p=10362](https://scottaaronson.blog/?p=10362) — copie HTML archivée au même rayon.
 
-**Navigation** : [Index](README.md) | [Version Python](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-CSharp.ipynb) | [Volet 1 — l'instrument et les trois classiques](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb) | [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) | [Carnet 03 de base](Complexity-03-HierarchieTemporelle-Python.ipynb)",,,,,,,,231fcea967efd583,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | [Version Python](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-CSharp.ipynb) | [Volet 1 — l'instrument et les trois classiques](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb) | [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) | [Carnet 03 de base](Complexity-03-HierarchieTemporelle-Python.ipynb)",,,,,,,,1a4051c295a5242a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb,94bd1ba5,markdown,fr,6fc3748e5bc843b3,"## Annexes
 
 La lecture principale de ce volet s'arrête aux sections 8, 9, 10 et 11. Les approfondissements qu'elle n'a pas besoin de traverser sont regroupés ici, un par annexe ; chaque cellule du corps renvoie à la sienne.
@@ -30890,18 +30890,18 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPu
 3. Parce que « au moins par deux » est un plancher de réduction, donc un plafond sur le nombre de phases. Sur un graphe aléatoire de densité `3`, une phase regroupe beaucoup plus de composantes que ce plancher, et la table compte moins de phases que ce plafond.
 
 </details>",,,,,,,,e735820b52725d9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb,c379fcca,markdown,fr,7c6d813a45c250a4,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-Python.ipynb,c379fcca,markdown,fr,f68865e1b206b477,"## Pour aller plus loin
 
 - **Carnet jumeau** : [Complexity-03k — version C#](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-CSharp.ipynb) — les mêmes expériences, compteurs compris, en C# sur .NET Interactive.
 - **Les autres volets** : [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) et [Volet 3 — squelette et preprint](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb) — la suite de l'étude, chacun avec ses exercices.
 - **Travaux cités** : les notices des travaux que l'étude cite (Komlós, Tarjan, Chazelle, Pettie et Ramachandran, Karger-Klein-Tarjan…) sont dans le [troisième volet](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb), section « Références ».
 - **L'arbre couvrant comme base d'un matroïde** : [Complexity-04d — la secrétaire matroïdale](Complexity-04d-Secretaire-Matroidal-Python.ipynb) — le même objet, du côté des matroïdes.
 - **La fonction d'Ackermann** : [Complexity-07b — le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) — où `alpha` trouve sa place parmi les fonctions à croissance rapide.
-- **Le même objet, côté bibliothèque** : [Search-02b — NetworkX](../../../Search/Part1-Foundations/Search-02b-NetworkX.ipynb) — l'arbre couvrant à travers l'API d'une bibliothèque de graphes.
+- **Le même objet, côté bibliothèque** : [Search-02b — NetworkX](../../../Search/Part1-Foundations/Search-02b-NetworkX-Python.ipynb) — l'arbre couvrant à travers l'API d'une bibliothèque de graphes.
 - **Le socle de la série** : [Complexity-03 — la hiérarchie temporelle](Complexity-03-HierarchieTemporelle-Python.ipynb) — dont ce carnet est une accrétion.
 - **Source principale** : Sanjeev Khanna, Aaron Putterman, Junkai Song, *A Deterministic Linear Time Algorithm for Minimum Spanning Tree*, ECCC Report TR26-339 (23 novembre 2026), [eccc.weizmann.ac.il/report/2026/339](https://eccc.weizmann.ac.il/report/2026/339/) — copie archivée au gisement `Bibliographie IA/Automata/Complexity Theory and Hardness` (PDF et notice ECCC). Toute attribution du carnet se lit contre cette copie.
 
-**Navigation** : [Index](README.md) | [Version Python](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-CSharp.ipynb) | [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) | [Volet 3 — squelette et preprint](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb) | [Carnet 03 de base](Complexity-03-HierarchieTemporelle-Python.ipynb)",,,,,,,,7c6d813a45c250a4,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | [Version Python](Complexity-03k-KhannaPuttermanSong-ArbreCouvrantLineaireDeterministe-CSharp.ipynb) | [Volet 2 — décision, `alpha`, filtre](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part2-DecisionAlphaFiltre-Python.ipynb) | [Volet 3 — squelette et preprint](Complexity-03k-KhannaPuttermanSong-ArbreCouvrant-Part3-SqueletteEtPreprint-Python.ipynb) | [Carnet 03 de base](Complexity-03-HierarchieTemporelle-Python.ipynb)",,,,,,,,f68865e1b206b477,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb,5c7a4ff8,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb,a535f1b1,markdown,fr,17ad5a5014c1ff55,"# Complexity-03l — Le théorème des Unique Games : l'énoncé, et ce qu'un jouet mesure
@@ -47387,11 +47387,11 @@ Autrement dit : le **nombre de pas** ne dépend que de `m + n` ; la **taille des
 > **Approfondissement** : la question de Smale, ses citations et ses deux écarts de forme sont en **annexe B** — « Smale, neuvième problème : la citation et ses deux écarts de forme ».
 
 Ce carnet n'a pas trouvé, dans le texte extrait du manuscrit, de borne numérique explicite de la forme `(m + n)^k`. L'énoncé du théorème principal est donc qualitatif ; les bornes internes vivent dans les théorèmes qui le constituent. C'est une limite de cette accrétion, et elle est notée comme telle.",,,,,,,,348ae0262c59cacc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,1f456008,markdown,fr,8eac8f99cb4b81f8,"## 2. Le socle : une instance de référence et un simplexe exact
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,1f456008,markdown,fr,5f12d8b49bb3a302,"## 2. Le socle : une instance de référence et un simplexe exact
 
-Pour compter des pivots, il faut un simplexe dont on contrôle la règle. Le socle de cette série en contient un **usage**, pas un moteur : `Search/Part1-Foundations/Search-09-LinearProgramming.ipynb` résout des programmes linéaires avec PuLP, c'est-à-dire avec un solveur boîte noire, et n'affiche aucun compteur d'itérations. Ce carnet ne peut donc pas *réemployer le simplexe de Search-09* : il réemploie **son instance de production** (le programme ci-dessous, avec son optimum) et garde PuLP comme **témoin extérieur** — deux moteurs indépendants doivent rendre le même optimum.
+Pour compter des pivots, il faut un simplexe dont on contrôle la règle. Le socle de cette série en contient un **usage**, pas un moteur : `Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb` résout des programmes linéaires avec PuLP, c'est-à-dire avec un solveur boîte noire, et n'affiche aucun compteur d'itérations. Ce carnet ne peut donc pas *réemployer le simplexe de Search-09* : il réemploie **son instance de production** (le programme ci-dessous, avec son optimum) et garde PuLP comme **témoin extérieur** — deux moteurs indépendants doivent rendre le même optimum.
 
-Le moteur écrit ici est un simplexe dense en arithmétique rationnelle exacte, pour la forme `max c·x` sous `A x ≤ b`, `x ≥ 0`, avec `b ≥ 0` (la base de départ est le paquet d'écarts). Deux règles de pivot sont disponibles : **Dantzig** (plus grand coût réduit, l'heuristique historique) et **Bland** (plus petit indice de variable entrante, la règle anti-cyclage).",,,,,,,,8eac8f99cb4b81f8,,,,,,,,,,,,,,,
+Le moteur écrit ici est un simplexe dense en arithmétique rationnelle exacte, pour la forme `max c·x` sous `A x ≤ b`, `x ≥ 0`, avec `b ≥ 0` (la base de départ est le paquet d'écarts). Deux règles de pivot sont disponibles : **Dantzig** (plus grand coût réduit, l'heuristique historique) et **Bland** (plus petit indice de variable entrante, la règle anti-cyclage).",,,,,,,,5f12d8b49bb3a302,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,9e48d48a,code,fr,99a6cff3da74c78a,"using System;
 using System.Numerics;
 using System.Collections.Generic;
@@ -47626,19 +47626,19 @@ if (rn.Status != ""unbounded"" || rn.Pivots != 0)
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,6e8972fc,markdown,fr,5594149c8b5c1957,"Les deux moteurs tombent d'accord : `x = (2, 1)`, valeur `8` — la même instance que le socle, retrouvée par un simplexe dont on peut compter les pas. Deux pivots suffisent ici.
 
 La question de ce carnet commence exactement là : ce nombre de pivots, peut-il exploser quand les dimensions augmentent ? La section 6 montrera que oui, et de façon exponentielle. Mais avant cela, il faut savoir ce qu'un algorithme doit **rendre** — les trois certificats du théorème 1 — parce que c'est cette exigence, et non la seule valeur de l'optimum, qui rend le problème mesurable.",,,,,,,,5594149c8b5c1957,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,b8ca459c,markdown,fr,46cee3653b86a0b7,"### Le socle, lu dans son fichier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,b8ca459c,markdown,fr,6a504dc1dc228123,"### Le socle, lu dans son fichier
 
-Le paragraphe de la section 2 affirme deux choses sur `Search-09-LinearProgramming.ipynb` : qu'il n'en est qu'un **usage** du programme linéaire, et qu'il n'expose aucun compteur d'itérations. Ce genre d'affirmation se vérifie en lisant le fichier — pas en le supposant, et pas en s'en remémorant.
+Le paragraphe de la section 2 affirme deux choses sur `Search-09-LinearProgramming-Python.ipynb` : qu'il n'en est qu'un **usage** du programme linéaire, et qu'il n'expose aucun compteur d'itérations. Ce genre d'affirmation se vérifie en lisant le fichier — pas en le supposant, et pas en s'en remémorant.
 
-La cellule ci-dessous fait la mesure. Elle lit le carnet du socle depuis le disque, en extrait les définitions, y cherche un compteur d'itérations, puis **exécute la fonction du socle telle qu'elle est écrite dans son propre fichier** sur l'instance de production de la section 2, et confronte le résultat à celui du simplexe exact.",,,,,,,,46cee3653b86a0b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,76264c49,code,fr,9b92d315c68a0aa0,"using System.IO;
+La cellule ci-dessous fait la mesure. Elle lit le carnet du socle depuis le disque, en extrait les définitions, y cherche un compteur d'itérations, puis **exécute la fonction du socle telle qu'elle est écrite dans son propre fichier** sur l'instance de production de la section 2, et confronte le résultat à celui du simplexe exact.",,,,,,,,6a504dc1dc228123,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,76264c49,code,fr,1d990798fca656e4,"using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 // Mesure du socle : le carnet Search-09 est lu depuis le disque, ses
 // definitions sont extraites, et SA fonction de production est comparee au
 // simplexe exact execute ci-dessus sur la meme instance.
-const string CIBLE = ""Search/Part1-Foundations/Search-09-LinearProgramming.ipynb"";
+const string CIBLE = ""Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb"";
 
 // Chaque candidat est accompagne de son chemin REPO-RELATIF : rien de
 // specifique a la machine ne doit finir dans une sortie de cellule.
@@ -47719,7 +47719,7 @@ Console.WriteLine(""solve_production(4, 5) du socle : 8.0"");
 Console.WriteLine(""optimum du simplexe exact sur la meme instance : "" + r9.Value);
 Console.WriteLine(""valeurs identiques : "" + identiques);
 if (!identiques) throw new Exception(""assertion : la valeur du socle diverge du simplexe exact"");
-",,,,,,,,9b92d315c68a0aa0,,,,,,,,,,,,,,,
+",,,,,,,,1d990798fca656e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,e6ce4b25,markdown,fr,9cddeaa5fca42848,"### Ce que la mesure établit
 
 Ce que la sortie précédente établit :
@@ -49635,13 +49635,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-Programm
 5. L'étiquette 1 de `OptimizationOutput` ne comporte pas de clause `s + y > 0`. La dernière cellule de code de la section 13 prend trois points de la face duale d'une même instance : les trois satisfont les conditions de l'étiquette 1, un seul satisfait `s + y > 0`.
 
 </details>",,,,,,,,0695947e398d720c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,9073b772,markdown,fr,71d5da13959f841e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,9073b772,markdown,fr,470ff4fbf16c12f3,"## Pour aller plus loin
 
 - **Les textes sources**, archivés au gisement partagé (chemins en tête de ce carnet) : la prépublication du 24 novembre 2026 ; le papier compagnon ; la note de Klee et Minty ; la liste de Smale.
 - **La formalisation et sa notice**, dans le dépôt `openai/math` : le développement sous `lean/OAI/Optimization/LinearProgramming/` et `lean/OAI/Geometry/Hirsch/`, le fichier `overview.tex` à la racine.
 - **La question d'origine** : [Complexity-01 — Compter des pas](Complexity-01-StepCounting-Python.ipynb) pour la notion de taille d'entrée ; [Complexity-07 — Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) pour ce qu'une description courte a de coûteux à vérifier ; [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) et [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) pour les vagues de résultats dont celui-ci est issu.
-- **Le socle** : [Search-09 — Programmation linéaire et simplexe](../../../Search/Part1-Foundations/Search-09-LinearProgramming.ipynb) résout avec PuLP l'instance de production reprise en section 2.
-- **Prolongements laissés ouverts** : lire dans le manuscrit la section 2, celle qui explique « how the algorithm combines such observations, even when the initial system has arbitrarily large circuit imbalance », et la preuve du théorème 11 ; comparer les déclarations `sparse_alternative` et `NormalizedFeasibilityOutput` avec le certificat de la section 5.",,,,,,,,71d5da13959f841e,,,,,,,,,,,,,,,
+- **Le socle** : [Search-09 — Programmation linéaire et simplexe](../../../Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb) résout avec PuLP l'instance de production reprise en section 2.
+- **Prolongements laissés ouverts** : lire dans le manuscrit la section 2, celle qui explique « how the algorithm combines such observations, even when the initial system has arbitrarily large circuit imbalance », et la preuve du théorème 11 ; comparer les déclarations `sparse_alternative` et `NormalizedFeasibilityOutput` avec le certificat de la section 5.",,,,,,,,470ff4fbf16c12f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb,f68c0d0f,markdown,fr,cc9b5a7b1b31ff5e,"## Où ce carnet se place dans la série
 
 La série Complexity numérote ses positions principales par un chiffre et ses accrétions par une lettre. La position `07` est la position **Recherche** de la série, et la règle de fabrication du carnet de numérotation y réserve le chemin principal aux positions sans résultat de recherche : un résultat entre en accrétion, sous la lettre qui suit celles déjà prises — `07b`, puis `07c`. La position de ce carnet est donc `07d`.
@@ -49770,11 +49770,11 @@ Autrement dit : le **nombre de pas** ne dépend que de `m + n` ; la **taille des
 > **Approfondissement** : la question de Smale, ses citations et ses deux écarts de forme sont en **annexe B** — « Smale, neuvième problème : la citation et ses deux écarts de forme ».
 
 Ce carnet n'a pas trouvé, dans le texte extrait du manuscrit, de borne numérique explicite de la forme `(m + n)^k`. L'énoncé du théorème principal est donc qualitatif ; les bornes internes vivent dans les théorèmes qui le constituent. C'est une limite de cette accrétion, et elle est notée comme telle.",,,,,,,,348ae0262c59cacc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,a75dc5d2,markdown,fr,8eac8f99cb4b81f8,"## 2. Le socle : une instance de référence et un simplexe exact
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,a75dc5d2,markdown,fr,5f12d8b49bb3a302,"## 2. Le socle : une instance de référence et un simplexe exact
 
-Pour compter des pivots, il faut un simplexe dont on contrôle la règle. Le socle de cette série en contient un **usage**, pas un moteur : `Search/Part1-Foundations/Search-09-LinearProgramming.ipynb` résout des programmes linéaires avec PuLP, c'est-à-dire avec un solveur boîte noire, et n'affiche aucun compteur d'itérations. Ce carnet ne peut donc pas *réemployer le simplexe de Search-09* : il réemploie **son instance de production** (le programme ci-dessous, avec son optimum) et garde PuLP comme **témoin extérieur** — deux moteurs indépendants doivent rendre le même optimum.
+Pour compter des pivots, il faut un simplexe dont on contrôle la règle. Le socle de cette série en contient un **usage**, pas un moteur : `Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb` résout des programmes linéaires avec PuLP, c'est-à-dire avec un solveur boîte noire, et n'affiche aucun compteur d'itérations. Ce carnet ne peut donc pas *réemployer le simplexe de Search-09* : il réemploie **son instance de production** (le programme ci-dessous, avec son optimum) et garde PuLP comme **témoin extérieur** — deux moteurs indépendants doivent rendre le même optimum.
 
-Le moteur écrit ici est un simplexe dense en arithmétique rationnelle exacte, pour la forme `max c·x` sous `A x ≤ b`, `x ≥ 0`, avec `b ≥ 0` (la base de départ est le paquet d'écarts). Deux règles de pivot sont disponibles : **Dantzig** (plus grand coût réduit, l'heuristique historique) et **Bland** (plus petit indice de variable entrante, la règle anti-cyclage).",,,,,,,,8eac8f99cb4b81f8,,,,,,,,,,,,,,,
+Le moteur écrit ici est un simplexe dense en arithmétique rationnelle exacte, pour la forme `max c·x` sous `A x ≤ b`, `x ≥ 0`, avec `b ≥ 0` (la base de départ est le paquet d'écarts). Deux règles de pivot sont disponibles : **Dantzig** (plus grand coût réduit, l'heuristique historique) et **Bland** (plus petit indice de variable entrante, la règle anti-cyclage).",,,,,,,,5f12d8b49bb3a302,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,63cbde8d,code,fr,688e9e5cdeb8a556,"from fractions import Fraction as F
 from itertools import combinations, product
 from math import isqrt
@@ -49861,19 +49861,19 @@ print(""non borné :"", rn[""status""], ""| pivots ="", rn[""pivots""], ""| poin
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,dcdaf361,markdown,fr,5594149c8b5c1957,"Les deux moteurs tombent d'accord : `x = (2, 1)`, valeur `8` — la même instance que le socle, retrouvée par un simplexe dont on peut compter les pas. Deux pivots suffisent ici.
 
 La question de ce carnet commence exactement là : ce nombre de pivots, peut-il exploser quand les dimensions augmentent ? La section 6 montrera que oui, et de façon exponentielle. Mais avant cela, il faut savoir ce qu'un algorithme doit **rendre** — les trois certificats du théorème 1 — parce que c'est cette exigence, et non la seule valeur de l'optimum, qui rend le problème mesurable.",,,,,,,,5594149c8b5c1957,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,6da4b00f,markdown,fr,46cee3653b86a0b7,"### Le socle, lu dans son fichier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,6da4b00f,markdown,fr,6a504dc1dc228123,"### Le socle, lu dans son fichier
 
-Le paragraphe de la section 2 affirme deux choses sur `Search-09-LinearProgramming.ipynb` : qu'il n'en est qu'un **usage** du programme linéaire, et qu'il n'expose aucun compteur d'itérations. Ce genre d'affirmation se vérifie en lisant le fichier — pas en le supposant, et pas en s'en remémorant.
+Le paragraphe de la section 2 affirme deux choses sur `Search-09-LinearProgramming-Python.ipynb` : qu'il n'en est qu'un **usage** du programme linéaire, et qu'il n'expose aucun compteur d'itérations. Ce genre d'affirmation se vérifie en lisant le fichier — pas en le supposant, et pas en s'en remémorant.
 
-La cellule ci-dessous fait la mesure. Elle lit le carnet du socle depuis le disque, en extrait les définitions, y cherche un compteur d'itérations, puis **exécute la fonction du socle telle qu'elle est écrite dans son propre fichier** sur l'instance de production de la section 2, et confronte le résultat à celui du simplexe exact.",,,,,,,,46cee3653b86a0b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,e9fcb7f4,code,fr,819df3073de451c7,"# Mesure du socle : le carnet Search-09 est lu depuis le disque, ses
+La cellule ci-dessous fait la mesure. Elle lit le carnet du socle depuis le disque, en extrait les définitions, y cherche un compteur d'itérations, puis **exécute la fonction du socle telle qu'elle est écrite dans son propre fichier** sur l'instance de production de la section 2, et confronte le résultat à celui du simplexe exact.",,,,,,,,6a504dc1dc228123,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,e9fcb7f4,code,fr,091323ad523c52af,"# Mesure du socle : le carnet Search-09 est lu depuis le disque, ses
 # definitions sont extraites, et SA fonction de production est executee
 # telle qu'elle est ecrite dans son fichier -- elle n'est pas recopiee ici.
 import ast
 import json
 from pathlib import Path
 
-CIBLE = ""Search/Part1-Foundations/Search-09-LinearProgramming.ipynb""
+CIBLE = ""Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb""
 
 # Chaque candidat est accompagne de son chemin REPO-RELATIF : rien de
 # specifique a la machine ne doit finir dans une sortie de cellule.
@@ -49938,7 +49938,7 @@ valeur_socle = espace[""solve_production""](4, 5)
 
 print(""solve_production(4, 5) du socle :"", valeur_socle)
 print(""optimum du simplexe exact sur la meme instance :"", r9[""value""])
-print(""valeurs identiques :"", F(valeur_socle) == r9[""value""])",,,,,,,,819df3073de451c7,,,,,,,,,,,,,,,
+print(""valeurs identiques :"", F(valeur_socle) == r9[""value""])",,,,,,,,091323ad523c52af,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,ec5b71e6,markdown,fr,9cddeaa5fca42848,"### Ce que la mesure établit
 
 Ce que la sortie précédente établit :
@@ -51404,13 +51404,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-Programm
 5. L'étiquette 1 de `OptimizationOutput` ne comporte pas de clause `s + y > 0`. La dernière cellule de code de la section 13 prend trois points de la face duale d'une même instance : les trois satisfont les conditions de l'étiquette 1, un seul satisfait `s + y > 0`.
 
 </details>",,,,,,,,0695947e398d720c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,25db3260,markdown,fr,71d5da13959f841e,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,25db3260,markdown,fr,470ff4fbf16c12f3,"## Pour aller plus loin
 
 - **Les textes sources**, archivés au gisement partagé (chemins en tête de ce carnet) : la prépublication du 24 novembre 2026 ; le papier compagnon ; la note de Klee et Minty ; la liste de Smale.
 - **La formalisation et sa notice**, dans le dépôt `openai/math` : le développement sous `lean/OAI/Optimization/LinearProgramming/` et `lean/OAI/Geometry/Hirsch/`, le fichier `overview.tex` à la racine.
 - **La question d'origine** : [Complexity-01 — Compter des pas](Complexity-01-StepCounting-Python.ipynb) pour la notion de taille d'entrée ; [Complexity-07 — Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) pour ce qu'une description courte a de coûteux à vérifier ; [Complexity-07b — Le tour des grands nombres](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) et [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) pour les vagues de résultats dont celui-ci est issu.
-- **Le socle** : [Search-09 — Programmation linéaire et simplexe](../../../Search/Part1-Foundations/Search-09-LinearProgramming.ipynb) résout avec PuLP l'instance de production reprise en section 2.
-- **Prolongements laissés ouverts** : lire dans le manuscrit la section 2, celle qui explique « how the algorithm combines such observations, even when the initial system has arbitrarily large circuit imbalance », et la preuve du théorème 11 ; comparer les déclarations `sparse_alternative` et `NormalizedFeasibilityOutput` avec le certificat de la section 5.",,,,,,,,71d5da13959f841e,,,,,,,,,,,,,,,
+- **Le socle** : [Search-09 — Programmation linéaire et simplexe](../../../Search/Part1-Foundations/Search-09-LinearProgramming-Python.ipynb) résout avec PuLP l'instance de production reprise en section 2.
+- **Prolongements laissés ouverts** : lire dans le manuscrit la section 2, celle qui explique « how the algorithm combines such observations, even when the initial system has arbitrarily large circuit imbalance », et la preuve du théorème 11 ; comparer les déclarations `sparse_alternative` et `NormalizedFeasibilityOutput` avec le certificat de la section 5.",,,,,,,,470ff4fbf16c12f3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb,1df54790,markdown,fr,cc9b5a7b1b31ff5e,"## Où ce carnet se place dans la série
 
 La série Complexity numérote ses positions principales par un chiffre et ses accrétions par une lettre. La position `07` est la position **Recherche** de la série, et la règle de fabrication du carnet de numérotation y réserve le chemin principal aux positions sans résultat de recherche : un résultat entre en accrétion, sous la lettre qui suit celles déjà prises — `07b`, puis `07c`. La position de ce carnet est donc `07d`.

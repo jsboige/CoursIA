@@ -64533,7 +64533,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading.ipynb,b3208bf4,mar
 
 Le couplage entre la tete acteur et la tete critic par la base partagee se règle en pratique par un hyperparametre : `value_coef`, qui pondere la perte du critique dans la perte totale. Une valeur trop haute gele l'apprentissage de la politique au profit du critique ; trop basse, le critique devient bruyant et destabilise la politique. Sa definition complete apparait dans la section ""Agent PPO avec GAE"", quelques cellules plus loin.
 ",,,,,,,,a970873f10932514,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,6e14756c,markdown,fr,a494b11d9a3be22b,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR <<](./QC-Py-41-PaperTrading-IBKR.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,6e14756c,markdown,fr,efb35f2d7df2cf02,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR <<](./QC-Py-41-PaperTrading-IBKR.ipynb)
 
 # QC-Py-42 - Alpha mining par evolution
 
@@ -64545,7 +64545,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,6e14
 Le dépôt mine ses alphas **a la main**. La littérature recente automatise cette étape par
 **evolution d'expressions** : R&D-Agent(Q), Microsoft Research Asia, arXiv:2505.15155, archive au
 gisement bibliographique `Trading/`. Le dépôt enseigne déjà les algorithmes evolutionnaires
-(`deap`, `Search-05-GeneticAlgorithms.ipynb`) mais ne les a **jamais** appliques a la finance.
+(`deap`, `Search-05-GeneticAlgorithms-Python.ipynb`) mais ne les a **jamais** appliques a la finance.
 
 Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*.cs`, sorties
 `.ipynb` exclues) : `RD-Agent` **0**, `AlphaGen` **0**, `alpha mining` **0**.
@@ -64572,7 +64572,7 @@ Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*
 
 **Durée d'exécution** : quelques minutes sur CPU (population et générations volontairement
 bornees pour un carnet pédagogique) ; le bras LLM ajoute quelques minutes d'appels modèle
-(une centaine d'appels, budget borne).",,,,,,,,a494b11d9a3be22b,,,,,,,,,,,,,,,
+(une centaine d'appels, budget borne).",,,,,,,,efb35f2d7df2cf02,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,342bf6c7,markdown,fr,f45c2fe00c8feee0,"## 1. Chargement du panier
 
 Les données viennent du dépôt (`QuantConnect/datasets/yfinance/crypto_panier/`). On ne fait
@@ -65723,7 +65723,7 @@ def gap_train_oos(individual):
 
 
 print(""Exercices a completer : 1, 2, 3"")",,,,,,,,d82072614e594bf8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,0b07ad56,markdown,fr,d39e2c3c99fdb6fd,"## 8. Ce que ce carnet ne fait pas
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,0b07ad56,markdown,fr,83d12553ad85930f,"## 8. Ce que ce carnet ne fait pas
 
 - **Pas de backtest QuantConnect.** Le carnet mesure un signal de recherche (IC, portefeuille
   long-short jouet, Sharpe nets de 10 bps de frais) ; le passage a une stratégie LEAN complete
@@ -65737,12 +65737,12 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution.ipynb,0b07
 - Li, Yang, Yang, Xu, Wang, Liu, Bian - *R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric
   Factors and Model Joint Optimization*, Microsoft Research Asia, arXiv:2505.15155. Archive au
   gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Trading\`.
-- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms.ipynb` - l'organe evolutionnaire natif.
+- Série `Search/Part1-Foundations/Search-05-GeneticAlgorithms-Python.ipynb` - l'organe evolutionnaire natif.
 - `.claude/rules/pr-review-discipline.md` §C - la doctrine de validation appliquee comme fitness :
   walk-forward **5 blocs**, **4 seeds**, Diebold-Mariano sur une perte de precision (`mse`) et
   **conjonction avec le signe**. Le carnet applique §C ; il ne pretend pas faire plus.
 
-Issue de suivi : #20041 (Part of #19306).",,,,,,,,d39e2c3c99fdb6fd,,,,,,,,,,,,,,,
+Issue de suivi : #20041 (Part of #19306).",,,,,,,,83d12553ad85930f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-43-Diffusion-Series-Synthetiques.ipynb,0e59c0e1,markdown,fr,9f0d3157957e94b6,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-41-PaperTrading-IBKR <<](./QC-Py-41-PaperTrading-IBKR.ipynb) | [Suivant : QC-Py-44-Agent-Trading-Multi-LLM >>](./QC-Py-44-Agent-Trading-Multi-LLM.ipynb)
 
 # QC-Py-43 — Données financières synthétiques par diffusion

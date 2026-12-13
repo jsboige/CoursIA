@@ -651,7 +651,7 @@ class TestAccretionEndToEnd(unittest.TestCase):
     def test_depth_is_reported_while_the_exit_code_stays_zero(self):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
-            base = _init_repo(repo, [SERIES + "/Search-03-Informed.ipynb",
+            base = _init_repo(repo, [SERIES + "/Search-03-Informed-Python.ipynb",
                                      SERIES + "/Search-03f-Reparer.ipynb"])
             _write(repo, SERIES + "/Search-03g-Neuf.ipynb")
             _commit(repo)
@@ -729,9 +729,9 @@ _HISTORY_CASES = [
     ("520539d70f05a824bed946ec46d6ce5ae5aab1ce", "DEPTH",
      "GameTheory-06g-Simulation-Based-Program-Equilibria.ipynb"),
     ("44f7bb55f792e6998bc0db380a5e2734e7fe989a", "NO_BASE",
-     "Search-12a-Composer-Regards.ipynb"),
+     "Search-12a-Composer-Regards-Python.ipynb"),
     ("ad17a578365b68eafbda7aa8c374b28af9c1b940", "NO_BASE",
-     "Search-13a-Traverser-Murs-Certifies.ipynb"),
+     "Search-13a-Traverser-Murs-Certifies-Python.ipynb"),
 ]
 
 

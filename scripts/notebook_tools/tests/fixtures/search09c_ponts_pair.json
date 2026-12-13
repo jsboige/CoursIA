@@ -2,7 +2,7 @@
  "provenance": {
   "founding_pr": 14794,
   "pre_fix_commit": "4587dc7d26",
-  "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy.ipynb",
+  "notebook": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-09c-CombinatorialDiscrepancy-Python.ipynb",
   "user_request_2026_09_05": "les ponts avec d'autres series sont mentionnes deux fois ; doter le repo d'un organe qui repere les notebooks qui radotent",
   "cells": {
    "pre": [
@@ -85,7 +85,7 @@
     "\n",
     "| Direction | Lien | Relation |\n",
     "|---|---|---|\n",
-    "| Recherche à écart borné (LDS) | [Search-03c — Limited Discrepancy Search](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb) | **Désambiguïsation** : écart à l'heuristique dans un arbre ≠ déséquilibre de sommes ; même intuition de « mesurer l'écart à l’équilibre » |\n",
+    "| Recherche à écart borné (LDS) | [Search-03c — Limited Discrepancy Search](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | **Désambiguïsation** : écart à l'heuristique dans un arbre ≠ déséquilibre de sommes ; même intuition de « mesurer l'écart à l’équilibre » |\n",
     "| Optimisation par contraintes | [Partie 2 — CSP](../Part2-CSP/README.md) | CP-SAT sert d'**oracle exact** ici, de solveur primaire là — le même moteur, deux rôles |\n",
     "| Métaheuristiques composables | [Partie 4 — MGS](../Part4-Metaheuristics/README.md) | Le **double-Q** découple deux estimations pour empêcher la conspiration des biais — même geste que le découplage spectral de 2025 |\n",
     "| Programmation probabiliste | [PyMC (funnel)](../../Probas/) | Le funnel de variance est une dérive *correlée* de paramètres ; contraindre la géométrie pour l'indépendance est l'antidote commun |\n",
@@ -154,7 +154,7 @@
     "\n",
     "| Direction | Lien | Relation |\n",
     "|---|---|---|\n",
-    "| Recherche à écart borné (LDS) | [Search-03c — Limited Discrepancy Search](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch.ipynb) | **Désambiguïsation** : écart à l'heuristique dans un arbre ≠ déséquilibre de sommes ; même intuition de « mesurer l'écart à l’équilibre » |\n",
+    "| Recherche à écart borné (LDS) | [Search-03c — Limited Discrepancy Search](../Part1-Foundations/Search-03c-LimitedDiscrepancySearch-Python.ipynb) | **Désambiguïsation** : écart à l'heuristique dans un arbre ≠ déséquilibre de sommes ; même intuition de « mesurer l'écart à l’équilibre » |\n",
     "| Optimisation par contraintes | [Partie 2 — CSP](../Part2-CSP/README.md) | CP-SAT sert d'**oracle exact** ici, de solveur primaire là — le même moteur, deux rôles |\n",
     "| Métaheuristiques composables | [Partie 4 — MGS](../Part4-Metaheuristics/README.md) | Le **double-Q** découple deux estimations pour empêcher la conspiration des biais — même geste que le découplage spectral de 2025 |\n",
     "| Programmation probabiliste | [PyMC (funnel)](../../Probas/) | Le funnel de variance est une dérive *correlée* de paramètres ; contraindre la géométrie pour l'indépendance est l'antidote commun |\n",

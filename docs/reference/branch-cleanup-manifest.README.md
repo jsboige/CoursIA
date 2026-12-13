@@ -116,7 +116,7 @@ Chacune porte dans le manifeste la preuve qui l'établit ; la colonne de droite 
 | `pr-13601` | aucune cellule neuve ; résidu = tables de statut README |
 | `pr13724` | les cellules ajoutées et leurs lignes README sont sur `main` |
 | `feature/14466-c233-prongb` | même carnet que `Frontieres-02`, historique `--follow` commun |
-| `fix/13797-update-branch` | carnet `Search-02c-QuikGraph` au même chemin ; contenu de la branche inclus dans celui de `main` |
+| `fix/13797-update-branch` | carnet `Search-02c-QuikGraph-CSharp` au même chemin ; contenu de la branche inclus dans celui de `main` |
 | `fix/13932-fold-individaux-rebase` | `main` remplace le `SKIP` par des budgets `signal.alarm` |
 | `fix/c699-narrow-sustained` | aucune cellule ni ligne absente de `main` |
 

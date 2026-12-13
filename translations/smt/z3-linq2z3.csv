@@ -6173,7 +6173,7 @@ using Microsoft.Automata;
 using Microsoft.Automata.Rex;
 
 Console.WriteLine(""Imports OK — fork Automata (surface &/~ + témoin non-capé) chargé."");",,,,,,,,a3172888c69408b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,bbc5abdb,markdown,fr,92f3749ad7fb5b10,"## 1. Reconnaître vs produire — trois outils, trois rôles
+MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,bbc5abdb,markdown,fr,01cab8da7742c8eb,"## 1. Reconnaître vs produire — trois outils, trois rôles
 
 | Outil | Question répondue | Direction |
 |-------|-------------------|-----------|
@@ -6182,7 +6182,7 @@ MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb
 | **Z3** (notebooks 01–09) | « existe-t-il un *s* satisfaisant ces contraintes ? » | résolution SMT générale |
 
 Les trois sont complémentaires. RexEngine occupe la case que RE# laisse vide : il **fabrique** un mot du langage, et — grâce au fork — depuis un langage décrit avec `&` et `~`.
-Le carnet [Search-10 — Automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata.ipynb) construit cette même notion depuis zéro (classe `SymbolicAutomaton` sur prédicats Z3) : à lire avant celui-ci si l'on veut voir l'automate symbolique **se construire** avant de le voir produire un témoin.",,,,,,,,92f3749ad7fb5b10,,,,,,,,,,,,,,,
+Le carnet [Search-10 — Automates symboliques](../../../Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb) construit cette même notion depuis zéro (classe `SymbolicAutomaton` sur prédicats Z3) : à lire avant celui-ci si l'on veut voir l'automate symbolique **se construire** avant de le voir produire un témoin.",,,,,,,,01cab8da7742c8eb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb,0839c0fe,markdown,fr,7641e018414f5eab,"## 2. L'algèbre `CharSetSolver` — des BDD sur l'alphabet
 
 Sous le capot, un langage régulier est un **automate dont les transitions sont étiquetées par des ensembles de caractères**. Ces ensembles ne sont pas stockés en clair mais comme **BDD** (*Binary Decision Diagrams*) — une représentation compacte et canonique des prédicats booléens sur les bits d'un caractère.

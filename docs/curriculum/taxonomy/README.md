@@ -66,7 +66,7 @@ Les tranches suivantes étendront la série aux sous-séries **SocialChoice**, *
 
 ## Série Search — tranche 1 (sous-série Part1-Foundations : espaces d'états → non informée → informée → locale → adversariale → MCTS)
 
-`search.json` étend le même format à la série **Search**, sur la sous-série **Part1-Foundations** : six carnets (`Search-01-StateSpace`, `02-Uninformed`, `03-Informed`, `04-LocalSearch`, `06-AdversarialSearch`, `07-MCTS-And-Beyond`) et 24 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent ; l'arbre de carnets porte ici le niveau **sous-série** (`Search/Part1-Foundations`). Les **prérequis** relient les carnets entre eux (par ex. la formulation du problème avant la recherche non informée, le minimax avant l'élagage alpha-bêta, l'adversarial avant le MCTS). Chaque concept cite les cellules de carnet où il est enseigné ; ceux qui s'y rattachent (espaces d'états, recherche non informée, recherche informée et A*, recherche locale, recherche adversariale, minimax) nomment en outre le chapitre **AIMA 3e/4e** correspondant dans leur définition, les concepts sans équivalent AIMA (MCTS, sélection UCB1, AlphaZero) n'en citant aucun.
+`search.json` étend le même format à la série **Search**, sur la sous-série **Part1-Foundations** : six carnets (`Search-01-StateSpace-Python`, `02-Uninformed`, `03-Informed`, `04-LocalSearch`, `06-AdversarialSearch`, `07-MCTS-And-Beyond`) et 24 concepts. Le même `schema.json` et le même validateur `curriculum_taxonomy.py` s'appliquent ; l'arbre de carnets porte ici le niveau **sous-série** (`Search/Part1-Foundations`). Les **prérequis** relient les carnets entre eux (par ex. la formulation du problème avant la recherche non informée, le minimax avant l'élagage alpha-bêta, l'adversarial avant le MCTS). Chaque concept cite les cellules de carnet où il est enseigné ; ceux qui s'y rattachent (espaces d'états, recherche non informée, recherche informée et A*, recherche locale, recherche adversariale, minimax) nomment en outre le chapitre **AIMA 3e/4e** correspondant dans leur définition, les concepts sans équivalent AIMA (MCTS, sélection UCB1, AlphaZero) n'en citant aucun.
 
 ```bash
 python scripts/notebook_tools/curriculum_taxonomy.py \
@@ -241,7 +241,7 @@ L'export porte chaque pont :
 ```bash
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl bridges
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/taxonomies.ttl \
-  concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace.ipynb
+  concepts --notebook MyIA.AI.Notebooks/Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb
 ```
 
 `bridges` écrit une ligne par pont, triée par paire de taxonomies : la paire, la famille (`concept partagé`, `prérequis`, `alignement exact`, `alignement close`), les libellés et les identifiants. `concepts --notebook` écrit, pour un carnet, chaque concept qui le cite avec son identifiant, sa taxonomie et les cellules citées ; le chemin s'accepte avec ou sans `MyIA.AI.Notebooks/`. Sur l'export d'une seule taxonomie, ce qui mène à un concept ou à un carnet d'une autre est rangé sous « hors des graphes chargés ».

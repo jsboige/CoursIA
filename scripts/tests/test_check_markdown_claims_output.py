@@ -315,7 +315,7 @@ class TestFuzzyPresent:
     def test_rounding_anywhere_in_output(self):
         """Clause (b) is position-independent: a value cited from a multi-row
         results table matches on its rounding. Both pairs are verbatim from
-        `Search-11-Metaheuristics.ipynb` cell 32 vs its md[35] table (#22769)."""
+        `Search-11-Metaheuristics-Python.ipynb` cell 32 vs its md[35] table (#22769)."""
         assert _fuzzy_present("1.75", "SA | 1.7465 | 12.8907 | 17.2632")
         assert _fuzzy_present("5.69", "RandomSearch | 51.3552 | 5.6888")
 

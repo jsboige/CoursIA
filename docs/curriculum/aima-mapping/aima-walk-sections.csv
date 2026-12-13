@@ -9,28 +9,28 @@ edition,niveau,numero,titre,chapitre,page_pdf,phases,carnets,competences,couvert
 3e,section,2.2,Good Behavior: The Concept of Rationality,2,55,,,,non
 3e,section,2.3,The Nature of Environments,2,59,,,,non
 3e,section,2.4,The Structure of Agents,2,65,,,,non
-3e,chapter,3,Solving Problems by Searching,3,83,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.1,Problem-Solving Agents,3,83,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.2,Example Problems,3,88,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.3,Searching for Solutions,3,94,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.4,Uninformed Search Strategies,3,100,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.5,Informed (Heuristic) Search Strategies,3,111,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,section,3.6,Heuristic Functions,3,121,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-3e,chapter,4,Beyond Classical Search,4,139,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,section,4.1,Local Search Algorithms and Optimization Problems,4,139,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,section,4.2,Local Search in Continuous Spaces,4,148,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,section,4.3,Searching with Nondeterministic Actions,4,152,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,section,4.4,Searching with Partial Observations,4,157,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,section,4.5,Online Search Agents and Unknown Environments,4,166,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-3e,chapter,5,Adversarial Search,5,180,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.1,Games,5,180,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.2,Optimal Decisions in Games,5,182,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.3,Alpha–Beta Pruning,5,186,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.4,Imperfect Real-Time Decisions,5,190,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.5,Stochastic Games,5,196,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.6,Partially Observable Games,5,199,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.7,State-of-the-Art Game Programs,5,204,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-3e,section,5.8,Alternative Approaches,5,206,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,chapter,3,Solving Problems by Searching,3,83,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.1,Problem-Solving Agents,3,83,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.2,Example Problems,3,88,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.3,Searching for Solutions,3,94,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.4,Uninformed Search Strategies,3,100,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.5,Informed (Heuristic) Search Strategies,3,111,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,section,3.6,Heuristic Functions,3,121,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+3e,chapter,4,Beyond Classical Search,4,139,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,section,4.1,Local Search Algorithms and Optimization Problems,4,139,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,section,4.2,Local Search in Continuous Spaces,4,148,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,section,4.3,Searching with Nondeterministic Actions,4,152,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,section,4.4,Searching with Partial Observations,4,157,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,section,4.5,Online Search Agents and Unknown Environments,4,166,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+3e,chapter,5,Adversarial Search,5,180,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.1,Games,5,180,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.2,Optimal Decisions in Games,5,182,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.3,Alpha–Beta Pruning,5,186,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.4,Imperfect Real-Time Decisions,5,190,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.5,Stochastic Games,5,196,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.6,Partially Observable Games,5,199,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.7,State-of-the-Art Game Programs,5,204,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+3e,section,5.8,Alternative Approaches,5,206,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
 3e,chapter,6,Constraint Satisfaction Problems,6,221,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui
 3e,section,6.1,Defining Constraint Satisfaction Problems,6,221,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui
 3e,section,6.2,Constraint Propagation: Inference in CSPs,6,227,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui
@@ -188,27 +188,27 @@ edition,niveau,numero,titre,chapitre,page_pdf,phases,carnets,competences,couvert
 4e,section,2.2,Good Behavior: The Concept of Rationality,2,101,,,,non
 4e,section,2.3,The Nature of Environments,2,107,,,,non
 4e,section,2.4,The Structure of Agents,2,118,,,,non
-4e,chapter,3,Solving Problems by Searching,3,145,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.1,Problem-Solving Agents,3,145,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.2,Example Problems,3,155,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.3,Search Algorithms,3,160,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.4,Uninformed Search Strategies,3,175,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.5,Informed (Heuristic) Search Strategies,3,189,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,section,3.6,Heuristic Functions,3,212,Phase 1,Search-01-StateSpace.ipynb; Search-02-Uninformed.ipynb; Search-02b-NetworkX.ipynb; Search-03-Informed.ipynb; Search-03e-AStar-Optimality.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
-4e,chapter,4,Search in Complex Environments,4,233,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,section,4.1,Local Search and Optimization Problems,4,234,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,section,4.2,Local Search in Continuous Spaces,4,251,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,section,4.3,Search with Nondeterministic Actions,4,257,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,section,4.4,Search in Partially Observable Environments,4,264,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,section,4.5,Online Search Agents and Unknown Environments,4,277,Phase 2,Search-04-LocalSearch.ipynb; Search-05-GeneticAlgorithms.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
-4e,chapter,5,Adversarial Search and Games,5,296,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.1,Game Theory,5,297,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.2,Optimal Decisions in Games,5,302,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.3,Heuristic Alpha–Beta Tree Search,5,315,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.4,Monte Carlo Tree Search,5,325,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.5,Stochastic Games,5,326,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.6,Partially Observable Games,5,338,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
-4e,section,5.7,Limitations of Game Search Algorithms,5,346,Phase 3,Search-06-AdversarialSearch.ipynb; Search-07-MCTS-And-Beyond.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,chapter,3,Solving Problems by Searching,3,145,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.1,Problem-Solving Agents,3,145,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.2,Example Problems,3,155,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.3,Search Algorithms,3,160,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.4,Uninformed Search Strategies,3,175,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.5,Informed (Heuristic) Search Strategies,3,189,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,section,3.6,Heuristic Functions,3,212,Phase 1,Search-01-StateSpace-Python.ipynb; Search-02-Uninformed-Python.ipynb; Search-02b-NetworkX-Python.ipynb; Search-03-Informed-Python.ipynb; Search-03e-AStar-Optimality-Lean-Python.ipynb,RCA-4C; AI4K12-2; RCA-3C; RCA-3A,oui
+4e,chapter,4,Search in Complex Environments,4,233,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,section,4.1,Local Search and Optimization Problems,4,234,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,section,4.2,Local Search in Continuous Spaces,4,251,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,section,4.3,Search with Nondeterministic Actions,4,257,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,section,4.4,Search in Partially Observable Environments,4,264,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,section,4.5,Online Search Agents and Unknown Environments,4,277,Phase 2,Search-04-LocalSearch-Python.ipynb; Search-05-GeneticAlgorithms-Python.ipynb; MGS-01-Introduction.ipynb,RCA-3C; RCA-3A; RCA-4A; AI4K12-3,oui
+4e,chapter,5,Adversarial Search and Games,5,296,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.1,Game Theory,5,297,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.2,Optimal Decisions in Games,5,302,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.3,Heuristic Alpha–Beta Tree Search,5,315,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.4,Monte Carlo Tree Search,5,325,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.5,Stochastic Games,5,326,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.6,Partially Observable Games,5,338,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
+4e,section,5.7,Limitations of Game Search Algorithms,5,346,Phase 3,Search-06-AdversarialSearch-Python.ipynb; Search-07-MCTS-And-Beyond-Python.ipynb,RCA-3C; AI4K12-2; RCA-3A; AI4K12-3,oui
 4e,chapter,6,Constraint Satisfaction Problems,6,359,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui
 4e,section,6.1,Defining Constraint Satisfaction Problems,6,360,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui
 4e,section,6.2,Constraint Propagation: Inference in CSPs,6,371,Phase 4,CSP-01-Fundamentals-Python.ipynb; CSP-02-Consistency-Python.ipynb,RCA-4C; AI4K12-2; RCA-3A,oui

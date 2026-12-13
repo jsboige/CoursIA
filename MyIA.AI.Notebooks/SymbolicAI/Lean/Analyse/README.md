@@ -63,7 +63,7 @@ Le capstone [ANALYSE-14](ANALYSE-14-Euler-Navier-Stokes-Python.ipynb) énonce la
 
 ## Prérequis et enchaînements (Découverte)
 
-**Prérequis d'entrée** : le tutoriel de la série principale (numéros 1 à 6, tactiques et Mathlib). Le point d'entrée réel documenté du carnet 01 est [Search-03e-AStar-Optimality](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality.ipynb) (heuristique A*, companion `search_lean`) ; voir sa cellule d'ouverture.
+**Prérequis d'entrée** : le tutoriel de la série principale (numéros 1 à 6, tactiques et Mathlib). Le point d'entrée réel documenté du carnet 01 est [Search-03e-AStar-Optimality-Lean-Python](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) (heuristique A*, companion `search_lean`) ; voir sa cellule d'ouverture.
 
 **Marches franchissables** :
 

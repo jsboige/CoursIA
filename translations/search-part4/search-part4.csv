@@ -16495,20 +16495,20 @@ MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithm
    Que la représentation y pèse **autant que l'algorithme** : R2 / GA passe de 10,5 à 0 conflits quand on change de représentation, mais R1 / GA ne résout rien non plus (0 sur 4). Le gain de représentation ne se lit qu'en R2 — c'est ce qui rend le verdict « en deux temps » plutôt que tranché.
 
    </details>",,,,,,,,0b90c228a56722c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb,dd2b71b0,markdown,fr,a6a115e831970e6e,"## Pour aller plus loin
+MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-21-Representation-vs-Algorithme.ipynb,dd2b71b0,markdown,fr,0bff88ea89c11070,"## Pour aller plus loin
 
 **Carnet suivant.** La partie se prolonge avec la sous-série [MGS vs mealpy](MGS-vs-mealpy/README.md), de [MGS-22](MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb) à MGS-31 : la confrontation externe, protocole apparié entre MetaGeneticSharp et mealpy.
 
 **Lectures.**
 
 - **Sudoku-05** ([../../Sudoku/Sudoku-05-PSO-CSharp.ipynb](../../Sudoku/Sudoku-05-PSO-CSharp.ipynb)) : l'expérience dont ce carnet refait le plan croisé — relaxation continue + arrondi, puis croisement sur une grille plus dure.
-- **Search-11** ([../Part1-Foundations/Search-11-Metaheuristics.ipynb](../Part1-Foundations/Search-11-Metaheuristics.ipynb)) : la même famille de métaheuristiques côté Python, pour comparer les mécanismes et non seulement les résultats.
+- **Search-11** ([../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb](../Part1-Foundations/Search-11-Metaheuristics-Python.ipynb)) : la même famille de métaheuristiques côté Python, pour comparer les mécanismes et non seulement les résultats.
 
 **Carnets voisins.**
 
 - **[MGS-20 — Langage de composition](MGS-20-Langage-de-Composition.ipynb)** : la question encore plus amont — exprimer une intention et laisser le moteur composer les primitives.
 - **[MGS-15 — Analyse de paysage](MGS-15-LandscapeAnalysis.ipynb)** : les features (FDC, autocorrélation, neutralité) qui décrivent un paysage avant de l'optimiser.
-- **[MGS-10 — Biais central](MGS-10-CenterBias.ipynb)** : le banc qui confronte un optimiseur à un optimum déplacé.",,,,,,,,a6a115e831970e6e,,,,,,,,,,,,,,,
+- **[MGS-10 — Biais central](MGS-10-CenterBias.ipynb)** : le banc qui confronte un optimiseur à un optimum déplacé.",,,,,,,,0bff88ea89c11070,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb,m22c00,markdown,fr,2c68460c45e144fa,"# MGS-22 : MGS contre mealpy — le bench croisé lib-vs-lib sur le Sudoku
 
 [Jusqu'ici](../MGS-06-Benchmarks.ipynb), les bancs de la série comparaient des **composés entre eux** — WOA contre EO contre Islands, tous construits dans le même moteur. Et quand [Sudoku-05](../../../Sudoku/Sudoku-05-PSO-CSharp.ipynb) confrontait le solveur maison à GeneticSharp puis à MetaGeneticSharp (Tranches 2-3), chaque moteur tournait *dans son langage*, avec sa propre fonction de coût et son propre budget — la comparaison était honnête en qualité, approximative en méthode.

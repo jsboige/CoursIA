@@ -6,8 +6,8 @@
       "id": "decouverte",
       "description": "Premier contact sans prérequis : espaces d'états et recherche non informée (Search 01-02), première résolution combinatoire de bout en bout (Sudoku backtracking puis Dancing Links), premier cycle de vie d'un modèle (2.1 Workflow ML), et première expérience LLM (Texte 01). C'est l'itinéraire « démarrer sans service externe » du README racine, prolongé d'un carnet d'appel de modèle : tout s'exécute localement sauf ce dernier.",
       "notebooks": [
-        "Search/Part1-Foundations/Search-01-StateSpace.ipynb",
-        "Search/Part1-Foundations/Search-02-Uninformed.ipynb",
+        "Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb",
+        "Search/Part1-Foundations/Search-02-Uninformed-Python.ipynb",
         "Sudoku/Sudoku-01-Backtracking-Python.ipynb",
         "Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb",

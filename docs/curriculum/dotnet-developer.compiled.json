@@ -593,8 +593,8 @@
       ],
       "notebooks": [
         {
-          "path": "Search/Part1-Foundations/Search-03-Informed.ipynb",
-          "title": "Search-03-Informed : Algorithmes de Recherche Informée",
+          "path": "Search/Part1-Foundations/Search-03-Informed-Python.ipynb",
+          "title": "Search-03-Informed-Python : Algorithmes de Recherche Informée",
           "duration_minutes": 60,
           "kernel": "Python 3",
           "execution_constraints": {

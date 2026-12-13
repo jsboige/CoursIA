@@ -99,7 +99,7 @@
       "description": "Detour Python, assume et nomme : la recherche informee (A* et heuristiques) s'enseigne en Python dans Search ; son jumeau C# existe pour la serie Search mais ne couvre pas ce palier precis. Le detour evite d'omettre l'etape, et il liste exactement ce que le marathon de parite (#26070) doit produire en C#.",
       "branch": "solveurs",
       "notebooks": [
-        "Search/Part1-Foundations/Search-03-Informed.ipynb"
+        "Search/Part1-Foundations/Search-03-Informed-Python.ipynb"
       ]
     }
   ]

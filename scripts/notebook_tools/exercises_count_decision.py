@@ -1002,7 +1002,7 @@ def _none_assignment_in_signature(source: str) -> bool:
 
     ``STUB_PATTERNS[10]`` is multiline-anchored and ``\\s`` matches the
     newline, so a match can start on the line before its name -- the measured
-    false positive of #15688 (Search-03-Informed c4: a complete 102-line
+    false positive of #15688 (Search-03-Informed-Python c4: a complete 102-line
     ``class Node`` whose only marker hit is ``explored_order=None,
     heuristic_name=""):``, a continued parameter list). A ``= None`` written
     INSIDE an open bracket is an argument default (or a keyword argument in a
@@ -1060,7 +1060,7 @@ def _none_assignment_is_stub(source: str) -> bool:
     ``_body_computes_result`` True from the SIBLING's derived return, so a
     body-computes conjunct would un-count three real exercises. The hole
     conjunct closes the measured false positives instead: a signature
-    default (Search-03-Informed c4) has no hole, and a dead ``best_M =
+    default (Search-03-Informed-Python c4) has no hole, and a dead ``best_M =
     None`` in a complete generator (GameTheory-16b c3) exposes none either.
     """
     return (

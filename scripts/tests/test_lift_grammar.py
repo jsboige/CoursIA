@@ -59,7 +59,7 @@ LEVEE_REELLE_29593 = (
 ARBITRAGE_REEL_21224 = (
     "[OVERRIDE] lane myia-ai-01:CoursIA — arbitrage coordinateur de la "
     "collision #21224 / #21226 (même issue #21193, même carnet "
-    "`Search-03-Informed`).\n"
+    "`Search-03-Informed-Python`).\n"
     "\n"
     "**Retenue : #21226.** Je ferme celle-ci sans merge. Motifs, lus sur les "
     "deux PRs à leurs têtes :\n"

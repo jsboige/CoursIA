@@ -70,7 +70,7 @@ def matches_of(concept: dict) -> list[tuple[str, str]]:
 def notebook_base(path: str) -> str:
     """Nom d'un carnet sans SON suffixe de langage — un seul suffixe est retiré.
 
-    `Search-01-StateSpace-CSharp.ipynb` devient `Search-01-StateSpace` : deux
+    `Search-01-StateSpace-CSharp.ipynb` devient `Search-01-StateSpace-Python` : deux
     carnets de même base sont le jumeau de langage l'un de l'autre.
 
     **Un seul suffixe part.** `Tweety-02d-FOL-Lab-Lean-Python.ipynb` devient

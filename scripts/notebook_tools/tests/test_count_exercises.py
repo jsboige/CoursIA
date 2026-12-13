@@ -527,7 +527,7 @@ class TestCodeCellOnlyExercise:
         but carries a multi-line skeleton (no ``# TODO``/``pass``/``return
         None``) escaped STUB_PATTERNS and the ``<= 1 effective code-line``
         rule, so it was under-counted. Regression for
-        ``Search-11-Metaheuristics`` cell 43 (``# A COMPLETER`` + truncated
+        ``Search-11-Metaheuristics-Python`` cell 43 (``# A COMPLETER`` + truncated
         ``problem_profit = Problem(`` skeleton).
         """
         nb = _write_nb(
@@ -1939,7 +1939,7 @@ class TestGenericNoneAssignGate15713:
     @pytest.mark.parametrize(
         "source",
         [
-            # Search-03-Informed c4 -- a complete ``class Node`` whose only
+            # Search-03-Informed-Python c4 -- a complete ``class Node`` whose only
             # ``= None`` hit is a CONTINUED SIGNATURE DEFAULT. STUB_PATTERNS
             # [10] is multiline-anchored and ``\s`` folds the newline, so the
             # bare pattern fired on the parameter line (#15688, measured at
