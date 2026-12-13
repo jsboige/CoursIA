@@ -1,0 +1,9 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA-2
+python_sha: 8f0f590f65b842a5f84fa9f094dbe4405904884b
+csharp_sha: c7d2bda63449abc2371b1645132b67d8c9642428
+content_python_sha: 39d4baa7df32ea872262dfdbc47642d780e2df1f95c681e2b3f86844e4ced10d
+content_csharp_sha: 5d6b7b0ec84e888bb1a0201faf05518ebfe05fbc440a97944fb2cbe347a02bc2
+reason: 'rebaseline apres rename canon #16231 : lien nav SW-11 mis a jour de facon
+  identique sur les 3 faces du jumeau (PR #31888)'
+audit_kind: manual
