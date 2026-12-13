@@ -57,7 +57,7 @@ Le 05 livre l'analyse temps-fréquence et le 06 le passage à deux dimensions, t
 
 Utiliser un noyau Python 3.10 ou ultérieur dans un environnement virtuel, avec `numpy` et `matplotlib`. Les carnets n'emploient que `numpy`, `matplotlib` (pour les figures des carnets 02 à 06) et la bibliothèque standard ; ils tournent sur CPU, sans clé d'API. Les instructions générales sont dans les [commandes de référence](../../../../docs/reference/common-commands.md).
 
-Les jumeaux C# (carnets 01 à 04 et 06) s'exécutent avec le noyau .NET Interactive (`.net-csharp`) sous .NET 9 ; ils n'emploient que la bibliothèque standard et ne demandent ni clé d'API ni GPU.
+Les jumeaux C# (carnets 01 à 04 et 06) s'exécutent avec le noyau .NET Interactive (`.net-csharp`), sous .NET 9 ou ultérieur — le carnet 06 imprime `Microsoft.NET 10.0.16` ; ils n'emploient que la bibliothèque standard et ne demandent ni clé d'API ni GPU.
 
 Commencer par [01](SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel.ipynb). Le [04](SignalProcessing-04-Le-Signal-Dans-Le-Canal-Python.ipynb) suppose le spectre du 01 et le filtrage du 02 ; le [03](SignalProcessing-03-Quantification-Python.ipynb) ne suppose que l'échantillonnage du 01. Le [05](SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb) suppose la FFT et la fenêtre de Hann du 01 ; il ne demande ni filtre ni canal. Le [06](SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Python.ipynb) suppose la convolution du 02 et le théorème de convolution du 01 ; il ne demande ni canal ni quantification.
 
