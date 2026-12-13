@@ -289,7 +289,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | 21 | 3 | **NOUVEAU** (kernel `python3-lean`) |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | 24 | 3 | **COMPLET** |
 | 10 | [Lean-10-LeanDojo](Lean-10-LeanDojo.ipynb) | 26 | 3 | **COMPLET** |
-| 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) · [jumeau C#](Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb) | Python 14 ; C# 10 | Python 3 ; C# 3 | **NOUVEAU** (Python `leandojo-v2` ; C# `.net-csharp`) |
+| 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) | 14 | 0 | **NOUVEAU** (Python `leandojo-v2` ; C# `.net-csharp`) |
 | 11 | [Lean-11-TorchLean](Lean-11-TorchLean.ipynb) | 13 | 3 | **COMPLET** |
 | 11b | [Lean-11b-TorchLean-Python](Lean-11b-TorchLean-Python.ipynb) | 19 | 3 | **COMPLET** |
 | 11c | [Lean-11c-Escalier-Algebre-Lineaire](Lean-11c-Escalier-Algebre-Lineaire.ipynb) | 8 | 3 | **NOUVEAU** (kernel `lean4-wsl-linear`, lac `linear_lean`) |
