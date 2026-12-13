@@ -4,7 +4,7 @@
 Module d'AI Safety (AIMA 4th Ed. Section 18.2.5) implementant les assistance
 games : un robot maximise l'utilite de l'HUMAIN (pas la sienne), sous
 incertitude de preference. Companion du notebook
-GameTheory-15c-CooperativeGames-Python.ipynb.
+Coalitions-07-Core-LP-Nucleole-Python.ipynb.
 
 Trois jeux implementes :
   - **Paperclip Game** (Harriet & Robbie) : Harriet signale sa preference

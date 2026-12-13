@@ -217,7 +217,7 @@ def main():
         "GameTheory-20-Lean-SocialChoice": "GameTheory-16b-Lean-SocialChoice",
         "GameTheory-20b-SocialChoice-Python": "GameTheory-16c-SocialChoice-Python",
         "GameTheory-21-Lean-CooperativeGames": "GameTheory-15b-Lean-CooperativeGames-Lean",
-        "GameTheory-21b-CooperativeGames-Python": "GameTheory-15c-CooperativeGames-Python",
+        "GameTheory-21b-CooperativeGames-Python": "Coalitions-07-Core-LP-Nucleole-Python",
     }
 
     # Update all notebooks
