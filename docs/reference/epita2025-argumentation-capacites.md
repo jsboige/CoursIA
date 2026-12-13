@@ -1,6 +1,6 @@
 # Argumentation EPITA 2025 — catalogue de traçabilité par capacité
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Part de** [#16457](https://github.com/jsboige/CoursIA/issues/16457) (Axe 2 — distillation-outil) · **porté par** [#26422](https://github.com/jsboige/CoursIA/issues/26422)
 **Mesuré** 2026-11-13 via l'API GitHub sur `jsboigeEpita/2025-Epita-Intelligence-Symbolique` (repo de 297 Mo, non cloné : lecture des arbres par API).
@@ -84,7 +84,7 @@ Un composant peut être monté et jamais demandé ; une demande peut échouer sa
 | Côté | Référencée | Montée | Exercée |
 |---|---|---|---|
 | **EPITA** (plateforme) | capacité `propositional_logic`, portée par `propositional_logic_service` (boucle `logic_capabilities` de `registry_setup.py`) | oui — `register_service` est appelée à la construction, invocateur `_invoke_propositional_logic` | **non mesuré ici** : aucun témoin négatif lu dans ce dépôt |
-| **CoursIA** (runner local d'`ArgumentAnalysis`) | le prompt formel nomme `Reasoner-pl_query` comme unique voie du verdict (`argumentation_lib/_runner.py:141`, `:146`) | `_ensure_reasoner_plugin` (`:390`), appelée par `create_logic_agent` (`:545`) | oui — `tests/test_runner.py:510` (plugin monté une seule fois), `tests/test_pl_verdict_contract.py:268` (formules passées au moteur), `:291` (verdict transmis à la garde), `:324` `TestProseContentGuard` (refus **avant** solveur) |
+| **CoursIA** (runner local d'`ArgumentAnalysis`) | le prompt formel nomme `Reasoner-pl_query` comme unique voie du verdict (`argumentation_lib/_runner.py:141`, `:146`) | `_ensure_reasoner_plugin` (`:390`), appelée par `create_logic_agent` (`:545`) | oui — `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/tests/test_runner.py:510` (plugin monté une seule fois), `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/tests/test_pl_verdict_contract.py:268` (formules passées au moteur), `:291` (verdict transmis à la garde), `:324` `TestProseContentGuard` (refus **avant** solveur) |
 
 Ce que cette ligne établit, et ce qu'elle n'établit pas : elle prouve l'usage de l'**implémentation locale** côté CoursIA ; elle n'établit **aucune provenance** EPITA. Les deux côtés sont deux implémentations parallèles de la même capacité, pas une copie — et le runner local n'a pas à adopter le registre EPITA pour être traçable.
 
