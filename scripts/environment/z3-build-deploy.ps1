@@ -121,8 +121,37 @@ if (-not (Test-Path $nugetRoot)) {
     exit 1
 }
 
-$z3Managed = Join-Path $nugetRoot "microsoft.z3\4.12.2\lib\netstandard2.0\Microsoft.Z3.dll"
-$exprUtils = Join-Path $nugetRoot "miaplaza.expressionutils\1.2.0\lib\netstandard2.0\ExpressionUtils.dll"
+# The managed dependencies are resolved from the versions the SOLUTION PINS, not from
+# hardcoded ones: solutions/Directory.Packages.props pins Microsoft.Z3 5.3.2 (the
+# GitHub-release package installed by scripts/Install-Z3Package.ps1, which nuget.org
+# does not carry beyond 4.12.2) and MiaPlaza.ExpressionUtils 1.3.1. Copying 4.12.2 /
+# 1.2.0 from the cache -- which is what this script used to do -- silently DOWNGRADED
+# the .deploy artifacts: the wrapper was built against 5.3.2/1.3.1 while the managed
+# siblings came from an older cache entry, and the mismatch only showed up as a
+# byte-size drop in .deploy/ (ExpressionUtils 94208 -> 53760, Microsoft.Z3 266752 ->
+# 256944). The pins are read from the props file so the two cannot drift apart.
+$propsFile = Join-Path $submodule "solutions\Directory.Packages.props"
+if (-not (Test-Path $propsFile)) {
+    Write-Host "ERROR: Directory.Packages.props not found at: $propsFile" -ForegroundColor Red
+    exit 1
+}
+
+$pins = @{}
+foreach ($line in Get-Content $propsFile) {
+    if ($line -match 'PackageVersion\s+Include\s*=\s*"([^"]+)"\s+Version\s*=\s*"([^"]+)"') {
+        $pins[$Matches[1].ToLowerInvariant()] = $Matches[2]
+    }
+}
+foreach ($required in @("microsoft.z3", "miaplaza.expressionutils")) {
+    if (-not $pins.ContainsKey($required)) {
+        Write-Host "ERROR: no PackageVersion pin for '$required' in $propsFile" -ForegroundColor Red
+        exit 1
+    }
+}
+
+$z3Managed = Join-Path $nugetRoot ("microsoft.z3\{0}\lib\netstandard2.0\Microsoft.Z3.dll" -f $pins["microsoft.z3"])
+$exprUtils = Join-Path $nugetRoot ("miaplaza.expressionutils\{0}\lib\netstandard2.0\ExpressionUtils.dll" -f $pins["miaplaza.expressionutils"])
+Write-Host "  Pinned deps: Microsoft.Z3 $($pins['microsoft.z3']), MiaPlaza.ExpressionUtils $($pins['miaplaza.expressionutils'])" -ForegroundColor Gray
 
 foreach ($dep in @(@{Path=$z3Managed; Name="Microsoft.Z3.dll"}, @{Path=$exprUtils; Name="ExpressionUtils.dll"})) {
     if (Test-Path $dep.Path) {
