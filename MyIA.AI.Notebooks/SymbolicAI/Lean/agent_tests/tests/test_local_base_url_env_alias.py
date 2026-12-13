@@ -23,13 +23,21 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 AGENT_TESTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AGENT_TESTS))
 
-from prover import config, provider_gate  # noqa: E402
+# Importing prover.config normally loads machine-local .env files.
+with patch("dotenv.load_dotenv", return_value=False):
+    from prover import config, provider_gate  # noqa: E402
 
-_PROBE = "from prover.config import PROVIDERS; print(PROVIDERS['local']['base_url'])"
+_PROBE = (
+    "from unittest.mock import patch\n"
+    "with patch('dotenv.load_dotenv', return_value=False):\n"
+    "    from prover.config import PROVIDERS\n"
+    "print(PROVIDERS['local']['base_url'])"
+)
 
 
 def _local_base_url(env_extra):
