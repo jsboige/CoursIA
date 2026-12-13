@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Reproduction du faux positif code->md fence du cliquet split-reading.
 
-Contexte (PR #18440, Lean-10-LeanDojo c.63) : quand une PR convertit une
+Contexte (PR #18440, Lean-10-LeanDojo-Lean-Python c.63) : quand une PR convertit une
 cellule CODE avec sortie en cellule MARKDOWN (fence), la lecture legitime
 qui suit (``### Interpretation : ...``) devient orpheline de SA sortie.
 La remontee ``_output_key_above`` ne s'arrete pas a la fence (elle est du
@@ -147,7 +147,7 @@ def test_prose_mixed_fence_is_not_a_boundary():
 
 
 def test_minimal_repro_pr_18440():
-    """Topologie Lean-10-LeanDojo c.60-c.65 mesuree sur la PR #18440
+    """Topologie Lean-10-LeanDojo-Lean-Python c.60-c.65 mesuree sur la PR #18440
     (head = 1ad120705, base = 1ad120705^) : ids reels, memes positions.
     En base, c.63 est un code execute (id 3bd10c11, ec=24) ; en head il est
     devenu une fence markdown (id conserve). Aucune lecture n'est ajoutee

@@ -110,20 +110,20 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 8 | [ANALYSE-04 : Trois primitives de PFR, et l'endroit…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) | BETA | Non |
 | 9 | [ANALYSE-04 : Trois primitives de PFR, et l'endroit…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Rust.ipynb) | BETA | Non |
 | 10 | [ANALYSE-05 : La conjecture KLS démontrée — digérer…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb) | BETA | Non |
-| 11 | [ANALYSE-05b - Le KLS constant est-il O(1) ? Le passage…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1.ipynb) | BETA | Non |
+| 11 | [ANALYSE-05b - Le KLS constant est-il O(1) ? Le passage…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb) | BETA | Non |
 | 12 | [ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb) | BETA | Non |
 | 13 | [ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) | BETA | Non |
 | 14 | [ANALYSE-06: Sensitivity 2026 — Huang, the refuting…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb) | BETA | Non |
 | 15 | [ANALYSE-06b — Sensibilité 2026 : notre lac face aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) | BETA | Non |
 | 16 | [ANALYSE-06b — Sensitivity 2026: our lake facing the…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb) | BETA | Non |
-| 17 | [ANALYSE-07 — Percolation critique et Ising sur l'arbre…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique.ipynb) | BETA | Non |
-| 18 | [ANALYSE-07 — Critical percolation and Ising on the tree…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.ipynb) | BETA | Non |
+| 17 | [ANALYSE-07 — Percolation critique et Ising sur l'arbre…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb) | BETA | Non |
+| 18 | [ANALYSE-07 — Critical percolation and Ising on the tree…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb) | BETA | Non |
 | 19 | [ANALYSE-08 : Ramsey et van der Waerden — l'énumération…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-CSharp.ipynb) | BETA | Non |
 | 20 | [ANALYSE-08 : Ramsey et van der Waerden — l'énumération…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb) | BETA | Non |
-| 21 | [ANALYSE-08 : Ramsey et van der Waerden — l'énumération…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW.ipynb) | BETA | Non |
+| 21 | [ANALYSE-08 : Ramsey et van der Waerden — l'énumération…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) | BETA | Non |
 | 22 | [ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb) | BETA | Non |
-| 23 | [ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique.ipynb) | BETA | Non |
-| 24 | [ANALYSE-09: A single tile of Z^3 that tiles without…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique_en.ipynb) | BETA | Non |
+| 23 | [ANALYSE-09 : Un carreau de ℤ³ qui pave sans périodicité…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb) | BETA | Non |
+| 24 | [ANALYSE-09: A single tile of Z^3 that tiles without…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb) | BETA | Non |
 | 25 | [ANALYSE-10 : Reflexion sur la these de W. P. Thurston —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb) | BETA | Non |
 | 26 | [ANALYSE-10 : Reflexion sur la these de W. P. Thurston —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) | BETA | Non |
 | 27 | [ANALYSE-11 : Synthese transverse des pilotes de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) | BETA | Non |
@@ -153,23 +153,23 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 51 | [GROTH-07b : la capacité en relief — deux et trois…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb) | BETA | Non |
 | 52 | [GROTH-09 — Sites et topologies : du tag Stacks à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb) | BETA | Non |
 | 53 | [GOL-01 : Hommage a John Conway — Game of Life as…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb) | BETA | Non |
-| 54 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly.ipynb) | BETA | Non |
-| 55 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Native.ipynb) | BETA | Non |
-| 56 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons.ipynb) | BETA | Non |
-| 57 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour.ipynb) | BETA | Non |
-| 58 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life.ipynb) | BETA | Non |
-| 59 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness.ipynb) | BETA | Non |
-| 60 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) | BETA | Non |
+| 54 | [GOL-02 - Conway Game of Life : les 3 piliers, en images…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-02-Golly-Python.ipynb) | BETA | Non |
+| 55 | [GOL-03 : Game of Life sur kernel Lean natif](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-03-Vie-Lean.ipynb) | BETA | Non |
+| 56 | [GOL-04 — Canons : le barreau 2 de l'échelle des témoins…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb) | BETA | Non |
+| 57 | [GOL-05 : la tournée des motifs du Jeu de la Vie —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-05-Pattern-Tour-Lean.ipynb) | BETA | Non |
+| 58 | [GOL-06 — Synthèse d'un translateur sur grille bornée](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-06-Translateur-Life-Python.ipynb) | BETA | Non |
+| 59 | [GOL-07 : la preuve de correction Hashlife — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-07-Hashlife-Correctness-Lean.ipynb) | BETA | Non |
+| 60 | [GOL-08 — Loi II, seconde jambe : synthétiser un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) | BETA | Non |
 | 61 | [GOL-08b : le certificat d'impossibilite du translateur,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-08b-Certificat-Translateur-Lean.ipynb) | BETA | Non |
-| 62 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | BETA | Non |
-| 63 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran.ipynb) | BETA | Non |
-| 64 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie.ipynb) | BETA | Non |
-| 65 | [GOL-12 — Le modèle de physique : hypergraphe, multiway…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique.ipynb) | BETA | Non |
-| 66 | [Langlands 01 : formes modulaires — de SL₂(ℤ) aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/01-formes-modulaires-sl2z-hecke.ipynb) | BETA | Non |
+| 62 | [GOL-09 — Perplexité structurelle Hashlife : instrument,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | BETA | Non |
+| 63 | [GOL-10 — FRACTRAN : calculer avec des fractions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb) | BETA | Non |
+| 64 | [GOL-11 : Vie dans la vie — l'émergence mesurée du Jeu…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb) | BETA | Non |
+| 65 | [GOL-12 — Le modèle de physique : hypergraphe, multiway…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique-Python.ipynb) | BETA | Non |
+| 66 | [Langlands 01 : formes modulaires — de SL₂(ℤ) aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb) | BETA | Non |
 | 67 | [Monstrous Moonshine : l'invariant $j$ et le monstre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/02-monstrous-moonshine-invariant-j.ipynb) | BETA | Non |
-| 68 | [Langlands 03 : la chaîne de modularité — de l'équation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/03-chaine-de-modularite-vers-fermat.ipynb) | BETA | Non |
-| 69 | [Umbral Moonshine : les 24 réseaux de Niemeier et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/04-umbral-moonshine-reseaux-niemeier.ipynb) | BETA | Non |
-| 70 | [Szpiro : Pasten 2026 rend N log log N inconditionnel](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb) | BETA | Non |
+| 68 | [Langlands 03 : la chaîne de modularité — de l'équation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/LANGLANDS-03-chaine-de-modularite-vers-fermat-Python.ipynb) | BETA | Non |
+| 69 | [Umbral Moonshine : les 24 réseaux de Niemeier et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/LANGLANDS-04-umbral-moonshine-reseaux-niemeier-Python.ipynb) | BETA | Non |
+| 70 | [Szpiro : Pasten 2026 rend N log log N inconditionnel](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb) | BETA | Non |
 | 71 | [Langlands 06 : les opérateurs de Hecke $T_p$ et $U_p$ —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/06-operateurs-de-hecke-natif.ipynb) | BETA | Non |
 | 72 | [Lean 1 - Installation et configuration de Lean 4](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-01-Setup-Lean-Python.ipynb) | BETA | Non |
 | 73 | [Lean 2 - Types Dependants et Calcul des Constructions](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb) | BETA | Non |
@@ -183,18 +183,18 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 81 | [Lean-8 - Agents Autonomes pour Demonstration de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08-Agentic-Proving-Python.ipynb) | BETA | Non |
 | 82 | [Lean 8b : le programme Erdős et le pattern…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | BETA | Non |
 | 83 | [Lean 9 : Multi-Agents avec Semantic Kernel](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | BETA | Non |
-| 84 | [Lean 10 : LeanDojo - ML/LLM Theorem Proving](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo.ipynb) | BETA | Non |
+| 84 | [Lean 10 : LeanDojo - ML/LLM Theorem Proving](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb) | BETA | Non |
 | 85 | [Lean-10b — LeanDojo-v2 : du tracage a la recherche de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) | BETA | Non |
-| 86 | [Lean 11 - TorchLean : Réseaux de Neurones Formellement…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb) | BETA | Non |
+| 86 | [Lean 11 - TorchLean : Réseaux de Neurones Formellement…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb) | BETA | Non |
 | 87 | [Lean 11b - TorchLean : Implémentation Python des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11b-TorchLean-Python.ipynb) | BETA | Non |
-| 88 | [Lean-11c : Capstone escalier - l'algebre lineaire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire.ipynb) | BETA | Non |
+| 88 | [Lean-11c : Capstone escalier - l'algebre lineaire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb) | BETA | Non |
 | 89 | [Lean-12 : Le Théorème de Sensibilité (Huang 2019)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb) | BETA | Non |
-| 90 | [Lean-12b — Théorème de Sensibilité de Huang (companion…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12b-Lean-Sensitivity-Theorem.ipynb) | BETA | Non |
+| 90 | [Lean-12b — Théorème de Sensibilité de Huang (companion…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12b-Sensitivity-Theorem-Lean.ipynb) | BETA | Non |
 | 91 | [Lean-12c : algèbre TPR — binding, unbinding et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12c-Tensor-Product-Representations-Lean.ipynb) | BETA | Non |
 | 92 | [Lean-13 : Le Théorème de Kochen-Specker (Cabello 18…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb) | BETA | Non |
-| 93 | [Lean-13b : la borne de Tsirelson — digestion formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Native.ipynb) | BETA | Non |
-| 94 | [Lean-13c : la saturation de Tsirelson — le témoin de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation.ipynb) | BETA | Non |
-| 95 | [Lean-13d : du CHSH au libre arbitre — la route…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Native.ipynb) | BETA | Non |
+| 93 | [Lean-13b : la borne de Tsirelson — digestion formelle…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Lean.ipynb) | BETA | Non |
+| 94 | [Lean-13c : la saturation de Tsirelson — le témoin de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation-Lean.ipynb) | BETA | Non |
+| 95 | [Lean-13d : du CHSH au libre arbitre — la route…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Lean.ipynb) | BETA | Non |
 | 96 | [Lean-13e : Le Théorème du Libre Arbitre (Conway-Kochen)](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) | BETA | Non |
 | 97 | [Lean-13f : Corrélation de Bell du vide — OQP 12](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb) | BETA | Non |
 | 98 | [Lean-13g : CGLMP — les mesures optimales sur états…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb) | BETA | Non |
@@ -203,7 +203,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 101 | [Lean-15 : Grothendieck en images](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) | ALPHA | Non |
 | 102 | [Lean-15b : Monodromie et groupe fondamental — le plan…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb) | BETA | Non |
 | 103 | [Lean-16 - Conway, l'homme et l'oeuvre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | BETA | Non |
-| 104 | [Lean-16b : FRACTRAN, la machine universelle de Conway,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb) | BETA | Non |
+| 104 | [Lean-16b : FRACTRAN, la machine universelle de Conway,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb) | BETA | Non |
 | 105 | [Lean-17 : le pont Conway — du Game of Life (16) à la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | BETA | Non |
 | 106 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb) | BETA | Non |
 | 107 | [Lean-19 : Detection MIMO par index de comptage -- banc…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb) | BETA | Non |
@@ -217,15 +217,15 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 115 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | BETA | Non |
 | 116 | [Lean-20 : Capstone — digérer le travail formel de Tao…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | BETA | Non |
 | 117 | [Lean-21 : Capstone — escalier vers la sous-série MIMO…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb) | ALPHA | Non |
-| 118 | [Lean-26 : Hommage à James R. Munkres — le cours 18.901…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute.ipynb) | BETA | Non |
-| 119 | [Lean-27 : coloration d'arêtes et conjecture de Tutte —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Companion.ipynb) | BETA | Non |
-| 120 | [Lean-28 : Le problème de Hopf sur S⁶ — digestion d'une…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6.ipynb) | BETA | Non |
+| 118 | [Lean-26 : Hommage à James R. Munkres — le cours 18.901…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) | BETA | Non |
+| 119 | [Lean-27 : coloration d'arêtes et conjecture de Tutte —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb) | BETA | Non |
+| 120 | [Lean-28 : Le problème de Hopf sur S⁶ — digestion d'une…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-28-Complex-Structure-S6-Python.ipynb) | BETA | Non |
 | 121 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb) | BETA | Non |
 | 122 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb) | BETA | Non |
 | 123 | [Capstone Langlands — l'escalier : de la forme calculée…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb) | BETA | Non |
-| 124 | [Lean-33 : espaces de Schwartz — décroissance et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces.ipynb) | BETA | Non |
+| 124 | [Lean-33 : espaces de Schwartz — décroissance et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-33-Distribution-Spaces-Lean.ipynb) | BETA | Non |
 | 125 | [Lean-36 : structures mathematiques finies — l'Annexe A…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-36-Structures-Finies-MUH-Lean.ipynb) | BETA | Non |
-| 126 | [Lean-37 : Capstone — la sous-série « Serre 100 »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100.ipynb) | BETA | Non |
+| 126 | [Lean-37 : Capstone — la sous-série « Serre 100 »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) | BETA | Non |
 | 127 | [Lean-39 : Capstone — la sous-série « GOL »](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb) | BETA | Non |
 | 128 | [Lean-43 — La borne de couverture C(24,14,4) ≥ 20,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb) | BETA | Non |
 | 129 | [Lean-43 — The covering bound C(24,14,4) ≥ 20, certified…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb) | BETA | Non |
@@ -264,42 +264,42 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 162 | [Deux annonces de GRH le même jour — lire une annonce,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/14-deux-annonces-grh-meme-jour.ipynb) | BETA | Non |
 | 163 | [L'espace tangent par les courbes — les vecteurs que le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/15-espace-tangent-par-les-courbes.ipynb) | BETA | Non |
 | 164 | [Ce que Lean énonce vraiment — l'entretien Buzzard et le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb) | BETA | Non |
-| 165 | [Corps finis et la borne de Hasse — distiller un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01-corps-finis-borne-hasse.ipynb) | BETA | Non |
-| 166 | [01b - Chevalley-Warning : quand le nombre de solutions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) | BETA | Non |
-| 167 | [2. Valeurs zêta multiples finies — l'anneau des adèles…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/02-valeurs-zeta-multiples-finies.ipynb) | BETA | Non |
-| 168 | [Cohomologie de Čech calculée — espaces topologiques…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/03-cohomologie-cech-espaces-finis.ipynb) | BETA | Non |
-| 169 | [Lemme de Yoneda calculé — catégories finies](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/04-lemme-yoneda-categories-finies.ipynb) | BETA | Non |
-| 170 | [5. Tables de caractères — le squelette combinatoire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/05-table-de-caracteres.ipynb) | BETA | Non |
-| 171 | [Les bulles diaboliques de Minkowski — géométrie des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/06-bulles-minkowski.ipynb) | BETA | Non |
-| 172 | [Zéros de fonctions L, gaps et statistique GUE](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/07-zeros-fonctions-l-gaps-gue.ipynb) | BETA | Non |
-| 173 | [Serre dans Mathlib — tour guidé des cinq monuments](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/08-serre-dans-mathlib-Lean.ipynb) | BETA | Non |
+| 165 | [Corps finis et la borne de Hasse — distiller un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb) | BETA | Non |
+| 166 | [01b - Chevalley-Warning : quand le nombre de solutions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb) | BETA | Non |
+| 167 | [2. Valeurs zêta multiples finies — l'anneau des adèles…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb) | BETA | Non |
+| 168 | [Cohomologie de Čech calculée — espaces topologiques…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb) | BETA | Non |
+| 169 | [Lemme de Yoneda calculé — catégories finies](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-04-lemme-yoneda-categories-finies-Python.ipynb) | BETA | Non |
+| 170 | [5. Tables de caractères — le squelette combinatoire…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-05-table-de-caracteres-Python.ipynb) | BETA | Non |
+| 171 | [Les bulles diaboliques de Minkowski — géométrie des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-06-bulles-minkowski-Python.ipynb) | BETA | Non |
+| 172 | [Zéros de fonctions L, gaps et statistique GUE](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb) | BETA | Non |
+| 173 | [Serre dans Mathlib — tour guidé des cinq monuments](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-08-serre-dans-mathlib-Lean.ipynb) | BETA | Non |
 | 174 | [τ de Ramanujan — congruences, borne de Deligne, et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/09-congruences-tau-lacunarite-delta.ipynb) | BETA | Non |
-| 175 | [10 — Empilements de sphères : la borne linéaire de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb) | BETA | Non |
-| 176 | [11 — Corps quadratiques imaginaires, caractères de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/11-corps-quadratiques-reciprocite-quadratique.ipynb) | BETA | Non |
-| 177 | [12 - Formes quadratiques binaires et nombre de classes](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/12-formes-quadratiques-binaires-nombre-classes.ipynb) | BETA | Non |
-| 178 | [13 - Loi de reciprocité quadratique II : symbole de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/13-jacobi-kronecker-reciprocite-II.ipynb) | BETA | Non |
-| 179 | [14 - Composition des formes quadratiques binaires et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/14-formes-quadratiques-composition-gauss.ipynb) | BETA | Non |
-| 180 | [15 - Théorème de Lagrange : tout entier est somme de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/15-quatre-carres-lagrange.ipynb) | BETA | Non |
-| 181 | [16 - Fonctions L de Dirichlet et théorème des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/16-fonctions-l-dirichlet-progression-premiers.ipynb) | BETA | Non |
-| 182 | [17 - Chebotarev : le Frobenius, ses cycles et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/17-chebotarev-frobenius-types-cycles.ipynb) | BETA | Non |
-| 183 | [18 - Discriminant et ramification : le critère de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/18-discriminant-ramification-critere-dedekind.ipynb) | BETA | Non |
-| 184 | [19 — Arbres et ping-pong : sous-groupes libres de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/19-arbres-ping-pong-sl2.ipynb) | BETA | Non |
-| 185 | [20 - Les théorèmes de Sylow, calculés : combien de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20-sylow-p-sous-groupes.ipynb) | BETA | Non |
-| 186 | [20b — Les groupes abéliens finis : forme canonique,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20b-groupes-abeliens-finis.ipynb) | BETA | Non |
-| 187 | [Cohomologie de groupe calculée — H¹, H² et extensions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/20c-cohomologie-groupe-calculee.ipynb) | BETA | Non |
-| 188 | [Serre 100 — 21 · Les opérateurs de Hecke, calculés](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/21-operateurs-hecke-formes-modulaires.ipynb) | BETA | Non |
-| 189 | [22 - Vecteurs de Witt : l'arithmétique qui relève…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/22-vecteurs-witt-frobenius.ipynb) | BETA | Non |
-| 190 | [23 - E8 et Viazovska : ce que la machine peut vérifier…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/23-e8-viazovska.ipynb) | BETA | Non |
-| 191 | [25 - Le groupe de Galois calculé : l'étau des types de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/25-groupe-galois-calcule.ipynb) | BETA | Non |
-| 192 | [26 - Le théorème des trois carrés de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/26-trois-carres-legendre.ipynb) | BETA | Non |
-| 193 | [27 - Pell-Fermat : l'équation $x^2 - d\,y^2 = 1$, ses…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/27-pell-fermat.ipynb) | BETA | Non |
-| 194 | [28 - Inversion de Möbius et fonction phi d'Euler](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) | BETA | Non |
-| 195 | [29 - Réciprocité quadratique et symbole de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/29-reciprocite-quadratique-legendre.ipynb) | BETA | Non |
-| 196 | [Serre 100 — Carnet 30 : la fonction de partition p(n)…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/30-fonction-partition-nombres-pentagonaux.ipynb) | BETA | Non |
-| 197 | [31 — Le squelette de Soulé : de l'arbre de Farey à…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/31-squelette-soule-sl3.ipynb) | BETA | Non |
+| 175 | [10 — Empilements de sphères : la borne linéaire de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-10-empilements-borne-lp-cohn-elkies-Python.ipynb) | BETA | Non |
+| 176 | [11 — Corps quadratiques imaginaires, caractères de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb) | BETA | Non |
+| 177 | [12 - Formes quadratiques binaires et nombre de classes](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-12-formes-quadratiques-binaires-nombre-classes-Python.ipynb) | BETA | Non |
+| 178 | [13 - Loi de reciprocité quadratique II : symbole de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-13-jacobi-kronecker-reciprocite-II-Python.ipynb) | BETA | Non |
+| 179 | [14 - Composition des formes quadratiques binaires et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-14-formes-quadratiques-composition-gauss-Python.ipynb) | BETA | Non |
+| 180 | [15 - Théorème de Lagrange : tout entier est somme de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-15-quatre-carres-lagrange-Python.ipynb) | BETA | Non |
+| 181 | [16 - Fonctions L de Dirichlet et théorème des…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-16-fonctions-l-dirichlet-progression-premiers-Python.ipynb) | BETA | Non |
+| 182 | [17 - Chebotarev : le Frobenius, ses cycles et la…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb) | BETA | Non |
+| 183 | [18 - Discriminant et ramification : le critère de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-18-discriminant-ramification-critere-dedekind-Python.ipynb) | BETA | Non |
+| 184 | [19 — Arbres et ping-pong : sous-groupes libres de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-19-arbres-ping-pong-sl2-Python.ipynb) | BETA | Non |
+| 185 | [20 - Les théorèmes de Sylow, calculés : combien de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20-sylow-p-sous-groupes-Python.ipynb) | BETA | Non |
+| 186 | [20b — Les groupes abéliens finis : forme canonique,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20b-groupes-abeliens-finis-Python.ipynb) | BETA | Non |
+| 187 | [Cohomologie de groupe calculée — H¹, H² et extensions…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-20c-cohomologie-groupe-calculee-Python.ipynb) | BETA | Non |
+| 188 | [Serre 100 — 21 · Les opérateurs de Hecke, calculés](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb) | BETA | Non |
+| 189 | [22 - Vecteurs de Witt : l'arithmétique qui relève…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-22-vecteurs-witt-frobenius-Python.ipynb) | BETA | Non |
+| 190 | [23 - E8 et Viazovska : ce que la machine peut vérifier…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-23-e8-viazovska-Python.ipynb) | BETA | Non |
+| 191 | [25 - Le groupe de Galois calculé : l'étau des types de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-25-groupe-galois-calcule-Python.ipynb) | BETA | Non |
+| 192 | [26 - Le théorème des trois carrés de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-26-trois-carres-legendre-Python.ipynb) | BETA | Non |
+| 193 | [27 - Pell-Fermat : l'équation $x^2 - d\,y^2 = 1$, ses…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-27-pell-fermat-Python.ipynb) | BETA | Non |
+| 194 | [28 - Inversion de Möbius et fonction phi d'Euler](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-28-inversion-mobius-phi-euler-Python.ipynb) | BETA | Non |
+| 195 | [29 - Réciprocité quadratique et symbole de Legendre](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-29-reciprocite-quadratique-legendre-Python.ipynb) | BETA | Non |
+| 196 | [Serre 100 — Carnet 30 : la fonction de partition p(n)…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb) | BETA | Non |
+| 197 | [31 — Le squelette de Soulé : de l'arbre de Farey à…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb) | BETA | Non |
 | 198 | [Lean-24b : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
 | 199 | [Lean-23 : ERC-20 sous Lean 4 — l'invariant de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) | BETA | Non |
-| 200 | [Lean-23b — ERC-20 natif : l'invariant de conservation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-03-Lean-ERC20-Native-Companion.ipynb) | BETA | Non |
+| 200 | [Lean-23b — ERC-20 natif : l'invariant de conservation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-03-ERC20-Invariant-Lean.ipynb) | BETA | Non |
 | 201 | [Lean-24 : le lake calibration_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-04-Calibration-Lean.ipynb) | BETA | Non |
 | 202 | [Lean-25 — Cohérence et témoin : de Finetti construit le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-05-Coherence-et-Temoin-Python.ipynb) | BETA | Non |
 | 203 | [Lean-34 — Calculabilité et limites : de l'arrêt aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/VERIF/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | BETA | Non |

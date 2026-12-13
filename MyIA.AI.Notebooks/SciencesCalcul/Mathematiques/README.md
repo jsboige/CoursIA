@@ -40,7 +40,7 @@ comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
 | 01 | [Espaces vectoriels et dimension finie](AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | Sommes directes, bases, dimension finie, critères de bonne taille, Grassmann (Axler ch. 1-2) | Licence / Master |
 | 02 | [Applications linéaires](AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | Noyau, image, théorème du rang, isomorphismes (Axler ch. 3) | Licence / Master |
 
-Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire`,
+Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire-Lean`,
 reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
 
 ## La méthode — le contrat du carnet

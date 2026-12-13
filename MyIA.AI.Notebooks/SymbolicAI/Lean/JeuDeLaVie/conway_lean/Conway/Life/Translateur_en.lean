@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 ## Conway's Game of Life - Translators: finite families and impossibility certificates
 
-Formal companion of the `GOL-08-Loi-II-Translateur-Life.ipynb` notebook
+Formal companion of the `GOL-08-Loi-II-Translateur-Life-Python.ipynb` notebook
 (GOL-08b): Law II of the Game of Life - "a pattern that translates by `v`
 in `p` generations (a translator) cannot exceed the speed of light `c`
 (1 cell/generation), nor `c/2` for orthogonal displacement" - is here

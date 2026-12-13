@@ -443,7 +443,7 @@ class TestAcceptance:
                 pass  # PR may have been merged / closed; skip downstream.
 
     def test_acceptance_1_positive_19943(self):
-        """#19943 added ANALYSE-07-Percolation-Critique_en without bumping
+        """#19943 added ANALYSE-07-Percolation-Critique-Lean_en without bumping
         the constant -- the guard MUST ROUGE.
         """
         parent = subprocess.run(

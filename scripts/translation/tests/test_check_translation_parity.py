@@ -708,7 +708,7 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 # 2026-10-05 (#1650 tranche FT-02, QLoRA-Quantization): +1 paire T4 --
 # FineTuning/FT-02-QLoRA-Quantization. Total apres fusion : 8.
 # 2026-10-09 (PR #19996, pli 5 Origami famille 155, #19993): +1 paire --
-# jumeau _en d'un carnet Lean : SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique_en.
+# jumeau _en d'un carnet Lean : SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.
 # Ce n'est PAS une paire rendue par T4 : la declaration compte le perimetre
 # decouvert par discover_pairs(), pas une famille de rendu. La paire est arrivee
 # sur main avec son carnet et sans mettre a jour cette ligne, ce qui a rougi
@@ -737,7 +737,7 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 # 0 orphelin, 0 fallback ; serie non jugee par le nav-chain, aucune entree
 # baseline requise -- sortie guard byte-identique a main). Total : 13 + 1 = 14.
 # 2026-10-19 (PR #19943, #19898 pli 3 Origami tranches A+B): +1 paire --
-# jumeau _en d'un carnet Lean : SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique_en.
+# jumeau _en d'un carnet Lean : SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.
 # Meme classe que #19996/#20392 : la paire est arrivee sur main avec son carnet
 # sans mettre a jour cette ligne, ce qui a rougi test_full_repo_state_passes_parity
 # (found 14, declared 13) sur main pur et sur toute PR path-filtree scripts/**
@@ -801,7 +801,7 @@ def test_is_scannable_matches_on_relative_parts_only(tmp_path):
 # FR/_en est ajoutee par cette branche ; l'arbre fusionne porte 19 paires
 # (mesure discover_pairs post-merge), les deux bumps sont conscients.
 # 2026-10-29 (rebase de #23156 sur main post-#21509) : +1 paire de plus --
-#   ANALYSE-13-Smoothing-Local-Kakeya_en (#23142). La base ayant pris le
+#   ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en (#23142). La base ayant pris le
 #   bump Complexity-03 (19), l'arbre fusionne porte 19 + 1 = 20. Meme
 #   classe que #19996/#20392 : la paire arrivee avec son carnet sans
 #   mettre a jour cette ligne a la livraison rougit pair_count_declared

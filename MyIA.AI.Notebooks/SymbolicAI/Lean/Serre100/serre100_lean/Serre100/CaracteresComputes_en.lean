@@ -6,7 +6,7 @@ import Mathlib.GroupTheory.Perm.Sign
 /-!
 # Character tables computed by the kernel: Schur orthogonality verified
 
-Kernel pendant of the notebook `05-table-de-caracteres.ipynb` (series
+Kernel pendant of the notebook `SERRE-05-table-de-caracteres-Python.ipynb` (series
 *Serre 100*, EPIC #16334 — "kernel pendants" graduation path). The
 notebook *measures* in Python the character tables of S₃ and S₄
 (Murnaghan–Nakayama rule) and checks the two Schur orthogonality

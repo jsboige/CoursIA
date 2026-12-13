@@ -81,7 +81,7 @@
      la borne randomisée (voir `Conway.CHSHRandomized` pour l'enveloppe
      probabiliste classique).
   9. **Raccord au corpus** : consommé par le notebook
-     `Lean-13d-CHSH-Indeterminisme-Native.ipynb` (pont croisé avec
+     `Lean-13d-CHSH-Indeterminisme-Lean.ipynb` (pont croisé avec
      `Lean-13e`), prolongement de la série 13b/13c ; prérequis : score CHSH
      et frontière classique (`Lean-13b`).
   10. **Transmission** : notebook natif avec témoin calculé, tableau de

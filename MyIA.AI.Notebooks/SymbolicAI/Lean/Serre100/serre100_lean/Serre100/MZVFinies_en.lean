@@ -6,7 +6,7 @@ import Mathlib.Tactic
 /-!
 # Finite multiple zeta values: stuffle and reversal, proved by the kernel
 
-Kernel counterpart of the notebook `02-valeurs-zeta-multiples-finies.ipynb`
+Kernel counterpart of the notebook `SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb`
 (*Serre 100* series, EPIC #16334 — "kernel counterparts" graduation track).
 The notebook *measures* the identities of the poor man's adèle ring in
 Python; this module *proves* them in `𝔽_p`, for every prime `p`.

@@ -17,7 +17,7 @@ Sous-série de `SciencesCalcul/Mathematiques/`, ouverte pour combler le palier P
 | Palier | Carnets |
 |---|---|
 | **P0** | [NOMBRES-01](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb) et son [jumeau Rust](NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb) — ce dossier |
-| P1 | [28-inversion-mobius-phi-euler](../../../SymbolicAI/Lean/Serre100/28-inversion-mobius-phi-euler.ipynb) (inversion de Möbius, indicatrice d'Euler), [01b-chevalley-warning-divisibilite-solutions](../../../SymbolicAI/Lean/Serre100/01b-chevalley-warning-divisibilite-solutions.ipynb) |
+| P1 | [SERRE-28-inversion-mobius-phi-euler-Python](../../../SymbolicAI/Lean/Serre100/SERRE-28-inversion-mobius-phi-euler-Python.ipynb) (inversion de Möbius, indicatrice d'Euler), [SERRE-01b-chevalley-warning-divisibilite-solutions-Python](../../../SymbolicAI/Lean/Serre100/SERRE-01b-chevalley-warning-divisibilite-solutions-Python.ipynb) |
 | P2 | carnets `Serre100` (11, 13, 15, 26, 27, 29, 30) |
 | P3 | carnets `Serre100` (14, 24) |
 

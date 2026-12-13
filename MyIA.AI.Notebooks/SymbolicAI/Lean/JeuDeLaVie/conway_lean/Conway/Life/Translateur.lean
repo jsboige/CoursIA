@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 ## Jeu de Vie de Conway - Translateurs : familles finies et certificats d'impossibilite
 
-Compagnon formel du carnet `GOL-08-Loi-II-Translateur-Life.ipynb` (GOL-08b) :
+Compagnon formel du carnet `GOL-08-Loi-II-Translateur-Life-Python.ipynb` (GOL-08b) :
 la Loi II du Jeu de Vie - « un pattern qui se translate de `v` en `p`
 generations (un translateur) ne peut pas depasser la vitesse de la lumiere `c`
 (1 cellule/generation), ni `c/2` en deplacement orthogonal » - est ici

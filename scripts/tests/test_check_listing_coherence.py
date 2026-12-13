@@ -1,6 +1,6 @@
 """Tests de l'organe listing-coherence (#18354 tranche stale-table, #23394).
 
-Canon mesure sur Lean-37-Capstone-Serre100.ipynb au commit 6986f3f43b :
+Canon mesure sur Lean-37-Capstone-Serre100-Python.ipynb au commit 6986f3f43b :
 la prose annonce « huit carnets », la table de la section 2 s'arrete a `08`,
 le stream de la cellule de code liste `01` a `15` -- manquants `09` a `15`.
 La version corrigee sur main rend rc=0 (controle negatif).

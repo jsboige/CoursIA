@@ -101,7 +101,7 @@
 
 
 
-- **2026-03-03**: Lean-11-TorchLean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
+- **2026-03-03**: Lean-11-TorchLean-Lean Pedagogical Enhancement (4 cells added, SQUELETTE → COMPLET)
   - TorchLean: réseaux de neurones formellement vérifiés avec Lean 4
   - BOTTOM-to-TOP insertion strategy flawless (4 cells, no errors)
   - Added sections: 3.0 (API philosophy), 4.5 (numerical errors), 5.4 (IBP visualization), 8.6 (visual synthesis)

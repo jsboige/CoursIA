@@ -66,7 +66,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Ce que le carnet laisse de côté.** Il nomme l'enchevêtrement lié, ces états intriqués et non distillables, et en donne le mécanisme. Il n'en construit pas d'exemple explicite — [InfoQuant-02](InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb) en approche le premier étage : des Werner NPT qui résistent à trois copies, en toute dimension, sans que la question générale (un nombre quelconque de copies) soit refermée.
 
-**Formalisations Lean.** La violation d'une inégalité de Bell est le témoin opérationnel de l'intrication. Elle est démontrée formellement dans [Lean-13b — la borne de Tsirelson](../../../SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Native.ipynb) et [Lean-13c — la saturation de Tsirelson](../../../SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation.ipynb). Le carnet les cite sans les réimplémenter ; la série est présentée dans [SymbolicAI](../../../SymbolicAI/README.md).
+**Formalisations Lean.** La violation d'une inégalité de Bell est le témoin opérationnel de l'intrication. Elle est démontrée formellement dans [Lean-13b — la borne de Tsirelson](../../../SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Lean.ipynb) et [Lean-13c — la saturation de Tsirelson](../../../SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation-Lean.ipynb). Le carnet les cite sans les réimplémenter ; la série est présentée dans [SymbolicAI](../../../SymbolicAI/README.md).
 
 **Ponts.** [Constructeur-01](../Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) utilise une mesure d'intrication, la négativité, comme témoin de non-classicité. [Chaînes-01](../Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb) porte l'autre emploi du mot « intrication ».
 

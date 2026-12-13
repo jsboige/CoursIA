@@ -24,7 +24,7 @@ Basic Mathlib usage examples for the SymbolicAI/Lean series.
 
 - **Assumed role: smoke test, validation environment, and — since Lean-44 — a
   consumed module**: this lake checks that the toolchain and Mathlib resolve the
-  four everyday automators; `Lean-26-Munkres-Tribute.ipynb` uses it as the
+  four everyday automators; `Lean-26-Munkres-Tribute-Lean.ipynb` uses it as the
   **execution environment** for the `lean4-wsl` kernel (Mathlib olean
   resolution), without consuming its content;
   `Lean-44-Trace-Frobenius-1728-Lean.ipynb` is the **first notebook to import one
@@ -49,7 +49,7 @@ students, not a survey.
 
 - **Mathlib hands-on in notebook form**: `Lean-06-Mathlib-Essentials-Lean.ipynb`
   (tactics exercised on directly imported Mathlib) and
-  `Lean-26-Munkres-Tribute.ipynb` (Munkres' course 18.901, executed on this lake).
+  `Lean-26-Munkres-Tribute-Lean.ipynb` (Munkres' course 18.901, executed on this lake).
 - **The Cartier–Miller layer exposed**: `Lean-44-Trace-Frobenius-1728-Lean.ipynb`
   imports `MathLibExamples.CartierMillerTrace` and walks it end to end — point
   counting, the identity `a_p = -∑ x, χ (x³ + x)`, the supersingular case, the

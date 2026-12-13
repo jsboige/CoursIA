@@ -44,8 +44,8 @@ Deck de presentation pour la serie **Lean 4** (`SymbolicAI/Lean/`).
 | Lean-07b-Examples-Python | Exemples progressifs, benchmarks | 40 min |
 | Lean-08-Agentic-Proving-Python | Agents autonomes, APOLLO | 55 min |
 | Lean-09-SK-Multi-Agents-Lean-Python | Semantic Kernel multi-agents | 45 min |
-| Lean-10-LeanDojo | LeanDojo, tracing, RL | 45 min |
-| Lean-11-TorchLean | Verification NNs (IBP, CROWN) | 90-120 min |
+| Lean-10-LeanDojo-Lean-Python | LeanDojo, tracing, RL | 45 min |
+| Lean-11-TorchLean-Lean | Verification NNs (IBP, CROWN) | 90-120 min |
 | Lean-12-Sensitivity-Theorem | Theoreme de sensibilite | 60 min |
 
 ## References

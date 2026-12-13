@@ -126,7 +126,7 @@ restent à écrire, ainsi que le jumeau C# du 04 ; c'est la suite annoncée par 
   : généraliser les transitions à des prédicats.
 - [SL-10 — apprentissage actif d'automates](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)
   : apprendre un AFD par requêtes plutôt que le donner explicitement.
-- [Lean-14 — finitude et dérivées](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives.ipynb)
+- [Lean-14 — finitude et dérivées](../../../SymbolicAI/Lean/Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
   : la route algébrique des dérivées de Brzozowski et son pendant formel.
 - [Z3-04 — chaînes et regex](../../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) : le
   même objet, mais comme contrainte que le solveur décide plutôt que comme programme qu'on

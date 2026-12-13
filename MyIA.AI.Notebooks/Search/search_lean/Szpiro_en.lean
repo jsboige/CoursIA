@@ -10,7 +10,7 @@ EN sibling files, both compile; namespace `Szpiro_en` (anti-collision with FR
 docstrings manually translated.
 
 Companion Lean file of the notebook
-[`05-szpiro-pasten-2026.ipynb`](../../SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb):
+[`LANGLANDS-05-szpiro-pasten-2026-Python.ipynb`](../../SymbolicAI/Lean/Langlands/LANGLANDS-05-szpiro-pasten-2026-Python.ipynb):
 Pasten 2026, *Improved Bounds for Szpiro's Conjecture*, arXiv 2609.17390
 (preprint, archived under `Bibliographie IA\NumberTheory`).
 

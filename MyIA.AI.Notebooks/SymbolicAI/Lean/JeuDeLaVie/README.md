@@ -21,17 +21,17 @@ prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteu
 | # | Notebook | Ce qu'on y apprend | Outil |
 |---|----------|----------------|-------|
 | GOL-01 | [GOL-01-Regles-Vie-Lean-Python](GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
-| GOL-02 | [GOL-02-Golly](GOL-02-Golly.ipynb) | Les trois piliers de Conway en images : formats RLE et explorations, avec Golly comme compagnon (HashLife présenté, non exécuté) | `python3` + Golly |
-| GOL-03 | [GOL-03-Vie-Native](GOL-03-Vie-Native.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
-| GOL-04 | [GOL-04-Canons](GOL-04-Canons.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |
-| GOL-05 | [GOL-05-Pattern-Tour](GOL-05-Pattern-Tour.ipynb) | La tournée des motifs : parcourir les déclarations du lake `conway_lean` et les interroger une à une | `lean4-wsl` |
-| GOL-06 | [GOL-06-Translateur-Life](GOL-06-Translateur-Life.ipynb) | Synthétiser un translateur de Life sur grille bornée — la construction elle-même, sans son certificat | `python3-lean` |
-| GOL-07 | [GOL-07-Hashlife-Correctness](GOL-07-Hashlife-Correctness.ipynb) | La correction de Hashlife **comme théorème Lean** : l'algorithme et sa preuve dans le même carnet | `lean4-wsl` |
-| GOL-08 | [GOL-08-Loi-II-Translateur-Life](GOL-08-Loi-II-Translateur-Life.ipynb) | La Loi II sur substrat Life : synthétiser un translateur, et scopé son certificat d'impossibilité — [approfondissement GOL-08b](#approfondissements) | `python3` |
-| GOL-09 | [GOL-09-Perplexite-Structurelle-Hashlife](GOL-09-Perplexite-Structurelle-Hashlife.ipynb) | La perplexité structurelle Hashlife, mesure de la taille comprimée des trajectoires et du coût en temps (exposant α HashLife) | `python3` |
-| GOL-10 | [GOL-10-Fractran](GOL-10-Fractran.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
-| GOL-11 | [GOL-11-Vie-dans-la-vie](GOL-11-Vie-dans-la-vie.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
-| GOL-12 | [GOL-12-Hypergraphe-Physique](GOL-12-Hypergraphe-Physique.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
+| GOL-02 | [GOL-02-Golly-Python](GOL-02-Golly-Python.ipynb) | Les trois piliers de Conway en images : formats RLE et explorations, avec Golly comme compagnon (HashLife présenté, non exécuté) | `python3` + Golly |
+| GOL-03 | [GOL-03-Vie-Lean](GOL-03-Vie-Lean.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
+| GOL-04 | [GOL-04-Canons-Python](GOL-04-Canons-Python.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |
+| GOL-05 | [GOL-05-Pattern-Tour-Lean](GOL-05-Pattern-Tour-Lean.ipynb) | La tournée des motifs : parcourir les déclarations du lake `conway_lean` et les interroger une à une | `lean4-wsl` |
+| GOL-06 | [GOL-06-Translateur-Life-Python](GOL-06-Translateur-Life-Python.ipynb) | Synthétiser un translateur de Life sur grille bornée — la construction elle-même, sans son certificat | `python3-lean` |
+| GOL-07 | [GOL-07-Hashlife-Correctness-Lean](GOL-07-Hashlife-Correctness-Lean.ipynb) | La correction de Hashlife **comme théorème Lean** : l'algorithme et sa preuve dans le même carnet | `lean4-wsl` |
+| GOL-08 | [GOL-08-Loi-II-Translateur-Life-Python](GOL-08-Loi-II-Translateur-Life-Python.ipynb) | La Loi II sur substrat Life : synthétiser un translateur, et scopé son certificat d'impossibilité — [approfondissement GOL-08b](#approfondissements) | `python3` |
+| GOL-09 | [GOL-09-Perplexite-Structurelle-Hashlife-Python](GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | La perplexité structurelle Hashlife, mesure de la taille comprimée des trajectoires et du coût en temps (exposant α HashLife) | `python3` |
+| GOL-10 | [GOL-10-Fractran-Python](GOL-10-Fractran-Python.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
+| GOL-11 | [GOL-11-Vie-dans-la-vie-Python](GOL-11-Vie-dans-la-vie-Python.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
+| GOL-12 | [GOL-12-Hypergraphe-Physique-Python](GOL-12-Hypergraphe-Physique-Python.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
 
 ## Comment lire ce README
 
@@ -46,7 +46,7 @@ Trois portes d'entrée :
 GOL-08 s'adresse à qui veut la Loi II ; son prolongement GOL-08b (le certificat d'impossibilité en théorèmes du lac) est listé plus bas, sous « Approfondissements ».
 
 Les voisins hors sous-série : [Lean-16](../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)
-(l'homme et l'œuvre, en amont), [Lean-16b](../Lean-16b-Conway-FRACTRAN-Lean-Native.ipynb)
+(l'homme et l'œuvre, en amont), [Lean-16b](../Lean-16b-Conway-FRACTRAN-Lean.ipynb)
 (FRACTRAN sur kernel Lean natif, dont GOL-10 est le compagnon Python) et [Lean-13e](../Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) (libre arbitre),
 puis [Lean-17](../Lean-17-Conway-Bridge-to-Knots-Python.ipynb) (pont vers les nœuds).
 Côté GameTheory, le chemin minimal (escalier Metajeux) précède GOL-08 :
@@ -60,7 +60,7 @@ Le carnet d'escalier qui survole la sous-série est
 
 | Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
 |-----------|----------|------------------|-------------------|-------|
-| GOL-08b | [GOL-08b-Certificat-Translateur-Lean](GOL-08b-Certificat-Translateur-Lean.ipynb) | Le variant `-b` annoncé par GOL-08 : témoin, impossibilité et frontière de famille en théorèmes du lake (`Conway.Life.Translateur`) | [GOL-08](GOL-08-Loi-II-Translateur-Life.ipynb) : synthèse Python et certificat d'impossibilité scopé à une famille finie | `lean4-wsl` |
+| GOL-08b | [GOL-08b-Certificat-Translateur-Lean](GOL-08b-Certificat-Translateur-Lean.ipynb) | Le variant `-b` annoncé par GOL-08 : témoin, impossibilité et frontière de famille en théorèmes du lake (`Conway.Life.Translateur`) | [GOL-08](GOL-08-Loi-II-Translateur-Life-Python.ipynb) : synthèse Python et certificat d'impossibilité scopé à une famille finie | `lean4-wsl` |
 
 ## Conventions
 

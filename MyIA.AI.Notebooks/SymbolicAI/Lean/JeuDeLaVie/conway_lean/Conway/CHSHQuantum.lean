@@ -74,7 +74,7 @@ séparée du chemin de découverte, et les deux sont lisibles ici.
 - `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` : le théorème du libre arbitre de
   Conway et Kochen, qui exploite la même frontière entre corrélations
   classiques et quantiques.
-- `Lean-13b-CHSH-Tsirelson-Native.ipynb` : le notebook natif de cette tranche
+- `Lean-13b-CHSH-Tsirelson-Lean.ipynb` : le notebook natif de cette tranche
   (Epic #13106), qui exécute les énoncés de ce module sous le kernel
   `lean4-wsl-conway`.
 -/

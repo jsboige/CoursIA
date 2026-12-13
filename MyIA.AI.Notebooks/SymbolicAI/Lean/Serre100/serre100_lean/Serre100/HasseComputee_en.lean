@@ -5,7 +5,7 @@ import Mathlib.Tactic
 /-!
 # Hasse computed by the kernel: counting points of an elliptic curve over F_p
 
-Kernel pendant of the notebook `01-corps-finis-borne-hasse.ipynb` (series
+Kernel pendant of the notebook `SERRE-01-corps-finis-borne-hasse-Python.ipynb` (series
 *Serre 100*, EPIC #16334 — "kernel pendants" graduation path). The
 notebook *measures* the Hasse bound in Python; this module has the Lean
 *kernel verify it* on the same curves, and proves the identity relating

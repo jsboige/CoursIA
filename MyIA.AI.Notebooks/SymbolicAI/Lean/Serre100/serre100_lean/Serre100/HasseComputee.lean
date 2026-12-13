@@ -5,7 +5,7 @@ import Mathlib.Tactic
 /-!
 # Hasse calculée par le noyau : compter les points d'une courbe elliptique sur F_p
 
-Pendant kernel du notebook `01-corps-finis-borne-hasse.ipynb` (série
+Pendant kernel du notebook `SERRE-01-corps-finis-borne-hasse-Python.ipynb` (série
 *Serre 100*, EPIC #16334 — voie de graduation « pendants kernel »).
 Le notebook *mesure* la borne de Hasse en Python ; ce module la fait
 *vérifier par le noyau Lean* sur les mêmes courbes, et démontre

@@ -6,7 +6,7 @@ Sous-série née dans la série [SymbolicAI/Lean](../../../SymbolicAI/Lean/READM
 `SciencesCalcul/Mathematiques/AlgebreLineaire/`. Elle est née de l'Epic Origami [#24838](https://github.com/jsboige/CoursIA/issues/24838) (Fille 3.1 : les marches `.lean`,
 Fille 3.2 : les carnets) : le socle d'algèbre linéaire exigé par `Lean-12` (sensibilité) et
 `Lean-13` (Kochen-Specker/CHSH) — produits scalaires sur ℂ compris — avant que le capstone
-`Lean-11c-Escalier-Algebre-Lineaire.ipynb` ne referme l'ascension dans la série principale.
+`Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb` ne referme l'ascension dans la série principale.
 
 Le plan des neuf carnets suit l'ordre d'Axler (*Linear Algebra Done Right*, 4e éd., déterminants
 rejetés au dernier chapitre) :

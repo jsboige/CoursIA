@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Script de validation pour Lean-11-TorchLean.ipynb
+Script de validation pour Lean-11-TorchLean-Lean.ipynb
 """
 
 import json
 import re
 
 def validate_notebook():
-    with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb', 'r', encoding='utf-8') as f:
+    with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb', 'r', encoding='utf-8') as f:
         nb = json.load(f)
 
     cells = nb.get('cells', [])
@@ -15,7 +15,7 @@ def validate_notebook():
     md_cells = [c for c in cells if c.get('cell_type') == 'markdown']
 
     print('=' * 70)
-    print(' RAPPORT DE VALIDATION - Lean-11-TorchLean.ipynb')
+    print(' RAPPORT DE VALIDATION - Lean-11-TorchLean-Lean.ipynb')
     print('=' * 70)
     print()
 
@@ -26,7 +26,7 @@ def validate_notebook():
 
     # Format JSON
     try:
-        with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean.ipynb', 'r') as f:
+        with open('MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-11-TorchLean-Lean.ipynb', 'r') as f:
             json.load(f)
         print('✓ Format JSON valide')
         structure_score += 3

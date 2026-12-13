@@ -48,7 +48,7 @@ due à **Ekaterina Zhuchko, Hendrik Maarand, Margus Veanes, Gabriel Ebner**
 Sa licence upstream étant incertaine, **ce dépôt ne vendor pas leur code** :
 il illustre l'intuition avec des définitions et des exemples originaux,
 sans dépendance (pas de Mathlib). Le notebook
-[`Lean-14-Finiteness-Derivatives.ipynb`](../../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 développe la présentation pédagogique et fait le pont avec l'épopée Conway
 #2162.
 
@@ -102,7 +102,7 @@ finite set *bounding* the derivative space modulo equivalence — is due to
 As its upstream licence is unconfirmed, **this repository does not vendor
 their code**: it illustrates the intuition with original definitions and
 examples, with no dependency (no Mathlib). The notebook
-[`Lean-14-Finiteness-Derivatives.ipynb`](../../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 develops the pedagogical presentation and the bridge to the Conway epic
 #2162.
 

@@ -57726,7 +57726,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python
 
 # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,3bf2f358ce31cc91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,f62e580bfef8eb53,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,2dfdd6eb70a15df1,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -57755,8 +57755,8 @@ unique : stabilité et optimalité pondérée sont des propriétés logiquement 
 - Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
-[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,f62e580bfef8eb53,,,,,,,,,,,,,,,
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,2dfdd6eb70a15df1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
 **Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)

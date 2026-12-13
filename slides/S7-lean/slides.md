@@ -329,7 +329,7 @@ print(theorem.full_name, theorem.proof_steps)
 - **ProofNet** : 371 theoremes universitaires
 - **LeanDojo** : environnement RL pour entrainer des prouveurs
 
-> **Notebook** : `Lean-10-LeanDojo.ipynb` — 45 min
+> **Notebook** : `Lean-10-LeanDojo-Lean-Python.ipynb` — 45 min
 
 ---
 
@@ -354,7 +354,7 @@ theorem network_robust (x : Vector ℝ n) (ε : ℝ) (hε : ε > 0) :
 - **CROWN** : bornes plus precises via relaxation lineaire
 - **α-CROWN** : variante optimisee (champion CAV 2021)
 
-> **Notebooks** : `Lean-11-TorchLean.ipynb` + `Lean-11b-TorchLean-Python.ipynb` — 1h30-2h
+> **Notebooks** : `Lean-11-TorchLean-Lean.ipynb` + `Lean-11b-TorchLean-Python.ipynb` — 1h30-2h
 
 ---
 

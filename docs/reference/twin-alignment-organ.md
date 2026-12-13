@@ -117,7 +117,7 @@ Deux exemples qui donnent la mesure de la précision :
 - `App-01-NQueens` (Python/Rust) : 38 sections de part et d'autre, 37
   appariées, **2 écarts non déclarés** — les deux jumeaux résolvent la brisure
   de symétrie différemment (CP-SAT côté Python, backtracking côté Rust) ;
-- `ANALYSE-08-Ramsey-VdW` : **1 écart** — le carnet Python porte une section
+- `ANALYSE-08-Ramsey-VdW-Python` : **1 écart** — le carnet Python porte une section
   « références provenance » que le jumeau Rust ne porte pas.
 
 Et un cas où la divergence est massive et réelle : `App-12 Connect Four` — le

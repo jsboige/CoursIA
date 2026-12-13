@@ -34,7 +34,7 @@ Symbolic Derivatives in Lean*, ITP 2025), repository
 As its upstream licence is unconfirmed, **this file does not vendor their code**:
 it illustrates the intuition with original definitions and examples, with no
 dependency (no Mathlib). The notebook
-[`Lean-14-Finiteness-Derivatives.ipynb`](../../Lean-14-Finiteness-Derivatives.ipynb)
+[`Lean-14-Finiteness-Derivatives-Lean-Python.ipynb`](../../Lean-14-Finiteness-Derivatives-Lean-Python.ipynb)
 develops the pedagogical presentation and the bridge to the Conway epic #2162. -/
 
 
