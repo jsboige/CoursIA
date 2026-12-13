@@ -200,6 +200,14 @@ Utiliser le script de gestion pour orchestrer les deux:
 .\scripts\genai-stack\manage-genai-stack.ps1 -Action start
 ```
 
+## Co-résidence GPU
+
+**Règle : Forge (turbo) et le service de classe ne tournent PAS en même temps sur la même 3090.** Le pic Qwen du service de classe atteint ~23,6 Go sur 24,6 Go ; ajouter Forge (SDXL Turbo) sur le même GPU provoque un OOM. Image de 27,2 Go, reconstruction ~15 min.
+
+- **Séquentiel, pas concurrent** : arrêter le service de classe avant de monter Forge (et inversement) sur le même GPU.
+- **Ou des GPUs distincts** : un service par GPU quand deux GPUs sont disponibles (cf. *Integration avec ComfyUI* ci-dessus).
+- Vérifier l'usage avant montage : `nvidia-smi --query-gpu=memory.used,memory.total --format=csv`.
+
 ---
 
 **Derniere mise a jour**: 2025-01-19
