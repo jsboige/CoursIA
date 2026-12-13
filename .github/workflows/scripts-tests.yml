@@ -409,12 +409,16 @@ jobs:
           if [ -f .git/shallow ]; then
             echo "::notice::[heal] work dir SHALLOW reutilise -- profondeur conservee ; l'historique utile (tete + base) sera tire par l'etape T-K, sans les 1 606 branches"
           fi
-          if ! git rev-list --all --count >/dev/null 2>&1; then
-            echo "::notice::[heal] graphe d'objets incomplet -- purge du work dir"
+          commit_count="$(git rev-list --all --count 2>/dev/null)" || commit_count=""
+          head_oid="$(git rev-parse --verify 'HEAD^{commit}' 2>/dev/null)" || head_oid=""
+          if [ -z "$commit_count" ] || [ "$commit_count" -eq 0 ] \
+             || [ -z "$head_oid" ] \
+             || ! git cat-file -e "$head_oid^{commit}" 2>/dev/null; then
+            echo "::notice::[heal] graphe vide ou HEAD/objet invalide -- purge du work dir"
             rm -rf .git
             exit 0
           fi
-          echo "[heal] work dir utilise -- graphe valide"
+          echo "[heal] work dir utilise -- HEAD commit et objet valides ($commit_count commit(s))"
 
       # T-K (#25510) : le checkout ne tire PLUS les 1 606 branches.
       #
@@ -939,6 +943,7 @@ jobs:
             pytest \
             scripts/tests \
             scripts/ci/tests \
+            scripts/ci/docker/linux-runner/test_workdir_preflight_empty_repo.py \
             scripts/curriculum/tests \
             tests \
             scripts/notebook_tools/tests \

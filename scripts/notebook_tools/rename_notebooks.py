@@ -91,6 +91,10 @@ if _here not in sys.path:
 
 import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
+# #31801 / c0337 : le filtre de serie --prefix lit le prefixe (y compris les
+# prefixees a tiret, QC-Py, Argumentation-Obs) par le canon partage.
+from naming_canon import SERIES_NUM_RE  # noqa: E402
+
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
@@ -498,7 +502,8 @@ class Row:
     proof: str
 
 
-def propose(series_dir: str, repo: Path | None = None) -> str:
+def propose(series_dir: str, repo: Path | None = None,
+            prefix: str | None = None) -> str:
     repo = repo or repo_root()
     root = repo / series_dir
     rows: list[Row] = []
@@ -527,6 +532,10 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
                 proof = f"cell {d[0]} : `{d[1]}`"
         parent, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
         stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
+        if prefix is not None:
+            sm = SERIES_NUM_RE.match(stem)
+            if not sm or sm.group("prefix") != prefix:
+                continue  # hors du filtre de serie (c0337)
         accr_m = ACCR_RE.match(stem)
         if accr_m:
             accr_info[rel] = {
@@ -1808,6 +1817,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Renommage canonique d'une serie : proposition, application "
                     "en 2 commits, reecriture des referents au texte.")
     ap.add_argument("--propose", metavar="DOSSIER")
+    ap.add_argument("--prefix", default=None, metavar="PREFIXE",
+                    help="filtre de --propose : ne proposer que les carnets de "
+                         "la serie donnee (ex. QC-Py, Argumentation-Obs) ; le "
+                         "prefixe est lu par naming_canon.SERIES_NUM_RE (c0337)")
     ap.add_argument("--mapping", metavar="TSV|issue:N#comment")
     ap.add_argument("--apply", action="store_true", help="sinon : dry-run")
     ap.add_argument("--allow-manual", action="store_true",
@@ -1823,7 +1836,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = repo_root()
 
     if a.propose:
-        print(propose(a.propose, repo))
+        print(propose(a.propose, repo, prefix=a.prefix))
         return 0
     if a.rebase_helper:
         return rebase_helper(a.apply, repo)
