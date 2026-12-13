@@ -846,7 +846,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb",
           "title": "Claude CLI - Les Bases",
           "duration_minutes": 45,
           "kernel": "base",
@@ -859,7 +859,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb",
           "title": "Claude CLI - Agents et Subagents",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -872,7 +872,7 @@
           }
         },
         {
-          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb",
+          "path": "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb",
           "title": "Claude CLI - Automatisation Avancee",
           "duration_minutes": 45,
           "kernel": "Python 3",
