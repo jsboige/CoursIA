@@ -19807,9 +19807,9 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/QuantConnect/research/research_rl_grpo.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/research/research_rl_reward_shaping.ipynb",
-          "MyIA.AI.Notebooks/QuantConnect/research/research_rl_tactical_overlay.ipynb"
+          "MyIA.AI.Notebooks/QuantConnect/research/QCResearch-26-RL-GRPO-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/research/QCResearch-23-RL-Reward-Shaping-Python.ipynb",
+          "MyIA.AI.Notebooks/QuantConnect/research/QCResearch-25-RL-Tactical-Overlay-Python.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
