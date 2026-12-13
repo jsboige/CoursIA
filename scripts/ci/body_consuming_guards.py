@@ -596,6 +596,17 @@ REFERENCE: dict[str, dict[str, dict]] = {
             },
         },
     },
+    "scripts/ci/check_lane_pr_identity.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "va chercher le body lui-meme (`gh pr view --json body,author`, "
+                    "l.244) ; aucun workflow ne le lui passe."
+                ),
+            },
+        },
+    },
     "scripts/ci/fast_lane.py": {
         "channels": {
             "env:FAST_LANE_PR_BODY": {
