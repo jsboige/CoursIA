@@ -143865,7 +143865,7 @@ Ce carnet généralise le pilote `GameTheory-16d` : là où le 16d jouait des **
 - [GameTheory-16d — Joueurs LLM](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) -- le pilote dont ce carnet généralise le profil en population.
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : §4.6, la Proposition 6 et l'oracle de Shapley-Waldman.
 ",,,,,,,,d1094c5240a2093e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,34cf507d,markdown,fr,43e1664e1dbae6b8,"# GameTheory-16h : Coopération entre agents — protocole multi-seed, jumeau C#
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,34cf507d,markdown,fr,a0af7912ce767b9c,"# GameTheory-16h : Coopération entre agents — protocole multi-seed, jumeau C#
 
 **Version C#** du carnet [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb). Même numéro, même titre, même protocole : le carnet rejoue un **Dilemme du Prisonnier Itéré** (IPD, Axelrod 1984) entre agents **hétérogènes**, sous un protocole gelé avant le premier tour, et mesure si la composition de la population change le taux de coopération.
 
@@ -143879,8 +143879,7 @@ Le LLM n'est pas appelé : il est représenté par un **proxy scripté** (`gener
 
 **Durée estimée** : 45 minutes.
 
-**Navigation** : [Version Python](GameTheory-16h-Cooperation-LLM-Python.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) | Suivant : [GameTheory-16i — Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) | Pilote : [GameTheory-16d — Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | [jumeau Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb).
-",,,,,,,,43e1664e1dbae6b8,,,,,,,,,,,,,,,
+**Navigation** : [Version Python](GameTheory-16h-Cooperation-LLM-Python.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) | Suivant : [ChoixSocial-14 -- Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb) | Pilote : [GameTheory-16d -- Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | [jumeau Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb).",,,,,,,,a0af7912ce767b9c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,c45c57ea,code,fr,2d7b780875de2297,"using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -144493,7 +144492,7 @@ Ce carnet mesure la **coopération** entre agents dans le dilemme du prisonnier 
 
    </details>
 ",,,,,,,,9e3eccb506e425f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,ce832705,markdown,fr,5173608ebc60ec85,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,ce832705,markdown,fr,a8950aed2886e8b9,"## Pour aller plus loin
 
 | # | Référence | Couverture |
 |---|-----------|------------|
@@ -144501,15 +144500,15 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,ce83270
 | 2 | Axelrod R., Hamilton W. D. (1981) *Science* 211(4489) — *The Evolution of Cooperation* | Article fondateur, IPD biologique |
 | 3 | Nowak M., Sigmund K. (1993) *Nature* 364(6432) 56-58, DOI 10.1038/364056a0 — *A strategy of win-stay, lose-shift that outperforms tit-for-tat in the Prisoner's Dilemma game* | Generous TFT, dynamique évolutive, WSLS |
 | 4 | Imhof L. A., Fudenberg D., Nowak M. A. (2005) *PNAS* 102(31) 10797-10800, DOI 10.1073/pnas.0502589102 — *Evolutionary cycles of cooperation and defection* | Cycles de coopération, win-stay lose-shift |
-| 5 | Press W. H., Dyson F. J. (2012) *PNAS* 109(26) — *Iterated Prisoner's Dilemma contains strategies that dominate any evolutionary opponent* | Stratégies zéro-déterminant, extension de TFT |
+| 5 | Press W. H., Dyson F. J. (2012) *PNAS* 109(26) — *Iterated Prisoner's Dilemma contains strategies that dominate any evolutionary opponent* | Stratégies zéro-déterminant, extension TFT |
 | 6 | **Vallinder A., Hughes C. (2024)** — *Cultural Evolution of Cooperation among LLM Agents* | Proxy LLM, tournoi IPD, générosité des LLM |
 | 7 | **Payne J., Alloui M., Cros A. (2025)** — *Strategic Intelligence in Large Language Models* | Intelligence stratégique, populations LLM, hétérogénéité |
-| 8 | Sigmund K. (2010) *The Calculus of Selfishness* — Princeton University Press | Synthèse de théorie des jeux évolutionnaires |
+| 8 | Sigmund K. (2010) *The Calculus of Selfishness* — Princeton University Press | Synthèse théorie des jeux évolutionnaires |
 
 **Sources primaires** (gisement `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`) :
 
 - `2024 - Vallinder Hughes - Cultural Evolution of Cooperation among LLM Agents.pdf`
-- `2025 - Payne Alloui-Cros - Strategic Intelligence in Large Language Models.pdf`
+- `2025 - Payne Alloui Cros - Strategic Intelligence in Large Language Models.pdf`
 
 **Mapping acquis vers SOTA** (5 acquis du carnet, 8 références) :
 
@@ -144521,11 +144520,11 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb,ce83270
 
 **Carnets voisins.**
 
-- [GameTheory-16i — Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) : l'autre axe de la famille 16 — là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le 16i mesure ce qu'un mécanisme d'appariage promet à chaque côté.
+- [ChoixSocial-14 — Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb) : l'autre axe de la famille 16 — là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le carnet 14 (désormais dans la sous-série SocialChoice) mesure ce qu'un mécanisme d'appariage promet à chaque côté.
 - [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-CSharp.ipynb) : le voisin le plus proche, même exigence de gel pré-enregistré et de contrôle négatif, mais sur l'**incitation** plutôt que sur la coopération.
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-CSharp.ipynb) : le carnet owner, le cadre de conception de mécanismes et le théorème d'impossibilité qui borne les promesses d'incitation.
-",,,,,,,,5173608ebc60ec85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,1ab97a64,markdown,fr,69ca820044ad91d3,"# GameTheory-16h : Coopération LLM — protocole multi-seed (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025)
+",,,,,,,,a8950aed2886e8b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,1ab97a64,markdown,fr,8034efb5636db4a7,"# GameTheory-16h : Coopération LLM — protocole multi-seed (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025)
 
 **Side-car** de la sous-série `GameTheory-16` (Mécanismes & agents LLM). Ce carnet **étend** le pilote `GameTheory-16d` (Othman–Sandholm SAGT 2009, Mécanisme à paires) et la population multi-seed de `GameTheory-16e` au cas de la **coopération entre agents LLM** sur un **Dilemme du Prisonnier Itéré** (IPD, Axelrod 1984).
 
@@ -144542,8 +144541,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,1ab97a6
 
 **Mémo de gel** : [protocole 16h](../../docs/research/cooperation-llm-16h-protocole.md) — gel §0, hétérogénéités, seuils H0/H1, résultats mesurés, extension LLM.
 
-**Navigation** : [Index GameTheory](README.md) | Précédent : [GameTheory-16e -- Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | Suivant : [GameTheory-16i -- Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | Pilote : [GameTheory-16d -- Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | [jumeau Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb) · [jumeau C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb).
-",,,,,,,,69ca820044ad91d3,,,,,,,,,,,,,,,
+**Navigation** : [Index GameTheory](README.md) | Précédent : [GameTheory-16e -- Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | Suivant : [ChoixSocial-14 -- Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) | Pilote : [GameTheory-16d -- Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb) | [jumeau Rust](GameTheory-16h-Cooperation-LLM-Rust.ipynb) · [jumeau C#](GameTheory-16h-Cooperation-LLM-CSharp.ipynb).",,,,,,,,8034efb5636db4a7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,ff6f873d,code,fr,4d65c8ac7e7042f3,"import os
 import sys
 import json
@@ -145079,7 +145077,7 @@ Ce carnet mesure la **coopération** entre agents dans le dilemme du prisonnier 
 
    </details>
 ",,,,,,,,40dd09409a2109dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,5b96cfba,markdown,fr,171927f86e76f9ef,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,5b96cfba,markdown,fr,09cc427f18280d39,"## Pour aller plus loin
 
 
 
@@ -145128,14 +145126,14 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb,5b96cfb
 4. **Proxy LLM + généreité** → Vallinder-Hughes 2024 (source primaire)
 
 5. **Hétérogénéité de population** → Payne-Alloui-Cros 2025 (source primaire)
-**Carnet suivant.** [GameTheory-16i — Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) -- l'autre axe de la famille 16 : là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le 16i mesure ce qu'un mécanisme d'appariage promet à chaque côté.
+**Carnet suivant.** [ChoixSocial-14 — Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) -- l'autre axe de la famille 16 : là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le carnet 14 (désormais dans la sous-série SocialChoice) mesure ce qu'un mécanisme d'appariage promet à chaque côté.
 
 **Carnets voisins.**
 
 - [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) -- le voisin le plus proche : même exigence de gel pré-enregistré, même discipline de contrôle négatif et de modèle nul, mais sur l'**incitation** plutôt que sur la coopération.
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : le cadre de conception de mécanismes et le théorème d'impossibilité qui borne les promesses d'incitation.
-",,,,,,,,171927f86e76f9ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,1ab97a64,markdown,fr,ad80534fc720f8e1,"# GameTheory-16h : Coopération LLM — protocole multi-seed (Rust) (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025)
+",,,,,,,,09cc427f18280d39,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,1ab97a64,markdown,fr,cb798cc6c308763f,"# GameTheory-16h : Coopération LLM — protocole multi-seed (Rust) (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025)
 
 **Jumeau Rust** du [carnet Python](GameTheory-16h-Cooperation-LLM-Python.ipynb) de la sous-série `GameTheory-16` (Mécanismes & agents LLM) — portage `std` (kernel `rust`/evcxr, aucun crate) : les 9 sorties numériques sont octet-identiques au jumeau Python. Ce carnet **étend** le pilote `GameTheory-16d` (Othman–Sandholm SAGT 2009, Mécanisme à paires) et la population multi-seed de `GameTheory-16e` au cas de la **coopération entre agents LLM** sur un **Dilemme du Prisonnier Itéré** (IPD, Axelrod 1984).
 
@@ -145152,8 +145150,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,1ab97a64,
 
 **Mémo de gel** : [protocole 16h](../../docs/research/cooperation-llm-16h-protocole.md) — gel §0, hétérogénéités, seuils H0/H1, résultats mesurés, extension LLM.
 
-**Navigation** : [Index GameTheory](README.md) | Précédent : [GameTheory-16e -- Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | Suivant : [GameTheory-16i -- Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | Pilote : [GameTheory-16d -- Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb).
-",,,,,,,,ad80534fc720f8e1,,,,,,,,,,,,,,,
+**Navigation** : [Index GameTheory](README.md) | Précédent : [GameTheory-16e -- Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) | Suivant : [ChoixSocial-14 -- Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) | Pilote : [GameTheory-16d -- Joueurs LLM hétérogènes](GameTheory-16d-LLM-Players-Othman-Sandholm-Python.ipynb).",,,,,,,,cb798cc6c308763f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,ff6f873d,code,fr,3722457c7dbd7ef7,"// =====================================================================
 // §0 — gel du protocole (Vallinder–Hughes 2024, Payne–Alloui–Cros 2025)
 // =====================================================================
@@ -146622,7 +146619,7 @@ Ce carnet mesure la **coopération** entre agents dans le dilemme du prisonnier 
 
    </details>
 ",,,,,,,,966154718175c037,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,5b96cfba,markdown,fr,171927f86e76f9ef,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,5b96cfba,markdown,fr,8accc53ade247335,"## Pour aller plus loin
 
 
 
@@ -146654,7 +146651,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,5b96cfba,
 
 - `2024 - Vallinder Hughes - Cultural Evolution of Cooperation among LLM Agents.pdf`
 
-- `2025 - Payne Alloui-Cros - Strategic Intelligence in Large Language Models.pdf`
+- `2025 - Payne Alloui Cros - Strategic Intelligence in Large Language Models.pdf`
 
 
 
@@ -146671,16 +146668,16 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb,5b96cfba,
 4. **Proxy LLM + généreité** → Vallinder-Hughes 2024 (source primaire)
 
 5. **Hétérogénéité de population** → Payne-Alloui-Cros 2025 (source primaire)
-**Carnet suivant.** [GameTheory-16i — Appariage stable (Gale-Shapley)](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) -- l'autre axe de la famille 16 : là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le 16i mesure ce qu'un mécanisme d'appariage promet à chaque côté.
+**Carnet suivant.** [ChoixSocial-14 — Manipulation de l'appariement stable](SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) -- l'autre axe de la famille 16 : là où ce carnet mesure la **coopération** entre agents sous protocole multi-seed, le carnet 14 (désormais dans la sous-série SocialChoice) mesure ce qu'un mécanisme d'appariage promet à chaque côté.
 
 **Carnets voisins.**
 
 - [GameTheory-16e — Populations Othman-Sandholm](GameTheory-16e-Populations-Othman-Sandholm-Python.ipynb) -- le voisin le plus proche : même exigence de gel pré-enregistré, même discipline de contrôle négatif et de modèle nul, mais sur l'**incitation** plutôt que sur la coopération.
 - [GameTheory-16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) -- le carnet owner : le cadre de conception de mécanismes et le théorème d'impossibilité qui borne les promesses d'incitation.
-",,,,,,,,171927f86e76f9ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,36dd129d,markdown,fr,1588aaf74cdad174,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
+",,,,,,,,8accc53ade247335,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,36dd129d,markdown,fr,3b6c4ab6b0986c36,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
 
-**GameTheory-16i** (*matching*) approfondit le [carnet 16](GameTheory-16-MechanismDesign-CSharp.ipynb), qui introduit l’algorithme, la stabilité et l’avantage du côté proposant.
+**ChoixSocial-14** (*matching*) approfondit le [carnet 16](../GameTheory-16-MechanismDesign-CSharp.ipynb), qui introduit l’algorithme, la stabilité et l’avantage du côté proposant.
 
 Gale et Shapley (1962) ont posé l’algorithme d’acceptation différée. Ce carnet exécute la procédure, vérifie indépendamment la stabilité et mesure les déclarations sur deux instances 3×3. Il distingue le théorème d’optimalité du côté proposant des résultats d’énumération propres aux exemples. Gibbard–Satterthwaite porte sur le choix social et n’est pas directement le théorème de manipulation de ce modèle.
 
@@ -146690,8 +146687,8 @@ Gale et Shapley (1962) ont posé l’algorithme d’acceptation différée. Ce c
 
 **Durée estimée** : 45 minutes.
 
-**Navigation** : [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-CSharp.ipynb) | [jumeau Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb).
-",,,,,,,,1588aaf74cdad174,,,,,,,,,,,,,,,
+**Navigation** : [Version Python](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) | [Index SocialChoice](README.md) | [Index GameTheory](../README.md) | Précédent : [GameTheory-16h — Coopération LLM](../GameTheory-16h-Cooperation-LLM-CSharp.ipynb) | Base : [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-CSharp.ipynb) | [jumeau Rust](ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb).
+",,,,,,,,3b6c4ab6b0986c36,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,8ff9ff36,code,fr,ef1367bdfb9ba43f,"#nullable enable
 using System;
 using System.Collections.Generic;
@@ -147354,7 +147351,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,41b7833d,markdown,fr,39202f8f5907ad0f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb,41b7833d,markdown,fr,dd8bff3f911e89af,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 
@@ -147392,11 +147389,11 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariemen
 
 - **Gale & Shapley (1962)**, [*College Admissions and the Stability of Marriage*](https://doi.org/10.2307/2312726), référence fondatrice de l’acceptation différée.
 - **NRMP**, [*How the Matching Algorithm Works*](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/) ; variante résidents-proposants utilisée depuis 1998, institution créée en 1952.
-- [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb), [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-CSharp.ipynb), [GameTheory-16h](GameTheory-16h-Cooperation-LLM-CSharp.ipynb), [GameTheory-16j](GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb).
-",,,,,,,,39202f8f5907ad0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,36dd129d,markdown,fr,9d26f957995d3ecc,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
+- [Version Python](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb), [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-CSharp.ipynb), [GameTheory-16h](../GameTheory-16h-Cooperation-LLM-CSharp.ipynb), [GameTheory-16j](../GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb).
+",,,,,,,,dd8bff3f911e89af,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,36dd129d,markdown,fr,44539cd2487b9fdc,"# Appariage stable — qui peut tricher dans Gale–Shapley ?
 
-**GameTheory-16i** (sous-famille *matching*) — **approfondissement** du [carnet 16](GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
+**ChoixSocial-14** (sous-famille *matching*) — **approfondissement** du [carnet 16](../GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
 
 L'**appariage stable** (*mariage stable*) de **Gale et Shapley (1962)** a valu à **Lloyd Shapley le prix Nobel d'économie 2012**. Le carnet 16 en pose les bases ; ici on pousse la **facette d'incitation** — la question que le §6 ne fait qu'évoquer à travers le théorème de **Gibbard–Satterthwaite** :
 
@@ -147410,8 +147407,7 @@ Ce carnet implémente l’algorithme, rappelle l’existence et l’optimalité 
 
 **Durée estimée** : 45 minutes.
 
-**Navigation** : [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb) | [jumeau Rust](GameTheory-16i-Appariage-Stable-Gale-Shapley-Rust.ipynb).
-",,,,,,,,9d26f957995d3ecc,,,,,,,,,,,,,,,
+**Navigation** : [Version C#](ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb) | [Index SocialChoice](README.md) | [Index GameTheory](../README.md) | Précédent : [GameTheory-16h — Coopération LLM](../GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-Python.ipynb) | [jumeau Rust](ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb).",,,,,,,,44539cd2487b9fdc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,8ff9ff36,code,fr,87eb9cf7eecaa343,"import random
 from itertools import permutations
 
@@ -147782,7 +147778,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,41b7833d,markdown,fr,27973419a11627ed,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb,41b7833d,markdown,fr,5c7942909e8d51b1,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 
@@ -147820,11 +147816,11 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariemen
 
 - **Gale & Shapley (1962)**, [*College Admissions and the Stability of Marriage*](https://doi.org/10.2307/2312726), référence fondatrice de l’acceptation différée.
 - **NRMP**, [*How the Matching Algorithm Works*](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/) ; variante résidents-proposants utilisée depuis 1998, institution créée en 1952.
-- [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb), [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb), [GameTheory-16h](GameTheory-16h-Cooperation-LLM-Python.ipynb), [GameTheory-16j](GameTheory-16j-Screening-Loyer-Information-Python.ipynb).
-",,,,,,,,27973419a11627ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,345f30f3,markdown,fr,95d1f7f7cdfd2493,"# Appariage stable (Rust) — qui peut tricher dans Gale–Shapley ?
+- [Version C#](ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb), [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-Python.ipynb), [GameTheory-16h](../GameTheory-16h-Cooperation-LLM-Python.ipynb), [GameTheory-16j](../GameTheory-16j-Screening-Loyer-Information-Python.ipynb).
+",,,,,,,,5c7942909e8d51b1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,345f30f3,markdown,fr,c38b612576ce49dd,"# Appariage stable (Rust) — qui peut tricher dans Gale–Shapley ?
 
-**GameTheory-16i** (sous-famille *matching*) — **approfondissement** du [carnet 16](GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
+**ChoixSocial-14** (sous-famille *matching*) — **approfondissement** du [carnet 16](../GameTheory-16-MechanismDesign-Python.ipynb) §5, qui y introduit déjà l'algorithme, la stabilité et l'avantage du côté proposeur.
 
 L'**appariage stable** (*mariage stable*) de **Gale et Shapley (1962)** a valu à **Lloyd Shapley le prix Nobel d'économie 2012**. Le carnet 16 en pose les bases ; ici on pousse la **facette d'incitation** — la question que le §6 ne fait qu'évoquer à travers le théorème de **Gibbard–Satterthwaite** :
 
@@ -147838,8 +147834,8 @@ Ce carnet implémente l’algorithme, rappelle l’existence et l’optimalité 
 
 **Durée estimée** : 45 minutes.
 
-**Navigation** : [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb) | [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb) | [Index GameTheory](README.md) | Précédent : [GameTheory-16h — Coopération LLM](GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb).
-",,,,,,,,95d1f7f7cdfd2493,,,,,,,,,,,,,,,
+**Navigation** : [Version Python](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) | [Version C#](ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb) | [Index SocialChoice](README.md) | [Index GameTheory](../README.md) | Précédent : [GameTheory-16h — Coopération LLM](../GameTheory-16h-Cooperation-LLM-Python.ipynb) | Base : [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-Python.ipynb).
+",,,,,,,,c38b612576ce49dd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,9a3c14f4,code,fr,1580556ce68a5160,"type Pair = (&'static str, &'static str);
 type Prefs = Vec<(&'static str, Vec<&'static str>)>;
 type Matching = Vec<(&'static str, &'static str)>;
@@ -149639,7 +149635,7 @@ Le NRMP existe depuis 1952 ; la variante où les résidents proposent est utilis
 
 **Exercices à compléter** : [implémenter l’acceptation différée](#exercice-1), [vérifier une paire bloquante](#exercice-2), [chercher une déclaration gagnante](#exercice-3). Les réponses restent des stubs. Dans le jumeau C#, des fixtures contrôlent leurs résultats et distinguent un stub d’un `null` légitime.
 ",,,,,,,,0f9de4f088b0c79a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,6fe9d336,markdown,fr,51c3cdf495e41ae4,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariement-Stable-Rust.ipynb,6fe9d336,markdown,fr,69b46ac3be144c8d,"## Vérifiez votre compréhension
 
 1. L’instance A porte deux appariages stables. L’algorithme de Gale–Shapley est-il non déterministe ?
 2. L’énumération de C ne trouve aucun homme qui gagne en mentant. Est-ce le théorème général ?
@@ -149660,8 +149656,8 @@ MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-14-Manipulation-Appariemen
 
 - **Gale & Shapley (1962)**, [*College Admissions and the Stability of Marriage*](https://doi.org/10.2307/2312726), référence fondatrice de l’acceptation différée.
 - **NRMP**, [*How the Matching Algorithm Works*](https://www.nrmp.org/intro-to-the-match/how-matching-algorithm-works/) ; variante résidents-proposants utilisée depuis 1998, institution créée en 1952.
-- [Version Python](GameTheory-16i-Appariage-Stable-Gale-Shapley-Python.ipynb), [Version C#](GameTheory-16i-Appariage-Stable-Gale-Shapley-CSharp.ipynb), [carnet 16 — Mécanismes](GameTheory-16-MechanismDesign-Python.ipynb), [GameTheory-16h](GameTheory-16h-Cooperation-LLM-Python.ipynb), [GameTheory-16j](GameTheory-16j-Screening-Loyer-Information-Python.ipynb).
-",,,,,,,,51c3cdf495e41ae4,,,,,,,,,,,,,,,
+- [Version Python](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb), [Version C#](ChoixSocial-14-Manipulation-Appariement-Stable-CSharp.ipynb), [carnet 16 — Mécanismes](../GameTheory-16-MechanismDesign-Python.ipynb), [GameTheory-16h](../GameTheory-16h-Cooperation-LLM-Python.ipynb), [GameTheory-16j](../GameTheory-16j-Screening-Loyer-Information-Python.ipynb).
+",,,,,,,,69b46ac3be144c8d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16j-Screening-Loyer-Information-CSharp.ipynb,d0b57ac9,markdown,fr,b1b375b2a6b559e6,"# GameTheory 16j — Screening et loyer d'information
 
 **Objectifs** : calculer les contrats, vérifier l’auto-sélection et décomposer le coût du screening.
@@ -203241,3 +203237,420 @@ Ce que la section précédente compte comme « cité, non re-mesuré » a une co
 **Sur la preuve.** Le module termine par seize `#print axioms` : dix déclarations ne dépendent d'aucun axiome — les quatre théorèmes de coopération, `payorLemma`, `Prov.box`, `Prov.prod`, `payor_cooperation`, `payor_self_cooperation` et `Der.sound` — et six dépendent de `propext` seul : le témoin `payor_mutual_needs_opponent`, les deux propriétés GL du cadre témoin (`twoWorldFrame_trans`, `twoWorldFrame_converse_wf`) et les trois contre-modèles `payor_bare_form_not_valid`, `payor_hypothesis_not_derivable`, `der_fal_not`.
 
 Ce que le carnet mesure (`sat`, `assert`, modèles à deux mondes) et ce que le module prouve ne sont pas la même chose : le premier est un calcul borné, reproductible ici ; le second une preuve close, valable sur tout cadre. Les deux se lisent ensemble — la section 3 pour l'instrument, ce module pour l'énoncé.",,,,,,,,4155f981323bd2d0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,83242b4a,markdown,fr,ee2c0c7bb9677685,"# Appariement — calibrer l'acceptation différée sur Parcoursup
+
+**ChoixSocial-13** (acceptation différée **avec quotas** : l'extension à plusieurs places par formation de l'algorithme 1-à-1 de [ChoixSocial-14 — Manipulation de l'appariement stable](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb) et de [ChoixSocial-02 — mariage stable](ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb)).
+
+Tous les carnets d'appariement stable de la série font tourner l'acceptation différée sur des
+**préférences synthétiques fixes** (3×3, 4×4). Ce carnet change d'échelle et de nature : il
+**calibre** une instance synthétique sur les **données agrégées réelles** de Parcoursup
+(2025, data.gouv.fr, Licence Ouverte), la fait tourner à l'échelle d'une filière d'une académie,
+et **confronte** le taux d'admission simulé au taux observé.
+
+La question de fond tient dans une phrase : *Parcoursup ne demande pas aux candidats de classer
+leurs vœux — que coûte-t-il de leur imposer des listes ordonnées pour y faire tourner
+Gale–Shapley ?*
+
+> **Ce qui est réel, ce qui est simulé.** Les **capacités**, la **demande** (vœux) et les
+> **admis** de chaque formation sont **réels** (données ESR). Les **listes de préférences
+> individuelles** ne le sont **pas** : les données agrégées n'en contiennent aucune, et on les
+> **synthétise** en les calibrant sur la distribution réelle de la demande. C'est déclaré ici
+> et dans les figures. Toute affirmation sur la *procédure* Parcoursup s'appuie sur la
+> méthodologie officielle, archivée et lue (cf. § Références).",,,,,,,,ee2c0c7bb9677685,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,030fe442,markdown,fr,0f666eb1ab6af25f,**Navigation** : [<< ChoixSocial-02 — mariage stable](ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb) | [Index de la série](README.md) | [Comités et quotas (07)](ChoixSocial-07-Committees-Core-Python.ipynb),,,,,,,,0f666eb1ab6af25f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,ec49aade,code,fr,4e27535329f30818,"import random
+# Imports du carnet : graine fixee pour la reproductibilite, mesure du temps,
+# cache CSV temporaire et lecture de l'API data.gouv.fr.
+import time
+import os
+import io
+import tempfile
+
+import numpy as np
+import pandas as pd
+import requests
+
+random.seed(42)
+print(""Imports OK. Instance cible : académie + filière, bornée à 1000 étudiants synthétiques."")",,,,,,,,4e27535329f30818,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,8e057a38,markdown,fr,7df4b3f0bfcab264,"## 1. Les données Parcoursup : ce qu'elles contiennent — et ce qu'elles ne contiennent pas
+
+Le jeu de données *Parcoursup 2025* (Ministère de l'Enseignement supérieur et de la Recherche,
+extrait le 07/10/2025) décrit, **pour chaque formation** proposée hors apprentissage :
+
+- la **capacité d'accueil** (`capa_fin`) ;
+- le **nombre de vœux** reçus (`voe_tot`), en phase principale et complémentaire ;
+- le nombre de candidats **classés** par l'établissement (`nb_cla_PP`) ;
+- le nombre de **propositions** d'admission émises (`Prop_tot`) ;
+- le nombre d'**admis** (`Acc_tot`) et leur composition (série, mention, bourse, origine).
+
+Il couvre **1 015 200 candidats** sur **14 252 formations**. Ce sont des
+**agrégats** : on voit la demande et la satisfaction *par formation*, jamais l'individu. La
+méthodologie annonce 115 variables ; l'export CSV lu ci-dessous en porte 118. L'écart n'y est
+pas expliqué, et il est sans effet ici : le carnet ne lit que des colonnes nommées explicitement.
+
+Deux faits structurels, lus dans la méthodologie officielle, posent le contraste avec
+Gale–Shapley :
+
+1. **« Un candidat peut faire jusqu'à 10 vœux *non hiérarchisés* en phase principale. »**
+   Le candidat n'ordonne pas ses vœux — il les *pose*. Il n'y a donc **pas de liste de
+   préférence ordonnée du côté des candidats**, qui est pourtant l'ingrédient de base de
+   l'acceptation différée.
+2. **Le classement est fait par l'établissement** (« candidats classés par l'établissement »),
+   en **trois groupes d'appel** : c'est l'offre, pas la demande, qui hiérarchise.
+
+Tout ce que les agrégats permettent, c'est de **calibrer** une simulation réaliste : nombre de
+formations, distribution des capacités et de la demande, tension par filière, quotas. Ils ne
+livrent **aucune** liste de préférences individuelle — c'est précisément ce que l'on va
+synthétiser au § 3.",,,,,,,,7df4b3f0bfcab264,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,dee22652,code,fr,70bfe7e24bbfad41,"# Téléchargement du jeu de données canonique (data.gouv.fr, Licence Ouverte).
+# Mise en cache dans le répertoire temporaire : le dépôt ne porte pas le CSV de 13 Mo,
+# et une re-exécution recharge le cache au lieu de re-télécharger.
+CACHE = os.path.join(tempfile.gettempdir(), ""parcoursup_fr-esr-2025.csv"")
+URL = (""https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/""
+       ""datasets/fr-esr-parcoursup/exports/csv?use_labels=true"")
+
+if os.path.exists(CACHE):
+    df = pd.read_csv(CACHE, sep="";"", low_memory=False)
+    source = ""cache locale (re-exécution)""
+else:
+    r = requests.get(URL, timeout=120)
+    r.raise_for_status()
+    with open(CACHE, ""wb"") as f:
+        f.write(r.content)
+    df = pd.read_csv(io.BytesIO(r.content), sep="";"", low_memory=False)
+    source = ""téléchargement data.gouv.fr""
+
+print(""Source :"", source)
+print(""Formations (lignes) :"", df.shape[0])
+print(""Variables (colonnes) :"", df.shape[1])",,,,,,,,70bfe7e24bbfad41,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,11c4aeb7,code,fr,db6b89b5c2c2966a,"capa = ""Capacité de l’établissement par formation""
+voe  = ""Effectif total des candidats pour une formation""
+acc  = ""Effectif total des candidats ayant accepté la proposition de l’établissement (admis)""
+for c in (capa, voe, acc):
+    df[c] = pd.to_numeric(df[c], errors=""coerce"")
+
+# Tranche calibrée : académie de Toulouse, filière « Droit » (21 formations, très tensionnée).
+tranche = df[(df[""Académie de l’établissement""] == ""Toulouse"") &
+             (df[""Filière de formation détaillée bis""] == ""Droit"")].copy()
+tranche = tranche.rename(columns={
+    ""Établissement"": ""etab"", ""Filière de formation"": ""formation"",
+    capa: ""capacite"", voe: ""voeux"", acc: ""admis""})
+tranche = tranche[[""etab"", ""formation"", ""capacite"", ""voeux"", ""admis""]]
+
+n_form   = len(tranche)
+cap_tot  = int(tranche[""capacite""].sum())
+voe_tot  = int(tranche[""voeux""].sum())
+adm_tot  = int(tranche[""admis""].sum())
+taux_obs = 100.0 * adm_tot / voe_tot
+print(""Formations :"", n_form)
+print(""Capacité totale :"", cap_tot, "" |  Vœux totaux :"", voe_tot, "" |  Admis observés :"", adm_tot)
+print(""Taux d'admission OBSERVÉ : %.2f %%  (c'est la cible de calibrage)"" % taux_obs)
+
+# Repère de calibrage : effectifs de la tranche à l'extraction du 07/10/2025 (formations,
+# capacité totale, vœux totaux, admis observés). Une dérive du jeu de données amont est
+# signalée ici, sans interrompre le carnet.
+REPERE_TRANCHE = (21, 2220, 25785, 2222)
+print(""Repère de calibrage (extraction du 07/10/2025) :"",
+      ""conforme"" if (n_form, cap_tot, voe_tot, adm_tot) == REPERE_TRANCHE
+      else ""DÉRIVE — les chiffres cités dans la prose ne correspondent plus au jeu de données"")
+display = tranche[[""formation"", ""capacite"", ""voeux"", ""admis""]]
+display",,,,,,,,db6b89b5c2c2966a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,74338fc6,markdown,fr,e088ea86c1630e41,"## 2. Parcoursup ≠ Gale–Shapley : ce que cela change
+
+| | **Gale–Shapley** (16i) | **Parcoursup** (procédure réelle) |
+|---|---|---|
+| Préférences candidats | listes **ordonnées** (du plus au moins aimé) | **10 vœux non hiérarchisés** |
+| Qui classe | les deux côtés, d'après leurs listes | **l'établissement** (classement), 3 groupes d'appel |
+| Algorithme | *deferred acceptance*, déterministe | propositions **étalées sur les dates de la campagne** (PP puis PC) |
+| Garantie | appariage **stable**, sans paire bloquante | **aucune** garantie de stabilité au sens de Gale–Shapley |
+| Stratégie | sans-triche pour le côté proposeur | non caractérisée ainsi |
+
+L'acceptation différée **exige** des listes ordonnées des deux côtés. Parcoursup n'en a pas
+d'un côté (candidat) : il y a des *vœux posés*, pas un *classement*. Si l'on veut faire tourner
+Gale–Shapley sur une situation de type Parcoursup, on doit **inventer** des listes ordonnées là
+où la réalité n'en a pas. Le carnet mesure **ce que cette invention change** :
+
+- le **taux d'admission** global — piloté par le ratio *capacité / demande*, donc robuste à
+  l'algorithme ;
+- la **répartition par formation** — c'est là que l'absence de listes réelles se fait
+  sentir.
+
+La sortie lit aussi un compteur de paires bloquantes ; il n'entre pas dans ces deux
+signaux — la section « Lecture » dit pourquoi.
+
+L'écart entre le simulé (listes inventées + DA) et l'observé (procédure réelle) **est le
+résultat** : il quantifie le coût de la fiction des préférences ordonnées.",,,,,,,,e088ea86c1630e41,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,da67b037,markdown,fr,0c77239a81bce03a,"## 3. Calibrer une instance synthétique sur les agrégats
+
+On construit une instance **bornée** (1 000 étudiants, pour rester lisible) qui **préserve les
+proportions réelles** de la tranche Toulouse/Droit :
+
+- **Formations** : les 21 formations réelles de la tranche (identité réelle) ;
+- **Capacités** : les capacités réelles, **ramenées à l'échelle** de l'instance de façon à
+  conserver le ratio *capacité / demande* observé (c'est ce ratio qui fixe le taux
+  d'admission) ;
+- **Popularité** : la distribution réelle des vœux par formation (une formation plus demandée
+  l'est par plus d'étudiants) ;
+- **Préférences individuelles** : **synthétiques** — chaque étudiant se voit affecter une liste
+  ordonnée de **au plus 10 formations** (l'écho des 10 vœux Parcoursup), tirée de la
+  popularité réelle modulée par du bruit individuel. **C'est la seule part simulée.**
+- **Classement des étudiants** par formation : un *mérite* latent aléatoire, proxy du
+  classement que l'établissement opère (les données n'exposent pas les rangs individuels).
+
+Tout est seedé (`42`) : l'instance est **reproductible**.",,,,,,,,0c77239a81bce03a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,a28aae57,code,fr,3ca2a08ea8d28871,"N_ETUDIANTS = 1000                 # échelle bornée de l'instance synthétique
+MAX_VOEUX   = 10                    # borne Parcoursup : 10 vœux par candidat
+rng = random.Random(42)
+
+programmes = tranche[""formation""].tolist()
+M = len(programmes)
+
+# (a) capacités réelles ramenées à l'échelle  (ratio capacité/demande conservé)
+ratio = N_ETUDIANTS / voe_tot
+capacites = np.maximum(1, np.round(tranche[""capacite""].values * ratio)).astype(int)
+
+# (b) popularité réelle de chaque formation  (répartition des vœux)
+pop = tranche[""voeux""].values.astype(float)
+pop = pop / pop.sum()
+
+def synthetiser_preferences(n, m, popularite, seed, sharp=1.0):
+    """"""n listes ORDONNÉES de préférences (synthétiques) sur m formations.
+
+    Chaque étudiant est attiré par chaque formation selon popularite × bruit log-normal,
+    puis classe les formations par attraction décroissante et ne garde que ses
+    `MAX_VOEUX` premières. `sharp>1` concentre les préférences (plus de tension).
+    """"""
+    g = random.Random(seed)
+    w = popularite ** sharp
+    w = w / w.sum()
+    prefs = []
+    for _ in range(n):
+        attraction = [w[i] * g.lognormvariate(0.0, 0.6) for i in range(m)]
+        ordre = sorted(range(m), key=lambda i: -attraction[i])
+        prefs.append(ordre[:MAX_VOEUX])
+    return prefs
+
+# (c) les 1000 étudiants et leurs listes ordonnées (la part SYNTHÉTIQUE)
+etudiants = list(range(N_ETUDIANTS))
+E_prefs = synthetiser_preferences(N_ETUDIANTS, M, pop, seed=42)
+
+# (d) classement des étudiants par formation (proxy du classement établissement)
+merit = {e: rng.random() for e in etudiants}
+P_prefs = {m: [] for m in range(M)}
+for e, pref in enumerate(E_prefs):
+    for m in pref:
+        P_prefs[m].append(e)
+for m in range(M):
+    P_prefs[m].sort(key=lambda e: -merit[e])
+
+cap_tot_synthese = int(capacites.sum())
+print(""Formations :"", M, "" |  Étudiants synthétiques :"", N_ETUDIANTS)
+print(""Capacités totales synthétiques :"", cap_tot_synthese,
+      ""  (ratio capacité/demande :"",
+      ""%.1f%%"" % (100.0 * cap_tot_synthese / N_ETUDIANTS), "")"")
+print(""Cible observée à reproduire : %.2f%% d'admis"" % taux_obs)
+print(""Exemple de liste d'un étudiant (indices de formations, 10 max) :"", E_prefs[0])",,,,,,,,3ca2a08ea8d28871,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,1e6d474d,markdown,fr,b1708d962e2cbef3,"## 4. Tourner l'acceptation différée à cette échelle
+
+L'algorithme de 16i est un appariage **1-à-1** (une femme, un homme). Ici chaque formation
+admet **plusieurs** étudiants : on utilise l'acceptation différée **avec quotas** —
+l'extension many-to-one naturelle. Une formation au-dessus de son quota garde ses candidats
+les mieux classés (d'après `P_prefs`) et renvoie le pire ; tout le reste est
+identique à 16i (un candidat libre propose, avance dans sa liste s'il est éconduit).",,,,,,,,b1708d962e2cbef3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,d2c423f8,code,fr,1c86ecb459ab566d,"def deferred_acceptance_quotas(proposers, prop_prefs, respondents, resp_prefs, capacites):
+    """"""Acceptation différée avec QUOTAS (many-to-one).
+
+    `capacites[r]` : nombre de proposeurs que le respondent `r` peut tenir.
+    Retourne `(appariage, tours)` : appariage proposeur->respondent, et le nombre
+    de tours de la boucle (proxy du temps de convergence).
+    """"""
+    rank = {r: {p: k for k, p in enumerate(resp_prefs[r])} for r in respondents}
+    # Rang de chaque proposeur dans la preference de chaque respondent :
+    # la comparaison 'pire' de la boucle s'appuie sur ces indices.
+    libres = list(proposers)
+    suivant = {p: 0 for p in proposers}
+    appariage = {}
+    occupant = {r: [] for r in respondents}
+    tours = 0
+    while libres:
+        tours += 1
+        p = libres.pop()
+        while suivant[p] < len(prop_prefs[p]):
+            r = prop_prefs[p][suivant[p]]
+            suivant[p] += 1
+            if len(occupant[r]) < capacites[r]:
+                occupant[r].append(p); appariage[p] = r; break
+            pire = max(occupant[r], key=lambda q: rank[r][q])
+            if rank[r][p] < rank[r][pire]:
+                occupant[r].remove(pire); occupant[r].append(p)
+                del appariage[pire]; appariage[p] = r; libres.append(pire); break
+    return appariage, tours
+
+t0 = time.perf_counter()
+appariage, tours = deferred_acceptance_quotas(
+    etudiants, {e: E_prefs[e] for e in etudiants},
+    range(M), P_prefs, capacites.tolist())
+temps = time.perf_counter() - t0
+
+n_admis = len(appariage)
+taux_sim = 100.0 * n_admis / N_ETUDIANTS
+print(""Tours de la boucle :"", tours)
+print(""Temps d'exécution : %.3f s"" % temps)
+print(""Étudiants admis :"", n_admis, ""/"", N_ETUDIANTS)
+print(""Taux d'admission SIMULÉ : %.2f %%"" % taux_sim)
+print(""Taux d'admission OBSERVÉ : %.2f %%"" % taux_obs)",,,,,,,,1c86ecb459ab566d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,3c3cc136,markdown,fr,d5c9a3af890730eb,"## 5. Confronter le simulé à l'observé
+
+On compare deux grandeurs : le **taux global** (simulé vs observé) et le **remplissage par
+formation** (le simulé sature-t-il les quotas là où l'observé aussi ?). On adjoint un
+**auto-test**, qui ne mesure aucun écart au réel : le compteur de paires bloquantes doit
+valoir zéro (la « Lecture » en donne la raison).",,,,,,,,d5c9a3af890730eb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,85b19179,code,fr,c0a393e7fad757c7,"# (a) taux global : simulé vs observé
+print(""=== Taux d'admission global ==="")
+print(""  SIMULÉ  (DA, préférences synthétiques) : %.2f %%"" % taux_sim)
+print(""  OBSERVÉ (Parcoursup 2025, Toulouse/Droit) : %.2f %%"" % taux_obs)
+print(""  écart : %+.2f points"" % (taux_sim - taux_obs))
+
+# (b) remplissage par formation  (simulé)  vs  remplissage observé
+fill_sim = {}
+for e, m in appariage.items():
+    fill_sim[m] = fill_sim.get(m, 0) + 1
+tab = pd.DataFrame({
+    ""etab"": tranche[""etab""].values,
+    ""formation"": programmes,
+    ""capacite_synthese"": capacites,
+    ""admis_simules"": [fill_sim.get(m, 0) for m in range(M)],
+    ""voeux_reels"": tranche[""voeux""].values,
+    ""admis_observes"": tranche[""admis""].values,
+}).sort_values(""voeux_reels"", ascending=False)
+print(""\n=== Remplissage par formation (top 8 par demande réelle) ==="")
+print(tab.head(8).to_string(index=False))
+
+# (c) stabilité : une paire bloquante ? (un étudiant + une formation qui se préféreraient
+#     mutuellement à leur situation actuelle)
+def paires_bloquantes(appariage, prop_prefs, resp_prefs, capacites):
+    rank = {r: {p: k for k, p in enumerate(resp_prefs[r])} for r in resp_prefs}
+    occ = {r: [] for r in resp_prefs}
+    for p, r in appariage.items():
+        occ[r].append(p)
+    nb = 0
+    for p, pref in prop_prefs.items():
+        r_act = appariage.get(p)
+        for r in pref:
+            if r == r_act:
+                break  # p ne préfère personne au-dessus de sa situation actuelle
+            plein = len(occ[r]) >= capacites[r]
+            if not plein:
+                nb += 1; break
+            pire = max(occ[r], key=lambda q: rank[r][q])
+            if rank[r][p] < rank[r][pire]:
+                nb += 1; break
+    return nb
+print(""\n=== Stabilité de la sortie du simulateur ==="")
+print(""Paires bloquantes :"", paires_bloquantes(appariage, {e: E_prefs[e] for e in etudiants},
+                                              P_prefs, capacites.tolist()))",,,,,,,,c0a393e7fad757c7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,916374ee,markdown,fr,1a2a01e10cf60070,"### Lecture — l'écart est le résultat, pas un défaut
+
+Le **taux global** simulé colle à l'observé : c'est attendu, car il est piloté par le ratio
+*capacité / demande* que l'on a **calibré** sur les agrégats réels. L'acceptation différée
+remplit les quotas ; le ratio fixe le nombre total d'admis, indépendamment de l'algorithme.
+
+Là où la fiction des préférences ordonnées se fait sentir, c'est ailleurs :
+
+- la **répartition par formation** — le simulateur attribue les places d'après les listes
+  inventées, pas d'après le classement réel de l'établissement ; les formations très
+  tensionnées ne se remplissent pas forcément au même endroit.
+
+Le contrôle « **zéro paire bloquante** » ne mesure rien de cet écart : c'est un **auto-test de
+l'implémentation**. L'acceptation différée rend **par construction** un appariement stable pour
+les préférences qu'on lui donne ; le compteur vaut donc zéro pour *toute* instance, et il atteste
+seulement que le simulateur fait bien ce qu'il annonce. La procédure Parcoursup, sans listes
+ordonnées du côté des candidats, **n'offre pas cette garantie** : des situations où un candidat
+et une formation se préféreraient l'un à l'autre peuvent y persister.
+
+L'écart mesuré entre le simulé et l'observé n'est donc pas un bug à corriger : c'est la
+**mesure du coût** de l'imposition d'un cadre de préférences ordonnées à un marché qui, en
+réalité, n'en a pas.",,,,,,,,1a2a01e10cf60070,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,2eeed736,markdown,fr,d62d6a4ff0417960,"## 6. Exercices
+
+Trois exercices non destructifs, sur l'instance synthétique ci-dessus. Les réponses étudiantes
+restent ouvertes ; les cellules de référence sont exécutées séparément.",,,,,,,,d62d6a4ff0417960,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,47d96de0,markdown,fr,087abebe58ba9bf3,"### Exercice 1 — La concentration des préférences
+<a id=""exercice-1""></a>
+
+Le paramètre `sharp` de `synthetiser_preferences` contrôle la concentration des préférences
+(`sharp=1` : tirage ∝ popularité réelle ; `sharp>1` : préférences plus concentrées sur les
+formations les plus demandées). Faites varier `sharp` (par ex. 0.5, 1, 2, 4) et relevez, pour
+chaque valeur, le **taux d'admission simulé** et le **nombre de paires bloquantes**.
+**Question** : la concentration des préférences change-t-elle le taux global ? Et la
+stabilité ? Justifiez à partir du rôle du ratio capacité/demande.",,,,,,,,087abebe58ba9bf3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,5aa2d930,code,fr,65572d12bbd586ea,"# Exercice 1
+# TODO etudiant : faire varier `sharp`, re-synthétiser les préférences, re-tourner
+# deferred_acceptance_quotas, et relever (taux d'admission, paires bloquantes).
+#
+# Indice : `synthetiser_preferences(N_ETUDIANTS, M, pop, seed=42, sharp=2)` puis
+# reconstruire `P_prefs` comme dans la cellule de calibrage.
+#
+resultat = None  # TODO etudiant : dictionnaire sharp -> (taux, paires_bloquantes)
+print(""Exercice 1 à compléter :"", resultat)",,,,,,,,65572d12bbd586ea,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,69e77f05,markdown,fr,0db3d08eb0c499d5,"### Exercice 2 — Un oracle de stabilité indépendant
+<a id=""exercice-2""></a>
+
+La fonction `paires_bloquantes` de la cellule ci-dessus **compte** les paires bloquantes.
+Écrivez un oracle **indépendant** qui, pour l'appariage produit, retourne **une** paire
+bloquante explicite `(étudiant, formation)` — ou `None` si l'appariage est stable — en
+réutilisant la définition : l'étudiant préfère la formation à sa situation actuelle, **et** la
+formation a un siège libre ou préfère l'étudiant à l'un de ses occupants actuels.
+**Question** : pourquoi un oracle qui *renvoie un contre-exemple* est-il plus convaincant qu'un
+compteur ?",,,,,,,,0db3d08eb0c499d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,7281068a,code,fr,1cae7c399a6b279c,"# Exercice 2
+# TODO etudiant : écrire `trouver_paire_bloquante(appariage, E_prefs, P_prefs, capacites)`
+# qui retourne (etudiant, formation) ou None.
+#
+# Indice : pour chaque étudiant p, parcourir sa liste E_prefs[p] au-dessus de sa
+# formation actuelle ; tester le siège libre puis la préférence de la formation.
+def trouver_paire_bloquante(appariage, prop_prefs, resp_prefs, capacites):
+    # TODO etudiant : compléter l'oracle indépendant
+    return None
+print(""Oracle à compléter ; il doit renvoyer None sur la sortie ci-dessus (stable)."")",,,,,,,,1cae7c399a6b279c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,63bb043e,markdown,fr,8d0d32a67712a1b8,"### Exercice 3 — Qui propose ?
+<a id=""exercice-3""></a>
+
+Dans 16i, l'appariage dépend de **qui propose** (l'avantage du côté proposeur). Rejouez
+`deferred_acceptance_quotas` en **inversant les rôles** : ce sont les **formations** qui
+proposent aux étudiants (les étudiants tiennent alors leurs quotas, ici de 1 place chacun),
+d'après `E_prefs` comme préférences des formations et `P_prefs` comme préférences des
+étudiants. **Question** : à cette échelle, l'inversion change-t-elle le **nombre** d'admis, et
+la **répartition** des places par formation ? Relier au résultat 2 de 16i.",,,,,,,,8d0d32a67712a1b8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,0bd9f014,code,fr,059d2542c93f1a1a,"# Exercice 3
+# TODO etudiant : relancer deferred_acceptance_quotas avec formations en proposeurs.
+#
+# Indice : proposers = range(M) (formations), prop_prefs = P_prefs,
+# respondents = etudiants, capacites = [1]*N_ETUDIANTS, resp_prefs = E_prefs.
+appariage_formations = None  # TODO etudiant
+print(""Exercice 3 à compléter : comparer appariage_formations à `appariage`."")",,,,,,,,059d2542c93f1a1a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-13-Acceptation-Differee-Quotas-Parcoursup-Python.ipynb,d9d6fe69,markdown,fr,a36dc2efb9125ca4,"## Conclusion
+
+En calibrant une instance synthétique sur les **agrégats réels** d'une filière Parcoursup, on
+peut faire tourner l'acceptation différée à l'échelle d'une académie et **confronter** le
+simulé à l'observé. Le taux global d'admission est **robuste** (piloté par le ratio
+capacité/demande, que l'on a calibré) ; c'est la **répartition** qui porte la trace de la
+fiction des préférences ordonnées — la marque du fait que Parcoursup, en réalité, ne demande
+aux candidats **aucun** classement de leurs vœux. La **stabilité** du résultat, elle, est
+acquise par construction : elle atteste l'implémentation, pas la fidélité au réel.
+
+**Références**
+
+- Données : *Données Parcoursup 2025*, Ministère de l'Enseignement supérieur et de la
+  Recherche — data.gouv.fr (Licence Ouverte). [Manifeste du jeu de données](https://www.data.gouv.fr/fr/datasets/voeux-et-propositions-de-formation-parcoursup-2025/)
+- **Méthodologie officielle** (source de toutes les affirmations sur la procédure ci-dessus) :
+  *Méthodologie Opendata Parcoursup 2025*, 42 p. — archivée au gisement partagé
+  `Bibliographie IA / GameTheory / Social Choice, Voting and Welfare /
+  2025 - ESR - Methodologie Opendata Parcoursup (data.gouv.fr).pdf`.
+- Compagnon : [ChoixSocial-14 — Manipulation de l'appariement stable](ChoixSocial-14-Manipulation-Appariement-Stable-Python.ipynb).
+
+*Note de reproductibilité : les capacités et la demande sont réelles ; les préférences
+individuelles sont synthétiques (seedé, reproductible). Le jeu de données est re-téléchargé à
+chaque exécution non couverte par le cache ; les effectifs peuvent donc évoluer d'une session
+à l'autre si le jeu de données amont est mis à jour. La cellule de la tranche signale tout
+écart au repère de calibrage (21 formations, 2 220 places, 25 785 vœux, 2 222 admis).*",,,,,,,,a36dc2efb9125ca4,,,,,,,,,,,,,,,
