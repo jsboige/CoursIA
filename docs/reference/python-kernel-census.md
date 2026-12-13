@@ -92,6 +92,9 @@ témoins (`docker-configurations/notebook-runner/witness/`) et l'outillage
 
 ## 2. État mesuré au 2026-12-13 (`d4e183413d`)
 
+Re-mesuré le même jour sur `27d47bb9ea` : **A = 122, B = 172, angle mort = 50, inchangés** ;
+seul le total du périmètre bouge (2 583 → 2 584, un carnet ajouté sur `main`).
+
 | Mesure | Valeur |
 |---|---|
 | carnets `*.ipynb` hors `_archive` | 2 583 |
