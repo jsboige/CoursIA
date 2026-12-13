@@ -22,13 +22,31 @@ La veille c.815 reste la base ; ce que la re-veille ajoute, ce sont les modèles
 - **IndexTTS-2.5** (0.8B, release 2026-08-10) : langues documentées CN, EN, JA, ES, AR — **pas de français** ; licence « bilibili Model Use License ». → **confirme** l'écart d'`IndexTTS-2` déjà listé.
 - **Magpie TTS Multilingual** (NVIDIA, 357M) : 12 langues dont le FR, mais **pas de clonage de voix** (5 voix prédéfinies) et licence « NVIDIA Open Model License ». → **écarté pour A0** (l'issue demande du clone) ; candidat de repli pour un rendu à voix fixe.
 
-### Porte d'entrée du banc : bloquée, condition de reprise nommée
+### Porte d'entrée du banc : ouverte (relevé 2026-12-13)
 
-Le **banc** (étape 2) n'est pas lancé : la porte disque du siège est **`no-growth`** (relevé 2026-12-12 10:31Z : D: **351,45 Gio libres / 18,86 %**, déficit 21 Gio). Le téléchargement de poids nouveaux est donc bloqué. **Condition de reprise** : porte disque ouverte (ou slot GPU dédié avec marge de croissance), puis un client par modèle (`clients/<modele>.py`), dans l'ordre de priorité `VoxCPM2` → `Qwen3-TTS-12Hz-1.7B` → `CosyVoice3-0.5B-2512` → `Zonos-v0.1-transformer` → `Ming-3.0-tts-0.5B`.
+La porte disque du siège n'est plus **`no-growth`** : relevé du 2026-12-13 sur D: **356 Gio libres / 81 % utilisé**. Le premier client du banc (`clients/voxcpm2.py`, poids 4,96 Go dans le cache HF `D:\hf-cache\huggingface`) est donc passé, et le banc A0 a été **exécuté** — voir « Banc A0 — première mesure » plus bas. La suite de l'ordre de priorité reste : `Qwen3-TTS-12Hz-1.7B` → `CosyVoice3-0.5B-2512` → `Zonos-v0.1-transformer` → `Ming-3.0-tts-0.5B`.
 
 ### Ce que la re-veille change dans la recommandation
 
 La recommandation c.815 (CosyVoice3, Qwen3-TTS 1.7B, Zonos) tient : rien n'y est réfuté. `VoxCPM2` entre **en tête de banc** (seul 48 kHz natif, Apache-2.0, 30 langues dont le FR) et `Ming-3.0-tts-0.5B` entre **comme candidat à contrôle fin** (MIT, 0.5B, FR natif, contrôle paralinguistique libre). Le reste de la shortlist est inchangé.
+
+## Banc A0 — première mesure (VoxCPM2, 2026-12-13)
+
+Mesure **exécutée** sur le siège `myia-po-2023:CoursIA-2` (RTX 3090 24 GB), via l'organe
+`bakeoff_large/banc_phase_a0.py` (client `clients/voxcpm2.py`) sur les deux extraits de
+l'issue (`extract_A_narration.txt`, `extract_B_dialogue.txt`). Rendu : `verify_prosody.py --single`
++ WER `faster-whisper-tiny`. Table complète : [`results/voxcpm2/bake_results.json`](results/voxcpm2/bake_results.json).
+
+| Modèle | Extrait | Sortie | Durée | RTF | VRAM pic | WER | Prosodie (verdict collé) |
+|---|---|---|---:|---:|---:|---:|---|
+| **VoxCPM2** | A (narration) | 48 kHz | 28,00 s | 1,685 | 6,12 GB | **35,8 %** | `WARN` — `ERRATIC` (axe `motion`), `melody_verdict=EXPRESSIVE`, `breath=STEADY`, `voice=CONSISTENT` (1 cluster) |
+| **VoxCPM2** | B (dialogue) | 48 kHz | 22,08 s | 1,522 | 5,95 GB | **21,1 %** | `WARN` — `ERRATIC` (axe `motion`) + `DRIFTING` (informationnel), `melody_verdict=EXPRESSIVE`, `breath=STEADY`, `voice=DRIFTING` (2 clusters) |
+
+- **48 kHz natifs**, sans conversion : conforme au format exigé par l'issue (seul candidat de la shortlist dans ce cas).
+- **Aucun `REJECT`** : le plancher mesure n'écarte pas VoxCPM2 ; le `WARN` porte sur l'axe `motion` (variation de hauteur), que l'instrument signale comme erratique — l'oreille tranche, comme le dit la portée de l'organe.
+- Voix de référence : même asset que les clients `cosyvoice3` et `zonos` (`_runtime/CosyVoice/asset/zero_shot_prompt.wav`, voix zh) → la comparaison porte sur la prosodie, pas sur le timbre.
+- Rendus et métriques : `G:\Mon Drive\MyIA\Projets\BibliothequesSonores\run-20261213-080000\A0-bakeoff\voxcpm2\`.
+- Contrainte mesurée : `RTF ≈ 1,5-1,7` sur 3090 (temps réel × 1,5) — un audiobook de 3 h demande ~4,5 h de rendu sur cette carte.
 
 ## Modèles déjà mesurés dans le dépôt (références — pas de nouveau banc)
 

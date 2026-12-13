@@ -424,11 +424,34 @@ REGISTRE: tuple[Entree, ...] = (
                             # d'equivalence rejoue l'instrument d'avant et d'apres
                             # sur le corpus reel (2 582 carnets) et rend les memes
                             # octets. La valeur de reference est donc conservee.
+                            #
+                            # Rebasage du 2026-12-13 (PR #31851, lane
+                            # myia-po-2027:CoursIA-2) : le MODE STRICT du canon se
+                            # branche sur l'instrument (option `--strict`, lecture
+                            # du registre d'exemptions declarees, rendu des ecarts
+                            # par serie). Le code de l'instrument change encore
+                            # (identite et empreinte), meme raison que le rebasage
+                            # du 12/12 : sans ce rebasage, la comparaison tombe
+                            # sur « reference transverse refusee » et le verdict
+                            # DISPARAIT.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- mesure sur
+                            # l'arbre aligne d'aujourd'hui (origin/main a
+                            # 9e752eac3bf), l'instrument d'AVANT (#31851 touche
+                            # le mode strict, pas la classification) et celui
+                            # d'apres rendent le MEME inventaire : 2 596 entrees,
+                            # `ambigu` = 3, et les 2 596 entrees sont
+                            # identiques octet pour octet. La valeur de reference
+                            # est donc conservee (0.0, point du 2026-12-08) :
+                            # l'ecart 0 -> 3 vient de l'ARBRE (des carnets ont ete
+                            # ajoutes ou renommes sur `main` depuis le 08/12),
+                            # pas de l'instrument -- exactement le cas documente
+                            # au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@066c3c0ed3713048964b9c03ee3db8c45c327b86"),
-                            empreinte=("b71d17c2d615012b07ee5f8e5627683430a66935"
-                                       "99082ca44f68b79177aff4bd")),
+                                        "@a647ee79d9657c68c67836b03ee0ece7dc8c1598"),
+                            empreinte=("eefe438bb25be153b74264206e086bc1c1e46d52"
+                                       "38a84ad2026117592e893ae2")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le

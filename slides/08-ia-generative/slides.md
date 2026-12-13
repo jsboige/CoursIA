@@ -158,7 +158,7 @@ class: nb-map nb-k100
 
 <div class="nb-card"><p class="nb-step">Fabriquer le corpus</p><p class="nb-what">Croiser scénarios et taxonomie, puis découper par scénario pour qu’aucun cas de test ne fuie dans l’entraînement.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/FallacyDetection/05_dataset_builder.ipynb" target="_blank" rel="noopener">05_dataset_builder</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Humour : deux questions</p><p class="nb-what">« Est-ce de l’humour ? » et « par quel mécanisme ? » ne demandent ni les mêmes étiquettes ni les mêmes données.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb" target="_blank" rel="noopener">01_humor_intro</a></p></div>
+<div class="nb-card"><p class="nb-step">Humour : deux questions</p><p class="nb-what">« Est-ce de l’humour ? » et « par quel mécanisme ? » ne demandent ni les mêmes étiquettes ni les mêmes données.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Python.ipynb" target="_blank" rel="noopener">Humor-01-humor-intro-Python</a></p></div>
 
 </div>
 
