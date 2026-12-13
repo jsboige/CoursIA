@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: fcc774206e3132c43e38177c074b61228f728bca
+csharp_sha: 485e41c3c006f362377ae2aa95b450d4afa44d25
+content_python_sha: 7a44a7cc41f3db28f6d26d7a726f142f7e38dbc9cb914ba58415cef13b992eff
+content_csharp_sha: 278215cb80ffa94b3e8778659c2126cdbbc4e405dea13a8cd8b8a80871d1c76f
+reason: 'Re-execution au canon 3.13 des deux cotes (tranche de convergence #23384)
+  ; parite semantique verifiee a la main sur les sorties : seuils 0.0000 pour sigma=1..0.001
+  des deux cotes, gain -0.065854 / +0.065854 et derivee 6.5854 au seuil, H''(0)=+0.9341/+0.1743/-0.0913
+  avec 1/1/3 changements de signe des deux cotes'
+audit_kind: measured
