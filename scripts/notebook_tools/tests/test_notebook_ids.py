@@ -113,6 +113,22 @@ def test_insert_one_space_indent_detected(tmp_path):
     assert parsed["metadata"]["coursia"]["id"] == "nb-cccccccccc"
 
 
+def test_insert_tolerates_nbformat_indent_mismatch(tmp_path):
+    # Forme mesuree sur 3D-04/3D-05 : le bloc racine `metadata` est a un espace,
+    # un `nbformat` imbrique en a deux. L'ancrage d'alors, sur `nbformat`, ne
+    # trouvait aucun `metadata` racine et la frappe echouait ("bloc metadata
+    # ... introuvable").
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}}, indent=1)
+    raw = p.read_text(encoding="utf-8").replace('\n "nbformat":', '\n  "nbformat":')
+    assert '\n  "nbformat":' in raw
+    new = notebook_ids.insert_id_into_text(raw, "nb-gggggggggg")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
+    assert parsed["nbformat"] == 4
+
+
 def test_insert_metadata_when_papermill_contains_nbformat_keys(tmp_path):
     base = tmp_path / "MyIA.AI.Notebooks" / "S"
     metadata = {
@@ -126,6 +142,22 @@ def test_insert_metadata_when_papermill_contains_nbformat_keys(tmp_path):
     parsed = json.loads(new)
     assert parsed["metadata"]["coursia"]["id"] == "nb-gggggggggg"
     assert parsed["metadata"]["papermill"] == metadata["papermill"]
+
+
+def test_insert_falls_back_when_first_key_indent_differs(tmp_path):
+    # L'ancrage sur la premiere cle du document ne trouve rien si cette cle n'a
+    # pas l'indentation du bloc `metadata` racine : le repli prend alors le
+    # candidat de plus faible indentation, celui de la racine -- jamais celui
+    # d'une cellule.
+    base = tmp_path / "MyIA.AI.Notebooks" / "S"
+    p = _mk_nb(base, "A.ipynb", {"kernelspec": {"name": "python3"}}, indent=1)
+    raw = p.read_text(encoding="utf-8").replace('\n "cells": [', '\n  "cells": [')
+    assert '\n  "cells": [' in raw and '\n "cells": [' not in raw
+    new = notebook_ids.insert_id_into_text(raw, "nb-hhhhhhhhhh")
+    assert_single_insertion(raw, new)
+    parsed = json.loads(new)
+    assert parsed["metadata"]["coursia"]["id"] == "nb-hhhhhhhhhh"
+    assert all("coursia" not in cell["metadata"] for cell in parsed["cells"])
 
 
 def test_mint_into_file_roundtrip(tmp_path):
