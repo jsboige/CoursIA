@@ -607,12 +607,23 @@ def test_planifier_tampon_seche_par_defaut(monkeypatch, capsys):
     assert "sechage : 2 marqueur(s) a poser" in sortie.err
 
 
+def _date_lointaine() -> str:
+    """Une date `--le` toujours au-dela de la garde des sept jours.
+
+    Une date ecrite en dur finit par tomber a moins de 7 jours de l'horloge reelle :
+    le 2026-12-13, `--le 2026-12-19` a ete refuse a juste titre par la garde et a
+    rendu `main` rouge (#31861). La date se calcule donc depuis maintenant.
+    """
+    return ts.plus_jours(ts.maintenant_iso(), 30)[:10]
+
+
 def test_planifier_tampon_pose_une_ligne_par_issue(monkeypatch, capsys):
     poses: list = []
     _tampon_sans_reseau(monkeypatch, poses)
-    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--le", "2026-12-19",
+    date = _date_lointaine()
+    rc = ts.main(["planifier", "7", "8", "--tampon", "--lane", SIEGE, "--le", date,
                   "--cadence", "14", "--motif", "epic lent", "--poser"])
-    ligne = f"[TAMPON] lane {SIEGE} -- prochain: 2026-12-19 ; cadence: 14 ; motif: epic lent"
+    ligne = f"[TAMPON] lane {SIEGE} -- prochain: {date} ; cadence: 14 ; motif: epic lent"
     assert rc == 0 and poses == [(7, ligne), (8, ligne)]
     assert "tampon pose (commentaire 107)" in capsys.readouterr().out
 
@@ -744,5 +755,5 @@ def test_la_pose_vit_dans_son_module_et_le_lecteur_ne_la_porte_plus(monkeypatch)
     _tampon_sans_reseau(monkeypatch, poses)
     monkeypatch.setattr(ts, "projet_cible", lambda: ("jsboige", 73))
     monkeypatch.setattr(tp, "planifier_gh", planifier)
-    assert ts.main(["planifier", "7", "--le", "2026-12-19"]) == 0
+    assert ts.main(["planifier", "7", "--le", _date_lointaine()]) == 0
     assert appels == [(ts, "jsboige", 73, [7])]
