@@ -628,7 +628,7 @@
           }
         },
         {
-          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb",
+          "path": "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
           "title": "Surface d'attaque des outils MCP — le piège de la description",
           "duration_minutes": 30,
           "kernel": "Python 3",

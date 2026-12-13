@@ -10,6 +10,7 @@ import Sudoku.NakedSets
 import Sudoku.HiddenSets
 import Sudoku.LockedCandidates
 import Sudoku.Wings
+import Sudoku.Fish
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
