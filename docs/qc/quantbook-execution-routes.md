@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-11-08
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 # Exécuter un carnet QuantBook et rapporter ses sorties
 
