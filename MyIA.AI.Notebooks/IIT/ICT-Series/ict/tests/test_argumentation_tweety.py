@@ -222,7 +222,7 @@ def test_mutant_all_out_is_caught_by_labelling_parity():
 
 
 def test_event_trajectory_states_match_tweety_induced_afs():
-    """Chaque retrait/réintroduction conserve la parité sur le sous-AF actif."""
+    """Each event step matches Tweety on an independently tracked active AF."""
     from ict import argumentation as arg
 
     af = arg.DungAF([0, 1, 2], [(0, 1), (1, 0), (1, 2)])
@@ -230,9 +230,13 @@ def test_event_trajectory_states_match_tweety_induced_afs():
         ("add", 0), ("add", 1), ("add", 2),
         ("retract", 1), ("add", 1), ("retract", 0), ("add", 0),
     ]
+    expected_active_sets = [
+        {0}, {0, 1}, {0, 1, 2}, {0, 2}, {0, 1, 2}, {1, 2}, {0, 1, 2},
+    ]
     trajectory = arg.belief_trajectory_events(af, events, include_empty=True)
-    for labeling in trajectory[1:]:
-        active_af = af.induced(labeling.keys())
+    assert len(trajectory) == len(expected_active_sets) + 1
+    for labeling, active_arguments in zip(trajectory[1:], expected_active_sets):
+        active_af = af.induced(active_arguments)
         native = bridge.native_grounded(active_af)
         expected = bridge.labelling_from_extension(active_af, native)
         assert labeling == expected

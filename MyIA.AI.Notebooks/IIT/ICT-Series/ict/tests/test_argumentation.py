@@ -549,13 +549,32 @@ def test_belief_trajectory_events_retracts_and_readds_arguments():
     ]
 
 
+def test_belief_trajectory_events_default_omits_initial_empty_state():
+    af = arg.DungAF([0, 1], [(0, 1)])
+
+    assert arg.belief_trajectory_events(af, []) == []
+    assert arg.belief_trajectory_events(af, [("add", 0)]) == [{0: "in"}]
+
+
 def test_belief_trajectory_events_rejects_invalid_histories():
     af = arg.DungAF([0, 1], [(0, 1)])
+    for event in (
+        None,
+        "add",
+        ("add",),
+        ("add", 0, 1),
+        ("revise", 0),
+        ("add", 2),
+        ("add", True),
+        ("add", 1.9),
+        ("add", "0"),
+    ):
+        with pytest.raises(ValueError):
+            arg.belief_trajectory_events(af, [event])
+
     for events in (
         [("retract", 0)],
         [("add", 0), ("add", 0)],
-        [("add", 2)],
-        [("revise", 0)],
     ):
         with pytest.raises(ValueError):
             arg.belief_trajectory_events(af, events)

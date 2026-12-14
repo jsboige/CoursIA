@@ -267,18 +267,18 @@ def belief_trajectory_events(
     events: Sequence[Tuple[str, int]],
     include_empty: bool = False,
 ) -> List[Dict[int, str]]:
-    """Compute grounded belief states under explicit add/retract events.
+    """Calcule les labelings grounded après des événements d'ajout ou de retrait.
 
-    Unlike :func:`belief_trajectory`, this API permits the active argument set
-    to shrink as well as grow. Each event is ``("add", argument)`` or
-    ``("retract", argument)``; the labeling is recomputed on the induced AF
-    after every event. Rejected duplicate additions, absent retractions, and
-    arguments outside ``af`` raise ``ValueError`` so malformed histories are
-    not silently interpreted as no-ops.
+    Contrairement à :func:`belief_trajectory`, cette API autorise l'ensemble
+    actif d'arguments à diminuer comme à augmenter. Chaque événement est un
+    couple ``("add", argument)`` ou ``("retract", argument)`` ; le labeling
+    est recalculé sur l'AF induit après chaque événement. Les ajouts en double,
+    les retraits d'arguments absents, les arguments hors de ``af`` et les
+    événements mal formés déclenchent ``ValueError``.
 
-    ``include_empty=True`` prepends the initial empty labeling. An argument may
-    be re-added after retraction, which models a new commitment episode without
-    changing the original monotone ``belief_trajectory`` contract.
+    ``include_empty=True`` ajoute le labeling vide initial. Un argument peut
+    être ajouté de nouveau après son retrait, sans modifier le contrat de
+    l'ancienne API monotone ``belief_trajectory``.
     """
     active: Set[int] = set()
     trajectory: List[Dict[int, str]] = []
@@ -287,33 +287,40 @@ def belief_trajectory_events(
 
     valid_arguments = set(af.arguments)
     for event_index, event in enumerate(events):
-        if len(event) != 2:
+        if not isinstance(event, (tuple, list)) or len(event) != 2:
             raise ValueError(
-                f"belief_trajectory_events: event {event_index} must be (operation, argument)"
+                f"belief_trajectory_events : l'evenement {event_index} doit etre "
+                "un couple (operation, argument)"
             )
         operation, raw_argument = event
+        if operation not in ("add", "retract"):
+            raise ValueError(
+                f"belief_trajectory_events : operation inconnue {operation!r} "
+                "(add|retract)"
+            )
+        if isinstance(raw_argument, bool) or not isinstance(
+            raw_argument, (int, np.integer)
+        ):
+            raise ValueError(
+                f"belief_trajectory_events : argument non entier {raw_argument!r}"
+            )
         argument = int(raw_argument)
         if argument not in valid_arguments:
             raise ValueError(
-                f"belief_trajectory_events: argument {argument} hors AF"
+                f"belief_trajectory_events : argument {argument} hors AF"
             )
         if operation == "add":
             if argument in active:
                 raise ValueError(
-                    f"belief_trajectory_events: argument {argument} deja actif"
+                    f"belief_trajectory_events : argument {argument} deja actif"
                 )
             active.add(argument)
-        elif operation == "retract":
-            if argument not in active:
-                raise ValueError(
-                    f"belief_trajectory_events: argument {argument} absent, retrait impossible"
-                )
-            active.remove(argument)
-        else:
+        elif argument not in active:
             raise ValueError(
-                f"belief_trajectory_events: operation inconnue {operation!r} "
-                "(add|retract)"
+                f"belief_trajectory_events : argument {argument} absent, retrait impossible"
             )
+        else:
+            active.remove(argument)
 
         sub = af.induced([a for a in af.arguments if a in active])
         trajectory.append(grounded_labeling(sub))
