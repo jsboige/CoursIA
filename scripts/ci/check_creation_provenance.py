@@ -62,13 +62,14 @@ COORDINATION_DIR = pathlib.Path(__file__).resolve().parent.parent / "coordinatio
 if str(COORDINATION_DIR) not in sys.path:
     sys.path.insert(0, str(COORDINATION_DIR))
 
-# Le prefixe canonique des identites d'App de lane vit dans `gh_identity`
-# (meme dossier) : l'organe l'IMPORTE, il ne recopie pas le roster.
+# La reconnaissance des identites d'App de lane vit dans `gh_identity`
+# (meme dossier) : l'organe l'IMPORTE, il ne recopie ni le prefixe ni le
+# roster — une copie locale divergerait au premier changement de lanes.
 _CI_DIR = pathlib.Path(__file__).resolve().parent
 if str(_CI_DIR) not in sys.path:
     sys.path.insert(0, str(_CI_DIR))
 
-from gh_identity import APP_LOGIN_PREFIX  # noqa: E402
+from gh_identity import is_fleet_app_login  # noqa: E402
 
 # Les formes de reference d'une issue servie, dans le body d'une PR.
 _SERVED_RE = re.compile(
@@ -181,24 +182,6 @@ def issue_created(number: int) -> str | None:
     return data.get("createdAt")
 
 
-def is_app_lane_login(login: str) -> bool:
-    """Le login est-il celui d'une App de lane de la flotte ?
-
-    GitHub rend une App de lane sous trois formes selon la surface :
-    `app/coursia-lane-po-2028` (auteur d'une PR), `coursia-lane-po-2028[bot]`
-    (REST) et `coursia-lane-po-2028` (GraphQL, sans le suffixe). Les deux
-    decorations sont retirees avant la comparaison au prefixe canonique
-    `APP_LOGIN_PREFIX` -- qui se termine par un tiret : `coursia-laneur-...`
-    ne le partage pas et reste etranger.
-    """
-    candidat = (login or "").strip()
-    if candidat.startswith("app/"):
-        candidat = candidat[len("app/"):]
-    if candidat.endswith("[bot]"):
-        candidat = candidat[:-len("[bot]")]
-    return candidat.startswith(APP_LOGIN_PREFIX)
-
-
 def is_fleet(pr: dict) -> bool:
     """La PR est-elle dans le perimetre de la flotte ?
 
@@ -213,7 +196,7 @@ def is_fleet(pr: dict) -> bool:
     l'ancien predicat, donc jamais verifiees).
     """
     login = ((pr.get("author") or {}).get("login") or "")
-    return login.startswith(FLEET_PREFIXES) or is_app_lane_login(login)
+    return login.startswith(FLEET_PREFIXES) or is_fleet_app_login(login)
 
 
 def lang_suffix(nom: str) -> str | None:
