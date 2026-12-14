@@ -164,7 +164,7 @@ from markdown_rendering_scan import (  # noqa: E402
 _CJK_ALLOWLIST: set[tuple[str, int]] = {
     ("MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb", 5),
     ("MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb", 19),
-    ("MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-6-Video-Architecture-Licensing.ipynb", 1),
+    ("MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb", 1),
 }
 
 
