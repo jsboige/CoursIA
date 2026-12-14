@@ -284,8 +284,8 @@ _BIBLIO_CONTEXT_WINDOW = 200  # fenêtre de recherche du contexte (chars avant/a
 # FP class 5 (#9998) : references croisees structurelles vers un autre notebook
 # de la serie. La prose pedagogique pointe frequemment un notebook voisin via un
 # lien markdown dont le TEXTE et/ou l'URL portent l'indice du notebook :
-# « la theorie du [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du
-# [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) », « [<< 2.8-Theorie-PAC](...ipynb) ».
+# « la theorie du [2.8](MLC-08-Theorie-PAC-Python.ipynb) », « l'ACP du
+# [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) », « [<< MLC-08-Theorie-PAC-Python](...ipynb) ».
 # Le nombre extrait (2.8, 2.6, 1.3) est l'IDENTIFIANT du notebook pointe, pas une
 # mesure calculee -- aucun output ne peut le verifier. SAFE par construction : on
 # ne filtre la decimale N.M que si TOUTES ses occurrences dans la cellule
@@ -657,8 +657,8 @@ def _is_notebook_cross_reference(value: float, text: str) -> bool:
     Critere falsifiable (FP class 5, #9998) : un nombre orphelin n'est pas une
     mesure manquante s'il apparait comme l'indice d'un autre notebook de la
     serie, cite via un lien markdown ciblant un ``.ipynb`` -- « la theorie du
-    [2.8](2.8-Theorie-PAC.ipynb) », « l'ACP du [2.6](2.6-Clustering.ipynb) »,
-    « [<< 2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) ». Le nombre est alors
+    [2.8](MLC-08-Theorie-PAC-Python.ipynb) », « l'ACP du [2.6](2.6-Clustering.ipynb) »,
+    « [<< MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) ». Le nombre est alors
     l'IDENTIFIANT du notebook pointe (dans le texte du lien ou dans le nom du
     fichier .ipynb), pas un resultat de calcul.
 

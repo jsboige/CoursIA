@@ -822,7 +822,7 @@ def test_canonical_transition_scoped_ml06_does_not_leak():
     assert ckd.accepted_canonical_transition(
         a, b,
         nb_path=("MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/"
-                 "2.8c-Borne-Temoin-Concentration.ipynb")) is False
+                 "MLC-08c-Borne-Temoin-Concentration-Python.ipynb")) is False
 
 
 def test_canonical_transition_scoped_ml06_reverse_still_refused():

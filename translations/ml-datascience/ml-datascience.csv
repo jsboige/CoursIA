@@ -2363,9 +2363,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-
 Le **supervisé** (notebooks 2.1 à 2.5) dispose d'étiquettes et apprend à **prédire**. Le **non supervisé** (ce notebook) n'a pas d'étiquettes et **trouve** de la structure (clusters) ou **compresse** (PCA). En pratique, ces approches se combinent souvent : on peut appliquer une PCA avant un clustering, ou avant un modèle supervisé pour accélérer l'apprentissage et réduire le surajustement.
 
 > **Référence.** Hastie, T., Tibshirani, R. & Friedman, J. (2009), *The Elements of Statistical Learning*, Springer (2e éd.), §14.3, 14.5. — Synthèse du clustering et de la réduction de dimension dans le cadre de l'apprentissage statistique.",,,,,,,,0228813833fca5bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb,26060017,markdown,fr,d6e777c1f0ea5a81,"## Conclusion : fin du socle ML
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb,26060017,markdown,fr,ff3aedcc0c5256bd,"## Conclusion : fin du socle ML
 
-Vous avez parcouru les six premiers notebooks de la série `02-ML-Cours` : (2.1) le workflow ML, (2.2) la descente de gradient, (2.3) la régression linéaire et logistique, (2.4) les arbres / forêts / ensembles, (2.5) le compromis biais-variance / validation croisée / courbes ROC, et (2.6) le clustering, l'ACP et la réduction non linéaire de visualisation (t-SNE, UMAP). Un étudiant ayant travaillé ces six notebooks dispose du **socle ML canonique** qui manquait entre NumPy/Pandas et les ateliers agents. La série se poursuit avec [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), [2.8](2.8-Theorie-PAC.ipynb) (théorie PAC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking).",,,,,,,,d6e777c1f0ea5a81,,,,,,,,,,,,,,,
+Vous avez parcouru les six premiers notebooks de la série `02-ML-Cours` : (2.1) le workflow ML, (2.2) la descente de gradient, (2.3) la régression linéaire et logistique, (2.4) les arbres / forêts / ensembles, (2.5) le compromis biais-variance / validation croisée / courbes ROC, et (2.6) le clustering, l'ACP et la réduction non linéaire de visualisation (t-SNE, UMAP). Un étudiant ayant travaillé ces six notebooks dispose du **socle ML canonique** qui manquait entre NumPy/Pandas et les ateliers agents. La série se poursuit avec [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking).",,,,,,,,ff3aedcc0c5256bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb,26060018,markdown,fr,0596cc3d73691362,"## References
 
 1. MacQueen, J. (1967). *Some Methods for Classification and Analysis of Multivariate Observations*. Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability 1:281-297. — La méthode des k-moyennes, partitionnement par minimisation de l'inertie intra-cluster.
@@ -2727,7 +2727,7 @@ plt.tight_layout()
 plt.show()
 
 print(""Exercice 3 a completer : comparer la frontiere polynomiale vs RBF sur make_circles"")",,,,,,,,2b1b8e27b0eb174e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb,nb270022,markdown,fr,3e054b8f5d8acd3d,"## Synthèse : non paramétrique supervisé vs le reste du socle
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb,nb270022,markdown,fr,3ba93871a840c5ea,"## Synthèse : non paramétrique supervisé vs le reste du socle
 
 Les **SVM** (noyaux linéaire, RBF, polynomial) et le **k-NN** complètent la famille supervisée du socle ML. Là où la régression logistique (2.3) et les arbres peu profonds tracent des frontières simples, les SVM à noyau et le k-NN suivent des structures **non linéaires complexes** sans supposer de forme paramétrique. Le concept-phare de ce notebook — le **kernel trick** — montre qu'un séparateur linéaire dans un espace transformé produit une frontière courbe dans l'espace d'origine : la capacité du modèle à « courber » n'est pas ajoutée au modèle, elle vient du changement d'espace.
 
@@ -2739,7 +2739,7 @@ Les **SVM** (noyaux linéaire, RBF, polynomial) et le **k-NN** complètent la fa
 
 > **Référence.** Vapnik, V. (1998), *Statistical Learning Theory*, Wiley. Cadre théorique des SVM : minimisation structurelle du risque, marge et bornes de généralisation.
 
-Avec ce notebook, la série `02-ML-Cours` couvre désormais l'essentiel des grandes familles : modèles **linéaires** (2.3), **arbres et ensembles** (2.4), **modèles non paramétriques à noyaux et par distance** (2.7), sans oublier l'évaluation rigoureuse (2.5) et le non supervisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](2.8-Theorie-PAC.ipynb) (théorie PAC, dimension VC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking). La suite logique est ensuite l'utilisation de ce socle comme **référent jugeable** des labs agentic (`06-Agents-de-Donnees`, `07-Orchestration-d-Agents`).",,,,,,,,3e054b8f5d8acd3d,,,,,,,,,,,,,,,
+Avec ce notebook, la série `02-ML-Cours` couvre désormais l'essentiel des grandes familles : modèles **linéaires** (2.3), **arbres et ensembles** (2.4), **modèles non paramétriques à noyaux et par distance** (2.7), sans oublier l'évaluation rigoureuse (2.5) et le non supervisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking). La suite logique est ensuite l'utilisation de ce socle comme **référent jugeable** des labs agentic (`06-Agents-de-Donnees`, `07-Orchestration-d-Agents`).",,,,,,,,3ba93871a840c5ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb,nb270023,markdown,fr,8bb337ed43c7264a,"## References
 
 1. Cortes, C. & Vapnik, V. (1995). *Support-Vector Networks*. Machine Learning 20(3):273-297. — Les SVM pour la classification : hyperplan à marge maximale, vecteurs supports, introduction des noyaux.
@@ -2748,9 +2748,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parame
 4. Cover, T. & Hart, P. (1967). *Nearest Neighbor Pattern Classification*. IEEE Transactions on Information Theory 13(1):21-27. — La règle du 1-plus-proche-voisin et sa borne d'erreur asymptotique (≤ 2× l'erreur de Bayes).
 5. Hastie, T., Tibshirani, R. & Friedman, J. (2009). *The Elements of Statistical Learning*. Springer (2e éd.), §§12.2-12.3, 13.3. — SVM, noyaux et méthodes basées sur les voisins (k-NN).
 6. Pedregosa, F. et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research 12:2825-2830. — `SVC`, `KNeighborsClassifier`, `StandardScaler`, `make_moons`, `make_circles`, `load_breast_cancer`.",,,,,,,,8bb337ed43c7264a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-00,markdown,fr,2b45e5c6172f006f,"# 2.8 — Théorie de l'apprentissage : PAC et dimension de Vapnik-Chervonenkis
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-00,markdown,fr,7ec36764cb2353f7,"# 2.8 — Théorie de l'apprentissage : PAC et dimension de Vapnik-Chervonenkis
 
-**Navigation** : [<< 2.7-Modèles-Non-Parametriques](MLC-07-Modeles-Non-Parametriques-Python.ipynb) | Compléments : [2.8b PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb) · [2.8c Borne-Témoin-Concentration](2.8c-Borne-Temoin-Concentration.ipynb) | [Index](../README.md)
+**Navigation** : [<< 2.7-Modèles-Non-Parametriques](MLC-07-Modeles-Non-Parametriques-Python.ipynb) | Compléments : [2.8b PAC en Lean](MLC-08b-Theorie-PAC-Lean.ipynb) · [2.8c Borne-Témoin-Concentration](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | [Index](../README.md)
 
 **Kernel** : Python 3
 
@@ -2770,8 +2770,8 @@ La réponse s'articule autour de deux cadres fondateurs :
 L'enjeu du notebook est **la confrontation expérience/théorie** : la borne de complexité d'échantillonnage *prédit quantitativement* le comportement observé lorsqu'on lance l'apprenant.
 
 > **Référence.** Valiant, L.G. (1984), *A Theory of the Learnable*, Communications of the ACM 27(11):1134-1142. Définition formelle du modèle PAC, fondement théorique de la généralisation garantie.
-",,,,,,,,2b45e5c6172f006f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-01,code,fr,23e2e9a091ab30e8,"# Configuration et imports pour le notebook 2.8
+",,,,,,,,7ec36764cb2353f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-01,code,fr,23e2e9a091ab30e8,"# Configuration et imports pour le notebook 2.8
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -2786,7 +2786,7 @@ from sklearn.model_selection import train_test_split
 
 print(""Configuration 2.8 (Theorie PAC) chargee."")
 ",,,,,,,,23e2e9a091ab30e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-02,markdown,fr,b8463ae0ba39778c,"## 1. Le cadre PAC : définir un « bon » apprenant
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-02,markdown,fr,b8463ae0ba39778c,"## 1. Le cadre PAC : définir un « bon » apprenant
 
 L'apprentissage **PAC** (*Probably Approximately Correct*) formalise l'idée intuitive suivante : on ne demande pas à un apprenant d'être *parfait*, mais d'être **probablement** (avec haute confiance `1-δ`) **approximativement** (erreur `≤ ε`) correct.
 
@@ -2803,7 +2803,7 @@ Deux quantités orchestrent toute la théorie :
 
 > **Référence.** Shalev-Shwartz, S. & Ben-David, S. (2014), *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press, chap. 2-3. Présentation pédagogique moderne du cadre PAC et de la complexité d'échantillonnage.
 ",,,,,,,,b8463ae0ba39778c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-03,code,fr,5b86e7159b3f634e,"def m_min_pac(taille_H, epsilon, delta):
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-03,code,fr,5b86e7159b3f634e,"def m_min_pac(taille_H, epsilon, delta):
     """"""Complexite d'echantillonnage PAC pour une classe d'hypotheses FINIE et realisable.
     Garantie (Valiant 1984) : m >= (1/epsilon) * (ln|H| + ln(1/delta)) exemples suffisent.
     """"""
@@ -2820,7 +2820,7 @@ print(f""Classe |H| = {K_exemple},  eps = {eps_exemple},  delta = {delta_exemple
 print(f""  -> m_min PAC = {m_exemple} exemples suffisent pour garantir"")
 print(f""     erreur vraie <= {eps_exemple} avec probabilite >= {1 - delta_exemple:.2f}"")
 ",,,,,,,,5b86e7159b3f634e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-04,markdown,fr,a63dd93807bb62a4,"## 2. Une classe d'hypothèses finie en 1D : les seuils
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-04,markdown,fr,a63dd93807bb62a4,"## 2. Une classe d'hypothèses finie en 1D : les seuils
 
 Pour *confronter* la borne à l'expérience, il nous faut un problème **réalisable** avec une classe `H` **finie et explicite**. Choisissons un problème de seuil sur `[0, 1]` :
 
@@ -2835,7 +2835,7 @@ Deux propriétés cruciales :
 
 L'**apprenant cohérent** (= ERM sur `H`) retourne un seuil de la grille dont l'erreur d'entraînement est **nulle** ; la réalisabilité garantit qu'il en existe toujours au moins un.
 ",,,,,,,,a63dd93807bb62a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-05,code,fr,934ad502eb80d056,"SEUIL_VRAI = 0.6
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-05,code,fr,934ad502eb80d056,"SEUIL_VRAI = 0.6
 grille_seuils = np.linspace(0.0, 1.0, 51)[:-1]   # 50 seuils sur [0.0, 0.98], pas 0.02
 taille_H = len(grille_seuils)                     # |H| = 50
 assert SEUIL_VRAI in grille_seuils, ""Le vrai seuil doit appartenir a H (realisabilite)""
@@ -2878,7 +2878,7 @@ print(f""Sur 30 exemples : seuil predit = {seuil_pred:.3f}, ""
       f""erreur vraie estimee = {erreur_vraie(seuil_pred, X_test_demo, y_test_demo):.4f}"")
 print(""(L'erreur analytique exacte est |seuil_pred - 0.6|, mesure de la zone de desaccord.)"")
 ",,,,,,,,934ad502eb80d056,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-06,markdown,fr,ff8eafae5b73b6e3,"## 3. Concept-phare : la borne prédit-elle l'expérience ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-06,markdown,fr,ff8eafae5b73b6e3,"## 3. Concept-phare : la borne prédit-elle l'expérience ?
 
 C'est le cœur du notebook. Plutôt que de *constater* que « plus `m` est grand, mieux ça généralise » (déjà vu en 2.5), nous allons vérifier que **la formule théorique quantifie correctement** le moment où l'apprentissage réussit.
 
@@ -2892,7 +2892,7 @@ C'est le cœur du notebook. Plutôt que de *constater* que « plus `m` est grand
 
 **Prédiction de la théorie** : la courbe empirique doit franchir `1 - δ` **au plus tard** au `m_min` prédit (la borne est *suffisante*, donc conservatrice) ; le minorant théorique, lui, franchit `1 - δ` exactement en `m_min`. Si la courbe empirique reste au-dessus du minorant en tout point, la borne est validée.
 ",,,,,,,,ff8eafae5b73b6e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-07,code,fr,410bdb5373430c5e,"EPSILON = 0.1
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-07,code,fr,410bdb5373430c5e,"EPSILON = 0.1
 DELTA = 0.05
 TAILLE_TEST = 5000
 T_ESSAIS = 300
@@ -2921,7 +2921,7 @@ print(f""Premier m ou P_succes empirique >= {1 - DELTA:.2f} : ""
       f""{int(m_valeurs[np.argmax(P_succes >= 1 - DELTA)])}"")
 print(f""Minorant theorique a m=m_min : P_succes >= {P_succes_borne[m_valeurs == m_min_theorique][0]:.3f}"")
 ",,,,,,,,410bdb5373430c5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-08,code,fr,0621be4ec86f349f,"plt.figure(figsize=(8.6, 4.9))
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-08,code,fr,0621be4ec86f349f,"plt.figure(figsize=(8.6, 4.9))
 plt.plot(m_valeurs, P_succes, ""o-"", color=""#4c72b0"", markersize=4,
          label=r""$P(\mathrm{erreur}\leq\varepsilon)$ mesuré ($T=300$ essais)"")
 plt.plot(m_valeurs, P_succes_borne, ""--"", color=""#dd8452"", linewidth=2.2,
@@ -2939,7 +2939,7 @@ plt.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
 ",,,,,,,,0621be4ec86f349f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-09,markdown,fr,1b5d0cfeb13d8ae7,"### Interprétation : la théorie prédit l'expérience (et la borne est conservatrice)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-09,markdown,fr,1b5d0cfeb13d8ae7,"### Interprétation : la théorie prédit l'expérience (et la borne est conservatrice)
 
 **Lecture du graphique** :
 
@@ -2959,7 +2959,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cel
 
 > **Référence.** Valiant, L.G. (1984), *A Theory of the Learnable*, Communications of the ACM 27(11):1134-1142. La complexité d'échantillonnage `(1/ε)(ln|H| + ln(1/δ))` pour une classe finie réalisable.
 ",,,,,,,,1b5d0cfeb13d8ae7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-10,markdown,fr,aec4c1cf9ca1e377,"### Exercice 1 : le coût de la précision
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-10,markdown,fr,aec4c1cf9ca1e377,"### Exercice 1 : le coût de la précision
 
 La borne `m_min = (1/ε)(ln|H| + ln(1/δ))` dépend **inversement** de `ε` : exiger plus de précision coûte *plus* d'exemples. Tracez `m_min` en fonction de `ε` (de 0.01 à 0.3) pour `δ` et `|H|` fixés, et interprétez la pente.
 
@@ -2969,14 +2969,14 @@ Indices :
 - `# Étape 2` : calculer `m_min_grid = np.array([m_min_pac(K_exemple, e, delta_exemple) for e in eps_grid])`.
 - `# Étape 3` : tracer avec `plt.plot(eps_grid, m_min_grid)`. Que vaut `m_min` pour `ε = 0.01` ? pour `ε = 0.1` ?
 ",,,,,,,,aec4c1cf9ca1e377,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-11,code,fr,62b3cb47e7e317ab,"# Exercice 1 : tracer m_min theorique vs epsilon (delta et |H| fixes)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-11,code,fr,62b3cb47e7e317ab,"# Exercice 1 : tracer m_min theorique vs epsilon (delta et |H| fixes)
 # TODO etudiant : pour epsilon dans [0.01, 0.3], calculer m_min_pac(K_exemple, eps, delta_exemple)
 eps_grid = None      # TODO etudiant : remplacer (np.linspace(0.01, 0.3, 50))
 m_min_grid = None    # TODO etudiant : remplacer (liste en comprehension sur m_min_pac)
 # TODO etudiant : tracer m_min_grid vs eps_grid avec plt.plot et nommer les axes
 print(f""Exercice 1 a completer : m_min maximal = {m_min_grid}"")
 ",,,,,,,,62b3cb47e7e317ab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-12,markdown,fr,7e207fe627800121,"## 4. Classes infinies : la dimension de Vapnik-Chervonenkis
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-12,markdown,fr,7e207fe627800121,"## 4. Classes infinies : la dimension de Vapnik-Chervonenkis
 
 La borne `ln|H|` ne fonctionne que pour `H` **finie**. Mais une régression logistique, un polynôme de degré `d`, un réseau de neurones définissent des classes **infinies** (paramètres continus). Comment mesurer leur « richesse » ?
 
@@ -2986,7 +2986,7 @@ La **dimension de Vapnik-Chervonenkis** (VC, Vapnik & Chervonenkis 1971) génér
 
 > **Référence.** Vapnik, V. & Chervonenkis, A. (1971), *On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities*, Theory of Probability & Its Applications 16(2):264-280. Définition de la dimension VC et théorème de convergence uniforme.
 ",,,,,,,,7e207fe627800121,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-13,code,fr,a27ab0e5219a167c,"# Jeu de donnees make_moons : deux demi-lunes non separables lineairement
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-13,code,fr,a27ab0e5219a167c,"# Jeu de donnees make_moons : deux demi-lunes non separables lineairement
 X_moons, y_moons = make_moons(n_samples=400, noise=0.25, random_state=42)
 
 # On entraine sur un PETIT echantillon (m fixe) pour rendre le surapprentissage visible
@@ -3023,7 +3023,7 @@ plt.show()
 for d, at, ae in zip(degres, acc_train, acc_test):
     print(f""degre {d} : train = {at:.3f} | test = {ae:.3f} | ecart = {at - ae:.3f}"")
 ",,,,,,,,a27ab0e5219a167c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-14,markdown,fr,3a51dba4594231f8,"### Interprétation : la richesse se paie en exemples
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-14,markdown,fr,3a51dba4594231f8,"### Interprétation : la richesse se paie en exemples
 
 **Constat** : à mesure que le degré augmente, l'accuracy d'entraînement grimpe (0,775 → 0,825 → 0,925) puis plafonne au degré 7 (0,925, inchangé) — une classe plus riche épouse toujours au moins aussi bien les données vues. Mais l'écart `train - test` ne se contente pas de « s'élargir » : il **change de signe**. Négatif aux bas degrés (le test *dépasse* le train — un artefact du petit `m = 40`), il devient positif et croît aux hauts degrés (le train mémorise, le test lâche). C'est la signature empirique de la dimension VC :
 
@@ -3036,7 +3036,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cel
 
 La leçon : pour une **même** taille d'échantillon, une classe **plus riche** *finit par* généraliser **moins bien** (le test recule du degré 5 au degré 7) parce que sa dimension VC plus élevée exige davantage d'exemples pour que la borne de généralisation se resserre. C'est exactement pourquoi 2.5 recommandait la validation croisée pour *choisir* la bonne complexité plutôt que de maximiser la richesse.
 ",,,,,,,,3a51dba4594231f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-15,markdown,fr,1035af0b84c9d1da,"### Exercice 2 : l'écart de généralisation vs taille d'échantillon
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-15,markdown,fr,1035af0b84c9d1da,"### Exercice 2 : l'écart de généralisation vs taille d'échantillon
 
 La dimension VC est une propriété *fixe* de la classe. Mais la borne de généralisation se resserre aussi quand `m` **grandit**. Mesurez l'écart `train - test` en fonction de `m` (par exemple `m ∈ {20, 40, 60, 100, 200}`) pour un polynôme de **degré 5** sur `make_moons`, et comparez-le au **degré 1**. Hypothèse : l'écart du degré 5 doit se réduire quand `m` augmente.
 
@@ -3046,7 +3046,7 @@ Indices :
 - `# Étape 2` : ajuster `make_pipeline(PolynomialFeatures(degree=5, include_bias=False), LogisticRegression(max_iter=5000))`, mesurer l'écart `train - test`.
 - `# Étape 3` : refaire la même chose pour `degree=1` et tracer les deux courbes d'écart vs `m`.
 ",,,,,,,,1035af0b84c9d1da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-16,code,fr,94925d35adc72a87,"# Exercice 2 : ecart de generalisation vs m, deg=5 compare a deg=1 sur make_moons
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-16,code,fr,94925d35adc72a87,"# Exercice 2 : ecart de generalisation vs m, deg=5 compare a deg=1 sur make_moons
 # TODO etudiant : pour chaque m dans [20, 40, 60, 100, 200], mesurer l'ecart train-test
 m_valeurs_ex2 = None      # TODO etudiant : remplacer (np.array([20, 40, 60, 100, 200]))
 ecarts_deg5 = None        # TODO etudiant : remplacer (liste des ecarts train-test pour degree=5)
@@ -3054,7 +3054,7 @@ ecarts_deg1 = None        # TODO etudiant : remplacer (liste des ecarts train-te
 # TODO etudiant : tracer ecarts_deg5 et ecarts_deg1 vs m_valeurs_ex2 sur le meme graphe
 print(f""Exercice 2 a completer : ecarts deg5 = {ecarts_deg5}"")
 ",,,,,,,,94925d35adc72a87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-17,markdown,fr,bcacb56a1bc496bb,"## 5. La version « agnostique » : le monde réel (Hoeffding)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-17,markdown,fr,bcacb56a1bc496bb,"## 5. La version « agnostique » : le monde réel (Hoeffding)
 
 Jusqu'ici nous avons supposé le problème **réalisable** : un `h* ∈ H` d'erreur nulle existe. En pratique, c'est rarement le cas (le vrai modèle n'est presque jamais dans notre classe). Le cadre **agnostique** lève cette hypothèse.
 
@@ -3068,7 +3068,7 @@ Le **meilleur `h ∈ H`** (celui de moindre erreur empirique, ERM) a donc une er
 
 > **Référence.** Hoeffding, W. (1963), *Probability Inequalities for Sums of Bounded Random Variables*, Journal of the American Statistical Association 58(301):13-30. L'inégalité de concentration au cœur de la borne agnostique.
 ",,,,,,,,bcacb56a1bc496bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-18,code,fr,791d78de5366a82b,"def borne_agnostique(taille_H, delta, m):
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-18,code,fr,791d78de5366a82b,"def borne_agnostique(taille_H, delta, m):
     """"""Demi-largeur de l'intervalle de confiance (Hoeffding, cadre agnostique).""""""
     return float(np.sqrt((np.log(taille_H) + np.log(2.0 / delta)) / (2.0 * m)))
 
@@ -3078,7 +3078,7 @@ print(""Borne agnostique |train - true| pour |H|=50, delta=0.05 :"")
 for m in [50, 100, 500, 1000]:
     print(f""  m = {m:5d}  ->  +/- {borne_agnostique(50, 0.05, m):.4f}"")
 ",,,,,,,,791d78de5366a82b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-19,markdown,fr,586cd762723fb322,"### Exercice 3 : vérifier empiriquement la borne sur un vrai classifieur
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-19,markdown,fr,586cd762723fb322,"### Exercice 3 : vérifier empiriquement la borne sur un vrai classifieur
 
 Pour une classe plus large (`|H| = 1000`), `ε = 0.05`, `δ = 0.1` :
 
@@ -3091,14 +3091,14 @@ Indices :
 - `# Étape 2` : `X_c, y_c = make_classification(n_samples=..., random_state=...)`, puis diviser en train/test.
 - `# Étape 3` : sur `T` essais (tirages aléatoires), mesurer l'erreur de test moyenne et la fraction d'essais sous `ε`.
 ",,,,,,,,586cd762723fb322,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-20,code,fr,0c2962cbc038f37d,"# Exercice 3 : verifier empiriquement la borne PAC sur make_classification
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-20,code,fr,0c2962cbc038f37d,"# Exercice 3 : verifier empiriquement la borne PAC sur make_classification
 # TODO etudiant : calculer m_min PAC pour |H|=1000, puis tester sur plusieurs essais
 m_min_ex3 = None     # TODO etudiant : remplacer (m_min_pac(1000, 0.05, 0.1))
 # TODO etudiant : generer X_c, y_c via make_classification, entrainer LogisticRegression,
 # mesurer l'erreur de test sur plusieurs essais et la comparer a epsilon = 0.05
 print(f""Exercice 3 a completer : m_min PAC pour |H|=1000 = {m_min_ex3}"")
 ",,,,,,,,0c2962cbc038f37d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-21,markdown,fr,7a7f66ee2d50f5a2,"## Synthèse et ponts
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-21,markdown,fr,7a7f66ee2d50f5a2,"## Synthèse et ponts
 
 **Ce qu'il faut retenir** :
 
@@ -3118,13 +3118,13 @@ La théorie PAC n'est pas qu'un cadre abstrait : elle est **appliquée** concrè
 
 Ici, PAC est enseigné **comme socle théorique du ML** ; dans SL-03 et SL-10, il est **réinvesti comme outil**. Aucune duplication de contenu : ce notebook pose les définitions, les notebooks SL les mettent en œuvre sur des objets symboliques.
 ",,,,,,,,7a7f66ee2d50f5a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-22,markdown,fr,d4219081c25e28be,"## Conclusion et transition
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-22,markdown,fr,d4219081c25e28be,"## Conclusion et transition
 
 Nous avons fermé la boucle ouverte en 2.5 : le **compromis biais-variance** n'est pas seulement un phénomène observé, il découle d'une **garantie mathématique**. La théorie PAC dit *quand* un apprenant généralise (probablement, approximativement), la complexité d'échantillonnage dit *combien* d'exemples suffisent **dans le cas réalisable** (`(1/ε)(ln|H| + ln(1/δ))`), et la dimension VC étend cela aux classes infinies. La borne agnostique de Hoeffding, enfin, est la version réaliste qui sous-tend l'estimation d'erreur par validation croisée.
 
 Ce notebook conclut le socle théorique du parcours ML. Pour voir la théorie PAC **appliquée à des objets symboliques** (concepts logiques, automates), poursuivez vers les notebooks **SL-03** et **SL-10** de la série *SymbolicLearning*.
 ",,,,,,,,d4219081c25e28be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,cell-23,markdown,fr,cef170f29c8fa157,"## References
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,cell-23,markdown,fr,cef170f29c8fa157,"## References
 
 1. Valiant, L.G. (1984). *A Theory of the Learnable*. Communications of the ACM 27(11):1134-1142. — Le modèle PAC : définition ε-δ de l'apprenabilité et complexité d'échantillonnage des classes finies réalisables.
 2. Vapnik, V. & Chervonenkis, A. (1971). *On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities*. Theory of Probability & Its Applications 16(2):264-280. — La dimension VC et le théorème de convergence uniforme, extension aux classes infinies.
@@ -9644,9 +9644,9 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/06-Agents-de-Donnees/Day3-Data-Agents
 3. Google Research, *DS-STAR: A State-of-the-Art Versatile Data Science Agent*, 2025. Agent data-science SOTA — référence détaillée au Lab 10.
 4. H. Chase, *LangChain*, 2022 ; `langchain_experimental`. Implémentation de `create_pandas_dataframe_agent` / `PythonAstREPLTool` (nom d'outil `python_repl_ast`) — référence bibliographique détaillée au Lab 8.
 ",,,,,,,,27eae393e571d5fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,3adf5a2c,markdown,fr,90a6864874248e38,"# 2.8b - Théorie PAC en Lean : l'arc du lake `learning_theory_lean`
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,3adf5a2c,markdown,fr,17ee4db19fc26a1a,"# 2.8b - Théorie PAC en Lean : l'arc du lake `learning_theory_lean`
 
-**Navigation** : [<< 2.8 - Théorie PAC (compagnon Python)](2.8-Theorie-PAC.ipynb) · Lake : [`learning_theory_lean`](../../learning_theory_lean/README.md) · [2.8c Borne + Témoin + Concentration >>](2.8c-Borne-Temoin-Concentration.ipynb)
+**Navigation** : [<< 2.8 - Théorie PAC (compagnon Python)](MLC-08-Theorie-PAC-Python.ipynb) · Lake : [`learning_theory_lean`](../../learning_theory_lean/README.md) · [2.8c Borne + Témoin + Concentration >>](MLC-08c-Borne-Temoin-Concentration-Python.ipynb)
 
 Ce notebook est le compagnon **kernel Lean** (`lean4-wsl`) du lake `learning_theory_lean`,
 au sens de l'EPIC #11703 : le lake formalise l'apprentissage PAC (Probably Approximately
@@ -9662,8 +9662,8 @@ d'échantillonnage fini, générateur d'aléa déterministe — avec une **véri
 numérique** du théorème central : c'est le déroulé pédagogique, la section 10 est la
 contre-vérification formelle. Les exercices se terminent par `sorry` à compléter
 (patron du compagnon GameTheory-15b) ; le corps du notebook, lui, ne contient aucun
-`sorry`.",,,,,,,,90a6864874248e38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,11958f3a,markdown,fr,4ec8cb65d1ba223d,"## 1. Le cadre PAC en une phrase
+`sorry`.",,,,,,,,17ee4db19fc26a1a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,11958f3a,markdown,fr,4ec8cb65d1ba223d,"## 1. Le cadre PAC en une phrase
 
 Un classifieur `h` appris sur un echantillon `S` de `m` points a une **erreur empirique**
 `sampleExpect h S` (moyenne des pertes 0/1 sur `S`) et une **erreur vraie** `trueError h`
@@ -9686,7 +9686,7 @@ Le lake repond par un arc de modules, parcourus ici dans l'ordre mathematique :
 | + | `PacLearning/Sample.lean` | `sampleWeight`, `sampleWeight_sum_one` (loi `D^m`) | 10 |
 | + | `PacLearning/UniformConcentration.lean` | `uniform_concentration` (borne agnostique) | 10 |
 | + | `PacLearning/Agnostic.lean` | `pac_agnostic_generalization` | 9 |",,,,,,,,4ec8cb65d1ba223d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,2dd80053,markdown,fr,3ed3db0089cb4ad1,"## 2. `Concentration.lean` : l'esperance et l'inegalite de Markov
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,2dd80053,markdown,fr,3ed3db0089cb4ad1,"## 2. `Concentration.lean` : l'esperance et l'inegalite de Markov
 
 Le module [PacLearning/Concentration.lean](../../learning_theory_lean/PacLearning/Concentration.lean)
 définit `expect` (l'esperance d'une perte) et demontre `markov_ineq` :
@@ -9697,7 +9697,7 @@ Version simplifiee executable : une **fonction de perte sur l'espace a deux poin
 (`Bool`), l'esperance comme moyenne uniforme, et Markov en **forme comptee** --
 `a * #{points ou f >= a} <= somme(f)` -- verifiee par `decide` sur tout l'espace des
 pertes entieres essentielles (une preuve a part entiere, par decision).",,,,,,,,3ed3db0089cb4ad1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,fb2a7d70,code,fr,c4702a5d374c4d3f,"-- Section 2 : version simplifiee de PacLearning/Concentration.lean (Lean 4 core, sans Mathlib)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,fb2a7d70,code,fr,c4702a5d374c4d3f,"-- Section 2 : version simplifiee de PacLearning/Concentration.lean (Lean 4 core, sans Mathlib)
 -- Esperance d'une perte f sur l'espace uniforme {false, true}
 noncomputable def expect (f : Bool → Float) : Float :=
   (f false + f true) / 2
@@ -9714,10 +9714,10 @@ example : markovCounted (fun _ => 7) 1 := by unfold markovCounted; decide
 example : markovCounted (fun b => if b then 3 else 0) 1 := by unfold markovCounted; decide
 example : markovCounted (fun b => if b then 5 else 1) 2 := by unfold markovCounted; decide
 ",,,,,,,,c4702a5d374c4d3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,39b06518,markdown,fr,86c26d7dbd49b93a,"Les quatre instances ci-dessus sont prouvees par `decide` : le evaluateur les verifie
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,39b06518,markdown,fr,86c26d7dbd49b93a,"Les quatre instances ci-dessus sont prouvees par `decide` : le evaluateur les verifie
 case par case. L'egalite générale -- pour toute perte et tout seuil -- est le
 `markov_ineq` du lake, demontre dans le cadre Mathlib.",,,,,,,,86c26d7dbd49b93a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,0a214bdb,markdown,fr,396fe718c0a2c35c,"## 3. `SampleExpect.lean` : l'erreur empirique
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,0a214bdb,markdown,fr,396fe718c0a2c35c,"## 3. `SampleExpect.lean` : l'erreur empirique
 
 [PacLearning/SampleExpect.lean](../../learning_theory_lean/PacLearning/SampleExpect.lean)
 définit `sampleExpect` -- l'erreur **empirique** du classifieur sur l'echantillon -- et
@@ -9726,7 +9726,7 @@ prouve `sampleExpect_nonneg`, `sampleExpect_linear`, `sampleExpect_mono`,
 
 On se donne un générateur d'alea **déterministe** (congruentiel minimal, seed fixe) pour
 rendre les expériences reproductibles -- même esprit que le compagnon Python 2.8.",,,,,,,,396fe718c0a2c35c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,49cb78fe,code,fr,f96238504f4c0c16,"-- Section 3 : version simplifiee de PacLearning/SampleExpect.lean
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,49cb78fe,code,fr,f96238504f4c0c16,"-- Section 3 : version simplifiee de PacLearning/SampleExpect.lean
 
 -- Generateur congruentiel minimal deterministe
 def lcgNext (s : Nat) : Nat := (1103515245 * s + 12345) % 2147483648
@@ -9748,11 +9748,11 @@ theorem sampleExpect_nonneg_counted (loss : List Nat) : 0 ≤ loss.sum :=
 
 #eval sampleOfSeed 42 20
 #eval sampleExpect (sampleOfSeed 42 1000)  -- frequence de 1, seed 42",,,,,,,,f96238504f4c0c16,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,b7390996,markdown,fr,447889e1d820d247,"La monotonie (`sampleExpect_mono` : si `h1` fait au moins autant d'erreurs que `h2`
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,b7390996,markdown,fr,447889e1d820d247,"La monotonie (`sampleExpect_mono` : si `h1` fait au moins autant d'erreurs que `h2`
 point a point, son erreur empirique est plus grande) et la linearite
 (`sampleExpect_linear`) sont demontrees dans le lake ; l'exercice 2 ci-dessous en fait
 une version jouable sur l'espace a deux points.",,,,,,,,447889e1d820d247,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,a508deec,markdown,fr,576e262fb1fd649c,"## 4. `MGF.lean` et `BernoulliMGF.lean` : la fonction generatrice des moments
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,a508deec,markdown,fr,576e262fb1fd649c,"## 4. `MGF.lean` et `BernoulliMGF.lean` : la fonction generatrice des moments
 
 La route vers Hoeffding passe par la **fonction generatrice des moments**.
 [PacLearning/MGF.lean](../../learning_theory_lean/PacLearning/MGF.lean) etablit
@@ -9769,7 +9769,7 @@ vaut `1.50e-10` en `x = -1` mais `1.73e-10` en `x = +1`, et grimpe a `1.15e-6` (
 `1.53e-6` (`x = +2`) puis `2.10e-4` (`x = -3`) / `3.24e-4` (`x = +3`)
 -- en **surestimant** `exp` pour `x < 0` et en le **sous-estimant** pour `x > 0`. Les
 deux cotes de l'inegalite sont donc entaches, et dans des sens opposes.",,,,,,,,576e262fb1fd649c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,b2b63745,code,fr,e318c56132013596,"-- Section 4 : verification numerique de bernoulli_mgf_half_le
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,b2b63745,code,fr,e318c56132013596,"-- Section 4 : verification numerique de bernoulli_mgf_half_le
 
 def powNaive (x : Float) : Nat → Float
   | 0 => 1
@@ -9792,7 +9792,7 @@ def boundHalf (lambda : Float) : Float := expApprox (lambda * lambda / 8)
 
 #eval mgfBernoulli 0.3 1.0
 #eval boundHalf 1.0",,,,,,,,e318c56132013596,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,c80cd797,code,fr,5ade22d6aec9099e,"-- Balayage de la grille (p, λ) : la borne tient-elle partout ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,c80cd797,code,fr,5ade22d6aec9099e,"-- Balayage de la grille (p, λ) : la borne tient-elle partout ?
 -- La serie tronquee d'ordre 12 n'a pas l'erreur qu'on lui prete souvent : sur exp
 -- elle vaut ~1.50e-10 en x = -1 mais ~1.73e-10 en x = +1, puis ~1.15e-6 / ~1.53e-6 en
 -- |x| = 2 et ~2.10e-4 / ~3.24e-4 en |x| = 3 (a x negatif puis a x positif), et son
@@ -9822,7 +9822,7 @@ def gridStrictViolations : Nat :=
 
 #eval gridStrictViolations   -- 0 : la marge est une precaution, pas la raison du succes
 ",,,,,,,,5ade22d6aec9099e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,067fb150,markdown,fr,a1f4d215739f286b,"## 5. `Hoeffding.lean` : la borne de concentration
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,067fb150,markdown,fr,a1f4d215739f286b,"## 5. `Hoeffding.lean` : la borne de concentration
 
 [Hoeffding.lean](../../learning_theory_lean/PacLearning/Hoeffding.lean) demontre
 `hoeffding_mgf_sum_le` (la MGF de la somme se factorise, indépendance) puis
@@ -9835,7 +9835,7 @@ Illustration Monte-Carlo **déterministe** : 2000 essais seedes ; on compte les 
 de la borne `ε = 0.1` sur des echantillons de taille 200. La simulation n'est pas une
 preuve (la preuve vit dans le lake) -- elle montre l'ordre de grandeur : avec
 `exp(-2 * 200 * 0.01) ≈ exp(-4) ≈ 1.8%`, quelques violations attendues.",,,,,,,,a1f4d215739f286b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,dd78bb46,code,fr,ffbc41995fe2a7fb,"-- Section 5 : Monte-Carlo seedee illustrant hoeffding_upper_tail
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,dd78bb46,code,fr,ffbc41995fe2a7fb,"-- Section 5 : Monte-Carlo seedee illustrant hoeffding_upper_tail
 
 def meanOf (xs : List Nat) : Float :=
   Float.ofNat xs.sum / Float.ofNat xs.length
@@ -9849,14 +9849,14 @@ def violates (seed : Nat) (m : Nat) : Bool :=
 #eval (List.range 2000).countP (fun i => violates (i * 7919 + 42) 200)
 -- violations observees sur 2000 essais, m = 200, eps = 0.1
 -- (borne de Hoeffding : ~1.8% par cote, les deux cotes jusqu'a ~3.6%)",,,,,,,,ffbc41995fe2a7fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,a5d2899b,markdown,fr,1441f374bfb185b7,"## 6. `UnionBound.lean` : uniformiser sur une classe finie
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,a5d2899b,markdown,fr,1441f374bfb185b7,"## 6. `UnionBound.lean` : uniformiser sur une classe finie
 
 Contrôler **un** classifieur ne suffit pas : l'ERM choisit le meilleur d'une classe `H`
 finie, il faut contrôler **tous** les `h ∈ H` simultanement.
 [UnionBound.lean](../../learning_theory_lean/PacLearning/UnionBound.lean) définit
 `sampleProb` (la probabilite d'un événement d'echantillonnage) et applique la **borne de
 l'union** : `P[∪ E_h] ≤ Σ P[E_h]` -- le prix de l'uniformite est lineaire en `|H|`.",,,,,,,,1441f374bfb185b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,669e68e8,code,fr,e520fcad571c4682,"-- Section 6 : borne de l'union, version jouable
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,669e68e8,code,fr,e520fcad571c4682,"-- Section 6 : borne de l'union, version jouable
 
 -- probabilite d'au moins un defaut (independants) : 1 - produit des (1 - p)
 def atLeastOne (probs : List Float) : Float :=
@@ -9868,7 +9868,7 @@ def unionBound (probs : List Float) : Float := probs.sum
 #eval atLeastOne [0.01, 0.02, 0.005]
 #eval unionBound [0.01, 0.02, 0.005]       -- >= atLeastOne : c'est une borne
 #eval unionBound (List.replicate 10 0.01)   -- 10 hypotheses a 1% : 10% au lieu de 9.6%",,,,,,,,e520fcad571c4682,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,ad97cc47,markdown,fr,0152ddae2738b5bc,"## 7. `ERM.lean` : choisir la meilleure hypothese
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,ad97cc47,markdown,fr,0152ddae2738b5bc,"## 7. `ERM.lean` : choisir la meilleure hypothese
 
 [ERM.lean](../../learning_theory_lean/PacLearning/ERM.lean) prouve
 `erm_error_bound` : combine Hoeffding (section 5) + union bound (section 6) -- des que
@@ -9877,7 +9877,7 @@ minimisation de l'erreur empirique** est a `2ε` de l'optimum de la classe.
 
 Version jouable : une classe a trois hypotheses sur des points `Bool`, un echantillon
 seedes, et l'argmin explicite.",,,,,,,,0152ddae2738b5bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,5123c14b,code,fr,43719cf59e428da3,"-- Section 7 : ERM jouable sur une classe finie
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,5123c14b,code,fr,43719cf59e428da3,"-- Section 7 : ERM jouable sur une classe finie
 
 inductive Hyp where
   | alwaysTrue | alwaysFalse | identity
@@ -9904,7 +9904,7 @@ def s42 : List (Bool × Bool) :=
   (sampleOfSeed 42 30).map (fun b => (b == 0, b == 0))
 
 #eval ermSelect s42        -- attendu : Hyp.identity",,,,,,,,43719cf59e428da3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,7779a4b3,markdown,fr,5665238dda059ade,"## 8. `PacFiniteBound.lean` : le theoreme PAC
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,7779a4b3,markdown,fr,5665238dda059ade,"## 8. `PacFiniteBound.lean` : le theoreme PAC
 
 Le résultat final du lake,
 [PacFiniteBound.lean](../../learning_theory_lean/PacLearning/PacFiniteBound.lean) :
@@ -9925,7 +9925,7 @@ l'optimum : l'enonce « l'ERM est a `2ε` de l'optimum » est celui du cadre
 dont la vitesse est `(1/2ε²)(ln k + ln(1/δ))` -- soit `2ε` fois plus d'exemples au
 meme `ε`. La cellule suivante calcule la complexite d'echantillon ; la section 10
 revient sur ce contraste.",,,,,,,,5665238dda059ade,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,32373861,code,fr,05415221a9451db6,"-- Section 8 : la complexite d'echantillon, dans les deux cadres
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,32373861,code,fr,05415221a9451db6,"-- Section 8 : la complexite d'echantillon, dans les deux cadres
 -- Le theoreme du lake (PacFiniteBound.lean, pac_finite_class_bound) donne, dans le
 -- cadre realisable, m >= (1/eps) * (ln k + ln (1/delta)).
 -- La variante agnostique (Agnostic.lean, pac_agnostic_generalization) demande
@@ -9949,43 +9949,43 @@ def sampleComplexityAgnostic (k : Nat) (eps delta : Float) : Float :=
 -- le rapport vaut 1/(2 eps) : 5 au premier cas, 10 au second
 #eval sampleComplexityAgnostic 100 0.05 0.01 / sampleComplexityRealizable 100 0.05 0.01
 ",,,,,,,,05415221a9451db6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,1096f082,markdown,fr,8227bfebdc037de6,"## 9. `Agnostic.lean` : relacher la realisabilite
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,1096f082,markdown,fr,8227bfebdc037de6,"## 9. `Agnostic.lean` : relacher la realisabilite
 
 [Agnostic.lean](../../learning_theory_lean/PacLearning/Agnostic.lean) pousse vers
 le cadre **agnostique** (`pac_agnostic_generalization`, appuye sur `sampleProb_mono`) :
 plus d'hypothese que le concept vrai soit dans `H`. La même machinerie donne alors
 `trueError(erm) ≤ opt(H) + 2ε` -- l'ERM approche le **meilleur de sa classe**, pas la
 verite. C'est la porte d'entree du chapitre 6 de Shalev-Shwartz et Ben-David (2014).",,,,,,,,8227bfebdc037de6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,d2ef4b1c,markdown,fr,1f19587ecb92184d,"## Exercice 1 : esperance d'une perte bornee
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,d2ef4b1c,markdown,fr,1f19587ecb92184d,"## Exercice 1 : esperance d'une perte bornee
 
 Pour toute perte `f` verifiant `f b ≤ c` en tout point, l'esperance `expect f` est
 `≤ c`. (Indice : `Float.add_le_add` sur les deux bornes, puis diviser par 2.)",,,,,,,,1f19587ecb92184d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,64d7074a,code,fr,395b049a9506ad02,"-- Exercice 1 : esperance bornee
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,64d7074a,code,fr,395b049a9506ad02,"-- Exercice 1 : esperance bornee
 -- TODO etudiant : completer la preuve
 theorem expectBounded (f : Bool → Float) (c : Float)
     (h : ∀ b, f b ≤ c) : expect f ≤ c := by
   sorry
 -- Exercice a completer (voir indice ci-dessus)",,,,,,,,395b049a9506ad02,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,90ed226c,markdown,fr,9977254dd2a5d084,"### Exercice 2 : linearite de l'esperance
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,90ed226c,markdown,fr,9977254dd2a5d084,"### Exercice 2 : linearite de l'esperance
 
 Montrer `expectAdd` : `expect (fun b => f b + g b) = expect f + expect g` (la version
 jouable de `sampleExpect_linear`). (Étape 1 : `unfold expect` ; étape 2 :
 `add_add_add_comm` puis `div_add_div`.)",,,,,,,,9977254dd2a5d084,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,8f85a3ee,code,fr,83572bd9e3cf04fb,"-- Exercice 2 : linearite de l'esperance
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,8f85a3ee,code,fr,83572bd9e3cf04fb,"-- Exercice 2 : linearite de l'esperance
 -- TODO etudiant
 theorem expectAdd (f g : Bool → Float) :
     expect (fun b => f b + g b) = expect f + expect g := by
   sorry
 -- Exercice a completer",,,,,,,,83572bd9e3cf04fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,35069cac,markdown,fr,6df219f97b444b89,"### Exercice 3 : budget d'uniformite
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,35069cac,markdown,fr,6df219f97b444b89,"### Exercice 3 : budget d'uniformite
 
 Avec `k` classifieurs chacun contrôlé a `δ₀ = 0.001`, la borne de l'union donne un risque
 global `≤ k · δ₀`. Quel `k` maximal tient le budget global de 5 % ?",,,,,,,,6df219f97b444b89,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,bb413c79,code,fr,eabab328a64a24c0,"-- Exercice 3 : capacite maximale sous budget
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,bb413c79,code,fr,eabab328a64a24c0,"-- Exercice 3 : capacite maximale sous budget
 -- TODO etudiant : remplacer 0 par le calcul (budget 0.05 / delta0 0.001)
 def kMax : Nat := 0
 #eval kMax   -- doit rendre 50",,,,,,,,eabab328a64a24c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,1b5b7d4e,markdown,fr,a094fc2a277f73b1,"## Ce que ce compagnon couvre -- et ce qu'il ne couvre pas
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,1b5b7d4e,markdown,fr,a094fc2a277f73b1,"## Ce que ce compagnon couvre -- et ce qu'il ne couvre pas
 
 **Couvert** (declarations du lake rendues visibles, par section) :
 `Concentration.lean` (section 2), `SampleExpect.lean` (3), `MGF.lean` et
@@ -10010,25 +10010,25 @@ jumeau `_en` -- soit 24 theoremes, definitions et abreviations hors structures) 
 dans le cadre Mathlib : elles vivent dans
 [`learning_theory_lean`](../../learning_theory_lean/README.md) et meriteront un
 compagnon dedige (vague suivante de l'EPIC #11703).",,,,,,,,a094fc2a277f73b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,ff5024d2,markdown,fr,de0748d2f8db7027,"# 2.9 — Grokking : la généralisation qui arrive en retard
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,ff5024d2,markdown,fr,759d4b1bc627ea1b,"# 2.9 — Grokking : la généralisation qui arrive en retard
 
-**Navigation** : [<< 2.8-Théorie-PAC](2.8-Theorie-PAC.ipynb) | [2.10-Optimisation-Hyperparamètres >>](2.10-Optimisation-Hyperparametres.ipynb) | Compléments : [2.9b GenEFT](2.9b-GenEFT-Theorie-Effective.ipynb) · [2.9c Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d Features circulaires](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9e MIPS](2.9e-MIPS-Extraction-Programme.ipynb) | [Index](../README.md)
+**Navigation** : [<< 2.8-Théorie-PAC](MLC-08-Theorie-PAC-Python.ipynb) | [2.10-Optimisation-Hyperparamètres >>](2.10-Optimisation-Hyperparametres.ipynb) | Compléments : [2.9b GenEFT](2.9b-GenEFT-Theorie-Effective.ipynb) · [2.9c Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d Features circulaires](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9e MIPS](2.9e-MIPS-Extraction-Programme.ipynb) | [Index](../README.md)
 
 **Kernel** : Python 3
 
 ## Introduction
 
-Le notebook [2.8](2.8-Theorie-PAC.ipynb) a posé la question théorique de la généralisation : *combien d'exemples faut-il pour **garantir** qu'un apprenant qui minimise l'erreur d'entraînement minimise aussi l'erreur de test ?* La réponse classique (PAC, dimension VC) suppose un tableau rassurant : l'erreur d'entraînement descend, l'erreur de test la suit à un écart borné, et cet écart se referme quand on ajoute des données. **Le surapprentissage est le seul danger** — un modèle qui mémorise sans généraliser.
+Le notebook [2.8](MLC-08-Theorie-PAC-Python.ipynb) a posé la question théorique de la généralisation : *combien d'exemples faut-il pour **garantir** qu'un apprenant qui minimise l'erreur d'entraînement minimise aussi l'erreur de test ?* La réponse classique (PAC, dimension VC) suppose un tableau rassurant : l'erreur d'entraînement descend, l'erreur de test la suit à un écart borné, et cet écart se referme quand on ajoute des données. **Le surapprentissage est le seul danger** — un modèle qui mémorise sans généraliser.
 
 Ce notebook présente un phénomène qui **dérange ce tableau** : le **grokking** (Power et al. 2022). Un petit réseau de neurones apprend une opération arithmétique. Il atteint très vite **100 % sur l'entraînement** (mémorisation parfaite) tandis que le test reste au **niveau du hasard** — le manuel dirait « surapprentissage, cause perdue ». Puis, après une **longue** phase où plus rien ne semble bouger, la précision de test **bascule soudain vers 100 %**. Le réseau a fini par *comprendre* la règle, très longtemps après l'avoir mémorisée.
 
-C'est aussi **le premier réseau de neurones de cette série** — et son épilogue : là où les huit chapitres précédents posaient le socle scikit-learn, celui-ci franchit le pas vers le **deep learning**. Il prolonge directement la descente de gradient du [2.2](MLC-02-Descente-de-gradient-Python.ipynb) et la notion de *capacité* du [2.8](2.8-Theorie-PAC.ipynb), en réutilisant l'**ACP** du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) pour la révélation finale.
+C'est aussi **le premier réseau de neurones de cette série** — et son épilogue : là où les huit chapitres précédents posaient le socle scikit-learn, celui-ci franchit le pas vers le **deep learning**. Il prolonge directement la descente de gradient du [2.2](MLC-02-Descente-de-gradient-Python.ipynb) et la notion de *capacité* du [2.8](MLC-08-Theorie-PAC-Python.ipynb), en réutilisant l'**ACP** du [2.6](MLC-06-Clustering-KMeans-PCA-Python.ipynb) pour la révélation finale.
 
 **Rôle dans la série.** Ce notebook est l'**amorce** : la démonstration *boîte noire* sous PyTorch. Le traitement **canonique et détaillé** des phénomènes de généralisation — le même montage réécrit en NumPy pur (gradient à la main), un contre-témoin qui isole le weight-decay, puis la **double descente** — est le [3.5 — Phénomènes de généralisation](../03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb) de la série Deep Learning.
 
 
 > **Référence.** Power, A., Burda, Y., Edwards, H., Babuschkin, I. & Misra, V. (2022). *Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets.* arXiv:2201.02177. — L'article qui nomme et caractérise le phénomène.
-",,,,,,,,de0748d2f8db7027,,,,,,,,,,,,,,,
+",,,,,,,,759d4b1bc627ea1b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,94c489fa,code,fr,8eeb84da4759eacb,"# Configuration et imports pour le notebook 2.9
 import time
 import numpy as np
@@ -10216,14 +10216,14 @@ Le point de méthode : ces trois bornes ne réfutent pas le résultat du carnet.
 
 > **Référence.** Sharkey, L. et al. (2025). *Open Problems in Mechanistic Interpretability*. arXiv:2501.16496, §2.1 et Figure 4 (limitations pratiques et conceptuelles de la décomposition en dictionnaire creux).
 ",,,,,,,,b82db71fc1077fe8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,47afaafb,markdown,fr,f51416d87b929438,"## 4. Retour sur la théorie (2.8) — pourquoi ce n'est pas une contradiction
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,47afaafb,markdown,fr,88364863bb189218,"## 4. Retour sur la théorie (2.8) — pourquoi ce n'est pas une contradiction
 
-Le grokking *semble* défier la théorie PAC du [2.8](2.8-Theorie-PAC.ipynb) : le réseau généralise **longtemps après** avoir minimisé l'erreur d'entraînement, et **sans donnée supplémentaire**. La conciliation tient en un mot : **capacité effective**. La borne VC majore l'écart entraînement/test à partir de la richesse de la classe d'hypothèses `H` — mais sous `weight_decay`, le réseau ne parcourt pas tout `H` : il migre continûment vers les fonctions de **faible norme**, donc plus *simples*. La solution mémorisée (une grosse table de correspondance) et la solution générale (l'horloge, de norme bien plus faible) ont la **même** erreur d'entraînement — nulle — mais des complexités très différentes ; l'optimisation régularisée passe de l'une à l'autre.
+Le grokking *semble* défier la théorie PAC du [2.8](MLC-08-Theorie-PAC-Python.ipynb) : le réseau généralise **longtemps après** avoir minimisé l'erreur d'entraînement, et **sans donnée supplémentaire**. La conciliation tient en un mot : **capacité effective**. La borne VC majore l'écart entraînement/test à partir de la richesse de la classe d'hypothèses `H` — mais sous `weight_decay`, le réseau ne parcourt pas tout `H` : il migre continûment vers les fonctions de **faible norme**, donc plus *simples*. La solution mémorisée (une grosse table de correspondance) et la solution générale (l'horloge, de norme bien plus faible) ont la **même** erreur d'entraînement — nulle — mais des complexités très différentes ; l'optimisation régularisée passe de l'une à l'autre.
 
 Le grokking n'est donc pas une violation de la théorie, mais une **illustration de la régularisation implicite** : ce n'est pas le nombre d'exemples qui change, c'est la capacité *effectivement utilisée* qui décroît — une lecture *dynamique* du compromis biais-variance du [2.5](MLC-05-Biais-Variance-CV-ROC-Python.ipynb).
 
 > **Référence.** Liu, Z., Kitouni, O., Nolte, N., Michaud, E., Tegmark, M. & Williams, M. (2022). *Towards Understanding Grokking: An Effective Theory of Representation Learning.* arXiv:2205.10343. — Relie le grokking à la géométrie des représentations et au rôle du weight-decay.
-",,,,,,,,f51416d87b929438,,,,,,,,,,,,,,,
+",,,,,,,,88364863bb189218,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,92a9b650,markdown,fr,251f21d5b0826d8a,"## 5. Exercices
 
 Les exercices ci-dessous sont des **stubs** à compléter. Ils conservent les conventions de la série : aucune erreur volontaire (le notebook s'exécute de bout en bout même non complété), avec indices et `# Etape N`.
@@ -10242,10 +10242,10 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisati
 # Indice : sans weight-decay (0.0), le test ne grokke pas dans le budget de STEPS pas.
 resultats_wd = None  # TODO etudiant : remplacer par {wd: acc_test_final}
 print(""Exercice 1 a completer"")",,,,,,,,d131f46f44fecadf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,80f6e365,markdown,fr,cc00529aa9308f0e,"### Exercice 2 — Le seuil de grok : combien de données faut-il ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,80f6e365,markdown,fr,598ccbd264d86909,"### Exercice 2 — Le seuil de grok : combien de données faut-il ?
 
-Le grokking dépend de la **fraction d'entraînement**. En dessous d'un seuil, le réseau ne dispose pas d'assez d'exemples pour que la règle générale « batte » la mémorisation. Balayez `TRAIN_FRAC` dans `{0.2, 0.3, 0.4, 0.5}` et repérez, pour chaque valeur, si (et quand) le grok se produit. *Indice* : c'est une **transition de phase** — le grok point chute brutalement une fois le seuil franchi. Reliez ce constat à la *sample complexity* du [2.8](2.8-Theorie-PAC.ipynb).
-",,,,,,,,cc00529aa9308f0e,,,,,,,,,,,,,,,
+Le grokking dépend de la **fraction d'entraînement**. En dessous d'un seuil, le réseau ne dispose pas d'assez d'exemples pour que la règle générale « batte » la mémorisation. Balayez `TRAIN_FRAC` dans `{0.2, 0.3, 0.4, 0.5}` et repérez, pour chaque valeur, si (et quand) le grok se produit. *Indice* : c'est une **transition de phase** — le grok point chute brutalement une fois le seuil franchi. Reliez ce constat à la *sample complexity* du [2.8](MLC-08-Theorie-PAC-Python.ipynb).
+",,,,,,,,598ccbd264d86909,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,2be5172e,code,fr,9de215354a858faf,"# Exercice 2 : le seuil de grok — combien de donnees faut-il ?
 # TODO etudiant : balayer TRAIN_FRAC dans {0.2, 0.3, 0.4, 0.5} et reperer,
 #   pour chaque valeur, si (et a quelle etape) le grok se produit.
@@ -24375,9 +24375,9 @@ exploite via l'algorithme SMO de Platt pour la résolution. La
 preuve de convergence et le rôle des variables ""margin"" sont
 couverts en ch. 12.2-12.3.
 ",,,,,,,,7acb1e42444dad85,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb,c00,markdown,fr,ce5c3a4e4c7c67ee,"# 2.7c — SVM SOTA : LIBSVM sous le capot de `sklearn.svm.SVC`
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb,c00,markdown,fr,08ee495dd5a627f7,"# 2.7c — SVM SOTA : LIBSVM sous le capot de `sklearn.svm.SVC`
 
-**Navigation** : [<< MLC-07b-SMO-From-Scratch-Python](MLC-07b-SMO-From-Scratch-Python.ipynb) | [Index](README.md) | [2.8-Théorie-PAC >>](2.8-Theorie-PAC.ipynb)
+**Navigation** : [<< MLC-07b-SMO-From-Scratch-Python](MLC-07b-SMO-From-Scratch-Python.ipynb) | [Index](README.md) | [2.8-Théorie-PAC >>](MLC-08-Theorie-PAC-Python.ipynb)
 
 **Kernel** : Python 3 · **Durée estimée** : ~30 min
 
@@ -24403,7 +24403,7 @@ NumPy et scikit-learn suffisent ; le noyau RBF vient de `sklearn.metrics.pairwis
 
 > **Référence.** Chang, C.-C. & Lin, C.-J. (2011), *LIBSVM: a library for support vector machines*, ACM TIST 2(27). Fan, R.-E., Chen, P.-H. & Lin, C.-J. (2005), *Working set selection using second order information for training support vector machines*, JMLR 6.
 
-[Jumeau C#](MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb)",,,,,,,,ce5c3a4e4c7c67ee,,,,,,,,,,,,,,,
+[Jumeau C#](MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb)",,,,,,,,08ee495dd5a627f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb,c01,markdown,fr,b2e02648cc56f443,### Vérification de l'environnement,,,,,,,,b2e02648cc56f443,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb,c02,code,fr,e95e234c0e5c8c2c,"import time
 
@@ -24696,7 +24696,7 @@ C-SVC vs nu-SVC, hyperparamètres C et gamma) que ce carnet
 exploite pour la sélection de modèle SOTA. Le critère
 d'équivalence formulation primale-duale est la base théorique de
 toute cette comparaison.",,,,,,,,6caad26137eb0ea8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,1c602b6a,markdown,fr,2d11bb193f197aed,"## Session : le lake chargé nativement
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,1c602b6a,markdown,fr,2d11bb193f197aed,"## Session : le lake chargé nativement
 
 Avant de dérouler les briques simplifiées, la session **importe le vrai lake**. Le geste
 a une histoire : la première mouture de ce compagnon renonçait à l'import — « les
@@ -24725,7 +24725,7 @@ sections 2 à 9 portent les **mêmes noms** que le lake (`markov_ineq`,
 `hoeffding_upper_tail`, `sampleProb`…) : elles rendent les modules visibles en prose.
 Mais `sampleWeight` et `uniform_concentration` n'existaient nulle part — d'où la
 section 10.",,,,,,,,2d11bb193f197aed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,4c6d5c61,code,fr,1c28dad19ae336a7,"-- Tete de session : le vrai lake. Le module racine `PacLearning` n'est pas construit
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,4c6d5c61,code,fr,1c28dad19ae336a7,"-- Tete de session : le vrai lake. Le module racine `PacLearning` n'est pas construit
 -- par le lakefile (glob `.submodules` l'exclut), donc import des sous-modules reels.
 import PacLearning.Data
 import PacLearning.Sample
@@ -24742,7 +24742,7 @@ open PacLearning
 #check @PacLearning.sampleProb
 #check @PacLearning.sampleWeight
 #check @PacLearning.uniform_concentration",,,,,,,,1c28dad19ae336a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,d759b48b,markdown,fr,56bf77c6f3e75d54,"## 10. `Sample.lean` et `UniformConcentration.lean` : la concentration uniforme, nativement
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,d759b48b,markdown,fr,56bf77c6f3e75d54,"## 10. `Sample.lean` et `UniformConcentration.lean` : la concentration uniforme, nativement
 
 Les huit sections précédentes déroulaient des versions simplifiées. Celle-ci descend
 dans le lake. Deux modules y restaient noirs — cités par personne, exécutés par
@@ -24789,7 +24789,7 @@ Les cellules suivantes interrogent les déclarations, lisent leurs **certificats
 `D.sum_one`, celle de `uniform_concentration` enchaîne union bound et Hoeffding sans
 rien demander au lecteur), puis **évaluent le prix de l'uniformité** : la borne
 `2·|Hs|·exp(−2nε²)` côte à côte avec sa version ponctuelle.",,,,,,,,56bf77c6f3e75d54,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,b724ecca,code,fr,773d5c4d4660ddb0,"-- Section 10 : les declarations des modules exposes par le lake, interrogees nativement.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,b724ecca,code,fr,773d5c4d4660ddb0,"-- Section 10 : les declarations des modules exposes par le lake, interrogees nativement.
 -- La bibliotheque est ouverte par `open PacLearning` en cell[3], donc les noms resolvent ici
 -- depuis le namespace PacLearning, et le defaut documente par #13958 (markup Unknown identifier
 -- sur hoeffding_concentration) est depanne par l'import explicite des sous-modules en tete de
@@ -24813,8 +24813,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipy
 #print axioms PacLearning.hoeffding_concentration
 #print axioms PacLearning.pac_finite_class_bound
 #print axioms PacLearning.uniform_concentration",,,,,,,,773d5c4d4660ddb0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,e0cf8eed,markdown,fr,6f12c051db63a3f8,"**Vérification native de `Hoeffding.lean` et `PacFiniteBound.lean`.** La cellule précédente interroge désormais directement `PacLearning.hoeffding_concentration` et `PacLearning.pac_finite_class_bound`, puis affiche leurs certificats avec `#print axioms`. L'exécution complète sous le kernel `lean4-wsl`, depuis le lake `learning_theory_lean` et son toolchain v4.32.1, confirme donc dans ce notebook quatre déclarations réparties sur les sections 5, 8 et 10 : `sampleWeight_sum_one` et `uniform_concentration` (section 10), `hoeffding_concentration` (section 5) et `pac_finite_class_bound` (section 8).",,,,,,,,6f12c051db63a3f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,7e6302d3,code,fr,628846d54ed0be29,"-- Section 10 : le prix de l'uniformite, evalue.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,e0cf8eed,markdown,fr,6f12c051db63a3f8,"**Vérification native de `Hoeffding.lean` et `PacFiniteBound.lean`.** La cellule précédente interroge désormais directement `PacLearning.hoeffding_concentration` et `PacLearning.pac_finite_class_bound`, puis affiche leurs certificats avec `#print axioms`. L'exécution complète sous le kernel `lean4-wsl`, depuis le lake `learning_theory_lean` et son toolchain v4.32.1, confirme donc dans ce notebook quatre déclarations réparties sur les sections 5, 8 et 10 : `sampleWeight_sum_one` et `uniform_concentration` (section 10), `hoeffding_concentration` (section 5) et `pac_finite_class_bound` (section 8).",,,,,,,,6f12c051db63a3f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,7e6302d3,code,fr,628846d54ed0be29,"-- Section 10 : le prix de l'uniformite, evalue.
 -- La borne agnostique 2*|Hs|*exp(-2*n*eps^2), cote a cote avec la ponctuelle (cardH = 1).
 def tailBound (cardH n : Nat) (eps : Float) : Float :=
   2 * Float.ofNat cardH * Float.exp (-(2 * Float.ofNat n * eps * eps))
@@ -24824,7 +24824,7 @@ def tailBound (cardH n : Nat) (eps : Float) : Float :=
 #eval tailBound 100 100 0.1    -- classe de 100 : ~27, le facteur |Hs| se paie comptant
 #eval tailBound 100 415 0.1    -- ~0.05 : la borne retombe sous delta = 5%
 #eval tailBound 100 600 0.1   -- queue exponentielle : ~0.0012",,,,,,,,628846d54ed0be29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb,0e241a04,markdown,fr,4aa5e07e3514de4e,"**Lecture du prix de l'uniformité.** À `n = 100` exemples et `ε = 0.1`, l'hypothèse
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb,0e241a04,markdown,fr,4aa5e07e3514de4e,"**Lecture du prix de l'uniformité.** À `n = 100` exemples et `ε = 0.1`, l'hypothèse
 seule porte une queue d'environ 0.27 : c'est Hoeffding ponctuel, déjà lâche. Dix
 hypothèses : environ 2.7 — la borne dépasse 1 et n'enseigne plus rien ; cent :
 environ 27. Le facteur `|Hs|` se paie comptant, et c'est exactement ce que la
@@ -24845,18 +24845,18 @@ ne reste que le risque qu'une mauvaise hypothèse paraisse bonne), l'agnostique 
 la concentration **quadratique** de Hoeffding sur les deux directions de la
 déviation. C'est toute la différence entre « il existe une hypothèse parfaite » et
 « on ne garantit que la meilleure disponible ».",,,,,,,,4aa5e07e3514de4e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,78aa4c0b,markdown,fr,6b506d5b30aa2f39,"> **Positionnement après #13717.** Ce notebook reste la **carte transversale**
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,78aa4c0b,markdown,fr,1384d6ec305a8008,"> **Positionnement après #13717.** Ce notebook reste la **carte transversale**
 > du triptyque et son compagnon numérique Python : il exécute la reconstruction
 > de la borne `n ≤ (R/γ)²`, le témoin extrémal `n·γ² = R²` et un balayage de
 > Hoeffding bilatéral. Les preuves formelles Lean vivent dans
-> [2.8d](2.8d-Lean-Novikoff-Convergence.ipynb) (Novikoff et témoin, kernel
-> `lean4-wsl`) et [2.8b](2.8b-Theorie-PAC-Lean.ipynb) (Hoeffding et PAC fini,
+> [2.8d](MLC-08d-Novikoff-Convergence-Lean.ipynb) (Novikoff et témoin, kernel
+> `lean4-wsl`) et [2.8b](MLC-08b-Theorie-PAC-Lean.ipynb) (Hoeffding et PAC fini,
 > kernel `lean4-wsl`). Les trois notebooks sont complémentaires : 2.8c mesure
 > sur des instances explicites ; 2.8b et 2.8d certifient les énoncés généraux.
 
 # 2.8c — Borne + Témoin extrémal + Concentration : ce que `learning_theory_lean` sait déjà faire
 
-**Navigation** : [<< 2.8b-Théorie-PAC-Lean](2.8b-Theorie-PAC-Lean.ipynb) | [Index](../README.md)
+**Navigation** : [<< 2.8b-Théorie-PAC-Lean](MLC-08b-Theorie-PAC-Lean.ipynb) | [Index](../README.md)
 
 **Kernel** : Python 3 (cpu)
 
@@ -24887,21 +24887,21 @@ Sur le perceptron de Novikoff, le lake `learning_theory_lean` montre :
 - **CONCENTRATION** (`PacLearning.Hoeffding.lean`) : `P[|emp - true| > eps] <= 2 * exp(-2 n eps^2)`.
 
 Ce notebook **consomme** ces theoremes (file:ligne), il ne les re-prouve pas.
-Il mesure leur application sur des instances explicites.",,,,,,,,6b506d5b30aa2f39,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,f876dbe6,code,fr,362daa69b428115b,"import numpy as np
+Il mesure leur application sur des instances explicites.",,,,,,,,1384d6ec305a8008,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,f876dbe6,code,fr,362daa69b428115b,"import numpy as np
 from pathlib import Path
 from typing import List, Tuple
 
 RNG = np.random.default_rng(seed=20260822)
 print(f'numpy={np.__version__}')
 ",,,,,,,,362daa69b428115b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pyver01,markdown,fr,508440eb385e89e3,"## Vérification numérique Python (Sections 1--3 exécutées ici)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pyver01,markdown,fr,508440eb385e89e3,"## Vérification numérique Python (Sections 1--3 exécutées ici)
 
 Ce notebook exécute désormais, sous kernel Python (coursia-ml-training), les vérifications numériques des Sections 1--3 : reconstruction de la borne n ≤ (R/γ)² (Novikoff jouet), reproduction du témoin extrémal n·γ² = R², et Monte-Carlo bilatéral pour la concentration Hoeffding. Les preuves formelles Lean restent dans 2.8b (Hoeffding) et 2.8d (Novikoff + témoin), sous kernel lean4-wsl. Les vérifs Python ici sont indépendantes du kernel Lean -- chaque cellule est une cellule Python ordinaire.
 
 **Substance** : on rejoue le perceptron de Novikoff sur des données jouet, on confronte n à la borne (R/γ)², puis on reproduit le témoin extrémal du lake (witnessPts = [1+I, 1-I]) en Python pour vérifier l'égalité n·γ² = R² numériquement.
 ",,,,,,,,508440eb385e89e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pyimp01,code,fr,f10e46b203bd07d9,"import numpy as np
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pyimp01,code,fr,f10e46b203bd07d9,"import numpy as np
 from typing import List, Tuple
 
 RNG = np.random.default_rng(seed=20260822)
@@ -24941,7 +24941,7 @@ def gamma_R(pts: np.ndarray, lbl: np.ndarray, u: np.ndarray) -> Tuple[float, flo
     R = float(np.linalg.norm(pts, axis=1).max())
     return gamma, R
 ",,,,,,,,f10e46b203bd07d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pyver02,code,fr,b062ebe658ddde7e,"# Domaine jouet : 2D, separateur canonique u = (1, 0) (label = signe(x[0]))
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pyver02,code,fr,b062ebe658ddde7e,"# Domaine jouet : 2D, separateur canonique u = (1, 0) (label = signe(x[0]))
 # Donnees dans la bande -2 <= x[0] <= 2, -1 <= x[1] <= 1
 n_dataset = 80
 pts = RNG.uniform(low=[-2, -1], high=[2, 1], size=(n_dataset, 2))
@@ -24956,7 +24956,7 @@ print(f'n={n_mistakes} erreurs en {n_passes} passes, (R/gamma)^2={bound:.2f}, '
       f'n <= (R/gamma)^2 ? {n_mistakes <= bound}')
 print(f'gamma={gamma:.4f}, R={R:.4f}, ratio R/gamma={R/gamma:.4f}')
 ",,,,,,,,b062ebe658ddde7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pyver03,markdown,fr,1869e57ee15ed9f5,"### Lecture du résultat Python
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pyver03,markdown,fr,1869e57ee15ed9f5,"### Lecture du résultat Python
 
 **Mesure** : `n ≤ (R/γ)²` sur un run **complet** -- passes répétées jusqu'à une passe sans erreur, exactement ce que modélise `PerceptronRun` (`n` mises à jour consécutives, chacune étant une erreur) et ce que Lean borne dans `PerceptronRun.novikoff_mistake_bound`. **Ce n'est pas une démonstration**, c'est une **vérification numérique** que l'implémentation Python respecte la proposition formelle.
 
@@ -24964,11 +24964,11 @@ Le run demande **4 mises à jour en 2 passes**, pour une borne de **16 184** : l
 
 **Pourquoi une borne si large ?** Sur ce domaine jouet, `γ` est proche de 0 (le point le plus proche du séparateur est presque dessus) et `R` est de l'ordre de 2. Donc `(R/γ)² >> 1` et `n << borne`. La borne borne, elle n'est pas précise.
 ",,,,,,,,1869e57ee15ed9f5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pytem01,markdown,fr,be1afa480980db48,"### Témoin extrémal (reproduction Python)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pytem01,markdown,fr,be1afa480980db48,"### Témoin extrémal (reproduction Python)
 
 Le lake définit le témoin dans `Perceptron.Tightness.lean:49` : `witnessPts = [1+I, 1-I]` (dans ℂ vu comme ℝ²), labels `+1`, séparateur `u = 1`, marge `γ = 1`, rayon `R = √2`. On le reproduit en numpy :
 ",,,,,,,,be1afa480980db48,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pytem02,code,fr,edd07c5f2cdec23f,"# Temoin explicite du lake (Tightness.lean:49) : witnessPts = [1+I, 1-I]
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pytem02,code,fr,edd07c5f2cdec23f,"# Temoin explicite du lake (Tightness.lean:49) : witnessPts = [1+I, 1-I]
 # Convention : on travaille dans R^2 (re, im) plutot que dans C
 witness_pts = np.array([[1.0, 1.0], [1.0, -1.0]])
 witness_lbl = np.array([1, 1])
@@ -24984,7 +24984,7 @@ print(f'n * gamma^2 = {lhs}')
 print(f'R^2 = {rhs}')
 print(f'Egalite n*gamma^2 = R^2 ? {np.isclose(lhs, rhs)}')
 ",,,,,,,,edd07c5f2cdec23f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d28pytem03,markdown,fr,ba405f081422804d,"### Lecture du témoin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d28pytem03,markdown,fr,ba405f081422804d,"### Lecture du témoin
 
 **Vérifié** : `n * γ² == R²` à epsilon machine près. C'est ce que Lean certifie dans `tightnessRun_saturates` : **la borne n'est pas décorative, elle est atteinte**.
 
@@ -24992,11 +24992,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concent
 
 Une borne sans témoin extrémal est un majorant ; une borne **avec son témoin extrémal** est une **caractérisation** : la différence entre *on n'a pas trouvé mieux* et *il n'y a pas mieux*.
 ",,,,,,,,ba405f081422804d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,b28pyhoef01,markdown,fr,2b9a22f48e5f1f6e,"### Vérification numérique Hoeffding bilatérale (absorption 2.8c)
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,b28pyhoef01,markdown,fr,2b9a22f48e5f1f6e,"### Vérification numérique Hoeffding bilatérale (absorption 2.8c)
 
 Cette vérification **vit désormais** dans ce notebook 2.8c, dans une cellule Python (kernel `coursia-ml-training`) qui complète la mesure Monte-Carlo déjà faite en Lean (`#eval` c14 de 2.8b) par un balayage bilatéral multi-`ε`. Le résultat : pour chaque `ε`, la fréquence empirique des écarts qui dépassent strictement `ε` reste bien en-dessous de la borne universelle.
 ",,,,,,,,2b9a22f48e5f1f6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,b28pyhoef02,code,fr,57cd06de81d05144,"import numpy as np
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,b28pyhoef02,code,fr,57cd06de81d05144,"import numpy as np
 
 _rng = np.random.default_rng(seed=20260822)
 
@@ -25032,7 +25032,7 @@ for eps in eps_grid:
     print(f'{eps:.2f} | {p_emp:.4f}                  | <= {p_h:.4f} | '
           f'{p_x:.6f}  | x{p_h / p_x:.1f}')
 ",,,,,,,,57cd06de81d05144,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,b28pyhoef03,markdown,fr,a9cd4635cbe049bb,"### Lecture du balayage Hoeffding
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,b28pyhoef03,markdown,fr,a9cd4635cbe049bb,"### Lecture du balayage Hoeffding
 
 **Mesure** : pour chaque `ε`, la fréquence empirique des écarts supérieurs est **bien en-dessous** de la borne Hoeffding. C'est attendu : la borne est un majorant universel, pas une estimation. La vraie question pédagogique est :
 
@@ -25043,21 +25043,21 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concent
 
 
 **Une réserve de lecture, mesurée** : les trois lignes du tableau ne sont pas trois confirmations indépendantes. Les trois seuils `ε` s'appliquent au **même** tirage — un seul `_rng` seedé 20260822, 5 000 répétitions, seuils imbriqués — donc les trois fréquences empiriques portent un unique écart de tirage. À `ε = 0.05`, la fréquence empirique vaut 0,0942 contre 0,104799 pour la loi exacte, soit **−2,4 σ** (σ = 0,004332 sur 5 000 répétitions) : la colonne empirique est un peu **basse** sur ce tirage, et l'intervalle de confiance à 95 % construit sur la loi exacte, [0,0963 ; 0,1133], ne contient pas 0,0942, de justesse. Cela ne change ni les facteurs (7,0 / 17,0 / 43,5), qui sont des rapports de lois et non des mesures, ni la conclusion — Hoeffding majore, et un tirage bas ne fait que renforcer l'encadrement. Mais démontrer la convergence du Monte-Carlo, et pas seulement l'encadrement, demanderait plusieurs tirages indépendants ou un intervalle binomial sur la colonne empirique, plutôt que cette colonne seule.",,,,,,,,a9cd4635cbe049bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,c2dpoint01,markdown,fr,5777975293745017,"## Carte des siblings — où vit chaque substance ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,c2dpoint01,markdown,fr,a63469719abe6ae4,"## Carte des siblings — où vit chaque substance ?
 
 Ce notebook est la **carte transversale** du triptyque BORNE / TÉMOIN EXTRÉMAL / CONCENTRATION dans `learning_theory_lean/`. Il porte la **carte** et les **illustrations Python** des Sections 1--3 ; les preuves formelles Lean restent dans les siblings 2.8b (Hoeffding) et 2.8d (Novikoff + témoin). Chaque substance vit là où son contenu est canonique :
 
 | Substance | Sibling | Où exactement | Statut |
 |---|---|---|---|
-| **Reconstruction de la borne `n ≤ (R/γ)²`** (Novikoff jouet Python) | ce notebook [2.8c](2.8c-Borne-Temoin-Concentration.ipynb) | section « Vérification numérique Python » (cellules c3--c8) | rejouée en NumPy (kernel `coursia-ml-training`) |
-| **Témoin extrémal** `n·γ² = R²` (reproduction numérique) | ce notebook [2.8c](2.8c-Borne-Temoin-Concentration.ipynb) | section « Témoin extrémal » (cellules c6--c8) | reproduit en NumPy, accord avec le lake (`Tightness.lean:139`) |
-| **Concentration bilatérale Hoeffding** `P[\|emp-true\|>eps] ≤ 2exp(-2n eps²)` (Monte-Carlo seedée) | ce notebook [2.8c](2.8c-Borne-Temoin-Concentration.ipynb) | section « Vérification numérique Hoeffding bilatérale » (cellules c10--c11) | rejouée en NumPy (kernel `coursia-ml-training`) |
-| **PAC fini** (cas réalisable) `n ≥ (1/ε)(log\|H\|+log(1/δ))` | [2.8b-Théorie-PAC-Lean](2.8b-Theorie-PAC-Lean.ipynb) | section 8 « `PacFiniteBound.lean` » | évaluée par `#eval` (rationnel exact, kernel `lean4-wsl`) |
+| **Reconstruction de la borne `n ≤ (R/γ)²`** (Novikoff jouet Python) | ce notebook [2.8c](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | section « Vérification numérique Python » (cellules c3--c8) | rejouée en NumPy (kernel `coursia-ml-training`) |
+| **Témoin extrémal** `n·γ² = R²` (reproduction numérique) | ce notebook [2.8c](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | section « Témoin extrémal » (cellules c6--c8) | reproduit en NumPy, accord avec le lake (`Tightness.lean:139`) |
+| **Concentration bilatérale Hoeffding** `P[\|emp-true\|>eps] ≤ 2exp(-2n eps²)` (Monte-Carlo seedée) | ce notebook [2.8c](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | section « Vérification numérique Hoeffding bilatérale » (cellules c10--c11) | rejouée en NumPy (kernel `coursia-ml-training`) |
+| **PAC fini** (cas réalisable) `n ≥ (1/ε)(log\|H\|+log(1/δ))` | [2.8b-Théorie-PAC-Lean](MLC-08b-Theorie-PAC-Lean.ipynb) | section 8 « `PacFiniteBound.lean` » | évaluée par `#eval` (rationnel exact, kernel `lean4-wsl`) |
 
 **Pourquoi cette carte reste utile** : un lecteur qui arrive sur le triptyque voit en une table **qui porte quoi**, sans avoir à ouvrir les trois notebooks. 2.8c rend les phénomènes observables sur des instances explicites ; 2.8b et 2.8d établissent les garanties générales en Lean. La valeur pédagogique vient précisément de cette **mise en regard entre mesure et certification**.
 
-> **EPIC #13504** : ce notebook a été **augmenté** de ses illustrations Python (Sections 1--3 : reconstruction de la borne, témoin extrémal, Hoeffding bilatérale), sous kernel `coursia-ml-training`. Les preuves formelles Lean restent dans les siblings 2.8b (Hoeffding) et 2.8d (Novikoff + témoin) sous kernel `lean4-wsl`. Le partage reflète ce qui s'exécute réellement dans chaque kernel : numérique Python ici, arithmétique exacte Lean dans les siblings.",,,,,,,,5777975293745017,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,0ab98bea,markdown,fr,8904374424adcc37,"## Conclusion — Le triptyque dans le machine learning
+> **EPIC #13504** : ce notebook a été **augmenté** de ses illustrations Python (Sections 1--3 : reconstruction de la borne, témoin extrémal, Hoeffding bilatérale), sous kernel `coursia-ml-training`. Les preuves formelles Lean restent dans les siblings 2.8b (Hoeffding) et 2.8d (Novikoff + témoin) sous kernel `lean4-wsl`. Le partage reflète ce qui s'exécute réellement dans chaque kernel : numérique Python ici, arithmétique exacte Lean dans les siblings.",,,,,,,,a63469719abe6ae4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,0ab98bea,markdown,fr,8904374424adcc37,"## Conclusion — Le triptyque dans le machine learning
 
 Les **trois temps** que ce notebook a traversés sont récurrents :
 
@@ -25076,22 +25076,22 @@ Les **trois temps** que ce notebook a traversés sont récurrents :
 - La VC-dimension (généralisation au cas infini) reste en dehors du périmètre formalisé par ce triptyque.
 
 **Suite suggérée** : prolonger le versant formel vers la VC-dimension dans un nouveau compagnon dédié, sans réaffecter le numéro 2.8d désormais consacré à Novikoff.",,,,,,,,8904374424adcc37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,c2dverif01,markdown,fr,6565597a2e811c30,"## Comment vérifier sur main ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,c2dverif01,markdown,fr,962c743ef73f31dd,"## Comment vérifier sur main ?
 
 Les vérifications mécaniques du triptyque sont portées par les instruments suivants :
 
-- **Existence des théorèmes** : les `#check` explicites de [2.8d](2.8d-Lean-Novikoff-Convergence.ipynb) couvrent `PerceptronRun.novikoff_mistake_bound`, `tightnessRun_saturates` et leurs compagnons. Ceux de [2.8b](2.8b-Theorie-PAC-Lean.ipynb) couvrent notamment `PacLearning.sampleWeight_sum_one`, `PacLearning.hoeffding_concentration`, `PacLearning.pac_finite_class_bound` et `PacLearning.uniform_concentration`. La même cellule 2.8b exécute leurs `#print axioms` afin d'exposer les certificats utilisés.
+- **Existence des théorèmes** : les `#check` explicites de [2.8d](MLC-08d-Novikoff-Convergence-Lean.ipynb) couvrent `PerceptronRun.novikoff_mistake_bound`, `tightnessRun_saturates` et leurs compagnons. Ceux de [2.8b](MLC-08b-Theorie-PAC-Lean.ipynb) couvrent notamment `PacLearning.sampleWeight_sum_one`, `PacLearning.hoeffding_concentration`, `PacLearning.pac_finite_class_bound` et `PacLearning.uniform_concentration`. La même cellule 2.8b exécute leurs `#print axioms` afin d'exposer les certificats utilisés.
 - **Zéro `sorry` réel dans le lake** : `python scripts/lean/count_code_sorry.py --json` publie le champ `distinct_code_sorry`, mesuré en CI par le job `proof-integrity`. **Pas de `grep -c sorry`** : il sur-compte la prose, les docstrings et les commentaires.
 - **Pas de `native_decide` / `sorryAx` dans le chemin des théorèmes cités** : le job CI `lean-axiom.yml` contrôle la catégorie `forbidden`, pas seulement `sorry`.
 
-Pour une **revue complète** du triplet BORNE/TÉMOIN/CONCENTRATION sur le lake courant, exécuter 2.8b depuis `MyIA.AI.Notebooks/ML/learning_theory_lean` avec le kernel `lean4-wsl`, puis suivre les **Voir aussi** internes de chaque sibling.",,,,,,,,6565597a2e811c30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,f3f5a0ba,markdown,fr,337848b4516ae9ce,"# Novikoff : la convergence du perceptron, démontrée et rejouée
+Pour une **revue complète** du triplet BORNE/TÉMOIN/CONCENTRATION sur le lake courant, exécuter 2.8b depuis `MyIA.AI.Notebooks/ML/learning_theory_lean` avec le kernel `lean4-wsl`, puis suivre les **Voir aussi** internes de chaque sibling.",,,,,,,,962c743ef73f31dd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,f3f5a0ba,markdown,fr,9c760d0f3659ffc1,"# Novikoff : la convergence du perceptron, démontrée et rejouée
 
 **Série 02-ML-Cours — 2.8d.** Le triptyque 2.8 pose la théorie de la
-généralisation : [2.8](2.8-Theorie-PAC.ipynb) *mesure* la borne PAC en Python,
-[2.8b](2.8b-Theorie-PAC-Lean.ipynb) en *démontre* la moitié statistique depuis
+généralisation : [2.8](MLC-08-Theorie-PAC-Python.ipynb) *mesure* la borne PAC en Python,
+[2.8b](MLC-08b-Theorie-PAC-Lean.ipynb) en *démontre* la moitié statistique depuis
 le lake (Hoeffding, union bound, complexité d'échantillon), tandis que
-[2.8c](2.8c-Borne-Temoin-Concentration.ipynb) *illustre numériquement* en Python
+[2.8c](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) *illustre numériquement* en Python
 la borne de Novikoff, son témoin extrémal et la concentration de Hoeffding. Ce
 compagnon exécute la pièce formelle Perceptron : **la moitié Perceptron du lake
 [`learning_theory_lean`](../../learning_theory_lean/README.md) importée et
@@ -25109,15 +25109,15 @@ et le témoin qui la sature.
 > **Positionnement.** 2.8c mesure le témoin et les deux autres phénomènes en
 > NumPy ; ici le témoin est une **égalité prouvée** dans le lake, et la dynamique
 > est rejouée dans le langage du certificat (Lean, entiers exacts). 2.8d reste
-> indépendant de 2.8b (aucun prérequis), mais les trois compagnons se répondent.",,,,,,,,337848b4516ae9ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,9d09c8e4,code,fr,0f6b131dff4d3563,"import Perceptron.Convergence
+> indépendant de 2.8b (aucun prérequis), mais les trois compagnons se répondent.",,,,,,,,9c760d0f3659ffc1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,9d09c8e4,code,fr,0f6b131dff4d3563,"import Perceptron.Convergence
 import Perceptron.Tightness
 
 open Perceptron
 
 #check PerceptronRun.novikoff_mistake_bound
 #print axioms PerceptronRun.novikoff_mistake_bound",,,,,,,,0f6b131dff4d3563,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,c3e6dd21,markdown,fr,8ba791219224aaf2,"### Lecture — la borne et sa clôture
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,c3e6dd21,markdown,fr,8ba791219224aaf2,"### Lecture — la borne et sa clôture
 
 Le théorème dit : pour toute **exécution valide** du perceptron (chaque mise à
 jour est une erreur) sur des données séparables par un vecteur unitaire `u`
@@ -25132,9 +25132,9 @@ n · γ² ≤ R²      (i.e.  n ≤ (R/γ)²)
 axiomes standards de Mathlib, **aucun `sorryAx`** : la borne est close de bout
 en bout, pour tout espace préhilbertien réel `V` (le théorème est uniforme en
 `V`, pas spécialisé à ℝ²).",,,,,,,,8ba791219224aaf2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,3431a7a1,code,fr,e442cd6d05f7427c,"#check PerceptronRun.align_growth
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,3431a7a1,code,fr,e442cd6d05f7427c,"#check PerceptronRun.align_growth
 #check PerceptronRun.norm_bound",,,,,,,,e442cd6d05f7427c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,929050d0,markdown,fr,30265c27f599fa7b,"### Lecture — deux croissances et Cauchy–Schwarz
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,929050d0,markdown,fr,30265c27f599fa7b,"### Lecture — deux croissances et Cauchy–Schwarz
 
 La preuve du lake est géométrique et tient en deux lemmes :
 
@@ -25148,14 +25148,14 @@ La preuve du lake est géométrique et tient en deux lemmes :
 Cauchy–Schwarz referme : `k·γ ≤ ⟪wₖ, u⟫ ≤ ‖wₖ‖·‖u‖ = ‖wₖ‖`, donc
 `k²γ² ≤ ‖wₖ‖² ≤ k·R²`, i.e. `k·γ² ≤ R²`. La borne n'est pas un comptage
 empirique : c'est un couloir que **toute** exécution doit emprunter.",,,,,,,,30265c27f599fa7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,6ef57e99,markdown,fr,d45e9cb1ec6cc30c,"## La dynamique rejouée sur des entiers
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,6ef57e99,markdown,fr,d45e9cb1ec6cc30c,"## La dynamique rejouée sur des entiers
 
 Le lake formalise des espaces abstraits (non affichables en `#eval`). Pour
 *voir* le compteur d'erreurs, on rejoue la même dynamique
 `w_{k+1} = w_k + y_k·x_k` sur des points **entiers 2D** — l'algorithme du
 perceptron, exactement celui que `perceptronWeights` définit dans le lake, sur
 un terrain évaluable.",,,,,,,,d45e9cb1ec6cc30c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,e03c5eae,code,fr,ca55faf2ea41dd64,"-- Dynamique perceptron sur entiers 2D : (x1, x2, y) avec y = ±1.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,e03c5eae,code,fr,ca55faf2ea41dd64,"-- Dynamique perceptron sur entiers 2D : (x1, x2, y) avec y = ±1.
 -- Un passage sur les donnees : compteur d'erreurs + vecteur de poids final.
 def onePass (w : Int × Int) (data : List (Int × Int × Int)) : (Int × Int) × Nat :=
   let rec go (w : Int × Int) (acc : Nat) : List (Int × Int × Int) → (Int × Int) × Nat
@@ -25178,7 +25178,7 @@ def learn (fuel : Nat) (data : List (Int × Int × Int)) : Nat :=
 
 -- Le temoin du lake, en entiers : x0 = (1,1), x1 = (1,-1), labels +1.
 #eval onePass (0, 0) [(1, 1, 1), (1, -1, 1)]",,,,,,,,ca55faf2ea41dd64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,779112d3,markdown,fr,7b92a0e23b5e51a6,"### Lecture — le témoin sature la borne
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,779112d3,markdown,fr,7b92a0e23b5e51a6,"### Lecture — le témoin sature la borne
 
 Le rejeu affiche `((2, 0), 2)` : **deux erreurs**.
 
@@ -25190,13 +25190,13 @@ Les paramètres du témoin : chaque point a `‖x‖² = 2` donc `R² = 2`, le
 séparateur `u = (1,0)` donne la marge `γ = 1`. Borne : `n ≤ R²/γ² = 2`.
 Erreurs observées : **2**. Égalité exacte — c'est le témoin de saturation que
 `Tightness.lean` prouve dans le lake.",,,,,,,,7b92a0e23b5e51a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,4850e0eb,code,fr,332415f686f53dcd,"-- Les declarations du lake sur ce meme temoin : le certificat, pas la simulation.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,4850e0eb,code,fr,332415f686f53dcd,"-- Les declarations du lake sur ce meme temoin : le certificat, pas la simulation.
 #check witnessPts
 #check witness_w1
 #check witness_margin
 #check tightnessRun_saturates
 #print axioms tightnessRun_saturates",,,,,,,,332415f686f53dcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,580e97b5,markdown,fr,e3adbe43b720271e,"### Lecture — le lac prouve l'égalité, pas seulement l'inégalité
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,580e97b5,markdown,fr,e3adbe43b720271e,"### Lecture — le lac prouve l'égalité, pas seulement l'inégalité
 
 `witnessPts 0 = 1 + I`, `witnessPts 1 = 1 − I` (le même témoin, vu dans ℂ comme
 plan réel). `witness_w1` donne `w₁ = 1 + I` littéralement, et
@@ -25213,12 +25213,12 @@ Une simulation peut constater que ce témoin sature — c'est le même calcul fi
 que la cellule précédente ; ce qu'elle ne peut pas fournir, c'est l'autre
 moitié, l'énoncé qui vaut sur toutes les instances à la fois.
 ",,,,,,,,e3adbe43b720271e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,e9896cc7,markdown,fr,14c2406380b93c95,"## Le couloir, marge après marge
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,e9896cc7,markdown,fr,14c2406380b93c95,"## Le couloir, marge après marge
 
 On balaye la marge : données `(±m, j)` pour `j ∈ [−3, 3]`, labels par signe de
 l'abscisse. Le séparateur `u = (1,0)` garantit la marge `γ = m`, le rayon
 carré vaut `R² = m² + 9`. Novikoff promet : erreurs `≤ (m² + 9)/m²`.",,,,,,,,14c2406380b93c95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,395a44ec,code,fr,bb897890b69a48b8,"-- Dataset a marge m : points (±m, j), j de -3 a 3, labels par signe.
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,395a44ec,code,fr,bb897890b69a48b8,"-- Dataset a marge m : points (±m, j), j de -3 a 3, labels par signe.
 def data (m : Int) : List (Int × Int × Int) :=
   (List.range 7).flatMap (fun j => [(m, j - 3, 1), (-m, 3 - j, -1)])
 
@@ -25226,7 +25226,7 @@ def data (m : Int) : List (Int × Int × Int) :=
 #eval (List.range 6).map (fun i =>
   let m := (i : Int) + 1
   s!""m = {m} : erreurs = {learn 100 (data m)}, borne (R/γ)² = {(m * m + 9 : ℚ) / (m * m)}"")",,,,,,,,bb897890b69a48b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,1266a8e2,markdown,fr,8f14245b0c20d6cc,"### Lecture — la borne tient, et elle se resserre
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,1266a8e2,markdown,fr,8f14245b0c20d6cc,"### Lecture — la borne tient, et elle se resserre
 
 Pour chaque marge `m` : le compteur d'erreurs de `learn` **ne dépasse jamais**
 `(m² + 9)/m²`. À marge 1, la borne est `10` — large ; à marge 5, elle tombe à
@@ -25247,7 +25247,7 @@ instance saturante, sur quatorze points au lieu des deux du témoin.
 Note d'honnêteté : le balayage *vérifie* la borne sur ces instances ; le
 théorème la *garantit* sur toute donnée séparable à marge — le balayage
 n'échantillonne pas le continu.",,,,,,,,8f14245b0c20d6cc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,4f817948,markdown,fr,3d16de814e655edb,"## Exercice 1 — la borne à marge 2
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,4f817948,markdown,fr,3d16de814e655edb,"## Exercice 1 — la borne à marge 2
 
 **Objectif** : évaluer `learn 100 (data 2)` et vérifier que le résultat est
 `≤ ⌊(2² + 9)/2²⌋ = ⌊13/4⌋ = 3`.
@@ -25257,7 +25257,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Conver
 - la borne en rationnel s'affiche par
   `#eval ((2 * 2 + 9 : ℚ) / (2 * 2))` ;
 - conclure en commentaire : la borne est-elle serrée sur cette instance ?",,,,,,,,3d16de814e655edb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,65095742,code,fr,4c38f31f76d6e10e,"-- TODO etudiant : evaluer le nombre d'erreurs a marge 2
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,65095742,code,fr,4c38f31f76d6e10e,"-- TODO etudiant : evaluer le nombre d'erreurs a marge 2
 -- Indice : #eval learn 100 (data 2)
 
 -- TODO etudiant : evaluer la borne de Novikoff pour m = 2, K = 3
@@ -25267,7 +25267,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Conver
 -- Comparer les deux valeurs ci-dessus.
 
 #check PerceptronRun.novikoff_mistake_bound",,,,,,,,4c38f31f76d6e10e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,2a25279f,markdown,fr,c2ebe4c349c11718,"## Exercice 2 — quand Novikoff ne dit rien
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,2a25279f,markdown,fr,c2ebe4c349c11718,"## Exercice 2 — quand Novikoff ne dit rien
 
 **Objectif** : construire un petit dataset **non séparable** (deux points
 identiques, labels opposés), lancer `learn`, et observer que le compteur
@@ -25279,7 +25279,7 @@ croît sans converger — puis expliquer pourquoi la borne ne s'applique pas.
 - lancer `learn 20 ...` : le carburant s'épuise-t-il avec un compteur qui
   dépasse toute borne fixée d'avance ?
 - en commentaire : quelle hypothèse de `PerceptronRun` est violée ?",,,,,,,,c2ebe4c349c11718,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,e4135489,code,fr,a2ef2339413435eb,"-- TODO etudiant : lancer l'apprentissage sur le dataset non separable
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,e4135489,code,fr,a2ef2339413435eb,"-- TODO etudiant : lancer l'apprentissage sur le dataset non separable
 -- Indice : #eval learn 20 [(1, 0, 1), (1, 0, -1)]
 
 -- TODO etudiant : verifier que le compteur depasse (par ex.) 10 erreurs
@@ -25289,7 +25289,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Conver
 -- est violee par ce dataset ? (regarder le champ hMargin du lake)
 
 #check PerceptronRun",,,,,,,,a2ef2339413435eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,550520b3,markdown,fr,fef96bd5f34e52ce,"## Exercice 3 — doubler la marge
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,550520b3,markdown,fr,fef96bd5f34e52ce,"## Exercice 3 — doubler la marge
 
 **Objectif** : montrer numériquement comment le ratio `R²/γ²` réagit au
 doublement de la marge, et expliquer pourquoi il n'est pas divisé par 4.
@@ -25314,7 +25314,7 @@ de `K²` qui règle l'écart au facteur 4, pas la taille des données.
   croissant ou décroissant en `m` ? Pour quel `m ≥ 1` est-il maximal, et quelle
   est sa limite quand `m → ∞` ?
 ",,,,,,,,fef96bd5f34e52ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,81d17387,code,fr,82903f1d5aa100f7,"-- TODO etudiant : evaluer les deux bornes
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,81d17387,code,fr,82903f1d5aa100f7,"-- TODO etudiant : evaluer les deux bornes
 -- Indice : #eval ((2 * 2 + 9 : ℚ) / (2 * 2))  et  #eval ((4 * 4 + 9 : ℚ) / (4 * 4))
 
 -- TODO etudiant : verifier numeriquement le nombre d'erreurs dans les deux cas
@@ -25323,7 +25323,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Conver
 -- TODO etudiant (lecture, en commentaire) : pourquoi le ratio est-il < 4 ?
 
 #check PerceptronRun.norm_bound",,,,,,,,82903f1d5aa100f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,a1ac2e57,markdown,fr,f2f371e3f2c89616,"## Ce qui est prouvé, ce qui est rejoué
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,a1ac2e57,markdown,fr,23e173b9c9f86827,"## Ce qui est prouvé, ce qui est rejoué
 
 | Fait | Statut | Où |
 |---|---|---|
@@ -25335,10 +25335,10 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Conver
 
 La colonne de droite est le contrat du notebook. La moitié **PacLearning** du
 lake (Hoeffding, union bound, complexité d'échantillon PAC) est couverte par le
-compagnon [2.8b](2.8b-Theorie-PAC-Lean.ipynb) ; le pont entre les deux moitiés
+compagnon [2.8b](MLC-08b-Theorie-PAC-Lean.ipynb) ; le pont entre les deux moitiés
 — la même théorie PAC qui borne la généralisation, le même perceptron que
-l'histoire de l'IA a fait converger — est le sujet du cours [2.8](2.8-Theorie-PAC.ipynb).",,,,,,,,f2f371e3f2c89616,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb,89686041,markdown,fr,5fa5de31800a4e89,"## Conclusion — pourquoi un perceptron « converge » en 1962 et nous concerne en 2026
+l'histoire de l'IA a fait converger — est le sujet du cours [2.8](MLC-08-Theorie-PAC-Python.ipynb).",,,,,,,,23e173b9c9f86827,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb,89686041,markdown,fr,5fa5de31800a4e89,"## Conclusion — pourquoi un perceptron « converge » en 1962 et nous concerne en 2026
 
 Novikoff 1962 répond à une question que Minsky et Papert (1969) poseront
 brutalement : le perceptron apprend-il ? Réponse : **oui, et en un nombre
@@ -25381,10 +25381,10 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisati
 grok_par_P = None  # TODO etudiant : remplacer par {p: grok_step}
 print(""Exercice 2 a completer"")
 ",,,,,,,,b32966f4ea5e2979,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,a2e91c04,markdown,fr,74d0fb67daf25535,"### Exercice 3 — La dimension d'embedding : quelle largeur pour l'horloge ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,a2e91c04,markdown,fr,16a8a26e7f36f862,"### Exercice 3 — La dimension d'embedding : quelle largeur pour l'horloge ?
 
-L'horloge vit dans des embeddings de dimension `D_EMBED = 64` — pourtant une fréquence unique `k*` n'a besoin que de **deux** nombres (cosinus, sinus). Balayez `D_EMBED` dans `{4, 8, 16, 64}` et observez (i) le grok arrive-t-il quand même, (ii) l'anneau ACP de la section 3 reste-t-il lisible. *Indice* : une dimension trop étroite bride la capacité à mémoriser ; une large n'est pas nécessaire pour coder une fréquence. Reliez ce constat au compromis capacité/généralisation du [2.8](2.8-Theorie-PAC.ipynb).
-",,,,,,,,74d0fb67daf25535,,,,,,,,,,,,,,,
+L'horloge vit dans des embeddings de dimension `D_EMBED = 64` — pourtant une fréquence unique `k*` n'a besoin que de **deux** nombres (cosinus, sinus). Balayez `D_EMBED` dans `{4, 8, 16, 64}` et observez (i) le grok arrive-t-il quand même, (ii) l'anneau ACP de la section 3 reste-t-il lisible. *Indice* : une dimension trop étroite bride la capacité à mémoriser ; une large n'est pas nécessaire pour coder une fréquence. Reliez ce constat au compromis capacité/généralisation du [2.8](MLC-08-Theorie-PAC-Python.ipynb).
+",,,,,,,,16a8a26e7f36f862,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,a2e91c05,code,fr,bb78f0ec3b8f967a,"# Exercice 3 : la dimension d'embedding — quelle largeur pour l'horloge ?
 # TODO etudiant : relancer le montage pour D_EMBED dans {4, 8, 16, 64} et observer
 #   (i) si le grok arrive, (ii) si l'anneau ACP des embeddings reste lisible.
@@ -26842,12 +26842,12 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-
 #   et mesurer le step de premier franchissement val >= 0.60 pour chacune.
 # Indice : next((h[0] for h in hist if h[2] >= 0.60), None) donne le franchissement.
 print(""Exercice a completer"")",,,,,,,,df410f7f3688eb5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,de00a07b,markdown,fr,441c276c440d8c35,"## Conclusion et transition
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,de00a07b,markdown,fr,04bb3260e2fd91ee,"## Conclusion et transition
 
 Ce compagnon du [2.9](2.9-Grokking-Generalisation.ipynb) a remplacé la courbe isolée par une **carte** : quatre phases aux critères mesurables (Table 1), un grokking qui apparaît comme une **zone frontière** entre la compréhension et la mémorisation — pas un régime à rechercher, un symptôme de réglage. Le toy model de la théorie effective relie le tout : la généralisation par **parallélogrammes** prédit (en borne inférieure) l'accuracy réelle, et la course encoder/decoder fixe la phase.
 
-Pour le traitement canonique — montage réécrit en NumPy pur, contre-témoin isolant le weight-decay, double descente — voir le [3.5 — Phénomènes de généralisation](../03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb) de la série Deep Learning ; pour le cadre théorique de ce qu'une borne peut garantir, le [2.8 — Théorie PAC](2.8-Theorie-PAC.ipynb) et ses compagnons Lean.
-",,,,,,,,441c276c440d8c35,,,,,,,,,,,,,,,
+Pour le traitement canonique — montage réécrit en NumPy pur, contre-témoin isolant le weight-decay, double descente — voir le [3.5 — Phénomènes de généralisation](../03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb) de la série Deep Learning ; pour le cadre théorique de ce qu'une borne peut garantir, le [2.8 — Théorie PAC](MLC-08-Theorie-PAC-Python.ipynb) et ses compagnons Lean.
+",,,,,,,,04bb3260e2fd91ee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9c-Grokking-Diagrammes-Phases.ipynb,30b8e9cd,markdown,fr,af8bdc267656abf3,"## References
 
 1. Liu, Z., Michaud, E. J. & Tegmark, M. (2022). *Towards Understanding Grokking — An Effective Theory of Representation Learning*. arXiv:2205.10343. Sections 3-4 + appendices C/E/J/K ; Table 1 (phases), eq. 12-13 (dAcc), Fig 3/4/5 (toy effectif), Fig 6 (diagrammes de phases), App J (MNIST), App K (loterie aux axes).
@@ -29087,9 +29087,9 @@ embedding réellement entraîné. La chaîne de la famille 2.9 est complète :
 irréductible de `C7`, dont [2.9d](2.9d-Features-Circulaires-Helice-Nombres.ipynb)
 mesure la version apprise), `InfoBits.lean` et `Repons.lean` (contenu informationnel
 `b = log2(n! / |Aut G|)`, la quantité conservée de la théorie effective).",,,,,,,,0f3129d32a5e5e7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,c2fe3779,markdown,fr,7f0a0b8d1e40864c,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,c2fe3779,markdown,fr,dc775334228c24ab,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
 
-**Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/2.8-Theorie-PAC.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version C#](3.0-Theorie-Information-CSharp.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
+**Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version C#](3.0-Theorie-Information-CSharp.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
 
 Le notebook [2.3](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) vous a montré que la régression logistique est ajustée par le **maximum de vraisemblance**. Ce notebook ouvre la boîte de ce qu'on optimise vraiment : la **cross-entropy**. C'est la première pierre de la série 03 — avant d'écrire la rétropropagation (3.1) et les optimiseurs (3.2), il faut savoir *ce que* la loss mesure.
 
@@ -29100,7 +29100,7 @@ Toute la théorie de l'information tient en trois quantités. On les construit i
 **Durée conseillée** : 45 minutes.
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, matplotlib, scikit-learn · **CPU** : oui (~1 min) · **Prérequis** : 2.3 (régression logistique), 2.8 (bornes), un peu de probabilités
-",,,,,,,,7f0a0b8d1e40864c,,,,,,,,,,,,,,,
+",,,,,,,,dc775334228c24ab,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,ee319a08,markdown,fr,a79acf4ff161a1d1,"***
 
 ## 1. L'entropie : la surprise moyenne d'une source
@@ -36621,18 +36621,18 @@ def fourier_map_grid(x, L):
     return result
 
 print(""Exercice a completer : mapping dyadique (NeRF-style) vs mapping gaussien"")",,,,,,,,c1da2b19a6b55445,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,99f213ef,markdown,fr,b07d5356f9201c05,"# 3.5 — Grokking et double descente : quand la généralisation défie le manuel
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,99f213ef,markdown,fr,a1a13b1ef447ae5c,"# 3.5 — Grokking et double descente : quand la généralisation défie le manuel
 
-**Navigation** : [<< 2.9-Grokking (boîte noire)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/2.8-Theorie-PAC.ipynb) · [Feuille de route de la série](README.md) · [3.6-Modèles-Generatifs >](3.6-Modeles-Generatifs.ipynb)
+**Navigation** : [<< 2.9-Grokking (boîte noire)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) · [Feuille de route de la série](README.md) · [3.6-Modèles-Generatifs >](3.6-Modeles-Generatifs.ipynb)
 
-Le notebook [2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) vous a montré un réseau PyTorch qui mémorise pendant des milliers de pas, puis généralise **d'un coup** — le *grokking*. Le notebook [2.8](../02-ML-Cours/2.8-Theorie-PAC.ipynb) vous a donné l'outil théorique classique : une borne qui dit qu'ajouter de la capacité **coûte** en généralisation.
+Le notebook [2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) vous a montré un réseau PyTorch qui mémorise pendant des milliers de pas, puis généralise **d'un coup** — le *grokking*. Le notebook [2.8](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) vous a donné l'outil théorique classique : une borne qui dit qu'ajouter de la capacité **coûte** en généralisation.
 
 Ici, on reprend la main sur les deux questions, avec les outils que la série 03 a construits : le MLP écrit en NumPy au 3.1, l'Adam écrit à la main au 3.2. **Pas une ligne de PyTorch** — si le phénomène survit au transfert, c'est qu'il vit dans la dynamique d'optimisation et la régularisation, pas dans le framework.
 
 Et on ajoute le second phénomène que la décennie 2020 a imposé au manuel : la **double descente** — la courbe du risque en fonction de la capacité, où le *pire* endroit n'est pas le modèle le plus gros, mais le modèle **exactement assez gros pour interpoler** les données d'entraînement.
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, matplotlib · **CPU** : oui (~6 min) · **Prérequis** : 3.1 (MLP NumPy), 3.2 (Adam), 2.8 (bornes PAC), 2.9 (grokking torch)
-",,,,,,,,b07d5356f9201c05,,,,,,,,,,,,,,,
+",,,,,,,,a1a13b1ef447ae5c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,4ca4ad36,markdown,fr,80a865c0fbf49b15,"***
 
 ## 1. Le socle repris : le MLP du 3.1 et l'Adam du 3.2, recollés ici
@@ -36956,7 +36956,7 @@ ax.set_title(""Double descente : le pire est exactement au seuil d'interpolation
 ax.legend()
 plt.tight_layout()
 plt.show()",,,,,,,,c902c6b2e5ec8799,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,b0213152,markdown,fr,9ef7f2fb93aa5437,"**Lecture.** Les trois régimes sont là, et le pic tombe juste au-delà du seuil d'interpolation ($M = 105$ mesuré, pour $n = 80$) :
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,b0213152,markdown,fr,fd40689ebb4ca8fc,"**Lecture.** Les trois régimes sont là, et le pic tombe juste au-delà du seuil d'interpolation ($M = 105$ mesuré, pour $n = 80$) :
 
 1. **La descente classique** ($M < n$) : chaque feature ajoutée réduit le biais, l'erreur de test descend — c'est la branche que la théorie de 2.8 explique très bien.
 2. **Le pic** (juste au-delà du seuil, $M = 105$ mesuré pour $n = 80$) : le modèle vient d'atteindre la capacité d'interpoler les $n$ points — le bruit compris — avec presque aucun degré de liberté pour lisser. C'est le point le plus **fragile** du paysage : chaque graine y est une loterie (l'écart-type y est maximal), et c'est précisément là que la sagesse classique (« arrête-toi avant le surajustement ») place son optimum… à un cheveu du précipice.
@@ -36968,14 +36968,14 @@ Le message n'est pas « les gros modèles sont magiques » : c'est que la courbe
 
 ## 5. Confrontation à 2.8 : que reste-t-il de la borne ?
 
-Posons les deux expériences l'une contre l'autre, face à la théorie de [2.8](../02-ML-Cours/2.8-Theorie-PAC.ipynb) :
+Posons les deux expériences l'une contre l'autre, face à la théorie de [2.8](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) :
 
 - **La borne VC n'est pas fausse** — elle dit que le *pire cas* sur une classe riche se dégrade avec la capacité. Au seuil d'interpolation, l'expérience la confirme spectaculairement : c'est le point le plus instable, et la borne y est plus pertinente que partout ailleurs. Sur la branche gauche, la logique du compromis biais-variance est exactement ce qu'on mesure.
 - **Elle est conservatrice et unidirectionnelle** — elle ne dit rien de la branche droite : rien sur le minimum de norme, rien sur la régularisation implicite de la descente de gradient, rien qui interdise à un modèle surparamétré de généraliser *mieux* que le meilleur modèle classique. La borne pondère une classe entière par son pire membre ; la descente de gradient, elle, **échantillonne** la classe en préférant les solutions douces. Le creux moderne est hors de son champ.
 - **Le grokking est la même histoire dans le temps** — la double descente balaie la capacité à budget de pas infini ; le grokking balaie les pas à capacité fixée. Dans les deux cas, le moteur est la même pression vers les petites normes (explicite : le weight decay ; implicite : le minimum de norme du solveur), et la généralisation arrive quand cette pression a fini d'éroder la mémorisation. Deux axes de coupe du même phénomène.
 
 Ce notebook ne tranche pas la théorie — la borne PAC garde son rôle (garanties distribution-free, pire cas), et les phénomènes modernes gardent le leur (ce que l'entraînement réel fait en pratique). Il vous laisse outillé pour en parler : **le compromis classique est la moitié gauche d'une courbe en W, le pire est au seuil, et le gros modèle régularisé n'est pas une contradiction avec la théorie — c'est un régime qu'elle ne couvre pas.**
-",,,,,,,,9ef7f2fb93aa5437,,,,,,,,,,,,,,,
+",,,,,,,,fd40689ebb4ca8fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,b397f793,markdown,fr,77a84c9350079bf5,"## Exercices
 
 Les exercices ci-dessous sont des **stubs** à compléter. Ils conservent les conventions du notebook (cellules exécutables de bout en bout, `# TODO étudiant` marque le travail à faire).
@@ -37014,11 +37014,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Ge
 RIDGE_LAMBDAS = [1e-7, 1e-4, 1e-2]
 print(""Exercice a completer : effet du ridge sur le pic d'interpolation"")
 print(f""Ridge a comparer : {RIDGE_LAMBDAS}"")",,,,,,,,7a6a455a902312e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,e469d41f,markdown,fr,de187497ba58be15,"## Conclusion et transition
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.5-Phenomenes-de-Generalisation.ipynb,e469d41f,markdown,fr,fd94c62b9be84c59,"## Conclusion et transition
 
 Deux phénomènes, deux montages et deux axes distincts. Le **grokking** suit la précision au cours du temps pour un MLP entraîné ; ici, le contre-témoin sans weight decay reste au niveau du hasard sur le budget exécuté tandis que le montage régularisé progresse. La **double descente** balaie une largeur de features aléatoires de Fourier dans une régression à poids cachés figés, résolue en moindre norme : l'erreur test monte près du seuil d'interpolation puis redescend sur les largeurs mesurées. Ces observations n'établissent ni un mécanisme unique commun aux deux expériences, ni une loi universelle selon laquelle les petites normes garantissent la généralisation.
 
-Le lien avec la théorie de [2.8](../02-ML-Cours/2.8-Theorie-PAC.ipynb) est donc une question à examiner, non une réfutation : une borne uniforme sur une classe d'hypothèses ne prédit pas à elle seule la trajectoire de l'optimiseur ou le choix d'un interpolateur. Les exercices proposent trois sondes qui restent à **exécuter** : le levier $\lambda$, le seuil de données et le ridge près du pic. La série continue avec la régularisation (3.3), puis l'attention et les transformers.
+Le lien avec la théorie de [2.8](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) est donc une question à examiner, non une réfutation : une borne uniforme sur une classe d'hypothèses ne prédit pas à elle seule la trajectoire de l'optimiseur ou le choix d'un interpolateur. Les exercices proposent trois sondes qui restent à **exécuter** : le levier $\lambda$, le seuil de données et le ridge près du pic. La série continue avec la régularisation (3.3), puis l'attention et les transformers.
 
 **Frontière avec l'interprétabilité mécaniste.** L'analyse des limitations des autoencodeurs parcimonieux dans [ICT-21 — SAE](../../../IIT/ICT-Series/lentilles/ICT-21-SAETrajectoires-Python.ipynb) porte sur une autre famille de représentations : les features aléatoires de Fourier de la régression ci-dessus ne sont pas des features SAE apprises, et leur largeur $M$ n'est ni un score de parcimonie ni une longueur de description MDL. De même, réussir à prédire sur le test du MLP ne valide pas à elle seule son circuit interne : il faudrait comparer un mécanisme de remplacement aux sorties du modèle et tester des interventions ciblées, comme le discute [2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb). Les organismes modèles (transformer modulaire) et les circuits connus (Tracr) offrent deux autres voies de validation ; aucun de ces contrôles n'est exécuté dans ce notebook.
 
@@ -37030,7 +37030,7 @@ Le lien avec la théorie de [2.8](../02-ML-Cours/2.8-Theorie-PAC.ipynb) est donc
 4. Nakkiran, P., Kaplun, G., Bansal, Y., Yang, T., Barak, B. & Sutskever, I. (2019). *Deep Double Descent: Where Bigger Models and More Data Hurt*. ICLR 2020. [arXiv:1912.02292](https://arxiv.org/abs/1912.02292)
 5. Advani, M. & Saxe, A. (2017). *High-dimensional dynamics of generalization error in neural networks*. NeurIPS 2017. [arXiv:1710.03667](https://arxiv.org/abs/1710.03667)
 6. Sharkey, L. et al. (2025). *Open Problems in Mechanistic Interpretability*. [arXiv:2501.16496](https://arxiv.org/abs/2501.16496), §1–2.2. — Limites d'interprétation des représentations et voies de validation des hypothèses mécanistes.
-",,,,,,,,de187497ba58be15,,,,,,,,,,,,,,,
+",,,,,,,,fd94c62b9be84c59,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb,45d48ce2,markdown,fr,deed0a524ba28e67,"# 3.6 — Modèles génératifs : trois objectifs, trois échecs — VAE, GAN et diffusion sur une distribution multimodale bornée
 
 **Navigation** : [<< 3.5-Grokking et double descente](3.5-Phenomenes-de-Generalisation.ipynb) · [Feuille de route de la série](README.md) · VAE applicatif : [QC-Py-24 (autoencodeurs d'anomalies)](../../../QuantConnect/Python/QC-Py-24-Autoencoders-Anomaly.ipynb) · [3.7 — Distillation maître-élève >>](3.7-Distillation-Maitre-Eleve.ipynb)
@@ -47636,15 +47636,15 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2-ConvNet-Profonde-Residu
 - **Xiong et al., *On Layer Normalization in the Transformer Architecture* (2020)** — la même analyse, côté NLP : pourquoi les Transformers pré-norme s'entraînent sans phase de chauffe là où les post-norme en ont besoin.
 
 **Suite de la série** : [4.3 — transfert et fine-tuning](../README.md) *(voir feuille de route)*, où le réseau résiduel cesse d'être entraîne de zéro et devient un extracteur de représentations pré-entraîné.",,,,,,,,002c2dcdc6f3d6ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,3fd4fc59,markdown,fr,54110a114160b0a3,"# Le gradient qui s'évanouit, le gradient qui survit : exécuté depuis le lake
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,3fd4fc59,markdown,fr,225ae1f8db003036,"# Le gradient qui s'évanouit, le gradient qui survit : exécuté depuis le lake
 
 **Série 04-Vision — 4.2b** · Kernel `lean4-wsl` · Source formelle : module `GradientFlow` du lake `learning_theory_lean`
 
 Ce notebook est le compagnon **natif Lean** de [`4.2-ConvNet-Profonde-Residuelles.ipynb`](4.2-ConvNet-Profonde-Residuelles.ipynb) pour sa moitié théorique. Le notebook 4.2 **mesure** (§3 : la norme du gradient par bloc chute d'un facteur ≈ 0,4, donc `0,4^20 ≈ 1e-8` au fond d'un réseau de 20 blocs ; §5 : les blocs pré-normés réparent la cascade). Le lake `learning_theory_lean` **prouve** la mécanique derrière cette mesure : le module `GradientFlow` (troisième frère après `Perceptron` — Novikoff — et `PacLearning` — Valiant) y formalise les deux destins d'un gradient qui traverse une pile de blocs contractants.
 
-C'est le miroir exact de ce que `2.8d-Lean-Novikoff-Convergence` fait pour la moitié Perceptron du lake : on importe les théorèmes, on les interroge en direct (`#check`), on rejoue la dynamique numériquement, et trois exercices font manipuler les bornes. Aucune preuve n'est refaite ici — le lake les porte ; ce notebook les rend **lisibles et manipulables**.
+C'est le miroir exact de ce que `MLC-08d-Novikoff-Convergence-Lean` fait pour la moitié Perceptron du lake : on importe les théorèmes, on les interroge en direct (`#check`), on rejoue la dynamique numériquement, et trois exercices font manipuler les bornes. Aucune preuve n'est refaite ici — le lake les porte ; ce notebook les rend **lisibles et manipulables**.
 
-La question du cours que ce compagnon éclaire : *pourquoi le raccourci identité d'un bloc résiduel (`h ↦ h + f h`) change-t-il le sort du gradient, alors que sa branche `f` contracte tout autant que dans une pile plain ?*",,,,,,,,54110a114160b0a3,,,,,,,,,,,,,,,
+La question du cours que ce compagnon éclaire : *pourquoi le raccourci identité d'un bloc résiduel (`h ↦ h + f h`) change-t-il le sort du gradient, alors que sa branche `f` contracte tout autant que dans une pile plain ?*",,,,,,,,225ae1f8db003036,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,ee8c4f5a,code,fr,5c5089101f591724,"import GradientFlow
 
 open GradientFlow
@@ -47748,13 +47748,13 @@ Question bonus, en commentant la cellule : à profondeur 20 fixée, quelle contr
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,024e69a8,code,fr,a0632742e9eac3b5,"-- Exercice 3 : encadrer la profondeur de mort plain sous 1e-9,
 -- puis la profondeur ou le plancher residuel passe sous 1e-9.
 #eval boundTable 0.4 [21, 22, 23, 24]",,,,,,,,a0632742e9eac3b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,3d58d7f4,markdown,fr,7e241dcc57aa3e06,"## Synthèse — ce que le lac prouve et ce que le cours mesure
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,3d58d7f4,markdown,fr,551158662ee8d5c8,"## Synthèse — ce que le lac prouve et ce que le cours mesure
 
 Mêmes hypothèses (`|f'_k| ≤ c` en tout point, blocs dérivables), deux futurs opposés : écrasement géométrique `c^n` pour la pile plain, plancher géométrique `(1-c)^n` pour la pile résiduelle. Un caractère dans la définition du bloc — le `+1` du raccourci identité — sépare les deux mondes de trois ordres de grandeur à profondeur 20 : `1,1e-8` contre `3,7e-5`.
 
 La répartition du travail est celle que la série expose partout : le notebook 4.2 **mesure** sur un réseau réel (la contraction par bloc est un fait empirique, ≈ 0,4 dans leur montage), le lake **prouve** pour toute pile satisfaisant l'hypothèse (la récurrence est un fait universel), et ce compagnon **relie** les deux — les ancres numériques du lac (`two_fifths_pow_twenty_lt`, `three_fifths_pow_twenty_gt`) sont calées sur les sections §3 et §4 du cours.
 
-Pour aller plus loin : le §5 de 4.2 poursuit la réparation au-delà du raccourci identité (pré-normalisation) ; la grille de digestion complète du module (provenance, nouveauté réelle, chemin de découverte) vit dans l'en-tête de `GradientFlow.lean` ; et le jumeau Novikoff de ce compagnon est [`2.8d-Lean-Novikoff-Convergence`](../02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb), même montage pour l'autre moitié du lake.",,,,,,,,7e241dcc57aa3e06,,,,,,,,,,,,,,,
+Pour aller plus loin : le §5 de 4.2 poursuit la réparation au-delà du raccourci identité (pré-normalisation) ; la grille de digestion complète du module (provenance, nouveauté réelle, chemin de découverte) vit dans l'en-tête de `GradientFlow.lean` ; et le jumeau Novikoff de ce compagnon est [`MLC-08d-Novikoff-Convergence-Lean`](../02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb), même montage pour l'autre moitié du lake.",,,,,,,,551158662ee8d5c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.3-TransferLearning-ResNet.ipynb,cell-00,markdown,fr,e4c5a41cb8fa4c09,"# 4.3 — Transfer learning : réutiliser un ResNet18 pré-entraîné
 
 [<- DataScienceWithAgents (série parente)](../README.md) | [4.1 — Le neurone convolutif from scratch](4.1-Conv-NumPy-Torch-Allclose.ipynb) | [4.2 — ConvNet profonde : pourquoi les résiduelles](4.2-ConvNet-Profonde-Residuelles.ipynb) | [3.4 — Attention Transformer from scratch](../03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)
@@ -65337,17 +65337,17 @@ Côté **faux négatifs**, 0/5 des pires erreurs ne forment aucun pattern identi
 
 L'audit qui restaure les vraies étiquettes de la poche fait chuter l'erreur de la poche de **67,6 % à 25,4 %** (−42,3 points). L'erreur globale passe de **17,8 % à 15,9 %** (−1,8), et les autres lignes de 14,6 % à 15,3 % (**+0,7**). Le gain est **concentré exactement là où la cause était**, et le petit coût ailleurs est **mesuré et documenté** — jamais laissé hors bilan. C'est ce qui distingue une correction honnête d'un maquillage de score.
 </details>",,,,,,,,c5f960850fcb2afe,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb,73caa7db,markdown,fr,50276f14d95147e6,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb,73caa7db,markdown,fr,dd3df8e49d783d18,"## Pour aller plus loin
 
 - [2.5c — Équité par sous-groupe](MLC-05c-Equite-Sous-Groupes-Python.ipynb) — le même réflexe de **découpage** appliqué à la parité de performance entre populations : où le score global cache une injustice.
 - [2.14 — Explicabilité (XAI)](2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb) — le carnet suivant : une fois la cause localisée, **interroger pourquoi** le modèle décide ainsi (SHAP, LIME, contrefactuels).
 - [2.12 — Données déséquilibrées](2.12-Donnees-Desequilibrees.ipynb) — un autre cas où la métrique globale **mente** : la courbe PR et le seuil qui coûte.
 - [2.10 — Optimisation d'hyperparamètres](2.10-Optimisation-Hyperparametres.ipynb) — l'**anti-pattern** en miroir : le tuning aveugle qui ne répare pas les données (section 7 de ce carnet).
-- [2.8 — Théorie PAC](2.8-Theorie-PAC.ipynb) — le cadre qui dit *combien* d'exemples suffisent pour que l'écart train/test se resserre.
+- [2.8 — Théorie PAC](MLC-08-Theorie-PAC-Python.ipynb) — le cadre qui dit *combien* d'exemples suffisent pour que l'écart train/test se resserre.
 
 **Références :**
 1. Guidotti, R. (2017). *A Survey of Methods for Explaining Black Box Models*. ACM Computing Surveys. — La famille des outils XAI que le 2.14 met en œuvre pour expliquer la poche trouvée ici.
-2. Rudin, C. (2019). *Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead*. Nature Machine Intelligence. — L'argument pour **réparer la cause** (ici, les étiquettes) plutôt que d'expliquer un modèle faux.",,,,,,,,50276f14d95147e6,,,,,,,,,,,,,,,
+2. Rudin, C. (2019). *Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead*. Nature Machine Intelligence. — L'argument pour **réparer la cause** (ici, les étiquettes) plutôt que d'expliquer un modèle faux.",,,,,,,,dd3df8e49d783d18,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb,f5a59b09,markdown,fr,67612e5356850aad,"## Vérifiez votre compréhension
 
 **1. Que garantit l'additivité de Tree SHAP sur l'individu fil rouge, et à quel prix passe-t-elle en Kernel SHAP ?**
@@ -65682,14 +65682,14 @@ Non. OLS résout le problème numériquement ; la descente de gradient est itér
 
 Elle améliore ici le conditionnement de la vallée. Sans elle, la première caractéristique (multipliée par 100) produit une forte courbure dans une direction, tandis que la seconde évolue plus lentement : un pas qui convient à l'un fait dévier l'autre, et le seul `lr` praticable est minuscule (`1e-4`). Avec des variables centrées-réduites, un même pas (`0.05`) convient aux deux poids et au biais. La comparaison mêle les deux effets — échelle et learning rate — mais c'est précisément le point : le learning rate praticable est lui-même déterminé par le conditionnement de la surface.
 </details>",,,,,,,,b74efdc1db8808e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb,fin-plus,markdown,fr,36db0db2ca781082,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb,fin-plus,markdown,fr,d57bf2e2c1bf75d9,"## Pour aller plus loin
 
 - [README de la sous-série 02-ML-Cours](README.md) — la carte des carnets et de leurs concepts-phares.
 - [README de la série DataScienceWithAgents](../README.md) — le rôle de ce socle ML dans la formation.
 - [MLC-03-Regression-lineaire-logistique-Python](MLC-03-Regression-lineaire-logistique-Python.ipynb) — la suite immédiate : de la régression continue à la classification binaire.
-- [2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) — la même intuition de coût minimisé, vue du côté théorique : ce que l'optimisation peut et ne peut pas garantir.
+- [MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) — la même intuition de coût minimisé, vue du côté théorique : ce que l'optimisation peut et ne peut pas garantir.
 - [Documentation scikit-learn : `StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) — la standardisation utilisée dans la section 7.
-",,,,,,,,36db0db2ca781082,,,,,,,,,,,,,,,
+",,,,,,,,d57bf2e2c1bf75d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb,d48f6794,markdown,fr,4be398bca745fc05,"## Références
 
 1. Cauchy, A.-L. (1847). *Méthode générale pour la résolution des systèmes d'équations simultanées*. Comptes Rendus de l'Académie des Sciences 25:536-538. — L'ancêtre de la descente de gradient.
@@ -65743,13 +65743,13 @@ Non. OLS résout le problème numériquement ; la descente de gradient est itér
 
 Elle améliore ici le conditionnement de la vallée. Sans elle, la première caractéristique (multipliée par 100) produit une forte courbure dans une direction, tandis que la seconde évolue plus lentement : un pas qui convient à l'un fait dévier l'autre, et le seul `lr` praticable est minuscule (`1e-4`). Avec des variables centrées-réduites, un même pas (`0.05`) convient aux deux poids et au biais. La comparaison mêle les deux effets — échelle et learning rate — mais c'est précisément le point : le learning rate praticable est lui-même déterminé par le conditionnement de la surface.
 </details>",,,,,,,,b74efdc1db8808e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb,fin-plus,markdown,fr,56f3f395f318f258,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb,fin-plus,markdown,fr,e6223c249adfa629,"## Pour aller plus loin
 
 - [README de la sous-série 02-ML-Cours](README.md) — la carte des carnets et de leurs concepts-phares.
 - [README de la série DataScienceWithAgents](../README.md) — le rôle de ce socle ML dans la formation.
 - [MLC-03-Regression-lineaire-logistique-Python](MLC-03-Regression-lineaire-logistique-Python.ipynb) — la suite immédiate : de la régression continue à la classification binaire.
-- [2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) — la même intuition de coût minimisé, vue du côté théorique : ce que l'optimisation peut et ne peut pas garantir.
-- [Documentation scikit-learn : `StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) — la standardisation utilisée dans la section 6.",,,,,,,,56f3f395f318f258,,,,,,,,,,,,,,,
+- [MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) — la même intuition de coût minimisé, vue du côté théorique : ce que l'optimisation peut et ne peut pas garantir.
+- [Documentation scikit-learn : `StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) — la standardisation utilisée dans la section 6.",,,,,,,,e6223c249adfa629,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb,fin-verif,markdown,fr,0e66107e1aa8ddec,"## Vérifiez votre compréhension
 
 **1. `R^2 sur le jeu de test : 0.9117`. Qu'est-ce que ce nombre prouve, et que ne prouve-t-il pas ?**
@@ -80602,13 +80602,13 @@ Parce que `α = ½·ln((1−ε)/ε)` : à `ε = 0.073`, le rapport `(1−ε)/ε`
 
 AdaBoost **repondère les exemples** : les erreurs deviennent plus importantes, et le comité tranche par vote pondéré (`α`). Le gradient boosting **ajuste les cibles** : chaque arbre prédit les résidus du précédent, et les contributions s'additionnent. Les deux empilent des apprenants faibles séquentiellement pour réduire le biais — mais l'un déplace la masse sur les données, l'autre déplace la cible. Sur un découpage unique, l'écart de score (`0.012` sur 171 exemples) reste dans le bruit : c'est la différence de mécanisme qui est transférable, pas le classement.
 </details>",,,,,,,,ab14fb25fd0fb36b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb,fin-plus,markdown,fr,5df1d0d6d0d58152,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb,fin-plus,markdown,fr,595f2aafa46263c4,"## Pour aller plus loin
 
 - [README de la sous-série 02-ML-Cours](README.md) — la carte des carnets et de leurs concepts-phares.
 - [README de la série DataScienceWithAgents](../README.md) — le rôle de ce socle ML dans la formation.
 - [MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) — la suite immédiate : le cadre biais-variance et la validation croisée qui départagent forêt et boosting.
 - [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb) — le gradient boosting côté bibliothèque, dont ce carnet est l'accrétion.
-- [2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) — la théorie qui explique pourquoi booster des apprenants faibles construit un apprenant fort.",,,,,,,,5df1d0d6d0d58152,,,,,,,,,,,,,,,
+- [MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) — la théorie qui explique pourquoi booster des apprenants faibles construit un apprenant fort.",,,,,,,,595f2aafa46263c4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb,03f54a1da34c,markdown,fr,d30d3d520ec11cfc,"# 2.5 — Biais, variance, validation croisée et courbe ROC en C#
 
 **Navigation** · [Sommaire du cours](README.md) · [Version Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) · [Calibration](MLC-05b-Calibration-Probabilites-CSharp.ipynb) · [Analyser les erreurs](2.13-Analyse-Erreurs-CSharp.ipynb)
@@ -84993,7 +84993,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-
 Le **supervisé** (carnets 2.1 à 2.5) dispose d'étiquettes et apprend à **prédire**. Le **non supervisé** (ce carnet) n'a pas d'étiquettes et **trouve** de la structure (clusters) ou **compresse** (PCA). En pratique, ces approches se combinent souvent : on peut appliquer une PCA avant un clustering, ou avant un modèle supervisé pour accélérer l'apprentissage et réduire le surajustement.
 
 > **Référence.** Hastie, T., Tibshirani, R. & Friedman, J. (2009), *The Elements of Statistical Learning*, Springer (2e éd.), §14.3, 14.5. — Synthèse du clustering et de la réduction de dimension dans le cadre de l'apprentissage statistique.",,,,,,,,9c043569128067a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb,1bd2e0cf,markdown,fr,4e0554176bcb6c8e,"## Conclusion : le socle ML, vu depuis Rust
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb,1bd2e0cf,markdown,fr,1dff266a4fd598d3,"## Conclusion : le socle ML, vu depuis Rust
 
 Vous avez parcouru le socle ML de la série `02-ML-Cours` : (2.1) le workflow ML, (2.2) la descente de gradient, (2.3) la régression linéaire et logistique, (2.4) les arbres / forêts / ensembles, (2.5) le compromis biais-variance / validation croisée / courbes ROC, et (2.6) le clustering, l'ACP et — dans la source seulement — la réduction non linéaire de visualisation (t-SNE, UMAP).
 
@@ -85001,7 +85001,7 @@ Ce que ce carnet ajoute à la version Python n'est pas un algorithme : c'est la 
 
 > **Ce que Rust apporte, mesuré.** Les durées des cellules committées le disent sans détour : sur ce carnet, Rust ne gagne pas en vitesse. Côte à côte sur les mêmes instances, la durée de chaque cellule Rust vaut un multiple de celle de sa cellule homologue Python — KMeans k=10 sur les 1797 chiffres : ×46 ; balayage du coude k=1..15 : ×8 ; ACP 2 composantes : ×12 ; reconstruction à 50 composantes : ×22 (quotient des durées par cellule lues dans la métadonnée Papermill des deux exécutions committées). Sur la partie portée — t-SNE et UMAP exclus côté Python, la cellule de configuration et de compilation exclue des deux côtés — les durées Rust totalisent de l'ordre de ×15 les durées Python (quotient des sommes lues dans la métadonnée Papermill des deux exécutions committées, 12/11 pour le Python, 25/11 pour le Rust), alors que les cellules Python tracent en plus leurs figures. Ce n'est pas l'algorithme qui est lent : une cellule qui ne fait qu'afficher une réponse (exercice 7) y prend déjà ×62 la durée Python, et chaque cellule est autonome — elle redéfinit ses aides, et la plupart relisent les 1797 images avant l'expérience — tandis que le kernel `evcxr` compile la cellule avant de l'exécuter, là où Python appelle un scikit-learn déjà compilé. Les quatorze ajustements de plus du coude coûtent ×4,3 la durée Python sur le seul calcul (de chaque côté, durée du balayage du coude moins celle de l'ajustement k=10, puis quotient des deux différences). Ce que le portage apporte est ailleurs : les trois grandeurs que scikit-learn rend d'un appel sont recalculées à la main (l'inertie depuis les étiquettes, la part de variance depuis les colonnes projetées, la recomposition `mu + z · V`), l'ARI est écrit avec ses témoins, et tout tient sans bibliothèque externe hors `smartcore` 0.7.0. Le carnet Rust se lit comme la version qui montre les calculs, pas comme celle qui les gagne.
 
-La série se poursuit avec [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), dont le [jumeau Rust](MLC-07-Modeles-Non-Parametriques-Rust.ipynb) existe déjà, puis [2.8](2.8-Theorie-PAC.ipynb) (théorie PAC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking).",,,,,,,,4e0554176bcb6c8e,,,,,,,,,,,,,,,
+La série se poursuit avec [2.7](MLC-07-Modeles-Non-Parametriques-Python.ipynb) (modèles non paramétriques), dont le [jumeau Rust](MLC-07-Modeles-Non-Parametriques-Rust.ipynb) existe déjà, puis [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking).",,,,,,,,1dff266a4fd598d3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb,8dec0565,markdown,fr,06cb798eb5560afa,"## References
 
 1. MacQueen, J. (1967). *Some Methods for Classification and Analysis of Multivariate Observations*. Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability 1:281-297. — La méthode des k-moyennes, partitionnement par minimisation de l'inertie intra-cluster.
@@ -86212,7 +86212,7 @@ let acc_poly: Option<f64> = None;  // TODO etudiant : remplacer (accuracy d'entr
 let acc_rbf: Option<f64> = None;  // TODO etudiant : remplacer (accuracy d'entrainement, noyau RBF)
 
 println!(""Exercice 3 a completer : comparer la frontiere polynomiale vs RBF sur make_circles"");",,,,,,,,6b1cef132dc58256,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb,nb27134022,markdown,fr,3e054b8f5d8acd3d,"## Synthèse : non paramétrique supervisé vs le reste du socle
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb,nb27134022,markdown,fr,3ba93871a840c5ea,"## Synthèse : non paramétrique supervisé vs le reste du socle
 
 Les **SVM** (noyaux linéaire, RBF, polynomial) et le **k-NN** complètent la famille supervisée du socle ML. Là où la régression logistique (2.3) et les arbres peu profonds tracent des frontières simples, les SVM à noyau et le k-NN suivent des structures **non linéaires complexes** sans supposer de forme paramétrique. Le concept-phare de ce notebook — le **kernel trick** — montre qu'un séparateur linéaire dans un espace transformé produit une frontière courbe dans l'espace d'origine : la capacité du modèle à « courber » n'est pas ajoutée au modèle, elle vient du changement d'espace.
 
@@ -86224,7 +86224,7 @@ Les **SVM** (noyaux linéaire, RBF, polynomial) et le **k-NN** complètent la fa
 
 > **Référence.** Vapnik, V. (1998), *Statistical Learning Theory*, Wiley. Cadre théorique des SVM : minimisation structurelle du risque, marge et bornes de généralisation.
 
-Avec ce notebook, la série `02-ML-Cours` couvre désormais l'essentiel des grandes familles : modèles **linéaires** (2.3), **arbres et ensembles** (2.4), **modèles non paramétriques à noyaux et par distance** (2.7), sans oublier l'évaluation rigoureuse (2.5) et le non supervisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](2.8-Theorie-PAC.ipynb) (théorie PAC, dimension VC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking). La suite logique est ensuite l'utilisation de ce socle comme **référent jugeable** des labs agentic (`06-Agents-de-Donnees`, `07-Orchestration-d-Agents`).",,,,,,,,3e054b8f5d8acd3d,,,,,,,,,,,,,,,
+Avec ce notebook, la série `02-ML-Cours` couvre désormais l'essentiel des grandes familles : modèles **linéaires** (2.3), **arbres et ensembles** (2.4), **modèles non paramétriques à noyaux et par distance** (2.7), sans oublier l'évaluation rigoureuse (2.5) et le non supervisé (2.6). Deux notebooks théoriques prolongent ensuite la série : [2.8](MLC-08-Theorie-PAC-Python.ipynb) (théorie PAC, dimension VC) et [2.9](2.9-Grokking-Generalisation.ipynb) (grokking). La suite logique est ensuite l'utilisation de ce socle comme **référent jugeable** des labs agentic (`06-Agents-de-Donnees`, `07-Orchestration-d-Agents`).",,,,,,,,3ba93871a840c5ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb,nb27134023,markdown,fr,f246ac9755439dbf,"## References
 
 1. Cortes, C. & Vapnik, V. (1995). *Support-Vector Networks*. Machine Learning 20(3):273-297. — Les SVM pour la classification : hyperplan à marge maximale, vecteurs supports, introduction des noyaux.
@@ -87742,7 +87742,7 @@ La tolérance d’arrêt du solveur : la resserrer demande en général plus de 
 
 [SMO from scratch](MLC-07b-SMO-From-Scratch-Python.ipynb) permet de relier les diagnostics à une implémentation explicite.
 ",,,,,,,,61f22f072b4f587f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,28c711e6,markdown,fr,ecbd9dc4281bc273,"## À retenir
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,28c711e6,markdown,fr,fc9c2130859da094,"## À retenir
 
 **Récapitulatif.**
 
@@ -87756,8 +87756,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,28c
 
 **La leçon transférable.** Le cadre PAC transforme la question vague « est-ce que ça généralise ? » en une garantie **ε-δ** mesurable, et la complexité d'échantillonnation `(1/ε)(ln‖H‖ + ln(1/δ))` dit *combien* d'exemples suffisent — dans le cas **réalisable**. La borne est **conservative** : l'expérience atteint le seuil de confiance bien avant la borne. La version **agnostique** (Hoeffding) lève l'hypothèse de réalisabilité au prix d'un facteur ~5.
 
-**Transition.** Voir la théorie PAC **appliquée à des objets symboliques** dans [SL-3 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb) et [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) ; la formalisation Lean vit dans [2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb) et [2.8c — Borne, témoin, concentration](2.8c-Borne-Temoin-Concentration.ipynb).",,,,,,,,ecbd9dc4281bc273,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,8edc8b4a,markdown,fr,d935017a441f459b,"## Vérifiez votre compréhension
+**Transition.** Voir la théorie PAC **appliquée à des objets symboliques** dans [SL-3 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb) et [SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb) ; la formalisation Lean vit dans [2.8b — PAC en Lean](MLC-08b-Theorie-PAC-Lean.ipynb) et [2.8c — Borne, témoin, concentration](MLC-08c-Borne-Temoin-Concentration-Python.ipynb).",,,,,,,,fc9c2130859da094,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,8edc8b4a,markdown,fr,d935017a441f459b,"## Vérifiez votre compréhension
 
 **1. L'expérience confirme-t-elle la borne PAC de m_min = 70 exemples ?**
 
@@ -87782,15 +87782,15 @@ De l'hypothèse de **réalisabilité** (`h* ∈ H`) et de la **convention de δ*
 
 L'erreur d'entraînement baisse quand le degré croît (train 0.775 à deg 1 → 0.925 à deg 5/7), mais l'erreur de **test** se dégrade au-delà du degré 3 : deg 5 → test 0.914 (écart train−test +0.011), deg 7 → test 0.897 (écart +0.028). C'est la **traduction empirique** du compromis biais-variance que la théorie PAC met sous garantie — le surapparait quand la richesse de la classe dépasse ce que les exemples peuvent contraindre.
 </details>",,,,,,,,d935017a441f459b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb,635ed12b,markdown,fr,6e7bda12dbd2a031,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb,635ed12b,markdown,fr,006d0d145b701754,"## Pour aller plus loin
 
-- **[2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb)** : la formalisation des bornes dans le théoriseur.
-- **[2.8c — Borne, témoin, concentration](2.8c-Borne-Temoin-Concentration.ipynb)** : le triptyque borne / témoin extrémal / concentration, vérifié sur `main`.
+- **[2.8b — PAC en Lean](MLC-08b-Theorie-PAC-Lean.ipynb)** : la formalisation des bornes dans le théoriseur.
+- **[2.8c — Borne, témoin, concentration](MLC-08c-Borne-Temoin-Concentration-Python.ipynb)** : le triptyque borne / témoin extrémal / concentration, vérifié sur `main`.
 - **[SL-3 — Relevance Learning](../../../SymbolicAI/SymbolicLearning/SL-03-RelevanceLearning-Python.ipynb)** et **[SL-10 — Active Automata Learning](../../../SymbolicAI/SymbolicLearning/SL-10-ActiveAutomataLearning-Python.ipynb)** : la borne PAC réinvestie comme outil sur des objets symboliques.
 - **[2.5 — Biais-variance, CV, ROC](MLC-05-Biais-Variance-CV-ROC-Python.ipynb)** : la face empirique du même compromis.
 - **Shalev-Shwartz & Ben-David (2014)** — *Understanding Machine Learning: From Theory to Algorithms* : la référence moderne (cadre PAC, VC, bornes).
-- **Valiant (1984)** — *A Theory of the Learnable* : le modèle PAC à l'origine.",,,,,,,,6e7bda12dbd2a031,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,bfef8cff,markdown,fr,081a1b3cacfb1ea9,"## À retenir
+- **Valiant (1984)** — *A Theory of the Learnable* : le modèle PAC à l'origine.",,,,,,,,006d0d145b701754,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,bfef8cff,markdown,fr,a1dd4cbf7e970166,"## À retenir
 
 **Récapitulatif.**
 
@@ -87802,8 +87802,8 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concent
 
 **La leçon transférable.** Un même triptyque — **borne / témoin extrémal / concentration** — structure la lecture d'une garantie théorique : la borne dit *quand* on converge, le témoin extrémal dit *si* elle est serrée (ici `n·γ² = R²` est atteint, sinon la borne est décorative), et la concentration dit *à quel prix* (Hoeffding majore de 7 à 43× la loi exacte — c'est un majorant, pas une estimation).
 
-**Transition.** Les preuves formelles Lean vivent dans les siblings [2.8b — PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb) (Hoeffding, `PacFiniteBound.lean`) et [2.8d — Novikoff](2.8d-Lean-Novikoff-Convergence.ipynb) (`Convergence.lean`, `Tightness.lean`) ; le socle théorique est posé dans [2.8 — Théorie PAC](2.8-Theorie-PAC.ipynb).",,,,,,,,081a1b3cacfb1ea9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,d83b8623,markdown,fr,36e3e30b0f923fc7,"## Vérifiez votre compréhension
+**Transition.** Les preuves formelles Lean vivent dans les siblings [2.8b — PAC en Lean](MLC-08b-Theorie-PAC-Lean.ipynb) (Hoeffding, `PacFiniteBound.lean`) et [2.8d — Novikoff](MLC-08d-Novikoff-Convergence-Lean.ipynb) (`Convergence.lean`, `Tightness.lean`) ; le socle théorique est posé dans [2.8 — Théorie PAC](MLC-08-Theorie-PAC-Python.ipynb).",,,,,,,,a1dd4cbf7e970166,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,d83b8623,markdown,fr,36e3e30b0f923fc7,"## Vérifiez votre compréhension
 
 **1. Le témoin extrémal `n·γ² = R²` est-il atteint sur l'instance explicite ?**
 
@@ -87828,13 +87828,13 @@ Respectée, oui : le perceptron fait n = 4 erreurs, avec R/γ = 127.22, donc (R/
 
 Un **majorant universel**, pas une estimation : la probabilité empirique `P[|emp−true| > ε]` est systématiquement en-dessous de la borne Hoeffding, qui dépasse la **loi exacte** (binomiale, sans approximation) d'un facteur 7.0 à ε = 0.05, 17.0 à ε = 0.10 et 43.5 à ε = 0.15. Le rôle de Hoeffding est de donner la **dépendance** en `n` et `ε` (convergence `O(1/√n)`), pas de fournir une estimation précise — d'où l'absence de témoin extrémal dans le lake.
 </details>",,,,,,,,36e3e30b0f923fc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb,352221a6,markdown,fr,48f44e267d6dfc19,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb,352221a6,markdown,fr,988748d609aa94c0,"## Pour aller plus loin
 
-- **[2.8b — Théorie PAC en Lean](2.8b-Theorie-PAC-Lean.ipynb)** : les `#eval` et `#check` des théorèmes cités (`PacFiniteBound.lean`, `Hoeffding.lean`), en arithmétique exacte.
-- **[2.8d — Novikoff en Lean](2.8d-Lean-Novikoff-Convergence.ipynb)** : `Convergence.lean` et `Tightness.lean`, le versant formel du perceptron.
-- **[2.8 — Théorie PAC](2.8-Theorie-PAC.ipynb)** : le socle théorique (cadre ε-δ, complexité d'échantillonnation, dimension VC).
+- **[2.8b — Théorie PAC en Lean](MLC-08b-Theorie-PAC-Lean.ipynb)** : les `#eval` et `#check` des théorèmes cités (`PacFiniteBound.lean`, `Hoeffding.lean`), en arithmétique exacte.
+- **[2.8d — Novikoff en Lean](MLC-08d-Novikoff-Convergence-Lean.ipynb)** : `Convergence.lean` et `Tightness.lean`, le versant formel du perceptron.
+- **[2.8 — Théorie PAC](MLC-08-Theorie-PAC-Python.ipynb)** : le socle théorique (cadre ε-δ, complexité d'échantillonnation, dimension VC).
 - **Lake `learning_theory_lean`** — `MyIA.AI.Notebooks/ML/learning_theory_lean`, où vivent les preuves certifiées consommées ici.
-- **Shalev-Shwartz & Ben-David (2014)** — *Understanding Machine Learning* : le traitement moderne du triptyque borne / témoin / concentration.",,,,,,,,48f44e267d6dfc19,,,,,,,,,,,,,,,
+- **Shalev-Shwartz & Ben-David (2014)** — *Understanding Machine Learning* : le traitement moderne du triptyque borne / témoin / concentration.",,,,,,,,988748d609aa94c0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb,c818fae5,markdown,fr,f8e0700750750f35,"## À retenir
 
 **Récapitulatif.**
@@ -89108,9 +89108,9 @@ reste plat et la lentille sparse constante, ou si l'une des deux bascule.
 - Liu, Michaud & Tegmark, *Towards Understanding Grokking — An Effective Theory of Representation Learning* (2022), [arXiv:2205.10343](https://arxiv.org/abs/2205.10343) — le R02 de la série ; formalisé dans `learning_theory_lean/EffectiveTheory/Grokking.lean` (`prop1_zeroLoss`, `prop2_injectiveDecoder`).
 - Nanda, Chan, Lieberum, Smith & Steinhardt, *Progress Measures for Grokking via Mechanistic Interpretation* (ICLR 2023), [arXiv:2301.05217](https://arxiv.org/abs/2301.05217) — la structure de Fourier des réseaux d'addition modulaire.
 - Dans la série : [2.9 — Grokking & généralisation](2.9-Grokking-Generalisation.ipynb) · [2.9c — Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d — Features circulaires & hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9f — Théorie effective en Lean](2.9f-Grokking-Theorie-Effective-Lean.ipynb) · [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb) (méthode : `ict.sae_dictionary.TopKSae`).",,,,,,,,18e490063e5523b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,c12379d2a50c977f,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,3077a2a23c142f14,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
 
-**Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/2.8-Theorie-PAC.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version Python](3.0-Theorie-Information.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
+**Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version Python](3.0-Theorie-Information.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
 
 Le notebook [2.3](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) vous a montré que la régression logistique est ajustée par le **maximum de vraisemblance**. Ce notebook ouvre la boîte de ce qu'on optimise vraiment : la **cross-entropy**. C'est la première pierre de la série 03 — avant d'écrire la rétropropagation (3.1) et les optimiseurs (3.2), il faut savoir *ce que* la loss mesure.
 
@@ -89121,7 +89121,7 @@ Toute la théorie de l'information tient en trois quantités. On les construit i
 **Durée conseillée** : 45 minutes.
 
 **Kernel** : .NET C# · **Bibliothèques** : Python.NET et scikit-learn pour les données, BCL pour les calculs · **CPU** : oui (~1 min) · **Prérequis** : 2.3 (régression logistique), 2.8 (bornes), un peu de probabilités
-",,,,,,,,c12379d2a50c977f,,,,,,,,,,,,,,,
+",,,,,,,,3077a2a23c142f14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,ee319a08,markdown,fr,a79acf4ff161a1d1,"***
 
 ## 1. L'entropie : la surprise moyenne d'une source
@@ -93537,11 +93537,11 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vani
 4. Parce que c'est un **fait empirique** de leur montage (jeu de données, initialisation, profondeur), pas une conséquence de l'hypothèse `|f'_k| ≤ c`. Le lac n'a pas accès au montage : il ne peut ni le mesurer ni le supposer — c'est exactement la répartition du travail que la synthèse décrit (le notebook mesure, le lac prouve, le compagnon relie).
 
 </details>",,,,,,,,57caca92ecf9af2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,4cc1b6a7,markdown,fr,62d9a309a59abcf0,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb,4cc1b6a7,markdown,fr,549c396ffcb7c253,"## Pour aller plus loin
 
 - **La réparation au-delà du raccourci identité** : le §5 de [4.2-ConvNet-Profonde-Residuelles.ipynb](4.2-ConvNet-Profonde-Residuelles.ipynb) mesure la pré-normalisation — l'autre levier qui maintient le gradient vivant, après le `+1` résiduel.
 - **La grille de digestion du module** (provenance, nouveauté réelle, chemin de découverte) vit dans l'en-tête de `GradientFlow.lean` — c'est là que le lac se lit comme du code, pas comme une boîte noire.
-- **Le jumeau Novikoff** : [`2.8d-Lean-Novikoff-Convergence.ipynb`](../02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb) — même montage (un carnet de mesure, un module lake, un compagnon qui relie) pour l'autre moitié du lake, du côté perceptron.",,,,,,,,62d9a309a59abcf0,,,,,,,,,,,,,,,
+- **Le jumeau Novikoff** : [`MLC-08d-Novikoff-Convergence-Lean.ipynb`](../02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) — même montage (un carnet de mesure, un module lake, un compagnon qui relie) pour l'autre moitié du lake, du côté perceptron.",,,,,,,,549c396ffcb7c253,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision/4.3-TransferLearning-ResNet.ipynb,e2b24d00,markdown,fr,79efb9d3a9767aff,"## À retenir
 
 1. **Le gel est rapide et déjà très bon** : régime gelé, graine 0, l'accuracy de validation atteint 88,0 % — pour 12 s de pré-calcul des caractéristiques et 1 s d'entraînement de la tête. Le pré-calcul est la clé : le backbone figé ne voit chaque image qu'une fois, quel que soit le nombre d'époques de la tête.

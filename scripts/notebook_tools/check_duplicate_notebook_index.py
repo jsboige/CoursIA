@@ -297,8 +297,8 @@ _CASES = [
     # Variantes a suffixe de lettre (serie 02-ML-Cours). Trouvees par le balayage
     # repo-wide, pas par ce jeu de cas : c'est pourquoi le balayage existe.
     ("2.3b-Naive-Bayes-Generatif.ipynb", "2.3b"),
-    ("2.8b-Theorie-PAC-Lean.ipynb", "2.8b"),
-    ("2.8c-Borne-Temoin-Concentration.ipynb", "2.8c"),
+    ("MLC-08b-Theorie-PAC-Lean.ipynb", "2.8b"),
+    ("MLC-08c-Borne-Temoin-Concentration-Python.ipynb", "2.8c"),
     ("MGS-26-EquilibriumOptimizer-vs-Mealpy.ipynb", None),
     ("README-notes.ipynb", None),
 ]
@@ -323,14 +323,14 @@ _SCENARIOS = [
     ("FAUX POSITIF  prefixe alphabetique sans index",
      ["s/MGS-27-Forensic.ipynb"], ["s/MGS-26-Equilibrium.ipynb"], 0),
     ("FAUX POSITIF  variantes a lettre 2.8b vs 2.8c",
-     ["m/02-ML/2.8c-Borne-Temoin-Concentration.ipynb"],
-     ["m/02-ML/2.8b-Theorie-PAC-Lean.ipynb"], 0),
+     ["m/02-ML/MLC-08c-Borne-Temoin-Concentration-Python.ipynb"],
+     ["m/02-ML/MLC-08b-Theorie-PAC-Lean.ipynb"], 0),
     ("FAUX POSITIF  variante a lettre vs numerique nu 2.3b vs 2.5b",
      ["m/02-ML/2.5b-Calibration-Probabilites.ipynb"],
      ["m/02-ML/2.3b-Naive-Bayes-Generatif.ipynb"], 0),
     ("VRAI POSITIF  meme lettre, meme index 2.8b",
      ["m/02-ML/2.8b-Autre-Sujet.ipynb"],
-     ["m/02-ML/2.8b-Theorie-PAC-Lean.ipynb"], 1),
+     ["m/02-ML/MLC-08b-Theorie-PAC-Lean.ipynb"], 1),
     ("NEGATIF       aucun ajout",
      [], ["a/03-DL/3.1-Retropropagation.ipynb"], 0),
     # --- ajoute contre ajoute (#22059) : la base ne porte AUCUN des deux index

@@ -25,7 +25,7 @@
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
         "NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb",
         "NLP/02_NGrammes_Modeles_De_Langue.ipynb",
         "Probas/PyMC/PyMC-01-Setup.ipynb",
@@ -84,7 +84,7 @@
         "GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb",
         "RL/RL-12-Distributional-RL-C51-Python.ipynb",
         "RL/RL-15-GRPO-Comparatif-Multi-Graines-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
         "SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb"
       ]
     }

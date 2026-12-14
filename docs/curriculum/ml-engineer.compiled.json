@@ -407,7 +407,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb",
           "title": "2.8 — Théorie de l'apprentissage : PAC et dimension de Vapnik-Chervonenkis",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -420,7 +420,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb",
           "title": "2.8b - Théorie PAC en Lean : l'arc du lake learning_theory_lean",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
@@ -433,7 +433,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb",
           "title": "2.8c — Borne + Témoin extrémal + Concentration : ce que learning_theory_lean sait déjà faire",
           "duration_minutes": 15,
           "kernel": "Python (coursia-ml-training)",
@@ -446,7 +446,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.8d-Lean-Novikoff-Convergence.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb",
           "title": "Novikoff : la convergence du perceptron, démontrée et rejouée",
           "duration_minutes": 30,
           "kernel": "Lean 4 (WSL)",
