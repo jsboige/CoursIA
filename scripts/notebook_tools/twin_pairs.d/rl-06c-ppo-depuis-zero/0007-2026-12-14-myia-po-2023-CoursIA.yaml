@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA
+python_sha: 23b397281e1366edbd68d03bf91d4fd2c4842406
+csharp_sha: 45e769ff8231a3c74fcfdc1faf8a0aff8a4f033c
+content_python_sha: bbb1cc1b5b9b57d8f2fc1d199103ae790b488dc4a7f8ed8dcf2a757bd8c89a88
+content_csharp_sha: 0d0b724f936ba5f3d9929774fb56b57b89fc73f5201751a5e1c480a457fe0a0e
+reason: 'Renommage de la serie GenAI/PostTraining (#31804) : seul le cote Python porte
+  la citation du carnet renomme (lien de navigation ou libelle) ; le cote C# de la
+  paire ne porte pas la citation correspondante. Deplacement asymetrique mais neutre
+  semantiquement. Mesure : aucune cellule de code, aucune sortie et aucun execution_count
+  touche des deux cotes.'
+audit_kind: manual
