@@ -9,10 +9,11 @@ Un carnet `.NET Interactive` n'a pas d'equivalent : ses cellules portent un
 Ce module introduit une signature portable, stockee sous
 `metadata.execution_signature`, qui repond a ces deux questions :
 
-- **quelle outillage a produit les sorties committees** (noyau, versions mesurees,
+- **quel outillage a produit les sorties commitees** (noyau, versions mesurees,
   horodatage UTC) ;
-- **la source executee est-elle toujours celle qui est commitee** (empreinte SHA-256
-  des cellules code executees, recalculee a chaque verification).
+- **la source et les sorties sont-elles toujours celles attestees** (empreintes SHA-256
+  des cellules code et de leurs sorties, recalculees a chaque verification) ;
+- **pourquoi cette execution est-elle attestee** (raison explicite, fournie au tampon).
 
 La signature est **opt-in** : seuls les carnets qui en portent une sont verifies par
 la ligne de garde. Aucun carnet existant n'est donc rendu rouge par l'introduction
@@ -32,7 +33,8 @@ from pathlib import Path
 from typing import Any
 
 SIGNATURE_KEY = "execution_signature"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+LEGACY_SCHEMA_VERSION = 1
 
 #: Codes de constat produits par :func:`verify`.
 SIGNATURE_ABSENTE = "SIGNATURE_ABSENTE"
@@ -40,6 +42,7 @@ SIGNATURE_PERIMEE = "SIGNATURE_PERIMEE"
 CELLULE_NON_EXECUTEE = "CELLULE_NON_EXECUTEE"
 COMPTES_INCOHERENTS = "COMPTES_INCOHERENTS"
 KERNEL_INCOHERENT = "KERNEL_INCOHERENT"
+OUTPUTS_PERIMEES = "OUTPUTS_PERIMEES"
 SIGNATURE_ILLISIBLE = "SIGNATURE_ILLISIBLE"
 
 
@@ -66,6 +69,28 @@ def source_digest(notebook: dict) -> str:
         h.update(str(index).encode("utf-8"))
         h.update(b"\x00")
         h.update(text.encode("utf-8"))
+        h.update(b"\x00")
+    return "sha256:" + h.hexdigest()
+
+
+def outputs_digest(notebook: dict) -> str:
+    """Empreinte SHA-256 des compteurs et sorties des cellules de code.
+
+    La sérialisation canonique conserve les données riches (texte, images, erreurs
+    et sorties structurées) et l'ordre des cellules. Une modification de sortie
+    est donc détectée même si le nombre de sorties reste identique.
+    """
+    h = hashlib.sha256()
+    for index, cell in enumerate(code_cells(notebook)):
+        evidence = json.dumps(
+            [cell.get("execution_count"), cell.get("outputs", [])],
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        h.update(str(index).encode("utf-8"))
+        h.update(b"\x00")
+        h.update(evidence.encode("utf-8"))
         h.update(b"\x00")
     return "sha256:" + h.hexdigest()
 
@@ -118,36 +143,44 @@ def compute_signature(
     notebook: dict,
     tool_versions: dict | None = None,
     executed_at: str | None = None,
+    reason: str | None = None,
 ) -> dict:
     """Calcule la signature d'execution du carnet fourni.
 
-    La signature ne depend que de l'etat **execute** du carnet : cellules code
-    executees, noyau demande, et empreinte de leur source. Les versions d'outillage
-    sont mesurees par l'appelant (voir :func:`measure_tool_versions`).
+    La signature schema 2 ajoute une empreinte des sorties et une raison obligatoire.
+    Sans raison, l'API conserve le schema 1 pour les tests et anciens appelants ; le
+    CLI de production exige toujours `--reason` pour créer une nouvelle attestation.
+    Les versions d'outillage sont mesurees par l'appelant (voir
+    :func:`measure_tool_versions`).
 
-    `executed_at` permet de porter l'instant **reel** de l'execution attestee --
-    celui du run qui a produit les sorties committees -- plutot que l'heure du
-    tampon. Format attendu : `YYYY-MM-DDTHH:MM:SSZ` (UTC).
+    `executed_at` porte l'instant de l'execution attestee. Format attendu :
+    `YYYY-MM-DDTHH:MM:SSZ` (UTC).
     """
     executed = executed_code_cells(notebook)
-    return {
-        "schema": SCHEMA_VERSION,
+    normalized_reason = reason.strip() if isinstance(reason, str) else ""
+    signature = {
+        "schema": SCHEMA_VERSION if normalized_reason else LEGACY_SCHEMA_VERSION,
         "kernel": kernel_of(notebook),
         "executed_at": executed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tool_versions": dict(tool_versions or {}),
         "executed_cells": len(executed),
         "source_digest": source_digest(notebook),
     }
+    if normalized_reason:
+        signature["reason"] = normalized_reason
+        signature["outputs_digest"] = outputs_digest(notebook)
+    return signature
 
 
 def stamp(
     notebook: dict,
     tool_versions: dict | None = None,
     executed_at: str | None = None,
+    reason: str | None = None,
 ) -> dict:
     """Ecrit la signature dans les metadonnees du carnet et la renvoie."""
     metadata = notebook.setdefault("metadata", {})
-    signature = compute_signature(notebook, tool_versions, executed_at)
+    signature = compute_signature(notebook, tool_versions, executed_at, reason)
     metadata[SIGNATURE_KEY] = signature
     return signature
 
@@ -180,10 +213,11 @@ def verify(notebook: dict, require_signature: bool = True) -> list[dict]:
             findings.append({"code": SIGNATURE_ABSENTE, "detail": "aucune signature dans metadata"})
         return findings
 
-    if signature.get("schema") != SCHEMA_VERSION:
+    schema = signature.get("schema")
+    if schema not in (LEGACY_SCHEMA_VERSION, SCHEMA_VERSION):
         findings.append({
             "code": SIGNATURE_ILLISIBLE,
-            "detail": f"schema {signature.get('schema')!r} inconnu (attendu {SCHEMA_VERSION})",
+            "detail": f"schema {schema!r} inconnu (attendus {LEGACY_SCHEMA_VERSION} ou {SCHEMA_VERSION})",
         })
         return findings
 
@@ -216,6 +250,20 @@ def verify(notebook: dict, require_signature: bool = True) -> list[dict]:
             "code": KERNEL_INCOHERENT,
             "detail": f"signature {signature.get('kernel')} != carnet {kernel_of(notebook)}",
         })
+
+    if schema == SCHEMA_VERSION:
+        reason = signature.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            findings.append({
+                "code": SIGNATURE_ILLISIBLE,
+                "detail": "raison d'attestation absente ou vide",
+            })
+        expected_outputs = outputs_digest(notebook)
+        if signature.get("outputs_digest") != expected_outputs:
+            findings.append({
+                "code": OUTPUTS_PERIMEES,
+                "detail": f"sorties attestees {signature.get('outputs_digest')} != sorties actuelles {expected_outputs}",
+            })
 
     return findings
 

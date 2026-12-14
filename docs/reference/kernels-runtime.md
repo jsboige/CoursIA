@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-08
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -504,6 +504,10 @@ Le relevé complet #24883 de ce siège manque encore (voir « Sièges restants �
 | `ml313-cuda` | 3.13.13 | 2.3.4 | torch 2.11.0+cu128, CUDA sur RTX 3080 Ti | `%LOCALAPPDATA%\Programs\Python\Python313\python.exe` | ICT-38-SLens-SelfLocation |
 
 Les deux noyaux ont produit les sorties committées de ces carnets le 2026-12-06 (ré-exécution Papermill 2.7.0, `--cwd` du dossier du carnet ; ICT-38 rend `device : cuda`). Le nom `arviz110` désigne l'arviz 1.1.0 et ne dit pas le Python, comme `py313gpu` sur po-2027 ne dit pas le venv ; c'est pourquoi la rangée publie le tuple mesuré, jamais le nom seul. Le venv Python 3.13 a été choisi pour cette raison : les trois carnets déclaraient déjà 3.13 avant la publication, et les ré-exécuter sur un interpréteur 3.12 aurait été un changement de majeur.mineur, que la garde de dérive de noyau (`check_kernel_drift.py`) refuse — à juste titre, puisque `repr()` des flottants peut alors changer.
+
+**Portée du mot « mesuré »** : les tuples de ce tableau sont un relevé daté de l'environnement du noyau ; ils ne sont pas nécessairement tous imprimés dans la sortie de chaque carnet. `DecPyMC-07b` et `DecPyMC-07c` affichent PyMC et ArviZ, tandis qu'ICT-38 affichait seulement `device : cuda` avant le changement de cette issue. ICT-38 affichera désormais Python, NumPy, PyTorch, CUDA et le nom du GPU dans ses sorties exécutées. Le tableau reste la preuve du relevé d'environnement complet ; une cellule ne prétend pas émettre les versions de paquets qu'elle n'affiche pas.
+
+Pour un carnet sans jumeau, `scripts/notebook_tools/check_execution_signature.py --stamp <carnet> --reason "..."` écrit une attestation autonome dans `metadata.execution_signature` : noyau, horodatage Papermill, empreintes de la source et des sorties, et raison fournie par l'appelant. Le contrôle `--notebook <carnet> --require-signature` détecte ensuite les sorties modifiées, même si le code n'a pas changé. Cette empreinte constate une égalité de contenu ; elle ne constitue ni une signature cryptographique ni une preuve indépendante que la raison déclarée est vraie.
 
 ### Ce que les cinq rangées mesurées établissent
 
