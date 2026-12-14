@@ -3,8 +3,8 @@
 # GENERE par scripts/notebook_tools/emit_learning_requirements.py --write
 # Source unique : manifeste-dependances.json (pli 1.1, #27544)
 # Interpreteur cible : python 3.12.3 (python3 (interpreteur systeme de l'image, /usr/bin/python3))
-# Paquets installes : 106 / 109 du manifeste consolide
-# Paquets ecartes : 3 (motif + source dans le rapport)
+# Paquets installes : 107 / 109 du manifeste consolide
+# Paquets ecartes : 2 (motif + source dans le rapport)
 #
 # Ne pas editer a la main : `python scripts/notebook_tools/emit_learning_requirements.py --check` verifie la concordance.
 
@@ -57,6 +57,7 @@ nest-asyncio>=1.6.0
 networkx>=3.3
 numpy>=1.24,<2.0
 open-spiel>=2.0
+openai>=2.0.0,<3
 opentelemetry-api<1.46
 opentelemetry-sdk>=1.20.0
 optuna>=3.5.0
