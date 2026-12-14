@@ -124,6 +124,11 @@ EXCLUDED_FILES = frozenset({
     # `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`.
     # Faux positif mesure sur #31902 (forme `tail`, 1 constat).
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    # Script one-shot ARCHIVE (son en-tete dit `main()` abandonne), pas un
+    # consommateur vivant : il nomme `10_LocalLlama.ipynb`, renomme par la
+    # tranche 4 du canon GenAI (#32085). Meme argument que les fixtures figes
+    # ci-dessus : declarer un registre, ce n'est pas reecrire une archive.
+    "scripts/_archive/one_shot_fixes/patch_c917_repli.py",
 })
 
 
@@ -157,6 +162,11 @@ EXCLUDED_FILES = frozenset({
 REALLOCATION_PLANS = frozenset({
     "MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_REALLOCATION.md",
     "docs/transients/2026-08-13-10678-interp-positioning-audit.md",
+    # Rapport d'audit GELE de la tranche 4 du canon GenAI (#32085) : il cite
+    # deux carnets deplaces par la tranche (`03d_JEPA`, `13_Agentic`). Meme
+    # classe que le rapport ci-dessus -- chemin exact, on ne reecrit pas un
+    # document date pour apaiser un linter.
+    "docs/transients/2026-12-07-18220-couverture-independante.md",
 })
 
 

@@ -63,19 +63,21 @@ ORGANE_PATH = REPO_ROOT / "scripts" / "notebook_tools" / "inventory_notebook_nam
 #: l'index en TETE de nom, et une serie a prefixe sans lettre d'accretion
 #: rend `None` (base implicite, #20316). Renommer ces fixtures avec le canon
 #: `Texte-NN-...` changerait ce qu'elles mesurent -- elles epinglent le
-#: parseur, pas les noms du depot.
+#: parseur, pas les noms du depot. Les noms `*_Fixture_SelfTest` sont
+#: SYNTHETIQUES : jamais presents dans le depot, donc un deplacement de
+#: carnets ne peut pas les perimer.
 CAS = [
     # -- nom canonique, noyau connu -------------------------------------
-    ("MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb",
-     "01_OpenAI_Intro", "1", "python3", "", True, True,
+    ("MyIA.AI.Notebooks/GenAI/Texte/01_Fixture_SelfTest.ipynb",
+     "01_Fixture_SelfTest", "1", "python3", "", True, True,
      (inc.CLASSIF_CONFORME, "zero-pad: index a un chiffre zero-pade (01)")),
-    ("MyIA.AI.Notebooks/GenAI/Texte/22_Evaluating_Generated_Text.ipynb",
-     "22_Evaluating_Generated_Text", "22", "python3", "", None, True,
+    ("MyIA.AI.Notebooks/GenAI/Texte/22_Fixture_SelfTest.ipynb",
+     "22_Fixture_SelfTest", "22", "python3", "", None, True,
      (inc.CLASSIF_CONFORME,
       "nom-canonique: index 22, noyau connu (python)")),
     # -- index a un chiffre SANS zero-pad : la dette de renommage --------
-    ("MyIA.AI.Notebooks/GenAI/Texte/1_OpenAI_Intro.ipynb",
-     "1_OpenAI_Intro", "1", "python3", "", False, True,
+    ("MyIA.AI.Notebooks/GenAI/Texte/1_Fixture_SelfTest.ipynb",
+     "1_Fixture_SelfTest", "1", "python3", "", False, True,
      (inc.CLASSIF_RENAME,
       "sans-zero-pad: index a un chiffre sans zero-pad (1), cible canonique 01")),
     # -- base implicite : pas d'index, mais noyau connu ------------------
@@ -192,13 +194,13 @@ def test_la_somme_des_quatre_classes_vaut_le_denominateur():
 
 def test_une_entree_porte_sa_classe_sa_raison_et_son_index():
     """L'entree d'inventaire porte tout ce que l'inventaire publie."""
-    chemin = "MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro.ipynb"
+    chemin = "MyIA.AI.Notebooks/GenAI/Texte/01_Fixture_SelfTest.ipynb"
     _, entrees = inc.build_entries([chemin], {chemin: "python3"}, {chemin})
     assert len(entrees) == 1
     entree = entrees[0]
     assert entree["path"] == chemin
-    assert entree["filename"] == "01_OpenAI_Intro.ipynb"
-    assert entree["stem"] == "MyIA.AI.Notebooks/GenAI/Texte/01_OpenAI_Intro"
+    assert entree["filename"] == "01_Fixture_SelfTest.ipynb"
+    assert entree["stem"] == "MyIA.AI.Notebooks/GenAI/Texte/01_Fixture_SelfTest"
     assert entree["index"] == "1"
     assert entree["kernelspec"] == "python3"
     assert entree["kernel_family"] == "python"
@@ -285,16 +287,16 @@ def test_le_code_de_raison_admis_va_avec_sa_classe():
 def test_l_index_le_zero_pad_et_le_suffixe_se_lisent_comme_avant():
     """La grammaire est celle du canon partage : le module ne la redefinit
     pas, il la lit."""
-    assert inc.index_zero_padded("01_OpenAI_Intro") is True
-    assert inc.index_zero_padded("1_OpenAI_Intro") is False
+    assert inc.index_zero_padded("01_Fixture_SelfTest") is True
+    assert inc.index_zero_padded("1_Fixture_SelfTest") is False
     assert inc.index_zero_padded("OpenAI_Intro") is None
     # La lettre d'accretion fait partie de l'index (#24678).
     assert inc.index_zero_padded("03b_Typed_Decisions_System1") is True
     # `3d-01` est un prefixe de serie mixte, pas un index (#22059).
     assert inc.index_zero_padded("3d-01-Some-Notebook") is None
-    assert inc.suffix("01_OpenAI_Intro-Python") == "-python"
+    assert inc.suffix("01_Fixture_SelfTest-Python") == "-python"
     assert inc.suffix("07-Shapley_en") == "_en"
-    assert inc.suffix("01_OpenAI_Intro") == ""
+    assert inc.suffix("01_Fixture_SelfTest") == ""
     # L'index d'accretion d'une serie a prefixe (#20316).
     assert inc.accr_index("SC-7b-ERC20-Companion") == ("7b", False)
     assert inc.accr_index("ChoixSocial-01b-Lean-SocialChoice") == ("1b", True)
