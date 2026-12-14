@@ -224,7 +224,7 @@ def test_sous_le_plafond_graphql_aucun_appel_rest(monkeypatch):
 # apres l'ecriture des temoins mais avant leur merge : la tranche suit le nom
 # REEL du hub (05), meme principe que la note T2-01 du DIR_MAP de l'organe.
 SUB_WS = "05-Wavelet-Scattering"
-NB_WS = "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch.ipynb"
+NB_WS = "05-Wavelet-Scattering/WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"
 NB_VISION = "04-Vision/4.1-Conv-NumPy-Torch-Allclose.ipynb"
 
 
@@ -412,12 +412,12 @@ def test_nom_nu_d_un_carnet_renomme_est_reecrit():
     reps = migration.build_replacements(plan, SUB_WS)
     rules = dict(reps)
 
-    assert rules["WS-00a-Ondelettes-1D-from-scratch.ipynb"] == \
+    assert rules["WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"] == \
         "WS-00a-Ondelettes-1D-from-scratch-Python.ipynb"
     # le chemin complet passe AVANT le nom nu (anti remplacement partiel)
     cles = [a for a, _ in reps]
     assert cles.index(f"{migration.HUB_OLD}/{NB_WS}") < \
-        cles.index("WS-00a-Ondelettes-1D-from-scratch.ipynb")
+        cles.index("WS-00a-Ondelettes-1D-from-scratch-Python.ipynb")
 
 
 def test_nom_nu_ambigu_n_est_pas_reecrit():

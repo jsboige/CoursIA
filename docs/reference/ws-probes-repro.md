@@ -16,8 +16,8 @@ autonome, graine fixe, imprime les versions, sort en `1` en cas d'écart.
 
 | Sonde | Carnet, cellule | Corpus | Prétraitement | Classifieur |
 |---|---|---|---|---|
-| WS-00c | `WS-00c-Scattering-from-scratch.ipynb`, cellules 20-21 (§6) | Fashion-MNIST **train**, **80 premières** images de chaque classe (`np.where(labs == c)[0][:80]`) | pad 28→32, split 75/25 stratifié | `LogisticRegression(max_iter=3000, C=1.0)`, **sans** `random_state` |
-| WS-03 | `WS-03-Synthese-Scattering-vs-ResNet.ipynb`, cellule 8 | Fashion-MNIST **train et test**, 150 / 75 par classe tirées par `default_rng(42)` | 28×28 brut, `StandardScaler` ajusté sur le **train seul** | `LogisticRegression(max_iter=3000, C=1.0, random_state=42)` |
+| WS-00c | `WS-00c-Scattering-from-scratch-Python.ipynb`, cellules 20-21 (§6) | Fashion-MNIST **train**, **80 premières** images de chaque classe (`np.where(labs == c)[0][:80]`) | pad 28→32, split 75/25 stratifié | `LogisticRegression(max_iter=3000, C=1.0)`, **sans** `random_state` |
+| WS-03 | `WS-03-Synthese-Scattering-vs-ResNet-Python.ipynb`, cellule 8 | Fashion-MNIST **train et test**, 150 / 75 par classe tirées par `default_rng(42)` | 28×28 brut, `StandardScaler` ajusté sur le **train seul** | `LogisticRegression(max_iter=3000, C=1.0, random_state=42)` |
 
 Le test translaté a le même **geste** dans les deux carnets (décalage ±2 px alterné, périodique
 aux bords, `np.roll`) mais **pas le même index de parité** — et c'est un finding de série, pas
@@ -158,7 +158,7 @@ carnet qui ne fixe ni la source de données, ni les versions, ni le siège est u
 d'environnement**.
 
 Les valeurs citées sont **les sorties committées au head** du carnet WS-00c, ligne `pixels` de
-la table de `WS-00c-Scattering-from-scratch.ipynb` (artefact committé :
+la table de `WS-00c-Scattering-from-scratch-Python.ipynb` (artefact committé :
 `pixels | 0.790 | 0.430`) — et non les lignes `scattering S1` (`0.805 / 0.700`) ni
 `scattering complet` (`0.825 / 0.760`). La sonde reproduit le classifieur linéaire sur pixels
 bruts, donc cette ligne-là. La ligne committée elle-même a dérivé : `0.425` (`85/200`) jusqu'au
