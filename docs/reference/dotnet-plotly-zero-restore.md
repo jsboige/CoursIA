@@ -1,6 +1,6 @@
 # Pattern .NET Interactive — figures « zero-restore » (technique C548-L2, variante SVG inline)
 
-> REFERENCE — vivante — dernière révision 2026-11-25
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Statut** : pattern cluster-wide validé (2026-07). Registre : EPIC **#3801** (SOTA axe-2, Prong-A « vrai outil, pas workaround dégradé »).
 **Scope** : toute cellule de notebook `.NET Interactive` (C#) qui doit produire une **figure réelle** (bar chart, histogramme, courbe) là où un `#r "nuget: Plotly.NET…"` échoue.
@@ -111,7 +111,7 @@ Le pointeur `MGS-10 cell[8]`, lui, est devenu **exact** entre-temps, mais par ac
 |---|---|
 | **Converti** (SVG inline, plus de CDN dans la source) | `App-07-Wordle-CSharp`, `MGS-10-CenterBias` |
 | **Partiel** (SVG inline **et** cellules CDN résiduelles) | `GameTheory-03-Topology2x2-CSharp`, `Infer-16-Kalman-Filter`, `Sudoku-18-Comparison-CSharp` |
-| **Non converti** (CDN seul → blanc en statique) | `Infer-10-Topic-Models`, `Infer-11-Modeles-Hierarchiques`, `DecInfer-05-Value-Information`, `DecInfer-06-Expert-Systems`, `DecInfer-07-Sequential` |
+| **Non converti** (CDN seul → blanc en statique) | `Infer-10-Topic-Models`, `Infer-11-Modeles-Hierarchiques`, `DecInfer-05-Value-Information-CSharp`, `DecInfer-06-Expert-Systems-CSharp`, `DecInfer-07-Sequential` |
 
 Mesure reproductible : source de cellule de code contenant `PlotSvg` / `cdn.plot.ly` / `PlotlyHtml`, sur `git ls-files "*.ipynb"`. Les « non converti » + « partiel » sont le reste du rollout #6927 sous l'EPIC #3801.
 

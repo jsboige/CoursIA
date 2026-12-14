@@ -366,8 +366,8 @@ def notion_key(path: str, dirs: tuple) -> str | None:
     """Cle de notion = nom du fichier sans le prefixe de famille.
 
     `Infer-01-Setup.ipynb` et `PyMC-01-Setup.ipynb` partagent la cle
-    `01-Setup` ; `DecInfer-01-Utility-Foundations` et
-    `DecPyMC-01-Utility-Foundations` partagent `01-Utility-Foundations`.
+    `01-Setup` ; `DecInfer-01-Utility-Foundations-CSharp` et
+    `DecPyMC-01-Utility-Foundations-Python` partagent `01-Utility-Foundations`.
 
     Le suffixe de noyau n'est pas normalise (limite lue dans le docstring du
     module) : `-CSharp` / `-Python` restent dans la cle.

@@ -36,7 +36,7 @@ L'ordre des carnets est celui du métier, et chaque palier répond à une limite
 - **Capitaliser (04).** Un chargement calibré sur un quantile laisse des années en perte. Le capital les absorbe, et la probabilité de ruine dit combien en immobiliser.
 - **Acquérir de l'information (05).** Provisionner pour une incertitude que l'on pourrait acheter coûte deux fois. La valeur de l'information dit quand le test vaut son prix.
 
-Les carnets 01, 02 et 03 se lisent à la suite. Le carnet 04 ne demande que le 01. Le carnet 05 reprend l'antisélection du 01 et l'incertitude d'estimation du 04, avec le cadre de [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information.ipynb).
+Les carnets 01, 02 et 03 se lisent à la suite. Le carnet 04 ne demande que le 01. Le carnet 05 reprend l'antisélection du 01 et l'incertitude d'estimation du 04, avec le cadre de [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb).
 
 ### La même assurance vue des deux côtés du marché
 
@@ -76,11 +76,11 @@ PyMC 6 et ArviZ 1 demandent Python 3.12 ou plus récent : le fichier [requiremen
 
 **De la décision ponctuelle à la décision répétée.** Le choix entre capital et réassurance du carnet 04 et l'achat d'un signal du carnet 05 se révisent à mesure que l'expérience s'accumule. La structure de ces politiques est traitée dans [DecPyMC-07](../DecPyMC/DecPyMC-07-Sequential.ipynb).
 
-**Formalisations Lean.** Le lake [`decision_theory_lean/`](../decision_theory_lean/) contient un module `Coherence/Premium` qui relie la cohérence des croyances à la prime. Le carnet [DecInfer-01c](../DecInfer/DecInfer-01c-Lean-Coherence.ipynb) en lit les énoncés et les rattache à cette sous-série.
+**Formalisations Lean.** Le lake [`decision_theory_lean/`](../decision_theory_lean/) contient un module `Coherence/Premium` qui relie la cohérence des croyances à la prime. Le carnet [DecInfer-01c](../DecInfer/DecInfer-01c-Coherence-Lean.ipynb) en lit les énoncés et les rattache à cette sous-série.
 
 ## Ressources — tous niveaux
 
-- [DecPyMC-02](../DecPyMC/DecPyMC-02-Utility-Money.ipynb) pour l'aversion au risque et la prime de risque, [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information.ipynb) pour la valeur de l'information : les deux prérequis de théorie.
+- [DecPyMC-02](../DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) pour l'aversion au risque et la prime de risque, [DecPyMC-05](../DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) pour la valeur de l'information : les deux prérequis de théorie.
 - [La série PyMC](../../PyMC/README.md) pour les fondations d'inférence bayésienne.
 - Chaque carnet se termine par sa bibliographie : théorie du risque et de la ruine, théorie de la crédibilité, modèles de sinistres, économie de l'information.
 

@@ -1,6 +1,6 @@
 # Politique d'accès GitHub — comptes, Apps et quotas
 
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 **Source :** #27124 (conception, arbitrage user 17/11) · parent #17315 (saturation du quota GraphQL, incident du 21/09).
 **Statut :** PROPOSITION. Ce document conçoit la politique ; il n'accomplit aucun geste d'administration. Les points qui engagent le mainteneur sont listés en §6 et restent au registre des questions user jusqu'à tranchage.
@@ -66,9 +66,21 @@ Le point d'entrée est **unique** : `scripts/ci/gh_identity.py`.
 | Siège (mesure du 13/12) | Geste | Effet |
 |---|---|---|
 | compte public sain : `myia-ai-01`, `myia-po-2023`, `MyIA-Web1` | `gh_seat_config.py setup --workspace-settings .claude/settings.local.json --apply` | dossier `GH_CONFIG_DIR` propre à la lane (`~/.config/coursia-gh/<workspace>`), compte actif = compte du siège ; `env.GH_CONFIG_DIR` posé dans les réglages locaux de la lane. **Tous** les appels de la session sortent sous le compte du siège, sans toucher au compte actif de la machine ni écrire de secret (le jeton reste dans le trousseau du système) |
-| compte collaborateur invisible publiquement (404 anonyme) : `myia-po-2024`, `myia-po-2025`, `myia-po-2026` ; pas de compte visible : `myia-po-2027`, `myia-po-2028` | `gh_seat_config.py run -- gh …` | la commande sort sous l'App du siège (`coursia-lane-<siège>[bot]`, seau d'installation séparé) ; jeton forgé par `gh_identity.lecture_token`, posé dans l'environnement de l'enfant seul |
+| compte collaborateur invisible publiquement (404 anonyme) : `myia-po-2024`, `myia-po-2025`, `myia-po-2026` ; pas de compte visible : `myia-po-2027`, `myia-po-2028` | `gh_seat_config.py setup … --apply` puis `gh_seat_config.py run -- gh …` | **défaut fail-closed** : le dossier de siège est installé **sans aucun hôte déclaré** et `env.GH_CONFIG_DIR` y pointe ; un `gh` simple **échoue bruyamment** (rc 4) au lieu de sortir sous `jsboige` ; seul `run -- gh …` sort sous l'App du siège (`coursia-lane-<siège>[bot]`, seau d'installation séparé), jeton forgé par `gh_identity.lecture_token`, posé dans l'environnement de l'enfant seul. Le `git push` suit le même chemin : `gh_seat_config.py run -- git push …` |
 
-`setup` mesure avant d'écrire : login attendu, seau GraphQL d'au moins 5 000 points (un compte bridé au tarif anonyme est refusé et renvoyé vers `run`), droit de push sur le dépôt. `gh_seat_config.py check` dit sous quel compte sort la session courante (rc 1 sous le login partagé).
+`setup` mesure avant d'écrire : login attendu, seau GraphQL d'au moins 5 000 points (un compte bridé au tarif anonyme est refusé et renvoyé vers `run`), droit de push sur le dépôt. `gh_seat_config.py check` dit sous quel compte sort la session courante et rend un **code non nul** dès qu'une fuite est constatée (sortie sous le login partagé, sortie sous un compte qui n'est pas celui du siège, siège non configuré dans la session).
+
+**La forme du fail-closed est mesurée, pas supposée** (#32062, 14/12). Trois variantes, même commande `gh api user --jq .login` :
+
+| Dossier de siège | Sortie mesurée |
+|---|---|
+| aucun `hosts.yml` | `gh` refuse : « To get started with GitHub CLI, please run: gh auth login », **rc=4** |
+| `hosts.yml` avec `users: {}` | **rc=0, sortie sous `jsboige`** |
+| `hosts.yml` avec un utilisateur déclaré sans jeton | **rc=0, sortie sous `jsboige`** |
+
+Dès que le `hosts.yml` du dossier de siège **déclare** `github.com`, `gh` va chercher le jeton dans le trousseau du système et la session sort sous le compte partagé — même avec `users: {}`. Le seul état fail-closed est donc un dossier **sans** bloc hôte : `gh_seat_config.py` retire le `hosts.yml` (y compris un reste d'une installation précédente) et décrit l'état du siège dans un descripteur `seat.json`.
+
+**Le chemin nommé vers un compte de la machine** reste possible, jamais par défaut : `gh_seat_config.py run --as-account jsboige -- gh …`. Le jeton de ce compte est lu dans le trousseau de la machine et posé dans l'environnement de l'enfant seul ; il n'est jamais affiché ni écrit. C'est le chemin documenté des gestes rares qui doivent passer par le login partagé (levée de réserve sous login partagé, règle B.0).
 
 Exemption maintenue : `myia-ai-01:CoursIA-2` (décision #19308, table `EXEMPT_LANES` de `scripts/ci/check_lane_pr_identity.py`). Le coordinateur `myia-ai-01:CoursIA` sort sous `myia-ai-01` pour ses lectures, reviews et fusions, mais ouvre ses rares PR sous `GH_TOKEN=$(gh auth token -u jsboige)` : GitHub interdit à un compte d'approuver sa propre PR.
 
