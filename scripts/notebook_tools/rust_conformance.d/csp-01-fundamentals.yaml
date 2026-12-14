@@ -43,6 +43,16 @@
 #   - c79_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 79) : sortie Python cellule 82 + invariants
 #   - c85_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
 #   - c85_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#28976, Tolerances, cellule 85) : sortie Python cellule 88 + invariants
+#
+# Recalage du 2026-12-14 (#32074, section DEG des trois jumeaux) : les trois
+# jumeaux gagnent chacun 2 cellules -- la section DEG est inseree avant l'ancien
+# index 59 cote Python et Rust (code + markdown de lecture), avant l'ancien index
+# 34 cote C# ; tout index >= 59 (Python/Rust) ou >= 34 (C#) est donc decale de
+# +2. Les identifiants de mesure (cNN) sont inchanges : le decalage est mesure
+# par identifiant de cellule (2 identifiants ajoutes par jumeau, 0 supprime --
+# 106 -> 108 cellules Python/Rust, 62 -> 64 C#), la correspondance est bijective
+# et verifiable par `git diff`. Les textes `absent:` gardent leurs references
+# d'origine (description de l'etat a la generation, comme les recalages 12-09/12-13).
 - name: "CSP-01-Fundamentals"
   family: "Search/Part2-CSP"
   python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-01-Fundamentals-Python.ipynb
@@ -359,23 +369,6 @@
       reference: python
       sides:
         python:
-          cell: 59
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 59
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          cell: 34
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text_lf
-    - id: c61_text
-      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
           cell: 61
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
@@ -387,8 +380,8 @@
           cell: 36
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
-    - id: c63_text
-      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes"
+    - id: c61_text
+      description: "Sortie de la cellule 61 (ensemble coupe-cycle minimal), texte identique sur les trois cotes"
       tolerance: 0
       reference: python
       sides:
@@ -404,6 +397,23 @@
           cell: 38
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text_lf
+    - id: c63_text
+      description: "Sortie de la cellule 63 (CSP en arbre, passe montante puis descente), texte identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 65
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 65
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
 
     - id: c66_text
       description: "Sortie de la cellule 69, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
@@ -411,7 +421,7 @@
       reference: python
       sides:
         python:
-          cell: 69
+          cell: 71
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -424,7 +434,7 @@
       reference: python
       sides:
         python:
-          cell: 71
+          cell: 73
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
@@ -437,11 +447,11 @@
       reference: python
       sides:
         python:
-          cell: 71
+          cell: 73
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         rust:
-          cell: 71
+          cell: 73
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)\\s*(.*?)\\s*(?m:^Temps\\ \\(toutes\\ solutions\\)\\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\r?$)"
           transform: text
         csharp:
@@ -452,11 +462,11 @@
       reference: python
       sides:
         python:
-          cell: 74
+          cell: 76
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 74
+          cell: 76
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -467,7 +477,7 @@
       reference: python
       sides:
         python:
-          cell: 80
+          cell: 82
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -480,7 +490,7 @@
       reference: python
       sides:
         python:
-          cell: 82
+          cell: 84
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(runtime\\ machine\\-dep,\\ cf\\.\\ regle\\ \\#9434\\ \\-\\-\\ non\\ fige\\ en\\ prose\\)\\r?$)"
           transform: text
         rust:
@@ -493,11 +503,11 @@
       reference: python
       sides:
         python:
-          cell: 85
+          cell: 87
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
-          cell: 85
+          cell: 87
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         csharp:
@@ -508,11 +518,11 @@
       reference: python
       sides:
         python:
-          cell: 85
+          cell: 87
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 85
+          cell: 87
           pattern: "\\A(?:.*?)(?m:^Temps\\ enumeration\\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -523,7 +533,7 @@
       reference: python
       sides:
         python:
-          cell: 88
+          cell: 90
           pattern: "\\A\\s*(.*?)\\s*(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)"
           transform: text
         rust:
@@ -536,7 +546,7 @@
       reference: python
       sides:
         python:
-          cell: 88
+          cell: 90
           pattern: "\\A(?:.*?)(?m:^Temps\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ \\d+(?:[.,]\\d+)?\\ ms\\ \\ \\(machine\\-dep,\\ sortie\\ live\\)\\r?$)\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -549,11 +559,11 @@
       reference: python
       sides:
         python:
-          cell: 93
+          cell: 95
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 93
+          cell: 95
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -564,11 +574,11 @@
       reference: python
       sides:
         python:
-          cell: 95
+          cell: 97
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 95
+          cell: 97
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -579,11 +589,11 @@
       reference: python
       sides:
         python:
-          cell: 97
+          cell: 99
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 97
+          cell: 99
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -594,11 +604,11 @@
       reference: python
       sides:
         python:
-          cell: 99
+          cell: 101
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 99
+          cell: 101
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -609,11 +619,11 @@
       reference: python
       sides:
         python:
-          cell: 101
+          cell: 103
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 101
+          cell: 103
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -624,11 +634,11 @@
       reference: python
       sides:
         python:
-          cell: 103
+          cell: 105
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 103
+          cell: 105
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
