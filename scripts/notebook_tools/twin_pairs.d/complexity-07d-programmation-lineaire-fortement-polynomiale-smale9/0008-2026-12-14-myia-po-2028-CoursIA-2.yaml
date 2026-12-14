@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: e28a95188eac91119272121ca426844270ce92fb
+csharp_sha: 383f97a3f87c910739985992a60ea28561b8455b
+content_python_sha: 8976c95904bb777c0afa1def57e12f8bdcfc635fcd2a2fb4e547570e0cc270c9
+content_csharp_sha: 133971c5a94afe8273d88ac2c34f2425c0e36e2552b05f9c759d147cf04553dc
+reason: 'Relus les deux cotes blob a blob : python 678 lignes (referents Search-09-LinearProgramming
+  -> Search-09-LinearProgramming-Python, metadonnees de re-execution 2026-11-29 ->
+  2026-12-13, lignes de sortie identiques), csharp 775 lignes (memes mecaniques).
+  0 red flag reel (hors base64 image). Spot-check firsthand deja fait sur ce pair.'
+audit_kind: manual

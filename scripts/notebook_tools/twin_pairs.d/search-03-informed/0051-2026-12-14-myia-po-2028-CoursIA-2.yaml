@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA-2
+python_sha: 44dcb59c420c5f051f73f86e46ed22104ad7ab42
+csharp_sha: d110a369477c3b8cdc0605ecff249c67e816b189
+content_python_sha: 51be1d9654dc0b2d50418df491f24320a3995b90aaf75c2d24bd07a1610a2b46
+content_csharp_sha: b040b569a03a11831acac441bee48b21f86676ab3bb21982b824380bf93b57a1
+reason: 'Relu blob a blob (c8f89c2b72->d110a36947, 10 lignes) : reecritures de referents
+  canoniques uniquement (Search-03-Informed -> Search-03-Informed-Python, Search-02c-QuikGraph
+  -> Search-02c-QuikGraph-CSharp, Search-03e-AStar-Optimality -> Search-03e-AStar-Optimality-Lean-Python;
+  canon #16231 / PR #31808). 0 red flag. Cote Python inchange.'
+audit_kind: manual
