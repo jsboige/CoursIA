@@ -47,7 +47,15 @@ SCRIPTS_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+# La reconnaissance des identites d'App de lane vit dans `gh_identity`
+# (meme dossier) : l'organe l'IMPORTE, il ne recopie ni le prefixe ni le
+# roster — une copie locale divergerait au premier changement de lanes.
+CI_DIR = pathlib.Path(__file__).resolve().parent
+if str(CI_DIR) not in sys.path:
+    sys.path.insert(0, str(CI_DIR))
+
 import creation_budget as cb  # noqa: E402
+from gh_identity import is_fleet_app_login  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 DEFAULT_REF = "origin/main"
@@ -153,6 +161,20 @@ def controle_negatif(pool: list[dict], catalog: cb.NotebookCatalog) -> dict:
     }
 
 
+def _est_de_la_flotte(pr: dict) -> bool:
+    """La PR est-elle portee par la flotte ?
+
+    Les logins de la flotte : le compte partage, les comptes machine
+    (`myia-*`) et les **App de lane** (`coursia-lane-*`, sous les trois
+    formes que GitHub rend : `app/coursia-lane-po-2028`,
+    `coursia-lane-po-2028[bot]`, `coursia-lane-po-2028`). La reconnaissance
+    vient de `gh_identity` — meme point de passage que la garde de
+    provenance, pour que la simulation compte ce que la garde compte.
+    """
+    login = (pr.get("author") or {}).get("login") or ""
+    return login.startswith(("jsboige", "myia-")) or is_fleet_app_login(login)
+
+
 def garde_provenance(since: dt.datetime, until: dt.datetime) -> dict:
     """Ce que la garde de provenance aurait signale.
 
@@ -167,7 +189,7 @@ def garde_provenance(since: dt.datetime, until: dt.datetime) -> dict:
                            "--search", f"created:{lo}..{hi}", "--limit", "1000",
                            "--json", "number,author,createdAt,body,files"]))
     fleet = [p for p in prs
-             if (p.get("author") or {}).get("login", "").startswith(("jsboige", "myia-"))]
+             if _est_de_la_flotte(p)]
     # Seules les PRs qui AJOUTENT un carnet neuf comptent. Le listing
     # `gh pr list --json files` ne donne pas le statut ; c'est l'API des
     # fichiers de la PR qui porte `status` (`added` / `renamed` / ...).
