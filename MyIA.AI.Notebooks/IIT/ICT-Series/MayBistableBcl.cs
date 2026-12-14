@@ -409,11 +409,13 @@ public static class Ews
         return signe * somme * 2.0 / Math.Sqrt(Math.PI);
     }
 
-    /// <summary>Fonction d'erreur complementaire erfc(x), approximation polynomiale
-    /// de Numerical Recipes. Le calcul direct evite la cancellation de
-    /// 1 - erf(x) dans la queue droite, qui fausse les p-values pour |z| eleve.</summary>
+    /// <summary>Fonction d'erreur complementaire erfc(x). Dans le domaine valide
+    /// de la serie Erf (|x| <= 4), conserve le calcul historique ; dans les queues,
+    /// l'approximation Numerical Recipes evite la cancellation de 1 - erf(x).</summary>
     public static double Erfc(double x)
     {
+        if (Math.Abs(x) <= 4.0) return 1.0 - Erf(x);
+
         double z = Math.Abs(x);
         double t = 1.0 / (1.0 + 0.5 * z);
         double ans = t * Math.Exp(-z * z - 1.26551223 + t * (1.00002368 + t *
