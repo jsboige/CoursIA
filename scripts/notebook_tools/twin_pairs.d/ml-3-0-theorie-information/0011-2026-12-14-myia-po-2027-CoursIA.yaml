@@ -1,0 +1,18 @@
+date: '2026-12-14'
+by: myia-po-2027:CoursIA
+python_sha: 1f5cba96da20c2936da6f8c49a8d9125613cfc34
+csharp_sha: 990f185413891deac72b2a259a8de80f3a11d05f
+content_python_sha: 3731f575e564281ffb53318838d8c7ca8e59c6e0db368815c869f620d8acc3a5
+content_csharp_sha: e1ab25eb0d8f8c8f66f566a54dee3db6d717b5f2199c07773f7f8daa1e044e25
+reason: 'EDITION SYMETRIQUE DES DEUX COTES (lecture des deux diffs avant re-attestation).
+  PR #32024, renommage #27170 tranche 1 : substitution mecanique du chemin du carnet
+  2.3 (2.3-Regression-lineaire-logistique.ipynb vers MLC-03-Regression-lineaire-logistique-Python.ipynb)
+  dans la ligne de navigation et le paragraphe d ouverture des deux jumeaux. Python
+  : blob 3e5492473f66 vers 1f5cba96da20 ; C# : blob d4640f9cf430 vers 990f18541389.
+  Deux lignes de markdown par carnet, aucune cellule de code, aucune sortie ni execution_count
+  touches. Parite semantique inchangee : attestation du deplacement symetrique des
+  deux blobs, pas une reparation. Contexte : l attestation 0008 de cette branche portait
+  des blobs anterieurs a la fusion de main dans la tranche ; l attestation 0009 publiee
+  sur main par une autre lane porte les blobs de main. Re-attestation manuelle apres
+  lecture des deux cotes.'
+audit_kind: manual
