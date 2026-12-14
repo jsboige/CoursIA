@@ -44,3 +44,24 @@ guards:
       - "scripts/ci/fast_lane_registry.d/**"
     blocking: false
     absorbed: false
+  # #32038 (T4 de #31426) : jambe ADVISORY du cliquet cell-ordering, sur les
+  # constats MED (DANGLING_INTRO, INTERP_BEFORE_CODE) que le filtre HIGH de la
+  # jambe bloquante (TRANCHE39) ne voit jamais. La PR est jugee sur les MED
+  # NOUVEAUX de ses carnets changes, jamais sur le stock herite (critere 2) ;
+  # la jambe HIGH bloquante reste inchangee (critere 3). --advisory : rc 0, le
+  # constat est publie dans le check-run sans jamais gating ; le garde est
+  # aussi non bloquant (double filet, semantique 'advisory' du nom comme
+  # tranche59). Place ici (famille advisory) et non en TRANCHE39 : un test
+  # fige TRANCHE39 a son seul garde cell-order (len(TRANCHE39) == 1).
+  -
+    name: "Cell-ordering MED advisory ratchet (base vs PR)"
+    argv: ["python", "scripts/notebook_tools/cell_order_ci.py", "--base-ref", "{base_ref}", "--severity", "MED", "--advisory", "--head", "{changed_paths}"]
+    source: "native"
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/scan_cell_ordering.py", "scripts/notebook_tools/cell_order_ci.py", "scripts/ci/fast_lane_registry.d/tranche55.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: false
+    iterates_paths: true
+    iterate_paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
+    pre_argv: ["python", "-m", "pytest", "-q", "scripts/notebook_tools/tests/test_cell_order_ci.py"]
