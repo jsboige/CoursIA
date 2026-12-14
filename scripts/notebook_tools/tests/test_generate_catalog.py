@@ -974,7 +974,7 @@ class TestPedagogicalRolesRegistry:
         delibere : le registre est une reference VIVANTE (son en-tete porte
         « REFERENCE -- vivante ») et le role est un jugement editorial cure,
         relu quand le carnet change. La fusion #23588 a ainsi fait passer
-        `05b-Stockage-Vectoriel-Serveur` de `method_demo` a `open_subject` --
+        `RAG-05b-Stockage-Vectoriel-Serveur-Python` de `method_demo` a `open_subject` --
         le carnet fusionne porte six exercices enonces et stubbes (cellules 18,
         20, 26, 48, 50, 52, verifie firsthand), donc l'etudiant a un travail a
         produire : c'est la definition meme du sujet ouvert. Epingler les
@@ -988,9 +988,9 @@ class TestPedagogicalRolesRegistry:
             import pytest
             pytest.skip("registre absent de cet arbre")
         cites = [
-            "GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "GenAI/Integrations-DotNet/CopilotSDK/01-GitHub-Copilot-SDK-Binding.ipynb",
-            "GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb",
+            "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
             "GenAI/Video/01-Foundation/01-1b-Video-Slideshow-Bonus.ipynb",
             "GenAI/Texte/10e_LLamaSharp_DotNet_BakeOff.ipynb",
         ]

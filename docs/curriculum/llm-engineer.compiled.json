@@ -6,7 +6,7 @@
       "prerequisites": [],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb",
           "title": "Tokenisation from scratch — l'unité de compte de tout le dépôt",
           "duration_minutes": 30,
           "kernel": "Python (coursia-ml-training)",
@@ -19,7 +19,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb",
           "title": "Embeddings from scratch — word2vec skip-gram, la géométrie avant l'API",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -128,7 +128,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
           "title": "Stockage vectoriel réel — persistance, index ANN (HNSW) et compromis rappel-exact",
           "duration_minutes": 45,
           "kernel": "Python (coursia-ml-training)",
@@ -141,7 +141,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb",
           "title": "RAG 05b — Mode serveur Qdrant : compromis exact/ANN ef sur 10k vecteurs (démo méthode)",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -154,7 +154,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
           "title": "02 — Retrieval avancé : HyDE, reranking et évaluation",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -167,7 +167,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb",
           "title": "RAG 08 — Kernel Memory et la recherche hybride : BM25 + dense fusionnés en RRF, et la mesure honnête du gain sur petit corpus",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -180,7 +180,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/01-Hands-On-Grounding.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb",
           "title": "Hands-On Grounding — Qdrant en mémoire",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -303,7 +303,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/06-KernelMemory-InProcess.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-06-KernelMemory-InProcess-CSharp.ipynb",
           "title": "06 — Kernel Memory in-process : la couche d'abstraction Microsoft",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -316,7 +316,7 @@
           }
         },
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb",
           "title": "RAG 07 — Kernel Memory Python : ingestion, recherche et citations par-dessus Qdrant (mode service)",
           "duration_minutes": 45,
           "kernel": "Python 3 (ipykernel)",
@@ -669,7 +669,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb",
+          "path": "GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb",
           "title": "RAG 09 — Au-delà du texte : le plafond multimodal du service OSS et le pont vision",
           "duration_minutes": 45,
           "kernel": "Python 3",

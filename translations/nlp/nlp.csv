@@ -1,7 +1,7 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,a0472f5a,markdown,fr,f76a9ac89bc5799d,"# TAL — du mot aux dépendances : le pipeline linguistique français
+MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,a0472f5a,markdown,fr,d6198ad98373e0a2,"# TAL — du mot aux dépendances : le pipeline linguistique français
 
-La série Texte traite le langage **côté modèle** : prompts, RAG, fine-tuning. Le notebook [`RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb`](../GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb) y construit la tokenisation **sous-mot** (BPE) qui alimente les LLM. Il existe une seconde tradition — le **traitement automatique du langage (TAL) classique** — qui analyse le français **au niveau du mot** : lemmes, parties du discours, traits morphologiques, relations de dépendance, entités nommées.
+La série Texte traite le langage **côté modèle** : prompts, RAG, fine-tuning. Le notebook [`RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb`](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) y construit la tokenisation **sous-mot** (BPE) qui alimente les LLM. Il existe une seconde tradition — le **traitement automatique du langage (TAL) classique** — qui analyse le français **au niveau du mot** : lemmes, parties du discours, traits morphologiques, relations de dépendance, entités nommées.
 
 Les deux traditions répondent à des questions différentes :
 
@@ -9,12 +9,12 @@ Les deux traditions répondent à des questions différentes :
 - le **pipeline TAL** annote pour *analyser* : qui fait quoi, quel mot porte quel rôle, quel nom désigne quelle entité.
 
 Ce notebook exécute un pipeline spaCy français sur un corpus fil rouge **à deux domaines**, compare la représentation en mots à la tokenisation BPE du notebook 04, mesure les **erreurs du modèle contre des annotations de référence**, et débouche sur un cas d'usage borné : la **recherche lemmatisée**.
-",,,,,,,,f76a9ac89bc5799d,,,,,,,,,,,,,,,
+",,,,,,,,d6198ad98373e0a2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,7600fcfc,markdown,fr,b243a73926d48b08,"## 1. Corpus fil rouge — deux domaines, un seul fil
 
 Le domaine **littéraire** reprend *exactement* le même texte que le notebook 04 (fables de La Fontaine, domaine public) — la comparaison mots/BPE de la section 6 porte donc sur des données identiques. Le domaine **juridico-technique** est un texte original (RGPD, registre de traitement) : phrases longues, groupes nominaux denses, entités réelles (organismes, dates, référentiels).
 ",,,,,,,,b243a73926d48b08,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,258c11bf,code,fr,09718f54060ec47d,"# Corpus A (litteraire) : identique a RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb
+MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,258c11bf,code,fr,d04dab0110d19d53,"# Corpus A (litteraire) : identique a RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb
 FABLES_TEXT = """"""
 Maître Corbeau, sur un arbre perché, tenait en son bec un fromage.
 Maître Renard, par l'odeur alléché, lui tint à peu près ce langage.
@@ -58,7 +58,7 @@ doivent garantir un niveau de protection adéquat selon les clauses contractuell
 CORPUS = {""littéraire (fables)"": FABLES_TEXT, ""juridique (registre RGPD)"": REGISTRE_TEXT}
 for nom, texte in CORPUS.items():
     mots = len(texte.split())
-    print(f""{nom:28s} {mots:4d} mots-espace, {len(texte)} caractères"")",,,,,,,,09718f54060ec47d,,,,,,,,,,,,,,,
+    print(f""{nom:28s} {mots:4d} mots-espace, {len(texte)} caractères"")",,,,,,,,d04dab0110d19d53,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,lecttal-01,markdown,fr,3a2587324b01ee1f,"### Lecture des chiffres — deux densités d'écriture
 
 Les comptes affichés se lisent aussi en ratio : **5,6 caractères par mot** pour les fables (1 671 / 299) contre **6,6** pour le registre (894 / 135). Le texte juridique est plus « dense par mot » : groupes nominaux composés, référentiels techniques, chiffres — là où le vers s'appuie sur des mots courts, des élisions et la répétition. Ce contraste n'est pas décoratif : il prédit où chaque étage du pipeline va travailler. La flexion riche du littéraire charge la **lemmatisation** ; la densité référentielle du juridique charge le **NER** et le **parser** (phrases longues = arcs plus nombreux). Les erreurs mesurées en section 7 tomberont précisément de part et d'autre de cette ligne de partage.",,,,,,,,3a2587324b01ee1f,,,,,,,,,,,,,,,
@@ -345,7 +345,7 @@ def recherche_par_pos(doc, pos):
     return None
 
 recherche_par_pos(doc_jur, ""ADJ"")",,,,,,,,1a0897dd02e41c80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,29250305,markdown,fr,505aad09e496ec7d,"## À retenir
+MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,29250305,markdown,fr,2beaa37abc6f83e1,"## À retenir
 
 Le pipeline linguistique français exécuté ici — tokenisation, lemmes, POS, morphologie, dépendances, NER — est la **face analyse** du traitement du langage, là où le BPE du notebook 04 est sa **face encodage**. Les mesures de ce notebook :
 
@@ -353,8 +353,8 @@ Le pipeline linguistique français exécuté ici — tokenisation, lemmes, POS, 
 - le NER d'un pipeline `sm` **mesuré limité** (2/5 : dates non détectées, étiquettes ORG/PER/LOC instables d'une occurrence à l'autre) — choix documenté, upgrade `md`/`trf` possible ;
 - la recherche lemmatisée **démontrée supérieure** à la recherche surface sur le registre RGPD : elle retrouve flexions verbales (`conservait`) et pluriels (`données`) que la forme exacte ne matche pas.
 
-**Ponts** : [`RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb`](../GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb) (l'autre moitié de la comparaison), série `RAG-et-Memoire-Semantique` (où les lemmes alimentent le chunking), et le futur axe GraphRAG (nœuds lemmatisés) cité en §8.
-",,,,,,,,505aad09e496ec7d,,,,,,,,,,,,,,,
+**Ponts** : [`RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb`](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) (l'autre moitié de la comparaison), série `RAG-et-Memoire-Semantique` (où les lemmes alimentent le chunking), et le futur axe GraphRAG (nœuds lemmatisés) cité en §8.
+",,,,,,,,2beaa37abc6f83e1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/01_TAL_Du_Mot_Aux_Dependances.ipynb,lecttal-10,markdown,fr,835bf87f9cb7ab3c,"## Pour aller plus loin
 **Carnet suivant** : [02_NGrammes_Modeles_De_Langue.ipynb](02_NGrammes_Modeles_De_Langue.ipynb) — les lemmes de ce carnet sont l'une des façons de réduire l'espace des mots avant d'estimer un modèle de langue n-gramme.
 
@@ -2696,7 +2696,7 @@ def proba_phrase(probas, phrase):
 
 mle_lisse(comptes)
 proba_phrase(None, ""une robot voit le ballon"")",,,,,,,,99606a961635a9ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,ea7433b6,markdown,fr,31360ee6fd719c23,"## À retenir
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing.ipynb,ea7433b6,markdown,fr,4dde3c970b9843db,"## À retenir
 
 Ce notebook a construit, mesure et verifie une chaîne complete de parsing probabiliste sur un mini-français fil rouge :
 
@@ -2714,8 +2714,8 @@ Ce notebook a construit, mesure et verifie une chaîne complete de parsing proba
 3. Les probabilités d'une PCFG **sont** le treebank : changer un arbre dans le corpus d'apprentissage deplace la lecture dominante (exercice 3) ;
 4. Un parseur from scratch se **verifie** contre un temoin de reference ; l'egalite a 1e-9 est le critere.
 
-**Ponts** : [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'etage mot/dependances que cette grammaire sous-tend ; la série `Search` pour la programmation dynamique qui est le moteur de CYK ; [`RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb`](../GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb) pour la frontière entre analyse symbolique (ici) et encodage sous-mot des LLM. Pour aller plus loin : l'**algorithme Earley** (leve la contrainte CNF), le **PCFG lexicalise** (Collins), et les parseurs a transitions qui ont succede aux PCFG en production.
-",,,,,,,,31360ee6fd719c23,,,,,,,,,,,,,,,
+**Ponts** : [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'etage mot/dependances que cette grammaire sous-tend ; la série `Search` pour la programmation dynamique qui est le moteur de CYK ; [`RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb`](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) pour la frontière entre analyse symbolique (ici) et encodage sous-mot des LLM. Pour aller plus loin : l'**algorithme Earley** (leve la contrainte CNF), le **PCFG lexicalise** (Collins), et les parseurs a transitions qui ont succede aux PCFG en production.
+",,,,,,,,4dde3c970b9843db,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/05-HMM-Viterbi.ipynb,m001,markdown,fr,1f29a65d214dc4d8,"# HMM et décodage de Viterbi — l'étiquetage morphosyntaxique probabiliste
 
 **Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](04_PCFG_CYK_Parsing.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)
@@ -4205,7 +4205,7 @@ MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,ae55a1c2,markdown,fr,32a0
 
 Les exercices répartis demandent de [lisser les règles non observées](#exercice-1--lisser-les-règles-non-observées), [compter les analyses](#exercice-2--compter-les-analyses), puis [modifier le treebank](#exercice-3--renforcer-la-lecture-nominale). Ils conservent des stubs et des fixtures contrastées.
 ",,,,,,,,32a0843e0c7d2745,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,ea7433b6,markdown,fr,31360ee6fd719c23,"## À retenir
+MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,ea7433b6,markdown,fr,4dde3c970b9843db,"## À retenir
 
 Ce notebook a construit, mesure et verifie une chaîne complete de parsing probabiliste sur un mini-français fil rouge :
 
@@ -4223,8 +4223,8 @@ Ce notebook a construit, mesure et verifie une chaîne complete de parsing proba
 3. Les probabilités d'une PCFG **sont** le treebank : changer un arbre dans le corpus d'apprentissage deplace la lecture dominante (exercice 3) ;
 4. Un parseur from scratch se **verifie** contre un temoin de reference ; l'egalite a 1e-9 est le critere.
 
-**Ponts** : [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'etage mot/dependances que cette grammaire sous-tend ; la série `Search` pour la programmation dynamique qui est le moteur de CYK ; [`RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb`](../GenAI/RAG-et-Memoire-Semantique/04-Tokenisation-From-Scratch.ipynb) pour la frontière entre analyse symbolique (ici) et encodage sous-mot des LLM. Pour aller plus loin : l'**algorithme Earley** (leve la contrainte CNF), le **PCFG lexicalise** (Collins), et les parseurs a transitions qui ont succede aux PCFG en production.
-",,,,,,,,31360ee6fd719c23,,,,,,,,,,,,,,,
+**Ponts** : [`01_TAL_Du_Mot_Aux_Dependances.ipynb`](01_TAL_Du_Mot_Aux_Dependances.ipynb) pour l'etage mot/dependances que cette grammaire sous-tend ; la série `Search` pour la programmation dynamique qui est le moteur de CYK ; [`RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb`](../GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) pour la frontière entre analyse symbolique (ici) et encodage sous-mot des LLM. Pour aller plus loin : l'**algorithme Earley** (leve la contrainte CNF), le **PCFG lexicalise** (Collins), et les parseurs a transitions qui ont succede aux PCFG en production.
+",,,,,,,,4dde3c970b9843db,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/04_PCFG_CYK_Parsing-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,2d78d676d28a7981,"## Vérifiez votre compréhension
 
 1. La CNF est-elle une approximation de la grammaire d'origine ? Que gagne-t-on à payer sa conversion ?

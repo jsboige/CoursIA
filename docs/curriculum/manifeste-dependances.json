@@ -6337,8 +6337,8 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/10-RAG-Visuel-Embedding-Conjoint.ipynb",
-          "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/11-Alignement-Representationnel-Cross-Modal.ipynb"
+          "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-10-RAG-Visuel-Embedding-Conjoint-Python.ipynb",
+          "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-11-Alignement-Representationnel-Cross-Modal-Python.ipynb"
         ],
         "api_key_count": 2,
         "network_services": [],

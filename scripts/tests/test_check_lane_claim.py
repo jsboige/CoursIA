@@ -533,7 +533,7 @@ def test_delivered_marker_sentence_period_is_not_a_phantom_lane(capsys):
     p = payload(
         comment(
             "[CLAIMED] lane myia-po-2023:CoursIA — 2026-09-12T09:0xZ — paths: "
-            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
+            "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb",
             "2026-09-12T09:13:07Z",
         ),
         comment(
@@ -6294,7 +6294,7 @@ def test_lint_12327_no_supersede_marker_when_only_rele(capsys):
 _RAG = "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique"
 _RAG_CLAIM = [
     f"{_RAG}/README.md",
-    f"{_RAG}/02-Retrieval-Avance.ipynb",
+    f"{_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
 ]
 _RAG_TRACKED = _RAG_CLAIM + [f"{_RAG}/01-Introduction.ipynb"]
 
@@ -6372,7 +6372,7 @@ def test_run_check_joker_caller_blocks_scoped_claim(capsys):
     p = payload(
         comment(
             f"[CLAIMED] lane myia-po-2025:CoursIA -- paths: "
-            f"{_RAG}/README.md, {_RAG}/02-Retrieval-Avance.ipynb",
+            f"{_RAG}/README.md, {_RAG}/RAG-02-Retrieval-Avance-Python.ipynb",
             "2026-08-23T19:04:33Z",
         ),
     )

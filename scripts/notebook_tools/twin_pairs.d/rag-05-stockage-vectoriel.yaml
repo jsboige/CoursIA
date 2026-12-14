@@ -1,7 +1,7 @@
 - name: "RAG 05 Stockage vectoriel"
   family: GenAI/RAG-et-Memoire-Semantique
-  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb
-  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel-CSharp.ipynb
+  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Calculs de distances et graphe pedagogiques en NumPy et BCL ; store persistant et filtres confies au vrai client Qdrant local Python et au SDK Qdrant.Client 1.20.0 vers le serveur Rust Qdrant 1.20.0, respectivement."

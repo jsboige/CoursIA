@@ -14,7 +14,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 |---|---|---|---|---|
 | `GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb` | oui | **oui** | — | **migré** |
 | `GameTheory/GameTheory-16e-LLM-Players-Othman-Sandholm-Python.ipynb` | non | **oui** | — | **migré** |
-| `GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb` | non | **oui** | `chat_template_kwargs` (relayé) | **migré** ([addendum 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) |
+| `GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb` | non | **oui** | `chat_template_kwargs` (relayé) | **migré** ([addendum 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) |
 | `GenAI/Texte/10b_Inference_Mechanics.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/10c_Long_Context_Strategies.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/10_LocalLlama.ipynb` | oui | non | — | exception — sujet serving |
@@ -25,7 +25,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 
 **1. Migrés.** `04-SemanticKernel-Filters-Observability` est la forme de référence : une clé dédiée à la façade, **sans repli** sur `OPENAI_API_KEY` (un repli enverrait le credential marchand au mauvais hôte — credential cross-provider interdit), et un commentaire qui dit que le recâblage de l'endpoint impose celui de la clé. Tout consommateur migrable doit prendre cette forme, pas une variante. La colonne « lit `VLLM_API_KEY` » décrit l'état **courant** du code, pas l'historique de migration : `04-SK` garde une occurrence de l'ancienne variable à côté des trois `CLAUDISH_PROXY_KEY`, tandis que `16e-LLM-Players`, migré de bout en bout, ne lit plus que la nouvelle.
 
-**2. Exception — paramètres de serving.** Deux carnets gardent l'accès direct parce que `chat_template_kwargs` est le **sujet** de leur propos, pas un détail d'implémentation : `10b_Inference_Mechanics` enseigne le contrôle du gabarit de conversation, `10c_Long_Context_Strategies` la tenue du contexte sous ce gabarit. Un troisième, `09-KernelMemory-Multimodal`, portait la même sémantique pour sa propre démonstration et a été **migré le 2026-11-30** ([addendum](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) : son motif tenait au **modèle servi**, que la passerelle ne rendait pas, et non à la sémantique — celle-ci est relayée depuis le 2026-11-21 (mesure du 2026-10-07 inversée). `seed` et `logprobs` restent non relayés (mesure du 2026-11-22, lane `myia-po-2023:CoursIA`) ; router les deux carnets restants à travers la passerelle **viderait la leçon de son objet** tout en laissant des sorties plausibles — exactement le workaround dégradé que [`sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) interdit avant même C.2.
+**2. Exception — paramètres de serving.** Deux carnets gardent l'accès direct parce que `chat_template_kwargs` est le **sujet** de leur propos, pas un détail d'implémentation : `10b_Inference_Mechanics` enseigne le contrôle du gabarit de conversation, `10c_Long_Context_Strategies` la tenue du contexte sous ce gabarit. Un troisième, `RAG-09-KernelMemory-Multimodal-Python`, portait la même sémantique pour sa propre démonstration et a été **migré le 2026-11-30** ([addendum](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) : son motif tenait au **modèle servi**, que la passerelle ne rendait pas, et non à la sémantique — celle-ci est relayée depuis le 2026-11-21 (mesure du 2026-10-07 inversée). `seed` et `logprobs` restent non relayés (mesure du 2026-11-22, lane `myia-po-2023:CoursIA`) ; router les deux carnets restants à travers la passerelle **viderait la leçon de son objet** tout en laissant des sorties plausibles — exactement le workaround dégradé que [`sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) interdit avant même C.2.
 
 `GameTheory-18c-Humour-Banc-Python` passe aussi `chat_template_kwargs`, mais à **OpenRouter** (`OPENROUTER_API_KEY`, zéro occurrence de `VLLM_API_KEY` ou `CLAUDISH_PROXY_KEY`) : il n'appelle ni la pile vLLM ni la passerelle, et n'a donc pas sa place dans ce périmètre. Le motif pédagogique y est le même — le paramètre natif est le sujet — et il ne deviendrait consommateur qu'à la condition d'une migration OpenRouter→pile locale qui n'est pas à l'étude.
 
@@ -92,7 +92,7 @@ Le gate de la fournée B attendait depuis le 2026-10-23 un « arbitrage classe i
 
 Les deux catalogues sont **différents** (5 entrées d'un côté, 36 de l'autre) et aucun ne porte de modèle de génération d'image. Un catalogue ne prouve rien de la capacité d'un modèle — seule la completion réelle vaut, comme la règle de validation ci-dessus l'établit.
 
-**Branche 1 — la vision consommée est servie.** La charge utile image traverse la passerelle et un modèle de vision la lit : la classe « image » n'est pas un obstacle de la passerelle. `09-KernelMemory-Multimodal` **consomme** une image (entrée) pour en tirer une description (sortie) ; il n'est donc plus bloqué par la classe image.
+**Branche 1 — la vision consommée est servie.** La charge utile image traverse la passerelle et un modèle de vision la lit : la classe « image » n'est pas un obstacle de la passerelle. `RAG-09-KernelMemory-Multimodal-Python` **consomme** une image (entrée) pour en tirer une description (sortie) ; il n'est donc plus bloqué par la classe image.
 
 **La condition qui reste, et elle est unique.** Ce carnet ne démontre pas un modèle hébergé, il démontre « le vLLM maison du cluster (vision+thinking) » : une migration qui changerait de modèle changerait le propos du carnet et remplacerait une preuve par une autre. La migration fidèle — **même modèle `qwen3.6-35b-a3b`, même serving**, seule la clé change (clé client claudish au lieu de `VLLM_API_KEY`) — suppose que la passerelle serve ce modèle. **Au 2026-11-26, elle répond 502 sur les deux instances.** La condition est donc rejouable en une requête : `POST /v1/chat/completions` avec `qwen3.6-35b-a3b` doit répondre 200. Tant qu'elle ne répond pas, le carnet garde son couple direct, et son exception documentée reste vraie.
 
@@ -102,7 +102,7 @@ Les deux catalogues sont **différents** (5 entrées d'un côté, 36 de l'autre)
 
 ## Addendum du 2026-11-30 — le carnet 09 migre, la fournée B livrée
 
-La branche « vision consommée » n'est plus une condition : elle est **livrée**. `09-KernelMemory-Multimodal` passe par le couple canonique `CLAUDISH_BASE_URL` + `CLAUDISH_PROXY_KEY` (base URL de défaut `https://models.myia.io/v1`), **même modèle `qwen3.6-35b-a3b`, même serving** — seule la porte d'entrée et la clé changent, comme la condition 2 du gate l'exigeait.
+La branche « vision consommée » n'est plus une condition : elle est **livrée**. `RAG-09-KernelMemory-Multimodal-Python` passe par le couple canonique `CLAUDISH_BASE_URL` + `CLAUDISH_PROXY_KEY` (base URL de défaut `https://models.myia.io/v1`), **même modèle `qwen3.6-35b-a3b`, même serving** — seule la porte d'entrée et la clé changent, comme la condition 2 du gate l'exigeait.
 
 **Les trois conditions de réouverture ont été réunies le 2026-11-28** (mesure de la lane `myia-po-2026:CoursIA-3`, rapportée dans le fil de #14926) : `POST /v1/chat/completions` sur `qwen3.6-35b-a3b` rend **200** sur les deux instances — le 502 du 2026-11-26 est levé — et le modèle lit une image transmise en data URI ; le couple retenu est bien celui du gate ; `render_envs.py --check` rend 0 sur le siège d'exécution.
 
@@ -125,7 +125,7 @@ Tant que ces conditions ne sont pas réunies, la classe 2 et la classe 3 ci-dess
 
 ### Condition de réouverture de la fournée B
 
-La branche « vision consommée » (`09-KernelMemory-Multimodal`) redevient migrable — en **une seule PR pour ce carnet**, comme la fournée A en une PR pour deux — quand les trois conditions suivantes sont réunies :
+La branche « vision consommée » (`RAG-09-KernelMemory-Multimodal-Python`) redevient migrable — en **une seule PR pour ce carnet**, comme la fournée A en une PR pour deux — quand les trois conditions suivantes sont réunies :
 
 1. `POST /v1/chat/completions` avec `qwen3.6-35b-a3b` répond 200 sur l'instance que la machine exécutrice utilise — mesuré **502** le 2026-11-26 sur les deux instances ;
 2. le couple retenu reste `CLAUDISH_BASE_URL` + `CLAUDISH_PROXY_KEY`, **sans** changement de modèle ni de serving — c'est la clé qui change, pas la preuve ;

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-07
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -39,7 +39,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
 ## 3. Entrées (les cinq notebooks lus firsthand dans #15080)
 
 ```yaml
-- notebook_path: GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb
+- notebook_path: GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb
   role: worked_solution
   justification: "3 exercices entièrement résolus et exécutés (ec 12/13/14, sorties présentes) ; mur_latence_exo/prix_du_rappel/filtre_multiple répondent à leur énoncé (mesuré #15080 §1)"
 
@@ -47,7 +47,7 @@ Une valeur hors vocabulaire est écartée avec avertissement à la génération 
   role: open_subject
   justification: "3 sujets réellement ouverts, aucune cellule où écrire — le défaut est l'absence de support, pas l'absence de sujet (mesuré #15080 §1)"
 
-- notebook_path: GenAI/RAG-et-Memoire-Semantique/05b-Stockage-Vectoriel-Serveur.ipynb
+- notebook_path: GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb
   role: open_subject
   justification: "6 exercices énoncés et stubbés (cellules 18, 20, 26, 48, 50, 52 — marqueurs « TODO etudiant », corps exécutable) après la fusion #23588 qui a joint l'ancien 05c ; le corps du carnet porte la mesure complète (sections 2 à 7) mais l'étudiant a un travail à produire — le 0 du compteur d'exercices mesuré en #15080 §5 ne vaut plus (relu firsthand 2026-10-30)"
 

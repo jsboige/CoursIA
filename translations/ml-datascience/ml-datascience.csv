@@ -41683,10 +41683,10 @@ exigerait un budget d'étiquettes plus grand — c'est la limite honnête de cet
 La suite naturelle est de faire l'économie des étiquettes elles-mêmes : sur des exemples non étiquetés, les cibles
 molles du maître servent de pseudo-étiquettes (distillation semi-supervisée). Et pour un vrai grand modèle, la
 même mécanique est ce que la série GenAI/FineTuning utilise sous d'autres noms — cf. la distinction de la section 10.",,,,,,,,ad35324f1dfbae7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb,intro-1,markdown,fr,e1fa3b327cca73ad,"# Représentations contrastives modernes — du skip-gram aux vues continues
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb,intro-1,markdown,fr,302a1b99645b9a43,"# Représentations contrastives modernes — du skip-gram aux vues continues
 **Navigation** : [<< 3.7-Distillation maître-élève](3.7-Distillation-Maitre-Eleve.ipynb) · [Feuille de route de la série](README.md) · [3.9 — Compression : quantification FP >>](3.9-Compression-Quantization-FP.ipynb)
 
-Le notebook [`03-Embeddings-From-Scratch`](../../../GenAI/RAG-et-Memoire-Semantique/03-Embeddings-From-Scratch.ipynb) apprend des embeddings par **cooccurrence discrète** : un mot positif = un mot qui apparaît dans la même fenêtre ; un mot négatif = un mot tiré au hasard dans le vocabulaire. C'est le paradigme **word2vec skip-gram** (Mikolov 2013), et il a fondé l'idée qu'on peut **pré-entraîner sans étiquette**.
+Le notebook [`RAG-03-Embeddings-From-Scratch-Python`](../../../GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) apprend des embeddings par **cooccurrence discrète** : un mot positif = un mot qui apparaît dans la même fenêtre ; un mot négatif = un mot tiré au hasard dans le vocabulaire. C'est le paradigme **word2vec skip-gram** (Mikolov 2013), et il a fondé l'idée qu'on peut **pré-entraîner sans étiquette**.
 
 Les représentations **contrastives modernes** poussent cette idée plus loin : un exemple positif n'est plus un mot du contexte, c'est **deux vues du même exemple**, produites par des **augmentations** (mask, swap, jitter sur des signaux continus). La loss **InfoNCE** (van den Oord 2018) formalise l'objectif : *rendre la vue positive plus proche de l'original que toute vue négative du mini-lot, à une température donnée*.
 
@@ -41698,10 +41698,10 @@ Le pré-entraînement se fait **sans étiquette** : les **thèmes** (cuisine, in
 
 ## Bibliothèques
 
-NumPy pour l'encodeur et la loss (from scratch), matplotlib pour les figures, rien d'autre.",,,,,,,,e1fa3b327cca73ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb,sec-1,markdown,fr,def25552ed834d39,"## 1. Mini-corpus 7 thèmes — réutilisation du socle skip-gram
+NumPy pour l'encodeur et la loss (from scratch), matplotlib pour les figures, rien d'autre.",,,,,,,,302a1b99645b9a43,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb,sec-1,markdown,fr,3439c166b1e428e3,"## 1. Mini-corpus 7 thèmes — réutilisation du socle skip-gram
 
-On reprend **exactement** le mini-corpus de `03-Embeddings-From-Scratch.ipynb` : 7 thèmes sémantiques, générés par gabarits, **graine fixée** (reproductibilité). Chaque phrase est étiquetée par son thème *uniquement pour l'évaluation aval* — pas pour le pré-entraînement.",,,,,,,,def25552ed834d39,,,,,,,,,,,,,,,
+On reprend **exactement** le mini-corpus de `RAG-03-Embeddings-From-Scratch-Python.ipynb` : 7 thèmes sémantiques, générés par gabarits, **graine fixée** (reproductibilité). Chaque phrase est étiquetée par son thème *uniquement pour l'évaluation aval* — pas pour le pré-entraînement.",,,,,,,,3439c166b1e428e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb,code-corpus,code,fr,91025f80faa68e77,"import re
 import math
 import numpy as np

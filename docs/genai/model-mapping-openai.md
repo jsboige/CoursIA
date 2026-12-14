@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-13
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
@@ -162,13 +162,13 @@ L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre
 
 | Classe | Attestations | Carnets |
 |---|---|---|
-| `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/07-KernelMemory-Python-Quickstart.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
+| `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
 | `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Oversight-Scaling-Laws-Nim-Python.ipynb` (12), `GenAI/Texte/10_LocalLlama.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08b-Executor-Python.ipynb` (1) |
 | `DOC` déclarées | 0 | 1 carnet porte le marqueur sans attestation (`GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb`) |
 
 Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclarées côté source (D recherche comparative, F documentation, et une configuration imprimée) : le garde des sorties les voit comme advisory, ce qui est le comportement attendu.
 
-**L'unique attestation `EXECUTION` demande une décision, pas un correctif automatique.** La cellule 2 de `07-KernelMemory-Python-Quickstart` imprime une *sonde de compatibilité de la porte* (service KernelMemory contre générations OpenAI) dont les cinq sorties sont `gpt-4o-mini  <parametre>  200  accepte`. Le modèle obsolète y est **le sujet de la mesure** — au même titre que la classe D du tableau des conservations — mais la cellule appelle bien le service : l'organe a raison de la classer `EXECUTION`. Deux issues possibles, à trancher en fournée : migrer la sonde, ou la conserver en la déclarant (`# obsolescence: DOC`). Tant que la décision n'est pas prise, `--strict` rougirait sur ce carnet.
+**L'unique attestation `EXECUTION` demande une décision, pas un correctif automatique.** La cellule 2 de `RAG-07-KernelMemory-Quickstart-Python` imprime une *sonde de compatibilité de la porte* (service KernelMemory contre générations OpenAI) dont les cinq sorties sont `gpt-4o-mini  <parametre>  200  accepte`. Le modèle obsolète y est **le sujet de la mesure** — au même titre que la classe D du tableau des conservations — mais la cellule appelle bien le service : l'organe a raison de la classer `EXECUTION`. Deux issues possibles, à trancher en fournée : migrer la sonde, ou la conserver en la déclarant (`# obsolescence: DOC`). Tant que la décision n'est pas prise, `--strict` rougirait sur ce carnet.
 
 **Ce que l'organe ne fait pas.** Il ne lit pas les `error`/`traceback` (l'instrument adéquat est `check_output_failure_text.py`), il ne scanne ni le markdown ni les cellules `raw`, et il ne corrige rien : il nomme. **Câblage CI : non fait dans la PR d'introduction** — l'organe se câble dans une fournée, après la décision ci-dessus, et en `--strict` seulement quand la baseline est propre ; l'entrée TRANCHE 30 reste celle du garde de source.
 

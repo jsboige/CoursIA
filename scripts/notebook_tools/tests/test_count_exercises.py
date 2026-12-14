@@ -2084,7 +2084,7 @@ class TestD01UnpairedHeaders:
         )
 
     def test_no_exercise_notebook_has_zero_declared_instances(self, tmp_path):
-        """R05b (05b-Stockage-Vectoriel-Serveur) has no exercise word at all --
+        """R05b (RAG-05b-Stockage-Vectoriel-Serveur-Python) has no exercise word at all --
         a demonstration of method. It must render 0 count AND 0 declared
         instances, so it is distinguishable from the CSK detached-headings case.
         """
