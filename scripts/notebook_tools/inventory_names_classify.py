@@ -556,8 +556,14 @@ def build_entries(paths: list[str], specs: dict[str, str | None],
 # exception plateforme, suffix ambigu.
 #
 # (filename, classification_attendue, kernelspec_attendu, index_attendu)
+#
+# Ces fixtures gardent des stems SANS prefixe de serie : la grammaire lit
+# l'index en TETE du nom, et une serie a prefixe sans lettre d'accretion rend
+# `None` (base implicite, #20316). Les renommer avec le canon `Texte-NN-...`
+# changerait ce qu'elles mesurent -- elles epinglent le parseur, pas les noms
+# du depot.
 CASES = (
-    ("Texte-01-OpenAI_Intro-Python.ipynb", CLASSIF_CONFORME, "python3", "1"),
+    ("01_OpenAI_Intro.ipynb", CLASSIF_CONFORME, "python3", "1"),
     ("00_Introduction.ipynb", CLASSIF_CONFORME, "python3", "0"),
     # Base implicite `a` : « Foo.ipynb » sans index = conforme, pas ambigu
     # (le garde voisin ne le classe pas comme collision car pas d'index).
@@ -565,10 +571,10 @@ CASES = (
     # Variante b/c : « 2.3b-... » est conforme (lettre accolee, cf convention §1).
     ("2.3b-Naive-Bayes.ipynb", CLASSIF_CONFORME, "python3", "2.3b"),
     ("2.8c-Borne-Temoin.ipynb", CLASSIF_CONFORME, "python3", "2.8c"),
-    # Sous-serie : `Texte/Texte-03-Structured_Outputs-Python.ipynb` (idx=3, sous-serie `Texte`).
+    # Sous-serie : `Texte/03_Structured_Outputs.ipynb` (idx=3, sous-serie `Texte`).
     # La classification regarde l'idx + le kernelspec -- pas la sous-serie.
     # Le test verifie donc juste que le filename sous-serie est bien parse.
-    ("Texte-03-Structured_Outputs-Python.ipynb", CLASSIF_CONFORME, "python3", "3"),
+    ("03_Structured_Outputs.ipynb", CLASSIF_CONFORME, "python3", "3"),
     # Variant multi-kernel : suffix Csharp (.NET Interactive).
     # le kernelspec simule doit etre un nom CONNU de
     # `KERNEL_FAMILIES` (`dotnet-interactive`, `python`, etc.) --
@@ -611,7 +617,7 @@ CASES = (
     ("MGS-26-Equilibrium.ipynb", CLASSIF_AMBIGU, None, None),
     # Ambigu : kernel LU et explicitement hors liste connue (signal
     # exige par body #15488 -- distinct du kernel None).
-    ("Texte-22-Evaluating_Generated_Text-Python.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
+    ("22_Evaluating_Generated_Text.ipynb", CLASSIF_AMBIGU, "kernel-inconnu-xyz", "22"),
     # Ambigu : suffixe de langue non reconnu ET kernel LU inconnu.
     # la conjonction est necessaire -- un suffixe non
     # pair (`-Rust`) seul peut signaler un single-rendering sans twin.
