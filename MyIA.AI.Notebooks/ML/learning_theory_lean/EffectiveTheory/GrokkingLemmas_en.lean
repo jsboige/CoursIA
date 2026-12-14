@@ -294,8 +294,9 @@ theorem linearODE_closed_form {y κ : ℝ → ℝ} (hκ : Continuous κ)
   have hFd : ∀ u, HasDerivAt (fun u => y u * Real.exp (-(K u))) 0 u := by
     intro u
     have h := (hy u).mul ((hKd u).neg.exp)
-    convert h using 1
-    ring
+    have hz : κ u * y u * Real.exp ((-K) u) + y u * (Real.exp ((-K) u) * -κ u) = (0 : ℝ) := by ring
+    rw [hz] at h
+    exact h
   have hK0 : K 0 = 0 := by rw [hKdef 0, intervalIntegral.integral_same]
   have hF : y t * Real.exp (-(K t)) = y 0 * Real.exp (-(K 0)) :=
     eq_of_hasDerivAt_zero hFd t 0
