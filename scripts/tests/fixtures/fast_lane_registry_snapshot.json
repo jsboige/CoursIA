@@ -3516,6 +3516,72 @@
     "--self-test"
    ],
    "commenters": []
+  },
+  {
+   "name": "H1 ordinal agreement (changed notebooks, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "--json",
+    "--fail",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "scripts/notebook_tools/tests/test_check_h1_ordinal_agreement.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/check_h1_ordinal_agreement.py",
+    "--self-test"
+   ],
+   "commenters": []
+  },
+  {
+   "name": "H1 hygiene scan (changed notebooks, advisory)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "--json",
+    "{changed_paths}"
+   ],
+   "source": "h1-hygiene-advisory.yml",
+   "paths": [
+    "**.ipynb",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": false,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "**.ipynb"
+   ],
+   "pre_argv": [],
+   "commenters": []
   }
  ],
  "TOPLEVEL_SERIES_GUARDS": [
