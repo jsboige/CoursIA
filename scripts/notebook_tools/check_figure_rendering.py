@@ -235,8 +235,17 @@ def run(paths: list[Path], base_ref: str | None = None,
     # siblings"). On a branch behind main, `git show <tip of origin/main>:<file>`
     # would attribute to the PR figures that main changed since the divergence;
     # the merge-base is the common ancestor, so only the PR's own added/changed
-    # cells are judged. Unresolvable ref keeps base_ref as-is (fail-open to the
-    # prior behaviour, never a false green).
+    # cells are judged.
+    #
+    # Decision #32166 (P3 cas 1) : le repli est VOLONTAIREMENT fail-open, et
+    # n'est plus avalé silencieusement — la dégradation est portée par
+    # `base_resolution` dans le rapport publié. Un échec de `git merge-base`
+    # ne peut pas produire de faux vert : ref brut illisible -> base vide ->
+    # tout est jugé (sur-rapport) ; ref brut lisible -> jugement contre la
+    # pointe de main, qui ne fait qu'AJOUTER de l'attribution (sur-rapport).
+    # Dans aucun cas une cellule de la PR n'est retirée du jugement ; le
+    # sur-rapport est visible dans la sortie publiée, pas masqué.
+    base_resolution: str | None = None
     if base_ref is not None:
         try:
             resolved = subprocess.run(
@@ -244,12 +253,16 @@ def run(paths: list[Path], base_ref: str | None = None,
                 capture_output=True, text=True, check=True,
                 encoding="utf-8", errors="replace",
             ).stdout.strip()
-            if resolved:
-                base_ref = resolved
         except subprocess.CalledProcessError:
-            pass
+            resolved = ""
+        if resolved:
+            base_ref = resolved
+            base_resolution = "merge-base"
+        else:
+            base_resolution = "raw-ref-fail-open"
     report: dict[str, Any] = {
-        "base": base_ref, "notebooks": {}, "counts": {}, "total": 0,
+        "base": base_ref, "base_resolution": base_resolution,
+        "notebooks": {}, "counts": {}, "total": 0,
     }
     kinds: dict[str, int] = {}
     for path in paths:
@@ -269,7 +282,15 @@ def run(paths: list[Path], base_ref: str | None = None,
             try:
                 base_nb = json.loads(_show(base_ref))
             except subprocess.CalledProcessError:
-                base_nb = {"cells": []}  # notebook is new at head
+                # Notebook nouveau a la tete OU renommé (le fichier n'existe
+                # pas a la base sous ce chemin). Decision #32166 (P3 cas 2) :
+                # base vide = tout est jugé — sur-rapport mesuré, jamais un
+                # sous-rapport. Le cliquet positionnel (analyze_diff) sur-
+                # rapporte aussi toute insertion : les cellules apres le point
+                # de glissement sont jugees « changees ». La promotion en
+                # bloquant exige un diff sensible aux renommages (rename
+                # ledger) et un alignement par signature.
+                base_nb = {"cells": []}
             findings = analyze_diff(base_nb, head_nb)
         if findings:
             report["notebooks"][rel] = findings

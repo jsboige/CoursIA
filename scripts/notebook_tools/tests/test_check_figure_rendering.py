@@ -11,6 +11,7 @@ only cells added, source-changed or output-changed since base are judged.
 No network, no kernel.
 """
 import base64
+import json
 import sys
 from pathlib import Path
 
@@ -120,3 +121,54 @@ def test_dominance_fraction_is_strict_minority():
     # The threshold itself must stay well under a half: a figure sharing its
     # output with substantial HTML is not "a figure hidden in HTML".
     assert DOMINANCE_FRACTION <= 0.25
+
+
+# --- #32166 : cas limites P3 du cliquet (decisions ecrites dans le fil) ------
+
+def test_diff_bounding_insertion_over_reports_tail():
+    # #32166 P3 cas 2 (mesure) : une cellule inseree au milieu fait passer
+    # « changee » toute cellule positionnelle apres le point de glissement —
+    # sur-rapport, jamais sous-rapport (pas de faux vert). La decision est
+    # ecrite dans le fil de l'issue ; la promotion bloquante exige un diff
+    # aligne par signature.
+    png5k = base64.b64encode(b"y" * 5000).decode()
+    base = nb([code_cell([out({"image/png": png5k})]),
+               code_cell([out({"text/html": [HEALTHY_SVG]})])])
+    inserted = nb([code_cell([out({"image/png": png5k})]),
+                   code_cell([out({"text/html": [HEALTHY_SVG]})]),
+                   code_cell([out({"text/html": [HEALTHY_SVG]})])])
+    got = analyze_diff(base, inserted)
+    # La cellule inseree (1) et la cellule de queue décalée en 2 sont
+    # rapportees ; la cellule PNG inchantee (0) reste silencieuse.
+    assert [(f["cell"], f["kind"]) for f in got] == [(1, "SVG_IN_HTML"),
+                                                     (2, "SVG_IN_HTML")]
+
+
+def test_analyze_diff_empty_base_covers_rename():
+    # #32166 P3 cas 2 (mesure) : un carnet renommé n'a pas de fichier a la
+    # base ; run() retombe sur une base vide (sautee de CalledProcessError).
+    # Tout le carnet est alors juge : sur-rapport, jamais sous-rapport.
+    head = nb([code_cell([out({"text/html": [HEALTHY_SVG]})])])
+    got = analyze_diff(nb([]), head)
+    assert [(f["cell"], f["kind"]) for f in got] == [(0, "SVG_IN_HTML")]
+
+
+def test_run_fail_open_marks_raw_ref_resolution(tmp_path):
+    # #32166 P3 cas 1 (mesure) : un ref illisible ne retombe pas silencieusement
+    # sur le ref brut — la degradation est portee par `base_resolution` dans le
+    # rapport publie, et le sur-rapport (tout est juge) est visible.
+    p = tmp_path / "n.ipynb"
+    p.write_text(json.dumps(
+        nb([code_cell([out({"text/html": [HEALTHY_SVG]})])])), encoding="utf-8")
+    report = run([p.name], base_ref="ref-inexistante-32166", cwd=tmp_path)
+    assert report["base_resolution"] == "raw-ref-fail-open"
+    assert report["counts"] == {"SVG_IN_HTML": 1}
+
+
+def test_run_no_base_has_no_resolution(tmp_path):
+    # Mode census (pas de base) : pas de resolution, champ a None.
+    p = tmp_path / "n.ipynb"
+    p.write_text(json.dumps(
+        nb([code_cell([out({"text/html": [HEALTHY_SVG]})])])), encoding="utf-8")
+    report = run([p.name], cwd=tmp_path)
+    assert report["base_resolution"] is None
