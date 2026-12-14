@@ -1,16 +1,6 @@
 {
   "jetons_non_resolus": [
     {
-      "source": ".claude/agents/notebook-iterative-builder.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/ML/new_topic.ipynb"
-    },
-    {
-      "source": ".claude/agents/notebook-validator.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/ML/notebook.ipynb"
-    },
-    {
       "source": ".claude/agents/series-improver.md",
       "surface": "md-prose",
       "target": ".claude/progress/series-progress.json"
@@ -38,11 +28,6 @@
     {
       "source": ".claude/rules/coordinator-discipline.md",
       "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
-    },
-    {
-      "source": ".claude/rules/coordinator-discipline.md",
-      "surface": "md-prose",
       "target": "docs/secrets-and-coord-detail.md"
     },
     {
@@ -54,11 +39,6 @@
       "source": ".claude/rules/results-artifact-policy.md",
       "surface": "md-prose",
       "target": "scripts/results/m16_har_asymmetric_debiased_7asset.json"
-    },
-    {
-      "source": ".claude/skills/coordinate/coordinator-discipline.md",
-      "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
     },
     {
       "source": ".claude/skills/coordinate/coordinator-discipline.md",
@@ -1198,62 +1178,27 @@
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/FallacyDetection/01_taxonomy_intro.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/intraday_volume_periodicity.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_idio_vol_anomaly.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/HumorDetection/01_humor_intro.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_quality_lowvol.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Backdoor-Code-From-Scratch.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_intro.ipynb"
     },
     {
       "source": "docs/reference/pyodide-eligibilite.md",
       "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Analytics.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Statistics.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Security/Oversight/Oversight-Scaling-Laws-Wargames.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/02-Claude-CLI-Sessions.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/03-Claude-CLI-References.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb"
-    },
-    {
-      "source": "docs/reference/pyodide-eligibilite.md",
-      "surface": "md-prose",
-      "target": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb"
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_ppo.ipynb"
     },
     {
       "source": "docs/reference/regles-validation-detail.md",
@@ -1269,11 +1214,6 @@
       "source": "docs/reference/scripts-reference.md",
       "surface": "md-prose",
       "target": "slides/post_bake_slides.py"
-    },
-    {
-      "source": "docs/reference/secrets-and-coord-detail.md",
-      "surface": "md-prose",
-      "target": ".claude/local/arbitrations-user.md"
     },
     {
       "source": "docs/reference/slide-analyzer-sk-agent.md",
@@ -1449,166 +1389,6 @@
       "source": "docs/transients/2026-09-02-curriculum-inventory.md",
       "surface": "md-prose",
       "target": "docs/curriculum/trading-narratif.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/format-ts.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/format.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/guard-large-writes.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/inject-ticket-context.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/pre-commit.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/scan-bash.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".claude/hooks/session-start.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/copilot-instructions.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ai-review.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ci.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/ci.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/gemini.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": "scripts/example.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ai-agent-guidebook.md",
-      "surface": "md-prose",
-      "target": "scripts/mcp-pg-prod.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/tests.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_ml_pipeline_example.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-ml-ai-engineering-cookbook.md",
-      "surface": "md-prose",
-      "target": "tests/test_notebook_integrity.py"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-robot-learning-from-scratch.md",
-      "surface": "md-prose",
-      "target": "scripts/sync_reference.sh"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": ".claude/CLAUDE.en.md"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": ".github/workflows/deploy.yml"
-    },
-    {
-      "source": "docs/transients/2026-12-07-18220-self-improving-agent-notebook.md",
-      "surface": "md-prose",
-      "target": "scripts/download_papers.py"
     },
     {
       "source": "docs/translation/argumentum-fork-mapping.md",
@@ -1791,11 +1571,6 @@
       "target": "scripts/a/b.py"
     },
     {
-      "source": "scripts/check_docs_links.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/IIT/ICT-Series/ict/foo.py"
-    },
-    {
       "source": "scripts/check_lane_claim.py",
       "surface": "code-comment",
       "target": "scripts/notebook_tools/check_code_in_markdown.py"
@@ -1814,11 +1589,6 @@
       "source": "scripts/check_unaddressed_nits.py",
       "surface": "code-comment",
       "target": "scripts/ci/nit_signal_markers.py"
-    },
-    {
-      "source": "scripts/check_workflow_label_paths.py",
-      "surface": "code-comment",
-      "target": ".github/workflows/foo.yml"
     },
     {
       "source": "scripts/ci/check_dns_rate.py",
@@ -1846,11 +1616,6 @@
       "target": "MyIA.AI.Notebooks/x.ipynb"
     },
     {
-      "source": "scripts/ci/detect_python_nu_jobs.py",
-      "surface": "code-comment",
-      "target": ".github/workflows/foo.yml"
-    },
-    {
       "source": "scripts/ci/docker/linux-runner/persist/README.md",
       "surface": "md-prose",
       "target": "scripts/monitoring/test-link-billed.ps1"
@@ -1869,11 +1634,6 @@
       "source": "scripts/ci/guard_test_root.py",
       "surface": "code-comment",
       "target": "scripts/lean/test_check_grothendieck_readme.py"
-    },
-    {
-      "source": "scripts/ci/prune_merged_worktrees.py",
-      "surface": "code-comment",
-      "target": "scripts/results/foo.json"
     },
     {
       "source": "scripts/coordination/claim_scope.py",
@@ -2034,11 +1794,6 @@
       "source": "scripts/notebook_tools/check_slot_reservation.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GenAI/Audio/04-2-Transcription.ipynb"
-    },
-    {
-      "source": "scripts/notebook_tools/check_source_output_ratchet.py",
-      "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/Foo.ipynb"
     },
     {
       "source": "scripts/notebook_tools/check_variant_navigation.py",
@@ -2326,6 +2081,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 24980,
-  "fichiers": 10104
+  "occurrences": 25064,
+  "fichiers": 10115
 }
