@@ -59,14 +59,14 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 28 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb) | BETA | Oui |
 | 29 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb) | BETA | Oui |
 | 30 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | BETA | Oui |
-| 31 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension-CSharp.ipynb) | BETA | Oui |
-| 32 | [2.3c — Régression en grande dimension : quand p > n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension-Rust.ipynb) | BETA | Oui |
-| 33 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb) | BETA | Oui |
-| 34 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | BETA | Oui |
-| 35 | [Modèle gaussien, frontière LDA / QDA — version Rust](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | BETA | Oui |
-| 36 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb) | BETA | Oui |
-| 37 | [2.4 — Arbres de décision, forêts aléatoires et boosting](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb) | BETA | Oui |
-| 38 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4b-AdaBoost-From-Scratch.ipynb) | BETA | Oui |
+| 31 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | BETA | Oui |
+| 32 | [2.3c — Régression en grande dimension : quand p > n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb) | BETA | Oui |
+| 33 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb) | BETA | Oui |
+| 34 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | BETA | Oui |
+| 35 | [Modèle gaussien, frontière LDA / QDA — version Rust](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | BETA | Oui |
+| 36 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | BETA | Oui |
+| 37 | [2.4 — Arbres de décision, forêts aléatoires et boosting](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | BETA | Oui |
+| 38 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | BETA | Oui |
 | 39 | [2.5 — Biais, variance, validation croisée et courbe ROC…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb) | BETA | Oui |
 | 40 | [2.5 — Biais, variance, validation croisée et courbe ROC](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb) | BETA | Oui |
 | 41 | [2.5b — C# — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites-CSharp.ipynb) | BETA | Oui |

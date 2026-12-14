@@ -29,9 +29,9 @@
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb"
       ]
     },
     {

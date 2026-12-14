@@ -102,7 +102,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3c-Regression-Grande-Dimension.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb",
           "title": "Régression en grande dimension — quand p >> n : ridge, PCR, PLS",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -115,7 +115,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.3d-Modele-Gaussien-LDA-QDA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb",
           "title": "Modèle gaussien, frontière LDA / QDA",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -128,7 +128,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
           "title": "2.4 — Arbres de décision, forêts aléatoires et boosting",
           "duration_minutes": 45,
           "kernel": "Python 3",

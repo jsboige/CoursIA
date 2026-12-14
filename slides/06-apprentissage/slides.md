@@ -219,7 +219,7 @@ layout: dense
 
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a>.</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
 
 
 ---
@@ -266,7 +266,7 @@ layout: dense
 <img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
 
 <div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
-<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">2.4-Arbres-Forets-Ensembles.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
+<strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
 <pre style="margin:3px 0 0; background:transparent; color:#e2e8f0; font-family:monospace; white-space:pre-wrap;">arbre = DecisionTreeClassifier(random_state=42)   # critere de purete : Gini par defaut
 arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
 # accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
@@ -723,7 +723,7 @@ layout: two-cols
 - **Boosting** : les exemples portent un poids, d’abord $w_j = 1$, puis augmenté pour ceux que les hypothèses précédentes classent mal ; les $K$ hypothèses sont combinées, pondérées par leur performance.
 - **AdaBoost** converge vers un classifieur parfait sur l’entraînement si $K$ est grand, même avec des **souches de décision** (arbres à un seul nœud) ; il approche bien l’apprentissage bayésien.
 - **Apprentissage en ligne**, quand les données changent vite : on ajuste au fil des prédictions. La majorité pondérée aléatoire borne le regret face au meilleur expert en pénalisant les mauvais.
-- **Mesuré dans 2.4-Arbres-Forets-Ensembles** (cancer du sein, 569 exemples, partition 70 / 30) : une forêt de 100 arbres obtient **1,000** à l’entraînement et **0,936** au test, contre **0,918** au test pour l’arbre seul sur la même partition.
+- **Mesuré dans MLC-04-Arbres-Forets-Ensembles-Python** (cancer du sein, 569 exemples, partition 70 / 30) : une forêt de 100 arbres obtient **1,000** à l’entraînement et **0,936** au test, contre **0,918** au test pour l’arbre seul sur la même partition.
 - **Le raffinement** : le vote améliore le test, mais un score d’entraînement parfait n’efface pas l’écart de généralisation.
 
 </div>
@@ -734,7 +734,7 @@ layout: two-cols
 
 <!-- Bagging = echantillons paralleles, Boosting = echantillons séquentiels ponderes -->
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.4-Arbres-Forets-Ensembles.ipynb">2.4-Arbres-Forets-Ensembles.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
 
 
 ---
