@@ -18,8 +18,8 @@
 # declaree ici, pas reimplementee.
 - name: "ML 2.7 Modeles non parametriques (SVM et k-NN)"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb
-  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques-Rust.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb
   measures:
     - id: banniere_configuration
       description: "Bannière de configuration du carnet (identique des deux côtés)"

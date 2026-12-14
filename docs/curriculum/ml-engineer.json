@@ -93,7 +93,7 @@
       "description": "Detour theorique : theorie PAC (bornes de generalisation), grokking et phenomenes de generalisation, modeles non-parametriques, bornes de concentration (Lean-temoine pour Novikoff). Ce detour eclaire pourquoi un modele marche ou pas ; il n'est pas un pre-requis pour la mise en service.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8-Theorie-PAC.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8b-Theorie-PAC-Lean.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.8c-Borne-Temoin-Concentration.ipynb",
@@ -119,7 +119,7 @@
       "description": "Detour methodologique : clustering (KMeans, PCA), representations contrastives, modeles generatifs (diffusion, VAE, GAN). Le ML Engineer peut avoir besoin de clustering ou de representations non-supervisees, mais elles relevent souvent d'un parcours distinct (data scientist, chercheur).",
       "branch": "evaluation-validation",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.8-Representations-Contrastives.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
         "ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb"
@@ -130,8 +130,8 @@
       "description": "Detour methodologique : SVM (Support Vector Machines), SMO from scratch, comparaison SOTA. Les SVM restent une methode de reference sur petits datasets ; leur mechanique (noyau, marge, dualite) eclaire la pensee des modeles a noyaux en general.",
       "branch": "apprentissage-supervise",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb"
       ]
     },
     {

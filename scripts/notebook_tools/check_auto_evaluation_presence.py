@@ -41,7 +41,7 @@ PILOTES = [
     "02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
     "02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
     "02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
-    "02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+    "02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
 ]
 
 MOMENTS = ("avant", "pendant", "apres")

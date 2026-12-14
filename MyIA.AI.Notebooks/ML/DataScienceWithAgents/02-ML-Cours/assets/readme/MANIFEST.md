@@ -6,7 +6,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 **Note de migration c.769bis (2026-07-22)** : ajout du champ canonique `Description visuelle` à chacune des 6 entrées existantes, dans l'ordre canonique (Source → SHA → Description visuelle → Alt-text FR → Contenu réel vérifié → Verdict → Ce qui n'est PAS). Champs pré-existants préservés intacts (audit c.488 = 5/6 ACCURATE + 1 correction réelle ml23 déjà fixée c.488 = 0 correction supplémentaire requise c.769bis). Vision-QA MiniMax M3 re-confirmée 6/6 ACCURATE par lecture directe des 6 PNG via `Read` (mandat 2026-07-11 — vision ACTIVE lanes CoursIA-2). Partition-cœur ML/DataScienceWithAgents (10ᵉ famille distincte c.754+).
 
-**Note d'ajout c.16116 (2026-09-14)** : **7ᵉ entrée** — `ml27b-smo-frontiere.png`, produite par la re-exécution Papermill canonique (`scripts/notebook_tools/notebook_tools.py execute`) du notebook `2.7b-SMO-From-Scratch.ipynb` (PR #16116, accrétion `b` de 2.7). L'image était auparavant orpheline (présente sous `assets/readme/` mais absente de la galerie du README et de ce manifeste). Géométrie (`1418×536`, mode RGBA), poids et SHA-256 **mesurés sur l'artefact** par `PIL` + `hashlib` ; verdict de contenu établi par **lecture directe G.1** du PNG via `Read` (les deux titres de panneaux ont été lus dans la figure, et non déduits de la prose du notebook).
+**Note d'ajout c.16116 (2026-09-14)** : **7ᵉ entrée** — `ml27b-smo-frontiere.png`, produite par la re-exécution Papermill canonique (`scripts/notebook_tools/notebook_tools.py execute`) du notebook `MLC-07b-SMO-From-Scratch-Python.ipynb` (PR #16116, accrétion `b` de 2.7). L'image était auparavant orpheline (présente sous `assets/readme/` mais absente de la galerie du README et de ce manifeste). Géométrie (`1418×536`, mode RGBA), poids et SHA-256 **mesurés sur l'artefact** par `PIL` + `hashlib` ; verdict de contenu établi par **lecture directe G.1** du PNG via `Read` (les deux titres de panneaux ont été lus dans la figure, et non déduits de la prose du notebook).
 
 ## ml21-overfitting.png
 
@@ -65,7 +65,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml26-pca.png
 
-- **Source** : notebook `2.6-Clustering-KMeans-PCA.ipynb` (cellule 11, output 1, `display_data` `image/png`)
+- **Source** : notebook `MLC-06-Clustering-KMeans-PCA-Python.ipynb` (cellule 11, output 1, `display_data` `image/png`)
 - **SHA** : `852911045e527679` (taille 168 736 octets)
 - **Description visuelle** : Figure matplotlib **scatter single panel** 656×490 px (std 47.1/46.1/50.7 RGB) « Projection PCA (2 composantes) - couleur = vrai chiffre ». Axes x = Composante principale 1 (-35→35), y = Composante principale 2 (-30→30). 1 797 points colorés selon vrai chiffre (dataset `load_digits` 8×8). 10 amas relativement distincts avec recouvrement significatif (4/5/6, 3/5/8). **Colorbar verticale droite** discrète labels 0→9 + label « chiffre (vrai label, pour verification) ». std ~47 sur les 3 canaux = signature des 10 couleurs vives distinctes. Titre précise « couleur = vrai chiffre » = usage a posteriori pour vérification, pas clustering.
 - **Alt-text (FR)** : Réduction de dimension (ACP) : structure latente des chiffres manuscrits retrouvée sans étiquettes sur les deux premières composantes principales (colorisation a posteriori par vrai chiffre, colorbar 0-9).
@@ -76,7 +76,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml27b-smo-frontiere.png
 
-- **Source** : notebook `2.7b-SMO-From-Scratch.ipynb` (cellule 15, output 0, `display_data` `image/png`)
+- **Source** : notebook `MLC-07b-SMO-From-Scratch-Python.ipynb` (cellule 15, output 0, `display_data` `image/png`)
 - **SHA** : `b9f12abe7968c218` (taille 158 188 octets)
 - **Description visuelle** : Figure matplotlib **2 panneaux côte-à-côte** 1418×536 px (mode RGBA, std 45.8/48.9/45.8). Fond de décision saturé bicolore (régions rose/bleu pastel `#FFAAAA`/`#AAAAFF`) = signature d'un std élevé sur les 3 canaux. Dataset `make_moons` binaire projeté en 2D (axes « x1 » × « x2 »), nuage de points bleus/rouges entremêlé. Les deux panneaux portent les contours de décision −1 / 0 / +1 (le contour central en trait plus épais = frontière f(x)=0), les lignes de marge en pointillés, et les vecteurs supports encerclés. **Gauche** : « SMO from-scratch — acc=0.967, |SV|=48, b=-0.074 » avec légende distinguant 3 régimes KKT : points `non-SV` (petits), `0<α<C (marge)` (gros ronds), `α=C (slack)` (gros carrés). **Droite** : « sklearn SVC — acc=0.967, |SV|=48, b=-0.074 », vecteurs supports en cercles à bords noirs (`facecolors='none'`). Les deux titres portent le même `b = -0.074` à la précision affichée (`:+.3f`), signature visuelle de l'accord SMO ↔ sklearn après propagation du biais.
 - **Alt-text (FR)** : Frontière de décision d'un SVM RBF sur `make_moons` : le SMO écrit à la main (gauche) et le `SVC` de sklearn (droite) trouvent la même frontière, les mêmes 48 vecteurs supports et le même biais b = −0.074 dans les deux panneaux.

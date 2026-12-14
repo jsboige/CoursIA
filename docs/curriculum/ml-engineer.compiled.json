@@ -394,7 +394,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7-Modeles-Non-Parametriques.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb",
           "title": "2.7 — Modèles non paramétriques : SVM et k plus proches voisins",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -568,7 +568,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
           "title": "2.6 — Clustering (KMeans) et réduction de dimension (PCA)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -629,7 +629,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7b-SMO-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb",
           "title": "2.7b — SMO from scratch : SVM soft-margin, boucle de Platt, KKT et gap de dualité",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -642,7 +642,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.7c-SVM-SOTA-Comparison.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb",
           "title": "2.7c — SVM SOTA : LIBSVM sous le capot de sklearn.svm.SVC",
           "duration_minutes": 30,
           "kernel": "Python 3",
