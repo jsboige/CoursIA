@@ -154,7 +154,7 @@ Le carnet de découverte **Vérifier ou trouver : P, NP et la réduction** est d
 ## Position dans le dépôt
 
 La série rejoint le dialogue formel existant : les jumeaux Lean (`Search/discrepancy_lean/`,
-`GameTheory/social_choice_lean/`, …) montrent ce que Mathlib **sait** prouver ; cette série
+`GameTheory/SocialChoice/social_choice_core_lean/`, …) montrent ce que Mathlib **sait** prouver ; cette série
 montre, machines en main, ce que la couche complexité **exigerait** — et mesure le manque
 (`Mathlib/Computability/` couvre machines de Turing, halting, degrés de Turing, mais aucune
 classe de complexité temporelle : encart §6 de 03b ; `Mathlib.Combinatorics.Matroid`
