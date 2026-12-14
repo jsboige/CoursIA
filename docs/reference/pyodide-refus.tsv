@@ -125,7 +125,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-L
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb	DataScienceWithAgents	import_absent,suffisance	import_absent=lime,lime.lime_tabular,shap;suffisance=absent_distribution:dice_ml : absent de la distribution
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb	DataScienceWithAgents	suffisance	suffisance=absent_distribution:diffprivlib : absent de la distribution;absent_distribution:diffprivlib.mechanisms.exponential : absent de la distribution;absent_distribution:diffprivlib.models : absent de la distribution
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb	DataScienceWithAgents	gpu	gpu=torch
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb	DataScienceWithAgents	gpu,suffisance	gpu=torch.nn;suffisance=absent_distribution:alibi_detect.cd : absent de la distribution
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb	DataScienceWithAgents	gpu,suffisance	gpu=torch.nn;suffisance=absent_distribution:alibi_detect.cd : absent de la distribution
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.6-Clustering-KMeans-PCA.ipynb	DataScienceWithAgents	import_absent	import_absent=umap
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9-Grokking-Generalisation.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,torch.nn.functional
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9b-GenEFT-Theorie-Effective.ipynb	DataScienceWithAgents	gpu	gpu=torch,torch.nn,torch.nn.functional

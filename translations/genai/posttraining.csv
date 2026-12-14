@@ -17265,15 +17265,15 @@ REWARD_KIND = {
 print('5 recompenses definies :')
 for name in REWARDS:
     print(f'  {name:10s} ({REWARD_KIND[name]:8s})')",,,,,,,,db1b49e033664a45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb,bf1e5f8e,markdown,fr,c45f2e6f9dccbef0,"## 3. Métriques de calibration
+MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb,bf1e5f8e,markdown,fr,11feb8c153e0c455,"## 3. Métriques de calibration
 
-On importe les fonctions de `2.5b-Calibration-Probabilites.ipynb` (cellule 7), étendues au multi-classes :
+On importe les fonctions de `MLC-05b-Calibration-Probabilites-Python.ipynb` (cellule 7), étendues au multi-classes :
 
 - `ece_top_label(y_true, q_proba)` : somme pondérée par bin des écarts |confiance − fréquence|, sur la confiance **top-label** (argmax). C'est la définition standard.
 - `brier_multiclass(y_true, q_proba)` : moyenne empirique de **Σ_k (y_k − q_k)²**, **sans division par K**. C'est la convention scikit-learn (`log_loss` / `brier_score_loss`) et Murphy §8.1 : la borne uniforme vaut `(K−1)/K`. La convention *normalisée par K* divise en plus par K et borne à `(K−1)/K²` ; elle est **distincte** — l'écart ~K entre les deux n'est pas un résultat, c'est un changement de convention.
 
 Référence : ECE et Brier du hasard sont **deux bornes distinctes** selon la convention — `(K−1)/K` (non normalisée, notre `brier_multiclass`) et `(K−1)/K²` (normalisée). Les deux sont affichées dans la cellule code suivante.
-",,,,,,,,c45f2e6f9dccbef0,,,,,,,,,,,,,,,
+",,,,,,,,11feb8c153e0c455,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/PostTraining/PT_17_laya_proper_rewards_toy.ipynb,67cf27b9,code,fr,70b9407c51a2249e,"def reliability_diagram_data(y_true_idx, q_proba, n_bins=10):
     bin_edges = np.linspace(0.0, 1.0, n_bins + 1)
     bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])

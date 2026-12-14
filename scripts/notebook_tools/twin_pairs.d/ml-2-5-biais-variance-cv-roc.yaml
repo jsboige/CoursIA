@@ -1,7 +1,7 @@
 - name: "ML 2.5 Biais variance CV ROC"
   family: ML/DataScienceWithAgents/02-ML-Cours
-  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb
-  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC-CSharp.ipynb
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "La régression logistique est exécutée avec ML.NET L-BFGS. Les vrais CART, RandomForestClassifier, KNeighborsRegressor et découpages scikit-learn sont invoqués via Python.NET. Le C# calcule les métriques, les seuils et les graphiques."

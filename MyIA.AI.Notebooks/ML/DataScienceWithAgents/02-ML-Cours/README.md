@@ -34,7 +34,7 @@ Les numéros nus forment le fil de la sous-série : le workflow d'abord, puis l'
 | 2.2 | [MLC-02-Descente-de-gradient-Python](MLC-02-Descente-de-gradient-Python.ipynb) · [C#](MLC-02-Descente-de-gradient-CSharp.ipynb) | Ouvrir la boîte noire de `fit()` : trois learning rates (lent / bon / **divergeant**) sur la même fonction de coût | Licence. Noyau `python3` ; le jumeau C# tourne sous `.net-csharp`. Données synthétiques `make_regression`. | [Autour de 2.2](#autour-de-22) : le carnet et son jumeau C#. |
 | 2.3 | [MLC-03-Regression-lineaire-logistique-Python](MLC-03-Regression-lineaire-logistique-Python.ipynb) | Régression linéaire (OLS) contre logistique (MLE) : la droite ou la sigmoïde sur les mêmes labels binaires | Licence. Noyau `python3`. Notions de dérivée, de variance et de probabilité. | [Autour de 2.3](#autour-de-23) : [2.3b](#autour-de-23) · [2.3c](#autour-de-23) · [2.3d](#autour-de-23). |
 | 2.4 | [MLC-04-Arbres-Forets-Ensembles-Python](MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | Arbres, forêt aléatoire, gradient boosting : la réduction de variance, frontière en escalier contre frontière lissée | Licence. Noyau `python3`. Jeu réel `load_breast_cancer`. | [Autour de 2.4](#autour-de-24) : [2.4b](#autour-de-24). |
-| 2.5 | [2.5-Biais-Variance-CV-ROC](2.5-Biais-Variance-CV-ROC.ipynb) · [C#](2.5-Biais-Variance-CV-ROC-CSharp.ipynb) | Compromis biais-variance, validation croisée, ROC/AUC et le coût du seuil (faux négatifs contre faux positifs) | Licence. Noyau `python3` ; jumeau C# sous `.net-csharp`. Jeu réel `load_breast_cancer`. | [Autour de 2.5](#autour-de-25) : [2.5b](#autour-de-25) · [2.5c](#autour-de-25) · [2.5d](#autour-de-25). |
+| 2.5 | [MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) · [C#](MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | Compromis biais-variance, validation croisée, ROC/AUC et le coût du seuil (faux négatifs contre faux positifs) | Licence. Noyau `python3` ; jumeau C# sous `.net-csharp`. Jeu réel `load_breast_cancer`. | [Autour de 2.5](#autour-de-25) : [2.5b](#autour-de-25) · [2.5c](#autour-de-25) · [2.5d](#autour-de-25). |
 | 2.6 | [2.6-Clustering-KMeans-PCA](2.6-Clustering-KMeans-PCA.ipynb) · [Rust](2.6-Clustering-KMeans-PCA-Rust.ipynb) | Apprentissage non supervisé : KMeans et ACP, la structure retrouvée sans étiquettes (projection 2D et reconstruction) | Licence. Noyau `python3` ; le jumeau Rust tourne sous `rust` (crate `smartcore`). Jeu réel `load_digits`. | [Autour de 2.6](#autour-de-26) : le carnet et son jumeau Rust. |
 | 2.7 | [2.7-Modeles-Non-Parametriques](2.7-Modeles-Non-Parametriques.ipynb) · [Rust](2.7-Modeles-Non-Parametriques-Rust.ipynb) | SVM à noyau et k plus proches voisins : le kernel trick rendu visible (linéaire contre RBF sur les demi-lunes) | Licence. Noyau `python3` ; jumeau Rust sous `rust`. Données `make_moons` et jeu réel `load_breast_cancer`. | [Autour de 2.7](#autour-de-27) : [2.7b](#autour-de-27) · [2.7c](#autour-de-27) et le jumeau Rust. |
 | 2.8 | [2.8-Theorie-PAC](2.8-Theorie-PAC.ipynb) | Théorie PAC : sample complexity et dimension VC, la borne qui prédit l'erreur empirique | Licence. Noyau `python3`. Arithmétique et logarithmes suffisent. | [Autour de 2.8](#autour-de-28) : [2.8b](#autour-de-28) · [2.8c](#autour-de-28) · [2.8d](#autour-de-28). |
@@ -119,22 +119,22 @@ Au-delà du linéaire : les arbres, l'ensemble, et la réduction de variance ren
 
 Évaluer rigoureusement : le compromis, la validation croisée, la ROC et le coût du seuil — puis la fiabilité des probabilités, l'équité entre sous-groupes et la dérive au déploiement.
 
-**2.5** — [2.5-Biais-Variance-CV-ROC](2.5-Biais-Variance-CV-ROC.ipynb) · [C#](2.5-Biais-Variance-CV-ROC-CSharp.ipynb)
+**2.5** — [MLC-05-Biais-Variance-CV-ROC-Python](MLC-05-Biais-Variance-CV-ROC-Python.ipynb) · [C#](MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb)
 
 - *Ce qu'on y apprend* : compromis biais-variance, validation croisée, ROC/AUC et le coût du seuil (faux négatifs contre faux positifs).
 - *Noyau* : python3 (jumeau : .net-csharp). *Dataset* : réel `load_breast_cancer`.
 
 Les carnets suivants approfondissent ce palier.
 
-- **2.5b** — [2.5b-Calibration-Probabilites](2.5b-Calibration-Probabilites.ipynb) · [C#](2.5b-Calibration-Probabilites-CSharp.ipynb)
+- **2.5b** — [MLC-05b-Calibration-Probabilites-Python](MLC-05b-Calibration-Probabilites-Python.ipynb) · [C#](MLC-05b-Calibration-Probabilites-CSharp.ipynb)
   - *Ce qu'on y apprend* : calibration des probabilités — reliability diagrams, ECE, Brier ; pourquoi 0.87 n'est pas 87 % de chances.
   - *Noyau* : python3 (jumeau : .net-csharp). *Dataset* : réel `load_breast_cancer`.
   - *Mesure* : discrimination contre calibration, et la diagonale du reliability diagram.
-- **2.5c** — [2.5c-Equite-Sous-Groupes](2.5c-Equite-Sous-Groupes.ipynb) · [C#](2.5c-Equite-Sous-Groupes-CSharp.ipynb)
+- **2.5c** — [MLC-05c-Equite-Sous-Groupes-Python](MLC-05c-Equite-Sous-Groupes-Python.ipynb) · [C#](MLC-05c-Equite-Sous-Groupes-CSharp.ipynb)
   - *Ce qu'on y apprend* : équité par sous-groupe — parité démographique, equalized odds, les tensions conditionnelles entre calibration et taux d'erreur (Chouldechova), et le post-traitement par seuils par groupe (Hardt).
   - *Noyau* : python3 (jumeau : .net-csharp). *Dataset* : synthétique contrôlé (2 groupes, prévalences réglables).
   - *Mesure* : l'accuracy globale ne suffit pas — 96,4 % global coexiste avec deux groupes à [0,977–0,995] et [0,922–0,957].
-- **2.5d** — [2.5d-Derive-Distribution-Deploiement](2.5d-Derive-Distribution-Deploiement.ipynb)
+- **2.5d** — [MLC-05d-Derive-Distribution-Deploiement-Python](MLC-05d-Derive-Distribution-Deploiement-Python.ipynb)
   - *Ce qu'on y apprend* : dérive de distribution au déploiement — trois dérives construites volontairement (covariable, étiquette, concept), chacune mesurée par l'écart entre ce que la validation croisée annonce et ce que le déploiement produit ; trois détecteurs (test à deux échantillons, classifieur discriminant, MMD) réimplémentés puis confrontés à `alibi-detect`.
   - *Noyau* : coursia-drift. *Dataset* : synthétique contrôlé (régimes entraînement/déploiement réglables).
   - *Mesure* : deux dérives sur trois se corrigent — la covariable par pondération d'importance, l'étiquette par BBSE ; la dérive de concept ne se corrige pas sans nouvelles étiquettes, et le carnet le montre.
@@ -398,9 +398,9 @@ La série ne se contente pas d'ajuster des modèles : chaque chapitre **rend vis
 
 <p align="center"><a href="MLC-04b-AdaBoost-From-Scratch-Python.ipynb"><img src="assets/readme/ml24b-poids.png" width="620" alt="AdaBoost : la migration des poids — taille des points proportionnelle au multiplicateur de poids vs uniforme, part du top-10 dans le titre de chaque panneau (17 % au tour 1, 41 % au tour 5, 46 % au tour 20), jeu de cancer du sein mean radius × mean texture."></a></p>
 
-**[2.5 — Le coût d'un seuil.](2.5-Biais-Variance-CV-ROC.ipynb)** La courbe ROC balaye tous les seuils de décision possibles et échange les faux positifs contre les faux négatifs ; l'aire sous la courbe (AUC) résume ce compromis en un nombre. Mais le bon seuil n'est pas celui qui maximise l'AUC : il dépend du coût métier d'un faux négatif (rater un cancer) face à un faux positif. La figure impose cette lecture économique de la décision.
+**[2.5 — Le coût d'un seuil.](MLC-05-Biais-Variance-CV-ROC-Python.ipynb)** La courbe ROC balaye tous les seuils de décision possibles et échange les faux positifs contre les faux négatifs ; l'aire sous la courbe (AUC) résume ce compromis en un nombre. Mais le bon seuil n'est pas celui qui maximise l'AUC : il dépend du coût métier d'un faux négatif (rater un cancer) face à un faux positif. La figure impose cette lecture économique de la décision.
 
-<p align="center"><a href="2.5-Biais-Variance-CV-ROC.ipynb"><img src="assets/readme/ml25-roc.png" width="540" alt="Courbe ROC et AUC : le coût du seuil, arbitrage entre faux positifs et faux négatifs."></a></p>
+<p align="center"><a href="MLC-05-Biais-Variance-CV-ROC-Python.ipynb"><img src="assets/readme/ml25-roc.png" width="540" alt="Courbe ROC et AUC : le coût du seuil, arbitrage entre faux positifs et faux négatifs."></a></p>
 
 **[2.6 — La structure retrouvée sans étiquettes.](2.6-Clustering-KMeans-PCA.ipynb)** Sur les chiffres manuscrits, sans jamais fournir les étiquettes, l'analyse en composantes principales projette les images en deux dimensions — et les amas qui émergent suivent déjà les classes de chiffres. C'est la promesse de l'apprentissage non supervisé : retrouver la structure latente que les étiquettes confirmeraient a posteriori.
 

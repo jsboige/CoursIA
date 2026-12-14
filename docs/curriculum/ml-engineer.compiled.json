@@ -150,7 +150,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
           "title": "2.5 — Biais, variance, validation croisée et courbe ROC",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -211,7 +211,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
           "title": "2.5b — Calibration des probabilités : reliability diagrams, ECE, et pourquoi 0.87 n'est pas 87 % de chances",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -224,7 +224,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5c-Equite-Sous-Groupes.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
           "title": "2.5c — Equite par sous-groupe : compromis performance-parite, et pourquoi l'accuracy globale ne suffit pas",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -237,7 +237,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/02-ML-Cours/2.5d-Derive-Distribution-Deploiement.ipynb",
+          "path": "ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
           "title": "2.5d — Dérive de distribution au déploiement : détecter, corriger, savoir quand on ne peut pas",
           "duration_minutes": 45,
           "kernel": "Python 3.11 (coursia-drift)",

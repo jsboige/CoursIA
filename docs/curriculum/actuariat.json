@@ -72,8 +72,8 @@
       "description": "Détour cross-series : séparation et validation, calibration des probabilités, puis validité temporelle du backtest. Le notebook QuantConnect illustre la méthode ; il ne valide aucun modèle actuariel à lui seul.",
       "branch": "actuariat",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5-Biais-Variance-CV-ROC.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.5b-Calibration-Probabilites.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
         "QuantConnect/Python/QC-Py-12b-Backtest-Validity.ipynb"
       ]
     }

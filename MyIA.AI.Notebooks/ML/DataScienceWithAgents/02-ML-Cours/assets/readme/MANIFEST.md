@@ -54,7 +54,7 @@ Provenance des images de `assets/readme/` (EPIC #5654, source 1 = extraction d'o
 
 ## ml25-roc.png
 
-- **Source** : notebook `2.5-Biais-Variance-CV-ROC.ipynb` (cellule 15, output 1, `display_data` `image/png`)
+- **Source** : notebook `MLC-05-Biais-Variance-CV-ROC-Python.ipynb` (cellule 15, output 1, `display_data` `image/png`)
 - **SHA** : `a0a81cae1ece87bc` (taille 33 556 octets)
 - **Description visuelle** : Figure matplotlib single panel 590×490 px (std 40.3/37.3/36.1 RGB) « Courbe ROC - Diagnostic cancer du sein ». Axes x = Taux de faux positifs FPR (0.0→1.0), y = Taux de vrais positifs TPR=rappel (0.0→1.0). **1 courbe bleue en marches d'escalier** « Regression logistique (AUC = 0.988) » qui monte quasi-verticalement dans le coin haut-gauche (TPR ~0.95 à FPR ~0.05), puis s'aplatit progressivement vers (1.0, 1.0). **Diagonale pointillée noire** « Hasard (AUC = 0.5) » du coin (0,0) au coin (1,1). Légende coin bas-droite avec les 2 labels et AUC. AUC 0.988 = quasi-parfait.
 - **Alt-text (FR)** : Courbe ROC et AUC : le coût du seuil, arbitrage entre faux positifs et faux négatifs (régression logistique sur cancer du sein, AUC = 0.988).
