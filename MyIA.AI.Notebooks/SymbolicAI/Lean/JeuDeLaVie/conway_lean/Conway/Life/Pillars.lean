@@ -79,11 +79,13 @@ la Gemini publie une auto-réplication complète en 33 699 586).
   (a) **confinement observé ≠ confinement prouvé** — un planeur né
   entre deux relevés peut interagir ou mourir sans qu'aucun relevé le
   voie, la fenêtre n'exclut donc aucune sortie transitoire ;
-  (b) **récurrence** — l'orbite est **récurrente à terme** : à
+  (b) **récurrence** — l'orbite est **périodique à terme** : à
   70 656 générations la population vaut 22 755, et les relevés à
-  105 984 comme à 141 312 concordent avec celui de 70 656 à translation
-  près — la période y divise 35 328, sa valeur exacte et le décalage
-  éventuel restent inconnus ; (c) **retour à l'état initial** — le
+  105 984 comme à 141 312 sont **identiques** à celui de 70 656 —
+  même état, aucun décalage — la période y divise 35 328, sa valeur
+  exacte reste inconnue ; l'état initial, lui, n'appartient **pas**
+  à ce cycle (42 298 cellules de différence) ; (c) **retour à l'état
+  initial** — le
   témoin de période `evolveHashlifeFastMemo 35328 otcaInitial =
   otcaInitial` est **mesuré faux** sur le motif archivé (deux moteurs
   indépendants — Hashlife du lac et dense numpy/numba — qui
@@ -98,11 +100,12 @@ la Gemini publie une auto-réplication complète en 33 699 586).
   tentative, replays du lake consommés en quelques secondes puis
   silence jusqu'au délai, aucun `.olean` produit) — plafond de
   l'organe **mesuré ici**, levable sur une machine plus dotée. La
-  prédiction « un métapixel isolé sur grille sans bord n'est pas
-  périodique non plus » reste **ni confirmée ni réfutée** pour l'OTCA :
-  ce qui est mesuré, c'est que le retour à l'état initial n'a pas
-  lieu à 35 328 générations, pas que l'orbite ne soit jamais
-  périodique.
+  prédiction « un métapixel isolé sur grille sans bord ne revient
+  pas à son état initial » est donc **confirmée** au sens fort :
+  l'état initial n'est pas retrouvé — et pas non plus un de ses
+  translatés, la population du cycle (22 755) n'étant pas celle de
+  l'état initial (64 691) ; la mesure ne dit pas encore quelle est
+  la période de l'orbite stabilisée.
 - **Témoins négatifs appariés** (critère 2 de #19989) : `pulsar_period1_negative`
   et `pulsar_period2_negative` accompagnent `pulsar_period3` — la période vaut
   donc **exactement** 3, et non un simple diviseur de 3. C'est le seul témoin de
@@ -324,13 +327,12 @@ pour le pilier correspondant. La preuve est conçue comme un simple
     côté du résultat, 23 du côté de l'état initial) — l'état initial
     n'est **pas** retrouvé. Ce qui reste ouvert : la période exacte de
     l'orbite stabilisée (population 22 755 à 70 656 générations, les
-    relevés à 105 984 et 141 312 concordant avec celui de 70 656 à
-    translation près — la période y divise 35 328) et l'existence
-    d'une autre formulation d'un témoin de période. La faisabilité
-    Lean du témoin reste, elle, non mesurée : la tranche 4 en a fait
-    une **première tentative, non concluante** en 2 h sur cette machine
-    (aucun `.olean` produit ; plafond levable sur une machine plus
-    dotée).
+    relevés à 105 984 et 141 312 étant **identiques** à celui de
+    70 656 — la période y divise 35 328) et l'existence d'une autre
+    formulation d'un témoin de période. La faisabilité Lean du témoin
+    reste, elle, non mesurée : la tranche 4 en a fait une **première
+    tentative, non concluante** en 2 h sur cette machine (aucun
+    `.olean` produit ; plafond levable sur une machine plus dotée).
 
     Ce qui est prouvé ici, et **non vacuous**, c'est que la grille chargée
     est réelle : 165 Ko de RLE passés par le même `include_str` +

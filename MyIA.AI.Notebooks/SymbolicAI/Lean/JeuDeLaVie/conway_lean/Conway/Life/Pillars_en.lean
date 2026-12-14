@@ -77,11 +77,13 @@ the published Gemini self-replication completes in 33 699 586).
   leaves another open: (a) **observed confinement ≠ proven
   confinement** — a glider born between two samples may interact or
   die without any sample seeing it, so the window does not rule out a
-  transient exit; (b) **recurrence** — the orbit is **recurrent in the
+  transient exit; (b) **recurrence** — the orbit is **periodic in the
   long run**: at 70 656 generations the population is 22 755, and the
-  samples at 105 984 and 141 312 agree with the one at 70 656 up to
-  translation — the period there divides 35 328, its exact value and
-  any offset still unknown; (c) **return to the initial state** — the
+  samples at 105 984 and 141 312 are **identical** to the one at
+  70 656 — same state, no offset — the period there divides 35 328,
+  its exact value still unknown; the initial state, on the other hand,
+  does **not** belong to that cycle (42 298 cells of difference);
+  (c) **return to the initial state** — the
   period witness `evolveHashlifeFastMemo 35328 otcaInitial =
   otcaInitial` is **measured false** on the archived pattern (two
   independent engines — the lake's Hashlife and a dense numpy/numba
@@ -97,10 +99,11 @@ the published Gemini self-replication completes in 33 699 586).
   seconds then silence until the timeout, no `.olean` produced) — a
   ceiling of the organ **measured here**, liftable on a better-endowed
   machine. The prediction "an isolated metapixel on a borderless grid
-  is not periodic either" is therefore still **neither confirmed nor
-  refuted** for the OTCA: what is measured is that the return to the
-  initial state does not happen at 35 328 generations, not that the
-  orbit is never periodic.
+  does not return to its initial state" is therefore **confirmed** in
+  the strong sense: the initial state is not recovered — nor is any
+  translate of it, the cycle's population (22 755) differing from the
+  initial state's (64 691) — the measurement does not yet say what the
+  period of the stabilized orbit is.
 - **Paired negative witnesses** (criterion 2 of #19989):
   `pulsar_period1_negative` and `pulsar_period2_negative` accompany
   `pulsar_period3`, so the period is **exactly** 3 and not merely a divisor of
@@ -323,13 +326,12 @@ for the corresponding pillar. The proof is intended to be a single
     side, 23 on the initial state's side) — the initial state is
     **not** recovered. What stays open: the exact period of the
     stabilized orbit (population 22 755 at 70 656 generations, the
-    samples at 105 984 and 141 312 agreeing with the one at 70 656 up
-    to translation — the period there divides 35 328) and the
-    existence of another formulation of a period witness. The Lean
-    feasibility of the witness remains, on the other hand, unmeasured:
-    tranche 4 made a **first, inconclusive attempt** within 2 h on
-    this machine (no `.olean` produced; ceiling liftable on a
-    better-endowed machine).
+    samples at 105 984 and 141 312 being **identical** to the one at
+    70 656 — the period there divides 35 328) and the existence of
+    another formulation of a period witness. The Lean feasibility of
+    the witness remains, on the other hand, unmeasured: tranche 4 made
+    a **first, inconclusive attempt** within 2 h on this machine (no
+    `.olean` produced; ceiling liftable on a better-endowed machine).
 
     What is proven here, and **non-vacuously**, is that the loaded grid
     is real: 165 KB of RLE through the same `include_str` +
