@@ -4,13 +4,13 @@
 
 Ce module explore les modèles de pointe : Qwen Image Edit avancé, FLUX, SD 3.5, Z-Image/Lumina, la quantification extrême (Bonsai ternaire 1.58-bit) et les modèles *few-step* (IMM, TVM).
 
-**Dans le cadre du fil rouge contenu visuel éducatif** : un visuel de qualité demande des outils précis. [01-5b](../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb) édite une image existante pour corriger ou enrichir un diagramme. [02-2](02-2-Generation-Image-Haute-Qualite.ipynb) génère des images haute qualité. [02-4](02-4-Z-Image-Lumina2.ipynb) offre une génération rapide pour le prototypage itératif. [02-5](02-5-Bonsai-Image-Ternary.ipynb) aborde la quantification ternaire 1.58-bit : un modèle 4B dont le transformer ternaire pèse ~1.21 GB on-disk (0.74 GB en strict 1.58-bit) et se génère en ~2s, parfait pour déployer la génération d'images sur du matériel modeste (formation, demos) sans sacrifier la qualité. [02-6](02-6-Few-Step-Generative-Models-IMM-TVM.ipynb) ferme le module par l'autre extrême de la contrainte : non plus réduire la précision ni le nombre de codes, mais **le nombre d'évaluations du réseau** — avec le code et les poids officiels de deux modèles *few-step* (IMM, TVM), et une mesure du compromis qualité / latence plutôt qu'une citation.
+**Dans le cadre du fil rouge contenu visuel éducatif** : un visuel de qualité demande des outils précis. [01-5b](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) édite une image existante pour corriger ou enrichir un diagramme. [02-2](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) génère des images haute qualité. [02-4](Image-02-4-Z-Image-Lumina2-Python.ipynb) offre une génération rapide pour le prototypage itératif. [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) aborde la quantification ternaire 1.58-bit : un modèle 4B dont le transformer ternaire pèse ~1.21 GB on-disk (0.74 GB en strict 1.58-bit) et se génère en ~2s, parfait pour déployer la génération d'images sur du matériel modeste (formation, demos) sans sacrifier la qualité. [02-6](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) ferme le module par l'autre extrême de la contrainte : non plus réduire la précision ni le nombre de codes, mais **le nombre d'évaluations du réseau** — avec le code et les poids officiels de deux modèles *few-step* (IMM, TVM), et une mesure du compromis qualité / latence plutôt qu'une citation.
 
 ## Comment lire ce README
 
-- Vous voulez **une image de haute qualité** : [02-2](02-2-Generation-Image-Haute-Qualite.ipynb) (FLUX.1-schnell) et [02-3](02-3-Generation-Image-MMDiT.ipynb) (SD 3.5) sont les deux générateurs du module dont la qualité porte le propos.
-- Vous voulez **itérer vite sur un prompt** : [02-4](02-4-Z-Image-Lumina2.ipynb) (Z-Image, ~10 GB) est le prototypage rapide ; [02-5](02-5-Bonsai-Image-Ternary.ipynb) descend à ~5 GB de VRAM pour du matériel modeste.
-- Vous vous demandez **ce que la contrainte coûte en qualité** : lisez [02-5](02-5-Bonsai-Image-Ternary.ipynb) (quantification ternaire) puis [02-6](02-6-Few-Step-Generative-Models-IMM-TVM.ipynb), qui mesure le compromis nombre d'évaluations / qualité / latence au lieu de le citer ; l'édition d'image reste chez [01-5b](../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb).
+- Vous voulez **une image de haute qualité** : [02-2](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) (FLUX.1-schnell) et [02-3](02-3-Generation-Image-MMDiT.ipynb) (SD 3.5) sont les deux générateurs du module dont la qualité porte le propos.
+- Vous voulez **itérer vite sur un prompt** : [02-4](Image-02-4-Z-Image-Lumina2-Python.ipynb) (Z-Image, ~10 GB) est le prototypage rapide ; [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) descend à ~5 GB de VRAM pour du matériel modeste.
+- Vous vous demandez **ce que la contrainte coûte en qualité** : lisez [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) (quantification ternaire) puis [02-6](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb), qui mesure le compromis nombre d'évaluations / qualité / latence au lieu de le citer ; l'édition d'image reste chez [01-5b](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb).
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -28,12 +28,12 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 | # | Notebook | Contenu | Service | VRAM | Ce qu'on y apprend |
 |---|----------|---------|---------|------ |--------------------|
-| 1 | [01-5b-Edition-Image-Prompt-Iterations](../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI | ~29GB | Éditer une image par itérations successives (masque d'inpainting, batch de variantes thématiques) |
-| 2 | [02-2-Generation-Image-Haute-Qualite](02-2-Generation-Image-Haute-Qualite.ipynb) | Génération FLUX | ComfyUI | Variable | Générer une image haute qualité avec FLUX.1-schnell et comparer les ratios d'aspect |
+| 1 | [Image-01-5b-Edition-Image-Prompt-Iterations-Python](../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI | ~29GB | Éditer une image par itérations successives (masque d'inpainting, batch de variantes thématiques) |
+| 2 | [Image-02-2-Generation-Image-Haute-Qualite-Python](Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | Génération FLUX | ComfyUI | Variable | Générer une image haute qualité avec FLUX.1-schnell et comparer les ratios d'aspect |
 | 3 | [02-3-Generation-Image-MMDiT](02-3-Generation-Image-MMDiT.ipynb) | SD 3.5 | ComfyUI | Variable | Contrôler finement une génération avec SD 3.5 |
-| 4 | [02-4-Z-Image-Lumina2](02-4-Z-Image-Lumina2.ipynb) | Z-Image/Lumina | ComfyUI | ~10GB | Prototyper rapidement : itérer sur un prompt avec un modèle léger (~10 GB) |
-| 5 | [02-5-Bonsai-Image-Ternary](02-5-Bonsai-Image-Ternary.ipynb) | Quantification ternaire 1.58-bit (BitNet), custom node | ComfyUI (custom node) | ~5GB | Déployer la génération sur matériel modeste : quantification ternaire ~5 GB, génération ~2 s |
-| 6 | [02-6-Few-Step-Generative-Models-IMM-TVM](02-6-Few-Step-Generative-Models-IMM-TVM.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis nombre d'évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés, poids officiels | ~4GB | Générer en 1 à 4 évaluations du réseau et **mesurer** le compromis qualité / latence |
+| 4 | [Image-02-4-Z-Image-Lumina2-Python](Image-02-4-Z-Image-Lumina2-Python.ipynb) | Z-Image/Lumina | ComfyUI | ~10GB | Prototyper rapidement : itérer sur un prompt avec un modèle léger (~10 GB) |
+| 5 | [Image-02-5-Bonsai-Image-Ternary-Python](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) | Quantification ternaire 1.58-bit (BitNet), custom node | ComfyUI (custom node) | ~5GB | Déployer la génération sur matériel modeste : quantification ternaire ~5 GB, génération ~2 s |
+| 6 | [Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis nombre d'évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés, poids officiels | ~4GB | Générer en 1 à 4 évaluations du réseau et **mesurer** le compromis qualité / latence |
 
 ## Prérequis
 
@@ -54,12 +54,12 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 
 ## Progression recommandée
 
-1. **01-5b-Edition-Image-Prompt-Iterations** - Édition multimodale avancée
-2. **02-2-Generation-Image-Haute-Qualite** - Génération de haute qualité
+1. **Image-01-5b-Edition-Image-Prompt-Iterations-Python** - Édition multimodale avancée
+2. **Image-02-2-Generation-Image-Haute-Qualite-Python** - Génération de haute qualité
 3. **02-3-Stable-Diffusion-3.5** - SD 3.5 pour contrôle fin
-4. **02-4-Z-Image-Lumina2** - Modèle léger et rapide
-5. **02-5-Bonsai-Image-Ternary** - Quantification extrême pour déploiement sobre en VRAM
-6. **02-6-Few-Step-Generative-Models-IMM-TVM** - Génération en une à quatre évaluations du réseau, compromis mesuré
+4. **Image-02-4-Z-Image-Lumina2-Python** - Modèle léger et rapide
+5. **Image-02-5-Bonsai-Image-Ternary-Python** - Quantification extrême pour déploiement sobre en VRAM
+6. **Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python** - Génération en une à quatre évaluations du réseau, compromis mesuré
 
 ## Technologies clés
 
@@ -69,13 +69,13 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 - **VRAM** : ~29GB (VAE 16 canaux)
 
 <p align="center">
-  <a href="../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb"><img src="assets/readme/img2-qwen-edit.png" alt="Triptyque d'édition Qwen Image Edit — image originale d'intérieur de café (gauche), masque blanc flou (centre), zone d'édition marquée en rouge (droite)" width="460"/></a><br>
-  <em>Sortie du notebook <a href="../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb">01-5b</a> (cellule 22) : triptyque d'édition Qwen Image Edit — image originale d'intérieur de café / masque blanc / zone d'édition marquée en rouge (workflow image-to-image avec masque d'inpainting).</em>
+  <a href="../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb"><img src="assets/readme/img2-qwen-edit.png" alt="Triptyque d'édition Qwen Image Edit — image originale d'intérieur de café (gauche), masque blanc flou (centre), zone d'édition marquée en rouge (droite)" width="460"/></a><br>
+  <em>Sortie du notebook <a href="../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb">01-5b</a> (cellule 22) : triptyque d'édition Qwen Image Edit — image originale d'intérieur de café / masque blanc / zone d'édition marquée en rouge (workflow image-to-image avec masque d'inpainting).</em>
 </p>
 
 <p align="center">
-  <a href="../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb"><img src="assets/readme/img2-qwen-edit2.webp" alt="Batch generation Qwen Image Edit — mosaïque 4 variations thématiques (cityscape futuriste au coucher de soleil / temple japonais en automne / récif corallien sous-marin / bibliothèque cosy avec chat)" width="320"/></a><br>
-  <em>Sortie du notebook <a href="../01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb">01-5b</a> (cellule 30) : batch generation Qwen Image Edit — mosaïque 4 variations thématiques (cityscape / temple / récif / bibliothèque) sur 4 domaines visuels distincts.</em>
+  <a href="../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb"><img src="assets/readme/img2-qwen-edit2.webp" alt="Batch generation Qwen Image Edit — mosaïque 4 variations thématiques (cityscape futuriste au coucher de soleil / temple japonais en automne / récif corallien sous-marin / bibliothèque cosy avec chat)" width="320"/></a><br>
+  <em>Sortie du notebook <a href="../01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb">01-5b</a> (cellule 30) : batch generation Qwen Image Edit — mosaïque 4 variations thématiques (cityscape / temple / récif / bibliothèque) sur 4 domaines visuels distincts.</em>
 </p>
 
 ### FLUX 1
@@ -84,9 +84,9 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 - **VRAM** : Variable
 
 <p align="center">
-  <a href="02-2-Generation-Image-Haute-Qualite.ipynb"><img src="assets/readme/img2-flux-gen.webp" alt="Jardin zen japonais au coucher de soleil (cerisier en fleurs sakura, sable ratissé en motifs concentriques, mousses vert-vif, pierres plates) — génération FLUX.1-schnell en 4 steps" width="340"/></a>
-  <a href="02-2-Generation-Image-Haute-Qualite.ipynb"><img src="assets/readme/img2-flux-gen2.png" alt="Comparatif de ratios d'aspect FLUX-1 — même coucher de soleil sur palmiers rendu en 4 ratios (1:1 carré, 16:9 paysage, 9:16 portrait, 4:3 standard)" width="300"/></a><br>
-  <em>Sorties du notebook <a href="02-2-Generation-Image-Haute-Qualite.ipynb">02-2</a> : jardin zen japonais au coucher de soleil (gauche, FLUX.1-schnell 4 steps, cellule 13) et comparatif de ratios d'aspect sur coucher de soleil tropical (droite, cellule 21).</em>
+  <a href="Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb"><img src="assets/readme/img2-flux-gen.webp" alt="Jardin zen japonais au coucher de soleil (cerisier en fleurs sakura, sable ratissé en motifs concentriques, mousses vert-vif, pierres plates) — génération FLUX.1-schnell en 4 steps" width="340"/></a>
+  <a href="Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb"><img src="assets/readme/img2-flux-gen2.png" alt="Comparatif de ratios d'aspect FLUX-1 — même coucher de soleil sur palmiers rendu en 4 ratios (1:1 carré, 16:9 paysage, 9:16 portrait, 4:3 standard)" width="300"/></a><br>
+  <em>Sorties du notebook <a href="Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb">02-2</a> : jardin zen japonais au coucher de soleil (gauche, FLUX.1-schnell 4 steps, cellule 13) et comparatif de ratios d'aspect sur coucher de soleil tropical (droite, cellule 21).</em>
 </p>
 
 ### Stable Diffusion 3.5
@@ -100,8 +100,8 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 - **VRAM** : ~10GB
 
 <p align="center">
-  <a href="02-4-Z-Image-Lumina2.ipynb"><img src="assets/readme/img2-zimage-lumina.webp" alt="Samouraï robotique en armure traditionnelle japonaise (kabuto à cornes) debout dans une ruelle cyberpunk nocturne ruisselante de pluie, enseignes néon rose/magenta — rendu cinématographique Z-Image" width="320"/></a><br>
-  <em>Sortie du notebook <a href="02-4-Z-Image-Lumina2.ipynb">02-4</a> (cellule 11) : samouraï robotique en armure traditionnelle dans ruelle cyberpunk aux néons rose/magenta (rendu cinématographique Z-Image, prototypage rapide pour itérer sur un prompt).</em>
+  <a href="Image-02-4-Z-Image-Lumina2-Python.ipynb"><img src="assets/readme/img2-zimage-lumina.webp" alt="Samouraï robotique en armure traditionnelle japonaise (kabuto à cornes) debout dans une ruelle cyberpunk nocturne ruisselante de pluie, enseignes néon rose/magenta — rendu cinématographique Z-Image" width="320"/></a><br>
+  <em>Sortie du notebook <a href="Image-02-4-Z-Image-Lumina2-Python.ipynb">02-4</a> (cellule 11) : samouraï robotique en armure traditionnelle dans ruelle cyberpunk aux néons rose/magenta (rendu cinématographique Z-Image, prototypage rapide pour itérer sur un prompt).</em>
 </p>
 
 ### Bonsai-Image 4B (Ternary 1.58-bit)
@@ -111,8 +111,8 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 - **Accès** : custom node ComfyUI `BonsaiTernaryNode` (modèle auto-téléchargé depuis HuggingFace au premier run)
 
 <p align="center">
-  <a href="02-5-Bonsai-Image-Ternary.ipynb"><img src="assets/readme/img2-bonsai-ternary.png" alt="Bonsai ternaire 1,58-bit — génération efficace" width="400"/></a><br>
-  <em>Sortie du notebook <a href="02-5-Bonsai-Image-Ternary.ipynb">02-5</a> (cellule 7) : Bonsai ternaire 1,58-bit — génération en ~2 s sur ~5 GB de VRAM.</em>
+  <a href="Image-02-5-Bonsai-Image-Ternary-Python.ipynb"><img src="assets/readme/img2-bonsai-ternary.png" alt="Bonsai ternaire 1,58-bit — génération efficace" width="400"/></a><br>
+  <em>Sortie du notebook <a href="Image-02-5-Bonsai-Image-Ternary-Python.ipynb">02-5</a> (cellule 7) : Bonsai ternaire 1,58-bit — génération en ~2 s sur ~5 GB de VRAM.</em>
 </p>
 
 ### Few-step : IMM et TVM
@@ -134,8 +134,8 @@ Le notebook **02-6** a ses propres dépendances Python (`diffusers`, `transforme
 
 ## Approfondissements
 
-- **Réduire la précision plutôt que le modèle** : [02-5](02-5-Bonsai-Image-Ternary.ipynb) pousse la quantification jusqu'au ternaire 1.58-bit (~5 GB de VRAM, génération ~2 s) ; le comparatif ci-dessus le situe face à FLUX et SD 3.5.
-- **Réduire le nombre d'évaluations** : [02-6](02-6-Few-Step-Generative-Models-IMM-TVM.ipynb) fait l'axe orthogonal — une à quatre évaluations du réseau au lieu de dizaines, avec les poids officiels de `lumalabs/imm` et `lumalabs/tvm` et une mesure du compromis.
+- **Réduire la précision plutôt que le modèle** : [02-5](Image-02-5-Bonsai-Image-Ternary-Python.ipynb) pousse la quantification jusqu'au ternaire 1.58-bit (~5 GB de VRAM, génération ~2 s) ; le comparatif ci-dessus le situe face à FLUX et SD 3.5.
+- **Réduire le nombre d'évaluations** : [02-6](Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) fait l'axe orthogonal — une à quatre évaluations du réseau au lieu de dizaines, avec les poids officiels de `lumalabs/imm` et `lumalabs/tvm` et une mesure du compromis.
 - **Prolonger vers l'orchestration** : les sorties de ce module alimentent [03-Orchestration](../03-Orchestration/README.md) (comparaison multi-modèles, workflows, performances) ; leur provenance et leurs paramètres de génération y sont relus, pas rejoués.
 
 ## Ressources

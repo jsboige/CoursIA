@@ -40,83 +40,83 @@ Les guides de référence transversaux (DALL-E 3, GPT-5 image, OpenRouter, workf
 
 ### 01-Foundation - Modèles de base
 
-Avant de produire des visuels pédagogiques, il faut maîtriser les outils de génération. Ce niveau couvre les deux approches : API cloud (gpt-image-1, GPT-5) pour la simplicité, et modèles locaux via ComfyUI (SD XL Turbo, Qwen) pour le contrôle fin. [01-3](01-Foundation/01-3-Basic-Image-Operations.ipynb) donne les bases de manipulation d'image (PIL, OpenCV) nécessaires pour comprendre ce que font les modèles.
+Avant de produire des visuels pédagogiques, il faut maîtriser les outils de génération. Ce niveau couvre les deux approches : API cloud (gpt-image-1, GPT-5) pour la simplicité, et modèles locaux via ComfyUI (SD XL Turbo, Qwen) pour le contrôle fin. [01-3](01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb) donne les bases de manipulation d'image (PIL, OpenCV) nécessaires pour comprendre ce que font les modèles.
 
 La première étape est un simple appel d'API : on décrit l'image en langage naturel et le modèle cloud renvoie un visuel. C'est le point d'entrée le plus accessible — pas de GPU, pas de configuration, juste une clé.
 
 <p align="center">
-  <a href="01-Foundation/01-1-Generation-Image-Texte-API.ipynb"><img src="assets/readme/dalle3-cover.webp" width="320" alt="Paysage urbain futuriste cyberpunk au coucher de soleil (voitures volantes, gratte-ciels néon, enseignes holographiques, foule de silhouettes) généré par gpt-image-1."></a><br>
-  <em>Sortie du notebook <a href="01-Foundation/01-1-Generation-Image-Texte-API.ipynb">01-1</a> : paysage urbain futuriste cyberpunk au coucher de soleil, généré par gpt-image-1 (DALL-E 3 retiré). Le notebook source appelle désormais <code>gpt-image-1</code> depuis la migration PR #4230.</em>
+  <a href="01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb"><img src="assets/readme/dalle3-cover.webp" width="320" alt="Paysage urbain futuriste cyberpunk au coucher de soleil (voitures volantes, gratte-ciels néon, enseignes holographiques, foule de silhouettes) généré par gpt-image-1."></a><br>
+  <em>Sortie du notebook <a href="01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb">01-1</a> : paysage urbain futuriste cyberpunk au coucher de soleil, généré par gpt-image-1 (DALL-E 3 retiré). Le notebook source appelle désormais <code>gpt-image-1</code> depuis la migration PR #4230.</em>
 </p>
 
 | Notebook | Contenu | Service |
 |----------|---------|---------|
-| [01-1-Generation-Image-Texte-API](01-Foundation/01-1-Generation-Image-Texte-API.ipynb) | Génération avec gpt-image-1 (DALL-E 3 retiré) | OpenAI API |
-| [01-2-Generation-Image-API](01-Foundation/01-2-Generation-Image-API.ipynb) | Génération et analyse d'images via API (GPT-5) | OpenAI API |
-| [01-3-Basic-Image-Operations](01-Foundation/01-3-Basic-Image-Operations.ipynb) | Opérations de base | PIL/OpenCV |
-| [01-4-Generation-Image-Locale-Forge](01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb) | Stable Diffusion XL Turbo | ComfyUI |
-| [01-5-Edition-Image-Prompt](01-Foundation/01-5-Edition-Image-Prompt.ipynb) | Édition d'images par prompt (Qwen Image Edit) | ComfyUI |
+| [Image-01-1-Generation-Image-Texte-API-Python](01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb) | Génération avec gpt-image-1 (DALL-E 3 retiré) | OpenAI API |
+| [Image-01-2-Generation-Image-API-Python](01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb) | Génération et analyse d'images via API (GPT-5) | OpenAI API |
+| [Image-01-3-Basic-Image-Operations-Python](01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb) | Opérations de base | PIL/OpenCV |
+| [Image-01-4-Generation-Image-Locale-Forge-Python](01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb) | Stable Diffusion XL Turbo | ComfyUI |
+| [Image-01-5-Edition-Image-Prompt-Python](01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) | Édition d'images par prompt (Qwen Image Edit) | ComfyUI |
 
 [README 01-Foundation](01-Foundation/README.md)
 
-Une fois le cloud maîtrisé, la génération **locale** via ComfyUI ouvre le contrôle fin : choix du sampler, de la seed, du checkpoint. SD XL Turbo ([01-4](01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb)) distille la diffusion pour une génération rapide sur GPU auto-hébergé :
+Une fois le cloud maîtrisé, la génération **locale** via ComfyUI ouvre le contrôle fin : choix du sampler, de la seed, du checkpoint. SD XL Turbo ([01-4](01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb)) distille la diffusion pour une génération rapide sur GPU auto-hébergé :
 
 <p align="center">
-  <a href="01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb"><img src="assets/readme/forge-sdxl-turbo.webp" width="320" alt="Chalet en bois dans une forêt de conifères sous la neige, généré localement par SD XL Turbo via Forge/ComfyUI."></a><br>
-  <em>Sortie du notebook <a href="01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb">01-4</a> : chalet hivernal produit localement par SD XL Turbo, sans appel d'API.</em>
+  <a href="01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb"><img src="assets/readme/forge-sdxl-turbo.webp" width="320" alt="Chalet en bois dans une forêt de conifères sous la neige, généré localement par SD XL Turbo via Forge/ComfyUI."></a><br>
+  <em>Sortie du notebook <a href="01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb">01-4</a> : chalet hivernal produit localement par SD XL Turbo, sans appel d'API.</em>
 </p>
 
-L'autre apport du niveau foundation est l'**édition** : plutôt que de régénérer une image entière, Qwen Image Edit ([01-5](01-Foundation/01-5-Edition-Image-Prompt.ipynb)) ne recalcule que la zone masquée — moins coûteux et plus contrôlable. Le panneau ci-dessous montre un **rendu réel** d'inpainting Qwen : à gauche, le portrait original d'un pêcheur au coucher de soleil sur le port ; à droite, la même scène avec un prompt d'édition (denoise=0.5) qui augmente le contraste et révèle des reflets chauds en arrière-plan — le sujet reste préservé tout en intégrant la modification :
+L'autre apport du niveau foundation est l'**édition** : plutôt que de régénérer une image entière, Qwen Image Edit ([01-5](01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb)) ne recalcule que la zone masquée — moins coûteux et plus contrôlable. Le panneau ci-dessous montre un **rendu réel** d'inpainting Qwen : à gauche, le portrait original d'un pêcheur au coucher de soleil sur le port ; à droite, la même scène avec un prompt d'édition (denoise=0.5) qui augmente le contraste et révèle des reflets chauds en arrière-plan — le sujet reste préservé tout en intégrant la modification :
 
 <p align="center">
-  <a href="01-Foundation/01-5-Edition-Image-Prompt.ipynb"><img src="assets/readme/qwen-edit-panel.png" width="420" alt="Panneau avant/après Qwen Image Edit — rendu réel : portrait Originale (pêcheur au coucher de soleil sur le port) et Image Editée denoise=0.5 (même sujet, contraste renforcé, reflets chauds en arrière-plan), sujet préservé par Qwen Phase 29."></a><br>
-  <em>Sortie du notebook <a href="01-Foundation/01-5-Edition-Image-Prompt.ipynb">01-5</a> : panneau Originale/Editée — vrai inpainting Qwen, sujet préservé, modification contrôlée par denoise=0.5 (figure régénérée post-#7003 sur stack ComfyUI-Qwen Phase 29).</em>
+  <a href="01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb"><img src="assets/readme/qwen-edit-panel.png" width="420" alt="Panneau avant/après Qwen Image Edit — rendu réel : portrait Originale (pêcheur au coucher de soleil sur le port) et Image Editée denoise=0.5 (même sujet, contraste renforcé, reflets chauds en arrière-plan), sujet préservé par Qwen Phase 29."></a><br>
+  <em>Sortie du notebook <a href="01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb">01-5</a> : panneau Originale/Editée — vrai inpainting Qwen, sujet préservé, modification contrôlée par denoise=0.5 (figure régénérée post-#7003 sur stack ComfyUI-Qwen Phase 29).</em>
 </p>
 
 ### 02-Advanced - Modèles avancés
 
-Un visuel éducatif de qualité demande des outils plus précis : édition d'images existantes (Qwen), génération haute qualité (FLUX), ou modèles légers et rapides (Z-Image/Lumina). Ce niveau explore les modèles de pointe et leurs compromis entre qualité, vitesse et ressources GPU. Le notebook [02-5](02-Advanced/02-5-Bonsai-Image-Ternary.ipynb) pousse l'optimisation à l'extrême avec Bonsai-Image (FLUX.2 Klein 4B en quantization ternaire 1.58-bit), qui ne consomme que ~6.8 GiB de VRAM à 1024x1024.
+Un visuel éducatif de qualité demande des outils plus précis : édition d'images existantes (Qwen), génération haute qualité (FLUX), ou modèles légers et rapides (Z-Image/Lumina). Ce niveau explore les modèles de pointe et leurs compromis entre qualité, vitesse et ressources GPU. Le notebook [02-5](02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb) pousse l'optimisation à l'extrême avec Bonsai-Image (FLUX.2 Klein 4B en quantization ternaire 1.58-bit), qui ne consomme que ~6.8 GiB de VRAM à 1024x1024.
 
-Le porte-drapeau de ce niveau pour la **qualité** est FLUX.1 ([02-2](02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb)) : un rendu photo-réaliste fidèle au prompt détaillé, là où gpt-image-1 tend à lisser les textures complexes.
+Le porte-drapeau de ce niveau pour la **qualité** est FLUX.1 ([02-2](02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb)) : un rendu photo-réaliste fidèle au prompt détaillé, là où gpt-image-1 tend à lisser les textures complexes.
 
 <p align="center">
-  <a href="02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb"><img src="assets/readme/flux1-advanced.webp" width="360" alt="Jardin japonais zen au coucher de soleil (cerisier en fleurs, maison traditionnelle, gravier ratissé, rochers moussus) généré par FLUX.1-schnell en 4 steps via ComfyUI."></a><br>
-  <em>Sortie du notebook <a href="02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb">02-2</a> : jardin zen rendu par FLUX.1-schnell — fidélité de texture et suivi de prompt avancé.</em>
+  <a href="02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb"><img src="assets/readme/flux1-advanced.webp" width="360" alt="Jardin japonais zen au coucher de soleil (cerisier en fleurs, maison traditionnelle, gravier ratissé, rochers moussus) généré par FLUX.1-schnell en 4 steps via ComfyUI."></a><br>
+  <em>Sortie du notebook <a href="02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb">02-2</a> : jardin zen rendu par FLUX.1-schnell — fidélité de texture et suivi de prompt avancé.</em>
 </p>
 
 | Notebook | Contenu | Service |
 |----------|---------|---------|
-| [01-5b-Edition-Image-Prompt-Iterations](01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI |
-| [02-2-Generation-Image-Haute-Qualite](02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb) | Génération FLUX | ComfyUI |
+| [Image-01-5b-Edition-Image-Prompt-Iterations-Python](01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI |
+| [Image-02-2-Generation-Image-Haute-Qualite-Python](02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | Génération FLUX | ComfyUI |
 | [02-3-Generation-Image-MMDiT](02-Advanced/02-3-Generation-Image-MMDiT.ipynb) | SD 3.5 | ComfyUI |
-| [02-4-Z-Image-Lumina2](02-Advanced/02-4-Z-Image-Lumina2.ipynb) | Z-Image/Lumina | ComfyUI |
-| [02-5-Bonsai-Image-Ternary](02-Advanced/02-5-Bonsai-Image-Ternary.ipynb) | Bonsai-Image 4B, quantization ternaire 1.58-bit | ComfyUI |
-| [02-6-Few-Step-Generative-Models-IMM-TVM](02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés |
+| [Image-02-4-Z-Image-Lumina2-Python](02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb) | Z-Image/Lumina | ComfyUI |
+| [Image-02-5-Bonsai-Image-Ternary-Python](02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb) | Bonsai-Image 4B, quantization ternaire 1.58-bit | ComfyUI |
+| [Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python](02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés |
 
 [README 02-Advanced](02-Advanced/README.md)
 
-À l'opposé de FLUX.1 côté **légèreté**, Z-Image/Lumina2 ([02-4](02-Advanced/02-4-Z-Image-Lumina2.ipynb)) vise une génération rapide pour le prototypage — un compromis qualité/débit utile pour itérer sur un prompt avant de lancer un rendu lourd :
+À l'opposé de FLUX.1 côté **légèreté**, Z-Image/Lumina2 ([02-4](02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb)) vise une génération rapide pour le prototypage — un compromis qualité/débit utile pour itérer sur un prompt avant de lancer un rendu lourd :
 
 <p align="center">
-  <a href="02-Advanced/02-4-Z-Image-Lumina2.ipynb"><img src="assets/readme/lumina2-zimage.webp" width="320" alt="Samouraï robot dans une ville cyberpunk japonaise sous la pluie (armure mécanique à casque cornu, néons roses et magenta, enseignes verticales en kanji, reflets sur sol mouillé) — génération Z-Image Lumina2."></a><br>
-  <em>Sortie du notebook <a href="02-Advanced/02-4-Z-Image-Lumina2.ipynb">02-4</a> : samouraï robot cyberpunk généré par Z-Image Lumina2 (Lumina Diffusers) — rendu authentique illustrant le prototypage rapide.</em>
+  <a href="02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb"><img src="assets/readme/lumina2-zimage.webp" width="320" alt="Samouraï robot dans une ville cyberpunk japonaise sous la pluie (armure mécanique à casque cornu, néons roses et magenta, enseignes verticales en kanji, reflets sur sol mouillé) — génération Z-Image Lumina2."></a><br>
+  <em>Sortie du notebook <a href="02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb">02-4</a> : samouraï robot cyberpunk généré par Z-Image Lumina2 (Lumina Diffusers) — rendu authentique illustrant le prototypage rapide.</em>
 </p>
 
 ### 03-Orchestration - Multi-modèles
 
-En production, un seul modèle ne suffit pas toujours. Ce niveau compare les modèles entre eux pour choisir le bon selon le contexte, orchestre des pipelines de traitement (génération puis édition puis upscaling), et optimise les performances pour le déploiement. L'orchestration se matérialise par un **workflow ComfyUI** : un graphe de nœuds (Sampler, VAE, upscaler) que l'on enchaîne et exporte en JSON pour le rendre reproductible — reproductible jusqu'à voyager *dans l'image elle-même* : chaque PNG sauvegardé par ComfyUI embarque son propre workflow dans les métadonnées, et [03-4](03-Orchestration/03-4-VLM-Character-Design-Workflow.ipynb) montre qu'on peut extraire ce graphe par simple parsing binaire puis le rejouer, y compris sa boucle la plus intéressante : un VLM *dans le graphe* qui examine une image de référence et rédige lui-même le prompt de character design avant la diffusion Krea 2. Le panneau ci-dessous illustre le concept de **multi-variations** appliqué à SD35 : trois exécutions du même prompt « chalet en bois dans une forêt de conifères sous la neige » avec des prompts de style distincts (`photorealistic` / `watercolor` / `anime`) produisent trois rendus différenciés tout en préservant le sujet — c'est exactement le scénario qu'un workflow ComfyUI orchestre de façon reproductible :
+En production, un seul modèle ne suffit pas toujours. Ce niveau compare les modèles entre eux pour choisir le bon selon le contexte, orchestre des pipelines de traitement (génération puis édition puis upscaling), et optimise les performances pour le déploiement. L'orchestration se matérialise par un **workflow ComfyUI** : un graphe de nœuds (Sampler, VAE, upscaler) que l'on enchaîne et exporte en JSON pour le rendre reproductible — reproductible jusqu'à voyager *dans l'image elle-même* : chaque PNG sauvegardé par ComfyUI embarque son propre workflow dans les métadonnées, et [03-4](03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) montre qu'on peut extraire ce graphe par simple parsing binaire puis le rejouer, y compris sa boucle la plus intéressante : un VLM *dans le graphe* qui examine une image de référence et rédige lui-même le prompt de character design avant la diffusion Krea 2. Le panneau ci-dessous illustre le concept de **multi-variations** appliqué à SD35 : trois exécutions du même prompt « chalet en bois dans une forêt de conifères sous la neige » avec des prompts de style distincts (`photorealistic` / `watercolor` / `anime`) produisent trois rendus différenciés tout en préservant le sujet — c'est exactement le scénario qu'un workflow ComfyUI orchestre de façon reproductible :
 
 <p align="center">
-  <a href="03-Orchestration/03-2-Workflow-Orchestration.ipynb"><img src="assets/readme/workflow-orchestration.png" width="420" alt="Multi-Variations SD35 — rendu réel : trois variations de style sur le même sujet (chalet en bois sous la neige), labels sd35 photorealistic / watercolor / anime, orchestration reproductible d'un même prompt avec variations de style."></a><br>
-  <em>Sortie du notebook <a href="03-Orchestration/03-2-Workflow-Orchestration.ipynb">03-2</a> : trois variations de style SD35 sur le même sujet (chalet enneigé), obtenues par orchestration ComfyUI du même prompt avec prompts de style distincts — la différenciation visuelle valide l'apport de l'orchestration multi-modèles (figure régénérée post-#7003 sur stack ComfyUI-Qwen Phase 29).</em>
+  <a href="03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb"><img src="assets/readme/workflow-orchestration.png" width="420" alt="Multi-Variations SD35 — rendu réel : trois variations de style sur le même sujet (chalet en bois sous la neige), labels sd35 photorealistic / watercolor / anime, orchestration reproductible d'un même prompt avec variations de style."></a><br>
+  <em>Sortie du notebook <a href="03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb">03-2</a> : trois variations de style SD35 sur le même sujet (chalet enneigé), obtenues par orchestration ComfyUI du même prompt avec prompts de style distincts — la différenciation visuelle valide l'apport de l'orchestration multi-modèles (figure régénérée post-#7003 sur stack ComfyUI-Qwen Phase 29).</em>
 </p>
 
 | Notebook | Contenu |
 |----------|---------|
-| [03-1-Multi-Model-Comparison](03-Orchestration/03-1-Multi-Model-Comparison.ipynb) | Comparaison multi-modèles |
-| [03-2-Workflow-Orchestration](03-Orchestration/03-2-Workflow-Orchestration.ipynb) | Orchestration de workflows |
+| [Image-03-1-Multi-Model-Comparison-Python](03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) | Comparaison multi-modèles |
+| [Image-03-2-Workflow-Orchestration-Python](03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | Orchestration de workflows |
 | [03-3-Performance-Optimization](03-Orchestration/03-3-Performance-Optimization.ipynb) | Optimisation performance |
-| [03-4-VLM-Character-Design-Workflow](03-Orchestration/03-4-VLM-Character-Design-Workflow.ipynb) | Boucle VLM in-graph (workflow embarqué dans un PNG) |
+| [Image-03-4-VLM-Character-Design-Workflow-Python](03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | Boucle VLM in-graph (workflow embarqué dans un PNG) |
 
 [README 03-Orchestration](03-Orchestration/README.md)
 
@@ -126,23 +126,23 @@ Ce niveau met en œuvre les workflows complets : génération automatisée de co
 
 | Notebook | Contenu |
 |----------|---------|
-| [04-1-Educational-Content-Generation](04-Applications/04-1-Educational-Content-Generation.ipynb) | Contenu éducatif |
-| [04-2-Creative-Workflows](04-Applications/04-2-Creative-Workflows.ipynb) | Workflows créatifs |
-| [04-3-Production-Integration](04-Applications/04-3-Production-Integration.ipynb) | Intégration production |
-| [04-4-Cross-Stitch-Pattern-Maker-Legacy](04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb) | Point de croix (legacy) |
+| [Image-04-1-Educational-Content-Generation-Python](04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb) | Contenu éducatif |
+| [Image-04-2-Creative-Workflows-Python](04-Applications/Image-04-2-Creative-Workflows-Python.ipynb) | Workflows créatifs |
+| [Image-04-3-Production-Integration-Python](04-Applications/Image-04-3-Production-Integration-Python.ipynb) | Intégration production |
+| [Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python](04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) | Point de croix (legacy) |
 
 [README 04-Applications](04-Applications/README.md)
 
 ### 05-History - Racines pré-Stable-Diffusion
 
-Notebooks rétrospectifs : les outils d'avant Stable Diffusion (2021-2022) qui ont établi les paradigmes encore à l'œuvre aujourd'hui — CLIP comme fonction de perte sémantique, guidance par classifieur. [05-3](05-History/05-3-CLIPasso-Semantic-Sketching.ipynb) exécute le code officiel de CLIPasso (SIGGRAPH 2022) : une image devient une esquisse de 4 à 32 traits, reconnaissable même à 4 — parce que l'optimisation est guidée par CLIP, pas par un signal bas-niveau.
+Notebooks rétrospectifs : les outils d'avant Stable Diffusion (2021-2022) qui ont établi les paradigmes encore à l'œuvre aujourd'hui — CLIP comme fonction de perte sémantique, guidance par classifieur. [05-3](05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) exécute le code officiel de CLIPasso (SIGGRAPH 2022) : une image devient une esquisse de 4 à 32 traits, reconnaissable même à 4 — parce que l'optimisation est guidée par CLIP, pas par un signal bas-niveau.
 
 | Notebook | Contenu | Publication |
 |----------|---------|-------------|
-| [05-0-Generateurs-Symboliques](05-History/05-0-Generateurs-Symboliques.ipynb) | Génération par règles symboliques | Voir le README de la série |
-| [05-1-GANs-Portraits-Moment-NFT](05-History/05-1-GANs-Portraits-Moment-NFT.ipynb) | Portraits générés par GAN et mesures de copie | Goodfellow et al., 2014 |
-| [05-2-DiscoDiffusion-CLIP-Guided-Diffusion](05-History/05-2-DiscoDiffusion-CLIP-Guided-Diffusion.ipynb) | Diffusion guidée par CLIP avant Stable Diffusion | Crowson, 2021 |
-| [05-3-CLIPasso-Semantic-Sketching](05-History/05-3-CLIPasso-Semantic-Sketching.ipynb) | Sketching sémantique, abstraction par nombre de traits | Vinker et al., SIGGRAPH 2022 |
+| [Image-05-0-Generateurs-Symboliques-Python](05-History/Image-05-0-Generateurs-Symboliques-Python.ipynb) | Génération par règles symboliques | Voir le README de la série |
+| [Image-05-1-GANs-Portraits-Moment-NFT-Python](05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb) | Portraits générés par GAN et mesures de copie | Goodfellow et al., 2014 |
+| [Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python](05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb) | Diffusion guidée par CLIP avant Stable Diffusion | Crowson, 2021 |
+| [Image-05-3-CLIPasso-Semantic-Sketching-Python](05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb) | Sketching sémantique, abstraction par nombre de traits | Vinker et al., SIGGRAPH 2022 |
 
 [README 05-History](05-History/README.md)
 
@@ -221,13 +221,13 @@ Accès : http://localhost:8188
 
 Le fil rouge de cette série est la création d'un système de visuels pédagogiques. Voici comment les niveaux s'articulent :
 
-1. **01-Foundation** (génération de base) : [01-1](01-Foundation/01-1-Generation-Image-Texte-API.ipynb) et [01-2](01-Foundation/01-2-Generation-Image-API.ipynb) couvrent la génération via API cloud. [01-4](01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb) et [01-5](01-Foundation/01-5-Edition-Image-Prompt.ipynb) introduisent les modèles locaux. À la fin, vous savez générer une image à partir d'un texte.
+1. **01-Foundation** (génération de base) : [01-1](01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb) et [01-2](01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb) couvrent la génération via API cloud. [01-4](01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb) et [01-5](01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) introduisent les modèles locaux. À la fin, vous savez générer une image à partir d'un texte.
 
-2. **02-Advanced** (édition et qualité) : [01-5b](01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb) permet d'éditer une image existante pour corriger ou enrichir un visuel. [02-4](02-Advanced/02-4-Z-Image-Lumina2.ipynb) offre une génération rapide pour le prototypage. [02-2](02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb) pousse la qualité plus loin. [02-5](02-Advanced/02-5-Bonsai-Image-Ternary.ipynb) montre la quantization extrême (ternaire 1.58-bit) pour faire tenir un modèle 4B dans ~7 GB de VRAM. [02-6](02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb) prend l'autre côté de la contrainte : non plus réduire la précision, mais le nombre d'évaluations du réseau — il **mesure** le compromis qualité / latence d'IMM et TVM sur la machine, avec le code et les poids officiels.
+2. **02-Advanced** (édition et qualité) : [01-5b](01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) permet d'éditer une image existante pour corriger ou enrichir un visuel. [02-4](02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb) offre une génération rapide pour le prototypage. [02-2](02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) pousse la qualité plus loin. [02-5](02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb) montre la quantization extrême (ternaire 1.58-bit) pour faire tenir un modèle 4B dans ~7 GB de VRAM. [02-6](02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) prend l'autre côté de la contrainte : non plus réduire la précision, mais le nombre d'évaluations du réseau — il **mesure** le compromis qualité / latence d'IMM et TVM sur la machine, avec le code et les poids officiels.
 
-3. **03-Orchestration** (comparaison et pipelines) : [03-1](03-Orchestration/03-1-Multi-Model-Comparison.ipynb) compare les modèles pour choisir le meilleur rapport qualité/coût. [03-2](03-Orchestration/03-2-Workflow-Orchestration.ipynb) assemble un pipeline de génération complet.
+3. **03-Orchestration** (comparaison et pipelines) : [03-1](03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) compare les modèles pour choisir le meilleur rapport qualité/coût. [03-2](03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) assemble un pipeline de génération complet.
 
-4. **04-Applications** (production) : [04-1](04-Applications/04-1-Educational-Content-Generation.ipynb) applique le pipeline au contenu éducatif. Les notebooks [examples/](examples/) montrent des cas d'usage par domaine (histoire, sciences, littérature).
+4. **04-Applications** (production) : [04-1](04-Applications/Image-04-1-Educational-Content-Generation-Python.ipynb) applique le pipeline au contenu éducatif. Les notebooks [examples/](examples/) montrent des cas d'usage par domaine (histoire, sciences, littérature).
 
 Le schéma ci-dessous résume comment les niveaux s'articulent pour construire un générateur de visuels pédagogiques : du prompt cloud one-shot (niveau 1) au workflow ComfyUI multi-modèles orienté production (niveau 4), en passant par l'édition fine (niveau 2) et l'orchestration (niveau 3).
 
@@ -262,11 +262,11 @@ flowchart TD
 
 ### gpt-image-1 : qualité et suivi du prompt
 
-gpt-image-1 (notebook [01-1](01-Foundation/01-1-Generation-Image-Texte-API.ipynb)) offre une bonne qualité par défaut mais peut simplifier les détails complexes. Mitigation :
+gpt-image-1 (notebook [01-1](01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb)) offre une bonne qualité par défaut mais peut simplifier les détails complexes. Mitigation :
 
 - Structurer le prompt : `style [photographiste/illustration/3D render], sujet [précis], contexte [arrière-plan], éclairage [type]`.
 - Utiliser `size="1536x1024"` pour les compositions larges (gpt-image-1 accepte `1024x1024` / `1024x1536` / `1536x1024` / `auto`), `1024x1024` pour les portraits.
-- GPT-5 Image (notebook [01-2](01-Foundation/01-2-Generation-Image-API.ipynb)) offre un meilleur suivi des instructions détaillées que gpt-image-1.
+- GPT-5 Image (notebook [01-2](01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb)) offre un meilleur suivi des instructions détaillées que gpt-image-1.
 - Pour un contrôle total, passer en ComfyUI local (niveau 02+).
 
 ### ComfyUI retourne une erreur 401 ou 502
@@ -289,7 +289,7 @@ Les notebooks ont une graceful degradation : sans token, ils basculent vers les 
 
 ### Qwen Image Edit ne modifie pas l'image correctement
 
-Le modèle Qwen Image Edit (notebooks [01-5](01-Foundation/01-5-Edition-Image-Prompt.ipynb) et [01-5b](01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb)) est sensible au format du prompt d'édition. Points critiques :
+Le modèle Qwen Image Edit (notebooks [01-5](01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) et [01-5b](01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb)) est sensible au format du prompt d'édition. Points critiques :
 
 - L'image source doit être en PNG ou JPEG, résolution <= 1024x1024 pour des résultats optimaux.
 - Le prompt d'édition doit être spécifique : "remplacer le texte 'X' par 'Y'" plutôt que "changer le texte".
@@ -332,7 +332,7 @@ Un workflow ComfyUI est un graphe JSON de nœuds connectés. Pour le rendre repr
 1. Exporter le workflow depuis l'interface ComfyUI (bouton "Save").
 2. Utiliser la même seed (`noise_seed` dans le nœud KSampler) pour reproduire exactement la même image.
 3. Verrouiller les versions de modèles (checkpoint, VAE, CLIP) — un modèle mis à jour peut changer les résultats.
-4. Le notebook [03-2](03-Orchestration/03-2-Workflow-Orchestration.ipynb) montre comment charger un workflow JSON et l'exécuter programmatiquement via l'API ComfyUI.
+4. Le notebook [03-2](03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) montre comment charger un workflow JSON et l'exécuter programmatiquement via l'API ComfyUI.
 
 ## Licence
 

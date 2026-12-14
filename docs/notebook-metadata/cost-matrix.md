@@ -254,13 +254,13 @@ Le catalogue anti-drift expose `cost` via l'inférence du frontmatter. Schéma c
 
 ```json
 {
-  "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+  "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
   "cost": {
     "api_usd_est": 0.40,
     "gpu_required": false,
     "vram_tier": "LITE",
     "external_account": "openai",
-    "free_alternative": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb",
+    "free_alternative": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb",
     "reproducibility": "MED"
   }
 }
@@ -300,7 +300,7 @@ Implémentation : `scripts/audit/check_cost_metadata.py`, litmus 4.
 ### GenAI/Image (GPU + API $)
 
 ```yaml
-# 01-1-Generation-Image-Texte-API.ipynb (GenAI/Image/01-Foundation)
+# Image-01-1-Generation-Image-Texte-API-Python.ipynb (GenAI/Image/01-Foundation)
 cost:
   api_usd_est: 0.40            # 4 images × $0.040/image DALL-E 3 standard 1024×1024
   api_provider: openai
@@ -309,15 +309,15 @@ cost:
   gpu_required: false
   network: true                # HTTPS OpenAI obligatoire
   external_account: openai     # OPENAI_API_KEY obligatoire
-  free_alternative: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb
   reproducibility: MED         # Pas de seed déterministe côté OpenAI
   metadata_written: 2026-07-23T01:30Z
   validator: papermill         # Exécuté via Papermill local + OpenAI API
 ```
 
 ```yaml
-# 01-5-Edition-Image-Prompt.ipynb (GenAI/Image/01-Foundation)
+# Image-01-5-Edition-Image-Prompt-Python.ipynb (GenAI/Image/01-Foundation)
 cost:
   api_usd_est: 0.0             # Modèle self-hosted po-2023 (pas de coût API direct)
   api_provider: local
@@ -328,8 +328,8 @@ cost:
   vram_tier: MID
   network: true                # Téléchargement modèle HuggingFace au premier run
   external_account: hf         # HF_TOKEN pour download gated
-  free_alternative: GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
   reproducibility: HIGH        # torch.manual_seed(42) + déterminisme sampler
   metadata_written: 2026-07-23T01:30Z
   validator: sk_visual         # sk-agent vision check sur figures rendues
@@ -506,7 +506,7 @@ litmus correspondant dans `check_cost_metadata.py` signale tout quantbook
 ### GenAI/Image GPU lourd (référence HIGH tier)
 
 ```yaml
-# 01-5b-Edition-Image-Prompt-Iterations.ipynb (GenAI/Image/02-Advanced)
+# Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb (GenAI/Image/02-Advanced)
 cost:
   api_usd_est: 0.0
   api_provider: local
@@ -517,8 +517,8 @@ cost:
   vram_tier: HIGH
   network: true
   external_account: hf
-  free_alternative: GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb
-  reduced_pedagogical: GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb
+  free_alternative: GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb
+  reduced_pedagogical: GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
   reproducibility: HIGH
   metadata_written: 2026-07-23T01:30Z
   validator: sk_visual

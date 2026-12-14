@@ -77,7 +77,7 @@ jupyter notebook
 ```
 
 Naviguez vers:  
-`MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb`
+`MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb`
 
 ### 2. Exécuter Séquentiellement
 
@@ -271,7 +271,7 @@ pip install Pillow
 
 ### Notebooks Associés
 
-- **`01-4-Generation-Image-Locale-Forge.ipynb`**: Génération images Stable Diffusion (comparaison API)
+- **`Image-01-4-Generation-Image-Locale-Forge-Python.ipynb`**: Génération images Stable Diffusion (comparaison API)
 - **`Image/01-Foundation/`**: Série complète notebooks GenAI images
 
 ---

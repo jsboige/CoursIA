@@ -48,7 +48,7 @@ from io import BytesIO
 from typing import Any, Dict
 
 # Dimensions et graine reprises telles quelles du carnet
-# `GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb` (cellule 32
+# `GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb` (cellule 32
 # pour le bruit, cellule 38 pour les comparaisons de formats).
 IMAGE_SIZE = (800, 600)
 NOISE_SEED = 20260906

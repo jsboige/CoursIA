@@ -33,10 +33,10 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
-        "GenAI/Image/01-Foundation/01-2-Generation-Image-API.ipynb",
-        "GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
-        "GenAI/Image/01-Foundation/01-5c-Edition-Image-Prompt-Workflows.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
+        "GenAI/Image/01-Foundation/Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb",
         "GenAI/Audio/01-Foundation/Audio-01-1-OpenAI-TTS-Intro-Python.ipynb",
         "GenAI/Audio/01-Foundation/Audio-01-2-OpenAI-Whisper-STT-Python.ipynb",
         "GenAI/Audio/01-Foundation/Audio-01-4-Whisper-Local-Python.ipynb",
@@ -52,8 +52,8 @@
         "generation-multimodale"
       ],
       "notebooks": [
-        "GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb",
-        "GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+        "GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb",
+        "GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
         "GenAI/Audio/03-Orchestration/Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb",
         "GenAI/Audio/03-Orchestration/Audio-03-2-Audio-Pipeline-Orchestration-Python.ipynb",
         "GenAI/Video/03-Orchestration/03-1-Multi-Model-Video-Comparison.ipynb",
@@ -166,8 +166,8 @@
       "description": "Detour generation avancee : FLUX et Z-Image en image, clonage de voix et generation musicale en audio, LTX et SVD en video. Pour l'apprenant qui veut peser les modeles de pointe par lui-meme avant de choisir ceux de son application.",
       "branch": "generation-multimodale",
       "notebooks": [
-        "GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
-        "GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
+        "GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
+        "GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb",
         "GenAI/Audio/02-Advanced/Audio-02-02-XTTS-Voice-Cloning-Python.ipynb",
         "GenAI/Audio/02-Advanced/Audio-02-09-Text-to-Song-Multilingue-Python.ipynb",
         "GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb",

@@ -6,7 +6,7 @@
   "total_bytes": 44183540,
   "figures": [
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-1-Generation-Image-Texte-API.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb",
       "cell_index": 14,
       "output_index": 3,
       "width": 746,
@@ -15,7 +15,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 10,
       "output_index": 2,
       "width": 761,
@@ -24,7 +24,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 12,
       "output_index": 2,
       "width": 766,
@@ -33,7 +33,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 14,
       "output_index": 4,
       "width": 1736,
@@ -42,7 +42,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 18,
       "output_index": 1,
       "width": 568,
@@ -51,7 +51,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 18,
       "output_index": 5,
       "width": 1446,
@@ -60,7 +60,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 18,
       "output_index": 10,
       "width": 1446,
@@ -69,7 +69,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 22,
       "output_index": 2,
       "width": 481,
@@ -78,7 +78,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-4-Generation-Image-Locale-Forge.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb",
       "cell_index": 25,
       "output_index": 2,
       "width": 746,
@@ -87,7 +87,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb",
       "cell_index": 10,
       "output_index": 2,
       "width": 370,
@@ -96,7 +96,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5-Edition-Image-Prompt.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb",
       "cell_index": 18,
       "output_index": 3,
       "width": 1041,
@@ -105,7 +105,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
       "cell_index": 10,
       "output_index": 2,
       "width": 1148,
@@ -114,7 +114,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
       "cell_index": 14,
       "output_index": 5,
       "width": 1990,
@@ -123,7 +123,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
       "cell_index": 17,
       "output_index": 1,
       "width": 1489,
@@ -132,7 +132,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
       "cell_index": 24,
       "output_index": 5,
       "width": 1152,
@@ -141,7 +141,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/01-5b-Edition-Image-Prompt-Iterations.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
       "cell_index": 27,
       "output_index": 5,
       "width": 1589,
@@ -150,7 +150,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 9,
       "output_index": 9,
       "width": 966,
@@ -159,7 +159,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 13,
       "output_index": 9,
       "width": 1589,
@@ -168,7 +168,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 15,
       "output_index": 9,
       "width": 1197,
@@ -177,7 +177,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 17,
       "output_index": 9,
       "width": 1151,
@@ -186,7 +186,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 21,
       "output_index": 9,
       "width": 1349,
@@ -195,7 +195,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-2-Generation-Image-Haute-Qualite.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb",
       "cell_index": 23,
       "output_index": 9,
       "width": 1151,
@@ -204,7 +204,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-4-Z-Image-Lumina2.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb",
       "cell_index": 11,
       "output_index": 3,
       "width": 970,
@@ -213,7 +213,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb",
       "cell_index": 6,
       "output_index": 0,
       "width": 885,
@@ -222,7 +222,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb",
       "cell_index": 10,
       "output_index": 0,
       "width": 795,
@@ -231,7 +231,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-1-Multi-Model-Comparison.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb",
       "cell_index": 8,
       "output_index": 2,
       "width": 1182,
@@ -240,7 +240,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
       "cell_index": 11,
       "output_index": 5,
       "width": 1444,
@@ -249,7 +249,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
       "cell_index": 13,
       "output_index": 2,
       "width": 1404,
@@ -258,7 +258,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
       "cell_index": 17,
       "output_index": 7,
       "width": 694,
@@ -267,7 +267,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/03-2-Workflow-Orchestration.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb",
       "cell_index": 21,
       "output_index": 2,
       "width": 1143,
@@ -276,7 +276,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-2-Creative-Workflows.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-2-Creative-Workflows-Python.ipynb",
       "cell_index": 15,
       "output_index": 3,
       "width": 1024,
@@ -285,7 +285,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb",
       "cell_index": 12,
       "output_index": 0,
       "width": 32,
@@ -294,7 +294,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb",
       "cell_index": 17,
       "output_index": 1,
       "width": 32,
@@ -303,7 +303,7 @@
       "over_weight": false
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb",
       "cell_index": 8,
       "output_index": 3,
       "width": 1260,
@@ -312,7 +312,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb",
       "cell_index": 12,
       "output_index": 3,
       "width": 1260,
@@ -321,7 +321,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb",
       "cell_index": 14,
       "output_index": 3,
       "width": 1260,
@@ -330,7 +330,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/history-geography.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb",
       "cell_index": 18,
       "output_index": 3,
       "width": 1259,
@@ -339,7 +339,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/literature-visual.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb",
       "cell_index": 8,
       "output_index": 2,
       "width": 891,
@@ -348,7 +348,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/literature-visual.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb",
       "cell_index": 10,
       "output_index": 3,
       "width": 891,
@@ -357,7 +357,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/literature-visual.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb",
       "cell_index": 14,
       "output_index": 3,
       "width": 891,
@@ -366,7 +366,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/literature-visual.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb",
       "cell_index": 18,
       "output_index": 3,
       "width": 891,
@@ -375,7 +375,7 @@
       "over_weight": true
     },
     {
-      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/science-diagrams.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb",
       "cell_index": 12,
       "output_index": 3,
       "width": 1260,

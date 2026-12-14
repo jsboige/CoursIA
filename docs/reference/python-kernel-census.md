@@ -33,7 +33,7 @@ Le prédicat A ne compte que les carnets dont le `kernelspec` est le kernel **g�
 Python est hors canon**.
 
 Mesure au 2026-12-13 : **50 carnets n'apparaissent pas** dans le compte A — 49 à `kernelspec`
-nommé, plus 1 à `kernelspec` **absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`,
+nommé, plus 1 à `kernelspec` **absent** (`GenAI/Image/02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb`,
 3.10.22). Parmi eux, **49 sont hors canon par leur version runtime déclarée** ; le 50ᵉ
 (`GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb`, kernel `coursia-ml-training`) n'a
 **pas** de version déclarée : il est **inconnu**, pas « hors canon » (§ 1.2).
@@ -162,7 +162,7 @@ dans le dossier du 28/11).
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb` | 3.10.18 | API externe | modèle `gpt-5-mini` par clé |
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_en.ipynb` | 3.10.18 | API externe | idem |
 | `GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | 3.10.20 | GPU | `torch` cuda |
-| `GenAI/Image/02-Advanced/02-5-Bonsai-Image-Ternary.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
+| `GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
 | `GenAI/Image/examples/science-diagrams.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |
 | `GenAI/SemanticKernel/08-SemanticKernel-MCP.ipynb` | 3.12.3 | sans barrière | client MCP, sans appel LLM dans le code |

@@ -13,7 +13,7 @@ Le dépôt propose plusieurs vitesses de lecture : [choisir sa vitesse de lectur
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|-------------------|--------|------------------|
 | 1 | [04-1-Educational-Video-Generation](04-1-Educational-Video-Generation.ipynb) | Générer automatiquement une vidéo pédagogique à partir d'un script : slides Pillow, transitions, overlays, chapitres. | Applications | [Éducation](#education-et-creation) |
-| 2 | [04-2-Creative-Workflows](04-2-Creative-Video-Workflows.ipynb) | Composer des workflows créatifs moviepy : transfert de style, clip sync sur beats, stop-motion, color grading, collages. | Applications | [Éducation](#education-et-creation) |
+| 2 | [Image-04-2-Creative-Workflows-Python](04-2-Creative-Video-Workflows.ipynb) | Composer des workflows créatifs moviepy : transfert de style, clip sync sur beats, stop-motion, color grading, collages. | Applications | [Éducation](#education-et-creation) |
 | 3 | [04-3-Sora-API-Cloud-Video](04-3-Sora-API-Cloud-Video.ipynb) | Générer une vidéo via l'API Sora d'OpenAI (text→video, image→video, édition), en simulation disciplinée. | Applications | [Cloud](#cloud) |
 | 4 | [04-4-Production-Video-Pipeline](04-4-Production-Video-Pipeline.ipynb) | Assembler un pipeline de production bout-en-bout : script LLM, images, animation, narration TTS, sous-titres. | Applications | [Cloud](#cloud) |
 | 5 | [04-5-Video-Cloud-API](04-5-Video-Cloud-API.ipynb) | Invoquer le service cloud Hailuo (MiniMax H3) : vidéo HD/2K + audio stéréo natif, key-gated et idempotent. | Applications | [04-5b](#04-5b--minimax-video-01-v1) |

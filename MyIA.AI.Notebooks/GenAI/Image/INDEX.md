@@ -93,9 +93,9 @@ print(f"✅ Image générée: {response.data[0].url}")
 ### Notebooks Recommandés pour Démarrer
 
 1. **GenAIEnv-00-1-Environment-Setup-Python** : Configuration complète
-2. **01-1-Generation-Image-Texte-API** : Premier modèle génération
-3. **01-2-Generation-Image-API** : Analyse multimodale
-4. **04-1-Educational-Content-Generation** : Application pratique
+2. **Image-01-1-Generation-Image-Texte-API-Python** : Premier modèle génération
+3. **Image-01-2-Generation-Image-API-Python** : Analyse multimodale
+4. **Image-04-1-Educational-Content-Generation-Python** : Application pratique
 
 ---
 
@@ -117,33 +117,33 @@ MyIA.AI.Notebooks/GenAI/
 └── Image/                            # 🖼️ Écosystème Images — racine de ce document
     │
     ├── 01-Foundation/                # 🟢 Fondamentaux
-    │   ├── 01-1-Generation-Image-Texte-API.ipynb
-    │   ├── 01-2-Generation-Image-API.ipynb
-    │   ├── 01-3-Basic-Image-Operations.ipynb
-    │   ├── 01-4-Generation-Image-Locale-Forge.ipynb
-    │   ├── 01-5-Edition-Image-Prompt.ipynb
-    │   ├── 01-5b-Edition-Image-Prompt-Iterations.ipynb
-    │   └── 01-5c-Edition-Image-Prompt-Workflows.ipynb
+    │   ├── Image-01-1-Generation-Image-Texte-API-Python.ipynb
+    │   ├── Image-01-2-Generation-Image-API-Python.ipynb
+    │   ├── Image-01-3-Basic-Image-Operations-Python.ipynb
+    │   ├── Image-01-4-Generation-Image-Locale-Forge-Python.ipynb
+    │   ├── Image-01-5-Edition-Image-Prompt-Python.ipynb
+    │   ├── Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb
+    │   └── Image-01-5c-Edition-Image-Prompt-Workflows-Python.ipynb
     │
     ├── 02-Advanced/                  # 🟠 Avancé (Docker)
-    │   ├── 02-2-Generation-Image-Haute-Qualite.ipynb
+    │   ├── Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb
     │   ├── 02-3-Generation-Image-MMDiT.ipynb
-    │   ├── 02-4-Z-Image-Lumina2.ipynb
-    │   ├── 02-5-Bonsai-Image-Ternary.ipynb
-    │   └── 02-6-Few-Step-Generative-Models-IMM-TVM.ipynb
+    │   ├── Image-02-4-Z-Image-Lumina2-Python.ipynb
+    │   ├── Image-02-5-Bonsai-Image-Ternary-Python.ipynb
+    │   └── Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb
     │
     ├── 03-Orchestration/             # 🔴 Orchestration (Docker)
-    │   ├── 03-1-Multi-Model-Comparison.ipynb
-    │   ├── 03-2-Workflow-Orchestration.ipynb
+    │   ├── Image-03-1-Multi-Model-Comparison-Python.ipynb
+    │   ├── Image-03-2-Workflow-Orchestration-Python.ipynb
     │   ├── 03-3-Performance-Optimization.ipynb
-    │   └── 03-4-VLM-Character-Design-Workflow.ipynb
+    │   └── Image-03-4-VLM-Character-Design-Workflow-Python.ipynb
     │
     ├── 04-Applications/              # 🔴 Applications Métier
-    │   ├── 04-1-Educational-Content-Generation.ipynb
-    │   ├── 04-2-Creative-Workflows.ipynb
-    │   ├── 04-3-Production-Integration.ipynb
-    │   ├── 04-4-Cross-Stitch-Pattern-Maker-Legacy.ipynb
-    │   └── 04-5-MiniMax-Cloud-Image.ipynb
+    │   ├── Image-04-1-Educational-Content-Generation-Python.ipynb
+    │   ├── Image-04-2-Creative-Workflows-Python.ipynb
+    │   ├── Image-04-3-Production-Integration-Python.ipynb
+    │   ├── Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb
+    │   └── Image-04-5-MiniMax-Cloud-Image-Python.ipynb
     │
     ├── 05-History/                   # Racines pré-Stable-Diffusion
     │   └── README.md                 # Parcours principal et approfondissements
@@ -190,11 +190,11 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 | Notebook | Modèle | Temps | Difficulté | Objectifs Clés |
 |----------|--------|-------|------------|----------------|
-| **01-1-Generation-Image-Texte-API** | DALL-E 3 | 2h | ⭐ | Génération images haute qualité |
-| **01-2-Generation-Image-API** | GPT-5 Vision | 2h | ⭐ | Analyse multimodale avancée |
-| **01-3-Basic-Image-Operations** | PIL/OpenCV | 1h30 | ⭐ | Manipulation images basique |
-| **01-4-Generation-Image-Locale-Forge** | SD XL Turbo (Forge) | — | ⭐ | Génération locale via Stable Diffusion Forge |
-| **01-5-Edition-Image-Prompt** | Qwen-Image-Edit 2.5 | — | ⭐ | Génération et édition via API ComfyUI |
+| **Image-01-1-Generation-Image-Texte-API-Python** | DALL-E 3 | 2h | ⭐ | Génération images haute qualité |
+| **Image-01-2-Generation-Image-API-Python** | GPT-5 Vision | 2h | ⭐ | Analyse multimodale avancée |
+| **Image-01-3-Basic-Image-Operations-Python** | PIL/OpenCV | 1h30 | ⭐ | Manipulation images basique |
+| **Image-01-4-Generation-Image-Locale-Forge-Python** | SD XL Turbo (Forge) | — | ⭐ | Génération locale via Stable Diffusion Forge |
+| **Image-01-5-Edition-Image-Prompt-Python** | Qwen-Image-Edit 2.5 | — | ⭐ | Génération et édition via API ComfyUI |
 
 **Compétences Acquises** :
 - ✅ Prompt engineering images
@@ -208,13 +208,13 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 | Notebook | Modèle | Temps | Difficulté | Prérequis Docker |
 |----------|--------|-------|------------|------------------|
-| **01-5b-Edition-Image-Prompt-Iterations** | Qwen 2.5 | 3h | ⭐⭐ | ✅ Requis |
-| **01-5c-Edition-Image-Prompt-Workflows** | Qwen-Image 2.1 | — | ⭐⭐ | ✅ Requis (instance comfyui-qwen) |
-| **02-2-Generation-Image-Haute-Qualite** | FLUX.1 | 3h | ⭐⭐ | ✅ Requis |
+| **Image-01-5b-Edition-Image-Prompt-Iterations-Python** | Qwen 2.5 | 3h | ⭐⭐ | ✅ Requis |
+| **Image-01-5c-Edition-Image-Prompt-Workflows-Python** | Qwen-Image 2.1 | — | ⭐⭐ | ✅ Requis (instance comfyui-qwen) |
+| **Image-02-2-Generation-Image-Haute-Qualite-Python** | FLUX.1 | 3h | ⭐⭐ | ✅ Requis |
 | **02-3-Generation-Image-MMDiT** | SD 3.5 | 3h | ⭐⭐ | ✅ Requis |
-| **02-4-Z-Image-Lumina2** | Z-Image (Lumina-2) | — | ⭐⭐ | ✅ Requis (ComfyUI) |
-| **02-5-Bonsai-Image-Ternary** | Bonsai-Image (1.58-bit) | — | ⭐⭐ | ✅ Requis (quantization ternaire) |
-| **02-6-Few-Step-Generative-Models-IMM-TVM** | IMM (CIFAR-10), TVM (ImageNet-256) | — | ⭐⭐ | — (exécution locale, poids officiels) |
+| **Image-02-4-Z-Image-Lumina2-Python** | Z-Image (Lumina-2) | — | ⭐⭐ | ✅ Requis (ComfyUI) |
+| **Image-02-5-Bonsai-Image-Ternary-Python** | Bonsai-Image (1.58-bit) | — | ⭐⭐ | ✅ Requis (quantization ternaire) |
+| **Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python** | IMM (CIFAR-10), TVM (ImageNet-256) | — | ⭐⭐ | — (exécution locale, poids officiels) |
 
 **Status** : 🚧 Infrastructure Docker en cours de déploiement (agent parallèle)
 
@@ -230,10 +230,10 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 | Notebook | Focus | Temps | Difficulté | Technologies |
 |----------|-------|-------|------------|--------------|
-| **03-1-Multi-Model-Comparison** | Benchmarking | 2h | ⭐⭐⭐ | Docker, ComfyUI |
-| **03-2-Workflow-Orchestration** | Pipelines | 2h30 | ⭐⭐⭐ | Docker, Async |
+| **Image-03-1-Multi-Model-Comparison-Python** | Benchmarking | 2h | ⭐⭐⭐ | Docker, ComfyUI |
+| **Image-03-2-Workflow-Orchestration-Python** | Pipelines | 2h30 | ⭐⭐⭐ | Docker, Async |
 | **03-3-Performance-Optimization** | Scaling | 2h | ⭐⭐⭐ | Docker, Queue |
-| **03-4-VLM-Character-Design-Workflow** | Character design VLM | 50min | ⭐⭐⭐ | ComfyUI, VLM in-graph |
+| **Image-03-4-VLM-Character-Design-Workflow-Python** | Character design VLM | 50min | ⭐⭐⭐ | ComfyUI, VLM in-graph |
 
 **Status** : 🚧 Infrastructure Docker en cours
 
@@ -249,11 +249,11 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 | Notebook | Application | Temps | Difficulté | Status |
 |----------|-------------|-------|------------|--------|
-| **04-1-Educational-Content-Generation** | Contenu pédagogique | 3h | ⭐⭐⭐ | ✅ Production |
-| **04-2-Creative-Workflows** | Workflows créatifs | 3h | ⭐⭐⭐ | ✅ Production |
-| **04-3-Production-Integration** | Intégration systèmes | 2h30 | ⭐⭐⭐ | ✅ Production |
-| **04-4-Cross-Stitch-Pattern-Maker-Legacy** | Patron de point de croix | — | ⭐⭐⭐ | ✅ Production (legacy) |
-| **04-5-MiniMax-Cloud-Image** | Images par API cloud Hailuo | — | ⭐⭐⭐ | ✅ Production |
+| **Image-04-1-Educational-Content-Generation-Python** | Contenu pédagogique | 3h | ⭐⭐⭐ | ✅ Production |
+| **Image-04-2-Creative-Workflows-Python** | Workflows créatifs | 3h | ⭐⭐⭐ | ✅ Production |
+| **Image-04-3-Production-Integration-Python** | Intégration systèmes | 2h30 | ⭐⭐⭐ | ✅ Production |
+| **Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python** | Patron de point de croix | — | ⭐⭐⭐ | ✅ Production (legacy) |
+| **Image-04-5-MiniMax-Cloud-Image-Python** | Images par API cloud Hailuo | — | ⭐⭐⭐ | ✅ Production |
 
 **Status APIs Externes** : ✅ 100% Opérationnel
 
@@ -282,8 +282,8 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 - Code examples réutilisables
 
 **Notebooks Associés** :
-- `01-1-Generation-Image-Texte-API.ipynb`
-- `04-1-Educational-Content-Generation.ipynb`
+- `Image-01-1-Generation-Image-Texte-API-Python.ipynb`
+- `Image-04-1-Educational-Content-Generation-Python.ipynb`
 
 ---
 
@@ -301,8 +301,8 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 - Performance et cost management
 
 **Notebooks Associés** :
-- `01-2-Generation-Image-API.ipynb`
-- `04-2-Creative-Workflows.ipynb`
+- `Image-01-2-Generation-Image-API-Python.ipynb`
+- `Image-04-2-Creative-Workflows-Python.ipynb`
 
 ---
 
@@ -321,7 +321,7 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 **Notebooks Associés** :
 - `GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb`
-- `04-3-Production-Integration.ipynb`
+- `Image-04-3-Production-Integration-Python.ipynb`
 
 ---
 
@@ -339,8 +339,8 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 - Accessibilité et inclusivité
 
 **Notebooks Associés** :
-- `04-1-Educational-Content-Generation.ipynb`
-- `04-2-Creative-Workflows.ipynb`
+- `Image-04-1-Educational-Content-Generation-Python.ipynb`
+- `Image-04-2-Creative-Workflows-Python.ipynb`
 
 ---
 
@@ -446,13 +446,13 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 1. `GenAIEnv-00-1-Environment-Setup-Python` (30min)
 2. `GenAIEnv-00-3-API-Endpoints-Configuration-Python` (15min)
 3. `GenAIEnv-00-4-Environment-Validation-Python` (10min)
-4. `01-1-Generation-Image-Texte-API` (2h)
+4. `Image-01-1-Generation-Image-Texte-API-Python` (2h)
 5. Tutorial : `dalle3-complete-guide.md` (30min)
 
 **Semaine 3-4 : Analyse Multimodale**
-6. `01-2-Generation-Image-API` (2h)
+6. `Image-01-2-Generation-Image-API-Python` (2h)
 7. Tutorial : `gpt5-image-analysis-guide.md` (35min)
-8. `01-3-Basic-Image-Operations` (1h30)
+8. `Image-01-3-Basic-Image-Operations-Python` (1h30)
 
 **Semaine 5-6 : Premier Projet**
 9. Exemple : `science-diagrams.ipynb` (1h)
@@ -474,12 +474,12 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 **Phase 1 : Approfondissement (10h)**
 1. Tutorial : `openrouter-ecosystem-guide.md` (40min)
 2. Tutorial : `educational-workflows.md` (45min)
-3. `04-1-Educational-Content-Generation` (3h)
+3. `Image-04-1-Educational-Content-Generation-Python` (3h)
 4. Exemples sectoriels (4h)
 
 **Phase 2 : Applications Pratiques (12h)**
-5. `04-2-Creative-Workflows` (3h)
-6. `04-3-Production-Integration` (2h30)
+5. `Image-04-2-Creative-Workflows-Python` (3h)
+6. `Image-04-3-Production-Integration-Python` (2h30)
 7. Projet personnel intermédiaire (6h30)
 
 **Phase 3 : Optimisation (8h)**
@@ -503,14 +503,14 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 
 **Phase 1 : Docker & Advanced Models (15h)**
 1. `GenAIEnv-00-2-Docker-Services-Management-Python` (20min)
-2. `01-5b-Edition-Image-Prompt-Iterations` (3h)
-3. `02-2-Generation-Image-Haute-Qualite` (3h)
+2. `Image-01-5b-Edition-Image-Prompt-Iterations-Python` (3h)
+3. `Image-02-2-Generation-Image-Haute-Qualite-Python` (3h)
 4. `02-3-Generation-Image-MMDiT` (3h)
 5. Infrastructure Docker setup (5h40)
 
 **Phase 2 : Orchestration (12h)**
-6. `03-1-Multi-Model-Comparison` (2h)
-7. `03-2-Workflow-Orchestration` (2h30)
+6. `Image-03-1-Multi-Model-Comparison-Python` (2h)
+7. `Image-03-2-Workflow-Orchestration-Python` (2h30)
 8. `03-3-Performance-Optimization` (2h)
 9. Benchmarking suite (5h30)
 
@@ -537,9 +537,9 @@ Le guide indique aussi les [approfondissements](05-History/README.md#approfondis
 **Focus Pédagogique**
 
 **Module 1 : Génération Contenu (5h)**
-1. `01-1-Generation-Image-Texte-API` (focus prompts éducatifs)
+1. `Image-01-1-Generation-Image-Texte-API-Python` (focus prompts éducatifs)
 2. Tutorial : `educational-workflows.md`
-3. `04-1-Educational-Content-Generation`
+3. `Image-04-1-Educational-Content-Generation-Python`
 
 **Module 2 : Applications Matières (6h)**
 4. `examples/science-diagrams.ipynb`
@@ -801,7 +801,7 @@ HUGGINGFACE_TOKEN=hf_...
 from papermill import execute_notebook
 
 execute_notebook(
-    '01-1-Generation-Image-Texte-API.ipynb',
+    'Image-01-1-Generation-Image-Texte-API-Python.ipynb',
     'output.ipynb',
     parameters={
         'prompt': 'Custom prompt',
@@ -949,10 +949,10 @@ img.save('optimized.png')
 **R:** Oui, génération automatique alt-text via GPT-5. Voir tutorial [`educational-workflows.md`](../tutorials/educational-workflows.md).
 
 **Q: Peut-on générer QCM automatiquement ?**  
-**R:** Oui ! Voir `04-1-Educational-Content-Generation.ipynb` section "Visual Assessments".
+**R:** Oui ! Voir `Image-04-1-Educational-Content-Generation-Python.ipynb` section "Visual Assessments".
 
 **Q: Intégration Moodle/Canvas ?**  
-**R:** Exportation formats standards (SCORM, QTI). Voir `04-3-Production-Integration.ipynb`.
+**R:** Exportation formats standards (SCORM, QTI). Voir `Image-04-3-Production-Integration-Python.ipynb`.
 
 ---
 
@@ -961,7 +961,7 @@ img.save('optimized.png')
 ### Démarrage Immédiat
 
 1. **Configuration** : Suivre [Quick Start](#quick-start)
-2. **Premier Notebook** : `01-1-Generation-Image-Texte-API.ipynb`
+2. **Premier Notebook** : `Image-01-1-Generation-Image-Texte-API-Python.ipynb`
 3. **Tutorial** : Lire [`dalle3-complete-guide.md`](../tutorials/dalle3-complete-guide.md)
 4. **Exemple** : Exécuter [`Image/examples/science-diagrams.ipynb`](examples/science-diagrams.ipynb)
 

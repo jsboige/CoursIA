@@ -26,7 +26,7 @@ Le body initial de #14755 (rédigé 2026-09-05) annonçait 657 occurrences ; l'�
 | **TTS** | `/v1/audio/speech` | `gpt-4o-mini-tts` (12), `gpt-4o-mini-tts-2025-03-20`, `gpt-4o-mini-tts-2025-12-15` |
 | **Realtime** | `/v1/realtime` | `gpt-4o-realtime-preview` (10) |
 | **Codex / code** | `/v1/chat/completions` (mode code) | `gpt-5.3-codex` (3), `gpt-5.1-codex-mini` (1), `gpt-5.1-codex-max` (1), `gpt-5.1-codex` (1), `gpt-5.2-codex` (1) |
-| **OpenRouter (passerelle)** | `https://openrouter.ai/api/v1` | `openai/gpt-5.5-pro`, `openai/gpt-5.4-pro`, `openai/gpt-5.4-image-2`, `openai/gpt-5.3-codex`, `openai/gpt-5.2-codex`, etc. (~26 modèles `gpt-5*` listés dans `01-2-Generation-Image-API.ipynb`) |
+| **OpenRouter (passerelle)** | `https://openrouter.ai/api/v1` | `openai/gpt-5.5-pro`, `openai/gpt-5.4-pro`, `openai/gpt-5.4-image-2`, `openai/gpt-5.3-codex`, `openai/gpt-5.2-codex`, etc. (~26 modèles `gpt-5*` listés dans `Image-01-2-Generation-Image-API-Python.ipynb`) |
 
 > **Note sur la nomenclature OpenRouter** : OpenRouter préfixe chaque identifiant par `openai/` et expose parfois des **variantes non-officielles** (sous-numérotation `.5`, `.5.5`, suffixes `codex-max`, `image-2`). Le paysage officiel OpenAI n'expose pas toutes ces variantes ; une vérification contre `GET https://api.openai.com/v1/models` est indispensable avant toute substitution.
 
@@ -139,7 +139,7 @@ Tous les `CUR-OFF*` de la section 3 sont **confirmés présents** sur l'API offi
 
 ### 8.3 Correction de la table tranche 1 — deux lignes résolues
 
-- **`gpt-5o-mini` (5 hits) = coquille confirmée** : toutes les occurrences sont `"openai/gpt-5o-mini"` dans `GenAI/Image/01-Foundation/01-3-Basic-Image-Operations.ipynb` (et son `_output`) ; aucun `gpt-5o*` n'existe ni côté OpenAI ni côté OpenRouter. Correction : `openai/gpt-5-mini`. **Hors tranche 2** (famille Image) — à corriger dans la tranche qui couvre Image.
+- **`gpt-5o-mini` (5 hits) = coquille confirmée** : toutes les occurrences sont `"openai/gpt-5o-mini"` dans `GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb` (et son `_output`) ; aucun `gpt-5o*` n'existe ni côté OpenAI ni côté OpenRouter. Correction : `openai/gpt-5-mini`. **Hors tranche 2** (famille Image) — à corriger dans la tranche qui couvre Image.
 - **`gpt-image-1.` (2 hits) = FAUX POSITIF de la mesure tranche 1** : les deux occurrences sont le **point final d'une phrase française** en prose (« … l'exécution réelle utilisant gpt-image-1. ») — pas un identifiant. La ligne est retirée du périmètre ; aucun identifiant `gpt-image-1.` n'existe dans le dépôt.
 
 ### 8.4 Nuance d'honnêteté sur « OBS »

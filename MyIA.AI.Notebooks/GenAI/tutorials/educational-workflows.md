@@ -1434,8 +1434,8 @@ Si image complexe (diagramme/graphique), fournis aussi:
 - [Universal Design for Learning](http://www.cast.org/impact/universal-design-for-learning-udl)
 
 ### Notebooks CoursIA
-- `04-1-Educational-Content-Generation.ipynb` : Applications complètes
-- `04-2-Creative-Workflows.ipynb` : Workflows avancés
+- `Image-04-1-Educational-Content-Generation-Python.ipynb` : Applications complètes
+- `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows avancés
 
 ### Templates
 Tous templates disponibles dans `examples/`:

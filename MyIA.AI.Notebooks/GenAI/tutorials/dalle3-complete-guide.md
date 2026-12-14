@@ -852,9 +852,9 @@ if __name__ == "__main__":
 - [Safety Guidelines](https://openai.com/policies/usage-policies)
 
 ### Notebooks CoursIA
-- `01-1-Generation-Image-Texte-API.ipynb` : Introduction pratique
-- `04-1-Educational-Content-Generation.ipynb` : Applications pédagogiques
-- `04-2-Creative-Workflows.ipynb` : Workflows créatifs
+- `Image-01-1-Generation-Image-Texte-API-Python.ipynb` : Introduction pratique
+- `Image-04-1-Educational-Content-Generation-Python.ipynb` : Applications pédagogiques
+- `Image-04-2-Creative-Workflows-Python.ipynb` : Workflows créatifs
 
 ### Support
 - Issues GitHub: [CoursIA Repository](https://github.com/jsboige/CoursIA)
