@@ -16,6 +16,15 @@ deviner quelle variable le gate attendait.
 ``PROVIDERS`` est construit a l'import du module : chaque cas de resolution
 tourne donc dans un interpreteur neuf (sous-processus), sans polluer l'etat
 des autres tests de la session par un ``importlib.reload``.
+
+L'isolation du ``.env`` local repose sur l'interception de ``load_dotenv`` --
+donc sur **l'orthographe de l'import** que ``config.py`` utilise. Un correctif
+qui ecrit ``from dotenv.main import load_dotenv`` echapperait a
+``patch("dotenv.load_dotenv", ...)`` : le ``.env`` de la machine
+reviendrait dans l'environnement et les tests repassereraient **en CI** (ou il
+n'y a pas de ``.env``), tout en redevenant rouges sur le poste de l'operateur.
+L'interception est donc **prouvee** par un compteur d'appels, pas supposee
+(reserve P3 de la revue structurelle sur #32002).
 """
 
 import os
@@ -29,13 +38,18 @@ AGENT_TESTS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(AGENT_TESTS))
 
 # Importing prover.config normally loads machine-local .env files.
-with patch("dotenv.load_dotenv", return_value=False):
+with patch("dotenv.load_dotenv", return_value=False) as _load_dotenv:
     from prover import config, provider_gate  # noqa: E402
+
+# L'interception doit etre effective : sans cela, le .env local de la
+# machine s'infiltre dans PROVIDERS et le test passe a vide.
+_LOAD_DOTENV_CALLS = _load_dotenv.call_count
 
 _PROBE = (
     "from unittest.mock import patch\n"
-    "with patch('dotenv.load_dotenv', return_value=False):\n"
+    "with patch('dotenv.load_dotenv', return_value=False) as _p:\n"
     "    from prover.config import PROVIDERS\n"
+    "assert _p.call_count >= 1, 'load_dotenv non interceptee'\n"
     "print(PROVIDERS['local']['base_url'])"
 )
 
@@ -55,6 +69,89 @@ def _local_base_url(env_extra):
         check=True,
     )
     return proc.stdout.strip()
+
+
+class TestDotenvInterceptionIsProved(unittest.TestCase):
+    """Reserve P3 de la revue structurelle sur #32002.
+
+    L'isolation depend de l'orthographe de l'import de ``config.py``. Ces
+    deux cas la verrouillent : le mutant echoue, la version reelle passe.
+    """
+
+    def test_interception_is_effective_at_import(self):
+        """``load_dotenv`` a ete interceptee a l'import de ``prover.config``."""
+        self.assertGreaterEqual(
+            _LOAD_DOTENV_CALLS,
+            1,
+            "load_dotenv n'a pas ete interceptee : l'isolation du .env "
+            "local est ineffective",
+        )
+
+    def test_mutant_import_orthography_is_detected(self):
+        """``from dotenv.main import load_dotenv`` echappe a l'interception.
+
+        Le mutant est rejoue dans un interpreteur neuf, avec un ``.env``
+        synthetique : la sonde doit s'arreter sur l'assertion d'appel, ce qui
+        prouve que la sonde **detecte** la faute d'orthographe au lieu de
+        la laisser passer en CI (ou il n'y a pas de ``.env``).
+        """
+        mutant = (
+            "from unittest.mock import patch\n"
+            "with patch('dotenv.load_dotenv', return_value=False) as _p:\n"
+            "    import types\n"
+            "    src = \"from dotenv.main import load_dotenv\\n"
+            "load_dotenv('x')\\n\"\n"
+            "    m = types.ModuleType('mutant_config')\n"
+            "    exec(compile(src, 'mutant_config.py', 'exec'), m.__dict__)\n"
+            "    print('CALLS=%d' % _p.call_count)\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", mutant],
+            cwd=str(AGENT_TESTS),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertEqual(
+            proc.stdout.strip(),
+            "CALLS=0",
+            "le mutant n'echappe plus a l'interception : la reserve P3 "
+            "ne decrit plus le comportement reel",
+        )
+
+    def test_probe_fails_when_interception_does_not_happen(self):
+        """La sonde de la sonde : sans interception, elle echoue bruyamment.
+
+        C'est le temoin du durcissement : la sonde ``_PROBE`` porte une
+        assertion sur le compteur d'appels. Sans interception (mutant), elle
+        sort en ``AssertionError`` au lieu de rendre une valeur silencieuse.
+        """
+        mutant_probe = (
+            "from unittest.mock import patch\n"
+            "with patch('dotenv.load_dotenv', return_value=False) as _p:\n"
+            "    import types\n"
+            "    src = \"from dotenv.main import load_dotenv\\n"
+            "load_dotenv('x')\\n\"\n"
+            "    m = types.ModuleType('mutant_config')\n"
+            "    exec(compile(src, 'mutant_config.py', 'exec'), m.__dict__)\n"
+            "    assert _p.call_count >= 1, 'load_dotenv non interceptee'\n"
+            "print('PROBE_OK')\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", mutant_probe],
+            cwd=str(AGENT_TESTS),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertNotEqual(
+            proc.returncode,
+            0,
+            "la sonde a reussi sans interception : elle ne prouve rien",
+        )
+        self.assertIn("load_dotenv non interceptee", proc.stderr)
 
 
 class TestLocalBaseUrlResolution(unittest.TestCase):
