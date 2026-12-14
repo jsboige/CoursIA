@@ -344,7 +344,7 @@ Stock mesure le 2026-11-22 (`--census --json`) :
 | bibliotheque | version portee | canonique | carnets |
 |---|---|---|---|
 | pythonnet | 3.0.5 | 3.1.0 | 23 |
-| pythonnet | 3.2.1 | 3.1.0 | 1 (`GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb`) |
+| pythonnet | 3.2.1 | 3.1.0 | 1 (`GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb`) |
 | dotNetRDF | 3.4.1 | 3.5.2 | 13 (SW-01 a SW-11, SW-13, SL-8) |
 | CsvHelper | 27.1.1 | 33.0.1 | 1 (`GradeBook.ipynb`) |
 
