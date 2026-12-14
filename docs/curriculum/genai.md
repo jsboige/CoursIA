@@ -29,25 +29,25 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [GenAI Environment Setup - CoursIA](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb) | BETA | Non |
-| 2 | [Docker Services Management - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb) | BETA | Non |
-| 3 | [Configuration des API Endpoints](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb) | BETA | Non |
-| 4 | [Environment Validation - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb) | BETA | Non |
-| 5 | [00-5: ComfyUI Local - Test Rapide](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb) | BETA | Non |
-| 6 | [Deploiement Docker Local des Services GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb) | BETA | Non |
-| 7 | [GenAI Environment — Terminal pour les longs…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb) | BETA | Non |
+| 1 | [GenAI Environment Setup - CoursIA](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb) | BETA | Non |
+| 2 | [Docker Services Management - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb) | BETA | Non |
+| 3 | [Configuration des API Endpoints](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb) | BETA | Non |
+| 4 | [Environment Validation - GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb) | BETA | Non |
+| 5 | [00-5: ComfyUI Local - Test Rapide](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb) | BETA | Non |
+| 6 | [Deploiement Docker Local des Services GenAI](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb) | BETA | Non |
+| 7 | [GenAI Environment — Terminal pour les longs…](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb) | BETA | Non |
 
 ## GenAI/3D (7 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [3D-10 — SIG web : couches, repères et niveaux de détail](../../MyIA.AI.Notebooks/GenAI/3D/10-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
-| 2 | [3D-01 — NeRF from scratch : représenter une scène 3D…](../../MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb) | ALPHA | Non |
-| 3 | [3D-03 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/3D-03-Gaussian-Splats-Concepts.ipynb) | ALPHA | Non |
-| 4 | [3D-04 — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/3D-04-3DGS-From-Scratch-with-gsplat.ipynb) | ALPHA | Non |
-| 5 | [3D-05 — Tradeoffs d'optimisation 3DGS : densification,…](../../MyIA.AI.Notebooks/GenAI/3D/3D-05-3DGS-Optimization-Tradeoffs.ipynb) | ALPHA | Non |
-| 6 | [3D-08 — Rendu analytique contre radiance field : quand…](../../MyIA.AI.Notebooks/GenAI/3D/3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
-| 7 | [3D-09 — Des photos au MNT : reconstruire et contrôler…](../../MyIA.AI.Notebooks/GenAI/3D/3D-09-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
+| 1 | [3D-10 — SIG web : couches, repères et niveaux de détail](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb) | BETA | Oui |
+| 2 | [3D-01 — NeRF from scratch : représenter une scène 3D…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb) | ALPHA | Non |
+| 3 | [3D-03 — Gaussian Splats : la transition du volume…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb) | ALPHA | Non |
+| 4 | [3D-04 — 3DGS avec gsplat : brancher le vrai moteur](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb) | ALPHA | Non |
+| 5 | [3D-05 — Tradeoffs d'optimisation 3DGS : densification,…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb) | ALPHA | Non |
+| 6 | [3D-08 — Rendu analytique contre radiance field : quand…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb) | ALPHA | Non |
+| 7 | [3D-09 — Des photos au MNT : reconstruire et contrôler…](../../MyIA.AI.Notebooks/GenAI/3D/Gen3D-09-Photogrammetrie-MNT-Python.ipynb) | BETA | Oui |
 
 ## GenAI/Audio (50 notebooks)
 

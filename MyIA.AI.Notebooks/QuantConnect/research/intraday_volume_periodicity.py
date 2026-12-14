@@ -8,7 +8,7 @@ Management Science, doi:10.1287/mnsc.2024.06215 (nov. 2025 ;
 preprint SSRN 4230610).
 
 Ce script reproduit la logique du notebook
-intraday_volume_periodicity.ipynb sous forme d'un script lineaire
+QCResearch-01-Intraday-Volume-Periodicity-Python.ipynb sous forme d'un script lineaire
 executable en CLI (utile pour batch / CI / debug) :
 
 1. Genere une serie synthetique de volume minute US (390 minutes) :

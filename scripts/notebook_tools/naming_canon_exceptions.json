@@ -20,6 +20,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/*",
       "note": "Nom IMPOSE par l'outillage du pipeline ML : les chemins de ces carnets sont codes en dur dans les scripts qui les executent et les facturent (scripts/notebook_tools/scan_d2_window_openness.py:125, scripts/audit/populate_quantconnect_cost.py:115). Le nom est une cle de lookup, pas un titre de cours."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GenAI/_research/e2e_quant_validation.ipynb",
+      "note": "Carnet de VALIDATION OPERATIONNELLE, hors corpus pedagogique : il interroge trois services GPU auto-heberges (vLLM Z-Image 8001, ComfyUI Qwen Image Edit 8188, ComfyUI Wan 2.1 8189) et se termine par un etat GPU ; les ports sont codes en dur dans les cellules et le nom est celui du script de validation. Le depot le declare deja hors publication pedagogique (scripts/ci/regen_quarto_render.py, NOTEBOOKS_HORS_PERIMETRE). Il porte en outre un appel subprocess.run(..., text=True) sans encoding= (defaut #12811) : le corriger imposerait de re-executer le carnet sur une machine qui heberge ces trois services GPU, absente de ce siege ; le carnet n'est donc pas touche par la campagne de renommage #31807."
     }
   ]
 }

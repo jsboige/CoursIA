@@ -57,7 +57,7 @@
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb` | QuantConnect | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` | QuantConnect | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/runner.ipynb` | QuantConnect | 2026-06-01 |
-| `MyIA.AI.Notebooks/QuantConnect/research/research_m12_har_rv_j_minute.ipynb` | QuantConnect | 2026-06-28 |
+| `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb` | QuantConnect | 2026-06-28 |
 
 ---
 

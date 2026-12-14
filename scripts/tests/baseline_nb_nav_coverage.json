@@ -20,7 +20,7 @@
       "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
     ],
     "GenAI/_research": [
-      "GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
+      "GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
     ],
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
@@ -93,7 +93,7 @@
       "QuantConnect/projects/Research-Executor/runner.ipynb"
     ],
     "QuantConnect/research": [
-      "QuantConnect/research/research_fifty_two_week_high.ipynb"
+      "QuantConnect/research/QCResearch-05-Fifty-Two-Week-High-Python.ipynb"
     ],
     "RL": [
       "RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",

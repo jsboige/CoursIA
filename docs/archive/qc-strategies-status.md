@@ -215,7 +215,7 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 |---------|------|----------|---------|
 | `projects/<Name>/quantbook.ipynb` | (a) | QC Cloud | `projects/EMA-Cross-Stocks/quantbook.ipynb` |
 | `projects/<Name>/research.ipynb` | (b) | QC Cloud + local | `projects/MomentumStrategy/research.ipynb` |
-| `research/<topic>.ipynb` | (c) | Local (yfinance) | `research/research_rl_ppo.ipynb` |
+| `research/<topic>.ipynb` | (c) | Local (yfinance) | `research/QCResearch-22-RL-PPO-Python.ipynb` |
 | `Python/QC-Py-XX-*.ipynb` | (d) | Course material | `Python/QC-Py-15-Parameter-Optimization-Python.ipynb` |
 | `Python/QC-Py-Cloud-XX-*.ipynb` | (a) | QC Cloud descriptor | `Python/QC-Py-Cloud-07-TemporalCNN-Python.ipynb` |
 | `Python/QC-Py-XX-<model>-Training.ipynb` | (c) | Local training | `Python/QC-Py-30-LSTM-Training-Python.ipynb` |
