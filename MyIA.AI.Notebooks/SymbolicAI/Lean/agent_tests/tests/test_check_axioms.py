@@ -358,11 +358,17 @@ def test_extract_axioms_ignores_non_axiom_lines():
 # ──────────────────────────────────────────────────────────────────────────
 
 def _check_with_output(decls, fake_stdout, *, fail_on_sorry=False, project_dir=".",
-                        returncode=0, whitelist=None):
+                        returncode=0, whitelist=None, prepend_marker=True):
     verifier = LeanVerifier(project_dir)
     # Since #15666 lean_server spawns nothing itself: every lake call goes
     # through ``_organ_run`` (contract ``(rc, out, err)``), which replaced
     # ``_resolve_lake_command`` + ``subprocess.run``. Mock that boundary.
+    # T2 (#29828): the generated stdin snippet always prints
+    # ``AXIOM_PROBE_BEGIN`` between its import and its verdict commands, so a
+    # faithful organ output carries the marker; ``prepend_marker=False``
+    # reproduces a snippet that never ran as written.
+    if prepend_marker:
+        fake_stdout = (lean_server.AXIOM_PROBE_BEGIN + "\n" + (fake_stdout or ""))
     with patch.object(lean_server, "_enumerate_module_declarations", return_value=decls), \
             patch.object(lean_server, "_organ_run",
                          return_value=(returncode, fake_stdout, "")):
@@ -377,6 +383,26 @@ def test_clean_proof_passes_gate():
     assert r["has_sorry"] is False
     assert r["enumerated"] is True
     assert r["declarations"] == ["Knots.Basic.t1"]
+
+
+def test_missing_probe_marker_is_no_verdict():
+    """T2 (#29828): a stdin run that never printed the marker proves nothing."""
+    out = _axiom_line("Knots.Basic.t1", ["Classical.choice"])
+    r = _check_with_output(["Knots.Basic.t1"], out, fail_on_sorry=True,
+                           prepend_marker=False)
+    assert r["success"] is False
+    assert r["error"] == "axiom_probe_marker_absent"
+
+
+def test_output_before_the_probe_marker_is_not_read():
+    """T2 (#29828): import-time noise before the marker is not verdict text."""
+    noise = _axiom_line("Knots.Basic.old", ["myPrivateAxiom"])
+    verdict = _axiom_line("Knots.Basic.t1", ["Classical.choice"])
+    full = noise + lean_server.AXIOM_PROBE_BEGIN + "\n" + verdict
+    r = _check_with_output(["Knots.Basic.t1"], full, prepend_marker=False)
+    assert r["success"] is True
+    assert r["axioms"] == ["Classical.choice"]
+    assert r["forbidden"] == []
 
 
 def test_transitive_sorry_fails_ci_gate():

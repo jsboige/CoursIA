@@ -250,6 +250,13 @@ _NS_CLOSE_RE = re.compile(r"^\s*end\s+(?P<ns>" + _LEAN_NS + r")")
 _ERROR_TOKEN = r"error(?:\([^)]*\))?"
 _ERROR_MARKER_RE = re.compile(r"(?:^|:\s*)" + _ERROR_TOKEN + r":")
 
+# Start marker of the generated ``#print axioms`` snippet (T2, #29828). The
+# probe prints it AFTER its ``import`` and BEFORE the first ``#print axioms``,
+# and the reader only parses text that follows it: import-time warnings (a
+# stale olean, a deprecation notice) are not verdict text. Its absence in
+# stdin mode means the snippet never ran as written -- no verdict, fail closed.
+AXIOM_PROBE_BEGIN = "AXIOM-PROBE-BEGIN"
+
 
 def _module_source_path(project: Path, module_name: str) -> Optional[Path]:
     """Resolve the ``.lean`` file for a dotted ``module_name`` under ``project``."""
@@ -962,7 +969,8 @@ class LeanVerifier:
 
         Returns:
             dict with 'success', 'axioms', 'forbidden', 'has_sorry',
-            'fail_on_sorry', 'declarations', 'enumerated', 'raw_output'.
+            'fail_on_sorry', 'declarations', 'enumerated', 'raw_output',
+            'read_window'.
             With ``witness_declarations``, 'declarations' lists the enumerated
             names followed by the witness ones the enumeration did not already
             contain, and 'witness_declarations' lists the witness names this
@@ -970,6 +978,15 @@ class LeanVerifier:
             When the enumeration comes back empty, 'empty_reason' says which of
             the four cases it is (see ``_classify_empty_enumeration``); only
             ``declaration_free_module`` is a pass.
+
+        Reading window (T2, #29828): the generated stdin snippet prints
+        ``AXIOM_PROBE_BEGIN`` between its ``import`` and its first
+        ``#print axioms``, and only the text after that marker is parsed --
+        import-time warnings are not verdict text. A stdin run whose output
+        carries no marker returns ``success=False`` with
+        ``error='axiom_probe_marker_absent'``: the snippet never ran as
+        written, so no verdict exists. The witness-file mode executes a
+        caller-written file as-is and keeps the whole output as its window.
         """
         if whitelist is None:
             whitelist = [
@@ -1134,7 +1151,13 @@ class LeanVerifier:
             # branche sur l'entree standard de l'enfant confine — le pipe d'un
             # spawn confine herite mal sous Windows, un handle fichier jamais
             # (meme famille que la capture par fichiers de la mesure case 1).
-            stdin_lines = [f"import {module_name}"] + [
+            # T2 (#29828): the probe prints its own start marker between the
+            # import and the first verdict command. Everything emitted before
+            # the marker (import-time warnings) is outside the reading window.
+            stdin_lines = [
+                f"import {module_name}",
+                f'#eval IO.println "{AXIOM_PROBE_BEGIN}"',
+            ] + [
                 f"#print axioms {decl}" for decl in declarations
             ]
             stdin_input = "\n".join(stdin_lines) + "\n"
@@ -1179,6 +1202,32 @@ class LeanVerifier:
             }
         output = out + "\n" + err
 
+        # T2 (#29828) : la lecture de la sortie ne commence qu'apres le marqueur
+        # imprime par la sonde. En mode stdin le snippet genere le porte
+        # toujours ; son absence veut dire que le snippet n'a pas tourne tel
+        # qu'ecrit — pas de verdict, fail-closed (meme famille que le garde
+        # ``rc`` ci-dessous : une sortie sans marqueur ne valide rien). En mode
+        # fichier le fichier est execute TEL QUEL : aucun marqueur ne peut y
+        # etre injecte sans le reecrire, la fenetre reste la sortie entiere.
+        read_window = output
+        marker_seen = AXIOM_PROBE_BEGIN in output
+        if witness_probe_file is None and not marker_seen:
+            return {
+                "success": False,
+                "axioms": [],
+                "forbidden": [],
+                "whitelist": whitelist,
+                "has_sorry": False,
+                "fail_on_sorry": fail_on_sorry,
+                "declarations": declarations,
+                "enumerated": True,
+                "raw_output": output,
+                "read_window": "",
+                "error": "axiom_probe_marker_absent",
+            }
+        if marker_seen:
+            read_window = output.rsplit(AXIOM_PROBE_BEGIN, 1)[-1]
+
         # Gate de build (trou #8681, ai-01 c.32) : si ``lean --stdin``
         # termine en echec (returncode != 0), la sortie ne contient pas
         # de lignes ``depends on axioms:`` -- ``_extract_axioms`` renvoie
@@ -1205,7 +1254,7 @@ class LeanVerifier:
                 "error": f"build_failed_returncode_{rc}",
             }
 
-        axioms = self._extract_axioms(output)
+        axioms = self._extract_axioms(read_window)
         # #21947 : comparer l'ancre NORMALISEE — `#print axioms` peut rendre une
         # forme decoree (`propext`, `Classical.choice.{u}`) qu'une comparaison
         # brute au nom ecrit dans la whitelist laisserait passer pour interdite.
@@ -1255,6 +1304,11 @@ class LeanVerifier:
             "declarations": declarations,
             "enumerated": True,
             "raw_output": output,
+            # T2 (#29828): the marker-windowed text the axiom lists were
+            # parsed from. ``raw_output`` keeps the full capture for forensics;
+            # a consumer that asks whether a declaration RESOLVED must read
+            # this field, not the noise above the marker.
+            "read_window": read_window,
             "witness_declarations": witness_carried,
             "witness_measured": witness_measured,
             "witness_probe_file": (
