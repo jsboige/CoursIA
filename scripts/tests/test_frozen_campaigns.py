@@ -3,12 +3,14 @@
 Le module est charge par importlib (meme convention que
 test_check_adjoint_prevalidation et test_merge_ready) : aucun reseau, aucun gh.
 
-Etat depuis la reouverture user du 2026-10-07 : #13410 (campagne densite
-carnets) est ROUVERT, seule #11601 (densite QC round 2) reste gelee. Les
-mecanismes de gel par prefixe de branche et de levee par campagne autorisee
-ne sont plus exerces par les donnees de production : ils restent couverts par
-les tests a donnees injectees (``_simulated_veto``) pour que le prochain veto
-herite d'un mecanisme prouve.
+Etat depuis le 2026-12-11 : aucun parapluie gele. #13410 (campagne densite
+carnets) a ete ROUVERT par decision user du 2026-10-07, #11601 (densite QC
+round 2) par decision user relevee le 2026-12-11 (#11601 c.7623857030). Plus
+aucune donnee de production n'exerce le gel : toute sa mecanique (citation au
+titre ou au body, exemption de redressement, gel par prefixe de branche,
+levee par campagne autorisee) est couverte par des donnees injectees -- le
+parapluie fictif ``PARAPLUIE_FICTIF`` et ``_simulated_veto`` -- pour que le
+prochain veto herite d'un mecanisme prouve.
 """
 
 import contextlib
@@ -16,12 +18,28 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 MODULE_PATH = HERE.parent / "coordination" / "frozen_campaigns.py"
 _spec = importlib.util.spec_from_file_location("frozen_campaigns_under_test", MODULE_PATH)
 fc = importlib.util.module_from_spec(_spec)
 sys.modules["frozen_campaigns_under_test"] = fc
 _spec.loader.exec_module(fc)
+
+# Parapluie FICTIF (aucune issue de ce numero) gele sous le veto effectif #17040 :
+# le gel se prouve sur une donnee injectee, jamais sur un parapluie de
+# production -- un degel ne doit plus casser la preuve de la mecanique.
+PARAPLUIE_FICTIF = "90001"
+VETO = "17040"
+RAISON_FICTIVE = f"frozen:#{PARAPLUIE_FICTIF}(veto #{VETO})"
+
+
+@pytest.fixture
+def parapluie_fictif(monkeypatch):
+    """Gele le seul parapluie fictif, le temps du test."""
+    monkeypatch.setattr(fc, "FROZEN_UMBRELLAS", {PARAPLUIE_FICTIF: VETO})
+
 
 # Titres reels (2026-09-23/24) : les deux premiers reparent les degats d'une
 # campagne gelee et citent le parapluie -- ils doivent rester mergeables.
@@ -33,25 +51,34 @@ REDRESSEMENT_TITLE = (
     "fix(semanticweb,#17066): redressement critique de SW-04-SPARQL-CSharp "
     "-- reference de campagne"
 )
-FROZEN_TITLE = "enrich(qc,#11601): densite QC-Py-06b"
+FROZEN_TITLE = f"enrich(qc,#{PARAPLUIE_FICTIF}): densite fictive"
+# Titre effectif d'une PR de la campagne densite QC round 2, releve sous le gel :
+# la citation de #11601 ne gele plus depuis le 2026-12-11.
+UNFROZEN_11601_TITLE = "enrich(qc,#11601): densite QC-Py-06b"
 # Titre reel d'une PR de la campagne densite, releve avant la reouverture :
 # la citation de #13410 ne gele plus depuis le 2026-10-07.
 REOPENED_TITLE = "Densite Lab13-Web-Search-SOTA (#13410)"
 
 
-def test_the_three_real_titles():
-    assert fc.frozen_umbrella_exclusion(REVERT_TITLE, "See #11601") is None
-    assert fc.frozen_umbrella_exclusion(REDRESSEMENT_TITLE, "See #11601") is None
-    assert (
-        fc.frozen_umbrella_exclusion(FROZEN_TITLE, None)
-        == "frozen:#11601(veto #17040)"
-    )
+def test_aucun_parapluie_gele_en_production():
+    # Levee user relevee le 2026-12-11 : la definition de production est
+    # vide, et une PR qui cite #11601 (titre ou body) n'est plus gelee.
+    assert fc.FROZEN_UMBRELLAS == {}
+    assert fc.frozen_umbrella_exclusion(UNFROZEN_11601_TITLE, None) is None
+    assert fc.frozen_umbrella_exclusion("fix(x): ordinaire", "See #11601 (densite QC).") is None
+
+
+def test_the_three_real_titles(parapluie_fictif):
+    cite = f"See #{PARAPLUIE_FICTIF}"
+    assert fc.frozen_umbrella_exclusion(REVERT_TITLE, cite) is None
+    assert fc.frozen_umbrella_exclusion(REDRESSEMENT_TITLE, cite) is None
+    assert fc.frozen_umbrella_exclusion(FROZEN_TITLE, None) == RAISON_FICTIVE
 
 
 def test_13410_reopened_by_user_decision():
     # Reouverture user du 2026-10-07 : la citation du parapluie (titre OU
     # body) ne gele plus, et les relais wt/vibe-* non plus. Les lecons du
-    # gel vivent au fil de #13410 ; #11601 reste gelee, elle.
+    # gel vivent au fil de #13410.
     assert fc.frozen_umbrella_exclusion(REOPENED_TITLE, None) is None
     assert fc.frozen_umbrella_exclusion("fix(x): ordinaire", "See #13410", None) is None
     assert (
@@ -62,32 +89,40 @@ def test_13410_reopened_by_user_decision():
     )
 
 
-def test_prefix_number_not_matched():
-    # #116010 ne vaut pas #11601 -- le garde-fou (?!\d) couvre le parapluie
+def test_prefix_number_not_matched(parapluie_fictif):
+    # #900010 ne vaut pas #90001 -- le garde-fou (?!\d) couvre le parapluie
     # ET le numero du veto.
-    assert fc.frozen_umbrella_exclusion("fix: #116010", "voir #116011") is None
-    assert fc.frozen_umbrella_exclusion("fix(x,#170400): titre", "See #11601") is not None
-
-
-def test_exemption_is_title_only():
-    # Le mot redressement dans le BODY ne suffit pas : l'exemption se lit sur
-    # le titre seul, sinon n'importe quelle PR de campagne s'exempterait en
-    # ecrivant le mot dans son body.
+    assert fc.frozen_umbrella_exclusion("fix: #900010", "voir #900011") is None
     assert (
-        fc.frozen_umbrella_exclusion("fix(x): ordinaire", "redressement, voir #11601")
+        fc.frozen_umbrella_exclusion("fix(x,#170400): titre", f"See #{PARAPLUIE_FICTIF}")
         is not None
     )
 
 
-def test_exemption_is_case_insensitive():
-    assert fc.frozen_umbrella_exclusion("REVERT(density): restaures", "See #11601") is None
-    assert fc.frozen_umbrella_exclusion("Fix: REDRESSEMENT SW-4", "See #11601") is None
-
-
-def test_umbrella_in_body_freezes_despite_ordinary_title():
+def test_exemption_is_title_only(parapluie_fictif):
+    # Le mot redressement dans le BODY ne suffit pas : l'exemption se lit sur
+    # le titre seul, sinon n'importe quelle PR de campagne s'exempterait en
+    # ecrivant le mot dans son body.
     assert (
-        fc.frozen_umbrella_exclusion("fix(x): ordinaire", "See #11601 (densite QC).")
-        == "frozen:#11601(veto #17040)"
+        fc.frozen_umbrella_exclusion(
+            "fix(x): ordinaire", f"redressement, voir #{PARAPLUIE_FICTIF}"
+        )
+        is not None
+    )
+
+
+def test_exemption_is_case_insensitive(parapluie_fictif):
+    cite = f"See #{PARAPLUIE_FICTIF}"
+    assert fc.frozen_umbrella_exclusion("REVERT(density): restaures", cite) is None
+    assert fc.frozen_umbrella_exclusion("Fix: REDRESSEMENT SW-4", cite) is None
+
+
+def test_umbrella_in_body_freezes_despite_ordinary_title(parapluie_fictif):
+    assert (
+        fc.frozen_umbrella_exclusion(
+            "fix(x): ordinaire", f"See #{PARAPLUIE_FICTIF} (densite fictive)."
+        )
+        == RAISON_FICTIVE
     )
 
 
@@ -112,7 +147,7 @@ def _simulated_veto():
         fc.FROZEN_BRANCH_PREFIXES,
         fc.BRANCH_PREFIX_RELEASES,
     )
-    fc.FROZEN_UMBRELLAS = {"13410": "17040", "11601": "17040"}
+    fc.FROZEN_UMBRELLAS = {"13410": "17040", PARAPLUIE_FICTIF: VETO}
     fc.FROZEN_BRANCH_PREFIXES = {"wt/vibe-": "13410"}
     fc.BRANCH_PREFIX_RELEASES = {"wt/vibe-": ("17636",)}
     try:

@@ -6,11 +6,11 @@
       "id": "environnement-stack",
       "description": "La stack GenAI self-hosted comme poste de travail : environnement, services Docker, endpoints d'API et validation. L'AI Engineer de ce depot ne consomme pas un cloud abstrait : il fait tourner sa propre stack (vLLM, ComfyUI, Whisper, TTS) et doit savoir la monter, la configurer et la diagnostiquer avant d'ecrire la premiere ligne d'application. Reproductibilite de l'environnement d'abord, application ensuite.",
       "notebooks": [
-        "GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb",
-        "GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb",
-        "GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
-        "GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb",
-        "GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb"
+        "GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb",
+        "GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb",
+        "GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
+        "GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb",
+        "GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb"
       ]
     },
     {
@@ -71,9 +71,9 @@
         "GenAI/Texte/23_Du_Notebook_A_L_Application.ipynb",
         "GenAI/Texte/24_Generative_Agents_MiniMonde.ipynb",
         "GenAI/SemanticKernel/fort-boyard-python.ipynb",
-        "GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb",
-        "GenAI/CaseStudies/Barbie-Schreck/barbie-schreck.ipynb",
-        "GenAI/CaseStudies/Recipe-Maker/receipe_maker.ipynb"
+        "GenAI/CaseStudies/Medical-Chatbot/CaseStudy-medical_chatbot-Python.ipynb",
+        "GenAI/CaseStudies/Barbie-Schreck/CaseStudy-barbie-schreck-Python.ipynb",
+        "GenAI/CaseStudies/Recipe-Maker/CaseStudy-receipe_maker-Python.ipynb"
       ]
     },
     {
@@ -112,7 +112,7 @@
       ],
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
-        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface.ipynb",
+        "GenAI/Security/Tooling/Tooling-MCP-Attack-Surface-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
         "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb"
       ]
@@ -156,9 +156,9 @@
       "description": "Detour vibe coding : l'AI Engineer se construit avec ses propres outils. Bases, agents et automatisation en CLI (Claude Code via Claudish) : la boucle agentique appliquee au developpement lui-meme, avec ses garde-fous.",
       "branch": "agents-et-applications",
       "notebooks": [
-        "GenAI/Vibe-Coding/Claude-Code/notebooks/01-Claude-CLI-Bases.ipynb",
-        "GenAI/Vibe-Coding/Claude-Code/notebooks/04-Claude-CLI-Agents.ipynb",
-        "GenAI/Vibe-Coding/Claude-Code/notebooks/05-Claude-CLI-Automatisation.ipynb"
+        "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-01-Claude-CLI-Bases-Python.ipynb",
+        "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-04-Claude-CLI-Agents-Python.ipynb",
+        "GenAI/Vibe-Coding/Claude-Code/notebooks/Vibe-05-Claude-CLI-Automatisation-Python.ipynb"
       ]
     },
     {

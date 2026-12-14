@@ -1,6 +1,6 @@
 # Carte de l'écosystème Rust — correspondance bibliothèques → crates, série par série
 
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-13
 >
 > **Provenance** : [Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (Parité Rust), **Pli 1** [#26513](https://github.com/jsboige/CoursIA/issues/26513). Ce document est la table de correspondance que le pli 1 doit livrer. Il rend possibles le choix des carnets (pli 2) et le gabarit de portage (pli 3).
 
@@ -174,12 +174,12 @@ Six dépôts de J. Emanuel, tous en Rust, tous sous la **même** licence : le fi
 
 | Projet | Dernier commit (2026-12-09) | Exposé public | Plateformes | Maturité mesurée | crates.io |
 |---|---|---|---|---|---|
-| [franken_numpy](https://github.com/Dicklesworthstone/franken_numpy) | `4cfec83` (09/12 00:18Z) | 499/499 de `numpy.__all__` via PyO3 (`fnp_python`) | build local uniquement | 11 crates, 10 sous `#![forbid(unsafe_code)]`, 9 086 `#[test]`, CI 9 gates + 42 cibles de fuzz | absent |
-| [frankensympy](https://github.com/Dicklesworthstone/frankensympy) | `476184c` (08/12 03:37Z) | shell Python-compat sur noyau algébrique exact | build local uniquement | **pré-certification auto-déclarée** : « not a certified SymPy replacement » ; profils suivis dans `registries/claims.toml` (cible `sympy-1.14.0-cpython`) | absent |
-| [frankenscipy](https://github.com/Dicklesworthstone/frankenscipy) | `461089f` (08/12 03:44Z) | 19 crates, ~753 k lignes | build local uniquement | 11 458 tests ; surface 1 531 réelle (99,5 %) / 1 498 déclarée (97,4 %) / **904 comparée (58,8 %)** sur les modules SciPy ; `forbid(unsafe_code)` workspace | absent |
-| [frankentorch](https://github.com/Dicklesworthstone/frankentorch) | `c0d00f1` (07/12 15:13Z) | 12 crates (`ft-core` … `ft-data`) | stable Rust 1.95+ (nightly seulement pour `std::simd`) | « Absolute Parity Doctrine » (drop-in PyTorch) ; **aucune parité certifiée** ; `asupersync` 0.7 | absent |
+| [franken_numpy](https://github.com/Dicklesworthstone/franken_numpy) | `4cfec83` (09/12 00:18Z) | 499/499 de `numpy.__all__` via PyO3 (`fnp_python`) | build local uniquement | 11 crates, 10 sous `#![forbid(unsafe_code)]`, 9 086 `#[test]`, CI 9 gates + 42 cibles de fuzz | absent — **mesure erronée, voir la tranche 2** |
+| [frankensympy](https://github.com/Dicklesworthstone/frankensympy) | `476184c` (08/12 03:37Z) | shell Python-compat sur noyau algébrique exact | build local uniquement | **pré-certification auto-déclarée** : « not a certified SymPy replacement » ; profils suivis dans `registries/claims.toml` (cible `sympy-1.14.0-cpython`) | absent — **confirmé tranche 2** |
+| [frankenscipy](https://github.com/Dicklesworthstone/frankenscipy) | `461089f` (08/12 03:44Z) | 19 crates, ~753 k lignes | build local uniquement | 11 458 tests ; surface 1 531 réelle (99,5 %) / 1 498 déclarée (97,4 %) / **904 comparée (58,8 %)** sur les modules SciPy ; `forbid(unsafe_code)` workspace | absent — **mesure erronée, voir la tranche 2** |
+| [frankentorch](https://github.com/Dicklesworthstone/frankentorch) | `c0d00f1` (07/12 15:13Z) | 12 crates (`ft-core` … `ft-data`) | stable Rust 1.95+ (nightly seulement pour `std::simd`) | « Absolute Parity Doctrine » (drop-in PyTorch) ; **aucune parité certifiée** ; `asupersync` 0.7 | absent — **mesure erronée, voir la tranche 2** |
 | [frankensearch](https://github.com/Dicklesworthstone/frankensearch) | `f907bd1` (09/12 04:21Z) | CLI `fsfs` : recherche hybride deux étages (embedding rapide + MiniLM, BM25 + vectoriel, fusion RRF) | **Linux x86-64 GNU + Apple Silicon** ; MUSL/macos lite ; **aucune archive Windows** (exigerait la redist MSVC v14) ; glibc 2.39+ ; modèles ≈ 621 Mo | le plus actif des six (99 ★, poussé le jour de la mesure) | **publié** — `max_stable 0.8.0` (l'API le 09/12 ; le README revendique v1.13.0) |
-| [frankensim](https://github.com/Dicklesworthstone/frankensim) | `2d3fcd4` (09/12 19:47Z) | 201 crates `fs-*` (179 natifs + 22 standalone) | build local uniquement | fichiers de tests d'intégration exhaustifs, 201/201 `CONTRACT.md` ; « no general CAD/CAE application or crates.io release is claimed » | absent |
+| [frankensim](https://github.com/Dicklesworthstone/frankensim) | `2d3fcd4` (09/12 19:47Z) | 201 crates `fs-*` (179 natifs + 22 standalone) | build local uniquement | fichiers de tests d'intégration exhaustifs, 201/201 `CONTRACT.md` ; « no general CAD/CAE application or crates.io release is claimed » | absent — **confirmé tranche 2** |
 
 **Carte par carte — décision motivée** :
 
@@ -191,6 +191,48 @@ Six dépôts de J. Emanuel, tous en Rust, tous sous la **même** licence : le fi
 - **frankensim** → **écarter**. Aucun carnet du dépôt ne consomme un noyau de simulation CAD/CAE (géométrie, maillage, FEM) ; workspace source de 201 crates sans release : hors périmètre du recensement. *Droits : idem — bloquant pour l'exécution.*
 
 **Synthèse** : sur les six, un seul a un usage candidat mesurable (frankensearch, en attente d'une archive Windows) ; les quatre autres sont reportés vers les lots qu'ils serviraient (#27131, #27134) où des crates mûrs tiennent déjà ; deux sont écartés (maturité auto-déclarée insuffisante ou absence de consommateur). Le rider n'entrave aucune de ces décisions documentaires ; il bloque **seulement** le témoin d'exécution, tant que les droits des agents de la flotte ne sont pas établis.
+
+### Tranche 2 — la distribution re-mesurée (2026-12-13)
+
+**Ce que la tranche 1 avait mal mesuré.** La colonne « crates.io » ci-dessus disait « absent » pour `franken_numpy`, `frankenscipy` et `frankentorch`. La cause est identifiée et elle est instructive : crates.io ne se query pas par projet, et **le nom du projet n'est pas le nom des crates publiées** (`franken_numpy` → `fnp-*` et `frankenpandas` ; `frankenscipy` → `fsci-*` ; `frankentorch` → `frankentorch-*`, alors que son workspace les nomme `ft-*`). Une recherche par le nom du projet répond 404, et l'absence s'en déduit à tort. Le lien fiable est inverse : crates.io porte l'URL du dépôt dans `repository`, et c'est ce champ qui rattache une crate à son projet.
+
+**L'organe** : [rust_crate_qualification.py](../../scripts/notebook_tools/rust_crate_qualification.py) fait la mesure — il lit le manifeste racine du dépôt pour en tirer les noms de crate, interroge crates.io sur ces préfixes, et rattache chaque crate à son dépôt par `repository`. La qualification est donc rejouable, et rejouable par le maintienien comme par la flotte :
+
+```bash
+python scripts/notebook_tools/rust_crate_qualification.py \
+  --projets "Dicklesworthstone/franken_numpy=numpy,Dicklesworthstone/frankenscipy=scipy,Dicklesworthstone/frankentorch=torch,Dicklesworthstone/frankensympy=sympy,Dicklesworthstone/frankensearch=ortools,Dicklesworthstone/frankensim=simulation"
+```
+
+| Projet | crates publiées | versions | téléchargements cumulés | licence déclarée sur crates.io | dernière publication | membres du workspace |
+|---|---:|---|---:|---|---|---:|
+| `franken_numpy` | **11** | 0.6.0 | 5 778 | aucune | 23/11 | 11 |
+| `frankenscipy` | **19** | 0.5.2 | 6 223 | aucune | 29/11 | 19 |
+| `frankentorch` | **9** | 0.1.0 / 0.1.1 | 98 396 | aucune | 25/08 | 14 |
+| `frankensympy` | 0 | — | — | — | — | 1 |
+| `frankensearch` | **13** | 0.5.0 … 1.13.0 | 104 834 | aucune | 21/11 | 14 |
+| `frankensim` | 0 | — | — | — | — | 179 |
+
+**Trois corrections, deux confirmations.**
+
+- `franken_numpy` — « absent » devient **11 crates publiées** (`fnp-ndarray` 1 656 téléchargements, `fnp-linalg` 1 440, `frankenpandas` 807). Le motif « aucun artefact publishable » de la tranche 1 **tombe**. La décision « reporter » tient sur un autre motif, qui reste vrai : le lot numpy est déjà servi par des crates mûrs (`ndarray`, `nalgebra`), et le projet n'apporte pas d'avantage mesuré.
+- `frankenscipy` — « absent » devient **19 crates publiées** (`fsci-runtime` 948 téléchargements, `fsci-fft` 761, `fsci-linalg` 723). Le motif « pas de release » **tombe**. « Reporter » tient sur la maturité : 58,8 % de surface comparée seulement, et une base de code jeune (créée le 13/02).
+- `frankentorch` — « absent » devient **9 crates publiées** (`frankentorch-core` 16 485 téléchargements, `frankentorch-kernel-cpu` 16 435, quatre autres au-dessus de 16 000). Le motif « pas de publication crates.io » **tombe**. « Reporter » tient sur l'absence de parité certifiée et sur les organes déjà retenus pour la série ML (`burn`, `candle`, `tch`).
+- `frankensearch` — « publié » **confirmé et étendu** : 13 crates, du satellite `frankensearch-core` (15 546 téléchargements) à `frankensearch-fsfs` en 1.13.0. Le doute de la tranche 1 (« le README revendique v1.13.0 ») est **levé** : la 1.13.0 est bien publiée.
+- `frankensympy` et `frankensim` — « absent » **confirmé** : aucune crate publiée (le premier est un manifeste de paquet unique, le second un workspace de 179 membres sans release).
+
+**Ce que la mesure ajoute : la demande du cluster.** Le recensement du corpus ([rust_ecosystem_census.py](../../scripts/notebook_tools/rust_ecosystem_census.py), 2 563 carnets) dit ce que le cluster utiliserait :
+
+| famille | carnets du corpus qui l'importent |
+|---|---:|
+| numpy | 1 044 |
+| torch | 247 |
+| scipy | 172 |
+| ortools | 44 |
+| sympy | 37 |
+
+Mis en regard de la distribution mesurée, l'écart est net : **la demande la plus forte est servie par le projet le moins distribué** (numpy, 1 044 carnets, 1 656 téléchargements pour son crate principal), et **le projet le plus distribué répond à la plus petite demande** (`frankensearch`, 104 834 téléchargements, pour 44 carnets). L'adoption ne se décide donc pas sur le nombre de crates publiées mais sur le rapport entre la demande du corpus et la maturité de l'alternative déjà retenue — donnée que la tranche 1 ne portait pas.
+
+**Ce que la mesure ne change pas : le rider.** Les six licences sont toujours byte-identiques (sha256 `32a82e0a5754e72e…`), GitHub les classe toujours `NOASSERTION`, et crates.io **ne déclare aucune licence sur les 52 crates publiées** (champ `license` vide) : qui lit crates.io ne voit pas le rider. La porte reste donc fermée aux acteurs automatisés ; le témoin d'exécution reste réservé au maintienien humain, ou à une autorisation écrite de l'auteur nommant les acteurs et les usages autorisés. Les six verdicts de l'organe restent `REPORT` (adoption reportée) ; la finesse « reporter / écarter » de la tranche 1 vient de l'analyse de maturité et de consommateur, qui n'a pas bougé.
 
 ## Ponts
 
@@ -212,6 +254,8 @@ Ce qui change entre Python, C# et Rust, et que le carnet **doit enseigner, pas c
 ## Sources consultées
 
 - **L'organe** : [rust_ecosystem_census.py](../../scripts/notebook_tools/rust_ecosystem_census.py) — le recensement est reproducible par la commande citée en tête (corpus du 2026-11-14, `origin/main` = `24e8257832c`).
+- **L'organe de qualification** : [rust_crate_qualification.py](../../scripts/notebook_tools/rust_crate_qualification.py) — mesure la distribution, la licence et la maturité d'un projet Rust sans exécuter son code ; réintroduit par la tranche 2 (2026-12-13).
+- **Les six licences Franken** : texte intégral lu à la source (`LICENSE` de chaque dépôt, tête épinglée du 13/12) ; copies de travail archivées dans le gisement bibliographique partagé du cluster, hors dépôt (le dépôt est public).
 - **Le relevé préliminaire par domaine** : body de l'[Epic #26510](https://github.com/jsboige/CoursIA/issues/26510) (crates.io, docs.rs, dépôts amont, relevé du 14/11).
 - **J. Emanuel (Dicklesworthstone)** — [github.com/Dicklesworthstone](https://github.com/Dicklesworthstone) : `franken_numpy`, `frankenscipy`, `franken_networkx` (harnais de conformité différentielle — la forme que doit prendre la garde de parité à trois langues, pli 3).
 - **Khaja Hussain**, *What Switching From C# to Rust Actually Taught Me* (dev.to, 2026-07-11) — copie archivée : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Teaching Materials\2026 - Khaja Hussain - What Switching From C# to Rust Actually Taught Me.html`.
@@ -221,9 +265,10 @@ Ce qui change entre Python, C# et Rust, et que le carnet **doit enseigner, pas c
 
 Cette première tranche livre le **socle mesuré** (le recensement, ci-dessus) et la **table de correspondance orientée** (crates candidats + verdicts provisoires). Il reste, **famille par famille** et porteur par l'issue du pli 2 :
 
-1. **revérifier chaque crate à la source** — version, date de publication, licence, maturité (production / utilisable / expérimental / abandonné) lues au jour du relevé, pour chaque ligne de la table ;
+1. **revérifier chaque crate à la source** — version, date de publication, licence, maturité (production / utilisable / expérimental / abandonné) lues au jour du relevé, pour chaque ligne de la table ; l'organe de qualification le fait désormais pour un projet entier (tranche 2) ;
 2. **compléter les verbatims de licence** des crates sous LGPL/MPL/EUPL ou clause additionnelle ;
 3. **re tester les ponts** (pyo3 dans evcxr, j4rs) et qualifier le natif `z3` ;
-4. **lister les sources consultées par famille** avec URL et date.
+4. **lister les sources consultées par famille** avec URL et date ;
+5. **trancher la porte du rider** — obtenir de l'auteur une autorisation écrite nommant les acteurs autorisés et les usages autorisés, ou acter que la qualification documentaire est la seule forme de contribution possible sur les six projets Franken.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

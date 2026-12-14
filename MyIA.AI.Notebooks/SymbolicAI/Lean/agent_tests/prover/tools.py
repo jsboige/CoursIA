@@ -31,7 +31,8 @@ from .lean_utils import (
 )
 # D9 (#1453): admission of a discovered-lemma name (confirming sources,
 # ``[unconfirmed name]`` label) -- the module is stdlib-only.
-from .lemma_admission import (admit_discovered_lemma, refusal_payload,
+from .lemma_admission import (absent_names_sentence, absent_search_entries,
+                              admit_discovered_lemma, refusal_payload,
                               unconfirmed_notes)
 
 # Forensic anti-gaming guards (axiom-cheat + sorry-relocation) live in the
@@ -510,6 +511,22 @@ class SearchTools:
                 )
             return "[]"
 
+    def _absent_name_entries(self, goal: str) -> list:
+        """``ABSENT:`` entries for the names of ``goal`` that Lean's
+        environment does not hold (#31855), logged. Empty without the exact
+        oracle for this lake: a static source cannot refute."""
+        entries = absent_search_entries(goal, self._filepath)
+        if entries and self._trace:
+            names = [entry["name"][len("ABSENT:"):] for entry in entries]
+            self._trace.log(
+                agent="SearchAgent", role="absent_names",
+                content=("search goal names what Lean's environment does "
+                         "not hold: " + ", ".join(names)),
+                duration_s=0.0, tool_name="search_mathlib_lemmas",
+                tool_args={"goal": goal[:80]},
+                tool_result=", ".join(names))
+        return entries
+
     def search_mathlib_lemmas(self, goal: str, max_results: int = 10,
                               use_lsp: bool = True) -> str:
         """Search for Mathlib lemmas relevant to a proof goal.
@@ -518,6 +535,9 @@ class SearchTools:
           0. ProofKnowledgeBase (past successful tactics on similar goals)
           1. Lean LSP search via exact?/apply? (B.2)
           2. Hardcoded lemma dictionary for common patterns
+
+        A name of the goal that Lean's own environment does not hold is
+        reported first, as an ``ABSENT:<name>`` entry (#31855).
         """
         # F11 loop detection — escalate after 3 same-query-0-results
         same_query_zeros = sum(1 for q, n in self._search_history if q == goal and n == 0)
@@ -531,13 +551,18 @@ class SearchTools:
                     tool_args={"goal": goal[:80]},
                     tool_result="LOOP_DETECTED",
                 )
+            # #31855: a loop on a name nobody holds is not a search problem.
+            # The answer says "the lemma likely does not exist"; with the
+            # oracle it says which name of the query is at fault.
             return (
                 f"LOOP_DETECTED: query '{goal}' returned 0 results {same_query_zeros + 1}x. "
                 f"STOP searching this term. Either:\n"
                 f"1. Reformulate with different keywords (synonyms, broader/narrower terms)\n"
                 f"2. Call `request_director_guidance` via CoordinatorAgent — the lemma likely does not exist\n"
                 f"3. Add the missing lemma as a sub-goal via `submit_decomposition`"
+                + absent_names_sentence(self._absent_name_entries(goal))
             )
+        absent_entries = self._absent_name_entries(goal)
         kb_results = []
         try:
             kb_hit = self._kb.lookup(goal)
@@ -588,7 +613,8 @@ class SearchTools:
                                      f"le={len(leanexplore_results)} lsp={len(lsp_results)})"),
                     )
                 self._search_history.append((goal, len(merged)))
-                return json.dumps(merged[:max_results], indent=2, ensure_ascii=False)
+                return json.dumps(absent_entries + merged[:max_results],
+                                  indent=2, ensure_ascii=False)
 
         # Fallback: keyword-based search on known lemmas
         goal_lower = goal.lower()
@@ -645,7 +671,7 @@ class SearchTools:
             )
 
         self._search_history.append((goal, len(found)))
-        return json.dumps(found, indent=2, ensure_ascii=False)
+        return json.dumps(absent_entries + found, indent=2, ensure_ascii=False)
 
     def _search_via_lsp(self, goal: str) -> list:
         """Search Mathlib using Lean LSP via exact?/apply? tactics.

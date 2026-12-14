@@ -10,10 +10,10 @@
       "GenAI/Audio/05-Diffusion-from-scratch/Audio-05-1-AudioDiffusion-Latent-From-Scratch-Python.ipynb"
     ],
     "GenAI/FallacyDetection": [
-      "GenAI/FallacyDetection/02_fallacy_datasets_landscape.ipynb",
-      "GenAI/FallacyDetection/03_taxonomy_coverage_gap.ipynb",
-      "GenAI/FallacyDetection/04_coverage_matrix.ipynb",
-      "GenAI/FallacyDetection/05_dataset_builder.ipynb"
+      "GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb"
     ],
     "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider": [
       "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
@@ -93,7 +93,7 @@
       "QuantConnect/projects/Research-Executor/runner.ipynb"
     ],
     "QuantConnect/research": [
-      "QuantConnect/research/research_fifty_two_week_high.ipynb"
+      "QuantConnect/research/QCResearch-05-Fifty-Two-Week-High-Python.ipynb"
     ],
     "RL": [
       "RL/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",

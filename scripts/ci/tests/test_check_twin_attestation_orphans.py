@@ -11,6 +11,12 @@ La garde doit :
 - **rougir** une attestation prise a la TETE de la branche quand `main` bouge
   ensuite sur le meme carnet : le squash ecrira un troisieme blob (variante
   mesuree sur #28094, rejoue le 23/11) ;
+- **laisser vert** (`META-ONLY`, #31988) une attestation dont le blob n'est
+  plus celui de l'arbre de fusion parce que `main` a frappe les identifiants
+  (`metadata.coursia.id`) : le contenu atteste est identique, seules les
+  metadonnees de niveau carnet different -- rejoue depuis #31649 ;
+- **rougir** la meme frappe quand l'attestation ne porte pas d'empreinte de
+  contenu, ou quand `main` a aussi change une cellule (fail-closed) ;
 - **ne jamais examiner** une attestation deja presente sur la base (heritage
   herite, pas un motif de refus) ;
 - **rendre un incident** (rc 2), jamais un verdict, quand l'instrument ne peut
@@ -23,6 +29,7 @@ Run: python -m pytest scripts/ci/tests/test_check_twin_attestation_orphans.py -q
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +38,11 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
 import check_twin_attestation_orphans as organ  # noqa: E402
+
+# L'organe importe `scripts/notebook_tools` dans `sys.path`. `_content_sha` est
+# la fonction qui ECRIT `content_<cote>_sha` : l'attestation du depot
+# synthetique est ecrite par elle, pas par une imitation.
+from check_twin_parity import _content_sha  # noqa: E402
 
 REGISTRY = "scripts/notebook_tools/twin_pairs.d"
 PY_NOTEBOOK = "MyIA.AI.Notebooks/Serie/A-01-Python.ipynb"
@@ -68,16 +80,77 @@ def _repo(tmp_path: Path) -> Path:
     return repo
 
 
-def _attestation(repo: Path, index: int, py_sha: str, cs_sha: str, jour: str = "2026-11-22") -> str:
+def _attestation(repo: Path, index: int, py_sha: str, cs_sha: str, jour: str = "2026-11-22",
+                 contenu: tuple[str, str] | None = None) -> str:
+    """Attestation d'index donne. Sans `contenu`, ses empreintes valent zero :
+    elles n'egalent jamais une empreinte reelle, donc l'etat reste `ORPHAN`
+    (fail-closed) -- la forme legacy, et celle des temoins d'avant #31988."""
+    empreintes = contenu or ("0" * 64, "0" * 64)
     rel = f"{REGISTRY}/{PAIR}/{index:04d}-{jour}-lane.yaml"
     _write(repo / rel,
            f"date: '{jour}'\n"
            f"by: lane\n"
            f"python_sha: {py_sha}\n"
            f"csharp_sha: {cs_sha}\n"
-           f"content_python_sha: {'0' * 64}\n"
-           f"content_csharp_sha: {'0' * 64}\n")
+           f"content_python_sha: {empreintes[0]}\n"
+           f"content_csharp_sha: {empreintes[1]}\n")
     return rel
+
+
+def _carnet(cellules: list[str], identifiant: str | None = None) -> str:
+    """Un carnet JSON : ses cellules, puis sa `metadata` de niveau carnet.
+
+    `identifiant` est la cle `metadata.coursia.id` que la frappe
+    d'identifiants pose : c'est la SEULE chose qu'elle change.
+    """
+    metadata: dict = {"coursia": {"id": identifiant}} if identifiant else {}
+    return json.dumps(
+        {"cells": [{"cell_type": "markdown", "source": [texte]}
+                   for texte in cellules],
+         "nbformat": 4, "nbformat_minor": 5, "metadata": metadata},
+        indent=1, ensure_ascii=False,
+    ) + "\n"
+
+
+def _frappe_d_identifiants(tmp_path: Path, avec_contenu: bool = True,
+                           contenu_main: bool = False) -> Path:
+    """Depot ou `main` frappe les identifiants APRES l'attestation de la branche.
+
+    Meme forme que #31649 (attestation 0033) : la branche enrichit son jumeau
+    C# et l'atteste ; puis `main` pose `metadata.coursia.id` sur les deux
+    carnets. Rend le depot, sur la branche. `avec_contenu=False` ecrit une
+    attestation sans empreinte reelle ; `contenu_main=True` fait aussi
+    corriger par `main` la PREMIERE cellule du jumeau C# (loin de la cellule
+    ajoutee par la branche) : un vrai changement de contenu.
+    """
+    repo = _repo(tmp_path)
+    _write(repo / PY_NOTEBOOK, _carnet(["# Titre", "Cellule python"]))
+    _write(repo / CS_NOTEBOOK, _carnet(["# Titre", "Cellule csharp"]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "carnets au format carnet")
+    repo = _branche(repo)
+    _write(repo / CS_NOTEBOOK,
+           _carnet(["# Titre", "Cellule csharp", "Cellule ajoutee"]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "la branche enrichit son jumeau C#")
+    contenu = None
+    if avec_contenu:
+        contenu = (_content_sha(repo, PY_NOTEBOOK, "HEAD"),
+                   _content_sha(repo, CS_NOTEBOOK, "HEAD"))
+    _attestation(repo, 1, _blob(repo, PY_NOTEBOOK), _blob(repo, CS_NOTEBOOK),
+                 contenu=contenu)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "attestation de la branche")
+    # `main` frappe les identifiants pendant que la PR est ouverte.
+    _git(repo, "checkout", "-q", "main")
+    titre = "# Titre corrige sur main" if contenu_main else "# Titre"
+    _write(repo / PY_NOTEBOOK, _carnet(["# Titre", "Cellule python"], "nb-serie-a-01-python"))
+    _write(repo / CS_NOTEBOOK,
+           _carnet([titre, "Cellule csharp"], "nb-serie-a-01-csharp"))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "frappe d'identifiants sur main")
+    _git(repo, "checkout", "-q", "branche")
+    return repo
 
 
 def _blob(repo: Path, path: str, ref: str = "HEAD") -> str:
@@ -226,4 +299,52 @@ def test_attestation_prise_a_la_tete_que_main_bouge_avant_le_squash_rougit(tmp_p
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "main bouge sur le carnet")
     _git(repo, "checkout", "-q", "branche")
+    assert _run(repo) == 1
+
+
+def test_frappe_d_identifiants_sur_main_est_meta_only_et_passe(tmp_path):
+    """#31988, rejoue depuis #31649 : `main` a pose `metadata.coursia.id` sur
+    les deux jumeaux apres l'attestation. Le blob C# atteste n'est ni sur la
+    base ni dans l'arbre de fusion, mais le contenu atteste est identique :
+    `META-ONLY`, la porte reste verte, et l'etat est rapporte."""
+    repo = _frappe_d_identifiants(tmp_path)
+    rapport = organ.examine(repo, "main", "HEAD")
+    # La forme mesuree sur le cas reel : cote Python MAIN, cote C# reconcilie.
+    assert rapport["attestations"][0]["etats"] == {
+        "python_sha": "MAIN", "csharp_sha": "META-ONLY",
+    }, rapport
+    assert [(e["cle"], e["etat"]) for e in rapport["meta_only"]] == [
+        ("csharp_sha", "META-ONLY"),
+    ]
+    assert rapport["orphelines"] == []
+    assert rapport["avertissements"] == []
+    assert rapport["gate_fail"] is False
+    assert "[META-ONLY][derniere]" in organ.render(rapport)
+    assert _run(repo) == 0
+
+
+def test_la_meme_frappe_sans_empreinte_attestee_rougit(tmp_path):
+    """Fail-closed : sans empreinte de contenu dans l'attestation, rien ne
+    prouve que le carnet est inchange. L'etat reste `ORPHAN`, la porte rougit."""
+    repo = _frappe_d_identifiants(tmp_path, avec_contenu=False)
+    rapport = organ.examine(repo, "main", "HEAD")
+    assert rapport["attestations"][0]["etats"] == {
+        "python_sha": "MAIN", "csharp_sha": "ORPHAN",
+    }, rapport
+    assert rapport["meta_only"] == []
+    assert [e["cle"] for e in rapport["orphelines"]] == ["csharp_sha"]
+    assert _run(repo) == 1
+
+
+def test_un_changement_de_contenu_sur_main_rougit_malgre_l_empreinte(tmp_path):
+    """Fail-closed : `main` corrige aussi une cellule du jumeau atteste. Le
+    blob et le contenu different tous deux : l'empreinte attestee ne reconcilie
+    rien, la porte rougit comme avant #31988."""
+    repo = _frappe_d_identifiants(tmp_path, contenu_main=True)
+    rapport = organ.examine(repo, "main", "HEAD")
+    assert rapport["attestations"][0]["etats"] == {
+        "python_sha": "MAIN", "csharp_sha": "ORPHAN",
+    }, rapport
+    assert rapport["meta_only"] == []
+    assert rapport["gate_fail"] is True
     assert _run(repo) == 1

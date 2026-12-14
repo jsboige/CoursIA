@@ -1,0 +1,12 @@
+date: '2026-12-13'
+by: myia-po-2026:CoursIA-2
+python_sha: c39eaa610db39999087d603c3244d2859bfa5368
+csharp_sha: 693e2609b8f2526c77faae2e4ccdfba715803f7d
+content_python_sha: dca865e178e16063c827540586d6b47ee44d272ca3f927767aec56a905b8b114
+content_csharp_sha: 9b11233964112c39100f8dc41d7dea3c066efdb1b93618bd32f9a73c5b755a1e
+reason: 'Manual review of both notebooks: since attestation 0004, PR #31708 changes
+  only Python navigation markdown to describe Lean-10b as a branch, matching the existing
+  C# explanation; PR #31836 adds only metadata.coursia.id to Python. Python code and
+  outputs are unchanged, and the C# notebook is unchanged. No pedagogical correction
+  or notebook re-execution is needed.'
+audit_kind: manual

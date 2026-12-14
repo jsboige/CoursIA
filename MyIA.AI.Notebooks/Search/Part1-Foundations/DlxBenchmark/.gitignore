@@ -1,0 +1,4 @@
+# Artefacts de compilation du banc .NET Framework (net48).
+bin/
+obj/
+build/
