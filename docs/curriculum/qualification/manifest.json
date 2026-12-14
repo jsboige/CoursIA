@@ -46,8 +46,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 33,
-            "prose_chars": 20735,
-            "densite": 1481,
+            "prose_chars": 20779,
+            "densite": 1484,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -150,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29809,
-            "densite": 1753,
+            "prose_chars": 29831,
+            "densite": 1754,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
             "exigences": {
@@ -176,8 +176,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 29874,
-            "densite": 1757,
+            "prose_chars": 29896,
+            "densite": 1758,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
