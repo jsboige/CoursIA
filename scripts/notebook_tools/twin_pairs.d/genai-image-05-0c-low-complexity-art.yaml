@@ -1,6 +1,6 @@
 - name: GenAI Image 05-0c Low Complexity Art
   family: GenAI/Image/05-History
-  python: MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb
+  python: MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-Python.ipynb
   csharp: MyIA.AI.Notebooks/GenAI/Image/05-History/05-0c-Low-Complexity-Art-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
