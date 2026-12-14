@@ -93,7 +93,9 @@ import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
 # #31801 / c0337 : le filtre de serie --prefix lit le prefixe (y compris les
 # prefixees a tiret, QC-Py, Argumentation-Obs) par le canon partage.
-from naming_canon import SERIES_NUM_RE  # noqa: E402
+# #31973 : `STEM_RE` et `naming_canon.SERIES_NUM_RE` jugent la meme grammaire
+# de prefixe -- ils lisent le MEME fragment, jamais une copie.
+from naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # noqa: E402
 
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
@@ -222,7 +224,15 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
 )
 
-STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+# #31973 : le prefixe est la SEQUENCE de tokens a tiret du canon partage
+# (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs` : 79 carnets, #31801), pas un
+# token unique. Un token qui ouvre par un CHIFFRE n'en fait pas partie, donc
+# `Audio-04-01-Titre` reste `prefix=Audio, num=04`. Mesure #31813 (tranche
+# QuantConnect/Python) : le token unique refusait les 70 cibles QC-Py, les
+# annoncait « hors grammaire de serie » et promettait un second renommage.
+STEM_RE = re.compile(
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+    r"(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 
 # Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
 # est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
@@ -451,6 +461,14 @@ def target_violation(new_name: str) -> str | None:
     m = STEM_RE.match(stem)
     if not m:
         return "hors grammaire de serie (prefixe absent, index en tete ou separateur _)"
+    prefix = m.group("prefix")
+    # #31973 : un prefixe a PLUSIEURS tokens qui porte un mot de noyau
+    # (`Z3-Python-13-...`) n'est pas un identifiant de serie -- le mot y est un
+    # infixe du nom. La grammaire a un token refusait ce nom (« hors grammaire
+    # »), donc la cible tombait deja en A TRANCHER ; l'elargissement du prefixe
+    # lui garde ce verdict (review #17801 point 3) au lieu de la proposer.
+    if "-" in prefix and _KERNEL_INFIX_RE.search(prefix):
+        return "mot de noyau en infixe du titre"
     core = _FINAL_KERNEL_RE.sub("", m.group("title"))
     core = PART_RE.sub("", core)
     if _KERNEL_INFIX_RE.search(core):

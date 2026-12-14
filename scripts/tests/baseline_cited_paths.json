@@ -111,22 +111,22 @@
       "target": ".github/workflows/lean-minimax.yml"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-troubleshooting-guide.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-troubleshooting-guide.md"
     },
@@ -1166,6 +1166,11 @@
       "target": "docs/projets/matrice_interdependances.md"
     },
     {
+      "source": "docs/reference/github-access-policy.md",
+      "surface": "md-prose",
+      "target": ".claude/settings.local.json"
+    },
+    {
       "source": "docs/reference/lane-claim-detail.md",
       "surface": "md-prose",
       "target": "scripts/notebook_tools/check_code_in_markdown.py"
@@ -1194,6 +1199,31 @@
       "source": "docs/reference/probas-history.md",
       "surface": "md-prose",
       "target": "MyIA.AI.Notebooks/Probas/PORT_PYTHON_PLAN.md"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/intraday_volume_periodicity.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_idio_vol_anomaly.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_quality_lowvol.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_intro.ipynb"
+    },
+    {
+      "source": "docs/reference/pyodide-eligibilite.md",
+      "surface": "md-prose",
+      "target": "MyIA.AI.Notebooks/QuantConnect/research/research_rl_ppo.ipynb"
     },
     {
       "source": "docs/reference/regles-validation-detail.md",
@@ -1806,6 +1836,16 @@
       "target": "MyIA.AI.Notebooks/x.ipynb"
     },
     {
+      "source": "scripts/ci/gh_seat_config.py",
+      "surface": "code-comment",
+      "target": ".claude/settings.local.json"
+    },
+    {
+      "source": "scripts/ci/gh_seat_config.py",
+      "surface": "code-comment",
+      "target": ".claude/settings.local.json"
+    },
+    {
       "source": "scripts/ci/guard_test_root.py",
       "surface": "code-comment",
       "target": "scripts/lean/test_check_grothendieck_readme.py"
@@ -2068,7 +2108,7 @@
     {
       "source": "scripts/secrets/render_envs.py",
       "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/GenAI/00-5-ComfyUI-Local-Test.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb"
     },
     {
       "source": "scripts/secrets/render_settings_json.py",
@@ -2266,6 +2306,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 24988,
-  "fichiers": 10104
+  "occurrences": 25051,
+  "fichiers": 10111
 }
