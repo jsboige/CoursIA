@@ -7,13 +7,21 @@ Un carnet `.NET Interactive` n'a pas d'equivalent : ses cellules portent un
 *si leur source a ete editee depuis*.
 
 Ce module introduit une signature portable, stockee sous
-`metadata.execution_signature`, qui repond a ces deux questions :
+`metadata.execution_signature`, qui repond a ces questions :
 
-- **quel outillage a produit les sorties commitees** (noyau, versions mesurees,
-  horodatage UTC) ;
-- **la source et les sorties sont-elles toujours celles attestees** (empreintes SHA-256
-  des cellules code et de leurs sorties, recalculees a chaque verification) ;
+- **quel noyau a produit les sorties commitees** (nom, libelle) et **quand**
+  (horodatage UTC normalise `YYYY-MM-DDTHH:MM:SSZ`) ;
+- **quel outillage .NET** equipait la machine de tamponnage, dans le champ
+  explicitement .NET `dotnet_tool_versions`. Ce champ ne decrit pas
+  l'environnement d'un noyau Python et ne doit pas etre lu comme le producteur
+  de ses sorties ;
+- **la source et les sorties sont-elles toujours celles attestees** (empreintes
+  SHA-256 des cellules code -- en schema 2, toutes les cellules code avec leur
+  etat d'execution -- et de leurs sorties, recalculees a chaque verification) ;
 - **pourquoi cette execution est-elle attestee** (raison explicite, fournie au tampon).
+
+Les signatures **schema 1** (sans raison) restent verifiables : leur empreinte de
+source est l'empreinte historique, calculee sur les seules cellules executees.
 
 La signature est **opt-in** : seuls les carnets qui en portent une sont verifies par
 la ligne de garde. Aucun carnet existant n'est donc rendu rouge par l'introduction
@@ -56,17 +64,45 @@ def executed_code_cells(notebook: dict) -> list[dict]:
     return [c for c in code_cells(notebook) if c.get("execution_count") is not None]
 
 
-def source_digest(notebook: dict) -> str:
-    """Empreinte SHA-256 des cellules code executees (source + rang).
+def legacy_source_digest(notebook: dict) -> str:
+    """Empreinte SHA-256 historique (schema 1) : cellules **executees** seulement.
 
     Le rang de la cellule est inclus : deplacer une cellule sans modifier son source
     change l'ordre d'execution, donc le resultat.
+
+    Cette fonction est conservee telle quelle : les signatures schema 1 deja
+    ecrites portent le `source_digest` qu'elle calcule, et doivent rester
+    verifiables. Ne pas modifier son algorithme sans casser ces signatures.
     """
     h = hashlib.sha256()
     for index, cell in enumerate(executed_code_cells(notebook)):
         source = cell.get("source")
         text = "".join(source) if isinstance(source, list) else str(source or "")
         h.update(str(index).encode("utf-8"))
+        h.update(b"\x00")
+        h.update(text.encode("utf-8"))
+        h.update(b"\x00")
+    return "sha256:" + h.hexdigest()
+
+
+def source_digest(notebook: dict) -> str:
+    """Empreinte SHA-256 des cellules code du schema 2 (source + etat + rang).
+
+    **Toutes** les cellules code entrent dans l'empreinte, executees ou non :
+    editer le source d'une cellule non executee change ce qu'une execution
+    produirait, donc l'attestation est perimee. Le marqueur d'etat
+    (`executed`/`unexecuted`) est inclus pour qu'un basculement d'etat change
+    aussi l'empreinte, et le rang parmi les cellules code pour qu'un
+    deplacement de cellule soit detecte.
+    """
+    h = hashlib.sha256()
+    for index, cell in enumerate(code_cells(notebook)):
+        source = cell.get("source")
+        text = "".join(source) if isinstance(source, list) else str(source or "")
+        state = b"executed" if cell.get("execution_count") is not None else b"unexecuted"
+        h.update(str(index).encode("utf-8"))
+        h.update(b"\x00")
+        h.update(state)
         h.update(b"\x00")
         h.update(text.encode("utf-8"))
         h.update(b"\x00")
@@ -104,11 +140,45 @@ def kernel_of(notebook: dict) -> dict:
     }
 
 
-def measure_tool_versions() -> dict:
-    """Mesure les versions d'outillage disponibles sur la machine.
+def normalize_utc_timestamp(value: str) -> str:
+    """Normalise un horodatage ISO-8601 en UTC `YYYY-MM-DDTHH:MM:SSZ`.
+
+    Accepte `Z`, les decalages explicites (`+00:00`, `+02:00`, ...) et les
+    fractions de seconde -- Papermill ecrit par exemple
+    `2026-12-14T11:19:56.761811+00:00`. Convertit en UTC et tronque a la seconde.
+
+    Refuse (``ValueError``) un horodatage illisible ou **sans fuseau horaire** :
+    deviner le fuseau d'un carnet execute ailleurs produirait une attestation
+    fausse.
+    """
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("horodatage d'execution absent ou non textuel (ISO-8601 attendu)")
+    text = value.strip()
+    candidate = text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text
+    try:
+        parsed = datetime.fromisoformat(candidate)
+    except ValueError as exc:
+        raise ValueError(
+            f"horodatage illisible : {value!r} "
+            "(attendu ISO-8601 avec fuseau, ex: 2026-12-14T11:19:56Z)"
+        ) from exc
+    if parsed.tzinfo is None:
+        raise ValueError(
+            f"horodatage sans fuseau horaire : {value!r} "
+            "(le fuseau est obligatoire, ex: 2026-12-14T11:19:56Z)"
+        )
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def measure_dotnet_tool_versions() -> dict:
+    """Mesure les versions de l'outillage **.NET** disponibles sur la machine.
 
     La mesure est **best effort** : un outillage absent donne `None` plutot qu'une
     erreur -- la signature reste valide, elle porte simplement moins d'information.
+
+    Ce releve ne decrit que l'outillage .NET de la machine de tamponnage : il ne
+    dit rien de l'environnement d'un noyau Python et ne doit pas etre lu comme le
+    producteur de ses sorties. Le CLI ne l'execute donc que pour un carnet .NET.
     """
     versions: dict[str, Any] = {}
 
@@ -141,7 +211,7 @@ def measure_tool_versions() -> dict:
 
 def compute_signature(
     notebook: dict,
-    tool_versions: dict | None = None,
+    dotnet_tool_versions: dict | None = None,
     executed_at: str | None = None,
     reason: str | None = None,
 ) -> dict:
@@ -150,21 +220,36 @@ def compute_signature(
     La signature schema 2 ajoute une empreinte des sorties et une raison obligatoire.
     Sans raison, l'API conserve le schema 1 pour les tests et anciens appelants ; le
     CLI de production exige toujours `--reason` pour créer une nouvelle attestation.
-    Les versions d'outillage sont mesurees par l'appelant (voir
-    :func:`measure_tool_versions`).
+    Les versions d'outillage .NET sont mesurees par l'appelant (voir
+    :func:`measure_dotnet_tool_versions`) et consignees dans le champ explicitement
+    .NET `dotnet_tool_versions`.
 
-    `executed_at` porte l'instant de l'execution attestee. Format attendu :
-    `YYYY-MM-DDTHH:MM:SSZ` (UTC).
+    `executed_at` porte l'instant de l'execution attestee. Il est accepte en
+    ISO-8601 avec fuseau explicite (fractions de seconde comprises) et **normalise**
+    en UTC `YYYY-MM-DDTHH:MM:SSZ` ; un horodatage illisible ou sans fuseau leve
+    ``ValueError`` (voir :func:`normalize_utc_timestamp`). Sans valeur, c'est
+    l'instant courant.
+
+    L'empreinte de source suit le schema : schema 1 garde l'empreinte historique
+    (cellules executees seulement), le schema 2 couvre toutes les cellules code
+    avec leur etat d'execution.
     """
     executed = executed_code_cells(notebook)
     normalized_reason = reason.strip() if isinstance(reason, str) else ""
+    schema = SCHEMA_VERSION if normalized_reason else LEGACY_SCHEMA_VERSION
+    normalized_executed_at = (
+        normalize_utc_timestamp(executed_at)
+        if executed_at
+        else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    digest = source_digest if schema == SCHEMA_VERSION else legacy_source_digest
     signature = {
-        "schema": SCHEMA_VERSION if normalized_reason else LEGACY_SCHEMA_VERSION,
+        "schema": schema,
         "kernel": kernel_of(notebook),
-        "executed_at": executed_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "tool_versions": dict(tool_versions or {}),
+        "executed_at": normalized_executed_at,
+        "dotnet_tool_versions": dict(dotnet_tool_versions or {}),
         "executed_cells": len(executed),
-        "source_digest": source_digest(notebook),
+        "source_digest": digest(notebook),
     }
     if normalized_reason:
         signature["reason"] = normalized_reason
@@ -174,13 +259,13 @@ def compute_signature(
 
 def stamp(
     notebook: dict,
-    tool_versions: dict | None = None,
+    dotnet_tool_versions: dict | None = None,
     executed_at: str | None = None,
     reason: str | None = None,
 ) -> dict:
     """Ecrit la signature dans les metadonnees du carnet et la renvoie."""
     metadata = notebook.setdefault("metadata", {})
-    signature = compute_signature(notebook, tool_versions, executed_at, reason)
+    signature = compute_signature(notebook, dotnet_tool_versions, executed_at, reason)
     metadata[SIGNATURE_KEY] = signature
     return signature
 
@@ -199,8 +284,10 @@ def verify(notebook: dict, require_signature: bool = True) -> list[dict]:
     - ``SIGNATURE_ABSENTE`` : le carnet ne porte aucune signature et l'exigence est
       posee ;
     - ``SIGNATURE_ILLISIBLE`` : la signature est presente mais mal formee ;
-    - ``SIGNATURE_PERIMEE`` : la source des cellules executees a change depuis
-      l'execution atteste (le temoin negatif de l'organe) ;
+    - ``SIGNATURE_PERIMEE`` : la source des cellules code a change depuis
+      l'execution atteste (le temoin negatif de l'organe). En schema 2, toutes
+      les cellules code comptent, executees ou non, avec leur etat d'execution ;
+      en schema 1, l'empreinte historique ne couvre que les cellules executees ;
     - ``CELLULE_NON_EXECUTEE`` : une cellule code n'a pas ete executee ;
     - ``COMPTES_INCOHERENTS`` : le nombre de cellules executees ne correspond plus ;
     - ``KERNEL_INCOHERENT`` : le noyau demande a change depuis l'execution atteste.
@@ -221,11 +308,12 @@ def verify(notebook: dict, require_signature: bool = True) -> list[dict]:
         })
         return findings
 
-    expected_digest = source_digest(notebook)
+    digest = source_digest if schema == SCHEMA_VERSION else legacy_source_digest
+    expected_digest = digest(notebook)
     if signature.get("source_digest") != expected_digest:
         findings.append({
             "code": SIGNATURE_PERIMEE,
-            "detail": f"source executee {signature.get('source_digest')} != source actuelle {expected_digest}",
+            "detail": f"source attestee {signature.get('source_digest')} != source actuelle {expected_digest}",
         })
 
     executed = executed_code_cells(notebook)
