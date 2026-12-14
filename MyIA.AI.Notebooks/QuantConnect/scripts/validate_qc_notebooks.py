@@ -291,7 +291,7 @@ class NotebookValidator:
         """Valider convention de nommage"""
         filename = notebook_path.name
 
-        # Pattern attendu : QC-Py-01-Setup.ipynb ou QC-CS-01-Setup.ipynb
+        # Pattern attendu : QC-Py-01-Setup-Python.ipynb ou QC-CS-01-Setup.ipynb
         if language == 'python':
             pattern = r'^QC-Py-\d{2}-.+\.ipynb$'
             prefix = 'QC-Py-'
