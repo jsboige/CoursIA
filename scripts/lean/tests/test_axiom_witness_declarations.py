@@ -76,8 +76,19 @@ def _verifier(monkeypatch, lake: Path, snippet_sink: dict) -> "lean_server.LeanV
         snippet_sink["project"] = project
         # La sonde reelle imprime son marqueur de debut (T2, #29828) ; une
         # sortie qui ne le porte pas est refusee fail-closed. Le faux organe
-        # rend donc ce que le vrai rend.
-        return 0, f"{lean_server.AXIOM_PROBE_BEGIN}\n", ""
+        # rend donc ce que le vrai rend, verdict COMPRIS : depuis la garde P3
+        # (revue Hermes #32060), un run stdin rc 0 dont la fenetre ne porte
+        # AUCUNE ligne de verdict est refuse (`axiom_probe_no_verdict_line`)
+        # au lieu de ressembler a une preuve sans axiome. Ce faux declenche
+        # donc un verdict par commande demandee, sinon il mesure l'angle mort
+        # au lieu du chemin nominal qu'il pretend tester.
+        verdicts = []
+        for line in (snippet_sink.get("snippet") or "").splitlines():
+            if not line.startswith("#print axioms "):
+                continue
+            name = line[len("#print axioms "):]
+            verdicts.append(f"'{name}' does not depend on any axioms")
+        return 0, f"{lean_server.AXIOM_PROBE_BEGIN}\n" + "\n".join(verdicts), ""
 
     monkeypatch.setattr(lean_server, "_organ_run", fake_organ_run)
     verifier = lean_server.LeanVerifier()

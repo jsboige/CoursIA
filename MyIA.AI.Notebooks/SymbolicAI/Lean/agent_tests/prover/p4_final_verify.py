@@ -731,6 +731,26 @@ def _structural_proof_eligible(final_sorry: int, original_sorry_count: int,
 _TRUSTED_PROVER_AXIOMS = ("Classical.choice", "propext", "Quot.sound")
 
 
+def _window_axiom_lists(resolved: dict) -> dict:
+    """The organ's own lists, re-derived from the window the probe read.
+
+    ``window`` is the text the resolution was read from (``read_window``, the
+    text after the probe marker -- T2 #29828 -- or ``raw_output`` for a probe
+    that predates the marker). The derivation is the organ's function, not a
+    copy of it: the gate re-runs ``lean_server.read_axiom_verdicts`` with the
+    prover's trusted list, so the lists it judges and the lists the organ
+    reports can only disagree when the probe is incoherent. The import is
+    late for the reason given in ``_native_axiom_probe``: this module is
+    also loaded by file path, and stays stdlib-only at import.
+    """
+    from lean_server import read_axiom_verdicts
+
+    window = resolved.get("window")
+    if window is None:
+        window = resolved.get("raw_output")
+    return read_axiom_verdicts(window or "", _TRUSTED_PROVER_AXIOMS)
+
+
 def _axiom_resolution(raw_output: str, decl_name: str) -> bool:
     """True when a ``#print axioms`` output resolves ``decl_name``.
 
@@ -818,7 +838,9 @@ def _probe_declaration_candidates(candidates, probe) -> list:
     ``namespace`` fools the source scan), and an unresolved name must cost
     one more probe, never the proof. Resolution is read from the probe's
     marker-windowed text (``read_window``, T2 #29828) so import-time noise
-    cannot vouch for a declaration Lean never resolved.
+    cannot vouch for a declaration Lean never resolved. The same text is
+    kept as ``window``: the verdict re-derives the axiom lists from it
+    (``_axiom_verdict``) instead of trusting the probe's summary fields.
     """
     attempts = []
     for candidate in candidates:
@@ -841,6 +863,7 @@ def _probe_declaration_candidates(candidates, probe) -> list:
             "has_sorry": bool(result.get("has_sorry")),
             "axioms": list(result.get("axioms") or []),
             "forbidden": list(result.get("forbidden") or []),
+            "window": resolved_text or "",
             **({"error": result["error"]} if result.get("error") else {}),
         })
         if attempts[-1]["resolved"]:
@@ -855,21 +878,40 @@ def _axiom_verdict(verdict: dict, attempts: list) -> dict:
     ``axiom_probe_no_verdict``: an empty axiom list is not a clean bill.
     ``fresh_axioms`` carries the measured offenders so the caller's report
     can name them instead of saying "refused".
+
+    The verdict is re-derived from the window the probe read, and never
+    from ``forbidden`` / ``has_sorry`` alone (P2 of the Hermes review on
+    #32060). Those two fields and ``axioms`` are three derivations of ONE
+    text; reading only the first two let two incoherent probes through: a
+    window listing ``funext`` next to ``forbidden=[]``, and a window
+    listing ``sorryAx`` next to ``has_sorry=False``. Both refuse now. The
+    names the probe reports are judged as well as the window's, so the
+    gate refuses whichever side of an incoherent probe is the offending
+    one. The reported fields stay in the PROVED result for the consumers
+    that log them.
     """
+    from lean_server import forbidden_axioms
+
     resolved = attempts[-1] if attempts else None
     if not resolved or not resolved.get("resolved"):
         return {**verdict, "status": "REFUSED",
                 "reason": "axiom_probe_no_verdict"}
-    if resolved["has_sorry"]:
+    lists = _window_axiom_lists(resolved)
+    reported_axioms = list(resolved.get("axioms") or [])
+    if (lists["has_sorry"] or resolved.get("has_sorry")
+            or "sorryAx" in reported_axioms):
         return {**verdict, "status": "REFUSED",
                 "reason": "axiom_probe_sorry_axiom"}
-    fresh = list(resolved.get("forbidden") or [])
+    fresh = sorted({*lists["forbidden"],
+                    *forbidden_axioms(reported_axioms, _TRUSTED_PROVER_AXIOMS),
+                    *(resolved.get("forbidden") or [])})
     if fresh:
         return {**verdict, "status": "REFUSED",
                 "reason": "axiom_probe_fresh_axiom",
                 "fresh_axioms": fresh}
     return {**verdict, "status": "PROVED", "reason": None,
-            "axioms": resolved["axioms"], "forbidden": resolved["forbidden"]}
+            "axioms": reported_axioms,
+            "forbidden": list(resolved.get("forbidden") or [])}
 
 
 def _structural_proof_decision(filepath: str, original_content: str,

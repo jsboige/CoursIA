@@ -702,6 +702,114 @@ def test_structural_gate_refuses_a_fresh_axiom(tmp_path):
     assert decision["fresh_axioms"] == ["funext"]
 
 
+# --- P2 of the Hermes review on #32060: incoherent probes -----------------
+
+
+def test_an_incoherent_forbidden_list_does_not_let_a_fresh_axiom_through(tmp_path):
+    """Hermes mutant M1: ``axioms=['propext','funext']``, ``forbidden=[]``.
+
+    The reported ``forbidden`` and ``has_sorry`` are summaries the gate used
+    to trust. A probe whose WINDOW names ``funext`` while reporting an empty
+    ``forbidden`` is incoherent, and the prover's trusted list does not carry
+    ``funext``: the verdict must be refused, not PROVED.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext, funext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "funext"],
+                "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert "funext" in decision["fresh_axioms"]
+
+
+def test_a_fresh_axiom_hidden_in_a_clean_window_is_refused(tmp_path):
+    """The other half of M1: a clean window, a dirty REPORTED list.
+
+    Judging only the window would let this one through; the gate judges both
+    derivations of the same probe.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "funext"],
+                "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_fresh_axiom"
+    assert decision["fresh_axioms"] == ["funext"]
+
+
+def test_an_incoherent_has_sorry_does_not_let_sorry_ax_through(tmp_path):
+    """Hermes mutant M2: ``axioms=['sorryAx']``, ``has_sorry=False``."""
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [sorryAx]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["sorryAx"], "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_sorry_axiom"
+
+
+def test_a_reported_sorry_ax_outside_the_window_is_refused(tmp_path):
+    """M2 mirrored: the window is clean, the reported axiom list is not."""
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' depends on axioms: [propext]"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": ["propext", "sorryAx"], "forbidden": [],
+                "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "REFUSED"
+    assert decision["reason"] == "axiom_probe_sorry_axiom"
+
+
+def test_a_coherent_clean_probe_still_proves(tmp_path):
+    """The re-derivation must not refuse a healthy probe.
+
+    The window is a REAL axiom-free verdict line, the reported lists are
+    empty, and the prover's trusted list is irrelevant to an axiom-free
+    declaration: PROVED, with the empty measured list.
+    """
+    target = tmp_path / "Basic.lean"
+    target.write_text(CURRENT, encoding="utf-8")
+
+    def probe(name):
+        window = f"'{name}' does not depend on any axioms"
+        return {"raw_output": "AXIOM-PROBE-BEGIN\n" + window,
+                "read_window": window,
+                "axioms": [], "forbidden": [], "has_sorry": False}
+
+    decision = _structural_proof_decision(
+        str(target), ORIGINAL, SORRY_LINE, None, axiom_probe=probe)
+    assert decision["status"] == "PROVED"
+    assert decision["axioms"] == []
+
+
 def test_probe_reads_the_marker_window_not_raw_output():
     """T2: the resolution counts only after the probe's marker."""
     window = "'foo' depends on axioms: [propext]"
