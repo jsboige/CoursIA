@@ -272,7 +272,8 @@ class GitTimeoutError(RuntimeError):
 
 def _run_git(args: list[str], *, cwd=None, text: bool = True,
              timeout: float | None = None,
-             extra_env: dict | None = None) -> subprocess.CompletedProcess:
+             extra_env: dict | None = None,
+             input_data: bytes | str | None = None) -> subprocess.CompletedProcess:
     """`subprocess.run` de git, avec repli borne sur la pression de fork.
 
     Seul `EAGAIN` est retente ; toute autre `OSError` remonte inchangee, pour
@@ -280,6 +281,11 @@ def _run_git(args: list[str], *, cwd=None, text: bool = True,
     Un appel qui depasse sa borne (`timeout`, `_GIT_TIMEOUT_S` par defaut) leve
     `GitTimeoutError` (jamais avale, jamais retente : un remote lent ne se
     repare pas en relancant). `extra_env` s'ajoute a l'environnement courant.
+
+    `input_data` alimente l'entree standard du processus (sites `git cat-file
+    --batch` : une ligne par objet a lire). `None` = stdin non rouge, comme
+    avant ; `bytes` avec `text=False`, `str` avec `text=True`. Le retry EAGAIN
+    rejoue le meme stdin (chaque essai est un `subprocess.run` frais).
     """
     borne = _GIT_TIMEOUT_S if timeout is None else timeout
     last_exc = None
@@ -293,7 +299,8 @@ def _run_git(args: list[str], *, cwd=None, text: bool = True,
         options = {"encoding": "utf-8", "errors": "replace"} if text else {}
         try:
             return subprocess.run(args, cwd=cwd, capture_output=True, text=text,
-                                  timeout=borne, env=env, **options)
+                                  timeout=borne, env=env, input=input_data,
+                                  **options)
         except subprocess.TimeoutExpired as exc:
             raise GitTimeoutError(
                 f"mesure interrompue : `{' '.join(args)}` n'a pas repondu en "
@@ -742,6 +749,67 @@ def _git_show_file(repo_root: Path, git_ref: str, rel_path: str) -> str | None:
     return r.stdout.decode("utf-8", errors="replace")
 
 
+def _cat_file_batch(repo_root: Path, git_ref: str,
+                    rel_paths: list[str]) -> dict[str, str | None]:
+    """Contenu de plusieurs fichiers versionnes a `git_ref` en UN seul process.
+
+    Remplace N `git show <ref>:<path>` par un `git cat-file --batch` : meme
+    semantique (None quand le fichier est absent du ref — y compris un ref
+    invalide, qui rend `<name> missing` au lieu de rc != 0), mais un seul fork
+    au lieu de N. C'est le remede B de #21972 : le registre complet (606 paires
+    + 7 318 audits) coutait ~7 900 spawns `git show` ; un batch unique les
+    resolvt en un process.
+
+    Protocole `--batch` (verifie empiriquement, git 2.x) : par ligne d'entree,
+    la reponse est
+      - `<oid> <type> <size>\\n` puis `<size>` octets puis `\\n` (le newline
+        terminal est present MEME pour `size == 0`) ;
+      - ou `<name> missing\\n` quand l'objet est introuvable.
+
+    Entree : `rel_paths` (chemins relatifs au depot). Sortie : dict
+    `path -> contenu decode (utf-8, errors=replace)` ou None. Les doublons de
+    `rel_paths` sont absorbs (memoire : meme contenu).
+    """
+    if not rel_paths:
+        return {}
+    specs = [f"{git_ref}:{p}" for p in rel_paths]
+    data = ("\n".join(specs) + "\n").encode("utf-8")
+    r = _run_git(["git", "cat-file", "--batch"], cwd=str(repo_root), text=False,
+                 timeout=_GIT_HISTORY_TIMEOUT_S, input_data=data)
+    out = r.stdout
+    result: dict[str, str | None] = {}
+    pos = 0
+    for p in rel_paths:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            # Sortie tronquee (timeout, panne) : les fichiers restants sont
+            # traites comme absents — meme semantique que `git show` en echec.
+            result[p] = None
+            pos = len(out)
+            continue
+        header = out[pos:nl]
+        if header.endswith(b" missing"):
+            result[p] = None
+            pos = nl + 1
+            continue
+        parts = header.split(b" ")
+        if len(parts) != 3:
+            result[p] = None
+            pos = nl + 1
+            continue
+        try:
+            size = int(parts[2])
+        except ValueError:
+            result[p] = None
+            pos = nl + 1
+            continue
+        start = nl + 1
+        end = start + size
+        result[p] = out[start:end].decode("utf-8", errors="replace")
+        pos = end + 1  # newline terminal apres le contenu
+    return result
+
+
 # Clone partiel (`filter: blob:none` dans les workflows) : `git cat-file` sur
 # un blob absent declenche UN fetch paresseux par objet -- la pathologie que
 # `_blob_ancestor_in` contourne avec `--missing=print`. Ici le blob manque
@@ -851,9 +919,14 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
     migration elle-meme, origin/main porte encore l'ancien format.
 
     `names` (#21972) : quand un selecteur `--pair`/`--family` est pose, on ne
-    `git show` que les fichiers des paires visees (et leurs audits), pas les
-    2374 fichiers du registre. `names=None` (mode plein, sans selecteur) ne
-    filtre rien : le parcours integral reste strictement identique.
+    lit que les fichiers des paires visees (et leurs audits), pas les 2374
+    fichiers du registre. `names=None` (mode plein, sans selecteur) ne filtre
+    rien : le parcours integral reste strictement identique.
+
+    Remede B (#21972) : la lecture se fait en UN `git cat-file --batch`
+    (`_cat_file_batch`) au lieu d'un `git show` par fichier — meme semantique
+    (None si absent), un seul fork. Le repli legacy mono-fichier conserve
+    `_git_show_file` (un seul fichier, rien a batcher).
     """
     if yaml is None:
         raise SystemExit("PyYAML requis pour --per-pair.")
@@ -917,15 +990,29 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
                     file=sys.stderr,
                 )
                 return []
+        # Remede B (#21972) : TOUS les fichiers de paire et d'audit selectionnes
+        # sont lus en UN `git cat-file --batch` (un fork) au lieu d'un `git show`
+        # par fichier (~7 900 spawns sur le registre complet). Semantique
+        # identique a `_git_show_file` : None si le fichier est absent du ref.
+        # Les audits d'une paire sont lus UNE fois par ligne (la forme liste
+        # ci-dessous les rejouait par item avant ; meme contenu, meme resultat).
+        batch_paths: list[str] = []
+        _seen: set[str] = set()
         for slug, line in sorted(pair_lines):
-            txt = _git_show_file(repo_root, git_ref, line)
+            for candidate in (line, *sorted(audit_lines.get(slug, []))):
+                if candidate not in _seen:
+                    _seen.add(candidate)
+                    batch_paths.append(candidate)
+        batch = _cat_file_batch(repo_root, git_ref, batch_paths)
+        for slug, line in sorted(pair_lines):
+            txt = batch.get(line)
             if txt is None:
                 continue
             data = yaml.safe_load(txt)
             if isinstance(data, dict):
                 audits = []
                 for aline in sorted(audit_lines.get(slug, [])):
-                    atxt = _git_show_file(repo_root, git_ref, aline)
+                    atxt = batch.get(aline)
                     if atxt is None:
                         continue
                     ad = yaml.safe_load(atxt)
@@ -947,7 +1034,7 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
                         continue
                     audits = []
                     for aline in sorted(audit_lines.get(slug, [])):
-                        atxt = _git_show_file(repo_root, git_ref, aline)
+                        atxt = batch.get(aline)
                         if atxt is None:
                             continue
                         ad = yaml.safe_load(atxt)
