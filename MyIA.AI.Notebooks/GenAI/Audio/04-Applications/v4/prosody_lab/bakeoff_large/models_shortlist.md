@@ -117,6 +117,27 @@ depuis #18442) sur les deux extraits de l'issue. Table complète :
 3. Aucun binaire audio dans le dépôt — tout sur GDrive `G:\Mon Drive\MyIA\Projets\BibliothequesSonores\<run-id>\A0-bakeoff\`
 4. Rythme : 1 modèle par cycle (pas de lot), poster chaque mesure sur #17586.
 
+## Banc A0 — troisième mesure (Qwen3-TTS-12Hz-1.7B-CustomVoice, 2026-12-13)
+
+Mesure **exécutée** sur le siège `myia-po-2023:CoursIA-2`, via l'organe
+`bakeoff_large/banc_phase_a0.py` (client `clients/qwen3_tts_customvoice.py`, déjà sur `main`)
+sur les deux extraits de l'issue. Table complète :
+[`results/qwen3_tts_customvoice/bake_results.json`](results/qwen3_tts_customvoice/bake_results.json).
+
+| Modèle | Extrait | Sortie | Durée | RTF | VRAM pic | WER | Prosodie (verdict collé) |
+|---|---|---|---:|---:|---:|---:|---|
+| **Qwen3-TTS-12Hz-1.7B-CustomVoice** | A (narration) | 24 kHz | 27,6 s | 2,977 | 4,59 Go | **50,75 %** | `WARN` / `ERRATIC` (axes `span` + `motion`) · mélodie `EXPRESSIVE` · souffle `FADING` · voix `CONSISTENT` (1 cluster) |
+| **Qwen3-TTS-12Hz-1.7B-CustomVoice** | B (dialogue) | 24 kHz | 30,4 s | 2,513 | 4,59 Go | **23,68 %** | `WARN` / `ERRATIC` (axes `span` + `motion`) · mélodie `EXPRESSIVE` · souffle `STEADY` · voix `CONSISTENT` (1 cluster) |
+
+- **24 kHz natifs** : le format 48 kHz exigé par l'issue n'est **pas** atteint nativement — un rééchantillonnage serait nécessaire, et il n'a pas été fait ici (même constat que pour CosyVoice3).
+- **Ce qui est mesuré ici n'est pas le modèle de la shortlist** : le candidat de la shortlist est `Qwen3-TTS-12Hz-1.7B` **VoiceDesign / clonage** ; le client déjà présent sur `main` est la variante **CustomVoice** (9 voix premium préréglées, sans clonage). La mesure porte donc sur une voix **préréglée** (`serena`), pas sur un clone à 3 s : elle ne préjuge pas du VoiceDesign.
+- **RTF comparable à la référence VoxCPM2** (#31909) : `CUDA_VISIBLE_DEVICES=1` forcé, donc RTX 3090 24 Go — la même carte que la mesure VoxCPM2. Le RTF de la mesure CosyVoice3 (#31924) reste **non comparable** (RTX 3080 Ti Laptop).
+- **RTF = borne haute, pas mesure de la carte** : `flash-attn` est absent sur ce siège, l'inférence passe donc par le chemin PyTorch manuel. À titre de repère sur la **même** carte : VoxCPM2 (#31909) sort à RTF 1,5-1,7.
+- **WER très contrasté entre les deux extraits** (50,75 % en narration contre 23,68 % en dialogue) : l'hypothèse la plus simple est la **densité phonétique** de l'extrait A, pas une panne du modèle — l'extrait A est un texte de guerre dense en noms propres et en homophones. Un WER plus large (whisper `large` au lieu de `tiny`) trancherait.
+- Verdict prosodie : `gate = WARN` sur les deux extraits,axes `span` et `motion` (l'amplitude melodique et le mouvement entre notes), voix **consistante** sur les deux (1 seul cluster) — pas de dérive de voix, mais une prosodie jugée erratique par l'organe.
+- Rendus et métriques : `G:\Mon Drive\MyIA\Projets\BibliothequesSonores\run-20261213-084400\A0-bakeoff\qwen3_tts_customvoice\`.
+- Environnement (relevé firsthand) : Python 3.10.11 (venv dédié `_runtime/venv-qwen3tts`) · torch 2.14.1+cu126 · `qwen-tts` (Qwen3-TTS) · RTX 3090 24 Go, device 1 forcé · `faster-whisper-tiny` pour le WER · `verify_prosody.py` en interpréteur dédié.
+
 ## Sources citées
 
 Toutes les URLs HuggingFace / GitHub sont vérifiées par le sub-agent. Données VRAM et params extraites des cards/model cards.

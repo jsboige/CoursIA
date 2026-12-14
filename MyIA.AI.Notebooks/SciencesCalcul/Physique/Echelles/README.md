@@ -6,8 +6,8 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Comment lire ce README — Découverte
 
-- **Vous découvrez** : commencez par Échelles-01, le point d'entrée de la sous-série. Il s'exécute avec la bibliothèque standard et un tracé optionnel. Échelles-02 enchaîne sur les durées.
-- **Vous approfondissez** : les carnets 03 à 10 suivent les prérequis indiqués dans le tableau ci-dessous. Chaque ligne nomme ce qu'il faut avoir lu avant.
+- **Vous découvrez** : commencez par Échelles-01, le point d'entrée de la sous-série. Il s'exécute avec la bibliothèque standard et un tracé optionnel. Échelles-02 enchaîne sur les durées, Échelles-03 sur les masses et les énergies, Échelles-04 sur les unités naturelles.
+- **Vous approfondissez** : les carnets 05 à 10 suivent les prérequis indiqués dans le tableau ci-dessous. Chaque ligne nomme ce qu'il faut avoir lu avant.
 - **Vous cherchez les liens avec les autres branches** : la section « Approfondissements » indique où retrouver les mêmes grandeurs ou les mêmes méthodes ailleurs dans Physique.
 
 ## Arc proposé — dix carnets
@@ -31,7 +31,11 @@ Les carnets 02 à 10 constituent le parcours prévu ; leurs questions et dépend
 
 [Échelles-01 — L'échelle des longueurs, de Planck à l'univers observable](Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb) est la première entrée du parcours. Elle comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
-[Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelelles-Temps-Physique-Python.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+[Échelles-02 — Les échelles de temps en physique](Echelles-02-Echelles-Temps-Physique-Python.ipynb) passe des durées atomiques et nucléaires aux échelles géologiques et cosmologiques. Il distingue trois natures de durée — une mesure, un temps caractéristique, une sortie de modèle — et comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+
+[Échelles-03 — Les masses et les énergies](Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb) passe de l'électron aux masses stellaires. Il distingue trois natures de masse — une mesure, une masse de modèle, une masse effective —, confronte chaque reconstitution au chiffre publié et se termine par un témoin négatif : une fonction qui refuse de confronter une masse à une énergie, ou une masse mesurée à une masse de modèle. Il comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
+
+[Échelles-04 — Unités naturelles et constantes fondamentales](Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb) construit le système « ħ = c = 1 » à partir d'une unité d'énergie et en contrôle les dimensions avant et après chaque conversion. Il oppose deux points de méthode : le système naturel fait disparaître la dimension, il ne l'annule pas — le carnet le montre par un témoin négatif, une équation `E = m c` que le vérificateur dimensionnel refuse à voix haute. Il comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle.
 
 ## Approfondissements
 
@@ -43,4 +47,8 @@ Le carnet 01 cite le *Review of Particle Physics 2020* du Particle Data Group (t
 
 Le carnet 02 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes ; tableau 2.1, p. 138–139, pour les longueurs et les âges cosmologiques ; p. 34, pour la masse et la demi-vie du muon). Aucune publication géologique n'est archivée pour cette série : les durées géologiques y sont des hypothèses de travail, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Le carnet 02 n'utilise que la bibliothèque standard (`math`).
+Le carnet 03 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les masses et les constantes ; tableau 2.1, p. 138, pour les masses stellaires et les rayons de Schwarzschild ; note 9, p. 139, pour `GM` ; p. 34, pour la masse du muon). La masse de l'univers qui figure sur l'axe du carnet est une hypothèse de travail, annoncée comme telle : l'exercice 3 demande de la remplacer par une valeur sourcée.
+
+Le carnet 04 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, la constante de structure fine, les trois rayons de l'électron, l'énergie de Rydberg et la section efficace de Thomson ; tableau 2.1, p. 138, pour les grandeurs de Planck ; p. 34, pour la masse du muon de l'exercice 3).
+
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02, 03 et 04 n'utilisent que la bibliothèque standard (`math`).
