@@ -1,9 +1,0 @@
-date: '2026-12-14'
-by: myia-po-2028:CoursIA
-python_sha: 305ea154ce307c4213c9b5373816d5b46dd85bee
-csharp_sha: a8463a60de3428220401fe9a6041c7f941679e2d
-content_python_sha: cad800e26e3e18ad8d25c32a29773cd77b7166f8a7cf80512d5d05a020523060
-content_csharp_sha: 1c9c71f15e1b62c374a66fd230ce23dc27c35756e6c0417ac8a2f96457547d3d
-reason: 'Renommage #31805: liens de navigation des carnets Image reecrits vers les
-  nouveaux noms (commit 3fb2c7d559), revus dans la passe manuelle 359304df5d'
-audit_kind: manual
