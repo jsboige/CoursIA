@@ -67,7 +67,7 @@ Par série, un carnet où Lean sert un sujet :
 - **Jeu de la vie** — [GOL-04-Canons-Python](../SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb)
 - **Galois** — [GALOIS-03-Probleme-Inverse-M23-Python](../SymbolicAI/Lean/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)
 - **Théorie des jeux** — [GameTheory-08b-Lean-CombinatorialGames-Lean](../GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb)
-- **Théorie de la décision** — [DecInfer-01c-Lean-Coherence](../Probas/DecisionTheory/DecInfer/DecInfer-01c-Lean-Coherence.ipynb)
+- **Théorie de la décision** — [DecInfer-01c-Coherence-Lean](../Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb)
 - **Planification** — [Planners-05b-Lean-Relaxation-Lean](../SymbolicAI/Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb)
 
 ### À la frontière des deux

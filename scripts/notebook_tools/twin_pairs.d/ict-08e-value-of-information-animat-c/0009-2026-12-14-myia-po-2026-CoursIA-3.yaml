@@ -1,0 +1,10 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-3
+python_sha: 91eedbf3c022f061c77b2ec8eccdfa2f3e6da30d
+csharp_sha: 044adbb932240bb1e63c07d8866d777c64b3a901
+content_python_sha: 5e1d87319f7b993c7c7542418d7996109b54a69fe9e72a77e445553aaa930192
+content_csharp_sha: d67a3a6b2bc87233e7c5b5361a646b1cc9b39f5c1fa27698b41b815526101854
+reason: 'Relecture firsthand des 28 cellules de chacun des deux carnets : la cellule
+  Markdown 19 est identique apres retrait de la reference obsolette ICT-08/09 ; code,
+  sorties et metadonnees de la paire inchanges.'
+audit_kind: manual

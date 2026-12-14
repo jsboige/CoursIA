@@ -1,0 +1,9 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: 4afc58a914a7245904b371fdf659088999953f20
+csharp_sha: b390b59ffdda54ca89906bf4bebfdf0eb8cde29d
+content_python_sha: 9601a1fd6532ac68e6b2b7ad394822644dcfddbb1c0b84ff0c8e1b7e427cddde
+content_csharp_sha: f62fe6e7eaf6075bb3d6da3a097a2f2a5fc936dd1b5b7ffcd59b1dfb501f312e
+reason: 'tranche 4 EPIC 20844 : reancrage de la cellule 0 des deux faces (04b Python
+  + C#)'
+audit_kind: manual

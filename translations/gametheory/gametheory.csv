@@ -13267,19 +13267,19 @@ Les **side tracks SocialChoice** (16b-16f reorganises en SC-01 a SC-04) complèt
 ***
 
 **Navigation** : [<< 15-CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) | [Index](README.md) | side track [Social Choice](SocialChoice/README.md)",,,,,,,,81b19bb9b7db6cc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,0a161c01,markdown,fr,133688d6f98dff2b,"# GameTheory 15c - Jeux Cooperatifs (C# / .NET)
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,0a161c01,markdown,fr,7f59a09105a0d507,"# Coalitions-07 — Core et nucleole par programmation linéaire (C# / .NET)
 
-**Navigation** : [<< 15-CooperativeGames (track principal)](GameTheory-15-CooperativeGames-Python.ipynb) | [Index](README.md)
+**Navigation** : [<< 15-CooperativeGames (track principal)](../GameTheory-15-CooperativeGames-Python.ipynb) | [Index](../README.md) | [Version Python](Coalitions-07-Core-LP-Nucleole-Python.ipynb)
 
-**Autres side tracks** : [15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | [15c-Python-CooperativeGames](GameTheory-15c-CooperativeGames-Python.ipynb)
+**Autres side tracks** : [15b-Lean-CooperativeGames](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | [Coalitions-07-Python](Coalitions-07-Core-LP-Nucleole-Python.ipynb)
 
-**Kernel** : .NET (C#) -- parité .NET ⇄ Python (twin de `GameTheory-15c-CooperativeGames-Python.ipynb`).
+**Kernel** : .NET (C#) -- parité .NET ⇄ Python (twin de `Coalitions-07-Core-LP-Nucleole-Python.ipynb`).
 
 ***
 
 ## Introduction
 
-Ce notebook est le **twin C#** du notebook `15c-Python` : il illustre les mêmes concepts de
+Ce notebook est le **twin C#** du notebook `Coalitions-07-Python` : il illustre les mêmes concepts de
 théorie des jeux cooperatifs (valeur de Shapley, Core, indice de Banzhaf, jeux de vote ponderes)
 implementes **from-scratch en C# .NET 9 (BCL seule, 0 NuGet)**. La parite .NET ⇄ Python est
 l'objet d'étude : deux runtimes, mêmes valeurs exactes.
@@ -13320,16 +13320,15 @@ Ce notebook couvre **5 piliers** de la theorie des jeux cooperatifs :
 4. **Convexite** (section 5) : condition suffisante pour que Shapley soit dans le Core.
 5. **Least-core et nucleole par LP** (sections 6-7) : pont lib-vs-lib via Google.OrTools Glop.
 
-**Pour aller plus loin** : voir [GT-15-CooperativeGames (track principal)](GameTheory-15-CooperativeGames-Python.ipynb) pour la version pedagogique completement developpee, et [GT-15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) pour la verification formelle des memes concepts en Lean 4 (0 sorry).
-",,,,,,,,133688d6f98dff2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,ac7a1ce4,code,fr,56e85b3d4ffb1958,"using System;
+**Pour aller plus loin** : voir [GT-15-CooperativeGames (track principal)](../GameTheory-15-CooperativeGames-Python.ipynb) pour la version pedagogique completement developpee, et [GT-15b-Lean-CooperativeGames](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) pour la verification formelle des memes concepts en Lean 4 (0 sorry).",,,,,,,,7f59a09105a0d507,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,ac7a1ce4,code,fr,56e85b3d4ffb1958,"using System;
 using System.Collections.Generic;
 using System.Linq;
 
 Console.WriteLine(""Twin C# .NET des jeux cooperatifs (parite avec 15c-Python)"");
 Console.WriteLine(""Implementation from-scratch BCL .NET 9 (0 NuGet)."");
 ",,,,,,,,56e85b3d4ffb1958,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,ad9ac4c5,markdown,fr,ccce0bf9ec106112,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,ad9ac4c5,markdown,fr,ccce0bf9ec106112,"***
 
 ## 1. Valeur de Shapley - Rappels
 
@@ -13367,7 +13366,7 @@ L'implementation utilise `Enumerable.Range` et les **permutations de Heap** pour
 
 **Desavantage** : le C# est plus verbeux, surtout pour les manipulations de collections. C'est pourquoi le code du notebook est structure en **methodes statiques** reutilisables.
 ",,,,,,,,ccce0bf9ec106112,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,cda0d942,code,fr,9099a96b8b89b607,"// Fonction caracteristique : v(S) -> double. S est un ISet<int>.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,cda0d942,code,fr,9099a96b8b89b607,"// Fonction caracteristique : v(S) -> double. S est un ISet<int>.
 using GameFunc = System.Func<System.Collections.Generic.ISet<int>, double>;
 
 // Toutes les permutations de {0..n-1} (algorithme de Heap).
@@ -13414,7 +13413,7 @@ static double[] ShapleyValueExact(GameFunc v, int n)
 
 Console.WriteLine(""Fonction ShapleyValueExact definie."");
 ",,,,,,,,9099a96b8b89b607,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,9f758401,markdown,fr,56adc128253c571f,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,9f758401,markdown,fr,56adc128253c571f,"***
 
 ## 2. Jeu de Gants (Glove Game)
 
@@ -13444,7 +13443,7 @@ Chaque variante illustre une **structure de complementarite** differente et prod
 
 Le glove game est l'archetype des **bi-marches avec complementarite** : un marche pour chaque cote (gauche / droit), et la production (paires) necessite un input de chaque marche. Voir **Shapley & Shubik 1972** *The assignment game I: the core* pour la theorie complete des jeux d'assignement.
 ",,,,,,,,56adc128253c571f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,66fd674c,code,fr,2377aaec04a5a1c4,"// Jeu de gants : joueurs 0,1 = gants gauches, joueur 2 = gant droit.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,66fd674c,code,fr,2377aaec04a5a1c4,"// Jeu de gants : joueurs 0,1 = gants gauches, joueur 2 = gant droit.
 static GameFunc GloveGame() => S =>
 {
     int left = S.Count(i => i == 0 || i == 1);
@@ -13482,7 +13481,7 @@ foreach (var S in AllCoalitions(3))
     Console.WriteLine($""  v({str}) = {glove(set)}"");
 }
 ",,,,,,,,2377aaec04a5a1c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,e4214c63,markdown,fr,9fd55c6739ade38a,"### Interpretation : Fonction caractéristique du jeu de gants
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,e4214c63,markdown,fr,9fd55c6739ade38a,"### Interpretation : Fonction caractéristique du jeu de gants
 
 La fonction caractéristique encode la **structure de complementarite** du jeu :
 
@@ -13521,7 +13520,7 @@ Total : $1/6 + 1/6 + 4/6 = 1 = v(N)$ -- l'axiome d'efficacite est respecte.
 
 Le glove game est pedagogique mais simplifie. Les **bi-marches reels** (economie, biotechnologies) ont des centaines d'agents et des structures de complementarite complexes. Voir **Rosenthal 1990** *Development of a Class of Non-Cooperative Games* pour des modeles plus realistes.
 ",,,,,,,,9fd55c6739ade38a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,5f6a88cd,code,fr,2a6acfd55ca915f4,"// Calcul de Shapley pour le jeu de gants
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,5f6a88cd,code,fr,2a6acfd55ca915f4,"// Calcul de Shapley pour le jeu de gants
 var shapleyGlove = ShapleyValueExact(glove, 3);
 
 Console.WriteLine();
@@ -13539,7 +13538,7 @@ Console.WriteLine(""Interpretation :"");
 Console.WriteLine(""  - R1 (gant droit) a une valeur de 4/6 = 2/3 car il possede la ressource rare"");
 Console.WriteLine(""  - L1 et L2 se partagent 2/6 = 1/3 car ils sont en competition"");
 ",,,,,,,,2a6acfd55ca915f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,c3e3af70,markdown,fr,971b311bd250bec7,"### Interpretation : Valeur de la rarete
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,c3e3af70,markdown,fr,971b311bd250bec7,"### Interpretation : Valeur de la rarete
 
 | Joueur | Ressource | Shapley | Explication |
 |--------|-----------|---------|-------------|
@@ -13576,7 +13575,7 @@ Calcul direct pour L1 (symetrie avec L2) :
 
 Somme = $0 + 1 + 0 + 0 + 1 + 0 = 2$. Moyenne = $2/6 = 1/3$ ? Hmm, c'est different de $1/6$. Verifions a la main avec un script Python pour confirmer. (Note pedagogique : le lecteur peut verifier directement dans le code C# du notebook.)
 ",,,,,,,,971b311bd250bec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,11e976f1,code,fr,7ed5cb55941ca7b3,"#load ""../Probas/Infer/SvgChartHelper.cs""
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,11e976f1,code,fr,66fcd5b2865fbe16,"#load ""../../Probas/Infer/SvgChartHelper.cs""
 // Visualisation SVG des valeurs de Shapley (jeu de gants) -- technique C548-L2
 // (formatter HTML integre au kernel, zero dependence NuGet cote charting, rendu SVG inline).
 
@@ -13591,8 +13590,8 @@ SvgChartHelper.Bar(
     ""Valeurs de Shapley - jeu de gants"",
     gloveLabels.ToArray(),
     shapleyGlove.Select(v => Math.Round(v, 4)).ToArray(),
-    color: ""#2a6dba"")",,,,,,,,7ed5cb55941ca7b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,2a85c633,markdown,fr,f7ff9934c079939a,"### Exercice 1 : Jeu de gants etendu a 4 joueurs
+    color: ""#2a6dba"")",,,,,,,,66fcd5b2865fbe16,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,2a85c633,markdown,fr,f7ff9934c079939a,"### Exercice 1 : Jeu de gants etendu a 4 joueurs
 
 **Objectif** : etendre le jeu de gants a 4 joueurs (L1, L2 gauches ; R1, R2 droits).
 Définir `GloveGame4`, calculer les valeurs de Shapley, interpreter comment le marche 2-vs-2
@@ -13602,7 +13601,7 @@ repartit la valeur (ressource equilibree vs rare).
 - **Étape 1 :** définir `GloveGame4`.
 - **Étape 2 :** calculer `ShapleyValueExact(GloveGame4, 4)`.
 - **Étape 3 :** comparer avec le résultat a 3 joueurs.",,,,,,,,f7ff9934c079939a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,4f224d14,code,fr,a7c7d9b12c0266e8,"// Exercice 1 (stub C.1) : jeu de gants etendu a 4 joueurs.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,4f224d14,code,fr,a7c7d9b12c0266e8,"// Exercice 1 (stub C.1) : jeu de gants etendu a 4 joueurs.
 static double[] ExerciceGloveGame4()
 {
     // TODO etudiant : retourner ShapleyValueExact(GloveGame4(), 4)
@@ -13623,7 +13622,7 @@ else
     Console.WriteLine(""Exercice 1 a completer : valeurs de Shapley du jeu de gants a 4 joueurs."");
 }
 ",,,,,,,,a7c7d9b12c0266e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,ec842a36,markdown,fr,d9f094b7f6dc5001,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,ec842a36,markdown,fr,d9f094b7f6dc5001,"***
 
 ## 3. Core Vide : Jeu de Majorite
 
@@ -13661,7 +13660,7 @@ eq j$). C'est donc une allocation ""non-bloquable au sens nucleolaire"" mais qui
 
 La section suivante etend le jeu de majorite symetrique aux **jeux de vote ponderes**, ou chaque joueur a un poids different. Le **Mini-ONU** [9; 7,7,1,1,1] est le cas pedagogique : 5 joueurs avec poids inegaux, et on compare les indices de pouvoir.
 ",,,,,,,,d9f094b7f6dc5001,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,cc766041,code,fr,820dbed9d8bd8f36,"// Jeu de majorite simple a 3 joueurs : v(S) = 1 si |S| >= 2, 0 sinon.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,cc766041,code,fr,820dbed9d8bd8f36,"// Jeu de majorite simple a 3 joueurs : v(S) = 1 si |S| >= 2, 0 sinon.
 static GameFunc MajorityGame3() => S => S.Count >= 2 ? 1.0 : 0.0;
 
 var maj3 = MajorityGame3();
@@ -13676,7 +13675,7 @@ foreach (var S in AllCoalitions(3))
     Console.WriteLine($""  v({str}) = {(int)maj3(set)}"");
 }
 ",,,,,,,,820dbed9d8bd8f36,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,713448d7,markdown,fr,d77a207ee51d2fa6,"### Interpretation : Structure du jeu de majorite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,713448d7,markdown,fr,d77a207ee51d2fa6,"### Interpretation : Structure du jeu de majorite
 
 La fonction caractéristique revele une **symetrie parfaite** entre les joueurs :
 
@@ -13686,7 +13685,7 @@ La fonction caractéristique revele une **symetrie parfaite** entre les joueurs 
 Cette structure est celle d'un **jeu simple symetrique** : tous les joueurs sont interchangeables.
 On s'attend donc a des valeurs de Shapley egales (1/3 chacune) -- mais cette allocation **n'est pas
 stable** (pas dans le Core).",,,,,,,,d77a207ee51d2fa6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,3b3013b2,code,fr,f3525353aef8a58c,"// Preuve que le Core est vide (3 joueurs, majorite simple).
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,3b3013b2,code,fr,f3525353aef8a58c,"// Preuve que le Core est vide (3 joueurs, majorite simple).
 Console.WriteLine(""PREUVE QUE LE CORE EST VIDE"");
 Console.WriteLine(new string('=', 50));
 Console.WriteLine(@""
@@ -13710,7 +13709,7 @@ Intuition : chaque coalition de 2 joueurs peut bloquer et demander au moins 1,
 mais il n'y a que 1 a partager entre les 3 joueurs.
 "");
 ",,,,,,,,f3525353aef8a58c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,0cabb21d,markdown,fr,01c97903dce762c1,"### Interpretation : Preuve du Core vide
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,0cabb21d,markdown,fr,01c97903dce762c1,"### Interpretation : Preuve du Core vide
 
 La preuve utilise la technique classique de **sommation des contraintes** :
 
@@ -13720,7 +13719,7 @@ La preuve utilise la technique classique de **sommation des contraintes** :
 
 > **Consequence** : dans un jeu de majorite simple, aucun partage ne satisfait toutes les
 > coalitions. Shapley donne une allocation ""juste"" (1/3, 1/3, 1/3) mais elle n'est pas stable.",,,,,,,,01c97903dce762c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,68fdb78c,code,fr,793310f82ef24105,"// Shapley du jeu de majorite (tous egaux par symetrie).
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,68fdb78c,code,fr,793310f82ef24105,"// Shapley du jeu de majorite (tous egaux par symetrie).
 var shapleyMajority = ShapleyValueExact(maj3, 3);
 
 Console.WriteLine(""VALEURS DE SHAPLEY :"");
@@ -13733,7 +13732,7 @@ Console.WriteLine();
 Console.WriteLine(""Verification : chaque coalition de 2 peut bloquer"");
 Console.WriteLine($""  x1 + x2 = {shapleyMajority[0] + shapleyMajority[1]:F4} < 1 = v({{1,2}})"");
 ",,,,,,,,793310f82ef24105,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,a32be861,markdown,fr,1e47a4833f3720d5,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,a32be861,markdown,fr,1e47a4833f3720d5,"***
 
 ## 4. Jeux de Vote Ponderes et indice de Banzhaf
 
@@ -13777,7 +13776,7 @@ Banzhaf et le nucleole sont **lies** : le nucleole minimise les exces, et Banzha
 
 La section suivante introduit la **convexite** d'un jeu (les contributions marginales sont croissantes). C'est la condition suffisante pour que la valeur de Shapley soit **dans le Core** -- reconciliant equite et stabilite.
 ",,,,,,,,1e47a4833f3720d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,3a57b641,code,fr,ded2f99d70991fda,"// Jeu de vote pondere : [quota; w1..wn]. v(S) = 1 si sum des poids >= quota.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,3a57b641,code,fr,ded2f99d70991fda,"// Jeu de vote pondere : [quota; w1..wn]. v(S) = 1 si sum des poids >= quota.
 static GameFunc WeightedVotingGame(int[] weights, int quota) => S =>
     S.Sum(i => weights[i]) >= quota ? 1.0 : 0.0;
 
@@ -13807,12 +13806,12 @@ static double[] BanzhafIndex(GameFunc v, int n)
 
 Console.WriteLine(""Fonctions WeightedVotingGame + BanzhafIndex definies."");
 ",,,,,,,,ded2f99d70991fda,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,6a65ca67,markdown,fr,a1a0acb65c596e2d,"### Mini-ONU : un jeu de vote pondere
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,6a65ca67,markdown,fr,a1a0acb65c596e2d,"### Mini-ONU : un jeu de vote pondere
 
 **Mini-ONU** $[9; 7, 7, 1, 1, 1]$ : deux membres permanents (P1, P2, poids 7 chacun) et trois
 membres non-permanents (N1, N2, N3, poids 1). Une motion passe si le poids total atteint 9.
 On compare **Shapley vs Banzhaf** -- revelateur de l'ecart entre poids nominal et pouvoir reel.",,,,,,,,a1a0acb65c596e2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,4656b260,code,fr,f69d38bf0c4bdeff,"// Mini-ONU : [9; 7, 7, 1, 1, 1]
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,4656b260,code,fr,f69d38bf0c4bdeff,"// Mini-ONU : [9; 7, 7, 1, 1, 1]
 int[] wUN = { 7, 7, 1, 1, 1 };
 int quotaUN = 9;
 var un = WeightedVotingGame(wUN, quotaUN);
@@ -13833,7 +13832,7 @@ for (int i = 0; i < 5; i++)
 Console.WriteLine();
 Console.WriteLine($""Somme Shapley = {shapleyUN.Sum():F4}, Somme Banzhaf = {banzhafUN.Sum():F4}"");
 ",,,,,,,,f69d38bf0c4bdeff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,260a2c28,markdown,fr,91879d39c5ac153c,"### Interpretation : Indices de pouvoir
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,260a2c28,markdown,fr,91879d39c5ac153c,"### Interpretation : Indices de pouvoir
 
 | Joueur | Poids nominal | Pouvoir Shapley | Ratio pouvoir/poids |
 |--------|---------------|-----------------|---------------------|
@@ -13869,7 +13868,7 @@ Pour les jeux tres **inegaux** (1 poids dominant + beaucoup de poids faibles), B
 
 Le Mini-ONU **n'est pas convexe** (les contributions marginales ne sont pas croissantes). La section suivante introduit la definition formelle et montre quand la Shapley est dans le Core.
 ",,,,,,,,91879d39c5ac153c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,453fcf55,code,fr,209d6d3887413b9c,"#load ""../Probas/Infer/SvgChartHelper.cs""
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,453fcf55,code,fr,b086d8c9f4e4614e,"#load ""../../Probas/Infer/SvgChartHelper.cs""
 // Comparaison SVG Shapley vs Banzhaf (Mini-ONU) -- (SvgChartHelper charge en cell[9], technique C548-L2).
 // Deux indices de pouvoir : Shapley (valeur) et Banzhaf (pivots). Comparer les deux met en evidence
 // que le pouvoir reel differe du poids nominal, et que les deux indices divergent legerement.
@@ -13886,8 +13885,8 @@ display(SvgChartHelper.Bar(
     labelsUN.ToArray(),
     banzhafUN.Select(v => Math.Round(v, 4)).ToArray(),
     color: ""#e8743b""));
-Console.WriteLine(""\nNote : le pouvoir reel (Shapley/Banzhaf) peut differer du poids nominal."");",,,,,,,,209d6d3887413b9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,8afd8af8,markdown,fr,7a182c76121f54c3,"***
+Console.WriteLine(""\nNote : le pouvoir reel (Shapley/Banzhaf) peut differer du poids nominal."");",,,,,,,,b086d8c9f4e4614e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,8afd8af8,markdown,fr,7a182c76121f54c3,"***
 
 ## 5. Jeux Convexes : Shapley dans le Core
 
@@ -13937,7 +13936,7 @@ Le jeu d'unanimite $\{1,2\}$ a 3 joueurs est defini par : $v(S) = 1$ si $\{1, 2\
 
 Les sections 6-7 introduisent les **programmes lineaires** pour calculer le least-core et le nucleole. C'est le **pont lib-vs-lib** (Google.OrTools Glop cote C#, scipy.optimize.linprog backend HiGHS cote Python) -- voir sections 6-7 plus bas.
 ",,,,,,,,7a182c76121f54c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,0d4e906f,code,fr,25b5f8ecf22c4fba,"// Test de convexite : pour tous S, T : v(S)+v(T) <= v(S u T)+v(S n T).
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,0d4e906f,code,fr,25b5f8ecf22c4fba,"// Test de convexite : pour tous S, T : v(S)+v(T) <= v(S u T)+v(S n T).
 static bool IsConvex(GameFunc v, int n)
 {
     foreach (var Ss in AllCoalitions(n))
@@ -13965,7 +13964,7 @@ Console.WriteLine($""Jeu de gants convexe ?     {IsConvex(glove, 3)}"");
 Console.WriteLine($""Jeu de majorite convexe ?  {IsConvex(maj3, 3)}"");
 Console.WriteLine($""Jeu d'unanimite convexe ?  {IsConvex(UnanimityGame12(), 3)}"");
 ",,,,,,,,25b5f8ecf22c4fba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,8a95e483,markdown,fr,8624d69862871e17,"### Interpretation : Tests de convexite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,8a95e483,markdown,fr,8624d69862871e17,"### Interpretation : Tests de convexite
 
 - **Glove game** : NON convexe (les contributions marginales ne sont pas croissantes -- un deuxieme
   gant gauche n'apporte rien une fois une paire formee).
@@ -14014,7 +14013,7 @@ La **convexite** capture l'**economie d'echelle** : dans un jeu cooperatif ou le
 
 Reference : **Shapley 1971** (deja cite). Voir aussi **Ichiishi 1983** *Game Theory for Economic Analysis* pour une introduction economique.
 ",,,,,,,,8624d69862871e17,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,fd039b69,markdown,fr,eff685aa61558999,"### Exercice 2 : Jeu de vote pondere personnalise
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,fd039b69,markdown,fr,eff685aa61558999,"### Exercice 2 : Jeu de vote pondere personnalise
 
 **Objectif** : définir un jeu de vote pondere de votre choix (ex : conseil municipal $[6; 4,3,2,1]$),
 calculer Shapley et Banzhaf, identifier les joueurs dont le pouvoir depasse le poids.
@@ -14022,7 +14021,7 @@ calculer Shapley et Banzhaf, identifier les joueurs dont le pouvoir depasse le p
 - **Indice :** `WeightedVotingGame(new[]{4,3,2,1}, 6)`.
 - **Étape 1 :** calculer `ShapleyValueExact` et `BanzhafIndex`.
 - **Étape 2 :** comparer ratio pouvoir/poids de chaque joueur.",,,,,,,,eff685aa61558999,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,bfacbfe2,code,fr,2c6767458b840e74,"// Exercice 2 (stub C.1) : analyse d'un jeu de vote pondere personnalise.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,bfacbfe2,code,fr,2c6767458b840e74,"// Exercice 2 (stub C.1) : analyse d'un jeu de vote pondere personnalise.
 static (double[] shapley, double[] banzhaf) ExerciceWeightedVoting()
 {
     // TODO etudiant : choisir un jeu [q; w...], retourner (ShapleyValueExact, BanzhafIndex).
@@ -14039,7 +14038,7 @@ else
     Console.WriteLine(""Exercice 2 a completer : Shapley et Banzhaf d'un jeu de vote pondere."");
 }
 ",,,,,,,,2c6767458b840e74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,70d4119b,markdown,fr,4e722624a6058fc3,"### Exercice 3 : Verification du Core pour un jeu convexe
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,70d4119b,markdown,fr,4e722624a6058fc3,"### Exercice 3 : Verification du Core pour un jeu convexe
 
 **Objectif** : pour le jeu d'unanimite `{1,2}` a 3 joueurs (convexe), verifier que la valeur de
 Shapley est bien dans le Core en testant toutes les contraintes de stabilite.
@@ -14048,7 +14047,7 @@ Shapley est bien dans le Core en testant toutes les contraintes de stabilite.
   (`x1+x2+x3 = v(N)`) et stable (`xS >= v(S)` pour toute coalition S).
 - **Étape 1 :** calculer `ShapleyValueExact(UnanimityGame12(), 3)`.
 - **Étape 2 :** verifier que chaque contrainte de coalition est satisfaite.",,,,,,,,4e722624a6058fc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,ecb31a9b,code,fr,247025d5ae0c728d,"// Exercice 3 (stub C.1) : verifier que Shapley d'un jeu convexe est dans le Core.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,ecb31a9b,code,fr,247025d5ae0c728d,"// Exercice 3 (stub C.1) : verifier que Shapley d'un jeu convexe est dans le Core.
 static bool ExerciceShapleyInCore()
 {
     // TODO etudiant : calculer Shapley de UnanimityGame12(), verifier toutes les contraintes du Core.
@@ -14060,7 +14059,7 @@ Console.WriteLine(inCore
     ? ""Exercice 3 : Shapley du jeu d'unanimite EST dans le Core (convexe).""
     : ""Exercice 3 a completer : verifier l'appartenance de Shapley au Core."");
 ",,,,,,,,247025d5ae0c728d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,51478c5c,markdown,fr,7da364ec1e3c8f2c,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,51478c5c,markdown,fr,ff2a67bb2d10a518,"***
 
 ## Conclusion
 
@@ -14077,8 +14076,8 @@ Ce twin C# a confirme, valeur pour valeur, les mêmes résultats que le notebook
 > 0 NuGet) et le twin Python (numpy/stdlib). Les deux runtimes implementent fidelement les mêmes
 > algorithmes exacts (permutations pour Shapley, enumeration de coalitions pour Banzhaf).
 
-Voir aussi : [15-CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) (track principal),
-[15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) (preuves formelles Lean).
+Voir aussi : [15-CooperativeGames](../GameTheory-15-CooperativeGames-Python.ipynb) (track principal),
+[15b-Lean-CooperativeGames](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) (preuves formelles Lean).
 
 ## Apprentissages cles du twin C#
 
@@ -14094,16 +14093,15 @@ Voir aussi : [15-CooperativeGames](GameTheory-15-CooperativeGames-Python.ipynb) 
 
 ## Pour aller plus loin
 
-- **Track principal GT-15** (Python pedagogique, + de substance) : [GameTheory-15-CooperativeGames-Python.ipynb](GameTheory-15-CooperativeGames-Python.ipynb)
-- **Lean side-track GT-15b** (verification formelle, 0 sorry) : [GameTheory-15b-Lean-CooperativeGames-Lean.ipynb](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb)
-- **Twin Python GT-15c-Python** (numpy/stdlib, parite .NET ⇄ Python) : [GameTheory-15c-CooperativeGames-Python.ipynb](GameTheory-15c-CooperativeGames-Python.ipynb)
-- **Search/Hybrid** (autre famille) : pour les algorithmes de recherche heuristique (meta-genetic, A*) avec bibliotheques .NET.
-",,,,,,,,7da364ec1e3c8f2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,8d2d1c46,markdown,fr,1c3cb92b57f4c0f9,"# GameTheory 15c - Jeux Cooperatifs Lean (Python)
+- **Track principal GT-15** (Python pedagogique, + de substance) : [GameTheory-15-CooperativeGames-Python.ipynb](../GameTheory-15-CooperativeGames-Python.ipynb)
+- **Lean side-track GT-15b** (verification formelle, 0 sorry) : [GameTheory-15b-Lean-CooperativeGames-Lean.ipynb](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb)
+- **Twin Python Coalitions-07** (numpy/stdlib, parite .NET ⇄ Python) : [Coalitions-07-Core-LP-Nucleole-Python.ipynb](Coalitions-07-Core-LP-Nucleole-Python.ipynb)
+- **Search/Hybrid** (autre famille) : pour les algorithmes de recherche heuristique (meta-genetic, A*) avec bibliotheques .NET.",,,,,,,,ff2a67bb2d10a518,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,8d2d1c46,markdown,fr,d0aeb50e53757d80,"# Coalitions-07 — Core et nucleole par programmation linéaire (Python)
 
-**Navigation** : [<< 15-CooperativeGames (track principal)](GameTheory-15-CooperativeGames-Python.ipynb)) | [Index](README.md)
+**Navigation** : [<< 15-CooperativeGames (track principal)](../GameTheory-15-CooperativeGames-Python.ipynb) | [Index](../README.md) | [Version C#](Coalitions-07-Core-LP-Nucleole-CSharp.ipynb)
 
-**Autres side tracks** : [15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb)
+**Autres side tracks** : [15b-Lean-CooperativeGames](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb)
 
 **Kernel** : Python 3
 
@@ -14133,8 +14131,8 @@ A l'issue de ce notebook, vous saurez :
 ### Prerequis
 - Notebook 15 : Jeux Cooperatifs (valeur de Shapley, Core)
 - Notebook 14 : implementations completes de Shapley et du Core
-- Bases Python : numpy",,,,,,,,1c3cb92b57f4c0f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,65dc3847,code,fr,323d3914f47333a0,"# Configuration
+- Bases Python : numpy",,,,,,,,d0aeb50e53757d80,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,65dc3847,code,fr,323d3914f47333a0,"# Configuration
 import numpy as np
 import matplotlib.pyplot as plt
 from itertools import permutations, combinations
@@ -14142,14 +14140,14 @@ from math import factorial
 from collections import defaultdict
 
 print(""Notebook Python compagnon pour les jeux cooperatifs (Lean)"")",,,,,,,,323d3914f47333a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,11c24553,markdown,fr,4ffc814baff464a3,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,11c24553,markdown,fr,4ffc814baff464a3,"***
 
 ## 1. Valeur de Shapley - Rappels
 
 La valeur de Shapley est la contribution marginale moyenne d'un joueur sur toutes les permutations :
 
 $$\phi_i(v) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!(n-|S|-1)!}{n!} [v(S \cup \{i\}) - v(S)]$$",,,,,,,,4ffc814baff464a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,46862ef1,code,fr,52eb283d19a9ab1f,"def shapley_value_exact(v, n):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,46862ef1,code,fr,52eb283d19a9ab1f,"def shapley_value_exact(v, n):
     """"""Calcul exact de la valeur de Shapley.
     
     Args:
@@ -14171,12 +14169,12 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,46862e
     return [s / factorial(n) for s in shapley]
 
 print(""Fonction shapley_value_exact definie."")",,,,,,,,52eb283d19a9ab1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,c1c7ec32,markdown,fr,54ae7f8ae77a3dfa,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,c1c7ec32,markdown,fr,54ae7f8ae77a3dfa,"***
 
 ## 2. Jeu de Gants (Glove Game)
 
 **Exercice 1 du notebook 15b Lean** : Trois joueurs L1, L2 ont chacun un gant gauche, R1 a un gant droit. Une paire de gants vaut 1.",,,,,,,,54ae7f8ae77a3dfa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,52c83b97,code,fr,c43e6fb1360ce0fc,"# Jeu de gants : L1=0, L2=1, R1=2
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,52c83b97,code,fr,c43e6fb1360ce0fc,"# Jeu de gants : L1=0, L2=1, R1=2
 def glove_game(coalition):
     """"""Fonction caracteristique du jeu de gants.
     Joueurs 0,1 ont des gants gauches, joueur 2 a un gant droit.
@@ -14197,7 +14195,7 @@ for S in sorted(all_coalitions, key=lambda x: (len(x), tuple(sorted(x)))):
     labels = {0: 'L1', 1: 'L2', 2: 'R1'}
     coalition_str = '{' + ', '.join(labels[i] for i in sorted(S)) + '}' if S else '{}'
     print(f""  v({coalition_str}) = {glove_game(S)}"")",,,,,,,,c43e6fb1360ce0fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ebcebb55,markdown,fr,bd47ae5bd31d07cb,"### Interpretation : Fonction caractéristique du jeu de gants
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ebcebb55,markdown,fr,bd47ae5bd31d07cb,"### Interpretation : Fonction caractéristique du jeu de gants
 
 La fonction caractéristique encode la **structure de complementarite** du jeu :
 
@@ -14209,7 +14207,7 @@ La fonction caractéristique encode la **structure de complementarite** du jeu :
 | {L1, L2, R1} | 1 | Une seule paire possible (1 gant droit) |
 
 > **Point cle** : Le gant droit est la **ressource limitante**. Même avec deux gants gauches, on ne peut former qu'une seule paire. Cette asymetrie aura un impact majeur sur les valeurs de Shapley.",,,,,,,,bd47ae5bd31d07cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,69170cd4,code,fr,96ea143103100bfb,"# Calcul de Shapley pour le jeu de gants
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,69170cd4,code,fr,96ea143103100bfb,"# Calcul de Shapley pour le jeu de gants
 shapley_glove = shapley_value_exact(glove_game, 3)
 
 print(""\nVALEURS DE SHAPLEY :"")
@@ -14218,7 +14216,7 @@ for i, (label, val) in enumerate(zip(labels, shapley_glove)):
     print(f""  {label}: {val:.4f} = {int(val*6)}/6"")
 
 print(f""\nTotal : {sum(shapley_glove):.4f} (= v(N) = 1)"")",,,,,,,,96ea143103100bfb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ee963af9,markdown,fr,ba70771018e24c1f,"### Interpretation : Valeur de la rarete
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ee963af9,markdown,fr,ba70771018e24c1f,"### Interpretation : Valeur de la rarete
 
 Les valeurs de Shapley revelent un principe economique fondamental :
 
@@ -14233,7 +14231,7 @@ Les valeurs de Shapley revelent un principe economique fondamental :
 - Quand L1 rejoint {L2, R1}, il apporte 0 (une paire existe déjà)
 
 > **Lecon economique** : La valeur d'une ressource ne depend pas seulement de son utilite intrinseque, mais de sa rarete relative par rapport aux ressources complementaires.",,,,,,,,ba70771018e24c1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-glove-extended-md,markdown,fr,c8aea8d7fd63a146,"### Exercice : Jeu de gants etendu a 4 joueurs
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ex-glove-extended-md,markdown,fr,c8aea8d7fd63a146,"### Exercice : Jeu de gants etendu a 4 joueurs
 
 **Objectif** : Etendre le jeu de gants a 4 joueurs : L1, L2 (gants gauches) et R1, R2 (gants droits). Définir la fonction caractéristique, calculer les valeurs de Shapley, et interpreter comment le marche 2-vs-2 repartit la valeur.
 
@@ -14243,7 +14241,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-glo
 - **Étape 1 :** Définir glove_game_4(S).
 - **Étape 2 :** Calculer shapley_value_exact(glove_game_4, 4).
 - **Étape 3 :** Comparer avec le résultat a 3 joueurs (ressource rare vs equilibre).",,,,,,,,c8aea8d7fd63a146,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-glove-extended-code,code,fr,107c87545ec4c8c4,"def exercice_shapley_glove_etendu() -> dict:
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ex-glove-extended-code,code,fr,107c87545ec4c8c4,"def exercice_shapley_glove_etendu() -> dict:
     """"""
     Jeu de gants etendu a 4 joueurs (2 gauches, 2 droites).
     
@@ -14263,7 +14261,7 @@ print(f""\nTotal: {result_glove4['total']:.4f}"")
 print(f""Interpretation: {result_glove4['interpretation']}"")
 
 print(""Exercice a completer"")",,,,,,,,107c87545ec4c8c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,443631a2,code,fr,7b4a828838540b1c,"# Visualisation
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,443631a2,code,fr,7b4a828838540b1c,"# Visualisation
 fig, ax = plt.subplots(figsize=(8, 5))
 
 players = ['L1\n(gauche)', 'L2\n(gauche)', 'R1\n(droit)']
@@ -14284,12 +14282,12 @@ ax.legend()
 
 plt.tight_layout()
 plt.show()",,,,,,,,7b4a828838540b1c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,6e56fe89,markdown,fr,29c7bbd1bf794e92,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,6e56fe89,markdown,fr,29c7bbd1bf794e92,"***
 
 ## 3. Core Vide : Jeu de Majorite
 
 **Exemple guide 3 du notebook 15b Lean** : Montrer que le jeu de majorite simple a 3 joueurs a un Core vide.",,,,,,,,29c7bbd1bf794e92,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,7a8740a6,code,fr,0248fac2cf8dc1de,"def majority_game_3(coalition):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,7a8740a6,code,fr,0248fac2cf8dc1de,"def majority_game_3(coalition):
     """"""Jeu de majorite simple a 3 joueurs.
     v(S) = 1 si |S| >= 2, 0 sinon.
     """"""
@@ -14302,7 +14300,7 @@ print(""\nFonction caracteristique :"")
 for S in sorted(all_coalitions, key=lambda x: (len(x), tuple(sorted(x)))):
     coalition_str = '{' + ', '.join(str(i+1) for i in sorted(S)) + '}' if S else '{}'
     print(f""  v({coalition_str}) = {majority_game_3(S)}"")",,,,,,,,0248fac2cf8dc1de,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,8a8e5051,markdown,fr,fadd5118bf9e8a3e,"### Interpretation : Structure du jeu de majorite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,8a8e5051,markdown,fr,fadd5118bf9e8a3e,"### Interpretation : Structure du jeu de majorite
 
 La fonction caractéristique revele une **symetrie parfaite** entre les joueurs :
 
@@ -14312,7 +14310,7 @@ La fonction caractéristique revele une **symetrie parfaite** entre les joueurs 
 Cette structure est celle d'un **jeu simple symetrique** : tous les joueurs sont interchangeables, et le résultat ne depend que de la taille de la coalition.
 
 > **Propriete importante** : Dans ce jeu, chaque joueur est **critique** (pivotal) dans exactement 2 coalitions gagnantes minimales. Par exemple, le joueur 1 est critique dans {1,2} et {1,3}.",,,,,,,,fadd5118bf9e8a3e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,91eaa7f5,code,fr,9f9c0ce0d39df71e,"# Preuve du Core vide, verifiee sur la fonction caracteristique calculee ci-dessus
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,91eaa7f5,code,fr,9f9c0ce0d39df71e,"# Preuve du Core vide, verifiee sur la fonction caracteristique calculee ci-dessus
 v_N = majority_game_3({1, 2, 3})
 paires = [c for c in all_coalitions if len(c) == 2]
 somme_paires = sum(majority_game_3(c) for c in paires)
@@ -14321,7 +14319,7 @@ print(""Sommation des contraintes de paire :"")
 print(f""  v(N) = {v_N}, somme des v(S) sur les {len(paires)} paires = {somme_paires}"")
 print(f""  Chaque joueur apparait dans 2 paires, donc 2 * v(N) = {2 * v_N} devrait couvrir cette somme"")
 print(f""  Or {2 * v_N} < {somme_paires} -> CONTRADICTION : le Core est vide"")",,,,,,,,9f9c0ce0d39df71e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,00b2e99a,markdown,fr,643d8f3aa3e95794,"### Interpretation : Preuve du Core vide
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,00b2e99a,markdown,fr,643d8f3aa3e95794,"### Interpretation : Preuve du Core vide
 
 La preuve utilise une technique classique de **sommation des contraintes** :
 
@@ -14332,7 +14330,7 @@ La preuve utilise une technique classique de **sommation des contraintes** :
 > **Consequence pratique** : Dans un jeu de majorite simple, aucun partage ne peut satisfaire toutes les coalitions. Toute proposition sera bloquee par une coalition de 2 joueurs qui peut obtenir plus en faisant secession.
 
 Cette situation illustre le concept d'**instabilite coalitionnelle** : même si la grande coalition est efficace, elle ne peut pas se former de maniere stable.",,,,,,,,643d8f3aa3e95794,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,621ba23b,code,fr,40cca1dcf231781a,"# Shapley du jeu de majorite (tous egaux)
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,621ba23b,code,fr,40cca1dcf231781a,"# Shapley du jeu de majorite (tous egaux)
 shapley_majority = shapley_value_exact(majority_game_3, 3)
 
 print(""\nVALEURS DE SHAPLEY :"")
@@ -14341,12 +14339,12 @@ for i, val in enumerate(shapley_majority):
 
 # Verification chiffree du blocage : l'allocation de Shapley n'est pas dans le Core
 print(f""  x1 + x2 = {shapley_majority[0] + shapley_majority[1]:.4f} < 1 = v({{1,2}})"")",,,,,,,,40cca1dcf231781a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ecfb28f3,markdown,fr,0aa1b3f4c793c44e,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ecfb28f3,markdown,fr,0aa1b3f4c793c44e,"***
 
 ## 4. Jeux de Vote Ponderes et Banzhaf
 
 Un jeu de vote pondere $[q; w_1, w_2, ..., w_n]$ ou une coalition gagne si $\sum_{i \in S} w_i \geq q$.",,,,,,,,0aa1b3f4c793c44e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,4062d8c2,code,fr,7205d4b412607e73,"def weighted_voting_game(weights, quota):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,4062d8c2,code,fr,7205d4b412607e73,"def weighted_voting_game(weights, quota):
     """"""Cree une fonction caracteristique pour un jeu de vote pondere.""""""
     def v(coalition):
         return 1 if sum(weights[i] for i in coalition) >= quota else 0
@@ -14397,7 +14395,7 @@ print(f""{'Joueur':<10} {'Poids':<10} {'Shapley':<10} {'Banzhaf':<10}"")
 print(""-"" * 40)
 for label, w, s, b in zip(labels, weights_un, shapley_un, banzhaf_un):
     print(f""{label:<10} {w:<10} {s:<10.4f} {b:<10.4f}"")",,,,,,,,7205d4b412607e73,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,6baf6290,markdown,fr,d716c34a9d4f8e22,"### Interpretation : Indices de pouvoir
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,6baf6290,markdown,fr,d716c34a9d4f8e22,"### Interpretation : Indices de pouvoir
 
 Les résultats revelent un **paradoxe classique de la théorie du vote** :
 
@@ -14413,7 +14411,7 @@ Les résultats revelent un **paradoxe classique de la théorie du vote** :
 3. **Shapley vs Banzhaf** : les deux indices sont proches ici, mais Shapley donne legerement plus de poids aux permanents
 
 > **Application pratique** : Dans le vrai Conseil de Securite de l'ONU, le droit de veto des permanents leur confere un pouvoir absolu (indice = 1 si veto, 0 sinon pour certaines decisions).",,,,,,,,d716c34a9d4f8e22,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,e365f7b8,code,fr,91b6fc6ab2d4109e,"# Visualisation comparative
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,e365f7b8,code,fr,91b6fc6ab2d4109e,"# Visualisation comparative
 fig, ax = plt.subplots(figsize=(10, 5))
 
 x = np.arange(len(labels))
@@ -14437,12 +14435,12 @@ plt.tight_layout()
 plt.show()
 
 print(""Note : Le pouvoir reel (Shapley/Banzhaf) peut differer du poids nominal!"")",,,,,,,,91b6fc6ab2d4109e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,96c72b60,markdown,fr,2366a8b521f2462a,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,96c72b60,markdown,fr,2366a8b521f2462a,"***
 
 ## 5. Jeux Convexes : Shapley dans le Core
 
 Un jeu est **convexe** (supermodulaire) si les contributions marginales sont croissantes. Pour les jeux convexes, la valeur de Shapley est dans le Core.",,,,,,,,2366a8b521f2462a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,1ef86331,code,fr,72bcb7d8ee158c55,"def is_convex(v, n):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,1ef86331,code,fr,72bcb7d8ee158c55,"def is_convex(v, n):
     """"""Verifie si un jeu est convexe.
     
     Un jeu est convexe si pour tout S, T : v(S) + v(T) <= v(S u T) + v(S n T)
@@ -14474,7 +14472,7 @@ def unanimity_game(T):
 
 v_unan = unanimity_game(frozenset({0, 1}))
 print(f""Jeu d'unanimite u_{{1,2}} convexe ? {is_convex(v_unan, 3)}"")",,,,,,,,72bcb7d8ee158c55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,3c7846aa,markdown,fr,f746991fc1774ce5,"### Interpretation : Tests de convexite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,3c7846aa,markdown,fr,f746991fc1774ce5,"### Interpretation : Tests de convexite
 
 Les résultats revelent une propriete fondamentale des jeux cooperatifs :
 
@@ -14485,7 +14483,7 @@ Les résultats revelent une propriete fondamentale des jeux cooperatifs :
 | **Unanimite** | Oui | Les contributions marginales sont nulles sauf pour les coalitions contenant T |
 
 > **Intuition economique** : Un jeu est convexe lorsque ""plus on est nombreux, plus chaque nouvel arrivant apporte de valeur"". C'est le cas des jeux avec fortes complementarites entre joueurs.",,,,,,,,f746991fc1774ce5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,4cf40a9d,code,fr,895d3e338a2b2aef,"# Verification que Shapley est dans le Core pour un jeu convexe
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,4cf40a9d,code,fr,895d3e338a2b2aef,"# Verification que Shapley est dans le Core pour un jeu convexe
 def is_in_core(allocation, v, n):
     """"""Verifie si une allocation est dans le Core.""""""
     # Efficacite
@@ -14521,7 +14519,7 @@ print(f""Shapley dans le Core ? {in_core} - {msg}"")
 print(f""\nJeu de majorite :"")
 in_core_maj, msg_maj = is_in_core(shapley_majority, majority_game_3, 3)
 print(f""Shapley dans le Core ? {in_core_maj} - {msg_maj}"")",,,,,,,,895d3e338a2b2aef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-convex-core-md,markdown,fr,499132836779b305,"### Exercice : Convexite et appartenance au Core
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ex-convex-core-md,markdown,fr,499132836779b305,"### Exercice : Convexite et appartenance au Core
 
 **Objectif** : Définir un jeu cooperatif a 3 joueurs avec une fonction caractéristique de votre choix. Tester la convexite avec `is_convex`, calculer la valeur de Shapley avec `shapley_value_exact`, puis verifier si Shapley appartient au Core avec `is_in_core`.
 
@@ -14531,7 +14529,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-con
 - **Étape 1 :** Définir deux fonctions caractéristiques (une convexe, une non convexe).
 - **Étape 2 :** Tester la convexite de chacune.
 - **Étape 3 :** Calculer Shapley et verifier l'appartenance au Core.",,,,,,,,499132836779b305,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ex-convex-core-code,code,fr,167c5b526cbf1d24,"def exercice_convexite_et_core() -> dict:
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ex-convex-core-code,code,fr,167c5b526cbf1d24,"def exercice_convexite_et_core() -> dict:
     """"""
     Analyse convexite et Core pour deux jeux cooperatifs.
     
@@ -14557,7 +14555,7 @@ print(f""  Shapley: {result_cc['game2']['shapley']}"")
 print(f""  Dans Core: {result_cc['game2']['in_core']}"")
 
 print(""Exercice a completer"")",,,,,,,,167c5b526cbf1d24,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-lp-intro,markdown,fr,032943a4cea9c9d3,"## 6. Calcul du Core et du Nucleole par programmation lineaire
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-lp-intro,markdown,fr,032943a4cea9c9d3,"## 6. Calcul du Core et du Nucleole par programmation lineaire
 
 Les sections précédentes ont raisonne sur le Core *au cas par cas* : la
 section 3 a prouve **a la main** que le Core du jeu de majorite est vide, et
@@ -14585,7 +14583,7 @@ Le signe de la marge optimale `epsilon*` **decide** la vacuite du Core :
 - `epsilon* > 0` : le Core a un interieur (toutes les coalitions sont satisfaites avec du jeu) ;
 - `epsilon* = 0` : le Core est non vide mais reduit a sa frontiere ;
 - `epsilon* < 0` : le Core est **vide** ; l'ensemble des solutions optimales est le **least-core**, la meilleure approximation stable.",,,,,,,,032943a4cea9c9d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-lp-code,code,fr,8e3a3295a33e31e3,"from scipy.optimize import linprog
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-lp-code,code,fr,8e3a3295a33e31e3,"from scipy.optimize import linprog
 
 def proper_coalitions(n):
     # Toutes les coalitions S non vides et strictement incluses dans N.
@@ -14622,7 +14620,7 @@ for nom, v in jeux:
     print(f""  epsilon* = {eps:+.4f}  ->  {verdict}"")
     print(f""  point least-core x* = {[round(float(xi), 4) for xi in x]}"")
 ",,,,,,,,8e3a3295a33e31e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-lp-interp,markdown,fr,6584fdef4115387d,"### Interpretation : le signe de epsilon* diagnostique le Core
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-lp-interp,markdown,fr,6584fdef4115387d,"### Interpretation : le signe de epsilon* diagnostique le Core
 
 Le solveur retrouve **par le calcul** ce que les sections précédentes avaient
 etabli a la main, et le generalise :
@@ -14639,7 +14637,7 @@ etabli a la main, et le generalise :
 
 C'est le **test computationnel de vacuite du Core**, valable pour tout jeu, la
 ou la preuve manuelle devait etre refaite a chaque fois.",,,,,,,,6584fdef4115387d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-nuc-intro,markdown,fr,abc771466f7fd06c,"### Le nucleole : l'allocation canoniquement stable
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-nuc-intro,markdown,fr,abc771466f7fd06c,"### Le nucleole : l'allocation canoniquement stable
 
 Le least-core peut encore contenir plusieurs allocations. Le **nucleole**
 (Schmeidler, 1969) selectionne *la* plus equitable d'entre elles : il
@@ -14654,7 +14652,7 @@ une **suite finie de programmes lineaires** (algorithme de Maschler) : on
 resout le LP du least-core, on *fige* les coalitions devenues serrees comme
 egalites, puis on recommence sur les coalitions restantes jusqu'a determiner
 entierement l'allocation.",,,,,,,,abc771466f7fd06c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-nuc-code,code,fr,33d77251ed857cb2,"def nucleolus(v, n):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-nuc-code,code,fr,33d77251ed857cb2,"def nucleolus(v, n):
     # Nucleole par LPs sequentiels (Maschler) : maximise puis fige les exces,
     # par marges decroissantes. Renvoie (x*, nombre_de_LP).
     coals = proper_coalitions(n)
@@ -14702,7 +14700,7 @@ for nom, v in jeux:
     print(f""  Nucleole = {[round(float(z), 4) for z in nuc]}  -> dans le Core : {in_core_nuc}"")
     print(f""  Shapley  = {[round(float(z), 4) for z in sh]}  -> dans le Core : {in_core_sh}"")
 ",,,,,,,,33d77251ed857cb2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-fig,code,fr,08f9f22c7934bced,"import numpy as np
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-fig,code,fr,08f9f22c7934bced,"import numpy as np
 import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
@@ -14722,7 +14720,7 @@ plt.tight_layout(); plt.show()
 print(""Lecture : a gauche, Shapley sort du Core (le gant droit devrait tout rafler),"")
 print(""le nucleole y reste. A droite (Core vide), les deux coincident par symetrie."")
 ",,,,,,,,08f9f22c7934bced,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-interp,markdown,fr,b5bfcf7d8ba6d246,"### Interpretation : quand utiliser Shapley, le nucleole ou le least-core ?
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-interp,markdown,fr,b5bfcf7d8ba6d246,"### Interpretation : quand utiliser Shapley, le nucleole ou le least-core ?
 
 | Concept | Ce qu'il optimise | Toujours défini ? | Dans le Core ? | Cout de calcul |
 |---------|-------------------|-------------------|----------------|----------------|
@@ -14737,7 +14735,7 @@ stable. Sur le jeu de majorite (Core vide) le nucleole reste défini et coincide
 avec Shapley par symetrie. Le nucleole est donc le concept de solution canonique
 quand on exige la **stabilite** plutot que l'**equite marginale** -- au prix d'une
 sequence de programmes lineaires plutot que d'une simple moyenne.",,,,,,,,b5bfcf7d8ba6d246,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ab51184f,markdown,fr,cac190612ae01a81,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,ab51184f,markdown,fr,4a54d415f45bc4b9,"***
 
 ## Resume
 
@@ -14751,8 +14749,8 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ab5118
 
 **Lien avec le notebook 15b Lean** :
 
-| Notebook 15b (Lean) | Notebook 15c (Python) |
-|---------------------|----------------------|
+| Notebook 15b (Lean) | Coalitions-07 (Python) |
+|---------------------|------------------------|
 | Axiomes de Shapley | Calcul numérique |
 | Theoreme d'unicite | Verification empirique |
 | Definition du Core | Test d'appartenance |
@@ -14760,8 +14758,8 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,ab5118
 
 ***
 
-**Navigation** : [← GameTheory-15b-Lean-CooperativeGames-Lean](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | [Index](GameTheory-01-Setup-Python.ipynb) | [Fin de la serie]",,,,,,,,cac190612ae01a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,89d42c89,markdown,fr,afaa74f3e4cbe827,"***
+**Navigation** : [← 15b-Lean-CooperativeGames-Lean](../GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) | [Index](../README.md) | [Fin de la sous-serie]",,,,,,,,4a54d415f45bc4b9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,89d42c89,markdown,fr,afaa74f3e4cbe827,"***
 
 ## 13. Exercices
 
@@ -14780,7 +14778,7 @@ Quatre partis (A=40%, B=30%, C=20%, D=10%) doivent former une coalition majorita
 ### Exercice 3 : Jeu de fusion d'entreprises
 
 Trois entreprises ont des valeurs solo (v({1})=100, v({2})=150, v({3})=200). En fusion elles valent v({1,2})=350, v({1,3})=400, v({2,3})=450, v({1,2,3})=700. Le Core est-il non-vide ? Calculez Shapley et verifiez s'il appartient au Core.",,,,,,,,afaa74f3e4cbe827,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,83115469,code,fr,7f1b30888039413b,"# Espace pour les exercices
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,83115469,code,fr,7f1b30888039413b,"# Espace pour les exercices
 
 # Exemple guide 1 : Jeu de l'aeroport
 def airport_value(coalition):
@@ -14805,17 +14803,17 @@ def merger_value(coalition):
 # TODO etudiant : is_convex(merger_value, 3), core, shapley
 
 print(""Exercice a completer"")",,,,,,,,7f1b30888039413b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,c36229aa,markdown,fr,1b762f0ca242a7c9,"## Resume et perspectives
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,c36229aa,markdown,fr,1b762f0ca242a7c9,"## Resume et perspectives
 
 Ce notebook compagnon a illustre les concepts fondamentaux de la théorie des jeux cooperatifs a travers des implementations Python concretes. La valeur de Shapley, calculee exactement par enumeration des permutations, a revele le principe de rarete dans le jeu de gants ou le detenteur de la ressource complementaire rare obtient 4/6 de la valeur totale. La preuve du Core vide pour le jeu de majorite simple a 3 joueurs a montre comment la sommation des contraintes de stabilite mene a une contradiction (2 >= 3), illustrant l'instabilite coalitionnelle inhierente a ce type de jeu. Les indices de pouvoir de Shapley et Banzhaf ont ensuite demontre que le pouvoir reel peut differer significativement du poids nominal dans les jeux de vote ponderes, les non-permanents du Conseil de securite disposant d'un ratio pouvoir/poids plus eleve que les permanents.
 
 La propriete de convexite s'est revelee determinante pour la stabilite des allocations : dans les jeux convexes (supermodulaires), la valeur de Shapley est garantie d'appartenir au Core, tandis que les jeux non convexes comme celui de la majorite ou des gants ne beneficient pas de cette garantie. Cette distinction entre ""juste"" (Shapley) et ""stable"" (Core) est au coeur de la théorie cooperative, et les exercices proposes permettent d'approfondir ces concepts sur des applications concretes (aeroport, fusion d'entreprises, jeux politiques).
 
 Les concepts de valeur de Shapley, de Core et d'indices de pouvoir trouvent des applications directes en economie (repartition des couts), en sciences politiques (analyse du pouvoir de vote) et en intelligence artificielle (explicabilite des modèles via les valeurs de Shapley en ML). Le passage a l'echelle vers des jeux a un grand nombre de joueurs necessite des méthodes d'approximation Monte Carlo de la valeur de Shapley, constituant un domaine de recherche actif.",,,,,,,,1b762f0ca242a7c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,33ad7247,markdown,fr,f9112c1f85583512,"> **Lien avec la formalisation Lean** : Les concepts de ce notebook — jeux cooperatifs TU, valeur de Shapley, Core, convexite — sont construits formellement dans le notebook compagnon [GT-15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) et la librairie [`game_theory_lean/`](game_theory_lean/). Le module `Basic.lean` (0 sorry) définit `TUGame`, les coalitions, le Core et la convexite, et prouve le theoreme de Bondareva-Shapley (condition necessaire et suffisante pour le Core non-vide). Le module `Shapley.lean` (0 sorry) formalise les 4 axiomes de Shapley (efficacite, symetrie, joueur nul, additivite) et prouve l'unicite de la valeur. Le jeu de gants (Glove Game) et le jeu de majorite illustres numeriquement ci-dessus y sont également traites.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,33ad7247,markdown,fr,f9112c1f85583512,"> **Lien avec la formalisation Lean** : Les concepts de ce notebook — jeux cooperatifs TU, valeur de Shapley, Core, convexite — sont construits formellement dans le notebook compagnon [GT-15b-Lean-CooperativeGames](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb) et la librairie [`game_theory_lean/`](game_theory_lean/). Le module `Basic.lean` (0 sorry) définit `TUGame`, les coalitions, le Core et la convexite, et prouve le theoreme de Bondareva-Shapley (condition necessaire et suffisante pour le Core non-vide). Le module `Shapley.lean` (0 sorry) formalise les 4 axiomes de Shapley (efficacite, symetrie, joueur nul, additivite) et prouve l'unicite de la valeur. Le jeu de gants (Glove Game) et le jeu de majorite illustres numeriquement ci-dessus y sont également traites.
 
 > **Lien numerique** : ce que `bondareva_shapley_forward` et `bondareva_shapley_backward` prouvent pour *tout* jeu, la cellule `gt15c-bal-code` (section 6) le *verifie* sur ceux-ci : sur le jeu de majorite, la collection equilibree `w = 1/2` sur les trois paires certifie la vacuite du Core (`sum_S w(S) v(S) = 3/2 > 1 = v(N)`), en concordance avec `epsilon* < 0`.",,,,,,,,f9112c1f85583512,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,43bdd0a8,markdown,fr,7a8918cad267301f,"***
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,43bdd0a8,markdown,fr,7a8918cad267301f,"***
 
 **Notebook précédent**: [GameTheory-15b-Lean-CooperativeGames-Lean](GameTheory-15b-Lean-CooperativeGames-Lean.ipynb)  
 **Notebook suivant**: [GameTheory-16-MechanismDesign-Python](GameTheory-16-MechanismDesign-Python.ipynb)",,,,,,,,7a8918cad267301f,,,,,,,,,,,,,,,
@@ -43036,7 +43034,7 @@ def valeur_shapley(v, n):
     return [0.0] * n  # TODO etudiant : implementer
 
 print(""Exercice a completer"")",,,,,,,,72222d4d233fb6c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-leastcore-md,markdown,fr,d87ae996b5318760,"## Core et least-core par LP — pont lib-vs-lib via Google.OrTools (Glop)
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-leastcore-md,markdown,fr,d87ae996b5318760,"## Core et least-core par LP — pont lib-vs-lib via Google.OrTools (Glop)
 
 Les sections precedentes ont raisonne sur le Core **a la main** : la section 4 a prouve par
 sommation d'inegalites que le Core du jeu de majorite est vide, et l'exercice 3 verifie
@@ -43088,7 +43086,7 @@ HiGHS est devenu le solveur par defaut dans scipy >= 1.7.0 (2021) apres la deche
 
 La section suivante (section 7) calcule le **nucleole** -- l'allocation **canonique** qui minimise lexicographiquement le vecteur des exces tries. Le nucleole **existe toujours** (Schmeidler 1969) et est **unique**.
 ",,,,,,,,d87ae996b5318760,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-leastcore-lp,code,fr,9af96059aaf69df8,"// === Least-core par LP via Google.OrTools (solveur Glop industriel) ===
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-leastcore-lp,code,fr,9af96059aaf69df8,"// === Least-core par LP via Google.OrTools (solveur Glop industriel) ===
 // Miroir du jumeau Python (scipy.optimize.linprog, backend HiGHS). Meme formulation :
 // max eps  s.c.  x(S) - eps >= v(S) pour toute coalition propre S,  et  x(N) = v(N).
 #r ""nuget: Google.OrTools, 9.15.6755""
@@ -43138,7 +43136,7 @@ static (double eps, double[] x) LeastCoreEpsilon(GameFunc v, int n)
 static GameFunc ConvexGame() => S => Math.Pow(S.Count, 2) / 9.0;
 
 Console.WriteLine(""Pont LP pret : ProperCoalitions + LeastCoreEpsilon (Google.OrTools Glop) + ConvexGame |S|^2/9."");",,,,,,,,9af96059aaf69df8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-leastcore-diag,code,fr,2ddc6582c30cf068,"// Diagnostic du Core par least-core : les 3 jeux du jumeau Python (section 6) + l'unanimite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-leastcore-diag,code,fr,2ddc6582c30cf068,"// Diagnostic du Core par least-core : les 3 jeux du jumeau Python (section 6) + l'unanimite
 // {1,2} propre au jeu C# (section 5). Convergence croisee : Glop (ici) vs HiGHS
 // (jumeau Python, output committe) vs preuves manuelles (section 4 pour la majorite).
 var jeuxLp = new (string Nom, GameFunc v)[] {
@@ -43180,7 +43178,7 @@ Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCultur
 Console.WriteLine();
 Console.WriteLine(""Majorite : la LP retrouve epsilon* = -1/3 < 0, soit le Core VIDE -- concordance"");
 Console.WriteLine(""avec la preuve manuelle de la section 4 (sommation des inegalites de paires)."");",,,,,,,,2ddc6582c30cf068,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-nucleolus-md,markdown,fr,009a3bd89fe700b4,"### Le nucleole : l'allocation canoniquement stable
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-nucleolus-md,markdown,fr,009a3bd89fe700b4,"### Le nucleole : l'allocation canoniquement stable
 
 Le least-core peut encore contenir plusieurs allocations. Le **nucleole**
 (Schmeidler, 1969) selectionne *la* plus equitable d'entre elles : il
@@ -43219,7 +43217,7 @@ La derniere cellule produit un **SVG groupe** comparant les 3 allocations (Shapl
 
 La conclusion (section 8) recapitule les resultats des 3 jeux sur les 3 allocations, et valide la **parite .NET ⇄ Python** comme invariant de qualite.
 ",,,,,,,,009a3bd89fe700b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-nucleolus-code,code,fr,c37d9d201511e4d7,"// === Nucleole par LPs sequentiels (Maschler) via Glop — miroir PY section 6.2 ===
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-nucleolus-code,code,fr,c37d9d201511e4d7,"// === Nucleole par LPs sequentiels (Maschler) via Glop — miroir PY section 6.2 ===
 // Chaque tour : max eps s.c. x(S) - eps >= v(S) pour S restantes, x(N) = v(N),
 // et x(S') = v(S') + eps_fixe pour les coalitions deja figees (egalites).
 static (double[] x, int rounds) Nucleolus(GameFunc v, int n)
@@ -43315,7 +43313,7 @@ foreach (var ((nom, jeu), (_, pyNuc, pyLp)) in jeuxNuc.Zip(attendus))
         ""  {0,-9}: Glop {1} ({2} LP) | Python {3} ({4} LP) | ecart max = {5:E2}"",
         nom, Vec(nuc), nlp, Vec(pyNuc), pyLp, ecart));
 }",,,,,,,,c37d9d201511e4d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-nucleolus-fig,code,fr,5be4e6105a494a9e,"// Comparaison Shapley vs Nucleole (SVG groupe, technique C548-L2) — miroir PY gt15c-fig.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-nucleolus-fig,code,fr,5be4e6105a494a9e,"// Comparaison Shapley vs Nucleole (SVG groupe, technique C548-L2) — miroir PY gt15c-fig.
 foreach (var (nom, jeu) in new (string, GameFunc)[] { (""Jeu de gants (Core = {(0,0,1)})"", glove),
                                                       (""Jeu de majorite (Core vide)"", maj3) })
 {
@@ -43332,7 +43330,7 @@ foreach (var (nom, jeu) in new (string, GameFunc)[] { (""Jeu de gants (Core = {(
 Console.WriteLine(""Lecture : sur le jeu de gants (premier graphique), Shapley sort du Core"");
 Console.WriteLine(""(le gant droit devrait tout rafle), le nucleole y reste. Sur le jeu de"");
 Console.WriteLine(""majorite (second graphique, Core vide), les deux coincident par symetrie."");",,,,,,,,5be4e6105a494a9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,tranche2-glop-nucleolus-interp,markdown,fr,dfb5654aabde5873,"### Interpretation : quand utiliser Shapley, le nucleole ou le least-core ?
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,tranche2-glop-nucleolus-interp,markdown,fr,dfb5654aabde5873,"### Interpretation : quand utiliser Shapley, le nucleole ou le least-core ?
 
 | Concept | Ce qu'il optimise | Toujours defini ? | Dans le Core ? | Cout de calcul |
 |---------|-------------------|-------------------|----------------|----------------|
@@ -49955,19 +49953,19 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb,b69729d
 * Maschler, M., Solan, E. & Zamir, S. (2013). *Game Theory*. Cambridge University Press. -- ch. 18 *The Shapley Value* et ch. 17 *The Core* sont les chapitres centraux pour ce carnet. Chapitres verifies sur la table des matieres editeur (controle coordinateur, Crossref) ; le PDF reste hors gisement ; les theoremes de ce carnet (valeur de Shapley, cone, Bondareva-Shapley) relevent du meme socle axiomatique.
 
 ",,,,,,,,17b284afa2f3f88b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,23ef45a6,markdown,fr,97af5d3d7518dfe7,"**Lecture de la sortie — l'instrument s'installe avant de jouer.** La ligne « Fonction shapley_value_exact definie. » n'affiche aucun resultat : la cellule pose l'outil, pas encore son usage. Ce que le contrat installe : le calcul exact par enumeration des n! permutations (chaque ordre d'arrivee des joueurs, contribution marginale moyenne), exact au sens ou aucune variance de sondage ne s'y glisse — a la difference des estimations Monte Carlo qu'on rencontre dans d'autres series du depot. La section suivante l'appliquera aussitot au jeu de gants : la premiere valeur chiffree viendra de la, pas d'ici.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,23ef45a6,markdown,fr,97af5d3d7518dfe7,"**Lecture de la sortie — l'instrument s'installe avant de jouer.** La ligne « Fonction shapley_value_exact definie. » n'affiche aucun resultat : la cellule pose l'outil, pas encore son usage. Ce que le contrat installe : le calcul exact par enumeration des n! permutations (chaque ordre d'arrivee des joueurs, contribution marginale moyenne), exact au sens ou aucune variance de sondage ne s'y glisse — a la difference des estimations Monte Carlo qu'on rencontre dans d'autres series du depot. La section suivante l'appliquera aussitot au jeu de gants : la premiere valeur chiffree viendra de la, pas d'ici.
 ",,,,,,,,97af5d3d7518dfe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,d260abdb,markdown,fr,1ffa7330b2bb8b75,"**Lire la sortie d'un exercice non rempli.** « Exercice a completer » avec `Total: 0.0000` : le squelette `exercice_shapley_glove_etendu` rend l'etat vide, la ligne Total etant le format d'affichage attendu, pas un resultat. Le contrat, pose par l'enonce ci-dessus : etendre le jeu de gants de 3 a 4 joueurs (deux gants gauches L1, L2, deux droits R1, R2 selon le meme schema de gains) et recalculer les valeurs de Shapley exactes. La sortie remplie affichera quatre allocations sommant a v(N), et la question interessante de lecture : la rarete change-t-elle de camp quand les deux cotes passent a deux detenteurs ? L'indice de l'enonce oriente sans reveler.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,d260abdb,markdown,fr,1ffa7330b2bb8b75,"**Lire la sortie d'un exercice non rempli.** « Exercice a completer » avec `Total: 0.0000` : le squelette `exercice_shapley_glove_etendu` rend l'etat vide, la ligne Total etant le format d'affichage attendu, pas un resultat. Le contrat, pose par l'enonce ci-dessus : etendre le jeu de gants de 3 a 4 joueurs (deux gants gauches L1, L2, deux droits R1, R2 selon le meme schema de gains) et recalculer les valeurs de Shapley exactes. La sortie remplie affichera quatre allocations sommant a v(N), et la question interessante de lecture : la rarete change-t-elle de camp quand les deux cotes passent a deux detenteurs ? L'indice de l'enonce oriente sans reveler.
 ",,,,,,,,1ffa7330b2bb8b75,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,25fb7204,markdown,fr,5e152fbd5de6d6f6,"**Équitable et instable : les deux diagnostics tiennent ensemble.** La sortie affiche `Joueur 1: 0.3333 = 1/3` (et pareil pour les deux autres), puis la verification chiffree du blocage, `x1 + x2 = 0.6667 < 1 = v({1,2})` : l'allocation de Shapley est juste mais n'est pas dans le Core. Les deux nombres se lisent ensemble : 1/3 chacun est l'equite au sens des contributions marginales moyennes (symetrie parfaite des roles), et 2/3 < 1 est le blocage au sens du Core (n'importe quelle paire peut quitter la table avec 1). Ni l'un ni l'autre ne degonfle l'autre : c'est la coexistence des deux criteres, l'un distributif, l'autre strategique, qui fait tout l'interet du jeu de majorite — la preuve de vacuite de la section precedente dit qu'aucun partage ne peut gagner les DEUX.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,25fb7204,markdown,fr,5e152fbd5de6d6f6,"**Équitable et instable : les deux diagnostics tiennent ensemble.** La sortie affiche `Joueur 1: 0.3333 = 1/3` (et pareil pour les deux autres), puis la verification chiffree du blocage, `x1 + x2 = 0.6667 < 1 = v({1,2})` : l'allocation de Shapley est juste mais n'est pas dans le Core. Les deux nombres se lisent ensemble : 1/3 chacun est l'equite au sens des contributions marginales moyennes (symetrie parfaite des roles), et 2/3 < 1 est le blocage au sens du Core (n'importe quelle paire peut quitter la table avec 1). Ni l'un ni l'autre ne degonfle l'autre : c'est la coexistence des deux criteres, l'un distributif, l'autre strategique, qui fait tout l'interet du jeu de majorite — la preuve de vacuite de la section precedente dit qu'aucun partage ne peut gagner les DEUX.
 ",,,,,,,,5e152fbd5de6d6f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,964f18cb,markdown,fr,ea1971e65b216377,"**Lecture de la figure — le renversement se voit avant de se calculer.** Les barres cote a cote tracent, pour chaque joueur, le poids nominal contre les indices de pouvoir reel (Shapley et Banzhaf) : la note de la sortie resume ce que l'oeil capte — « Le pouvoir reel (Shapley/Banzhaf) peut differer du poids nominal! ». Le tableau chiffre de l'interpretation precedente donne les valeurs exactes ; la figure ajoute le diagnostic visuel : les barres poids et pouvoir ne sont PAS alignees, le desequilibre change de sens selon les joueurs (le grand poids est surcote en apparence, les petits poids surindexes en pouvoir). C'est la lecture a retenir d'un coup d'oeil avant toute negotiation de quota : on negocie des poids, on exerce du pouvoir.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,964f18cb,markdown,fr,ea1971e65b216377,"**Lecture de la figure — le renversement se voit avant de se calculer.** Les barres cote a cote tracent, pour chaque joueur, le poids nominal contre les indices de pouvoir reel (Shapley et Banzhaf) : la note de la sortie resume ce que l'oeil capte — « Le pouvoir reel (Shapley/Banzhaf) peut differer du poids nominal! ». Le tableau chiffre de l'interpretation precedente donne les valeurs exactes ; la figure ajoute le diagnostic visuel : les barres poids et pouvoir ne sont PAS alignees, le desequilibre change de sens selon les joueurs (le grand poids est surcote en apparence, les petits poids surindexes en pouvoir). C'est la lecture a retenir d'un coup d'oeil avant toute negotiation de quota : on negocie des poids, on exerce du pouvoir.
 ",,,,,,,,ea1971e65b216377,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,21ae35db,markdown,fr,f87d111327ea61a9,"**Le théorème vérifié sur ses deux côtés.** La sortie aligne le jeu convexe `v(S) = |S|^2 / 9` puis son contre-exemple. Cote theoreme : `Convexe ? True` et `Shapley : [0.3333, 0.3333, 0.3333]` avec `Dans le Core ? True` — sur un jeu convexe, la valeur de Shapley APPARTIENT au Core, l'allocation equitable est ici aussi stable. Cote contre-exemple : le jeu de majorite repond `False` avec la cause nominmee — `Coalition (0, 1) peut bloquer`. La paire de verdicts fait le travail pedagogique : la convexite est precisement l'hypothese qui soude equite et stabilite, et le jeu de majorite (non convexe) montre les deux critieres se separer a nouveau, comme en section 3.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,21ae35db,markdown,fr,f87d111327ea61a9,"**Le théorème vérifié sur ses deux côtés.** La sortie aligne le jeu convexe `v(S) = |S|^2 / 9` puis son contre-exemple. Cote theoreme : `Convexe ? True` et `Shapley : [0.3333, 0.3333, 0.3333]` avec `Dans le Core ? True` — sur un jeu convexe, la valeur de Shapley APPARTIENT au Core, l'allocation equitable est ici aussi stable. Cote contre-exemple : le jeu de majorite repond `False` avec la cause nominmee — `Coalition (0, 1) peut bloquer`. La paire de verdicts fait le travail pedagogique : la convexite est precisement l'hypothese qui soude equite et stabilite, et le jeu de majorite (non convexe) montre les deux critieres se separer a nouveau, comme en section 3.
 ",,,,,,,,f87d111327ea61a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,fe3e9680,markdown,fr,3858b1e1c91bf488,"**Lire la sortie d'un exercice non rempli — et reconnaitre un artefact.** Les lignes `Convexe: False` sur le Jeu 1 (convexe attendu) ne sont pas un verdict mathematique : `Shapley: []` le revele, le squelette ne calcule rien, et le False par defaut s'affiche pour les deux jeux a l'identique. L'etat reel est « Exercice a completer ». Le contrat : construire deux jeux de 3 joueurs (un convexe, un non convexe), appliquer `is_convex` puis le test d'appartenance au Core, et lire la PAIRE de verdicts — convexe attendu True/True a la maniere de la cellule precedente, non convexe attendu False/False. La sortie remplie devra rompre la symetrie artefactuelle des deux False actuels : c'est justement le signe que la solution vit.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,fe3e9680,markdown,fr,3858b1e1c91bf488,"**Lire la sortie d'un exercice non rempli — et reconnaitre un artefact.** Les lignes `Convexe: False` sur le Jeu 1 (convexe attendu) ne sont pas un verdict mathematique : `Shapley: []` le revele, le squelette ne calcule rien, et le False par defaut s'affiche pour les deux jeux a l'identique. L'etat reel est « Exercice a completer ». Le contrat : construire deux jeux de 3 joueurs (un convexe, un non convexe), appliquer `is_convex` puis le test d'appartenance au Core, et lire la PAIRE de verdicts — convexe attendu True/True a la maniere de la cellule precedente, non convexe attendu False/False. La sortie remplie devra rompre la symetrie artefactuelle des deux False actuels : c'est justement le signe que la solution vit.
 ",,,,,,,,3858b1e1c91bf488,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-md,markdown,fr,befdebcb0a80554e,"### Bondareva-Shapley : la caracterisation du Core par l'equilibrage
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-md,markdown,fr,befdebcb0a80554e,"### Bondareva-Shapley : la caracterisation du Core par l'equilibrage
 
 Le least-core repond a la question *numeriquement* (le signe de `epsilon*` decide
 la vacuite). **Bondareva-Shapley** donne la caracterisation *theorique* qui explique
@@ -49990,7 +49988,7 @@ La machinerie est deja en place : maximiser `sum_S w(S) v(S)` sous
 `sum_{S \ni i} w(S) = 1`, `w >= 0`, est **le dual** du programme de faisabilite du
 Core. On le construit directement ci-dessous, puis on le relie au LP de least-core.
 ",,,,,,,,befdebcb0a80554e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-code,code,fr,f758ee85b591258c,"def balanced_weights(v, n):
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-code,code,fr,f758ee85b591258c,"def balanced_weights(v, n):
     """"""Construit les poids d'equilibrage w(S) >= 0 sur les coalitions propres
     avec sum_{S \ni i} w(S) = 1 pour chaque joueur i, en maximisant
     sum_S w(S) * v(S). C'est le dual du programme de faisabilite du Core.
@@ -50026,7 +50024,7 @@ for nom, v in jeux:
     cert = {format_coalition(S): round(val, 4) for S, val in w.items() if val > 1e-9}
     print(f""  collection equilibree (poids > 0) : {cert}"")
 ",,,,,,,,f758ee85b591258c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-interp-md,markdown,fr,f275fe4b715acf7f,"### Interpretation : le certificat de vacuite du jeu de majorite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-interp-md,markdown,fr,f275fe4b715acf7f,"### Interpretation : le certificat de vacuite du jeu de majorite
 
 Le jeu de **majorite** n'est pas equilibre. La collection des trois paires
 `{1,2}, {1,3}, {2,3}` avec `w = 1/2` chacune verifie `sum_{S \ni i} w(S) = 1` pour
@@ -50046,7 +50044,7 @@ satisfaites simultanement, exactement la contradiction de la section 3 (`2 >= 3`
 Les **deux diagnostics** coincident : `epsilon* >= 0` si et seulement si le jeu est
 equilibre. C'est le theoreme de Bondareva-Shapley, vu numeriquement.
 ",,,,,,,,f275fe4b715acf7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-dual-code,code,fr,f3b189f5f466c769,"# Les variables duales du LP de least-core (res.ineqlin.marginals) sont, a
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-dual-code,code,fr,f3b189f5f466c769,"# Les variables duales du LP de least-core (res.ineqlin.marginals) sont, a
 # normalisation pres, les poids d'equilibrage du certificat de la cellule
 # precedente : prendre |marginal| puis renormaliser pour que chaque joueur somme a 1.
 print(""LIEN PRIMAL/DUAL : les marges du least-core sont le certificat d'equilibrage"")
@@ -50070,16 +50068,16 @@ for nom, v in jeux:
     print(""  -> meme verdict que la cellule precedente : "" + (
         ""equilibre (Core non vide)"" if somme_dual <= vN + 1e-9 else ""non equilibre (Core vide)""))
 ",,,,,,,,f3b189f5f466c769,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,40f1f6a7,markdown,fr,585ff646442848c2,"**Le solveur rend le certificat gratuitement.** La sortie part des marges duales du LP de least-core (`res.ineqlin.marginal`) et les transforme en certificat de Bondareva-Shapley. Jeu de **majorité** : `epsilon* = -0.3333`, les trois paires portent `|m| = 0.3333` chacune ; la renormalisation `k = 1.5000` (chaque joueur apparaît dans deux paires) donne `w({i,j}) = 0.5000` et `somme_S w(S)*v(S) = +1.5000`, soit plus que `v(N) = 1` — la collection équilibrée explicite de la cellule précédente, reconstruite par le dual sans qu'on la lui fournisse.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,40f1f6a7,markdown,fr,585ff646442848c2,"**Le solveur rend le certificat gratuitement.** La sortie part des marges duales du LP de least-core (`res.ineqlin.marginal`) et les transforme en certificat de Bondareva-Shapley. Jeu de **majorité** : `epsilon* = -0.3333`, les trois paires portent `|m| = 0.3333` chacune ; la renormalisation `k = 1.5000` (chaque joueur apparaît dans deux paires) donne `w({i,j}) = 0.5000` et `somme_S w(S)*v(S) = +1.5000`, soit plus que `v(N) = 1` — la collection équilibrée explicite de la cellule précédente, reconstruite par le dual sans qu'on la lui fournisse.
 
 Jeu de **gants** : `epsilon* = -0.0000` et `somme_S w(S)*v(S) = +1.0000 = v(N)`, donc équilibré ; mais le **support** rendu n'est pas celui des trois paires : le dual retient `|m({2})| = |m({1, 3})| = 0.5000`, que `k = 2.0000` porte à `w({2}) = w({1, 3}) = 1.0000`. Ce n'est pas une erreur de calcul : le LP est **dual-dégénéré**, plusieurs collections équilibrées atteignent le même optimum et le solveur en retient une selon la base qu'il a choisie. Ce qui est **invariant** d'une exécution à l'autre, c'est le **verdict** (équilibré / non équilibré) et la **valeur du certificat** `somme_S w(S)*v(S)` — jamais le support du dual. Une lecture qui présenterait ce support comme unique se tromperait dès le premier changement de version du solveur, alors même que la source n'a pas bougé.
 
 La leçon d'ingénierie : primal et dual d'un même LP livrent le verdict ET son certificat — deux preuves pour le prix d'un solve.",,,,,,,,585ff646442848c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-ex-md,markdown,fr,cd7ba8d14efe6b67,"### Exercice : trouver la collection equilibree qui certifie la vacuite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-ex-md,markdown,fr,b9494bb32835db38,"### Exercice : trouver la collection equilibree qui certifie la vacuite
 
 Soit le jeu a 3 joueurs de fonction caracteristique :
 `v({1}) = v({2}) = v({3}) = 0`, `v({1,2}) = v({1,3}) = v({2,3}) = 1`, et
-`v({1,2,3}) = 1.5` (le jeu de majorite dont la grande coalition vaut 1.5).
+`v({1,2,3}) = 1` (le jeu de majorite, grande coalition efficace).
 
 **Objectif** : montrer que le Core est vide en exhibant la collection equilibree
 qui le **certifie**, comme a la section precedente.
@@ -50087,10 +50085,10 @@ qui le **certifie**, comme a la section precedente.
 - **Indice :** une famille `w(S) >= 0` avec `sum_{S \ni i} w(S) = 1` pour chaque
   joueur, dont `sum_S w(S) * v(S) > v(N)`.
 - **Etape 1 :** reprendre la collection des trois paires, `w = 1/2`.
-- **Etape 2 :** calculer `sum_S w(S) * v(S)` et comparer a `v(N) = 1.5`.
+- **Etape 2 :** calculer `sum_S w(S) * v(S)` et comparer a `v(N) = 1`.
 - **Etape 3 :** conclure (via `is_balanced`) sur la vacuite du Core.
-",,,,,,,,cd7ba8d14efe6b67,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,gt15c-bal-ex-code,code,fr,acb23cb924fd1647,"def exercice_collection_equilibree() -> dict:
+",,,,,,,,b9494bb32835db38,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,gt15c-bal-ex-code,code,fr,acb23cb924fd1647,"def exercice_collection_equilibree() -> dict:
     """"""Exhiber la collection equilibree qui prouve que le Core est vide.
     Jeu : v(singletons) = 0, v(paires) = 1, v(N = {1,2,3}) = 1.5.
 
@@ -50109,11 +50107,11 @@ print(f""somme_S w(S)*v(S) = {res_ce['somme']:+.4f}  vs  v(N) = {res_ce['vN']}""
 print(""Core vide ?"", res_ce[""core_vide""])
 print(""Exercice a completer"")
 ",,,,,,,,acb23cb924fd1647,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,90b74d47,markdown,fr,80b5ffd0ee4b3218,"**Lire la sortie d'un exercice non rempli — l'artefact du jeu nul.** `Collection equilibree : {}` avec `somme_S w(S)*v(S) = +0.0000 vs v(N) = 0.0` puis `Core vide ? False` : tout vient du jeu par defaut (nul) et de la collection vide — le verdict False mesure un objet absent, pas le jeu de majorite. L'etat reel : « Exercice a completer ». Le contrat : exhiber une collection equilibree qui prouve la vacuite du Core du jeu de majorite, c'est-a-dire des poids `w` sur des coalitions avec `somme_{S contient i} w(S) = 1` pour chaque joueur et `somme_S w(S) v(S) > v(N)`. La reponse existe deja dans ce notebook — les trois paires a `1/2` de la section precedente ; l'exercice demande de la retrouver par la methode, pas de la recopier.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,90b74d47,markdown,fr,80b5ffd0ee4b3218,"**Lire la sortie d'un exercice non rempli — l'artefact du jeu nul.** `Collection equilibree : {}` avec `somme_S w(S)*v(S) = +0.0000 vs v(N) = 0.0` puis `Core vide ? False` : tout vient du jeu par defaut (nul) et de la collection vide — le verdict False mesure un objet absent, pas le jeu de majorite. L'etat reel : « Exercice a completer ». Le contrat : exhiber une collection equilibree qui prouve la vacuite du Core du jeu de majorite, c'est-a-dire des poids `w` sur des coalitions avec `somme_{S contient i} w(S) = 1` pour chaque joueur et `somme_S w(S) v(S) > v(N)`. La reponse existe deja dans ce notebook — les trois paires a `1/2` de la section precedente ; l'exercice demande de la retrouver par la methode, pas de la recopier.
 ",,,,,,,,80b5ffd0ee4b3218,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,4395bde8,markdown,fr,20af23f9d61186bc,"**Lecture chiffree — trois jeux font un banc complet pour le nucleole.** La sortie croise nucleole et Shapley sur les trois jeux du notebook. Jeu de gants : `Nucleole = [-0.0, -0.0, 1.0] -> Core : True` contre `Shapley = [0.1667, 0.1667, 0.6667] -> False` — le nucleole selections l'unique point du Core (le detenteur du gant droit rafle tout), la Shapley equitable reste dehors : stabilite contre equite, tranchees. Jeu de majorite : les DEUX valent `(0.3333, 0.3333, 0.3333)` et TOUS DEUX hors Core — la symetrie force l'egalite des deux concepts, et le nucleole existe meme sans Core (propriete « existe toujours » verifiee sur ce cas). Jeu convexe : les deux coincident encore, cette fois DANS le Core. Le detail final compte : « 2 LP resolus » pour gants et majorite contre « 1 LP resolus » pour le convexe — l'algorithme sequentiel de Maschler s'arrete des la premiere etape quand le Core a un interieur, il ne s'y enlise que sur les cas limites.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,4395bde8,markdown,fr,20af23f9d61186bc,"**Lecture chiffree — trois jeux font un banc complet pour le nucleole.** La sortie croise nucleole et Shapley sur les trois jeux du notebook. Jeu de gants : `Nucleole = [-0.0, -0.0, 1.0] -> Core : True` contre `Shapley = [0.1667, 0.1667, 0.6667] -> False` — le nucleole selections l'unique point du Core (le detenteur du gant droit rafle tout), la Shapley equitable reste dehors : stabilite contre equite, tranchees. Jeu de majorite : les DEUX valent `(0.3333, 0.3333, 0.3333)` et TOUS DEUX hors Core — la symetrie force l'egalite des deux concepts, et le nucleole existe meme sans Core (propriete « existe toujours » verifiee sur ce cas). Jeu convexe : les deux coincident encore, cette fois DANS le Core. Le detail final compte : « 2 LP resolus » pour gants et majorite contre « 1 LP resolus » pour le convexe — l'algorithme sequentiel de Maschler s'arrete des la premiere etape quand le Core a un interieur, il ne s'y enlise que sur les cas limites.
 ",,,,,,,,20af23f9d61186bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,c8049152,markdown,fr,86c42421d0ffe7fb,"**Lire la sortie d'un exercice non rempli.** La ligne « Exercice a completer » ouvre l'espace des exemples guides de la section Exercices : le premier (jeu de l'aeroport, enonce ci-dessus) attend sa solution ici. Le terrain est pose par le notebook entier : `shapley_value_exact` (section 1) calcule les allocations, le LP de least-core (section 6) teste l'appartenance au Core, et le modele du jeu de gants montre comment encoder une fonction caracteristique par petites regles. Une solution remplie affichera la fonction de cout de l'aeroport, les parts Shapley par joueur, et leur lecture — qui paie quoi du runway commun quand les avions n'ont pas la meme taille.
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,c8049152,markdown,fr,86c42421d0ffe7fb,"**Lire la sortie d'un exercice non rempli.** La ligne « Exercice a completer » ouvre l'espace des exemples guides de la section Exercices : le premier (jeu de l'aeroport, enonce ci-dessus) attend sa solution ici. Le terrain est pose par le notebook entier : `shapley_value_exact` (section 1) calcule les allocations, le LP de least-core (section 6) teste l'appartenance au Core, et le modele du jeu de gants montre comment encoder une fonction caracteristique par petites regles. Une solution remplie affichera la fonction de cout de l'aeroport, les parts Shapley par joueur, et leur lecture — qui paie quoi du runway commun quand les avions n'ont pas la meme taille.
 ",,,,,,,,86c42421d0ffe7fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb,15d21ee8,markdown,fr,7cc0f04b1a3d9bee,"## Références
 
@@ -50895,7 +50893,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-CSharp.ipynb,d0ff393e
 MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb,gt13-refs-md,markdown,fr,9fe9db07c94caf1b,"## References
 
 **Osborne & Rubinstein (1994)**, ch. 11 'Extensive Games with Imperfect Information' et ch. 12 'Sequential Equilibrium' : le socle classique des jeux extensifs a information imparfaite — ensembles d'information, strategies comportementales, equilibre sequentiel. Versant computationnel : **Shoham & Leyton-Brown (2009)**, ch. 5 'Games with Sequential Actions: Reasoning and Computing with the Extensive Form' (sections 'Imperfect-information extensive-form games' et 'Sequential equilibrium'). Pour le CFR lui-meme : Zinkevich, Johanson, Bowling & Piccione (2008), *Regret Minimization in Games with Incomplete Information* (NeurIPS 2007) — papier fondateur, detaille dans le jumeau Python du carnet. Gisement cluster : `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\`.",,,,,,,,9fe9db07c94caf1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-Python.ipynb,425eb0f1,markdown,fr,d606759e10f13702,"## References
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb,425eb0f1,markdown,fr,d606759e10f13702,"## References
 * Maschler, M., Solan, E. & Zamir, S. (2013). *Game Theory*. Cambridge University Press. -- ch. 17 *The Core* et ch. 18 *The Shapley Value* (decomposition de Mobius) sont les chapitres centraux pour ce carnet. **Ancrage a confirmer** sur l'ouvrage, le PDF n'etant pas acquis sur la machine worker.
 * Shapley, L. S. (1953). *A Value for n-Person Games*. In: Kuhn, H. W. & Tucker, A. W. (Eds.), Contributions to the Theory of Games, vol. II (Annals of Mathematics Studies 28), Princeton University Press, pp. 307-317. -> §1 (definition de la valeur), §2 (jeu de gants), §3 (jeu de majorite, cas symetrique), §5 (convexite comme consequence de la formule).
 * Shapley, L. S. & Shubik, M. (1954). *A Method for Evaluating the Distribution of Power in a Committee System*. American Political Science Review 48(3): 787-792. -> §4 (jeux de vote ponderes, indice de pouvoir Shapley-Shubik = Shapley d'un jeu de vote).
@@ -101751,7 +101749,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,64cb375607a64a81,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,c719e4734e2245eb,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-038,markdown,fr,a46cafcbd70e5bd7,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -101761,7 +101759,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -101769,7 +101767,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
-- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,c719e4734e2245eb,,,,,,,,,,,,,,,
+- **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.",,,,,,,,a46cafcbd70e5bd7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb,cell-039,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?
@@ -102733,7 +102731,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell
 **La distinction à ne pas perdre** : « le jeu auxiliaire fini possède un équilibre réflexivement cohérent » est un **résultat fini**, établi par énumération. « Tout jeu intégré possède un équilibre réflexif » est un **théorème d'existence** en dimension infinie, établi par Kakutani. Le premier **illustre** le second ; il ne le **démontre** pas, et ne s'y substitue pas. Si cette frontière n'est pas explicite, le lecteur risque d'inférer que la démo finie tient lieu d'oracle universel — c'est précisément la confusion que l'article travaille à dissiper.
 
 **Angle mort reconnu** : la restriction retenue (programmes de meilleure réponse à croyance fixée, profondeur 1, requête d'ancrage `p = 0.5`) est un cas **particulier** et favorable. Rien ici ne prouve que cette borne de profondeur suffise pour un jeu arbitraire — seul le théorème 5.1 le garantit, hors du scope de cette démonstration.",,,,,,,,304c46477d15f7b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,82151e495b4aa984,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,cell-38,markdown,fr,ebc2f31193af6846,"## À retenir
 
 Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence computationnelle**, en articulant trois apports de l'article de Fallenstein, Taylor et Christiano (2015) :
 
@@ -102743,7 +102741,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 
 **Réserves maintenues** : le théorème 2.1 (point fixe de Kakutani en dimension infinie) n'est **pas** implémenté ; la restriction retenue est un cas particulier favorable ; et cinq exercices restent volontairement non résolus.
 
-**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations` (utilité espérée et agent rationnel).
+**Repères amont** : `GameTheory-04-NashEquilibrium-Python` (stratégies mixtes, Matching Pennies) · `GameTheory-04b-Lean-NashExistence-Lean` (existence formelle) · `GameTheory-04c-NashExistence-Python` (point fixe Brouwer discriminant, anti-tautologie Prong-B). **Repères aval** : `GameTheory-11-BayesianGames-Python` (information incomplète) · `DecInfer-01-Utility-Foundations-CSharp` (utilité espérée et agent rationnel).
 
 **Repère méthodologique** : le patron appliqué ici est celui de l'anti-tautologie `perturbed_br` de 04c — *un vérificateur qui ne sait dire que « oui » ne teste rien*. Chaque vérificateur de ce notebook est accompagné de son contre-exemple rejeté.
 
@@ -102752,7 +102750,7 @@ Ce notebook complète la grappe `GameTheory-04*` sur l'axe **auto-référence co
 - **La contradiction diagonale n'a pas d'équilibre déterministe.** Sur le Matching Pennies, « Paires en equilibre pur : AUCUNE » ; le menteur probabiliste alterne `0, 1, 0, 1, ...` (période 2) et son résidu `|q − (1−q)|` s'annule **exactement** en `q = 0.500000` (0.200000 en q = 0.4 comme en q = 0.6).
 - **La restriction finie est mesurée, pas affirmée.** `|PROGRAMMES| = 5`, `|PROBAS| = 5`, `|Q| = 25` requêtes (15 atteignables, toutes incluses) et `50 / 64` appels oracle consommés : la borne `N_QUERIES_MAX = 64` est respectée.
 - **Le vérificateur a des dents : 2 équilibres sur 49 sont réflexivement cohérents.** La solution retenue donne `uL = 4.0000` et `uC = 4.0000`, tandis que la contre-épreuve 1 affiche un résidu réflexif `2.0000` et la contre-épreuve 2 un résidu `0.8700` avec `nash = False`.
-",,,,,,,,82151e495b4aa984,,,,,,,,,,,,,,,
+",,,,,,,,ebc2f31193af6846,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-Python.ipynb,6cd706bf,markdown,fr,e9be9b092f2024fa,"## Vérifiez votre compréhension
 
 1. Le Matching Pennies ne possède aucune paire en équilibre pur, et le menteur probabiliste alterne sans point fixe. Ces deux échecs sont-ils le même argument ?
@@ -132578,7 +132576,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-15b-Lean-CooperativeGames-Lean.ipynb,c7e
 * Gale, D. & Shapley, L. S. (1962). *College Admissions and the Stability of Marriage*. American Mathematical Monthly 69(1): 9-15. -> §6 (algorithme de Gale-Shapley pour les mariages stables, version Python en cellule 41 du carnet, version Lean simplifiee en CooperativeGames.StableMatching).
 
 ",,,,,,,,a34874469e39f5b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,4a34e879,markdown,fr,1dea0f5e844e3a5d,"### Lecture de l'implementation BCL de Shapley
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,4a34e879,markdown,fr,1dea0f5e844e3a5d,"### Lecture de l'implementation BCL de Shapley
 
 La cellule code definit les types et fonctions de base pour le calcul de Shapley en C# .NET 9 BCL (sans NuGet externe). Les fonctions importantes :
 
@@ -132593,7 +132591,7 @@ La cellule code definit les types et fonctions de base pour le calcul de Shapley
 
 **Limite** : pour $n > 15$, le calcul exact devient impraticable en C# aussi (memoire). Il faut alors passer a Monte Carlo ou utiliser une structure de jeu particuliere (graph games, weighted voting).
 ",,,,,,,,1dea0f5e844e3a5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,8f4c0c0a,markdown,fr,e38df39ec87670a3,"### La preuve du Core vide, lue dans la sortie
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,8f4c0c0a,markdown,fr,e38df39ec87670a3,"### La preuve du Core vide, lue dans la sortie
 
 La sortie exécute la preuve manuelle du Core vide pour le jeu de majorité : chaque paire exige $x_i + x_j \geq 1$ ; en sommant les trois contraintes, chaque joueur apparaît 2 fois, d'où $2 \cdot \text{total} \geq 3$ ; confronté à l'efficacité $\text{total} = 1$, le verdict tombe en bannière — `=> Le Core est VIDE`, la contradiction $2 \geq 3$.
 
@@ -132603,7 +132601,7 @@ La sortie exécute la preuve manuelle du Core vide pour le jeu de majorité : ch
 
 **Conséquence** : dans un jeu de majorité simple, aucun partage ne satisfait toutes les coalitions. Shapley donne une allocation « juste » (1/3, 1/3, 1/3) mais elle n'est pas stable.
 ",,,,,,,,e38df39ec87670a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,7e6e0fbc,markdown,fr,094cccd4e6aeece3,"### Lecture de la Shapley du jeu de majorite
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,7e6e0fbc,markdown,fr,094cccd4e6aeece3,"### Lecture de la Shapley du jeu de majorite
 
 La cellule calcule la Shapley du jeu de majorite a 3 joueurs. Resultat attendu : $(1/3, 1/3, 1/3)$ par symetrie.
 
@@ -132616,7 +132614,7 @@ La cellule calcule la Shapley du jeu de majorite a 3 joueurs. Resultat attendu :
 
 **Pourquoi cette observation est-elle importante ?** : elle montre les **limites** de la theorie des jeux cooperatifs. Pour les jeux tres **competitifs** (comme la majorite symetrique), il n'y a pas de ""bonne"" allocation au sens du Core. Il faut sortir du cadre cooperatif (modele strategique) pour des solutions (equilibres de Nash, etc.).
 ",,,,,,,,094cccd4e6aeece3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,b7384097,markdown,fr,c72af8bd3b79d570,"### Lecture de la comparaison SVG Shapley vs Banzhaf
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,b7384097,markdown,fr,bcaeaa828970a5e4,"### Lecture de la comparaison SVG Shapley vs Banzhaf
 
 La cellule genere un **SVG natif** comparant les valeurs de Shapley et Banzhaf pour le Mini-ONU [9; 7, 7, 1, 1, 1]. C'est le meme pattern de visualisation que la section 4 du track principal, mais en SVG au lieu de matplotlib.
 
@@ -132626,9 +132624,8 @@ La cellule genere un **SVG natif** comparant les valeurs de Shapley et Banzhaf p
 
 **Pourquoi SVG natif en C#** : le notebook est en C#, donc utiliser une bibliotheque de plotting C# (OxyPlot, LiveCharts) serait l'equivalent de matplotlib en Python. Mais ici, on utilise un **helper SVG** (`SvgChartHelper.cs`) qui genere le SVG **a la main** -- c'est une forme de **minimalisme algorithmique** qui force l'etudiant a comprendre la geometrie de la visualisation.
 
-**Reference** : voir le helper `SvgChartHelper.cs` charge via `#load ""../Probas/Infer/SvgChartHelper.cs""` -- c'est un fichier partage entre notebooks du cluster.
-",,,,,,,,c72af8bd3b79d570,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,8d78658f,markdown,fr,e6049e15aee9fc6e,"### Lecture du nucleole par LPs sequentiels (Maschler)
+**Reference** : voir le helper `SvgChartHelper.cs` charge via `#load ""../../Probas/Infer/SvgChartHelper.cs""` -- c'est un fichier partage entre notebooks du cluster.",,,,,,,,bcaeaa828970a5e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,8d78658f,markdown,fr,e6049e15aee9fc6e,"### Lecture du nucleole par LPs sequentiels (Maschler)
 
 La cellule implemente l'algorithme de Maschler pour calculer le nucleole par **LPs sequentiels** :
 
@@ -132645,7 +132642,7 @@ La cellule implemente l'algorithme de Maschler pour calculer le nucleole par **L
 
 **Limite** : l'algorithme de Maschler a une complexite **exponentielle** dans le pire cas (peut demander $2^{n-1} - 1$ LP pour des jeux pathologiques). En pratique, pour les jeux pedagogiques ($n \leq 10$), ca reste rapide.
 ",,,,,,,,e6049e15aee9fc6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb,b03f5da7,markdown,fr,8bd5636afdc155f1,"## Références
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb,b03f5da7,markdown,fr,8bd5636afdc155f1,"## Références
 
 - **Maschler, M., Solan, E. & Zamir, S. (2013).** *Game Theory.* Cambridge University Press. -- ch. 17 « The Core » (cohérence de coalition, balancedness) et ch. 18 « The Shapley Value » (axiomatique, formule de Möbius). **Ancrage à confirmer** sur l'ouvrage, le PDF n'étant pas acquis sur la machine worker.
 - **Shapley, L. S. (1953).** *A Value for n-Person Games.* In Kuhn & Tucker (eds.), Contributions to the Theory of Games II, Princeton University Press, pp. 307-317. -- l'article fondateur de la valeur de Shapley : **Mapping direct** §1 (définition axiomatique), §2 (l'exemple des gants), §3 (jeu de majorité pondérée), §5 (convexité).

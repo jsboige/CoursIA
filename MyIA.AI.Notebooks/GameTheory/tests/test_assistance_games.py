@@ -4,7 +4,7 @@
 Module d'AI Safety (AIMA 4th Ed. Section 18.2.5) implementant les assistance
 games : un robot maximise l'utilite de l'HUMAIN (pas la sienne), sous
 incertitude de preference. Companion du notebook
-GameTheory-15c-CooperativeGames-Python.ipynb.
+Coalitions-02-Assistance-Games-Python.ipynb.
 
 Trois jeux implementes :
   - **Paperclip Game** (Harriet & Robbie) : Harriet signale sa preference
@@ -29,6 +29,7 @@ pas seulement l'absence de crash :
 """
 
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -174,6 +175,26 @@ class TestPaperclipPrintAnalysis:
     def test_print_middle_regime(self):
         out = paperclip_print_analysis(0.5)
         assert "50_each" in out
+
+    @pytest.mark.parametrize("theta", [0.2, 0.5, 0.8])
+    def test_print_no_loss_when_choice_is_optimal(self, theta):
+        out = paperclip_print_analysis(theta)
+        assert "No utility is lost relative to perfect information." in out
+        assert "Loss: $0.000" in out
+
+    def test_exact_comparison_bounds(self):
+        # Oracle rationnel indépendant : égalité des gains 90(1-t), 50 et 90t.
+        lower, upper = Fraction(4, 9), Fraction(5, 9)
+        assert 90 * (1 - lower) == 50
+        assert 90 * upper == 50
+        assert lower < Fraction(445, 1000) < Fraction(446, 1000)
+        assert Fraction(554, 1000) < Fraction(555, 1000) < upper
+
+    @pytest.mark.parametrize("theta", [0.445, 0.555])
+    def test_print_positive_loss_near_rounded_thresholds(self, theta):
+        out = paperclip_print_analysis(theta)
+        assert "Some utility is lost relative to perfect information." in out
+        assert "Loss: $0.050" in out
 
 
 # ── Off-Switch Game ──────────────────────────────────────────────────────────
