@@ -45,7 +45,8 @@ archivage, la disposition équivalente vit ici : chaque bloc de contenu est reli
 - **Préservation byte-exacte** — `sha256(05c-Moteurs-Vectoriels-Compares.ipynb)` =
   `caae8ad9ebf3400af45d675d9cb4df31ac07687aa0bd5276451777265b8915fd`, identique au blob de `main`
   au moment du déplacement ; le fichier n'a reçu ni en-tête, ni réécriture, ni réexécution.
-- **Successeur nommé et présent** — `../05b-Stockage-Vectoriel-Serveur.ipynb` existe sur la branche
+- **Successeur nommé et présent** — le carnet fusionné, nommé aujourd'hui
+  `../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`, existe sur la branche
   de la fusion, avec ses cellules de code **exécutées et leurs sorties réelles** (C.2).
 - **Références maintenues à la main** — quatre points pointaient vers `05c` hors artefacts
   générés (le README de la série, la barre de navigation du carnet 06, la navigation du carnet 03b
@@ -53,7 +54,7 @@ archivage, la disposition équivalente vit ici : chaque bloc de contenu est reli
   de la série, la navigation du carnet 03b et la clé de la base ; le carnet fusionné ne cite plus
   `05c` que pour nommer sa provenance. **Le quatrième, la barre de navigation du carnet 06,
   conserve volontairement une entrée `05c (archive)`** pointée sur
-  `_archive/05c-Moteurs-Vectoriels-Compares.ipynb` : retirer cette entrée ferait perdre au
+  `_archive/RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb` : retirer cette entrée ferait perdre au
   lecteur le chemin vers la comparaison des moteurs (le lien « next » de la série), et le garde
   « No markdown content loss in changed notebooks » la relèverait. Ce pointeur vise la copie
   archivée, qui préserve le contenu byte-exact — ce n'est pas une référence résiduelle à un
