@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA-2
+python_sha: 70fe6daa8a1e0928bafa3fbb8861d6b480bf870d
+csharp_sha: 2823168b430804c4a50e7711b5ab4480235efac3
+content_python_sha: 9ff18ace72895d4c0482f3e50811d18da83069bab4b56cf4c05db5f35e6b0b9c
+content_csharp_sha: 5b425270d01c0e0b58ae0279a5e673f8ace4b69cce3a1e1fe76393bef99a0899
+reason: 'Fix #31529 : Chomp est impartial (pas partizan). Deux jumeaux edites, markdown
+  + commentaire de code C# cellule 28 ; re-execution Papermill complete C# (14/14,
+  sortie cellule 28 byte-identique a la sortie commitee) ; 0 occurrence residuelle
+  de partizan/NP-difficile dans les deux carnets ; audit firsthand du 2026-12-14.'
+audit_kind: manual
