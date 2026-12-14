@@ -936,10 +936,10 @@
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb": 1850.667,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-CSharp.ipynb": 1264.222,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11-Metaheuristics-Python.ipynb": 1473.762,
+    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb": 1241.0,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part2-CSharp.ipynb": 1462.444,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part3-CSharp.ipynb": 1224.333,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb": 1588.778,
-    "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-CSharp.ipynb": 1241.0,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11c-Empirical-Algorithm-Selection-Python.ipynb": 1364.074,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb": 1496.375,
     "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-12a-Composer-Regards-Python.ipynb": 1333.444,
@@ -1455,5 +1455,11 @@
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb": 1665.0,
     "MyIA.AI.Notebooks/cross-series/socle-metadata-driven/Socle-ExplorerPattern-CSharp.ipynb": 812.125,
     "MyIA.AI.Notebooks/cross-series/socle-metadata-driven/Socle-MetadataDriven-CSharp.ipynb": 1564.0
-  }
+  },
+  "unmeasured": [
+    {
+      "path": "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb",
+      "detail": "cannot parse: [Errno 2] No such file or directory: 'MyIA.AI.Notebooks\\\\Search\\\\Part1-Foundations\\\\Search-11b-Metaheuristiques-Deep-Part4-CSharp.ipynb'"
+    }
+  ]
 }
