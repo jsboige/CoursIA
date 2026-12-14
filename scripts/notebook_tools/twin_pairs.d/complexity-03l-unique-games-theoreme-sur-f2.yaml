@@ -1,7 +1,7 @@
 - name: "Complexity-03l Unique Games Theoreme sur F2"
   family: Complexity
-  python: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb
-  csharp: MyIA.AI.Notebooks/InformationCalcul/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Aucun moteur externe des deux cotes : les jouets (jeux de traduction sur F_2^s, elimination de Gauss sur F_2, famille bilineaire, test de rang un, ordre glouton de CSP, optimum d'une 2-CNF d'egalites, optima de correlation et de multicut) sont ecrits a la main en Python comme en C#. Le cote Python enumere avec numpy (max, mean, argmax sur des tableaux d'etiquetages construits par itertools) et tire avec numpy.random.default_rng ; le cote C# reconstruit les memes enumerations en boucles BCL (System.Linq, System.Numerics, BigInteger) et tire avec System.Random. Aucune bibliotheque ne rendrait ces grandeurs : les optima sont des recherches exhaustives pedagogiques, pas des solveurs."

@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: 4e43f30f0c0f5ccff45c04bf7949060184923826
+csharp_sha: a1a523394614f0d572e8e4e7d4a61099417299f7
+content_python_sha: fdeaef158c767ac6cf8912abded29595b037dbd950e7735f57e8244d739c46b7
+content_csharp_sha: a763efd215b8610993a5108d354d7df970ae8206f418f451b2cd99a158c4e099
+reason: Commentaires d'intention ajoutés aux trois portages C# des exemples guidés,
+  code exécutable inchangé ; carnet C# ré-exécuté en entier, sorties identiques à
+  l'audit précédent ; les deux carnets relus cellule à cellule, lectures et sorties
+  concordantes.
+audit_kind: manual

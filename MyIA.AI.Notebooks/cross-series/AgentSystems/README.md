@@ -68,7 +68,7 @@ prolongements passent par les exercices de fin de carnet et par le pas suivant q
   vérification de complétude, puis une découverte divergente arrêtée par la safety bound.
 - **La connaissance s'amortit** : une politique découverte une fois se rejoue à coût nul
   d'inférence ; le carnet 01 reprend pour cela les primitives de
-  [`Compression-07b`](../../InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb),
+  [`Compression-07b`](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb),
   en copie pédagogique déclarée.
 - **La perception comme choix** : le carnet 02 oppose capteur par capteur la politique qui
   achète tout à celle qui n'achète que ce qui vaut son prix, et s'arrête sur l'absence de
@@ -102,7 +102,7 @@ symbolique, la recherche et le rejeu d'une politique amortie.
 
 ## Pour aller plus loin
 
-- [`Compression-07b`](../../InformationCalcul/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb) :
+- [`Compression-07b`](../../SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb) :
   le carnet d'où le carnet 01 reprend ses primitives.
 - [EPIC #26930](https://github.com/jsboige/CoursIA/issues/26930) : systèmes agentiques
   composables, perception → action et aller-retour avec les séries pédagogiques.

@@ -210,6 +210,19 @@ class PayloadCache:
             except OSError:
                 pass
 
+    def peek(self, key: str) -> tuple[Any, float] | None:
+        """Read an entry WITHOUT fetching : ``(payload, fetched_at)`` ou None.
+
+        `get_or_fetch` melange deux roles -- consulter et rafraichir. Le
+        lecteur de l'API REST a besoin de CONSULTER seule : la marche
+        s'arrete au debut de la plus ancienne tranche froide, et une
+        tranche qu'on ne peut pas consulter sans la telecharger ne peut
+        pas servir a arreter la marche. Sans `peek`, le transport REST
+        ne pourrait pas amortir sa marche comme la voie recherche amortit
+        ses tranches (#19236).
+        """
+        return self._read(key)
+
     def get_or_fetch(
         self,
         key: str,

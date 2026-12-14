@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 27d1132d1b9e8a2d6193d668d018d937de46f9aa
+csharp_sha: eaf63a5aa31204b96fadc0647a661c680d5192dd
+content_python_sha: d44cae6c978caf553c5c00731a0ee7a0a0f94c10ea20af10a1ca59d3bdde0279
+content_csharp_sha: c28ab6910bb14a3589b767cf26bab9b736c69b849ba6970f08569b8b35a0fdad
+reason: Les trois éditions lisent la même matrice du dilemme, avec (3,3), (1,4), (4,1)
+  et (2,2). La cellule 4 en Python et en C#, et la cellule 5 en Rust, expliquent pourquoi
+  la coopération mutuelle domine au sens de Pareto l’unique équilibre (R1,C1). Le
+  recodage croissant conserve cet équilibre et change les sommes de 6,5,5,4 en 20,11,11,18.
+  Les sorties du tableau et des équilibres concordent dans les cellules 3 et 5 en
+  Python et en C#, 4 et 6 en Rust. Le registre de conformité vérifie 12 mesures sur
+  les trois côtés et deux témoins en Python/Rust. Le parcours lexicographique du C#
+  explique les deux absences déclarées.
+audit_kind: manual

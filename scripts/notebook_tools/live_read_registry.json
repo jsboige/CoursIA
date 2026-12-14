@@ -123,7 +123,7 @@
       "note": "Seconde source lue par la meme cellule : ses citations L43-L167 sont celles de CHSHRandomized.lean, pas de CHSH.lean (#22129)"
     },
     {
-      "notebook": "MyIA.AI.Notebooks/InformationCalcul/Compression/Compression-04-ANS-Python.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04-ANS-Python.ipynb",
       "cell_id": "0147a26c",
       "source": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
       "note": "Section 1 -- taille et nombre de lignes du corpus, empreinte SHA-256 des 128 premiers Kio et entropie de la tranche de 16 Kio"
@@ -148,9 +148,9 @@
       "note": "Section 1.1 -- extraction des trois generateurs (List.formPerm) du certificat Lean, compte de ses lignes (8115) et ancrage L<n>: texte de chacune des lignes des trois definitions ; le certificat est lu comme un fichier de donnees, jamais execute ici (#29986). Empreinte du contenu lu (#30295) : elle ferme le residu des ancres, qui ne voient pas une edition interieure a nombre de lignes constant ; la cellule l'imprime en fin de parcours."
     },
     {
-      "notebook": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb",
+      "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-01b-Cout-En-Bits-De-L-Anglais.ipynb",
       "cell_id": "b1b01003",
-      "source": "MyIA.AI.Notebooks/InformationCalcul/InformationTheory/data/alice_en.txt",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/data/alice_en.txt",
       "note": "Section 0 -- corpus anglais versionne : taille, nombre de lignes et empreinte SHA-256 du texte lu, publies dans la sortie (#30676)"
     },
     {

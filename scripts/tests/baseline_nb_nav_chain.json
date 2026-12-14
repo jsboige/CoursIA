@@ -62,7 +62,7 @@
     },
     {
       "kind": "orphan_entry",
-      "notebook": "MyIA.AI.Notebooks/GameTheory/GameTheory-15c-CooperativeGames-CSharp.ipynb",
+      "notebook": "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb",
       "series": "MyIA.AI.Notebooks/GameTheory"
     },
     {
@@ -368,11 +368,11 @@
       "notebooks": 6
     },
     {
-      "series": "MyIA.AI.Notebooks/InformationCalcul/Automata",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata",
       "notebooks": 4
     },
     {
-      "series": "MyIA.AI.Notebooks/InformationCalcul/SignalProcessing",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
       "notebooks": 5
     },
     {

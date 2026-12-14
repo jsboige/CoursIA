@@ -23890,7 +23890,7 @@ static int[,] GeneratePuzzle(int k, int seed)
 
 Console.WriteLine(""Exercice 3 : methode GeneratePuzzle definie (stub). A implementer."");
 ",,,,,,,,94eafa224cbbf6c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb,2fc6ad9c5164,markdown,fr,8e5da024f17d0f6e,"***
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-CSharp.ipynb,2fc6ad9c5164,markdown,fr,87555e292fe10d9a,"***
 ## Conclusion
 
 Ce twin C# a reconstruit depuis zero les quatre solveurs Sudoku du notebook Python :
@@ -23929,8 +23929,7 @@ La **Tranche 2 (section 4)** confronte le socle from-scratch au moteur de produc
 ## Navigation
 
 [<< App-20 Python](App-20-SudokuBenchmark-Python.ipynb) | [Index](../README.md) | [App-7 Wordle >>](App-07-Wordle-Python.ipynb)
-
-*Marathon #4956 -- parite .NET / Python, volet Search / Applications / CSP. Tranche 2 native-both EPIC #10382.*",,,,,,,,8e5da024f17d0f6e,,,,,,,,,,,,,,,
+",,,,,,,,87555e292fe10d9a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-20-SudokuBenchmark-Python.ipynb,ee885a95,markdown,fr,b7c409427198d381,"# App-20 — Benchmark comparatif des solveurs Sudoku Python
 
 [← Recherche](../README.md) | [↑ Search/Part3-Cas-pratiques](../README.md) | [App-21 VoiceLeading >>](App-21-VoiceLeading-Python.ipynb)
@@ -25601,7 +25600,7 @@ exactement le saut qu'un voice leading doit éviter.
 
 *Hommage 2/3 : [1/3 — lake assignment_lean](https://github.com/jsboige/CoursIA/issues/12598) ·
 3/3 — Lean-19-Munkres-Tribute (topologie 18.901, [issue](https://github.com/jsboige/CoursIA/issues/12600)).*",,,,,,,,49a0134085283cc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,ab8f7d4c,markdown,fr,f0c9688ca389a033,"# App-22 — Sélection empirique d'algorithmes : trois jeux, 13 familles conceptuelles, 14 étiquettes mesurées
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,ab8f7d4c,markdown,fr,e6a09c12068f5efb,"# App-22 — Sélection empirique d'algorithmes : trois jeux, 13 familles conceptuelles, 14 étiquettes mesurées
 
 **Navigation** : [← Search](../README.md) | [↑ Applications](../README.md) | [<< App-21 VoiceLeading](App-21-VoiceLeading-Python.ipynb) | [App-23 PRESENT >>](App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb) | [App-26 15-puzzle >>](App-26-15Puzzle-Admissible-Astar-Python.ipynb)
 > **Side track** : Voir [App-22 C#](App-22-AlgorithmSelection-CSharp.ipynb) pour le jumeau .NET — même analyse en BCL pure (lecteur CSV, dominance de Pareto, normalisation, bootstrap déterministe, figure SVG inline), sans pandas ni matplotlib.
@@ -25613,7 +25612,7 @@ Ce notebook distille et replace dans un **cadre plus large** le *Benchmark cross
 
 Son geste intellectuel : faire **courir ensemble** — sur un protocole commun et avec des métriques uniformes — des paradigmes de résolution hétérogènes (recherche exacte, CSP/CP-SAT, SAT/SMT, métaheuristique, recherche adversariale, théorie de l'information) sur trois jeux : **Sudoku**, **Puissance 4** et **Wordle**. Le défi n'est pas d'aligner trois solveurs sur un même problème, mais de comparer ce qui, par construction, **ne se compare pas directement** : un nœud de Dancing Links, une décision CP-SAT, une évaluation de solution génétique et une partie de MCTS ne sont pas la même unité de travail.
 
-Le cadre que ce notebook ajoute : le **problème de sélection d'algorithmes** de **Rice (1976)** et le théorème **No Free Lunch** de **Wolpert & Macready (1997)**, au croisement de trois arcs déjà enseignés dans CoursIA : comparer honnêtement des solveurs ([Sudoku-18/18b](../../Sudoku/Sudoku-18-Comparison-Python.ipynb)), caractériser puis sélectionner ([MGS-15](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) → [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb)), et décider sous plusieurs attributs ([DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb)). Ici, ils deviennent un **cas d'application vivant** : trois terrains, des familles qui ne partagent ni leur représentation, ni leur unité de coût, ni leur définition du succès. La carte complète est donc **instance → représentation → algorithme → configuration/budget → métrique → décision**.
+Le cadre que ce notebook ajoute : le **problème de sélection d'algorithmes** de **Rice (1976)** et le théorème **No Free Lunch** de **Wolpert & Macready (1997)**, au croisement de trois arcs déjà enseignés dans CoursIA : comparer honnêtement des solveurs ([Sudoku-18/18b](../../Sudoku/Sudoku-18-Comparison-Python.ipynb)), caractériser puis sélectionner ([MGS-15](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) → [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb)), et décider sous plusieurs attributs ([DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb)). Ici, ils deviennent un **cas d'application vivant** : trois terrains, des familles qui ne partagent ni leur représentation, ni leur unité de coût, ni leur définition du succès. La carte complète est donc **instance → représentation → algorithme → configuration/budget → métrique → décision**.
 
 > **Attribution et licence.** Les trois CSV historiques (`{sudoku,connect_four,wordle}_results.csv`) viennent de Théodore Deguest et sont copiés depuis `results/` de sa PR #42, sous **licence MIT** (copyright 2026, « The 2026-Epita-Intelligence-Symbolique contributors »). Le quatrième CSV (`wordle_repeated_results.csv`) est une **dérivation CoursIA** obtenue en rejouant son code inchangé selon le protocole documenté dans `SOURCE.md`. Toute l'analyse de ce notebook est nouvelle. Aucun solveur étudiant n'est recopié : ils restent dans le dépôt source, référencé et testé.
 
@@ -25621,12 +25620,12 @@ Le cadre que ce notebook ajoute : le **problème de sélection d'algorithmes** d
 
 - [Sudoku-18b](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) (comparaison statistique honnête).
 - [MGS-15](../Part4-Metaheuristics/MGS-15-LandscapeAnalysis.ipynb) puis [MGS-16](../Part4-Metaheuristics/MGS-16-AlgorithmSelection.ipynb) (caractérisation, sélection, No Free Lunch).
-- [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb) (décision multicritère et sensibilité des poids).
+- [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) (décision multicritère et sensibilité des poids).
 - `pandas`, `numpy`, `matplotlib` (déjà présents dans `Search/requirements.txt`).
 
 ## Durée
 
-~45 min. Le notebook ne régénère **aucun** benchmark : il ré-analyse des résultats précalculés (**offline**, aucun appel API, aucun réseau, aucun GPU).",,,,,,,,f0c9688ca389a033,,,,,,,,,,,,,,,
+~45 min. Le notebook ne régénère **aucun** benchmark : il ré-analyse des résultats précalculés (**offline**, aucun appel API, aucun réseau, aucun GPU).",,,,,,,,e6a09c12068f5efb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-guide,markdown,fr,d0fdc90027e0222e,"## Comment lire ce carnet
 
 Ce carnet fait deux choses à la fois : il **ré-analyse** un benchmark étudiant (l'hommage est juste au-dessus) et il en **tire une méthode de sélection d'algorithmes**. Les deux se lisent dans cet ordre.
@@ -25873,14 +25872,14 @@ def pareto_3d(df, use_memory=True):
 # f3 = pareto_3d(profiles[""sudoku""])
 # print(f3[[""paradigm"",""success_rate"",""mean_time"",""mean_mem""]].round(3).to_string(index=False))
 print(""Exercice 2 (stub) — à compléter pour un front de Pareto à trois objectifs."")",,,,,,,,f85417804ceee5dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,78e2776f,markdown,fr,58470c9324aab3b6,"## 5. Sélection sous préférences : le coût du choix
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,78e2776f,markdown,fr,e7191a048c46c962,"## 5. Sélection sous préférences : le coût du choix
 
 Le front de Pareto restreint les candidats, mais ne **décide pas** : il faut **arbitrer**. C'est le cœur du problème de **Rice** — à un ensemble d'instances et un choix d'objectifs, on associe l'algorithme qui **satisfait le mieux les préférences** du décideur.
 
-Cette pondération est une version simplifiée de la décision multi-attribut de [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb) : modèle additif, poids explicites, normalisation et analyse de sensibilité. Elle suppose notamment que les critères sont suffisamment indépendants et **compensables** — hypothèses qu'un score numérique ne rend pas vraies par magie. [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb) ajoute une autre question : caractériser une instance ou lancer un probe n'a de valeur que si le meilleur choix obtenu rembourse le **coût de cette information**.
+Cette pondération est une version simplifiée de la décision multi-attribut de [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) : modèle additif, poids explicites, normalisation et analyse de sensibilité. Elle suppose notamment que les critères sont suffisamment indépendants et **compensables** — hypothèses qu'un score numérique ne rend pas vraies par magie. [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) ajoute une autre question : caractériser une instance ou lancer un probe n'a de valeur que si le meilleur choix obtenu rembourse le **coût de cette information**.
 
 On normalise chaque objectif *dans* son jeu (0 = pire, 1 = meilleur), puis on pondère selon 4 profils de préférence. Le **gagnant change** selon les poids : il n'existe pas de solveur universellement meilleur (écho du **No Free Lunch**).
-",,,,,,,,58470c9324aab3b6,,,,,,,,,,,,,,,
+",,,,,,,,e7191a048c46c962,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,1e08415e,code,fr,7ec18c98545545e0,"def norm01(s, direction='max'):
     s = s.astype(float)
     lo, hi = s.min(), s.max()
@@ -25960,11 +25959,11 @@ print(""Wordle — gagnant selon le poids accordé au nombre de coups :"")
 print(sensitivity.groupby(""gagnant"")[""poids_qualite""].agg([""min"", ""max"", ""count""]).to_string())
 print(""\nPoints de bascule :"")
 print(sensitivity.loc[sensitivity[""gagnant""].ne(sensitivity[""gagnant""].shift())].to_string(index=False))",,,,,,,,f87b5b87047b86a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,589e9f39,markdown,fr,b8709b58522809b2,"**Interprétation.** Le point de bascule n'est pas une propriété naturelle de Wordle : il dépend de la normalisation et des proportions retenues entre succès, vitesse et mémoire. C'est précisément pourquoi [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb) enseigne l'élicitation et la sensibilité des poids, et pourquoi le score doit rester une décision documentée plutôt qu'un podium.
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,589e9f39,markdown,fr,6e44f8d931492092,"**Interprétation.** Le point de bascule n'est pas une propriété naturelle de Wordle : il dépend de la normalisation et des proportions retenues entre succès, vitesse et mémoire. C'est précisément pourquoi [DecInfer-03](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) enseigne l'élicitation et la sensibilité des poids, et pourquoi le score doit rester une décision documentée plutôt qu'un podium.
 
 ### Exercice 3 (stub) — sélecteur leave-one-family-out
 Tester la **robustesse** du choix : si on **retire** une famille du banc, le gagnant change-t-il ? Un sélecteur qui dépend d'un seul « outsider » est fragile.
-",,,,,,,,b8709b58522809b2,,,,,,,,,,,,,,,
+",,,,,,,,6e44f8d931492092,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,ae776f8c,code,fr,26fb42d6055fd07b,"# INDICE :
 #  - `profiles[g]` est un DataFrame avec une ligne par paradigme.
 #  - retirer une famille = exclure ses lignes puis relancer `weighted_ranking`.
@@ -26138,7 +26137,7 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
 
 La **même** prudence vaut pour `time_seconds` (un solveur en pur Python vs un binding C++ natif) et pour `solution_quality` (voir §3). Toute normalisation doit donc être **intra-jeu** — jamais inter-jeu, jamais inter-famille de manière naïve.
 ",,,,,,,,19f3394f86c1672e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,737c69cfa97a5a9e,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,717a2696,markdown,fr,5330289a0bbeab42,"## Annexe D — Mesurer, choisir, certifier : trois questions différentes
 
 Le benchmark empirique répond à **« que s'est-il passé sur ces instances, avec cette machine et ce protocole ? »**. Il ne prouve ni la correction générale d'un solveur ni son optimalité. CoursIA permet de situer précisément ces niveaux :
 
@@ -26148,10 +26147,10 @@ Le benchmark empirique répond à **« que s'est-il passé sur ces instances, av
 | **Correction / invariants** | Une étape de propagation conserve-t-elle les solutions ? | [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb) | Formalise des invariants de propagation ; **ne vérifie pas** les implémentations de Théodore. |
 | **Optimalité conditionnelle** | Sous quelles hypothèses une stratégie est-elle optimale ? | [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb) | Prouve une optimalité sous hypothèses (heuristique admissible, modèle formel) ; ne transforme pas un chrono en théorème. |
 | **Valeur d'un jeu adverse** | Comment relier valeur minimax et stratégie ? | [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb) | Donne les fondations formelles de minimax ; ne certifie ni le moteur Puissance 4 ni ses performances. |
-| **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-Lean-ExpectedUtility](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
+| **Décision** | Comment arbitrer entre attributs et coût d'information ? | [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), [DecInfer-05](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | Formalise le langage du choix ; les poids et distributions restent à justifier empiriquement. |
 
 Cette séparation évite deux confusions symétriques : **un solveur rapide n'est pas, pour cette raison, prouvé correct** ; **un algorithme prouvé correct ou optimal sous hypothèses n'est pas, pour cette raison, le plus rapide ici**. Le prolongement naturel serait un pipeline où une preuve borne l'espace des candidats admissibles, puis où la sélection empirique arbitre entre les candidats certifiés.
-",,,,,,,,737c69cfa97a5a9e,,,,,,,,,,,,,,,
+",,,,,,,,5330289a0bbeab42,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,57326d35,markdown,fr,583483b4fff59b20,"## Annexe E — Limites honnêtes
 
 Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie de l'apport.
@@ -26168,7 +26167,7 @@ Un hommage ne maquille pas les faiblesses : il les expose, car elles font partie
 
 Ces limites **renforcent** le propos : la comparabilité se **construit** (provenance, schéma, normalisation, Pareto) — elle n'est jamais donnée.
 ",,,,,,,,583483b4fff59b20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,6973eaf81aa4a797,"## Annexe F — Sources
+MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ipynb,arc18703-sources,markdown,fr,b01e2d06f90e3f01,"## Annexe F — Sources
 
 - **Travail distillé** : Théodore Deguest, *« Benchmark cross-paradigme de solveurs de jeux »* — sujet L4, cours Intelligence Symbolique, EPITA SCIA. PR [#42](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/pull/42), projet [L4-Benchmark-Cross-Paradigm](https://github.com/jsboigeEpita/2026-Epita-Intelligence-Symbolique/tree/main/L4-Benchmark-Cross-Paradigm). Dépôt source sous **licence MIT** (copyright 2026, *The 2026-Epita-Intelligence-Symbolique contributors*). Données : `results/{sudoku,connect_four,wordle}_results.csv`.
 - **Cadre théorique** :
@@ -26179,12 +26178,12 @@ MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-22-AlgorithmSelection-Python.ip
   - [App-10-Portfolio-Python](App-10-Portfolio-Python.ipynb), [App-18-HyperparameterTuning-Python](App-18-HyperparameterTuning-Python.ipynb) et [MGS-17-ParameterControl](../Part4-Metaheuristics/MGS-17-ParameterControl.ipynb) — portfolio, configuration et contrôle ne sont pas la même question.
 - **Arc expérimental et décision** :
   - [Sudoku-18-Comparison-Python](../../Sudoku/Sudoku-18-Comparison-Python.ipynb) / [Sudoku-18b-Statistical-Comparison-Python](../../Sudoku/Sudoku-18b-Statistical-Comparison-Python.ipynb) — comparaison, répétitions et incertitude.
-  - [DecInfer-03-Multi-Attribute](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb) / [DecInfer-05-Value-Information](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb) — score multi-attribut et coût d'information.
+  - [DecInfer-03-Multi-Attribute-CSharp](../../Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) / [DecInfer-05-Value-Information-CSharp](../../Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) — score multi-attribut et coût d'information.
 - **Terrains applicatifs** :
   - [App-20-SudokuBenchmark-Python](App-20-SudokuBenchmark-Python.ipynb), [App-12-ConnectFour-Python](App-12-ConnectFour-Python.ipynb), [App-14-ConnectFour-Adversarial-Python](App-14-ConnectFour-Adversarial-Python.ipynb), [App-07-Wordle-Python](App-07-Wordle-Python.ipynb).
 - **Ponts formels, sans certification du code étudiant** :
-  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-Lean-ExpectedUtility](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb).
-",,,,,,,,6973eaf81aa4a797,,,,,,,,,,,,,,,
+  - [Sudoku-19-Lean-Propagation-Lean](../../Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb), [Search-03e-AStar-Optimality](../Part1-Foundations/Search-03e-AStar-Optimality.ipynb), [GameTheory-05b-Lean-Minimax-Lean](../../GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb), [DecInfer-01b-ExpectedUtility-Lean](../../Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb).
+",,,,,,,,b01e2d06f90e3f01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-PRESENT-Differential-Cryptanalysis-SAT-Python.ipynb,3f6f24b3,markdown,fr,17eb0f84f1a5ba10,"# App-23 — Cryptanalyse différentielle de PRESENT par SAT
 
 > **Navigation** : [Applications Search](../README.md) · [IA symbolique](../../SymbolicAI/README.md) · [SMT / Z3](../../SymbolicAI/SMT/README.md)

@@ -91,6 +91,12 @@ if _here not in sys.path:
 
 import rename_ledger_io  # noqa: E402  (registre partage, #30717)
 
+# #31801 / c0337 : le filtre de serie --prefix lit le prefixe (y compris les
+# prefixees a tiret, QC-Py, Argumentation-Obs) par le canon partage.
+# #31973 : `STEM_RE` et `naming_canon.SERIES_NUM_RE` jugent la meme grammaire
+# de prefixe -- ils lisent le MEME fragment, jamais une copie.
+from naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # noqa: E402
+
 LEDGER_RELPATH = rename_ledger_io.FROZEN_RELPATH
 LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 
@@ -107,9 +113,14 @@ LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 # arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
 # et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique
 # ne se decide pas, et la garde de coherence ne le controle pas.
+# `gsplat310` : meme cas, serie `GenAI/3D` (#31805). Deux carnets portent le
+# kernelspec `{"display_name": "Python 3.10 (gsplat)", "language": "python",
+# "name": "gsplat310"}`, `language_info.name = python`, version 3.10.22. Le
+# noyau est deja classe python par `inventory_names_classify.KERNEL_LOCAL` et
+# documente dans `docs/reference/kernels-runtime.md`.
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts"}
+                  "pycharm", "dia-tts", "gsplat310"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}
@@ -191,14 +202,37 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # regle. Le reecrire invaliderait le test qui le couvre.
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/tests/test_check_kernel_suffix_canon.py",
+    # #27170 : echantillon VERBATIM d'un lot de commentaires reels de l'API
+    # (14 issues). Un `[CLAIMED] ... -- paths:` d'aout 2026 y cite le nom que
+    # portait le carnet CE JOUR-LA : le commentaire sur GitHub reste tel quel,
+    # la fixture doit le mirer, pas le moderniser -- la reecrire faisait
+    # diverger l'echantillon de la source qu'il sert a tester.
+    "scripts/tests/fixtures/claim_grammar/batch.json",
     # Citation d'incident dans une docstring (#15917, fonction
     # `_keys_lost_by_rename`) : le nom d'arrivee y est celui du renommage
     # d'alors -- le reecrire a une vague ulterieuse date l'incident d'un nom
     # qui n'existait pas encore (#29328).
     "scripts/notebook_tools/pedagogy_density.py",
+    # #28195 : ce corpus rejoue des corps d'issue DATES, dont un recensement
+    # qui cite les carnets par leur nom d'alors en se declarant « verbatim »
+    # sur un sha de `main`. Le reecrire rendrait la citation fausse -- c'est
+    # l'entree du test, pas une reference a tenir a jour.
+    "scripts/tests/fixtures/requalification/corpus.json",
+    # #31805 (tranche GenAI/Video) : instantane de PRs FERMEES, corps et listes
+    # de fichiers cites verbatim a leur date. Les chemins y sont des faits
+    # d'alors ; les reecrire fabriquerait une PR qui n'a jamais porte ce nom.
+    "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
 )
 
-STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+# #31973 : le prefixe est la SEQUENCE de tokens a tiret du canon partage
+# (`QC-Py`, `QC-Py-Cloud`, `Argumentation-Obs` : 79 carnets, #31801), pas un
+# token unique. Un token qui ouvre par un CHIFFRE n'en fait pas partie, donc
+# `Audio-04-01-Titre` reste `prefix=Audio, num=04`. Mesure #31813 (tranche
+# QuantConnect/Python) : le token unique refusait les 70 cibles QC-Py, les
+# annoncait « hors grammaire de serie » et promettait un second renommage.
+STEM_RE = re.compile(
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
+    r"(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 
 # Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
 # est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
@@ -213,6 +247,23 @@ ACCR_RE = re.compile(
     r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<dir>\d+)-(?P<num>\d+)"
     r"(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
 PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
+
+# Stem INDEXE EN TETE, sans prefixe de serie (`3.5-Phenomenes-de-Generalisation`) :
+# le numero de lecon ouvre le nom, il
+# est donc hors `STEM_RE`. Les formes courtes y sont admises par
+# `build_patterns` sous une condition d'unicite MESUREE (`RefForms.unique_name`).
+INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
+
+# Prefixe de serie LEGACY a initiale CHIFFRE (`3D-01-NeRF-Depuis-Zero`) : la
+# grammaire exige une initiale lettree (#16231), donc il n'entre ni dans
+# `STEM_RE` (initiale chiffre) ni dans `INDEXED_RE` (des lettres suivent le
+# chiffre) -- il tient pourtant lieu d'identifiant de serie. Mesure #31805
+# (13/12, serie `GenAI/3D`, arbre d'avant renommage) : sans ces formes,
+# les liens relatifs des carnets voisins et des README de la serie
+# restaient sur l'ancien nom. Les formes courtes y sont admises par
+# `build_patterns` sous la meme condition d'unicite MESUREE que `INDEXED_RE`
+# (`RefForms.unique_name`).
+LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
@@ -410,6 +461,14 @@ def target_violation(new_name: str) -> str | None:
     m = STEM_RE.match(stem)
     if not m:
         return "hors grammaire de serie (prefixe absent, index en tete ou separateur _)"
+    prefix = m.group("prefix")
+    # #31973 : un prefixe a PLUSIEURS tokens qui porte un mot de noyau
+    # (`Z3-Python-13-...`) n'est pas un identifiant de serie -- le mot y est un
+    # infixe du nom. La grammaire a un token refusait ce nom (« hors grammaire
+    # »), donc la cible tombait deja en A TRANCHER ; l'elargissement du prefixe
+    # lui garde ce verdict (review #17801 point 3) au lieu de la proposer.
+    if "-" in prefix and _KERNEL_INFIX_RE.search(prefix):
+        return "mot de noyau en infixe du titre"
     core = _FINAL_KERNEL_RE.sub("", m.group("title"))
     core = PART_RE.sub("", core)
     if _KERNEL_INFIX_RE.search(core):
@@ -461,7 +520,8 @@ class Row:
     proof: str
 
 
-def propose(series_dir: str, repo: Path | None = None) -> str:
+def propose(series_dir: str, repo: Path | None = None,
+            prefix: str | None = None) -> str:
     repo = repo or repo_root()
     root = repo / series_dir
     rows: list[Row] = []
@@ -490,6 +550,10 @@ def propose(series_dir: str, repo: Path | None = None) -> str:
                 proof = f"cell {d[0]} : `{d[1]}`"
         parent, name = rel.rsplit("/", 1) if "/" in rel else ("", rel)
         stem = re.sub(r"\.ipynb$", "", name, flags=re.I)
+        if prefix is not None:
+            sm = SERIES_NUM_RE.match(stem)
+            if not sm or sm.group("prefix") != prefix:
+                continue  # hors du filtre de serie (c0337)
         accr_m = ACCR_RE.match(stem)
         if accr_m:
             accr_info[rel] = {
@@ -589,6 +653,11 @@ class RefForms:
     stem: str
     urlencoded: str
     abbrev: str            # Prefixe-NN<lettre> nu
+    # #27170 : le basename (ancien ; nouveau pour le rebase-helper)
+    # n'appartient qu'a UN SEUL fichier tracke. Pose par
+    # `_annotate_unique_names` ; FAUX par defaut -- une forme construite hors
+    # scan reste en forme complete seule (fail-closed).
+    unique_name: bool = False
 
 
 def ref_forms(old_rel: str, new_rel: str) -> RefForms:
@@ -645,7 +714,24 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # le corpus : 1 038 fichiers planifies et 1 394 liens refuses par la
         # garde path_refused (#19154) -- plan inexploitable. On ne garde alors
         # que la forme complete, inambigue (le referent par chemin).
-        if STEM_RE.match(f.stem):
+        #
+        #
+        # #27170 : un stem INDEXE EN TETE (`3.5-Phenomenes-de-Generalisation`)
+        # est hors STEM_RE, mais l'index y tient lieu d'identifiant de serie --
+        # sans prefixe, il n'est unique que MESURE. Les formes courtes y sont
+        # admises ssi le basename ancien est unique dans l'arbre
+        # (`unique_name`, pose par le scan AVANT le git mv). Mesure 09/12 sur
+        # `02-ML-Cours` (53 carnets) : sans elles, 440 liens de navigation
+        # voisins restaient pendants (forme courte `](<stem>-indexe>.ipynb)`).
+        #
+        # #31805 : meme garde pour un PREFIXE DE SERIE LEGACY a initiale
+        # chiffre (`3D-01-NeRF-Depuis-Zero`), hors STEM_RE comme d'INDEXED_RE.
+        # L'unicite seule n'ouvre toujours rien : un nom generique unique
+        # (`Introduction.ipynb`) reste en forme complete seule.
+        if (STEM_RE.match(f.stem)
+                or (f.unique_name
+                    and (INDEXED_RE.match(f.stem)
+                         or LEGACY_PREFIX_RE.match(f.stem)))):
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
@@ -839,9 +925,37 @@ _TEXT_SUFFIXES = frozenset({
 })
 
 
+def _annotate_unique_names(forms_list: list[RefForms], tracked: list[str],
+                           *, new: bool = False) -> None:
+    """Pose `unique_name` sur chaque forme : le basename est celui d'UN SEUL
+    fichier tracke (insensible a la casse -- NTFS l'est aussi, #19159).
+
+    `tracked` est la sortie de `git ls-files`. `new=False` (scan, AVANT le
+    git mv) mesure le basename ancien ; `new=True` (rebase-helper, APRES le
+    git mv) le basename nouveau -- l'ancien nom n'est plus dans l'arbre et
+    la mesure sur lui dirait « non unique » pour tout le monde ; le
+    renommage etant bijectif sur les noms, l'unicite du nom nouveau dit la
+    meme chose.
+    """
+    seen: dict[str, int] = {}
+    for line in tracked:
+        base = line.strip().rsplit("/", 1)[-1].lower()
+        if base:
+            seen[base] = seen.get(base, 0) + 1
+    for f in forms_list:
+        name = f.new_rel if new else f.filename
+        f.unique_name = seen.get(name.rsplit("/", 1)[-1].lower(), 0) == 1
+
+
 def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan:
     repo = repo or repo_root()
     plan = Plan()
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", check=True)
+    # #27170 : l'unicite du basename ancien se mesure AVANT le git mv (les
+    # anciens noms sont encore dans l'arbre) et AVANT build_patterns, qui en
+    # depend pour les stems indexes en tete.
+    _annotate_unique_names(forms_list, ls.stdout.splitlines())
     pats = build_patterns(forms_list)
     # #19154 : la garde path-context ne concerne que les renommages qui
     # changent de dossier ; sans aucun deplacement, cout nul.
@@ -864,8 +978,6 @@ def scan_referents(forms_list: list[RefForms], repo: Path | None = None) -> Plan
         {re.escape(old) for _, _, old, _ in pats}
         | {re.escape(lit) for _, lit in det_pats},
         key=len, reverse=True)))
-    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
-                        text=True, encoding="utf-8", errors="replace", check=True)
     for line in ls.stdout.splitlines():
         rel = line.strip()
         if not rel or _is_history(rel) or rel in FIXTURES_DECLARED:
@@ -1662,6 +1774,12 @@ def rebase_helper(apply: bool, repo: Path | None = None) -> int:
         errors="replace", check=True).stdout
 
     forms_list = [ref_forms(o, n) for o, n in renames.items()]
+    # #27170 : memes formes courtes que le scan pour les stems indexes en
+    # tete. Ici le git mv a deja eu lieu : l'unicite se mesure sur le nom
+    # nouveau.
+    ls = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files"], cwd=repo, capture_output=True,
+                        text=True, encoding="utf-8", errors="replace", check=True)
+    _annotate_unique_names(forms_list, ls.stdout.splitlines(), new=True)
     touched: dict[str, int] = {}
     cur = None
     for line in diff.splitlines():
@@ -1717,6 +1835,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Renommage canonique d'une serie : proposition, application "
                     "en 2 commits, reecriture des referents au texte.")
     ap.add_argument("--propose", metavar="DOSSIER")
+    ap.add_argument("--prefix", default=None, metavar="PREFIXE",
+                    help="filtre de --propose : ne proposer que les carnets de "
+                         "la serie donnee (ex. QC-Py, Argumentation-Obs) ; le "
+                         "prefixe est lu par naming_canon.SERIES_NUM_RE (c0337)")
     ap.add_argument("--mapping", metavar="TSV|issue:N#comment")
     ap.add_argument("--apply", action="store_true", help="sinon : dry-run")
     ap.add_argument("--allow-manual", action="store_true",
@@ -1732,7 +1854,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = repo_root()
 
     if a.propose:
-        print(propose(a.propose, repo))
+        print(propose(a.propose, repo, prefix=a.prefix))
         return 0
     if a.rebase_helper:
         return rebase_helper(a.apply, repo)

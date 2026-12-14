@@ -6,6 +6,11 @@ import Sudoku.State
 import Sudoku.Step
 import Sudoku.Uniqueness
 import Sudoku.Singles
+import Sudoku.NakedSets
+import Sudoku.HiddenSets
+import Sudoku.LockedCandidates
+import Sudoku.Wings
+import Sudoku.Fish
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -66,6 +71,58 @@ Voir issue #4055 (roadmap Lean #4038).
   l'instance pour les 27 portées du Sudoku standard. Deux témoins négatifs montrent
   que les prémisses ne sont pas gratuites
   (`witness_naked_single_not_justified`, `witness_hidden_single_not_justified`).
+- `Sudoku.NakedSets` : les **ensembles nus** (T5a de #29197) — la prémisse
+  `NakedCombo` (`n` cellules libres d'une portée dont l'union des candidats compte
+  `n` valeurs), le principe des tiroirs `NakedCombo.values_eq_image`, l'énoncé de la
+  règle `naked_combo_elim_justified` et son corollaire `naked_combo_preserves`, puis
+  les trois instances gelées dans `RULE_ORDER` : `naked_pair_elim_justified` (avec la
+  prémisse du code, `NakedPair`), `naked_triple_elim_justified` et
+  `naked_quad_elim_justified`, 0 `sorry`. Trois témoins bornent l'énoncé : la paire
+  nue élimine une valeur encore candidate (`witness_naked_pair_fires`), la variante
+  sans égalité des cardinaux est fausse
+  (`counterexample_naked_combo_unbalanced`), et sans contrainte rien n'est justifié
+  (`witness_naked_combo_not_justified`).
+- `Sudoku.HiddenSets` : les **ensembles cachés** (T5b de #29197), la règle duale des
+  ensembles nus — la prémisse `HiddenCombo` (`n` valeurs d'une portée dont les
+  positions candidates sont confinées à `n` cellules libres), la prémisse de
+  **présence** que la règle exige de plus (`hidden_present_of_full_house`), le cœur
+  `HiddenCombo.values_eq_image`, l'énoncé `hidden_combo_elim_justified` et son
+  corollaire `hidden_combo_preserves`, puis les trois instances `n = 2`, `3`, `4`
+  (`hidden_pair_elim_justified`, `hidden_triple_elim_justified`,
+  `hidden_quad_elim_justified`) et l'instance 9×9
+  `hidden_combo_elim_justified_nine`, 0 `sorry`. Quatre témoins bornent l'énoncé :
+  la paire cachée élimine une valeur encore candidate
+  (`witness_hidden_pair_fires`), elle ne dit rien des cellules hors du combo
+  (`witness_hidden_pair_outside_not_justified`) ni de la case du combo qui porte
+  chaque valeur (`witness_hidden_pair_inside_not_justified`), et sans la maison
+  pleine un vrai `HiddenCombo` justifie une élimination fausse
+  (`counterexample_hidden_combo_without_presence`).
+- `Sudoku.LockedCandidates` : les **candidats verrouillés** (T5c de #29197) — la
+  prémisse `Locked` (les positions candidates d'une valeur dans une portée sont
+  toutes confinées dans une seconde portée, et il y en a au moins une), la prémisse de
+  **présence** héritée de l'ensemble caché (`hidden_present_of_full_house`), le cœur
+  `Locked.cell_of`, l'énoncé `locked_elim_justified` et son corollaire
+  `locked_preserves`, puis les deux instances gelées dans `RULE_ORDER`
+  (`pointing_elim_justified`, `claiming_elim_justified`) — une seule preuve, lue dans
+  les deux sens — et l'instance 9×9 `locked_elim_justified_nine`, 0 `sorry`. Les
+  témoins bornent l'énoncé : le pointing et le claiming éliminent chacun une valeur
+  encore candidate (`witness_pointing_fires`, `witness_claiming_fires`), la règle ne
+  dit rien d'une position (`witness_pointing_spot_not_justified`), et trois variantes
+  sont fausses — sans présence (`counterexample_locked_without_presence`), sans
+  confinement (`counterexample_locked_without_confined`), sans position
+  (`counterexample_locked_without_spot`).
+- `Sudoku.Wings` : les **règles à aile** (T5e de #29197) — le motif `XYWing` (pivot à
+  deux valeurs `{x, y}`, deux ailes paires du pivot à deux valeurs `{x, z}` et `{y, z}`)
+  et le motif `XYZWing` (pivot à **trois** valeurs `{x, y, z}`), les énoncés
+  `xy_wing_elim_justified` / `xyz_wing_elim_justified` et leurs corollaires de
+  préservation, les prémisses de valeur étant énoncées **au niveau des solutions**
+  (le plateau `candidateBoard` Lean est le plateau initial, il ne peut pas exprimer la
+  grille de travail du solveur Python — les énoncés sont donc plus faibles que la règle
+  Python, ce qui suffit pour la soundness), 0 `sorry`. Les témoins bornent l'énoncé :
+  le motif XY déclenche bien l'élimination (`witness_xy_wing_fires`), de même le motif
+  XYZ (`witness_xyz_wing_fires`), et la géométrie de la cible est indispensable — sans
+  la seconde aile (`counterexample_xy_wing_target_blind_to_wing₂`) ni le pivot
+  (`counterexample_xyz_wing_target_blind_to_pivot`) l'élimination n'est plus justifiée.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de

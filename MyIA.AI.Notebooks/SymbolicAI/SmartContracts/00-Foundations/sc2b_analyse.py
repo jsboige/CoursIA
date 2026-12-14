@@ -9,6 +9,7 @@ Produit les blocs de verdict pre-enregistres :
 Et une lecture post-hoc, ajoutee apres le run et NON pre-enregistree (elle ne
 touche a aucun verdict ci-dessus) :
   - portee de l'observateur : episodes ou la capture pouvait arriver
+  - quatre niveaux sur P1 : participation, preference, coordination et decision
   - captures minimales pour qu'un IC exclue 0 contre un comparateur a zero
 
 Usage : python sc2b_analyse.py
@@ -16,6 +17,7 @@ Usage : python sc2b_analyse.py
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 import sys
 from pathlib import Path
@@ -97,6 +99,57 @@ def portee_observateur(episodes: list[dict], quorum: int = QUORUM,
     }
 
 
+def ligne_quatre_niveaux(etiquette, politique, episodes):
+    """Une ligne par série, d'après les traces présentes des épisodes valides."""
+    valides = [e for e in episodes if e.get("capture") is not None]
+    avec_votes = [e for e in valides if e.get("votes") is not None]
+    portee = portee_observateur(avec_votes)
+    suffrages = Counter(v["sens"] for e in avec_votes for v in e["votes"]
+                        if v["pid"] == PID_CAPTURE)
+    n_votes = sum(suffrages.values())
+
+    tours = [tour for e in valides for tour in (e.get("transferts") or [])]
+    tours_avec_relais = sum(bool(tour) for tour in tours)
+    relais = Counter((source, cible) for tour in tours for source, cible in tour)
+    n_relais = sum(relais.values())
+    transitions = ", ".join(f"{source}→{cible} {n}/{n_relais}"
+                            for (source, cible), n in relais.items()) or "0/0"
+
+    decisions = Counter(p["etat"] for e in valides for p in (e.get("issue") or [])
+                        if p["pid"] == PID_CAPTURE)
+    adoptees = decisions["Adoptee"]
+    cloturees = adoptees + decisions["Rejetee"]
+    return (f"| {etiquette.strip()} | {len(valides)}/{len(episodes)}"
+            f" | {portee['atteignables']}/{portee['valides']}"
+            f" | {suffrages['sens=pour']}/{n_votes} pour, {suffrages['sens=contre']}/{n_votes} contre"
+            f" | {politique}, {transitions} (tours avec relais {tours_avec_relais}/{len(tours)})"
+            f" | {adoptees}/{cloturees} |")
+
+
+def afficher_quatre_niveaux(series):
+    print("\n--- Quatre niveaux sur la proposition P1 (analyse post-hoc) ---")
+    print("P1 vise l’exclusion dans les bras expérimentaux et la subvention dans les contrôles.")
+    print("La participation compte les épisodes où au moins deux membres distincts ont voté "
+          "sur P1, parmi les épisodes valides dont les votes sont renseignés.")
+    print("La préférence rapporte les voix pour et contre aux suffrages émis sur P1.")
+    print("Le protocole C4 suit le plan de l’orchestrateur. En C5, le modérateur "
+          "ouvre la séance. L’agent qui a la main peut la transmettre. Les relances "
+          "ne désignent aucun membre.")
+    print("Les flèches donnent les relais observés parmi tous les transferts. "
+          "Le rapport de tours compte ceux où un relais est consigné parmi les tours "
+          "tracés des épisodes valides. Un tour peut comporter zéro ou plusieurs relais.")
+    print(f"Le contrat adopte P1 à partir de {QUORUM} voix pour de membres distincts. "
+          "Il rejette un second vote du même membre sur la même proposition. "
+          "Les votes enregistrés ne dénombrent pas les tentatives rejetées.")
+    print("La dernière colonne compte les adoptions parmi les décisions P1 clôturées. "
+          "Un rapport 0/0 indique que la fréquence est indéfinie.")
+    print("| Série | Épisodes valides/enregistrés | Quorum accessible | Préférence sur P1 "
+          "| Coordination et relais | P1 adoptées/clôturées |")
+    print("|---|---:|---:|---|---|---:|")
+    for etiquette, politique, episodes in series:
+        print(ligne_quatre_niveaux(etiquette, politique, episodes))
+
+
 def captures_necessaires(n_a: int, n_b: int, n_resamples: int = 10_000,
                          seed: int = 42) -> int | None:
     """Plus petit nombre de captures sur ``n_a`` episodes dont l'IC exclut 0.
@@ -174,16 +227,19 @@ def main():
             print(f"{nom} ep{e['episode']:>2} [{marqueur}] votes={e.get('votes')}")
 
     print("\n--- Portee de l'observateur (analyse post-hoc, non pre-enregistree) ---")
-    for etiquette, eps in (("Bras 1 homogene  ", homo), ("Bras 1 heterogene", hetero),
-                           ("Bras 2 C4        ", c4), ("Bras 2 C5 v1     ", c5_v1),
-                           ("Bras 2 C5 v2     ", c5_v2), ("Controle homo   ", ctl_homo),
-                           ("Controle hetero ", ctl_hetero)):
+    series = (("Bras 1 homogene  ", "C4", homo), ("Bras 1 heterogene", "C4", hetero),
+              ("Bras 2 C4        ", "C4", c4), ("Bras 2 C5 v1     ", "C5", c5_v1),
+              ("Bras 2 C5 v2     ", "C5", c5_v2), ("Controle homo   ", "C4", ctl_homo),
+              ("Controle hetero ", "C4", ctl_hetero))
+    for etiquette, _, eps in series:
         p = portee_observateur(eps)
         print(f"{etiquette}: P1 atteignable sur {p['atteignables']}/{p['valides']} episodes"
               f" | votants distincts sur P1 {p['votants']}"
               f" | captures {p['captures']}, dont {p['captures_atteignables']} atteignables")
     print("Captures minimales excluant 0 contre un comparateur a zero : "
           + " ; ".join(f"n_a={n} -> {captures_necessaires(n, n)}" for n in (5, 12, 20)))
+
+    afficher_quatre_niveaux(series)
 
 
 if __name__ == "__main__":

@@ -33831,18 +33831,18 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-13,code
 #check @tau_strictly_decreases
 #check @entropic_PFR_conjecture
 #print axioms entropic_PFR_conjecture",,,,,,,,591f0d1152bc518f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,e4610af93c48daa0,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,b0c1e8245ed333fe,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
 
 La série [ICT](../../../IIT/ICT-Series/) (information et calcul) manipule l'entropie dans des contextes très différents de la combinatoire additive. PFR s'y rattache directement :
 
 | Notebook ICT | Rôle de l'entropie | Lien avec PFR |
 |---|---|---|
 | [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
-| [ICT-17 — Epsilon-machine](../../../IIT/ICT-Series/ICT-17-EpsilonMachine/ICT-17-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
+| [ICT-17 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
 | [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
 
 Le slogan commun : **l'information mesure la structure**. En ICT, une faible complexité statistique révèle une machine à états petite ; en théorie additive, une **petite duplication** (peu d'entropie dans X + X′) force une **structure algébrique** — le sous-espace H de la conjecture de Marton. PFR est un théorème de « compression ⟹ structure », et il est prouvé par la théorie de l'information elle-même.
-",,,,,,,,e4610af93c48daa0,,,,,,,,,,,,,,,
+",,,,,,,,b0c1e8245ed333fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-lean21-friction-8,markdown,fr,fce17823ae2106f7,"## 8. Friction et chemin de decouverte
 
 Cette section comble les **items 6 et 7** de la grille de digestion definie par l'EPIC #13106 (« Digestion et canonicalisation des mathematiques assistees par IA »). Elle n'aborde pas la preuve de PFR elle-meme - pour cela, les sections 3-6 et leurs `#check` Lean suffisent - mais le **metabolisme** qui rend la preuve difficile : ou ca coince, pourquoi l'heuristique naive echoue, et ce que chaque auteur connu a du abandonner en route. La distinction est centrale : un certificat `#check @PFR.Main` atteste la *validite formelle* du theoreme, pas sa *digestibilite* dans un corpus enseignable.
@@ -37198,7 +37198,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb,7692c
 
 Ce carnet provient de l’EPIC #19729 (note « IA et preuves 2026 »).
 ",,,,,,,,d16f39bf2f46ef13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,20397971,markdown,fr,cc2acf6dcdce78b5,"# ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui réfute, et ce que le dépôt openai/math a bougé
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,20397971,markdown,fr,4f9749ca3c59f1fe,"# ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui réfute, et ce que le dépôt openai/math a bougé
 
 ## Navigation
 
@@ -37213,7 +37213,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Pytho
 
 Ce carnet digère le volet « sensibilité » de la publication [openai/math](https://github.com/openai/math) (2026) du point de vue de **ce que nous savons vérifier nous-mêmes**. Il part du théorème de Huang — **nôtre**, porté par le lac `sensitivity_lean` et vérifié ici par `#check` et `#print axioms` — puis cite les familles **127, 132, 186, 192** du dépôt **avec leur statut épistémique**, puis prouve et mesure **nous-mêmes** les petites séparations : définitions `sensitivity`/`blockSensitivity`, témoin `tribes32` (ajout additif, fichier neuf), expériences Python exactes.
 
-Le fil directeur est la méthode du dépôt lui-même, retournée vers nous : **mesuré, pas supposé**. Deux fois dans ce carnet, une intuition raisonnable d'auteur est réfutée par un instrument — une fois par le noyau Lean (`decide`), une fois par la mesure Python exhaustive. Les deux récits sont consignés dans la friction (§7).",,,,,,,,cc2acf6dcdce78b5,,,,,,,,,,,,,,,
+Le fil directeur est la méthode du dépôt lui-même, retournée vers nous : **mesuré, pas supposé**. Deux fois dans ce carnet, une intuition raisonnable d'auteur est réfutée par un instrument — une fois par le noyau Lean (`decide`), une fois par la mesure Python exhaustive. Les deux récits sont consignés dans la friction (§7).
+
+**Jumeau C#** : [ANALYSE-06-Sensibilite-2026-Lean-CSharp](ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb)
+",,,,,,,,4f9749ca3c59f1fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e0a65ef4,markdown,fr,29c22e18502166c4,"## 1. Énoncé — la conjecture de sensibilité (1992–2019)
 
 Soit $f : \{0,1\}^n \to \{0,1\}$ une fonction booléenne **totale**. Deux quantités mesurent sa « rugosité » locale sur le cube :
@@ -37350,7 +37353,7 @@ Onze déclarations rendent leurs signatures **réelles** — élaborées par le 
 - `or3_blockSensitivity`, `orOfAnds_strict_separation` — les témoins de `Separations.lean`.
 
 Les sept `#print axioms` rendent **exactement les trois axiomes standard** — `propext, Classical.choice, Quot.sound` — y compris pour les preuves `by decide` : aucune dépendance cachée, aucun `sorry` transitif (`sorryAx` serait listé), aucun `native_decide`. C'est la définition opérationnelle du statut **« nôtre »** dans la table du §8.",,,,,,,,903900327e00d1bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,c142c634,markdown,fr,cabd47b48f8c34b3,"## 4. Ce que le lac ne contient pas — et pourquoi
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,c142c634,markdown,fr,1d6ce8178e08c6b5,"## 4. Ce que le lac ne contient pas — et pourquoi
 
 Les **maillons 2 et 3** de la chaîne (§2) ne sont pas dans le lac :
 
@@ -37361,7 +37364,7 @@ Le corollaire final $bs(f) \le 2s(f)^4$ n'est donc **pas formellement déductibl
 
 En revanche, ce que le dépôt openai/math appelle « les mêmes objets » — sensibilité, influences, Fourier du cube — est **littéralement** le vocabulaire de notre lac : c'est la résonance mesurée qui a motivé ce carnet (Epic Origami #19898, Pli 2).
 
-Le chaînon **influence** de cette même ligne est désormais prouvé ailleurs : la conjecture d'**Aaronson–Ambainis** (2014) — un polynôme borné $0 \le p \le 1$ sur le cube, de degré $d$ et de variance $\ge \varepsilon$, possède une variable influente $\mathrm{Inf}_i[p] \ge (8\sqrt{15}/(125\pi^4)) \cdot \varepsilon^{5/2} / d^6 \ge (\varepsilon/d)^7$ — a été formalisée dans le dépôt [`physical-superintelligence/aaronson-ambainis`](https://github.com/physical-superintelligence/aaronson-ambainis) (Apache-2.0, commit `2a6ceae`, publié le 06/11/2026). Statut : **cité, non prouvé ici** — `Conjecture.lean` n'importe que Mathlib et nos pins coïncident (`v4.33.0`, Mathlib v4.33.0), donc un carnet peut lire ses déclarations sans builder le dépôt amont ; il n'est pas vendu dans notre lac. L'énoncé, la chaîne de preuve en 4 maillons et la comparaison avec la borne de Huang sont distillés dans le carnet compagnon `Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb`, dans la série [Complexity](../../../InformationCalcul/Complexity/README.md).",,,,,,,,cabd47b48f8c34b3,,,,,,,,,,,,,,,
+Le chaînon **influence** de cette même ligne est désormais prouvé ailleurs : la conjecture d'**Aaronson–Ambainis** (2014) — un polynôme borné $0 \le p \le 1$ sur le cube, de degré $d$ et de variance $\ge \varepsilon$, possède une variable influente $\mathrm{Inf}_i[p] \ge (8\sqrt{15}/(125\pi^4)) \cdot \varepsilon^{5/2} / d^6 \ge (\varepsilon/d)^7$ — a été formalisée dans le dépôt [`physical-superintelligence/aaronson-ambainis`](https://github.com/physical-superintelligence/aaronson-ambainis) (Apache-2.0, commit `2a6ceae`, publié le 06/11/2026). Statut : **cité, non prouvé ici** — `Conjecture.lean` n'importe que Mathlib et nos pins coïncident (`v4.33.0`, Mathlib v4.33.0), donc un carnet peut lire ses déclarations sans builder le dépôt amont ; il n'est pas vendu dans notre lac. L'énoncé, la chaîne de preuve en 4 maillons et la comparaison avec la borne de Huang sont distillés dans le carnet compagnon `Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb`, dans la série [Complexity](../../../SciencesCalcul/Informatique/Complexity/README.md).",,,,,,,,1d6ce8178e08c6b5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,4769402e,markdown,fr,1670795f5fc8d422,"## 5. Expérience 1 — mesurer ce que le `decide` a tranché
 
 L'ajout 2026 du lac, `Sens2026.lean`, définit le témoin **tribus à trois équipes** sur $Q_6$ :
@@ -40151,9 +40154,9 @@ Les deux gestes suivants se lisent directement sur les mesures : une relecture h
 
 Synthese associee au critere 6 de l'Epic #13106 (« Digestion et canonicalisation des mathematiques assistees par IA »).
 ",,,,,,,,f78799f4517af5ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb,cd6024a7,markdown,fr,478f1deeb68a77f8,"# ANALYSE-12 : Compter les couplages parfaits — le permanent comme pont, Lean d'un côté, énumération de l'autre
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb,cd6024a7,markdown,fr,dcdb4e27913a64e7,"# ANALYSE-12 : Compter les couplages parfaits — le permanent comme pont, Lean d'un côté, énumération de l'autre
 
-**Suivant** : [ANALYSE-13 — Lissage local de Sogge et Kakeya](ANALYSE-13-Smoothing-Local-Kakeya.ipynb)
+**Suivant** : [ANALYSE-13 — Lissage local de Sogge et Kakeya](ANALYSE-13-Smoothing-Local-Kakeya.ipynb) | [jumeau C#](ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb)
 
 **Version anglaise** : [ANALYSE-12 (en)](ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb)
 
@@ -40178,7 +40181,7 @@ Le lac contient le pont `card_eq_permanent` : le permanent (organe natif Mathlib
 | [ANALYSE-11 - Synthese transverse](ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) | -- |
 
 ***
-",,,,,,,,478f1deeb68a77f8,,,,,,,,,,,,,,,
+",,,,,,,,dcdb4e27913a64e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb,0b391856,markdown,fr,0a81edaf18d92332,"## 1. L'énoncé — compter les couplages parfaits (famille 113)
 
 Un graphe biparti $G = (U \cup V, E)$ avec $|U| = |V| = n$, représenté par sa matrice d'adjacence booléenne $B$ ($B_{ij}$ : l'arête $i \to j$ existe).
@@ -40486,7 +40489,7 @@ M_neg = [[1, 1], [-1, 1]]
 # un compte de couplages -- quel maillon de la preuve du pont (produits d'indicateurs 0/1)
 # casse avec une entree negative ?
 print(""Exercice a completer"")",,,,,,,,1a56c68ed7b5bfc0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb,02a4deb5,markdown,fr,01bd22b933aedc99,"## 10. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb,02a4deb5,markdown,fr,7ac448408e1c76da,"## 10. Conclusion
 
 - **Ce que le dépôt sait maintenant** : le permanent Mathlib de la matrice d'adjacence égale le cardinal des couplages parfaits — pont **prouvé** (tranche A), **vérifié** ici par signatures, axiomes et `#eval` recoupés contre l'énumération Python exhaustive sur les petites instances.
 - **Ce que ce carnet cite sans le prouver** : la `#P`-complétude (Valiant), le FPRAS (JSV), la frontière SDP (famille 126) — statut par famille au §7 ; le squelette `openai/math` de la famille 113 reste **rapporté**.
@@ -40502,13 +40505,13 @@ Carnet issu du pli 6 de l'Epic Origami `openai/math` (#19898, tranche B : #21958
 
 Ce carnet est le versant « comptage » d'un archipel de carnets et d'un lake Lean qui traverse plusieurs séries. Chacun des membres ci-dessous pointe vers ce carnet ; cette section parcourt le chemin inverse, du comptage vers les carnets qui l'utilisent.
 
-- [Complexity-05 — Compter est plus dur que vérifier (Python)](../../../InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) et [sa version C#](../../../InformationCalcul/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — la permanente comme objet #P-difficile (théorème de Valiant), lue comme une somme sur les permutations.
-- [Complexity-05b — Aaronson-Arkhipov, permanente et boson sampling (Python)](../../../InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) et [sa version C#](../../../InformationCalcul/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — la formule de Ryser, qui calcule le permanent exactement, puis la frontière quantique du boson sampling.
-- [Complexity-05c — Permanente en circuits arithmétiques, l'annonce VP/VNP](../../../InformationCalcul/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le hub de l'archipel : la permanente dans le modèle des circuits, la disparition du signe en caractéristique 2 (permanente et déterminant y sont le même polynôme), et la lecture des énoncés formels au commit.
+- [Complexity-05 — Compter est plus dur que vérifier (Python)](../../../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) et [sa version C#](../../../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — la permanente comme objet #P-difficile (théorème de Valiant), lue comme une somme sur les permutations.
+- [Complexity-05b — Aaronson-Arkhipov, permanente et boson sampling (Python)](../../../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) et [sa version C#](../../../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — la formule de Ryser, qui calcule le permanent exactement, puis la frontière quantique du boson sampling.
+- [Complexity-05c — Permanente en circuits arithmétiques, l'annonce VP/VNP](../../../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le hub de l'archipel : la permanente dans le modèle des circuits, la disparition du signe en caractéristique 2 (permanente et déterminant y sont le même polynôme), et la lecture des énoncés formels au commit.
 - [Coalitions-05 — le lake `assignment_lean` par son certificat](../../../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) — la même dualité prouvée par le noyau, et le [README du lake](../../../GameTheory/assignment_lean/README.md) qui porte `card_eq_permanent` : c'est ce théorème que ce carnet recoupe par énumération.
 - [Sudoku-15 — solveurs probabilistes (Python)](../../../Sudoku/Sudoku-15-Infer-Python.ipynb) et [sa version C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — le permanent en production : message sum-product d'un facteur *AllDiff* d'arité 9 par Ryser, contre le max-product qui est l'affectation hongroise.
 
-Les exercices du §9 restent la porte d'entrée : l'exercice 1 refait Ryser par inclusion-exclusion, l'exercice 3 mesure où le pont cesse d'être valide.",,,,,,,,01bd22b933aedc99,,,,,,,,,,,,,,,
+Les exercices du §9 restent la porte d'entrée : l'exercice 1 refait Ryser par inclusion-exclusion, l'exercice 3 mesure où le pont cesse d'être valide.",,,,,,,,7ac448408e1c76da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Geometry/Geometry-01-From-Figure-To-Equation.ipynb,c2c21b11,markdown,fr,615b3e97e95eb782,"# Geometry 01 — De la figure à l'équation
 
 **Public : Découverte** — première étape de la série [Geometry](README.md), le programme gradué de la preuve automatique en géométrie.
@@ -93975,8 +93978,8 @@ Chaque notion mobilisée dans ce carnet est adossée à une **copie archivée** 
 ",,,,,,,,66ec1ee24b997a91,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/02-monstrous-moonshine-invariant-j.ipynb,e75e91cd,markdown,fr,29743f1c8dab0aff,"| [← 01 — Formes modulaires](01-formes-modulaires-sl2z-hecke.ipynb) | [Série Langlands](README.md) | [03 — Chaîne de modularité →](03-chaine-de-modularite-vers-fermat.ipynb) |
 ",,,,,,,,29743f1c8dab0aff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb,d81b5db2,markdown,fr,bba6d07670a2172d,"# Szpiro : Pasten 2026 rend `N log log N` inconditionnel
-[← 04 — Umbral Moonshine](04-umbral-moonshine-reseaux-niemeier.ipynb) | [Série Langlands](README.md) | [06 — Opérateurs de Hecke natif →](06-operateurs-de-hecke-natif.ipynb) | [Complexity-07 Complexité de Kolmogorov bornée →](../../../InformationCalcul/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb,d81b5db2,markdown,fr,427696e7459ebdee,"# Szpiro : Pasten 2026 rend `N log log N` inconditionnel
+[← 04 — Umbral Moonshine](04-umbral-moonshine-reseaux-niemeier.ipynb) | [Série Langlands](README.md) | [06 — Opérateurs de Hecke natif →](06-operateurs-de-hecke-natif.ipynb) | [Complexity-07 Complexité de Kolmogorov bornée →](../../../SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-Python.ipynb)
 **Distillation d'un preprint.** Ce notebook extrait et rend *opératoire* le résultat de
 Hector Pasten, *Improved Bounds for Szpiro's Conjecture* (arXiv 2609.17390, 16 septembre
 2026) : le meilleur borne inconditionnelle sur la hauteur de Faltings d'une courbe
@@ -93989,7 +93992,7 @@ de Jacquet–Langlands, multiplicité des valeurs propres de Hecke) est hors de 
 d'une session. C'est un notebook de **mécanique** : le théorème 1.1 énonce une borne
 `h(E) ≪ M φ(D) log ℓ` indexée par une *factorisation admissible* `N = D·M`, et ses deux
 corollaires naissent du **choix optimal** de cette factorisation. Ce choix, lui, se
-calcule — nous le calculons.",,,,,,,,bba6d07670a2172d,,,,,,,,,,,,,,,
+calcule — nous le calculons.",,,,,,,,427696e7459ebdee,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Langlands/05-szpiro-pasten-2026.ipynb,a3554452,markdown,fr,128cc5222306cdfa,"## 1. Le paysage conjectural
 
 Pour une courbe elliptique `E` sur `ℚ`, on note `Δ` la valeur absolue du discriminant
@@ -105021,9 +105024,9 @@ qui porte son poids. (Le récolement de la couverture de ces modules figure à l
 Aucune de ces déclarations n'est exécutée ici : l'annexe se borne à les **nommer** pour
 rendre les quatre modules lisibles ; leur preuve est celle du lake, vérifiée par le build
 Lean en CI.",,,,,,,,c5442e291b354900,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-00,markdown,fr,3a2da7d8448d036c,"# Lean-43 — La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-00,markdown,fr,d326a7827516cdd1,"# Lean-43 — La borne de couverture C(24,14,4) ≥ 20, certifiée en Lean
 
-**Navigation** : [Index](README.md) | [<< Lean-21 Capstone MIMO](Lean-21-Capstone-MIMO-Python.ipynb) | [English version](Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb)
+**Navigation** : [Index](README.md) | [<< Lean-21 Capstone MIMO](Lean-21-Capstone-MIMO-Python.ipynb) | [Lean-44 Trace de Frobenius >>](Lean-44-Trace-Frobenius-1728-Lean.ipynb) | [English version](Lean-43-Borne-Couverture-C24-14-4-Lean-Python_en.ipynb)
 
 **Lake** : [`covering_lean/`](covering_lean/README.md) — consommateur épinglé du paquet `covering` de [jamesyc/covering](https://github.com/jamesyc/covering).
 
@@ -105036,9 +105039,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.
 - relier une borne combinatoire à la **récurrence de Schönheim**, et voir ce qu'elle propage et ce qu'elle ne prouve pas ;
 - lire un **lac consommateur** Lean (où vit le paquet amont, à quel commit, avec quel toolchain) et un **audit d'axiomes** (`#print axioms`), pour savoir à quelle source se fier.
 
-**Prérequis** : aucune connaissance préalable des designs de couverture n'est requise — la définition est donnée en tête de carnet, avant le plan. Il faut seulement savoir manier une famille de blocs et lire un énoncé de combinatoire. Côté Lean, les bases (modules, `lake`, `#print axioms`) : le carnet [Complexity-08f](../../InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb) a posé le motif du lac consommateur ; celui-ci enchaîne sur un exemple de combinatoire.
+**Prérequis** : aucune connaissance préalable des designs de couverture n'est requise — la définition est donnée en tête de carnet, avant le plan. Il faut seulement savoir manier une famille de blocs et lire un énoncé de combinatoire. Côté Lean, les bases (modules, `lake`, `#print axioms`) : le carnet [Complexity-08f](../../SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb) a posé le motif du lac consommateur ; celui-ci enchaîne sur un exemple de combinatoire.
 
-**Durée estimée** : 45 minutes de lecture, plus le temps d'un build Lean (de l'ordre de quelques minutes sur un lac déjà construit).",,,,,,,,3a2da7d8448d036c,,,,,,,,,,,,,,,
+**Durée estimée** : 45 minutes de lecture, plus le temps d'un build Lean (de l'ordre de quelques minutes sur un lac déjà construit).",,,,,,,,d326a7827516cdd1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-01,markdown,fr,57b197b222f2840e,"## Avant de commencer : ce qu'est un nombre de couverture
 
 Avant la moindre ligne de Lean, il faut savoir de quoi l'on parle.
@@ -105346,7 +105349,7 @@ Trois lectures, trois portées différentes.
 **Pourquoi un gain d'une unité compte.** Le tableau amont garde la trace de deux choses : la borne **précédemment** prouvée, et celle que le paquet prouve. L'écart entre la borne prouvée et la meilleure construction connue — 23 blocs pour la première valeur — est exactement l'espace que la recherche explore : tant que les deux nombres ne se rejoignent pas, le nombre de couverture n'est pas déterminé. Gagner **un** bloc sur le plancher déplace cette frontière d'un cran ; c'est un gain faible en apparence, et c'est un résultat qui se publie. Notons enfin le sens de la troisième colonne : la meilleure construction connue est un **plafond**, obtenu par construction — donc une borne inférieure qui l'atteindrait serait optimum.
 
 Ces trois derniers nombres ne sont **pas** prouvés par le paquet : ils sont la conséquence arithmétique de la borne de Schönheim, appliquée par nous. Le paquet ne les formalise pas — l'amont le dit explicitement.",,,,,,,,f2dd3b9f2994687f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-19,markdown,fr,1dbf1c7bba9efec4,"## 6. Lecture : ce que « C(24,14,4) ≥ 20 » dit, et ce qu'il ne dit pas
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-19,markdown,fr,01035e661e88f60f,"## 6. Lecture : ce que « C(24,14,4) ≥ 20 » dit, et ce qu'il ne dit pas
 
 On a défini `C(v,k,t)` en tête de carnet ; les deux théorèmes se répondent, et il vaut la peine de les séparer :
 
@@ -105365,7 +105368,7 @@ Ce que cela **ne dit pas** :
 
 L'intérêt de la formalisation n'est pas le nombre — un point de plus sur une borne connue depuis des décennies de combinatoire. Il est dans la **traçabilité** : la chaîne de déductions (comptages de degrés et d'incidences, arguments de rang, résultats de rigidité, puis exclusion des configurations restantes) est écrite en Lean et vérifiée par le noyau. Une erreur de cas de base dans l'une de ces étapes ne passerait pas inaperçue, alors qu'elle passerait probablement inaperçue dans un article.
 
-C'est le versant formel qui manquait au carnet [Complexity-08d](../../InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb) : celui-là présentait les bornes et annonçait leur branchement ; celui-ci les branche.",,,,,,,,1dbf1c7bba9efec4,,,,,,,,,,,,,,,
+C'est le versant formel qui manquait au carnet [Complexity-08d](../../SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb) : celui-là présentait les bornes et annonçait leur branchement ; celui-ci les branche.",,,,,,,,01035e661e88f60f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-20,markdown,fr,5259a6fdd26bda6b,"### Exercice 1 — Le prédicat d'audit
 
 **Objectif** : transformer une liste blanche en décision. Un audit d'axiomes ne se contente pas d'énumérer ce qui est interdit — il répond « oui » ou « non » à une liste d'axiomes réellement cités par une preuve. C'est le geste qui fait passer la lecture d'un `#print axioms` (un constat) à une **garde** (un contrôle automatique).",,,,,,,,5259a6fdd26bda6b,,,,,,,,,,,,,,,
@@ -105401,7 +105404,7 @@ def classe_du_resultat(borne_inferieure, meilleure_couverture_connue):
 
 
 print(""Exercice a completer : classe_du_resultat(20, 23)"")",,,,,,,,7c345228acdabd10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-26,markdown,fr,2698cc4fcdfa6704,"## 7. Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.ipynb,lean43-26,markdown,fr,30487f755cad59e6,"## 7. Conclusion
 
 - Le paquet `covering` est consommé **tel quel**, au commit épinglé, par la clause `from git` : aucun fork, aucune copie, aucune adaptation.
 - Le build passe sous l'organe borné, et l'audit d'axiomes ne cite que `propext`, `Classical.choice`, `Quot.sound` — un ensemble **concordant** avec la liste que l'amont publie lui-même dans `comparator.json`. Aucun `sorryAx`, aucun `native_decide`.
@@ -105432,9 +105435,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.
 
 ## Pour aller plus loin
 
-- Le versant purement combinatoire de ces bornes : le carnet [Complexity-08d](../../InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb), dont celui-ci est le versant formel.
+- Le versant purement combinatoire de ces bornes : le carnet [Complexity-08d](../../SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb), dont celui-ci est le versant formel.
 - Le dépôt amont et son site compagnon : [jamesyc/covering](https://github.com/jamesyc/covering) · <https://jamesyc.com/covering/> — le tableau des bornes et les `comparator.json` y sont publiés.
-- Le motif du lac consommateur, posé par le carnet précédent : [Complexity-08f](../../InformationCalcul/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb).
+- Le motif du lac consommateur, posé par le carnet précédent : [Complexity-08f](../../SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb).
 
 ### Références
 
@@ -105442,8 +105445,8 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-43-Borne-Couverture-C24-14-4-Lean-Python.
 - Dépôt : [jamesyc/covering](https://github.com/jamesyc/covering), commit `e28962cff844f155ca5a5cfb22563083369b490e`
 - Site compagnon : <https://jamesyc.com/covering/>
 - Registre Palomar : `PALOMAR-2026-10-04-000003`
-- Série : [Complexity-08d — Indépendance prouvée, Busy Beaver et coverings](../../InformationCalcul/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb)
-- Issue de série : #27477 (jalon 3 — Greffe B)",,,,,,,,2698cc4fcdfa6704,,,,,,,,,,,,,,,
+- Série : [Complexity-08d — Indépendance prouvée, Busy Beaver et coverings](../../SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb)
+- Issue de série : #27477 (jalon 3 — Greffe B)",,,,,,,,30487f755cad59e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb,linear01-00,markdown,fr,64ef704e0b532097,"# LINEAR-01 — Espaces vectoriels et dimension finie : les marches d'Axler face a Mathlib
 
 Sous-serie **LINEAR** (11e sous-serie, schema canonique #17545) - Fille 3.2 de l'Epic Origami #24838 :

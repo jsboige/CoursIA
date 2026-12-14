@@ -35,6 +35,7 @@ RACINE = Path(__file__).resolve().parents[2]
 WORKFLOW = RACINE / ".github" / "workflows" / "pyodide-census-freshness.yml"
 
 ORGANE = "scripts/ci/check_pyodide_census_fresh.py"
+STDLIB_CIBLE = "scripts/notebook_tools/pyodide_target_stdlib.py"
 
 # Les chemins que le detecteur doit surveiller : les entrees du census (les
 # carnets -- ce sont elles qui rendent le census de `main` perime) et les
@@ -45,6 +46,7 @@ CHEMINS_CENSUS = (
     "docs/reference/pyodide-refus.tsv",
     "docs/reference/pyodide-lock.json",
     "docs/reference/pyodide-wheel-cache.json",
+    STDLIB_CIBLE,
 )
 
 
@@ -152,6 +154,14 @@ def test_le_detecteur_declenche_sur_les_carnets(texte: str, yaml: object) -> Non
     )
     for chemin in CHEMINS_CENSUS:
         assert chemin in paths, "le detecteur doit surveiller %s" % chemin
+
+
+def test_la_stdlib_cible_est_une_entree_du_census() -> None:
+    from scripts.ci.check_pyodide_census_fresh import MOTIFS_ENTREE
+    from scripts.ci.freshness_attribution import attribuer
+
+    attribution = attribuer(True, [STDLIB_CIBLE], MOTIFS_ENTREE)
+    assert attribution["verdict"] == "causee"
 
 
 def test_le_detecteur_n_ecrit_rien(texte: str) -> None:

@@ -65,16 +65,49 @@ import zlib
 from pathlib import Path
 from typing import Sequence
 
-# #26364 (tranche T7) : la COUPE DE DECISION de la conversion des mesures en
-# rangees publiees sort dans `scripts/ci/k_trajectory_seed_landscape.py` :
+# #26364 (tranche T7) : la COUPE DE DECISION sort dans deux modules PURs --
+# la conversion des mesures en rangees publiees
+# (`scripts/ci/k_trajectory_seed_landscape.py`) et le verdict de
+# discrimination des seeds (`scripts/ci/k_trajectory_seed_verdict.py`) :
 # l'organe ne doit pas grossir (cliquet de taille
-# `scripts/ci/script_size_ceilings.d/`). Le module est PUR : ni reseau,
+# `scripts/ci/script_size_ceilings.d/`). Les modules sont PURs : ni reseau,
 # ni disque, ni horloge, ni journal.
 try:
     import k_trajectory_seed_landscape as seed_landscape
+    import k_trajectory_seed_verdict as seed_verdict
+    import k_trajectory_wolfram_verdict as wolfram_decision
 except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
     import k_trajectory_seed_landscape as seed_landscape
+    import k_trajectory_seed_verdict as seed_verdict
+    import k_trajectory_wolfram_verdict as wolfram_decision
+
+# #26364 (tranche T7) : la COUPE DE DECISION de la FAMILLE WOLFRAM sort
+# dans un module PUR (`scripts/ci/k_trajectory_wolfram_verdict.py`) : le
+# verdict par trajectoire, le verdict final cross-regles, le verdict par
+# classe et le verdict final cross-classes. L'organe garde la MESURE (numpy,
+# zlib, `ict.wolfram_step`), les COMMANDES et les ECRITURES ; il ne
+# decide plus.
+#
+# Ces quatre ALIAS gardent les noms historiques pour les consommateurs
+# existants (`from k_trajectory import wolfram_verdict`, cf.
+# `scripts/hashlife/tests/test_wolfram_mode.py`) : ce sont des POINTEURS
+# vers le module pur, pas une decision de l'organe.
+wolfram_verdict = wolfram_decision.verdict
+wolfram_cross_verdict = wolfram_decision.cross_verdict
+wolfram_class_verdict = wolfram_decision.class_verdict
+wolfram_4classes_cross_verdict = wolfram_decision.four_classes_cross_verdict
+
+#: Le plancher de mesure concluante de l'automate 1-D : sous n_cells = 512,
+#: la fenetre packee reste sous le plancher de cadrage zlib, toutes les
+#: regles rendent la meme constante et la classification ne mesure plus le
+#: contenu. RELU du module pur : l'organe ne redemande pas la valeur, il ne
+#: fait que la relire.
+WOLFRAM_MIN_N_CELLS = wolfram_decision.MIN_N_CELLS
+
+#: La table des classes canoniques de Wolframe (regle -> etiquette, nom).
+#: RELUE du module pur -- c'est elle qui decide de l'etiquette publiee.
+WOLFRAM_CLASS_MAP = wolfram_decision.CLASS_MAP
 
 
 # ---------------------------------------------------------------------------
@@ -672,121 +705,6 @@ def measure_wolfram_corpus(n_cells: int = 1024, n_steps: int | None = None, seed
     return all_results
 
 
-def wolfram_verdict(results: list[dict]) -> dict:
-    """Verdict cross-règles pour les trajectoires Wolframe, hors zone de saturation.
-
-    Le classement s'appuie sur la **fraction de compression** à la fenêtre max :
-
-        frac = K(t, W_last) / raw_packed_bytes
-
-    où raw_packed_bytes = n_steps * ceil(n_cells / 8) (métadonnée posée par
-    `measure_wolfram_trajectory`). Cette grandeur est insensible au plancher
-    de cadrage zlib (~11 octets par fenêtre : en-tête + bloc stocké), contrairement
-    au ratio brut K(W_last)/K(W_first) qui, pour un contenu incompressible,
-    vaut mécaniquement (c + 11/W_last) / (c + 11) avec c = ceil(n_cells/8) --
-    une constante de cadrage, pas un signal (mesuré : Rule 30 à n=1024 rend
-    ratio 0.922 = exactement cette arithmétique, K(W=1)/état = 139.00 = 128+11).
-
-    Zone de saturation : à n_cells = 64, chaque état packé ne porte que 8 octets,
-    sous le plancher de cadrage zlib ; Rule 30 et Rule 110 y mesurent identiques
-    à l'octet près (1026 -> 523 toutes les deux, cf. JSON n=64 historique).
-    Tout verdict de discrimination fabriqué à cette taille est un artefact.
-    Plancher documenté : n_cells >= 512 (64 octets d'état vs 11 de cadrage).
-
-    Classification à n_cells >= 512 (frac à W_last) :
-    - frac >= 0.98 : INCOMPRESSIBLE -- chaque fenêtre au plafond d'entropie.
-    - frac <= 0.70 : COMPRESSIBLE -- structure régulière trouvée par LZ.
-    - sinon : WEAK.
-    """
-    by_name: dict[str, list[dict]] = {}
-    for r in results:
-        by_name.setdefault(r["trajectory"], []).append(r)
-
-    verdicts = {}
-    for name, runs in by_name.items():
-        runs_sorted = sorted(runs, key=lambda r: r["n"])
-        if len(runs_sorted) < 2:
-            verdicts[name] = "INCONCLUSIVE (insufficient data points)"
-            continue
-        first_k = runs_sorted[0]["k_trajectory"]
-        last_k = runs_sorted[-1]["k_trajectory"]
-        ratio = last_k / first_k if first_k > 0 else float("inf")
-        n_cells = runs_sorted[0].get("n_cells")
-        raw = runs_sorted[0].get("raw_packed_bytes")
-
-        if not n_cells or not raw:
-            verdicts[name] = f"INCONCLUSIVE (metadonnees de cadrage absentes, ratio {ratio:.3f})"
-            continue
-        content_bytes = (n_cells + 7) // 8
-        if n_cells < 512:
-            verdicts[name] = (
-                f"WOLFRAM-SATURATED (n_cells={n_cells} : {content_bytes} octets/etat sous le "
-                f"plancher de cadrage zlib ~11 octets/fenetre ; Rule 30 et Rule 110 y sont "
-                f"identiques a l'octet pres, ratio {ratio:.3f} non concluant ; n_cells >= 512 requis)"
-            )
-            continue
-        frac = last_k / raw
-
-        if "R30" in name:
-            if frac >= 0.98:
-                verdicts[name] = (
-                    f"WOLFRAM-CHAOTIC-INCOMPRESSIBLE (frac {frac:.3f} >= 0.98 -- le chaos "
-                    "classe III porte une entropie proche du maximum : aucune fenetre ne "
-                    "compresse ; le collapse LZ observe sur la soupe 2-D ne transfere pas au 1-D)"
-                )
-            elif frac <= 0.70:
-                verdicts[name] = f"WOLFRAM-CHAOTIC-COMPRESSIBLE (frac {frac:.3f} <= 0.70 -- collapse LZ du chaos, discriminant soupe)"
-            else:
-                verdicts[name] = f"WOLFRAM-WEAK (frac {frac:.3f} in (0.70, 0.98))"
-        elif "R110" in name:
-            if frac <= 0.70:
-                verdicts[name] = (
-                    f"WOLFRAM-TURING-STRUCTURED-COMPRESSIBLE (frac {frac:.3f} <= 0.70 -- la "
-                    "structure emergente de Rule 110 (fond periodique + particules) est "
-                    "reguliere, donc LZ-compressible ; l'instrument mesure la regularite, "
-                    "pas la Turing-completude)"
-                )
-            elif frac >= 0.98:
-                verdicts[name] = f"WOLFRAM-TURING-INCOMPRESSIBLE (frac {frac:.3f} >= 0.98 -- auto-entretien LZ-confirme)"
-            else:
-                verdicts[name] = f"WOLFRAM-WEAK (frac {frac:.3f} in (0.70, 0.98))"
-        else:
-            verdicts[name] = f"INCONCLUSIVE (regle inconnue, frac {frac:.3f})"
-
-    return verdicts
-
-
-def wolfram_cross_verdict(wv: dict) -> str:
-    """Verdict final cross-règles Wolframe.
-
-    Hypothèse d'origine (transfert du discriminant soupe 2-D au 1-D) :
-    CONFIRMED = Rule 30 CHAOTIC-COMPRESSIBLE + Rule 110 TURING-INCOMPRESSIBLE.
-
-    Mesure à n_cells >= 512 (seed 33) : la discrimination entre les deux règles
-    est RÉELLE, mais la direction est INVERSÉE -- Rule 30 (chaos) incompressible,
-    Rule 110 (Turing-complet) compressible -- d'où REFUTED. Une mesure en zone
-    saturée (n_cells < 512) rend INCONCLUSIVE : l'instrument n'y voit que son
-    propre cadrage.
-    """
-    r30_keys = [n for n in wv if "R30" in n]
-    r110_keys = [n for n in wv if "R110" in n]
-    r30_compressible = any("CHAOTIC-COMPRESSIBLE" in wv[k] for k in r30_keys)
-    r110_incompressible = any("TURING-INCOMPRESSIBLE" in wv[k] for k in r110_keys)
-    r30_incompressible = any("CHAOTIC-INCOMPRESSIBLE" in wv[k] for k in r30_keys)
-    r110_compressible = any("STRUCTURED-COMPRESSIBLE" in wv[k] for k in r110_keys)
-    saturated = any("SATURATED" in wv[k] for k in r30_keys + r110_keys)
-
-    if saturated:
-        return "WOLFRAM-CROSS-DIMENSION-INCONCLUSIVE"
-    if r30_compressible and r110_incompressible:
-        return "WOLFRAM-CROSS-DIMENSION-CONFIRMED"
-    if r30_incompressible and r110_compressible:
-        return "WOLFRAM-CROSS-DIMENSION-REFUTED"
-    if r30_compressible or r110_incompressible:
-        return "WOLFRAM-CROSS-DIMENSION-PARTIAL"
-    return "WOLFRAM-CROSS-DIMENSION-INCONCLUSIVE"
-
-
 def cmd_wolfram(args: argparse.Namespace) -> int:
     """Mode wolfram : mesure K_trajectory sur automates 1-D Wolframe.
 
@@ -838,29 +756,14 @@ def cmd_wolfram(args: argparse.Namespace) -> int:
     return 0
 
 
-"""Extension pli 4 cross-classes pour k_trajectory.py -- a inserer apres wolfram_cross_verdict()."""
-
 # ---------------- Pli 4 : cross-classes 4 regles ----------------
 
 
-# Seuils partages avec wolfram_verdict()
-_FRAGILE = 0.7
-_ENTRENED = 0.95
-
-# Plancher de mesure concluante pour l'automate 1-D : sous n_cells = 512, la
-# fenetre packee reste sous le plancher de cadrage zlib, toutes les regles
-# rendent la meme constante et la classification ne mesure plus le contenu.
-# Mesure 2026-10-09 : a n_cells = 64, R30 et R110 rendent un ratio identique
-# de 0.510 (K(W=1) = 1026, K(W=64) = 523 = 512 + 11).
-WOLFRAM_MIN_N_CELLS = 512
-
-
-WOLFRAM_CLASS_MAP = {
-    0: ("I", "uniforme"),
-    4: ("II", "periodique"),
-    30: ("III", "chaotique"),
-    110: ("IV", "Turing-complet"),
-}
+# Les SEUILS de la classification (FRAGILE, ENTRENED) et la TABLE DES
+# CLASSES vivent dans le module PUR
+# `scripts/ci/k_trajectory_wolfram_verdict.py` : l'organe les RELIT
+# (WOLFRAM_MIN_N_CELLS, WOLFRAM_CLASS_MAP -- cf. le bloc de delegation
+# plus haut) et ne les redemande pas. La MESURE reste ici.
 
 
 def measure_wolfram_4classes(
@@ -892,153 +795,6 @@ def measure_wolfram_4classes(
             )
         )
     return all_results
-
-
-def wolfram_class_verdict(results: list[dict]) -> dict:
-    """Verdict par regle, calibre pour les 4 classes Wolframe.
-
-    Pour chaque regle, calcule le ratio K(t, W_last) / K(t, W_first) et
-    classifie en utilisant les conventions de WOLFRAM :
-
-    - WOLFRAM-COLLAPSED : ratio < _FRAGILE (LZ collapse : I/II attendu).
-    - WOLFRAM-WEAK-COLLAPSE : _FRAGILE <= ratio < _ENTRENED
-      (entropie partielle, III/IV attendu).
-    - WOLFRAM-ENTRENED : ratio >= _ENTRENED
-      (LZ ne collapse pas, entropie maximale).
-
-    Cas particuliers :
-    - Si rule in {0, 4} et verdict WOLFRAM-ENTRENED : VERDICT-REFUTED
-      (les classes I/II doivent collapse ; non-collapse contredit la
-      classification Wolframe).
-    - Si rule in {30, 110} et verdict WOLFRAM-COLLAPSED : VERDICT-REFUTED
-      (les classes III/IV ne doivent pas collapse ; ce serait un signal
-      qu'on n'instrumente pas correctement le regime attendu).
-    """
-    by_name: dict[str, list[dict]] = {}
-    for r in results:
-        by_name.setdefault(r["trajectory"], []).append(r)
-
-    verdicts = {}
-    for name, runs in by_name.items():
-        runs_sorted = sorted(runs, key=lambda r: r["n"])
-        if len(runs_sorted) < 2:
-            verdicts[name] = "INCONCLUSIVE (insufficient data points)"
-            continue
-        first_k = runs_sorted[0]["k_trajectory"]
-        last_k = runs_sorted[-1]["k_trajectory"]
-        ratio = last_k / first_k if first_k > 0 else float("inf")
-
-        # Identifier la regle depuis le nom (format: wolfram_R<N>_n<NC>_seed<S>)
-        try:
-            rule = int(name.split("_R")[1].split("_")[0])
-        except (IndexError, ValueError):
-            verdicts[name] = f"INCONCLUSIVE (parse fail, ratio {ratio:.3f})"
-            continue
-
-        try:
-            n_cells = int(name.split("_n")[1].split("_")[0])
-        except (IndexError, ValueError):
-            n_cells = None
-
-        if n_cells is not None and n_cells < WOLFRAM_MIN_N_CELLS:
-            verdicts[name] = (
-                f"WOLFRAM-SATURATED (n_cells={n_cells} < {WOLFRAM_MIN_N_CELLS} : "
-                f"la fenetre packee est sous le plancher de cadrage zlib, "
-                f"ratio {ratio:.3f} mesure le cadrage, pas le contenu)"
-            )
-            continue
-
-        klass = WOLFRAM_CLASS_MAP.get(rule)
-        if klass is None:
-            verdicts[name] = f"INCONCLUSIVE (regle {rule} hors 4 classes, ratio {ratio:.3f})"
-            continue
-
-        klass_label, klass_name = klass
-        if ratio < _FRAGILE:
-            raw = f"WOLFRAM-COLLAPSED (ratio {ratio:.3f} < {_FRAGILE})"
-        elif ratio < _ENTRENED:
-            raw = f"WOLFRAM-WEAK-COLLAPSE (ratio {ratio:.3f} in [{_FRAGILE},{_ENTRENED}))"
-        else:
-            raw = f"WOLFRAM-ENTRENED (ratio {ratio:.3f} >= {_ENTRENED})"
-
-        # Calibrer par classe
-        if klass_label in ("I", "II"):
-            if ratio < _ENTRENED:
-                verdicts[name] = f"CLASS-{klass_label}-CONFIRMED ({raw})"
-            else:
-                verdicts[name] = (
-                    f"CLASS-{klass_label}-REFUTED ({raw} -- "
-                    f"{klass_name} doit collapse sous LZ)"
-                )
-        else:  # III, IV
-            if ratio >= _FRAGILE:
-                verdicts[name] = f"CLASS-{klass_label}-CONFIRMED ({raw})"
-            else:
-                verdicts[name] = (
-                    f"CLASS-{klass_label}-REFUTED ({raw} -- "
-                    f"{klass_name} doit avoir entropie partielle)"
-                )
-
-    return verdicts
-
-
-def wolfram_4classes_cross_verdict(cv: dict) -> str:
-    """Verdict final sur les 4 classes Wolframe vs K_trajectory.
-
-    Renvoie un verdict falsifiable en fonction du pattern observe :
-
-    - ALL-EXPECTED : I/II collapse, III/IV WEAK-COLLAPSE ou ENTREPRED.
-      C'est le resultat attendu selon la classification Wolframe 2002.
-
-    - I/II-INVERSE : I ou II reste WEAK ou ENTREPRED alors qu'il devrait
-      collapse. Le discriminant detecte une entropie dans une trajectoire
-      qui n'en a pas -- faux positif.
-
-    - III/IV-INVERSE : III ou IV collapse alors qu'il devrait garder de
-      l'entropie. Faux negatif -- le K_trajectory manque l'information
-      structurelle.
-
-    - PARTIAL : une ou plusieurs classes confirment, une ou plusieurs
-      contredisent. Resultat mixte.
-
-    - INDETERMINATE : donnees insuffisantes (donnees manquantes ou
-      ratio bruite).
-    """
-    saturated = [n for n, v in cv.items() if "SATURATED" in v]
-    if saturated and len(saturated) == len(cv):
-        return (
-            f"WOLFRAM-4CLASSES-SATURATED ({len(saturated)}/{len(cv)} classes sous "
-            f"le plancher de cadrage zlib -- aucune classification n'y est concluante)"
-        )
-
-    confirmed = []
-    refuted = []
-    for name, verdict_str in cv.items():
-        if "CONFIRMED" in verdict_str:
-            confirmed.append(name)
-        elif "REFUTED" in verdict_str:
-            refuted.append(name)
-        # INCONCLUSIVE et SATURATED ignores
-
-    if not confirmed and not refuted:
-        return "WOLFRAM-4CLASSES-INDETERMINATE (donnees insuffisantes)"
-    if not refuted:
-        return f"WOLFRAM-4CLASSES-ALL-EXPECTED ({len(confirmed)}/{len(cv)} classes confirment)"
-
-    refuted_classes = set()
-    for n in refuted:
-        try:
-            rule = int(n.split("_R")[1].split("_")[0])
-            klass = WOLFRAM_CLASS_MAP.get(rule, ("?",))[0]
-            refuted_classes.add(klass)
-        except (IndexError, ValueError):
-            pass
-
-    if refuted_classes.issubset({"I", "II"}):
-        return f"WOLFRAM-4CLASSES-I/II-INVERSE ({len(refuted)}/{len(cv)} contredisent -- faux positif sur structure simple)"
-    if refuted_classes.issubset({"III", "IV"}):
-        return f"WOLFRAM-4CLASSES-III/IV-INVERSE ({len(refuted)}/{len(cv)} contredisent -- faux negatif sur entropie)"
-    return f"WOLFRAM-4CLASSES-PARTIAL ({len(confirmed)} confirm / {len(refuted)} refute)"
 
 
 def cmd_wolfram_4classes(args: argparse.Namespace) -> int:
@@ -2057,7 +1813,7 @@ WOLFRAM_SEED_PRESETS = {
 # Toute discrimination publiee sous ce plancher est un artefact de saturation,
 # pas un resultat : le verdict la declare SATUREE et le CLI refuse d'y ecrire
 # un JSON de resultats.
-WOLFRAM_SEED_MIN_N_CELLS = 512
+WOLFRAM_SEED_MIN_N_CELLS = seed_verdict.MIN_N_CELLS
 
 # Plancher absolu du verdict de discrimination. Un delta absolu inferieur a
 # ce plancher est NONDISCRIMINANT quelle que soit la valeur du ratio
@@ -2071,7 +1827,7 @@ WOLFRAM_SEED_MIN_N_CELLS = 512
 # seuil qui etait deja dans le code avant ce correctif ; les deltas mesures a
 # n=512 sont >= 0.19 (cas reels) et <= 0.03 (bruit), le plancher n'a pas ete
 # choisi pour faire passer un cas limite.
-WOLFRAM_SEED_ABS_DELTA_FLOOR = 0.05
+WOLFRAM_SEED_ABS_DELTA_FLOOR = seed_verdict.ABS_DELTA_FLOOR
 
 
 def wolfram_seed_preset(name: str, n_cells: int) -> list[Cell]:
@@ -2282,159 +2038,22 @@ def measure_seed_instrument_landscape(
 
 
 def seed_discrimination_verdict(landscape: list[dict]) -> dict:
-    """Verdict de discrimination R30 vs R110 sur le paysage de seeds.
+    """Le VERDICT de discrimination R30 vs R110 sur le paysage de seeds.
 
-    Compare, pour chaque instrument et chaque preset, la mesure R30 vs R110.
-    Renvoie :
-    - per_instrument : dict[str, dict[str, verdict]] -- verdict par preset
-    - global : verdict agrege sur tous les presets
-    - discriminative_presets : nombre de presets ou R30 != R110 significatif
-    - total_presets : nombre total de presets testes
-    - measurements : valeurs brutes (v30, v110, delta absolu, ratio) par
-      cellule -- le verdict est falsifiable sans relancer la mesure.
+    La DECISION est dans `scripts/ci/k_trajectory_seed_verdict.py` (module
+    PUR) : l'organe ne fait que lui passer le paysage mesure. Le contrat ne
+    change pas -- memes entrees, memes sorties, meme code de sortie.
 
-    Verdict par preset et par instrument :
-    - 'DISCRIMINANT' : R30 et R110 nettement differents (ratio > 0.20 ET
-      delta absolu >= WOLFRAM_SEED_ABS_DELTA_FLOOR)
-    - 'WEAK-DISCRIMINANT' : difference existe mais petite (ratio > 0.05 et
-      delta absolu >= plancher)
-    - 'NONDISCRIMINANT' : R30 et R110 indistinguables -- y compris quand le
-      ratio normalise est eleve mais le delta absolu est sous le plancher
-      (deux valeurs proches de zero : le ratio y fabrique du bruit)
-    - 'SATURATED' : n_cells < WOLFRAM_SEED_MIN_N_CELLS -- la mesure est un
-      artefact de cadrage, aucun verdict publiable n'en sort
-    - 'INCOMPLETE' : paire R30/R110 manquante dans le paysage
+    Le module decide de tout : la garde d'echelle (SATURATED sous le
+    plancher de cadrage zlib), le plancher absolu (NONDISCRIMINANT des que le
+    delta est du bruit, meme si le ratio normalise est eleve), les seuils de
+    ratio (DISCRIMINANT / WEAK-DISCRIMINANT), la cellule INCOMPLETE (paire
+    R30/R110 manquante) et le verdict global. Il publie aussi les mesures
+    brutes : le verdict est falsifiable sans relancer la mesure.
 
-    Garde d'echelle (reserve c.6078963240) : a n_cells = 64, le verdict
-    publie par la version initiale etait un artefact de saturation zlib, pas
-    une mesure de discrimination.
+    L'organe garde la MESURE ; il ne garde plus la decision.
     """
-    if not landscape:
-        return {
-            "per_instrument": {},
-            "global": "EMPTY",
-            "discriminative_presets": 0,
-            "total_presets": 0,
-            "measurements": {},
-        }
-
-    presets = sorted({r["preset"] for r in landscape})
-    instruments = sorted({r["instrument"] for r in landscape})
-
-    # Garde d'echelle : sous WOLFRAM_SEED_MIN_N_CELLS, la fenetre packee KSF
-    # est sous le plancher de cadrage zlib et R30 / R110 rendent la meme
-    # constante -- toute discrimination y est un artefact (cf. pli 7).
-    n_cells_seen = {r.get("n_cells", 0) for r in landscape}
-    n_cells = max(n_cells_seen) if n_cells_seen else 0
-    if n_cells < WOLFRAM_SEED_MIN_N_CELLS:
-        return {
-            "per_instrument": {
-                instr: {p: "SATURATED" for p in presets}
-                for instr in instruments
-            },
-            "global": (
-                f"WOLFRAM-SEED-SATURATED (n_cells={n_cells} < "
-                f"{WOLFRAM_SEED_MIN_N_CELLS} : la fenetre packee est sous le "
-                f"plancher de cadrage zlib, R30 et R110 y rendent la meme "
-                f"constante -- toute discrimination publiee a cette echelle "
-                f"est un artefact)"
-            ),
-            "discriminative_presets": 0,
-            "total_presets": len(presets) * len(instruments),
-            "measurements": {},
-        }
-
-    # Par (instrument, preset), comparer R30 et R110.
-    # Pour LZ : k_last_over_first (ratio, sans unite).
-    # Pour KSF : ksf_last_bits_per_cell (bits/cellule -- port pli 7).
-    # Pour blocks : blocks_lz76_std_at_Wmax (std LZ76 normalisee -- port pli 8).
-    def measure_value(row: dict) -> float:
-        if row["instrument"] == "lz":
-            return row["k_last_over_first"]
-        if row["instrument"] == "ksf":
-            return row["ksf_last_bits_per_cell"]
-        if row["instrument"] == "blocks":
-            return row["blocks_lz76_std_at_Wmax"]
-        return 0.0
-
-    per_instrument: dict[str, dict[str, str]] = {}
-    measurements: dict[str, dict[str, dict]] = {}
-    discriminative_count = 0
-    for instrument in instruments:
-        per_instrument[instrument] = {}
-        measurements[instrument] = {}
-        for preset in presets:
-            r30 = next(
-                (
-                    r
-                    for r in landscape
-                    if r["instrument"] == instrument
-                    and r["preset"] == preset
-                    and r["rule"] == 30
-                ),
-                None,
-            )
-            r110 = next(
-                (
-                    r
-                    for r in landscape
-                    if r["instrument"] == instrument
-                    and r["preset"] == preset
-                    and r["rule"] == 110
-                ),
-                None,
-            )
-            if r30 is None or r110 is None:
-                per_instrument[instrument][preset] = "INCOMPLETE"
-                continue
-            v30 = measure_value(r30)
-            v110 = measure_value(r110)
-            abs_delta = abs(v30 - v110)
-            denom = max(abs(v30), abs(v110), 1e-9)
-            ratio = abs_delta / denom
-            measurements[instrument][preset] = {
-                "v30": round(v30, 4),
-                "v110": round(v110, 4),
-                "abs_delta": round(abs_delta, 4),
-                "ratio": round(ratio, 4),
-            }
-            if v30 == 0 and v110 == 0:
-                per_instrument[instrument][preset] = "NONDISCRIMINANT"
-                continue
-            # Plancher absolu AVANT le ratio : un delta absolu sous le
-            # plancher est du bruit, quelle que soit la valeur du ratio
-            # normalise (qui explose quand les deux valeurs sont proches de
-            # zero). Sans ce plancher, la normalisation par le max fabrique
-            # un DISCRIMINANT sur du bruit (reserve c.6078963240).
-            if abs_delta < WOLFRAM_SEED_ABS_DELTA_FLOOR:
-                per_instrument[instrument][preset] = "NONDISCRIMINANT"
-                continue
-            if ratio > 0.20:
-                verdict = "DISCRIMINANT"
-            elif ratio > 0.05:
-                verdict = "WEAK-DISCRIMINANT"
-            else:
-                verdict = "NONDISCRIMINANT"
-            per_instrument[instrument][preset] = verdict
-            if verdict == "DISCRIMINANT":
-                discriminative_count += 1
-
-    # Verdict global : un seul preset discriminant sur les 3 instruments ?
-    n_total = len(presets) * len(instruments)
-    if discriminative_count == 0:
-        global_verdict = "NONDISCRIMINANT_CONFIRME"
-    elif discriminative_count == n_total:
-        global_verdict = "DISCRIMINANT_FORT"
-    else:
-        global_verdict = "DISCRIMINANT_FAIBLE"
-
-    return {
-        "per_instrument": per_instrument,
-        "global": global_verdict,
-        "discriminative_presets": discriminative_count,
-        "total_presets": n_total,
-        "measurements": measurements,
-    }
+    return seed_verdict.verdict(landscape)
 
 
 def cmd_wolfram_seed_test(args: argparse.Namespace) -> int:

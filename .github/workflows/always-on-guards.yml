@@ -96,7 +96,7 @@ concurrency:
 
 jobs:
   always-on-guards:
-    name: "Always-on guards -- 18 organes, 1 checkout"
+    name: "Always-on guards -- 19 organes, 1 checkout"
     # Routage #14283 : premier consommateur GitHub-hosted du depot une fois
     # secret-scan bascule -- 2650 runs same-repo en 5 jours (2026-08-28 ->
     # 2026-09-02), timeout 25 min, aucun filtre `paths:`. Le pool Linux
@@ -438,6 +438,13 @@ jobs:
           # ne doivent pas compter dans le budget G-VAR-2 de la lane).
           gh pr list --state merged --search "merged:$TODAY" --limit 500 \
             --json number,body,mergedAt,labels,files,baseRefName > /tmp/merged.json 2>/tmp/merged_fetch.err || true
+          # #27012 (R1) : le compte BRUT, avant le filtre jq ci-dessous,
+          # decide l'alerte de troncature de l'organe. Sans lui, une page
+          # pleine de 30 dont 2 PR empilees donne 28 entrees filtrees et
+          # l'alerte se tait. R1 a ete livre sur la copie dormante
+          # variation-light-genre.yml, seule a passer --raw-count : le job
+          # vivant ne le passait pas, l'alerte restait inerte en production.
+          RAW_COUNT=$(jq 'length' /tmp/merged.json 2>/dev/null || echo 0)
           [ -s /tmp/merged_fetch.err ] && { echo "--- gh pr list (merged) stderr ---"; cat /tmp/merged_fetch.err; } || true
           # #18940 : filtre --base main. Les PRs sans baseRefName (donnees
           # historiques) sont preservees (retrocompat) ; les PRs empilees
@@ -458,6 +465,7 @@ jobs:
           # tier declare).
           python3 scripts/variation_light_cap.py \
             --replay /tmp/merged.json \
+            --raw-count "${RAW_COUNT}" \
             --check-pr "$PR_NUMBER" \
             --body-file /tmp/pr_body.txt \
             --labels-file /tmp/pr_labels.json > /tmp/status.json 2>/tmp/cap.err || true
@@ -542,6 +550,9 @@ jobs:
           # #18940 : baseRefName ajoute pour permettre le filtre --base main.
           gh pr list --state merged --search "merged:$TODAY" --limit 500 \
             --json number,body,mergedAt,labels,files,baseRefName > /tmp/merged.json 2>/tmp/merged_fetch.err || true
+          # #27012 (R1) : compte BRUT avant le filtre -- voir justification
+          # au site 1.
+          RAW_COUNT=$(jq 'length' /tmp/merged.json 2>/dev/null || echo 0)
           [ -s /tmp/merged_fetch.err ] && { echo "--- gh pr list (merged) stderr ---"; cat /tmp/merged_fetch.err; } || true
           # #18940 : filtre --base main. Voir justification au site 1.
           jq '[.[] | select((.baseRefName == "main") or (.baseRefName == null))]' /tmp/merged.json > /tmp/merged.main.json 2>>/tmp/merged_fetch.err || cp /tmp/merged.json /tmp/merged.main.json
@@ -581,6 +592,7 @@ jobs:
 
           python3 scripts/variation_light_cap.py \
             --replay /tmp/merged.json \
+            --raw-count "${RAW_COUNT}" \
             --genre-signals \
             --lane "${LANE}" \
             --body-file /tmp/pr_body.txt \
@@ -739,13 +751,24 @@ jobs:
             exit 0
           fi
 
-          gh pr view "$PR_NUMBER" --json title,body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || true
+          gh pr view "$PR_NUMBER" --json title,body,additions,deletions,changedFiles > /tmp/pr_full.json 2>/tmp/pr_full.err || PR_VIEW_OK=0
           [ -s /tmp/pr_full.err ] && { echo "--- gh pr view stderr ---"; cat /tmp/pr_full.err; } || true
 
           # Campaign cohort: only open PRs with the same explicit issue link and
-          # Grain lane can contribute; unavailable bulk reads fail closed to no finding.
+          # Grain lane can contribute. Une lecture indisponible n'est PAS une
+          # cohorte vide : elle ne decide rien (voir la garde ci-dessous).
           gh pr list --state open --limit 1000 --json number,body,additions,deletions \
-            > /tmp/open_prs.json 2>/tmp/open_prs.err || printf '[]\n' > /tmp/open_prs.json
+            > /tmp/open_prs.json 2>/tmp/open_prs.err || PR_LIST_OK=0
+          # #27012 (famille #14849) : un fetch en echec ne doit pas RETIRER
+          # les labels advisory. Une cohorte vide -- ou un pr_full.json absent --
+          # rend le verdict non-thin, donc la branche de repli retire les trois
+          # labels et efface les sections collantes : sur une PANNE, pas sur un
+          # verdict. Meme posture que le job GENRE depuis #14849 : labels laisses
+          # dans l'etat du dernier run assessable, warning visible, sortie 0.
+          if [ "${PR_VIEW_OK:-1}" != "1" ] || [ "${PR_LIST_OK:-1}" != "1" ]; then
+            echo "::warning::[trivial-diff] lecture en echec (PR ${PR_NUMBER} ou cohorte des PRs ouvertes) -- labels et sections laisses intacts, rejouer la jambe."
+            exit 0
+          fi
           PR_NUMBER="$PR_NUMBER" python3 - <<'PY'
           import json
           import os
@@ -1447,6 +1470,60 @@ jobs:
             --changed-from "origin/${{ github.base_ref }}"
 
       # -----------------------------------------------------------------
+      # Coherence entre le CONTRAT de dependances d'un carnet et son
+      # EXECUTION enregistree (#23384).
+      #
+      # Chaque carnet Python peut porter un fichier requirements jumeau
+      # (`<Carnet>-requirements.txt`). Ce fichier ENREGISTRE l'environnement
+      # d'execution ; il ne CONTRAINT pas l'API utilisee. L'organe
+      # scripts/notebook_tools/check_requirements_contract.py detecte le cas
+      # ou la version reellement affichee par le carnet commite viole une
+      # borne declaree dans son propre contrat.
+      #
+      # Cas fondateur mesure sur `origin/main` (23141 fichiers, 2593 carnets
+      # dont 8 avec contrat) : UN SEUL carnet incoherent -- KNOTS-06, dont le
+      # contrat portait `numpy>=1.24,<2.0` alors que l'execution enregistree
+      # est numpy 2.5.2. La transition etait accidentelle (enrichissement
+      # #30977, qui a re-execute le carnet sans relire son contrat).
+      #
+      # Portee = les carnets ET les contrats touches par la PR : une PR qui
+      # re-execute un carnet sous une nouvelle version de numpy, ou qui
+      # change un contrat, est mesuree sur ces seuls fichiers. Un carnet
+      # intact n'est pas dans la portee -- sinon la dette pre-existante de
+      # `main` rougirait toutes les PR jusqu'a sa reparation (PR dediee).
+      # -----------------------------------------------------------------
+      - name: "Coherence contrat / execution des carnets (#23384)"
+        id: requirements_contract
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          git fetch origin "${{ github.base_ref }}" -q
+          git diff --name-only "origin/${{ github.base_ref }}"...HEAD \
+            -- '*.ipynb' '*-requirements.txt' > changed-paths.txt || true
+          if [ ! -s changed-paths.txt ]; then
+            echo "Aucun carnet ni contrat de dependances touche : rien a mesurer."
+            exit 0
+          fi
+          set +e
+          python3 scripts/notebook_tools/check_requirements_contract.py \
+            --paths-file changed-paths.txt --json > requirements-contract.json
+          rc=$?
+          set -e
+          cat requirements-contract.json
+          # Les tests de l'organe tournent dans le MEME job (un seul
+          # checkout) : un organe dont les tests ne sont jamais joues en CI
+          # ne prouve rien de sa propre correction (precedent #18835 :
+          # « organe non arme »).
+          python3 -m pytest \
+            scripts/notebook_tools/tests/test_check_requirements_contract.py -q
+          trc=$?
+          if [ "${rc}" != "0" ]; then
+            exit "${rc}"
+          fi
+          exit "${trc}"
+
+      # -----------------------------------------------------------------
       # #23046 (tranche #22519) -- cliquet de couverture du gate d'axiomes.
       #
       # L'organe scripts/lean/check_axiom_gate_coverage.py (livre par #23019)
@@ -1543,6 +1620,7 @@ jobs:
           check env_example_secrets "${{ steps.env_example_secrets.outcome }}"
           check oss_signature "${{ steps.oss_signature.outcome }}"
           check execution_signature "${{ steps.execution_signature.outcome }}"
+          check requirements_contract "${{ steps.requirements_contract.outcome }}"
           check axiom_gate_coverage "${{ steps.axiom_gate_coverage.outcome }}"
           if [ -n "$FAILED" ]; then
             echo "::error::Organes bloquants en echec :$FAILED (le detail est dans les steps correspondants ci-dessus)."

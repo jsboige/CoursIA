@@ -1,24 +1,24 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-09**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-10**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**2382** notebooks référencés au catalogue.
+**2395** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2126 | 89.3% |
-| DEMO | 254 | 10.7% |
+| READY | 2139 | 89.3% |
+| DEMO | 254 | 10.6% |
 | BROKEN | 2 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 1580 |
+| **local** (exécutable sans GPU/cloud/WSL) | 1593 |
 | WSL requis | 261 |
 | GPU requis | 241 |
 | Cloud requis (QC / GenAI Docker) | 142 |
@@ -33,26 +33,26 @@
 | GenAI | 204 | 157 | 2 | 363 | 56% |
 | IIT | 155 | 6 | 0 | 161 | 96% |
 | InformationCalcul | 140 | 7 | 0 | 147 | 95% |
-| ML | 149 | 21 | 0 | 170 | 88% |
+| ML | 150 | 21 | 0 | 171 | 88% |
 | NLP | 21 | 0 | 0 | 21 | 100% |
-| Probas | 112 | 2 | 0 | 114 | 98% |
+| Probas | 113 | 2 | 0 | 115 | 98% |
 | QuantConnect | 99 | 39 | 0 | 138 | 72% |
 | RL | 54 | 5 | 0 | 59 | 92% |
-| SciencesCalcul | 109 | 0 | 0 | 109 | 100% |
-| Search | 229 | 2 | 0 | 231 | 99% |
+| SciencesCalcul | 113 | 0 | 0 | 113 | 100% |
+| Search | 233 | 2 | 0 | 235 | 99% |
 | Sudoku | 56 | 1 | 0 | 57 | 98% |
-| SymbolicAI | 534 | 8 | 0 | 542 | 99% |
+| SymbolicAI | 537 | 8 | 0 | 545 | 99% |
 | cross-series | 6 | 4 | 0 | 10 | 60% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1165 |
-| .NET (C#) | 637 |
-| Rust | 126 |
+| Python 3 | 1166 |
+| .NET (C#) | 642 |
+| Rust | 132 |
 | Python 3 (ipykernel) | 82 |
-| Python3 | 78 |
+| Python3 | 79 |
 | Lean 4 (WSL) | 69 |
 | Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 38 |
 | .Net-Csharp | 33 |

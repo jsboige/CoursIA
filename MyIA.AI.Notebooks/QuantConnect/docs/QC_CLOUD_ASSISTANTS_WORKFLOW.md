@@ -114,5 +114,5 @@ L'assistant rapporte des Sharpes **inflationnes** car :
 - Issue #1195 : contexte + protocole + matrice delegation
 - `feedback_qc_assistants_preferred.md` : méthode préférée QC Cloud Assistants
 - `docs/qc/quantconnect.md` : configuration MCP Docker + règles QC
-- `docs/ml-trading-state.md` : 7 disciplines ML trading
+- `docs/archive/ml-trading-state.md` : 7 disciplines ML trading
 - Portfolio IBKR-Binance-Hybrid : validation Phase 1 (deployment A-8ad2fb)

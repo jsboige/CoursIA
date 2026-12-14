@@ -342,16 +342,24 @@ def _mesure(etats, ordre=None):
 
 
 def test_le_passage_inter_niveaux_vient_du_retri_final_pas_de_la_rotation():
-    """L'etape est identifiee : c'est le retri final, pas `_decaler`.
+    """L'etape reste identifiee : c'est le retri final, pas `_decaler`.
 
     Le conteneur de consolidation passe devant le grain ordinaire dans
     l'ordre par NIVEAU (rotation comprise) -- la consolidation n'est pas
-    distancee. Le retri final (`tapis_rapide.ordonner`) le repousse en fin de
-    file : la composante `conteneur` de son tri les classe dans cet ordre.
+    distancee. Le retri final (`tapis_rapide.ordonner`) le repoussait en fin
+    de file : la composante `conteneur` de son tri le classait dans cet
+    ordre. C'etait LA CAUSE mesuree de la rupture d'I7.
 
-    Ce temoin ne corrige pas la regle du conteneur (deliberee : un conteneur
-    demande une lecture et un `--paths`, il ne passe jamais devant un grain) :
-    il NOMME l'etape, pour que l'arbitrage ne porte pas sur le mauvais organe.
+    ARBITRAGE I7 (coordinateur, 10/12, #28831, commentaire 7577449047) :
+    option (a) -- les conteneurs de CONSOLIDATION sont exemptes de la
+    composante `conteneur` de la clef de tri. Le retri final ne les repousse
+    plus, et I7 y tient. La mesure par etape reste entiere : elle nomme
+    toujours l'etape du passage inter-niveaux, et l'invariant y tient
+    desormais.
+
+    La regle du conteneur (#26926) reste entiere pour un conteneur
+    ORDINAIRE : c'est le temoin `test_un_conteneur_ordinaire_passe_apres_les
+    _grains` qui la porte.
     """
     etats = [_etat(7001, consolidation=True, conteneur=True),
              _etat(7002)]
@@ -377,14 +385,15 @@ def test_le_passage_inter_niveaux_vient_du_retri_final_pas_de_la_rotation():
     ordre_a0 = tapis_equilibre.ordre(etats, servables, "graine", NOW, rotation=False)
     assert [int(e.numero) for e in ordre_a0] == [7001, 7002]
 
-    # Etape B : le retri final.
+    # Etape B : le retri final -- l'etape du passage inter-niveaux, ou
+    # l'arbitrage I7 a change la reponse.
     ordre_b = tapis_rapide.ordonner(etats, LANE, NOW, 8, "graine")
-    assert [int(e.numero) for e in ordre_b] == [7002, 7001], (
-        "le retri final met le conteneur en second temps")
+    assert [int(e.numero) for e in ordre_b] == [7001, 7002], (
+        "le retri final garde le conteneur de consolidation en tete")
     m_b = _mesure(etats, ordre=ordre_b)
-    assert m_b["consolidation"]["ok"] is False, (
-        "l'etape du passage inter-niveaux est le retri final")
-    assert m_b["consolidation"]["temoins"] == [7002]
+    assert m_b["consolidation"]["ok"] is True, (
+        "I7 tient au retri final apres l'arbitrage (#28831)")
+    assert m_b["consolidation"]["temoins"] == []
 
 
 def test_la_rotation_tourne_la_tete_d_un_niveau_sans_en_changer():
@@ -411,17 +420,20 @@ def test_la_rotation_tourne_la_tete_d_un_niveau_sans_en_changer():
             "la consolidation passe devant l'anciennete")
 
 
-def test_le_perimetre_claims_est_nomme_sans_change_l_invariant_equite():
+def test_le_perimetre_claims_est_nomme_et_exempt_du_controle_equite():
     """Les claims de la lane sont servis EN TETE par construction.
 
     `tapis_rapide.ordonner` commence par les claims ("vos claims en tete") :
-    un claim deja visite precede donc, par DESIGN, une issue jamais visitee,
-    et le controle d'equite peut le nommer comme temoin.
+    un claim deja visite precede donc, par DESIGN, une issue jamais visitee.
 
-    Le rapport NOME cette classe (`claims_en_tete`) pour que la lecture du
-    temoin soit immediate ; l'INVARIANT n'est pas change -- exempter les
-    claims de l'equite est un arbitrage du coordinateur, pas un correctif
-    silencieux que l'organe s'autorise.
+    ARBITRAGE EQUITE (coordinateur, 10/12, #28831, commentaire 7577449047) :
+    option (a) -- le controle d'equite **exclut** les claims de la lane.
+    "Vos claims en tete" est un choix de conception ECRIT : le compter
+    comme violation ferait rougir le controle sur ce qui est voulu.
+
+    Le rapport NOME toujours cette classe (`claims_en_tete`) avec ses
+    effectifs : la garde ne s'aveugle pas, une classe qui grossit reste
+    visible.
     """
     claim = _etat(7107, visites=2, claim=True)
     jamais = _etat(7108, visites=0)
@@ -430,16 +442,22 @@ def test_le_perimetre_claims_est_nomme_sans_change_l_invariant_equite():
         "le perimetre des claims doit etre nomme")
     assert r["claims_en_tete"]["nombre"] == 1
     assert r["file"][0] == 7107, "un claim est servi en tete"
-    # L'invariant reste ce qu'il est : le claim deja visite est un temoin.
-    assert r["equite"]["ok"] is False
-    assert 7107 in r["equite"]["temoins"]
+    # Le claim n'est plus un temoin d'equite (arbitrage #28831)...
+    assert r["equite"]["ok"] is True, (
+        f"le claim est exempt d'equite : {r['equite']['temoins']}")
+    assert 7107 not in r["equite"]["temoins"]
+    # ... mais la classe reste NOMMEE, avec son effectif.
+    assert 7107 in r["equite"]["exemptes"]
+    assert r["equite"]["exemptes_nombre"] == 1
 
 
 def test_le_perimetre_marathon_est_nomme_sans_sortir_du_defilement():
     """Le marathon est hors equilibre, mais il reste dans le pool.
 
     Son perimetre est NOME par le rapport (les numeros), jamais retire : le
-    harnais sk-agent le sert, le tapis ne le dispute pas.
+    harnais sk-agent le sert, le tapis ne le dispute pas. ARBITRAGE EQUITE
+    (#28831) : il est aussi EXEMPT du controle d'equite -- "marathons hors
+    equilibrage" est un choix de conception ecrit.
     """
     etats = [_etat(26070, cree="2026-11-01T00:00:00Z"), _etat(7106)]
     r = tapis_defilement.ordre(etats, LANE, NOW, 8)
@@ -448,5 +466,7 @@ def test_le_perimetre_marathon_est_nomme_sans_sortir_du_defilement():
     assert r["marathon"]["nombre"] == 1
     assert 26070 not in r["exclusions_numeros"], (
         "le marathon n'est pas ecarte : il reste dans le defilement")
+    assert 26070 in r["equite"]["exemptes"], (
+        "le marathon est exempt du controle d'equite (arbitrage #28831)")
 
 
