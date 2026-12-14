@@ -354,7 +354,7 @@ python -c "import jupyter_client; print('Jupyter OK')"
 
 #### 3. Premier pas
 
-Lancez Jupyter Lab et commencez par `00-GenAI-Environment/00-1-Environment-Setup.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
+Lancez Jupyter Lab et commencez par `00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb`. Ce notebook vérifie que votre environnement est opérationnel et guide la configuration des services.
 
 ### Authentification ComfyUI
 
