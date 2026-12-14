@@ -130,7 +130,7 @@ sont nommés en **Angles morts** en fin de page.
     [`Causalite/`](../../MyIA.AI.Notebooks/Probas/Causalite/README.md) et le lake
     [`decision_theory_lean/`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/)) ; les deux
     entrées par lesquelles on aborde la série sont
-    [`DecPyMC-01-Utility-Foundations`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb) et
+    [`DecPyMC-01-Utility-Foundations-Python`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) et
     [`DecPyMC-07-Sequential`](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb). Sa durée se lit dans le
     README de la série, ce parcours ne la re-chiffre pas. *Suppose : Phase 7 (modèles
     graphiques / posteriors) — un posterior est l'entrée d'une décision, pas sa fin.*

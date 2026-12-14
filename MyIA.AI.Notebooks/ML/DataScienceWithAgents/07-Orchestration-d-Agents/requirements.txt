@@ -10,14 +10,26 @@
 
 # NOTE -- politique de pin (cf #13948, post-merge #13933)
 # Ce fichier melange deux regimes : `==` (pin exact) et `>=` (plancher). Les
-# quatre pins forment une CHAINE DE COMPATIBILITE verifiee le 2026-09-03 :
+# quatre pins forment une CHAINE DE COMPATIBILITE verifiee le 2026-09-03,
+# reverifiee le 2026-12-14 apres l'alignement du pin `openai` (#32061) :
 #   - litellm==1.100.4 : adaptateur OpenAI-compatible valide avec Qwen Cloud.
 #     Contrairement a 1.93.0, ce patch publie une wheel Windows CPython 3.10 ;
 #     l'installation du track ne requiert donc pas de toolchain Rust locale.
-#   - openai==2.24.0 : SDK consomme par les adaptateurs LiteLLM et ADK.
+#     Exigence mesuree (metadonnees PyPI, 2026-12-14) : `openai<3.0.0,>=2.20.0`.
+#   - openai==2.54.0 : SDK consomme par les adaptateurs LiteLLM et ADK.
+#     Pin aligne sur celui de `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis`
+#     (2.54.0) le 2026-12-14 : deux pins exacts divergents faisaient ecarter
+#     `openai` de l'image d'apprentissage (#32061), alors que 23 groupes de
+#     dependances du consolide le demandent. Exigences mesurees (metadonnees
+#     PyPI, 2026-12-14) : `google-adk==2.8.0` declare `openai<3,>=2.20` (extras
+#     `all`/`extensions`/`test`) et `litellm==1.100.4` declare
+#     `openai<3.0.0,>=2.20.0` -- 2.54.0 satisfait les deux.
 #   - google-adk==2.8.0 : runtime central du Track 2.
 #   - pydantic==2.12.5 : pin valide avec ADK 2.8 et les modeles de config du
 #     track.
+# AUCUNE cellule de code de la serie n'importe le SDK `openai` (175 cellules
+# de code mesurees le 2026-12-14 : 0 occurrence) : le pin est une contrainte
+# TRANSITIVE de `google-adk` et `litellm`, pas un appel direct.
 # Tout autre `==` ajoute a ce fichier doit etre documente au meme endroit.
 # Les `>=` sont des planchers tolerants (cours : on accepte les patch releases
 # sans casser les labs) ; un pin `==` isole hors de ce bloc est probablement
@@ -35,7 +47,7 @@ langchain-experimental>=0.3.0
 google-generativeai>=0.8.0
 
 # === OpenAI Compatible ===
-openai==2.24.0
+openai==2.54.0
 
 # === Google ADK (runtime central du Track 2) ===
 google-adk==2.8.0
