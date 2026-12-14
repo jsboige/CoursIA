@@ -1,0 +1,9 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: 660af9241d02523aa003c91249bcc683c1474866
+csharp_sha: efd35d2d83a53af60937b7ac17e32c95ee5e98a2
+content_python_sha: 017af9b92b5f9cf980758f2e73cd2ac6bb7d97115046c232d7ad2f9ec2e5816c
+content_csharp_sha: ffbbafff4cb26855b66fbf65d445a25c159886ecef6721b413acce312be428a8
+reason: 'Rescellement apres le commit d identifiant stable (#31799) : l attestation
+  0001 datait d avant ; carnet C# re-verifie (execution intacte, 0 erreur)'
+audit_kind: measured
