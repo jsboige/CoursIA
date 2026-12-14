@@ -20,7 +20,7 @@
       "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
     ],
     "GenAI/_research": [
-      "GenAI/_research/RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
+      "GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
     ],
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
@@ -71,7 +71,7 @@
       "ML/ML.Net/ML-01-Introduction-Python.ipynb"
     ],
     "Probas/DecisionTheory/DecPyMC": [
-      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb",
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
       "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb"
     ],
     "Probas/PyMC": [

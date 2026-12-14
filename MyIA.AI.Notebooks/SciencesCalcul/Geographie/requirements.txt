@@ -3,3 +3,15 @@ pyproj>=3.6
 shapely>=2.0
 rasterio>=1.3
 folium>=0.16
+# Imports directs des carnets SIG-01 à SIG-03 que les cinq lignes ci-dessus n'installent pas toutes.
+# Planchers : ceux de l'image d'apprentissage du dépôt
+# (docker-configurations/notebook-runner/requirements-learning.txt), abaissés quand la version
+# imprimée dans les sorties committées d'un carnet leur est antérieure (pyarrow : 25.0.1 dans SIG-03).
+# mapclassify n'a pas de plancher dans l'image : 2.11 est la version imprimée dans les sorties de SIG-02.
+matplotlib>=3.8
+pandas>=2.0.0
+numpy>=1.24
+scipy>=1.13
+pyarrow>=25
+mapclassify>=2.11
+ortools>=9.11
