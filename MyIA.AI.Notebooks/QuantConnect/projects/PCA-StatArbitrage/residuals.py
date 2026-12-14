@@ -79,3 +79,90 @@ def pca_residuals(
         residuals[ticker] = sample[ticker] - model.predict(factors)
 
     return PCAResiduals(pd.DataFrame(residuals), pca_model.explained_variance_ratio_)
+
+
+# ---------------------------------------------------------------------------
+# Extraction du signal (element (2) du papier) -- tranche 2 de #31791
+# ---------------------------------------------------------------------------
+# Le papier compare trois extracteurs appliques aux MEMES residus : un filtre
+# parametrique (Ornstein-Uhlenbeck), un filtre de Fourier et un transformer
+# convolutionnel. Les deux premiers sont ici des fonctions pures qui rendent,
+# pour chaque titre, un score a la derniere seance : plus il est negatif, plus
+# le titre est sous son niveau de reference et candidat a l'achat. L'allocation
+# (seuil, long seul) reste celle de l'algorithme.
+
+
+def zscore_signal(series: pd.DataFrame) -> pd.Series:
+    """Score z de la derniere seance, moyenne et ecart-type pris sur toute la fenetre.
+
+    C'est l'extracteur d'origine de l'algorithme (l'etalon parametrique du
+    papier) : le niveau de reference est la moyenne de la fenetre.
+    """
+    return ((series - series.mean()) / series.std()).iloc[-1]
+
+
+def fourier_signal(series: pd.DataFrame, window: int = 30, keep: int = 3) -> pd.Series:
+    """Ecart de la derniere seance a la tendance basse frequence, en ecart-types.
+
+    Sur les ``window`` dernieres seances de chaque colonne, la tendance est la
+    reconstruction par les ``keep`` premieres frequences (frequence nulle
+    comprise) ; le score est le dernier point de la composante haute frequence,
+    divise par l'ecart-type de cette composante sur la fenetre.
+
+    La transformee porte sur l'extension paire de la fenetre (la fenetre suivie
+    de son miroir), ce qui revient a une transformee en cosinus : sans elle, la
+    periodicite implicite de la FFT tirerait la tendance du dernier point vers
+    le premier point de la fenetre, precisement la ou le score se lit.
+
+    Le papier extrait des coefficients de Fourier des residus cumules sur 30
+    seances et les donne a une allocation apprise ; ici le filtre rend un score
+    scalaire, consomme par la meme allocation a seuil que le score z.
+
+    Args:
+        series: une colonne par titre, une ligne par seance.
+        window: nombre de seances filtrees (30 dans le papier).
+        keep: nombre de frequences conservees dans la tendance (>= 1).
+
+    Returns:
+        Le score de chaque titre ; NaN pour une colonne sans variation haute
+        frequence.
+    """
+    if keep < 1:
+        raise ValueError("keep doit valoir au moins 1")
+    values = series.iloc[-window:].to_numpy(dtype=float)
+    n = values.shape[0]
+    mirrored = np.concatenate([values, values[::-1]], axis=0)
+    spectrum = np.fft.rfft(mirrored, axis=0)
+    spectrum[keep:] = 0
+    trend = np.fft.irfft(spectrum, n=2 * n, axis=0)[:n]
+    high = values - trend
+    std = high.std(axis=0, ddof=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        score = np.where(std > 0, high[-1] / std, np.nan)
+    return pd.Series(score, index=series.columns)
+
+
+def centered_log_prices(prices: pd.DataFrame, lookback: int | None = None) -> pd.DataFrame | None:
+    """Log-prix centres colonne par colonne, sans retrait de facteurs.
+
+    C'est l'entree « rendements bruts » du contraste central du papier : meme
+    preparation que :func:`pca_residuals` (fenetre, colonnes completes, log,
+    centrage), mais sans l'ACP ni la regression.
+    """
+    if lookback is not None:
+        prices = prices.iloc[-lookback:]
+    sample = np.log(prices.dropna(axis=1))
+    if sample.empty:
+        return None
+    return sample - sample.mean()
+
+
+def permute_rows(series: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Melange l'ordre des seances (meme permutation pour toutes les colonnes).
+
+    Temoin negatif : la distribution de chaque titre et la coupe transversale
+    de chaque seance sont conservees, l'ordre temporel est detruit. Un
+    extracteur qui lit un signal temporel doit retomber au hasard.
+    """
+    order = rng.permutation(len(series))
+    return pd.DataFrame(series.to_numpy()[order], index=series.index, columns=series.columns)
