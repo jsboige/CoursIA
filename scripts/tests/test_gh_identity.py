@@ -201,3 +201,16 @@ def test_coordinator_lane_app_normalisee_passe_le_predicat():
         {"login": "coursia-coord-ai01[bot]"}) is True
     assert gh_identity.is_accepted_dossier_author(
         {"login": "coursia-coord-ai01", "__typename": "User"}) is False
+
+
+def test_app_de_lane_reconnue_sous_ses_trois_formes():
+    """`is_fleet_app_login` est le point de passage unique du perimetre
+    « flotte » : les trois formes que GitHub rend selon la surface sont
+    acceptees, un login etranger qui partage un debut de chaine ne l'est pas."""
+    assert gh_identity.is_fleet_app_login("app/coursia-lane-po-2028") is True
+    assert gh_identity.is_fleet_app_login("coursia-lane-po-2027") is True
+    assert gh_identity.is_fleet_app_login("coursia-lane-po-2026[bot]") is True
+    assert gh_identity.is_fleet_app_login("coursia-laneur-du-destinataire") is False
+    assert gh_identity.is_fleet_app_login("app/coursia-lanesque") is False
+    assert gh_identity.is_fleet_app_login("jsboige") is False
+    assert gh_identity.is_fleet_app_login("") is False
