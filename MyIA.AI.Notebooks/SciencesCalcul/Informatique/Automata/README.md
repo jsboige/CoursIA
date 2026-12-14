@@ -7,7 +7,9 @@ que l'état courant — pour construire ensuite les langages qu'elle reconnaît,
 qui les décrivent et les machines plus générales qui dépassent ses limites. Chaque notion est
 **exécutée et confrontée à une référence indépendante**, plutôt que seulement énoncée : un
 prédicat écrit sans automate (parité du nombre de `1`, `endswith('abb')`) pour le carnet 01,
-le moteur d'expressions régulières du langage pour les conversions du carnet 02.
+le moteur d'expressions régulières du langage pour les conversions du carnet 02, et pour le
+carnet 03 un prédicat de palindrome et une expansion directe de grammaire, qui vérifient
+l'automate à pile du manuel sans partager son code.
 
 Le fil rejoint directement les carnets de calculabilité et de complexité du hub : un automate
 fini donne un exemple concret de machine dont le comportement peut être énuméré, minimisé et
@@ -27,7 +29,11 @@ expressions régulières manipulées par les solveurs du dépôt.
 4. **Passer** entre automates et expressions régulières dans les deux sens (théorème de
    Kleene), mesurer ce que coûte chaque conversion, puis reconnaître les limites des
    langages réguliers avant d'aborder machines de Turing et décidabilité.
-5. **Simuler** une machine de Turing et distinguer ses quatre issues — accepter, rejeter,
+5. **Simuler** un automate à pile — configurations `(q, w, γ)`, transitions `ε`, acceptation
+   par état final ou par pile vide —, construire le PDA d'une grammaire et vérifier qu'il
+   reconnaît exactement son langage, puis mesurer ce que coûte la devinette et ce que le
+   déterminisme exige en retour.
+6. **Simuler** une machine de Turing et distinguer ses quatre issues — accepter, rejeter,
    se bloquer faute de règle, épuiser un budget — puis expliquer comment une machine dont
    la table est figée peut en exécuter une autre en lisant sa description sur la bande.
 
@@ -39,7 +45,8 @@ permet de choisir sa profondeur de lecture.
 - **Vous découvrez** : suivez les numéros dans l'ordre. Le 01 construit la machine et ses
   trois opérations — reconnaître, déterminiser, minimiser ; le 02 montre qu'une expression
   régulière et un automate décrivent la même famille de langages, et ce que coûte le passage
-  de l'une à l'autre ; le 04 ajoute la bande infinie, les quatre verdicts d'une machine qui
+  de l'une à l'autre ; le 03 ajoute la pile, la mémoire qui manquait au 01, et la construction
+  qui transforme une grammaire en machine ; le 04 ajoute la bande infinie, les quatre verdicts d'une machine qui
   peut boucler, et la machine universelle qui prend un programme en donnée.
 - **Vous préférez C#** : les carnets 01 et 02 ont un jumeau .NET qui parcourt les mêmes
   exemples avec la seule bibliothèque standard (BCL) ; la section « Jumeaux Python et C# »
@@ -54,16 +61,17 @@ permet de choisir sa profondeur de lecture.
 | --- | --- | --- | --- | --- |
 | 01 | [Automates finis : reconnaître, déterminiser, minimiser](Automata-01-AutomatesFinis-Python.ipynb) · [jumeau C#](Automata-01-AutomatesFinis-CSharp.ipynb) | AFD et AFN, epsilon-clôture, déterminisation de Rabin–Scott, minimisation de Hopcroft ; vérification exhaustive de l'AFD de parité et de l'AFN du suffixe `abb` contre un prédicat écrit sans automate, minimalité mesurée sur une présentation redondante. | Découverte ; Python ou C#, ensembles et dictionnaires. | Les exercices du carnet : écrire un AFD pour un langage donné, déterminiser un AFN avec epsilon-transitions, et montrer par un argument de discernabilité que `aⁿbⁿ` n'est pas régulier. |
 | 02 | [Expressions régulières : le théorème de Kleene, dans les deux sens](Automata-02-ExpressionsRegulieres-Python.ipynb) · [jumeau C#](Automata-02-ExpressionsRegulieres-CSharp.ipynb) | Arbre d'expression et construction de Thompson (de l'expression à l'AFN, deux états par nœud), élimination d'états (de l'automate à l'expression), aller-retour vérifié mot par mot contre le moteur d'expressions régulières du langage ; coût mesuré sur deux familles paramétrées, l'explosion de la déterminisation et l'effet de l'ordre d'élimination. | Découverte ; après 01. | Les exercices du carnet : construire l'automate de `(ab\|c)*a`, éliminer les états d'un AFD à la main, et expliquer pourquoi l'ordre d'élimination change la taille de l'expression. |
+| 03 | [Automates à pile et langages algébriques : le lien avec l'analyse syntaxique](Automata-03-AutomatesPile-Python.ipynb) | Le PDA du manuel (Hopcroft–Motwani–Ullman, chapitre 6) : configurations `(q, w, γ)` sommet de pile à gauche, transitions `ε`, les deux critères d'acceptation — par état final et par pile vide ; le PDA de `L_wwr` de l'exemple 6.2 vérifié sur 511 mots contre un prédicat de palindrome écrit sans automate (31 acceptés, zéro divergence), et sa variante fautive qui mélange les règles (105 mots acceptés à tort) ; la construction grammaire → PDA du §6.3.1 confrontée à une expansion directe de la grammaire (73 mots testés, 52 mots produits, zéro divergence dans les deux sens) ; les deux conditions du déterminisme mesurées sur le PDA du manuel (6 conflits) et sur un PDA à marqueur central (aucun). | Découverte ; après 01 (aucune dépendance à 02 ni à 04). | Les exercices du carnet : construire le PDA de `aⁿbⁿ`, transformer le PDA de l'exemple 6.2 en un PDA acceptant par pile vide, et mesurer le déterminisme de trois automates. |
 | 04 | [Machines de Turing : décider, simuler, et la machine universelle](Automata-04-MachinesDeTuring-Python.ipynb) · [jumeau C#](Automata-04-MachinesDeTuring-CSharp.ipynb) | Le modèle de la bande inférieure avec ses **quatre verdicts** — accepté, rejeté, **bloqué** (aucune règle applicable) et budget épuisé, trois choses qu'un booleen de reconnaissance confond ; décision de `aⁿbⁿ` en deux phases, avec la loi de coût `2n² + 6n + 3` établie sur `n ≤ 8` puis vérifiée hors échantillon (`n = 20` : 923 pas prédits, 923 mesurés) ; la **machine universelle**, dont la table est figée et qui lit le programme encodé sur sa bande — accord 15/15 avec le simulateur par une voie de code indépendante ; la réfutation expérimentale d'un décideur borné, qui se trompe dès qu'on lui donne un budget trop court. | Découverte ; après 01 (aucune dépendance à 02 ni à 03). | Les exercices du carnet : décider `#a = #b` quel que soit l'ordre, mesurer le coût d'un rejet qui dépend de l'endroit où la machine abandonne, et constater que la détection de cycle ne décide pas l'arrêt (une machine qui fuit ne répète aucune configuration). |
 
 ## Jumeaux Python et C#
 
 Chaque carnet de la série existe en Python et en C# (.NET Interactive, BCL uniquement), **à
-l'exception d'Automata-04**, livré en Python seul : son jumeau C# reste à écrire, et la ligne
-du carnet le dit. Là où les deux versions existent, elles suivent le même plan, les mêmes
-exemples et les mêmes exercices ; seules les références externes changent de bibliothèque.
-L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas remplacer une
-bibliothèque d'automates de production.
+l'exception d'Automata-03 et d'Automata-04**, livrés en Python seul : leur jumeau C# reste à
+écrire, et la ligne du carnet le dit. Là où les deux versions existent, elles suivent le même
+plan, les mêmes exemples et les mêmes exercices ; seules les références externes changent de
+bibliothèque. L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas
+remplacer une bibliothèque d'automates de production.
 
 - **Automata-01** : les deux carnets vérifient 2047 mots sur `{0,1}` pour l'AFD de parité et
   1023 mots sur `{a,b}` pour l'AFN du suffixe `abb`, avec zéro divergence contre les
@@ -88,9 +96,10 @@ section « Ce que le dépôt fait déjà ».
 
 - **La limite des automates finis** : le dernier exercice d'Automata-01 montre que deux
   préfixes `aⁱ` et `aʲ` de `aⁿbⁿ` sont discernables, donc qu'aucune mémoire finie ne
-  reconnaît ce langage. Automata-04 reprend `aⁿbⁿ` là où l'automate s'arrête et le décide
-  avec une bande ; les automates à pile, position intermédiaire entre les deux, restent à
-  écrire.
+  reconnaît ce langage. Automata-03 prend cette limite à mi-chemin : une pile suffit à
+  reconnaître le langage `w wᴿ` que le 01 laisse hors de portée, et la construction
+  grammaire → PDA du §6.3.1 du manuel fait le lien avec l'analyse syntaxique. Automata-04
+  reprend `aⁿbⁿ` là où la pile s'arrête et le décide avec une bande.
 - **Le coût de la conversion** : le dernier exercice d'Automata-02 demande d'expliquer, à
   partir de la règle d'élimination `R(qᵢ, s) R(s, s)* R(s, pⱼ)`, pourquoi la taille de
   l'expression croît linéairement dans un ordre et double à peu près à chaque pas dans
@@ -111,10 +120,13 @@ section « Ce que le dépôt fait déjà ».
 La série se lit dans l'ordre numérique. **Automata-01** est autonome : seules les collections
 et itérateurs du langage choisi sont nécessaires. **Automata-02** ne suppose que ses
 définitions (AFD, AFN, epsilon-transition) et apporte le pont entre les deux notations.
-**Automata-04** ne dépend que du 01 : il reprend `aⁿbⁿ`, que le 01 laisse hors de portée d'un
-automate fini. Les automates à pile et les grammaires, position intermédiaire entre les deux,
-restent à écrire, ainsi que le jumeau C# du 04 ; c'est la suite annoncée par l'EPIC
-[#27158](https://github.com/jsboige/CoursIA/issues/27158). De là, la série rejoint
+**Automata-03** ne suppose que le 01 : il ajoute la pile, mesure ce qu'elle rend possible
+(`L_wwr`, la construction d'une grammaire en PDA) et ce qu'elle coûte (la devinette, donc le
+non-déterminisme). **Automata-04** ne dépend que du 01 : il reprend `aⁿbⁿ`, que le 01 laisse
+hors de portée d'un automate fini. Restent à écrire les carnets 05 (transducteurs finis
+pondérés), 06 (automates d'arbres) et 07 (synthèse) de la trame de l'EPIC
+[#27158](https://github.com/jsboige/CoursIA/issues/27158), ainsi que les jumeaux C# du 03 et du
+04. De là, la série rejoint
 [Complexity-01](../Complexity/Complexity-01-StepCounting-Python.ipynb), qui ajoute une bande
 à la machine et compte ses pas.
 
