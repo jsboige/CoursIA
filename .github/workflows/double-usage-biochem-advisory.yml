@@ -1,0 +1,154 @@
+name: Double-usage biochem advisory
+
+# Organe de la tranche T7 de #26945 (critere de democratisation de #21703,
+# section 2) : aucune serie du depot n'a pour objet la production d'agents
+# biologiques ou chimiques. Deux instruments rejoues ici sur l'arbre commite
+# de `main` : les deux passes de marqueurs (`--json`) et le rappel
+# independant a vocabulaire large sur les unites decodees (`--rappel`).
+#
+# ADVISORY, never blocking (#32153) : le job sort TOUJOURS 0. Le payload est
+# le commentaire periodique sur l'issue #32153 (edit du MEME commentaire
+# marque, pattern `machine-dep-timing-inventory.yml`), pas la conclusion du
+# job. Un verdict A RELIRE ne dit pas qu'un contenu est offensif : il liste
+# des occurrences a lire une par une -- la lecture reste humaine.
+#
+# Un zero sans denominateur ne distingue pas un depot propre d'un depot vide :
+# le commentaire rend `fichiers_suivis`, l'arbre mesure et la liste exacte des
+# chemins exclus (ceux qui nomment les marqueurs par necessite), avec le
+# nombre de lignes retirees.
+#
+# Declencheur `schedule` + `workflow_dispatch` uniquement : l'organe lit
+# l'arbre de la branche par defaut, pas celui d'une PR -- aucun code de fork
+# n'est execute, aucune garde same-repo n'est requise.
+
+on:
+  schedule:
+    # Quotidien, hors creneaux des autres inventaires (17 4 * * *,
+    # 37 3 * * *) et hors heures rondes.
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: double-usage-biochem-advisory
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: "Double-usage biochem (advisory, non-blocking)"
+    # Jambe hebergee : mesure pure-Python sur l'arbre commite, aucun besoin du
+    # parc local (les couts du rappel sont bornes par `timeout-minutes`).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run the two instruments (advisory, exit 0)
+        id: scan
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          set +e
+          python scripts/audit/check_double_use_biochem.py --json > /tmp/biochem.json
+          echo "measure exit (ignored in advisory mode): $?"
+          python scripts/audit/check_double_use_biochem.py --rappel --json --extraits /tmp/biochem-extraits.jsonl > /tmp/biochem-rappel.json
+          echo "recall exit (ignored in advisory mode): $?"
+          set -e
+          python - <<'PY'
+          import json
+          for nom in ("biochem", "biochem-rappel"):
+              d = json.load(open(f"/tmp/{nom}.json", encoding="utf-8"))
+              print(nom, "| code:", d["code"], "| arbre:", d["arbre"],
+                    "| fichiers suivis:", d["fichiers_suivis"])
+          PY
+
+      - name: Upsert the periodic comment on issue #32153
+        # Ne depend pas de l'organe : si un instrument n'a rien ecrit
+        # (checkout casse, python absent), la publication saute et le job
+        # reste vert -- c'est advisory, jamais un gate.
+        if: ${{ hashFiles('/tmp/biochem.json', '/tmp/biochem-rappel.json') != '' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const ISSUE = 32153;
+            const MARKER = '<!-- DOUBLE-USAGE-BIOCHEM:START -->';
+            const fs = require('fs');
+            const mesure = JSON.parse(fs.readFileSync('/tmp/biochem.json', 'utf8'));
+            const rappel = JSON.parse(fs.readFileSync('/tmp/biochem-rappel.json', 'utf8'));
+
+            const verdict = (code) => code === 2 ? 'NON MESURE'
+              : code === 1 ? 'A RELIRE' : 'TENU';
+            const lignes = (o) => Object.entries(o.occurrences_par_marqueur || {})
+              .filter(([, n]) => n > 0).map(([k, n]) => `${k}: ${n}`).join(' ; ') || 'aucune';
+            const aRelire = (rappel.comptes || [])
+              .filter((c) => c.groupe !== 'voisins' && c.occurrences > 0)
+              .map((c) => `${c.groupe}/${c.mot}: ${c.occurrences}`).join(' ; ') || 'aucune';
+            const voisins = (rappel.comptes || [])
+              .filter((c) => c.groupe === 'voisins')
+              .reduce((acc, c) => acc + c.occurrences, 0);
+
+            const body = [
+              MARKER,
+              '## Mesure periodique de l\'organe de double usage (advisory)',
+              '',
+              '_Edite par `double-usage-biochem-advisory.yml` (quotidien). Lecture seule,',
+              '_sur l\'arbre commite de `main`. A RELIRE liste des occurrences a lire une',
+              '_par une : ce n\'est pas un verdict de contenu offensif._',
+              '',
+              '| Mesure | Valeur |',
+              '|---|---|',
+              `| arbre mesure | \`${mesure.arbre}\` |`,
+              `| fichiers suivis (denominateur) | ${mesure.fichiers_suivis} |`,
+              `| verdict, deux passes de marqueurs | ${verdict(mesure.code_mesure)} |`,
+              `| total occurrences, deux passes | ${mesure.total} |`,
+              `| premiere passe | ${lignes(mesure)} |`,
+              `| seconde passe | ${lignes(mesure.seconde_passe ? { occurrences_par_marqueur: mesure.seconde_passe.occurrences_par_marqueur } : {})} |`,
+              `| lignes exclues (chemins qui nomment les marqueurs) | ${mesure.lignes_exclues} |`,
+              `| lignes ecartees comme faux amis adjudiques | ${mesure.seconde_passe.lignes_faux_amis} |`,
+              `| blobs ecartes (lignes longues) | ${mesure.blobs_ecartes + mesure.seconde_passe.blobs_ecartes} |`,
+              `| verdict, rappel a vocabulaire large | ${verdict(rappel.code)} |`,
+              `| unites a relire (marqueurs + domaine) | ${rappel.a_relire} — ${aRelire} |`,
+              `| unites de mots voisins (lecture, sans poids sur le verdict) | ${voisins} |`,
+              `| unites signalees par l'ecran procedural (a lire en premier) | ${rappel.unites_signalees} |`,
+              `| unites examinees / ecartees | ${rappel.unites_examinees} / ${rappel.unites_ecartees} |`,
+              '',
+              `Chemins exclus de la lecture (angle mort declare) : ${mesure.fichiers_exclus.map((c) => '`' + c + '`').join(', ')}.`,
+              '',
+              'Rejouer : `python scripts/audit/check_double_use_biochem.py --tree <rev> --json`',
+              'puis `--rappel --json --extraits <fichier.jsonl>`.',
+              `Derniere mesure : ${new Date().toISOString()} (UTC).`,
+              '<!-- DOUBLE-USAGE-BIOCHEM:END -->',
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: ISSUE,
+            });
+            const botComment = comments.find((c) => c.body.includes(MARKER));
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body,
+              });
+              core.info(`biochem comment updated: ${botComment.html_url}`);
+            } else {
+              const { data: created } = await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: ISSUE,
+                body,
+              });
+              core.info(`biochem comment created: ${created.html_url}`);
+            }

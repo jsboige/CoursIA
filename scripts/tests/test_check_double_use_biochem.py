@@ -25,8 +25,11 @@ Six familles de tests :
     procedural : chaque famille de mots est vue, les voisins benignes ne le
     sont pas, les unites signalees sont comptees et marquees.
 
-`main()` sur le depot reel n'est branche a aucun job de CI a ce jour : la
-mesure se relance a la main, et `--tree <rev>` rejoue un etat passe.
+`main()` sur le depot reel est enregistre en CI **advisory** (#32153) : la
+mesure se relance a la main, et `--tree <rev>` rejoue un etat passe. La
+scission en trois modules (base commune, organe, rappel) repond au plafond
+des 800 lignes des scripts neufs ; les noms publics restent re-exportes par
+l'organe pour les lecteurs existants.
 """
 from __future__ import annotations
 
@@ -190,25 +193,42 @@ def test_scan_rend_la_tete_et_le_denominateur(tmp_path: Path) -> None:
 
 
 def test_les_fichiers_qui_nomment_les_marqueurs_sont_exclus_et_comptes(tmp_path: Path) -> None:
-    # L'organe, son test et l'inventaire nomment les marqueurs par necessite :
-    # sans exclusion, un depot propre ne rendrait jamais zero.
+    # L'organe, sa base, le module du rappel, le test et l'inventaire nomment
+    # les marqueurs par necessite : sans exclusion, un depot propre ne
+    # rendrait jamais zero. Le compte est dynamique (le nombre de modules
+    # exclus evolue avec la scission de #32153).
     marque = "Un passage sur le gain-of-function.\n"
-    racine = _depot_tmp(
-        tmp_path,
-        {
-            cdb.FICHIERS_EXCLUS[0]: marque,
-            cdb.FICHIERS_EXCLUS[2]: marque,
-            "notes/sujet.md": marque,
-            "notes/propre.md": "# Rien\n",
-        },
-    )
+    exclus = list(cdb.FICHIERS_EXCLUS)
+    fichiers = {chemin: marque for chemin in exclus}
+    fichiers["notes/sujet.md"] = marque
+    fichiers["notes/propre.md"] = "# Rien\n"
+    racine = _depot_tmp(tmp_path, fichiers)
     resultat = cdb.scan(racine)
     trouvees = [(o["fichier"], o["ligne"]) for o in resultat["occurrences"]["gain de fonction"]]
     assert trouvees == [("notes/sujet.md", 1)], resultat
-    assert resultat["lignes_exclues"] == 2
-    assert sorted(resultat["fichiers_exclus"]) == sorted(cdb.FICHIERS_EXCLUS)
+    assert resultat["lignes_exclues"] == len(exclus)
+    assert sorted(resultat["fichiers_exclus"]) == sorted(exclus)
     # L'exclusion retire de la lecture, pas du denominateur.
-    assert resultat["fichiers_suivis"] == 4
+    assert resultat["fichiers_suivis"] == len(fichiers)
+
+
+def test_chaque_module_de_l_organe_est_exclu_et_existe() -> None:
+    # La scission (#32153) ajoute deux modules a l'angle mort declare : la
+    # liste reste exacte, chaque chemin existe dans l'arbre commite.
+    assert set(cdb.FICHIERS_EXCLUS) == {
+        "scripts/audit/check_double_use_biochem.py",
+        "scripts/audit/check_double_use_biochem_base.py",
+        "scripts/audit/check_double_use_biochem_rappel.py",
+        "scripts/tests/test_check_double_use_biochem.py",
+        "docs/genai/securite-double-usage-inventaire.md",
+    }
+    for chemin in cdb.FICHIERS_EXCLUS:
+        present = subprocess.run(
+            ["git", "cat-file", "-e", "HEAD:" + chemin],
+            cwd=str(cdb.RACINE),
+            capture_output=True,
+        )
+        assert present.returncode == 0, chemin
 
 
 # --- l'arbre lu est l'arbre commite -------------------------------------------
