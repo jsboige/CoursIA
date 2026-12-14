@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from cell_order_ci import regressions, high_signatures, main  # noqa: E402
+from cell_order_ci import regressions, high_signatures, main, signatures, signatures_from_ref  # noqa: E402
 
 
 def _md(source: str) -> dict:
@@ -181,3 +181,90 @@ class TestBaseRefMode:
             main(["--base", "NONE", "--base-ref", "origin/main",
                   "--head", str(head)])
         assert exc.value.code == 2, "argparse refuse la double specification de base"
+
+
+def _code(source: str) -> dict:
+    return {"cell_type": "code", "source": [source], "outputs": [],
+            "execution_count": None}
+
+
+# MED fixtures (#32038, T4 de #31426) : DANGLING_INTRO (une markdown annonce
+# le code mais la cellule suivante n'est pas du code) et INTERP_BEFORE_CODE
+# (une interpretation precede le code qu'elle commente).
+_MED_DANGLING = [_md("## 1. A"), _md("Voici le code :"), _md("## 2. B")]
+_MED_INTERP = [_md("## 1. A"), _md("On observe que la valeur descend."),
+               _code("x = 1")]
+
+
+class TestMedAdvisoryLeg:
+    """#32038 -- la jambe MED advisory du meme cliquet : seuls les constats
+    MED NOUVEAUX sont reportes, le stock herite ne l'est jamais, et la jambe
+    HIGH bloquante garde son comportement (defaut = HIGH, rc 1)."""
+
+    def test_signatures_med_catches_dangling_intro(self, tmp_path):
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        sigs = signatures(str(p), "MED")
+        assert any(cat == "DANGLING_INTRO" for cat, _ in sigs)
+
+    def test_signatures_med_catches_interp_before_code(self, tmp_path):
+        p = _write(tmp_path / "i.ipynb", _MED_INTERP)
+        sigs = signatures(str(p), "MED")
+        assert any(cat == "INTERP_BEFORE_CODE" for cat, _ in sigs)
+
+    def test_med_findings_are_not_high(self, tmp_path):
+        # Critere 3 : la jambe HIGH ne voit pas les MED -- un carnet MED pur
+        # reste vert pour le gate bloquant (comportement inchange).
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert high_signatures(str(p)) == set()
+        assert main(["--base", "NONE", "--head", str(p)]) == 0
+
+    def test_new_med_finding_is_reported(self, tmp_path):
+        # Critere 1 : un MED nouveau (carnet neuf, base vide) est reportes.
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert len(regressions("NONE", str(p), "MED")) >= 1
+        assert main(["--base", "NONE", "--severity", "MED",
+                     "--head", str(p)]) == 1
+
+    def test_inherited_med_is_not_attributed(self, tmp_path):
+        # Critere 2 : le meme MED en base et en tete = stock herite, jamais
+        # impute a la PR (cliquet).
+        base = _write(tmp_path / "base.ipynb", _MED_DANGLING)
+        head = _write(tmp_path / "head.ipynb", _MED_DANGLING)
+        assert regressions(str(base), str(head), "MED") == []
+
+    def test_aggravated_med_is_reported(self, tmp_path):
+        # Un MED ajoute a un stock herite : le NOUVEAU est reporte.
+        base = _write(tmp_path / "base.ipynb", _MED_DANGLING)
+        head = _write(tmp_path / "head.ipynb",
+                      _MED_DANGLING + [_md("On observe la fin."), _code("y = 2")])
+        assert len(regressions(str(base), str(head), "MED")) >= 1
+
+    def test_advisory_exits_zero_even_with_new_med(self, tmp_path):
+        # --advisory : le constat est publie, le rc reste 0 -- la jambe ne
+        # gate jamais (le garde du registre est aussi non bloquant).
+        p = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert main(["--base", "NONE", "--severity", "MED", "--advisory",
+                     "--head", str(p)]) == 0
+
+    def test_severity_from_ref_mode(self, monkeypatch, tmp_path):
+        # Le mode --base-ref porte aussi la severity : base propre + tete MED
+        # = MED nouveau (rc 1) ; base MED identique = stock herite (rc 0).
+        import cell_order_ci
+
+        _fake_git_show(monkeypatch, rc=0, blob=_nb_bytes(_CLEAN))
+        head = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert main(["--base-ref", "origin/main", "--severity", "MED",
+                     "--head", str(head)]) == 1
+
+        _fake_git_show(monkeypatch, rc=0, blob=_nb_bytes(_MED_DANGLING))
+        assert main(["--base-ref", "origin/main", "--severity", "MED",
+                     "--head", str(head)]) == 0
+
+    def test_signatures_from_ref_defaults_to_high(self, monkeypatch, tmp_path):
+        # Le wrapper HIGH garde sa semantique d'origine (#22209).
+        import cell_order_ci
+
+        _fake_git_show(monkeypatch, rc=128, blob=b"fatal")
+        head = _write(tmp_path / "d.ipynb", _MED_DANGLING)
+        assert cell_order_ci.high_signatures_from_ref(
+            "origin/main", str(head)) == set()
