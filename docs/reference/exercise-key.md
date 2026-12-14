@@ -14,7 +14,7 @@ L'exclusivité des réservations vit **dans un classeur** : onglet caché « Lis
 |---|---|
 | Code d'exercice `EX-…` | Frappé séquentiellement à chaque rafraîchissement du catalogue (`build.py` : `next_ex = max(...) + 1`) ; 9 codes « partagés » désignent un autre exercice. |
 | Numéro d'exercice | Sur 700 titres du catalogue, **93** portent un numéro différent de l'ordinal du catalogue : la numérotation diverge d'un carnet à l'autre, et d'une classe à l'autre. |
-| Chemin du carnet | **70 des 269** chemins du catalogue ne sont plus dans l'arbre (`3D-01-NeRF-From-Scratch.ipynb` → `3D-01-NeRF-Depuis-Zero-Python.ipynb`) ; le registre des renommages porte la correspondance. |
+| Chemin du carnet | **70 des 269** chemins du catalogue ne sont plus dans l'arbre (`3D-01-NeRF-From-Scratch.ipynb` → `Gen3D-01-NeRF-Depuis-Zero-Python.ipynb`) ; le registre des renommages porte la correspondance. |
 | Identifiant stable `metadata.coursia.id` | Stable par construction (organe [`notebook_ids.py`](../../scripts/notebook_tools/notebook_ids.py)), mais **aucun des 199** carnets de cohorte présents en porte : la frappe est la migration à faire. |
 
 C'est aussi pourquoi le contrôle de rendu (`verifier_rendu.py`, outil de cohorte) compare aujourd'hui `(chemin, numéro)` avec un repli sur le nom de fichier seul : il produit le faux positif documenté (EX-0626/EX-0627 renumérotés depuis).

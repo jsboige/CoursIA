@@ -8,11 +8,17 @@ Deux scenarios, en depot git synthetique (hermetique, aucun reseau) :
 - le 27/11/2026 (#28892) : l'attestation est EXACTE pour la branche, et `main`
   modifie le meme carnet entre la base et le merge. Le cas Constructeur-01 est
   rejoue par `_cas_constructeur_01` : refuse avant la fusion (temoin rouge),
-  fusionnable apres rafraichissement et re-attestation (temoin vert).
+  fusionnable apres rafraichissement et re-attestation (temoin vert) ;
+- le 14/12/2026 (#31988, rejoue depuis #31649) : `main` frappe les
+  identifiants (`metadata.coursia.id`) des deux jumeaux pendant que la PR est
+  ouverte. Les blobs divergent, le contenu non : `META-ONLY`, fusionnable SANS
+  commit de la lane. Un vrai changement de contenu sur `main` reste
+  `MISMATCH`.
 """
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -24,9 +30,12 @@ sys.path.insert(
 )
 
 from check_twin_attestation_squash import Unreadable, check  # noqa: E402
+from check_twin_attestation_squash import main as organ_main  # noqa: E402
 # Le gabarit de la commande de rebaseline a UNE source : l'organe de parite.
-# Le temoin le compare a elle, jamais a une recopie.
-from check_twin_parity import REBASELINE_TEMPLATE  # noqa: E402
+# Le temoin le compare a elle, jamais a une recopie. `_content_sha` est la
+# fonction qui ECRIT `content_<cote>_sha` : l'attestation du depot synthetique
+# est ecrite par elle, pas par une imitation.
+from check_twin_parity import REBASELINE_TEMPLATE, _content_sha  # noqa: E402
 
 REGISTRY = "scripts/notebook_tools/twin_pairs.d"
 PAIR = "pair-x"
@@ -544,3 +553,186 @@ def test_la_porte_refuse_le_cas_constructeur_01_puis_l_accepte_reatteste(
     assert porte.twin_attestation_reason(
         acceptee, 123, nouvelle_tete, fichiers
     ) is None
+
+
+# --- La frappe d'identifiants sur `main` (#31988, rejoue depuis #31649) -------
+#
+# Mesure du 14/12 sur #31649 (attestation 0033, tete `7a0f0e14`, base
+# `a95c7ea9`) : `main` a pose `metadata.coursia.id` sur les deux jumeaux de
+# `dt-7-sequential` apres l'attestation de la PR. Les deux blobs attestes
+# different de ceux de l'arbre de fusion ; les deux empreintes de contenu
+# (`content_<cote>_sha`) sont identiques aux douze premiers caracteres pres.
+# La PR etait refusee pour un carnet au contenu inchange, et le seul remede
+# etait un commit qui re-armait le DWELL et perimait l'APPROVE.
+
+def _carnet(cellules: list[str], identifiant: str | None = None) -> str:
+    """Un carnet JSON : ses cellules, puis sa `metadata` de niveau carnet.
+
+    `identifiant` est la cle `metadata.coursia.id` que la frappe d'identifiants
+    pose (#31836, #31843) : c'est la SEULE chose qu'elle change. Les cles de
+    format separent les cellules de `metadata` pour que la fusion d'une
+    cellule ajoutee (branche) et d'une metadonnee posee (`main`) soit propre.
+    """
+    metadata: dict = {"coursia": {"id": identifiant}} if identifiant else {}
+    return json.dumps(
+        {"cells": [{"cell_type": "markdown", "source": [texte]}
+                   for texte in cellules],
+         "nbformat": 4, "nbformat_minor": 5, "metadata": metadata},
+        indent=1, ensure_ascii=False,
+    ) + "\n"
+
+
+def _cas_31649(tmp_path: Path, avec_contenu: bool = True,
+               contenu_main: bool = False) -> tuple[Path, str]:
+    """Depot ou `main` frappe les identifiants APRES l'attestation de la branche.
+
+    La branche enrichit son jumeau C#, puis l'atteste -- blobs ET empreintes de
+    contenu, comme l'organe de parite les ecrit ; ensuite `main` pose
+    `metadata.coursia.id` sur les deux carnets, sans toucher une cellule.
+    Rend (depot, chemin de l'attestation de la branche).
+
+    `avec_contenu=False` ecrit une attestation de forme legacy, sans empreinte.
+    `contenu_main=True` fait aussi changer une cellule du carnet Python sur
+    `main` : la classe #28892, un vrai changement de contenu.
+    """
+    repo = _make_repo(tmp_path)
+    _write(repo, PY_PATH, _carnet(["# Titre", "Cellule python"]))
+    _write(repo, CS_PATH, _carnet(["# Titre", "Cellule csharp"]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "carnets au format carnet")
+
+    _git(repo, "checkout", "-b", "feature")
+    _write(repo, CS_PATH, _carnet(["# Titre", "Cellule csharp", "Cellule ajoutee"]))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "la branche enrichit son jumeau C#")
+    lignes = [
+        "date: '2026-12-12'", "by: test",
+        f"python_sha: {_git(repo, 'rev-parse', f'HEAD:{PY_PATH}')}",
+        f"csharp_sha: {_git(repo, 'rev-parse', f'HEAD:{CS_PATH}')}",
+    ]
+    if avec_contenu:
+        for side, path in (("python", PY_PATH), ("csharp", CS_PATH)):
+            lignes.append(f"content_{side}_sha: {_content_sha(repo, path, 'HEAD')}")
+    attestation = f"{REGISTRY}/{PAIR}/0002-2026-12-12-test.yaml"
+    _write(repo, attestation, "\n".join(lignes) + "\nreason: >-\n  Attestation de test.\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "attestation de la branche")
+
+    _git(repo, "checkout", "main")
+    python = "Cellule python modifiee sur main" if contenu_main else "Cellule python"
+    _write(repo, PY_PATH, _carnet(["# Titre", python], "nb-pair-x-python"))
+    _write(repo, CS_PATH, _carnet(["# Titre", "Cellule csharp"], "nb-pair-x-csharp"))
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "frappe d'identifiants sur main")
+    _git(repo, "checkout", "feature")
+    return repo, attestation
+
+
+def test_frappe_d_identifiants_sur_main_est_meta_only_sans_remede(tmp_path, capsys):
+    """Cas #31649 rejoue : les blobs divergent, le contenu non. L'organe rend
+    `META-ONLY` et le code 0 -- aucun ecart a reparer, aucun geste a nommer."""
+    repo, _ = _cas_31649(tmp_path)
+    # La forme du cas, mesuree et non supposee : par cote, deux blobs
+    # differents et UNE empreinte de contenu.
+    arbre = _git(repo, "merge-tree", "--write-tree", "main", "feature").splitlines()[0]
+    for path in (PY_PATH, CS_PATH):
+        assert _git(repo, "rev-parse", f"feature:{path}") != _git(
+            repo, "rev-parse", f"{arbre}:{path}")
+        assert _content_sha(repo, path, "feature") == _content_sha(repo, path, arbre)
+
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "META-ONLY", report
+    entry = report["pairs"][0]
+    assert entry["attestation"] == (
+        f"{REGISTRY}/{PAIR}/0002-2026-12-12-test.yaml"
+    )
+    assert entry["meta_only"] == ["csharp", "python"]
+    assert entry["diverged"] == []
+    assert len(entry["details"]) == 2
+    assert all("contenu identique" in d for d in entry["details"])
+    assert report["remedy"] == ""
+    assert REBASELINE_TEMPLATE % PAIR not in report["reason"]
+
+    assert organ_main(
+        ["--base", "main", "--head", "feature", "--repo", str(repo)]
+    ) == 0
+    assert "verdict : META-ONLY" in capsys.readouterr().out
+
+
+def test_la_porte_laisse_passer_la_frappe_sans_commit_de_la_lane(tmp_path, porte):
+    """Critere de sortie de #31988, de bout en bout : apres une frappe
+    d'identifiants sur `main`, la PR reste fusionnable par la porte REELLE, et
+    la lane n'a rien committe -- sa branche n'a meme pas absorbe `main`."""
+    repo, attestation = _cas_31649(tmp_path)
+    _origine(tmp_path, repo)
+    tete = _git(repo, "rev-parse", "feature")
+    assert _git(repo, "rev-list", "--count", "feature..main") == "1"
+
+    motif = porte.twin_attestation_reason(
+        _PorteReelle(porte, repo), 123, tete, [{"path": attestation}]
+    )
+    assert motif is None
+    # Aucun commit de lane : la tete n'a pas bouge, l'attestation decrit
+    # toujours les blobs d'avant la frappe.
+    assert _git(repo, "rev-parse", "feature") == tete
+    assert "nb-pair-x-csharp" not in _git(repo, "show", f"feature:{CS_PATH}")
+
+
+def test_un_vrai_changement_de_contenu_sur_main_reste_mismatch(tmp_path):
+    """Temoin negatif (#28892) : `main` a aussi modifie une cellule du carnet
+    Python. L'empreinte differe, donc ce cote reste `MISMATCH` ; l'autre cote,
+    lui, est bien reconcilie ; et le defaut l'emporte sur le `META-ONLY`."""
+    repo, _ = _cas_31649(tmp_path, contenu_main=True)
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "MISMATCH", report
+    entry = report["pairs"][0]
+    assert entry["diverged"] == ["python"]
+    assert entry["meta_only"] == ["csharp"]
+    assert report["remedy"] == (
+        "rafraichir la branche sur main (gh pr update-branch), relire la "
+        "parite sur le carnet fusionne, puis "
+        + REBASELINE_TEMPLATE % PAIR
+    )
+    # Le detail du cote refuse nomme les DEUX empreintes : la lane voit que le
+    # contenu a bouge, pas seulement le blob.
+    (detail_python,) = [d for d in entry["details"] if d.startswith("python_sha")]
+    assert "contenu atteste" in detail_python
+    atteste, fusion = detail_python.split("contenu atteste ")[1].split(" / arbre de fusion ")
+    assert atteste != fusion
+    assert organ_main(
+        ["--base", "main", "--head", "feature", "--repo", str(repo), "--json"]
+    ) == 1
+
+
+def test_une_attestation_sans_empreinte_de_contenu_reste_mismatch(tmp_path):
+    """Fail-closed : une attestation de forme legacy ne prouve rien sur le
+    contenu. L'ecart de blob reste un `MISMATCH`, avec son geste."""
+    repo, _ = _cas_31649(tmp_path, avec_contenu=False)
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "MISMATCH", report
+    entry = report["pairs"][0]
+    assert entry["meta_only"] == []
+    assert entry["diverged"] == ["csharp", "python"]
+    assert report["remedy"]
+    assert organ_main(
+        ["--base", "main", "--head", "feature", "--repo", str(repo)]
+    ) == 1
+
+
+def test_un_carnet_illisible_de_l_arbre_de_fusion_reste_mismatch(tmp_path):
+    """Fail-closed : une empreinte qu'on n'a pas pu mesurer n'est pas une
+    empreinte egale. Le cote illisible reste `MISMATCH`, et son detail le dit."""
+    repo, _ = _cas_31649(tmp_path)
+    _git(repo, "checkout", "main")
+    _write(repo, PY_PATH, "pas un carnet\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "carnet casse sur main")
+    _git(repo, "checkout", "feature")
+
+    report = check(repo, "main", "feature")
+    assert report["verdict"] == "MISMATCH", report
+    entry = report["pairs"][0]
+    assert entry["diverged"] == ["python"]
+    assert entry["meta_only"] == ["csharp"]
+    (detail_python,) = [d for d in entry["details"] if d.startswith("python_sha")]
+    assert "arbre de fusion illisible" in detail_python

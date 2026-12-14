@@ -53,7 +53,7 @@ python scripts/variation_genre_recensement.py \
     --summary
 ```
 
-Le script `scripts/variation_genre_recensement.py` est idempotent (seed fixé) et lit un JSON pré-fetché. Le fetcher lui-même (~5 min pour 590 PRs avec `gh pr view`) sort du scope de ce livrable — le pipeline est `gh pr list --json number` → split en chunks → `gh pr view N --json files,body,mergedAt,title` × N en parallèle.
+Le script `scripts/_archive/root-campaigns-2026q3/variation_genre_recensement.py` est idempotent (seed fixé) et lit un JSON pré-fetché. Le fetcher lui-même (~5 min pour 590 PRs avec `gh pr view`) sort du scope de ce livrable — le pipeline est `gh pr list --json number` → split en chunks → `gh pr view N --json files,body,mergedAt,title` × N en parallèle.
 
 ## Résultats détaillés
 
@@ -130,7 +130,7 @@ Sur 590 PRs échantillonnées (490 ipynb + 100 non-ipynb), 75 % portent un tag `
 
 ## Livrables
 
-1. **`scripts/variation_genre_recensement.py`** — standalone census, idempotent, lecture JSON pré-fetché.
+1. **`scripts/_archive/root-campaigns-2026q3/variation_genre_recensement.py`** — standalone census, idempotent, lecture JSON pré-fetché.
 2. **`data/census/variation_genre_census_2026-08-10.csv`** (optionnel) — 1 ligne par PR, 11 colonnes.
 3. **`docs/reference/variation-genre-census-2026-08-10.md`** (ce document) — closure de la discussion sur l'organe.
 
