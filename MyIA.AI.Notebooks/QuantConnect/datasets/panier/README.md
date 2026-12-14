@@ -54,7 +54,7 @@ est forcé-tracké pour la reproductibilité fresh-clone.
 
 ## Utilisation dans les notebooks
 
-Le helper `scripts/datasets/panier_loader.py` (dans ML-Training-Pipeline/scripts/)
+Le helper `ML-Training-Pipeline/scripts/panier_loader.py` (dans ML-Training-Pipeline/scripts/)
 charge ce dataset avec `auto_fetch=False` (pas d'appel réseau) :
 
 ```python
