@@ -1,6 +1,6 @@
 # Template de Pull Request - TP Search
 
-> REFERENCE — vivante — dernière révision 2026-11-11
+> REFERENCE — vivante — dernière révision 2026-12-14
 
 Instructions pour les etudiants lors des seances de TP.
 
