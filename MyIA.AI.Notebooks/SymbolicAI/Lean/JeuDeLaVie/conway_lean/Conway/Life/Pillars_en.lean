@@ -72,25 +72,35 @@ the published Gemini self-replication completes in 33 699 586).
   the initial box at any sampled generation) while the population
   oscillates within [63 955, 64 798]: the machinery runs and the window
   shows **no escape** — unlike the UnitCell, whose openness is measured.
-  The measurement bounds three distinct questions and settles **none**:
-  (a) **observed confinement ≠ proven confinement** — a glider born
-  between two samples may interact or die without any sample seeing it,
-  so the window does not rule out a transient exit; (b) **eventual
-  recurrence** — even permanent confinement would make the state space
-  finite and force the evolution into a cycle after a possible
-  transient, without saying how long; (c) **return to the initial
-  state** — the period witness
-  `evolveHashlifeFastMemo 35328 otcaInitial = otcaInitial` remains an
-  **open hypothesis**: neither the exact period on the isolated pattern
-  nor feasibility is confirmed (memoized-Hashlife performance test at
-  64 691 cells). Tranche 4 **measured** the cost of that
-  feasibility: the `native_decide` evaluation of the witness does not
-  terminate within 2 h on this machine (two attempts, the lake's
-  replays consumed within seconds then silence until the timeout, no
-  `.olean` produced) — a ceiling of the organ **measured here**, liftable
-  on a better-endowed machine. The prediction
-  "an isolated metapixel on a borderless grid is not periodic either"
-  is therefore **neither confirmed nor refuted** for the OTCA.
+  The 2026-10-09 measurement bounded three distinct questions and
+  settled none of them; the 2026-12-14 measurement settles one and
+  leaves another open: (a) **observed confinement ≠ proven
+  confinement** — a glider born between two samples may interact or
+  die without any sample seeing it, so the window does not rule out a
+  transient exit; (b) **recurrence** — the orbit is **recurrent in the
+  long run**: at 70 656 generations the population is 22 755, and the
+  samples at 105 984 and 141 312 agree with the one at 70 656 up to
+  translation — the period there divides 35 328, its exact value and
+  any offset still unknown; (c) **return to the initial state** — the
+  period witness `evolveHashlifeFastMemo 35328 otcaInitial =
+  otcaInitial` is **measured false** on the archived pattern (two
+  independent engines — the lake's Hashlife and a dense numpy/numba
+  one — which agree): at 35 328 generations the population is 64 697
+  instead of 64 691, and the two states differ by 52 units (29 on
+  the result's side, 23 on the initial state's side) — the initial
+  state is therefore **not** recovered. What stays open: the exact
+  period of the stabilized orbit and the existence of another
+  formulation of a period witness. The Lean feasibility of the
+  witness, on the other hand, remains unmeasured: tranche 4 showed
+  that the `native_decide` evaluation does not terminate within 2 h
+  on this machine (two attempts, the lake's replays consumed within
+  seconds then silence until the timeout, no `.olean` produced) — a
+  ceiling of the organ **measured here**, liftable on a better-endowed
+  machine. The prediction "an isolated metapixel on a borderless grid
+  is not periodic either" is therefore still **neither confirmed nor
+  refuted** for the OTCA: what is measured is that the return to the
+  initial state does not happen at 35 328 generations, not that the
+  orbit is never periodic.
 - **Paired negative witnesses** (criterion 2 of #19989):
   `pulsar_period1_negative` and `pulsar_period2_negative` accompany
   `pulsar_period3`, so the period is **exactly** 3 and not merely a divisor of
@@ -299,25 +309,27 @@ for the corresponding pillar. The proof is intended to be a single
 
 /-- **OTCA metapixel** — Brice Due 2006.
 
-    The first programmable metacell: 2058 × 2058, 64 691 live cells,
+    The first programmable metacell: 2058 × 2058, population 64 691,
     able to emulate any Life-like cellular automaton — Life simulating
     *itself*. When zoomed out, the metacell's ON and OFF states are
     visible. The published ON→OFF→ON cycle completes in 35 328
     generations (source: conwaylife.com/wiki/OTCA_metapixel).
 
-    **There is no period witness here — but unlike the UnitCell, this is
-    a postponement, not an impossibility.** Measurement (dense
-    simulator, 1 800 generations): the extent stays strictly
-    2058 × 2058, no cell leaves the box at any sample, the population
-    oscillates within [63 955, 64 798] — confinement **observed** over
-    the window, not proven for all generations. The witness
-    `evolveHashlifeFastMemo 35328 otcaInitial = otcaInitial` remains an
-    open hypothesis (eventual recurrence and return to the initial
-    state unmeasured); it awaits (a) confirmation of the exact period
-    35 328 on the isolated pattern and (b) a performance test of the
-    memoized Hashlife on a 64 691-cell grid — of which tranche 4 made a
-    **first, inconclusive attempt** within 2 h on this machine (no
-    `.olean` produced; ceiling liftable on a better-endowed machine).
+    **There is no period witness here — and the 35 328 witness is now
+    measured false.** Measurement of 2026-12-14, two independent
+    engines (the lake's Hashlife and a dense numpy/numba one) which
+    agree: at 35 328 generations the population is 64 697 instead of
+    64 691, and the two states differ by 52 units (29 on the result's
+    side, 23 on the initial state's side) — the initial state is
+    **not** recovered. What stays open: the exact period of the
+    stabilized orbit (population 22 755 at 70 656 generations, the
+    samples at 105 984 and 141 312 agreeing with the one at 70 656 up
+    to translation — the period there divides 35 328) and the
+    existence of another formulation of a period witness. The Lean
+    feasibility of the witness remains, on the other hand, unmeasured:
+    tranche 4 made a **first, inconclusive attempt** within 2 h on
+    this machine (no `.olean` produced; ceiling liftable on a
+    better-endowed machine).
 
     What is proven here, and **non-vacuously**, is that the loaded grid
     is real: 165 KB of RLE through the same `include_str` +
