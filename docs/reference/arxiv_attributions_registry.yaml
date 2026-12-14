@@ -102,7 +102,7 @@ attributions:
     date: "2026-09-24"
 
   - arxiv_id: "2406.11717"
-    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT_15_controle_interpretabilite.ipynb"
+    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb"
     cell_index: 21
     expected_citation: "- Arditi, A. et al. (2024). *Refusal in Language Models Is Mediated by a Single Direction.* arXiv:2406.11717."
     source_pr: "#17622"
@@ -110,7 +110,7 @@ attributions:
     date: "2026-09-24"
 
   - arxiv_id: "2402.08787"
-    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT_15_controle_interpretabilite.ipynb"
+    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb"
     cell_index: 21
     expected_citation: "- Liu, S. et al. (2024). *Rethinking Machine Unlearning for Large Language Models.* arXiv:2402.08787."
     source_pr: "#17622"
@@ -118,7 +118,7 @@ attributions:
     date: "2026-09-24"
 
   - arxiv_id: "2509.22908"
-    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT_16_vericoding_formal_verification.ipynb"
+    notebook: "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb"
     cell_index: 30
     expected_citation: "**Références** — Bursuc, S., Ehrenborg, T., Lin, S., et al. (13 auteurs, incl. M. Tegmark), *A Benchmark for Vericoding: Formally Verified Program Synthesis* (arXiv:2509.22908, 2025)"
     source_pr: "#17622"

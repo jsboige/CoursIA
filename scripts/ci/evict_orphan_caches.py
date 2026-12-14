@@ -61,8 +61,9 @@ Criteres d'eviction (cf. issue #16088 acceptance) :
    `node-cache-…`) sont reutilises, on n'y touche pas.
    Un cache **non-codeql-overlay** rencontre en dry-run est note REFUSE.
    **Seule exception (#19658)** : les familles de `DEDUPE_KEY_PREFIXES`
-   (`setup-python-…`), dont la cle est un hash de contenu. Leurs **copies
-   de la meme cle** sont evincees -- voir critere 4.
+   (`setup-python-…`, `node-cache-…`, `slides-node_modules-…`), dont la cle
+   est un hash de contenu. Leurs **copies de la meme cle** sont evincees --
+   voir critere 4.
 2. **Pas ancetre de `origin/main`** : `git merge-base --is-ancestor <sha>
    origin/main` est FALSE. Cas classique = squash-merge : le SHA a ete
    ecrase sur main, le cache ne sera JAMAIS restore.
@@ -102,6 +103,19 @@ Criteres d'eviction (cf. issue #16088 acceptance) :
    famille sur la branche par defaut (defaut 1), on evince le reste.
    Mesure du 2026-10-27 : 77 entrees / 2 222 Mo, toutes sur `main`, dont
    22 jamais lues ; cf. section « Format de cle TRAP CodeQL ».
+7. **Ou famille restauree par PREFIXE, supersedee** (#27727 tranche 1) : une
+   restauration par `restore-keys` rend la plus RECENTE entree de la famille.
+   Pour la famille `quarto-site-<id_repo>-<sha>` (restore-key
+   `quarto-site-<id_repo>-`), on garde les `--keep-latest-prefix` plus
+   recentes **par scope** (defaut 1) et on evince les plus anciennes : elles
+   ne seront jamais relues. Mesure du 2026-12-14 : 4 entrees / 2 180,8 Mo,
+   dont 2 copies de `main` jamais relues depuis leur depot.
+8. **Ou cache pose sur une branche dont la PR est fermee** (#27727 tranche 1)
+   : le scope d'un cache est la ref qui l'a produit ; une branche tete d'une
+   PR fermee ou mergee n'a plus de run, donc plus de lecteur. Les copies de
+   `refs/pull/<n>/merge` d'une PR fermee tombent sous le meme raisonnement.
+   Les deux lectures (PRs fermees, PRs ouvertes) sont **fail-CLOSED** : sans
+   elles, aucune branche n'est touchee.
 
 ## Garde de surete (defense en profondeur)
 
@@ -270,10 +284,37 @@ GITHUB_API_VERSION = "2022-11-28"
 # Ne sont donc evincees que les copies dont la PR est **fermee ou mergee** ;
 # la liste des PRs ouvertes est lue avant le balayage, et son absence
 # (reseau, 403) rend la passe inoperante plutot que devinante.
-DEDUPE_KEY_PREFIXES = ("setup-python-",)
+DEDUPE_KEY_PREFIXES = ("setup-python-", "node-cache-", "slides-node_modules-")
 
+# #27727 tranche 1 : les caches `node-cache-*` et `slides-node_modules-*` sont
+# content-addresses comme `setup-python-*` (le hash est celui du lockfile), donc
+# une copie sur une branche de PR est la MEME archive que celle de `main` : la
+# copie de `main` reste dans le scope de la branche et la sert. Mesure du
+# 2026-12-14 : `node-cache-Linux-x64-npm-b2b055ed...` et
+# `slides-node_modules-Linux-b2b055ed...` en double sur `main` et sur la
+# branche de la PR #31987 (mergee), 224,7 Mo de quota pour deux archives
+# identiques.
+#
 # `refs/pull/<n>/merge` et `refs/pull/<n>/head` : deux formes pour la meme PR.
 PR_REF_RE = re.compile(r"^refs/pull/(\d+)/(?:merge|head)$")
+
+# #27727 tranche 1 : famille du site Quarto, restauree par PREFIXE.
+#
+# La cle exacte est `quarto-site-<id_repo>-<sha>` et la restore-key est le
+# prefixe `quarto-site-<id_repo>-` (.github/workflows/quarto-pages-deploy.yml,
+# etape « Restore previous rendered site »). Une restauration par prefixe rend
+# la PLUS RECENTE entree de la famille -- GitHub rend les cles correspondantes
+# dans l'ordre de creation, la plus recente d'abord. Toute entree plus
+# ancienne est donc INADDRESABLE : elle occupe du quota sans jamais etre
+# relue.
+#
+# La preuve est dans les horodatages de lecture : chaque entree a ete lue
+# pendant la fenetre ou elle etait la plus recente, puis son `last_accessed_at`
+# s'est fige a l'heure de son depot. Mesure du 2026-12-14 : 4 entrees
+# `quarto-site-*` pour 2 180,8 Mo, dont 2 copies de `main` figees (01:27 et
+# 08:16, contre 09:33 pour la plus recente) et une copie sur la branche d'une
+# PR mergee (#31987).
+QUARTO_SITE_RE = re.compile(r"^quarto-site-(?P<repo_id>\d+)-(?P<sha>[0-9a-f]{40})$")
 
 # #19658 (decision A du coordinateur, 2026-10-26) : format de cle
 # `actions/setup-python`, mesure sur les logs de run (job « Golden-set
@@ -337,6 +378,34 @@ def _parse_args() -> argparse.Namespace:
         "TRAP caches by restore-key, which only ever serves the newest "
         "entry of the family, so a single kept entry preserves every "
         "possible restore.",
+    )
+    p.add_argument(
+        "--keep-latest-prefix",
+        type=int,
+        default=1,
+        help="Per prefix-restored family (quarto-site-<repo_id>), keep only the "
+        "N most recent caches PER SCOPE and evict the older ones (default: 1; "
+        "0 disables). #27727 tranche 1: a restore by prefix only ever serves "
+        "the newest entry of the family, so the older ones are unreadable "
+        "quota (measured 2026-12-14: 4 quarto-site entries, 2 180,8 Mo, two of "
+        "them never read again since their save).",
+    )
+    p.add_argument(
+        "--no-orphan-branch",
+        action="store_true",
+        help="Disable the dead-branch pass (#27727 tranche 1). By default, a "
+        "cache scoped on a branch whose pull request is closed or merged is "
+        "evicted: that branch has no run left to read it.",
+    )
+    p.add_argument(
+        "--pr-scan-pages",
+        type=int,
+        default=2,
+        help="Number of 100-PR pages read to find the branches of the closed "
+        "and open pull requests (default: 2, i.e. the 200 most recently "
+        "updated PRs of each state). Bounded on purpose: a branch older than "
+        "the window has no live run, but a branch whose PR is OPEN is kept "
+        "whatever its age.",
     )
     p.add_argument(
         "--floating-idle-hours",
@@ -588,6 +657,15 @@ def _classify_cache(
             rec.update({"verdict": "KEEP", "reason": "dedupe_candidate"})
             rec["dedupe_key"] = key
             return rec
+        # #27727 tranche 1 : famille restauree par PREFIXE. Comme les caches
+        # TRAP, elle n'a pas de test d'ancestry ni d'age ici : l'adressage
+        # ne depend que du prefixe, qui rend la plus RECENTE entree de la
+        # famille. La question « est-ce la plus recente ? » est tranchee par
+        # `_mark_superseded_prefix_families`, qui affiche donc un KEEP
+        # provisoire `prefix_candidate`.
+        if QUARTO_SITE_RE.match(key):
+            rec.update({"verdict": "KEEP", "reason": "prefix_candidate"})
+            return rec
         rec.update({"verdict": "REFUSE", "reason": "not_codeql_overlay"})
         return rec
 
@@ -763,6 +841,152 @@ def _mark_duplicate_keys(
                     r["dedupe_kept"] = "pr_open"
                     continue
             r.update({"verdict": "EVICT", "reason": "duplicate_key_superseded"})
+
+
+def _mark_superseded_prefix_families(records: list[dict[str, Any]], keep: int = 1) -> None:
+    """Evincer les familles restaurees par PREFIXE au-dela de la plus recente.
+
+    Une restauration par prefixe (`restore-keys`) rend la plus RECENTE entree
+    de la famille : les precedentes ne sont jamais relues, elles occupent
+    du quota pour rien. Le meme raisonnement que les caches TRAP
+    (`_mark_superseded_traps`), applique aux familles de cle prefixee --
+    ici le site Quarto (`quarto-site-<id_repo>-<sha>`).
+
+    Le decoupage se fait par **(famille, scope)** : le scope est la ref du
+    cache, parce que le scope de lecture d'un run est `branche courante +
+    branche par defaut`. Une copie sur une branche de PR reste donc
+    adressable par les runs de cette branche, et une copie de `main` reste
+    le repli de toute branche qui n'a pas la sienne : on garde la plus
+    recente de chaque scope plutot que de la plus recente de la famille
+    entiere. Le cout de cette prudence est borne -- une famille a deux
+    scopes vivants, donc deux entrees conservees.
+
+    `keep <= 0` desactive la passe. Seuls les records KEEP sont comptes :
+    une entree deja evincee pour un autre motif ne prend pas de place.
+    """
+    if keep <= 0:
+        return
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for r in records:
+        if r.get("verdict") != "KEEP":
+            continue
+        m = QUARTO_SITE_RE.match(r["key"])
+        if not m:
+            continue
+        family = f"quarto-site-{m.group('repo_id')}"
+        r["prefix_family"] = family
+        scope = str(r.get("ref", ""))
+        groups.setdefault((family, scope), []).append(r)
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda r: _parse_iso(r["created_at"]), reverse=True)
+        for r in members[keep:]:
+            r.update({"verdict": "EVICT", "reason": "prefix_superseded_by_newer"})
+
+
+def _mark_orphan_branch_caches(
+    records: list[dict[str, Any]],
+    main_branch: str,
+    dead_branches: set[str] | None,
+) -> None:
+    """Evincer les caches poses sur une branche dont la PR est fermee.
+
+    Le scope d'un cache est la ref qui l'a produit : un cache pose sur
+    `refs/heads/<branche>` n'est lisible que par les runs de CETTE branche.
+    Quand la PR de cette branche est fermee ou mergee, la branche n'a plus
+    de runs : le cache est mort, et il paie le quota.
+
+    `dead_branches is None` signifie « je ne sais pas » (la liste des PRs
+    fermees n'a pas pu etre lue) : rien n'est evince (fail-CLOSED, meme
+    principe que `_is_ancestor` et `_mark_duplicate_keys`).
+
+    Le critere porte sur le SCOPE, pas sur la famille : une entree REFUSE
+    (famille hors perimetre de l'organe) est elle aussi morte si sa branche
+    n'a plus de run. Seules les entrees deja EVINCEes sont epargnees.
+
+    La branche par defaut n'est jamais touchee, et une branche qui est
+    aussi la tete d'une PR **ouverte** a ete retirees de `dead_branches` par
+    l'appelant (une branche reutilisee par une PR nouvelle reste vivante).
+    """
+    if not dead_branches:
+        return
+    default_branch = main_branch
+    for r in records:
+        if r.get("verdict") == "EVICT":
+            continue
+        ref = str(r.get("ref", ""))
+        if not ref.startswith("refs/heads/"):
+            continue
+        branch = ref[len("refs/heads/"):]
+        if not branch or branch == default_branch:
+            continue
+        if branch in dead_branches:
+            r.update({"verdict": "EVICT", "reason": "pr_branch_closed"})
+
+
+def _pr_branches_from_payload(prs: list[dict[str, Any]]) -> set[str]:
+    """Branches tete des PRs d'un payload REST, en ignorant les forks.
+
+    Une PR ouverte depuis un fork a une tete qui n'est PAS dans le depot :
+    son nom de branche ne decrit aucun scope de cache du depot, il doit donc
+    etre ignore.
+    """
+    out: set[str] = set()
+    for pr in prs or []:
+        head = pr.get("head") or {}
+        ref = head.get("ref")
+        if not ref or not isinstance(ref, str):
+            continue
+        if (head.get("repo") or {}).get("fork"):
+            continue
+        out.add(ref)
+    return out
+
+
+def _list_pr_branches(
+    repo: str,
+    token: str | None,
+    state: str = "closed",
+    max_pages: int = 2,
+) -> set[str] | None:
+    """Branches des PRs fermees (mergees incluses), ou None si la lecture echoue.
+
+    La lecture est BORNEE a `max_pages` pages de 100 PRs, triees par mise a
+    jour decroissante : seules les PRs recemment touchees peuvent porter un
+    cache vivant. Au-dela de la fenetre, la branche n'est plus lue par aucun
+    run recent -- son cache est traite comme vivant (fail-CLOSED) plutot que
+    devine mort.
+
+    None n'est pas « aucune PR fermee » : c'est « je ne sais pas », et
+    l'appelant s'abstient alors d'evincer quoi que ce soit.
+    """
+    url = (
+        f"https://api.github.com/repos/{repo}/pulls?state={state}"
+        f"&per_page=100&sort=updated&direction=desc"
+    )
+    out: set[str] = set()
+    pages = 0
+    while url and pages < max(1, max_pages):
+        req = urllib.request.Request(url, headers=_gh_headers(token))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                payload = json.load(resp)
+                link = None
+                for k, v in resp.headers.items():
+                    if k.lower() == "link":
+                        link = v
+        except (urllib.error.HTTPError, urllib.error.URLError, OSError) as e:
+            print(
+                f"[WARN] GET {url} -> {e!r} : liste des PRs fermee(s) "
+                f"inconnue, aucune copie de branche morte ne sera evincee.",
+                file=sys.stderr,
+            )
+            return None
+        out |= _pr_branches_from_payload(payload)
+        pages += 1
+        url = _next_link(link) or ""
+    return out
 
 
 def _strip_quotes(value: str) -> str:
@@ -1081,6 +1305,7 @@ def main() -> int:
     ]
     _mark_superseded(records, args.keep_latest)
     _mark_superseded_traps(records, args.main_branch, args.keep_latest_traps)
+    _mark_superseded_prefix_families(records, args.keep_latest_prefix)
     if not args.no_dedupe:
         # La liste des PRs ouvertes n'est lue que si la passe en a besoin :
         # un `--no-dedupe` ne doit pas dependre du reseau. Son absence rend
@@ -1100,6 +1325,34 @@ def main() -> int:
                 file=sys.stderr,
             )
         _mark_duplicate_keys(records, args.main_branch, open_prs)
+
+    if not args.no_orphan_branch:
+        # Scope mort : la branche tete d'une PR fermee ou mergee n'a plus de
+        # run, donc plus de lecteur de cache. Les deux lectures sont
+        # fail-CLOSED : sans la liste des PRs fermees, ou sans celle des PRs
+        # ouvertes, la passe ne touche a rien (une branche peut etre
+        # simultanement morte et reapparaitre comme tete d'une PR ouverte).
+        closed_branches = _list_pr_branches(
+            args.repo, token, "closed", args.pr_scan_pages
+        )
+        open_branches = _list_pr_branches(
+            args.repo, token, "open", args.pr_scan_pages
+        )
+        if closed_branches is None or open_branches is None:
+            print(
+                "[WARN] PRs fermee(s) ou ouvertes illisibles : la passe des "
+                "branches mortes ne touche a aucun cache (fail-CLOSED).",
+                file=sys.stderr,
+            )
+        else:
+            dead_branches = closed_branches - open_branches
+            print(
+                f"[INFO] {len(dead_branches)} branche(s) morte(s) "
+                f"({len(closed_branches)} fermee(s) - {len(open_branches)} "
+                f"ouverte(s)).",
+                file=sys.stderr,
+            )
+            _mark_orphan_branch_caches(records, args.main_branch, dead_branches)
 
     if not args.no_unrequested:
         # La demande est derivee des workflows de `main` lus sur le checkout du

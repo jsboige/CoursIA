@@ -268,10 +268,27 @@ ouverte documentée**.
 | `Sudoku/NakedSets.lean` | Les ensembles nus — `NakedCombo`, `naked_combo_elim_justified`, `naked_pair_elim_justified`, `naked_triple_elim_justified`, `naked_quad_elim_justified`. |
 | `Sudoku/HiddenSets.lean` | Les ensembles cachés — `HiddenCombo`, `hidden_present_of_full_house`, `hidden_combo_elim_justified`, `hidden_pair_elim_justified`, `hidden_triple_elim_justified`, `hidden_quad_elim_justified`. |
 | `Sudoku/LockedCandidates.lean` | Les candidats verrouillés — `Locked`, `Locked.cell_of`, `locked_elim_justified`, `pointing_elim_justified`, `claiming_elim_justified`, `locked_elim_justified_nine`. |
+| `Sudoku/Fish.lean` | Les poissons — `Fish`, `Fish.IsSpot`, `fish_elim_justified` (n bases → n couvertures), `fish_preserves`, les instances `x_wing_elim_justified`, `swordfish_elim_justified`, `jellyfish_elim_justified`, `fish_elim_justified_nine` + témoins et contre-exemples. |
+| `Sudoku/Rectangles.lean` | Le rectangle unique (type 1) — `RectangleGeometry`, `UniqueRectangle`, `RectangleGeometry.partner`, `UniqueRectangle.exists_swapped`, `unique_rectangle_elim_justified`, `unique_rectangle_preserves` + témoins et contre-exemple sans unicité. |
+| `Sudoku/Uniqueness.lean` | L'unicité de solution — `UniqueSolution`, `UniqueExactCover`, `unique_solution_iff_unique_exact_cover`, `notUniqueSolution_of_two` + cas négatif `uniqueSolution_not_imp_uniqueExactCover`. |
+| `Sudoku/Wings.lean` | Les ailes — motifs `XYWing`/`XYZWing`, soundness `xy_wing_elim_justified`, `xy_wing_preserves`, `xyz_wing_elim_justified`, `xyz_wing_preserves` + témoins (`witness_*_fires`) et contre-exemples (cible aveugle à l'aile / au pivot). |
 | `Sudoku.lean` | Imports parapluie + doc de statut. |
 
 Chaque module a un jumeau anglais `Sudoku/*_en.lean` (même code, docstrings en
 anglais) et une racine `Sudoku_en.lean` — convention i18n de l'EPIC #4980.
+
+### Couverture des règles d'inférence
+
+La référence du décompte est `RULE_ORDER` dans
+`MyIA.AI.Notebooks/Sudoku/scripts/inference_trace.py` (28 règles), et non le
+compte annoncé dans #29197. À la date du 14/12/2026, le lake formalise
+**16 des 28** : les singles nus et cachés, les ensembles nus et cachés
+(paire/triple/quad), les candidats verrouillés (pointing/claiming), les trois
+poissons ordinaires (x-wing, swordfish, jellyfish), le rectangle unique
+(type 1) et les ailes (`xy_wing`/`xyz_wing`). Non couvertes à la même date :
+les poissons à ailerons (finned), `skyscraper`, `two_string_kite`, les
+rectangles `empty`/`hidden`/`avoidable`, `remote_pairs`, les chaînes
+(`xy_chain`/`x_chain`), `simple_coloring` et `w_wing`.
 
 ### Build
 

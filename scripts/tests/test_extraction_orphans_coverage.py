@@ -400,10 +400,14 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/tests/fixtures/tapis_replay_cases.json",
     "scripts/notebook_tools/move_subtree.py",
     "scripts/notebook_tools/tests/test_move_subtree.py",
+    "scripts/notebook_tools/tests/test_rename_notebooks.py",
+    "scripts/ci/extraction_orphans_coverage.py",
+    "scripts/tests/baseline_cited_paths.json",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",
     "rapport-gele", "artefact-date", "fixtures-figees", "organe-soeur",
-    "test-organe-soeur",
+    "test-organe-soeur", "test-outil-renommage", "registre-exemptions",
+    "baseline-citations",
 ])
 def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     """Un registre d'historique porte par DEFINITION des chemins passes : le
@@ -419,10 +423,18 @@ def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     "scripts/tests/fixtures_x/notasnapshot.json",
     RESULTAT_SANS_DATE,
     RESULTAT_HORS_RESULTS,
+    "scripts/notebook_tools/rename_notebooks.py",
+    "scripts/notebook_tools/tests/test_un_autre_outil.py",
+    "scripts/tests/baseline_nb_nav_coverage.json",
+    "scripts/tests/baseline_cited_paths_un_autre.json",
+    "scripts/ci/extraction_orphans_un_autre.py",
 ], ids=[
     "consommateur-vivant", "suffixe-plan-hors-chemin-exact",
     "suffixe-plan-n-importe-ou", "rapport-voisin", "fixture-non-snapshot",
     "results-sans-date", "date-hors-results",
+    "outil-renommage", "test-voisin-de-l-outil-renommage",
+    "baseline-navigation-vivante", "baseline-citations-voisine",
+    "registre-exemptions-voisin",
 ])
 def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     """TEMOIN NEGATIF : l'exemption est BORNEE (chemin exact pour le plan,
