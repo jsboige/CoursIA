@@ -1,17 +1,33 @@
 {
  "entries": [
   {
-   "ts": "2026-12-13T09:16:30.003347Z",
+   "ts": "2026-12-14T01:19:33.957729Z",
+   "runners": {}
+  },
+  {
+   "ts": "2026-12-14T16:22:00.184051Z",
    "runners": {
-    "GitHub Actions 1001179435": {
-     "host": null,
+    "myia-ai-01-wsl-waiterb-8": {
+     "host": "myia-ai-01-wsl-waiterb",
      "slow": [
       {
-       "job": "Notebook Validation :: validate-notebooks",
-       "duration_minutes": 1.92,
-       "pool_median_minutes": 0.6,
-       "ratio": 3.19,
-       "conclusion": "success"
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 22.47,
+       "pool_median_minutes": 3.88,
+       "ratio": 5.79,
+       "conclusion": "cancelled"
+      }
+     ]
+    },
+    "myia-ai-01-linux-waiter-1": {
+     "host": "myia-ai-01-linux-waiter",
+     "slow": [
+      {
+       "job": "PR gate :: PR gate",
+       "duration_minutes": 14.33,
+       "pool_median_minutes": 3.88,
+       "ratio": 3.69,
+       "conclusion": "failure"
       }
      ]
     },
@@ -19,160 +35,25 @@
      "host": "myia-po-2026-wsl",
      "slow": [
       {
-       "job": "Twin Parity Check :: Twin parity SHA mismatch (#9399 volet b, advisory)",
-       "duration_minutes": 11.7,
-       "pool_median_minutes": 1.65,
-       "ratio": 7.09,
-       "conclusion": "failure"
-      },
-      {
-       "job": "Flat directories census :: Flat directories census (advisory)",
-       "duration_minutes": 14.4,
-       "pool_median_minutes": 0.57,
-       "ratio": 25.04,
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.72,
+       "pool_median_minutes": 0.52,
+       "ratio": 5.26,
        "conclusion": "success"
       },
       {
-       "job": "quarto-render-list-freshness :: _quarto.yml render list freshness (advisory)",
-       "duration_minutes": 13.67,
-       "pool_median_minutes": 1.32,
-       "ratio": 10.38,
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.92,
+       "pool_median_minutes": 0.52,
+       "ratio": 5.65,
        "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2025-linux-docker-1": {
-     "host": "myia-po-2025-linux-docker",
-     "slow": [
-      {
-       "job": "Twin Parity Check :: Twin parity audit (#8057)",
-       "duration_minutes": 19.58,
-       "pool_median_minutes": 4.8,
-       "ratio": 4.08,
-       "conclusion": "success"
-      },
-      {
-       "job": "Secret Scan (controls) :: Assert secret egress guard (#17276)",
-       "duration_minutes": 13.07,
-       "pool_median_minutes": 1.46,
-       "ratio": 8.96,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2024-linux-docker-1": {
-     "host": "myia-po-2024-linux-docker",
-     "slow": [
-      {
-       "job": "Twin index collision gate :: Twin index collision gate (#23208)",
-       "duration_minutes": 15.12,
-       "pool_median_minutes": 1.31,
-       "ratio": 11.55,
-       "conclusion": "cancelled"
-      },
-      {
-       "job": "Flat directories census :: Flat directories census (advisory)",
-       "duration_minutes": 13.68,
-       "pool_median_minutes": 0.57,
-       "ratio": 23.8,
-       "conclusion": "failure"
-      }
-     ]
-    },
-    "myia-po-2025-linux-docker-2": {
-     "host": "myia-po-2025-linux-docker",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 15.13,
-       "pool_median_minutes": 4.23,
-       "ratio": 3.57,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-ai-01-wsl-10": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 15.3,
-       "pool_median_minutes": 4.23,
-       "ratio": 3.61,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-4": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Catalog Drift Check :: Notebook catalog drift (read-only, advisory)",
-       "duration_minutes": 20.0,
-       "pool_median_minutes": 4.23,
-       "ratio": 4.72,
-       "conclusion": "cancelled"
-      }
-     ]
-    },
-    "myia-po-2026-wsl-1": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "pyodide-census-freshness :: Pyodide census freshness (read-only, advisory)",
-       "duration_minutes": 7.12,
-       "pool_median_minutes": 1.58,
-       "ratio": 4.52,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-1": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: ADK runtime contracts (18)",
-       "duration_minutes": 1.7,
-       "pool_median_minutes": 0.51,
-       "ratio": 3.34,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "GitHub Actions 1001179405": {
-     "host": null,
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: ADK runtime contracts (18)",
-       "duration_minutes": 1.72,
-       "pool_median_minutes": 0.51,
-       "ratio": 3.38,
-       "conclusion": "success"
-      }
-     ]
-    },
-    "myia-po-2027-linux-docker-2": {
-     "host": "myia-po-2027-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
-       "duration_minutes": 10.02,
-       "pool_median_minutes": 1.45,
-       "ratio": 6.91,
-       "conclusion": "failure"
       }
      ]
     }
    }
-  },
-  {
-   "ts": "2026-12-14T01:19:33.957729Z",
-   "runners": {}
   }
  ],
  "signaled": {
-  "myia-po-2026-wsl-2": 3,
-  "myia-po-2024-linux-docker-1": 2,
-  "myia-po-2025-linux-docker-1": 2
+  "myia-po-2026-wsl-2": 2
  }
 }
