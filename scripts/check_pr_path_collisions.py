@@ -281,9 +281,17 @@ EXCLUDED_EXACT_PATHS = frozenset({
     "COURSE_CATALOG.generated.json",
     "COURSE_CATALOG.generated.md",
 })
-EXCLUDED_PATH_RES = (
-    re.compile(r"^scripts/notebook_tools/twin_pairs\.d/[^/]+\.yaml$"),
-)
+# Twin registry pair-level fiches at ANY depth: flat `<pair>.yaml` (one
+# segment) or mirrored `<family>/<pair>.yaml` (#31742). The per-entry
+# journal stays SIGNAL at any depth: its file name always carries the
+# `NNNN-` zero-padded ordinal, so the journal test is on the file name,
+# not on the segment count.
+_TWIN_FICHE_RE = re.compile(r"^scripts/notebook_tools/twin_pairs\.d/(?:[^/]+/)*[^/]+\.yaml$")
+_TWIN_JOURNAL_RE = re.compile(r"/\d{4}-[^/]+\.yaml$")
+
+
+def _is_excluded_twin_fiche(path: str) -> bool:
+    return bool(_TWIN_FICHE_RE.match(path)) and not _TWIN_JOURNAL_RE.search(path)
 
 # Body keywords that cite an issue (title already carries bare ``#N`` by
 # convention ``fix(scope,#N): ...``; bodies need the keyword to avoid counting
@@ -298,7 +306,7 @@ def _is_signal_path(path: str) -> bool:
     """False for generated artifacts whose sharing carries no information."""
     if path in EXCLUDED_EXACT_PATHS:
         return False
-    return not any(rx.match(path) for rx in EXCLUDED_PATH_RES)
+    return not _is_excluded_twin_fiche(path)
 
 
 @dataclass(frozen=True)

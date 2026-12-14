@@ -68,15 +68,22 @@ def _entry_files() -> list[Path]:
 
     Echoue -- ne skippe pas -- si le registre est introuvable ou vide : c'est
     la regression #8586 elle-meme.
+
+    Disposition (#31742) : les fiches vivent en arborescence miroir
+    (`<famille>/<paire>/<slug>.yaml`) comme en plat. `discover_fiches` les
+    recense quelle que soit la profondeur (ecart des audits par leur nom, des
+    `_`-prefixes par leur nom) -- un glob plat ne verrait que le registre
+    pre-migration et rendrait la suite verte a tort.
     """
+    from twin_pairs_layout import discover_fiches
+
     if not REGISTRY_DIR.is_dir():
         pytest.fail(
             f"registre introuvable : {REGISTRY_DIR}. "
             "Si le registre a demenage, ce module doit suivre : un skip ici "
             "rendrait la suite verte sans rien garder (regression #8586)."
         )
-    files = [f for f in sorted(REGISTRY_DIR.glob("*.yaml"))
-             if not f.name.startswith("_")]
+    files = list(discover_fiches(REGISTRY_DIR))
     if not files:
         pytest.fail(f"registre vide : aucun fichier de paire dans {REGISTRY_DIR}")
     return files

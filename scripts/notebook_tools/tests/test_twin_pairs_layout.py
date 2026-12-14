@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import twin_parity_base  # noqa: E402
-from twin_pairs_layout import resolve_pair_paths  # noqa: E402
+from twin_pairs_layout import discover_fiches, resolve_pair_paths  # noqa: E402
 
 
 def test_resolves_flat_descriptor_and_audits_in_both_layouts(tmp_path: Path) -> None:
@@ -17,10 +17,12 @@ def test_resolves_flat_descriptor_and_audits_in_both_layouts(tmp_path: Path) -> 
     flat_descriptor = registry / "pair-one.yaml"
     flat_descriptor.parent.mkdir(parents=True)
     flat_descriptor.write_text("name: Pair One\n", encoding="utf-8")
-    flat_audit = registry / "pair-one" / "0001-flat.yaml"
+    flat_audit = registry / "pair-one" / "0001-2026-08-04-flat.yaml"
     flat_audit.parent.mkdir()
     flat_audit.write_text("date: flat\n", encoding="utf-8")
-    mirrored_audit = registry / "Search" / "Part1" / "pair-one" / "0002-mirror.yaml"
+    mirrored_audit = (
+        registry / "Search" / "Part1" / "pair-one" / "0002-2026-08-04-mirror.yaml"
+    )
     mirrored_audit.parent.mkdir(parents=True)
     mirrored_audit.write_text("date: mirror\n", encoding="utf-8")
 
@@ -72,3 +74,28 @@ def test_refuses_missing_family(tmp_path: Path) -> None:
 def test_refuses_family_path_traversal(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="family invalide"):
         resolve_pair_paths(tmp_path / "twin_pairs.d", "pair-one", "../outside")
+
+
+def test_nested_fiche_in_audit_dir_is_a_fiche_not_an_audit(
+    tmp_path: Path,
+) -> None:
+    """Collision de la disposition miroir (#31742) : un dossier d'audits peut
+    héberger des fiches imbriquées. Le discriminant est le NOM du fichier
+    (`NNNN-20YY-`), pas l'identité du dossier parent : `audit_files()` écarte
+    la fiche imbriquée, `discover_fiches()` la rend comme fiche."""
+    registry = tmp_path / "twin_pairs.d"
+    descriptor_a = registry / "GameTheory" / "pair-a.yaml"
+    descriptor_a.parent.mkdir(parents=True)
+    descriptor_a.write_text("name: Pair A\n", encoding="utf-8")
+    audit_dir = registry / "GameTheory" / "pair-a"
+    audit_dir.mkdir()
+    audit = audit_dir / "0001-2026-08-04-lane.yaml"
+    audit.write_text("date: audit\n", encoding="utf-8")
+    nested_fiche = audit_dir / "pair-b.yaml"
+    nested_fiche.write_text("name: Pair B\n", encoding="utf-8")
+
+    paths = resolve_pair_paths(registry, "pair-a", "GameTheory")
+    assert paths.audit_files() == (audit,)
+    fiches = discover_fiches(registry)
+    assert nested_fiche in fiches
+    assert audit not in fiches

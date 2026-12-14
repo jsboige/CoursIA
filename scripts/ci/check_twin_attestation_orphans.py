@@ -121,23 +121,68 @@ def repo_root(explicit: str | None) -> Path:
     return Path(proc.stdout.strip()).resolve()
 
 
+def _registry_paths_at(repo: Path, ref: str) -> set[str]:
+    """Chemins relatifs (sous le registre) de l'arbre `ref`, a plat."""
+    out = _git(repo, "ls-tree", "-r", "--name-only", ref, "--", REGISTRY_REL)
+    prefix = REGISTRY_REL.rstrip("/") + "/"
+    return {
+        l.strip()[len(prefix):] for l in out.splitlines()
+        if l.strip().startswith(prefix)
+    }
+
+
+def _fiche_path_at(repo: Path, ref: str, pair: str) -> str:
+    """Chemin du descripteur `<pair>.yaml` dans l'arbre `ref` (#31742).
+
+    Plat : `<reg>/<pair>.yaml` ; miroir : `<reg>/<famille>/<pair>.yaml`. Le
+    premier chemin trouve (tri deterministe) gagne ; les deux a la fois
+    signifieraient une ambiguite -> Incident.
+    """
+    rel_paths = _registry_paths_at(repo, ref)
+    matches = sorted(
+        sub for sub in rel_paths
+        if sub.split("/")[-1] == f"{pair}.yaml"
+        and not _is_attestation_path(rel_paths, sub)
+    )
+    if not matches:
+        raise Incident(f"descripteur de la paire {pair!r} introuvable a {ref}")
+    if len(matches) > 1:
+        raise Incident(
+            f"descripteur de la paire {pair!r} ambigu a {ref} : {matches}")
+    return f"{REGISTRY_REL}/{matches[0]}"
+
+
+def _is_attestation_path(rel_paths: set[str], sub: str) -> bool:
+    """Un `.yaml` est une attestation ssi son dossier est un dossier
+    d'attestation : un homonyme `<dossier>.yaml` existe dans l'arbre (#31742,
+    meme regle que `twin_pairs_layout.discover_fiches`). Plat :
+    `<paire>/<fichier>.yaml` ; miroir : `<famille>/<paire>/<fichier>.yaml`.
+    """
+    parts = sub.split("/")
+    if len(parts) < 2 or not parts[-1].endswith(".yaml"):
+        return False
+    return f"{'/'.join(parts[:-1])}.yaml" in rel_paths
+
+
 def changed_attestations(repo: Path, base: str, head: str) -> list[str]:
     """Chemins des attestations AJOUTEES ou MODIFIEES par `base...head`.
 
-    Seuls les fichiers a DEUX composants sous le registre (`<paire>/<fichier>.yaml`)
-    comptent : les `<paire>.yaml` a la racine du registre sont les fichiers
-    d'intention, pas des attestations.
+    Seuls les fichiers vivant dans un dossier d'attestation comptent : les
+    `<paire>.yaml` (racine en disposition plate, dossier famille en disposition
+    miroir, #31742) sont les fichiers d'intention, pas des attestations. La
+    classification se fait sur l'arbre de `head` : une attestation ajoutee par
+    la PR y vit deja.
     """
     out = _git(repo, "diff", "--name-only", "--diff-filter=AM",
                f"{base}...{head}", "--", REGISTRY_REL)
     prefix = REGISTRY_REL.rstrip("/") + "/"
+    rel_paths = _registry_paths_at(repo, head)
     paths = []
     for line in out.splitlines():
         line = line.strip()
         if not line.startswith(prefix):
             continue
-        rest = line[len(prefix):].split("/")
-        if len(rest) == 2 and rest[1].endswith(".yaml"):
+        if _is_attestation_path(rel_paths, line[len(prefix):]):
             paths.append(line)
     return sorted(paths)
 
@@ -154,14 +199,17 @@ def attestations_of_pair(repo: Path, ref: str, pair: str) -> list[str]:
     Le tri est celui du journal de parite (`sorted(glob("*.yaml"))`) : l'index
     zero-pade d'abord, le nom ensuite.
     """
-    out = _git(repo, "ls-tree", "-r", "--name-only", ref,
-               "--", f"{REGISTRY_REL}/{pair}")
-    prefix = f"{REGISTRY_REL}/{pair}/"
+    # Pathspec du registre ENTIER + filtre par dossier de paire : le dossier
+    # d'attestation peut vivre a plat (`<reg>/<paire>/`) ou dans l'arborescence
+    # miroir (`<reg>/<famille>/<paire>/`, #31742).
+    rel_paths = _registry_paths_at(repo, ref)
     names = []
-    for line in out.splitlines():
-        line = line.strip()
-        if line.startswith(prefix) and line.endswith(".yaml"):
-            names.append(line[len(prefix):])
+    for sub in rel_paths:
+        parts = sub.split("/")
+        if len(parts) < 2 or parts[-2] != pair:
+            continue
+        if _is_attestation_path(rel_paths, sub):
+            names.append(parts[-1])
     return sorted(names, key=lambda n: (_ordinal(n), n))
 
 
@@ -176,11 +224,12 @@ def read_attestation(repo: Path, ref: str, rel_path: str) -> dict:
 def pair_notebooks(repo: Path, ref: str, pair: str) -> dict:
     """Chemins des deux jumeaux declares par le registre de la paire.
 
-    Le registre (`<paire>.yaml` a la racine du registre) est une LISTE ; la
-    premiere entree porte les chemins. Si le registre est absent a la revision
-    examinee, on le lit a la base.
+    Le registre (`<paire>.yaml`) est une LISTE ; la premiere entree porte les
+    chemins. Sa position depend de la disposition (#31742) : racine du
+    registre en disposition plate, `<famille>/<paire>.yaml` en disposition
+    miroir -- le chemin est resolu sur l'arbre de la revision examinee.
     """
-    rel = f"{REGISTRY_REL}/{pair}.yaml"
+    rel = _fiche_path_at(repo, ref, pair)
     for candidat in (ref,):
         try:
             raw = _git_show(repo, candidat, rel)

@@ -37,6 +37,10 @@ _TOOLS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_TOOLS))
 
 import rename_notebooks as rn  # noqa: E402
+# Disposition miroir du registre (#31742) : les fiches vivent desormais dans
+# `twin_pairs.d/<famille>/<slug>.yaml` (et non plus en plat). Le corpus
+# d'historique se lit via l'organe de decouverte, pas un glob plat.
+from twin_pairs_layout import discover_fiches  # noqa: E402
 
 # Modules du pipeline de traduction (T1 extraction, T2 controle, T3
 # traduction) : import inertes au niveau module, ils servent de source pour
@@ -732,7 +736,7 @@ class TestDocumentationContextAvecExtension(unittest.TestCase):
         """
         registre = Path(__file__).resolve().parents[1] / "twin_pairs.d"
         lignes = []
-        for p in sorted(registre.glob("*.yaml")):
+        for p in sorted(discover_fiches(registre)):
             for ligne in p.read_text(encoding="utf-8").splitlines():
                 m = re.search(r"(\S+\.ipynb) devient (\S+\.ipynb)", ligne)
                 if m:

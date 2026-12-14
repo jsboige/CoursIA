@@ -104,11 +104,14 @@ def test_un_rangement_dans_un_sous_repertoire_est_vert():
 
 
 def test_les_politiques_exclues_ne_rougissent_jamais():
+    # twin_pairs.d n'est plus parmi les politiques exclues : la migration
+    # miroir (#31742) l'a passe en POLICY_STRUCTURE. Le cliquet escorte le
+    # deplacement (pas de retour au plat) ; un ajout direct y est desormais un
+    # finding, couvert par le test generique sur les repertoires structure.
     ajouts = [
         "scripts/tests/ajout.py",
         "scripts/notebook_tools/tests/ajout.py",
         ".github/workflows/ajout.yml",
-        "scripts/notebook_tools/twin_pairs.d/ajout.yaml",
     ]
     assert C.findings([], ajouts) == []
 

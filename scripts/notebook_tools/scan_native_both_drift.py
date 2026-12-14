@@ -37,7 +37,6 @@ verification avant bascule).
 """
 import argparse
 import csv
-import glob
 import json
 import os
 import re
@@ -101,11 +100,14 @@ SOLVER_FREE_PATTERN = re.compile(
 
 def load_entries():
     """Charge toutes les entrees du registre. Chaque yaml = liste de 1 dict."""
+    from pathlib import Path
+    from twin_pairs_layout import discover_fiches
+    # discover_fiches (#31742) : registre plat ou arborescence miroir, meme
+    # regle de decouverte (fiche = `*.yaml` hors dossier d'attestation).
     entries = []
-    for path in sorted(glob.glob(os.path.join(TWINDIR, '*.yaml'))):
+    for path in discover_fiches(Path(TWINDIR)):
+        path = str(path)
         base = os.path.basename(path)
-        if base.startswith('_'):
-            continue
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 d = yaml.safe_load(f)

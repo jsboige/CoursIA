@@ -89,6 +89,7 @@ from typing import Optional
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_twin_parity import audit_index  # noqa: E402
 from twin_open_claims import collisions_by_ordinal  # noqa: E402
+from twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 
 REGISTRY_REL = "scripts/notebook_tools/twin_pairs.d"
 WORKTREE_REF = "worktree"
@@ -112,23 +113,32 @@ def _git(repo: Path, *args: str) -> str:
 def registry_of_ref(ref: str, repo: Path, registry_rel: str = REGISTRY_REL) -> dict:
     """{paire: {index: [noms]}} tel que le voit `ref`, SANS checkout.
 
-    Seuls comptent les fichiers a DEUX composants sous le registre
-    (`<paire>/<nom>.yaml`) : les `<paire>.yaml` a la racine du registre sont
-    les fichiers d'intention legacy, et le garde CI les ignore (il itere les
-    repertoires). Les lire ici fabriquerait un verdict que le garde ne rend
-    pas.
+    Un audit est identifie par son NOM (ordinal-date `NNNN-20YY-`,
+    `AUDIT_NAME_RE`), en disposition plate (`<paire>/<audit>.yaml`) comme en
+    disposition miroir (`<famille>/<paire>/<audit>.yaml`). Les fiches
+    (`<paire>.yaml`, descripteurs de paire) sont ecartees par ce meme motif de
+    nom : les lire ici fabriquerait un verdict que le garde ne rend pas.
     """
     prefix = registry_rel.rstrip("/") + "/"
     out = _git(repo, "ls-tree", "-r", "--name-only", ref, "--", registry_rel)
+    rel_paths = {
+        l.strip()[len(prefix):] for l in out.splitlines()
+        if l.strip().startswith(prefix)
+    }
     reg: dict = defaultdict(lambda: defaultdict(list))
-    for line in out.splitlines():
-        line = line.strip()
-        if not line or not line.startswith(prefix):
+    for rest_path in sorted(rel_paths):
+        parts = rest_path.split("/")
+        if len(parts) < 2 or not parts[-1].endswith(".yaml"):
             continue
-        rest = line[len(prefix):].split("/")
-        if len(rest) != 2 or not rest[1].endswith(".yaml"):
+        # Un fichier d'audit porte un ordinal-date dans son NOM (`NNNN-20YY-`,
+        # motif `AUDIT_NAME_RE`) ; une fiche (descripteur de paire) jamais
+        # (#31742). En disposition miroir un dossier d'audits peut heberger des
+        # fiches imbriquees : le NOM est le discriminant. La paire est le
+        # repertoire parent de l'audit (`parts[-2]`), en disposition plate
+        # comme en disposition miroir.
+        if not AUDIT_NAME_RE.match(parts[-1]):
             continue
-        reg[rest[0]][audit_index(rest[1])].append(rest[1])
+        reg[parts[-2]][audit_index(parts[-1])].append(parts[-1])
     return {p: {k: sorted(v) for k, v in d.items()} for p, d in reg.items()}
 
 
@@ -138,9 +148,17 @@ def registry_of_worktree(repo: Path, registry_rel: str = REGISTRY_REL) -> dict:
     reg: dict = defaultdict(lambda: defaultdict(list))
     if not base.is_dir():
         return {}
-    for pair_dir in sorted(p for p in base.iterdir() if p.is_dir()):
-        for f in sorted(pair_dir.glob("*.yaml")):
-            reg[pair_dir.name][audit_index(f.name)].append(f.name)
+    # Meme regle que `registry_of_ref` : un fichier d'audit porte un
+    # ordinal-date dans son NOM (`NNNN-20YY-`, `AUDIT_NAME_RE`) ; une fiche
+    # jamais (#31742). En disposition miroir un dossier d'audits peut heberger
+    # des fiches imbriquees : le NOM est le discriminant. La paire est le
+    # repertoire parent de l'audit (`f.parent.name`).
+    for f in sorted(base.rglob("*.yaml")):
+        if not f.is_file() or f.name.startswith("_"):
+            continue
+        if not AUDIT_NAME_RE.match(f.name):
+            continue
+        reg[f.parent.name][audit_index(f.name)].append(f.name)
     return {p: {k: sorted(v) for k, v in d.items()} for p, d in reg.items()}
 
 

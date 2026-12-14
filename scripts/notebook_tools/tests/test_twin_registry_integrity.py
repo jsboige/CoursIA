@@ -38,6 +38,11 @@ from check_twin_parity import (
     update_pair, surgical_rebaseline, migrate_registry_files_per_audit,
     _audit_filename, _AUDIT_LANE_SLUG_MAX,
 )  # noqa: E402
+# Disposition miroir (#31742) : le registre est passe d'un repertoire plat
+# (`<paire>.yaml`, `<paire>/<audit>.yaml`) a une arborescence `<famille>/<paire>/`.
+# Le discriminant audit/fiche est le NOM du fichier (`AUDIT_NAME_RE`), pas la
+# profondeur ni l'identite du dossier parent.
+from twin_pairs_layout import discover_fiches, AUDIT_NAME_RE  # noqa: E402
 
 REGISTRY_DIR = Path(__file__).resolve().parents[1] / "twin_pairs.d"
 SCHEMA = REGISTRY_DIR / "_schema.yaml"
@@ -112,8 +117,11 @@ def _has_second_side(entry: dict) -> bool:
 
 
 def _pair_files() -> list[Path]:
-    """Tous les fichiers *.yaml non `_`-prefixes (un fichier = une paire)."""
-    return sorted(p for p in REGISTRY_DIR.glob("*.yaml") if not p.name.startswith("_"))
+    """Toutes les fiches de paire (un fichier = une paire), en disposition plate
+    (`<paire>.yaml`) comme en disposition miroir (`<famille>/<paire>/<paire>.yaml`).
+    `discover_fiches` ecarte les `_`-prefixes et les fichiers au nom d'audit
+    (`AUDIT_NAME_RE`) : le resultat est exactement les descripteurs de paire."""
+    return discover_fiches(REGISTRY_DIR)
 
 
 class _DupKeyLoader(yaml.SafeLoader):
@@ -343,19 +351,29 @@ def test_append_only_entries_well_formed():
 
 
 def test_one_file_per_pair_and_slug_roundtrip():
-    """Chaque paire a son propre fichier `<slug(name)>.yaml`, contenant exactement
-    cette paire (round-trip name -> slug -> fichier -> name)."""
+    """Chaque paire a sa fiche, et le nom de la paire est reversible via son slug
+    (round-trip name -> slug -> fichier). La fiche vit en disposition plate
+    (`<slug>.yaml`) ou miroir (`<famille>/<paire>/<slug>.yaml`) : le discriminant
+    est le nom du fichier, pas sa profondeur. La bijection fiche <-> entree est
+    verifiee dans les deux sens (comptage + ensemble de noms)."""
     files = _pair_files()
     assert len(files) == len(_entries()), (
-        f"{len(files)} fichiers pour {len(_entries())} entrees (un fichier par paire attendu)"
+        f"{len(files)} fiches pour {len(_entries())} entrees (une fiche par paire attendu)"
     )
-    seen_files = set()
-    for entry in _entries():
-        name = entry.get("name", "?")
-        expected = REGISTRY_DIR / f"{_slug(name)}.yaml"
-        assert expected.exists(), f"fichier attendu manquant pour {name!r} : {expected.name}"
-        seen_files.add(expected.name)
-    assert len(seen_files) == len(files), "doublon de fichiers de paires"
+    seen_names: set[str] = set()
+    for f in files:
+        data = yaml.safe_load(f.read_text(encoding="utf-8"))
+        entry = data[0] if isinstance(data, list) and data else data
+        name = entry.get("name", "?") if isinstance(entry, dict) else "?"
+        assert _slug(name) == f.stem, (
+            f"slug non reversible pour {name!r} : slug={_slug(name)!r} vs fichier={f.stem!r}"
+        )
+        seen_names.add(name)
+    assert len(seen_names) == len(files), "doublon de fiches de paires"
+    entry_names = {e.get("name", "?") for e in _entries()}
+    assert seen_names == entry_names, (
+        "les fiches et les entrees du registre ne correspondent pas (bijection rompagee)"
+    )
 
 
 def test_schema_file_present_and_excluded_from_pairs():
@@ -377,7 +395,13 @@ def test_audit_filenames_bounded_for_windows():
     prefixe fixe (repo + `twin_pairs.d/<pair-slug>/` + `<idx:04d>-<date>-`)
     consomme deja ~100 chars, d'ou la borne sur la part lane du nom."""
     max_name = 4 + 1 + 10 + 1 + _AUDIT_LANE_SLUG_MAX + len(".yaml")
-    for f in REGISTRY_DIR.glob("*/*.yaml"):
+    # Disposition miroir (#31742) : les audits vivent a `<paire>/<audit>.yaml` (plat)
+    # comme a `<famille>/<paire>/<audit>.yaml` (miroir, 3 niveaux). `glob("*/*.yaml")`
+    # ne verrait que le plat et lisrait des fiches du miroir ; on recense donc par
+    # rglob, filtres par le motif de nom d'audit.
+    for f in REGISTRY_DIR.rglob("*.yaml"):
+        if not AUDIT_NAME_RE.match(f.name):
+            continue
         assert len(f.name) <= max_name, (
             f"nom de fichier d'audit trop long ({len(f.name)} > {max_name}) : {f.name}"
         )
@@ -417,18 +441,28 @@ def test_audit_index_unique_and_no_identical_duplicates_per_pair():
 
     bad_index: list[str] = []
     bad_dup: list[str] = []
-    for pair_dir in sorted(p for p in REGISTRY_DIR.iterdir() if p.is_dir()):
+    # Disposition miroir (#31742) : `REGISTRY_DIR.iterdir()` rend des dossiers de
+    # FAMILLE (pas de paire), et un `glob` dedans lisrait des fiches dont le prefixe
+    # avant le premier `-` collide legitument (toutes les fiches d'une meme famille
+    # commencent par le meme mot). On recense donc les audits par rglob, filtres par
+    # le motif de nom d'audit, et on les groupe par repertoire de paire (`f.parent`).
+    by_pair: dict[str, list[Path]] = {}
+    for f in sorted(REGISTRY_DIR.rglob("*.yaml")):
+        if not f.is_file() or not AUDIT_NAME_RE.match(f.name):
+            continue
+        by_pair.setdefault(f.parent.name, []).append(f)
+    for pair_name in sorted(by_pair):
         seen_idx: dict[str, str] = {}
         seen_digest: dict[str, str] = {}
-        for f in sorted(pair_dir.glob("*.yaml")):
+        for f in by_pair[pair_name]:
             idx = f.name.split("-", 1)[0]
             prev = seen_idx.setdefault(idx, f.name)
             if prev != f.name:
-                bad_index.append(f"{pair_dir.name}: {prev} et {f.name}")
+                bad_index.append(f"{pair_name}: {prev} et {f.name}")
             digest = hashlib.sha256(f.read_bytes()).hexdigest()
             twin = seen_digest.setdefault(digest, f.name)
             if twin != f.name:
-                bad_dup.append(f"{pair_dir.name}: {twin} et {f.name}")
+                bad_dup.append(f"{pair_name}: {twin} et {f.name}")
     assert not bad_index, (
         f"prefixe NNNN duplique dans une paire (l'index est la cle de tri du "
         f"journal, #14911/#15345) : {bad_index}"

@@ -80,23 +80,39 @@ _BOUNDED_PAIRS = 8
 
 
 def _bounded_registry_copy(src: Path, dst: Path, max_pairs: int) -> None:
-    """Copie `_schema.yaml` + jusqu'a `max_pairs` paires (fichier d'intention
-    `<slug>.yaml` + sous-repertoire `<slug>/` de audits file-per-audit).
+    """Copie `_schema.yaml` + jusqu'a `max_pairs` paires (fiche `<slug>.yaml`
+    + son dossier d'audits file-per-audit).
 
-    Deterministe : premieres paires par tri alphabetique. La cible du test est
-    `all_pairs[0]` (le nom "Search-1 StateSpace" n'est plus dans le registre)
-    = premiere paire = toujours presente dans la borne.
+    Deterministe : premieres paires par tri du chemin relatif. La cible du test
+    est `all_pairs[0]` (le nom "Search-1 StateSpace" n'est plus dans le
+    registre) = premiere paire par chemin = toujours presente dans la borne.
+
+    Disposition (#31742) : les fiches vivent en arborescence miroir
+    (`<famille>/<paire>/<slug>.yaml`) comme en plat. `discover_fiches` les
+    recense quelle que soit la profondeur ; chaque fiche est copiee en
+    preservant son chemin relatif ainsi que son dossier d'audits adjacent
+    (`audit_dirs_for`), pour que `load_registry` et `--update --pair` sur la
+    copie voient la meme arborescence que le registre source.
     """
+    from twin_pairs_layout import discover_fiches, audit_dirs_for
+
     dst.mkdir(parents=True)
     schema = src / "_schema.yaml"
     if schema.is_file():
         shutil.copy2(schema, dst / "_schema.yaml")
-    pair_files = sorted(f for f in src.glob("*.yaml") if not f.name.startswith("_"))
-    for pf in pair_files[:max_pairs]:
-        shutil.copy2(pf, dst / pf.name)
-        audit_dir = src / pf.stem
-        if audit_dir.is_dir():
-            shutil.copytree(audit_dir, dst / pf.stem)
+    fiches = sorted(discover_fiches(src), key=lambda p: p.relative_to(src).as_posix())
+    for fiche in fiches[:max_pairs]:
+        target = dst / fiche.relative_to(src)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fiche, target)
+        for audit_dir in audit_dirs_for(src, fiche.stem):
+            if not audit_dir.is_dir():
+                continue
+            target_audit = dst / audit_dir.relative_to(src)
+            if target_audit.is_dir():
+                continue
+            target_audit.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(audit_dir, target_audit)
 
 
 @pytest.fixture

@@ -135,9 +135,13 @@ GRAPHQL_CHANGE_TYPE_TO_REST = {
 }
 
 # `scripts/notebook_tools/twin_pairs.d/<paire>/<NNNN>-<date>-<lane>.yaml`
+# (plat) ou `<famille>/<paire>/<NNNN>-<date>-<lane>.yaml` (miroir, #31742) :
+# le segment famille est optionnel, le groupe `pair` reste le nom du dossier
+# de paire dans les deux dispositions.
 _CLAIM_RE = re.compile(
-    r"^scripts/notebook_tools/twin_pairs\.d/(?P<pair>[^/]+)/"
-    r"(?P<index>\d{4})-[^/]*\.yaml$"
+    r"^scripts/notebook_tools/twin_pairs\.d/"
+    r"(?:(?:[^/]+)/)?"
+    r"(?P<pair>[^/]+)/(?P<index>\d{4})-[^/]*\.yaml$"
 )
 
 # Statuts qui REVENDIQUENT un ordinal : le fichier n'existait pas dans la base

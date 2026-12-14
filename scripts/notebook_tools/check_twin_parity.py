@@ -179,6 +179,7 @@ except ImportError:  # pragma: no cover
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from twin_open_claims import GhError as OpenClaimsError  # noqa: E402
 from twin_open_claims import collect_open_claims, repo_slug  # noqa: E402
+from twin_pairs_layout import AUDIT_NAME_RE  # noqa: E402
 
 # Tranche T7 (#26364) : la couche CLI et les corps de modes de `_main`
 # vivent dans des modules freres, charges par le meme sys.path que
@@ -385,8 +386,17 @@ def _slug(name: str) -> str:
 
 
 def _pair_file(registry_dir: Path, name: str) -> Path:
-    """Chemin du fichier d'une paire dans le registre file-per-entry."""
-    return registry_dir / f"{_slug(name)}.yaml"
+    """Chemin du fichier d'une paire dans le registre file-per-entry.
+
+    Disposition (#31742) : la table memorisee de `twin_pairs_layout` donne
+    l'emplacement reel du descripteur (plat ou arborescence miroir) ; une
+    paire sans descripteur (ecriture neuve) retombe sur la forme plate.
+    """
+    slug = _slug(name)
+    fiche = twin_parity_base.descriptor_map(registry_dir).get(slug)
+    if fiche is not None:
+        return fiche
+    return registry_dir / f"{slug}.yaml"
 
 
 def _audit_dir(registry_dir: Path, slug: str) -> Path:
@@ -395,7 +405,16 @@ def _audit_dir(registry_dir: Path, slug: str) -> Path:
     Nouvelle forme : `twin_pairs.d/<slug>/` contient UN fichier par audit
     (`<date>-<lane>.yaml`). Retourne le chemin, meme si le repertoire n'existe
     pas encore (la migration avance a la volee).
+
+    Disposition (#31742) : le dossier d'audits est ADJACENT au descripteur de
+    la paire -- `twin_pairs.d/<slug>/` en disposition plate,
+    `twin_pairs.d/<family>/<slug>/` en disposition miroir. La table memorisee
+    de `twin_pairs_layout` donne l'emplacement reel du descripteur ; une paire
+    sans descripteur (ecriture neuve) retombe sur la forme plate.
     """
+    fiche = twin_parity_base.descriptor_map(registry_dir).get(slug)
+    if fiche is not None:
+        return fiche.parent / slug
     return registry_dir / slug
 
 
@@ -446,12 +465,25 @@ def _load_audits_from_files(registry_dir: Path, slug: str) -> list[dict]:
     (audits[-1]) designe le MEME audit qu'en forme inline. Rerto-compat : si le
     repertoire n'existe pas, retourne [] (le `audits:`/`last_audit:` du fichier
     de paire est alors la source, comme avant).
+
+    Disposition (#31742) : les emplacements d'audits sont ceux du resolveur
+    (`audit_dirs_for`) -- l'adjacent au descripteur PLUS la forme plate, pour
+    lire une attestation ajoutee a plat pendant que le descripteur est deja en
+    disposition miroir (fenetre de transition de la migration).
     """
-    d = _audit_dir(registry_dir, slug)
-    if not d.is_dir():
-        return []
     audits: list[dict] = []
-    for f in sorted(d.glob("*.yaml")):
+    seen: set[Path] = set()
+    files: list[Path] = []
+    for d in twin_parity_base.audit_dirs_for(registry_dir, slug):
+        if not d.is_dir():
+            continue
+        for f in d.glob("*.yaml"):
+            if not AUDIT_NAME_RE.match(f.name):
+                continue
+            if f not in seen:
+                seen.add(f)
+                files.append(f)
+    for f in sorted(files, key=lambda p: (p.name, p.as_posix())):
         data = yaml.safe_load(f.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             audits.append(data)
@@ -785,22 +817,34 @@ def _load_registry_at_ref(repo_root: Path, git_ref: str, reg_path: Path,
     )
     entries: list = []
     if r_ls.returncode == 0 and r_ls.stdout.strip():
-        # Separe les fichiers de paire (profondeur 1 : `<reg_rel>/<slug>.yaml`)
-        # des fichiers d'audit (profondeur 2 : `<reg_rel>/<slug>/<date>-<lane>.yaml`,
-        # nouvelle forme #14911). La liste `git ls-tree -r` aplatit les deux ;
-        # sans cette separation, un fichier d'audit serait lu comme une "paire".
+        # Separe les fichiers de paire des fichiers d'audit (forme #14911),
+        # quelle que soit la profondeur : plat `<reg>/<slug>.yaml` +
+        # `<reg>/<slug>/<audit>.yaml`, ou miroir `<reg>/<fam>/<slug>.yaml` +
+        # `<reg>/<fam>/<slug>/<audit>.yaml` (#31742). La liste `git ls-tree -r`
+        # aplatit les deux ; sans cette separation, un fichier d'audit serait
+        # lu comme une "paire". La regle est celle du disque (`discover_fiches`)
+        # appliquee a l'arbre de la ref : un `.yaml` est un audit ssi son NOM
+        # porte l'ordinal-date `NNNN-20YY-` (`AUDIT_NAME_RE`), pas le seul fait
+        # de vivre a cote d'un descripteur homonyme -- en disposition miroir un
+        # dossier d'audits peut heberger des fiches imbriquees.
         pair_lines: list[tuple[str, str]] = []   # (slug, ligne git)
         audit_lines: dict[str, list[str]] = {}   # slug -> [lignes git]
         prefix = f"{reg_rel}/"
         for line in r_ls.stdout.splitlines():
             sub = line[len(prefix):] if line.startswith(prefix) else line
             parts = sub.split("/")
-            if len(parts) == 1:
-                fname = parts[0]
-                if fname.endswith(".yaml") and not fname.startswith("_"):
-                    pair_lines.append((fname[:-5], line))
-            elif len(parts) == 2 and parts[1].endswith(".yaml"):
-                audit_lines.setdefault(parts[0], []).append(line)
+            if not parts[-1].endswith(".yaml") or parts[-1].startswith("_"):
+                continue
+            if len(parts) >= 2 and AUDIT_NAME_RE.match(parts[-1]):
+                # fichier d'audit : `<...>/<slug>/NNNN-20YY-*.yaml`. Un audit vit
+                # toujours dans un dossier de paire (len >= 2) ; un `.yaml` de
+                # profondeur 1 est une fiche, jamais un audit.
+                audit_lines.setdefault(parts[-2], []).append(line)
+            else:
+                # fiche de paire : plat `<reg>/<slug>.yaml` (len 1) comme miroir
+                # `<reg>/<fam>/<slug>.yaml` (len >= 2) ; le nom ne porte pas
+                # l'ordinal-date `NNNN-20YY-`.
+                pair_lines.append((parts[-1][:-5], line))
         # Filtre AVANT lecture (#21972) : avec un selecteur, ne `git show` que
         # les fichiers de paire des noms demandes (+ leurs audits), pas les 2374
         # fichiers du registre. Le slug d'un fichier de paire EST `_slug(name)`
@@ -912,10 +956,11 @@ def load_registry(path: Path) -> list:
     """Charge le registre. `path` = un répertoire file-per-entry (`twin_pairs.d/`)
     ou un fichier YAML mono-liste (override `--registry`, ou ancien format).
 
-    En mode répertoire (#8542 Option C), chaque `*.yaml` ne commençant pas par
-    `_` est un fichier d'UNE paire (un dict, ou une liste d'un dict — tranches
-    verbatim de l'ancien mono-fichier). Les fichiers `_`-préfixés (`_schema.yaml`)
-    sont de la documentation, ignorée.
+    En mode répertoire (#8542 Option C), chaque fiche `*.yaml` (découverte via
+    `discover_fiches`, #31742 : plat ou arborescence miroir) est un fichier
+    d'UNE paire (un dict, ou une liste d'un dict — tranches verbatim de l'ancien
+    mono-fichier). Les fichiers `_`-préfixés (`_schema.yaml`) sont de la
+    documentation, ignorée.
     """
     if path is None or not path.exists():
         raise SystemExit(f"Erreur : registre introuvable : {path}")
@@ -923,9 +968,7 @@ def load_registry(path: Path) -> list:
         raise SystemExit("Erreur : PyYAML requis (pip install pyyaml).")
     if path.is_dir():
         entries: list = []
-        for f in sorted(path.glob("*.yaml")):
-            if f.name.startswith("_"):
-                continue
+        for f in twin_parity_base.discover_fiches(path):
             data = yaml.safe_load(f.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 # Nouvelle forme file-per-audit (#14911) : si un sous-repertoire
@@ -1751,9 +1794,14 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
     except ValueError:
         return set()
     try:
+        # Pathspec du registre ENTIER, filtre par repertoire de pair ensuite :
+        # le dossier d'audit peut vivre a plat (`<reg>/<slug>/`) ou dans
+        # l'arborescence miroir (`<reg>/<famille>/<slug>/`, #31742) -- le
+        # pathspec fige sur l'ancien plat rendrait un ensemble vide apres
+        # migration, et un plancher vide re-emettrait des index deja pris.
         r = _run_git(
             ["git", "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", git_ref, "--",
-             f"{reg_rel}/{slug}/"],
+             f"{reg_rel}/"],
             cwd=str(repo_root),
         )
     except GitTimeoutError:
@@ -1764,7 +1812,13 @@ def _audit_indexes_at_ref(repo_root: Path, git_ref: str, registry_dir: Path,
         return set()
     out: set[int] = set()
     for line in (r.stdout or "").splitlines():
-        idx = audit_index(line.rsplit("/", 1)[-1])
+        parts = line.split("/")
+        # Fichier d'audit = dernier segment ; il doit vivre dans un dossier
+        # porte le nom de la paire (`<slug>/NNNN-*.yaml`, quel que soit le
+        # niveau de l'arborescence).
+        if len(parts) < 2 or parts[-2] != slug:
+            continue
+        idx = audit_index(parts[-1])
         if idx.isdigit():
             out.add(int(idx))
     return out
@@ -1879,9 +1933,7 @@ def migrate_registry_files_per_audit(registry_dir: Path,
         raise SystemExit("PyYAML requis pour --migrate-audits.")
     migrated = 0
     audits_moved = 0
-    for f in sorted(registry_dir.glob("*.yaml")):
-        if f.name.startswith("_"):
-            continue
+    for f in twin_parity_base.discover_fiches(registry_dir):
         raw = f.read_text(encoding="utf-8")
         data = yaml.safe_load(raw)
         # Les fichiers de paire sont soit un dict, soit une liste d'un dict

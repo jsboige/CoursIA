@@ -192,8 +192,9 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     "docs/reference/quant-prose-census.md",
     # Attestation de parite historique (#25461) : l'entree known_differences
     # documente le renvoi tel qu'il s'appelait alors -- elle reste telle
-    # quelle (le renvoi pointe le README du dossier, pas le carnet).
-    "scripts/notebook_tools/twin_pairs.d/search-02b-networkx.yaml",
+    # quelle (le renvoi pointe le README du dossier, pas le carnet). Le
+    # chemin suit la fiche dans l'arborescence miroir (#31742).
+    "scripts/notebook_tools/twin_pairs.d/Search/Part1-Foundations/search-02b-networkx.yaml",
     # #31009 : les DEUX fichiers de test de cette vague citent l'ancien nom
     # comme ENTREE du test -- `canonical_target("Audio-02-8-...ipynb")` doit
     # rester l'ancien nom, sinon le test verifie la cible au lieu de la
@@ -223,6 +224,12 @@ FIXTURES_DECLARED: tuple[str, ...] = (
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
+
+# Nom d'un fichier d'attestation du registre twin (#14911) : ordinal (1 a 4
+# chiffres) suivi d'une date ISO (`0037-2026-12-05-...`, `01-2026-11-20-...`).
+# Mesure du 14/12/2026 : les 7251 fichiers d'audit du registre portent cette
+# forme ; c'est le critere d'historique de `_is_history` (#31742).
+_AUDIT_NAME_RE = re.compile(r"^\d{1,4}-20\d{2}-")
 
 # Forme d'ACCRETION : `Prefix-NN-NN-Titre` (DEUX niveaux numeriques). Elle
 # est lue AVANT `STEM_RE` : sinon le premier niveau est pris pour l'ordinal de
@@ -479,11 +486,18 @@ def _is_history(rel: str) -> bool:
         n = len(mparts)
         if any(parts[i:i + n] == mparts for i in range(len(parts) - n)):
             return True
-    # twin_pairs.d : le PREMIER niveau (paires) se reecrit, l'historique date
-    # des sous-dossiers ne se reecrit pas.
+    # twin_pairs.d : les fiches se reecritent, l'historique date des
+    # attestations ne se reecrit pas. Dispositions (#31742) : plat
+    # `<slug>.yaml` / `<slug>/<fichier>.yaml` ; miroir
+    # `<fam>/<slug>.yaml` / `<fam>/<slug>/<fichier>.yaml`. Le nom d'un
+    # fichier d'audit porte toujours un ordinal suivi d'une date ISO
+    # (`NNNN-2026-...` ou `NN-2026-...`, mesure du 14/12 sur les 7251
+    # fichiers) : c'est LE critere, pas le nombre de segments -- une fiche
+    # dont le slug commence par un digit existe (`3-4d-fourier-...`), et
+    # l'ancien critere de profondeur la classerait a tort en historique.
     if "twin_pairs.d" in parts:
-        i = parts.index("twin_pairs.d")
-        if len(parts) > i + 2:
+        tail = parts[parts.index("twin_pairs.d") + 1:]
+        if tail and _AUDIT_NAME_RE.match(tail[-1]):
             return True
     return False
 
