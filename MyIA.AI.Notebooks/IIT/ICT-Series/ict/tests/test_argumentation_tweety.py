@@ -219,3 +219,20 @@ def test_mutant_all_out_is_caught_by_labelling_parity():
         f"decompte undec={with_undec}, attendu 147 (banc 212 cas, seed 42)"
     )
     assert caught == with_undec, "un cas a undec a echappe a la jambe labelling"
+
+
+def test_event_trajectory_states_match_tweety_induced_afs():
+    """Chaque retrait/réintroduction conserve la parité sur le sous-AF actif."""
+    from ict import argumentation as arg
+
+    af = arg.DungAF([0, 1, 2], [(0, 1), (1, 0), (1, 2)])
+    events = [
+        ("add", 0), ("add", 1), ("add", 2),
+        ("retract", 1), ("add", 1), ("retract", 0), ("add", 0),
+    ]
+    trajectory = arg.belief_trajectory_events(af, events, include_empty=True)
+    for labeling in trajectory[1:]:
+        active_af = af.induced(labeling.keys())
+        native = bridge.native_grounded(active_af)
+        expected = bridge.labelling_from_extension(active_af, native)
+        assert labeling == expected

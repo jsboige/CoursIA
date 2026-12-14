@@ -262,6 +262,64 @@ def belief_trajectory(
     return traj
 
 
+def belief_trajectory_events(
+    af: DungAF,
+    events: Sequence[Tuple[str, int]],
+    include_empty: bool = False,
+) -> List[Dict[int, str]]:
+    """Compute grounded belief states under explicit add/retract events.
+
+    Unlike :func:`belief_trajectory`, this API permits the active argument set
+    to shrink as well as grow. Each event is ``("add", argument)`` or
+    ``("retract", argument)``; the labeling is recomputed on the induced AF
+    after every event. Rejected duplicate additions, absent retractions, and
+    arguments outside ``af`` raise ``ValueError`` so malformed histories are
+    not silently interpreted as no-ops.
+
+    ``include_empty=True`` prepends the initial empty labeling. An argument may
+    be re-added after retraction, which models a new commitment episode without
+    changing the original monotone ``belief_trajectory`` contract.
+    """
+    active: Set[int] = set()
+    trajectory: List[Dict[int, str]] = []
+    if include_empty:
+        trajectory.append({})
+
+    valid_arguments = set(af.arguments)
+    for event_index, event in enumerate(events):
+        if len(event) != 2:
+            raise ValueError(
+                f"belief_trajectory_events: event {event_index} must be (operation, argument)"
+            )
+        operation, raw_argument = event
+        argument = int(raw_argument)
+        if argument not in valid_arguments:
+            raise ValueError(
+                f"belief_trajectory_events: argument {argument} hors AF"
+            )
+        if operation == "add":
+            if argument in active:
+                raise ValueError(
+                    f"belief_trajectory_events: argument {argument} deja actif"
+                )
+            active.add(argument)
+        elif operation == "retract":
+            if argument not in active:
+                raise ValueError(
+                    f"belief_trajectory_events: argument {argument} absent, retrait impossible"
+                )
+            active.remove(argument)
+        else:
+            raise ValueError(
+                f"belief_trajectory_events: operation inconnue {operation!r} "
+                "(add|retract)"
+            )
+
+        sub = af.induced([a for a in af.arguments if a in active])
+        trajectory.append(grounded_labeling(sub))
+    return trajectory
+
+
 def belief_summary(labeling: Dict[int, str]) -> Tuple[int, int, int]:
     """Resume compact d'un etat de croyance : ``(n_in, n_out, n_undec)``.
 

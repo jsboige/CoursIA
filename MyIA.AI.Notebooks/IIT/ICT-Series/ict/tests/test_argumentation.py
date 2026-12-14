@@ -529,3 +529,33 @@ def test_temoin_refuse_fusion_et_transition_modifiee():
     altered[qi[0], qi[0]] = 1.0
     with pytest.raises(AssertionError):
         _assert_tpm_alignee(p, altered, si, qi)
+
+
+def test_belief_trajectory_events_retracts_and_readds_arguments():
+    """Explicit retraction can undo a prior grounded commitment."""
+    af = arg.DungAF([0, 1], [(0, 1)])
+    trajectory = arg.belief_trajectory_events(
+        af,
+        [("add", 0), ("add", 1), ("retract", 0), ("add", 0)],
+        include_empty=True,
+    )
+
+    assert trajectory == [
+        {},
+        {0: "in"},
+        {0: "in", 1: "out"},
+        {1: "in"},
+        {0: "in", 1: "out"},
+    ]
+
+
+def test_belief_trajectory_events_rejects_invalid_histories():
+    af = arg.DungAF([0, 1], [(0, 1)])
+    for events in (
+        [("retract", 0)],
+        [("add", 0), ("add", 0)],
+        [("add", 2)],
+        [("revise", 0)],
+    ):
+        with pytest.raises(ValueError):
+            arg.belief_trajectory_events(af, events)
