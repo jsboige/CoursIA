@@ -249,6 +249,21 @@ def test_une_pr_externe_est_hors_perimetre():
                          "headRepositoryOwner": {"login": "etudiant-epita"}}) is False
 
 
+def test_une_pr_d_app_de_lane_est_de_la_flotte():
+    """36 PRs ouvertes sont portees par une App de lane : elles sont de la flotte.
+
+    Les trois formes que rend GitHub selon la surface sont acceptees ; un
+    login etranger qui partage un debut de chaine ne l'est pas.
+    """
+    assert cp.is_fleet({"author": {"login": "app/coursia-lane-po-2028"}}) is True
+    assert cp.is_fleet({"author": {"login": "coursia-lane-po-2027"}}) is True
+    assert cp.is_fleet({"author": {"login": "coursia-lane-po-2026[bot]"}}) is True
+    assert cp.is_fleet({"author": {"login": "coursia-laneur-du-destinataire"}}) is False
+    assert cp.is_fleet({"author": {"login": "LBD-014"}}) is False
+    assert cp.is_fleet({"author": {"login": "Jnor7"}}) is False
+    assert cp.is_fleet({"author": {"login": "DanyAiBot"}}) is False
+
+
 def test_la_reference_de_l_issue_servie_est_lue():
     assert cp._SERVED_RE.search("Closes #23174").group(1) == "23174"
     assert cp._SERVED_RE.search("See #19253 (livraison partielle)").group(1) == "19253"

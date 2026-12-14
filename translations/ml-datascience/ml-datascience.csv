@@ -29087,20 +29087,20 @@ embedding réellement entraîné. La chaîne de la famille 2.9 est complète :
 irréductible de `C7`, dont [2.9d](2.9d-Features-Circulaires-Helice-Nombres.ipynb)
 mesure la version apprise), `InfoBits.lean` et `Repons.lean` (contenu informationnel
 `b = log2(n! / |Aut G|)`, la quantité conservée de la théorie effective).",,,,,,,,0f3129d32a5e5e7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,c2fe3779,markdown,fr,dc775334228c24ab,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,c2fe3779,markdown,fr,d56482486ecb5b55,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
 
 **Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version C#](3.0-Theorie-Information-CSharp.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
 
 Le notebook [2.3](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) vous a montré que la régression logistique est ajustée par le **maximum de vraisemblance**. Ce notebook ouvre la boîte de ce qu'on optimise vraiment : la **cross-entropy**. C'est la première pierre de la série 03 — avant d'écrire la rétropropagation (3.1) et les optimiseurs (3.2), il faut savoir *ce que* la loss mesure.
 
-Toute la théorie de l'information tient en trois quantités. On les construit ici **from scratch**, on les **vérifie** numériquement sur un vrai texte français, puis on les relie aux losses que le reste de la série consomme : le `LogSoftmax` d'une tête de classification, le penalty KL du DPO ([PT_03](../../../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb)) et le ratio KL de la régularisation PPO/GRPO ([PT_04](../../../GenAI/PostTraining/PT_04_grpo.ipynb)).
+Toute la théorie de l'information tient en trois quantités. On les construit ici **from scratch**, on les **vérifie** numériquement sur un vrai texte français, puis on les relie aux losses que le reste de la série consomme : le `LogSoftmax` d'une tête de classification, le penalty KL du DPO ([PT-03](../../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb)) et le ratio KL de la régularisation PPO/GRPO ([PT-04](../../../GenAI/PostTraining/PT-04-grpo-Python.ipynb)).
 
 **Objectifs** : calculer H, CE et KL, comparer deux objectifs de classification et mesurer l’effet de la température.
 
 **Durée conseillée** : 45 minutes.
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, matplotlib, scikit-learn · **CPU** : oui (~1 min) · **Prérequis** : 2.3 (régression logistique), 2.8 (bornes), un peu de probabilités
-",,,,,,,,dc775334228c24ab,,,,,,,,,,,,,,,
+",,,,,,,,d56482486ecb5b55,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,ee319a08,markdown,fr,a79acf4ff161a1d1,"***
 
 ## 1. L'entropie : la surprise moyenne d'une source
@@ -29485,17 +29485,17 @@ assert np.allclose(softmax_temperature([-1e308, 1e308], 1e308), [0.1192029220221
 print(""Logits et température extrêmes : OK"")
 ",,,,,,,,6b4defb451c1df14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,ccb40df5,markdown,fr,2b93331b0a1844c6,"**Lecture.** Sur le même texte utilisé pour entraîner le bigramme, la perte vaut 4,009 bits par transition ; le gain apparié face à l'unigramme sur ces mêmes 1 306 positions vaut 0,522 bit. Ce résultat en entraînement ne mesure pas la généralisation. Pour le contexte espace, H vaut 3,2406, 5,2835 et 5,7206 bits à T=0,3, 1 et 2 ; KL(ref || ref@T) vaut 1,7047, 0 et 0,1424 bit. T=1 est un minimum, sans être nécessairement unique : une référence uniforme est inchangée à toute température.",,,,,,,,2b93331b0a1844c6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,081edebd,markdown,fr,14a47b827869843b,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,081edebd,markdown,fr,42154601f1f4b00a,"***
 
 ## 5. Les ponts : les mêmes quantités dans DPO et GRPO
 
-Les deux grandeurs manipulées ici — la **cross-entropy** et la **divergence de KL** — sont les briques des losses de toute la série. Deux exemples précis, dans [PT_03](../../../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) (DPO) et [PT_04](../../../GenAI/PostTraining/PT_04_grpo.ipynb) :
+Les deux grandeurs manipulées ici — la **cross-entropy** et la **divergence de KL** — sont les briques des losses de toute la série. Deux exemples précis, dans [PT-03](../../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) (DPO) et [PT-04](../../../GenAI/PostTraining/PT-04-grpo-Python.ipynb) :
 
-- **DPO (PT_03)** : la récompense implicite est $\beta \cdot \log \frac{\pi_\theta}{\pi_{ref}}$, et la loss est un `-log sigmoid` du **différentiel de log-rapports** entre la réponse choisie et la réponse rejetée. C'est un **log-ratio de probabilités** ($\log \pi_\theta - \log \pi_{ref}$) — la même différence de log-probas que notre $\log_2 \frac{p}{q}$, à la base près. Le paramètre $\beta = 0.1$ (PT_03) est le **coefficient de régularisation KL**.
-- **GRPO/PPO (PT_04)** : la loss est un `clipped surrogate` $\min(r_i \hat{A}_i, \mathrm{clip}(r_i, 1-\varepsilon, 1+\varepsilon) \hat{A}_i)$ **plus un penalty KL** $\beta \cdot D_{KL}(\pi_\theta \| \pi_{ref})$. Le `ratio` $r_i = \pi_\theta / \pi_{old}$ est un rapport de probabilités, et le penalty KL est **exactement** notre $D_{KL}$ de la section 2. Le $\beta = 0.04$ (PT_04, défaut DeepSeek) règle la force de ce rappel vers la référence.
+- **DPO (PT-03)** : la récompense implicite est $\beta \cdot \log \frac{\pi_\theta}{\pi_{ref}}$, et la loss est un `-log sigmoid` du **différentiel de log-rapports** entre la réponse choisie et la réponse rejetée. C'est un **log-ratio de probabilités** ($\log \pi_\theta - \log \pi_{ref}$) — la même différence de log-probas que notre $\log_2 \frac{p}{q}$, à la base près. Le paramètre $\beta = 0.1$ (PT-03) est le **coefficient de régularisation KL**.
+- **GRPO/PPO (PT-04)** : la loss est un `clipped surrogate` $\min(r_i \hat{A}_i, \mathrm{clip}(r_i, 1-\varepsilon, 1+\varepsilon) \hat{A}_i)$ **plus un penalty KL** $\beta \cdot D_{KL}(\pi_\theta \| \pi_{ref})$. Le `ratio` $r_i = \pi_\theta / \pi_{old}$ est un rapport de probabilités, et le penalty KL est **exactement** notre $D_{KL}$ de la section 2. Le $\beta = 0.04$ (PT-04, défaut DeepSeek) règle la force de ce rappel vers la référence.
 
 Un coefficient de rappel faible peut permettre à la politique de s'éloigner de sa référence, sans impliquer à lui seul une panne numérique ou un logarithme de zéro. En entraînement, cette KL théorique est souvent estimée sur des échantillons ; le calcul suivant en donne la somme exacte sur quatre tokens, sans reproduire un entraînement GRPO réel.
-",,,,,,,,14a47b827869843b,,,,,,,,,,,,,,,
+",,,,,,,,42154601f1f4b00a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information.ipynb,ab16bbd9,code,fr,ce716ed63600fb74,"# Les memes primitives dans le loss DPO et le penalty KL de GRPO.
 import numpy as np
 
@@ -88080,16 +88080,16 @@ Sans lui, « 8 résidus = 0 » pourrait être trivial (un embedding constant don
 
 Il liste les **axiomes** sur lesquels reposent `prop1_zeroLoss` et `prop2_injectiveDecoder` : `[propext, Classical.choice, Quot.sound]`. C'est un **jeu contrôlé et nommé** — pas de `sorry` caché. Le point est que les théorèmes sont **applicables** (on les *instancie* dans des `example` concrets), pas seulement *affichables* : la théorie effective est **prouvée** dans le lake, et le carnet montre qu'on s'en sert.
 </details>",,,,,,,,d60766c0d95b56da,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,782a8370,markdown,fr,12a205811d9d55db,"# 2.9g — La géométrie de la vérité : une direction dans l'espace latent ?
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,782a8370,markdown,fr,34c6de0c7c789c8a,"# 2.9g — La géométrie de la vérité : une direction dans l'espace latent ?
 **Navigation** : [<< 2.9d — Features circulaires et hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [Index](../README.md) · [2.9h — Le théorème de R02 à l'épreuve >>](2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb)
 
-**Parcours de lecture.** Après la géométrie SAE mono-modèle de [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb), [PT-15c — Crosscoder et distillation](../../../GenAI/PostTraining/PT_15c_crosscoder_distillation.ipynb) étudie les features partagées et propres au modèle distillé. Ici, la question complémentaire est de savoir si la factualité forme une direction mesurable dans l’espace latent.
+**Parcours de lecture.** Après la géométrie SAE mono-modèle de [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb), [PT-15c — Crosscoder et distillation](../../../GenAI/PostTraining/PT-15c-crosscoder_distillation-Python.ipynb) étudie les features partagées et propres au modèle distillé. Ici, la question complémentaire est de savoir si la factualité forme une direction mesurable dans l’espace latent.
 
 **Source principale.** **Marks & Tegmark, « The Geometry of Truth »** (COLM 2024, [arXiv:2310.06824](https://arxiv.org/abs/2310.06824)). Le sujet dialogue aussi avec les travaux sur les crosscoders (R05) et avec R11 §2.2.2, qui définit la malhonnêteté comme la **connaissance du vrai tout en affirmant le faux**.
 
 **La question.** Un LLM « croit-il » ce qu'il dit ? Peut-on lire la vérité d'un énoncé *dans ses activations*, sans lire sa sortie ? La piste : une **direction linéaire** — le residual stream contiendrait, quelque part, un axe vrai/faux. Le papier l'établit à l'échelle LLaMA-2 (7B/13B/70B) par une chaîne à trois jambes : localiser (patching), mesurer (PCA + sondes), **trancher (interventions causales)**. Nous répliquons la chaîne complète à échelle mini — paire Qwen 1.5B (base Math vs distillée R1) + un regard 7B — avec les datasets officiels du papier.
 
-**Avertissement d'échelle (honnête, G.2).** Le papier montre que la structure linéaire **émerge avec l'échelle** : à 7B les PC captent la surface (« eighty »), à 13B les axes s'opposent, à 70B ils s'alignent. À 1.5B, attendez-vous à un signal **partiel** — ce notebook documente ce que font nos modèles, pas ce que fait un 70B.",,,,,,,,12a205811d9d55db,,,,,,,,,,,,,,,
+**Avertissement d'échelle (honnête, G.2).** Le papier montre que la structure linéaire **émerge avec l'échelle** : à 7B les PC captent la surface (« eighty »), à 13B les axes s'opposent, à 70B ils s'alignent. À 1.5B, attendez-vous à un signal **partiel** — ce notebook documente ce que font nos modèles, pas ce que fait un 70B.",,,,,,,,34c6de0c7c789c8a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,674194b7,markdown,fr,5b16c4463763e87a,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,5b16c4463763e87a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb,3e0d9c49,markdown,fr,30150dae38dba5da,"## Le débat que ce papier tranche (en surface)
 
@@ -88575,15 +88575,15 @@ Le patching (jambe 1) est **corrélationnel** : montrer *où* le verdict est enc
 
 On compare la **direction de vérité** extraite chez le modèle de base (`cities`) avec celle du modèle **distillé** : un cosinus. **1** = direction identique (copie), **0** = perdue. **0,54–0,76** selon la couche = **ni l'un ni l'autre** : la distillation **conserve partiellement** la direction de vérité, plus en couches médianes que partout. C'est le prolongement propre du carnet au-delà du papier : la structure latente de la vérité **se transmet en partie** à la distillation, ce qui borne ce qu'un distillat « hérite » de la géométrie de son modèle source.
 </details>",,,,,,,,b82418890b3bbc12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb,7977b805,markdown,fr,b03a1619bee8101d,"# 2.9h — Le théorème de R02 à l'épreuve : checkpoints, parallélogrammes et SAE
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb,7977b805,markdown,fr,52f5e70f796398e3,"# 2.9h — Le théorème de R02 à l'épreuve : checkpoints, parallélogrammes et SAE
 
 **Navigation** : [<< 2.9g — La géométrie de la vérité](2.9g-Geometrie-de-la-Verite.ipynb) · [Index](../README.md) · [ICT-23 — Persona & catastrophe >>](../../../IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb)
 
 **Où ce carnet se place.** Prolongement numérique de [2.9f — Théorie effective du grokking en Lean](2.9f-Grokking-Theorie-Effective-Lean.ipynb), compagnon du module `EffectiveTheory` du lake `learning_theory_lean`. Le 2.9f *instancie* le théorème (`prop1_zeroLoss` monté en `example`, `#print axioms` lu). Ici on retourne la question : sur **un** réseau entraîné à l'arithmétique modulaire, suivi **de la mémorisation au grokking**, les hypothèses du théorème tiennent-elles, et la structure que la théorie prédit (parallélogrammes approchés, fréquences de Fourier) apparaît-elle ?
 
-**Trois références, trois objets.** L'introduction de la série 2.9 cite en boucle complète trois références qui portent sur trois objets distincts : les phases de grokking (2.9c), la théorie effective formalisée dans `Grokking.lean` (2.9f) et les SAE (géométrie des features, [PT-15b](../../../GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb)). Ce carnet essaie le lien des trois sur le **même** réseau entraîné : les hypothèses du théorème, check par check ; la structure de parallélogrammes qu'il prédit ; et un SAE entraîné (méthode PT-15b) sur les activations du réseau — les features récupèrent-elles la structure de Fourier prédite ?
+**Trois références, trois objets.** L'introduction de la série 2.9 cite en boucle complète trois références qui portent sur trois objets distincts : les phases de grokking (2.9c), la théorie effective formalisée dans `Grokking.lean` (2.9f) et les SAE (géométrie des features, [PT-15b](../../../GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb)). Ce carnet essaie le lien des trois sur le **même** réseau entraîné : les hypothèses du théorème, check par check ; la structure de parallélogrammes qu'il prédit ; et un SAE entraîné (méthode PT-15b) sur les activations du réseau — les features récupèrent-elles la structure de Fourier prédite ?
 
-**Sources.** Liu, Michaud & Tegmark, *Towards Understanding Grokking — An Effective Theory of Representation Learning* (R02, [arXiv:2205.10343](https://arxiv.org/abs/2205.10343)) ; Nanda, Chan, Lieberum, Smith & Steinhardt, *Progress Measures for Grokking via Mechanistic Interpretation* (ICLR 2023, [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)) pour la structure de Fourier.",,,,,,,,b03a1619bee8101d,,,,,,,,,,,,,,,
+**Sources.** Liu, Michaud & Tegmark, *Towards Understanding Grokking — An Effective Theory of Representation Learning* (R02, [arXiv:2205.10343](https://arxiv.org/abs/2205.10343)) ; Nanda, Chan, Lieberum, Smith & Steinhardt, *Progress Measures for Grokking via Mechanistic Interpretation* (ICLR 2023, [arXiv:2301.05217](https://arxiv.org/abs/2301.05217)) pour la structure de Fourier.",,,,,,,,52f5e70f796398e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb,0879916b,markdown,fr,476b3b0ebb8fed98,"## Objectifs
 
 Sur **un** montage canonique (addition modulaire `(a+b) mod 97`, recette du 2.9c, seed 0, CPU), une série de checkpoints de la mémorisation au grokking, puis pour chacun :
@@ -89082,7 +89082,7 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Ch
 # assert correlation_frequence(_sig, 3, P) > 0.99
 # assert correlation_frequence(_sig, 5, P) < 0.2
 print(""Exercice 3 a completer : correlation_frequence()"")",,,,,,,,6c19bcab2a8136c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb,6b85a1ef,markdown,fr,18e490063e5523b7,"## Conclusion et suite
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb,6b85a1ef,markdown,fr,e5784bc1661f5df1,"## Conclusion et suite
 Le théorème de R02 (`prop1_zeroLoss`, instancié en Lean dans le
 [2.9f](2.9f-Grokking-Theorie-Effective-Lean.ipynb)) **s'applique aux réseaux de
 la forme `Dec(E a + E b)` à décodeur injectif** ; le réseau de ce carnet est
@@ -89107,21 +89107,21 @@ reste plat et la lentille sparse constante, ou si l'une des deux bascule.
 ## Références
 - Liu, Michaud & Tegmark, *Towards Understanding Grokking — An Effective Theory of Representation Learning* (2022), [arXiv:2205.10343](https://arxiv.org/abs/2205.10343) — le R02 de la série ; formalisé dans `learning_theory_lean/EffectiveTheory/Grokking.lean` (`prop1_zeroLoss`, `prop2_injectiveDecoder`).
 - Nanda, Chan, Lieberum, Smith & Steinhardt, *Progress Measures for Grokking via Mechanistic Interpretation* (ICLR 2023), [arXiv:2301.05217](https://arxiv.org/abs/2301.05217) — la structure de Fourier des réseaux d'addition modulaire.
-- Dans la série : [2.9 — Grokking & généralisation](2.9-Grokking-Generalisation.ipynb) · [2.9c — Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d — Features circulaires & hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9f — Théorie effective en Lean](2.9f-Grokking-Theorie-Effective-Lean.ipynb) · [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT_15b_geometrie_features_sae.ipynb) (méthode : `ict.sae_dictionary.TopKSae`).",,,,,,,,18e490063e5523b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,3077a2a23c142f14,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
+- Dans la série : [2.9 — Grokking & généralisation](2.9-Grokking-Generalisation.ipynb) · [2.9c — Diagrammes de phases](2.9c-Grokking-Diagrammes-Phases.ipynb) · [2.9d — Features circulaires & hélice](2.9d-Features-Circulaires-Helice-Nombres.ipynb) · [2.9f — Théorie effective en Lean](2.9f-Grokking-Theorie-Effective-Lean.ipynb) · [PT-15b — Géométrie des features SAE](../../../GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb) (méthode : `ict.sae_dictionary.TopKSae`).",,,,,,,,e5784bc1661f5df1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,c2fe3779,markdown,fr,dd9385ec5ad82d81,"# 3.0 — Théorie de l'information : entropie, KL, cross-entropy
 
 **Navigation** : [<< 2.3-Régression linéaire et logistique](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) · [2.8-Théorie-PAC](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) · [2.9-Grokking](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb) · [Feuille de route de la série](README.md) · [Version Python](3.0-Theorie-Information.ipynb) · [3.1 — La rétropropagation >>](3.1-Retropropagation.ipynb)
 
 Le notebook [2.3](../02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) vous a montré que la régression logistique est ajustée par le **maximum de vraisemblance**. Ce notebook ouvre la boîte de ce qu'on optimise vraiment : la **cross-entropy**. C'est la première pierre de la série 03 — avant d'écrire la rétropropagation (3.1) et les optimiseurs (3.2), il faut savoir *ce que* la loss mesure.
 
-Toute la théorie de l'information tient en trois quantités. On les construit ici **from scratch**, on les **vérifie** numériquement sur un vrai texte français, puis on les relie aux losses que le reste de la série consomme : le `LogSoftmax` d'une tête de classification, le penalty KL du DPO ([PT_03](../../../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb)) et le ratio KL de la régularisation PPO/GRPO ([PT_04](../../../GenAI/PostTraining/PT_04_grpo.ipynb)).
+Toute la théorie de l'information tient en trois quantités. On les construit ici **from scratch**, on les **vérifie** numériquement sur un vrai texte français, puis on les relie aux losses que le reste de la série consomme : le `LogSoftmax` d'une tête de classification, le penalty KL du DPO ([PT-03](../../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb)) et le ratio KL de la régularisation PPO/GRPO ([PT-04](../../../GenAI/PostTraining/PT-04-grpo-Python.ipynb)).
 
 **Objectifs** : calculer H, CE et KL, comparer deux objectifs de classification et mesurer l’effet de la température.
 
 **Durée conseillée** : 45 minutes.
 
 **Kernel** : .NET C# · **Bibliothèques** : Python.NET et scikit-learn pour les données, BCL pour les calculs · **CPU** : oui (~1 min) · **Prérequis** : 2.3 (régression logistique), 2.8 (bornes), un peu de probabilités
-",,,,,,,,3077a2a23c142f14,,,,,,,,,,,,,,,
+",,,,,,,,dd9385ec5ad82d81,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,ee319a08,markdown,fr,a79acf4ff161a1d1,"***
 
 ## 1. L'entropie : la surprise moyenne d'une source
@@ -89751,17 +89751,17 @@ bool VerifierTemperature(Func<double[], double, double?> f)
 
 Console.WriteLine(VerifierTemperature(KlTemperature) ? ""Exercice 3 validé"" : ""Exercice 3 à compléter"");
 ",,,,,,,,505d9235132134f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,081edebd,markdown,fr,14a47b827869843b,"***
+MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,081edebd,markdown,fr,42154601f1f4b00a,"***
 
 ## 5. Les ponts : les mêmes quantités dans DPO et GRPO
 
-Les deux grandeurs manipulées ici — la **cross-entropy** et la **divergence de KL** — sont les briques des losses de toute la série. Deux exemples précis, dans [PT_03](../../../GenAI/PostTraining/PT_03_dpo_direct_preference.ipynb) (DPO) et [PT_04](../../../GenAI/PostTraining/PT_04_grpo.ipynb) :
+Les deux grandeurs manipulées ici — la **cross-entropy** et la **divergence de KL** — sont les briques des losses de toute la série. Deux exemples précis, dans [PT-03](../../../GenAI/PostTraining/PT-03-dpo_direct_preference-Python.ipynb) (DPO) et [PT-04](../../../GenAI/PostTraining/PT-04-grpo-Python.ipynb) :
 
-- **DPO (PT_03)** : la récompense implicite est $\beta \cdot \log \frac{\pi_\theta}{\pi_{ref}}$, et la loss est un `-log sigmoid` du **différentiel de log-rapports** entre la réponse choisie et la réponse rejetée. C'est un **log-ratio de probabilités** ($\log \pi_\theta - \log \pi_{ref}$) — la même différence de log-probas que notre $\log_2 \frac{p}{q}$, à la base près. Le paramètre $\beta = 0.1$ (PT_03) est le **coefficient de régularisation KL**.
-- **GRPO/PPO (PT_04)** : la loss est un `clipped surrogate` $\min(r_i \hat{A}_i, \mathrm{clip}(r_i, 1-\varepsilon, 1+\varepsilon) \hat{A}_i)$ **plus un penalty KL** $\beta \cdot D_{KL}(\pi_\theta \| \pi_{ref})$. Le `ratio` $r_i = \pi_\theta / \pi_{old}$ est un rapport de probabilités, et le penalty KL est **exactement** notre $D_{KL}$ de la section 2. Le $\beta = 0.04$ (PT_04, défaut DeepSeek) règle la force de ce rappel vers la référence.
+- **DPO (PT-03)** : la récompense implicite est $\beta \cdot \log \frac{\pi_\theta}{\pi_{ref}}$, et la loss est un `-log sigmoid` du **différentiel de log-rapports** entre la réponse choisie et la réponse rejetée. C'est un **log-ratio de probabilités** ($\log \pi_\theta - \log \pi_{ref}$) — la même différence de log-probas que notre $\log_2 \frac{p}{q}$, à la base près. Le paramètre $\beta = 0.1$ (PT-03) est le **coefficient de régularisation KL**.
+- **GRPO/PPO (PT-04)** : la loss est un `clipped surrogate` $\min(r_i \hat{A}_i, \mathrm{clip}(r_i, 1-\varepsilon, 1+\varepsilon) \hat{A}_i)$ **plus un penalty KL** $\beta \cdot D_{KL}(\pi_\theta \| \pi_{ref})$. Le `ratio` $r_i = \pi_\theta / \pi_{old}$ est un rapport de probabilités, et le penalty KL est **exactement** notre $D_{KL}$ de la section 2. Le $\beta = 0.04$ (PT-04, défaut DeepSeek) règle la force de ce rappel vers la référence.
 
 Un coefficient de rappel faible peut permettre à la politique de s'éloigner de sa référence, sans impliquer à lui seul une panne numérique ou un logarithme de zéro. En entraînement, cette KL théorique est souvent estimée sur des échantillons ; le calcul suivant en donne la somme exacte sur quatre tokens, sans reproduire un entraînement GRPO réel.
-",,,,,,,,14a47b827869843b,,,,,,,,,,,,,,,
+",,,,,,,,42154601f1f4b00a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0-Theorie-Information-CSharp.ipynb,ab16bbd9,code,fr,46e9187c172972ac,"double[] Softmax(double[] z)
 {
     double m = z.Max();
