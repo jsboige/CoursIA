@@ -51,3 +51,8 @@ guards:
     iterates_paths: true
     iterate_paths: ["**.ipynb"]
     absorbed: false
+    # #32037 P3 (revue NanoClaw) : un detecteur qui ne peut pas prouver qu'il
+    # tire est indiscernable d'un detecteur debranche (#11685). Le self-test
+    # de l'organe (cas synthetiques, sans lire le depot) est cable ici, comme
+    # la jambe soeur d'ordinal.
+    pre_argv: ["python", "scripts/notebook_tools/h1_hygiene_scan.py", "--self-test"]

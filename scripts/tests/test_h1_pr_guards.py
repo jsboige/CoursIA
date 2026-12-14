@@ -217,12 +217,24 @@ def test_la_jambe_hygiene_se_tait_sur_un_titre_propre(tmp_path):
 def test_le_pre_controle_de_l_ordinal_est_un_self_test_reel():
     """Le pre-argv prouve que l'organe tire : un detecteur qui ne peut pas
     prouver qu'il tire est indiscernable d'un detecteur debranche (#11685).
-
-    La jambe hygiene n'a pas de self-test dans son organe : son pre-argv est
-    volontairement vide, et ce test ne la couvre pas.
     """
     guard = _guard(ORDINAL_GUARD)
     assert guard.pre_argv, ORDINAL_GUARD
+    proc = subprocess.run([sys.executable, *guard.pre_argv[1:]],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", check=False)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "self-test" in proc.stdout
+
+
+def test_le_pre_controle_de_l_hygiene_est_un_self_test_reel():
+    """P3 de la revue NanoClaw sur #32101 : la jambe hygiene avait un pre-argv
+    vide — au runtime, sur des carnets propres, l'organe rend une sortie
+    identique a celle d'un organe casse ou d'un chemin mal substitue. Le
+    remede est un `--self-test` dans l'organe, cable ici comme la jambe soeur.
+    """
+    guard = _guard(HYGIENE_GUARD)
+    assert guard.pre_argv, HYGIENE_GUARD
     proc = subprocess.run([sys.executable, *guard.pre_argv[1:]],
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", check=False)

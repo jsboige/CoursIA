@@ -3580,7 +3580,11 @@
    "iterate_paths": [
     "**.ipynb"
    ],
-   "pre_argv": [],
+   "pre_argv": [
+    "python",
+    "scripts/notebook_tools/h1_hygiene_scan.py",
+    "--self-test"
+   ],
    "commenters": []
   }
  ],
