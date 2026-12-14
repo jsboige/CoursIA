@@ -243,9 +243,9 @@ class GenAIValidator:
         self.log("Vérification exemples sectoriels...", "INFO")
         
         required_examples = [
-            "examples/science-diagrams.ipynb",
-            "examples/history-geography.ipynb",
-            "examples/literature-visual.ipynb",
+            "Image/examples/Image-science-diagrams-Python.ipynb",
+            "Image/examples/Image-history-geography-Python.ipynb",
+            "Image/examples/Image-literature-visual-Python.ipynb",
             "examples/mathematics-physics.ipynb"
         ]
         

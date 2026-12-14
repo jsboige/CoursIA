@@ -495,18 +495,18 @@ response = client.chat.completions.create(
 
 **Exemples Sectoriels Créés** :
 
-#### 1. [`science-diagrams.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/science-diagrams.ipynb) ✅
+#### 1. [`Image-science-diagrams-Python.ipynb`](../MyIA.AI.Notebooks/GenAI/Image/examples/Image-science-diagrams-Python.ipynb) ✅
 - Biologie : Cellules, photosynthèse, anatomie
 - Chimie : Molécules, réactions, tableaux périodiques
 - Physique : Forces, circuits, ondes
 
-#### 2. [`history-geography.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/history-geography.ipynb) ✅
+#### 2. [`Image-history-geography-Python.ipynb`](../MyIA.AI.Notebooks/GenAI/Image/examples/Image-history-geography-Python.ipynb) ✅
 - Reconstitutions événements historiques
 - Cartes annotées
 - Portraits personnages
 - Évolution paysages
 
-#### 3. [`literature-visual.ipynb`](../MyIA.AI.Notebooks/GenAI/examples/literature-visual.ipynb) ✅
+#### 3. [`Image-literature-visual-Python.ipynb`](../MyIA.AI.Notebooks/GenAI/Image/examples/Image-literature-visual-Python.ipynb) ✅
 - Illustrations scènes littéraires
 - Portraits personnages
 - Ambiances atmosphériques
