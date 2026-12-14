@@ -37,10 +37,15 @@ guards:
     # titres H1. Cette jambe est BORNEE aux carnets changes (un appel par
     # carnet) et reste advisory par construction -- l'organe rend toujours 0
     # (#11840) : son signal vit dans la sortie publiee, pas dans un code de
-    # retour. Le balayage nocturne du stock reste en place.
+    # retour. Le balayage nocturne du stock reste en place. Garde NATIF : cette
+    # jambe PR est une emission neuve de la voie rapide, elle n'absorbe pas le
+    # balayage nocturne (schedule-only, nom de job distinct) -- elle est donc
+    # exemptee du controle d'identite byte-a-byte des gardes absorbes (#12396),
+    # qui n'exige l'alignement nom-du-garde == nom-de-job que pour un garde
+    # absorbe depuis un workflow pull_request.
     name: "H1 hygiene scan (changed notebooks, advisory)"
     argv: ["python", "scripts/notebook_tools/h1_hygiene_scan.py", "--json", "{changed_paths}"]
-    source: "h1-hygiene-advisory.yml"
+    source: "native"
     paths: ["**.ipynb", "scripts/notebook_tools/h1_hygiene_scan.py", "scripts/notebook_tools/tests/test_h1_hygiene_scan.py"]
     blocking: false
     iterates_paths: true

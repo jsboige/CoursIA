@@ -3561,7 +3561,7 @@
     "--json",
     "{changed_paths}"
    ],
-   "source": "h1-hygiene-advisory.yml",
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "**.ipynb",
     "scripts/notebook_tools/h1_hygiene_scan.py",
