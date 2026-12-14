@@ -22,8 +22,16 @@
 #     cellule a son propre module, mesure du 2026-12-14) ; le message du carnet
 #     Rust est un texte propre a la cible.
 # Les temps ne sont JAMAIS compares : la cellule 19 du carnet Rust imprime sa
-# duree interne (1,45 s mesuree) et papermill horodate chaque cellule ; l'ecart
+# duree interne (1,47 s mesuree) et papermill horodate chaque cellule ; l'ecart
 # avec le Python (20,33 s sur la cellule 19) est declare dans le corps de PR.
+#
+# Les cellules d'exercice (10, 15, 30) sont comparees sur la ligne de valeur de
+# leur stub (`None` des deux cotes) : le texte complet n'est pas comparable
+# ligne a ligne, evcxr separant les sorties de chaque `println!` par une ligne
+# vide que le flux unique de Python ne porte pas.
+# Sont hors registre la cellule 0 (parametres Papermill cote Python, simple
+# commentaire cote Rust) et la cellule 3 (imports numpy contre aucun crate) :
+# ecarts declares dans twin_pairs.d/known_differences.
 - name: Complexity-03l Unique Games Theoreme sur F2
   family: Complexity
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb
@@ -119,4 +127,43 @@
       rust:
         cell: 27
         pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+  - id: c10_stub
+    description: 'Cellule 10 (exercice 1) : la valeur du stub est None des deux cotes'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 10
+        pattern: (?m)^[^\n]*valeur moyenne[^\n]*:\s*(\w+)\s*$
+        transform: text
+      rust:
+        cell: 10
+        pattern: (?m)^[^\n]*valeur moyenne[^\n]*:\s*(\w+)\s*$
+        transform: text
+  - id: c15_stub
+    description: 'Cellule 15 (exercice 2) : etiquetages optimaux du stub a None des deux cotes'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 15
+        pattern: (?m)^[^\n]*etiquetages optimaux\s*=\s*(\w+)\s*$
+        transform: text
+      rust:
+        cell: 15
+        pattern: (?m)^[^\n]*etiquetages optimaux\s*=\s*(\w+)\s*$
+        transform: text
+  - id: c30_stub
+    description: 'Cellule 30 (exercice 3) : rho du stub vaut None des deux cotes'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 30
+        pattern: (?m)^rho\([^\n]*\)\s*=\s*(\w+)\s*$
+        transform: text
+      rust:
+        cell: 30
+        pattern: (?m)^rho\([^\n]*\)\s*=\s*(\w+)\s*$
         transform: text
