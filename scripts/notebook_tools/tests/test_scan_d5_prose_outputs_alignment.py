@@ -1535,9 +1535,12 @@ class TestNotebookCrossReferenceFilter:
         assert mod._is_notebook_cross_reference(2.8, text) is False
 
     def test_helper_long_link_text_leading_index(self):
-        # Cas reel 2.9-Grokking : le lien a un texte long « [<< MLC-08-Theorie-PAC-Python] »
-        # ou l'indice 2.8 est en tete. L'indice dans le texte ET dans l'URL.
-        text = "Retour sur la theorie du [<< MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb)."
+        # Cas reel 2.9-Grokking : le lien a un texte long « [<< 2.8-Théorie-PAC] »
+        # ou l'indice 2.8 est en tete. L'indice reste dans le TEXTE du lien,
+        # tandis que l'URL porte le nom canonique MLC-08-… (#27170) : la
+        # substitution mecanique du nom de fichier ne doit pas vider le texte
+        # de l'indice, sinon le temoin n'a plus de token a reconnaitre.
+        text = "Retour sur la theorie du [<< 2.8-Théorie-PAC](MLC-08-Theorie-PAC-Python.ipynb)."
         assert mod._is_notebook_cross_reference(2.8, text) is True
 
     def test_integration_navigation_cell_suppressed(self, tmp_path):
@@ -1551,7 +1554,7 @@ class TestNotebookCrossReferenceFilter:
         nb = tmp_path / "nav.ipynb"
         _make_notebook([
             _markdown_cell("# 2.9 Grokking\n"
-                           "**Navigation** : [<< MLC-08-Theorie-PAC-Python](MLC-08-Theorie-PAC-Python.ipynb) "
+                           "**Navigation** : [<< 2.8-Théorie-PAC](MLC-08-Theorie-PAC-Python.ipynb) "
                            "| [>> 3.1-Suite](3.1-Suite.ipynb)"),
             _code_cell("print(0.5)", [{"text": "0.5\n"}]),
         ], nb)
