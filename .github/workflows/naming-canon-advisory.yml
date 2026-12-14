@@ -1,0 +1,61 @@
+# Le job porte « advisory » dans son nom : scripts/pr_gate.py l'exclut
+# explicitement des checks bloquants, tout en laissant son verdict visible.
+name: Naming canon advisory
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: naming-canon-advisory-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  naming-canon-advisory:
+    name: "Naming canon advisory (#31801, non-blocking)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout sparse et blobless du pull ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git config http.https://github.com/.extraheader \
+            "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git fetch --no-tags --depth=1 --filter=blob:none origin \
+            "refs/pull/${PR_NUMBER}/head"
+          git checkout --detach --no-checkout FETCH_HEAD
+          git sparse-checkout init --cone
+          git sparse-checkout set scripts/notebook_tools
+          git checkout --detach FETCH_HEAD
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Test du cliquet
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/notebook_tools/tests/test_naming_canon_ratchet.py -q
+
+      - name: Recuperer le commit de base de la PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"
+
+      - name: Comparer le canon strict a la base de la PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          python scripts/notebook_tools/check_naming_canon_ratchet.py
+          --base "$BASE_SHA" --head "$(git rev-parse HEAD)"
