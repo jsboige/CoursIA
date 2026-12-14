@@ -33,9 +33,10 @@ jobs:
           git config remote.origin.partialclonefilter blob:none
           git fetch --no-tags --depth=1 --filter=blob:none origin \
             "refs/pull/${PR_NUMBER}/head"
-          git checkout --detach --no-checkout FETCH_HEAD
-          git sparse-checkout init --cone
-          git sparse-checkout set scripts/notebook_tools
+          git config core.sparseCheckout true
+          git config core.sparseCheckoutCone true
+          printf '/*\n!/*/\n/scripts/\n!/scripts/*/\n/scripts/notebook_tools/\n' \
+            > .git/info/sparse-checkout
           git checkout --detach FETCH_HEAD
 
       - uses: actions/setup-python@v5
