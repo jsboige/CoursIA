@@ -10,9 +10,12 @@ Pure functions on tmp_path notebooks -- no I/O on the real repo.
 """
 
 import json
+import subprocess
 import sys
 from io import StringIO
 from pathlib import Path
+
+import pytest
 
 _tools_dir = str(Path(__file__).resolve().parent.parent)
 if _tools_dir not in sys.path:
@@ -285,3 +288,109 @@ class TestPathCollection:
         f = tmp_path / "README.md"
         f.write_text("not a notebook")
         assert cpe._collect_paths([str(f)], from_stdin=False) == []
+
+
+# ---------------------------------------------------------------------------
+# #32039 -- Ratchet base-vs-PR: only NEW findings are attributed to the PR
+# ---------------------------------------------------------------------------
+
+def _git_repo_with_base(tmp_path, monkeypatch, base_cells: list[dict]) -> None:
+    """Init a git repo in ``tmp_path`` and commit the base version of the
+    notebook ``Course-Lesson.ipynb``. The working tree is left free for the
+    head version (uncommitted), so ``base_ref="HEAD"`` reads the base blob
+    while ``count_exercises_in_notebook`` reads the working file."""
+    monkeypatch.chdir(tmp_path)
+    for args in (["init", "-q"], ["config", "user.email", "test@example.com"],
+                 ["config", "user.name", "Test"], ["config", "core.autocrlf", "false"]):
+        subprocess.run(["git", *args], check=True, capture_output=True)
+    _write_nb(Path("Course-Lesson.ipynb"), base_cells)
+    subprocess.run(["git", "add", "Course-Lesson.ipynb"], check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-qm", "base"], check=True, capture_output=True)
+
+
+class TestRatchetLeg:
+    def test_new_finding_is_reported(self, tmp_path, monkeypatch):
+        """Base at 3 exercises, head at 1: the drop is NEW -> reported."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(3))
+        _write_nb(Path("Course-Lesson.ipynb"), _exercises(1))
+        result = cpe.check_notebooks(
+            [Path("Course-Lesson.ipynb")], base_ref="HEAD", ratchet=True
+        )
+        assert result.ratchet_active
+        assert len(result.sub_threshold) == 1
+        assert len(result.ratchet_inherited) == 0
+
+    def test_inherited_stock_is_not_attributed(self, tmp_path, monkeypatch):
+        """Base already at 1 exercise (below threshold), head unchanged:
+        inherited stock -> not reported, kept in ratchet_inherited."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(1))
+        result = cpe.check_notebooks(
+            [Path("Course-Lesson.ipynb")], base_ref="HEAD", ratchet=True
+        )
+        assert result.ratchet_active
+        assert len(result.sub_threshold) == 0
+        assert len(result.ratchet_inherited) == 1
+
+    def test_new_notebook_finding_is_reported(self, tmp_path, monkeypatch):
+        """A notebook absent from the base has no inherited stock: every
+        finding is new (base blob unreadable -> reported)."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(3))
+        subprocess.run(["git", "rm", "-q", "Course-Lesson.ipynb"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "remove"], check=True,
+                       capture_output=True)
+        _write_nb(Path("Course-Lesson.ipynb"), _exercises(1))
+        result = cpe.check_notebooks(
+            [Path("Course-Lesson.ipynb")], base_ref="HEAD", ratchet=True
+        )
+        assert len(result.sub_threshold) == 1
+        assert len(result.ratchet_inherited) == 0
+
+    def test_parse_errors_are_never_filtered(self, tmp_path, monkeypatch):
+        """An unverified (unparseable) head notebook stays reported even with
+        the ratchet active -- a ratchet never excuses an unread notebook."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(1))
+        Path("Course-Lesson.ipynb").write_text("broken {", encoding="utf-8")
+        result = cpe.check_notebooks(
+            [Path("Course-Lesson.ipynb")], base_ref="HEAD", ratchet=True
+        )
+        assert len(result.parse_errors) == 1
+        assert len(result.sub_threshold) == 0
+
+    def test_without_ratchet_inherited_still_reported(self, tmp_path, monkeypatch):
+        """Backward compatibility: without --ratchet the inherited finding is
+        reported exactly as before (the default leg is unchanged)."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(1))
+        result = cpe.check_notebooks(
+            [Path("Course-Lesson.ipynb")], base_ref="HEAD", ratchet=False
+        )
+        assert not result.ratchet_active
+        assert len(result.sub_threshold) == 1
+
+    def test_ratchet_requires_base(self, tmp_path, capsys):
+        """--ratchet without --base is a usage error (exit 2), never a silent
+        full report."""
+        nb = _write_nb(tmp_path / "Course-Lesson.ipynb", _exercises(1))
+        with pytest.raises(SystemExit) as exc_info:
+            cpe.main(["--ratchet", "--paths", str(nb)])
+        assert exc_info.value.code == 2
+
+    def test_payload_ratchet_block(self, tmp_path, monkeypatch, capsys):
+        """The JSON payload carries the ratchet block, visible even when the
+        new count is 0 (inherited-only run)."""
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(1))
+        rc = cpe.main(["--base", "HEAD", "--ratchet", "--json",
+                       "--paths", "Course-Lesson.ipynb"])
+        assert rc == 0
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["ratchet"]["active"] is True
+        assert payload["ratchet"]["new"] == 0
+        assert payload["ratchet"]["inherited"] == 1
+
+    def test_text_output_has_ratchet_line(self, tmp_path, monkeypatch, capsys):
+        _git_repo_with_base(tmp_path, monkeypatch, _exercises(3))
+        _write_nb(Path("Course-Lesson.ipynb"), _exercises(1))
+        cpe.main(["--base", "HEAD", "--ratchet", "--paths", "Course-Lesson.ipynb"])
+        out = capsys.readouterr().out
+        assert "Ratchet (base)" in out
+        assert "1 new" in out

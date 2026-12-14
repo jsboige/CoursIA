@@ -69,3 +69,22 @@ guards:
     delta_argv: ["python", "scripts/notebook_tools/exercise_leak_delta.py", "{base_json}", "{head_json}"]
     swap_paths: ["MyIA.AI.Notebooks"]
     absorbed: true
+  # Forme 4 : ratchet base-vs-PR advisory (#32039, T5 de #31426). La convention
+  # ">= 3 exercices" (#2161/#8814) est deja portee par l'organe
+  # check_pr_exercises.py (advisory, exit 0 toujours) ; ce garde ne fait que
+  # la cabler dans la voie rapide avec le ratchet : seuls les findings NOUVEAU
+  # vs la base sont attribues a la PR, le stock herite est conserve dans le
+  # payload (ratchet.inherited) sans porter le label. Advisory : conclusion
+  # neutre par construction, jamais rouge.
+  -
+    name: "Exercises ratchet advisory (base vs PR, #32039)"
+    argv: ["python", "scripts/notebook_tools/check_pr_exercises.py", "--base", "{base_ref}", "--ratchet", "--json", "--paths", "{changed_paths}"]
+    source: "native"
+    paths: ["scripts/notebook_tools/check_pr_exercises.py", "scripts/notebook_tools/count_exercises.py", "scripts/notebook_tools/check_credited_examples.py", "scripts/notebook_tools/tests/test_check_pr_exercises.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: false
+    iterates_paths: true
+    iterate_paths: ["MyIA.AI.Notebooks/**/*.ipynb"]
+    pre_argv: ["python", "-m", "pytest", "scripts/notebook_tools/tests/test_check_pr_exercises.py", "-q"]
