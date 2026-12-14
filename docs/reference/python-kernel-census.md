@@ -35,7 +35,7 @@ Python est hors canon**.
 Mesure au 2026-12-13 : **50 carnets n'apparaissent pas** dans le compte A — 49 à `kernelspec`
 nommé, plus 1 à `kernelspec` **absent** (`GenAI/Image/02-Advanced/02-6-Few-Step-Generative-Models-IMM-TVM.ipynb`,
 3.10.22). Parmi eux, **49 sont hors canon par leur version runtime déclarée** ; le 50ᵉ
-(`GenAI/PostTraining/PT_13_dapo_drgrpo_corrections.ipynb`, kernel `coursia-ml-training`) n'a
+(`GenAI/PostTraining/PT-13-dapo_drgrpo_corrections-Python.ipynb`, kernel `coursia-ml-training`) n'a
 **pas** de version déclarée : il est **inconnu**, pas « hors canon » (§ 1.2).
 
 | Kernel nommé | Carnets | Versions |
@@ -61,7 +61,7 @@ A n'est pas comparé au prédicat B.** C'est l'objet de la décision D6, tranch�
 ### 1.2 Deux carnets sans version déclarée
 
 `Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb` (`kernelspec: python3`) et
-`PT_13_dapo_drgrpo_corrections.ipynb` (`kernelspec: coursia-ml-training`) n'ont **pas** de
+`PT-13-dapo_drgrpo_corrections-Python.ipynb` (`kernelspec: coursia-ml-training`) n'ont **pas** de
 `language_info.version`. Ils ne sont pas « hors canon » : ils sont **inconnus** — leur version n'a
 pas été enregistrée. Le premier a pourtant bien été exécuté (métadonnées `papermill` du
 2026-12-06) : chacune de ses cellules de code porte un `execution_count` et une sortie. Un

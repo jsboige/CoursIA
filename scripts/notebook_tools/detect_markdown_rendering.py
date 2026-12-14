@@ -162,8 +162,8 @@ from markdown_rendering_scan import (  # noqa: E402
 # que la règle ne tire pas dessus. Inversement, si la liste grossit sans
 # selfcheck, c'est le pattern d'une règle qui sous-compte en silence.
 _CJK_ALLOWLIST: set[tuple[str, int]] = {
-    ("MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb", 5),
-    ("MyIA.AI.Notebooks/GenAI/PostTraining/PT_11d_rlvr_multiseed.ipynb", 19),
+    ("MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb", 5),
+    ("MyIA.AI.Notebooks/GenAI/PostTraining/PT-11d-rlvr_multiseed-Python.ipynb", 19),
     ("MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb", 1),
 }
 

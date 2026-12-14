@@ -318,7 +318,7 @@ def test_un_carnet_lean_est_lean():
 def test_un_statut_declare_est_declare():
     """Les statuts DÉCLARÉS (#18741) portent leur seuil déclaré."""
     genre = ecd.classify_notebook_kind(
-        ("PT",), "PT_17_laya_proper_rewards_toy", notebooks_depth=2,
+        ("PT",), "PT-17-laya_proper_rewards_toy-Python", notebooks_depth=2,
         standard_threshold=3)
     assert genre == ("declared-mono-exercise", 0)
 
@@ -327,8 +327,8 @@ def test_le_genre_standard_ne_shadow_pas_le_structural():
     """Un statut déclaré sous un répertoire `_archive/` reste archive : le
     structural passe avant le déclaré."""
     genre = ecd.classify_notebook_kind(
-        ("PT", "_archive", "PT_17_laya_proper_rewards_toy"),
-        "PT_17_laya_proper_rewards_toy", notebooks_depth=2,
+        ("PT", "_archive", "PT-17-laya_proper_rewards_toy-Python"),
+        "PT-17-laya_proper_rewards_toy-Python", notebooks_depth=2,
         standard_threshold=3)
     assert genre == ("archive", None)
 

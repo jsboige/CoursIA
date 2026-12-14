@@ -2,13 +2,13 @@
   "broken_links": [
     {
       "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.en.md",
-      "target": "../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "target": "../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "line": 30,
       "text": ""
     },
     {
       "source": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.en.md",
-      "target": "../DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb",
+      "target": "../DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb",
       "line": 113,
       "text": ""
     },
