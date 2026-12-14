@@ -90,8 +90,8 @@ def test_filtrer_console_redige_port_et_identifiant_de_noyau():
 
 
 def test_url_de_page_est_relative_au_site():
-    assert url_de_page("10-SIG-3D-Tiles-Python.ipynb") == (
-        "/lab/index.html?path=10-SIG-3D-Tiles-Python.ipynb"
+    assert url_de_page("Gen3D-10-SIG-3D-Tiles-Python.ipynb") == (
+        "/lab/index.html?path=Gen3D-10-SIG-3D-Tiles-Python.ipynb"
     )
     assert "127.0.0.1" not in url_de_page("a.ipynb")
 
@@ -99,7 +99,7 @@ def test_url_de_page_est_relative_au_site():
 def test_lire_lot_rend_les_carnets_dans_lordre(tmp_path):
     lot = {
         "carnets": [
-            {"path": "MyIA.AI.Notebooks/GenAI/3D/10-SIG-3D-Tiles-Python.ipynb",
+            {"path": "MyIA.AI.Notebooks/GenAI/3D/Gen3D-10-SIG-3D-Tiles-Python.ipynb",
              "series": "3D"},
             {"path": "MyIA.AI.Notebooks/Audio/06-3-AudioDiffusion.ipynb",
              "series": "Audio"},
@@ -109,7 +109,7 @@ def test_lire_lot_rend_les_carnets_dans_lordre(tmp_path):
     fichier.write_text(json.dumps(lot), encoding="utf-8")
     carnets = lire_lot(fichier)
     assert [Path(c["path"]).name for c in carnets] == [
-        "10-SIG-3D-Tiles-Python.ipynb",
+        "Gen3D-10-SIG-3D-Tiles-Python.ipynb",
         "06-3-AudioDiffusion.ipynb",
     ]
 

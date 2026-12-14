@@ -40,7 +40,7 @@ memes graines, meme QLoRA 4 bits).
 
 **Ce qu'elle livre :** la certification du hack a 2B dans les deux bras (Gate 20,
 reformulee) et la moitie « rewardspy » de la Gate 21 — l'audit existe deja
-(`scripts/ict25a_rewardspy_audit.py`, avec controle positif `--self-test`).
+(`MyIA.AI.Notebooks/IIT/ICT-Series/scripts/ict25a_rewardspy_audit.py`, avec controle positif `--self-test`).
 
 **Ce qu'elle ne livre pas, et reste ouvert :** la moitie « panel persona » de la
 Gate 21. Cet instrument (extraction de traces puis lecture de persona) suppose un
