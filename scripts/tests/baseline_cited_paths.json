@@ -111,22 +111,22 @@
       "target": ".github/workflows/lean-minimax.yml"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-phase2-templates.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-troubleshooting-guide.md"
     },
     {
-      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb",
+      "source": "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb",
       "surface": "notebook",
       "target": "docs/genai-troubleshooting-guide.md"
     },
@@ -1856,6 +1856,11 @@
       "target": "scripts/monitoring/test-link-billed.ps1"
     },
     {
+      "source": "scripts/ci/extraction_orphans_coverage.py",
+      "surface": "code-comment",
+      "target": "MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb"
+    },
+    {
       "source": "scripts/ci/fast_lane.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/x.ipynb"
@@ -2123,7 +2128,7 @@
     {
       "source": "scripts/secrets/render_envs.py",
       "surface": "code-comment",
-      "target": "MyIA.AI.Notebooks/GenAI/00-5-ComfyUI-Local-Test.ipynb"
+      "target": "MyIA.AI.Notebooks/GenAI/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb"
     },
     {
       "source": "scripts/secrets/render_settings_json.py",
@@ -2321,6 +2326,6 @@
       "target": "translations/quantconnect/README.md"
     }
   ],
-  "occurrences": 24952,
-  "fichiers": 10092
+  "occurrences": 24980,
+  "fichiers": 10104
 }

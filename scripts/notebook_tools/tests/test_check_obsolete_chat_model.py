@@ -45,7 +45,7 @@ REPO = Path(__file__).resolve().parents[3]
 LIVECODING = (REPO / "MyIA.AI.Notebooks" / "GenAI" / "Audio" /
               "04-Applications" / "Audio-04-05-LiveCoding-LLM-Music-Python.ipynb")
 CONFIG_00_3 = (REPO / "MyIA.AI.Notebooks" / "GenAI" / "00-GenAI-Environment" /
-               "00-3-API-Endpoints-Configuration.ipynb")
+               "GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb")
 
 
 def _analyze(notebook):
