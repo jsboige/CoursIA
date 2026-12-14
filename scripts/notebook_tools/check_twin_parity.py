@@ -581,12 +581,64 @@ def scan_coverage(repo_root: Path, pairs: list) -> dict:
     }
 
 
+_TREE_BLOB_SHAS: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def _tree_blob_shas(repo_root: Path, git_ref: str) -> dict[str, str] | None:
+    """Table (chemin -> sha) de TOUS les blobs de `git_ref`, en UN appel git.
+
+    Mesure (poste Windows, 2026-12-14, depot CoursIA) : `git ls-tree <ref> --
+    <chemin>` coutait 2,198 s en mediane (5 runs, min 1,734 / max 2,334)
+    alors que `git ls-tree -r <ref>` (23 338 entrees) coutait 2,313 s. Le
+    registre porte 606 paires, donc 1 212 appels par chemin pour les seuls SHA
+    de blobs, soit ~44 min sur ce poste ; le run complet
+    `--check --per-pair --base origin/main` demande ~10 300 spawns git
+    (~6,3 h ici) contre 0,48 min sur le cron CI (linux). La table ramene les
+    1 212 appels par chemin a UN appel par (depot, commit).
+
+    La table est indexee sur le COMMIT resolu, pas sur le ref ecrit : un commit
+    est immuable, donc la table ne peut pas devenir perimee quand le working
+    tree avance (un `HEAD` copie resterait valide).
+
+    Retourne `None` quand le ref ne designe pas un commit : l'appelant garde
+    alors le repli par chemin d'origine.
+    """
+    head = _run_git(["git", "rev-parse", "--verify", "--quiet", f"{git_ref}^{{commit}}"],
+                    cwd=str(repo_root))
+    if head.returncode != 0:
+        return None
+    key = (str(repo_root), head.stdout.strip())
+    table = _TREE_BLOB_SHAS.get(key)
+    if table is None:
+        r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", "-r", key[1]],
+                     cwd=str(repo_root), timeout=_GIT_HISTORY_TIMEOUT_S)
+        table = {}
+        if r.returncode == 0:
+            for line in r.stdout.splitlines():
+                head_part, _, path = line.partition("\t")
+                parts = head_part.split()
+                if len(parts) >= 3 and path:
+                    table[path] = parts[2]
+        _TREE_BLOB_SHAS[key] = table
+    return table
+
+
 def _git_blob_sha(repo_root: Path, rel_path: str, git_ref: str = "HEAD") -> str | None:
     """Git blob SHA d'un fichier versionne a `git_ref` (defaut: HEAD, None si absent).
 
     Accepte un ref arbitraire (HEAD, origin/main, HEAD~1, <sha>, ...) -- permet de
     lire l'etat du depot a un instant donne sans modifier le working tree.
+
+    La table des blobs du ref est consultee en premier (UN appel git au lieu
+    d'un par chemin) ; tout ce que la table ne porte pas -- un repertoire, un
+    chemin absent, un ref invalide, un pathspec a joker -- retombe sur l'appel
+    par chemin d'origine, dont le comportement est preserve a l'identique.
     """
+    table = _tree_blob_shas(repo_root, git_ref)
+    if table is not None:
+        sha = table.get(rel_path)
+        if sha is not None:
+            return sha
     r = _run_git(["git", "-c", "core.quotePath=false", "ls-tree", git_ref, "--", rel_path], cwd=str(repo_root))
     if r.returncode != 0 or not r.stdout.strip():
         return None
