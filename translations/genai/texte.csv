@@ -7793,7 +7793,7 @@ async def llm(kernel, prompt, temperature=0.7, max_tokens=80):
 kernel = make_kernel()
 _ping = await llm(kernel, ""Reponds uniquement par : OK"", temperature=0.0, max_tokens=10)
 print(""Ping SK->OpenRouter :"", repr(_ping[:30]))",,,,,,,,15c026efa958873f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,04578c91,markdown,fr,5df7aa730b110cdf,"## 1. Le modèle plugin de Semantic Kernel
+MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,04578c91,markdown,fr,0d403a87ea6385bb,"## 1. Le modèle plugin de Semantic Kernel
 
 Un **plugin** SK = une classe Python dont les méthodes sont decorees par `@kernel_function`.
 SK extrait le **schema** (nom, description, paramètres + types) depuis la signature et la
@@ -7801,7 +7801,7 @@ docstring → le kernel sait les **decouvrir** et les **invoquer**. Les argument
 `KernelArguments(**params)`.
 
 > Pont vers la série SemanticKernel : voir `MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb`
-> (plugins de base) et `03-SemanticKernel-Agents.ipynb` (agents qui orchestrent des plugins).
+> (plugins de base) et `SemanticKernel-03-Agents-Python.ipynb` (agents qui orchestrent des plugins).
 
 On définit maintenant un **verificateur** reutilisable (extraction d'entier, herite de NB-16/17),
 puis nos trois plugins.
@@ -7809,7 +7809,7 @@ puis nos trois plugins.
 Le modèle mental a retenir : un plugin SK est une **fonction ordinaire plus de la metadonnee**. Le decorateur @kernel_function publie le nom, la signature et la description de la fonction dans le kernel ; le nom des paramètres et leurs annotations deviennent le contrat que le LLM utilisera pour l'appel automatique. Une fois enregistre via kernel.add_plugin, le plugin vit dans kernel.plugins sous un namespace -- on verra dans la cellule 8 que la cle du dictionnaire suffit a invoquer la fonction.
 
 La fonction d'extraction qui suit est volontairement banale (un compte de passagers) : l'intérêt du pattern ne reside pas dans la tâche mais dans ce qu'elle rend observable -- une réponse unique d'un modèle unique, le point de départ auquel toutes les stratégies de scaling seront comparees.
-",,,,,,,,5df7aa730b110cdf,,,,,,,,,,,,,,,
+",,,,,,,,0d403a87ea6385bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,6dd61be5,code,fr,a7fbdb242da01dfb,"def extraire_nombre(texte):
     m = re.findall(r'-?\d+', texte or """")
     return int(m[0]) if m else None
@@ -7996,17 +7996,17 @@ MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,1a8bfabf,code,fr,
     pass
 
 print(f""Exercice 2 - plugin Memoire : {'implemente' if False else 'a completer'}"")",,,,,,,,ee5061722a347398,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,ca774f3d,markdown,fr,e1f38f9783508117,"### Exercice 3 (avance) : orchestrer via le Process Framework (série SemanticKernel NB-06)
+MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,ca774f3d,markdown,fr,4d055de26e308392,"### Exercice 3 (avance) : orchestrer via le Process Framework (série SemanticKernel NB-06)
 
 Encode le flux ""routeur -> moteur -> verificateur -> mémoire"" comme un **Process Framework** SK
 (états + transitions) plutot que des appels de plugins. Pont direct vers
-`SemanticKernel/06-SemanticKernel-ProcessFramework.ipynb`.
+`SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb`.
 
 **Indice :** kernel.add_process(...) avec des steps (BoNStep, ReflexionStep, MemoryStep) et des
 edges ; le process orchestre les plugins sans orchestration manuelle.
 
 **Indice** : le Process Framework remplace le routeur par un graphe declare d'étapes. Le NB 06 de la série SemanticKernel en fait la demonstration complete ; ici, construire le graphe et le laisser tourner une fois suffit pour voir la différence de style avec la composition manuelle de la section 4.
-",,,,,,,,e1f38f9783508117,,,,,,,,,,,,,,,
+",,,,,,,,4d055de26e308392,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb,f9afd9da,code,fr,d1153ca54726b2c1,"def build_scaling_process(kernel):
     """"""Exercice 3 : encode le flux test-time scaling comme un Process Framework SK.""""""
     # TODO etudiant : definir des ProcessStep + edges, retourner le process pret a demarrer.

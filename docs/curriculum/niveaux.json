@@ -46,7 +46,7 @@
         "GenAI/RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb",
         "GenAI/RAG-et-Memoire-Semantique/02-Retrieval-Avance.ipynb",
         "GenAI/Texte/10_LocalLlama.ipynb",
-        "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
         "QuantConnect/Python/QC-Py-02-Platform-Fundamentals.ipynb"

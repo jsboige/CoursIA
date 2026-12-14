@@ -50,7 +50,7 @@ Le pilote T8 (MAF couche agents — GroupChat et Magentic) est mesuré sur une
 Le pilote P1 (issue #14499, point 3 — réplique SK du **pilote identique** sur une
 vraie charge) utilise la même ligne SK que T2/T4. La charge n'est pas un scénario
 écrit pour l'occasion mais la **fixture figée** `distill_charge_fixture.md` :
-cellules 0..8 du carnet `01-SemanticKernel-Intro.ipynb`, figées à une tête — les
+cellules 0..8 du carnet `SemanticKernel-01-Intro-Python.ipynb`, figées à une tête — les
 répliques P2 (MAF) et P3 (ADK) distilleront ce même fichier, byte-stable :
 
 ```bash

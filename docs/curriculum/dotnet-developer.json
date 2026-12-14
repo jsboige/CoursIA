@@ -41,7 +41,7 @@
         "ml-net"
       ],
       "notebooks": [
-        "GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
         "GenAI/SemanticKernel/Semantic-fleet-Claudish-Routing.ipynb",
         "GenAI/SemanticKernel/Semantic-fleet-MultiConnector-Routing.ipynb",
         "GenAI/SemanticKernel/Semantic-fleet-Radix-PromptMatcher.ipynb",
@@ -90,8 +90,8 @@
       "description": "Detour Python, assume et nomme : les concepts d'orchestration Semantic Kernel (introduction, agents) sont enseignes en Python dans la serie GenAI. Le detour les donne quand le palier n'a pas de jumeau C# equivalent ; il est candidat au marathon de parite (#26070), pas un oubli de selection.",
       "branch": "semantic-kernel-agents",
       "notebooks": [
-        "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
-        "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb"
+        "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
+        "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb"
       ]
     },
     {

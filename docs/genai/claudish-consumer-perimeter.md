@@ -12,7 +12,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 
 | Carnet | lit `VLLM_API_KEY` | présente `CLAUDISH_PROXY_KEY` | paramètres vLLM natifs | classe |
 |---|---|---|---|---|
-| `GenAI/SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb` | oui | **oui** | — | **migré** |
+| `GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb` | oui | **oui** | — | **migré** |
 | `GameTheory/GameTheory-16e-LLM-Players-Othman-Sandholm-Python.ipynb` | non | **oui** | — | **migré** |
 | `GenAI/RAG-et-Memoire-Semantique/09-KernelMemory-Multimodal.ipynb` | non | **oui** | `chat_template_kwargs` (relayé) | **migré** ([addendum 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) |
 | `GenAI/Texte/10b_Inference_Mechanics.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
@@ -23,7 +23,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 
 ## Les trois classes, et le motif de chacune
 
-**1. Migrés.** `04-SemanticKernel-Filters-Observability` est la forme de référence : une clé dédiée à la façade, **sans repli** sur `OPENAI_API_KEY` (un repli enverrait le credential marchand au mauvais hôte — credential cross-provider interdit), et un commentaire qui dit que le recâblage de l'endpoint impose celui de la clé. Tout consommateur migrable doit prendre cette forme, pas une variante. La colonne « lit `VLLM_API_KEY` » décrit l'état **courant** du code, pas l'historique de migration : `04-SK` garde une occurrence de l'ancienne variable à côté des trois `CLAUDISH_PROXY_KEY`, tandis que `16e-LLM-Players`, migré de bout en bout, ne lit plus que la nouvelle.
+**1. Migrés.** `SemanticKernel-04-Filters-Observability-Python` est la forme de référence : une clé dédiée à la façade, **sans repli** sur `OPENAI_API_KEY` (un repli enverrait le credential marchand au mauvais hôte — credential cross-provider interdit), et un commentaire qui dit que le recâblage de l'endpoint impose celui de la clé. Tout consommateur migrable doit prendre cette forme, pas une variante. La colonne « lit `VLLM_API_KEY` » décrit l'état **courant** du code, pas l'historique de migration : `04-SK` garde une occurrence de l'ancienne variable à côté des trois `CLAUDISH_PROXY_KEY`, tandis que `16e-LLM-Players`, migré de bout en bout, ne lit plus que la nouvelle.
 
 **2. Exception — paramètres de serving.** Deux carnets gardent l'accès direct parce que `chat_template_kwargs` est le **sujet** de leur propos, pas un détail d'implémentation : `10b_Inference_Mechanics` enseigne le contrôle du gabarit de conversation, `10c_Long_Context_Strategies` la tenue du contexte sous ce gabarit. Un troisième, `09-KernelMemory-Multimodal`, portait la même sémantique pour sa propre démonstration et a été **migré le 2026-11-30** ([addendum](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) : son motif tenait au **modèle servi**, que la passerelle ne rendait pas, et non à la sémantique — celle-ci est relayée depuis le 2026-11-21 (mesure du 2026-10-07 inversée). `seed` et `logprobs` restent non relayés (mesure du 2026-11-22, lane `myia-po-2023:CoursIA`) ; router les deux carnets restants à travers la passerelle **viderait la leçon de son objet** tout en laissant des sorties plausibles — exactement le workaround dégradé que [`sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) interdit avant même C.2.
 

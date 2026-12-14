@@ -66364,7 +66364,7 @@ Ici, deux analystes travaillent **les mêmes chiffres** sous deux lentilles diff
 (momentum et risque), sur **un seul actif** liquide, sans données textuelles. La conclusion
 transférable est méthodologique : ce qui se mesure, c'est l'effet du protocole de délibération
 et de la mémoire — pas la performance d'un système de production.",,,,,,,,10fdf18ae0dc4271,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,966f0786,markdown,fr,746b0fd59b76d2bf,"## 1. Le cadre, les rôles, et les organes natifs du dépôt
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,966f0786,markdown,fr,5b020bad295c2f62,"## 1. Le cadre, les rôles, et les organes natifs du dépôt
 
 | Rôle | Ce qu'il reçoit | Ce qu'il rend |
 |---|---|---|
@@ -66375,7 +66375,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,966
 | **Réflexion** | décision, prévision, réalisé | une leçon d'une phrase, stockée |
 
 **Organes natifs (règle organ-first).** Le débat n'est pas réécrit ici : il passe par
-`AgentGroupChat` de la série `GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb`, avec une
+`AgentGroupChat` de la série `GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb`, avec une
 stratégie de sélection séquentielle et une borne de deux tours. Les rôles hors débat sont des
 appels de complétion simples, comme dans `QC-Py-42`. Le **règlement** ne dépend d'aucune
 opinion du modèle : il se fait sur les rendements réalisés du panier local, et le
@@ -66383,7 +66383,7 @@ Diebold-Mariano est le même code que celui de `QC-Py-42`.
 
 **La question falsifiable.** Le cadre vaut-il mieux qu'un appel unique au même modèle sur le
 même contexte ? Si le débat et la mémoire n'apportent rien, l'écart de perte entre les deux
-bras doit être indistinguishable de zéro — et le verdict doit le dire.",,,,,,,,746b0fd59b76d2bf,,,,,,,,,,,,,,,
+bras doit être indistinguishable de zéro — et le verdict doit le dire.",,,,,,,,5b020bad295c2f62,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,c3d95041,code,fr,6ee55aadf570a4fa,"import os, json, re, time, math, warnings
 from dataclasses import dataclass, field
 import numpy as np
@@ -67261,7 +67261,7 @@ def campage_horizon(h):
     print(""Exercice a completer : campagne a horizon %d"" % h)
 
 print(""Exercice 3 pret a completer."")",,,,,,,,53b8423e07b4192f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,392b02ac,markdown,fr,e4b90079390dc544,"## 12. Ce que ce carnet ne fait pas
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,392b02ac,markdown,fr,2d866c7d2f47dd47,"## 12. Ce que ce carnet ne fait pas
 
 - **Aucune donnée textuelle.** Les analystes de TradingAgents lisent des actualités, des
   états financiers et des réseaux sociaux. Ici, tout est numérique : le carnet mesure un
@@ -67284,12 +67284,12 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM.ipynb,392
 
 - Xiao, Sun, Luo & Wang — *TradingAgents: Multi-Agents LLM Financial Trading Framework*,
   arXiv:2412.20138 (v7, 2025-06-03). PDF archivé au gisement bibliographique du dépôt.
-- `GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb` — organe `AgentGroupChat`.
+- `GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb` — organe `AgentGroupChat`.
 - `QC-Py-42-Alpha-Mining-Evolution.ipynb` — doctrine §C, Diebold-Mariano local, coûts.
 - `QC-Py-45-Noyau-Risque-Deterministe.ipynb` — noyau de risque déterministe greffé en
   section 10 (plafond 0,90, stop à 2 ATR, coupe-circuit).
 
-[<< Sommaire QC](../README.md) | [Précédent : QC-Py-43-Diffusion-Series-Synthetiques <<](./QC-Py-43-Diffusion-Series-Synthetiques.ipynb) | [Suivant : QC-Py-45-Noyau-Risque-Deterministe >>](./QC-Py-45-Noyau-Risque-Deterministe.ipynb)",,,,,,,,e4b90079390dc544,,,,,,,,,,,,,,,
+[<< Sommaire QC](../README.md) | [Précédent : QC-Py-43-Diffusion-Series-Synthetiques <<](./QC-Py-43-Diffusion-Series-Synthetiques.ipynb) | [Suivant : QC-Py-45-Noyau-Risque-Deterministe >>](./QC-Py-45-Noyau-Risque-Deterministe.ipynb)",,,,,,,,2d866c7d2f47dd47,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-45-Noyau-Risque-Deterministe.ipynb,qc45-00,markdown,fr,631206c1ef05271f,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-44-Agent-Trading-Multi-LLM <<](./QC-Py-44-Agent-Trading-Multi-LLM.ipynb) | [Suivant : QC-Py-46-External-Etalon-FinanceBench >>](./QC-Py-46-External-Etalon-FinanceBench.ipynb)
 
 # QC-Py-45 — Noyau de risque déterministe : stops, plafonds et coupe-circuit

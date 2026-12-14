@@ -42,7 +42,7 @@ from pathlib import Path
 
 # === Profils canoniques par NB (tranche 1, SK-01..09) ===
 #
-# Schema calque sur `01-SemanticKernel-Intro` costfm legacy (migre vers
+# Schema calque sur `SemanticKernel-01-Intro-Python` costfm legacy (migre vers
 # metadata.cost via PR c.942) + `GameTheory-01-Setup-Python` precedent po-2023 :
 # - api_provider=openai (defaut), azure_openai en variante (NB 02 mentionne azure)
 # - gpu_required=false (inference cote serveur OpenAI/Azure)
@@ -57,7 +57,7 @@ from pathlib import Path
 # les sources .ipynb), cf dashboard workspace-CoursIA-2 c.945 [CLAIMED].
 
 PROFILES = {
-    "01-SemanticKernel-Intro": {
+    "SemanticKernel-01-Intro-Python": {
         "api_usd_est": 0.10,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -67,7 +67,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Semantic Kernel fundamentals : plugins, kernel.invoke, prompts. ~5 appels kernel.invoke gpt-4o (~800 tokens/call). Cout estime depuis le decompte des sites d'appel (G.1 firsthand).",
     },
-    "02-SemanticKernel-Advanced": {
+    "SemanticKernel-02-Functions-Advanced-Python": {
         "api_usd_est": 0.15,
         "api_provider": "openai",
         "cpu_min": 2,
@@ -77,7 +77,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Function calling avance, memoire conversationnelle, plugins natifs. ~6 appels gpt-4o (function_choice + history). Azure OpenAI mentionne en variante.",
     },
-    "03-SemanticKernel-Agents": {
+    "SemanticKernel-03-Agents-Python": {
         "api_usd_est": 0.15,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -87,7 +87,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Agent Framework : ChatCompletionAgent, multi-turn, handoffs. ~6 appels (4 invoke + 2 chat) gpt-4o. Cout legerement superieur a SK-1 (agent = plusieurs tours).",
     },
-    "04-SemanticKernel-Filters-Observability": {
+    "SemanticKernel-04-Filters-Observability-Python": {
         "api_usd_est": 0.08,
         "api_provider": "openai",
         "cpu_min": 1,
@@ -97,7 +97,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Filtres et observabilite (FunctionInvocationContextFilter, LoggingFilter, OpenTelemetry). ~4 appels gpt-4o (filter prompts + tracing).",
     },
-    "05-SemanticKernel-VectorStores": {
+    "SemanticKernel-05-VectorStores-Python": {
         "api_usd_est": 0.10,
         "api_provider": "openai",
         "cpu_min": 2,
@@ -107,7 +107,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Vector stores avec Qdrant (Docker local). ~3 chat gpt-4o + embeddings text-embedding-3-small. Qdrant = service Docker local (qdrant/qdrant:latest).",
     },
-    "06-SemanticKernel-ProcessFramework": {
+    "SemanticKernel-06-ProcessFramework-Python": {
         "api_usd_est": 0.12,
         "api_provider": "openai",
         "cpu_min": 2,
@@ -117,7 +117,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Process Framework : workflows multi-etapes, kernels imbriques. ~5 appels gpt-4o pour etapes du process. Workflow declaratif (KernelProcess + steps).",
     },
-    "07-SemanticKernel-MultiModal": {
+    "SemanticKernel-07-MultiModal-Python": {
         "api_usd_est": 0.30,
         "api_provider": "openai",
         "cpu_min": 3,
@@ -127,7 +127,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Multi-modal : images (gpt-4o vision), audio (Whisper), text. ~6 appels gpt-4o + cout vision/image. Pas d'alternative gratuite equivalente (vision = lock-in OpenAI).",
     },
-    "08-SemanticKernel-MCP": {
+    "SemanticKernel-08-MCP-Python": {
         "api_usd_est": 0.10,
         "api_provider": "anthropic",
         "cpu_min": 2,
@@ -137,7 +137,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Model Context Protocol (MCP) : integration outils externes via SK. ~3 appels Anthropic claude-3-5-sonnet (exemple MCP serveur). Compte Anthropic optionnel (cle OPENAI_API_KEY suffit pour variantes).",
     },
-    "09-SemanticKernel-Building-CLR": {
+    "SemanticKernel-09-Building-CLR-Python": {
         "api_usd_est": 0.05,
         "api_provider": "openai",
         "cpu_min": 2,
@@ -150,7 +150,7 @@ PROFILES = {
     # === Tranche 2 (c.946) = NBs SK restants (10/10a/10b NotebookMaker, Createur
     # de mail, Notebook-Generated, Notebook-Template, Workbook-Template-Python,
     # Workbook-Template, Semantic-kernel-AutoInteractive, fort-boyard-python). ===
-    "10-SemanticKernel-NotebookMaker": {
+    "SemanticKernel-10-NotebookMaker-Python": {
         "api_usd_est": 0.20,
         "api_provider": "openai",
         "cpu_min": 3,
@@ -160,7 +160,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Systeme multi-agents (Admin/Coder/Reviewer) pour generation de notebooks. ~8 appels OpenAIChatCompletion gpt-4o (3-4 tours x 2-3 agents). Cout superieur a SK-03 (rotation d'agents).",
     },
-    "10a-SemanticKernel-NotebookMaker-batch": {
+    "SemanticKernel-10a-NotebookMaker-Batch-Python": {
         "api_usd_est": 0.40,
         "api_provider": "openai",
         "cpu_min": 5,
@@ -170,7 +170,7 @@ PROFILES = {
         "reproducibility": "LOW",
         "notes": "Variante batch du NotebookMaker : plusieurs notebooks generes en sequence. ~16 appels gpt-4o (~4 batch x 4 agents). Cout proportionnel au batch_size.",
     },
-    "10b-SemanticKernel-NotebookMaker-batch-parameterized": {
+    "SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python": {
         "api_usd_est": 0.40,
         "api_provider": "openai",
         "cpu_min": 5,
@@ -257,9 +257,9 @@ PROFILES = {
 TRANCHES = {
     1: [k for k in PROFILES.keys() if k.startswith(("01-", "02-", "03-", "04-", "05-", "06-", "07-", "08-", "09-"))],
     2: [
-        "10-SemanticKernel-NotebookMaker",
-        "10a-SemanticKernel-NotebookMaker-batch",
-        "10b-SemanticKernel-NotebookMaker-batch-parameterized",
+        "SemanticKernel-10-NotebookMaker-Python",
+        "SemanticKernel-10a-NotebookMaker-Batch-Python",
+        "SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python",
         "Créateur de mail personnalisé",
         "Notebook-Generated",
         "Notebook-Template",

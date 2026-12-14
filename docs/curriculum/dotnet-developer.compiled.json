@@ -245,7 +245,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/08-SemanticKernel-MCP-CSharp.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb",
           "title": "SK-8-MCP : Model Context Protocol et Semantic Kernel en C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -558,7 +558,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/SemanticKernel/01-SemanticKernel-Intro.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb",
           "title": "SK-1-Fundamentals : Introduction a Semantic Kernel",
           "duration_minutes": 30,
           "kernel": "Python 3",
@@ -571,7 +571,7 @@
           }
         },
         {
-          "path": "GenAI/SemanticKernel/03-SemanticKernel-Agents.ipynb",
+          "path": "GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb",
           "title": "SK-3-Agents : Agent Framework Semantic Kernel",
           "duration_minutes": 15,
           "kernel": "Python 3",

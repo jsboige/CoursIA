@@ -836,7 +836,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Rejouer la même demande, puis changer un argument. Quel événement dans la trace distingue un cache utile d’un cache qui renvoie le résultat de la mauvaise demande ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb" target="_blank" rel="noopener">04-SemanticKernel-Filters-Observability.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-04-Filters-Observability-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k108
@@ -850,17 +850,17 @@ class: nb-map nb-k108
 
 <div class="nb-card"><p class="nb-step">Noyau et fonctions</p><p class="nb-what">Déclarer un service de modèle, puis des fonctions qu’il peut appeler.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-01-Intro-Python.ipynb" target="_blank" rel="noopener">01</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb" target="_blank" rel="noopener">02</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Agents</p><p class="nb-what">Un rôle, des outils et une règle d’arrêt pour des agents qui se répondent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb" target="_blank" rel="noopener">03-SemanticKernel-Agents</a></p></div>
+<div class="nb-card"><p class="nb-step">Agents</p><p class="nb-what">Un rôle, des outils et une règle d’arrêt pour des agents qui se répondent.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-03-Agents-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Mémoire vectorielle</p><p class="nb-what">Brancher Qdrant pour faire du RAG depuis le noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb" target="_blank" rel="noopener">05-SemanticKernel-VectorStores</a></p></div>
+<div class="nb-card"><p class="nb-step">Mémoire vectorielle</p><p class="nb-what">Brancher Qdrant pour faire du RAG depuis le noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-05-VectorStores-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-05-VectorStores-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Processus</p><p class="nb-what">Décrire un workflow en étapes et événements.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb" target="_blank" rel="noopener">06-SemanticKernel-ProcessFramework</a></p></div>
+<div class="nb-card"><p class="nb-step">Processus</p><p class="nb-what">Décrire un workflow en étapes et événements.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-06-ProcessFramework-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-06-ProcessFramework-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Multimodal</p><p class="nb-what">Images, audio et vision dans le même noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb" target="_blank" rel="noopener">07-SemanticKernel-MultiModal</a></p></div>
+<div class="nb-card"><p class="nb-step">Multimodal</p><p class="nb-what">Images, audio et vision dans le même noyau.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-07-MultiModal-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">MCP et A2A</p><p class="nb-what">MCP relie un agent à ses outils ; Agent2Agent relie des agents entre eux.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-CSharp.ipynb" target="_blank" rel="noopener">MCP en C#</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-11-A2A-Python.ipynb" target="_blank" rel="noopener">A2A</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Python et .NET</p><p class="nb-what">Appeler du code .NET depuis Python avec pythonnet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb" target="_blank" rel="noopener">09-SemanticKernel-Building-CLR</a></p></div>
+<div class="nb-card"><p class="nb-step">Python et .NET</p><p class="nb-what">Appeler du code .NET depuis Python avec pythonnet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-09-Building-CLR-Python.ipynb" target="_blank" rel="noopener">SemanticKernel-09-Building-CLR-Python</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Plugins de raisonnement</p><p class="nb-what">Des plugins pour le test-time scaling.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/18_Semantic_Kernel_Plugins.ipynb" target="_blank" rel="noopener">18_Semantic_Kernel_Plugins</a></p></div>
 
@@ -1211,7 +1211,7 @@ class: nb-map nb-k116
 
 </v-clicks>
 
-<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb">08-SemanticKernel-MCP.ipynb</a>.</p>
+<p v-click="5" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-08-MCP-Python.ipynb">SemanticKernel-08-MCP-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110

@@ -60,7 +60,7 @@ Cette série ne porte aucun palier lettré : la gradation est portée par la num
 - **la série source** *The Unexpected AI Stack: C#/.NET*, notamment [la Part 4](https://chrlschn.dev/blog/2026/08/the-unexpected-ai-stack-csharp-dotnet-part-4/) dont les trois grains de digestion viennent ici ;
 - **le registre des axes** de la série, dans [distilled-axes-registry.md](distilled-axes-registry.md) ;
 - **l'axe backend d'observabilité OTLP**, [`aspire-otel/`](../../SemanticKernel/aspire-otel/), qui suit le même pattern SDK file-based ;
-- **l'observabilité de la série SemanticKernel**, [`04-Filters-Observability.ipynb`](../../SemanticKernel/04-SemanticKernel-Filters-Observability.ipynb), application directe au service streaming ;
+- **l'observabilité de la série SemanticKernel**, [`04-Filters-Observability.ipynb`](../../SemanticKernel/SemanticKernel-04-Filters-Observability-Python.ipynb), application directe au service streaming ;
 - **la règle de lecture** des README de série, exposée à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
 ## Prérequis

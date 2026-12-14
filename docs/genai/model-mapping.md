@@ -152,16 +152,16 @@ Compte strict des identifiants OBS (hors conservations §4) par fichier, `origin
 
 | Fichier | Hits OBS |
 |---|---:|
-| `SemanticKernel/07-SemanticKernel-MultiModal.ipynb` | 8 |
-| `SemanticKernel/10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb` | 8 |
-| `SemanticKernel/10-SemanticKernel-NotebookMaker.ipynb` | 5 |
-| `SemanticKernel/10a-SemanticKernel-NotebookMaker-batch.ipynb` | 5 |
+| `SemanticKernel/SemanticKernel-07-MultiModal-Python.ipynb` | 8 |
+| `SemanticKernel/SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb` | 8 |
+| `SemanticKernel/SemanticKernel-10-NotebookMaker-Python.ipynb` | 5 |
+| `SemanticKernel/SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb` | 5 |
 | `Texte/7_Code_Interpreter.ipynb` | 5 |
-| `SemanticKernel/03-SemanticKernel-Agents.ipynb` | 4 |
-| `SemanticKernel/01-SemanticKernel-Intro.ipynb` | 4 |
+| `SemanticKernel/SemanticKernel-03-Agents-Python.ipynb` | 4 |
+| `SemanticKernel/SemanticKernel-01-Intro-Python.ipynb` | 4 |
 | `Texte/6_PDF_Web_Search.ipynb` | 3 |
 | `Texte/19_OWUI_Orchestration.ipynb` | 2 |
-| `SemanticKernel/02-SemanticKernel-Advanced.ipynb` | 2 |
+| `SemanticKernel/SemanticKernel-02-Functions-Advanced-Python.ipynb` | 2 |
 | `Texte/22_Evaluating_Generated_Text.ipynb` | 1 |
 | `Texte/1_OpenAI_Intro.ipynb` | 1 |
 
@@ -169,7 +169,7 @@ Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — 
 
 ### 8.6 Substitution d'endpoint exécutée — SK/04 §6 (issue #15431)
 
-La revue ai-01 de la PR #15378 a requalifié `INTRINSIC` → `RECOVERABLE-MACHINE` pour la cellule d'appel LLM de la section 6 (OpenTelemetry) de `04-SemanticKernel-Filters-Observability.ipynb` : l'endpoint vLLM LAN n'est joignable d'aucune machine worker. Substitution exécutée :
+La revue ai-01 de la PR #15378 a requalifié `INTRINSIC` → `RECOVERABLE-MACHINE` pour la cellule d'appel LLM de la section 6 (OpenTelemetry) de `SemanticKernel-04-Filters-Observability-Python.ipynb` : l'endpoint vLLM LAN n'est joignable d'aucune machine worker. Substitution exécutée :
 
 | Notebook / cellule | Avant | Après | Modèle | Clé (slot `.env`) |
 |---|---|---|---|---|

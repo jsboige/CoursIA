@@ -1418,7 +1418,7 @@ class TestAnchoredMotifs:
         assert any(f["kind"] == "LOST_MOTIF" and f["motif"] == "Prerequis" for f in findings)
 
     def test_prose_cell_removed_is_not_a_lost_motif(self):
-        # Faux positif mesure sur #17460 (10a-SemanticKernel-NotebookMaker-batch) :
+        # Faux positif mesure sur #17460 (SemanticKernel-10a-NotebookMaker-Batch-Python) :
         # la seule occurrence etait un nom commun dans une lecture retiree.
         base = _nb(_md("Titre."), _md("L'installation sert alors de prérequis aux réutilisations."))
         head = _nb(_md("Titre."))

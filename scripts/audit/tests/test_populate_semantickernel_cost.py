@@ -160,7 +160,7 @@ _SCHEMA_KEYS = {
 
 
 def test_build_cost_has_all_schema_fields():
-    cost = psk.build_cost("01-SemanticKernel-Intro", by="x", today="2026-08-04")
+    cost = psk.build_cost("SemanticKernel-01-Intro-Python", by="x", today="2026-08-04")
     assert set(cost.keys()) == _SCHEMA_KEYS
     assert len(cost) == 16
 
@@ -169,7 +169,7 @@ def test_build_cost_semantickernel_family_constants():
     """SK family-wide constants (GPU/VRAM = 0, vram_tier LITE, validator manual,
     qcc_tokens_est 0, reduced_pedagogical None). Distinct from GameTheory
     (vram_tier NONE) because SK inference is server-side OpenAI/Azure."""
-    cost = psk.build_cost("02-SemanticKernel-Advanced", by="x", today="2026-08-04")
+    cost = psk.build_cost("SemanticKernel-02-Functions-Advanced-Python", by="x", today="2026-08-04")
     assert cost["qcc_tokens_est"] == 0
     assert cost["gpu_min"] == 0
     assert cost["gpu_required"] is False
@@ -182,8 +182,8 @@ def test_build_cost_semantickernel_family_constants():
 def test_build_cost_derives_profile_fields():
     """api_usd_est/api_provider/cpu_min/network/external_account/reproducibility
     are pulled from the notebook's PROFILES entry."""
-    cost = psk.build_cost("05-SemanticKernel-VectorStores", by="x", today="t")
-    prof = psk.PROFILES["05-SemanticKernel-VectorStores"]
+    cost = psk.build_cost("SemanticKernel-05-VectorStores-Python", by="x", today="t")
+    prof = psk.PROFILES["SemanticKernel-05-VectorStores-Python"]
     assert cost["api_usd_est"] == prof["api_usd_est"]
     assert cost["api_provider"] == prof["api_provider"]
     assert cost["cpu_min"] == prof["cpu_min"]
@@ -194,23 +194,23 @@ def test_build_cost_derives_profile_fields():
 
 
 def test_build_cost_today_stamp_injected():
-    assert psk.build_cost("01-SemanticKernel-Intro", by="x", today="2026-01-09")["metadata_written"] == "2026-01-09"
-    assert psk.build_cost("01-SemanticKernel-Intro", by="x", today="2030-12-31")["metadata_written"] == "2030-12-31"
+    assert psk.build_cost("SemanticKernel-01-Intro-Python", by="x", today="2026-01-09")["metadata_written"] == "2026-01-09"
+    assert psk.build_cost("SemanticKernel-01-Intro-Python", by="x", today="2030-12-31")["metadata_written"] == "2030-12-31"
 
 
 def test_build_cost_appends_provenance_suffix():
     """Unlike the GameTheory populator (notes verbatim), SK appends a provenance
     tag carrying the `by` machine:workspace + cycle marker."""
-    prof = psk.PROFILES["03-SemanticKernel-Agents"]
-    cost = psk.build_cost("03-SemanticKernel-Agents", by="myia-po-2026:CoursIA", today="t")
+    prof = psk.PROFILES["SemanticKernel-03-Agents-Python"]
+    cost = psk.build_cost("SemanticKernel-03-Agents-Python", by="myia-po-2026:CoursIA", today="t")
     assert cost["notes"] == prof["notes"] + " Provenance: myia-po-2026:CoursIA (c.946)."
     # The profile's own notes survive as a prefix.
     assert cost["notes"].startswith(prof["notes"])
 
 
 def test_build_cost_anthropic_provider_for_mcp_nb():
-    """08-SemanticKernel-MCP is the one Anthropic-profiled NB (MCP server example)."""
-    cost = psk.build_cost("08-SemanticKernel-MCP", by="x", today="t")
+    """SemanticKernel-08-MCP-Python is the one Anthropic-profiled NB (MCP server example)."""
+    cost = psk.build_cost("SemanticKernel-08-MCP-Python", by="x", today="t")
     assert cost["api_provider"] == "anthropic"
     assert cost["external_account"] == "anthropic"
 
@@ -260,7 +260,7 @@ def test_populate_skipped_no_profile(tmp_path):
 
 def test_populate_skipped_has_cost_idempotent(tmp_path):
     # A notebook already carrying metadata.cost is NEVER overwritten.
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", _make_nb("01-SemanticKernel-Intro", with_cost=True))
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", _make_nb("SemanticKernel-01-Intro-Python", with_cost=True))
     assert psk.populate_notebook(p, by="x", today="t", apply=True) == "skipped-has-cost"
     # The pre-existing cost is preserved untouched.
     after = json.loads(p.read_text(encoding="utf-8"))
@@ -269,18 +269,18 @@ def test_populate_skipped_has_cost_idempotent(tmp_path):
 
 def test_populate_force_overwrites_existing_cost(tmp_path):
     """--force bypasses idempotency: a pre-existing cost block is rewritten."""
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", _make_nb("01-SemanticKernel-Intro", with_cost=True))
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", _make_nb("SemanticKernel-01-Intro-Python", with_cost=True))
     status = psk.populate_notebook(p, by="x", today="2026-08-04", apply=True, force=True)
     assert status == "populated"
     after = json.loads(p.read_text(encoding="utf-8"))
     # The old sentinel value is gone; the profiled cost replaced it.
     assert after["metadata"]["cost"]["api_usd_est"] != 9.9
-    assert after["metadata"]["cost"]["api_usd_est"] == psk.PROFILES["01-SemanticKernel-Intro"]["api_usd_est"]
+    assert after["metadata"]["cost"]["api_usd_est"] == psk.PROFILES["SemanticKernel-01-Intro-Python"]["api_usd_est"]
     assert after["metadata"]["cost"]["metadata_written"] == "2026-08-04"
 
 
 def test_populate_dry_run_writes_nothing(tmp_path):
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", _make_nb("01-SemanticKernel-Intro"))
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", _make_nb("SemanticKernel-01-Intro-Python"))
     size_before = p.stat().st_size
     status = psk.populate_notebook(p, by="x", today="t", apply=False)
     assert status == "populated"
@@ -290,12 +290,12 @@ def test_populate_dry_run_writes_nothing(tmp_path):
 
 
 def test_populate_apply_writes_cost_block(tmp_path):
-    p = _write_nb(tmp_path, "02-SemanticKernel-Advanced", _make_nb("02-SemanticKernel-Advanced"))
+    p = _write_nb(tmp_path, "SemanticKernel-02-Functions-Advanced-Python", _make_nb("SemanticKernel-02-Functions-Advanced-Python"))
     status = psk.populate_notebook(p, by="x", today="2026-08-04", apply=True)
     assert status == "populated"
     after = json.loads(p.read_text(encoding="utf-8"))
     cost = after["metadata"]["cost"]
-    assert cost["cpu_min"] == psk.PROFILES["02-SemanticKernel-Advanced"]["cpu_min"]
+    assert cost["cpu_min"] == psk.PROFILES["SemanticKernel-02-Functions-Advanced-Python"]["cpu_min"]
     assert cost["metadata_written"] == "2026-08-04"
     assert cost["vram_tier"] == "LITE"
     assert cost["validator"] == "manual"
@@ -303,7 +303,7 @@ def test_populate_apply_writes_cost_block(tmp_path):
 
 def test_populate_apply_output_is_lf_only(tmp_path):
     # Windows write_bytes must NOT introduce CRLF (L965/L925-E byte-stability).
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", _make_nb("01-SemanticKernel-Intro"))
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", _make_nb("SemanticKernel-01-Intro-Python"))
     psk.populate_notebook(p, by="x", today="t", apply=True)
     raw = p.read_bytes()
     assert b"\r\n" not in raw, "CRLF leaked into written notebook"
@@ -316,7 +316,7 @@ def test_populate_preserves_existing_cells_and_metadata(tmp_path):
         {"cell_type": "code", "execution_count": 1, "metadata": {},
          "outputs": [], "source": ["import semantic_kernel as sk\n"]},
     ]
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", _make_nb("01-SemanticKernel-Intro", cells=cells))
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", _make_nb("SemanticKernel-01-Intro-Python", cells=cells))
     psk.populate_notebook(p, by="x", today="t", apply=True)
     after = json.loads(p.read_text(encoding="utf-8"))
     assert len(after["cells"]) == 2
@@ -326,7 +326,7 @@ def test_populate_preserves_existing_cells_and_metadata(tmp_path):
 
 
 def test_populate_unreadable_file_returns_error(tmp_path):
-    p = tmp_path / "01-SemanticKernel-Intro.ipynb"
+    p = tmp_path / "SemanticKernel-01-Intro-Python.ipynb"
     p.write_text("{not valid json", encoding="utf-8")  # malformed
     status = psk.populate_notebook(p, by="x", today="t", apply=True)
     assert status.startswith("error:")
@@ -335,7 +335,7 @@ def test_populate_unreadable_file_returns_error(tmp_path):
 def test_populate_creates_metadata_if_absent(tmp_path):
     """A notebook with no `metadata` key at all is handled (setdefault)."""
     nb = {"cells": [], "nbformat": 4, "nbformat_minor": 5}  # no metadata
-    p = _write_nb(tmp_path, "01-SemanticKernel-Intro", nb)
+    p = _write_nb(tmp_path, "SemanticKernel-01-Intro-Python", nb)
     status = psk.populate_notebook(p, by="x", today="t", apply=True)
     assert status == "populated"
     after = json.loads(p.read_text(encoding="utf-8"))
@@ -376,7 +376,7 @@ def test_main_apply_populates_tranche_1(tmp_path, monkeypatch, capsys):
     assert "APPLY" in out
     assert "populated" in out
     # Verify one notebook got its cost block with the provenance + today stamp.
-    nb = json.loads((sk_dir / "01-SemanticKernel-Intro.ipynb").read_text(encoding="utf-8"))
+    nb = json.loads((sk_dir / "SemanticKernel-01-Intro-Python.ipynb").read_text(encoding="utf-8"))
     cost = nb["metadata"]["cost"]
     assert cost["metadata_written"] == "2026-08-04"
     assert "Provenance: myia-po-2026:CoursIA (c.946)." in cost["notes"]
@@ -388,14 +388,14 @@ def test_main_force_repopulates_existing(tmp_path, monkeypatch, capsys):
     sk_dir = tmp_path / "MyIA.AI.Notebooks" / "GenAI" / "SemanticKernel"
     sk_dir.mkdir(parents=True)
     # Pre-populate one NB with a stale cost.
-    (sk_dir / "01-SemanticKernel-Intro.ipynb").write_text(
-        json.dumps(_make_nb("01-SemanticKernel-Intro", with_cost=True)), encoding="utf-8")
+    (sk_dir / "SemanticKernel-01-Intro-Python.ipynb").write_text(
+        json.dumps(_make_nb("SemanticKernel-01-Intro-Python", with_cost=True)), encoding="utf-8")
     rc = psk.main(["--tranche", "1", "--apply", "--force", "--today", "2026-08-04"])
     assert rc == 0
-    nb = json.loads((sk_dir / "01-SemanticKernel-Intro.ipynb").read_text(encoding="utf-8"))
+    nb = json.loads((sk_dir / "SemanticKernel-01-Intro-Python.ipynb").read_text(encoding="utf-8"))
     # Sentinel 9.9 overwritten with the profiled value.
     assert nb["metadata"]["cost"]["api_usd_est"] != 9.9
-    assert nb["metadata"]["cost"]["api_usd_est"] == psk.PROFILES["01-SemanticKernel-Intro"]["api_usd_est"]
+    assert nb["metadata"]["cost"]["api_usd_est"] == psk.PROFILES["SemanticKernel-01-Intro-Python"]["api_usd_est"]
 
 
 def test_main_audit_summarizes(tmp_path, monkeypatch, capsys):

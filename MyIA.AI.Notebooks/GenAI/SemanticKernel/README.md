@@ -29,23 +29,23 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 
 | # | Notebook | Ce qu'on y apprend | Durée | Pour approfondir |
 |---|----------|-------------------|-------|-------------------|
-| 01 | [SK-1-Fundamentals](01-SemanticKernel-Intro.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
-| 02 | [SK-2-Functions](02-SemanticKernel-Advanced.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
-| 03 | [SK-3-Agents](03-SemanticKernel-Agents.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
-| 04 | [SK-4-Filters](04-SemanticKernel-Filters-Observability.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
-| 05 | [SK-5-VectorStores](05-SemanticKernel-VectorStores.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
-| 06 | [SK-6-ProcessFramework](06-SemanticKernel-ProcessFramework.ipynb) | Workflows, Orchestration, State | 40 min | — |
-| 07 | [SK-7-MultiModal](07-SemanticKernel-MultiModal.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
-| 08 | [SK-8-MCP](08-SemanticKernel-MCP.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) |
-| 09 | [SK-9-Building-CLR](09-SemanticKernel-Building-CLR.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
-| 10 | [SK-10-NotebookMaker](10-SemanticKernel-NotebookMaker.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) · [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) |
-| 11 | [SK-11-A2A](11-SemanticKernel-A2A.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
+| 01 | [SK-1-Fundamentals](SemanticKernel-01-Intro-Python.ipynb) | Kernel, Services, Plugins, Chat | 45 min | — |
+| 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
+| 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
+| 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
+| 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
+| 06 | [SK-6-ProcessFramework](SemanticKernel-06-ProcessFramework-Python.ipynb) | Workflows, Orchestration, State | 40 min | — |
+| 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | DALL-E, Whisper, GPT-5.6 Vision | 45 min | — |
+| 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) |
+| 09 | [SK-9-Building-CLR](SemanticKernel-09-Building-CLR-Python.ipynb) | Interop Python/C# via pythonnet, chargement DLL .NET | 40 min | — |
+| 10 | [SK-10-NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) | **Système 3-agents** interactif (Admin, Coder, Reviewer) avec function calling | 60 min | [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) · [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) |
+| 11 | [SK-11-A2A](SemanticKernel-11-A2A-Python.ipynb) | Le protocole Agent2Agent à côté de MCP : AgentCard, serveur FastAPI local, cycle de vie des tâches, échange client réel | 40 min | — |
 
 ## Parité Python / C#
 
 | Sujet | Python | C# | Particularités |
 |---|---|---|---|
-| MCP et Semantic Kernel | [SK-8](08-SemanticKernel-MCP.ipynb) | [SK-8 C#](08-SemanticKernel-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
+| MCP et Semantic Kernel | [SK-8](SemanticKernel-08-MCP-Python.ipynb) | [SK-8 C#](SemanticKernel-08-MCP-CSharp.ipynb) | SDK MCP et SK natifs ; C# adapte les `AIFunction`, et teste aussi l’export SK sur stdio. Le contrôle de chemin C# est lexical et ne résout pas les liens symboliques. |
 
 ## Approfondissements
 
@@ -55,7 +55,7 @@ Ces carnets approfondissent le palier 08 (MCP) sans être des étapes requises. 
 
 | Notebook | Apport | Prérequis | Durée |
 |----------|--------|-----------|-------|
-| [SK-8a-MCP-Remote-HTTP](08a-SemanticKernel-MCP-Remote-HTTP.ipynb) | Transport Streamable HTTP : `initialize`/`tools/list`/`tools/call` à la main, agent `MCPStreamableHttpPlugin` déterministe sans LLM qui cite ses sources, comparaison MCP vs REST mesurée | [08](08-SemanticKernel-MCP.ipynb) ; réseau (aucune clé) | 45 min |
+| [SK-8a-MCP-Remote-HTTP](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) | Transport Streamable HTTP : `initialize`/`tools/list`/`tools/call` à la main, agent `MCPStreamableHttpPlugin` déterministe sans LLM qui cite ses sources, comparaison MCP vs REST mesurée | [08](SemanticKernel-08-MCP-Python.ipynb) ; réseau (aucune clé) | 45 min |
 
 ### Autour de 10 — NotebookMaker
 
@@ -63,8 +63,8 @@ Ces deux variantes reprennent le NotebookMaker introduit en 10 et ajoutent des m
 
 | Notebook | Apport | Prérequis | Durée |
 |----------|--------|-----------|-------|
-| [SK-10a-NotebookMaker-batch](10a-SemanticKernel-NotebookMaker-batch.ipynb) | Version batch avec contexte agentique borné et budget de tours | NotebookMaker [10](10-SemanticKernel-NotebookMaker.ipynb) | 30 min |
-| [SK-10b-NotebookMaker-batch-param](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) | Version batch paramétrée pour Papermill | NotebookMaker [10](10-SemanticKernel-NotebookMaker.ipynb) ; variante batch [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) ; paramètres Papermill | 30 min |
+| [SK-10a-NotebookMaker-batch](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) | Version batch avec contexte agentique borné et budget de tours | NotebookMaker [10](SemanticKernel-10-NotebookMaker-Python.ipynb) | 30 min |
+| [SK-10b-NotebookMaker-batch-param](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) | Version batch paramétrée pour Papermill | NotebookMaker [10](SemanticKernel-10-NotebookMaker-Python.ipynb) ; variante batch [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) ; paramètres Papermill | 30 min |
 
 ## Démos interactives (curriculum)
 
@@ -94,7 +94,7 @@ Ces notebooks appliquent Semantic Kernel à des cas d'usage concrets. Ils font p
 
 | Fichier | Nature | Origine |
 |---------|--------|---------|
-| [Notebook-Generated](Notebook-Generated.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](10-SemanticKernel-NotebookMaker.ipynb) / [AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) |
+| [Notebook-Generated](Notebook-Generated.ipynb) | Scaffold généré (dataset Titanic) | Output du [NotebookMaker](SemanticKernel-10-NotebookMaker-Python.ipynb) / [AutoInteractive](Semantic-kernel-AutoInteractive.ipynb) |
 | `Créateur de mail personnalisé_output.ipynb` | Copie exécutée Papermill | Artefact d'exécution de [Créateur de mail personnalisé](Cr%C3%A9ateur%20de%20mail%20personnalis%C3%A9.ipynb) (suffixe `_output`, non tracké : produit local d'une exécution Papermill) |
 
 Le notebook canonique « Créateur de mail personnalisé » (sans suffixe `_output`) est, lui, un vrai notebook de curriculum (cf. table [Démos interactives](#démos-interactives-curriculum)).
@@ -195,13 +195,13 @@ dotnet --version
 
 Le fil rouge de cette série est le NotebookMaker, un système multi-agents qui génère automatiquement des notebooks pédagogiques. Voici comment les notebooks s'articulent :
 
-1. **Fondations (01-03)** : [01](01-SemanticKernel-Intro.ipynb) crée un Kernel et connecte un LLM. [02](02-SemanticKernel-Advanced.ipynb) ajoute le function calling et la mémoire. [03](03-SemanticKernel-Agents.ipynb) introduit les agents autonomes et la collaboration via AgentGroupChat.
+1. **Fondations (01-03)** : [01](SemanticKernel-01-Intro-Python.ipynb) crée un Kernel et connecte un LLM. [02](SemanticKernel-02-Functions-Advanced-Python.ipynb) ajoute le function calling et la mémoire. [03](SemanticKernel-03-Agents-Python.ipynb) introduit les agents autonomes et la collaboration via AgentGroupChat.
 
-2. **Observabilité et données (04-06)** : [04](04-SemanticKernel-Filters-Observability.ipynb) intercepte et log les appels. [05](05-SemanticKernel-VectorStores.ipynb) connecte une base vectorielle (RAG). [06](06-SemanticKernel-ProcessFramework.ipynb) orchestre des workflows avec état.
+2. **Observabilité et données (04-06)** : [04](SemanticKernel-04-Filters-Observability-Python.ipynb) intercepte et log les appels. [05](SemanticKernel-05-VectorStores-Python.ipynb) connecte une base vectorielle (RAG). [06](SemanticKernel-06-ProcessFramework-Python.ipynb) orchestre des workflows avec état.
 
-3. **Extensions (07-08)** : [07](07-SemanticKernel-MultiModal.ipynb) ajoute les capacités multimodales (images, audio). [08](08-SemanticKernel-MCP.ipynb) connecte le Kernel au protocole MCP pour l'interopérabilité.
+3. **Extensions (07-08)** : [07](SemanticKernel-07-MultiModal-Python.ipynb) ajoute les capacités multimodales (images, audio). [08](SemanticKernel-08-MCP-Python.ipynb) connecte le Kernel au protocole MCP pour l'interopérabilité.
 
-4. **Interopérabilité et NotebookMaker (09-11)** : [09](09-SemanticKernel-Building-CLR.ipynb) prépare l'interop Python/C#. [10](10-SemanticKernel-NotebookMaker.ipynb) assemble le système à 3 agents (Admin, Coder, Reviewer), puis [11](11-SemanticKernel-A2A.ipynb) explore le protocole Agent2Agent. Les versions facultatives [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) et [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) approfondissent le mode batch et sa paramétrisation Papermill.
+4. **Interopérabilité et NotebookMaker (09-11)** : [09](SemanticKernel-09-Building-CLR-Python.ipynb) prépare l'interop Python/C#. [10](SemanticKernel-10-NotebookMaker-Python.ipynb) assemble le système à 3 agents (Admin, Coder, Reviewer), puis [11](SemanticKernel-11-A2A-Python.ipynb) explore le protocole Agent2Agent. Les versions facultatives [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) et [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) approfondissent le mode batch et sa paramétrisation Papermill.
 
 ### Historique des versions
 
@@ -234,16 +234,16 @@ pip show semantic-kernel
 pip install semantic-kernel>=1.30.0 python-dotenv openai
 ```
 
-Les notebooks 01-03 utilisent les APIs stables (`Kernel`, `ChatCompletionAgent`, `AgentGroupChat`). Les APIs dépréciées (`Planner`, `SKContext`) ont été remplacées par `FunctionChoiceBehavior.Auto()` depuis janvier 2026. Si votre code utilise encore `Planner`, consulter le notebook [02](02-SemanticKernel-Advanced.ipynb) pour la migration.
+Les notebooks 01-03 utilisent les APIs stables (`Kernel`, `ChatCompletionAgent`, `AgentGroupChat`). Les APIs dépréciées (`Planner`, `SKContext`) ont été remplacées par `FunctionChoiceBehavior.Auto()` depuis janvier 2026. Si votre code utilise encore `Planner`, consulter le notebook [02](SemanticKernel-02-Functions-Advanced-Python.ipynb) pour la migration.
 
 #### Le NotebookMaker génère des notebooks vides ou incomplets
 
-Le NotebookMaker (notebook [10](10-SemanticKernel-NotebookMaker.ipynb)) orchestre 3 agents (Admin, Coder, Reviewer) pour générer un notebook. Si le résultat est vide ou incomplet :
+Le NotebookMaker (notebook [10](SemanticKernel-10-NotebookMaker-Python.ipynb)) orchestre 3 agents (Admin, Coder, Reviewer) pour générer un notebook. Si le résultat est vide ou incomplet :
 
 - Vérifier que le modèle LLM configuré supporte le function calling. Avec un serveur vLLM compatible OpenAI, l'erreur HTTP 400 `"auto" tool choice requires --enable-auto-tool-choice and --tool-call-parser` signifie que le serveur doit être redémarré avec ces deux options et un parseur adapté au modèle ; désactiver les outils empêcherait les agents de modifier et valider le notebook.
-- Si une erreur HTTP 400 signale que la longueur du contexte dépasse la fenêtre du modèle, ne pas réinjecter le notebook brut à chaque tour : ses outputs et métadonnées Papermill s'accumulent dans l'historique. La variante [10a](10a-SemanticKernel-NotebookMaker-batch.ipynb) expose un inventaire JSON compact, permet de relire une cellule ciblée sans les rendus volumineux et conserve un budget explicite de 24 messages agentiques.
-- Le système nécessite généralement 3 à 5 itérations agentiques pour converger. La variante paramétrée [10b](10b-SemanticKernel-NotebookMaker-batch-parameterized.ipynb) permet en plus de piloter la tâche avec Papermill.
-- Les filtres d'observabilité (notebook [04](04-SemanticKernel-Filters-Observability.ipynb)) permettent de tracer chaque échange agentique et diagnostiquer les blocages.
+- Si une erreur HTTP 400 signale que la longueur du contexte dépasse la fenêtre du modèle, ne pas réinjecter le notebook brut à chaque tour : ses outputs et métadonnées Papermill s'accumulent dans l'historique. La variante [10a](SemanticKernel-10a-NotebookMaker-Batch-Python.ipynb) expose un inventaire JSON compact, permet de relire une cellule ciblée sans les rendus volumineux et conserve un budget explicite de 24 messages agentiques.
+- Le système nécessite généralement 3 à 5 itérations agentiques pour converger. La variante paramétrée [10b](SemanticKernel-10b-NotebookMaker-Batch-Parameterized-Python.ipynb) permet en plus de piloter la tâche avec Papermill.
+- Les filtres d'observabilité (notebook [04](SemanticKernel-04-Filters-Observability-Python.ipynb)) permettent de tracer chaque échange agentique et diagnostiquer les blocages.
 
 #### Quelle différence entre Semantic Kernel et LangChain ?
 
@@ -261,15 +261,15 @@ Si vous travaillez dans l'écosystème Microsoft (Azure, .NET, Teams), Semantic 
 
 #### Les agents SK bouclent sans converger
 
-L'`AgentGroupChat` (notebook [03](03-SemanticKernel-Agents.ipynb)) peut entrer en boucle infinie si la `SelectionStrategy` ne définit pas de condition de terminaison claire. Mitigation :
+L'`AgentGroupChat` (notebook [03](SemanticKernel-03-Agents-Python.ipynb)) peut entrer en boucle infinie si la `SelectionStrategy` ne définit pas de condition de terminaison claire. Mitigation :
 
 - Utiliser une `TerminationStrategy` explicite (nombre max de tours, mot-clé de fin).
 - Limiter `maximum_iterations` dans la configuration du chat.
-- La `SelectionStrategy` par défaut est round-robin — pour des agents spécialisés, implémenter une stratégie basée sur le contexte (voir NotebookMaker notebook [10](10-SemanticKernel-NotebookMaker.ipynb)).
+- La `SelectionStrategy` par défaut est round-robin — pour des agents spécialisés, implémenter une stratégie basée sur le contexte (voir NotebookMaker notebook [10](SemanticKernel-10-NotebookMaker-Python.ipynb)).
 
 #### VectorStores / RAG : Qdrant injoignable
 
-Le notebook [05](05-SemanticKernel-VectorStores.ipynb) utilise Qdrant pour le RAG. Si erreur de connexion :
+Le notebook [05](SemanticKernel-05-VectorStores-Python.ipynb) utilise Qdrant pour le RAG. Si erreur de connexion :
 
 ```bash
 # Vérifier que Qdrant est actif
@@ -284,7 +284,7 @@ Le notebook fonctionne en mode démo avec un magasin en mémoire si Qdrant n'est
 
 #### Comment utiliser les filtres pour déboguer les appels LLM ?
 
-Les filtres SK (notebook [04](04-SemanticKernel-Filters-Observability.ipynb)) interceptent chaque appel LLM avant et après exécution. Pour le debug :
+Les filtres SK (notebook [04](SemanticKernel-04-Filters-Observability-Python.ipynb)) interceptent chaque appel LLM avant et après exécution. Pour le debug :
 
 ```python
 from semantic_kernel.filters import FilterTypes

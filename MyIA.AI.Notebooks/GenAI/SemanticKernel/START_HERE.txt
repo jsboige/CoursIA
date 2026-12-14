@@ -30,9 +30,9 @@ QUICK SUMMARY
 ================================================================================
 
 3 Notebooks Tested:
-  1. 01-SemanticKernel-Intro.ipynb      ✅ SUCCESS (100%)
-  2. 02-SemanticKernel-Advanced.ipynb   ⚠️  PARTIAL (87.5%)
-  3. 03-SemanticKernel-Agents.ipynb     ⚠️  PARTIAL (80%)
+  1. SemanticKernel-01-Intro-Python.ipynb      ✅ SUCCESS (100%)
+  2. SemanticKernel-02-Functions-Advanced-Python.ipynb   ⚠️  PARTIAL (87.5%)
+  3. SemanticKernel-03-Agents-Python.ipynb     ⚠️  PARTIAL (80%)
 
 Issues Found:
   • Notebook 02: Rate limiting (free tier API) → Fix: 10 minutes
