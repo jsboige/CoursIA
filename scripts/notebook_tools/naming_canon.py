@@ -115,8 +115,16 @@ INDEX_RE = re.compile(r"^(\d+(?:[.\-]\d+)*)([a-z]?)(?![.\-]\d)[._\-\s]", re.I)
 # un CHIFFRE ne fait pas partie du prefixe, donc `Audio-04-01` reste
 # `prefix=Audio, num=04` (le `04`/`01` sont des niveaux d'index, pas des
 # tokens de serie) et `3D-01` reste hors portee (le `3` ouvre le nom).
+#
+# #31973 -- le fragment de prefixe est PARTAGE, jamais recopie. Deux organes
+# jugent la grammaire d'un nom de serie (`SERIES_NUM_RE` ici, `STEM_RE` dans
+# `rename_notebooks.py`) : deux copies du fragment avaient diverge, la seconde
+# etant restee au token unique (`QC-Py` accepte par l'un, refuse par l'autre).
+# Un seul fragment, deux consommateurs.
+SERIES_PREFIX_PATTERN = r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*"
+
 SERIES_NUM_RE = re.compile(
-    r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*)-"
+    r"^(?P<prefix>" + SERIES_PREFIX_PATTERN + r")-"
     r"(?P<num>\d+)(?P<accr>[a-z])?(?!\d)"
 )
 

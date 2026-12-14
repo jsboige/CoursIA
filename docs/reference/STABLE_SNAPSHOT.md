@@ -1,6 +1,6 @@
 # STABLE_SNAPSHOT.md — Notebook Execution Forensic Audit
 
-> REFERENCE — vivante — dernière révision 2026-11-30
+> REFERENCE — vivante — dernière révision 2026-12-13
 
 **Date**: 2026-07-17
 **SHA**: `d8ea11a` (HEAD main)
@@ -57,7 +57,7 @@
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting.ipynb` | QuantConnect | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-07-TemporalCNN.ipynb` | QuantConnect | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/runner.ipynb` | QuantConnect | 2026-06-01 |
-| `MyIA.AI.Notebooks/QuantConnect/research/research_m12_har_rv_j_minute.ipynb` | QuantConnect | 2026-06-28 |
+| `MyIA.AI.Notebooks/QuantConnect/research/QCResearch-16-M12-HAR-RV-J-Minute-Python.ipynb` | QuantConnect | 2026-06-28 |
 
 ---
 
