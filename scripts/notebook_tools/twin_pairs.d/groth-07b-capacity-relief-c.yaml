@@ -1,0 +1,7 @@
+- name: "GROTH-07b-Capacity-Relief C#"
+  family: SymbolicAI/Lean/Grothendieck
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/GROTH-07b-Capacity-Relief-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Enregistrement de livraison (myia-ai-01:CoursIA-2, harnais nb_coder stages 0-5) : portage C# de GROTH-07b-Capacity-Relief-Python.ipynb. Execution reelle sur kernel .net-csharp : 12 cellules de code, 0 erreur. Les trois figures sont rendues en SVG ecrit a la main dans le carnet (motif PlotSvg/Formatter.Register, zero restauration NuGet) au lieu de matplotlib ; le contenu mathématique imprime est identique cote Python et cote C#. Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
