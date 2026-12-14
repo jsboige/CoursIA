@@ -414,17 +414,17 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Kelly — compagnon C# du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-CSharp.ipynb) | BETA | Non |
-| 2 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Cotes-Dynamiques-CSharp.ipynb) | BETA | Non |
-| 3 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Cotes-Dynamiques-Python.ipynb) | BETA | Non |
-| 4 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-CSharp.ipynb) | BETA | Non |
-| 5 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Fractional-Python.ipynb) | BETA | Non |
-| 6 | [Kelly — compagnon natif (kernel Lean 4)](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Lean.ipynb) | BETA | Non |
-| 7 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Multi-Issue-CSharp.ipynb) | BETA | Non |
-| 8 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Multi-Issue-Python.ipynb) | BETA | Non |
-| 9 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Optimist-Bias-CSharp.ipynb) | BETA | Non |
-| 10 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Optimist-Bias-Python.ipynb) | BETA | Non |
-| 11 | [Kelly — compagnon Python du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly_companion-Python.ipynb) | BETA | Non |
+| 1 | [Kelly — compagnon C# du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-CSharp.ipynb) | BETA | Non |
+| 2 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-CSharp.ipynb) | BETA | Non |
+| 3 | [Kelly -- Compagnon Cotes Dynamiques : re-equilibrage…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-04-Companion-Cotes-Dynamiques-Python.ipynb) | BETA | Non |
+| 4 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-CSharp.ipynb) | BETA | Non |
+| 5 | [Kelly — Compagnon Fractional : compromis croissance /…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-01-Companion-Fractional-Python.ipynb) | BETA | Non |
+| 6 | [Kelly — compagnon natif (kernel Lean 4)](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Lean.ipynb) | BETA | Non |
+| 7 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-CSharp.ipynb) | BETA | Non |
+| 8 | [Kelly -- Compagnon Multi-Issue : kellyFrac par pari…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-03-Companion-Multi-Issue-Python.ipynb) | BETA | Non |
+| 9 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-CSharp.ipynb) | BETA | Non |
+| 10 | [Kelly -- Compagnon Biais de l'optimiste :…](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-02-Companion-Optimist-Bias-Python.ipynb) | BETA | Non |
+| 11 | [Kelly — compagnon Python du lake kelly_lean](../../MyIA.AI.Notebooks/QuantConnect/kelly_lean/Kelly-00-Companion-Python.ipynb) | BETA | Non |
 
 ## QuantConnect/projects (46 notebooks)
 
