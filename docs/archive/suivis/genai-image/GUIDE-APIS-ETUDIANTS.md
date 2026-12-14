@@ -179,7 +179,7 @@ edited_images[0].save("image_editee.png")
 - 🎨 Utiliser negative prompts pour éviter artefacts
 - 🔢 Fixer seed pour reproductibilité expériences
 
-**Notebook complet**: [`MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb`](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb)
+**Notebook complet**: [`MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb)
 
 ---
 
@@ -549,7 +549,7 @@ for prompt in prompts:
 ### Notebooks Jupyter
 
 1. **Qwen - Tests Complets**:
-   - Path: [`MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb`](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb)
+   - Path: [`MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb`](../../MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb)
    - Contenu: Client Python, tests génération, workflows
 
 2. **Applications Images** (à adapter):

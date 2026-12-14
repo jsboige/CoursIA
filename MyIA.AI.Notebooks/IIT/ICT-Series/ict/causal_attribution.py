@@ -32,11 +32,11 @@ Trois estimateurs implementes, du plus naif au plus correct :
    instrumentale scalaire). Correct si l'instrument respecte les trois conditions
    (relevance, exclusion, exogeneite).
 
-Verdict tri-etat (analogue au protocole d'ICT-12e pour l'EVSI) :
+Verdict tri-etat (analogue au protocole d'ICT-08e pour l'EVSI) :
 
 - **AGREEMENT** : les deux estimateurs donnent la meme valeur a tolerance pres.
 - **DESACCORD** : ecart superieur a la tolerance declaree ; rapporte les deux
-  valeurs, **ne prend pas la moyenne** (le protocole d'ICT-12e sur l'EVSI
+  valeurs, **ne prend pas la moyenne** (le protocole d'ICT-08e sur l'EVSI
   253 000 vs 252 794 EUR, ecart 206 EUR sous tolerance, est l'archetype).
 - **NON_IDENTIFIABLE** : l'estimand n'est pas identifiable sous le graphe causal
   pose (backdoor non bloque, instrument non valide, etc.). C'est un **resultat
@@ -333,7 +333,7 @@ def iv_estimate(
 
 
 # ---------------------------------------------------------------------------
-# Comparaison tri-etat entre estimateurs (protocole ICT-12e)
+# Comparaison tri-etat entre estimateurs (protocole ICT-08e)
 # ---------------------------------------------------------------------------
 def compare_estimators(
     estimates: Mapping[str, float],
@@ -341,7 +341,7 @@ def compare_estimators(
 ) -> AttributionVerdict:
     """Compare deux estimateurs (ou plus) avec tolerance.
 
-    Protocole analogue a ICT-12e (EVSI 253 000 vs 252 796, ecart 204 EUR sous
+    Protocole analogue a ICT-08e (EVSI 253 000 vs 252 796, ecart 204 EUR sous
     tolerance) : on ne moyenne **jamais** des estimateurs qui divergent, on
     rapporte les deux valeurs et le verdict tri-etat.
 

@@ -1288,7 +1288,7 @@ class: genai-illustrated genai-ecosystem-hosting
 
 <div v-click="2" class="genai-visual ollama-figure"><img src="./images/img_029.png" alt="Logo Ollama, exécution locale de modèles" /></div>
 
-<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-2-Docker-Services-Management.ipynb">00-2-Docker-Services-Management.ipynb</a>.</p>
+<p v-click="3" class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-2-Docker-Services-Management-Python.ipynb">GenAIEnv-00-2-Docker-Services-Management-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k110
@@ -1300,17 +1300,17 @@ class: nb-map nb-k110
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-1-Environment-Setup.ipynb" target="_blank" rel="noopener">00-1-Environment-Setup</a></p></div>
+<div class="nb-card"><p class="nb-step">Installer</p><p class="nb-what">Préparer l’environnement Python du cours.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-1-Environment-Setup-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-1-Environment-Setup-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-3-API-Endpoints-Configuration.ipynb" target="_blank" rel="noopener">00-3-API-Endpoints-Configuration</a></p></div>
+<div class="nb-card"><p class="nb-step">Configurer les accès</p><p class="nb-what">Déclarer les endpoints et les clés dans un fichier local, jamais dans le dépôt.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-3-API-Endpoints-Configuration-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-3-API-Endpoints-Configuration-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-4-Environment-Validation.ipynb" target="_blank" rel="noopener">00-4-Environment-Validation</a></p></div>
+<div class="nb-card"><p class="nb-step">Valider</p><p class="nb-what">Un carnet de contrôle : chaque service répond-il ?</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-4-Environment-Validation-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-4-Environment-Validation-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-5-ComfyUI-Local-Test.ipynb" target="_blank" rel="noopener">00-5-ComfyUI-Local-Test</a></p></div>
+<div class="nb-card"><p class="nb-step">Tester ComfyUI</p><p class="nb-what">Une première image générée par l’API de ComfyUI.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-5-ComfyUI-Local-Test-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-5-ComfyUI-Local-Test-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-6-Local-Docker-Deployment.ipynb" target="_blank" rel="noopener">00-6-Local-Docker-Deployment</a></p></div>
+<div class="nb-card"><p class="nb-step">Déployer en local</p><p class="nb-what">Lancer les services dans Docker ; basculer entre mode local et distant.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-6-Local-Docker-Deployment-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-6-Local-Docker-Deployment-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/00-7-Terminal-Long-Runs.ipynb" target="_blank" rel="noopener">00-7-Terminal-Long-Runs</a></p></div>
+<div class="nb-card"><p class="nb-step">Calculs longs</p><p class="nb-what">tmux et tunnels SSH : un calcul qui survit à la fermeture du terminal.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/GenAIEnv-00-7-Terminal-Long-Runs-Python.ipynb" target="_blank" rel="noopener">GenAIEnv-00-7-Terminal-Long-Runs-Python</a></p></div>
 
 </div>
 
@@ -2243,7 +2243,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Prédire la couleur si le rayon rencontre l’anneau avant la planète. Suivre l’accumulation des contributions dans le rendu volumique, puis examiner une vue absente de l’apprentissage.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-01-NeRF-Depuis-Zero-Python.ipynb" target="_blank" rel="noopener">3D-01-NeRF-Depuis-Zero-Python.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-01-NeRF-Depuis-Zero-Python.ipynb" target="_blank" rel="noopener">Gen3D-01-NeRF-Depuis-Zero-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k114
@@ -2263,7 +2263,7 @@ class: nb-concept nb-center nb-k114
 
 <p class="nb-foot"><strong>À observer.</strong> Sur Saturne, projeter les ellipses, les trier en profondeur et mélanger leurs couleurs. Que devient la silhouette si on agrandit une gaussienne sans déplacer son centre ?</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-03-Gaussian-Splats-Concepts.ipynb" target="_blank" rel="noopener">3D-03-Gaussian-Splats-Concepts.ipynb</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb" target="_blank" rel="noopener">Gen3D-03-Gaussian-Splats-Concepts-Python.ipynb</a>.</p>
 
 ---
 class: nb-map nb-k96
@@ -2275,15 +2275,15 @@ class: nb-map nb-k96
 
 <div class="nb-grid nb-cols-3">
 
-<div class="nb-card"><p class="nb-step">Cinq limites de NeRF</p><p class="nb-what">Entraînement long, hautes fréquences, dépendance aux poses, échelle unique, rendu coûteux : chacune mesurée.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-02-NeRF-Critique-Python.ipynb" target="_blank" rel="noopener">3D-02-NeRF-Critique-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Cinq limites de NeRF</p><p class="nb-what">Entraînement long, hautes fréquences, dépendance aux poses, échelle unique, rendu coûteux : chacune mesurée.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-02-NeRF-Critique-Python.ipynb" target="_blank" rel="noopener">Gen3D-02-NeRF-Critique-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Le vrai moteur</p><p class="nb-what">Le même nuage de gaussiennes dans gsplat : ce que le moteur achète.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-04-3DGS-From-Scratch-with-gsplat.ipynb" target="_blank" rel="noopener">3D-04-3DGS-From-Scratch-with-gsplat</a></p></div>
+<div class="nb-card"><p class="nb-step">Le vrai moteur</p><p class="nb-what">Le même nuage de gaussiennes dans gsplat : ce que le moteur achète.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-04-3DGS-From-Scratch-with-gsplat-Python.ipynb" target="_blank" rel="noopener">Gen3D-04-3DGS-From-Scratch-with-gsplat-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Régler l’optimisation</p><p class="nb-what">Densification, remise à zéro de l’opacité, taux d’apprentissage : un levier à la fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-05-3DGS-Optimization-Tradeoffs.ipynb" target="_blank" rel="noopener">3D-05-3DGS-Optimization-Tradeoffs</a></p></div>
+<div class="nb-card"><p class="nb-step">Régler l’optimisation</p><p class="nb-what">Densification, remise à zéro de l’opacité, taux d’apprentissage : un levier à la fois.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-05-3DGS-Optimization-Tradeoffs-Python.ipynb" target="_blank" rel="noopener">Gen3D-05-3DGS-Optimization-Tradeoffs-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Générer des formes</p><p class="nb-what">Flow matching discret sur des voxels : générer ensemble les niveaux d’une hiérarchie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-07-Flow-Matching-Voxel-Joint-Python.ipynb" target="_blank" rel="noopener">3D-07-Flow-Matching-Voxel-Joint-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Générer des formes</p><p class="nb-what">Flow matching discret sur des voxels : générer ensemble les niveaux d’une hiérarchie.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb" target="_blank" rel="noopener">Gen3D-07-Flow-Matching-Voxel-Joint-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Écrire ou apprendre la scène</p><p class="nb-what">Rendu analytique exact contre champ de radiance appris : quand la scène se laisse écrire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb" target="_blank" rel="noopener">3D-08-Rendu-Analytique-vs-Radiance-Field-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Écrire ou apprendre la scène</p><p class="nb-what">Rendu analytique exact contre champ de radiance appris : quand la scène se laisse écrire.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/3D/Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python.ipynb" target="_blank" rel="noopener">Gen3D-08-Rendu-Analytique-vs-Radiance-Field-Python</a></p></div>
 
 </div>
 

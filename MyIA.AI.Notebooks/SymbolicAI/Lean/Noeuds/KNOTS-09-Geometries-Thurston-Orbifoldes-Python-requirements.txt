@@ -12,7 +12,11 @@
 # matplotlib 3.11.2.
 
 # numpy — matrices des groupes de Heisenberg et de Sol, figure
-numpy>=2.0
+# Borne 1.24 (plancher de l'image d'apprentissage CPU) : le code du carnet est
+# compatible numpy 1.x/2.x et a ete execute sous numpy 2.5.3 ; la borne >=2.0
+# n'etait pas une dependance reelle et creait une intersection numpy vide dans
+# le manifeste de dependances (#31908).
+numpy>=1.24
 
 # mpmath — dilogarithme (volume de Bloch-Wigner) et quadrature adaptative (Lobachevsky)
 mpmath>=1.3
