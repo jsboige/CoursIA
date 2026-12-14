@@ -9,7 +9,19 @@ est préservé comme provenance historique, et son registre de disposition vit i
 
 | Notebook | Verdict | Superseded by | Verdict recorded in |
 |---|---|---|---|
-| `05c-Moteurs-Vectoriels-Compares.ipynb` | OBSOLETE (fusion **#23588**) — comparatif de trois architectures de stockage vectoriel sur un corpus **propre à ce carnet** ; archivé pour que la comparaison et le corpus ne fasse plus qu'un, dans le carnet fusionné | [`../05b-Stockage-Vectoriel-Serveur.ipynb`](../05b-Stockage-Vectoriel-Serveur.ipynb) (carnet canonique, sections 3 à 8) | Issue #23588 (corps + critères d'acceptation) ; la PR de fusion qui la livre ; ce registre |
+| `RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb` | OBSOLETE (fusion **#23588**) — comparatif de trois architectures de stockage vectoriel sur un corpus **propre à ce carnet** ; archivé pour que la comparaison et le corpus ne fasse plus qu'un, dans le carnet fusionné | [`../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`](../RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) (carnet canonique, sections 3 à 8) | Issue #23588 (corps + critères d'acceptation) ; la PR de fusion qui la livre ; ce registre |
+
+**Renommage au canon (2026-12-14, #31804).** Les deux carnets que nomme la ligne ci-dessus ont
+été renommés au format de série par `git mv` pur : `05c-Moteurs-Vectoriels-Compares.ipynb` devient
+`RAG-05c-Moteurs-Vectoriels-Compares-Python.ipynb`, et `05b-Stockage-Vectoriel-Serveur.ipynb`
+devient `RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb`. Le renommage n'a pas touché le contenu
+du carnet archivé (même blob `211d9226b58c` avant et après). La préservation byte pour byte
+annoncée pour ce fichier était toutefois **déjà caduque avant le renommage** : la frappe
+d'identifiants stables de la série (`cbdb859ad92`) y a ajouté `metadata.coursia.id`, et le fichier
+vaut désormais
+`sha256 = 70f8854b80b008352e1f2ab2ff7fb6df00eaadd5f287eecbff97b4ad375e9d2b`. Le constat
+`caae8ad9ebf3…` du 2026-10-30 reste le fait de cette date, et les mentions datées plus bas gardent
+les noms d'alors.
 
 ## Disposition par section
 
