@@ -5,6 +5,9 @@ name: Naming canon advisory
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'MyIA.AI.Notebooks/**'
+      - 'scripts/notebook_tools/**'
     types: [opened, reopened, synchronize]
 
 permissions:
@@ -17,8 +20,9 @@ concurrency:
 jobs:
   naming-canon-advisory:
     name: "Naming canon advisory (#31801, non-blocking)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 60
     steps:
       - name: Checkout sparse et blobless du pull ref
         env:
