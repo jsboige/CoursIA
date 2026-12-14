@@ -145,7 +145,8 @@ class TestFailOnCLI:
         _write_nb(tmp_path, [1, 2, 2], name="dup.ipynb")
         res = subprocess.run(
             [sys.executable, str(script), str(tmp_path), "--fail-on", "DIRTY"],
-            capture_output=True, text=True)
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
         assert res.returncode == 1
         assert "FAIL" in res.stdout
 
@@ -155,7 +156,8 @@ class TestFailOnCLI:
         _write_nb(tmp_path, [1, 2, 3], name="ok.ipynb")
         res = subprocess.run(
             [sys.executable, str(script), str(tmp_path), "--fail-on", "DIRTY"],
-            capture_output=True, text=True)
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
         assert res.returncode == 0
 
     def test_run_script_summary_counts_gap_as_dirty(self, tmp_path):
@@ -167,7 +169,8 @@ class TestFailOnCLI:
         _write_nb(tmp_path, [1, 2, 4], name="gap.ipynb")
         res = subprocess.run(
             [sys.executable, str(script), str(tmp_path), "--json"],
-            capture_output=True, text=True)
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
         s = json.loads(res.stdout)["summary"]
         assert s["scanned"] == 2
         assert s["fully_executed"] == 2
@@ -181,7 +184,8 @@ class TestFailOnCLI:
         _write_nb(tmp_path, [1, 2, 3], name="ok.ipynb")
         res = subprocess.run(
             [sys.executable, str(script), str(tmp_path), "--json"],
-            capture_output=True, text=True)
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
         assert res.returncode == 0
         data = json.loads(res.stdout)
         assert data["summary"]["scanned"] == 1
