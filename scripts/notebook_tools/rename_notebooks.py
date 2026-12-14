@@ -111,9 +111,14 @@ LEDGER_DIR_RELPATH = rename_ledger_io.DIR_RELPATH
 # arbitrage #31009 (voie 2). Sans cette entree, `kernel_to_suffix` renvoie None
 # et le carnet reste « A TRANCHER — noyau hors table » : le renommage canonique
 # ne se decide pas, et la garde de coherence ne le controle pas.
+# `gsplat310` : meme cas, serie `GenAI/3D` (#31805). Deux carnets portent le
+# kernelspec `{"display_name": "Python 3.10 (gsplat)", "language": "python",
+# "name": "gsplat310"}`, `language_info.name = python`, version 3.10.22. Le
+# noyau est deja classe python par `inventory_names_classify.KERNEL_LOCAL` et
+# documente dans `docs/reference/kernels-runtime.md`.
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts"}
+                  "pycharm", "dia-tts", "gsplat310"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}
@@ -211,6 +216,10 @@ FIXTURES_DECLARED: tuple[str, ...] = (
     # sur un sha de `main`. Le reecrire rendrait la citation fausse -- c'est
     # l'entree du test, pas une reference a tenir a jour.
     "scripts/tests/fixtures/requalification/corpus.json",
+    # #31805 (tranche GenAI/Video) : instantane de PRs FERMEES, corps et listes
+    # de fichiers cites verbatim a leur date. Les chemins y sont des faits
+    # d'alors ; les reecrire fabriquerait une PR qui n'a jamais porte ce nom.
+    "scripts/ci/tests/fixtures/list_closed_unmerged_prs_snapshot.json",
 )
 
 STEM_RE = re.compile(r"^(?P<prefix>[A-Za-z][A-Za-z0-9]*)-(?P<num>\d+)(?P<accr>[a-z]?)(?P<sep>[-_])(?P<title>.+)$")
@@ -234,6 +243,17 @@ PART_RE = re.compile(r"[-_]Part(\d+)$", re.I)
 # est donc hors `STEM_RE`. Les formes courtes y sont admises par
 # `build_patterns` sous une condition d'unicite MESUREE (`RefForms.unique_name`).
 INDEXED_RE = re.compile(r"^\d+(?:\.\d+)?[a-z]?[-_]")
+
+# Prefixe de serie LEGACY a initiale CHIFFRE (`3D-01-NeRF-Depuis-Zero`) : la
+# grammaire exige une initiale lettree (#16231), donc il n'entre ni dans
+# `STEM_RE` (initiale chiffre) ni dans `INDEXED_RE` (des lettres suivent le
+# chiffre) -- il tient pourtant lieu d'identifiant de serie. Mesure #31805
+# (13/12, serie `GenAI/3D`, arbre d'avant renommage) : sans ces formes,
+# les liens relatifs des carnets voisins et des README de la serie
+# restaient sur l'ancien nom. Les formes courtes y sont admises par
+# `build_patterns` sous la meme condition d'unicite MESUREE que `INDEXED_RE`
+# (`RefForms.unique_name`).
+LEGACY_PREFIX_RE = re.compile(r"^\d+[A-Za-z]+-\d+")
 
 _CAP_MAP = {"python": "Python", "csharp": "CSharp", "lean": "Lean",
             "rust": "Rust"}
@@ -677,6 +697,7 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # garde path_refused (#19154) -- plan inexploitable. On ne garde alors
         # que la forme complete, inambigue (le referent par chemin).
         #
+        #
         # #27170 : un stem INDEXE EN TETE (`3.5-Phenomenes-de-Generalisation`)
         # est hors STEM_RE, mais l'index y tient lieu d'identifiant de serie --
         # sans prefixe, il n'est unique que MESURE. Les formes courtes y sont
@@ -684,7 +705,15 @@ def build_patterns(forms_list: list[RefForms]) -> list[tuple[RefForms, re.Patter
         # (`unique_name`, pose par le scan AVANT le git mv). Mesure 09/12 sur
         # `02-ML-Cours` (53 carnets) : sans elles, 440 liens de navigation
         # voisins restaient pendants (forme courte `](<stem>-indexe>.ipynb)`).
-        if STEM_RE.match(f.stem) or (INDEXED_RE.match(f.stem) and f.unique_name):
+        #
+        # #31805 : meme garde pour un PREFIXE DE SERIE LEGACY a initiale
+        # chiffre (`3D-01-NeRF-Depuis-Zero`), hors STEM_RE comme d'INDEXED_RE.
+        # L'unicite seule n'ouvre toujours rien : un nom generique unique
+        # (`Introduction.ipynb`) reste en forme complete seule.
+        if (STEM_RE.match(f.stem)
+                or (f.unique_name
+                    and (INDEXED_RE.match(f.stem)
+                         or LEGACY_PREFIX_RE.match(f.stem)))):
             pairs += [
                 (f.filename, new_stem + ".ipynb"),
                 (f.stem, new_stem),
