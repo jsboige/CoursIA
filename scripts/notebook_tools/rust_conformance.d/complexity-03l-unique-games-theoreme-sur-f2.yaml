@@ -1,0 +1,122 @@
+# Conformite differentielle de Complexity-03l (portage Rust, issue #32006, lot #32004).
+#
+# Ecrite a la livraison depuis les sorties COMMITTEES des deux carnets : le portage
+# garde les 39 cellules du jumeau Python (memes index), une mesure par grandeur
+# comparable, tolerance 0. Les motifs sont generaux : aucune valeur attendue n'est
+# codee en dur, la comparaison porte le texte extrait de chaque cote.
+#
+# Hors registre, et pour quoi :
+#   - cellule 17 (3a) : la derniere colonne est la valeur moyenne d'etiquetages
+#     TIRES (200 par s) ; Python tire avec numpy.random.default_rng, Rust avec un
+#     SplitMix64 de bibliotheque standard -- meme graine 20260923, autre flux.
+#     Valeurs mesurees : Python 0,5050 / 0,2666 / 0,1210 / 0,0622 ; Rust
+#     0,5350 / 0,2475 / 0,1244 / 0,0623. Declare dans twin_pairs.d et dans la prose.
+#   - cellule 19 (3b) : meme cause sur les optima moyens de 40 jeux aleatoires ;
+#     les minima et les maxima coincident, les moyennes different (Python
+#     0,8444 / 0,7611 / 0,6944 / 0,6389 ; Rust 0,8361 / 0,7528 / 0,6917 / 0,6361).
+#     La cellule imprime en plus sa propre duree, qui n'est pas comparable.
+#   - cellule 7 : les sorties Python committeES de cette cellule portent des
+#     accents mal encodes (cp1252) ; on compare donc les booleens de
+#     satisfiabilite et la valeur du temoin, pas le texte brut.
+#   - cellule 31 : duree totale inter-cellules, non mesurable sous evcxr (chaque
+#     cellule a son propre module, mesure du 2026-12-14) ; le message du carnet
+#     Rust est un texte propre a la cible.
+# Les temps ne sont JAMAIS compares : la cellule 19 du carnet Rust imprime sa
+# duree interne (1,45 s mesuree) et papermill horodate chaque cellule ; l'ecart
+# avec le Python (20,33 s sur la cellule 19) est declare dans le corps de PR.
+- name: Complexity-03l Unique Games Theoreme sur F2
+  family: Complexity
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03l-Unique-Games-Theoreme-sur-F2-Rust.ipynb
+  measures:
+  - id: c5_text
+    description: 'Cellule 5 : deux jeux temoins -- 1024 etiquetages, optima 1,0000 et 0,8333, zero-labeling, fractions, bloc identique'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 5
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+      rust:
+        cell: 5
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+  - id: c7_coherent
+    description: 'Cellule 7 : premier jeu -- satisfiabilite tranchee sur F_2 (True)'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 7
+        pattern: (?m)^\s*[^\n]*?:\s*(True|False)\s*$
+        transform: text
+      rust:
+        cell: 7
+        pattern: (?m)^\s*[^\n]*?:\s*(True|False)\s*$
+        transform: text
+  - id: c7_temoin
+    description: 'Cellule 7 : valeur du temoin rendu par l elimination (1,0000)'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 7
+        pattern: (?m)valeur du t[^\n]*:\s*([0-9.]+)
+        transform: float
+      rust:
+        cell: 7
+        pattern: (?m)valeur du t[^\n]*:\s*([0-9.]+)
+        transform: float
+  - id: c12_text
+    description: 'Cellule 12 : table delta -> s -> alphabet et nombre d etiquetages (2^(s*5)), bloc identique'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 12
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+      rust:
+        cell: 12
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+  - id: c22_text
+    description: 'Cellule 22 : test uniforme de rang un -- 7 lignes (ell, m) et proportions, bloc identique'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 22
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+      rust:
+        cell: 22
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+  - id: c25_text
+    description: 'Cellule 25 : deux CSP d ordre -- ordres enumeres, moyennes, meilleurs ordres et gloutons, bloc identique'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 25
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+      rust:
+        cell: 25
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+  - id: c27_text
+    description: 'Cellule 27 : quatre optima de coupe (1, 1, 0, 2), bloc identique'
+    tolerance: 0
+    reference: python
+    sides:
+      python:
+        cell: 27
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
+      rust:
+        cell: 27
+        pattern: \A\s*(.*?)(?:\n\(\))?\s*\Z
+        transform: text
